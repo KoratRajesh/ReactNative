@@ -16,7 +16,6 @@ const ModerationScreen = ({ navigation }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.ugcModerationGuidelines,
   });
-  console.log(data);
   const onProceed = () => {
     navigation.replace('MemeProfile', { canGoBack: false });
   };

@@ -31,7 +31,7 @@ import { useQueryClient } from '@providers';
 
 import { Props } from './types';
 import styles from './styles';
-import { setInitialMemeData } from './utils';
+import { getSelectedTags, setInitialMemeData } from './utils';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -43,10 +43,9 @@ import {
   useUploadMemeMutation,
   useUploadMemesFromGallery,
   useFetchInitData,
+  useUgcProfileMutation,
 } from '@hooks';
-import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
 import { CommonTags } from '@api/v3/ugc/types';
-import { uploadImageToCloudinary } from '@api';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
 import { getSelectedSeedsV2 } from '../../utils';
 
@@ -74,32 +73,32 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
 
-  const { mutateAsync } = useUploadMemeMutation({
-    onSuccess: () => {
-      setUploadModalVisible(false);
-      setTimeout(() => {
-        setIsLoading(false);
+  const onUploadSuccess = useCallback(() => {
+    setUploadModalVisible(false);
+    setTimeout(() => {
+      setIsLoading(false);
 
-        if (userAppConfig && !userAppConfig.firstTimeUgcModerationShown) {
-          navigation.replace('UGC', { screen: 'Moderation' });
-          return;
-        }
-        const routes = navigation.getState().routes.map((route) => route.name);
-        if (routes.includes('MemeProfile')) {
-          navigation.goBack();
-        } else {
-          navigation.replace('MemeProfile', { canGoBack: false });
-        }
-      }, 1000);
-    },
-  });
+      if (userAppConfig && !userAppConfig.firstTimeUgcModerationShown) {
+        navigation.replace('UGC', { screen: 'Moderation' });
+        return;
+      }
+      const routes = navigation.getState().routes.map((route) => route.name);
+      if (routes.includes('MemeProfile')) {
+        navigation.goBack();
+      } else {
+        navigation.replace('MemeProfile', { canGoBack: false });
+      }
+    }, 1000);
+  }, [navigation, userAppConfig]);
+
+  const { mutateAsync: profileMutation } = useUgcProfileMutation({});
+  const { mutateAsync } = useUploadMemeMutation({});
 
   const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
   const { data: ugcPermissions } = useFetchUgcProfile({
     select: (data) => data.ugcUser.permissions,
   });
-  console.log(userAppConfig && userAppConfig.firstTimeUgcModerationShown);
 
   useEffect(() => {
     setTimeout(() => {
@@ -178,6 +177,61 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }
     );
   };
+  const handleMutations = async () => {
+    if (!memeTaaggingData) return;
+    setUploadModalVisible(true);
+    const startTime = performance.now();
+    setIsLoading(true);
+    try {
+      // todo: improve the flow once keys are changes
+      const { user_memes } = await getSelectedTags(
+        memeTaaggingData,
+        setUploadProgress
+      );
+
+      const [profileResult, uploadResult] = await Promise.all([
+        profileMutation({ payload: { publishSourcesPref: [] } }),
+        mutateAsync({ payload: { user_memes } }),
+      ]);
+
+      // Check if both mutations were successful
+      if (
+        profileResult &&
+        profileResult.success &&
+        uploadResult &&
+        uploadResult.success
+      ) {
+        // Call onSuccess function
+        onUploadSuccess();
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.UGCMemeTagScreen,
+          eventName: 'Publish Your memes',
+          properties: {
+            tags: user_memes.map((meme) =>
+              meme.tags.map((tag) => ({ id: tag.id, name: tag.name }))
+            ),
+          },
+        });
+      } else {
+        // Handle case where one or both mutations failed
+        throw new Error('One or both mutations failed');
+      }
+    } catch (error) {
+      // Handle any errors that occurred during mutations
+      console.log(error);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCUploadErrorPopup,
+        eventName: 'Error popup appeared',
+      });
+      // Open the bottom sheet or perform error handling
+      setIsLoading(false);
+      errorSheetRef.current?.present();
+    } finally {
+      setUploadModalVisible(false);
+      const endTime = performance.now();
+      console.log('Total time taken (ms):', endTime - startTime);
+    }
+  };
 
   const onAddPress = async (action?: 'add' | 'update') => {
     const maxFiles =
@@ -216,107 +270,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }
     );
   };
-  const onPressUpload = useCallback(async () => {
-    setUploadModalVisible(true);
-    const startTime = performance.now();
-    setIsLoading(true);
-    if (!memeTaaggingData) return;
-    const ugcMemes = Array.from(memeTaaggingData.ugcMemes.values());
-    try {
-      const user_memes: NewUserMeme[] = await Promise.all(
-        ugcMemes.map(async (meme, index) => {
-          const tags: SingleUploadTag[] = [];
-          const movies: { external_id: number }[] = [];
-          const artists: { external_id: number }[] = [];
-          const tvShows: { external_id: number }[] = [];
-          const publishSources: number[] = [];
-          meme.publishSources.forEach((source) =>
-            publishSources.push(source.id)
-          );
-
-          meme.miscTags.forEach((tag) =>
-            tags.push({ id: tag.id, name: tag.name, type: tag.type })
-          );
-          meme.languages.forEach((tag) =>
-            tags.push({ id: tag.id, name: tag.name, type: tag.type })
-          );
-
-          meme.categories.forEach((category) => {
-            tags.push({
-              id: category.id,
-              name: category.name,
-              type: category.type,
-            });
-            category.groups.forEach((seed) => {
-              switch (seed.typeMeta) {
-                case 'artist':
-                  artists.push({ external_id: seed.id });
-                  break;
-                case 'movies':
-                  movies.push({ external_id: seed.id });
-                  break;
-                case 'tv_shows':
-                  tvShows.push({ external_id: seed.id });
-                  break;
-                default:
-                  tags.push({
-                    id: seed.id,
-                    name: seed.name,
-                    type: seed.type,
-                  });
-              }
-            });
-          });
-
-          const data = await uploadImageToCloudinary({
-            type: 'USER_MEME',
-            filePath: meme.local.path,
-          });
-          const cloudinaryUrl = data?.url || '';
-          const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
-
-          setUploadProgress(((index + 1) / ugcMemes.length) * 100);
-          const ugcMeme: NewUserMeme = {
-            external_tags: {
-              artists,
-              movies,
-              tv_shows: tvShows,
-            },
-            publish_sources: publishSources,
-            tags,
-            type: mediaType,
-            url: cloudinaryUrl,
-            cloudinary_public_id: data?.publicId,
-          };
-          return ugcMeme;
-        })
-      );
-      await mutateAsync({ payload: { user_memes } });
-
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UGCMemeTagScreen,
-        eventName: 'Publish Your memes',
-        properties: {
-          tags: user_memes.map((meme) =>
-            meme.tags.map((tag) => ({ id: tag.id, name: tag.name }))
-          ),
-        },
-      });
-    } catch (error) {
-      console.log(error);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UGCUploadErrorPopup,
-        eventName: 'Error popup appeared',
-      });
-      // Open the bottom sheet or perform error handling
-      setIsLoading(false);
-      errorSheetRef.current?.present();
-    } finally {
-      setUploadModalVisible(false);
-      const endTime = performance.now();
-      console.log('Total time taken (ms):', endTime - startTime);
-    }
-  }, [memeTaaggingData, mutateAsync]);
 
   const crossButtonPress = () => {
     if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
@@ -480,7 +433,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         </View>
         <View style={styles.footerWrapper}>
           <ExtraMemes onAddPress={() => onAddPress()} />
-          <Footer isLoading={isLoading} onPressUpload={onPressUpload} />
+          <Footer isLoading={isLoading} onPressUpload={handleMutations} />
         </View>
       </ScreenFrame>
       <BottomMenuSheet ref={menuSheetRef}>
@@ -493,7 +446,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         <MemeFailBottomSheet
           onPressRetry={() => {
             errorSheetRef.current?.dismiss();
-            onPressUpload();
+            handleMutations();
           }}
         />
       </BottomSheet>

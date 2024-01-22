@@ -1,0 +1,82 @@
+import { uploadImageToCloudinary } from '@api';
+import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
+import { MemeTaggingData } from '@hooks';
+
+const getSelectedTags = async (
+  memeTaaggingData: MemeTaggingData,
+  setUploadProgress: (progress: number) => void
+) => {
+  const ugcMemes = Array.from(memeTaaggingData.ugcMemes.values());
+  try {
+    const user_memes: NewUserMeme[] = await Promise.all(
+      ugcMemes.map(async (meme, index) => {
+        const tags: SingleUploadTag[] = [];
+        const movies: { external_id: number }[] = [];
+        const artists: { external_id: number }[] = [];
+        const tvShows: { external_id: number }[] = [];
+        const publishSources: number[] = [];
+        meme.publishSources.forEach((source) => publishSources.push(source.id));
+
+        meme.miscTags.forEach((tag) =>
+          tags.push({ id: tag.id, name: tag.name, type: tag.type })
+        );
+        meme.languages.forEach((tag) =>
+          tags.push({ id: tag.id, name: tag.name, type: tag.type })
+        );
+
+        meme.categories.forEach((category) => {
+          tags.push({
+            id: category.id,
+            name: category.name,
+            type: category.type,
+          });
+          category.groups.forEach((seed) => {
+            switch (seed.typeMeta) {
+              case 'artist':
+                artists.push({ external_id: seed.id });
+                break;
+              case 'movies':
+                movies.push({ external_id: seed.id });
+                break;
+              case 'tv_shows':
+                tvShows.push({ external_id: seed.id });
+                break;
+              default:
+                tags.push({
+                  id: seed.id,
+                  name: seed.name,
+                  type: seed.type,
+                });
+            }
+          });
+        });
+
+        const data = await uploadImageToCloudinary({
+          type: 'USER_MEME',
+          filePath: meme.local.path,
+        });
+        const cloudinaryUrl = data?.url || '';
+        const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
+
+        setUploadProgress(((index + 1) / ugcMemes.length) * 100);
+        const ugcMeme: NewUserMeme = {
+          external_tags: {
+            artists,
+            movies,
+            tv_shows: tvShows,
+          },
+          publish_sources: publishSources,
+          tags,
+          type: mediaType,
+          url: cloudinaryUrl,
+          cloudinary_public_id: data?.publicId,
+        };
+        return ugcMeme;
+      })
+    );
+    return { user_memes };
+  } catch (error) {
+    throw new Error(error);
+  }
+};
+export default getSelectedTags;
