@@ -8,20 +8,20 @@ import { colors, dimensions } from '@foundation';
 import Tile from '../Tile';
 
 import styles from './styles';
-import { useFetchUgcProfile } from '@hooks';
+import { useFetchInitData } from '@hooks';
 import { Props } from './types';
 
-const MemePrivacySheet = ({ privacySettings, onChange }: Props) => {
-  const { data: ugcUser } = useFetchUgcProfile({
-    select: (data) => data.ugcUser,
+const MemePrivacySheet = ({ privacySettings, onChange, scope }: Props) => {
+  const { data: ugcPublishSectionSettings } = useFetchInitData({
+    select: (data) => data.ugcPublishSectionSettings,
   });
 
-  const seeds = useMemo(() => {
-    if (!ugcUser) return [];
-    return ugcUser.publishSourcesCard.publishSourcesPref;
-  }, [ugcUser]);
+  const optionsToRender = useMemo(() => {
+    if (!ugcPublishSectionSettings) return [];
+    return ugcPublishSectionSettings[scope]['publishSections'];
+  }, [scope, ugcPublishSectionSettings]);
 
-  const renderTiles = seeds.map((tag, index) => {
+  const renderTiles = optionsToRender.map((tag, index) => {
     const isSelected = privacySettings.has(tag.id);
 
     return (
@@ -38,7 +38,7 @@ const MemePrivacySheet = ({ privacySettings, onChange }: Props) => {
           }
           onChange={async () => onChange(tag.id)}
         />
-        <Show when={index !== seeds.length - 1}>
+        <Show when={index !== optionsToRender.length - 1}>
           <Divider color={colors.dividerBlue} />
         </Show>
       </Fragment>
@@ -53,13 +53,17 @@ const MemePrivacySheet = ({ privacySettings, onChange }: Props) => {
       />
       <View style={styles.bottomSheetTextWrapper}>
         <StyledText style={{ textAlign: 'center' }} variant="h3">
-          {ugcUser?.publishSourcesCard.header ?? ''}
+          {ugcPublishSectionSettings
+            ? ugcPublishSectionSettings[scope]['header']
+            : ''}
         </StyledText>
         <StyledText
           style={{ textAlign: 'center', color: colors.onyxBlue }}
           variant="b1-m"
         >
-          {ugcUser?.publishSourcesCard.title ?? ''}
+          {ugcPublishSectionSettings
+            ? ugcPublishSectionSettings[scope]['title']
+            : ''}
         </StyledText>
       </View>
       <View style={styles.switchWrapper}>{renderTiles}</View>

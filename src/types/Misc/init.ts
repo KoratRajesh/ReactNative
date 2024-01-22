@@ -65,6 +65,27 @@ interface Init_Raw {
   schmooze_insta_follower_count: string;
   live_in_cities_count: number;
   live_in_cities_map_url: string;
+  ugc_publish_sections: UgcPublishSection[];
+  ugc_publish_section_settings: {
+    global: PublishSection;
+    meme: PublishSection;
+  };
+}
+
+interface UgcPublishSection {
+  id: number;
+  name: string;
+}
+interface PublishSection {
+  publish_sections: {
+    id: number;
+    name: string;
+    icon_url: string;
+    title: string;
+    description: string;
+  }[];
+  title: string;
+  header: string;
 }
 interface Options {
   [key: string]: boolean;
