@@ -258,7 +258,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
       </MemeShareSheetProvider>
       <DeleteMemeModal
         deleteMeme={deleteMeme}
-        id={route.params.meme.ugcMemeId as number}
+        ids={[route.params.meme.ugcMemeId] as number[]}
         isLoading={isLoading}
         isVisible={isModalOpen}
         onClose={closeModal}

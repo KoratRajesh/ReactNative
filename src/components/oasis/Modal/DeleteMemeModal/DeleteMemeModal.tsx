@@ -19,7 +19,7 @@ const getDeleteText = (type: 'profile' | 'memeverse' | 'profile_memeverse') => {
   return textMapping[type];
 };
 const DeleteMemeModal = ({
-  id,
+  ids,
   isVisible,
   onClose,
   deleteMeme,
@@ -29,7 +29,7 @@ const DeleteMemeModal = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDeletePopup,
       eventName: 'Cancel Button',
-      properties: { ugcMemeId: id },
+      properties: { ugcMemeIds: ids },
     }).then(() => onClose());
   };
 
@@ -37,7 +37,7 @@ const DeleteMemeModal = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDeletePopup,
       eventName: 'Delete Button',
-      properties: { ugcMemeId: id },
+      properties: { ugcMemeIds: ids },
     }).then(() => deleteMeme());
   };
 

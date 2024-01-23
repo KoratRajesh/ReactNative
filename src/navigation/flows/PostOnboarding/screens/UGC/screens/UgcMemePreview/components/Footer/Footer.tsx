@@ -57,7 +57,7 @@ const Footer = ({ id }: Props) => {
       </View>
       <DeleteMemeModal
         deleteMeme={deleteMeme}
-        id={id}
+        ids={[id]}
         isLoading={isLoading}
         isVisible={isModalOpen}
         onClose={closeModal}

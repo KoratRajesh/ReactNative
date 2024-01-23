@@ -1,17 +1,22 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AnimatedLottieView from 'lottie-react-native';
+import Constants from 'expo-constants';
+import * as Haptics from 'expo-haptics';
 
 import { ScreenFrame } from '@components';
 import { dimensions } from '@foundation';
+import { useFetchUgcMemes } from '@hooks';
+import { UgcMeme } from '@types';
 
 import { Header } from './components';
 import styles from './styles';
 import { Props } from './types';
 import { UgcGrid } from '../MemeProfile/components';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useFetchUgcMemes } from '@hooks';
-import AnimatedLottieView from 'lottie-react-native';
-import { UgcMeme } from '@types';
+
+const MAX_SELECTABLE_UGC_MEMES =
+  Constants.expoConfig?.extra?.maxSelectableUgcMemes || 6;
 
 const UgcActions = ({ navigation, route }: Props) => {
   const {
@@ -55,8 +60,15 @@ const UgcActions = ({ navigation, route }: Props) => {
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   const onPressMeme = (item: UgcMeme, index: number) => {
-    console.log(index);
     const id = item.ugcMemeId;
+    if (
+      selectedMemes.size >= MAX_SELECTABLE_UGC_MEMES &&
+      !selectedMemes.has(id)
+    ) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      return;
+    }
+    console.log(index);
     if (selectedMemes.has(id)) {
       selectedMemes.delete(id);
     } else {
