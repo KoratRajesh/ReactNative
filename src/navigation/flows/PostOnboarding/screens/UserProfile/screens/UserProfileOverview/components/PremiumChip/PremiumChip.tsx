@@ -20,7 +20,7 @@ const PremiumChip = ({ onPress }) => {
         }}
       >
         <FastImage
-          source={require('@images/user-profile/PremiumCrown.webp')}
+          source={require('@images/common/golden-crown.webp')}
           style={{
             height: 16,
             width: 16,

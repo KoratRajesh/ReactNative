@@ -141,12 +141,13 @@ const PurchaseCard = ({ navigateToSubscriptionDetails }) => {
       scrollEnabled={!hasPremium}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{
-        gap: 12,
+        gap: 8,
         paddingVertical: 12,
         justifyContent: 'center',
         flexGrow: 1,
         // width: '100%',
-        paddingHorizontal: 4,
+        paddingLeft: hasPremium ? 4 : 8,
+        paddingRight: hasPremium ? 4 : 20,
       }}
       style={{
         flexDirection: 'row',
