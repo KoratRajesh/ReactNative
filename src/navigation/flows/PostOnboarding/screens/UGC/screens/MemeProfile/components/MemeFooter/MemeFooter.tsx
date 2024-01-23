@@ -1,10 +1,12 @@
 import { View } from 'react-native';
 
-import { PinIcon, UserIcon } from '@components';
+import { UnpinIcon, UserIcon } from '@components';
 import { colors } from '@foundation';
 
 const MemeFooter = () => {
-  const leftElement = <PinIcon color={colors.white} fillColor={colors.white} />;
+  const leftElement = (
+    <UnpinIcon color={colors.white} fillColor={colors.white} />
+  );
   const rightElement = <UserIcon color={colors.transparent} />;
   return (
     <View
