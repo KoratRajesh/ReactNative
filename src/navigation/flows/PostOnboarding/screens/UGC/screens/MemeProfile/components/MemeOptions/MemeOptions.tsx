@@ -32,7 +32,7 @@ const assetsMapping = {
   },
   settings: {
     icon: <SettingsIcon color={colors.black} size={dimensions[4]} />,
-    label: 'Settings',
+    label: 'Privacy settings',
   },
   pin: {
     icon: <PinIcon color={colors.black} size={dimensions[4]} />,
@@ -85,7 +85,7 @@ const MemeOptions = ({ index, onClose, item }: Props) => {
     return (
       <Fragment key={option}>
         <Pressable style={styles.optionWrapper} onPress={functionsMap[option]}>
-          <StyledText>{label}</StyledText>
+          <StyledText variant="b2-m">{label}</StyledText>
           {icon}
         </Pressable>
         <Show when={!isLast}>
