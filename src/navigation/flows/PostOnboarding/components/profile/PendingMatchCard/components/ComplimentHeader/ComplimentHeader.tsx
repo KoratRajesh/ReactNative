@@ -24,8 +24,8 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         strokeWidth={4}
         availableItems={
           availableItems && availableItems?.itemsAvailable.compliment >= 0
-            ? availableItems?.itemsAvailable.compliment
-            : 0
+            ? availableItems?.itemsAvailable.compliment.toString()
+            : '0'
         }
         percentage={
           availableItems && availableItems.itemsAvailable.compliment >= 0

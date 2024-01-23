@@ -6,6 +6,15 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
+  inviteWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.chillGrey1,
+    borderRadius: 12,
+    gap: 12,
+    padding: 16,
+    width: '100%',
+  },
   pricingWrapper: {
     backgroundColor: colors.white,
     flexDirection: 'column',

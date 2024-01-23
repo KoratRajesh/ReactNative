@@ -113,8 +113,8 @@ const SchmoozedYouSheet = ({
               strokeWidth={4}
               availableItems={
                 availableItems && availableItems?.itemsAvailable.superlike >= 0
-                  ? availableItems?.itemsAvailable.superlike
-                  : 0
+                  ? availableItems?.itemsAvailable.superlike.toString()
+                  : '0'
               }
               percentage={
                 availableItems && availableItems.itemsAvailable.superlike >= 0

@@ -120,6 +120,8 @@ const transformInitData = (rawData: Init_Raw) => {
         matchId: rawData.user_app_config.firstSchmoozedYou?.matchId ?? 0,
         reaction: rawData.user_app_config.firstSchmoozedYou?.reaction ?? '',
       },
+      clickedInstagramFollow:
+        rawData.user_app_config.clickedInstagramFollow ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -132,6 +134,17 @@ const transformInitData = (rawData: Init_Raw) => {
     liveInCitiesMapUrl:
       rawData.live_in_cities_map_url ??
       'https://vormir.schmooze.tech/app-assets/other/launched-cities-17.png',
+    schmoozeInstaDetails: {
+      followerCount: rawData.schmooze_insta_details.follower_count,
+      media: rawData.schmooze_insta_details.media.map((item) => {
+        return {
+          igLink: item.ig_link,
+          type: item.type,
+          url: item.url,
+        };
+      }),
+    },
+    showRatingCard: rawData.show_rating_card ?? false,
     showDistanceSlider: rawData.show_distance_slider,
   };
   return transformedData;

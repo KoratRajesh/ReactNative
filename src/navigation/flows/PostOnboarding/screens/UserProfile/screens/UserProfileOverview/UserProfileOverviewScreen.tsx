@@ -3,10 +3,12 @@ import { Dimensions, Modal, Pressable, View } from 'react-native';
 import {
   ComingSoonModal,
   Header,
-  EarlyUserCard,
   MonetizationCard,
   PremiumCard,
-  // ReferralBottomSheet,
+  InstagramExploreCard,
+  AppRatingCard,
+  FooterCard,
+  PurchaseCard,
 } from './components';
 import {
   BottomSheet,
@@ -30,14 +32,25 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchMemeOfficerData,
+  useFetchReferralCard,
   useUserDetailsQuery,
 } from '@hooks';
 import type { Props } from './types';
 import { CreateHandleBottomSheet } from './components';
-import { useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -50,10 +63,13 @@ const CARDS_MAP = {
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
-  const { data: isMonetizationEnabled } = useFetchInitData({
-    select: (data) => data.isMonetizationEnabled,
-  });
+  const ratingReviewRef = useRef<BottomSheetRef>(null);
 
+  const textReviewRef = useRef<BottomSheetRef>(null);
+
+  const [reason, setReason] = useState('');
+  const { data } = useFetchInitData({});
+  const { data: referralData } = useFetchReferralCard();
   const { data: isWhitelistedUser } = useUserDetailsQuery({
     select: (data) => data.isWhitelistedUser,
     notifyOnChangeProps: ['data'],
@@ -73,6 +89,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }),
   });
 
+  const purchasedAnyItems =
+    availableItems?.hasPremium ||
+    (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
+    (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
+
   const paymentCardsRef = useRef<ScrollView>(null);
   const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -86,7 +108,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     handleSheetRef.current?.present();
   };
 
-  const navigateToMemeProfile = () => {
+  const navigateToMemeProfile = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'My Memes',
@@ -95,17 +117,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       screen: 'MemeProfile',
       params: { canGoBack: true },
     });
-  };
+  }, [navigation]);
 
-  const navigateToEditProfile = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Early user card - Edit profile',
-    });
-    navigation.navigate('UserProfileEdit', { incognitoStatus: false });
-  };
-
-  const navigateToUgc = () => {
+  const navigateToUgc = useCallback(() => {
     if (!user) {
       return;
     }
@@ -122,7 +136,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         navigateToMemeProfile();
       }
     }
-  };
+  }, [initData?.config, navigateToMemeProfile, navigation, user]);
 
   const onSuccess = () => {
     navigateToMemeProfile();
@@ -152,7 +166,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         groupType,
       },
     });
-    if (!isMonetizationEnabled) {
+    if (!data?.isMonetizationEnabled) {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
@@ -175,7 +189,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         clicked_on: 'Card',
       },
     });
-    if (!isMonetizationEnabled) {
+    if (!data?.isMonetizationEnabled) {
       setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
@@ -186,6 +200,35 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
     }
   };
+
+  const onDismissRatingReview = () => {
+    ratingReviewRef.current?.dismiss();
+  };
+
+  const onSelectOtherReasonRatingModal = (reason: string) => {
+    setReason(reason);
+    textReviewRef.current?.present();
+  };
+  const onPressBack = (shouldDismiss: boolean) => {
+    if (shouldDismiss) {
+      ratingReviewRef.current?.dismiss();
+    }
+    setTimeout(
+      () => {
+        textReviewRef.current?.dismiss();
+      },
+      shouldDismiss ? 500 : 0
+    );
+  };
+
+  const onPressRate = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'App Review Button',
+    });
+    ratingReviewRef.current?.present();
+  };
+
   useEffect(() => {
     if (route.params && route.params.initialCard) {
       paymentCardsRef.current?.scrollTo({
@@ -195,17 +238,107 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }
   }, [route.params]);
 
+  const cardList = useMemo(() => {
+    const list = [] as React.JSX.Element[];
+
+    const referralCard = (
+      <View style={{ paddingHorizontal: 20 }}>
+        <ReferralCard
+          variant="blue"
+          onPressInvite={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MyProfileScreen,
+              eventName: 'Invite friends',
+            });
+            referralSheetRef.current?.present();
+          }}
+        />
+      </View>
+    );
+
+    const ugcCard = (
+      <View
+        style={{
+          paddingHorizontal: dimensions[5],
+        }}
+      >
+        <MemeOfficerCard
+          navigateToCreateHandle={navigateToCreateHandle}
+          navigateToMemeProfile={navigateToUgc}
+          parent="user profile"
+          user={user!}
+          navigateToAddMemes={(images) => {
+            navigation.navigate('UGC', {
+              screen: 'MemeTagging',
+              params: { images },
+            });
+          }}
+        />
+      </View>
+    );
+    const spacingView = (
+      <View
+        style={{
+          height: 20,
+        }}
+      />
+    );
+    if (!data?.userAppConfig.clickedInstagramFollow) {
+      list.push(spacingView);
+      list.push(<InstagramExploreCard />);
+    }
+    if (user?.state === 'NO_UGC_MEME_UPLOADED') {
+      list.push(spacingView);
+      list.push(referralCard);
+      list.push(spacingView);
+      list.push(ugcCard);
+    } else if (referralData?.progressBarDetails.invitedCount === 0) {
+      list.push(spacingView);
+      list.push(ugcCard);
+      list.push(spacingView);
+      list.push(referralCard);
+    } else {
+      list.push(spacingView);
+      list.push(ugcCard);
+      list.push(spacingView);
+      list.push(referralCard);
+    }
+    if (data?.userAppConfig.clickedInstagramFollow) {
+      list.push(spacingView);
+      list.push(<InstagramExploreCard />);
+    }
+    if (data?.showRatingCard) {
+      list.push(spacingView);
+      list.push(<AppRatingCard onPressRate={onPressRate} />);
+    }
+
+    return list;
+  }, [
+    data?.showRatingCard,
+    data?.userAppConfig.clickedInstagramFollow,
+    navigateToUgc,
+    navigation,
+    referralData?.progressBarDetails.invitedCount,
+    user,
+  ]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={styles.wrapper}>
           <Header scrollOffset={scrollOffset} />
+
           <ScrollView
+            bounces={false}
             showsVerticalScrollIndicator={false}
             style={styles.listWrapper}
           >
-            <EarlyUserCard onPress={navigateToEditProfile} />
-            <Show when={isWhitelistedUser ?? true}>
+            <Show when={purchasedAnyItems}>
+              <PurchaseCard
+                navigateToSubscriptionDetails={onPressPremiumCard}
+              />
+            </Show>
+            <Show when={isWhitelistedUser ?? true ? !purchasedAnyItems : false}>
               <ScrollView
                 ref={paymentCardsRef}
                 horizontal
@@ -218,14 +351,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               >
                 {/* Premium cards start */}
                 <Pressable onPress={onPressPremiumCard}>
-                  <PremiumCard
-                    hasPremium={availableItems?.hasPremium ?? false}
-                    activeUntil={
-                      availableItems?.premiumDetails?.subscriptionEndDate.split(
-                        ','
-                      )[0] as string
-                    }
-                  />
+                  <PremiumCard />
                 </Pressable>
                 <MonetizationCard
                   icon={require('@images/user-profile/SuperlikeCircle.webp')}
@@ -242,7 +368,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 {/* Premium cards end */}
               </ScrollView>
             </Show>
-            <Show when={!!initData?.isReferralFlowEnabled}>
+            {cardList}
+
+            {/* <Show when={!!initData?.isReferralFlowEnabled}>
               <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
                 <ReferralCard
                   variant="blue"
@@ -255,8 +383,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                   }}
                 />
               </View>
-            </Show>
-            <View
+            </Show> */}
+            {/* <View
               style={{
                 paddingHorizontal: dimensions[5],
                 paddingTop: dimensions[6],
@@ -280,7 +408,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                   </View>
                 </Show>
               </Show>
-            </View>
+            </View> */}
+            <FooterCard />
           </ScrollView>
         </View>
         <BottomSheet
@@ -329,6 +458,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
         </Modal>
       </ScreenFrame>
+      <BottomSheet ref={ratingReviewRef}>
+        <RatingReviewInterventionContent
+          onDismiss={onDismissRatingReview}
+          onSelectedOther={onSelectOtherReasonRatingModal}
+        />
+      </BottomSheet>
+      <BottomSheet ref={textReviewRef}>
+        <RatingReviewAnswerContent reason={reason} onPressBack={onPressBack} />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

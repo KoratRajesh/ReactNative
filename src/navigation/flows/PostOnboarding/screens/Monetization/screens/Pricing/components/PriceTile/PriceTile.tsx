@@ -28,7 +28,7 @@ const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
         setButtonLabel(plan, label);
       }}
     >
-      <Show when={plan.isPopular}>
+      <Show when={plan.isPopular ? plan.price != 0 : null}>
         <View style={styles.popularWrapper}>
           <PopularChip />
         </View>
@@ -75,7 +75,7 @@ const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
             </StyledText>
           </Show>
           <StyledText style={{ color: colors.blueTypo }} variant="h4">
-            {'₹' + plan.price}
+            {plan.price === 0 ? 'FREE' : '₹' + plan.price}
           </StyledText>
         </View>
         <Show when={!!plan.discountPercentage}>

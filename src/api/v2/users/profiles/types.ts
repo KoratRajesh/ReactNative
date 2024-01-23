@@ -170,6 +170,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   human_face_review_state: HumanFaceReviewState;
   received_profile_completion_reward: boolean;
   is_reset_operation_pending: boolean;
+  show_rating_card: boolean;
 }
 
 interface SeedRaw {

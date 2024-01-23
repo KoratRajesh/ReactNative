@@ -61,6 +61,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const queryClient = useQueryClient();
   const { refetch: refetchMemes } = useFetchUgcMemes();
+  const { refetch: refetchUgcData } = useFetchMemeOfficerData({});
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
   const errorSheetRef = useRef<BottomSheetRef>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -75,6 +76,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       setTimeout(() => {
         setIsLoading(false);
         refetchMemes();
+        refetchUgcData();
         const routes = navigation.getState().routes.map((route) => route.name);
         if (routes.includes('MemeProfile')) {
           navigation.goBack();

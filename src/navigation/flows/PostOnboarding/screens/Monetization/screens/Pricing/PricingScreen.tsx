@@ -7,8 +7,10 @@ import { getProducts } from 'react-native-iap';
 
 import {
   BaseButton,
+  BottomSheetRef,
   ForwardIcon,
   ScreenFrame,
+  ShareIcon,
   Show,
   StyledText,
   TextButton,
@@ -31,27 +33,13 @@ import {
   useFetchProducts,
   usePurchaseHandler,
   useUserDetailsQuery,
+  useFetchReferralCard,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import { getPopularPlanIds, getUniqueSkus } from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
-
-const metaMap = [
-  { title: 'Schmooze Premium', textButton: '' },
-  {
-    title: 'Supervibes',
-    textButton: '★ Premium users get 5 supervibes per week',
-  },
-  {
-    title: 'Compliments',
-    textButton: '★ Premium users get 5 compliments per week',
-  },
-  {
-    title: '2x memes',
-    textButton: '★ Premium users get 2x memes daily',
-  },
-];
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -64,6 +52,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
   const carouselRef = useRef<ICarouselInstance>(null);
+  const inviteBottomSheetRef = useRef<BottomSheetRef>(null);
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
@@ -94,6 +83,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     select: (data) => data.pauseStatus,
   });
 
+  const { data: referralData } = useFetchReferralCard();
+
   const logErrorEvents = (
     eventName: string,
     properties?: Record<string, string>
@@ -104,6 +95,62 @@ const PricingScreen = ({ navigation, route }: Props) => {
       properties: properties ?? undefined,
     });
   };
+  const metaMap = useMemo(() => {
+    const list = [
+      { title: 'Schmooze Premium', textButton: '' },
+      {
+        title: 'Supervibes',
+        textButton: '★ Premium users get 5 supervibes per week',
+      },
+      {
+        title: 'Compliments',
+        textButton: '★ Premium users get 5 compliments per week',
+      },
+      {
+        title: '2x memes',
+        textButton: '★ Premium users get 2x memes daily',
+      },
+    ];
+    if (!data) return [];
+    if (
+      (referralData?.progressBarDetails.invitedCount ?? 0) >=
+      (referralData?.progressBarDetails.maxCount ?? 0)
+    ) {
+      return list;
+    }
+    const freePremiumData = data.freePremiumData;
+    let insertIndex = -1;
+    let insertData = {} as typeof list[0];
+
+    if (freePremiumData['COMPLIMENT']) {
+      console.log('insertingggg');
+      insertIndex = 2;
+      insertData = {
+        title: 'Free Compliments',
+        textButton: '★ Premium users get 5 compliments per week',
+      };
+    } else if (freePremiumData['SUPERLIKE']) {
+      insertIndex = 1;
+      insertData = {
+        title: 'Free Supervibes',
+        textButton: '★ Premium users get 5 supervibes per week',
+      };
+    } else if (freePremiumData['TWO_X_MEMES']) {
+      insertIndex = 3;
+      insertData = {
+        title: 'Free 2x memes',
+        textButton: '★ Premium users get 2x memes daily',
+      };
+    }
+    if (insertIndex != -1) {
+      list.splice(insertIndex, 0, insertData);
+    }
+    return list;
+  }, [
+    data,
+    referralData?.progressBarDetails.invitedCount,
+    referralData?.progressBarDetails.maxCount,
+  ]);
 
   const logPurchaseScreenEvents = (
     eventName: string,
@@ -196,27 +243,53 @@ const PricingScreen = ({ navigation, route }: Props) => {
   };
 
   const orderedList = useMemo(() => {
-    return data
-      ? [
-          data['SUBSCRIPTION'].sort(
-            (a, b) => a.baseplans[0].price - b.baseplans[0].price
-          ),
-          data['SUPERLIKE'],
-          data['COMPLIMENT'],
-          data['TWO_X_MEMES'],
-        ]
-      : [];
-  }, [data]);
+    if (!data) return [];
+    const list = [
+      data.data['SUBSCRIPTION'].sort(
+        (a, b) => a.baseplans[0].price - b.baseplans[0].price
+      ),
+      data.data['SUPERLIKE'],
+      data.data['COMPLIMENT'],
+      data.data['TWO_X_MEMES'],
+    ];
+    if (
+      (referralData?.progressBarDetails.invitedCount ?? 0) >=
+      (referralData?.progressBarDetails.maxCount ?? 0)
+    ) {
+      return list;
+    }
+    let insertIndex = -1;
+    const freePremiumData = data.freePremiumData;
+    let insertData = {} as typeof data.data['COMPLIMENT'];
+    if (freePremiumData['COMPLIMENT']) {
+      insertIndex = 2;
+      insertData = freePremiumData['COMPLIMENT'];
+    } else if (freePremiumData['SUPERLIKE']) {
+      insertIndex = 1;
+      insertData = freePremiumData['SUPERLIKE'];
+    } else if (freePremiumData['TWO_X_MEMES']) {
+      insertIndex = 3;
+      insertData = freePremiumData['TWO_X_MEMES'];
+    }
+    if (insertIndex !== -1) {
+      list.splice(insertIndex, 0, insertData);
+    }
+    return list;
+  }, [
+    data,
+    referralData?.progressBarDetails.invitedCount,
+    referralData?.progressBarDetails.maxCount,
+  ]);
 
-  const initialIndex = useMemo(
-    () =>
-      orderedList.length > 0
-        ? orderedList.findIndex(
-            (group) => group[0]?.groupType === route.params.groupType
-          )
-        : -1,
-    [orderedList, route.params.groupType]
-  );
+  const initialIndex = useMemo(() => {
+    return orderedList.length > 0
+      ? orderedList.findIndex(
+          (group) =>
+            group[0]?.groupType === route.params.groupType &&
+            group[0].availableOn != 'FREE_PREMIUM'
+        )
+      : -1;
+  }, [orderedList, route.params.groupType]);
 
   useEffect(() => {
     if (initialIndex >= 0) {
@@ -226,6 +299,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const { popularPlanIds } = getPopularPlanIds(orderedList);
+
     if (!isDataTransformed.current) {
       setSelectedPlans(popularPlanIds);
       isDataTransformed.current = true;
@@ -234,7 +308,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (data) {
-      const uniqueSkus = getUniqueSkus(data);
+      const uniqueSkus = getUniqueSkus(data.data);
       getProducts({ skus: uniqueSkus.consumable });
     }
   }, [data]);
@@ -272,11 +346,16 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [pauseStatus]);
 
   const onPressPurchase = useCallback(() => {
+    const { sku, id } = selectedPlans[index];
+    if (sku.availableOn === 'FREE_PREMIUM') {
+      inviteBottomSheetRef.current?.present();
+      return;
+    }
     setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
-    const { sku, id } = selectedPlans[index];
+
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedPlans[index].sku.groupType,
       validityCount,
@@ -311,7 +390,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const buttonLabel = selectedPlans[index]?.isDisabled
     ? 'Your plan is currently active'
     : selectedPlans[index]?.label ?? '';
-
+  console.log('index is', index);
   return (
     <ScreenFrame
       colors={[colors.white, colors.white]}
@@ -401,6 +480,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
           isLoading={loading}
           label={buttonLabel ?? ''}
           variant="white"
+          icon={
+            selectedPlans[index] ? (
+              selectedPlans[index].sku.availableOn === 'FREE_PREMIUM' ? (
+                <ShareIcon color={colors.white} strokeWidth={3} />
+              ) : null
+            ) : null
+          }
           isDisabled={
             loading || selectedPlans[index]
               ? selectedPlans[index].isDisabled
@@ -497,6 +583,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Modal>
+      <InviteConnectionsBottomSheet
+        ref={inviteBottomSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </ScreenFrame>
   );
 };

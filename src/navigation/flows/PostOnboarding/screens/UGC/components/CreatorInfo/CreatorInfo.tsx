@@ -24,11 +24,11 @@ const CreatorInfo = ({
         <Animated.View
           style={{
             flexDirection: 'row',
-            gap: 8,
+            gap: 4,
             alignItems: 'center',
           }}
         >
-          <ProfileIcon color={colors.steelBlue} />
+          <ProfileIcon color={colors.steelBlue} size={12} />
           <StyledText variant="b2-m">@{handleName}</StyledText>
           <FastImage
             source={require('@images/UGCFlow/flyingDodge.webp')}
@@ -42,7 +42,7 @@ const CreatorInfo = ({
             alignItems: 'center',
           }}
         >
-          <Show when={usersReached != '0'}>
+          <Show when={usersReached !== '0'}>
             <>
               <UptrendIcon color={colors.steelBlue} />
               <StyledText variant="b2-m">

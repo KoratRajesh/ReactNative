@@ -18,7 +18,7 @@ const useMemesQuery = () => {
 
   const memesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.MyUgcMemesData(),
-    queryFn: async ({ pageParam = 1, signal }) => {
+    queryFn: async ({ pageParam = 1 }) => {
       const offset = Math.max(0, (pageParam - 1) * LIMIT);
       if (!authToken) {
         throw new Error('User not authenticated!');
@@ -27,7 +27,6 @@ const useMemesQuery = () => {
         authToken,
         limit: LIMIT,
         offset, // Always start from the first page,
-        abortSignal: signal,
       });
       return { memes };
     },

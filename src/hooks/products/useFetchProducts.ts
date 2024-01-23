@@ -10,7 +10,10 @@ const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 type APIResponse = Awaited<ReturnType<typeof fetchAllProducts>>;
-type QueryData = APIResponse['data'];
+type QueryData = {
+  data: APIResponse['data'];
+  freePremiumData: APIResponse['data'];
+};
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
@@ -33,10 +36,10 @@ const useFetchProductsQuery = <T = QueryData>({
         throw new Error('User not authenticated!');
       }
 
-      const { data } = await fetchAllProducts({
+      const { data, freePremiumData } = await fetchAllProducts({
         authToken,
       });
-      return data;
+      return { data, freePremiumData };
     },
     enabled: isSignedIn,
     refetchOnReconnect: false,

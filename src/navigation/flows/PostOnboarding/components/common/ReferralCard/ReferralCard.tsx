@@ -1,6 +1,8 @@
 import {
   BaseButton,
-  ProgressBar,
+  CircularProgress,
+  FloatingButton,
+  PlusIcon,
   ShareIcon,
   Show,
   StyledText,
@@ -12,11 +14,13 @@ import styles from './styles';
 import { useFetchReferralCard } from '@hooks';
 import type { Props } from './types';
 import { colors } from '@foundation';
+// import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+// import { InviteCountRing } from './components';
 
-const URL_MALE =
-  'https://vormir.schmooze.tech/app-assets/other/male-rectangle.jpeg';
-const URL_FEMALE =
-  'https://vormir.schmooze.tech/app-assets/other/female-profile.jpeg';
+// const URL_MALE =
+//   'https://vormir.schmooze.tech/app-assets/other/male-rectangle.jpeg';
+// const URL_FEMALE =
+//   'https://vormir.schmooze.tech/app-assets/other/female-profile.jpeg';
 
 const ReferralCard = ({ variant, onPressInvite }: Props) => {
   const backgroundStyles = {
@@ -31,94 +35,77 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
     <View style={[styles.wrapper, backgroundStyles]}>
       <View style={styles.topContainer}>
         <FastImage
+          resizeMode="contain"
           source={require('@images/common/referFriends.webp')}
           style={styles.logo}
         />
-        <View style={styles.titleTextContainer}>
-          <StyledText variant="h4">{data.title}</StyledText>
-          <StyledText style={styles.title} variant="b2-m">
-            {data.body}
-          </StyledText>
+        <View
+          style={{
+            flexDirection: 'row',
+            flex: 1,
+            gap: 4,
+          }}
+        >
+          <View style={styles.titleTextContainer}>
+            <StyledText variant="h4">{data.title}</StyledText>
+
+            <StyledText style={styles.title} variant="b2-m">
+              {data.body}
+            </StyledText>
+          </View>
+          <Show
+            when={
+              data.progressBarDetails.invitedCount >=
+              data.progressBarDetails.maxCount
+            }
+          >
+            <FloatingButton
+              colorVariant="gradient"
+              hasShadow={false}
+              icon={<PlusIcon color={colors.white} />}
+              size="xs"
+              onPress={onPressInvite}
+            />
+          </Show>
         </View>
       </View>
+
       <Show
         when={
           data.progressBarDetails.invitedCount <
           data.progressBarDetails.maxCount
         }
       >
-        <View
-          style={[
-            styles.progressBarWrapper,
-            {
-              backgroundColor:
-                variant == 'blue' ? colors.blueL3 : colors.chillGrey2,
-            },
-          ]}
-        >
-          <View style={{ flex: 1 }}>
-            <ProgressBar
-              borderColor={colors.transparent}
-              color={colors.steelBlue}
-              variant="sm"
-              progress={
-                data.progressBarDetails.invitedCount == 0
-                  ? 10
-                  : (data.progressBarDetails.invitedCount /
-                      data.progressBarDetails.maxCount) *
-                    100
-              }
+        <View style={styles.buttonContainer}>
+          <CircularProgress
+            availableItems={`${data.progressBarDetails.invitedCount}/${data.progressBarDetails.maxCount}`}
+            emptyColor={'#b6ddf7'}
+            fill={colors.blueL5}
+            fontSize={12}
+            size={40}
+            strokeWidth={4}
+            percentage={
+              data.progressBarDetails.invitedCount === 0
+                ? 4
+                : (data.progressBarDetails.invitedCount /
+                    data.progressBarDetails.maxCount) *
+                  100
+            }
+          />
+          <View
+            style={{
+              flex: 1,
+            }}
+          >
+            <BaseButton
+              icon={<ShareIcon />}
+              label={data.ctaText}
+              size={'sm'}
+              onPress={onPressInvite}
             />
           </View>
-          <StyledText variant="b2-m">
-            {data.progressBarDetails.invitedCount}/
-            {data.progressBarDetails.maxCount}
-          </StyledText>
         </View>
       </Show>
-      <View style={styles.buttonContainer}>
-        <BaseButton
-          icon={<ShareIcon />}
-          label={data.ctaText}
-          onPress={onPressInvite}
-        />
-        <Show
-          when={
-            data.progressBarDetails.invitedCount <
-            data.progressBarDetails.maxCount
-          }
-        >
-          <View style={styles.countContainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <FastImage
-                source={{ uri: URL_MALE }}
-                style={[
-                  styles.avatar,
-                  {
-                    position: 'relative',
-                    left: 7,
-                    borderColor:
-                      variant == 'blue' ? colors.paleBlue : colors.white,
-                  },
-                ]}
-              />
-              <FastImage
-                source={{ uri: URL_FEMALE }}
-                style={[
-                  styles.avatar,
-                  {
-                    borderColor:
-                      variant == 'blue' ? colors.paleBlue : colors.white,
-                  },
-                ]}
-              />
-            </View>
-            <StyledText variant="c1-m">
-              {data.premiumBoughtUserCount}+ schmoozers won rewards today
-            </StyledText>
-          </View>
-        </Show>
-      </View>
     </View>
   );
 };

@@ -10,6 +10,7 @@ const getPopularPlanIds = (list) => {
           isDisabled = true;
         }
         if (plan.isPopular) {
+          console.log(plan.id, 'plan id');
           basePlansMap.set(plan.id, {
             id: plan.id,
             label: getPurchaseButtonLabel(plan, item.type === 'CONSUMABLE')
