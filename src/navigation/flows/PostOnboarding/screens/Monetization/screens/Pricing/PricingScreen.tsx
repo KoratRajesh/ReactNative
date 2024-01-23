@@ -41,26 +41,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
-const metaMap = [
-  { title: 'Schmooze Premium', textButton: '' },
-  {
-    title: 'Supervibes',
-    textButton: '★ Premium users get 5 supervibes per week',
-  },
-  {
-    title: 'Free Compliments',
-    textButton: '★ Premium users get 5 compliments per week',
-  },
-  {
-    title: 'Compliments',
-    textButton: '★ Premium users get 5 compliments per week',
-  },
-  {
-    title: '2x memes',
-    textButton: '★ Premium users get 2x memes daily',
-  },
-];
-
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
@@ -115,6 +95,62 @@ const PricingScreen = ({ navigation, route }: Props) => {
       properties: properties ?? undefined,
     });
   };
+  const metaMap = useMemo(() => {
+    const list = [
+      { title: 'Schmooze Premium', textButton: '' },
+      {
+        title: 'Supervibes',
+        textButton: '★ Premium users get 5 supervibes per week',
+      },
+      {
+        title: 'Compliments',
+        textButton: '★ Premium users get 5 compliments per week',
+      },
+      {
+        title: '2x memes',
+        textButton: '★ Premium users get 2x memes daily',
+      },
+    ];
+    if (!data) return [];
+    if (
+      (referralData?.progressBarDetails.invitedCount ?? 0) >=
+      (referralData?.progressBarDetails.maxCount ?? 0)
+    ) {
+      return list;
+    }
+    const freePremiumData = data.freePremiumData;
+    let insertIndex = -1;
+    let insertData = {} as typeof list[0];
+
+    if (freePremiumData['COMPLIMENT']) {
+      console.log('insertingggg');
+      insertIndex = 2;
+      insertData = {
+        title: 'Free Compliments',
+        textButton: '★ Premium users get 5 compliments per week',
+      };
+    } else if (freePremiumData['SUPERLIKE']) {
+      insertIndex = 1;
+      insertData = {
+        title: 'Free Supervibes',
+        textButton: '★ Premium users get 5 supervibes per week',
+      };
+    } else if (freePremiumData['TWO_X_MEMES']) {
+      insertIndex = 3;
+      insertData = {
+        title: 'Free 2x memes',
+        textButton: '★ Premium users get 2x memes daily',
+      };
+    }
+    if (insertIndex != -1) {
+      list.splice(insertIndex, 0, insertData);
+    }
+    return list;
+  }, [
+    data,
+    referralData?.progressBarDetails.invitedCount,
+    referralData?.progressBarDetails.maxCount,
+  ]);
 
   const logPurchaseScreenEvents = (
     eventName: string,
@@ -245,15 +281,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
     referralData?.progressBarDetails.maxCount,
   ]);
 
-  const initialIndex = useMemo(
-    () =>
-      orderedList.length > 0
-        ? orderedList.findIndex(
-            (group) => group[0]?.groupType === route.params.groupType
-          )
-        : -1,
-    [orderedList, route.params.groupType]
-  );
+  const initialIndex = useMemo(() => {
+    return orderedList.length > 0
+      ? orderedList.findIndex(
+          (group) =>
+            group[0]?.groupType === route.params.groupType &&
+            group[0].availableOn != 'FREE_PREMIUM'
+        )
+      : -1;
+  }, [orderedList, route.params.groupType]);
 
   useEffect(() => {
     if (initialIndex >= 0) {
@@ -310,18 +346,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [pauseStatus]);
 
   const onPressPurchase = useCallback(() => {
-    setIsPlanChanged(true);
-    const { validityCount, validityType } = getMetricsFromLabel(
-      selectedPlans[index].label
-    );
     const { sku, id } = selectedPlans[index];
-
-    console.log(id, sku.availableOn === 'FREE_PREMIUM');
-
     if (sku.availableOn === 'FREE_PREMIUM') {
       inviteBottomSheetRef.current?.present();
       return;
     }
+    setIsPlanChanged(true);
+    const { validityCount, validityType } = getMetricsFromLabel(
+      selectedPlans[index].label
+    );
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: selectedPlans[index].sku.groupType,

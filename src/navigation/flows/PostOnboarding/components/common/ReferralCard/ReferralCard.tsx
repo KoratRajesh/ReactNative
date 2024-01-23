@@ -39,32 +39,34 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
           source={require('@images/common/referFriends.webp')}
           style={styles.logo}
         />
-        <View style={styles.titleTextContainer}>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-            }}
-          >
+        <View
+          style={{
+            flexDirection: 'row',
+            flex: 1,
+            gap: 4,
+          }}
+        >
+          <View style={styles.titleTextContainer}>
             <StyledText variant="h4">{data.title}</StyledText>
-            <Show
-              when={
-                data.progressBarDetails.invitedCount >=
-                data.progressBarDetails.maxCount
-              }
-            >
-              <FloatingButton
-                colorVariant="gradient"
-                hasShadow={false}
-                icon={<PlusIcon color={colors.white} />}
-                size="xs"
-                onPress={onPressInvite}
-              />
-            </Show>
+
+            <StyledText style={styles.title} variant="b2-m">
+              {data.body}
+            </StyledText>
           </View>
-          <StyledText style={styles.title} variant="b2-m">
-            {data.body}
-          </StyledText>
+          <Show
+            when={
+              data.progressBarDetails.invitedCount >=
+              data.progressBarDetails.maxCount
+            }
+          >
+            <FloatingButton
+              colorVariant="gradient"
+              hasShadow={false}
+              icon={<PlusIcon color={colors.white} />}
+              size="xs"
+              onPress={onPressInvite}
+            />
+          </Show>
         </View>
       </View>
 

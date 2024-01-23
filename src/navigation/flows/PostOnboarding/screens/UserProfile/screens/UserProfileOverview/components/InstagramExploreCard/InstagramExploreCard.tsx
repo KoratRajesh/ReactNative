@@ -13,8 +13,8 @@ const InstagramExploreCard = () => {
   const onPressFollow = () => {
     mutate({ clickedInstagramFollow: true });
     AnalyticsManager.logEvent({
-      eventType: EventEnum.ProfileInstagramWidget,
-      eventName: 'Follow Button',
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Follow on Instagram - Top Button',
     });
     Linking.openURL('https://www.instagram.com/schmooze.or.snooze');
   };
@@ -23,8 +23,8 @@ const InstagramExploreCard = () => {
     const onPressPost = () => {
       Linking.openURL(item.igLink);
       AnalyticsManager.logEvent({
-        eventType: EventEnum.ProfileInstagramWidget,
-        eventName: 'Open Post',
+        eventType: EventEnum.MyProfileScreen,
+        eventName: 'Instagram Post',
         properties: {
           postUrl: item.igLink,
         },

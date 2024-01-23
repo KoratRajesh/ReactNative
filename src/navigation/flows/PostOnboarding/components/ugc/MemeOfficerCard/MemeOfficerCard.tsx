@@ -86,9 +86,12 @@ const MemeOfficerCard = ({
   const onPressCard = () => {
     if (showButton) {
       navigateToMemeProfile();
+    } else if (user.type === 'UGC_NORMAL_CREATOR' && !config?.ugcTncAccepted) {
+      navigation.navigate('UGC', { screen: 'TnC' });
     } else if (
       user.type === 'UGC_FEATURED_CREATOR' &&
-      !config?.ugcTncAccepted
+      !config?.ugcTncAccepted &&
+      !!user.handleName
     ) {
       navigation.navigate('UGC', { screen: 'TnC' });
     }

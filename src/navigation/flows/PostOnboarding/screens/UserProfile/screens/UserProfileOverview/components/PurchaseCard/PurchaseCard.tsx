@@ -1,6 +1,7 @@
 import { ArrowIcon, Show, TextButton } from '@components';
 import { colors } from '@foundation';
 import { useFetchAvailableItems } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -59,14 +60,14 @@ const PurchaseCard = ({ navigateToSubscriptionDetails }) => {
       params: { groupType, isSwipeable: true },
     });
 
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.MyProfileScreen,
-    //   eventName: groupType.toLowerCase(),
-    //   properties: {
-    //     clicked_on: 'Chip',
-    //     groupType,
-    //   },
-    // });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: groupType.toLowerCase(),
+      properties: {
+        clicked_on: 'Chip',
+        groupType,
+      },
+    });
   };
   const renderProductChips = chipsData.map((chip) => (
     <Show key={chip.id} when={chip.isVisible}>

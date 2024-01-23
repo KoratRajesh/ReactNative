@@ -222,6 +222,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressRate = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'App Review Button',
+    });
     ratingReviewRef.current?.present();
   };
 
@@ -275,7 +279,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const spacingView = (
       <View
         style={{
-          height: 24,
+          height: 20,
         }}
       />
     );
