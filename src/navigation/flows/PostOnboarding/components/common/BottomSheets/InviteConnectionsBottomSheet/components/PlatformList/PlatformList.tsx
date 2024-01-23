@@ -80,7 +80,7 @@ const SharePlatformList = () => {
         {
           brandDomain: appsFlyerOptions.brandDomain,
           channel: '',
-          campaign: AppsFlyerCampaignEnum.ContactConnectionsInvite,
+          campaign: AppsFlyerCampaignEnum.BffInvite,
           customerID: data ? data.userId.toString() : '0000',
         },
 
