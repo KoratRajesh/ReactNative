@@ -1,6 +1,8 @@
 import {
   BaseButton,
   CircularProgress,
+  FloatingButton,
+  PlusIcon,
   ShareIcon,
   Show,
   StyledText,
@@ -33,11 +35,33 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
     <View style={[styles.wrapper, backgroundStyles]}>
       <View style={styles.topContainer}>
         <FastImage
+          resizeMode="contain"
           source={require('@images/common/referFriends.webp')}
           style={styles.logo}
         />
         <View style={styles.titleTextContainer}>
-          <StyledText variant="h4">{data.title}</StyledText>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+            }}
+          >
+            <StyledText variant="h4">{data.title}</StyledText>
+            <Show
+              when={
+                data.progressBarDetails.invitedCount >=
+                data.progressBarDetails.maxCount
+              }
+            >
+              <FloatingButton
+                colorVariant="gradient"
+                hasShadow={false}
+                icon={<PlusIcon color={colors.white} />}
+                size="xs"
+                onPress={onPressInvite}
+              />
+            </Show>
+          </View>
           <StyledText style={styles.title} variant="b2-m">
             {data.body}
           </StyledText>
@@ -53,8 +77,10 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
         <View style={styles.buttonContainer}>
           <CircularProgress
             availableItems={`${data.progressBarDetails.invitedCount}/${data.progressBarDetails.maxCount}`}
+            emptyColor={'#b6ddf7'}
+            fill={colors.blueL5}
             fontSize={12}
-            size={36}
+            size={40}
             strokeWidth={4}
             percentage={
               data.progressBarDetails.invitedCount === 0
@@ -64,12 +90,18 @@ const ReferralCard = ({ variant, onPressInvite }: Props) => {
                   100
             }
           />
-          <BaseButton
-            icon={<ShareIcon />}
-            label={data.ctaText}
-            size={'md'}
-            onPress={onPressInvite}
-          />
+          <View
+            style={{
+              flex: 1,
+            }}
+          >
+            <BaseButton
+              icon={<ShareIcon />}
+              label={data.ctaText}
+              size={'sm'}
+              onPress={onPressInvite}
+            />
+          </View>
         </View>
       </Show>
     </View>

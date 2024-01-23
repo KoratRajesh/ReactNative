@@ -44,7 +44,9 @@ const UserProfileScreen = () => {
       <UserProfileScreenStack.Screen
         component={UserPurchaseDetailsScreen}
         name="UserPurchaseDetails"
-        options={{ presentation: 'containedModal' }}
+        options={{
+          animation: 'slide_from_right',
+        }}
       />
       <UserProfileScreenStack.Screen
         component={UserPurchaseManageScreen}

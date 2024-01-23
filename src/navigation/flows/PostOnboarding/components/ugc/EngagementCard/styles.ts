@@ -2,7 +2,7 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  badge: { height: 60, width: 72 },
+  badge: { height: 62, width: 62 },
   engagementView: { flexDirection: 'row', gap: dimensions[3] },
   metricCard: {
     alignItems: 'center',
@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     flex: 1,
     gap: dimensions[1],
+    justifyContent: 'center',
     padding: dimensions[2],
   },
   metricCardView: {

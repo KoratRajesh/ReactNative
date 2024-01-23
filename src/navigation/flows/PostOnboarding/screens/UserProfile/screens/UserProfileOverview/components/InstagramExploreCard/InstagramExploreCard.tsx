@@ -63,12 +63,13 @@ const InstagramExploreCard = () => {
   return (
     <View
       style={{
-        padding: 16,
+        // padding: 16,
+        paddingBottom: 16,
         width: Dimensions.get('screen').width - 40,
         backgroundColor: colors.paleBlue,
         left: 20,
         borderRadius: 20,
-        gap: 12,
+        gap: 0,
         marginTop: 20,
       }}
     >
@@ -76,7 +77,7 @@ const InstagramExploreCard = () => {
         style={{
           flexDirection: 'row',
           flex: 1,
-          padding: 4,
+          padding: 16,
           alignItems: 'center',
           gap: 12,
         }}
@@ -110,6 +111,10 @@ const InstagramExploreCard = () => {
         data={data?.schmoozeInstaDetails.media}
         renderItem={renderCarouselItem}
         showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingLeft: 16,
+          paddingRight: 8,
+        }}
       />
     </View>
   );
@@ -130,7 +135,7 @@ const styles = StyleSheet.create({
   imageWrapper: {
     borderRadius: 8,
     height: 120,
-    marginRight: 12,
+    marginRight: 8,
     overflow: 'hidden',
     width: 120,
   },

@@ -85,7 +85,11 @@ const PricingItem = ({
         contentContainerStyle={styles.pricingWrapper}
         showsVerticalScrollIndicator={false}
       >
-        <StyledText variant="h4">{selectionText[groupType]}</StyledText>
+        <StyledText variant="h4">
+          {baseplans.filter((item) => item.price === 0).length > 0
+            ? 'Win premium perks'
+            : selectionText[groupType]}
+        </StyledText>
         {renderedPlans}
         {baseplans.filter((item) => item.price === 0).length > 0 ? (
           <View style={styles.inviteWrapper}>
@@ -93,7 +97,7 @@ const PricingItem = ({
               resizeMode="contain"
               source={require('@images/common/referFriends.webp')}
               style={{
-                height: 60,
+                height: 80,
                 width: 80,
               }}
             />

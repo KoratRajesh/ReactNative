@@ -49,15 +49,21 @@ const MemeOfficerCard = ({
     backgroundColor: parent === 'meme swipe' ? colors.white : colors.paleBlue,
   };
   const onPressUpload = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Upload A Meme',
-    });
-    const images = await getMemeFromGallery({
-      maxFiles: 4,
-      canUploadVideo: user.permissions.uploads.video,
-    });
-    if (images) navigateToAddMemes(images.slice(0, 4));
+    if (!config?.ugcTncAccepted) {
+      navigation.navigate('UGC', {
+        screen: 'TnC',
+      });
+    } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: 'Upload A Meme',
+      });
+      const images = await getMemeFromGallery({
+        maxFiles: 4,
+        canUploadVideo: user.permissions.uploads.video,
+      });
+      if (images) navigateToAddMemes(images.slice(0, 4));
+    }
   };
 
   const isEligible = () => {
@@ -114,7 +120,7 @@ const MemeOfficerCard = ({
               style={{
                 flexDirection: 'row',
                 flex: 1,
-                gap: 8,
+                gap: 16,
                 alignContent: 'center',
                 alignItems: 'center',
               }}
@@ -125,14 +131,15 @@ const MemeOfficerCard = ({
                   uri: user.badgeUrl,
                 }}
                 style={{
-                  height: 60,
-                  width: 72,
+                  height: 62,
+                  width: 62,
                 }}
               />
               <View
                 style={{
                   flexDirection: 'row',
                   flex: 1,
+                  gap: 8,
                 }}
               >
                 <View
@@ -169,15 +176,16 @@ const MemeOfficerCard = ({
                       : `Upload the funniest memes and show off your sense of humor!`}
                   </StyledText>
                 </View>
-
-                <FloatingButton
-                  colorScheme="blue"
-                  colorVariant="gradient"
-                  hasShadow={false}
-                  icon={<PlusIcon color={colors.white} />}
-                  size="xs"
-                  onPress={onPressUpload}
-                />
+                <Show when={user.type === 'UGC_NORMAL_CREATOR'}>
+                  <FloatingButton
+                    colorScheme="blue"
+                    colorVariant="gradient"
+                    hasShadow={false}
+                    icon={<PlusIcon color={colors.white} />}
+                    size="xs"
+                    onPress={onPressUpload}
+                  />
+                </Show>
               </View>
             </View>
           }
@@ -190,35 +198,51 @@ const MemeOfficerCard = ({
             type={user.type}
           />
         </Show>
-        <Show when={!!user.handleName}>
-          <CreatorInfo
-            handleName={user.handleName}
-            type={user.type}
-            usersReached={user.engagementMetrics.usersReached}
-          />
-        </Show>
+        <View
+          style={{
+            gap: 4,
+          }}
+        >
+          <Show when={!!user.handleName}>
+            <CreatorInfo
+              handleName={user.handleName}
+              type={user.type}
+              usersReached={user.engagementMetrics.usersReached}
+            />
+          </Show>
+          <Show
+            when={
+              user.state != 'NO_UGC_MEME_UPLOADED' &&
+              user.engagementMetrics.usersReached !== '0'
+            }
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                flex: 1,
+                alignItems: 'center',
+                alignContent: 'center',
+              }}
+            >
+              <UptrendIcon color={colors.steelBlue} size={16} />
+              <StyledText variant="b2-m">
+                {user.engagementMetrics.usersReached} users reached
+              </StyledText>
+            </View>
+          </Show>
+        </View>
       </View>
-      <Show when={user.type === 'UGC_FEATURED_CREATOR'}>
+      <Show
+        when={
+          user.type === 'UGC_FEATURED_CREATOR' &&
+          user.state === 'NO_UGC_MEME_UPLOADED'
+        }
+      >
         <FeaturedCreatorFlow
           hasHandle={!user.handleName}
           navigateToCreateHandle={onCreateHandle}
           onPressUpload={onPressUpload}
         />
-      </Show>
-      <Show when={user.state != 'NO_UGC_MEME_UPLOADED'}>
-        <View
-          style={{
-            flexDirection: 'row',
-            flex: 1,
-            alignItems: 'center',
-            alignContent: 'center',
-          }}
-        >
-          <UptrendIcon color={colors.steelBlue} size={16} />
-          <StyledText variant="b2-m">
-            {user.engagementMetrics.usersReached} users reached
-          </StyledText>
-        </View>
       </Show>
     </Pressable>
   );
@@ -253,11 +277,11 @@ const CreateHandleButton = ({
 
 const UploadMemesButton = ({ onPressUpload }: UploadMemesButtonProps) => {
   return (
-    <View style={{ alignItems: 'flex-end' }}>
+    <View style={{}}>
       <BaseButton
         icon={<UploadIcon size={dimensions[4]} />}
         label="Upload a meme"
-        size="sm"
+        size="lg"
         onPress={onPressUpload}
       />
     </View>

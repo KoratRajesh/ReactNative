@@ -16,6 +16,7 @@ const FeaturedTitle = ({
       style={{
         flexDirection: 'row',
         justifyContent: !showButton ? 'flex-start' : 'space-between',
+        alignItems: 'center',
       }}
     >
       <Show

@@ -48,7 +48,7 @@ const metaMap = [
     textButton: '★ Premium users get 5 supervibes per week',
   },
   {
-    title: 'Compliments',
+    title: 'Free Compliments',
     textButton: '★ Premium users get 5 compliments per week',
   },
   {
@@ -226,13 +226,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     const freePremiumData = data.freePremiumData;
     let insertData = {} as typeof data.data['COMPLIMENT'];
     if (freePremiumData['COMPLIMENT']) {
-      insertIndex = 3;
+      insertIndex = 2;
       insertData = freePremiumData['COMPLIMENT'];
     } else if (freePremiumData['SUPERLIKE']) {
-      insertIndex = 2;
+      insertIndex = 1;
       insertData = freePremiumData['SUPERLIKE'];
     } else if (freePremiumData['TWO_X_MEMES']) {
-      insertIndex = 4;
+      insertIndex = 3;
       insertData = freePremiumData['TWO_X_MEMES'];
     }
     if (insertIndex !== -1) {

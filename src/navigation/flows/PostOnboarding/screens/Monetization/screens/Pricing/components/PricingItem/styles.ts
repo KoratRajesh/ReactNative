@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.chillGrey1,
     borderRadius: 12,
     gap: 12,
-    padding: 12,
+    padding: 16,
     width: '100%',
   },
   pricingWrapper: {

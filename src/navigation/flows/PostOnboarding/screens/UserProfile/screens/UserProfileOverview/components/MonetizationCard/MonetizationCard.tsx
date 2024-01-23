@@ -32,7 +32,7 @@ const MonetizationCard = ({ icon, metaText, title, onPress }: Props) => {
         source={icon}
         style={{ height: dimensions[13], aspectRatio: 1 }}
       />
-      <View style={{ gap: 8, flex: 1 }}>
+      <View style={{ flex: 1, gap: 4 }}>
         <StyledText
           variant="h4"
           style={{
@@ -41,7 +41,7 @@ const MonetizationCard = ({ icon, metaText, title, onPress }: Props) => {
         >
           {capitalizeFirstLetter(title) + 's'}
         </StyledText>
-        <StyledText style={styles.metaText} variant="c1-m">
+        <StyledText style={styles.metaText} variant="b2-m">
           {metaText}
         </StyledText>
       </View>

@@ -249,8 +249,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(ugcCard);
       list.push(referralCard);
     } else {
-      list.push(referralCard);
       list.push(ugcCard);
+      list.push(referralCard);
     }
     if (data?.userAppConfig.clickedInstagramFollow) {
       list.push(<InstagramExploreCard />);
@@ -274,11 +274,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <Header scrollOffset={scrollOffset} />
 
           <ScrollView
+            bounces={false}
             showsVerticalScrollIndicator={false}
             style={styles.listWrapper}
           >
             <Show when={purchasedAnyItems}>
-              <PurchaseCard />
+              <PurchaseCard
+                navigateToSubscriptionDetails={onPressPremiumCard}
+              />
             </Show>
             <Show when={isWhitelistedUser ?? true ? !purchasedAnyItems : false}>
               <ScrollView

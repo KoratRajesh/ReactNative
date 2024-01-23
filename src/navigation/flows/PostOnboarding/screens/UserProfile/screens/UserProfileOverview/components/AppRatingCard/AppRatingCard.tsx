@@ -3,8 +3,19 @@ import { colors } from '@foundation';
 import { Platform } from 'react-native';
 import { Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import InAppReview from 'react-native-in-app-review';
 
 const AppRatingCard = () => {
+  const onPressRate = () => {
+    InAppReview.RequestInAppReview()
+      .then()
+      .catch((error) => {
+        //we continue our app flow.
+        // we have some error could happen while lanuching InAppReview,
+        // Check table for errors and code number that can return in catch.
+        console.log(error);
+      });
+  };
   return (
     <View
       style={{
@@ -16,20 +27,22 @@ const AppRatingCard = () => {
         marginTop: 12,
         marginBottom: 20,
         padding: 16,
+        gap: 8,
         justifyContent: 'center',
       }}
     >
       <View
         style={{
-          flex: 1,
-
           justifyContent: 'center',
+          flex: 1,
+          gap: 4,
         }}
       >
         <StyledText
           variant="h4"
           style={{
             color: colors.vampireBlack,
+            flexWrap: 'wrap',
           }}
         >
           Having fun Schmoozing?
@@ -38,6 +51,7 @@ const AppRatingCard = () => {
           variant="b2-m"
           style={{
             color: colors.onyxBlue,
+            flexWrap: 'wrap',
           }}
         >
           {`Show some love on ${
@@ -54,11 +68,11 @@ const AppRatingCard = () => {
           source={require('@images/delete-screen/rating-illustration.webp')}
           style={{
             // width: '100%',
-            width: 66,
+            width: 70,
             height: 52,
           }}
         />
-        <BaseButton label="Rate us 5 ⭐️" size="sm" />
+        <BaseButton label="Rate us 5 ⭐️" size="sm" onPress={onPressRate} />
       </View>
     </View>
   );
