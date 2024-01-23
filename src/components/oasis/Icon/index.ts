@@ -57,6 +57,7 @@ export { default as UnMuteIcon } from './UnMuteIcon';
 export { default as UnpinIcon } from './Unpin';
 export { default as UploadIcon } from './Upload';
 export { default as UptrendIcon } from './Uptrend';
+export { default as UserIcon } from './UserIcon';
 
 export { default as RefreshIcon } from './Refresh';
 

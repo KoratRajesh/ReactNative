@@ -15,6 +15,11 @@ export const commonItemStyles = (columns: number, index: number): ViewStyle => {
 };
 
 const styles = StyleSheet.create({
+  footerWrapper: {
+    bottom: 4,
+    position: 'absolute',
+    width: '100%',
+  },
   gradient: {
     bottom: 0,
     height: '25%',

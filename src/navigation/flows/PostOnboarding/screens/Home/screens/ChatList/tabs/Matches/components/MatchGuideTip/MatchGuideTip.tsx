@@ -57,7 +57,10 @@ const MatchGuideTip = ({
         <ProfileEditTip navigateToProfileEdit={navigateToProfileEdit} />
       ),
       schmoozedPeopleAlready: (
-        <SchmoozedPeopleAlready count={schmoozeReactsCount} />
+        <SchmoozedPeopleAlready
+          count={schmoozeReactsCount}
+          navigateToMatchGuide={navigateToMatchGuide}
+        />
       ),
     };
 
@@ -69,7 +72,12 @@ const MatchGuideTip = ({
       case 0:
         return <MatchGuide navigateToMatchGuide={navigateToMatchGuide} />;
       case 1:
-        return <SchmoozedPeopleAlready count={1} />;
+        return (
+          <SchmoozedPeopleAlready
+            count={1}
+            navigateToMatchGuide={navigateToMatchGuide}
+          />
+        );
       default: {
         const keys = Object.keys(randomViewsToRender);
         const keysToInclude =
@@ -193,7 +201,13 @@ const SchmoozedYouNudge = ({
   );
 };
 
-const SchmoozedPeopleAlready = ({ count }: { count: number }) => {
+const SchmoozedPeopleAlready = ({
+  count,
+  navigateToMatchGuide,
+}: {
+  count: number;
+  navigateToMatchGuide: () => void;
+}) => {
   const randomText: string = useMemo(() => {
     const swipeMemes =
       'Swipe memes regularly & schmooze more people to get a match faster!';
@@ -202,7 +216,10 @@ const SchmoozedPeopleAlready = ({ count }: { count: number }) => {
     return Math.random() > 0.5 ? swipeMemes : schmoozedPeople;
   }, []);
   return (
-    <View style={{ padding: 12, overflow: 'hidden' }}>
+    <Pressable
+      style={{ padding: 12, overflow: 'hidden' }}
+      onPress={navigateToMatchGuide}
+    >
       <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
         {count > 1
           ? randomText
@@ -213,6 +230,6 @@ const SchmoozedPeopleAlready = ({ count }: { count: number }) => {
         source={require('@images/schmoozed-you-matches-screen/bulb-with-sparkles.webp')}
         style={styles.bulb}
       />
-    </View>
+    </Pressable>
   );
 };

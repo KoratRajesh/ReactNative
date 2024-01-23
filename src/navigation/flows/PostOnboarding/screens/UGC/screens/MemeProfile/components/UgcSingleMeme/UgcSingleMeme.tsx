@@ -5,6 +5,7 @@ import styles, { commonItemStyles } from './styles';
 import { useMemo, useState } from 'react';
 import { UgcMeme } from '@types';
 import { Show } from '@components';
+import MemeFooter from '../MemeFooter';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -35,8 +36,6 @@ const Meme = ({ item, index }: { item: UgcMeme; index: number }) => {
       <FastImage
         source={{ uri: item.thumbnailUrl ?? '' }}
         style={styles.memeMedia}
-        //   onLoadEnd={() => setIsMediaLoading(false)}
-        //   onLoadStart={() => setIsMediaLoading(true)}
       />
       <LinearGradient
         colors={gradientColors}
@@ -56,6 +55,9 @@ const Meme = ({ item, index }: { item: UgcMeme; index: number }) => {
           ]}
         />
       </Show>
+      <View style={styles.footerWrapper}>
+        <MemeFooter />
+      </View>
     </View>
   );
 };
