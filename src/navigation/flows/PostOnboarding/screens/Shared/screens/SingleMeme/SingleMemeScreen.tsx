@@ -144,7 +144,9 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
   });
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const deleteMeme = async () => {
-    await mutateAsync({ id: route.params.meme.ugcMemeId as number });
+    await mutateAsync({
+      ugc_meme_ids: [route.params.meme.ugcMemeId] as number[],
+    });
   };
   useEffect(() => {
     AnalyticsManager.registerScreen(`Expand meme-${route.params.meme.screen}`);

@@ -17,14 +17,14 @@ export const setInitialMemeData = (
   image: LocalImageData,
   index: number
 ): TagMemeItemData => {
-  const publishSourcesPrefill = queryClient.getQueryData<UgcProfileQueryData>(
+  const publishSectionsPrefill = queryClient.getQueryData<UgcProfileQueryData>(
     QueryKeyGenerator.UgcProfile()
   );
 
-  const computePublicSources = (): Set<number> => {
+  const computePublishSections = (): Set<number> => {
     const mapCopy = new Set<number>();
-    if (publishSourcesPrefill) {
-      publishSourcesPrefill.ugcUser.defaultPublishSections.forEach((item) => {
+    if (publishSectionsPrefill) {
+      publishSectionsPrefill.ugcUser.defaultPublishSections.forEach((item) => {
         mapCopy.add(item);
       });
     }
@@ -39,6 +39,6 @@ export const setInitialMemeData = (
     languages: new Map(),
     miscTags: new Map(),
     identifier: index,
-    publishSources: computePublicSources(),
+    publishSections: computePublishSections(),
   };
 };

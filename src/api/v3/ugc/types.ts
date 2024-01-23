@@ -16,17 +16,17 @@ export interface UgcTagsRaw {
   misc_tags: CommonTagsRaw;
   languages: CommonTagsRaw;
   sports: CommonTagsRaw;
-  publish_sources: PublishSourceRaw;
+  publish_sections: PublishSectionRaw;
 }
 
-export interface PublishSourceRaw {
+export interface PublishSectionRaw {
   header: string;
   header_icon_url?: string;
-  seeds: PublishSourceSeedRaw[];
+  seeds: PublishSectionSeedRaw[];
   section_type: string;
 }
 
-export type PublishSourceSeedRaw = {
+export type PublishSectionSeedRaw = {
   id: number;
   name: string;
   icon_url?: string;
@@ -73,6 +73,17 @@ export interface CommonSeedRaw {
   type: number;
   type_meta: string;
   is_selected?: boolean;
+}
+
+// --------------- UGC Memes ---------------
+export type DeleteMemePayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  ugc_meme_ids: number[];
+};
+
+export interface DeleteMemeResponse {
+  success: boolean;
 }
 
 // --------------- UGC Profile ---------------
@@ -129,10 +140,11 @@ export type CategorySeed = CamelCasedPropertiesDeep<CategorySeedRaw>;
 export type Group = CamelCasedPropertiesDeep<GroupRaw>;
 export type CommonTags = CamelCasedPropertiesDeep<CommonTagsRaw>;
 export type CommonSeed = CamelCasedPropertiesDeep<CommonSeedRaw>;
-export type PublishSourceSeed = CamelCasedPropertiesDeep<PublishSourceSeedRaw>;
+export type PublishSectionSeed =
+  CamelCasedPropertiesDeep<PublishSectionSeedRaw>;
 
 // --------------- UGC Profile ---------------
 export type UGCProfile = CamelCasedPropertiesDeep<UGCProfileRaw>;
-export type PublishSource = CamelCasedPropertiesDeep<PublishSourceRaw>;
+export type PublishSection = CamelCasedPropertiesDeep<PublishSectionRaw>;
 export type UpdateUgcProfilePayload =
   CamelCasedPropertiesDeep<UpdateUgcProfilePayloadRaw>;

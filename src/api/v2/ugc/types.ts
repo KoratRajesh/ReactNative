@@ -84,12 +84,3 @@ export interface FetchMemeResponse {
   success: boolean;
   data: UgcMemeRaw[];
 }
-
-export type DeleteMemePayload = {
-  abortSignal?: AbortSignal;
-  authToken: string;
-  id: number;
-};
-export interface DeleteMemeResponse {
-  success: boolean;
-}

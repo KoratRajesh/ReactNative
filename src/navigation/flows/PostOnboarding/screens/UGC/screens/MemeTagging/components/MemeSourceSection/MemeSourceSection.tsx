@@ -10,7 +10,7 @@ import {
   useFetchAllUgcTags,
   useMemeTaggingData,
 } from '@hooks';
-import { PublishSourceSeed } from '@api/v3/ugc/types';
+import { PublishSectionSeed } from '@api/v3/ugc/types';
 import { QueryKeyGenerator } from '@utils';
 import { queryClient } from '@providers';
 import { useNavigation } from '@react-navigation/native';
@@ -18,8 +18,8 @@ import { MemeTaggingNavigationProp } from '../../types';
 
 const MemeSourceSection = () => {
   const navigation = useNavigation<MemeTaggingNavigationProp>();
-  const { data: publishSources } = useFetchAllUgcTags({
-    select: (data) => data.publishSources,
+  const { data: publishSections } = useFetchAllUgcTags({
+    select: (data) => data.publishSections,
   });
   const { data: currentMeme } = useMemeTaggingData({
     select: (data) => data.currentMeme,
@@ -29,7 +29,7 @@ const MemeSourceSection = () => {
     (tag: number) => {
       if (!currentMeme) return;
 
-      const mapCopy = new Set(currentMeme['publishSources']);
+      const mapCopy = new Set(currentMeme['publishSections']);
 
       if (mapCopy.has(tag)) {
         mapCopy.delete(tag);
@@ -39,7 +39,7 @@ const MemeSourceSection = () => {
 
       const updatedCurrentMeme: TagMemeItemData = {
         ...currentMeme,
-        publishSources: mapCopy,
+        publishSections: mapCopy,
       };
 
       queryClient.setQueryData<MemeTaggingData>(
@@ -63,13 +63,13 @@ const MemeSourceSection = () => {
   };
 
   const seeds = useMemo(() => {
-    if (!publishSources) return [];
-    return publishSources.seeds;
-  }, [publishSources]);
+    if (!publishSections) return [];
+    return publishSections.seeds;
+  }, [publishSections]);
 
   const selectedPreferences = useMemo(() => {
-    if (!currentMeme) return new Map<number, PublishSourceSeed>();
-    return currentMeme.publishSources;
+    if (!currentMeme) return new Map<number, PublishSectionSeed>();
+    return currentMeme.publishSections;
   }, [currentMeme]);
 
   const renderTags = seeds.map((tag) => {
@@ -90,11 +90,11 @@ const MemeSourceSection = () => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
-        <StyledText variant="h4">{publishSources?.header}</StyledText>
-        <Show when={!!publishSources?.headerIconUrl}>
+        <StyledText variant="h4">{publishSections?.header}</StyledText>
+        <Show when={!!publishSections?.headerIconUrl}>
           <Pressable onPress={navigateToFtue}>
             <FastImage
-              source={{ uri: publishSources?.headerIconUrl ?? '' }}
+              source={{ uri: publishSections?.headerIconUrl ?? '' }}
               style={styles.questionCircle}
             />
           </Pressable>

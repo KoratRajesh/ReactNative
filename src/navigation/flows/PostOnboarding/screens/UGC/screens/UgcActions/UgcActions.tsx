@@ -77,7 +77,10 @@ const UgcActions = ({ navigation, route }: Props) => {
     <ScreenFrame>
       <View style={styles.wrapper}>
         <View style={wrapperStyles}>
-          <Header navigateToPrevScreen={navigateToPrevScreen} />
+          <Header
+            navigateToPrevScreen={navigateToPrevScreen}
+            selectedMemes={selectedMemes}
+          />
         </View>
         <UgcGrid
           data={ugcMemes}

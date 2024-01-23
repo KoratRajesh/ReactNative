@@ -1,4 +1,4 @@
-// uploadMemes
+// deleteMemes
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { deleteUgcMemes } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
@@ -22,7 +22,7 @@ type Options = Omit<
 >;
 
 const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
-  const updateMemesData = (memeId: number) => {
+  const updateMemesData = (memeIds: number[]) => {
     const oldData = queryClient.getQueryData<InfiniteQueryData>(
       QueryKeyGenerator.MyUgcMemesData()
     ) as InfiniteQueryData;
@@ -32,9 +32,10 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
       pages: oldData.pages.map((page) => {
         return {
           ...page,
-          totalCount: page.memes.filter((meme) => meme.ugcMemeId !== memeId)
-            .length,
-          memes: page.memes.filter((meme) => meme.ugcMemeId !== memeId),
+          totalCount: page.memes.filter(
+            (meme) => !memeIds.includes(meme.ugcMemeId)
+          ).length,
+          memes: page.memes.filter((meme) => !memeIds.includes(meme.ugcMemeId)),
         };
       }),
     }));
@@ -46,11 +47,10 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ id, abortSignal }) => {
+    mutationFn: async ({ ugc_meme_ids }) => {
       return await deleteUgcMemes({
         authToken,
-        abortSignal,
-        id,
+        ugc_meme_ids,
       });
     },
     onError(error, variables, context) {
@@ -59,10 +59,10 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    onSuccess: (data, { id }, context) => {
-      updateMemesData(id);
+    onSuccess: (data, { ugc_meme_ids }, context) => {
+      updateMemesData(ugc_meme_ids);
       if (onSuccess) {
-        onSuccess(data, { id }, context);
+        onSuccess(data, { ugc_meme_ids }, context);
       }
     },
     retry: 2,

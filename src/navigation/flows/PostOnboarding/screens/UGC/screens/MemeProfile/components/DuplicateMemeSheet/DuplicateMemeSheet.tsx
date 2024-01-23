@@ -38,7 +38,7 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
         memeId: meme.ugcMemeId,
       },
     });
-    await mutateAsync({ id: meme.ugcMemeId });
+    await mutateAsync({ ugc_meme_ids: [meme.ugcMemeId] });
   };
   return (
     <View style={styles.wrapper}>

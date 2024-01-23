@@ -24,7 +24,7 @@ type MemeData = {
   categories: Map<number, LocalCategory>;
   languages: Map<number, CommonSeed>;
   miscTags: Map<number, CommonSeed>;
-  publishSources: Set<number>;
+  publishSections: Set<number>;
   identifier: number;
 };
 

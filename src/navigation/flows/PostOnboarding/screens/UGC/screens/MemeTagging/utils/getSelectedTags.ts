@@ -14,8 +14,8 @@ const getSelectedTags = async (
         const movies: { external_id: number }[] = [];
         const artists: { external_id: number }[] = [];
         const tvShows: { external_id: number }[] = [];
-        const publishSources: number[] = [];
-        meme.publishSources.forEach((source) => publishSources.push(source.id));
+        const publishSections: number[] = [];
+        meme.publishSections.forEach((source) => publishSections.push(source));
 
         meme.miscTags.forEach((tag) =>
           tags.push({ id: tag.id, name: tag.name, type: tag.type })
@@ -65,7 +65,7 @@ const getSelectedTags = async (
             movies,
             tv_shows: tvShows,
           },
-          publish_sections: publishSources,
+          publish_sections: publishSections,
           tags,
           type: mediaType,
           url: cloudinaryUrl,

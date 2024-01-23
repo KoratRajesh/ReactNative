@@ -3,8 +3,6 @@ import { fetcher, getHeaders } from '../../utils';
 import { transformTagsData } from './utils';
 
 import type {
-  DeleteMemePayload,
-  DeleteMemeResponse,
   FetchMemeResponse,
   FetchMyMemesPayload,
   FetchTagsPayload,
@@ -19,22 +17,6 @@ import type {
 import transformUgcMemes from './utils/transformUgcMemes';
 
 const PATH_PREFIX = '/v2/ugc';
-
-export const deleteUgcMemes = async ({
-  authToken,
-  id,
-  abortSignal,
-}: DeleteMemePayload) => {
-  const data = await fetcher<DeleteMemeResponse>(
-    `${PATH_PREFIX}/memes/me/${id}`,
-    {
-      method: 'DELETE',
-      headers: getHeaders({ authToken }),
-      signal: abortSignal,
-    }
-  );
-  return data;
-};
 
 export const fetchMyMemes = async ({
   authToken,

@@ -3,8 +3,8 @@ import {
   CategoryRaw,
   CommonTags,
   CommonTagsRaw,
-  PublishSource,
-  PublishSourceRaw,
+  PublishSection,
+  PublishSectionRaw,
   UgcTags,
   UgcTagsRaw,
 } from '../types';
@@ -64,14 +64,14 @@ const transformCategoryTags = (category: CategoryRaw): Category => {
   };
 };
 
-const transformPublishSources = (
-  publishSources: PublishSourceRaw
-): PublishSource => {
+const transformPublishSections = (
+  publishSections: PublishSectionRaw
+): PublishSection => {
   return {
-    header: publishSources.header ?? '',
-    sectionType: publishSources.section_type ?? '',
-    headerIconUrl: publishSources.header_icon_url ?? '',
-    seeds: publishSources.seeds.map((seed) => ({
+    header: publishSections.header ?? '',
+    sectionType: publishSections.section_type ?? '',
+    headerIconUrl: publishSections.header_icon_url ?? '',
+    seeds: publishSections.seeds.map((seed) => ({
       id: seed.id,
       name: seed.name ?? '',
       iconUrl: seed.icon_url ?? '',
@@ -86,13 +86,14 @@ const transformPublishSources = (
  * @return {UgcTags} The transformed UGC tags data.
  */
 const transformUgcTags = (rawTags: UgcTagsRaw) => {
-  const { categories, languages, misc_tags, sports, publish_sources } = rawTags;
+  const { categories, languages, misc_tags, sports, publish_sections } =
+    rawTags;
   const transformedData: UgcTags = {
     categories: transformCategoryTags(categories),
     languages: transformCommonTags(languages),
     miscTags: transformCommonTags(misc_tags),
     sports: transformCommonTags(sports),
-    publishSources: transformPublishSources(publish_sources),
+    publishSections: transformPublishSections(publish_sections),
   };
   return transformedData;
 };

@@ -9,8 +9,15 @@ import { colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
+import Constants from 'expo-constants';
 
-const Header = ({ navigateToPrevScreen }: Props) => {
+const MAX_SELECTABLE_UGC_MEMES =
+  Constants.expoConfig?.extra?.maxSelectableUgcMemes;
+
+const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
+  const isDeleteDisabled =
+    selectedMemes.size === 0 || selectedMemes.size > MAX_SELECTABLE_UGC_MEMES;
+  const deleteIconColor = isDeleteDisabled ? colors.dividerColor : colors.red;
   return (
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
@@ -22,7 +29,8 @@ const Header = ({ navigateToPrevScreen }: Props) => {
       </View>
       <View style={styles.iconWrapper}>
         <TopNavIconButton
-          icon={<DeleteIcon color={colors.red} size={dimensions[5]} />}
+          icon={<DeleteIcon color={deleteIconColor} size={dimensions[5]} />}
+          isDisabled={isDeleteDisabled}
           onPress={() => console.log('open modal')}
         />
         <TopNavIconButton
