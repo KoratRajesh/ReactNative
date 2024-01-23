@@ -1,5 +1,5 @@
 import { ScrollView, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -8,25 +8,22 @@ import {
   BottomSheetProvider,
   TopNavIconButton,
   ScreenFrame,
-  StyledText,
   OutlinedText,
   BottomSheetRef,
   Show,
 } from '@components';
 import { Form, IncognitoTile, PermissionsCard } from './components';
 
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
-import { LinearGradient } from 'expo-linear-gradient';
+
 import { InviteConnectionsBottomSheet, ReferralCard } from '../../components';
 import { useRef } from 'react';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useFetchInitData } from '@hooks';
-
-const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
 const SettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -103,34 +100,10 @@ const SettingsScreen = ({ navigation }: Props) => {
               <View style={{ paddingHorizontal: 20 }}>
                 <PermissionsCard />
               </View>
-              <View style={{ paddingHorizontal: 20 }}>
+              <View style={{ paddingHorizontal: 20, marginBottom: 36 }}>
                 <ReferralCard variant="white" onPressInvite={presentRefSheet} />
               </View>
             </View>
-            <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
-              <FastImage
-                source={require('@images/common/doodle-white.webp')}
-                style={styles.footerDoodle}
-              />
-              <FastImage
-                source={require('@images/phone-number-screen/doge.webp')}
-                style={styles.doge}
-              />
-              <View>
-                <StyledText style={styles.title} variant="h-ultra">
-                  swipe memes,
-                </StyledText>
-                <StyledText style={styles.title} variant="h-ultra">
-                  not people
-                </StyledText>
-                <StyledText
-                  style={{ color: colors.silverStoneGray, marginTop: 24 }}
-                  variant="b1-m"
-                >
-                  Made with sense of humor 🇮🇳
-                </StyledText>
-              </View>
-            </LinearGradient>
           </ScrollView>
         </View>
       </ScreenFrame>

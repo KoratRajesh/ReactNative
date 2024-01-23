@@ -114,7 +114,6 @@ const MemeOfficerCard = ({
           />
         </Show>
         <Show
-          when={user.state != 'NO_UGC_MEME_UPLOADED'}
           fallback={
             <View
               style={{
@@ -188,6 +187,11 @@ const MemeOfficerCard = ({
                 </Show>
               </View>
             </View>
+          }
+          when={
+            (user.state != 'NO_UGC_MEME_UPLOADED' &&
+              user.type === 'UGC_NORMAL_CREATOR') ||
+            (user.type === 'UGC_FEATURED_CREATOR' && !!user.handleName)
           }
         >
           <EngagementCard

@@ -3,19 +3,8 @@ import { colors } from '@foundation';
 import { Platform } from 'react-native';
 import { Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import InAppReview from 'react-native-in-app-review';
 
-const AppRatingCard = () => {
-  const onPressRate = () => {
-    InAppReview.RequestInAppReview()
-      .then()
-      .catch((error) => {
-        //we continue our app flow.
-        // we have some error could happen while lanuching InAppReview,
-        // Check table for errors and code number that can return in catch.
-        console.log(error);
-      });
-  };
+const AppRatingCard = ({ onPressRate }) => {
   return (
     <View
       style={{

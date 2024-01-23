@@ -47,6 +47,10 @@ import React, {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
+import {
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -59,6 +63,11 @@ const CARDS_MAP = {
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
+  const ratingReviewRef = useRef<BottomSheetRef>(null);
+
+  const textReviewRef = useRef<BottomSheetRef>(null);
+
+  const [reason, setReason] = useState('');
   const { data } = useFetchInitData({});
   const { data: referralData } = useFetchReferralCard();
   const { data: isWhitelistedUser } = useUserDetailsQuery({
@@ -191,6 +200,31 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       }
     }
   };
+
+  const onDismissRatingReview = () => {
+    ratingReviewRef.current?.dismiss();
+  };
+
+  const onSelectOtherReasonRatingModal = (reason: string) => {
+    setReason(reason);
+    textReviewRef.current?.present();
+  };
+  const onPressBack = (shouldDismiss: boolean) => {
+    if (shouldDismiss) {
+      ratingReviewRef.current?.dismiss();
+    }
+    setTimeout(
+      () => {
+        textReviewRef.current?.dismiss();
+      },
+      shouldDismiss ? 500 : 0
+    );
+  };
+
+  const onPressRate = () => {
+    ratingReviewRef.current?.present();
+  };
+
   useEffect(() => {
     if (route.params && route.params.initialCard) {
       paymentCardsRef.current?.scrollTo({
@@ -204,7 +238,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const list = [] as React.JSX.Element[];
 
     const referralCard = (
-      <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
+      <View style={{ paddingHorizontal: 20 }}>
         <ReferralCard
           variant="blue"
           onPressInvite={() => {
@@ -222,7 +256,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       <View
         style={{
           paddingHorizontal: dimensions[5],
-          paddingTop: dimensions[3],
         }}
       >
         <MemeOfficerCard
@@ -239,23 +272,41 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         />
       </View>
     );
+    const spacingView = (
+      <View
+        style={{
+          height: 24,
+        }}
+      />
+    );
     if (!data?.userAppConfig.clickedInstagramFollow) {
+      list.push(spacingView);
       list.push(<InstagramExploreCard />);
     }
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
+      list.push(spacingView);
       list.push(referralCard);
+      list.push(spacingView);
       list.push(ugcCard);
     } else if (referralData?.progressBarDetails.invitedCount === 0) {
+      list.push(spacingView);
       list.push(ugcCard);
+      list.push(spacingView);
       list.push(referralCard);
     } else {
+      list.push(spacingView);
       list.push(ugcCard);
+      list.push(spacingView);
       list.push(referralCard);
     }
     if (data?.userAppConfig.clickedInstagramFollow) {
+      list.push(spacingView);
       list.push(<InstagramExploreCard />);
     }
-    if (data?.showRatingCard) list.push(<AppRatingCard />);
+    if (data?.showRatingCard) {
+      list.push(spacingView);
+      list.push(<AppRatingCard onPressRate={onPressRate} />);
+    }
 
     return list;
   }, [
@@ -403,6 +454,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
         </Modal>
       </ScreenFrame>
+      <BottomSheet ref={ratingReviewRef}>
+        <RatingReviewInterventionContent
+          onDismiss={onDismissRatingReview}
+          onSelectedOther={onSelectOtherReasonRatingModal}
+        />
+      </BottomSheet>
+      <BottomSheet ref={textReviewRef}>
+        <RatingReviewAnswerContent reason={reason} onPressBack={onPressBack} />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

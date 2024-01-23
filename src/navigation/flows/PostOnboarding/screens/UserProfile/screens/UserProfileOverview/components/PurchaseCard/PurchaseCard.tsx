@@ -85,7 +85,6 @@ const PurchaseCard = ({ navigateToSubscriptionDetails }) => {
         backgroundColor: colors.paleBlue,
         width: Dimensions.get('screen').width - 40,
         marginTop: 12,
-        marginBottom: 12,
         borderRadius: 16,
         flex: 1,
         gap: 8,

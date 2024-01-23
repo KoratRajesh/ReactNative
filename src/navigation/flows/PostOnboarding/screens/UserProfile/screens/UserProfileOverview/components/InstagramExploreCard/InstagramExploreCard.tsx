@@ -70,7 +70,6 @@ const InstagramExploreCard = () => {
         left: 20,
         borderRadius: 20,
         gap: 0,
-        marginTop: 20,
       }}
     >
       <View

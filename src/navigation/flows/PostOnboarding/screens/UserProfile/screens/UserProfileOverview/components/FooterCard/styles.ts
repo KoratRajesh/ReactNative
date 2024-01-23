@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
   },
   footerCard: {
     gap: dimensions[3],
+    marginTop: 36,
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[6],
