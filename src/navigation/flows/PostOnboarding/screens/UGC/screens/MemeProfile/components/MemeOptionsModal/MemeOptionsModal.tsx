@@ -19,6 +19,7 @@ const safeTopOffset = 156;
 const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   // for the other modal showing lottie animations on how the flow works
   const [isModalVisible, setIsModalVisible] = useState(false);
+
   const [optionsHeight, setOptionsHeight] = useState(0);
   const [hasOptionsLoaded, setHasOptionsLoaded] = useState(false);
   const { mutate } = useInitDataMutation();
@@ -45,10 +46,16 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
   ]);
   const translateY = useRef(new Animated.Value(0));
 
+  const firstTimeUgcModerationShown = useMemo(() => {
+    return userAppConfig ? userAppConfig.firstTimeUgcModerationShown : false;
+  }, [userAppConfig]);
+
   const closeAllModals = () => {
     setIsModalVisible(false);
     onClose();
-    mutate({ firstTimeUgcModerationShown: true });
+    if (!firstTimeUgcModerationShown) {
+      mutate({ firstTimeUgcModerationShown: true });
+    }
   };
   const onLongPress = () => {
     setIsModalVisible(true);
@@ -75,10 +82,6 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
       useNativeDriver: true,
     }).start();
   }, [modalProperties.coordinates.y]);
-
-  const firstTimeUgcModerationShown = useMemo(() => {
-    return userAppConfig ? userAppConfig.firstTimeUgcModerationShown : false;
-  }, [userAppConfig]);
 
   return (
     <>
@@ -121,6 +124,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
             >
               <MemeOptions
                 index={modalProperties.index}
+                item={modalProperties.meme as UgcMeme}
                 onClose={closeAllModals}
               />
             </View>

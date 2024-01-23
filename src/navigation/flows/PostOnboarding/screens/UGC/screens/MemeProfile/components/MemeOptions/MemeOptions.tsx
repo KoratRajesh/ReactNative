@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import {
@@ -9,6 +9,7 @@ import {
   Show,
   StyledText,
   PinIcon,
+  DeleteMemeModal,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
@@ -16,6 +17,7 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { MemeProfileNavigationProp } from '../../types';
 import { Props } from './types';
+import { useDeleteMemeMutation } from '@hooks';
 
 const assetsMapping = {
   select: {
@@ -40,8 +42,11 @@ const assetsMapping = {
 
 const optionsToRender = ['select', 'pin', 'settings', 'delete'];
 
-const MemeOptions = ({ index, onClose }: Props) => {
+const MemeOptions = ({ index, onClose, item }: Props) => {
   const navigation = useNavigation<MemeProfileNavigationProp>();
+  // for the meme delete modal
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const navigateToUgcActions = useCallback(() => {
     onClose();
@@ -50,10 +55,26 @@ const MemeOptions = ({ index, onClose }: Props) => {
     }, 200);
   }, [index, navigation, onClose]);
 
+  const openDeleteModal = () => {
+    setIsDeleteModalVisible(true);
+  };
+  const { mutate } = useDeleteMemeMutation({
+    onMutate: () => setIsLoading(true),
+    onSuccess: () => {
+      setIsLoading(false);
+      setTimeout(() => {
+        onClose();
+      }, 10);
+    },
+  });
+  const deleteMeme = () => {
+    mutate({ ugc_meme_ids: [item.ugcMemeId] });
+  };
+
   const functionsMap = useMemo(() => {
     return {
       select: navigateToUgcActions,
-      delete: navigateToUgcActions,
+      delete: openDeleteModal,
       settings: navigateToUgcActions,
       pin: navigateToUgcActions,
     };
@@ -73,7 +94,18 @@ const MemeOptions = ({ index, onClose }: Props) => {
       </Fragment>
     );
   });
-  return <View style={styles.wrapper}>{renderedOptions}</View>;
+  return (
+    <View style={styles.wrapper}>
+      {renderedOptions}
+      <DeleteMemeModal
+        deleteMeme={deleteMeme}
+        ids={[item.ugcMemeId]}
+        isLoading={isLoading}
+        isVisible={isDeleteModalVisible}
+        onClose={onClose}
+      />
+    </View>
+  );
 };
 
 export default MemeOptions;
