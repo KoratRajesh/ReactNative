@@ -147,6 +147,7 @@ type PostOnboardingFlowStackParamList = {
 
   SchmoozeGuide: { guideType: 'meme' | 'match' };
   Settings: undefined;
+  MyMemesPreview: undefined;
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
 

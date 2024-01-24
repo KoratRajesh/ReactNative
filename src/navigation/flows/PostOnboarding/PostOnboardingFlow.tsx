@@ -32,6 +32,7 @@ import {
   MatchSuccessScreen,
   MatchSuggestionScreen,
   MemePreferencesScreen,
+  MyMemesPreviewScreen,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
   ProfileVerificationScreen,
@@ -894,6 +895,11 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={ChatMatchGuideScreen}
             name="ChatMatchGuide"
+          />
+
+          <PostOnboardingFlowStack.Screen
+            component={MyMemesPreviewScreen}
+            name="MyMemesPreview"
           />
 
           <PostOnboardingFlowStack.Screen
