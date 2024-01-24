@@ -6,10 +6,19 @@ import { colors } from '@foundation';
 import styles from './styles';
 import type { IComplimentFooter, Props } from './types';
 import { ReactNode } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { MatchSuggestionScreenNavigationProp } from '../../../MatchSuggestion/screens/SuggestionScreen/types';
 
-const Footer = ({ footerType }: Props) => {
+const Footer = ({ footerType, currentIndex, meme }: Props) => {
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const onPressCompliment = () => {
-    console.log('sssssss');
+    navigation.navigate('Compliment', {
+      section: 'MEMES',
+      index: currentIndex,
+      meta: {
+        meme,
+      },
+    });
   };
   let renderFooter: ReactNode = null;
   switch (footerType) {

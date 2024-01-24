@@ -1,12 +1,14 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, FlatList } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { dimensions } from '@foundation';
+import { useFetchUgcMemes } from '@hooks';
+
 import { Props } from './types';
 import styles from './styles';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Footer, Header } from './components';
-import { dimensions } from '@foundation';
 import { UgcMemePreviewList } from '../UGC/components';
-import { useFetchUgcMemes } from '@hooks';
 import {
   calculateItemWitdh,
   gutter,
@@ -84,7 +86,11 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
         />
       </View>
 
-      <Footer footerType="compliment" />
+      <Footer
+        currentIndex={currentIndex}
+        footerType="compliment"
+        meme={ugcMemes[currentIndex]}
+      />
     </View>
   );
 };

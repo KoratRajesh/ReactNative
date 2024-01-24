@@ -90,7 +90,11 @@ type PostOnboardingFlowStackParamList = {
 
   ChatMatchGuide: undefined;
   ChatMessages: NavigatorScreenParams<ChatMessagesScreenStackParamList>;
-  Compliment: { section: SectionType; index: number };
+  Compliment: {
+    section: SectionType;
+    index: number;
+    meta?: { meme?: UgcMeme };
+  };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
 
