@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, Platform, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
 import { useFetchUgcMemes } from '@hooks';
-import { UgcMeme } from '@types';
 import { AnalyticsManager } from '@managers';
 
 import { Props } from './types';
 import styles from './styles';
-import { Footer, Header, SingleMeme } from './components';
+import { Footer, Header } from './components';
 import { calculateItemWitdh, gutter } from './gridCalculator';
+import { UgcMemePreviewList } from '../../components';
 
 const itemWidth = calculateItemWitdh(20, 8);
 const UgcMemePreview = ({ navigation, route }: Props) => {
@@ -66,16 +66,6 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
     }
   }, [index]);
 
-  const renderTile = ({ item, index }: { item: UgcMeme; index: number }) => {
-    return (
-      <SingleMeme
-        item={item}
-        itemGap={gutter}
-        itemWidth={itemWidth}
-        shouldPlayVideo={currentIndex === index}
-      />
-    );
-  };
   const showMenu = useMemo(() => {
     const states = ['LIVE', 'IN_CONTENT_MODERATION'];
     const isMemeLive = states.includes(ugcMemes[currentIndex]['state']);
@@ -94,22 +84,11 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
         />
       </View>
       <View style={styles.innerWrapper}>
-        <Animated.FlatList
+        <UgcMemePreviewList
           ref={flatlistRef}
-          disableIntervalMomentum // to scroll items one by one [VIMP]
-          horizontal
-          pagingEnabled
-          bounces={false}
-          contentContainerStyle={styles.scrollView}
-          data={ugcMemes}
-          decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
-          keyboardShouldPersistTaps="handled"
-          renderItem={renderTile}
-          scrollEventThrottle={16}
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={itemWidth + gutter}
-          onEndReached={handleLoadMore}
-          onEndReachedThreshold={0.5}
+          currentIndex={currentIndex}
+          handleLoadMore={handleLoadMore}
+          ugcMemes={ugcMemes}
           onScroll={onScroll}
         />
       </View>

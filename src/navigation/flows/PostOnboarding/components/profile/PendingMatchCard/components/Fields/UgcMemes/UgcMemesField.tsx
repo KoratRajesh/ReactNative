@@ -11,7 +11,10 @@ import { FlatList } from 'react-native-gesture-handler';
 import FastImage from 'react-native-fast-image';
 import { useCallback, useRef } from 'react';
 
-import { calculateItemWitdh } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
+import {
+  calculateItemWitdh,
+  gutter,
+} from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
 import { AllUgcMemesSheet } from '@navigation/flows/PostOnboarding/screens/UGC/components';
 
 import {
@@ -31,7 +34,6 @@ import type { Props } from './types';
 import { UgcMeme } from '@types';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
-const gutter = 17;
 
 const UgcMemesField = ({ data, ownerName, variant }: Props) => {
   const allMemesSheet = useRef<BottomSheetRef>(null);
