@@ -26,7 +26,14 @@ import {
 import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/components';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
-import { Bingelist, PhotoDump, Playlist, PovMemes, Prompt } from './components';
+import {
+  Bingelist,
+  Memes,
+  PhotoDump,
+  Playlist,
+  PovMemes,
+  Prompt,
+} from './components';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
@@ -211,6 +218,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           prompt={localMatch.otherUserProfile.prompt}
           reactToMatch={reactToMatch}
         />
+      );
+      break;
+    case 'MEMES':
+      componentToRender = (
+        <Memes meme={route.params.meta?.meme} reactToMatch={reactToMatch} />
       );
       break;
     default:

@@ -19,6 +19,7 @@ export const textMap = {
   PROMPTS: 'prompt',
   WATCHLIST: 'bingelist',
   ARTISTS: 'playlist',
+  MEMES: 'memes',
 };
 
 const Compliment = ({ onPressSend }: Props) => {
