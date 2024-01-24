@@ -21,10 +21,12 @@ const Footer = ({ footerType }: Props) => {
       break;
   }
   return (
-    <View>
-      <Divider />
+    <>
+      <View style={styles.dividerWrapper}>
+        <Divider />
+      </View>
       {renderFooter}
-    </View>
+    </>
   );
 };
 

@@ -2,6 +2,9 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  dividerWrapper: {
+    paddingHorizontal: dimensions[5],
+  },
   wrapper: {
     alignSelf: 'center',
     flexDirection: 'row',

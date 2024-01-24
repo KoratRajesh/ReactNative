@@ -62,15 +62,14 @@ const UgcMemesField = ({ data, ownerName, variant }: Props) => {
     },
     [navigateToMemesPreview]
   );
+  const presentAllMemesSheet = () => allMemesSheet.current?.present();
 
-  const renderItem = ({ item }) => {
-    const showModal = () => allMemesSheet.current?.present();
-
+  const renderItem = ({ item, index }) => {
     return (
       <Pressable
         key={item.externalId}
         style={styles.tileWrapper}
-        onPress={showModal}
+        onPress={() => onPressItem(item, index)}
       >
         <View style={[styles.tile, { width: itemWidth }]}>
           <Image
@@ -106,6 +105,7 @@ const UgcMemesField = ({ data, ownerName, variant }: Props) => {
             colorScheme="blue"
             icon={<ArrowIcon />}
             label="View all"
+            onPress={presentAllMemesSheet}
           />
         </View>
         <FlatList
