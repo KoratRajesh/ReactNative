@@ -42,7 +42,12 @@ const assetsMapping = {
 
 const optionsToRender = ['select', 'pin', 'settings', 'delete'];
 
-const MemeOptions = ({ index, onClose, item }: Props) => {
+const MemeOptions = ({
+  index,
+  onClose,
+  item,
+  onPressPrivacySettings,
+}: Props) => {
   const navigation = useNavigation<MemeProfileNavigationProp>();
   // for the meme delete modal
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
@@ -75,10 +80,10 @@ const MemeOptions = ({ index, onClose, item }: Props) => {
     return {
       select: navigateToUgcActions,
       delete: openDeleteModal,
-      settings: navigateToUgcActions,
+      settings: onPressPrivacySettings,
       pin: navigateToUgcActions,
     };
-  }, [navigateToUgcActions]);
+  }, [navigateToUgcActions, onPressPrivacySettings]);
   const renderedOptions = optionsToRender.map((option, index) => {
     const { icon, label } = assetsMapping[option];
     const isLast = index === optionsToRender.length - 1;

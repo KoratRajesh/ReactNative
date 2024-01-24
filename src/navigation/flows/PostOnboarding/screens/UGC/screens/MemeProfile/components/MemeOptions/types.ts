@@ -4,4 +4,5 @@ export type Props = {
   index: number;
   item: UgcMeme;
   onClose: () => void;
+  onPressPrivacySettings: () => void;
 };

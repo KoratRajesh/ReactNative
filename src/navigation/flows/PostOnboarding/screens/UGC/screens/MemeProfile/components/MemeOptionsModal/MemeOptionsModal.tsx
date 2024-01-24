@@ -16,7 +16,11 @@ import UgcSingleMeme from '../UgcSingleMeme';
 const { height } = Dimensions.get('screen');
 const gapBetweenOptionsAndMeme = 12;
 const safeTopOffset = 156;
-const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
+const MemeOptionsModal = ({
+  modalProperties,
+  onClose,
+  onPressPrivacySettings,
+}: Props) => {
   // for the other modal showing lottie animations on how the flow works
   const [isModalVisible, setIsModalVisible] = useState(false);
 
@@ -126,6 +130,7 @@ const MemeOptionsModal = ({ modalProperties, onClose }: Props) => {
                 index={modalProperties.index}
                 item={modalProperties.meme as UgcMeme}
                 onClose={closeAllModals}
+                onPressPrivacySettings={onPressPrivacySettings}
               />
             </View>
           </Show>

@@ -8,8 +8,9 @@ import { UgcMeme } from '@types';
 import MemeOptionsModal from '../MemeOptionsModal';
 import UgcSingleMeme from '../UgcSingleMeme';
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
-import { Show, TickIcon } from '@components';
+import { BottomSheet, BottomSheetRef, Show, TickIcon } from '@components';
 import { colors } from '@foundation';
+import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 
 const initialModalData: ModalProperties = {
   coordinates: {
@@ -32,6 +33,31 @@ const NewMemeItem = ({
   isSelected = false,
 }: Props) => {
   //   const [isMediaLoading, setIsMediaLoading] = useState(false);
+  const privacySheetRef = useRef<BottomSheetRef>(null);
+  const [privacySettings, setPrivacySettings] = useState<Set<number>>(
+    new Set()
+  );
+  const onChange = useCallback(
+    (id: number) => {
+      if (privacySettings.has(id)) {
+        privacySettings.delete(id);
+      } else {
+        privacySettings.add(id);
+      }
+      setPrivacySettings(privacySettings);
+    },
+    [privacySettings]
+  );
+
+  const onPressPrivacySettings = () => {
+    setModalProperties({
+      ...modalProperties,
+      visible: false,
+    });
+    setTimeout(() => {
+      privacySheetRef.current?.present();
+    }, 10);
+  };
 
   const [modalProperties, setModalProperties] =
     useState<ModalProperties>(initialModalData);
@@ -90,6 +116,7 @@ const NewMemeItem = ({
         <View style={{ flex: 1 }}>
           <MemeOptionsModal
             modalProperties={modalProperties}
+            onPressPrivacySettings={onPressPrivacySettings}
             onClose={() => {
               setModalProperties((prev) => ({
                 ...prev,
@@ -99,6 +126,18 @@ const NewMemeItem = ({
           />
         </View>
       </Modal>
+
+      <BottomSheet
+        ref={privacySheetRef}
+        enablePanDownToClose={privacySettings.size > 0}
+        pressBehaviour={privacySettings.size > 0 ? 'close' : 'none'}
+      >
+        <MemePrivacySheet
+          privacySettings={privacySettings}
+          scope="meme"
+          onChange={onChange}
+        />
+      </BottomSheet>
     </>
   );
 };
