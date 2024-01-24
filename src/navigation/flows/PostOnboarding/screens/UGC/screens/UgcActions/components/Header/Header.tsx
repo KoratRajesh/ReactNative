@@ -37,7 +37,7 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
     setIsModalOpen(true);
   };
   const isDeleteDisabled =
-    selectedMemes.size === 0 || selectedMemes.size > MAX_SELECTABLE_UGC_MEMES;
+    selectedMemes.size === 0 || selectedMemes.size >= MAX_SELECTABLE_UGC_MEMES;
   const deleteIconColor = isDeleteDisabled
     ? colors.dividerColor
     : colors.cinnabarRed;
@@ -51,7 +51,9 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
           icon={<CrossIcon color={colors.steelBlue} size={dimensions[5]} />}
           onPress={navigateToPrevScreen}
         />
-        <StyledText variant="b-ultra">Selected 1 of n</StyledText>
+        <StyledText variant="b-ultra">
+          Selected {selectedMemes.size} of n
+        </StyledText>
       </View>
       <View style={styles.iconWrapper}>
         <TopNavIconButton
