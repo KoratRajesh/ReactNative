@@ -15,6 +15,7 @@ import {
   ProfessionField,
   PromptAnswerField,
   MoreSectionsField,
+  UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { Artist, WatchlistItem } from '@types';
 import { View } from 'react-native';
@@ -119,6 +120,16 @@ const ViewProfileSheet = () => {
             />
           </PaddedWrapper>
         ) : null}
+
+        <Show when={getHasData(data.watchlist)}>
+          <PaddedWrapper>
+            <UgcMemesField
+              data={data.watchlist as WatchList}
+              ownerName={data.firstName}
+              variant={'blue'}
+            />
+          </PaddedWrapper>
+        </Show>
 
         <Show when={getHasData(data.watchlist)}>
           <PaddedWrapper>
