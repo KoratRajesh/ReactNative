@@ -1,7 +1,10 @@
 import { StyleSheet } from 'react-native';
+import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
+  innerWrapper: { flex: 1, marginBottom: 32, marginTop: 16 },
   wrapper: {
+    backgroundColor: colors.black,
     flex: 1,
   },
 });

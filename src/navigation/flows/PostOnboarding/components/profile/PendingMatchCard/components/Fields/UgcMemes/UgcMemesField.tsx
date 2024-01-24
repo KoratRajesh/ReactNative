@@ -32,10 +32,21 @@ import ComplimentSection from '../../ComplimentSection';
 import styles from './styles';
 import type { Props } from './types';
 import { UgcMeme } from '@types';
+import { useNavigation } from '@react-navigation/native';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 
 const UgcMemesField = ({ data, ownerName, variant }: Props) => {
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+
+  const navigateToMemesPreview = useCallback(
+    (index: number) => {
+      navigation.navigate('MyMemesPreview', { data: [], index });
+    },
+    [navigation]
+  );
+
   const allMemesSheet = useRef<BottomSheetRef>(null);
   const sheetTitle = `${ownerName}'s memes`;
   const backgroundStyles = {
@@ -45,9 +56,12 @@ const UgcMemesField = ({ data, ownerName, variant }: Props) => {
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
   };
-  const onPressItem = useCallback((item: UgcMeme, index: number) => {
-    console.log(item, index);
-  }, []);
+  const onPressItem = useCallback(
+    (item: UgcMeme, index: number) => {
+      navigateToMemesPreview(index);
+    },
+    [navigateToMemesPreview]
+  );
 
   const renderItem = ({ item }) => {
     const showModal = () => allMemesSheet.current?.present();

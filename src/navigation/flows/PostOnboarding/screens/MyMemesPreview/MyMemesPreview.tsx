@@ -1,17 +1,89 @@
-import { View, Text } from 'react-native';
+import { View, FlatList } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Header } from './components';
+import { dimensions } from '@foundation';
+import { UgcMemePreviewList } from '../UGC/components';
+import { useFetchUgcMemes } from '@hooks';
+import {
+  calculateItemWitdh,
+  gutter,
+} from '../UGC/screens/UgcMemePreview/gridCalculator';
 
-const MyMemesPreview = ({ navigation }: Props) => {
-  const navigateToPrevScreen = () => {
+const itemWidth = calculateItemWitdh(20, 8);
+const MyMemesPreview = ({ navigation, route }: Props) => {
+  const flatlistRef = useRef<FlatList>(null);
+  const { top } = useSafeAreaInsets();
+  const [currentIndex, setCurrentIndex] = useState(route.params.index);
+  const wrapperStyles = {
+    paddingTop: Math.max(top, dimensions[12]),
+  };
+
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    data: memesData,
+  } = useFetchUgcMemes();
+  const ugcMemes = useMemo(() => {
+    if (!memesData) return [];
+    return memesData.pages.flatMap((page) => page.memes);
+  }, [memesData]);
+
+  const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+  }, [navigation]);
+
+  const onScroll = (event) => {
+    const totalWidth = event.nativeEvent.layoutMeasurement.width;
+    const xPosition = event.nativeEvent.contentOffset.x;
+    const newIndex = Math.round(xPosition / totalWidth);
+    if (newIndex !== currentIndex) {
+      setCurrentIndex(newIndex);
+    }
   };
-  console.log('MyMemesPreview', navigateToPrevScreen);
+
+  // Function to handle loading more data on reaching the end of the list
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  const index = route.params.index;
+
+  useEffect(() => {
+    if (index > 0) {
+      setTimeout(() => {
+        flatlistRef.current?.scrollToOffset({
+          animated: false,
+          offset: (itemWidth + gutter) * index,
+        });
+      }, 10);
+    }
+  }, [index]);
+
   return (
     <View style={styles.wrapper}>
-      <Text>MyMemesPreview</Text>
+      <View style={wrapperStyles}>
+        <Header
+          index={currentIndex + 1}
+          navigateToPreviousScreen={navigateToPrevScreen}
+        />
+      </View>
+      <View style={styles.innerWrapper}>
+        <UgcMemePreviewList
+          ref={flatlistRef}
+          currentIndex={currentIndex}
+          handleLoadMore={handleLoadMore}
+          ugcMemes={ugcMemes}
+          onScroll={onScroll}
+        />
+      </View>
     </View>
   );
 };

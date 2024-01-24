@@ -10,7 +10,7 @@ import type {
   UserProfileScreenStackParamList,
 } from './screens';
 
-import type { ChatRoom } from '@types';
+import type { ChatRoom, UgcMeme } from '@types';
 import { InviteFlowStackParamList } from './screens/InviteFlow';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
@@ -147,7 +147,7 @@ type PostOnboardingFlowStackParamList = {
 
   SchmoozeGuide: { guideType: 'meme' | 'match' };
   Settings: undefined;
-  MyMemesPreview: undefined;
+  MyMemesPreview: { data: UgcMeme[]; index: number };
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
 
