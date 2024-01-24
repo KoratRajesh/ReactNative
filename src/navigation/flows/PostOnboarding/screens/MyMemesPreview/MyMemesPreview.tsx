@@ -3,7 +3,7 @@ import { Props } from './types';
 import styles from './styles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Header } from './components';
+import { Footer, Header } from './components';
 import { dimensions } from '@foundation';
 import { UgcMemePreviewList } from '../UGC/components';
 import { useFetchUgcMemes } from '@hooks';
@@ -66,7 +66,6 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
       }, 10);
     }
   }, [index]);
-
   return (
     <View style={styles.wrapper}>
       <View style={wrapperStyles}>
@@ -84,6 +83,8 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
           onScroll={onScroll}
         />
       </View>
+
+      <Footer footerType="compliment" />
     </View>
   );
 };

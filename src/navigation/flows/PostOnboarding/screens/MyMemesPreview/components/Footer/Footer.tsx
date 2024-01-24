@@ -1,0 +1,44 @@
+import { View, Pressable } from 'react-native';
+import FastImage from 'react-native-fast-image';
+
+import { Divider, StyledText } from '@components';
+import { colors } from '@foundation';
+import styles from './styles';
+import type { IComplimentFooter, Props } from './types';
+import { ReactNode } from 'react';
+
+const Footer = ({ footerType }: Props) => {
+  const onPressCompliment = () => {
+    console.log('sssssss');
+  };
+  let renderFooter: ReactNode = null;
+  switch (footerType) {
+    case 'compliment':
+      renderFooter = <ComplimentFooter onPressCompliment={onPressCompliment} />;
+      break;
+
+    default:
+      break;
+  }
+  return (
+    <View>
+      <Divider />
+      {renderFooter}
+    </View>
+  );
+};
+
+export default Footer;
+
+const ComplimentFooter = ({ onPressCompliment }: IComplimentFooter) => {
+  return (
+    <Pressable style={styles.wrapper} onPress={onPressCompliment}>
+      <FastImage
+        resizeMode="contain"
+        source={require('@images/common/GreenFlash.webp')}
+        style={{ aspectRatio: 1, height: 20 }}
+      />
+      <StyledText style={{ color: colors.white }}>Compliment Meme</StyledText>
+    </Pressable>
+  );
+};
