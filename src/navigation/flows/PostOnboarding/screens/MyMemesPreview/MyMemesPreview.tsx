@@ -13,6 +13,7 @@ import {
   calculateItemWitdh,
   gutter,
 } from '../UGC/screens/UgcMemePreview/gridCalculator';
+import { FooterType } from './components/Footer/types';
 
 const itemWidth = calculateItemWitdh(20, 8);
 const MyMemesPreview = ({ navigation, route }: Props) => {
@@ -22,6 +23,7 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
+  const footerType: FooterType = `${route.params.flow}_compliment`;
 
   const {
     fetchNextPage,
@@ -85,10 +87,9 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
           onScroll={onScroll}
         />
       </View>
-
       <Footer
         currentIndex={currentIndex}
-        footerType="compliment"
+        footerType={footerType}
         meme={ugcMemes[currentIndex]}
       />
     </View>

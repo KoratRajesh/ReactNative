@@ -42,9 +42,13 @@ const UgcMemesField = ({ data, ownerName, variant }: Props) => {
 
   const navigateToMemesPreview = useCallback(
     (index: number) => {
-      navigation.navigate('MyMemesPreview', { data: [], index });
+      navigation.navigate('MyMemesPreview', {
+        data: [],
+        index,
+        flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
+      });
     },
-    [navigation]
+    [navigation, variant]
   );
 
   const allMemesSheet = useRef<BottomSheetRef>(null);
