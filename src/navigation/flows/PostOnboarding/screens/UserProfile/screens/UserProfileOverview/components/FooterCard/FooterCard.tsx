@@ -16,6 +16,11 @@ const FooterCard = () => {
       name: 'Instagram',
     },
     {
+      icon: require('@images/user-profile/youtube.webp'),
+      url: 'https://www.youtube.com/@schmooze.or.snooze',
+      name: 'Youtube',
+    },
+    {
       icon: require('@images/user-profile/linkedin.webp'),
       url: 'https://www.linkedin.com/company/schmooze-dating/',
       name: 'Linkedin',
@@ -24,11 +29,6 @@ const FooterCard = () => {
       icon: require('@images/user-profile/x.webp'),
       url: 'https://twitter.com/schmoozeorsnooz',
       name: 'X',
-    },
-    {
-      icon: require('@images/user-profile/youtube.webp'),
-      url: 'https://www.youtube.com/@schmooze.or.snooze',
-      name: 'Youtube',
     },
   ];
   const onPressIcon = (item) => {
