@@ -346,6 +346,7 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
       photoDump: compliment.meta?.photo_dump,
       prompts: compliment.meta?.prompts,
       watchlist: compliment.meta?.watchlist,
+      ugcMemes: compliment.meta?.ugc_memes,
       povMemes: {
         cardType: compliment.meta?.pov_memes?.card_type ?? 'schmooze_predicts',
         commonInsights: compliment.meta?.pov_memes?.common_insights,

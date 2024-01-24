@@ -44,6 +44,10 @@ export interface ComplimentRaw {
       id?: number;
       url: string;
     };
+    ugc_memes?: {
+      id?: number;
+      url: string;
+    };
   };
 }
 
