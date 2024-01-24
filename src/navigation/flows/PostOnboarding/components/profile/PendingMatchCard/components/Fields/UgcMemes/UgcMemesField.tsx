@@ -1,0 +1,123 @@
+import {
+  Dimensions,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
+import FastImage from 'react-native-fast-image';
+import { useCallback, useRef } from 'react';
+
+import { calculateItemWitdh } from '@navigation/flows/PostOnboarding/screens/UGC/screens/UgcMemePreview/gridCalculator';
+import { AllUgcMemesSheet } from '@navigation/flows/PostOnboarding/screens/UGC/components';
+
+import {
+  ArrowIcon,
+  BottomSheet,
+  BottomSheetRef,
+  Show,
+  StyledText,
+  TextButton,
+} from '@components';
+import { colors, dimensions } from '@foundation';
+
+import ComplimentSection from '../../ComplimentSection';
+
+import styles from './styles';
+import type { Props } from './types';
+import { UgcMeme } from '@types';
+
+const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
+const gutter = 17;
+
+const UgcMemesField = ({ data, ownerName, variant }: Props) => {
+  const allMemesSheet = useRef<BottomSheetRef>(null);
+  const sheetTitle = `${ownerName}'s memes`;
+  const backgroundStyles = {
+    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+  };
+  const bottomBorderStyles: ViewStyle = {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  };
+  const onPressItem = useCallback((item: UgcMeme, index: number) => {
+    console.log(item, index);
+  }, []);
+
+  const renderItem = ({ item }) => {
+    const showModal = () => allMemesSheet.current?.present();
+
+    return (
+      <Pressable
+        key={item.externalId}
+        style={styles.tileWrapper}
+        onPress={showModal}
+      >
+        <View style={[styles.tile, { width: itemWidth }]}>
+          <Image
+            blurRadius={50}
+            resizeMode="cover"
+            source={{ uri: item.thumbnailUrl }}
+            style={[styles.image, StyleSheet.absoluteFillObject]}
+          />
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: item.thumbnailUrl }}
+            style={styles.image}
+          />
+        </View>
+      </Pressable>
+    );
+  };
+
+  return (
+    <View style={{ gap: 1.5 }}>
+      <View
+        style={[
+          styles.contentWrapper,
+          backgroundStyles,
+          variant == 'blue' ? bottomBorderStyles : null,
+        ]}
+      >
+        <View style={styles.header}>
+          <StyledText style={styles.title} variant="h4">
+            My memes (n)
+          </StyledText>
+          <TextButton
+            colorScheme="blue"
+            icon={<ArrowIcon />}
+            label="View all"
+          />
+        </View>
+        <FlatList
+          disableIntervalMomentum
+          horizontal
+          pagingEnabled
+          bounces={false}
+          contentContainerStyle={{ paddingHorizontal: dimensions[11] }}
+          data={data}
+          decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
+          renderItem={renderItem}
+          scrollEventThrottle={16}
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={itemWidth + gutter}
+        />
+      </View>
+      <Show when={variant == 'green'}>
+        <ComplimentSection
+          borderRadius={16}
+          section="MEMES"
+          variant={variant}
+        />
+      </Show>
+      <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
+        <AllUgcMemesSheet title={sheetTitle} onPressItem={onPressItem} />
+      </BottomSheet>
+    </View>
+  );
+};
+
+export default UgcMemesField;

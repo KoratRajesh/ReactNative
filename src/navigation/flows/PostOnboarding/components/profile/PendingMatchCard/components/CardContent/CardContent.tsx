@@ -9,6 +9,7 @@ import {
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
+  UgcMemesField,
 } from '../Fields';
 import ProfilePicTile from '../../../ProfilePicTile';
 import BasicUserDetails from '../../../BasicUserDetails';
@@ -171,6 +172,16 @@ const CardContent = ({
             />
           </PaddedWrapper>
         ) : null}
+
+        <Show when={getHasData(otherUserProfile.watchlist)}>
+          <PaddedWrapper>
+            <UgcMemesField
+              data={otherUserProfile.watchlist}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+            />
+          </PaddedWrapper>
+        </Show>
 
         <Show when={getHasData(otherUserProfile.watchlist)}>
           <PaddedWrapper>

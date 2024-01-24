@@ -3,7 +3,8 @@ export type SectionType =
   | 'PHOTO_DUMP'
   | 'PROMPTS'
   | 'WATCHLIST'
-  | 'ARTISTS';
+  | 'ARTISTS'
+  | 'MEMES';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '../../types';
 
