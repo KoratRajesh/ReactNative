@@ -17,12 +17,11 @@ type BaseOptions = Omit<
 const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
   const countryCodeQuery = useQuery({
     queryKey: QueryKeyGenerator.CountryCode(),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       const { deviceKey } = await getDeviceKey();
 
       const data = await getCountryCode({
         deviceKey,
-        abortSignal: signal,
         platformName: Platform.OS,
       });
 

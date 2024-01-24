@@ -4,10 +4,7 @@ import Constants from 'expo-constants';
 
 import { Slider, StyledText, Switch } from '@components';
 
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { useToast } from '@providers';
-
-import { debounce } from '@utils';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { colors } from '@foundation';
@@ -15,16 +12,16 @@ import { colors } from '@foundation';
 const MIN_DIST: number = Constants.expoConfig?.extra?.userMinMatchDistance;
 const MAX_DIST: number = Constants.expoConfig?.extra?.userMaxMatchDistance;
 
-const DistanceRange = () => {
+const DistanceRange = ({ onChangeData }) => {
   return (
     <View style={styles.wrapper}>
-      <DistanceRangeSlider />
-      <DistanceSwitch />
+      <DistanceRangeSlider onChangeData={onChangeData} />
+      <DistanceSwitch onChangeData={onChangeData} />
     </View>
   );
 };
 
-const DistanceRangeSlider = () => {
+const DistanceRangeSlider = ({ onChangeData }) => {
   const { data: maxMatchDistance } = useUserDetailsQuery({
     select: (data) => data.maxMatchDistance,
     notifyOnChangeProps: ['data'],
@@ -35,19 +32,9 @@ const DistanceRangeSlider = () => {
     maxMatchDistance ?? null
   );
 
-  const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
-    onError: () =>
-      showToast({
-        label: 'Failed to update distance preferences. Please try again later',
-        type: 'warning',
-      }),
-  });
-  const debouncedMutate = debounce('mutateDistance', mutate, 500);
-
   const updateDistance = (updatedDist: number) => {
     setDistance(updatedDist);
-    debouncedMutate({ maxMatchDistance: updatedDist });
+    onChangeData({ maxMatchDistance: updatedDist });
   };
 
   return (
@@ -78,23 +65,14 @@ const DistanceRangeSlider = () => {
   );
 };
 
-const DistanceSwitch = () => {
+const DistanceSwitch = ({ onChangeData }) => {
   const { data: hasMatchesSlightlyAway = false } = useUserDetailsQuery({
     select: (data) => data.hasMatchesSlightlyAway,
     notifyOnChangeProps: ['data'],
   });
 
-  const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
-    onError: () =>
-      showToast({
-        label: 'Failed to update distance preferences. Please try again later',
-        type: 'warning',
-      }),
-  });
-
   const togglePreference = (hasMatchesSlightlyAway: boolean) => {
-    mutate({ hasMatchesSlightlyAway });
+    onChangeData({ hasMatchesSlightlyAway });
   };
   return (
     <View style={styles.switchView}>

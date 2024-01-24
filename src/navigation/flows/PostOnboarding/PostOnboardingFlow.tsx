@@ -71,12 +71,7 @@ import {
   useSendFacebookEventMutation,
   useForceUpdateQuery,
 } from '@hooks';
-import {
-  AnalyticsManager,
-  ContactsManager,
-  EventEnum,
-  NotificationManager,
-} from '@managers';
+import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import {
@@ -478,22 +473,7 @@ const PostOnboardingFlow = () => {
     checkForSchmoozedYouMatches();
   }, [checkForSchmoozedYouMatches]);
 
-  const updateFCMToken = useCallback(async () => {
-    const status = await NotificationManager.requestPermission();
-    if (!authToken) {
-      throw new Error('User not authenticated!');
-    }
-
-    await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'GRANTED' ? true : false,
-      authToken,
-    });
-  }, [authToken]);
   useAuth();
-
-  useEffect(() => {
-    updateFCMToken();
-  }, [updateFCMToken]);
 
   const handlePendingPurchases = useCallback(async () => {
     if (Platform.OS === 'ios') {

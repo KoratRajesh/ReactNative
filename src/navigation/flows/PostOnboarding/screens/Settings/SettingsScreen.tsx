@@ -17,18 +17,20 @@ import { Form, IncognitoTile, PermissionsCard } from './components';
 import { dimensions } from '@foundation';
 import styles from './styles';
 
-import type { Props } from './types';
+import type { PreferencePayload, Props } from './types';
 
 import { InviteConnectionsBottomSheet, ReferralCard } from '../../components';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useUserDetailsMutation } from '@hooks';
 
 const SettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
 
+  const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
+  const { mutate } = useUserDetailsMutation();
   const { data: isIncognitoEnabled } = useFetchInitData({
     select: (data) => data.isIncognitoEnabled,
   });
@@ -36,10 +38,37 @@ const SettingsScreen = ({ navigation }: Props) => {
   const referralSheetRef = useRef<BottomSheetRef>(null);
 
   const navigateToPreviousScreen = () => {
+    console.log(preferenceData);
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
+
+  const onChangeData = (data: PreferencePayload) => {
+    console.log(data);
+
+    setPreferenceData((prev) => {
+      return prev
+        ? {
+            ...prev,
+            ...data,
+          }
+        : {
+            ...data,
+          };
+    });
+  };
+  console.log(preferenceData);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      console.log('before remove', preferenceData);
+      if (preferenceData) {
+        console.log('mutate');
+        mutate(preferenceData);
+      }
+    });
+    return listener;
+  }, [navigation, preferenceData, mutate]);
 
   const navigateToPersonalSettingsScreen = () => {
     navigation.navigate('PersonalSettings');
@@ -89,7 +118,7 @@ const SettingsScreen = ({ navigation }: Props) => {
             <View style={styles.innerScrollWrapper}>
               {/* Match Preferences Card */}
               <View style={{ paddingHorizontal: 20 }}>
-                <Form />
+                <Form onChangeData={onChangeData} />
               </View>
               <Show when={!!isIncognitoEnabled}>
                 <View style={{ paddingHorizontal: 20 }}>

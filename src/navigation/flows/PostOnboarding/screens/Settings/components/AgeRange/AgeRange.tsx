@@ -4,10 +4,7 @@ import Constants from 'expo-constants';
 
 // import { RangeSlider, StyledText, Switch } from '@components';
 
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { useToast } from '@providers';
-
-import { debounce } from '@utils';
+import { useUserDetailsQuery } from '@hooks';
 
 // import styles from './styles';
 import AgeRange from '@navigation/flows/Onboarding/screens/MatchPreferences/components/AgeRange/AgeRange';
@@ -15,23 +12,15 @@ import AgeRange from '@navigation/flows/Onboarding/screens/MatchPreferences/comp
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
-const AgeRangePref = () => {
+const AgeRangePref = ({ onChangeData }) => {
   const { data: hasExpandedMatchesBracket = false } = useUserDetailsQuery({
     select: (data) => data.hasExpandedMatchesBracket,
     notifyOnChangeProps: ['data'],
   });
 
-  const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
-    onError: () =>
-      showToast({
-        label: 'Failed to update age range preferences. Please try again later',
-        type: 'warning',
-      }),
-  });
-
   const togglePreference = (hasExpandedMatchesBracket: boolean) => {
-    mutate({ hasExpandedMatchesBracket });
+    // mutate({ hasExpandedMatchesBracket });
+    onChangeData({ hasExpandedMatchesBracket });
   };
   const { data } = useUserDetailsQuery({
     select: (data) => ({
@@ -58,8 +47,6 @@ const AgeRangePref = () => {
     data?.matchWithMaxAge ?? MAX_AGE,
   ]);
 
-  const debouncedMutate = debounce('mutateAgeRange', mutate, 500);
-
   const updateAgeRange = (minAge: number, maxAge: number) => {
     setAgeRange((range) => {
       if (range[0] === minAge && range[1] === maxAge) {
@@ -69,7 +56,7 @@ const AgeRangePref = () => {
       return [minAge, maxAge];
     });
 
-    debouncedMutate({
+    onChangeData({
       matchWithMaxAge: maxAge,
       matchWithMinAge: minAge,
     });
