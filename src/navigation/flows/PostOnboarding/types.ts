@@ -17,6 +17,18 @@ import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { UserMoveRegion } from '@api/v2/users/profiles/types';
 import { MatchProfile } from '@api/v3/matches/types';
 import { SectionType } from './screens/Compliment/types';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+export type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
+
+export type PostOnboardingFlowNavigationProp = Props['navigation'];
+export type PaymentSuccessModalData = {
+  title: string;
+  showModal: boolean;
+  item_type: ItemType;
+  body: string;
+  body2?: string;
+};
 export type PurchaseNotification = {
   body: string;
   campaign_code: string;
