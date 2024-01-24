@@ -16,7 +16,7 @@ import { Props } from './types';
 import { UgcGrid } from '../MemeProfile/components';
 
 const MAX_SELECTABLE_UGC_MEMES =
-  Constants.expoConfig?.extra?.maxSelectableUgcMemes || 6;
+  Constants.expoConfig?.extra?.maxSelectableUgcMemes || 8;
 
 const UgcActions = ({ navigation, route }: Props) => {
   const {

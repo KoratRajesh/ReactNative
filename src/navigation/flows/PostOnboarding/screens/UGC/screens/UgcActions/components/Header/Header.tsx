@@ -2,7 +2,6 @@ import {
   CrossIcon,
   DeleteIcon,
   DeleteMemeModal,
-  PinIcon,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -15,7 +14,7 @@ import { useState } from 'react';
 import { useDeleteMemeMutation } from '@hooks';
 
 const MAX_SELECTABLE_UGC_MEMES =
-  Constants.expoConfig?.extra?.maxSelectableUgcMemes || 6;
+  Constants.expoConfig?.extra?.maxSelectableUgcMemes || 8;
 
 const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -60,10 +59,6 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
           icon={<DeleteIcon color={deleteIconColor} size={dimensions[5]} />}
           isDisabled={isDeleteDisabled}
           onPress={openModal}
-        />
-        <TopNavIconButton
-          icon={<PinIcon color={colors.steelBlue} size={dimensions[5]} />}
-          onPress={() => console.log('open modal')}
         />
       </View>
       <DeleteMemeModal
