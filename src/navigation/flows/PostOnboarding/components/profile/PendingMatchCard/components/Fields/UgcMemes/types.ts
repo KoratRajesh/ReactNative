@@ -1,7 +1,8 @@
-import type { WatchlistItem } from '@types';
+import type { UgcMeme } from '@types';
 
 export interface Props {
-  data: Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
+  data: UgcMeme[];
   ownerName: string;
   variant: 'blue' | 'green';
+  flow: 'match' | 'profile';
 }

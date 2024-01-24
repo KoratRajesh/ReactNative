@@ -900,6 +900,11 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MyMemesPreviewScreen}
             name="MyMemesPreview"
+            options={{
+              animation: 'fade_from_bottom',
+              animationDuration: 100,
+              gestureDirection: 'vertical',
+            }}
           />
 
           <PostOnboardingFlowStack.Screen

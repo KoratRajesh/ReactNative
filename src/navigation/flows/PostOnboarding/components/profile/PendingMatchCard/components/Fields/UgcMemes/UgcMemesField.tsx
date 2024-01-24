@@ -37,7 +37,7 @@ import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboa
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 
-const UgcMemesField = ({ data, ownerName, variant }: Props) => {
+const UgcMemesField = ({ data, ownerName, variant, flow }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
 
   const navigateToMemesPreview = useCallback(
@@ -66,7 +66,20 @@ const UgcMemesField = ({ data, ownerName, variant }: Props) => {
     },
     [navigateToMemesPreview]
   );
+
   const presentAllMemesSheet = () => allMemesSheet.current?.present();
+
+  const onPressViewAll = () => {
+    console.log(flow);
+    if (flow === 'match') {
+      presentAllMemesSheet();
+    } else {
+      navigation.navigate('UGC', {
+        screen: 'MemeProfile',
+        params: { canGoBack: true },
+      });
+    }
+  };
 
   const renderItem = ({ item, index }) => {
     return (
@@ -109,7 +122,7 @@ const UgcMemesField = ({ data, ownerName, variant }: Props) => {
             colorScheme="blue"
             icon={<ArrowIcon />}
             label="View all"
-            onPress={presentAllMemesSheet}
+            onPress={onPressViewAll}
           />
         </View>
         <FlatList

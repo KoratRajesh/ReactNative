@@ -177,6 +177,7 @@ const CardContent = ({
           <PaddedWrapper>
             <UgcMemesField
               data={otherUserProfile.watchlist}
+              flow="match"
               ownerName={otherUserProfile.firstName}
               variant={variant}
             />

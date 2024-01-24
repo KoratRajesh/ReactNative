@@ -125,6 +125,7 @@ const ViewProfileSheet = () => {
           <PaddedWrapper>
             <UgcMemesField
               data={data.watchlist as WatchList}
+              flow="profile"
               ownerName={data.firstName}
               variant={'blue'}
             />
