@@ -172,13 +172,12 @@ const useInit = () => {
       });
     });
     appsFlyer.onInstallConversionData(async (data) => {
-      if (data.status === 'success')
-        mutate({
-          trackingData: data.data as Record<string, unknown>,
-          deviceKey: (await getDeviceKey()).deviceKey,
+      mutate({
+        trackingData: data.data as Record<string, unknown>,
+        deviceKey: (await getDeviceKey()).deviceKey,
 
-          platformName: Platform.OS,
-        });
+        platformName: Platform.OS,
+      });
     });
     appsFlyer.onDeepLink((data) => {
       console.log(data, 'deeplink');
