@@ -15,7 +15,6 @@ import {
 } from '@components';
 import {
   ContentContainer,
-  InviteCard,
   MemeReasonBottomSheet,
   MemeShareSheet,
   MoreOptionsBottomSheet,
@@ -28,7 +27,6 @@ import { useQueryClient } from '@providers';
 import messaging from '@react-native-firebase/messaging';
 import {
   InterventionQueryData,
-  useAppAvailabilityStatusQuery,
   useFetchInitData,
   useFetchMemeOfficerData,
   useInitDataMutation,
@@ -77,10 +75,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
-  const {
-    data: appAvailabilityStatus,
-    isLoading: isAppAvailabilityStatusLoading,
-  } = useAppAvailabilityStatusQuery({});
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -435,18 +429,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         </View>
 
         <View style={styles.contentWrapper}>
-          <Show when={!isAppAvailabilityStatusLoading}>
-            <Show
-              fallback={<InviteCard />}
-              when={!!appAvailabilityStatus?.isLaunched}
-            >
-              <ContentContainer
-                residualTime={residualTime}
-                trackingTime={trackingTime}
-                onLongPress={onLongPressMeme}
-              />
-            </Show>
-          </Show>
+          <ContentContainer
+            residualTime={residualTime}
+            trackingTime={trackingTime}
+            onLongPress={onLongPressMeme}
+          />
         </View>
       </View>
       <BottomSheet ref={ugcSheetRef}>
