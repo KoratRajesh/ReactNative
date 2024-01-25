@@ -56,7 +56,7 @@ const Meme = ({ item, index }: { item: UgcMeme; index: number }) => {
         />
       </Show>
       <View style={styles.footerWrapper}>
-        <MemeFooter />
+        <MemeFooter item={item} />
       </View>
     </View>
   );

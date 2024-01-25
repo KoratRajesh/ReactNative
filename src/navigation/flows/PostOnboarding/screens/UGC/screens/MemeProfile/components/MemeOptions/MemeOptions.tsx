@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import {
   DeleteIcon,
@@ -17,7 +17,8 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { MemeProfileNavigationProp } from '../../types';
 import { Props } from './types';
-import { useDeleteMemeMutation } from '@hooks';
+import { useDeleteMemeMutation, useFetchUgcMemes } from '@hooks';
+import usePinMeme from '../../../../utils/usePinMeme';
 
 const assetsMapping = {
   select: {
@@ -42,12 +43,31 @@ const assetsMapping = {
 
 const optionsToRender = ['select', 'pin', 'settings', 'delete'];
 
+const throwPinLimitAlert = () => {
+  const alertTitle = 'Pin limit reached';
+  const alertDesc =
+    'Are you sure you want to pin this post? You can only pin up to four posts to your profile. Pinning this post will replace your oldest pinned post.';
+  Alert.alert(alertTitle, alertDesc, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'OK', onPress: () => console.log('OK Pressed') },
+  ]);
+};
+
 const MemeOptions = ({
   index,
   onClose,
   item,
   onPressPrivacySettings,
 }: Props) => {
+  const { data: memes } = useFetchUgcMemes();
+  const pinnedCount = useMemo(() => {
+    if (!memes) return 0;
+    return memes.pages
+      .flatMap((page) => page.memes)
+      .filter((meme) => meme.isPinned).length;
+  }, [memes]);
+  console.log({ pinnedCount });
+  const { pinMeme } = usePinMeme();
   const navigation = useNavigation<MemeProfileNavigationProp>();
   // for the meme delete modal
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
@@ -63,6 +83,16 @@ const MemeOptions = ({
   const openDeleteModal = () => {
     setIsDeleteModalVisible(true);
   };
+  const onPressPin = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      if (pinnedCount == 4) {
+        throwPinLimitAlert();
+        return;
+      }
+      pinMeme(item.ugcMemeId);
+    }, 100);
+  }, [item.ugcMemeId, onClose, pinMeme, pinnedCount]);
   const { mutate } = useDeleteMemeMutation({
     onMutate: () => setIsLoading(true),
     onSuccess: () => {
@@ -81,9 +111,9 @@ const MemeOptions = ({
       select: navigateToUgcActions,
       delete: openDeleteModal,
       settings: onPressPrivacySettings,
-      pin: navigateToUgcActions,
+      pin: onPressPin,
     };
-  }, [navigateToUgcActions, onPressPrivacySettings]);
+  }, [navigateToUgcActions, onPressPin, onPressPrivacySettings]);
   const renderedOptions = optionsToRender.map((option, index) => {
     const { icon, label } = assetsMapping[option];
     const isLast = index === optionsToRender.length - 1;

@@ -1,19 +1,14 @@
 // deleteMemes
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { deleteUgcMemes } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
+import { Logger } from '@utils';
 import { useAuth } from '@hooks';
-import { UgcMeme } from '@types';
-import { useQueryClient } from '@providers';
+import useDeleteMemes from '@navigation/flows/PostOnboarding/screens/UGC/utils/useDeleteMemes';
 
 type MemeDeleteApi = typeof deleteUgcMemes;
 type ApiParams = Parameters<MemeDeleteApi>[0];
 type ApiReturnType = ReturnType<MemeDeleteApi>;
 
-type InfiniteQueryData = {
-  pages: { memes: UgcMeme[] }[];
-  pageParams: unknown[];
-};
 type MutationArgs = Omit<ApiParams, 'authToken'>;
 
 type Options = Omit<
@@ -22,25 +17,7 @@ type Options = Omit<
 >;
 
 const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
-  const updateMemesData = (memeIds: number[]) => {
-    const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.MyUgcMemesData()
-    ) as InfiniteQueryData;
-    const newData = { ...oldData };
-    queryClient.setQueryData(QueryKeyGenerator.MyUgcMemesData(), () => ({
-      ...newData,
-      pages: oldData.pages.map((page) => {
-        return {
-          ...page,
-          totalCount: page.memes.filter(
-            (meme) => !memeIds.includes(meme.ugcMemeId)
-          ).length,
-          memes: page.memes.filter((meme) => !memeIds.includes(meme.ugcMemeId)),
-        };
-      }),
-    }));
-  };
-  const queryClient = useQueryClient();
+  const { deleteMultipleMemes } = useDeleteMemes();
 
   const authToken = useAuth((auth) => auth.token);
   if (!authToken) {
@@ -60,7 +37,7 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, { ugc_meme_ids }, context) => {
-      updateMemesData(ugc_meme_ids);
+      deleteMultipleMemes(ugc_meme_ids);
       if (onSuccess) {
         onSuccess(data, { ugc_meme_ids }, context);
       }
