@@ -65,10 +65,14 @@ interface Init_Raw {
   schmooze_insta_follower_count: string;
   live_in_cities_count: number;
   live_in_cities_map_url: string;
-  ugc_publish_sections: UgcPublishSection[];
-  ugc_publish_section_settings: {
-    global: PublishSection;
-    meme: PublishSection;
+  all_ugc_related_configs: {
+    ugc_publish_sections: UgcPublishSection[];
+    ugc_publish_section_settings: {
+      global: PublishSection;
+      meme: PublishSection;
+    };
+    max_pin: number;
+    max_delete: number;
   };
 }
 

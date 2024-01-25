@@ -1,14 +1,5 @@
 import { fetcher, getHeaders } from '../../utils';
-import {
-  DeleteMemePayload,
-  DeleteMemeResponse,
-  GetUGCProfileAPIPayload,
-  GetUGCProfileAPIResponse,
-  GetUGCTagsAPIPayload,
-  GetUGCTagsAPIResponse,
-  UpdateUGCProfileAPIPayload,
-  UpdateUGCProfileAPIResponse,
-} from './types';
+import * as ApiTypes from './types';
 import { transformUgcProfile, transformUgcTags } from './utils';
 
 const PATH_PREFIX = '/v3/ugc';
@@ -16,11 +7,13 @@ const PATH_PREFIX = '/v3/ugc';
 /**
  * Fetches all UGC tags using the provided authentication token.
  *
- * @param {GetUGCTagsAPIPayload} authToken - The authentication token.
- * @return {Promise<GetUGCTagsAPIResponse>} The UGC tags data after transformations.
+ * @param {ApiTypes.GetUGCTagsAPIPayload} authToken - The authentication token.
+ * @return {Promise<ApiTypes.GetUGCTagsAPIResponse>} The UGC tags data after transformations.
  */
-export const fetchAllUgcTags = async ({ authToken }: GetUGCTagsAPIPayload) => {
-  const { data } = await fetcher<GetUGCTagsAPIResponse>(
+export const fetchAllUgcTags = async ({
+  authToken,
+}: ApiTypes.GetUGCTagsAPIPayload) => {
+  const { data } = await fetcher<ApiTypes.GetUGCTagsAPIResponse>(
     `${PATH_PREFIX}/memes/tags`,
     {
       headers: getHeaders({ authToken }),
@@ -32,13 +25,13 @@ export const fetchAllUgcTags = async ({ authToken }: GetUGCTagsAPIPayload) => {
 /**
  * Fetches the UGC profile using the provided auth token.
  *
- * @param {GetUGCProfileAPIPayload} authToken - The authentication token
- * @return {GetUGCProfileAPIResponse} The UGC user profile after transformations
+ * @param {ApiTypes.GetUGCProfileAPIPayload} authToken - The authentication token
+ * @return {ApiTypes.GetUGCProfileAPIResponse} The UGC user profile after transformations
  */
 export const fetchUgcProfile = async ({
   authToken,
-}: GetUGCProfileAPIPayload) => {
-  const { data } = await fetcher<GetUGCProfileAPIResponse>(
+}: ApiTypes.GetUGCProfileAPIPayload) => {
+  const { data } = await fetcher<ApiTypes.GetUGCProfileAPIResponse>(
     `${PATH_PREFIX}/user/profile/me`,
     {
       headers: getHeaders({ authToken }),
@@ -50,17 +43,17 @@ export const fetchUgcProfile = async ({
 /**
  * Updates the UGC profile using the provided auth token.
  *
- * @param {UpdateUGCProfileAPIPayload} authToken - The authentication token
- * @return {UpdateUGCProfileAPIResponse} The UGC user profile after transformations
+ * @param {ApiTypes.UpdateUGCProfileAPIPayload} authToken - The authentication token
+ * @return {ApiTypes.UpdateUGCProfileAPIResponse} The UGC user profile after transformations
  */
 export const updateUgcProfile = async ({
   authToken,
   payload,
-}: UpdateUGCProfileAPIPayload) => {
+}: ApiTypes.UpdateUGCProfileAPIPayload) => {
   const rawPayload = {
     default_publish_sections: payload.defaultPublishSections,
   };
-  const data = await fetcher<UpdateUGCProfileAPIResponse>(
+  const data = await fetcher<ApiTypes.UpdateUGCProfileAPIResponse>(
     `${PATH_PREFIX}/user/profile/me`,
     {
       headers: getHeaders({ authToken }),
@@ -74,19 +67,42 @@ export const updateUgcProfile = async ({
 /**
  * Deletes user-generated content memes.
  *
- * @param {DeleteMemePayload} authToken - The authentication token.
- * @return {Promise<DeleteMemeResponse>} The response data after deleting the memes.
+ * @param {ApiTypes.DeleteMemePayload} authToken - The authentication token.
+ * @return {Promise<ApiTypes.DeleteMemeResponse>} The response data after deleting the memes.
  */
 export const deleteUgcMemes = async ({
   authToken,
   ugc_meme_ids,
   abortSignal,
-}: DeleteMemePayload) => {
-  const data = await fetcher<DeleteMemeResponse>(
+}: ApiTypes.DeleteMemePayload) => {
+  const data = await fetcher<ApiTypes.DeleteMemeResponse>(
     `${PATH_PREFIX}/user/memes/me`,
     {
       method: 'DELETE',
       body: JSON.stringify({ ugc_meme_ids }),
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return data;
+};
+
+/**
+ * Uploads memes using the provided auth token and payload.
+ *
+ * @param {ApiTypes.UploadMemePayload} authToken - The authentication token
+ * @return {Promise<ApiTypes.UploadMemeResponse>} The response from the upload
+ */
+export const uploadMemes = async ({
+  authToken,
+  payload,
+  abortSignal,
+}: ApiTypes.UploadMemePayload) => {
+  const data = await fetcher<ApiTypes.UploadMemeResponse>(
+    `${PATH_PREFIX}/user/memes/me/upload`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
       headers: getHeaders({ authToken }),
       signal: abortSignal,
     }

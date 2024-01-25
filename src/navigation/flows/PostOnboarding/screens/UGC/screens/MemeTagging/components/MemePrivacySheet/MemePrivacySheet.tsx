@@ -13,7 +13,7 @@ import { Props } from './types';
 
 const MemePrivacySheet = ({ privacySettings, onChange, scope }: Props) => {
   const { data: ugcPublishSectionSettings } = useFetchInitData({
-    select: (data) => data.ugcPublishSectionSettings,
+    select: (data) => data.allUgcRelatedConfigs.ugcPublishSectionSettings,
   });
 
   const optionsToRender = useMemo(() => {

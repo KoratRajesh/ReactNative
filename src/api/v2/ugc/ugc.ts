@@ -11,8 +11,6 @@ import type {
   SearchHandleNameResponse,
   SearchTagsPayload,
   SearchTagsResponse,
-  UploadMemePayload,
-  UploadMemeResponse,
 } from './types';
 import transformUgcMemes from './utils/transformUgcMemes';
 
@@ -78,23 +76,6 @@ export const searchTags = async ({
     `${PATH_PREFIX}/memes/tags/search?q=${query}&limit=${limit}`,
     {
       method: 'GET',
-      headers: getHeaders({ authToken }),
-      signal: abortSignal,
-    }
-  );
-  return data;
-};
-
-export const uploadMemes = async ({
-  authToken,
-  payload,
-  abortSignal,
-}: UploadMemePayload) => {
-  const data = await fetcher<UploadMemeResponse>(
-    `${PATH_PREFIX}/memes/upload`,
-    {
-      method: 'POST',
-      body: JSON.stringify(payload),
       headers: getHeaders({ authToken }),
       signal: abortSignal,
     }

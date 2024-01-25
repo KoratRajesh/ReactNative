@@ -76,6 +76,33 @@ export interface CommonSeedRaw {
 }
 
 // --------------- UGC Memes ---------------
+export type SingleUploadTag = {
+  id: number;
+  name: string;
+  type: number;
+};
+export interface UploadMemePayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  payload: { user_memes: NewUserMeme[] };
+}
+export interface NewUserMeme {
+  external_tags: {
+    movies: { external_id: number }[];
+    tv_shows: { external_id: number }[];
+    artists: { external_id: number }[];
+  };
+  tags: SingleUploadTag[];
+  media_type: string;
+  url: string;
+  cloudinary_public_id?: string;
+  publish_sections: number[];
+}
+
+export interface UploadMemeResponse {
+  success: boolean;
+}
+
 export type DeleteMemePayload = {
   abortSignal?: AbortSignal;
   authToken: string;

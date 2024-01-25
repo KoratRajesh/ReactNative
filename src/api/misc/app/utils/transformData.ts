@@ -4,37 +4,50 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
-    ugcPublishSections: rawData.ugc_publish_sections,
-    ugcPublishSectionSettings: {
-      meme: {
-        header: rawData.ugc_publish_section_settings.meme.header,
-        publishSections:
-          rawData.ugc_publish_section_settings.meme.publish_sections.map(
-            (section) => ({
-              description: section.description,
-              iconUrl: section.icon_url,
-              id: section.id,
-              name: section.name,
-              title: section.title,
-            })
-          ),
-        title: rawData.ugc_publish_section_settings.meme.title,
+    allUgcRelatedConfigs: {
+      ugcPublishSections: rawData.all_ugc_related_configs.ugc_publish_sections,
+      ugcPublishSectionSettings: {
+        meme: {
+          header:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.meme
+              .header,
+          publishSections:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.meme.publish_sections.map(
+              (section) => ({
+                description: section.description,
+                iconUrl: section.icon_url,
+                id: section.id,
+                name: section.name,
+                title: section.title,
+              })
+            ),
+          title:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.meme
+              .title,
+        },
+        global: {
+          header:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.global
+              .header,
+          publishSections:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.global.publish_sections.map(
+              (section) => ({
+                description: section.description,
+                iconUrl: section.icon_url,
+                id: section.id,
+                name: section.name,
+                title: section.title,
+              })
+            ),
+          title:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.global
+              .title,
+        },
       },
-      global: {
-        header: rawData.ugc_publish_section_settings.global.header,
-        publishSections:
-          rawData.ugc_publish_section_settings.global.publish_sections.map(
-            (section) => ({
-              description: section.description,
-              iconUrl: section.icon_url,
-              id: section.id,
-              name: section.name,
-              title: section.title,
-            })
-          ),
-        title: rawData.ugc_publish_section_settings.global.title,
-      },
+      maxDelete: rawData.all_ugc_related_configs.max_delete,
+      maxPin: rawData.all_ugc_related_configs.max_pin,
     },
+
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },

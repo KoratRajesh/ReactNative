@@ -1,5 +1,5 @@
 import { uploadImageToCloudinary } from '@api';
-import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
+import { NewUserMeme, SingleUploadTag } from '@api/v3/ugc/types';
 import { MemeTaggingData } from '@hooks';
 
 const getSelectedTags = async (
@@ -67,13 +67,14 @@ const getSelectedTags = async (
           },
           publish_sections: publishSections,
           tags,
-          type: mediaType,
+          media_type: mediaType,
           url: cloudinaryUrl,
           cloudinary_public_id: data?.publicId,
         };
         return ugcMeme;
       })
     );
+    console.log(JSON.stringify(user_memes, null, 2));
     return { user_memes };
   } catch (error) {
     throw new Error(error);
