@@ -53,10 +53,7 @@ import {
   MemeOfficerCard,
 } from '@navigation/flows/PostOnboarding/components';
 
-import {
-  ComingSoonModal,
-  CreateHandleBottomSheet,
-} from '../../../UserProfile/screens/UserProfileOverview/components';
+import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 
 import { useIsFocused } from '@react-navigation/native';
 
@@ -87,7 +84,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+
   const { data: isUgcEnabled } = useFetchInitData({
     select: (data) => data.isUgcEnabled,
   });
@@ -445,7 +442,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             >
               <ContentContainer
                 residualTime={residualTime}
-                setComingSoonModalVisible={setComingSoonModalVisible}
                 trackingTime={trackingTime}
                 onLongPress={onLongPressMeme}
               />
@@ -591,10 +587,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             });
           }}
         />
-      </Modal>
-
-      <Modal transparent animationType="fade" visible={comingSoonModalVisible}>
-        <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
       </Modal>
     </MemeShareSheetProvider>
   );

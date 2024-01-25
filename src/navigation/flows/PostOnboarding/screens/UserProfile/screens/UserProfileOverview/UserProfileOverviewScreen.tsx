@@ -1,7 +1,6 @@
 import { Dimensions, Modal, Pressable, View } from 'react-native';
 
 import {
-  ComingSoonModal,
   Header,
   MonetizationCard,
   PremiumCard,
@@ -21,7 +20,7 @@ import {
 import * as Haptics from 'expo-haptics';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
@@ -96,7 +95,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
 
   const paymentCardsRef = useRef<ScrollView>(null);
-  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
@@ -167,7 +166,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       },
     });
     if (!data?.isMonetizationEnabled) {
-      setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       navigation.navigate('Monetization', {
@@ -190,7 +188,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       },
     });
     if (!data?.isMonetizationEnabled) {
-      setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       if (availableItems?.hasPremium) {
@@ -432,16 +429,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             console.log('');
           }}
         />
-        {comingSoonModalVisible ? (
-          <View
-            style={{
-              position: 'absolute',
-              height: '100%',
-              width: '100%',
-              backgroundColor: colors.transparent,
-            }}
-          />
-        ) : null}
 
         <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
@@ -449,13 +436,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             type={type}
             onClose={() => setIsInvoiceModalVisible(false)}
           />
-        </Modal>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={comingSoonModalVisible}
-        >
-          <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
         </Modal>
       </ScreenFrame>
       <BottomSheet ref={ratingReviewRef}>

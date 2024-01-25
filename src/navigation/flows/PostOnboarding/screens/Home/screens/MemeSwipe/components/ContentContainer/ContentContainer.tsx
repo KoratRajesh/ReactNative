@@ -38,12 +38,10 @@ const ContentContainer = ({
   onLongPress,
   residualTime,
   trackingTime,
-  setComingSoonModalVisible,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
   residualTime: React.MutableRefObject<number>;
   trackingTime: React.MutableRefObject<Date>;
-  setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -366,7 +364,6 @@ const ContentContainer = ({
           <CardStack
             list={dataList}
             openReferralSheet={openReferralSheet}
-            setComingSoonModalVisible={setComingSoonModalVisible}
             onLongPress={onLongPress}
             onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}

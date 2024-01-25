@@ -13,14 +13,19 @@ const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
 const AgeRangePref = ({ onChangeData }) => {
-  const { data: hasExpandedMatchesBracket = false } = useUserDetailsQuery({
+  const { data: val } = useUserDetailsQuery({
     select: (data) => data.hasExpandedMatchesBracket,
     notifyOnChangeProps: ['data'],
+    onSuccess: (data) => setHasExpandedMatchesBracket(data),
   });
 
-  const togglePreference = (hasExpandedMatchesBracket: boolean) => {
+  const [hasExpandedMatchesBracket, setHasExpandedMatchesBracket] =
+    useState(val);
+
+  const togglePreference = (val: boolean) => {
     // mutate({ hasExpandedMatchesBracket });
-    onChangeData({ hasExpandedMatchesBracket });
+    setHasExpandedMatchesBracket(val);
+    onChangeData({ hasExpandedMatchesBracket: val });
   };
   const { data } = useUserDetailsQuery({
     select: (data) => ({

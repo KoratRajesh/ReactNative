@@ -27,7 +27,7 @@ const DistanceRangeSlider = ({ onChangeData }) => {
     notifyOnChangeProps: ['data'],
     onSuccess: (distance) => setDistance(distance),
   });
-
+  console.log(maxMatchDistance);
   const [distance, setDistance] = useState<number | null>(
     maxMatchDistance ?? null
   );
@@ -66,13 +66,19 @@ const DistanceRangeSlider = ({ onChangeData }) => {
 };
 
 const DistanceSwitch = ({ onChangeData }) => {
-  const { data: hasMatchesSlightlyAway = false } = useUserDetailsQuery({
+  const { data: val } = useUserDetailsQuery({
     select: (data) => data.hasMatchesSlightlyAway,
     notifyOnChangeProps: ['data'],
+    onSuccess: (data) => setHasMatchesSlightlyAway(data),
   });
 
-  const togglePreference = (hasMatchesSlightlyAway: boolean) => {
-    onChangeData({ hasMatchesSlightlyAway });
+  console.log(val);
+
+  const [hasMatchesSlightlyAway, setHasMatchesSlightlyAway] = useState(val);
+
+  const togglePreference = (val: boolean) => {
+    setHasMatchesSlightlyAway(val);
+    onChangeData({ hasMatchesSlightlyAway: val });
   };
   return (
     <View style={styles.switchView}>

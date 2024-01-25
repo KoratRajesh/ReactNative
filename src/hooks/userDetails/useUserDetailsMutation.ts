@@ -103,6 +103,8 @@ const useUserDetailsMutation = ({
             profileCompletionPercentage:
               userData.profileCompletionPercentage ??
               prevData.profileCompletionPercentage,
+            maxMatchDistance:
+              userData.maxMatchDistance ?? prevData.maxMatchDistance,
           };
         }
       );

@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { AppState, ScrollView, View } from 'react-native';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,6 +24,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useFetchInitData, useUserDetailsMutation } from '@hooks';
+import { useIsFocused } from '@react-navigation/native';
 
 const SettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -43,6 +44,24 @@ const SettingsScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    console.log(preferenceData);
+    const subscribe = AppState.addEventListener('change', (e) => {
+      if (e != 'active' && preferenceData) {
+        mutate(preferenceData);
+        setPreferenceData(undefined);
+      }
+    });
+    return subscribe.remove;
+  }, [mutate, preferenceData]);
+
+  if (!isFocused && preferenceData) {
+    mutate(preferenceData);
+    setPreferenceData(undefined);
+  }
 
   const onChangeData = (data: PreferencePayload) => {
     console.log(data);
