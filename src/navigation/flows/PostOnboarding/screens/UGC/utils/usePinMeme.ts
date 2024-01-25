@@ -39,18 +39,40 @@ const updateQueryData = (meme: UgcMeme, queryClient: QueryClient): void => {
 const usePinMeme = () => {
   const queryClient = useQueryClient();
   const { deleteSingleMeme } = useDeleteMemes();
-  const pinMeme = (memeId: number) => {
+
+  /**
+   * Pins a meme by updating its isPinned property to true
+   * @param {number} memeId - The ID of the meme to be pinned
+   * @param {number} totalPinnedMemes - The total number of pinned memes
+   */
+  const pinMeme = (memeId: number, totalPinnedMemes: number) => {
+    console.log({ totalPinnedMemes });
+
+    const oldData = queryClient.getQueryData<InfiniteQueryData>(
+      QueryKeyGenerator.MyUgcMemesData()
+    );
+
+    const meme = findMeme(memeId, oldData?.pages ?? []);
+
+    if (!meme) return;
+
+    deleteSingleMeme(memeId);
+
+    const updatedMeme: UgcMeme = { ...meme, isPinned: true };
+
+    updateQueryData(updatedMeme, queryClient);
+  };
+
+  const unPinMeme = (memeId: number) => {
     const oldData = queryClient.getQueryData<InfiniteQueryData>(
       QueryKeyGenerator.MyUgcMemesData()
     );
     const meme = findMeme(memeId, oldData?.pages ?? []);
     if (!meme) return;
-    deleteSingleMeme(memeId);
-    const updatedMeme: UgcMeme = { ...meme, isPinned: true };
-    // add the updated meme to the top of the list
+    const updatedMeme: UgcMeme = { ...meme, isPinned: false };
     updateQueryData(updatedMeme, queryClient);
   };
 
-  return { pinMeme };
+  return { pinMeme, unPinMeme };
 };
 export default usePinMeme;

@@ -51,16 +51,6 @@ export const assetsMapping = {
   },
 };
 
-const throwPinLimitAlert = () => {
-  const alertTitle = 'Pin limit reached';
-  const alertDesc =
-    'Are you sure you want to pin this post? You can only pin up to four posts to your profile. Pinning this post will replace your oldest pinned post.';
-  Alert.alert(alertTitle, alertDesc, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'OK', onPress: () => console.log('OK Pressed') },
-  ]);
-};
-
 const MemeOptions = ({
   index,
   onClose,
@@ -68,7 +58,6 @@ const MemeOptions = ({
   onPressPrivacySettings,
   keys,
 }: Props) => {
-  console.log({ keys });
   const { data: memes } = useFetchUgcMemes();
   const pinnedCount = useMemo(() => {
     if (!memes) return 0;
@@ -80,7 +69,7 @@ const MemeOptions = ({
   const navigation = useNavigation<MemeProfileNavigationProp>();
   // for the meme delete modal
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+
   const { mutate: pinMutate } = usePinMemeMutation({
     onMutate: () => setIsLoading(true),
     onError: () => {
@@ -92,10 +81,47 @@ const MemeOptions = ({
     onSuccess: () => {
       setIsLoading(false);
       setTimeout(() => {
-        onPressPin();
+        handleLocalPinning();
       }, 10);
     },
   });
+
+  const firePinMutation = useCallback(() => {
+    pinMutate({
+      payload: {
+        ugc_meme_id_to_pin: item.ugcMemeId,
+        ugc_meme_id_to_unpin: 0,
+      },
+    });
+  }, [item.ugcMemeId, pinMutate]);
+
+  const handleLocalPinning = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      pinMeme(item.ugcMemeId, pinnedCount);
+    }, 100);
+  }, [item.ugcMemeId, onClose, pinMeme, pinnedCount]);
+
+  const throwPinLimitAlert = useCallback(() => {
+    const alertTitle = 'Pin limit reached';
+    const alertDesc =
+      'Are you sure you want to pin this post? You can only pin up to four posts to your profile. Pinning this post will replace your oldest pinned post.';
+    Alert.alert(alertTitle, alertDesc, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'OK', onPress: () => firePinMutation() },
+    ]);
+  }, [firePinMutation]);
+
+  const onPressPin = useCallback(() => {
+    if (pinnedCount < 4) {
+      firePinMutation();
+    } else {
+      throwPinLimitAlert();
+      return;
+    }
+  }, [firePinMutation, pinnedCount, throwPinLimitAlert]);
+
+  const [isLoading, setIsLoading] = useState(false);
 
   const navigateToUgcActions = useCallback(() => {
     onClose();
@@ -107,16 +133,7 @@ const MemeOptions = ({
   const openDeleteModal = () => {
     setIsDeleteModalVisible(true);
   };
-  const onPressPin = useCallback(() => {
-    onClose();
-    setTimeout(() => {
-      if (pinnedCount == 4) {
-        throwPinLimitAlert();
-        return;
-      }
-      pinMeme(item.ugcMemeId);
-    }, 100);
-  }, [item.ugcMemeId, onClose, pinMeme, pinnedCount]);
+
   const { mutate } = useDeleteMemeMutation({
     onMutate: () => setIsLoading(true),
     onError: () => setIsLoading(false),
@@ -136,15 +153,9 @@ const MemeOptions = ({
       select: navigateToUgcActions,
       delete: openDeleteModal,
       settings: onPressPrivacySettings,
-      pin: () =>
-        pinMutate({
-          payload: {
-            ugc_meme_id_to_pin: item.ugcMemeId,
-            ugc_meme_id_to_unpin: 0,
-          },
-        }),
+      pin: onPressPin,
     };
-  }, [item.ugcMemeId, navigateToUgcActions, onPressPrivacySettings, pinMutate]);
+  }, [navigateToUgcActions, onPressPin, onPressPrivacySettings]);
   const renderedOptions = keys.map((option, index) => {
     const { icon, label } = assetsMapping[option];
     const isLast = index === keys.length - 1;
