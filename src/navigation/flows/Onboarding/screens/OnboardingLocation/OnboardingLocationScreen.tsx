@@ -19,6 +19,7 @@ import { Logger, truncateDecimal } from '@utils';
 
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
+import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: (data) => {
@@ -74,6 +75,8 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         locationLat: truncateDecimal(latitude, 6),
         locationLon: truncateDecimal(longitude, 6),
       });
+      primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
+      primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);
     } catch (error) {
       Logger.error({ error });
     } finally {
