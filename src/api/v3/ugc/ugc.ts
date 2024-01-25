@@ -73,7 +73,6 @@ export const updateUgcProfile = async ({
 export const deleteUgcMemes = async ({
   authToken,
   ugc_meme_ids,
-  abortSignal,
 }: ApiTypes.DeleteMemePayload) => {
   const data = await fetcher<ApiTypes.DeleteMemeResponse>(
     `${PATH_PREFIX}/user/memes/me`,
@@ -81,7 +80,6 @@ export const deleteUgcMemes = async ({
       method: 'DELETE',
       body: JSON.stringify({ ugc_meme_ids }),
       headers: getHeaders({ authToken }),
-      signal: abortSignal,
     }
   );
   return data;
@@ -96,15 +94,28 @@ export const deleteUgcMemes = async ({
 export const uploadMemes = async ({
   authToken,
   payload,
-  abortSignal,
 }: ApiTypes.UploadMemePayload) => {
-  const data = await fetcher<ApiTypes.UploadMemeResponse>(
+  const data = await fetcher<ApiTypes.CommonSuccessResponse>(
     `${PATH_PREFIX}/user/memes/me/upload`,
     {
       method: 'POST',
       body: JSON.stringify(payload),
       headers: getHeaders({ authToken }),
-      signal: abortSignal,
+    }
+  );
+  return data;
+};
+
+export const pinMemeOnServer = async ({
+  authToken,
+  payload,
+}: ApiTypes.PinUgcMemePayload) => {
+  const data = await fetcher<ApiTypes.CommonSuccessResponse>(
+    `${PATH_PREFIX}/user/memes/me/pin/update`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
     }
   );
   return data;

@@ -76,6 +76,13 @@ export interface CommonSeedRaw {
 }
 
 // --------------- UGC Memes ---------------
+export type PinUgcMemePayload = {
+  payload: {
+    ugc_meme_id_to_pin: number;
+    ugc_meme_id_to_unpin: number;
+  };
+  authToken: string;
+};
 export type SingleUploadTag = {
   id: number;
   name: string;
@@ -99,7 +106,7 @@ export interface NewUserMeme {
   publish_sections: number[];
 }
 
-export interface UploadMemeResponse {
+export interface CommonSuccessResponse {
   success: boolean;
 }
 

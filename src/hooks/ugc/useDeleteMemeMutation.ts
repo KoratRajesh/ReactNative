@@ -16,7 +16,12 @@ type Options = Omit<
   'mutationFn'
 >;
 
-const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
+const useDeleteMemeMutation = ({
+  onError,
+  onSuccess,
+  onMutate,
+  ...options
+}: Options) => {
   const { deleteMultipleMemes } = useDeleteMemes();
 
   const authToken = useAuth((auth) => auth.token);
@@ -29,6 +34,11 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
         authToken,
         ugc_meme_ids,
       });
+    },
+    onMutate: (data) => {
+      if (onMutate) {
+        onMutate(data);
+      }
     },
     onError(error, variables, context) {
       if (onError) {

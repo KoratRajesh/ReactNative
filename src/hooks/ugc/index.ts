@@ -8,6 +8,8 @@ export * from './useFetchUgcProfile';
 export { default as useMemeTaggingData } from './useMemeTaggingData';
 export * from './useMemeTaggingData';
 
+export { default as usePinMemeMutation } from './usePinMemeMutation';
+
 export { default as useSearchTagsQuery } from './useSearchTagsQuery';
 export { default as useUgcProfileMutation } from './useUgcProfileMutation';
 export { default as useUploadMemeMutation } from './useUploadMemeMutation';

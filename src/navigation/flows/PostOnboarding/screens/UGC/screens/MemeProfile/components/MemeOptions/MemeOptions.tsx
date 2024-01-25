@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, Modal, Pressable, View } from 'react-native';
 
 import {
   DeleteIcon,
@@ -11,6 +11,7 @@ import {
   PinIcon,
   UnpinIcon,
   DeleteMemeModal,
+  LoadingModal,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
@@ -18,10 +19,14 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { MemeProfileNavigationProp } from '../../types';
 import { Props } from './types';
-import { useDeleteMemeMutation, useFetchUgcMemes } from '@hooks';
+import {
+  useDeleteMemeMutation,
+  useFetchUgcMemes,
+  usePinMemeMutation,
+} from '@hooks';
 import usePinMeme from '../../../../utils/usePinMeme';
 
-const assetsMapping = {
+export const assetsMapping = {
   select: {
     icon: <SelectIcon color={colors.black} size={dimensions[4]} />,
     label: 'Select',
@@ -61,14 +66,9 @@ const MemeOptions = ({
   onClose,
   item,
   onPressPrivacySettings,
+  keys,
 }: Props) => {
-  const optionsToRender = useMemo(() => {
-    const commonOptions = ['select', 'pin', 'settings', 'delete'];
-    if (item.isPinned) {
-      commonOptions[1] = 'unpin';
-    }
-    return commonOptions;
-  }, [item.isPinned]);
+  console.log({ keys });
   const { data: memes } = useFetchUgcMemes();
   const pinnedCount = useMemo(() => {
     if (!memes) return 0;
@@ -81,6 +81,21 @@ const MemeOptions = ({
   // for the meme delete modal
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const { mutate: pinMutate } = usePinMemeMutation({
+    onMutate: () => setIsLoading(true),
+    onError: () => {
+      onClose();
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 100);
+    },
+    onSuccess: () => {
+      setIsLoading(false);
+      setTimeout(() => {
+        onPressPin();
+      }, 10);
+    },
+  });
 
   const navigateToUgcActions = useCallback(() => {
     onClose();
@@ -104,6 +119,7 @@ const MemeOptions = ({
   }, [item.ugcMemeId, onClose, pinMeme, pinnedCount]);
   const { mutate } = useDeleteMemeMutation({
     onMutate: () => setIsLoading(true),
+    onError: () => setIsLoading(false),
     onSuccess: () => {
       setIsLoading(false);
       setTimeout(() => {
@@ -120,12 +136,18 @@ const MemeOptions = ({
       select: navigateToUgcActions,
       delete: openDeleteModal,
       settings: onPressPrivacySettings,
-      pin: onPressPin,
+      pin: () =>
+        pinMutate({
+          payload: {
+            ugc_meme_id_to_pin: item.ugcMemeId,
+            ugc_meme_id_to_unpin: 0,
+          },
+        }),
     };
-  }, [navigateToUgcActions, onPressPin, onPressPrivacySettings]);
-  const renderedOptions = optionsToRender.map((option, index) => {
+  }, [item.ugcMemeId, navigateToUgcActions, onPressPrivacySettings, pinMutate]);
+  const renderedOptions = keys.map((option, index) => {
     const { icon, label } = assetsMapping[option];
-    const isLast = index === optionsToRender.length - 1;
+    const isLast = index === keys.length - 1;
     return (
       <Fragment key={option}>
         <Pressable style={styles.optionWrapper} onPress={functionsMap[option]}>
@@ -145,9 +167,12 @@ const MemeOptions = ({
         deleteMeme={deleteMeme}
         ids={[item.ugcMemeId]}
         isLoading={isLoading}
-        isVisible={isDeleteModalVisible}
+        isVisible={isDeleteModalVisible ? !isLoading : false}
         onClose={onClose}
       />
+      <Modal transparent animationType="fade" visible={isLoading}>
+        <LoadingModal />
+      </Modal>
     </View>
   );
 };

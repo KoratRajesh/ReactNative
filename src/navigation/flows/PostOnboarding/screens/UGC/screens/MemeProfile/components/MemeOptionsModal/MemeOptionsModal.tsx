@@ -30,6 +30,23 @@ const MemeOptionsModal = ({
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const optionKeys = useMemo(() => {
+    const commonKeys = ['select', 'settings', 'delete'];
+    const memePublishSection = Math.random() > 0.5 ? 'memeverse' : 'profile';
+    if (!modalProperties.meme) return commonKeys;
+    if (
+      modalProperties.meme.state === 'REJECTED' ||
+      memePublishSection === 'memeverse'
+    ) {
+      return commonKeys;
+    }
+    if (modalProperties.meme.isPinned) {
+      commonKeys.splice(1, 0, 'unpin');
+    } else {
+      commonKeys.splice(1, 0, 'pin');
+    }
+    return commonKeys;
+  }, [modalProperties.meme]);
   const optionsViewRef = useRef<View>(null);
   const opacity = useRef(new Animated.Value(0));
   const memeWrapperStyles = useMemo(() => {
@@ -129,6 +146,7 @@ const MemeOptionsModal = ({
               <MemeOptions
                 index={modalProperties.index}
                 item={modalProperties.meme as UgcMeme}
+                keys={optionKeys}
                 onClose={closeAllModals}
                 onPressPrivacySettings={onPressPrivacySettings}
               />
