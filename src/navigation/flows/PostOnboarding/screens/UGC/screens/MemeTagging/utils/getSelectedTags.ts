@@ -74,7 +74,6 @@ const getSelectedTags = async (
         return ugcMeme;
       })
     );
-    console.log(JSON.stringify(user_memes, null, 2));
     return { user_memes };
   } catch (error) {
     throw new Error(error);

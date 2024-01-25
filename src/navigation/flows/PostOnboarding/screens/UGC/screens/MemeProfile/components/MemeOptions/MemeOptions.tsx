@@ -9,6 +9,7 @@ import {
   Show,
   StyledText,
   PinIcon,
+  UnpinIcon,
   DeleteMemeModal,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -39,9 +40,11 @@ const assetsMapping = {
     icon: <PinIcon color={colors.black} size={dimensions[4]} />,
     label: 'Pin',
   },
+  unpin: {
+    icon: <UnpinIcon color={colors.black} size={dimensions[4]} />,
+    label: 'Unpin',
+  },
 };
-
-const optionsToRender = ['select', 'pin', 'settings', 'delete'];
 
 const throwPinLimitAlert = () => {
   const alertTitle = 'Pin limit reached';
@@ -59,6 +62,13 @@ const MemeOptions = ({
   item,
   onPressPrivacySettings,
 }: Props) => {
+  const optionsToRender = useMemo(() => {
+    const commonOptions = ['select', 'pin', 'settings', 'delete'];
+    if (item.isPinned) {
+      commonOptions[1] = 'unpin';
+    }
+    return commonOptions;
+  }, [item.isPinned]);
   const { data: memes } = useFetchUgcMemes();
   const pinnedCount = useMemo(() => {
     if (!memes) return 0;
@@ -66,7 +76,6 @@ const MemeOptions = ({
       .flatMap((page) => page.memes)
       .filter((meme) => meme.isPinned).length;
   }, [memes]);
-  console.log({ pinnedCount });
   const { pinMeme } = usePinMeme();
   const navigation = useNavigation<MemeProfileNavigationProp>();
   // for the meme delete modal

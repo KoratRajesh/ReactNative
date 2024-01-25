@@ -1,6 +1,4 @@
-import { CamelCasedPropertiesDeep } from 'type-fest';
-
-export interface UgcCommonMemeRaw {
+export interface BaseUgcMemeRaw {
   ugc_meme_id: number;
   url: string;
   thumbnail_url: string;
@@ -10,46 +8,30 @@ export interface UgcCommonMemeRaw {
   has_audio: boolean;
   rejected_reasons: string[];
   publish_sections: number[];
+  is_deletable: boolean;
+  is_shareable: boolean;
+  published_at: Date;
 }
-export type MemeVersePublishState =
-  | 'NA'
-  | 'DUPLICATE'
-  | 'REJECTED'
-  | 'IN_CONTENT_MODERATION'
-  | 'LIVE';
-export type ProfilePublishState =
-  | 'NA'
-  | 'ACCEPTED'
-  | 'REJECTED'
-  | 'IN_CONTENT_MODERATION';
-export type CommonPublishState = MemeVersePublishState | ProfilePublishState;
 
-export interface UgcMemeVerseMemeRaw extends UgcCommonMemeRaw {
-  post_id: number;
+export interface MemeverseUgcMemeRaw extends BaseUgcMemeRaw {
   swipes: string;
-  memeverse_publish_state: MemeVersePublishState;
+  memeverse_publish_state:
+    | 'NA'
+    | 'DUPLICATE'
+    | 'REJECTED'
+    | 'IN_CONTENT_MODERATION'
+    | 'LIVE';
 }
 
-export interface UgcProfileMemeRaw extends UgcCommonMemeRaw {
+export interface ProfileUgcMemeRaw extends BaseUgcMemeRaw {
+  pinned_at: Date;
+  is_pinned: boolean;
   profile_publish_state:
     | 'NA'
     | 'ACCEPTED'
     | 'REJECTED'
     | 'IN_CONTENT_MODERATION';
-  pinned_at: Date;
-  is_pinned: boolean;
 }
-
-export type UgcCommonMeme = CamelCasedPropertiesDeep<UgcCommonMemeRaw>;
-
-export type UgcMemeVerseMeme = CamelCasedPropertiesDeep<UgcMemeVerseMemeRaw>;
-
-export type UgcProfileMeme = CamelCasedPropertiesDeep<UgcProfileMemeRaw>;
-
-export type NewUgcMemeRaw = UgcMemeVerseMemeRaw | UgcProfileMemeRaw;
-export type NewUgcMeme = (UgcMemeVerseMeme | UgcProfileMeme) & {
-  commonPublishState: CommonPublishState;
-};
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 

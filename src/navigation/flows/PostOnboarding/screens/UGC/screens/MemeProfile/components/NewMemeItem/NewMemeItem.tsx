@@ -112,7 +112,7 @@ const NewMemeItem = ({
           </View>
         </Show>
       </Pressable>
-      <Modal transparent visible={modalProperties?.visible}>
+      <Modal transparent visible={modalProperties?.visible ?? false}>
         <View style={{ flex: 1 }}>
           <MemeOptionsModal
             modalProperties={modalProperties}
