@@ -1,4 +1,29 @@
+import { MemeverseUgcMemeRaw, NewUgcMeme, ProfileUgcMemeRaw } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MatchUgcMemesRaw } from '../matches/types';
+
+// --------------- Common Responses ---------------
+export interface CommonSuccessResponse {
+  success: boolean;
+}
+
+// --------------- UGC Match ---------------
+export type FetchOtherUserUgcMemesPayload = {
+  authToken: string;
+  offset: number;
+  limit: number;
+  otherUserId: number;
+};
+
+export type FetchOtherUserUgcMemesResponse = {
+  success: boolean;
+  data: {
+    profile_ugc_memes: {
+      total_count: number;
+      items: MatchUgcMemesRaw[];
+    };
+  };
+};
 
 // --------------- UGC Tags ---------------
 export type GetUGCTagsAPIPayload = {
@@ -76,6 +101,38 @@ export interface CommonSeedRaw {
 }
 
 // --------------- UGC Memes ---------------
+
+export type FetchUgcMemesPayload = {
+  authToken: string;
+  offset: number;
+  limit: number;
+  publishSection: number;
+};
+
+export type FetchUgcMemesFuncReturnType = {
+  profileUgcMemes: {
+    totalCount: number;
+    items: NewUgcMeme[];
+  };
+  memeverseUgcMemes: {
+    total_count: number;
+    items: NewUgcMeme[];
+  };
+};
+
+export type FetchUgcMemesResponse = {
+  success: boolean;
+  data: {
+    profile_ugc_memes: {
+      total_count: number;
+      items: ProfileUgcMemeRaw[];
+    };
+    memeverse_ugc_memes: {
+      total_count: number;
+      items: MemeverseUgcMemeRaw[];
+    };
+  };
+};
 export type PinUgcMemePayload = {
   payload: {
     ugc_meme_id_to_pin: number;
@@ -106,19 +163,11 @@ export interface NewUserMeme {
   publish_sections: number[];
 }
 
-export interface CommonSuccessResponse {
-  success: boolean;
-}
-
 export type DeleteMemePayload = {
   abortSignal?: AbortSignal;
   authToken: string;
   ugc_meme_ids: number[];
 };
-
-export interface DeleteMemeResponse {
-  success: boolean;
-}
 
 // --------------- UGC Profile ---------------
 export type GetUGCProfileAPIPayload = {
@@ -137,10 +186,6 @@ export type GetUGCProfileAPIResponse = {
   data: {
     ugc_user: UGCProfileRaw;
   };
-};
-
-export type UpdateUGCProfileAPIResponse = {
-  success: boolean;
 };
 
 export type UGCProfileRaw = {

@@ -1,6 +1,12 @@
+import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
 import { fetcher, getHeaders } from '../../utils';
 import * as ApiTypes from './types';
-import { transformUgcProfile, transformUgcTags } from './utils';
+import {
+  transformMemeverseUgcMemes,
+  transformProfileUgcMemes,
+  transformUgcProfile,
+  transformUgcTags,
+} from './utils';
 
 const PATH_PREFIX = '/v3/ugc';
 
@@ -32,7 +38,7 @@ export const fetchUgcProfile = async ({
   authToken,
 }: ApiTypes.GetUGCProfileAPIPayload) => {
   const { data } = await fetcher<ApiTypes.GetUGCProfileAPIResponse>(
-    `${PATH_PREFIX}/user/profile/me`,
+    `${PATH_PREFIX}/user/me/profile`,
     {
       headers: getHeaders({ authToken }),
     }
@@ -44,7 +50,7 @@ export const fetchUgcProfile = async ({
  * Updates the UGC profile using the provided auth token.
  *
  * @param {ApiTypes.UpdateUGCProfileAPIPayload} authToken - The authentication token
- * @return {ApiTypes.UpdateUGCProfileAPIResponse} The UGC user profile after transformations
+ * @return {ApiTypes.CommonSuccessResponse} The UGC user profile after transformations
  */
 export const updateUgcProfile = async ({
   authToken,
@@ -53,8 +59,8 @@ export const updateUgcProfile = async ({
   const rawPayload = {
     default_publish_sections: payload.defaultPublishSections,
   };
-  const data = await fetcher<ApiTypes.UpdateUGCProfileAPIResponse>(
-    `${PATH_PREFIX}/user/profile/me`,
+  const data = await fetcher<ApiTypes.CommonSuccessResponse>(
+    `${PATH_PREFIX}/user/me/profile`,
     {
       headers: getHeaders({ authToken }),
       method: 'POST',
@@ -68,14 +74,14 @@ export const updateUgcProfile = async ({
  * Deletes user-generated content memes.
  *
  * @param {ApiTypes.DeleteMemePayload} authToken - The authentication token.
- * @return {Promise<ApiTypes.DeleteMemeResponse>} The response data after deleting the memes.
+ * @return {Promise<ApiTypes.CommonSuccessResponse>} The response data after deleting the memes.
  */
 export const deleteUgcMemes = async ({
   authToken,
   ugc_meme_ids,
 }: ApiTypes.DeleteMemePayload) => {
-  const data = await fetcher<ApiTypes.DeleteMemeResponse>(
-    `${PATH_PREFIX}/user/memes/me`,
+  const data = await fetcher<ApiTypes.CommonSuccessResponse>(
+    `${PATH_PREFIX}/user/me/memes`,
     {
       method: 'DELETE',
       body: JSON.stringify({ ugc_meme_ids }),
@@ -96,7 +102,7 @@ export const uploadMemes = async ({
   payload,
 }: ApiTypes.UploadMemePayload) => {
   const data = await fetcher<ApiTypes.CommonSuccessResponse>(
-    `${PATH_PREFIX}/user/memes/me/upload`,
+    `${PATH_PREFIX}/user/me/memes/upload`,
     {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -106,12 +112,18 @@ export const uploadMemes = async ({
   return data;
 };
 
+/**
+ * Pin/UnPin single meme using the provided auth token and meme id.
+ *
+ * @param {ApiTypes.PinUgcMemePayload} authToken - The authentication token
+ * @return {Promise<ApiTypes.CommonSuccessResponse>} The response from the upload
+ */
 export const pinMemeOnServer = async ({
   authToken,
   payload,
 }: ApiTypes.PinUgcMemePayload) => {
   const data = await fetcher<ApiTypes.CommonSuccessResponse>(
-    `${PATH_PREFIX}/user/memes/me/pin/update`,
+    `${PATH_PREFIX}/user/me/memes/pin`,
     {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -119,4 +131,64 @@ export const pinMemeOnServer = async ({
     }
   );
   return data;
+};
+
+/**
+ * Fetch UGC memes from the server.
+ *
+ * @param {Object} payload - The payload object containing authToken, limit, offset, and publishSection.
+ * @return {Promise} The transformed data containing profileUgcMemes and memeverseUgcMemes.
+ */
+export const fetchUgcMemes = async ({
+  authToken,
+  limit,
+  offset,
+  publishSection,
+}: ApiTypes.FetchUgcMemesPayload) => {
+  const { data } = await fetcher<ApiTypes.FetchUgcMemesResponse>(
+    `${PATH_PREFIX}/user/me/memes/all?limit=${limit}&offset=${offset}&publish_section=${publishSection}`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  const transformedData = {
+    profileUgcMemes: {
+      totalCount: data.profile_ugc_memes.total_count,
+      items: transformProfileUgcMemes(data.profile_ugc_memes.items),
+    },
+    memeverseUgcMemes: {
+      total_count: data.memeverse_ugc_memes.total_count,
+      items: transformMemeverseUgcMemes(data.memeverse_ugc_memes.items),
+    },
+  };
+  return transformedData;
+};
+
+/**
+ * Fetch UGC memes from the server.
+ *
+ * @param {Object} payload - The payload object containing authToken, limit, offset, and publishSection.
+ * @return {Promise} The transformed data containing profileUgcMemes and memeverseUgcMemes.
+ */
+export const fetchOtherUserUgcMemes = async ({
+  authToken,
+  limit,
+  offset,
+  otherUserId,
+}: ApiTypes.FetchOtherUserUgcMemesPayload) => {
+  const { data } = await fetcher<ApiTypes.FetchOtherUserUgcMemesResponse>(
+    `${PATH_PREFIX}/user/${otherUserId}/memes/all?limit=${limit}&offset=${offset}`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  const transformedData = {
+    profileUgcMemes: {
+      totalCount: data.profile_ugc_memes.total_count,
+      items: matchUgcMemesTransformer(data.profile_ugc_memes.items),
+    },
+  };
+  return transformedData;
 };

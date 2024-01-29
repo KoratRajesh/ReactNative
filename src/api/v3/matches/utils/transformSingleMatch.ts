@@ -1,3 +1,4 @@
+import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
 import { MatchRaw, MatchProfile } from '../types';
 
 const transformSingleMatch = (match: MatchRaw): MatchProfile => {
@@ -65,11 +66,17 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       school: other_user_profile.school,
       ugcUserData: {
         badgeUrl: other_user_profile.ugc_user_data.badge_url,
-        rank: other_user_profile.ugc_user_data.rank,
         rightSwipes: other_user_profile.ugc_user_data.right_swipes,
         state: other_user_profile.ugc_user_data.state,
         totalMemes: other_user_profile.ugc_user_data.total_memes,
         type: other_user_profile.ugc_user_data.type,
+        profileUgcMemes: {
+          totalCount:
+            other_user_profile.ugc_user_data.profile_ugc_memes.total_count,
+          items: matchUgcMemesTransformer(
+            other_user_profile.ugc_user_data.profile_ugc_memes.items
+          ),
+        },
       },
       userId: other_user_profile.user_id,
       userMedia: other_user_profile.user_media.map((media) => {
