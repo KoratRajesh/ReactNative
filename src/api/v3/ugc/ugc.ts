@@ -192,3 +192,47 @@ export const fetchOtherUserUgcMemes = async ({
   };
   return transformedData;
 };
+
+export const saveUgcShareMemeInteraction = async ({
+  abortSignal,
+  authToken,
+  ...data
+}: ApiTypes.SaveShareMemeInteractionAPIPayload) => {
+  const requestBody: ApiTypes.SaveShareMemeInteractionRequestBody = {
+    type: data.type,
+  };
+
+  if (data.platformName) {
+    requestBody.share_platform_name = data.platformName;
+  }
+
+  if (data.platformId) {
+    requestBody.platform_id = data.platformId;
+  }
+
+  if (data.contactList) {
+    requestBody.contact_list = data.contactList.map((contact) => {
+      return {
+        contact_name: contact.contactName,
+        contact_no: contact.contactNo,
+      };
+    });
+  }
+
+  if (data.chatroomList) {
+    requestBody.chatroom_list = data.chatroomList;
+  }
+
+  const response = await fetcher<ApiTypes.CommonSuccessResponse>(
+    `${PATH_PREFIX}/memes/interact/share/${data.memeId}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(requestBody),
+      signal: abortSignal,
+    }
+  );
+  if (!response.success) {
+    throw new Error('Failed to share meme');
+  }
+};

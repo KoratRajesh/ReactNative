@@ -7,6 +7,30 @@ export interface CommonSuccessResponse {
   success: boolean;
 }
 
+// --------------- UGC Share ---------------
+type ContactRaw = {
+  contact_name: string;
+  contact_no: string;
+};
+export type SaveShareMemeInteractionAPIPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  chatroomList?: string[];
+  contactList?: CamelCasedPropertiesDeep<ContactRaw>[];
+  memeId: number;
+  platformId?: number;
+  platformName?: string;
+  type: 'internal' | 'external';
+};
+
+export interface SaveShareMemeInteractionRequestBody {
+  chatroom_list?: string[];
+  contact_list?: { contact_name: string; contact_no: string }[];
+  platform_id?: number;
+  share_platform_name?: string;
+  type: string;
+}
+
 // --------------- UGC Match ---------------
 export type FetchOtherUserUgcMemesPayload = {
   authToken: string;

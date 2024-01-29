@@ -2,7 +2,7 @@ import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { useAuth } from '../../auth';
 
-import { saveShareMemeInteraction } from '@api';
+import { saveShareMemeInteraction, saveUgcShareMemeInteraction } from '@api';
 
 import {
   openNativeShareSheet,
@@ -29,6 +29,7 @@ interface MutationArgs extends Omit<ApiParams, 'abortSignal' | 'authToken'> {
   contentUrl: string;
   platformId?: typeof PLATFORM_LIST[number]['id'];
   platformName?: typeof PLATFORM_LIST[number]['name'];
+  flow: 'ugc' | 'post';
 }
 
 type Options = Omit<
@@ -46,6 +47,7 @@ const useShareMemeMutation = (options: Options = {}) => {
       contentType,
       contentUrl,
       platformName,
+      flow,
       ...args
     }) => {
       if (!authToken) {
@@ -128,12 +130,18 @@ const useShareMemeMutation = (options: Options = {}) => {
             break;
         }
       }
-      await saveShareMemeInteraction({
+      const payload = {
         authToken,
         contactList,
         platformName,
         ...args,
-      });
+      };
+
+      if (flow === 'ugc') {
+        await saveUgcShareMemeInteraction(payload);
+      } else {
+        await saveShareMemeInteraction(payload);
+      }
     },
     retry: 0,
     retryDelay: (attempt) => attempt * 1000,
