@@ -3,9 +3,9 @@ import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles, { commonItemStyles } from './styles';
 import { useMemo, useState } from 'react';
-import { UgcMeme } from '@types';
 import { Show } from '@components';
 import MemeFooter from '../MemeFooter';
+import { Props } from './types';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -13,12 +13,12 @@ const gradientColors = [
   'rgba(0, 0, 0, 0.6264)',
 ];
 
-const Meme = ({ item, index }: { item: UgcMeme; index: number }) => {
+const Meme = ({ item, index, showFooter = true }: Props) => {
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
     width: 0,
   });
-  const isVideo = item.type === 'video';
+  const isVideo = item.mediaType === 'video';
   const itemStyles = useMemo(() => {
     return commonItemStyles(2, index);
   }, [index]);
@@ -37,12 +37,19 @@ const Meme = ({ item, index }: { item: UgcMeme; index: number }) => {
         source={{ uri: item.thumbnailUrl ?? '' }}
         style={styles.memeMedia}
       />
-      <LinearGradient
-        colors={gradientColors}
-        end={{ x: 0, y: 1 }}
-        start={{ x: 0, y: 0 }}
-        style={styles.gradient}
-      />
+      <Show when={showFooter}>
+        <>
+          <LinearGradient
+            colors={gradientColors}
+            end={{ x: 0, y: 1 }}
+            start={{ x: 0, y: 0 }}
+            style={styles.gradient}
+          />
+          <View style={styles.footerWrapper}>
+            <MemeFooter item={item} />
+          </View>
+        </>
+      </Show>
       <Show when={isVideo}>
         <FastImage
           source={require('@images/UGCFlow/MemePreview.webp')}
@@ -55,9 +62,6 @@ const Meme = ({ item, index }: { item: UgcMeme; index: number }) => {
           ]}
         />
       </Show>
-      <View style={styles.footerWrapper}>
-        <MemeFooter item={item} />
-      </View>
     </View>
   );
 };
