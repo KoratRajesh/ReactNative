@@ -35,7 +35,7 @@ const CardStack = ({
   onSharePress,
   hideButtons,
   onLongPress,
-  setComingSoonModalVisible,
+
   openReferralSheet,
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
@@ -71,11 +71,7 @@ const CardStack = ({
       case 'two_x_memes_exhausted':
       case 'user_per_day_exhaustion':
         renderedCard = (
-          <LastMemeCard
-            key={itemData.id}
-            setComingSoonModalVisible={setComingSoonModalVisible}
-            variant={itemData.bucket}
-          />
+          <LastMemeCard key={itemData.id} variant={itemData.bucket} />
         );
         break;
       case 'promote_profile_completion':

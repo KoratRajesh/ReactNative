@@ -9,7 +9,6 @@ export interface Props {
   onLongPress?: (item: MemeSwipeableItem) => void;
   hideButtons?: boolean;
   openReferralSheet: () => void;
-  setComingSoonModalVisible?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 interface SwipeHandlerArgs {

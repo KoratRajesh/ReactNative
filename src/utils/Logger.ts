@@ -40,7 +40,7 @@ class Logger {
 
   public static error(args: ErrorArgs) {
     crashlytics().recordError(args.error);
-    addBreadcrumb(args.toString() ?? '');
+    addBreadcrumb(args.error.toString() ?? '');
     //  Logger.getInstance().error(args);
   }
 

@@ -24,6 +24,8 @@ export enum UserInfoStorageKeys {
   UserMedia = 'user.userMedia',
   MemeShareUrl = 'user.memeShareUrl',
   OnboardingNavState = 'user.onboardingNavState',
+  LocationLat = 'user.locationLat',
+  LocationLon = 'user.locationLon',
 }
 
 export enum MetaInfoStorageKeys {

@@ -11,7 +11,7 @@ import AgeRange from '../AgeRange';
 import PauseCard from '../PauseCard';
 import { useFetchInitData } from '@hooks';
 
-const Form = () => {
+const Form = ({ onChangeData }) => {
   const { data } = useFetchInitData();
   return (
     <View style={styles.wrapper}>
@@ -21,15 +21,15 @@ const Form = () => {
           I’m looking for...
         </StyledText>
 
-        <GenderList />
+        <GenderList onChangeData={onChangeData} />
       </View>
       <Divider />
-      <AgeRange />
+      <AgeRange onChangeData={onChangeData} />
       <Show when={data?.showDistanceSlider ?? false}>
         <Divider />
       </Show>
       <Show when={data?.showDistanceSlider ?? false}>
-        <DistanceRange />
+        <DistanceRange onChangeData={onChangeData} />
       </Show>
     </View>
   );

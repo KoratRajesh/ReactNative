@@ -73,7 +73,7 @@ const App = () => {
   }, [isInitComplete]);
 
   // const { refetch } = useUserDetailsQuery();
-
+  console.log('initcomplete', isInitComplete);
   return (
     <>
       <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />

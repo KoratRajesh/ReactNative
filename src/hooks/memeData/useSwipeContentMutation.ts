@@ -97,22 +97,22 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
       return {};
     },
     onError: (error, variables, context) => {
-      queryClient.setQueryData<SwipeableContentQueryData>(
-        QueryKeyGenerator.SwipeableMemes(),
-        (oldData) => {
-          if (oldData && context?.swipedMeme) {
-            const oldContentList = oldData.list;
-            return {
-              ...oldData,
-              list: ([context.swipedMeme] as SwipeableItem[]).concat(
-                oldContentList
-              ),
-            };
-          }
+      // queryClient.setQueryData<SwipeableContentQueryData>(
+      //   QueryKeyGenerator.SwipeableMemes(),
+      //   (oldData) => {
+      //     if (oldData && context?.swipedMeme) {
+      //       const oldContentList = oldData.list;
+      //       return {
+      //         ...oldData,
+      //         list: ([context.swipedMeme] as SwipeableItem[]).concat(
+      //           oldContentList
+      //         ),
+      //       };
+      //     }
 
-          return oldData;
-        }
-      );
+      //     return oldData;
+      //   }
+      // );
 
       Logger.error({
         error: new Error(

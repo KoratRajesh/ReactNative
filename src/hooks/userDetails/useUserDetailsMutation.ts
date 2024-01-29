@@ -103,6 +103,8 @@ const useUserDetailsMutation = ({
             profileCompletionPercentage:
               userData.profileCompletionPercentage ??
               prevData.profileCompletionPercentage,
+            maxMatchDistance:
+              userData.maxMatchDistance ?? prevData.maxMatchDistance,
           };
         }
       );
@@ -139,11 +141,12 @@ const useUserDetailsMutation = ({
       );
 
       // Invalidate to trigger re-fetch of user details query.
-      if (context?.isOnboardingComplete) {
-        queryClient.invalidateQueries({
-          queryKey: QueryKeyGenerator.SelfUser(),
-        });
-      }
+      // if (context?.isOnboardingComplete) {
+      //   console.log('refetching profile');
+      //   queryClient.invalidateQueries({
+      //     queryKey: QueryKeyGenerator.SelfUser(),
+      //   });
+      // }
 
       queryClient.setQueryData(
         QueryKeyGenerator.UgcMemeOfficer(),

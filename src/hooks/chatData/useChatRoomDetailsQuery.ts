@@ -42,6 +42,10 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
         .doc(roomId)
         .get();
 
+      if (!snapshot) {
+        throw new Error('No chatroom found');
+      }
+
       const chatRoomRaw = snapshot.data() as ChatRoomRaw;
 
       switch (chatRoomRaw.doc_type) {

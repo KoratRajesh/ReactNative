@@ -31,7 +31,7 @@ const useContactsDiscoveryQuery = ({ onError, ...options }: BaseOptions) => {
     staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
     onError: (error) => {
       if (onError) {

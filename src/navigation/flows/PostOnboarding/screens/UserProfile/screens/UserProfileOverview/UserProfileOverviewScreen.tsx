@@ -1,7 +1,6 @@
 import { Dimensions, Modal, Pressable, View } from 'react-native';
 
 import {
-  ComingSoonModal,
   Header,
   MonetizationCard,
   PremiumCard,
@@ -21,7 +20,7 @@ import {
 import * as Haptics from 'expo-haptics';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
@@ -96,7 +95,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
 
   const paymentCardsRef = useRef<ScrollView>(null);
-  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<
     'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
@@ -167,7 +166,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       },
     });
     if (!data?.isMonetizationEnabled) {
-      setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       navigation.navigate('Monetization', {
@@ -190,7 +188,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       },
     });
     if (!data?.isMonetizationEnabled) {
-      setComingSoonModalVisible(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } else {
       if (availableItems?.hasPremium) {
@@ -257,24 +254,28 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const ugcCard = (
-      <View
-        style={{
-          paddingHorizontal: dimensions[5],
-        }}
-      >
-        <MemeOfficerCard
-          navigateToCreateHandle={navigateToCreateHandle}
-          navigateToMemeProfile={navigateToUgc}
-          parent="user profile"
-          user={user!}
-          navigateToAddMemes={(images) => {
-            navigation.navigate('UGC', {
-              screen: 'MemeTagging',
-              params: { images },
-            });
-          }}
-        />
-      </View>
+      <Show when={!!user}>
+        <Show when={!!initData?.isUgcEnabled}>
+          <View
+            style={{
+              paddingHorizontal: dimensions[5],
+            }}
+          >
+            <MemeOfficerCard
+              navigateToCreateHandle={navigateToCreateHandle}
+              navigateToMemeProfile={navigateToUgc}
+              parent="user profile"
+              user={user!}
+              navigateToAddMemes={(images) => {
+                navigation.navigate('UGC', {
+                  screen: 'MemeTagging',
+                  params: { images },
+                });
+              }}
+            />
+          </View>
+        </Show>
+      </Show>
     );
     const spacingView = (
       <View
@@ -316,6 +317,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [
     data?.showRatingCard,
     data?.userAppConfig.clickedInstagramFollow,
+    initData?.isUgcEnabled,
     navigateToUgc,
     navigation,
     referralData?.progressBarDetails.invitedCount,
@@ -432,16 +434,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             console.log('');
           }}
         />
-        {comingSoonModalVisible ? (
-          <View
-            style={{
-              position: 'absolute',
-              height: '100%',
-              width: '100%',
-              backgroundColor: colors.transparent,
-            }}
-          />
-        ) : null}
 
         <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal
@@ -449,13 +441,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             type={type}
             onClose={() => setIsInvoiceModalVisible(false)}
           />
-        </Modal>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={comingSoonModalVisible}
-        >
-          <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
         </Modal>
       </ScreenFrame>
       <BottomSheet ref={ratingReviewRef}>

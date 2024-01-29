@@ -73,13 +73,6 @@ const InviteConnectionsBottomSheet = forwardRef<
   const authToken = useAuth((auth) => auth.token);
 
   useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.InviteConnectionsBottomSheet,
-      eventName: 'Appeared',
-    });
-  }, []);
-
-  useEffect(() => {
     const updateContactsPreference = async () => {
       try {
         const status = await ContactsManager.getPermissionStatus();

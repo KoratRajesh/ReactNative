@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
@@ -49,6 +49,8 @@ const useInit = () => {
   const authToken = useAuth((auth) => auth.token);
 
   const { mutate } = useWelcomeApiMutation({});
+
+  const sentAttributionData = useRef(false);
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
   useFetchProducts();
@@ -172,12 +174,15 @@ const useInit = () => {
       });
     });
     appsFlyer.onInstallConversionData(async (data) => {
-      mutate({
-        trackingData: data.data as Record<string, unknown>,
-        deviceKey: (await getDeviceKey()).deviceKey,
+      if (data.status === 'success' && !sentAttributionData.current) {
+        mutate({
+          trackingData: data.data as Record<string, unknown>,
+          deviceKey: (await getDeviceKey()).deviceKey,
 
-        platformName: Platform.OS,
-      });
+          platformName: Platform.OS,
+        });
+        sentAttributionData.current = true;
+      }
     });
     appsFlyer.onDeepLink((data) => {
       console.log(data, 'deeplink');
