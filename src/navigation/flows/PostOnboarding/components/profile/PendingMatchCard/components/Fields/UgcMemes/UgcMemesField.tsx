@@ -1,6 +1,6 @@
+import { useCallback, useRef } from 'react';
 import {
   Dimensions,
-  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import FastImage from 'react-native-fast-image';
-import { useCallback, useRef } from 'react';
 
 import {
   calculateItemWitdh,
@@ -29,21 +28,31 @@ import { colors, dimensions } from '@foundation';
 
 import ComplimentSection from '../../ComplimentSection';
 
+import { Blurhash } from 'react-native-blurhash';
 import styles from './styles';
 import type { Props } from './types';
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 
-const UgcMemesField = ({ data, ownerName, variant, flow }: Props) => {
+const UgcMemesField = ({
+  data,
+  ownerName,
+  variant,
+  flow,
+  totalCount,
+}: // onSnapToIndex,
+// otherUserId,
+Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+  const otherUserID = 465838;
 
   const navigateToMemesPreview = useCallback(
     (index: number) => {
       navigation.navigate('MyMemesPreview', {
-        data: [],
+        otherUserId: otherUserID,
         index,
         flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
       });
@@ -61,7 +70,7 @@ const UgcMemesField = ({ data, ownerName, variant, flow }: Props) => {
     borderBottomRightRadius: 16,
   };
   const onPressItem = useCallback(
-    (item: UgcMeme, index: number) => {
+    (item: NewUgcMeme, index: number) => {
       navigateToMemesPreview(index);
     },
     [navigateToMemesPreview]
@@ -70,7 +79,6 @@ const UgcMemesField = ({ data, ownerName, variant, flow }: Props) => {
   const presentAllMemesSheet = () => allMemesSheet.current?.present();
 
   const onPressViewAll = () => {
-    console.log(flow);
     if (flow === 'match') {
       presentAllMemesSheet();
     } else {
@@ -89,11 +97,9 @@ const UgcMemesField = ({ data, ownerName, variant, flow }: Props) => {
         onPress={() => onPressItem(item, index)}
       >
         <View style={[styles.tile, { width: itemWidth }]}>
-          <Image
-            blurRadius={50}
-            resizeMode="cover"
-            source={{ uri: item.thumbnailUrl }}
-            style={[styles.image, StyleSheet.absoluteFillObject]}
+          <Blurhash
+            blurhash={item.contentBlurhash}
+            style={StyleSheet.absoluteFillObject}
           />
           <FastImage
             resizeMode="contain"
@@ -118,12 +124,14 @@ const UgcMemesField = ({ data, ownerName, variant, flow }: Props) => {
           <StyledText style={styles.title} variant="h4">
             My memes (n)
           </StyledText>
-          <TextButton
-            colorScheme="blue"
-            icon={<ArrowIcon />}
-            label="View all"
-            onPress={onPressViewAll}
-          />
+          <Show when={totalCount > 4}>
+            <TextButton
+              colorScheme="blue"
+              icon={<ArrowIcon />}
+              label="View all"
+              onPress={onPressViewAll}
+            />
+          </Show>
         </View>
         <FlatList
           disableIntervalMomentum
@@ -147,7 +155,11 @@ const UgcMemesField = ({ data, ownerName, variant, flow }: Props) => {
         />
       </Show>
       <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
-        <AllUgcMemesSheet title={sheetTitle} onPressItem={onPressItem} />
+        <AllUgcMemesSheet
+          otherUserId={otherUserID}
+          title={sheetTitle}
+          variant={variant}
+        />
       </BottomSheet>
     </View>
   );

@@ -23,7 +23,9 @@ const styles = StyleSheet.create({
   },
   tile: {
     aspectRatio: 0.75,
+    borderRadius: borderRadii['sm'],
     marginRight: dimensions[3],
+    overflow: 'hidden',
   },
   tileName: { color: colors.onyxBlue },
   tileWrapper: {

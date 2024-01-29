@@ -87,6 +87,8 @@ const QueryKeyGenerator = {
     searchTerm,
   ],
   MyUgcMemesData: () => ['ugc', 'memes'],
+  MyMemes: (publishSection: number) => ['ugc', 'memes', publishSection],
+  MatchMemes: (id) => ['ugc', 'memes', 'match', id],
 
   // Products
   AllProducts: () => ['products', 'all'],

@@ -103,6 +103,7 @@ const ContentContainer = ({
         shareUrl: meme.shareUrl,
         type: meme.type,
         screen: 'Feed Screen',
+        flow: 'post',
       });
     };
     const unsubscribe = addScreenshotListener(userDidScreenshot);
@@ -347,6 +348,7 @@ const ContentContainer = ({
             shareUrl: args.data.shareUrl,
             type: args.data.type,
             screen: 'Feed Screen',
+            flow: 'post',
           });
         }
         break;

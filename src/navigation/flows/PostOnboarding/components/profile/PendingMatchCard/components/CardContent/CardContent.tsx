@@ -173,13 +173,20 @@ const CardContent = ({
           </PaddedWrapper>
         ) : null}
 
-        <Show when={getHasData(otherUserProfile.watchlist)}>
+        <Show
+          when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
+        >
           <PaddedWrapper>
             <UgcMemesField
-              data={otherUserProfile.watchlist}
+              data={otherUserProfile.ugcUserData.profileUgcMemes.items}
               flow="match"
+              otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               variant={variant}
+              totalCount={
+                otherUserProfile.ugcUserData.profileUgcMemes.totalCount
+              }
+              onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />
           </PaddedWrapper>
         </Show>

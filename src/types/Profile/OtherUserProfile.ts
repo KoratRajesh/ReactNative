@@ -86,9 +86,19 @@ interface UgcUserDataRaw {
   right_swipes: string;
   badge_url: string;
   total_memes: string;
-  rank: number;
   state: string;
   type: string;
+  profile_ugc_memes: {
+    total_count: number;
+    items: {
+      ugc_meme_id: number;
+      url: string;
+      thumbnail_url: string;
+      media_type: 'image' | 'video';
+      has_audio: boolean;
+      content_blurhash: string;
+    }[];
+  };
 }
 
 interface UserMediaRaw {

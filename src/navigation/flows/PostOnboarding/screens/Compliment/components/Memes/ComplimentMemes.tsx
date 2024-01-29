@@ -1,4 +1,4 @@
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
@@ -7,8 +7,10 @@ import Compliment from '../Compliment';
 import { Props } from './types';
 import styles from './styles';
 import { calculateItemWitdh } from '../../../UGC/screens/UgcMemePreview/gridCalculator';
+import { Blurhash } from 'react-native-blurhash';
 const itemWidth = calculateItemWitdh(20, 6);
 const MemesField = ({ meme, reactToMatch }: Props) => {
+  console.log(meme);
   const onPressSend = (message: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     reactToMatch({
@@ -31,11 +33,9 @@ const MemesField = ({ meme, reactToMatch }: Props) => {
   return (
     <View style={{ gap: 12, flex: 1 }}>
       <View style={[styles.item, { width: itemWidth }]}>
-        <Image
-          blurRadius={50}
-          resizeMode="cover"
-          source={{ uri: meme?.thumbnailUrl ?? '' }}
-          style={[styles.image, StyleSheet.absoluteFillObject]}
+        <Blurhash
+          blurhash={meme?.contentBlurhash ?? ''}
+          style={StyleSheet.absoluteFillObject}
         />
         <FastImage
           resizeMode="contain"

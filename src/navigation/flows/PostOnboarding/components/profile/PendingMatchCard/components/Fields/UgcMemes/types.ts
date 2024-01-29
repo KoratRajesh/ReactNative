@@ -1,8 +1,11 @@
-import type { UgcMeme } from '@types';
+import { MatchUgcMemes } from '@api/v3/matches/types';
 
 export interface Props {
-  data: UgcMeme[];
+  data: MatchUgcMemes[];
   ownerName: string;
   variant: 'blue' | 'green';
   flow: 'match' | 'profile';
+  totalCount: number;
+  onSnapToIndex?: (index: number) => void;
+  otherUserId: number;
 }
