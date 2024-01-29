@@ -117,6 +117,8 @@ const getUserDataFromStorage = () => {
     isNameHidden: false,
     isResetOperationPending: false,
     pauseStatus: false,
+    allowClarityRecording: false,
+    showRatingCard: false,
   };
   return userData;
 };

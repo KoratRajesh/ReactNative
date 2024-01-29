@@ -19,7 +19,7 @@ import crashlytics from '@react-native-firebase/crashlytics';
 import { Auth } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { getDeviceKey } from '@utils';
+import { getDeviceKey, Logger } from '@utils';
 import Toast from 'react-native-toast-message';
 import { queryClient } from '@providers';
 import { UserProfile } from '@types';
@@ -72,6 +72,12 @@ const useAuth = create<Auth>((set, get) => ({
       //   ? JSON.parse(savedStateString)
       //   : undefined;
       // const state = stateToUserIdMap?.[userId ?? ''];
+      crashlytics().recordError(
+        new Error(`Init fetch profile failed : ${e.toString()}`)
+      );
+      Logger.error({
+        error: new Error(`Init fetch profile failed : ${e.toString()}`),
+      });
       const isOnboardingComplete = primitiveStorage.getBoolean(
         StorageKeys.IsOnboardingComplete
       );
@@ -87,13 +93,10 @@ const useAuth = create<Auth>((set, get) => ({
             };
             fetched(convertedJson);
           }
+          return;
         }
-        return;
       }
 
-      crashlytics().recordError(
-        new Error(`Init fetch profile failed : ${e.toString()}`)
-      );
       if (e.message === 'Unauthorized') {
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });

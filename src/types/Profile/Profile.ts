@@ -104,6 +104,7 @@ interface UserProfile extends BaseProfile {
   pauseStatus: boolean;
   isResetOperationPending: boolean;
   showRatingCard: boolean;
+  allowClarityRecording: boolean;
 }
 
 export type { MatchProfile, UserProfile };

@@ -256,11 +256,11 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.allowUxCamRecording) {
       AnalyticsManager.startRecording();
-    } else {
+    } else if (user?.allowClarityRecording) {
       initialize('j7sxqxevi0');
     }
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
-  }, [user?.allowUxCamRecording]);
+  }, [user?.allowClarityRecording, user?.allowUxCamRecording]);
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {

@@ -254,24 +254,28 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     );
 
     const ugcCard = (
-      <View
-        style={{
-          paddingHorizontal: dimensions[5],
-        }}
-      >
-        <MemeOfficerCard
-          navigateToCreateHandle={navigateToCreateHandle}
-          navigateToMemeProfile={navigateToUgc}
-          parent="user profile"
-          user={user!}
-          navigateToAddMemes={(images) => {
-            navigation.navigate('UGC', {
-              screen: 'MemeTagging',
-              params: { images },
-            });
-          }}
-        />
-      </View>
+      <Show when={!!user}>
+        <Show when={!!initData?.isUgcEnabled}>
+          <View
+            style={{
+              paddingHorizontal: dimensions[5],
+            }}
+          >
+            <MemeOfficerCard
+              navigateToCreateHandle={navigateToCreateHandle}
+              navigateToMemeProfile={navigateToUgc}
+              parent="user profile"
+              user={user!}
+              navigateToAddMemes={(images) => {
+                navigation.navigate('UGC', {
+                  screen: 'MemeTagging',
+                  params: { images },
+                });
+              }}
+            />
+          </View>
+        </Show>
+      </Show>
     );
     const spacingView = (
       <View
@@ -313,6 +317,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [
     data?.showRatingCard,
     data?.userAppConfig.clickedInstagramFollow,
+    initData?.isUgcEnabled,
     navigateToUgc,
     navigation,
     referralData?.progressBarDetails.invitedCount,
