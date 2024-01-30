@@ -42,7 +42,6 @@ import {
   useFetchUgcProfile,
   useUploadMemeMutation,
   useUploadMemesFromGallery,
-  useFetchInitData,
   useUgcProfileMutation,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
@@ -69,16 +68,21 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
+
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => ({
+      permissions: data.ugcUser.permissions,
+      state: data.ugcUser.state,
+    }),
   });
 
   const onUploadSuccess = useCallback(() => {
     setUploadModalVisible(false);
     setTimeout(() => {
       setIsLoading(false);
+      const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
 
-      if (userAppConfig && !userAppConfig.firstTimeUgcModerationShown) {
+      if (isUploadingFirstTime) {
         navigation.replace('UGC', { screen: 'Moderation' });
         return;
       }
@@ -89,19 +93,13 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         navigation.replace('MemeProfile', { canGoBack: false });
       }
     }, 1000);
-  }, [navigation, userAppConfig]);
+  }, [navigation, ugcProfile?.state]);
 
   const { mutateAsync: profileMutation } = useUgcProfileMutation({});
   const { mutateAsync } = useUploadMemeMutation({});
 
   const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
-  const { data: ugcProfile } = useFetchUgcProfile({
-    select: (data) => ({
-      permissions: data.ugcUser.permissions,
-      state: data.ugcUser.state,
-    }),
-  });
 
   useEffect(() => {
     setTimeout(() => {
