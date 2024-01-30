@@ -18,7 +18,7 @@ const MemeProfileOptionsModal = ({
   const navigateToFaq = useCallback(() => {
     onClose();
     setTimeout(() => {
-      navigation.navigate('FAQ');
+      navigation.navigate('UgcFaq');
     }, 100);
   }, [navigation, onClose]);
 

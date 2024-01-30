@@ -9,6 +9,7 @@ import {
   TnCScreen,
   UgcActionsScreen,
   UgcFTUEScreen,
+  UgcFaqScreen,
   UgcGuidelinesScreen,
   UgcMemePreviewScreen,
 } from './screens';
@@ -29,6 +30,7 @@ const UGCScreen = () => {
       <UGCScreenStack.Screen component={ModerationScreen} name="Moderation" />
       <UGCScreenStack.Screen component={UgcActionsScreen} name="UgcActions" />
       <UGCScreenStack.Screen component={UgcFTUEScreen} name="UgcFTUE" />
+      <UGCScreenStack.Screen component={UgcFaqScreen} name="UgcFaq" />
       <UGCScreenStack.Screen
         component={UgcMemePreviewScreen}
         name="UgcMemePreview"
