@@ -79,6 +79,7 @@ export type PublishSectionSeedRaw = {
   id: number;
   name: string;
   icon_url?: string;
+  label?: string;
 };
 
 export interface CategoryRaw {

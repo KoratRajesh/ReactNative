@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import { View, Dimensions, Animated, FlatList } from 'react-native';
 import { TabView, TabBar } from 'react-native-tab-view';
 
@@ -8,6 +8,8 @@ import { Props, TabSceneProps } from './types';
 import styles from './styles';
 import { useFetchMemesQuery } from '@hooks';
 import { NewUgcMeme, ProfileUgcMeme, MemeverseUgcMeme } from '@types';
+import { colors } from '@foundation';
+import MemeListFallback from '../MemeListFallback';
 
 const windowHeight = Dimensions.get('window').height;
 const overAllMargin = 4;
@@ -74,7 +76,6 @@ const CollapsibleTabView = ({
   refreshControl,
   renderFooter,
   onPressItem,
-  emptyFallback,
   handleLoadMore,
   setTabIndex,
   tabIndex,
@@ -172,9 +173,25 @@ const CollapsibleTabView = ({
 
   const renderLabel = ({ route }) => {
     return (
-      <StyledText style={[styles.label, styles.borderStyles]}>
-        {route.title}
-      </StyledText>
+      <View style={styles.labelWrapper}>
+        <StyledText
+          style={{
+            color:
+              routes[tabIndex].key === route.key
+                ? colors.blueTypo
+                : colors.black,
+          }}
+        >
+          {route.title}
+        </StyledText>
+        <Show when={route.key === 'profile'}>
+          <View style={styles.newLabel}>
+            <StyledText style={{ color: colors.white }} variant="c2-m">
+              NEW
+            </StyledText>
+          </View>
+        </Show>
+      </View>
     );
   };
 
@@ -204,12 +221,15 @@ const CollapsibleTabView = ({
       );
     };
     let renderedData: NewUgcMeme[] = [];
+    let emptyText = '';
     switch (route.key) {
       case 'profile':
         renderedData = profileMemes;
+        emptyText = 'Show off your sense of humor to your matches';
         break;
       case 'memeverse':
         renderedData = memeverseMemes;
+        emptyText = 'Upload memes help others match based on your memes';
         break;
       default:
         break;
@@ -217,7 +237,7 @@ const CollapsibleTabView = ({
     return (
       <TabScene
         data={renderedData}
-        emptyFallback={emptyFallback}
+        emptyFallback={<MemeListFallback text={emptyText} />}
         handleLoadMore={handleLoadMore}
         headerHeight={headerHeight ?? 0}
         numCols={2}

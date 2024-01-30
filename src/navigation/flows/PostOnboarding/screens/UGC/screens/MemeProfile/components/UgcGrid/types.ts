@@ -7,7 +7,6 @@ export type RenderFooter = () => React.JSX.Element | null;
 export type CommonProps = {
   renderFooter?: RenderFooter;
   refreshControl?: React.ReactElement<RefreshControlProps> | undefined;
-  emptyFallback?: JSX.Element;
   handleLoadMore?: () => void;
 };
 
@@ -27,6 +26,8 @@ export type TabSceneProps = CommonProps & {
   onScrollEndDrag: () => void;
   onMomentumScrollEnd: () => void;
   onMomentumScrollBegin: () => void;
+  emptyFallback?: JSX.Element;
+
   data: NewUgcMeme[];
 };
 

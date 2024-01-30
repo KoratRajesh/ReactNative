@@ -75,6 +75,7 @@ const transformPublishSections = (
       id: seed.id,
       name: seed.name ?? '',
       iconUrl: seed.icon_url ?? '',
+      label: seed.label ?? '',
     })),
   };
 };

@@ -25,12 +25,7 @@ import { NewUgcMeme } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
-import {
-  DuplicateMemeSheet,
-  Header,
-  MemeListFallback,
-  UgcGrid,
-} from './components';
+import { DuplicateMemeSheet, Header, UgcGrid } from './components';
 import { styles } from './styles';
 import type { ITab, Props } from './types';
 
@@ -212,7 +207,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               <Header navigateToPrevScreen={navigateToPrevScreen} />
             </View>
             <UgcGrid
-              emptyFallback={<MemeListFallback onAddMemes={onAddMemes} />}
               handleLoadMore={handleLoadMore}
               header={header}
               renderFooter={renderFooter}
@@ -227,16 +221,14 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               onPressItem={onPressMeme}
             />
 
-            <Show when={ugcMemes.length > 0}>
-              <Animated.View style={styles.floatingButton}>
-                <FloatingButton
-                  colorScheme="blue"
-                  colorVariant="gradient"
-                  icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
-                  onPress={onAddMemes}
-                />
-              </Animated.View>
-            </Show>
+            <Animated.View style={styles.floatingButton}>
+              <FloatingButton
+                colorScheme="blue"
+                colorVariant="gradient"
+                icon={<PlusIcon color={colors.white} size={dimensions[6]} />}
+                onPress={onAddMemes}
+              />
+            </Animated.View>
           </View>
         </Show>
       </ScreenFrame>

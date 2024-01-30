@@ -1,6 +1,7 @@
 import { colors } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
+//   divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
 const windowWidth = Dimensions.get('window').width;
 const TAB_BG = '#C7E5F9';
 
@@ -10,7 +11,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.steelBlue,
     borderBottomWidth: 3,
   },
-  //   divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
   header: {
     position: 'absolute',
     top: 0,
@@ -22,6 +22,13 @@ const styles = StyleSheet.create({
     width: indicatorWidth,
   },
   label: { color: colors.blueTypo },
+  labelWrapper: { alignItems: 'center', flexDirection: 'row', gap: 4 },
+  newLabel: {
+    backgroundColor: colors.cinnabarRed,
+    borderRadius: 20,
+    height: 12,
+    paddingHorizontal: 3,
+  },
   tab: {
     backgroundColor: TAB_BG,
     elevation: 0,
