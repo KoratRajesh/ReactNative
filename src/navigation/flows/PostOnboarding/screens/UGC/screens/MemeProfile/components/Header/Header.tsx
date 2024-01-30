@@ -16,6 +16,7 @@ import MemeProfileOptionsModal from '../MemeProfileOptionsModal';
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { useFetchUgcProfile, useUgcProfileMutation } from '@hooks';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
+import Toast from 'react-native-toast-message';
 
 const Header = ({ navigateToPrevScreen }: Props) => {
   const { data: ugcUser } = useFetchUgcProfile({
@@ -64,17 +65,31 @@ const Header = ({ navigateToPrevScreen }: Props) => {
     (id: number) => {
       const newPrivacySettings = new Set(privacySettings);
       if (newPrivacySettings.has(id)) {
+        if (privacySettings.size === 1) {
+          Toast.show({
+            bottomOffset: 64,
+            position: 'bottom',
+            type: 'infoToast',
+            props: {
+              text1: `Select at least one to continue`,
+              bgColor: colors.black,
+            },
+          });
+        }
         newPrivacySettings.delete(id);
       } else {
         newPrivacySettings.add(id);
       }
-      mutateAsync({
-        payload: { defaultPublishSections: Array.from(newPrivacySettings) },
-      });
       setPrivacySettings(newPrivacySettings);
     },
-    [mutateAsync, privacySettings]
+    [privacySettings]
   );
+
+  const onDismissPrivacySheet = () => {
+    mutateAsync({
+      payload: { defaultPublishSections: Array.from(privacySettings) },
+    });
+  };
 
   useEffect(() => {
     if (ugcUser) {
@@ -120,6 +135,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         ref={privacySheetRef}
         enablePanDownToClose={privacySettings.size > 0}
         pressBehaviour={privacySettings.size > 0 ? 'close' : 'none'}
+        onDismiss={onDismissPrivacySheet}
       >
         <MemePrivacySheet
           privacySettings={privacySettings}

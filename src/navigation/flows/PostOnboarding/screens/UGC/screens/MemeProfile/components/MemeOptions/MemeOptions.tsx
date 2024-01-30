@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
 import {
@@ -7,7 +7,6 @@ import {
   StyledText,
   DeleteMemeModal,
   LoadingModal,
-  SelectIcon,
   SettingsIcon,
   DeleteIcon,
   PinIcon,
@@ -15,8 +14,7 @@ import {
 } from '@components';
 
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
-import { MemeProfileNavigationProp } from '../../types';
+// import { MemeProfileNavigationProp } from '../../types';
 import { Props } from './types';
 import { useDeleteMemeMutation } from '@hooks';
 import { colors, dimensions } from '@foundation';
@@ -24,19 +22,19 @@ import { PinSection } from './components';
 
 const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const isPinned = item.isPinned;
-  const navigation = useNavigation<MemeProfileNavigationProp>();
+  // const navigation = useNavigation<MemeProfileNavigationProp>();
   // for the meme delete modal
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const navigateToUgcActions = useCallback(() => {
-    onClose();
-    setTimeout(() => {
-      navigation.navigate('UgcActions', {
-        ugcMemeId: item.ugcMemeId,
-      });
-    }, 200);
-  }, [item.ugcMemeId, navigation, onClose]);
+  // const navigateToUgcActions = useCallback(() => {
+  //   onClose();
+  //   setTimeout(() => {
+  //     navigation.navigate('UgcActions', {
+  //       ugcMemeId: item.ugcMemeId,
+  //     });
+  //   }, 200);
+  // }, [item.ugcMemeId, navigation, onClose]);
 
   const openDeleteModal = () => {
     setIsDeleteModalVisible(true);
@@ -56,7 +54,7 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const deleteMeme = () => {
     mutate({ ugc_meme_ids: [item.ugcMemeId] });
   };
-  const pinIcon = isPinned ? (
+  const pinIcon = !isPinned ? (
     <PinIcon color={colors.black} size={dimensions[4]} />
   ) : (
     <UnpinIcon color={colors.black} size={dimensions[4]} />
@@ -77,10 +75,10 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <Pressable style={styles.optionWrapper} onPress={navigateToUgcActions}>
+      {/* <Pressable style={styles.optionWrapper} onPress={navigateToUgcActions}>
         <StyledText variant="b2-m">Select</StyledText>
         <SelectIcon color={colors.black} size={dimensions[4]} />
-      </Pressable>
+      </Pressable> */}
       <Divider />
       <Show when={item.parentSection === 'profile'}>
         <>

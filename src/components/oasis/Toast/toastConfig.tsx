@@ -138,7 +138,12 @@ const toastConfig: ToastConfig = {
   ),
   infoToast: ({ props }) => {
     return (
-      <View style={styles.infoWrapper}>
+      <View
+        style={[
+          styles.infoWrapper,
+          { backgroundColor: props.bgColor ?? colors.blueTypo },
+        ]}
+      >
         <StyledText style={styles.infoText}>{props.text1}</StyledText>
       </View>
     );

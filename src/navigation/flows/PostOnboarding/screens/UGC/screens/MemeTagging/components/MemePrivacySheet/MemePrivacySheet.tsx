@@ -1,4 +1,4 @@
-import { Fragment, forwardRef, useMemo } from 'react';
+import { Fragment, forwardRef, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -10,6 +10,9 @@ import Tile from '../Tile';
 import styles from './styles';
 import { useFetchInitData } from '@hooks';
 import { Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
+const metaKey = MetaInfoStorageKeys.UgcPrivateSheetTextAppeared;
 
 const MemePrivacySheet = forwardRef<View, Props>(
   ({ privacySettings, onChange, scope, toggleEnabled }, ref) => {
@@ -47,6 +50,12 @@ const MemePrivacySheet = forwardRef<View, Props>(
       );
     });
 
+    useEffect(() => {
+      if (!primitiveStorage.getBoolean(metaKey)) {
+        primitiveStorage.set(metaKey, true);
+      }
+    }, []);
+
     return (
       <View ref={ref} style={styles.bottomSheetWrapper}>
         <FastImage
@@ -69,12 +78,16 @@ const MemePrivacySheet = forwardRef<View, Props>(
           </StyledText>
         </View>
         <View style={styles.switchWrapper}>{renderTiles}</View>
-        <View style={styles.bottomSheetTipWrapper}>
-          <InfoIcon color={colors.shadyGreen} size={dimensions[4]} />
-          <StyledText style={{ color: colors.shadyGreen }} variant="b2-m">
-            You can change these settings later
-          </StyledText>
-        </View>
+        <Show when={scope === 'global'}>
+          <View style={styles.bottomSheetTipWrapper}>
+            <InfoIcon color={colors.shadyGreen} size={dimensions[4]} />
+            <StyledText style={{ color: colors.shadyGreen }} variant="b2-m">
+              {primitiveStorage.getBoolean(metaKey)
+                ? `You can change these settings later`
+                : `Changes to privacy settings will only affect future uploads`}
+            </StyledText>
+          </View>
+        </Show>
       </View>
     );
   }

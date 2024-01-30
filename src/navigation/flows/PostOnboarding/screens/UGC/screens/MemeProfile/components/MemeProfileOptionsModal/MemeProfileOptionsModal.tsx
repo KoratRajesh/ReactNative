@@ -22,12 +22,12 @@ const MemeProfileOptionsModal = ({
     }, 100);
   }, [navigation, onClose]);
 
-  const navigateSelectionScreen = useCallback(() => {
-    onClose();
-    setTimeout(() => {
-      navigation.navigate('UgcActions', { ugcMemeId: -1 });
-    }, 100);
-  }, [navigation, onClose]);
+  // const navigateSelectionScreen = useCallback(() => {
+  //   onClose();
+  //   setTimeout(() => {
+  //     // navigation.navigate('UgcActions', { ugcMemeId: -1 });
+  //   }, 100);
+  // }, [onClose]);
 
   const navigateToUgcGuidelines = useCallback(() => {
     onClose();
@@ -38,10 +38,6 @@ const MemeProfileOptionsModal = ({
 
   const commonOptions = useMemo(() => {
     return [
-      {
-        title: 'Select',
-        onPress: navigateSelectionScreen,
-      },
       {
         title: 'Privacy Settings',
         onPress: presentPrivacySheet,
@@ -55,12 +51,7 @@ const MemeProfileOptionsModal = ({
         onPress: navigateToUgcGuidelines,
       },
     ];
-  }, [
-    navigateSelectionScreen,
-    navigateToFaq,
-    navigateToUgcGuidelines,
-    presentPrivacySheet,
-  ]);
+  }, [navigateToFaq, navigateToUgcGuidelines, presentPrivacySheet]);
 
   const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
