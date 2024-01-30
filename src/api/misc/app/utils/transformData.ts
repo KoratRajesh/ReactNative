@@ -127,6 +127,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      firstMemeUploadedInUgcV3:
+        rawData.user_app_config.firstMemeUploadedInUgcV3 ?? false,
       firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
       firstTimeUgcModerationShown:
         rawData.user_app_config.firstTimeUgcModerationShown ?? false,

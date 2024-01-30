@@ -96,8 +96,11 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
-  const { data: ugcPermissions } = useFetchUgcProfile({
-    select: (data) => data.ugcUser.permissions,
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => ({
+      permissions: data.ugcUser.permissions,
+      state: data.ugcUser.state,
+    }),
   });
 
   useEffect(() => {
@@ -234,14 +237,17 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   };
 
   const onAddPress = async (action?: 'add' | 'update') => {
+    const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+    const maxAllowed = isUploadingFirstTime ? 1 : 4;
+
     const maxFiles =
       action === 'update'
-        ? 4
-        : 4 - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
+        ? maxAllowed
+        : maxAllowed - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
 
     const images = await getMemeFromGallery({
       maxFiles,
-      canUploadVideo: ugcPermissions?.uploads.video,
+      canUploadVideo: ugcProfile?.permissions?.uploads.video,
     });
 
     const mapCopy = new Map(memeTaaggingData?.ugcMemes);

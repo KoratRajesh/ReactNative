@@ -13,7 +13,11 @@ import EngagementCard from '../EngagementCard';
 import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreatorInfo } from '@navigation/flows/PostOnboarding/screens/UGC/components';
-import { useFetchInitData, useUploadMemesFromGallery } from '@hooks';
+import {
+  useFetchInitData,
+  useUploadMemesFromGallery,
+  useFetchUgcProfile,
+} from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
 const MemeOfficerCard = ({
@@ -24,6 +28,9 @@ const MemeOfficerCard = ({
   parent = 'user profile',
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
 
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
@@ -41,15 +48,18 @@ const MemeOfficerCard = ({
     backgroundColor: parent === 'meme swipe' ? colors.white : colors.paleBlue,
   };
   const onPressUpload = async () => {
+    const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+    const maxFiles = isUploadingFirstTime ? 1 : 4;
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Upload A Meme',
     });
     const images = await getMemeFromGallery({
-      maxFiles: 4,
+      maxFiles: maxFiles,
       canUploadVideo: user.permissions.uploads.video,
     });
-    if (images) navigateToAddMemes(images.slice(0, 4));
+    if (images) navigateToAddMemes(images.slice(0, maxFiles));
   };
 
   const isEligible = () => {

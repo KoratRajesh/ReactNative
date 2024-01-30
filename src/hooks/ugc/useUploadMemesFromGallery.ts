@@ -19,6 +19,7 @@ const useUploadMemesFromGallery = () => {
   }: Props) => {
     const isUploadingFirstTime =
       memeOfficerData?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
+    console.log({ isUploadingFirstTime });
     let status = false;
     if (Platform.OS === 'android') {
       if (Platform.Version >= 33) {

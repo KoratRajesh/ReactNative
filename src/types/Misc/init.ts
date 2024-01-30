@@ -135,6 +135,7 @@ interface UserAppConfig {
   };
   firstTimeComplimentModalShown: boolean;
   firstTimeNewMatchModalShown: boolean;
+  firstMemeUploadedInUgcV3: boolean;
   firstTimeUgcModerationShown: boolean;
   firstChatroomId: string;
   matchReactions: {

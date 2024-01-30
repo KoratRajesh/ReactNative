@@ -81,20 +81,27 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   const onAddMemes = useCallback(async () => {
+    const isUploadingFirstTime = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
+    const maxFiles = isUploadingFirstTime ? 1 : 4;
     const images = await getMemeFromGallery({
-      maxFiles: 4,
+      maxFiles,
       canUploadVideo: data?.ugcUser.permissions.uploads.video,
     });
 
     if (!images) return;
     setTimeout(() => {
-      navigation.navigate('MemeTagging', { images: images.slice(0, 4) });
+      navigation.navigate('MemeTagging', { images: images.slice(0, maxFiles) });
     }, 0);
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMyMemeScreen,
       eventName: 'Upload a meme',
     });
-  }, [data?.ugcUser.permissions.uploads.video, getMemeFromGallery, navigation]);
+  }, [
+    data?.ugcUser.permissions.uploads.video,
+    data?.ugcUser.state,
+    getMemeFromGallery,
+    navigation,
+  ]);
 
   const onPressDuplicate = () => {
     duplicateSheetRef.current?.dismiss();
