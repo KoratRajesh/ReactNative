@@ -57,6 +57,8 @@ export { default as UnMuteIcon } from './UnMuteIcon';
 
 export { default as RefreshIcon } from './Refresh';
 
+export { default as ClockIcon } from './ClockIcon';
+
 export type { Props as IconProps } from './types';
 
 export * from './Send';

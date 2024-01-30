@@ -8,6 +8,7 @@ import type {
   SharedScreenStackParamList,
   UGCScreenStackParamList,
   UserProfileScreenStackParamList,
+  InviteYourCrushStackParamList,
 } from './screens';
 
 import type { ChatRoom } from '@types';
@@ -56,6 +57,7 @@ const PostOnboardingFlowRoutes = [
   'MediaPicker',
   'AlbumPicker',
   'Delete',
+  'InviteYourCrush',
 ] as const;
 
 type ShareableItem = {
@@ -140,6 +142,7 @@ type PostOnboardingFlowStackParamList = {
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
+  InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;
 };
 
 type ChatroomInterventionData = {

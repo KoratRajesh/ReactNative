@@ -33,6 +33,7 @@ import {
   DeleteScreen,
   ChatMatchGuideScreen,
   SchmoozeGuideScreen,
+  InviteYourCrush,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -1464,6 +1465,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={DeleteScreen}
             name="Delete"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={InviteYourCrush}
+            name="InviteYourCrush"
           />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
