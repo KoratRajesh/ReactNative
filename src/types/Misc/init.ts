@@ -73,6 +73,10 @@ interface Init_Raw {
     };
     max_pin: number;
     max_delete: number;
+    faq_list: {
+      title: string;
+      body: string; // The body will be an HTML string and we will parse it accordingly
+    }[];
   };
 }
 

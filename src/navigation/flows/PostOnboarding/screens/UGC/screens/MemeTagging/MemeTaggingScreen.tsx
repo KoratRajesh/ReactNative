@@ -192,18 +192,21 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         setUploadProgress
       );
 
-      const [profileResult, uploadResult] = await Promise.all([
-        profileMutation({ payload: { defaultPublishSections: [] } }),
-        mutateAsync({ payload: { user_memes } }),
-      ]);
+      const functionsList = [mutateAsync({ payload: { user_memes } })];
+      const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+      if (isUploadingFirstTime) {
+        functionsList.push(
+          profileMutation({
+            payload: { defaultPublishSections: user_memes[0].publish_sections },
+          })
+        );
+      }
+
+      const promiseResults = await Promise.all(functionsList);
+      const allSuccess = promiseResults.every((result) => result.success);
 
       // Check if both mutations were successful
-      if (
-        profileResult &&
-        profileResult.success &&
-        uploadResult &&
-        uploadResult.success
-      ) {
+      if (allSuccess) {
         // Call onSuccess function
         onUploadSuccess();
         AnalyticsManager.logEvent({
