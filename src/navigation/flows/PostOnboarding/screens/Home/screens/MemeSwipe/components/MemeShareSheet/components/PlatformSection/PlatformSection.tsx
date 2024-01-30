@@ -136,6 +136,7 @@ const PlatformSection = ({
                 contentType,
                 contentUrl,
                 memeId: contentId,
+                flow,
               });
             } else {
               AnalyticsManager.logEvent({

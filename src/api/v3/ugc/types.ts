@@ -7,11 +7,31 @@ export interface CommonSuccessResponse {
   success: boolean;
 }
 
-// --------------- UGC Share ---------------
+// --------------- UGC Interaction ---------------
 type ContactRaw = {
   contact_name: string;
   contact_no: string;
 };
+
+export type DownloadUgcMemePayload = {
+  authToken: string;
+  memeId: number;
+};
+
+export type ShareUrlAPIPayload = {
+  authToken: string;
+  postId: number;
+  platformId: number;
+  inviteUrl: string;
+};
+
+export type ShareUrlAPIResponse = {
+  data: {
+    share_url: string;
+  };
+  success: boolean;
+};
+
 export type SaveShareMemeInteractionAPIPayload = {
   abortSignal?: AbortSignal;
   authToken: string;

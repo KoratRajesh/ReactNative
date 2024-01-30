@@ -273,3 +273,49 @@ export const saveUgcShareMemeInteraction = async ({
     throw new Error('Failed to share meme');
   }
 };
+
+/**
+ * Downloads a user-generated content (UGC) meme interaction.
+ *
+ * @param {ApiTypes.DownloadUgcMemePayload} authToken - user authentication token
+ * @return {Promise<void>} undefined
+ */
+export const downloadUgcMemeInteraction = async ({
+  authToken,
+  memeId,
+}: ApiTypes.DownloadUgcMemePayload) => {
+  const { success } = await fetcher<ApiTypes.CommonSuccessResponse>(
+    `${PATH_PREFIX}/memes/${memeId}/interact/download`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  if (!success) {
+    throw new Error('Failed to download meme');
+  }
+};
+
+export const generateUgcShareUrl = async ({
+  authToken,
+  postId,
+  inviteUrl,
+  platformId,
+}: ApiTypes.ShareUrlAPIPayload) => {
+  const { success, data } = await fetcher<ApiTypes.ShareUrlAPIResponse>(
+    `${PATH_PREFIX}/memes/${postId}/generate/share-url`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        invite_url: inviteUrl,
+        post_id: postId,
+        platform_id: platformId,
+      }),
+    }
+  );
+  if (!success) {
+    throw new Error('Failed to download meme');
+  }
+  return { shareUrl: data.share_url };
+};

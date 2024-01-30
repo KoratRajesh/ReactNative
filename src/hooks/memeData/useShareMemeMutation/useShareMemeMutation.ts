@@ -58,6 +58,7 @@ const useShareMemeMutation = (options: Options = {}) => {
           authToken,
           postId: args.memeId,
           platformId: args.platformId ?? 0,
+          flow,
           inviteUrl:
             primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ?? '',
         });
