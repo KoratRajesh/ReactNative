@@ -130,6 +130,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
       memeId: data.id,
       type: 'internal',
       chatroomList: [...selectedChatrooms.data.keys()],
+      flow: data.flow,
     });
     Toast.show({
       type: 'successToast',

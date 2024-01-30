@@ -174,6 +174,7 @@ const MoreOptionsBottomSheet = ({
               shareUrl: meme?.shareUrl ?? '',
               type: meme?.type ?? 'image',
               screen: 'Feed Screen',
+              flow: 'post',
             });
           }}
         >

@@ -158,7 +158,7 @@ export const fetchUgcMemes = async ({
       items: transformProfileUgcMemes(data.profile_ugc_memes.items),
     },
     memeverseUgcMemes: {
-      total_count: data.memeverse_ugc_memes.total_count,
+      totalCount: data.memeverse_ugc_memes.total_count,
       items: transformMemeverseUgcMemes(data.memeverse_ugc_memes.items),
     },
   };

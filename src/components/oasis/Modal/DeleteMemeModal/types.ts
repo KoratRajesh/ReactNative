@@ -4,4 +4,6 @@ export type Props = {
   isLoading: boolean;
   onClose: () => void;
   deleteMeme: () => void;
+  textKey: string;
+  onCancel?: () => void;
 };

@@ -18,6 +18,6 @@ export type UGCScreenStackParamList = {
   Moderation: undefined;
   UgcGuidelines: undefined;
   UgcFTUE: undefined;
-  UgcMemePreview: { index: number };
-  UgcActions: { index: number };
+  UgcMemePreview: { index: number; publishSection: number };
+  UgcActions: { ugcMemeId: number };
 };

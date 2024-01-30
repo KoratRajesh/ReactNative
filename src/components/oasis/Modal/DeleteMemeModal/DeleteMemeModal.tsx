@@ -1,22 +1,36 @@
 import { View, Modal, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { BlurView, StyledText, TextButton } from '@components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 import { styles } from './styles';
 import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
-const textMapping = {
-  profile:
-    'It will be permanently removed. It cannot be restored to your profile later.',
-  memeverse:
-    'It will be permanently removed. It cannot be restored to memeverse later.',
-  profile_memeverse:
-    'It will be permanently removed from both memeverse & profile. It cannot be restored.',
+export const textMapping = {
+  profile: {
+    title:
+      'It will be permanently removed. It cannot be restored to your profile later.',
+    secondaryButton: 'Cancel',
+  },
+  memeverse: {
+    title:
+      'It will be permanently removed. It cannot be restored to memeverse later.',
+    secondaryButton: 'Cancel',
+  },
+  profile_memeverse: {
+    title:
+      'It will be permanently removed from both memeverse & profile. It cannot be restored.',
+    secondaryButton: 'Cancel',
+  },
+  deselect_both: {
+    title:
+      'You cannot deselect both options. Please delete the meme if required.',
+    secondaryButton: 'Undo',
+  },
 };
 
-const getDeleteText = (type: 'profile' | 'memeverse' | 'profile_memeverse') => {
-  return textMapping[type];
+const getDeleteText = (type: string) => {
+  return textMapping[type in textMapping ? type : 'memeverse']['title'] ?? '';
 };
 const DeleteMemeModal = ({
   ids,
@@ -24,13 +38,21 @@ const DeleteMemeModal = ({
   onClose,
   deleteMeme,
   isLoading,
+  textKey,
+  onCancel,
 }: Props) => {
+  const textKeyToMap = textKey in textMapping ? textKey : 'memeverse';
   const onPressCancel = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDeletePopup,
       eventName: 'Cancel Button',
       properties: { ugcMemeIds: ids },
-    }).then(() => onClose());
+    }).then(() => {
+      if (onCancel) {
+        onCancel();
+      }
+      onClose();
+    });
   };
 
   const onPressDelete = () => {
@@ -61,13 +83,13 @@ const DeleteMemeModal = ({
                 style={styles.dustbin}
               />
               <StyledText style={styles.deleteText} variant="b1">
-                {getDeleteText('profile')}
+                {getDeleteText(textKeyToMap ?? 'memeverse')}
               </StyledText>
             </View>
             <View style={styles.buttons}>
               <TextButton
                 colorScheme="blue"
-                label="Cancel"
+                label={textMapping[textKeyToMap ?? 'memeverse'].secondaryButton}
                 onPress={onPressCancel}
               />
               <TextButton

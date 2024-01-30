@@ -74,6 +74,7 @@ const PlatformSection = ({ memeInfo }: Props) => {
         type: 'external',
         platformId: item.id,
         platformName: item.name,
+        flow: 'post',
       });
       if (item.name !== 'Others') {
         setTimeout(() => {

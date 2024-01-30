@@ -4,6 +4,7 @@ export interface Props {
     type: 'image' | 'video';
     shareUrl: string;
     screen: string;
+    flow: 'post' | 'ugc';
   };
   onSubmit: () => void;
 }

@@ -1,4 +1,4 @@
 export type Props = {
-  index: number;
+  text: string;
   navigateToPreviousScreen: () => void;
 };

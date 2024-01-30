@@ -76,6 +76,7 @@ const ShareMemeSheetContent = ({
           contentId={data.id}
           contentType={data.type}
           contentUrl={data.shareUrl}
+          flow={data.flow}
           screen={`${data.screen}`}
           onPlatformPress={onSubmit}
         />

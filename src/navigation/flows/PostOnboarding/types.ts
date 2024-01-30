@@ -10,12 +10,12 @@ import type {
   UserProfileScreenStackParamList,
 } from './screens';
 
-import type { ChatRoom, UgcMeme } from '@types';
+import type { ChatRoom } from '@types';
 import { InviteFlowStackParamList } from './screens/InviteFlow';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { UserMoveRegion } from '@api/v2/users/profiles/types';
-import { MatchProfile } from '@api/v3/matches/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 import { SectionType } from './screens/Compliment/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -93,7 +93,7 @@ type PostOnboardingFlowStackParamList = {
   Compliment: {
     section: SectionType;
     index: number;
-    meta?: { meme?: UgcMeme };
+    meta?: { meme?: MatchUgcMemes }; // ugcTODO:  replace it with data in match payload
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -152,7 +152,7 @@ type PostOnboardingFlowStackParamList = {
   SchmoozeGuide: { guideType: 'meme' | 'match' };
   Settings: undefined;
   MyMemesPreview: {
-    data: UgcMeme[];
+    otherUserId: number;
     index: number;
     flow: 'pendingMatch' | 'schmoozedYou';
   };

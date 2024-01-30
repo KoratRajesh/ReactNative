@@ -3,7 +3,7 @@ import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { uploadMemes } from '@api';
 import { Logger } from '@utils';
 import { useAuth } from '../auth';
-import useFetchUgcMemes from './useFetchUgcMemes';
+import useFetchMemesQuery from './useFetchMemesQuery';
 
 type MemeUploadApi = typeof uploadMemes;
 type ApiParams = Parameters<MemeUploadApi>[0];
@@ -17,7 +17,12 @@ type Options = Omit<
 >;
 const useUploadMemeMutation = ({ onSuccess, onError, ...options }: Options) => {
   const authToken = useAuth((auth) => auth.token);
-  const { refetch: refetchMemes } = useFetchUgcMemes();
+  const { refetch: refetchProfileMemes } = useFetchMemesQuery({
+    publishSection: 1,
+  });
+  const { refetch: refetchMemeverseMemes } = useFetchMemesQuery({
+    publishSection: 2,
+  });
   if (!authToken) {
     throw Error('not auth');
   }
@@ -29,7 +34,8 @@ const useUploadMemeMutation = ({ onSuccess, onError, ...options }: Options) => {
       });
     },
     onSuccess: (data, variables, context) => {
-      refetchMemes();
+      refetchProfileMemes();
+      refetchMemeverseMemes();
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
 
-const Header = ({ index, navigateToPreviousScreen }: Props) => {
+const Header = ({ text, navigateToPreviousScreen }: Props) => {
   return (
     <View style={styles.header}>
       <TopNavIconButton
@@ -15,7 +15,7 @@ const Header = ({ index, navigateToPreviousScreen }: Props) => {
       />
       <View style={{ flex: 1, alignItems: 'center' }}>
         <StyledText style={styles.headerText} variant="h3">
-          {index} of n Memes
+          {text}
         </StyledText>
       </View>
     </View>

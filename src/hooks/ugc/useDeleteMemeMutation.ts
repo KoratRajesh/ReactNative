@@ -14,15 +14,18 @@ type MutationArgs = Omit<ApiParams, 'authToken'>;
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
->;
+> & {
+  publishSection: number;
+};
 
 const useDeleteMemeMutation = ({
   onError,
   onSuccess,
   onMutate,
+  publishSection,
   ...options
 }: Options) => {
-  const { deleteMultipleMemes } = useDeleteMemes();
+  const { deleteMultipleMemes } = useDeleteMemes({ publishSection });
 
   const authToken = useAuth((auth) => auth.token);
   if (!authToken) {

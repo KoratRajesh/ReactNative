@@ -3,7 +3,7 @@ import { View, FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
-import { useFetchUgcMemes } from '@hooks';
+import { useFetchOtherUserUgcMemes } from '@hooks';
 
 import { Props } from './types';
 import styles from './styles';
@@ -30,10 +30,14 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
     hasNextPage,
     isFetchingNextPage,
     data: memesData,
-  } = useFetchUgcMemes();
+  } = useFetchOtherUserUgcMemes({ otherUserId: route.params.otherUserId });
   const ugcMemes = useMemo(() => {
     if (!memesData) return [];
-    return memesData.pages.flatMap((page) => page.memes);
+    return memesData.pages.flatMap((page) => page.profileUgcMemes.items);
+  }, [memesData]);
+  const totalMemes = useMemo(() => {
+    if (!memesData) return 0;
+    return memesData.pages[0].profileUgcMemes.totalCount;
   }, [memesData]);
 
   const navigateToPrevScreen = useCallback(() => {
@@ -74,8 +78,8 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
     <View style={styles.wrapper}>
       <View style={wrapperStyles}>
         <Header
-          index={currentIndex + 1}
           navigateToPreviousScreen={navigateToPrevScreen}
+          text={`${currentIndex + 1} of ${totalMemes}`}
         />
       </View>
       <View style={styles.innerWrapper}>
