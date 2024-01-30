@@ -193,6 +193,12 @@ export const fetchOtherUserUgcMemes = async ({
   return transformedData;
 };
 
+/**
+ * Save user-generated content share meme interaction.
+ *
+ * @param {ApiTypes.SaveShareMemeInteractionAPIPayload} data - the payload for saving share meme interaction
+ * @return {Promise<void>} a promise that resolves when the interaction is saved successfully
+ */
 export const saveUgcShareMemeInteraction = async ({
   abortSignal,
   authToken,

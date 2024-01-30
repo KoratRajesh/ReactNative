@@ -22,7 +22,7 @@ const MemesField = ({ meme, reactToMatch }: Props) => {
       section: 'MEMES',
       version: 2,
       meta: {
-        watchlist: {
+        ugcMemes: {
           id: meme?.ugcMemeId ?? 0,
           url: meme?.url ?? '',
         },
