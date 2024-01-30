@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[4],
   },
+  gif: { borderRadius: 12, height: dimensions[60] },
   header: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
@@ -25,7 +26,7 @@ const styles = StyleSheet.create({
   image: {
     alignSelf: 'center',
     aspectRatio: 0.8333,
-    height: dimensions[24],
+    height: dimensions[15],
   },
   innerWrapper: {
     flex: 1,

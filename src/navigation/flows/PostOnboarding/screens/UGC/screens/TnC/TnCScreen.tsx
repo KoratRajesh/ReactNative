@@ -22,7 +22,7 @@ const TnCScreen = ({ navigation }: Props) => {
     });
     if (!images) return;
 
-    navigation.navigate('MemeTagging', { images: images?.slice(0, 4) });
+    navigation.replace('MemeTagging', { images: images?.slice(0, 4) });
   };
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -34,6 +34,7 @@ const TnCScreen = ({ navigation }: Props) => {
     <ScreenFrame>
       <UgcGuidelinesWrapper
         showHeader
+        screen="tnc"
         onHeaderButtonPress={navigateToPreviousScreen}
         onProceed={onProceed}
       />

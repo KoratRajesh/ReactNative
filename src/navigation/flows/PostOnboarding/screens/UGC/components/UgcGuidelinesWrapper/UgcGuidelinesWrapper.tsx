@@ -22,6 +22,7 @@ const UgcGuidelinesWrapper = ({
   showHeader = true,
   onHeaderButtonPress,
   onProceed,
+  screen,
 }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.ugcTermsAndConditions,
@@ -40,18 +41,32 @@ const UgcGuidelinesWrapper = ({
           </View>
         </Show>
         <View style={styles.innerWrapper}>
-          <FastImage
-            source={require('@gif/common/moderation.gif')}
-            style={styles.image}
-          />
-          <StyledText style={styles.headerText} variant="h3">
-            To give every one the best experience ...
-          </StyledText>
           <View style={styles.flatlistContainer}>
             <FlatList
               data={data}
               renderItem={TnCItem}
               showsVerticalScrollIndicator={false}
+              ListHeaderComponent={
+                <View style={{ marginBottom: 20, gap: 20 }}>
+                  <Show
+                    when={screen === 'tnc'}
+                    fallback={
+                      <FastImage
+                        source={require('@gif/common/moderation.gif')}
+                        style={[styles.image, styles.gif]}
+                      />
+                    }
+                  >
+                    <FastImage
+                      source={require('@images/UGCFlow/TnCBadge.webp')}
+                      style={styles.image}
+                    />
+                  </Show>
+                  <StyledText style={styles.headerText} variant="h3">
+                    To give every one the best experience ...
+                  </StyledText>
+                </View>
+              }
             />
           </View>
         </View>
