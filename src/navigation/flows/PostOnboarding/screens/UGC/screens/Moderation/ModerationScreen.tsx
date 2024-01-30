@@ -25,8 +25,8 @@ const ModerationScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.innerWrapper}>
           <FastImage
-            source={require('@images/UGCFlow/TnCBadge.webp')}
-            style={styles.image}
+            source={require('@gif/common/moderation.gif')}
+            style={[styles.image, styles.gif]}
           />
           <View style={styles.textWrapper}>
             <StyledText variant="h2">Your meme is in moderation</StyledText>

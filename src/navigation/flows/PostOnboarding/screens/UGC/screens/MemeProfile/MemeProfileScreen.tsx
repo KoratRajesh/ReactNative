@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, RefreshControl, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,23 +43,13 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { data, refetch: refetchOfficerData } = useFetchUgcProfile({});
-  const {
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    data: memesData,
-    refetch,
-  } = useFetchMemesQuery({ publishSection: tabIndex + 1 });
+  const { fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
+    useFetchMemesQuery({ publishSection: tabIndex + 1 });
   const refetchData = async () => {
     refetch();
     refetchOfficerData();
   };
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
-
-  const ugcMemes = useMemo(() => {
-    if (!memesData) return [];
-    return memesData.pages.flatMap((page) => page.items as NewUgcMeme[]);
-  }, [memesData]);
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack() && route.params.canGoBack) {
@@ -173,7 +163,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   useEffect(handleBackPress, [navigation]);
 
-  if (!ugcMemes || !data) {
+  if (!data) {
     return <ScreenFrame />;
   }
   const header = (

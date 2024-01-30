@@ -14,6 +14,7 @@ const TnCScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <UgcGuidelinesWrapper
+        screen="tnc"
         showHeader={false}
         onHeaderButtonPress={navigateToPreviousScreen}
         onProceed={navigateToPreviousScreen}

@@ -1,22 +1,31 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { Chip, Show, StyledText } from '@components';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  Chip,
+  Show,
+  StyledText,
+} from '@components';
 import styles from './styles';
 import {
   MemeTaggingData,
   TagMemeItemData,
   useFetchAllUgcTags,
   useMemeTaggingData,
+  useFetchUgcProfile,
 } from '@hooks';
 import { PublishSectionSeed } from '@api/v3/ugc/types';
 import { QueryKeyGenerator } from '@utils';
 import { queryClient } from '@providers';
 import { useNavigation } from '@react-navigation/native';
 import { MemeTaggingNavigationProp } from '../../types';
+import MemePrivacySheet from '../MemePrivacySheet';
 
 const MemeSourceSection = () => {
+  const privacySheetRef = useRef<BottomSheetRef>(null);
   const navigation = useNavigation<MemeTaggingNavigationProp>();
   const { data: publishSections } = useFetchAllUgcTags({
     select: (data) => data.publishSections,
@@ -24,9 +33,14 @@ const MemeSourceSection = () => {
   const { data: currentMeme } = useMemeTaggingData({
     select: (data) => data.currentMeme,
   });
+  const memePublishSections = currentMeme
+    ? currentMeme.publishSections
+    : new Set<number>();
+
+  const { data: ugcProfile } = useFetchUgcProfile({});
 
   const onPressSeed = useCallback(
-    (tag: number) => {
+    (tag: number, calledFrom: 'bottom-sheet' | 'chip') => {
       if (!currentMeme) return;
 
       const mapCopy = new Set(currentMeme['publishSections']);
@@ -55,8 +69,15 @@ const MemeSourceSection = () => {
           };
         }
       );
+      if (
+        ugcProfile?.ugcUser.state === 'NO_UGC_MEME_UPLOADED' &&
+        calledFrom === 'chip' &&
+        memePublishSections.size === 0
+      ) {
+        privacySheetRef.current?.present();
+      }
     },
-    [currentMeme]
+    [currentMeme, memePublishSections.size, ugcProfile?.ugcUser.state]
   );
   const navigateToFtue = () => {
     navigation.navigate('UgcFTUE');
@@ -81,7 +102,7 @@ const MemeSourceSection = () => {
           iconPosition="left"
           isSelected={isSelected ?? false}
           label={tag.label ?? ''}
-          onPress={() => onPressSeed(tag.id)}
+          onPress={() => onPressSeed(tag.id, 'chip')}
         />
       </View>
     );
@@ -101,6 +122,17 @@ const MemeSourceSection = () => {
         </Show>
       </View>
       <View style={styles.tagsWrapper}>{renderTags}</View>
+      <BottomSheet
+        ref={privacySheetRef}
+        enablePanDownToClose={(memePublishSections?.size ?? 0) > 0}
+        pressBehaviour={(memePublishSections?.size ?? 0) > 0 ? 'close' : 'none'}
+      >
+        <MemePrivacySheet
+          privacySettings={memePublishSections}
+          scope="global"
+          onChange={(id) => onPressSeed(id, 'bottom-sheet')}
+        />
+      </BottomSheet>
     </View>
   );
 };
