@@ -58,9 +58,9 @@ const usePinMeme = () => {
 
       for (let j = startIndex; j < page.items.length; j++) {
         const currentPublishedAt = new Date(
-          page.items[j].publishedAt
+          page.items[j].publishedAtTs
         ).getTime();
-        const memePublishedAt = new Date(meme.publishedAt).getTime();
+        const memePublishedAt = new Date(meme.publishedAtTs).getTime();
 
         if (currentPublishedAt < memePublishedAt) {
           newPosition++;
@@ -89,8 +89,6 @@ const usePinMeme = () => {
    * @param {number} totalPinnedMemes - The total number of pinned memes
    */
   const pinMeme = (memeId: number, totalPinnedMemes: number) => {
-    console.log('pin-', { totalPinnedMemes });
-
     const oldData = queryClient.getQueryData<InfiniteQueryData>(queryKey);
 
     const meme = findMeme(memeId, oldData?.pages ?? []);
@@ -102,6 +100,10 @@ const usePinMeme = () => {
     const updatedMeme: ProfileUgcMeme = { ...meme, isPinned: true };
 
     updateQueryData(updatedMeme);
+
+    if (totalPinnedMemes >= 3) {
+      unPinMeme(memeId, totalPinnedMemes);
+    }
   };
 
   const unPinMeme = (memeId: number, pinnedCount: number) => {

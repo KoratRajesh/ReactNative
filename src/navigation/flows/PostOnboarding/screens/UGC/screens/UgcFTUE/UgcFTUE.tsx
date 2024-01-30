@@ -63,7 +63,7 @@ const UgcFTUE = ({ navigation }: Props) => {
             icon={<CrossIcon size={dimensions[4.5]} />}
             onPress={navigateToPreviousScreen}
           />
-          <OutlinedText>{`Match Guide`}</OutlinedText>
+          <OutlinedText>{`UGC Guide`}</OutlinedText>
         </View>
 
         <FueWrapper

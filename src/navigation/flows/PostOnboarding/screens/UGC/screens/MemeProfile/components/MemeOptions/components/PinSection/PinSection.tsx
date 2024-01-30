@@ -79,7 +79,7 @@ const PinSection = ({
   const throwPinLimitAlert = useCallback(() => {
     Alert.alert(alertTitle, alertDesc, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'OK', onPress: () => firePinMutation() },
+      { text: 'Confirm', onPress: () => firePinMutation() },
     ]);
   }, [firePinMutation]);
 

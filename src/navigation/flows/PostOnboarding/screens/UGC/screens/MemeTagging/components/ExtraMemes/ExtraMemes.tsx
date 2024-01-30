@@ -133,6 +133,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
   if (!data) {
     return <View />;
   }
+  console.log(officerData);
   const showPlus = data
     ? data.ugcMemes.size < 4 &&
       officerData?.ugcUser.state !== 'NO_UGC_MEME_UPLOADED'

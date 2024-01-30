@@ -22,6 +22,7 @@ const transformBaseUgcMeme = (rawData: BaseUgcMemeRaw): BaseUgcMeme => {
     ugcMemeId: rawData.ugc_meme_id,
     url: rawData.url,
     contentBlurhash: rawData.content_blurhash ?? '',
+    publishedAtTs: rawData.published_at_ts ?? 0,
   };
 };
 export const transformProfileUgcMemes = (

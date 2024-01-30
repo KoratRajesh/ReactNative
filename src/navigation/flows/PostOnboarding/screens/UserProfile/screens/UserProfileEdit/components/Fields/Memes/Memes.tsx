@@ -19,8 +19,8 @@ const Memes = () => {
   return (
     <View>
       <UgcMemesField
-        data={ugcMemes}
-        flow="match"
+        data={ugcMemes.slice(0, 4)}
+        flow="profile"
         otherUserId={data?.userId ?? 0}
         ownerName={data?.firstName ?? ''}
         totalCount={totalMemes}

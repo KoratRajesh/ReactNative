@@ -261,7 +261,7 @@ export const saveUgcShareMemeInteraction = async ({
   }
 
   const response = await fetcher<ApiTypes.CommonSuccessResponse>(
-    `${PATH_PREFIX}/memes/interact/share/${data.memeId}`,
+    `${PATH_PREFIX}/memes/${data.memeId}/interact/share`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),

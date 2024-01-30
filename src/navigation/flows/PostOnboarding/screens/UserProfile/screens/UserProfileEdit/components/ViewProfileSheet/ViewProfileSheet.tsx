@@ -131,11 +131,11 @@ const ViewProfileSheet = () => {
           </PaddedWrapper>
         ) : null}
 
-        <Show when={getHasData(data.watchlist)}>
+        <Show when={totalMemes > 0}>
           <PaddedWrapper>
             <UgcMemesField
-              data={ugcMemes}
-              flow="match"
+              data={ugcMemes.slice(0, 4)}
+              flow="profile"
               otherUserId={data.userId}
               ownerName={data.firstName}
               totalCount={totalMemes}

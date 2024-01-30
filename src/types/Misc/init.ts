@@ -110,6 +110,7 @@ interface ReportProfile {
 }
 
 interface UserAppConfig {
+  ugcPrivateSheetTextAppeared: boolean;
   test: boolean;
   ugcTncAccepted: boolean;
   matchRecCount: number;

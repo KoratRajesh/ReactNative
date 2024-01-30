@@ -8,17 +8,18 @@ import { colors, dimensions } from '@foundation';
 import Tile from '../Tile';
 
 import styles from './styles';
-import { useFetchInitData } from '@hooks';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
 import { Props } from './types';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-
-const metaKey = MetaInfoStorageKeys.UgcPrivateSheetTextAppeared;
 
 const MemePrivacySheet = forwardRef<View, Props>(
   ({ privacySettings, onChange, scope, toggleEnabled }, ref) => {
     const { data: ugcPublishSectionSettings } = useFetchInitData({
       select: (data) => data.allUgcRelatedConfigs.ugcPublishSectionSettings,
     });
+    const { data: userAppConfig } = useFetchInitData({
+      select: (data) => data.userAppConfig,
+    });
+    const { mutate: initMutate } = useInitDataMutation();
 
     const optionsToRender = useMemo(() => {
       if (!ugcPublishSectionSettings) return [];
@@ -51,10 +52,10 @@ const MemePrivacySheet = forwardRef<View, Props>(
     });
 
     useEffect(() => {
-      if (!primitiveStorage.getBoolean(metaKey)) {
-        primitiveStorage.set(metaKey, true);
+      if (userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared) {
+        initMutate({ ugcPrivateSheetTextAppeared: true });
       }
-    }, []);
+    }, [initMutate, userAppConfig]);
 
     return (
       <View ref={ref} style={styles.bottomSheetWrapper}>
@@ -82,7 +83,7 @@ const MemePrivacySheet = forwardRef<View, Props>(
           <View style={styles.bottomSheetTipWrapper}>
             <InfoIcon color={colors.shadyGreen} size={dimensions[4]} />
             <StyledText style={{ color: colors.shadyGreen }} variant="b2-m">
-              {primitiveStorage.getBoolean(metaKey)
+              {userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared
                 ? `You can change these settings later`
                 : `Changes to privacy settings will only affect future uploads`}
             </StyledText>
