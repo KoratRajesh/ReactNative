@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.transparent,
     borderRadius: 16,
     height: '100%',
+    overflow: 'hidden',
   },
   loaderWrapper: {
     left: '40%',

@@ -2,7 +2,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { UGCScreenStackParamList } from '../../types';
 import { CompositeScreenProps } from '@react-navigation/native';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<UGCScreenStackParamList, 'MemeProfile'>,
@@ -21,6 +21,6 @@ export type ModalProperties = {
   };
   showOptions: boolean;
   visible: boolean;
-  meme?: UgcMeme;
+  meme?: NewUgcMeme;
   index: number;
 };

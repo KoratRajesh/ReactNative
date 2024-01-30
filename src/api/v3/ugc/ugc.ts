@@ -11,10 +11,10 @@ import {
 const PATH_PREFIX = '/v3/ugc';
 
 /**
- * Fetches all UGC tags using the provided authentication token.
+ * Fetches all user-generated content tags using the provided authentication token.
  *
- * @param {ApiTypes.GetUGCTagsAPIPayload} authToken - The authentication token.
- * @return {Promise<ApiTypes.GetUGCTagsAPIResponse>} The UGC tags data after transformations.
+ * @param {ApiTypes.GetUGCTagsAPIPayload} authToken - the authentication token
+ * @return {Promise<{ data: ReturnType<typeof transformUgcTags> }> the fetched user-generated content tags
  */
 export const fetchAllUgcTags = async ({
   authToken,
@@ -31,8 +31,8 @@ export const fetchAllUgcTags = async ({
 /**
  * Fetches the UGC profile using the provided auth token.
  *
- * @param {ApiTypes.GetUGCProfileAPIPayload} authToken - The authentication token
- * @return {ApiTypes.GetUGCProfileAPIResponse} The UGC user profile after transformations
+ * @param {ApiTypes.GetUGCProfileAPIPayload} authToken - the authentication token
+ * @return {{ ugcUser: type }} the UGC user profile
  */
 export const fetchUgcProfile = async ({
   authToken,
@@ -47,10 +47,11 @@ export const fetchUgcProfile = async ({
 };
 
 /**
- * Updates the UGC profile using the provided auth token.
+ * Updates the user-generated content (UGC) profile with the provided payload.
  *
- * @param {ApiTypes.UpdateUGCProfileAPIPayload} authToken - The authentication token
- * @return {ApiTypes.CommonSuccessResponse} The UGC user profile after transformations
+ * @param {ApiTypes.UpdateUGCProfileAPIPayload} authToken - The authentication token.
+ * @param {ApiTypes.UpdateUGCProfileAPIPayload} payload - The payload for updating the UGC profile.
+ * @return {Promise<ApiTypes.CommonSuccessResponse>}
  */
 export const updateUgcProfile = async ({
   authToken,
@@ -71,10 +72,10 @@ export const updateUgcProfile = async ({
 };
 
 /**
- * Deletes user-generated content memes.
+ * Deletes UGC memes.
  *
- * @param {ApiTypes.DeleteMemePayload} authToken - The authentication token.
- * @return {Promise<ApiTypes.CommonSuccessResponse>} The response data after deleting the memes.
+ * @param {ApiTypes.DeleteMemePayload} authToken - user authentication token
+ * @return {Promise<ApiTypes.CommonSuccessResponse>}
  */
 export const deleteUgcMemes = async ({
   authToken,
@@ -92,10 +93,11 @@ export const deleteUgcMemes = async ({
 };
 
 /**
- * Uploads memes using the provided auth token and payload.
+ * Uploads memes using the provided authentication token and payload.
  *
  * @param {ApiTypes.UploadMemePayload} authToken - The authentication token
- * @return {Promise<ApiTypes.UploadMemeResponse>} The response from the upload
+ * @param {ApiTypes.UploadMemePayload} payload - The payload for uploading memes
+ * @return {Promise<ApiTypes.CommonSuccessResponse>}
  */
 export const uploadMemes = async ({
   authToken,
@@ -113,10 +115,11 @@ export const uploadMemes = async ({
 };
 
 /**
- * Pin/UnPin single meme using the provided auth token and meme id.
+ * Pins a meme on the server using the provided authentication token and payload.
  *
- * @param {ApiTypes.PinUgcMemePayload} authToken - The authentication token
- * @return {Promise<ApiTypes.CommonSuccessResponse>} The response from the upload
+ * @param {ApiTypes.PinUgcMemePayload} authToken - The authentication token.
+ * @param {ApiTypes.PinUgcMemePayload} payload - The data payload for pinning the meme.
+ * @return {Promise<ApiTypes.CommonSuccessResponse>}
  */
 export const pinMemeOnServer = async ({
   authToken,
@@ -134,10 +137,13 @@ export const pinMemeOnServer = async ({
 };
 
 /**
- * Fetch UGC memes from the server.
+ * Fetches UGC memes based on the provided parameters.
  *
- * @param {Object} payload - The payload object containing authToken, limit, offset, and publishSection.
- * @return {Promise} The transformed data containing profileUgcMemes and memeverseUgcMemes.
+ * @param {object} authToken - The authentication token for the request
+ * @param {number} limit - The maximum number of memes to fetch
+ * @param {number} offset - The offset for paginating through memes
+ * @param {string} publishSection - The section to fetch memes from
+ * @return {Promise<object>} A Promise that resolves to the transformed UGC memes data
  */
 export const fetchUgcMemes = async ({
   authToken,
@@ -166,10 +172,35 @@ export const fetchUgcMemes = async ({
 };
 
 /**
- * Fetch UGC memes from the server.
+ * Asynchronous function to toggle meme publish sections.
  *
- * @param {Object} payload - The payload object containing authToken, limit, offset, and publishSection.
- * @return {Promise} The transformed data containing profileUgcMemes and memeverseUgcMemes.
+ * @param {ApiTypes.TogglePublishSectionsPayload} authToken - The authentication token.
+ * @param {ApiTypes.TogglePublishSectionsPayload} publish_sections - The sections to publish.
+ * @param {ApiTypes.TogglePublishSectionsPayload} memeId - The ID of the meme.
+ * @return {Promise<ApiTypes.CommonSuccessResponse>} The response data.
+ */
+export const toggleMemePublishSections = async ({
+  authToken,
+  publish_sections,
+  memeId,
+}: ApiTypes.TogglePublishSectionsPayload) => {
+  const payload = { publish_sections };
+  const data = await fetcher<ApiTypes.CommonSuccessResponse>(
+    `${PATH_PREFIX}/user/me/memes/${memeId}`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return data;
+};
+
+/**
+ * Fetches UGC memes of another user.
+ *
+ * @param {ApiTypes.FetchOtherUserUgcMemesPayload} authToken - The authentication token.
+ * @return {ApiTypes.FetchOtherUserUgcMemesResponse} The transformed UGC memes data.
  */
 export const fetchOtherUserUgcMemes = async ({
   authToken,
@@ -194,10 +225,10 @@ export const fetchOtherUserUgcMemes = async ({
 };
 
 /**
- * Save user-generated content share meme interaction.
+ * Saves user-generated content share meme interaction.
  *
  * @param {ApiTypes.SaveShareMemeInteractionAPIPayload} data - the payload for saving share meme interaction
- * @return {Promise<void>} a promise that resolves when the interaction is saved successfully
+ * @return {Promise<void>} Promise that resolves when the interaction is successfully saved
  */
 export const saveUgcShareMemeInteraction = async ({
   abortSignal,

@@ -1,67 +1,72 @@
-import {
-  DeleteIcon,
-  DeleteMemeModal,
-  Divider,
-  ShareIcon,
-  StyledText,
-} from '@components';
-import { colors, dimensions } from '@foundation';
 import { Pressable, View } from 'react-native';
+
+import * as Haptics from 'expo-haptics';
+import { DeleteIcon, Divider, ShareIcon, Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
+
 import styles from './styles';
 import { Props } from './types';
-import { useState } from 'react';
-import { queryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { useMemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
 
-const Footer = ({ id }: Props) => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const deleteMeme = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 3000);
-    console.log('delete');
+const Footer = ({ meme, onDeletePress }: Props) => {
+  const { showSheet } = useMemeShareSheet();
+
+  const determineTextKey = (): string => {
+    const lookupTable = {
+      '1': 'profile',
+      '2': 'memeverse',
+      '1,2': 'profile_memeverse',
+    };
+
+    const key = meme.publishSections.sort().join(',');
+
+    return lookupTable[key] || '';
   };
-  const onPressDelete = () => {
-    queryClient.setQueryData(
-      QueryKeyGenerator.MemeVideoPlay(),
-      (prev: VideoPlayQueryData) => ({
-        ...prev,
-        isMuted: true,
-      })
-    );
-    setIsModalOpen(true);
+
+  const onSharePress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SingleMemeScreen,
+      eventName: 'Share Button',
+      properties: { memeId: meme.ugcMemeId, screen: 'ugc' },
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    showSheet({
+      id: meme.ugcMemeId,
+      shareUrl: meme.shareUrl,
+      type: meme.mediaType,
+      screen: 'ugc',
+      flow: 'ugc',
+    });
   };
-  const closeModal = () => {
-    setIsModalOpen(false);
-  };
+
   return (
     <View style={styles.footerWrapper}>
       <Divider />
       <View style={styles.footerButtonWrapper}>
-        <View style={styles.footerButton}>
-          <ShareIcon color={colors.white} size={dimensions[6]} />
-          <StyledText style={{ color: colors.white }}>Share</StyledText>
-        </View>
-        <View style={styles.footerDivider} />
-        <Pressable style={styles.footerButton} onPress={onPressDelete}>
-          <DeleteIcon
-            color={colors.white}
-            fillColor={colors.transparent}
-            size={dimensions[6]}
-          />
-          <StyledText style={{ color: colors.white }}>Delete</StyledText>
-        </Pressable>
+        <Show when={meme.isShareable}>
+          <Pressable style={styles.footerButton} onPress={onSharePress}>
+            <ShareIcon color={colors.white} size={dimensions[6]} />
+            <StyledText style={{ color: colors.white }}>Share</StyledText>
+          </Pressable>
+        </Show>
+        <Show when={meme.isShareable ? meme.isDeletable : false}>
+          <View style={styles.footerDivider} />
+        </Show>
+        <Show when={meme.isDeletable}>
+          <Pressable
+            style={styles.footerButton}
+            onPress={() => onDeletePress(determineTextKey())}
+          >
+            <DeleteIcon
+              color={colors.white}
+              fillColor={colors.transparent}
+              size={dimensions[6]}
+            />
+            <StyledText style={{ color: colors.white }}>Delete</StyledText>
+          </Pressable>
+        </Show>
       </View>
-      <DeleteMemeModal
-        deleteMeme={deleteMeme}
-        ids={[id]}
-        isLoading={isLoading}
-        isVisible={isModalOpen}
-        onClose={closeModal}
-      />
     </View>
   );
 };

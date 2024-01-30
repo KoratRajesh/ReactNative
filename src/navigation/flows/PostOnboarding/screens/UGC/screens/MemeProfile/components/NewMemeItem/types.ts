@@ -1,10 +1,10 @@
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 
 export type Props = {
-  item: UgcMeme;
+  item: NewUgcMeme;
   index: number;
   disablePress?: boolean;
-  onPress?: (item: UgcMeme, index: number) => void;
+  onPress?: (item: NewUgcMeme, index: number) => void;
   isSelectable?: boolean; // whether to show the checkbox
   isSelected?: boolean; // whether the checkbox is selected
 };

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Animated, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import { ResizeMode, Video } from 'expo-av';
 import FastImage from 'react-native-fast-image';
@@ -20,9 +20,10 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
 import { Props } from './types';
 import styles from './styles';
+import { Blurhash } from 'react-native-blurhash';
 
 const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
-  const isVideo = item.type === 'video';
+  const isVideo = item.mediaType === 'video';
   const [memeDimensions, setMemeDimensions] = useState<{
     width: number;
     height: number;
@@ -82,11 +83,9 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
           })
         }
       >
-        <Image
-          blurRadius={50}
-          resizeMode="cover"
-          source={{ uri: item.url }}
-          style={[StyleSheet.absoluteFillObject, styles.image]}
+        <Blurhash
+          blurhash={item.contentBlurhash}
+          style={StyleSheet.absoluteFillObject}
         />
         <Show
           when={isVideo}

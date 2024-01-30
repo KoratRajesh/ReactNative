@@ -126,6 +126,12 @@ export interface CommonSeedRaw {
 
 // --------------- UGC Memes ---------------
 
+export type TogglePublishSectionsPayload = {
+  authToken: string;
+  memeId: number;
+  publish_sections: number[];
+};
+
 export type FetchUgcMemesPayload = {
   authToken: string;
   offset: number;

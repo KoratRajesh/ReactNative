@@ -1,4 +1,6 @@
 import {
+  BottomSheet,
+  BottomSheetRef,
   CrossIcon,
   MenuHorizontalIcon,
   StyledText,
@@ -6,19 +8,80 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Modal, View } from 'react-native';
 
 import { Props } from './types';
 import MemePreviewModal from '../MemePreviewModal';
 import styles from './styles';
+import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
+import { useToggleUgcSections } from '../../../../utils';
+import { useTogglePublishSectionMutation } from '@hooks';
 
-const Header = ({ index, navigateToPreviousScreen, showMenu }: Props) => {
+const Header = ({
+  text,
+  navigateToPreviousScreen,
+  showMenu,
+  meme,
+  onDeletePress,
+}: Props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const { handleToggle } = useToggleUgcSections({ memeId: meme.ugcMemeId });
+  const { mutate } = useTogglePublishSectionMutation({
+    onSuccess: () => {
+      navigateToPreviousScreen();
+
+      setTimeout(() => {
+        const updatedState = new Set(privacySettings);
+        const prevState = new Set(meme.publishSections);
+
+        handleToggle(prevState, updatedState);
+      }, 100);
+    },
+  });
+
+  const memeSheetRef = useRef<View>(null);
+
+  const privacySheetRef = useRef<BottomSheetRef>(null);
+  const [privacySettings, setPrivacySettings] = useState<Set<number>>(
+    new Set(meme.publishSections)
+  );
   const onPressMenu = () => {
     if (showMenu) {
       setIsModalVisible(true);
     }
+  };
+  const onChange = useCallback(
+    (id: number) => {
+      if (privacySettings.has(id)) {
+        privacySettings.delete(id);
+      } else {
+        privacySettings.add(id);
+      }
+      const updatedSettings = new Set(privacySettings);
+      setPrivacySettings(updatedSettings);
+    },
+    [privacySettings]
+  );
+  const onPressPrivacySettings = () => {
+    setIsModalVisible(false);
+    setTimeout(() => {
+      privacySheetRef.current?.present();
+    }, 10);
+  };
+  const onSheetDismiss = () => {
+    if (privacySettings.size === 0) {
+      onDeletePress('deselect_both');
+      setPrivacySettings(new Set(meme.publishSections));
+      privacySheetRef.current?.present();
+      return;
+    }
+    const updatedState = new Set(privacySettings);
+
+    mutate({
+      memeId: meme.ugcMemeId,
+      publish_sections: Array.from(updatedState),
+    });
   };
 
   return (
@@ -28,7 +91,7 @@ const Header = ({ index, navigateToPreviousScreen, showMenu }: Props) => {
         onPress={navigateToPreviousScreen}
       />
       <StyledText style={styles.headerText} variant="h3">
-        {index} of n Memes
+        {text}
       </StyledText>
       <View style={{ opacity: showMenu ? 1 : 0 }}>
         <TopNavIconButton
@@ -39,8 +102,25 @@ const Header = ({ index, navigateToPreviousScreen, showMenu }: Props) => {
         />
       </View>
       <Modal transparent animationType="fade" visible={isModalVisible}>
-        <MemePreviewModal onClose={() => setIsModalVisible(false)} />
+        <MemePreviewModal
+          item={meme}
+          navigateToPreviousScreen={navigateToPreviousScreen}
+          onDeletePress={onDeletePress}
+          onPressPrivacySettings={onPressPrivacySettings}
+          onClose={() => {
+            setIsModalVisible(false);
+          }}
+        />
       </Modal>
+
+      <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
+        <MemePrivacySheet
+          ref={memeSheetRef}
+          privacySettings={privacySettings}
+          scope="meme"
+          onChange={onChange}
+        />
+      </BottomSheet>
     </View>
   );
 };

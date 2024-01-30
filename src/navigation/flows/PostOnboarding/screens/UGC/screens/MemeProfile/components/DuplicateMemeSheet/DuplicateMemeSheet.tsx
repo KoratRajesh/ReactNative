@@ -18,13 +18,18 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
-  const isRejected = meme.state === 'REJECTED';
-  const isVideo = meme.type === 'video';
+  const memeState =
+    meme.parentSection == 'profile'
+      ? meme.profilePublishState
+      : meme.memeversePublishState;
+  const isRejected = memeState === 'REJECTED';
+  const isVideo = meme.mediaType === 'video';
 
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const { refetch } = useFetchUgcProfile({});
 
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
+    publishSection: meme.parentSection == 'memeverse' ? 2 : 1,
     onSuccess: () => {
       onPress();
       refetch();
@@ -102,6 +107,7 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
         ids={[meme.ugcMemeId]}
         isLoading={isLoading}
         isVisible={isModalOpen}
+        textKey="memeverse"
         onClose={closeModal}
       />
     </View>

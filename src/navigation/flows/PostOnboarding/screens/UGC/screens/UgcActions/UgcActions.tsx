@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
@@ -7,8 +7,8 @@ import * as Haptics from 'expo-haptics';
 
 import { ScreenFrame } from '@components';
 import { dimensions } from '@foundation';
-import { useFetchUgcMemes } from '@hooks';
-import { UgcMeme } from '@types';
+import { useFetchMemesQuery } from '@hooks';
+import { NewUgcMeme } from '@types';
 
 import { Header } from './components';
 import styles from './styles';
@@ -19,20 +19,16 @@ const MAX_SELECTABLE_UGC_MEMES =
   Constants.expoConfig?.extra?.maxSelectableUgcMemes || 8;
 
 const UgcActions = ({ navigation, route }: Props) => {
-  const {
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    data: memesData,
-  } = useFetchUgcMemes();
+  const { fetchNextPage, hasNextPage, isFetchingNextPage } = useFetchMemesQuery(
+    { publishSection: 1 }
+  );
+
+  const [tabIndex, setTabIndex] = useState(0);
+
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
 
   const [selectedMemes, setSelectedMemes] = useState<Set<number>>(new Set());
-  const ugcMemes = useMemo(() => {
-    if (!memesData) return [];
-    return memesData.pages.flatMap((page) => page.memes);
-  }, [memesData]);
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
@@ -59,7 +55,7 @@ const UgcActions = ({ navigation, route }: Props) => {
     }
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-  const onPressMeme = (item: UgcMeme, index: number) => {
+  const onPressMeme = (item: NewUgcMeme, index: number) => {
     const id = item.ugcMemeId;
     if (
       selectedMemes.size >= MAX_SELECTABLE_UGC_MEMES &&
@@ -80,10 +76,10 @@ const UgcActions = ({ navigation, route }: Props) => {
   useEffect(() => {
     setSelectedMemes((prev) => {
       const setCopy = new Set(prev);
-      setCopy.add(ugcMemes[route.params.index].ugcMemeId);
+      setCopy.add(route.params.ugcMemeId);
       return setCopy;
     });
-  }, [route.params.index, ugcMemes]);
+  }, [route.params.ugcMemeId]);
 
   return (
     <ScreenFrame>
@@ -95,10 +91,11 @@ const UgcActions = ({ navigation, route }: Props) => {
           />
         </View>
         <UgcGrid
-          data={ugcMemes}
           handleLoadMore={handleLoadMore}
           renderFooter={renderFooter}
           selectedMemes={selectedMemes}
+          setTabIndex={setTabIndex}
+          tabIndex={tabIndex}
           onPressItem={onPressMeme}
         />
       </View>

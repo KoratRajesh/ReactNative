@@ -1,44 +1,45 @@
 import { useQueryClient } from '@providers';
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 import { QueryKeyGenerator } from '@utils';
 
 type InfiniteQueryData = {
-  pages: { memes: UgcMeme[] }[];
+  pages: { items: NewUgcMeme[] }[];
   pageParams: unknown[];
 };
-const useDeleteMemes = () => {
+const useDeleteMemes = ({ publishSection }: { publishSection: number }) => {
   const queryClient = useQueryClient();
+  const queryKey = QueryKeyGenerator.MyMemes(publishSection);
   const deleteMultipleMemes = (memeIds: number[]) => {
     const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.MyUgcMemesData()
+      queryKey
     ) as InfiniteQueryData;
     const newData = { ...oldData };
-    queryClient.setQueryData(QueryKeyGenerator.MyUgcMemesData(), () => ({
+    queryClient.setQueryData(queryKey, () => ({
       ...newData,
       pages: oldData.pages.map((page) => {
         return {
           ...page,
-          totalCount: page.memes.filter(
+          totalCount: page.items.filter(
             (meme) => !memeIds.includes(meme.ugcMemeId)
           ).length,
-          memes: page.memes.filter((meme) => !memeIds.includes(meme.ugcMemeId)),
+          items: page.items.filter((meme) => !memeIds.includes(meme.ugcMemeId)),
         };
       }),
     }));
   };
   const deleteSingleMeme = (memeId: number) => {
     const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.MyUgcMemesData()
+      queryKey
     ) as InfiniteQueryData;
     const newData = { ...oldData };
-    queryClient.setQueryData(QueryKeyGenerator.MyUgcMemesData(), () => ({
+    queryClient.setQueryData(queryKey, () => ({
       ...newData,
       pages: oldData.pages.map((page) => {
         return {
           ...page,
-          totalCount: page.memes.filter((meme) => meme.ugcMemeId !== memeId)
+          totalCount: page.items.filter((meme) => meme.ugcMemeId !== memeId)
             .length,
-          memes: page.memes.filter((meme) => meme.ugcMemeId !== memeId),
+          items: page.items.filter((meme) => meme.ugcMemeId !== memeId),
         };
       }),
     }));

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
-import { useFetchUgcMemes } from '@hooks';
+import { useDeleteMemeMutation, useFetchMemesQuery } from '@hooks';
 import { AnalyticsManager } from '@managers';
 
 import { Props } from './types';
@@ -11,12 +11,40 @@ import styles from './styles';
 import { Footer, Header } from './components';
 import { calculateItemWitdh, gutter } from './gridCalculator';
 import { UgcMemePreviewList } from '../../components';
+import { NewUgcMeme } from '@types';
+import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
+import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
+import { DeleteMemeModal, LoadingModal } from '@components';
+import { queryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
 const itemWidth = calculateItemWitdh(20, 8);
 const UgcMemePreview = ({ navigation, route }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const { top } = useSafeAreaInsets();
   const [currentIndex, setCurrentIndex] = useState(route.params.index);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+  const [deleteTextKey, setDeleteTextKey] = useState('');
+  const { mutate } = useDeleteMemeMutation({
+    publishSection: route.params.publishSection,
+    onMutate: () => setIsLoading(true),
+  });
+
+  const closeDeleteModal = () => setIsDeleteModalVisible(false);
+  const openDeleteModal = (textKey: string) => {
+    setDeleteTextKey(textKey);
+    queryClient.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => ({
+        ...prev,
+        isMuted: true,
+      })
+    );
+    setIsDeleteModalVisible(true);
+  };
+
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
@@ -25,10 +53,14 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
     hasNextPage,
     isFetchingNextPage,
     data: memesData,
-  } = useFetchUgcMemes();
+  } = useFetchMemesQuery({ publishSection: route.params.publishSection ?? 1 });
   const ugcMemes = useMemo(() => {
     if (!memesData) return [];
-    return memesData.pages.flatMap((page) => page.memes);
+    return memesData.pages.flatMap((page) => page.items as NewUgcMeme[]);
+  }, [memesData]);
+  const totalCount = useMemo(() => {
+    if (!memesData) return 0;
+    return memesData.pages[0].totalCount;
   }, [memesData]);
 
   const navigateToPreviousScreen = useCallback(() => {
@@ -55,6 +87,17 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
 
   const index = route.params.index;
 
+  const showMenu = useMemo(() => {
+    const states = ['LIVE', 'IN_CONTENT_MODERATION', 'ACCEPTED'];
+    const isMemeLive = states.includes(ugcMemes[currentIndex]['state']);
+    return isMemeLive;
+  }, [currentIndex, ugcMemes]);
+  const deleteMeme = () => {
+    mutate({ ugc_meme_ids: [ugcMemes[currentIndex]['ugcMemeId']] });
+    setIsLoading(false);
+    navigateToPreviousScreen();
+  };
+
   useEffect(() => {
     if (index > 0) {
       setTimeout(() => {
@@ -65,35 +108,44 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
       }, 10);
     }
   }, [index]);
-
-  const showMenu = useMemo(() => {
-    const states = ['LIVE', 'IN_CONTENT_MODERATION'];
-    const isMemeLive = states.includes(ugcMemes[currentIndex]['state']);
-    return isMemeLive;
-  }, [currentIndex, ugcMemes]);
   useEffect(() => {
     AnalyticsManager.registerScreen(`Expand meme-${'ugc'}`);
   }, [route.params]);
   return (
-    <View style={styles.wrapper}>
-      <View style={wrapperStyles}>
-        <Header
-          index={currentIndex + 1}
-          navigateToPreviousScreen={navigateToPreviousScreen}
-          showMenu={showMenu}
-        />
+    <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
+      <View style={styles.wrapper}>
+        <View style={wrapperStyles}>
+          <Header
+            meme={ugcMemes[currentIndex]}
+            navigateToPreviousScreen={navigateToPreviousScreen}
+            showMenu={showMenu}
+            text={`${currentIndex + 1} of ${totalCount} Memes`}
+            onDeletePress={openDeleteModal}
+          />
+        </View>
+        <View style={styles.innerWrapper}>
+          <UgcMemePreviewList
+            ref={flatlistRef}
+            currentIndex={currentIndex}
+            handleLoadMore={handleLoadMore}
+            ugcMemes={ugcMemes}
+            onScroll={onScroll}
+          />
+        </View>
+        <Footer meme={ugcMemes[currentIndex]} onDeletePress={openDeleteModal} />
       </View>
-      <View style={styles.innerWrapper}>
-        <UgcMemePreviewList
-          ref={flatlistRef}
-          currentIndex={currentIndex}
-          handleLoadMore={handleLoadMore}
-          ugcMemes={ugcMemes}
-          onScroll={onScroll}
-        />
-      </View>
-      <Footer id={ugcMemes[currentIndex].ugcMemeId} />
-    </View>
+      <DeleteMemeModal
+        deleteMeme={deleteMeme}
+        ids={[ugcMemes[currentIndex].ugcMemeId]}
+        isLoading={isLoading}
+        isVisible={isDeleteModalVisible ? !isLoading : false}
+        textKey={deleteTextKey}
+        onClose={closeDeleteModal}
+      />
+      <Modal transparent animationType="fade" visible={isLoading}>
+        <LoadingModal />
+      </Modal>
+    </MemeShareSheetProvider>
   );
 };
 

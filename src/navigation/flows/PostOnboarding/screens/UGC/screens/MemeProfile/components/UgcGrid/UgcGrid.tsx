@@ -1,40 +1,17 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { StyledText } from '@components';
-import {
-  View,
-  Text,
-  Dimensions,
-  Animated,
-  FlatList,
-  ViewStyle,
-} from 'react-native';
+import { View, Dimensions, Animated, FlatList } from 'react-native';
 import { TabView, TabBar } from 'react-native-tab-view';
 
 import NewMemeItem from '../NewMemeItem';
 import { Props, TabSceneProps } from './types';
 import styles from './styles';
+import { useFetchMemesQuery } from '@hooks';
+import { NewUgcMeme, ProfileUgcMeme, MemeverseUgcMeme } from '@types';
 
-const commonItemStyles = (columns: number, index: number): ViewStyle => {
-  const height = (windowWidth - overAllMargin * (columns + 1)) / columns;
-  return {
-    borderWidth: 1,
-    borderRadius: 8,
-    marginLeft: index % columns === 0 ? 0 : overAllMargin,
-    marginBottom: overAllMargin,
-    aspectRatio: 1,
-    height,
-    overflow: 'hidden',
-  };
-};
-
-const windowWidth = Dimensions.get('window').width;
 const windowHeight = Dimensions.get('window').height;
 const overAllMargin = 4;
 const tabBarHeight = 50;
-
-const tab2Data = Array(40)
-  .fill(0)
-  .map((_, i) => i);
 
 const routes = [
   { key: 'profile', title: 'My profile' },
@@ -94,15 +71,33 @@ const TabScene = ({
 
 const CollapsibleTabView = ({
   header,
-  data,
   refreshControl,
   renderFooter,
   onPressItem,
   emptyFallback,
   handleLoadMore,
+  setTabIndex,
+  tabIndex,
   selectedMemes,
 }: Props) => {
-  const [tabIndex, setTabIndex] = useState(0);
+  const { data: memesData } = useFetchMemesQuery({
+    publishSection: 1,
+  });
+  const profileMemes = useMemo(() => {
+    if (!memesData) return [];
+    return memesData.pages.flatMap((page) => page.items as ProfileUgcMeme[]);
+  }, [memesData]);
+
+  const { data: memeverseData } = useFetchMemesQuery({
+    publishSection: 2,
+  });
+  const memeverseMemes = useMemo(() => {
+    if (!memeverseData) return [];
+    return memeverseData.pages.flatMap(
+      (page) => page.items as MemeverseUgcMeme[]
+    );
+  }, [memeverseData]);
+
   const [headerHeight, setHeaderHeight] = useState<number>(175);
 
   const HeaderHeight = headerHeight ?? 0;
@@ -175,15 +170,6 @@ const CollapsibleTabView = ({
     );
   };
 
-  const rednerTab2Item = ({ item, index }) => {
-    const styles = commonItemStyles(3, index);
-    return (
-      <View style={styles}>
-        <Text>{item}</Text>
-      </View>
-    );
-  };
-
   const renderLabel = ({ route }) => {
     return (
       <StyledText style={[styles.label, styles.borderStyles]}>
@@ -198,34 +184,35 @@ const CollapsibleTabView = ({
     route: { key: string; title: string };
   }) => {
     // const focused = route.key === routes[tabIndex].key;
-    let numCols;
-    let renderedData;
-    let renderItem;
+    const renderItem = ({
+      item,
+      index,
+    }: {
+      item: NewUgcMeme;
+      index: number;
+    }) => {
+      const isSelectable = !!selectedMemes;
+      const isSelected = selectedMemes?.has(item.ugcMemeId);
+      return (
+        <NewMemeItem
+          index={index}
+          isSelectable={isSelectable}
+          isSelected={isSelected}
+          item={item}
+          onPress={onPressItem}
+        />
+      );
+    };
+    let renderedData: NewUgcMeme[] = [];
     switch (route.key) {
       case 'profile':
-        numCols = 2;
-        renderedData = data;
-        renderItem = ({ index, item }) => {
-          const isSelectable = !!selectedMemes;
-          const isSelected = selectedMemes?.has(item.ugcMemeId);
-          return (
-            <NewMemeItem
-              index={index}
-              isSelectable={isSelectable}
-              isSelected={isSelected}
-              item={item}
-              onPress={onPressItem}
-            />
-          );
-        };
+        renderedData = profileMemes;
         break;
       case 'memeverse':
-        numCols = 3;
-        renderedData = tab2Data;
-        renderItem = rednerTab2Item;
+        renderedData = memeverseMemes;
         break;
       default:
-        return null;
+        break;
     }
     return (
       <TabScene
@@ -233,7 +220,7 @@ const CollapsibleTabView = ({
         emptyFallback={emptyFallback}
         handleLoadMore={handleLoadMore}
         headerHeight={headerHeight ?? 0}
-        numCols={numCols}
+        numCols={2}
         refreshControl={refreshControl}
         renderFooter={renderFooter}
         renderItem={renderItem}

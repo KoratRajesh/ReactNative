@@ -1,18 +1,57 @@
+import { useMemo } from 'react';
 import { View } from 'react-native';
+import FastImage from 'react-native-fast-image';
 
-import { PinIcon, UserIcon } from '@components';
+import { PinIcon, StyledText, UserIcon } from '@components';
 import { colors } from '@foundation';
 import styles from './styles';
 import { Props } from './types';
-import { useMemo } from 'react';
 
 const MemeFooter = ({ item }: Props) => {
+  const swipes = item.swipes as number;
+  const isPinned = item.isPinned as boolean;
+
   const leftElement = useMemo(() => {
-    if (item.isPinned) {
+    if (isPinned) {
       return <PinIcon color={colors.white} fillColor={colors.white} />;
     }
-  }, [item.isPinned]);
-  const rightElement = <UserIcon color={colors.transparent} />;
+  }, [isPinned]);
+
+  const rightElement = useMemo(() => {
+    if (item.state === 'REJECTED' || item.state === 'DUPLICATE') {
+      return (
+        <FastImage
+          source={require('@images/UGCFlow/Report.webp')}
+          style={styles.image}
+        />
+      );
+    } else if (item.state === 'IN_CONTENT_MODERATION') {
+      return (
+        <View style={styles.memeModaration}>
+          <FastImage
+            source={require('@images/UGCFlow/clock-circle.webp')}
+            style={styles.image}
+          />
+          <StyledText style={styles.memeInfoText} variant="c1-m">
+            In Moderation
+          </StyledText>
+        </View>
+      );
+    } else if (item.state === 'LIVE') {
+      return (
+        <View style={styles.memeModaration}>
+          <FastImage
+            source={require('@images/UGCFlow/Eye.webp')}
+            style={styles.image}
+          />
+          <StyledText style={styles.memeInfoText} variant="c1-m">
+            {swipes}
+          </StyledText>
+        </View>
+      );
+    }
+    return <UserIcon color={colors.transparent} />;
+  }, [item.state, swipes]);
   return (
     <View style={styles.wrapper}>
       <View style={styles.leftElement}>{leftElement}</View>

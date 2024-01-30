@@ -1,3 +1,6 @@
+import { NewUgcMeme } from '@types';
+
 export type Props = {
-  id: number;
+  meme: NewUgcMeme;
+  onDeletePress: (textKey: string) => void;
 };

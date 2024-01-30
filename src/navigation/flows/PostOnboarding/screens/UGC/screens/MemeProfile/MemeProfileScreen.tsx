@@ -15,13 +15,13 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   useFetchUgcProfile,
-  useFetchUgcMemes,
   useRefreshByUser,
   useUploadMemesFromGallery,
+  useFetchMemesQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
@@ -37,7 +37,9 @@ import type { ITab, Props } from './types';
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
-  const [currentMeme, setCurrentMeme] = useState<UgcMeme>();
+  const [tabIndex, setTabIndex] = useState(0);
+
+  const [currentMeme, setCurrentMeme] = useState<NewUgcMeme>();
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
@@ -52,7 +54,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     isFetchingNextPage,
     data: memesData,
     refetch,
-  } = useFetchUgcMemes();
+  } = useFetchMemesQuery({ publishSection: tabIndex + 1 });
   const refetchData = async () => {
     refetch();
     refetchOfficerData();
@@ -61,7 +63,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const ugcMemes = useMemo(() => {
     if (!memesData) return [];
-    return memesData.pages.flatMap((page) => page.memes);
+    return memesData.pages.flatMap((page) => page.items as NewUgcMeme[]);
   }, [memesData]);
 
   const navigateToPrevScreen = () => {
@@ -110,13 +112,16 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const navigateToMemePreview = useCallback(
     (index: number) => {
-      navigation.navigate('UgcMemePreview', { index });
+      navigation.navigate('UgcMemePreview', {
+        index,
+        publishSection: tabIndex + 1,
+      });
     },
-    [navigation]
+    [navigation, tabIndex]
   );
 
   const onPressMeme = useCallback(
-    (item, index) => {
+    (item: NewUgcMeme, index: number) => {
       if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
         setCurrentMeme(item);
         duplicateSheetRef.current?.present();
@@ -207,11 +212,12 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               <Header navigateToPrevScreen={navigateToPrevScreen} />
             </View>
             <UgcGrid
-              data={ugcMemes}
               emptyFallback={<MemeListFallback onAddMemes={onAddMemes} />}
               handleLoadMore={handleLoadMore}
               header={header}
               renderFooter={renderFooter}
+              setTabIndex={setTabIndex}
+              tabIndex={tabIndex}
               refreshControl={
                 <RefreshControl
                   refreshing={isRefetchingByUser}

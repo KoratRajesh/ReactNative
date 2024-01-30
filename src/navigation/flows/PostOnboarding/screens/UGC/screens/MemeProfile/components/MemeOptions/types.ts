@@ -1,10 +1,8 @@
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 // import { assetsMapping } from './MemeOptions';
 export type Props = {
-  index: number;
-  item: UgcMeme;
+  item: NewUgcMeme;
   onClose: () => void;
   onPressPrivacySettings: () => void;
   // keys: (keyof typeof assetsMapping)[];
-  keys: string[];
 };

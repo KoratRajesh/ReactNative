@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, Modal, Dimensions, Animated } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 import { Show, StyledText } from '@components';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
 
@@ -23,30 +23,14 @@ const MemeOptionsModal = ({
 }: Props) => {
   // for the other modal showing lottie animations on how the flow works
   const [isModalVisible, setIsModalVisible] = useState(false);
-
   const [optionsHeight, setOptionsHeight] = useState(0);
   const [hasOptionsLoaded, setHasOptionsLoaded] = useState(false);
+
   const { mutate } = useInitDataMutation();
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const optionKeys = useMemo(() => {
-    const commonKeys = ['select', 'settings', 'delete'];
-    const memePublishSection = Math.random() > 0.5 ? 'memeverse' : 'profile';
-    if (!modalProperties.meme) return commonKeys;
-    if (
-      modalProperties.meme.state === 'REJECTED' ||
-      memePublishSection === 'memeverse'
-    ) {
-      return commonKeys;
-    }
-    if (modalProperties.meme.isPinned) {
-      commonKeys.splice(1, 0, 'unpin');
-    } else {
-      commonKeys.splice(1, 0, 'pin');
-    }
-    return commonKeys;
-  }, [modalProperties.meme]);
+
   const optionsViewRef = useRef<View>(null);
   const opacity = useRef(new Animated.Value(0));
   const memeWrapperStyles = useMemo(() => {
@@ -135,7 +119,7 @@ const MemeOptionsModal = ({
           >
             <UgcSingleMeme
               index={modalProperties.index}
-              item={modalProperties.meme as UgcMeme}
+              item={modalProperties.meme as NewUgcMeme}
             />
           </Pressable>
           <Show when={modalProperties.showOptions}>
@@ -144,9 +128,7 @@ const MemeOptionsModal = ({
               onLayout={() => setHasOptionsLoaded(true)}
             >
               <MemeOptions
-                index={modalProperties.index}
-                item={modalProperties.meme as UgcMeme}
-                keys={optionKeys}
+                item={modalProperties.meme as NewUgcMeme}
                 onClose={closeAllModals}
                 onPressPrivacySettings={onPressPrivacySettings}
               />

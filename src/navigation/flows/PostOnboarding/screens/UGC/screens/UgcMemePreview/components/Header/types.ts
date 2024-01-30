@@ -1,5 +1,9 @@
+import { NewUgcMeme } from '@types';
+
 export type Props = {
-  index: number;
+  text: string;
   navigateToPreviousScreen: () => void;
   showMenu: boolean;
+  meme: NewUgcMeme;
+  onDeletePress: (textKey: string) => void;
 };

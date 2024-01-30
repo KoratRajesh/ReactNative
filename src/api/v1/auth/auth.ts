@@ -84,7 +84,6 @@ const signOut = async ({ abortSignal, authToken }: SignOutPayload) => {
  * @endpoint `/v1/auth/delete`
  */
 const deleteUser = async ({
-  abortSignal,
   authToken,
   moreText,
   reason,
@@ -99,7 +98,6 @@ const deleteUser = async ({
       body: JSON.stringify(payload),
       headers: getHeaders({ authToken }),
       method: 'POST',
-      signal: abortSignal,
     }
   );
 

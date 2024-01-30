@@ -1,5 +1,5 @@
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 
 export type Props = {
-  item: UgcMeme;
+  item: NewUgcMeme;
 };

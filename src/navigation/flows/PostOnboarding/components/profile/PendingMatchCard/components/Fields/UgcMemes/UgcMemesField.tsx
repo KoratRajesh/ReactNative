@@ -43,21 +43,20 @@ const UgcMemesField = ({
   variant,
   flow,
   totalCount,
+  otherUserId,
 }: // onSnapToIndex,
-// otherUserId,
 Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
-  const otherUserID = 465838;
 
   const navigateToMemesPreview = useCallback(
     (index: number) => {
       navigation.navigate('MyMemesPreview', {
-        otherUserId: otherUserID,
+        otherUserId: otherUserId,
         index,
         flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
       });
     },
-    [navigation, variant]
+    [navigation, otherUserId, variant]
   );
 
   const allMemesSheet = useRef<BottomSheetRef>(null);
@@ -156,7 +155,7 @@ Props) => {
       </Show>
       <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
         <AllUgcMemesSheet
-          otherUserId={otherUserID}
+          otherUserId={otherUserId}
           title={sheetTitle}
           variant={variant}
         />

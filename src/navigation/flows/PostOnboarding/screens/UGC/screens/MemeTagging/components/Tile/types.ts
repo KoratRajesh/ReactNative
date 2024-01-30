@@ -4,4 +4,5 @@ export interface Props {
   description: string;
   onChange: (isEnabled: boolean) => Promise<void>;
   icon: React.ReactNode;
+  toggleEnabled?: boolean;
 }

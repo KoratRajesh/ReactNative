@@ -6,14 +6,20 @@ import {
   calculateItemWitdh,
 } from '../../screens/UgcMemePreview/gridCalculator';
 import styles from './styles';
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 import SingleMeme from '../SingleMeme';
 
 const itemWidth = calculateItemWitdh(20, 8);
 
 const UgcMemePreviewList = forwardRef<FlatList, Props>(
   ({ ugcMemes, currentIndex, onScroll, handleLoadMore }, flatlistRef) => {
-    const renderTile = ({ item, index }: { item: UgcMeme; index: number }) => {
+    const renderTile = ({
+      item,
+      index,
+    }: {
+      item: NewUgcMeme;
+      index: number;
+    }) => {
       return (
         <SingleMeme
           item={item}

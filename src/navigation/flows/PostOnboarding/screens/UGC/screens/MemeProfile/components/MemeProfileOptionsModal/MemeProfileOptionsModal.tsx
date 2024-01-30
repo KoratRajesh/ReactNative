@@ -22,6 +22,13 @@ const MemeProfileOptionsModal = ({
     }, 100);
   }, [navigation, onClose]);
 
+  const navigateSelectionScreen = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      navigation.navigate('UgcActions', { ugcMemeId: -1 });
+    }, 100);
+  }, [navigation, onClose]);
+
   const navigateToUgcGuidelines = useCallback(() => {
     onClose();
     setTimeout(() => {
@@ -33,7 +40,7 @@ const MemeProfileOptionsModal = ({
     return [
       {
         title: 'Select',
-        onPress: () => console.log('Select'),
+        onPress: navigateSelectionScreen,
       },
       {
         title: 'Privacy Settings',
@@ -48,7 +55,12 @@ const MemeProfileOptionsModal = ({
         onPress: navigateToUgcGuidelines,
       },
     ];
-  }, [navigateToFaq, navigateToUgcGuidelines, presentPrivacySheet]);
+  }, [
+    navigateSelectionScreen,
+    navigateToFaq,
+    navigateToUgcGuidelines,
+    presentPrivacySheet,
+  ]);
 
   const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,

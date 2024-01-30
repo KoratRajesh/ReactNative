@@ -20,6 +20,7 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { mutate } = useDeleteMemeMutation({
+    publishSection: 1,
     onMutate: () => setIsLoading(true),
     onSuccess: () => {
       setIsLoading(false);
@@ -43,6 +44,7 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
   const deleteMeme = () => {
     mutate({ ugc_meme_ids: Array.from(selectedMemes) });
   };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
@@ -66,6 +68,7 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
         ids={Array.from(selectedMemes)}
         isLoading={isLoading}
         isVisible={isModalOpen}
+        textKey="profile_memeverse"
         onClose={closeModal}
       />
     </View>

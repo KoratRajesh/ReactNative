@@ -1,25 +1,30 @@
 import { useQueryClient } from '@providers';
 import useDeleteMemes from './useDeleteMemes';
 import { QueryKeyGenerator } from '@utils';
-import { UgcMeme } from '@types';
-import { QueryClient } from '@tanstack/react-query';
+import { ProfileUgcMeme } from '@types';
 
 type IPages = {
-  memes: UgcMeme[];
+  items: ProfileUgcMeme[];
 };
 type InfiniteQueryData = {
   pages: IPages[];
   pageParams: unknown[];
 };
-const findMeme = (memeId: number, pages: IPages[]): UgcMeme | undefined => {
-  const memes = pages.flatMap((page) => page.memes);
+const findMeme = (
+  memeId: number,
+  pages: IPages[]
+): ProfileUgcMeme | undefined => {
+  const memes = pages.flatMap((page) => page.items);
   const meme = memes.find((meme) => meme.ugcMemeId === memeId);
   return meme;
 };
-const updateQueryData = (meme: UgcMeme, queryClient: QueryClient): void => {
-  queryClient.setQueryData(
-    QueryKeyGenerator.MyUgcMemesData(),
-    (prev: InfiniteQueryData) => {
+const usePinMeme = () => {
+  const queryKey = QueryKeyGenerator.MyMemes(1);
+  const queryClient = useQueryClient();
+  const { deleteSingleMeme } = useDeleteMemes({ publishSection: 1 });
+
+  const updateQueryData = (meme: ProfileUgcMeme): void => {
+    queryClient.setQueryData(queryKey, (prev: InfiniteQueryData) => {
       return {
         ...prev,
         pages: prev.pages.map((page, index) => {
@@ -28,17 +33,55 @@ const updateQueryData = (meme: UgcMeme, queryClient: QueryClient): void => {
           } else {
             return {
               ...page,
-              memes: [meme, ...page.memes],
+              items: [meme, ...page.items],
             };
           }
         }),
       };
+    });
+  };
+  const findPositionToInsert = (
+    meme: ProfileUgcMeme,
+    pinnedCount: number
+  ): { pageIndex: number; newPosition: number } => {
+    const data = queryClient.getQueryData<InfiniteQueryData>(queryKey);
+    if (!data) return { newPosition: -1, pageIndex: -1 };
+
+    let newPosition = 0;
+    let pageIndex = 0;
+
+    for (let i = 0; i < data.pages.length; i++) {
+      const page = data.pages[i];
+
+      // Skip pinned items on the first page
+      const startIndex = i === 0 ? pinnedCount : 0;
+
+      for (let j = startIndex; j < page.items.length; j++) {
+        const currentPublishedAt = new Date(
+          page.items[j].publishedAt
+        ).getTime();
+        const memePublishedAt = new Date(meme.publishedAt).getTime();
+
+        if (currentPublishedAt < memePublishedAt) {
+          newPosition++;
+        } else {
+          break;
+        }
+      }
+
+      if (newPosition < page.items.length - startIndex) {
+        pageIndex = i;
+        break;
+      }
+
+      // Adjust newPosition for pinned items on subsequent pages
+      if (i > 0) {
+        newPosition += pinnedCount;
+      }
     }
-  );
-};
-const usePinMeme = () => {
-  const queryClient = useQueryClient();
-  const { deleteSingleMeme } = useDeleteMemes();
+
+    return { newPosition, pageIndex };
+  };
 
   /**
    * Pins a meme by updating its isPinned property to true
@@ -46,11 +89,9 @@ const usePinMeme = () => {
    * @param {number} totalPinnedMemes - The total number of pinned memes
    */
   const pinMeme = (memeId: number, totalPinnedMemes: number) => {
-    console.log({ totalPinnedMemes });
+    console.log('pin-', { totalPinnedMemes });
 
-    const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.MyUgcMemesData()
-    );
+    const oldData = queryClient.getQueryData<InfiniteQueryData>(queryKey);
 
     const meme = findMeme(memeId, oldData?.pages ?? []);
 
@@ -58,19 +99,33 @@ const usePinMeme = () => {
 
     deleteSingleMeme(memeId);
 
-    const updatedMeme: UgcMeme = { ...meme, isPinned: true };
+    const updatedMeme: ProfileUgcMeme = { ...meme, isPinned: true };
 
-    updateQueryData(updatedMeme, queryClient);
+    updateQueryData(updatedMeme);
   };
 
-  const unPinMeme = (memeId: number) => {
-    const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.MyUgcMemesData()
-    );
+  const unPinMeme = (memeId: number, pinnedCount: number) => {
+    console.log('unpin', { memeId });
+    const oldData = queryClient.getQueryData<InfiniteQueryData>(queryKey);
+
     const meme = findMeme(memeId, oldData?.pages ?? []);
+
     if (!meme) return;
-    const updatedMeme: UgcMeme = { ...meme, isPinned: false };
-    updateQueryData(updatedMeme, queryClient);
+
+    deleteSingleMeme(memeId);
+
+    const updatedMeme: ProfileUgcMeme = { ...meme, isPinned: false };
+
+    queryClient.setQueryData(queryKey, (prev: InfiniteQueryData) => {
+      const { newPosition, pageIndex } = findPositionToInsert(
+        updatedMeme,
+        pinnedCount
+      );
+      console.log({ newIndex: newPosition, pageIndex });
+      const newData = { ...prev };
+      newData.pages[pageIndex].items.splice(newPosition, 0, updatedMeme);
+      return newData;
+    });
   };
 
   return { pinMeme, unPinMeme };

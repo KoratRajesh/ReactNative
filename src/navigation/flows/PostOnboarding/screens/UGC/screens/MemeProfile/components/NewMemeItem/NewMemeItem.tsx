@@ -3,7 +3,7 @@ import { Modal, Pressable, View } from 'react-native';
 
 import { Props } from './types';
 import { ModalProperties } from '../../types';
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 
 import MemeOptionsModal from '../MemeOptionsModal';
 import UgcSingleMeme from '../UgcSingleMeme';
@@ -11,6 +11,8 @@ import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/co
 import { BottomSheet, BottomSheetRef, Show, TickIcon } from '@components';
 import { colors } from '@foundation';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
+import { useTogglePublishSectionMutation } from '@hooks';
+import { useToggleUgcSections } from '../../../../utils';
 
 const initialModalData: ModalProperties = {
   coordinates: {
@@ -35,8 +37,24 @@ const NewMemeItem = ({
   //   const [isMediaLoading, setIsMediaLoading] = useState(false);
   const privacySheetRef = useRef<BottomSheetRef>(null);
   const [privacySettings, setPrivacySettings] = useState<Set<number>>(
-    new Set()
+    new Set(item.publishSections)
   );
+
+  const [modalProperties, setModalProperties] =
+    useState<ModalProperties>(initialModalData);
+  const { handleToggle } = useToggleUgcSections({
+    memeId: modalProperties.meme?.ugcMemeId ?? 0,
+  });
+  const { mutate } = useTogglePublishSectionMutation({
+    onSuccess: () => {
+      setTimeout(() => {
+        const updatedState = new Set(privacySettings);
+        const prevState = new Set(modalProperties.meme?.publishSections ?? []);
+
+        handleToggle(prevState, updatedState);
+      }, 100);
+    },
+  });
   const onChange = useCallback(
     (id: number) => {
       if (privacySettings.has(id)) {
@@ -58,13 +76,10 @@ const NewMemeItem = ({
       privacySheetRef.current?.present();
     }, 10);
   };
-
-  const [modalProperties, setModalProperties] =
-    useState<ModalProperties>(initialModalData);
   const memeViewRef = useRef<View>(null);
 
   const openSingleMemeModal = useCallback(
-    (meme: UgcMeme) => {
+    (meme: NewUgcMeme) => {
       setTimeout(() => {
         if (memeViewRef.current) {
           memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
@@ -92,6 +107,20 @@ const NewMemeItem = ({
       onPress(item, index);
     }
   }, [index, item, onPress]);
+  const onSheetDismiss = () => {
+    if (privacySettings.size === 0) {
+      // onDeletePress('deselect_both');
+      setPrivacySettings(new Set(modalProperties.meme?.publishSections || []));
+      privacySheetRef.current?.present();
+      return;
+    }
+    const updatedState = new Set(privacySettings);
+
+    mutate({
+      memeId: modalProperties.meme?.ugcMemeId ?? 0,
+      publish_sections: Array.from(updatedState),
+    });
+  };
 
   return (
     <>
@@ -107,7 +136,7 @@ const NewMemeItem = ({
             <Checkbox
               icon={<TickIcon color={colors.white} />}
               isSelected={isSelected}
-              onPress={() => console.log('test')}
+              onPress={onPressMeme}
             />
           </View>
         </Show>
@@ -127,11 +156,7 @@ const NewMemeItem = ({
         </View>
       </Modal>
 
-      <BottomSheet
-        ref={privacySheetRef}
-        enablePanDownToClose={privacySettings.size > 0}
-        pressBehaviour={privacySettings.size > 0 ? 'close' : 'none'}
-      >
+      <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet
           privacySettings={privacySettings}
           scope="meme"
