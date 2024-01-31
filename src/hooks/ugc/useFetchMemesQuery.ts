@@ -30,7 +30,6 @@ const useFetchMemesQuery = ({ publishSection }: { publishSection: number }) => {
         publishSection,
       });
       if (publishSection === 1) {
-        console.log(data.profileUgcMemes.totalCount);
         return data.profileUgcMemes;
       } else {
         return data.memeverseUgcMemes;

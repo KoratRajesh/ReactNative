@@ -327,7 +327,6 @@ const PostOnboardingFlow = () => {
               eventType: EventEnum.SchmoozedYouSnackbar,
               eventName: 'appeared',
             });
-            console.log('schmoozedYouToastCountRef');
             Toast.show({
               props: {
                 profilePicUrl:

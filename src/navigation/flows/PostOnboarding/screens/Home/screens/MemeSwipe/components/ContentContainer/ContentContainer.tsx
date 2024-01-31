@@ -90,7 +90,6 @@ const ContentContainer = ({
   const isFocused = useIsFocused();
   useEffect(() => {
     const userDidScreenshot = () => {
-      console.log('screenshot');
       if (!data?.list || data.list.length == 0 || !isFocused) return;
 
       screenshotMutate({

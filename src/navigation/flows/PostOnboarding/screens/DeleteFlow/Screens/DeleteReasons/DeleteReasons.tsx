@@ -47,7 +47,6 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
               reason_of_delete: item.text,
             },
           });
-          console.log(item.text);
           switch (item.text) {
             case 'Found someone on Schmooze':
               navigation.navigate('FoundSomeone');

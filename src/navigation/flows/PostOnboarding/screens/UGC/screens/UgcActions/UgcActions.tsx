@@ -55,7 +55,7 @@ const UgcActions = ({ navigation, route }: Props) => {
     }
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-  const onPressMeme = (item: NewUgcMeme, index: number) => {
+  const onPressMeme = (item: NewUgcMeme) => {
     const id = item.ugcMemeId;
     if (
       selectedMemes.size >= MAX_SELECTABLE_UGC_MEMES &&
@@ -64,7 +64,6 @@ const UgcActions = ({ navigation, route }: Props) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       return;
     }
-    console.log(index);
     if (selectedMemes.has(id)) {
       selectedMemes.delete(id);
     } else {

@@ -48,7 +48,6 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[12]),
   };
-  console.log(route.params);
   const {
     fetchNextPage,
     hasNextPage,
@@ -98,7 +97,6 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
     setIsLoading(false);
     navigateToPreviousScreen();
   };
-  console.log({ currentIndex });
 
   useEffect(() => {
     if (index > 0) {

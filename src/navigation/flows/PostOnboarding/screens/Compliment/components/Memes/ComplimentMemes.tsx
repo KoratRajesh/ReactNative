@@ -10,7 +10,6 @@ import { calculateItemWitdh } from '../../../UGC/screens/UgcMemePreview/gridCalc
 import { Blurhash } from 'react-native-blurhash';
 const itemWidth = calculateItemWitdh(20, 6);
 const MemesField = ({ meme, reactToMatch }: Props) => {
-  console.log(meme);
   const onPressSend = (message: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     reactToMatch({

@@ -7,7 +7,6 @@ import { styles } from './styles';
 import FastImage from 'react-native-fast-image';
 
 const Guideline = ({ item }: Props) => {
-  console.log({ item });
   return (
     <View style={styles.wrapper}>
       <View style={styles.imageWrapper}>

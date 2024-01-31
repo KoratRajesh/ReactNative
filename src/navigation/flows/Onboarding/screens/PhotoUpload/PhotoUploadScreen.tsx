@@ -205,12 +205,10 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     const snapshot = firestore()
       .collection('user-profiles')
       .doc(`${userData?.userId ?? 0}`);
-    console.log(userData?.userId);
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const data = doc.data();
       if (!data) return;
       const humanFaceReviewState = data['human_face_review_state'];
-      console.log(humanFaceReviewState);
       if (
         humanFaceReviewState === 'APPROVED' &&
         humanFaceReviewState != userData?.humanFaceReviewState

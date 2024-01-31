@@ -82,9 +82,6 @@ const CardContent = ({ userData }: Props) => {
             url: otherUserProfile.userMedia[0].photoUrl ?? '',
             blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
           }}
-          openUgcSheet={() => {
-            console.log('open ugc sheet');
-          }}
           showUGCBadge={
             otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
           }
@@ -116,9 +113,6 @@ const CardContent = ({ userData }: Props) => {
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
-            }}
-            openUgcSheet={() => {
-              console.log('open ugc sheet');
             }}
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'

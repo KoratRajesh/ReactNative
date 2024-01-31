@@ -102,10 +102,6 @@ const usePinMeme = () => {
           }
           const lastItemTimeStamp = lastItem.publishedAtTs;
           if (lastItemTimeStamp < updatedMeme.publishedAtTs) {
-            console.log('lastItemTimeStamp > updatedMeme.publishedAtTs', {
-              lastItemTimeStamp,
-              updatedMeme: updatedMeme.publishedAtTs,
-            });
             const pageToCheck =
               index == 0 ? page.items.slice(pinnedCount) : page.items;
             return {
