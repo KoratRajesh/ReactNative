@@ -4,7 +4,7 @@ export type SectionType =
   | 'PROMPTS'
   | 'WATCHLIST'
   | 'ARTISTS'
-  | 'MEMES';
+  | 'UGC_MEMES';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '../../types';
 

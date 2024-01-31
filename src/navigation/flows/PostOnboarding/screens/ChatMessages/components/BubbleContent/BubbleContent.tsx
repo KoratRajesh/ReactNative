@@ -44,7 +44,7 @@ const getComplimentUrl = (
         return compliment.meta?.watchlist?.url ?? '';
       case 'PHOTO_DUMP':
         return compliment.meta?.photoDump?.url ?? '';
-      case 'MEMES':
+      case 'UGC_MEMES':
         return compliment.meta?.ugcMemes?.url ?? '';
       default:
         return '';
@@ -331,7 +331,7 @@ const BubbleContent = ({
           case 'ARTISTS':
           case 'WATCHLIST':
           case 'PHOTO_DUMP':
-          case 'MEMES':
+          case 'UGC_MEMES':
             renderedMedia = (
               <CommonCompliment
                 assetAspectRatio={aspectRatios[compliment.section]}

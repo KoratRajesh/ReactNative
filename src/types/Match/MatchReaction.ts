@@ -58,7 +58,7 @@ export type ComplimentSections =
   | 'PHOTO_DUMP'
   | 'PROMPTS'
   | 'WATCHLIST'
-  | 'MEMES'
+  | 'UGC_MEMES'
   | 'ARTISTS';
 export interface ComplimentedOnAsset {
   id: number;

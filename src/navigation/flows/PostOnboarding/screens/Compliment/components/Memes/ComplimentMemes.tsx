@@ -19,7 +19,7 @@ const MemesField = ({ meme, reactToMatch }: Props) => {
         url: meme?.url ?? '',
       },
       message,
-      section: 'MEMES',
+      section: 'UGC_MEMES',
       version: 2,
       meta: {
         ugcMemes: {

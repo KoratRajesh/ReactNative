@@ -220,7 +220,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         />
       );
       break;
-    case 'MEMES':
+    case 'UGC_MEMES':
       componentToRender = (
         <Memes meme={route.params.meta?.meme} reactToMatch={reactToMatch} />
       );

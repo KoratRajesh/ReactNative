@@ -149,7 +149,7 @@ Props) => {
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={16}
-          section="MEMES"
+          section="UGC_MEMES"
           variant={variant}
         />
       </Show>

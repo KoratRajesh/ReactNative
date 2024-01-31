@@ -15,7 +15,7 @@ const Footer = ({ footerType, currentIndex, meme }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const onPressCompliment = () => {
     navigation.navigate('Compliment', {
-      section: 'MEMES',
+      section: 'UGC_MEMES',
       index: currentIndex,
       meta: {
         meme,

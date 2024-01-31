@@ -16,7 +16,7 @@ export type SectionType =
   | 'PROMPTS'
   | 'WATCHLIST'
   | 'ARTISTS'
-  | 'MEMES';
+  | 'UGC_MEMES';
 export interface Props {
   isOnTop?: boolean;
   data: MatchProfile;
