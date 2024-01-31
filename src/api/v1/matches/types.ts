@@ -1,4 +1,5 @@
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface PurchasedItemDetailsRaw {
   items_allocated: {
@@ -62,6 +63,32 @@ type ReactToMatchAPIResponse = {
   };
 };
 
+type InvitedCrushAPIRawResponse = {
+  candidate_details: {
+    name: string;
+    state:
+      | 'INVITE_SENT'
+      | 'CRUSH_ON_APP'
+      | 'NOT_COMPATIBLE'
+      | 'COMPATIBILITY_SURGE'
+      | 'LEFT_THE_APP'
+      | 'NOT_ACTIVE'
+      | 'USER_SCHMOOZED'
+      | 'USER_SNOOZED'
+      | 'MATCH_CREATED'
+      | 'OTHER_USER_SNOOZED';
+    profile_pic: string;
+    modal_details: {
+      provider_meta: string;
+      description: string;
+      invited_date_msg: string;
+    };
+  }[];
+};
+
+type InvitedCrushAPIResponse =
+  CamelCasedPropertiesDeep<InvitedCrushAPIRawResponse>;
+
 type GetMatchEquationAPIPayload = BaseAPIPayload;
 
 interface GetMatchEquationAPIResponse extends BaseAPIResponse {
@@ -75,4 +102,6 @@ export type {
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
   ReactToMatchData,
+  InvitedCrushAPIRawResponse,
+  InvitedCrushAPIResponse,
 };

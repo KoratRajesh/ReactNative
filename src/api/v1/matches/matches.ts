@@ -4,6 +4,7 @@ import { transformAvailableItemsData } from '../products/utils';
 import type {
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
+  InvitedCrushAPIResponse,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
@@ -60,4 +61,14 @@ const reactToMatch = async ({
   return transformAvailableItemsData(data.purchased_item_details);
 };
 
-export { getMatchEquation, reactToMatch };
+const getInvitedCrushes = async ({ authToken, offset, limit }) => {
+  const { candidateDetails } = await fetcher<InvitedCrushAPIResponse>(
+    `${PATH_PREFIX}/invite-your-crush?offset=${offset}&limit=${limit}`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return candidateDetails;
+};
+
+export { getMatchEquation, reactToMatch, getInvitedCrushes };
