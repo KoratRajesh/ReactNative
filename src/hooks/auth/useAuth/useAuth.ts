@@ -23,6 +23,7 @@ import { getDeviceKey, Logger } from '@utils';
 import Toast from 'react-native-toast-message';
 import { queryClient } from '@providers';
 import { UserProfile } from '@types';
+import { logMessage, ERROR } from 'react-native-embrace';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -64,6 +65,14 @@ const useAuth = create<Auth>((set, get) => ({
       }
       fetched(profile);
     } catch (e) {
+      logMessage(
+        'Fetch profile Failed',
+        ERROR,
+        {
+          error: e.toString(),
+        },
+        true
+      );
       // const savedStateString = primitiveStorage.getString(
       //   UserInfoStorageKeys.OnboardingNavState
       // );
