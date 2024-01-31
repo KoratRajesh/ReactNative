@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: 8,
-    marginTop: 90,
+    top: Dimensions.get('screen').height / 2 - 138,
   },
 });
 

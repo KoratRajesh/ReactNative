@@ -10,6 +10,7 @@ import { useFetchMemesQuery } from '@hooks';
 import { NewUgcMeme, ProfileUgcMeme, MemeverseUgcMeme } from '@types';
 import { colors } from '@foundation';
 import MemeListFallback from '../MemeListFallback';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const windowHeight = Dimensions.get('window').height;
 const overAllMargin = 4;
@@ -170,7 +171,9 @@ const CollapsibleTabView = ({
         style={[styles.header, { transform: [{ translateY: y }] }]}
         onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
       >
-        {header}
+        <LinearGradient colors={['#C8E5F9', '#BFE1F8']}>
+          {header}
+        </LinearGradient>
       </Animated.View>
     );
   };
