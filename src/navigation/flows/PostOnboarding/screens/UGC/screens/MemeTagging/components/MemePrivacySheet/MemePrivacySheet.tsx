@@ -1,4 +1,4 @@
-import { Fragment, forwardRef, useEffect, useMemo } from 'react';
+import { Fragment, forwardRef, useMemo } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -8,7 +8,7 @@ import { colors, dimensions } from '@foundation';
 import Tile from '../Tile';
 
 import styles from './styles';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
+import { useFetchInitData } from '@hooks';
 import { Props } from './types';
 
 const MemePrivacySheet = forwardRef<View, Props>(
@@ -19,7 +19,6 @@ const MemePrivacySheet = forwardRef<View, Props>(
     const { data: userAppConfig } = useFetchInitData({
       select: (data) => data.userAppConfig,
     });
-    const { mutate: initMutate } = useInitDataMutation();
 
     const optionsToRender = useMemo(() => {
       if (!ugcPublishSectionSettings) return [];
@@ -50,12 +49,6 @@ const MemePrivacySheet = forwardRef<View, Props>(
         </Fragment>
       );
     });
-
-    useEffect(() => {
-      if (userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared) {
-        initMutate({ ugcPrivateSheetTextAppeared: true });
-      }
-    }, [initMutate, userAppConfig]);
 
     return (
       <View ref={ref} style={styles.bottomSheetWrapper}>

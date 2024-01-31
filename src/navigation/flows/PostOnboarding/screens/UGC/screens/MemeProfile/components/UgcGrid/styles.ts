@@ -1,12 +1,13 @@
 import { colors } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
-//   divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
 const windowWidth = Dimensions.get('window').width;
 const TAB_BG = '#C7E5F9';
 
 const indicatorWidth = windowWidth / 2 - 20 * 2;
 const styles = StyleSheet.create({
+  divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
+  dividerAbsolute: { left: -46, position: 'absolute' },
   header: {
     position: 'absolute',
     top: 0,

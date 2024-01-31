@@ -84,6 +84,7 @@ interface Init_Raw {
       global: PublishSection;
       meme: PublishSection;
     };
+    show_new_bubble_on_profile_section: boolean;
     max_pin: number;
     max_delete: number;
     faq_list: {

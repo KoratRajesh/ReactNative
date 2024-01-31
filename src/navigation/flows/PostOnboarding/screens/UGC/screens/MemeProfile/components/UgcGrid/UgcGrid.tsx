@@ -7,6 +7,8 @@ import {
   FlatList,
   RefreshControl,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 import { TabView, TabBar } from 'react-native-tab-view';
 
 import NewMemeItem from '../NewMemeItem';
@@ -16,12 +18,11 @@ import {
   useFetchMemesQuery,
   useFetchUgcProfile,
   useRefreshByUser,
+  useFetchInitData,
 } from '@hooks';
 import { NewUgcMeme, ProfileUgcMeme, MemeverseUgcMeme } from '@types';
 import { colors } from '@foundation';
 import MemeListFallback from '../MemeListFallback';
-import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
 
 const windowHeight = Dimensions.get('window').height;
 const overAllMargin = 4;
@@ -129,6 +130,9 @@ const CollapsibleTabView = ({
   tabIndex,
   selectedMemes,
 }: Props) => {
+  const { data: allUgcRelatedConfigs } = useFetchInitData({
+    select: (data) => data.allUgcRelatedConfigs,
+  });
   const { data: memesData } = useFetchMemesQuery({
     publishSection: 1,
   });
@@ -223,25 +227,35 @@ const CollapsibleTabView = ({
 
   const renderLabel = ({ route }) => {
     return (
-      <View style={styles.labelWrapper}>
-        <StyledText
-          style={{
-            color:
-              routes[tabIndex].key === route.key
-                ? colors.blueTypo
-                : colors.black,
-          }}
-        >
-          {route.title}
-        </StyledText>
-        <Show when={route.key === 'profile'}>
-          <View style={styles.newLabel}>
-            <StyledText style={{ color: colors.white }} variant="c2-m">
-              NEW
-            </StyledText>
-          </View>
+      <>
+        <View style={styles.labelWrapper}>
+          <StyledText
+            style={{
+              color:
+                routes[tabIndex].key === route.key
+                  ? colors.blueTypo
+                  : colors.black,
+            }}
+          >
+            {route.title}
+          </StyledText>
+          <Show
+            when={
+              route.key === 'profile' &&
+              (allUgcRelatedConfigs?.showNewBubbleOnProfileSection ?? false)
+            }
+          >
+            <View style={styles.newLabel}>
+              <StyledText style={{ color: colors.white }} variant="c2-m">
+                NEW
+              </StyledText>
+            </View>
+          </Show>
+        </View>
+        <Show when={route.key === 'memeverse'}>
+          <View style={[styles.divider, styles.dividerAbsolute]} />
         </Show>
-      </View>
+      </>
     );
   };
 
