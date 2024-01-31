@@ -15,7 +15,7 @@ import { migrations, schema, Message, Chatroom } from '@db';
 
 import DeepLinking from '@navigation/DeepLinking';
 
-// import { endAppStartup } from 'react-native-embrace';
+import { endAppStartup } from 'react-native-embrace';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -68,12 +68,12 @@ const App = () => {
     if (isInitComplete) {
       SplashScreen.hideAsync();
 
-      // endAppStartup();
+      endAppStartup();
     }
   }, [isInitComplete]);
 
   // const { refetch } = useUserDetailsQuery();
-
+  console.log('initcomplete', isInitComplete);
   return (
     <>
       <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />

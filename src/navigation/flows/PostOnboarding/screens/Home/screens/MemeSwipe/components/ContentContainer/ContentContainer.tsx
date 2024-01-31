@@ -1,4 +1,4 @@
-import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import {
   useScreenshotMemeMutation,
   useSendSnapchatEventMutation,
@@ -28,7 +28,8 @@ import MatchWidgetVisibilityDetector from '../MatchWidgetVisibilityDetector';
 import MemeLoadingFallback from '../MemeLoadingFallback';
 import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -37,12 +38,10 @@ const ContentContainer = ({
   onLongPress,
   residualTime,
   trackingTime,
-  setComingSoonModalVisible,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
   residualTime: React.MutableRefObject<number>;
   trackingTime: React.MutableRefObject<Date>;
-  setComingSoonModalVisible: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -91,6 +90,7 @@ const ContentContainer = ({
   const isFocused = useIsFocused();
   useEffect(() => {
     const userDidScreenshot = () => {
+      console.log('screenshot');
       if (!data?.list || data.list.length == 0 || !isFocused) return;
 
       screenshotMutate({
@@ -366,16 +366,19 @@ const ContentContainer = ({
           <CardStack
             list={dataList}
             openReferralSheet={openReferralSheet}
-            setComingSoonModalVisible={setComingSoonModalVisible}
             onLongPress={onLongPress}
             onSharePress={showMemeShareSheet}
             onSwipe={swipeHandler}
           />
         </Show>
       </Show>
-      <BottomSheet ref={referralBottomSheetRef}>
-        <ReferralBottomSheet />
-      </BottomSheet>
+      <InviteConnectionsBottomSheet
+        ref={referralBottomSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </>
   );
 };

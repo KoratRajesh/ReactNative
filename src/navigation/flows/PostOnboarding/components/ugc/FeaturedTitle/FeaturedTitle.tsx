@@ -4,22 +4,28 @@ import { BackWithShaftIcon, GradientText, Show, StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
 
-const FeaturedTitle = ({ navigateToMemeProfile, type, showButton }: Props) => {
-  const { data: name } = useUserDetailsQuery({
-    select: (data) => data.firstName,
-  });
+const FeaturedTitle = ({
+  navigateToMemeProfile,
+  type,
+  showButton,
+  hasUploaded,
+}: Props) => {
   return (
     <View
       style={{
         flexDirection: 'row',
-        justifyContent: !showButton ? 'center' : 'space-between',
+        justifyContent: !showButton ? 'flex-start' : 'space-between',
+        alignItems: 'center',
       }}
     >
       <Show
-        fallback={<StyledText variant="h4">{`${name}'s`} memes</StyledText>}
         when={type === 'UGC_FEATURED_CREATOR'}
+        fallback={
+          <Show when={hasUploaded}>
+            <StyledText variant="h4">My memes</StyledText>
+          </Show>
+        }
       >
         <View style={styles.titleView}>
           <FastImage

@@ -31,6 +31,7 @@ const QueryKeyGenerator = {
   BookmarkData: () => ['bookmark', 'users'],
   VerificationPose: () => ['verification', 'pose'],
   InstagramMedia: () => ['instagram', 'media'],
+  ContactSuggestions: () => ['contact', 'suggestions'],
 
   AlbumMedia: (albumName: string) => ['album', 'media', albumName],
   // User profile data sources

@@ -51,7 +51,7 @@ const useCSChatRoomIdQuery = <T = ChatRoomId>({
     cacheTime: Infinity,
     enabled: isSignedIn,
     refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
+    staleTime: Infinity,
     retry: REQUEST_RETRY_COUNT,
     placeholderData: () =>
       primitiveStorage.getString(MetaInfoStorageKeys.CSChatRoomId),

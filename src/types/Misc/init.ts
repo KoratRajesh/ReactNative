@@ -65,6 +65,19 @@ interface Init_Raw {
   schmooze_insta_follower_count: string;
   live_in_cities_count: number;
   live_in_cities_map_url: string;
+
+  schmooze_insta_details: {
+    follower_count: string;
+    media: [
+      {
+        type: 'REEL' | 'CAROUSEL_ALBUM' | 'POST';
+        url: string;
+        ig_link: string;
+      }
+    ];
+  };
+  show_rating_card: boolean;
+  show_distance_slider: boolean;
   all_ugc_related_configs: {
     ugc_publish_sections: UgcPublishSection[];
     ugc_publish_section_settings: {
@@ -153,6 +166,7 @@ interface UserAppConfig {
       reaction: MatchReaction;
     }[];
   };
+  clickedInstagramFollow: boolean;
 }
 
 interface Chat {

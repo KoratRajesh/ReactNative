@@ -160,7 +160,9 @@ const CardContent = ({
           </PaddedWrapper>
         </Show>
         <Show when={hasMoreSections}>
-          <MoreSectionsField moreSections={moreSections} variant={variant} />
+          <PaddedWrapper>
+            <MoreSectionsField moreSections={moreSections} variant={variant} />
+          </PaddedWrapper>
         </Show>
 
         {otherUserProfile.bioPromptResponses.length > 0 ? (

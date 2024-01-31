@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+/* eslint-disable react/jsx-no-leaked-render */
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -17,8 +18,10 @@ import { colors } from '@foundation';
 import { Logger, truncateDecimal } from '@utils';
 
 import type { Props } from './types';
+import Toast from 'react-native-toast-message';
+import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const { mutateAsync } = useUserDetailsMutation({
+  const { mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: (data) => {
       const userMoveRegion = data.userMoveRegion;
       console.log('userMoveRegion', userMoveRegion);
@@ -36,6 +39,21 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       }
     },
   });
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
 
   const { data } = useFetchInitData();
 
@@ -57,6 +75,8 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         locationLat: truncateDecimal(latitude, 6),
         locationLon: truncateDecimal(longitude, 6),
       });
+      primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
+      primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);
     } catch (error) {
       Logger.error({ error });
     } finally {
@@ -121,8 +141,8 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         />
         <View style={{ paddingBottom: 32, paddingHorizontal: 20, gap: 16 }}>
           <BaseButton
-            isDisabled={loading}
-            isLoading={loading}
+            isDisabled={loading && !isPaused}
+            isLoading={loading && !isPaused}
             label="Continue"
             onPress={onPressAllow}
           />

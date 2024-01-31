@@ -3,17 +3,12 @@ import { View } from 'react-native';
 
 import { GenderCard } from '@components';
 
-import {
-  useFetchInitData,
-  useUserDetailsMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useSelectedGenders } from '../../hooks';
 
 import styles from './styles';
 
-const GenderList = () => {
-  const { mutate } = useUserDetailsMutation();
+const GenderList = ({ onChangeData }) => {
   const { data: genders } = useFetchInitData({
     select: (data) => data.matchWithGender,
   });
@@ -35,9 +30,11 @@ const GenderList = () => {
       if (selectedGenders.size === 0) {
         toggleGender(genderValue);
       } else {
-        mutate({
-          matchWithGenders: [...selectedGenders],
-        });
+        onChangeData({ matchWithGenders: [...selectedGenders] });
+
+        // mutate({
+        //   matchWithGenders: [...selectedGenders],
+        // });
       }
     };
 

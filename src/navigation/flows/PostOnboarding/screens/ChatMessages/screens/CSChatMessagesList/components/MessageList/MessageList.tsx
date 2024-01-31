@@ -15,8 +15,8 @@ import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
-import { BottomSheet, BottomSheetRef } from '@components';
-import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { BottomSheetRef } from '@components';
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -92,9 +92,13 @@ const MessageList = ({ chatRoomId }: Props) => {
         }}
         onEndReached={fetchNextPage}
       />
-      <BottomSheet ref={bottomSheetRef}>
-        <ReferralBottomSheet />
-      </BottomSheet>
+      <InviteConnectionsBottomSheet
+        ref={bottomSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </>
   );
 };

@@ -24,9 +24,11 @@ const fetchAllProducts = async ({
     },
     API_ORIGIN
   );
+  const productsData = transformProductData(data.data);
   return {
     success: data.success,
-    data: transformProductData(data.data),
+    data: productsData.platformData,
+    freePremiumData: productsData.freePremiumData,
   };
 };
 

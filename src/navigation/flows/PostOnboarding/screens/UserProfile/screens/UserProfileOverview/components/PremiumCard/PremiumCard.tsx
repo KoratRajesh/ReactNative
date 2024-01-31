@@ -1,17 +1,13 @@
 import { Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { OutlinedText, Show, StyledText } from '@components';
+import { OutlinedText } from '@components';
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
-import type { Props } from './types';
+
 import { LinearGradient } from 'expo-linear-gradient';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
-const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
-  const { data: user } = useUserDetailsQuery();
-
-  const { data: config } = useFetchInitData();
+const PremiumCard = () => {
   return (
     <LinearGradient
       colors={['#0A575C', '#032022']}
@@ -20,6 +16,7 @@ const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
         {
           backgroundColor: colors.white,
           width: Dimensions.get('window').width * 0.8,
+          flexDirection: 'row',
         },
       ]}
     >
@@ -29,27 +26,6 @@ const PremiumCard = ({ hasPremium = false, activeUntil }: Props) => {
       />
       <View style={{ alignItems: 'center', gap: 8 }}>
         <OutlinedText variant="h3-pro">Schmooze Premium</OutlinedText>
-        <Show
-          when={hasPremium}
-          fallback={
-            <StyledText style={styles.metaText} variant="b2-m">
-              Get the best out of Schmooze with some exclusive features
-            </StyledText>
-          }
-        >
-          <StyledText
-            style={{
-              color: colors.tidalGreen,
-              textAlign: 'center',
-            }}
-          >
-            {(user?.badges?.length ?? 0) > 0
-              ? !config?.isLaunched
-                ? 'Your 1-week Schmooze Premium will be active from 21st Aug, 2023'
-                : `Active until ${activeUntil}`
-              : `Active until ${activeUntil}`}
-          </StyledText>
-        </Show>
       </View>
     </LinearGradient>
   );

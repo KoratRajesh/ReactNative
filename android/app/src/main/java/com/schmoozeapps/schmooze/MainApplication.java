@@ -18,7 +18,7 @@ import expo.modules.ReactNativeHostWrapper;
 
 import java.util.List;
 import com.nozbe.watermelondb.WatermelonDBPackage;
-
+import io.embrace.android.embracesdk.Embrace;
 import com.webengage.sdk.android.WebEngageConfig;
 import com.webengage.WebengageBridge;
 import com.webengage.sdk.android.WebEngageActivityLifeCycleCallbacks;
@@ -72,7 +72,8 @@ public class MainApplication extends Application implements ReactApplication {
       // this app.
       DefaultNewArchitectureEntryPoint.load();
     }
-    ReactNativeFlipper.initializeFlipper(this, getReactNativeHost().getReactInstanceManager());
+    Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE);
+    // ReactNativeFlipper.initializeFlipper(this, getReactNativeHost().getReactInstanceManager());
     WebengageBridge.getInstance();
     WebEngageConfig webEngageConfig = new WebEngageConfig.Builder()
         .setWebEngageKey("in~~99199205")

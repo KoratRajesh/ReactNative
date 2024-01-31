@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
+import NetInfo from '@react-native-community/netinfo';
 import {
   AgeFormScreen,
   ArtistPreferencesScreen,
@@ -49,6 +49,8 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 
+import { default as RNToast } from 'react-native-toast-message';
+
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
 
@@ -67,6 +69,24 @@ const OnboardingFlow = ({ onComplete }: Props) => {
       userId: data.userId,
     }),
   });
+
+  useEffect(() => {
+    NetInfo.addEventListener((event) => {
+      const isInternetReachable = event.isInternetReachable;
+      if (isInternetReachable === null || isInternetReachable) {
+        RNToast.hide();
+      } else {
+        RNToast.show({
+          type: 'customToast',
+          autoHide: false,
+          props: {
+            imageSource: require('@images/common/no-internet.webp'),
+          },
+          text1: 'Please check your internet connection and try again',
+        });
+      }
+    });
+  }, []);
 
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress

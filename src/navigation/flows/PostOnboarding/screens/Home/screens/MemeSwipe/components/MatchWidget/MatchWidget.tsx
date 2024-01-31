@@ -185,6 +185,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
           ? localWidgetData.customStateDetails?.widgetUserPhotos
           : localWidgetData.widgetUserPhotos,
         showPlusSignAfterPhotos: localWidgetData?.showPlusSignAfterPhotos,
+        switchToCustomState,
       };
     }
     return {
@@ -193,6 +194,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
         widgetState?.widgetDetails.reactedSnooze?.widgetUserPhotos,
       showPlusSignAfterPhotos:
         widgetState?.widgetDetails.reactedSnooze?.showPlusSignAfterPhotos,
+      switchToCustomState: false,
     };
   }, [
     localWidgetData,
@@ -221,6 +223,7 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
             fallback={
               <PostMatchReactionState
                 profilePicList={widgetToRender.widgetUserPhotos ?? []}
+                shouldBlurPics={widgetToRender.switchToCustomState ?? false}
                 title={widgetToRender.widgetText ?? ''}
                 showPlusSignAfterPhotos={
                   widgetToRender.showPlusSignAfterPhotos ?? false

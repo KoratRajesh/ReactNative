@@ -15,7 +15,6 @@ import {
 } from '@components';
 import {
   ContentContainer,
-  InviteCard,
   MemeReasonBottomSheet,
   MemeShareSheet,
   MoreOptionsBottomSheet,
@@ -28,10 +27,8 @@ import { useQueryClient } from '@providers';
 import messaging from '@react-native-firebase/messaging';
 import {
   InterventionQueryData,
-  useAppAvailabilityStatusQuery,
   useFetchInitData,
   useFetchUgcProfile,
-  useForceUpdateQuery,
   useInitDataMutation,
   useMatchEquationQuery,
   usePendingMatches,
@@ -49,17 +46,17 @@ import Toast from 'react-native-toast-message';
 
 import type { Props } from './types';
 import type { InitData, MemeSwipeableItem } from '@types';
-import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
-
 import {
-  ComingSoonModal,
-  CreateHandleBottomSheet,
-} from '../../../UserProfile/screens/UserProfileOverview/components';
+  // ForceVerificationModal,
+  MemeOfficerCard,
+} from '@navigation/flows/PostOnboarding/components';
+
+import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 
 import { useIsFocused } from '@react-navigation/native';
 
 import { RejectedVerificationModal } from './components';
-import { ForceUpdateIntervention } from '@navigation/flows/PostOnboarding/interventions';
+
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
@@ -78,14 +75,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
-  const {
-    data: appAvailabilityStatus,
-    isLoading: isAppAvailabilityStatusLoading,
-  } = useAppAvailabilityStatusQuery({});
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const [comingSoonModalVisible, setComingSoonModalVisible] = useState(false);
+
   const { data: isUgcEnabled } = useFetchInitData({
     select: (data) => data.isUgcEnabled,
   });
@@ -296,31 +289,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     });
   };
 
-  const { data: forceUpdate } = useForceUpdateQuery();
-
-  const forceUpdateRef = useRef<BottomSheetRef>(null);
-
-  useEffect(() => {
-    if (forceUpdate && forceUpdate.show) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ForceUpdate,
-        eventName: 'Appeared',
-      });
-      queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
-        return { playVideo: false, isMuted: true };
-      });
-      forceUpdateRef.current?.present();
-    }
-  }, [forceUpdate, queryClient]);
-
-  useEffect(() => {
-    if (user?.shouldForceVerify) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ForceVerifyProfilePrompt,
-        eventName: 'Appeared',
-      });
-    }
-  }, [user?.shouldForceVerify]);
   const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
@@ -463,19 +431,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         </View>
 
         <View style={styles.contentWrapper}>
-          <Show when={!isAppAvailabilityStatusLoading}>
-            <Show
-              fallback={<InviteCard />}
-              when={!!appAvailabilityStatus?.isLaunched}
-            >
-              <ContentContainer
-                residualTime={residualTime}
-                setComingSoonModalVisible={setComingSoonModalVisible}
-                trackingTime={trackingTime}
-                onLongPress={onLongPressMeme}
-              />
-            </Show>
-          </Show>
+          <ContentContainer
+            residualTime={residualTime}
+            trackingTime={trackingTime}
+            onLongPress={onLongPressMeme}
+          />
         </View>
       </View>
       <BottomSheet ref={ugcSheetRef}>
@@ -560,35 +520,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
-      <BottomSheet
-        ref={forceUpdateRef}
-        enableDismissOnClose={false}
-        enableHandlePanningGesture={false}
-        enablePanDownToClose={false}
-        // pressBehaviour="none"
-      >
-        <ForceUpdateIntervention
-          header={forceUpdate?.header ?? ''}
-          moreText={forceUpdate?.moreText ?? ''}
-        />
-      </BottomSheet>
-      {/* <Modal
-        transparent
-        animationType="fade"
-        visible={user?.shouldForceVerify ? isFocused : false}
-      >
-        <PhotoRejectedModal
-          onClickEdit={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.ForceVerifyProfilePrompt,
-              eventName: 'Edit Profile Button',
-            });
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileEdit',
-            });
-          }}
-        />
-      </Modal> */}
       <Modal transparent animationType="fade" visible={isModalOpen}>
         <RejectedVerificationModal
           onClickEdit={() => {
@@ -644,10 +575,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             });
           }}
         />
-      </Modal>
-
-      <Modal transparent animationType="fade" visible={comingSoonModalVisible}>
-        <ComingSoonModal onClose={() => setComingSoonModalVisible(false)} />
       </Modal>
     </MemeShareSheetProvider>
   );

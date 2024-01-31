@@ -3,6 +3,7 @@ type GroupTypes = 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES' | 'SUBSCRIPTION';
 export interface ProductsRaw {
   google_playstore: StoreRaw;
   apple_appstore: StoreRaw;
+  free_premium: StoreRaw;
 }
 
 export interface StoreRaw {
@@ -16,6 +17,9 @@ export interface SKURaw {
   available_on: string;
   group_type: 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES' | 'SUBSCRIPTION';
   baseplans: BaseplanRaw[];
+  card_meta?: {
+    text: string;
+  };
 }
 
 export interface BaseplanRaw {

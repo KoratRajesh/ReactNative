@@ -173,7 +173,9 @@ const CardContent = ({ userData }: Props) => {
         </Show>
 
         <Show when={hasMoreSections}>
-          <MoreSectionsField moreSections={moreSections} variant={variant} />
+          <PaddedWrapper>
+            <MoreSectionsField moreSections={moreSections} variant={variant} />
+          </PaddedWrapper>
         </Show>
         {/* Bio & Prompt */}
 

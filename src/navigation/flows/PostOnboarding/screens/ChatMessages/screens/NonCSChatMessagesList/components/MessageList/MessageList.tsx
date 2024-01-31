@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
-import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { BottomSheetRef, Show } from '@components';
 import Message from '../Message';
 
 import {
@@ -22,7 +22,8 @@ import { Message as DBMessage } from '@db';
 import { InitData, Message as ChatMessage } from '@types';
 import { getIsOnSameDay, QueryKeyGenerator } from '@utils';
 import { useUpdateLastReadTimeMutation } from '@hooks';
-import { ReferralBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+
+import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -330,9 +331,13 @@ const MessageList = ({
           }
         }}
       />
-      <BottomSheet ref={bottomSheetRef}>
-        <ReferralBottomSheet />
-      </BottomSheet>
+      <InviteConnectionsBottomSheet
+        ref={bottomSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </>
   );
 };

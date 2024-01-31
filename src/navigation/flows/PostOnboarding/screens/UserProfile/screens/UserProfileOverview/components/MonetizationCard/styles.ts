@@ -1,3 +1,4 @@
+import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -6,10 +7,12 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     flexDirection: 'column',
     gap: 12,
-    padding: 16,
+    padding: 12,
   },
   metaText: {
-    textAlign: 'center',
+    color: colors.onyx,
+    flex: 1,
+    flexWrap: 'wrap',
   },
 });
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Animated, {
@@ -13,6 +13,7 @@ import {
   useReactedMatchesCache,
   useSchmoozedYouMatches,
   useFetchInitData,
+  useFetchAvailableItems,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -21,13 +22,21 @@ import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/Us
 import styles from './styles';
 import { Props, RandomMatchTip } from './types';
 import AnimatedLottieView from 'lottie-react-native';
+import { useNavigation } from '@react-navigation/native';
+import { ChatListScreenNavigationProp } from '../../../../types';
 
 const MatchGuideTip = ({
   navigateToMatchGuide,
   navigateToProfileEdit,
   navigateToSchmoozedYou,
+  navigateToCompliments,
 }: Props) => {
   const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
+  const [randomKeyToRender, setRandomKeyToRender] = useState('matchGuide');
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const { data: itemsAvailable } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable,
+  });
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -44,12 +53,6 @@ const MatchGuideTip = ({
       .length;
   }, [pendingMatches]);
 
-  const matchesNotReacted = useMemo(() => {
-    if (!schmoozedYouMatches) return 0;
-    return schmoozedYouMatches.pages.flatMap((page) => page.schmoozedYouMatches)
-      .length;
-  }, [schmoozedYouMatches]);
-
   const randomViewsToRender: RandomMatchTip = useMemo(() => {
     const views = {
       matchGuide: <MatchGuide navigateToMatchGuide={navigateToMatchGuide} />,
@@ -62,10 +65,39 @@ const MatchGuideTip = ({
           navigateToMatchGuide={navigateToMatchGuide}
         />
       ),
+      complimentPrompt: (
+        <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
+      ),
     };
 
     return views;
-  }, [navigateToMatchGuide, navigateToProfileEdit, schmoozeReactsCount]);
+  }, [
+    navigateToCompliments,
+    navigateToMatchGuide,
+    navigateToProfileEdit,
+    schmoozeReactsCount,
+  ]);
+
+  const getRandomKeyToRender = useCallback(() => {
+    const keys = Object.keys(randomViewsToRender);
+    let keysToInclude = keys;
+    if (profileCompletionPercentage && profileCompletionPercentage === 100) {
+      keysToInclude = keysToInclude.filter((key) => key !== 'profileEditTip');
+    }
+    if (itemsAvailable && itemsAvailable?.compliment > 0) {
+      keysToInclude = keysToInclude.filter((key) => key !== 'complimentPrompt');
+    }
+
+    const randomKey =
+      keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
+    return randomKey;
+  }, [itemsAvailable, profileCompletionPercentage, randomViewsToRender]);
+
+  const matchesNotReacted = useMemo(() => {
+    if (!schmoozedYouMatches) return 0;
+    return schmoozedYouMatches.pages.flatMap((page) => page.schmoozedYouMatches)
+      .length;
+  }, [schmoozedYouMatches]);
 
   const elementToRender = useMemo(() => {
     switch (schmoozeReactsCount) {
@@ -79,20 +111,14 @@ const MatchGuideTip = ({
           />
         );
       default: {
-        const keys = Object.keys(randomViewsToRender);
-        const keysToInclude =
-          profileCompletionPercentage && profileCompletionPercentage < 100
-            ? keys
-            : keys.filter((key) => key !== 'profileEditTip');
-        const randomKey =
-          keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
-        const randomElement: JSX.Element = randomViewsToRender[randomKey];
+        const randomElement: JSX.Element =
+          randomViewsToRender[randomKeyToRender];
         return randomElement;
       }
     }
   }, [
     navigateToMatchGuide,
-    profileCompletionPercentage,
+    randomKeyToRender,
     randomViewsToRender,
     schmoozeReactsCount,
   ]);
@@ -100,6 +126,14 @@ const MatchGuideTip = ({
   const showTip = useMemo(() => {
     return matchesNotReacted > 0 || userAppConfig?.firstChatroomId === 'NA';
   }, [matchesNotReacted, userAppConfig?.firstChatroomId]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('focus', () => {
+      setRandomKeyToRender(getRandomKeyToRender());
+    });
+
+    return unsubscribe;
+  }, [getRandomKeyToRender, navigation]);
 
   return (
     <Show when={showTip}>
@@ -126,6 +160,24 @@ const MatchGuide = ({
       <StyledText>❤️</StyledText>
       <StyledText variant="b2-m">How do you match on Schmooze?</StyledText>
       <ArrowIcon color={colors.blueTypo} />
+    </Pressable>
+  );
+};
+
+const ComplimentPrompt = ({
+  navigateToCompliments,
+}: {
+  navigateToCompliments: () => void;
+}) => {
+  return (
+    <Pressable style={styles.guideWrapper} onPress={navigateToCompliments}>
+      <FastImage
+        source={require('@images/user-profile/ThunderCircle.webp')}
+        style={{ aspectRatio: 1, height: 40 }}
+      />
+      <StyledText style={{ flex: 1 }} variant="b2-m">
+        Send a compliment and get a match upto 3x times faster
+      </StyledText>
     </Pressable>
   );
 };

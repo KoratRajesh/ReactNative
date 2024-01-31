@@ -25,41 +25,61 @@ Props) => {
   const infoSheetRef = useRef<BottomSheetRef>(null);
 
   return (
-    <>
-      <View style={styles.metricsWrapper}>
+    <Show when={type === 'UGC_FEATURED_CREATOR'}>
+      <>
         <View style={styles.metrics}>
-          <Show when={type === 'UGC_FEATURED_CREATOR'}>
-            <Animated.View style={styles.propertyWrapper}>
-              <ProfileIcon color={colors.steelBlue} />
-              <StyledText variant="b2-m">@{handleName}</StyledText>
-              <FastImage
-                source={require('@images/UGCFlow/flyingDodge.webp')}
-                style={styles.dodge}
-              />
-            </Animated.View>
-          </Show>
-          <Show when={usersReached == '0'}>
-            <Animated.View style={styles.propertyWrapper}>
+          <Animated.View
+            style={{
+              flexDirection: 'row',
+              gap: 4,
+              alignItems: 'center',
+            }}
+          >
+            <ProfileIcon color={colors.steelBlue} size={12} />
+            <StyledText variant="b2-m">@{handleName}</StyledText>
+            <FastImage
+              source={require('@images/UGCFlow/flyingDodge.webp')}
+              style={styles.dodge}
+            />
+          </Animated.View>
+          <Animated.View
+            style={{
+              flexDirection: 'row',
+              gap: 8,
+              alignItems: 'center',
+            }}
+          >
+            <Show when={usersReached !== '0'}>
               <>
                 <UptrendIcon color={colors.steelBlue} />
                 <StyledText variant="b2-m">
                   {usersReached} users reached
                 </StyledText>
               </>
-            </Animated.View>
-          </Show>
+            </Show>
+            <Show when={usersReached == '0'}>
+              <Animated.View style={styles.propertyWrapper}>
+                <>
+                  <UptrendIcon color={colors.steelBlue} />
+                  <StyledText variant="b2-m">
+                    {usersReached} users reached
+                  </StyledText>
+                </>
+              </Animated.View>
+            </Show>
+          </Animated.View>
+          <Pressable
+            style={styles.infoIcon}
+            onPress={() => infoSheetRef.current?.present()}
+          >
+            <InfoIcon color={colors.steelBlue} />
+          </Pressable>
         </View>
-        <Pressable
-          style={styles.infoIcon}
-          onPress={() => infoSheetRef.current?.present()}
-        >
-          <InfoIcon color={colors.steelBlue} />
-        </Pressable>
-      </View>
-      <BottomSheet ref={infoSheetRef}>
-        <UgcDataInfoSheet />
-      </BottomSheet>
-    </>
+        <BottomSheet ref={infoSheetRef}>
+          <UgcDataInfoSheet />
+        </BottomSheet>
+      </>
+    </Show>
   );
 };
 

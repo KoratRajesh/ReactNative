@@ -44,6 +44,11 @@ const skuTransformer = (sku: SKURaw[]) => {
     type: item.type,
     skuId: item.sku_id,
     baseplans: baseplanTransformer(item.baseplans),
+    cardMeta: item.card_meta
+      ? {
+          text: item.card_meta?.text,
+        }
+      : undefined,
   }));
   return transformedData;
 };
@@ -62,11 +67,15 @@ const transformProductData = (product: ProductsRaw) => {
   const transformedData: Products = {
     appleAppstore: {
       consumable: skuTransformer(product.apple_appstore.consumable),
-      subscription: skuTransformer(product.apple_appstore.subscription),
+      subscription: skuTransformer(product.apple_appstore.subscription ?? []),
     },
     googlePlaystore: {
       consumable: skuTransformer(product.google_playstore.consumable),
-      subscription: skuTransformer(product.google_playstore.subscription),
+      subscription: skuTransformer(product.google_playstore.subscription ?? []),
+    },
+    freePremium: {
+      consumable: skuTransformer(product.free_premium.consumable),
+      subscription: skuTransformer(product.free_premium.subscription ?? []),
     },
   };
   const groupedData = groupBy(
@@ -76,7 +85,15 @@ const transformProductData = (product: ProductsRaw) => {
       ]
     ).flat()
   );
-  return groupedData as Record<ItemGroupType, SKU[]>;
+
+  const freePremium = groupBy(
+    Object.values(transformedData['freePremium']).flat()
+  );
+
+  return {
+    platformData: groupedData as Record<ItemGroupType, SKU[]>,
+    freePremiumData: freePremium as Record<ItemGroupType, SKU[]>,
+  };
   // return groupedData as Record<ItemGroupType, SKU[]>;
 };
 

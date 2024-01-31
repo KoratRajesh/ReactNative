@@ -76,6 +76,17 @@ const useUploadMemesFromGallery = () => {
       multiple: true,
       maxFiles: isUploadingFirstTime ? 1 : maxFiles,
       minFiles: 1,
+      smartAlbums: [
+        'UserLibrary',
+        'PhotoStream',
+        'Panoramas',
+
+        'Bursts',
+        'CloudShared',
+        'Screenshots',
+        'Favorites',
+        'RecentlyAdded',
+      ],
     });
     const images = await Promise.all(
       memes.map(async (img) => {

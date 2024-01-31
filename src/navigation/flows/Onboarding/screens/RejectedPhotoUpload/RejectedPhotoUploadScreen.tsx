@@ -28,8 +28,11 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
-  const { data: isIncognitoEnabled } = useFetchInitData({
-    select: (data) => data.isIncognitoEnabled,
+  const { data } = useFetchInitData({
+    select: (data) => ({
+      isIncognitoEnabled: data.isIncognitoEnabled,
+      isMovieTvMusicEnabledInOnboarding: data.isMovieTvMusicEnabledInOnboarding,
+    }),
   });
 
   const { data: userData } = useUserDetailsQuery({
@@ -127,9 +130,13 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             };
           }
         );
-        navigation.navigate('Schmoozer', {
-          profilePic: profilePics[0],
-        });
+        if (data?.isMovieTvMusicEnabledInOnboarding) {
+          navigation.navigate('WatchlistPreferences');
+        } else {
+          navigation.navigate('Schmoozer', {
+            profilePic: profilePics[0],
+          });
+        }
       }
     });
     return () => {
@@ -276,7 +283,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             </View>
           </Show>
         </View>
-        <Show when={!!isIncognitoEnabled && !userData?.incognitoStatus}>
+        <Show when={!!data?.isIncognitoEnabled && !userData?.incognitoStatus}>
           <View style={styles.incognitoText}>
             <TextButton
               colorScheme="blue"

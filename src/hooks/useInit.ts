@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { onlineManager, focusManager } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
 import { Audio } from 'expo-av';
-
+// import { initialize } from 'react-native-embrace';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { useAuth } from './auth';
@@ -28,7 +28,7 @@ import {
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
-// import { initialize } from 'react-native-embrace';
+import { initialize } from 'react-native-embrace';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -50,6 +50,8 @@ const useInit = () => {
 
   const { mutate } = useWelcomeApiMutation({});
 
+  const sentAttributionData = useRef(false);
+
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
   useFetchProducts();
   useFetchAvailableItems();
@@ -70,6 +72,7 @@ const useInit = () => {
     activateKeepAwakeAsync('app');
     logAppEvents();
     // initialize();
+    initialize();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
@@ -171,12 +174,15 @@ const useInit = () => {
       });
     });
     appsFlyer.onInstallConversionData(async (data) => {
-      mutate({
-        trackingData: data.data as Record<string, unknown>,
-        deviceKey: (await getDeviceKey()).deviceKey,
+      if (data.status === 'success' && !sentAttributionData.current) {
+        mutate({
+          trackingData: data.data as Record<string, unknown>,
+          deviceKey: (await getDeviceKey()).deviceKey,
 
-        platformName: Platform.OS,
-      });
+          platformName: Platform.OS,
+        });
+        sentAttributionData.current = true;
+      }
     });
     appsFlyer.onDeepLink((data) => {
       console.log(data, 'deeplink');

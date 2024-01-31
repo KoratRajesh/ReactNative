@@ -4,6 +4,7 @@ import { StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
 import type { Props } from './types';
+
 const cardData = {
   COMPLIMENT: {
     title: 'Stand out with a compliment',
@@ -22,13 +23,21 @@ const cardData = {
     source: require('@images/user-profile/2xMeme.webp'),
   },
 };
-const ConsumableCard = ({ groupType }: Props) => {
+
+const labelMapping = {
+  COMPLIMENT: 'Compliments',
+  SUPERLIKE: 'Superlikes',
+  TWO_X_MEMES: '2x Memes',
+};
+const ConsumableCard = ({ groupType, isFree }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage source={cardData[groupType].source} style={styles.image} />
       <View style={styles.textView}>
         <StyledText style={styles.text} variant="h3">
-          {cardData[groupType].title}
+          {isFree
+            ? `Get FREE ${labelMapping[groupType]}`
+            : cardData[groupType].title}
         </StyledText>
         <StyledText
           style={[styles.text, { color: colors.onyxBlue }]}

@@ -24,6 +24,7 @@ export enum AppsFlyerCampaignEnum {
   ExternalMemeShare = 'external_meme_share',
   BffInvite = 'invite_friends',
   ReferToWinInvite = 'refer_to_win_invite',
+  ContactConnectionsInvite = 'invite_contact_connections',
 }
 
 export enum EventEnum {
@@ -109,6 +110,7 @@ export enum EventEnum {
   // Invite friends
   InviteFriendsShareLinkBottomSheet = 'Invite Friends Share Link Bottom Sheet',
   InviteFriendsPopup = 'Invite Friends Popup',
+  InviteConnectionsBottomSheet = 'Invite Connections Bottom Sheet',
 
   // ugc
   UGC = 'UGC',
@@ -164,6 +166,7 @@ export enum EventEnum {
 
   // Interventions
   ForceVerifyProfilePrompt = 'Force Verify Profile Prompt',
+  CatfishForceVerifyPrompt = 'Catfish Force Verify Prompt',
   NotificationInterventionPrompt = 'Notification Intervention Prompt',
   SchmoozedYouTooltip = 'Schmoozed You Tooltip',
   VerifyProfilePrompt = 'Verify Profile Prompt',
@@ -183,4 +186,5 @@ export enum EventEnum {
   PauseAccountPopUp = 'Pause Account Pop-Up',
   PausePurchaseBlockerPopUp = 'Pause Purchase Blocker Pop-Up',
   InstagramFollowWidget = 'Instagram Follow Widget',
+  ProfileInstagramWidget = 'Profile Instagram Widget',
 }

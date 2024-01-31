@@ -4,6 +4,9 @@ export enum StorageKeys {
   DeviceKey = 'DeviceKey',
   FCMToken = 'FCMToken',
   IsBlacklisted = 'IsBlacklisted',
+  UserId = 'UserId',
+  Contacts = 'Contacts',
+  UserProfile = 'UserProfile',
 }
 
 export enum UserInfoStorageKeys {
@@ -21,6 +24,8 @@ export enum UserInfoStorageKeys {
   UserMedia = 'user.userMedia',
   MemeShareUrl = 'user.memeShareUrl',
   OnboardingNavState = 'user.onboardingNavState',
+  LocationLat = 'user.locationLat',
+  LocationLon = 'user.locationLon',
 }
 
 export enum MetaInfoStorageKeys {

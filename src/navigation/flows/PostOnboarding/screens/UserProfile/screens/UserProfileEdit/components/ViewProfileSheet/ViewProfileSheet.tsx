@@ -118,7 +118,9 @@ const ViewProfileSheet = () => {
           </PaddedWrapper>
         </Show>
         <Show when={hasMoreSections}>
-          <MoreSectionsField moreSections={moreSections} variant={'blue'} />
+          <PaddedWrapper>
+            <MoreSectionsField moreSections={moreSections} variant={'blue'} />
+          </PaddedWrapper>
         </Show>
 
         {data.bioPromptResponses.length > 0 ? (

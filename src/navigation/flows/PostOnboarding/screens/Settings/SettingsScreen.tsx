@@ -1,5 +1,5 @@
-import { ScrollView, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import { AppState, ScrollView, View } from 'react-native';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -8,31 +8,30 @@ import {
   BottomSheetProvider,
   TopNavIconButton,
   ScreenFrame,
-  StyledText,
   OutlinedText,
-  BottomSheet,
   BottomSheetRef,
   Show,
 } from '@components';
 import { Form, IncognitoTile, PermissionsCard } from './components';
 
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import styles from './styles';
 
-import type { Props } from './types';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ReferralCard } from '../../components';
-import { useRef } from 'react';
-import { ReferralBottomSheet } from '../UserProfile/screens/UserProfileOverview/components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData } from '@hooks';
+import type { PreferencePayload, Props } from './types';
 
-const HEADER_GRADIENT = ['#0D476E', '#042337'];
+import { InviteConnectionsBottomSheet, ReferralCard } from '../../components';
+import { useEffect, useRef, useState } from 'react';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useFetchInitData, useUserDetailsMutation } from '@hooks';
+import { useIsFocused } from '@react-navigation/native';
 
 const SettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
 
+  const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
+  const { mutate } = useUserDetailsMutation();
   const { data: isIncognitoEnabled } = useFetchInitData({
     select: (data) => data.isIncognitoEnabled,
   });
@@ -40,10 +39,55 @@ const SettingsScreen = ({ navigation }: Props) => {
   const referralSheetRef = useRef<BottomSheetRef>(null);
 
   const navigateToPreviousScreen = () => {
+    console.log(preferenceData);
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
+
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    console.log(preferenceData);
+    const subscribe = AppState.addEventListener('change', (e) => {
+      if (e != 'active' && preferenceData) {
+        mutate(preferenceData);
+        setPreferenceData(undefined);
+      }
+    });
+    return subscribe.remove;
+  }, [mutate, preferenceData]);
+
+  if (!isFocused && preferenceData) {
+    mutate(preferenceData);
+    setPreferenceData(undefined);
+  }
+
+  const onChangeData = (data: PreferencePayload) => {
+    console.log(data);
+
+    setPreferenceData((prev) => {
+      return prev
+        ? {
+            ...prev,
+            ...data,
+          }
+        : {
+            ...data,
+          };
+    });
+  };
+  console.log(preferenceData);
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      console.log('before remove', preferenceData);
+      if (preferenceData) {
+        console.log('mutate');
+        mutate(preferenceData);
+      }
+    });
+    return listener;
+  }, [navigation, preferenceData, mutate]);
 
   const navigateToPersonalSettingsScreen = () => {
     navigation.navigate('PersonalSettings');
@@ -93,7 +137,7 @@ const SettingsScreen = ({ navigation }: Props) => {
             <View style={styles.innerScrollWrapper}>
               {/* Match Preferences Card */}
               <View style={{ paddingHorizontal: 20 }}>
-                <Form />
+                <Form onChangeData={onChangeData} />
               </View>
               <Show when={!!isIncognitoEnabled}>
                 <View style={{ paddingHorizontal: 20 }}>
@@ -104,40 +148,20 @@ const SettingsScreen = ({ navigation }: Props) => {
               <View style={{ paddingHorizontal: 20 }}>
                 <PermissionsCard />
               </View>
-              <View style={{ paddingHorizontal: 20 }}>
+              <View style={{ paddingHorizontal: 20, marginBottom: 36 }}>
                 <ReferralCard variant="white" onPressInvite={presentRefSheet} />
               </View>
             </View>
-            <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
-              <FastImage
-                source={require('@images/common/doodle-white.webp')}
-                style={styles.footerDoodle}
-              />
-              <FastImage
-                source={require('@images/phone-number-screen/doge.webp')}
-                style={styles.doge}
-              />
-              <View>
-                <StyledText style={styles.title} variant="h-ultra">
-                  swipe memes,
-                </StyledText>
-                <StyledText style={styles.title} variant="h-ultra">
-                  not people
-                </StyledText>
-                <StyledText
-                  style={{ color: colors.silverStoneGray, marginTop: 24 }}
-                  variant="b1-m"
-                >
-                  Made with sense of humor 🇮🇳
-                </StyledText>
-              </View>
-            </LinearGradient>
           </ScrollView>
         </View>
       </ScreenFrame>
-      <BottomSheet ref={referralSheetRef} paddingBottom={0}>
-        <ReferralBottomSheet />
-      </BottomSheet>
+      <InviteConnectionsBottomSheet
+        ref={referralSheetRef}
+        showRewardCard
+        onDismiss={() => {
+          console.log('');
+        }}
+      />
     </BottomSheetProvider>
   );
 };

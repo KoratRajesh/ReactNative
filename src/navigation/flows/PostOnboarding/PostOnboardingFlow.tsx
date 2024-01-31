@@ -12,6 +12,8 @@ import {
   initConnection,
   endConnection,
 } from 'react-native-iap';
+
+import { BottomSheetRef } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
 import InstallerPackageName from 'react-native-installer-package-name';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
@@ -47,7 +49,7 @@ import {
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
 
-import { BottomSheetProvider } from '@components';
+import { BottomSheet, BottomSheetProvider } from '@components';
 import navigatorOptions from '../navigatorOptions';
 import { InterventionHandler } from './handlers';
 
@@ -70,8 +72,9 @@ import {
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
+  useForceUpdateQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
+import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
 import Monetization from './screens/Monetization';
 
 import {
@@ -81,6 +84,8 @@ import {
 } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { InitData, UserProfile } from '@types';
+
+import NetInfo from '@react-native-community/netinfo';
 import { PaymentInvoiceModal, SchmoozedYouIntroduction } from './components';
 import { updateSchmoozedYouMatches } from './utils';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
@@ -93,8 +98,11 @@ import {
   keychainStorage,
   MetaInfoStorageKeys,
   primitiveStorage,
+  StorageKeys,
 } from '@storage';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { ForceUpdateIntervention } from './interventions';
+import { setUserIdentifier } from 'react-native-embrace';
 
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -175,16 +183,17 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.allowUxCamRecording) {
       AnalyticsManager.startRecording();
-    } else {
+    } else if (user?.allowClarityRecording) {
       initialize('j7sxqxevi0');
     }
-  }, [user?.allowUxCamRecording]);
+    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
+  }, [user?.allowClarityRecording, user?.allowUxCamRecording]);
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
 
-      // setUserIdentifier((user?.userId ?? 0).toString());
+      setUserIdentifier((user?.userId ?? 0).toString());
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
       setCustomUserId((user?.userId ?? -1).toString());
@@ -210,6 +219,8 @@ const PostOnboardingFlow = () => {
         }
       }
     });
+    ContactsManager.syncContactsIfChanged(authToken ?? '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
 
   const onPressToastViewProfile = useCallback(() => {
@@ -308,7 +319,6 @@ const PostOnboardingFlow = () => {
           if (!routes || routes.length == 0) return;
           schmoozedYouToastCountRef.current += 1;
           const route = routes[routes.length - 1];
-          console.log('schmoozedYouToastCountRefaodnfibdijfbdsfkjdsbfjkdsbfkb');
           if (
             !(route.name === 'Home' && route.state?.index == 1) &&
             !notShowSuccessToast.includes(route.name)
@@ -370,25 +380,28 @@ const PostOnboardingFlow = () => {
   ]);
 
   useEffect(() => {
+    NetInfo.addEventListener((event) => {
+      const isInternetReachable = event.isInternetReachable;
+      if (isInternetReachable === null || isInternetReachable) {
+        Toast.hide();
+      } else {
+        Toast.show({
+          type: 'customToast',
+          autoHide: false,
+          props: {
+            imageSource: require('@images/common/no-internet.webp'),
+          },
+          text1: 'Please check your internet connection and try again',
+        });
+      }
+    });
+  }, []);
+
+  useEffect(() => {
     checkForSchmoozedYouMatches();
   }, [checkForSchmoozedYouMatches]);
 
-  const updateFCMToken = useCallback(async () => {
-    const status = await NotificationManager.requestPermission();
-    if (!authToken) {
-      throw new Error('User not authenticated!');
-    }
-
-    await NotificationManager.updatePreferencesOnServer({
-      isNotificationEnabled: status === 'GRANTED' ? true : false,
-      authToken,
-    });
-  }, [authToken]);
   useAuth();
-
-  useEffect(() => {
-    updateFCMToken();
-  }, [updateFCMToken]);
 
   const handlePendingPurchases = useCallback(async () => {
     if (Platform.OS === 'ios') {
@@ -489,7 +502,22 @@ const PostOnboardingFlow = () => {
       primitiveStorage.delete(MetaInfoStorageKeys.YayBackgroundTimestamp);
     }
   }, [client, config?.appKilledAfterYay]);
+  const { data: forceUpdate } = useForceUpdateQuery();
 
+  const forceUpdateRef = useRef<BottomSheetRef>(null);
+
+  useEffect(() => {
+    if (forceUpdate && forceUpdate.show) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ForceUpdate,
+        eventName: 'Appeared',
+      });
+      client.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
+        return { playVideo: false, isMuted: true };
+      });
+      forceUpdateRef.current?.present();
+    }
+  }, [forceUpdate, client]);
   useEffect(() => {
     NotificationHandler({
       onMessage: (message) => {
@@ -1049,6 +1077,18 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
+      <BottomSheet
+        ref={forceUpdateRef}
+        enableDismissOnClose={false}
+        enableHandlePanningGesture={false}
+        enablePanDownToClose={false}
+        pressBehaviour="none"
+      >
+        <ForceUpdateIntervention
+          header={forceUpdate?.header ?? ''}
+          moreText={forceUpdate?.moreText ?? ''}
+        />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

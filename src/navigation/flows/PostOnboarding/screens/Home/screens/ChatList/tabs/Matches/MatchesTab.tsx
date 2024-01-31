@@ -2,7 +2,7 @@ import { Show, StyledText, BaseButton } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useChatListQuery } from '@hooks';
 import { useCallback, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Modal, RefreshControl, ScrollView, View } from 'react-native';
 
 import {
   ConversationsSection,
@@ -17,9 +17,24 @@ import { colors, dimensions } from '@foundation';
 import { useNavigation } from '@react-navigation/native';
 import { ChatListScreenNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [type, setType] = useState<
+    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
+  >('');
+  const [invoiceTitle, setInvoiceTitle] = useState('');
   const navigation = useNavigation<ChatListScreenNavigationProp>();
+
+  const onPaymentSuccess = (
+    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    label: string
+  ) => {
+    setType(type);
+    setInvoiceTitle(label);
+    setIsInvoiceModalVisible(true);
+  };
   const navigateToMemesTab = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
@@ -49,7 +64,25 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       eventType: EventEnum.ChatsScreen,
       eventName: 'Profile Edit',
     });
-    navigation.navigate('UserProfile', { screen: 'UserProfileDetails' });
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { incognitoStatus: false },
+    });
+  };
+
+  const navigateToCompliments = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ChatsScreen,
+      eventName: 'Compliments',
+    });
+    navigation.navigate('Monetization', {
+      screen: 'Pricing',
+      params: {
+        groupType: 'COMPLIMENT',
+        isSwipeable: false,
+        onSuccess: onPaymentSuccess,
+      },
+    });
   };
 
   const [refreshing, setRefreshing] = useState(false);
@@ -94,6 +127,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     >
       <Show when={isOnlyOutreach}>
         <MatchGuideTip
+          navigateToCompliments={navigateToCompliments}
           navigateToMatchGuide={navigateToMatchGuide}
           navigateToProfileEdit={navigateToProfileEdit}
           navigateToSchmoozedYou={navigateToSchmoozedYou}
@@ -145,6 +179,14 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
           <ConversationsSection maxVisibleCount={maxVisibleConversations} />
         </>
       </Show>
+
+      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+        <PaymentInvoiceModal
+          title={invoiceTitle}
+          type={type}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
+      </Modal>
     </ScrollView>
   );
 };
