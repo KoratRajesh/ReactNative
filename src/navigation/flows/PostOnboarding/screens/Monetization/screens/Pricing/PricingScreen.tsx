@@ -123,7 +123,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     let insertData = {} as typeof list[0];
 
     if (freePremiumData['COMPLIMENT']) {
-      console.log('insertingggg');
       insertIndex = 2;
       insertData = {
         title: 'Free Compliments',
@@ -390,7 +389,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const buttonLabel = selectedPlans[index]?.isDisabled
     ? 'Your plan is currently active'
     : selectedPlans[index]?.label ?? '';
-  console.log('index is', index);
   return (
     <ScreenFrame
       colors={[colors.white, colors.white]}
