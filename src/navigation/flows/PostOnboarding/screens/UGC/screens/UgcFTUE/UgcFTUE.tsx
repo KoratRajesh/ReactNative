@@ -25,7 +25,7 @@ const assetMapping = [
         are visible to your matches
       </StyledText>
     ),
-    lottie: require('@lottie/meme-fue/meme-fue-three.json'),
+    lottie: require('@lottie/ugc/publish-to-my-profile.json'),
     title: (
       <StyledText style={styles.text} variant="h3">
         Show on my profile
@@ -38,7 +38,7 @@ const assetMapping = [
         and help others match based on your memes
       </StyledText>
     ),
-    lottie: require('@lottie/meme-fue/meme-fue-one.json'),
+    lottie: require('@lottie/ugc/publish-on-memeverse.json'),
     title: (
       <StyledText style={styles.text} variant="h3">
         Post anonymously to Schmooze memeverse
