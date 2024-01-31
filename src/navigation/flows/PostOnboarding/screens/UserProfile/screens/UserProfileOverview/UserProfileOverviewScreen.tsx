@@ -232,7 +232,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onPressInviteCrush = useCallback(() => {
     navigation.navigate('InviteYourCrush', {
-      screen: 'InviteInstructions',
+      screen: 'CrushList',
     });
   }, [navigation]);
 

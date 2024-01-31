@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import navigatorOptions from '../../../navigatorOptions';
-import { InviteInstructionsScreen } from './screens';
+import { CrushListScreen, InviteInstructionsScreen } from './screens';
 
 import type { InviteYourCrushStackParamList } from './types';
 
@@ -17,6 +17,10 @@ const ChatMessagesScreen = () => {
       <InviteYourCrushStack.Screen
         component={InviteInstructionsScreen}
         name="InviteInstructions"
+      />
+      <InviteYourCrushStack.Screen
+        component={CrushListScreen}
+        name="CrushList"
       />
     </InviteYourCrushStack.Navigator>
   );

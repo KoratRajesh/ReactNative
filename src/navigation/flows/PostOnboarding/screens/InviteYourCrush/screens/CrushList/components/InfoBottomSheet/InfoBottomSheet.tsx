@@ -4,11 +4,16 @@ import { ClockIcon, ContactIcon, StyledText } from '@components';
 
 const InfoBottomSheet = () => {
   return (
-    <View>
+    <View
+      style={{
+        padding: 8,
+      }}
+    >
       <StyledText>Your crush</StyledText>
       <View
         style={{
           flexDirection: 'row',
+          gap: 8,
         }}
       >
         <ContactIcon />
@@ -20,6 +25,7 @@ const InfoBottomSheet = () => {
       <View
         style={{
           flexDirection: 'row',
+          gap: 8,
         }}
       >
         <ClockIcon />

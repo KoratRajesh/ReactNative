@@ -1,7 +1,8 @@
 import { Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, Pressable } from 'react-native';
+import { StyleSheet, Pressable, Dimensions } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
 
@@ -22,27 +23,53 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
     NOT_COMPATIBLE: '🙅🏻‍♂️ Not compatible',
     COMPATIBILITY_SURGE: 'Compatibility',
     LEFT_THE_APP: 'Left the app',
-    NOT_ACTIVE: 'Not active ',
+    NOT_ACTIVE: 'Not active',
   };
 
   return (
     <Pressable
       style={{
-        borderRadius: 16,
-        padding: 12,
+        alignSelf: 'center',
+        borderRadius: dimensions[4],
+        aspectRatio: 1,
+        margin: dimensions[1],
+        width: (Dimensions.get('screen').width - 48) / 2,
+        overflow: 'hidden',
       }}
       onPress={onPress}
     >
       <Show when={state in gradientColorsMap}>
-        <LinearGradient colors={gradientColorsMap[state]}>
+        <LinearGradient
+          colors={gradientColorsMap[state]}
+          style={{
+            flex: 1,
+            alignContent: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
           <FastImage
             source={require('@images/common/doodle-white.webp')}
             style={{
               ...StyleSheet.absoluteFillObject,
             }}
           />
-          <StyledText>{name}</StyledText>
-          <StyledText>{infoMap[state]}</StyledText>
+          <StyledText
+            variant="h4"
+            style={{
+              color: colors.white,
+            }}
+          >
+            {name}
+          </StyledText>
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.silverStoneGray,
+            }}
+          >
+            {infoMap[state]}
+          </StyledText>
         </LinearGradient>
       </Show>
     </Pressable>

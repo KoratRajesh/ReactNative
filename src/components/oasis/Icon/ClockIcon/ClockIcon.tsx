@@ -2,14 +2,7 @@ import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 const ClockIcon = () => {
   return (
-    <Svg
-      fill="none"
-      height={20}
-      viewBox="0 0 21 20"
-      width={21}
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
+    <Svg fill="none" height={20} viewBox="0 0 21 20" width={21}>
       <Path
         d="M10.5 18.334a8.333 8.333 0 100-16.667 8.333 8.333 0 000 16.667z"
         fill="url(#paint0_linear_5836_12386)"
