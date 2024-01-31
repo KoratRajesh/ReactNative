@@ -1,16 +1,10 @@
 import { NewUgcMeme } from '@types';
 import { Dispatch, SetStateAction } from 'react';
-import { Animated, FlatList, RefreshControlProps } from 'react-native';
+import { Animated, FlatList } from 'react-native';
 export type Item = NewUgcMeme;
 export type RenderFooter = () => React.JSX.Element | null;
 
-export type CommonProps = {
-  renderFooter?: RenderFooter;
-  refreshControl?: React.ReactElement<RefreshControlProps> | undefined;
-  handleLoadMore?: () => void;
-};
-
-export type TabSceneProps = CommonProps & {
+export type TabSceneProps = {
   numCols: number;
   headerHeight: number;
   tabBarHeight: number;
@@ -27,11 +21,12 @@ export type TabSceneProps = CommonProps & {
   onMomentumScrollEnd: () => void;
   onMomentumScrollBegin: () => void;
   emptyFallback?: JSX.Element;
+  tabIndex: number;
 
   data: NewUgcMeme[];
 };
 
-export type Props = CommonProps & {
+export type Props = {
   header?: JSX.Element;
   onPressItem?: (item: Item, index: number) => void;
   selectedMemes?: Set<number>; // ids of meme selected in ugc actions screen

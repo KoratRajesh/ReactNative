@@ -7,10 +7,6 @@ const TAB_BG = '#C7E5F9';
 
 const indicatorWidth = windowWidth / 2 - 20 * 2;
 const styles = StyleSheet.create({
-  borderStyles: {
-    borderBottomColor: colors.steelBlue,
-    borderBottomWidth: 3,
-  },
   header: {
     position: 'absolute',
     top: 0,
@@ -23,6 +19,11 @@ const styles = StyleSheet.create({
   },
   label: { color: colors.blueTypo },
   labelWrapper: { alignItems: 'center', flexDirection: 'row', gap: 4 },
+  loader: {
+    alignSelf: 'center',
+    height: 80,
+    width: 80,
+  },
   newLabel: {
     backgroundColor: colors.cinnabarRed,
     borderRadius: 20,

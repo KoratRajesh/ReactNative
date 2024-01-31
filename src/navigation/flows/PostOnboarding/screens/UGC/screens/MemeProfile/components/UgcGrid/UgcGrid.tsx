@@ -1,16 +1,27 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Show, StyledText } from '@components';
-import { View, Dimensions, Animated, FlatList } from 'react-native';
+import {
+  View,
+  Dimensions,
+  Animated,
+  FlatList,
+  RefreshControl,
+} from 'react-native';
 import { TabView, TabBar } from 'react-native-tab-view';
 
 import NewMemeItem from '../NewMemeItem';
 import { Props, TabSceneProps } from './types';
 import styles from './styles';
-import { useFetchMemesQuery } from '@hooks';
+import {
+  useFetchMemesQuery,
+  useFetchUgcProfile,
+  useRefreshByUser,
+} from '@hooks';
 import { NewUgcMeme, ProfileUgcMeme, MemeverseUgcMeme } from '@types';
 import { colors } from '@foundation';
 import MemeListFallback from '../MemeListFallback';
 import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
 
 const windowHeight = Dimensions.get('window').height;
 const overAllMargin = 4;
@@ -31,22 +42,58 @@ const TabScene = ({
   onMomentumScrollBegin,
   headerHeight,
   tabBarHeight,
-  refreshControl,
-  renderFooter,
   emptyFallback,
-  handleLoadMore,
+  tabIndex,
 }: TabSceneProps) => {
+  const { refetch: refetchOfficerData } = useFetchUgcProfile({});
+  const { refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useFetchMemesQuery({ publishSection: tabIndex + 1 });
+
+  // Function to handle loading more data on reaching the end of the list
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+  const renderFooter = () => {
+    if (!hasNextPage) return null;
+    return (
+      <View style={{ padding: 16 }}>
+        {isFetchingNextPage ? (
+          <AnimatedLottieView
+            autoPlay
+            loop
+            source={require('@lottie/common/loader.json')}
+            style={styles.loader}
+          />
+        ) : null}
+      </View>
+    );
+  };
+
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    {
+      useNativeDriver: true,
+    }
+  );
+  const refetchData = async () => {
+    refetch();
+    refetchOfficerData();
+  };
+  const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
+
   return (
     <Show fallback={emptyFallback} when={data.length > 0}>
       <Animated.FlatList
         ref={onGetRef}
+        bounces
         scrollToOverflowEnabled
         ListFooterComponent={renderFooter}
         ListHeaderComponent={() => <View style={{ height: overAllMargin }} />}
         data={data}
         keyExtractor={(_, index) => index.toString()}
         numColumns={numCols}
-        refreshControl={refreshControl}
         renderItem={renderItem}
         scrollEventThrottle={16}
         showsHorizontalScrollIndicator={false}
@@ -57,17 +104,19 @@ const TabScene = ({
           paddingTop: headerHeight + tabBarHeight,
           paddingBottom: 32,
         }}
+        refreshControl={
+          <RefreshControl
+            progressViewOffset={headerHeight + tabBarHeight}
+            refreshing={isRefetchingByUser}
+            onRefresh={refetchByUser}
+          />
+        }
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.3}
         onMomentumScrollBegin={onMomentumScrollBegin}
         onMomentumScrollEnd={onMomentumScrollEnd}
+        onScroll={handleScroll}
         onScrollEndDrag={onScrollEndDrag}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          {
-            useNativeDriver: true,
-          }
-        )}
       />
     </Show>
   );
@@ -75,10 +124,7 @@ const TabScene = ({
 
 const CollapsibleTabView = ({
   header,
-  refreshControl,
-  renderFooter,
   onPressItem,
-  handleLoadMore,
   setTabIndex,
   tabIndex,
   selectedMemes,
@@ -88,9 +134,6 @@ const CollapsibleTabView = ({
   });
   const profileMemes = useMemo(() => {
     if (!memesData) return [];
-    memesData.pages.forEach((page) => {
-      console.log(page.items.length, { aa: page.totalCount });
-    });
     return memesData.pages.flatMap((page) => page.items as ProfileUgcMeme[]);
   }, [memesData]);
 
@@ -245,14 +288,12 @@ const CollapsibleTabView = ({
       <TabScene
         data={renderedData}
         emptyFallback={<MemeListFallback text={emptyText} />}
-        handleLoadMore={handleLoadMore}
         headerHeight={headerHeight ?? 0}
         numCols={2}
-        refreshControl={refreshControl}
-        renderFooter={renderFooter}
         renderItem={renderItem}
         scrollY={scrollY}
         tabBarHeight={tabBarHeight ?? 0}
+        tabIndex={tabIndex}
         onMomentumScrollBegin={onMomentumScrollBegin}
         onMomentumScrollEnd={onMomentumScrollEnd}
         onScrollEndDrag={onScrollEndDrag}

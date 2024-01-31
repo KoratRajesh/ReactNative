@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, RefreshControl, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,16 +13,10 @@ import {
   Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import {
-  useFetchUgcProfile,
-  useRefreshByUser,
-  useUploadMemesFromGallery,
-  useFetchMemesQuery,
-} from '@hooks';
+import { useFetchUgcProfile, useUploadMemesFromGallery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import { NewUgcMeme } from '@types';
-import AnimatedLottieView from 'lottie-react-native';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
 import { DuplicateMemeSheet, Header, UgcGrid } from './components';
@@ -42,14 +36,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const editHandleRef = useRef<BottomSheetRef>(null);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
-  const { data, refetch: refetchOfficerData } = useFetchUgcProfile({});
-  const { fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
-    useFetchMemesQuery({ publishSection: tabIndex + 1 });
-  const refetchData = async () => {
-    refetch();
-    refetchOfficerData();
-  };
-  const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
+  const { data } = useFetchUgcProfile({});
+  // const { hasNextPage, isFetchingNextPage } = useFetchMemesQuery(
+  //   { publishSection: tabIndex + 1 }
+  // );
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack() && route.params.canGoBack) {
@@ -62,13 +52,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       eventName: 'Back Button',
     });
   };
-
-  // Function to handle loading more data on reaching the end of the list
-  const handleLoadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   const onAddMemes = useCallback(async () => {
     const isUploadingFirstTime = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
@@ -129,22 +112,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     [navigateToMemePreview]
   );
 
-  const renderFooter = () => {
-    if (!hasNextPage) return null;
-    return (
-      <View style={{ padding: 16 }}>
-        {isFetchingNextPage ? (
-          <AnimatedLottieView
-            autoPlay
-            loop
-            source={require('@lottie/common/loader.json')}
-            style={styles.loader}
-          />
-        ) : null}
-      </View>
-    );
-  };
-
   const checkRef = useRef(true);
   const handleBackPress = () =>
     navigation.addListener('beforeRemove', (event) => {
@@ -163,22 +130,19 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   useEffect(handleBackPress, [navigation]);
 
-  if (!data) {
-    return <ScreenFrame />;
-  }
   const header = (
     <View style={styles.card}>
       <EngagementCard
-        badgeUrl={data.ugcUser.badgeUrl}
+        badgeUrl={data?.ugcUser.badgeUrl ?? ''}
         parent="user profile"
-        rightSwipes={data.ugcUser.engagementMetrics.rightSwipes}
-        totalMemes={data.ugcUser.liveMemes}
-        type={data.ugcUser.type}
+        rightSwipes={data?.ugcUser.engagementMetrics.rightSwipes ?? ''}
+        totalMemes={data?.ugcUser.liveMemes ?? 0}
+        type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
       />
       <CreatorInfo
-        handleName={data.ugcUser.handleName}
-        type={data.ugcUser.type}
-        usersReached={data.ugcUser.engagementMetrics.usersReached}
+        handleName={data?.ugcUser.handleName ?? ''}
+        type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}
+        usersReached={data?.ugcUser.engagementMetrics.usersReached ?? ''}
         onPressHandle={() => {
           AnalyticsManager.logEvent({
             eventType: EventEnum.UGCMyMemeScreen,
@@ -204,17 +168,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               <Header navigateToPrevScreen={navigateToPrevScreen} />
             </View>
             <UgcGrid
-              handleLoadMore={handleLoadMore}
               header={header}
-              renderFooter={renderFooter}
               setTabIndex={setTabIndex}
               tabIndex={tabIndex}
-              refreshControl={
-                <RefreshControl
-                  refreshing={isRefetchingByUser}
-                  onRefresh={refetchByUser}
-                />
-              }
               onPressItem={onPressMeme}
             />
 
@@ -236,7 +192,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       </BottomSheet>
       <BottomSheet ref={editHandleRef}>
         <CreateHandleBottomSheet
-          handle={data.ugcUser.handleName}
+          handle={data?.ugcUser.handleName}
           onSuccess={() => editHandleRef.current?.dismiss()}
         />
       </BottomSheet>
