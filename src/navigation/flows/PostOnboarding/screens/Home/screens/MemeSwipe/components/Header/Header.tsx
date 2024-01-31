@@ -71,8 +71,6 @@ const Header = () => {
   };
 
   const onPressPlusIcon = () => {
-    // navigation.navigate('UGC', { screen: 'TnC' });
-    // return;
     if (!ugcUser) {
       return;
     }
