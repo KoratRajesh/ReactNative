@@ -12,7 +12,7 @@ const FAQ_URL: string =
   Constants.expoConfig?.extra?.faqUrl ??
   'https://schmooze.notion.site/Got-questions-8964f72fd55943fb9f292beca88fb4c3?pvs=4';
 
-const FaqItem = ({ faq, i, totalItems }: Props) => {
+const FaqItem = ({ faq, i, totalItems, screen }: Props) => {
   const openFAQ = async () => {
     const canOpenLink = await Linking.canOpenURL(FAQ_URL);
     if (canOpenLink) {
@@ -26,7 +26,7 @@ const FaqItem = ({ faq, i, totalItems }: Props) => {
 
   return (
     <View key={faq.title} style={{ gap: 20 }}>
-      <Accordian body={faq.body} title={faq.title} />
+      <Accordian body={faq.body} screen={screen} title={faq.title} />
       <Show
         when={i !== totalItems - 1}
         fallback={

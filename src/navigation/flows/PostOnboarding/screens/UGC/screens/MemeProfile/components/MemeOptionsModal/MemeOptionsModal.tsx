@@ -122,22 +122,20 @@ const MemeOptionsModal = ({
               item={modalProperties.meme as NewUgcMeme}
             />
           </Pressable>
-          <Show when={modalProperties.showOptions}>
-            <View
-              ref={optionsViewRef}
-              onLayout={() => setHasOptionsLoaded(true)}
+
+          <View ref={optionsViewRef} onLayout={() => setHasOptionsLoaded(true)}>
+            <Show
+              fallback={<PressAndHoldNudge />}
+              when={firstTimeUgcModerationShown}
             >
               <MemeOptions
                 item={modalProperties.meme as NewUgcMeme}
                 onClose={closeAllModals}
                 onPressPrivacySettings={onPressPrivacySettings}
               />
-            </View>
-          </Show>
+            </Show>
+          </View>
         </Animated.View>
-        <Show when={!firstTimeUgcModerationShown}>
-          <PressAndHoldNudge />
-        </Show>
       </View>
       <Modal transparent visible={isModalVisible}>
         <MemeFtuModal closeAllModals={closeAllModals} />

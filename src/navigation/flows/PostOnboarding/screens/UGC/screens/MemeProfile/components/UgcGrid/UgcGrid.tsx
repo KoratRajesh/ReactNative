@@ -23,6 +23,7 @@ import {
 import { NewUgcMeme, ProfileUgcMeme, MemeverseUgcMeme } from '@types';
 import { colors } from '@foundation';
 import MemeListFallback from '../MemeListFallback';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const windowHeight = Dimensions.get('window').height;
 const overAllMargin = 4;
@@ -363,7 +364,16 @@ const CollapsibleTabView = ({
           height: 0,
           width: Dimensions.get('window').width,
         }}
-        onIndexChange={(index) => setTabIndex(index)}
+        onIndexChange={(index) => {
+          setTabIndex(index);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.UGCMyMemeScreen,
+            eventName: 'Edit handle',
+            properties: {
+              section: routes[index]['key'],
+            },
+          });
+        }}
       />
     );
   };

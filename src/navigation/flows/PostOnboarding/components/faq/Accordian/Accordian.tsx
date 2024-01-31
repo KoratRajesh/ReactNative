@@ -11,13 +11,14 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 const systemFont =
   Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
 
-const Accordian = ({ title, body }: Props) => {
+const Accordian = ({ title, body, screen }: Props) => {
   const [expanded, setExpanded] = useState(false);
   const [degrees, setDegrees] = useState(90);
 
   const logEvents = (eventName: string, properties: Record<string, string>) => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.FaqScreen,
+      eventType:
+        screen === 'ugc' ? EventEnum.UGCFaqScreen : EventEnum.FaqScreen,
       eventName,
       properties,
     });

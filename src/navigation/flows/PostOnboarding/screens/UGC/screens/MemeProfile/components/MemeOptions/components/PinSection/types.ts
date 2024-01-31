@@ -4,4 +4,5 @@ export type Props = {
   ugcMemeId: number;
   isPinned: boolean;
   children: React.ReactNode;
+  onPress?: () => void;
 };

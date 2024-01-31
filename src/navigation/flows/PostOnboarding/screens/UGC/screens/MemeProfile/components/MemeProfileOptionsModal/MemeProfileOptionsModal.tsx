@@ -8,6 +8,7 @@ import { Props } from './types';
 import styles from './styles';
 import { MemeProfileNavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeProfileOptionsModal = ({
   onClose,
@@ -69,6 +70,15 @@ const MemeProfileOptionsModal = ({
     }
     return commonOptions;
   }, [commonOptions, isFeaturedCreator, presentEditHandleSheet]);
+  const onPressOption = (title: string, onPress: () => void) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMoreOptions,
+      eventName: 'More options',
+      properties: { option: title },
+    });
+
+    onPress();
+  };
 
   const renderedOptions = useMemo(() => {
     return optionsToRender.map((option, i) => {
@@ -76,7 +86,10 @@ const MemeProfileOptionsModal = ({
 
       return (
         <Fragment key={option.title}>
-          <Pressable style={styles.item} onPress={option.onPress}>
+          <Pressable
+            style={styles.item}
+            onPress={() => onPressOption(option.title, option.onPress)}
+          >
             <StyledText style={{ textAlign: 'center' }}>
               {option.title}
             </StyledText>

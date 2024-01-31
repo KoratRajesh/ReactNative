@@ -14,6 +14,7 @@ import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 import { useTogglePublishSectionMutation } from '@hooks';
 import { useToggleUgcSections } from '../../../../utils';
 import Toast from 'react-native-toast-message';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const initialModalData: ModalProperties = {
   coordinates: {
@@ -110,6 +111,11 @@ const NewMemeItem = ({
           });
         }
       }, 0);
+      AnalyticsManager.logEvent({
+        eventName: 'Long press for more',
+        eventType: EventEnum.UGCMyMemeScreen,
+        properties: { ugcMemeId: meme.ugcMemeId },
+      });
     },
     [index]
   );
@@ -170,6 +176,7 @@ const NewMemeItem = ({
 
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet
+          id={modalProperties.meme?.ugcMemeId ?? 0}
           privacySettings={privacySettings}
           scope="meme"
           onChange={onChange}

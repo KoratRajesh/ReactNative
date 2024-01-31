@@ -20,6 +20,7 @@ const FaqWrapper = ({
   faqList,
   navigateToPrevScreen,
   sendCSMEssage,
+  screen,
 }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
@@ -42,6 +43,7 @@ const FaqWrapper = ({
                 key={faq.title}
                 faq={faq}
                 i={i}
+                screen={screen}
                 totalItems={faqList?.length}
               />
             ))}

@@ -50,6 +50,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMyMemeScreen,
       eventName: 'Back Button',
+      properties: {
+        section: tabIndex === 0 ? 'Profile' : 'Memeverse',
+      },
     });
   };
 
@@ -105,7 +108,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         AnalyticsManager.logEvent({
           eventType: EventEnum.UGCMyMemeScreen,
           eventName: 'Expand a meme',
-          properties: { ugcMemeId: item.ugcMemeId },
+          properties: {
+            ugcMemeId: item.ugcMemeId,
+            section: item.parentSection,
+          },
         });
       }
     },
@@ -165,7 +171,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
                 wrapperStyles,
               ]}
             >
-              <Header navigateToPrevScreen={navigateToPrevScreen} />
+              <Header
+                navigateToPrevScreen={navigateToPrevScreen}
+                tabIndex={tabIndex}
+              />
             </View>
             <UgcGrid
               header={header}

@@ -5,4 +5,5 @@ export type Props = {
   };
   i: number;
   totalItems: number;
+  screen: 'settings' | 'ugc';
 };

@@ -55,6 +55,7 @@ const FAQScreen = ({ navigation }: Props) => {
     <FaqWrapper
       faqList={faqList ?? []}
       navigateToPrevScreen={navigateToPrevScreen}
+      screen="settings"
       sendCSMEssage={sendCSMEssage}
     />
   );

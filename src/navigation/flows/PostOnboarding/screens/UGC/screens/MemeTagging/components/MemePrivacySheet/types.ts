@@ -5,4 +5,5 @@ export type Props = {
   onChange: (id: number) => void;
   scope: 'global' | 'meme';
   toggleEnabled?: boolean;
+  id?: number;
 };

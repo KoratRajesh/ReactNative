@@ -5,4 +5,5 @@ export type Props = {
   }[];
   navigateToPrevScreen: () => void;
   sendCSMEssage: () => void;
+  screen: 'settings' | 'ugc';
 };

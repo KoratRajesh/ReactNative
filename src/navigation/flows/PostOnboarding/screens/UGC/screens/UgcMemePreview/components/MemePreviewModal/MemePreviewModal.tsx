@@ -8,6 +8,7 @@ import styles from './styles';
 import { Props } from './types';
 
 import { PinSection } from '../../../MemeProfile/components/MemeOptions/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemePreviewModal = ({
   item,
@@ -34,6 +35,38 @@ const MemePreviewModal = ({
       onDeletePress(lookupTable[key] || '');
     }, 10);
   };
+  const onPin = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'More options-Delete',
+      eventType: EventEnum.UGCMemeExpanded,
+      properties: {
+        id: item.ugcMemeId,
+        section: item.parentSection,
+      },
+    });
+  };
+  const onDelete = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'More options-Delete',
+      eventType: EventEnum.UGCMemeExpanded,
+      properties: {
+        id: item.ugcMemeId,
+        section: item.parentSection,
+      },
+    });
+    onPressDelete();
+  };
+  const onPrivacy = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'More options-Delete',
+      eventType: EventEnum.UGCMemeExpanded,
+      properties: {
+        id: item.ugcMemeId,
+        section: item.parentSection,
+      },
+    });
+    onPressPrivacySettings();
+  };
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
@@ -44,6 +77,7 @@ const MemePreviewModal = ({
               isPinned={isPinned}
               setIsLoading={setIsLoading}
               ugcMemeId={item.ugcMemeId}
+              onPress={onPin}
               onClose={() => {
                 onClose();
                 navigateToPreviousScreen();
@@ -58,11 +92,11 @@ const MemePreviewModal = ({
             <Divider />
           </>
         </Show>
-        <Pressable style={styles.itemWrapper} onPress={onPressPrivacySettings}>
+        <Pressable style={styles.itemWrapper} onPress={onPrivacy}>
           <StyledText style={{ color: colors.black }}>Privacy</StyledText>
         </Pressable>
         <Divider />
-        <Pressable style={styles.itemWrapper} onPress={onPressDelete}>
+        <Pressable style={styles.itemWrapper} onPress={onDelete}>
           <StyledText style={{ color: colors.red }}>Delete</StyledText>
         </Pressable>
       </View>

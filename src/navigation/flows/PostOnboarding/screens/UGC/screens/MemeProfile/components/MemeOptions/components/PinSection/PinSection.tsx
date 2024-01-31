@@ -17,6 +17,7 @@ const PinSection = ({
   ugcMemeId,
   isPinned,
   children,
+  onPress,
 }: Props) => {
   const { data: memes } = useFetchMemesQuery({ publishSection: 1 });
   const { pinMeme, unPinMeme } = usePinMeme();
@@ -94,10 +95,15 @@ const PinSection = ({
         return;
       }
     }
+
+    if (onPress) {
+      onPress();
+    }
   }, [
     firePinMutation,
     fireUnpinMutation,
     isPinned,
+    onPress,
     pinnedCount,
     throwPinLimitAlert,
   ]);

@@ -19,6 +19,7 @@ import { Props } from './types';
 import { useDeleteMemeMutation } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { PinSection } from './components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const isPinned = item.isPinned;
@@ -37,7 +38,36 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   // }, [item.ugcMemeId, navigation, onClose]);
 
   const openDeleteModal = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Long press-Delete',
+      eventType: EventEnum.UGCMyMemeScreen,
+      properties: {
+        id: item.ugcMemeId,
+        section: item.parentSection,
+      },
+    });
     setIsDeleteModalVisible(true);
+  };
+  const onPinPress = () => {
+    AnalyticsManager.logEvent({
+      eventName: `Long press-${isPinned ? 'Unpin' : 'Pin'}`,
+      eventType: EventEnum.UGCMyMemeScreen,
+      properties: {
+        id: item.ugcMemeId,
+        section: item.parentSection,
+      },
+    });
+  };
+  const onPressPrivacy = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Long press-Privacy',
+      eventType: EventEnum.UGCMyMemeScreen,
+      properties: {
+        id: item.ugcMemeId,
+        section: item.parentSection,
+      },
+    });
+    onPressPrivacySettings();
   };
 
   const { mutate } = useDeleteMemeMutation({
@@ -87,6 +117,7 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
             setIsLoading={setIsLoading}
             ugcMemeId={item.ugcMemeId}
             onClose={onClose}
+            onPress={onPinPress}
           >
             <View style={styles.pinWrapper}>
               <StyledText variant="b2-m">{pinLabel}</StyledText>
@@ -96,7 +127,7 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
           <Divider />
         </>
       </Show>
-      <Pressable style={styles.optionWrapper} onPress={onPressPrivacySettings}>
+      <Pressable style={styles.optionWrapper} onPress={onPressPrivacy}>
         <StyledText variant="b2-m">Privacy settings</StyledText>
         <SettingsIcon color={colors.black} size={dimensions[4]} />
       </Pressable>

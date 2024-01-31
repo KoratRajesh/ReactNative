@@ -1,4 +1,4 @@
-import { Fragment, forwardRef, useMemo } from 'react';
+import { Fragment, forwardRef, useCallback, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -10,15 +10,30 @@ import Tile from '../Tile';
 import styles from './styles';
 import { useFetchInitData } from '@hooks';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemePrivacySheet = forwardRef<View, Props>(
-  ({ privacySettings, onChange, scope, toggleEnabled }, ref) => {
+  ({ privacySettings, onChange, scope, toggleEnabled, id }, ref) => {
     const { data: ugcPublishSectionSettings } = useFetchInitData({
       select: (data) => data.allUgcRelatedConfigs.ugcPublishSectionSettings,
     });
     const { data: userAppConfig } = useFetchInitData({
       select: (data) => data.userAppConfig,
     });
+    const onPressTag = useCallback(
+      (tagId: number) => {
+        onChange(tagId);
+        AnalyticsManager.logEvent({
+          eventName: tagId === 1 ? 'Show on Profile' : 'Post to memeverse',
+          eventType: EventEnum.UGCPrivacySheet,
+          properties: {
+            scope,
+            memeId: id,
+          },
+        });
+      },
+      [id, onChange, scope]
+    );
 
     const optionsToRender = useMemo(() => {
       if (!ugcPublishSectionSettings) return [];
@@ -41,7 +56,7 @@ const MemePrivacySheet = forwardRef<View, Props>(
                 style={styles.bottomSheetTileIcon}
               />
             }
-            onChange={async () => onChange(tag.id)}
+            onChange={async () => onPressTag(tag.id)}
           />
           <Show when={index !== optionsToRender.length - 1}>
             <Divider color={colors.dividerBlue} />
@@ -49,6 +64,16 @@ const MemePrivacySheet = forwardRef<View, Props>(
         </Fragment>
       );
     });
+
+    useEffect(() => {
+      AnalyticsManager.logEvent({
+        eventName: 'Appeared',
+        eventType: EventEnum.UGCPrivacySheet,
+        properties: {
+          scope,
+        },
+      });
+    }, [scope]);
 
     return (
       <View ref={ref} style={styles.bottomSheetWrapper}>

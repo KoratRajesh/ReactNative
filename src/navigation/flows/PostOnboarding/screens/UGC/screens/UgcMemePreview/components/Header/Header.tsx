@@ -18,6 +18,7 @@ import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 import { useToggleUgcSections } from '../../../../utils';
 import { useTogglePublishSectionMutation } from '@hooks';
 import Toast from 'react-native-toast-message';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const Header = ({
   text,
@@ -49,6 +50,13 @@ const Header = ({
   );
   const onPressMenu = () => {
     if (showMenu) {
+      AnalyticsManager.logEvent({
+        eventName: 'More options top button',
+        eventType: EventEnum.UGCMemeExpanded,
+        properties: {
+          section: meme.parentSection,
+        },
+      });
       setIsModalVisible(true);
     }
   };
@@ -128,6 +136,7 @@ const Header = ({
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet
           ref={memeSheetRef}
+          id={meme.ugcMemeId}
           privacySettings={privacySettings}
           scope="meme"
           onChange={onChange}

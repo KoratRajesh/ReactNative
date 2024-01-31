@@ -17,8 +17,9 @@ import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screen
 import { useFetchUgcProfile, useUgcProfileMutation } from '@hooks';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 import Toast from 'react-native-toast-message';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const Header = ({ navigateToPrevScreen }: Props) => {
+const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
   const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
   });
@@ -39,6 +40,13 @@ const Header = ({ navigateToPrevScreen }: Props) => {
     setHasChangedUsername(false);
     closeModal();
     editHandleRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Edit handle',
+      properties: {
+        section: tabIndex === 0 ? 'Profile' : 'Memeverse',
+      },
+    });
   };
 
   const presentPrivacySheet = () => {
@@ -48,6 +56,17 @@ const Header = ({ navigateToPrevScreen }: Props) => {
 
   const closeModal = () => setIsModalVisible(false);
   const openModal = () => setIsModalVisible(true);
+
+  const onPressMoreOptions = () => {
+    openModal();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMyMemeScreen,
+      eventName: 'Edit handle',
+      properties: {
+        section: tabIndex === 0 ? 'Profile' : 'Memeverse',
+      },
+    });
+  };
 
   const onSuccess = () => {
     setHasChangedUsername(true);
@@ -118,7 +137,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         icon={
           <MenuHorizontalIcon color={colors.steelBlue} size={dimensions[5]} />
         }
-        onPress={openModal}
+        onPress={onPressMoreOptions}
       />
       <Modal transparent animationType="fade" visible={isModalVisible}>
         <MemeProfileOptionsModal

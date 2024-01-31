@@ -26,9 +26,9 @@ const Footer = ({ meme, onDeletePress }: Props) => {
 
   const onSharePress = () => {
     AnalyticsManager.logEvent({
-      eventType: EventEnum.SingleMemeScreen,
+      eventType: EventEnum.UGCMemeExpanded,
       eventName: 'Share Button',
-      properties: { memeId: meme.ugcMemeId, screen: 'ugc' },
+      properties: { memeId: meme.ugcMemeId, section: meme.parentSection },
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     showSheet({
@@ -37,6 +37,16 @@ const Footer = ({ meme, onDeletePress }: Props) => {
       type: meme.mediaType,
       screen: 'ugc',
       flow: 'ugc',
+    });
+  };
+  const onDelete = () => {
+    onDeletePress(determineTextKey());
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGCMemeExpanded,
+      eventName: 'Delete meme',
+      properties: {
+        section: meme.parentSection,
+      },
     });
   };
 
@@ -54,10 +64,7 @@ const Footer = ({ meme, onDeletePress }: Props) => {
           <View style={styles.footerDivider} />
         </Show>
         <Show when={meme.isDeletable}>
-          <Pressable
-            style={styles.footerButton}
-            onPress={() => onDeletePress(determineTextKey())}
-          >
+          <Pressable style={styles.footerButton} onPress={onDelete}>
             <DeleteIcon
               color={colors.white}
               fillColor={colors.transparent}
