@@ -13,6 +13,7 @@ import { colors } from '@foundation';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 import { useTogglePublishSectionMutation } from '@hooks';
 import { useToggleUgcSections } from '../../../../utils';
+import Toast from 'react-native-toast-message';
 
 const initialModalData: ModalProperties = {
   coordinates: {
@@ -58,6 +59,17 @@ const NewMemeItem = ({
   const onChange = useCallback(
     (id: number) => {
       if (privacySettings.has(id)) {
+        if (privacySettings.size === 1) {
+          Toast.show({
+            bottomOffset: 64,
+            position: 'bottom',
+            type: 'infoToast',
+            props: {
+              text1: `Select at least one to continue`,
+              bgColor: colors.black,
+            },
+          });
+        }
         privacySettings.delete(id);
       } else {
         privacySettings.add(id);

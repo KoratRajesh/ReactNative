@@ -25,6 +25,8 @@ import { queryClient } from '@providers';
 import { useNavigation } from '@react-navigation/native';
 import { MemeTaggingNavigationProp } from '../../types';
 import MemePrivacySheet from '../MemePrivacySheet';
+import Toast from 'react-native-toast-message';
+import { colors } from '@foundation';
 
 const MemeSourceSection = () => {
   const privacySheetRef = useRef<BottomSheetRef>(null);
@@ -52,6 +54,17 @@ const MemeSourceSection = () => {
       const mapCopy = new Set(currentMeme['publishSections']);
 
       if (mapCopy.has(tag)) {
+        if (mapCopy.size === 1) {
+          Toast.show({
+            bottomOffset: 64,
+            position: 'bottom',
+            type: 'infoToast',
+            props: {
+              text1: `Select at least one to continue`,
+              bgColor: colors.black,
+            },
+          });
+        }
         mapCopy.delete(tag);
       } else {
         mapCopy.add(tag);

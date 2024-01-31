@@ -17,6 +17,7 @@ import styles from './styles';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 import { useToggleUgcSections } from '../../../../utils';
 import { useTogglePublishSectionMutation } from '@hooks';
+import Toast from 'react-native-toast-message';
 
 const Header = ({
   text,
@@ -54,6 +55,17 @@ const Header = ({
   const onChange = useCallback(
     (id: number) => {
       if (privacySettings.has(id)) {
+        if (privacySettings.size === 1) {
+          Toast.show({
+            bottomOffset: 64,
+            position: 'bottom',
+            type: 'infoToast',
+            props: {
+              text1: `Select at least one to continue`,
+              bgColor: colors.black,
+            },
+          });
+        }
         privacySettings.delete(id);
       } else {
         privacySettings.add(id);

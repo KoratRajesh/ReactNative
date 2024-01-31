@@ -75,7 +75,7 @@ const MemePrivacySheet = forwardRef<View, Props>(
         <Show when={scope === 'global'}>
           <View style={styles.bottomSheetTipWrapper}>
             <InfoIcon color={colors.shadyGreen} size={dimensions[4]} />
-            <StyledText style={{ color: colors.shadyGreen }} variant="b2-m">
+            <StyledText style={styles.tooltipText} variant="b2-m">
               {userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared
                 ? `You can change these settings later`
                 : `Changes to privacy settings will only affect future uploads`}

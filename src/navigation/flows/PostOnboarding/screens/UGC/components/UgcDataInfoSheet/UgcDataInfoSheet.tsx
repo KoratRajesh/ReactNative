@@ -5,7 +5,7 @@ import styles from './styles';
 const infoData = [
   {
     title: 'Memes',
-    body: 'Count of all memes you uploaded till now to Schmooze memeverse. If you delete any memes, they will not be counted.',
+    body: 'Count of all memes you uploaded till now to Schmooze profile and memeverse. If you delete any memes, they will not be counted.',
   },
   {
     title: 'Right swipes',
@@ -13,7 +13,7 @@ const infoData = [
   },
   {
     title: 'Users reached',
-    body: 'Number of unique users who have swiped your memes till now.',
+    body: 'No. of unique users who have swiped your memes till now.',
   },
 ];
 const UgcDataInfoSheet = () => {
