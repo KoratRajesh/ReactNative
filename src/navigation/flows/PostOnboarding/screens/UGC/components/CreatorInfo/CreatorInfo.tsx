@@ -25,9 +25,9 @@ Props) => {
   const infoSheetRef = useRef<BottomSheetRef>(null);
 
   return (
-    <Show when={type === 'UGC_FEATURED_CREATOR'}>
-      <>
-        <View style={styles.metrics}>
+    <>
+      <View style={styles.metrics}>
+        <Show when={type === 'UGC_FEATURED_CREATOR'}>
           <Animated.View style={styles.innerWrapper}>
             <ProfileIcon color={colors.steelBlue} size={12} />
             <StyledText variant="b2-m">@{handleName}</StyledText>
@@ -36,22 +36,24 @@ Props) => {
               style={styles.dodge}
             />
           </Animated.View>
-          <Animated.View style={styles.infoWrapper}>
+        </Show>
+        <Animated.View style={styles.infoWrapper}>
+          <View style={{ top: 3 }}>
             <UptrendIcon color={colors.steelBlue} />
-            <StyledText variant="b2-m">{usersReached} users reached</StyledText>
-            <Pressable
-              style={styles.infoIcon}
-              onPress={() => infoSheetRef.current?.present()}
-            >
-              <InfoIcon color={colors.steelBlue} />
-            </Pressable>
-          </Animated.View>
-        </View>
-        <BottomSheet ref={infoSheetRef}>
-          <UgcDataInfoSheet />
-        </BottomSheet>
-      </>
-    </Show>
+          </View>
+          <StyledText variant="b2-m">{usersReached} users reached</StyledText>
+          <Pressable
+            style={styles.infoIcon}
+            onPress={() => infoSheetRef.current?.present()}
+          >
+            <InfoIcon color={colors.steelBlue} />
+          </Pressable>
+        </Animated.View>
+      </View>
+      <BottomSheet ref={infoSheetRef}>
+        <UgcDataInfoSheet />
+      </BottomSheet>
+    </>
   );
 };
 

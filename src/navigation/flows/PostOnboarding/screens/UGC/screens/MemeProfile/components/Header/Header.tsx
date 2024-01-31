@@ -3,7 +3,7 @@ import { Modal, View } from 'react-native';
 import {
   BottomSheet,
   BottomSheetRef,
-  CrossIcon,
+  BackWithShaftIcon,
   MenuHorizontalIcon,
   OutlinedText,
   TopNavIconButton,
@@ -107,7 +107,9 @@ const Header = ({ navigateToPrevScreen }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
-          icon={<CrossIcon color={colors.steelBlue} size={dimensions[5]} />}
+          icon={
+            <BackWithShaftIcon color={colors.steelBlue} size={dimensions[5]} />
+          }
           onPress={navigateToPrevScreen}
         />
         <OutlinedText variant="h2-pro">Your Memes</OutlinedText>

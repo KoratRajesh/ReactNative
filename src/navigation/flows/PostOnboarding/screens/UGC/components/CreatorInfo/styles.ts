@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   infoWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: 6,
   },
   innerWrapper: {
     alignItems: 'center',

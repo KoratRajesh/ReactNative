@@ -82,7 +82,7 @@ const Header = () => {
       }
     } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
       if (!configData?.userAppConfig.ugcTncAccepted) {
-        navigation.navigate('UGC', { screen: 'TnC' });
+        ugcSheetRef.current?.present();
       } else {
         navigateToMemeProfile();
       }
