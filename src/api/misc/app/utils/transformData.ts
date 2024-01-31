@@ -122,6 +122,8 @@ const transformInitData = (rawData: Init_Raw) => {
       },
       clickedInstagramFollow:
         rawData.user_app_config.clickedInstagramFollow ?? false,
+      hasClosedChatroomSafety:
+        rawData.user_app_config.hasClosedChatroomSafety ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

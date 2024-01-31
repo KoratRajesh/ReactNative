@@ -5,7 +5,10 @@ import { signIn } from '@api';
 import { getDeviceKey } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 
-const signInToServer = async (userDetails: FirebaseAuthTypes.User) => {
+const signInToServer = async (
+  userDetails: FirebaseAuthTypes.User,
+  appleIdToken?: string
+) => {
   if (!userDetails) {
     throw new Error('The argument `userDetails` is null or undefined');
   }
@@ -27,6 +30,7 @@ const signInToServer = async (userDetails: FirebaseAuthTypes.User) => {
       platform: Platform.OS,
       firebaseId: userDetails.uid,
       phoneNumber: userDetails.phoneNumber,
+      appleIdToken: appleIdToken,
     });
 
   return { authToken, isOnboardingComplete, userId, isWhitelistedUser };

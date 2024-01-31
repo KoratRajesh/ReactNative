@@ -26,7 +26,10 @@ const signInFirebaseWithApple = async () => {
     appleCredential
   );
 
-  return userCredential.user;
+  return {
+    firebaseUser: userCredential.user,
+    appleIdToken: appleCredential.token,
+  };
 };
 
 export default signInFirebaseWithApple;

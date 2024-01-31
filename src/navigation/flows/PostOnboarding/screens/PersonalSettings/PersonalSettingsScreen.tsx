@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Linking,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
@@ -154,64 +160,66 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
             />
             <OutlinedText variant="h2-pro">Settings</OutlinedText>
           </View>
-          <View style={styles.card}>
-            <View style={styles.providerMeta}>
-              <StyledText style={styles.sectionTitle} variant="b1-m">
-                Login Method
-              </StyledText>
-              <StyledText style={{ color: colors.onyx }} variant="b1-m">
-                {userLoginMethod}
-              </StyledText>
-            </View>
-            <Divider color={colors.divider2} />
-            <View style={styles.legal}>
-              <StyledText style={styles.sectionTitle}>Help</StyledText>
-              <Pressable onPress={openSchmoozeGuide}>
-                <StyledText>Schmooze guide</StyledText>
-              </Pressable>
-              <Pressable onPress={openFAQ}>
-                <StyledText>FAQ</StyledText>
-              </Pressable>
-            </View>
-            <Divider color={colors.divider2} />
-            <View style={styles.legal}>
-              <StyledText style={styles.sectionTitle}>Legal</StyledText>
-              <Pressable onPress={openPrivacyPolicy}>
-                <StyledText>Privacy Policy</StyledText>
-              </Pressable>
-              <Pressable onPress={openTermsAndConditions}>
-                <StyledText>Terms of use</StyledText>
-              </Pressable>
-            </View>
-            <Divider color={colors.divider2} />
-            <View style={styles.accountActions}>
-              <Pressable style={styles.signout} onPress={onPressSignout}>
-                <Show when={loading}>
-                  <ActivityIndicator />
-                </Show>
-                <StyledText>Sign out</StyledText>
-              </Pressable>
-              <Pressable>
-                <StyledText
-                  style={{ color: colors.red }}
-                  onPress={onPressDeleteAccount}
-                >
-                  Delete Account
+          <ScrollView bounces={false}>
+            <View style={styles.card}>
+              <View style={styles.providerMeta}>
+                <StyledText style={styles.sectionTitle} variant="b1-m">
+                  Login Method
                 </StyledText>
-              </Pressable>
+                <StyledText style={{ color: colors.onyx }} variant="b1-m">
+                  {userLoginMethod}
+                </StyledText>
+              </View>
+              <Divider color={colors.divider2} />
+              <View style={styles.legal}>
+                <StyledText style={styles.sectionTitle}>Help</StyledText>
+                <Pressable onPress={openSchmoozeGuide}>
+                  <StyledText>Schmooze guide</StyledText>
+                </Pressable>
+                <Pressable onPress={openFAQ}>
+                  <StyledText>FAQ</StyledText>
+                </Pressable>
+              </View>
+              <Divider color={colors.divider2} />
+              <View style={styles.legal}>
+                <StyledText style={styles.sectionTitle}>Legal</StyledText>
+                <Pressable onPress={openPrivacyPolicy}>
+                  <StyledText>Privacy Policy</StyledText>
+                </Pressable>
+                <Pressable onPress={openTermsAndConditions}>
+                  <StyledText>Terms of use</StyledText>
+                </Pressable>
+              </View>
+              <Divider color={colors.divider2} />
+              <View style={styles.accountActions}>
+                <Pressable style={styles.signout} onPress={onPressSignout}>
+                  <Show when={loading}>
+                    <ActivityIndicator />
+                  </Show>
+                  <StyledText>Sign out</StyledText>
+                </Pressable>
+                <Pressable>
+                  <StyledText
+                    style={{ color: colors.red }}
+                    onPress={onPressDeleteAccount}
+                  >
+                    Delete Account
+                  </StyledText>
+                </Pressable>
+              </View>
             </View>
-          </View>
-        </View>
-        <View style={styles.bottomContainer}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/UGCFlow/flyingDodge.webp')}
-            style={styles.logo}
-          />
-          <StyledText style={{ marginBottom: 8 }} variant="c1-m">
-            Version {VERSION}
-          </StyledText>
-          <StyledText variant="c1-m">Laugh your way to love</StyledText>
+            <View style={styles.bottomContainer}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/UGCFlow/flyingDodge.webp')}
+                style={styles.logo}
+              />
+              <StyledText style={{ marginBottom: 8 }} variant="c1-m">
+                Version {VERSION}
+              </StyledText>
+              <StyledText variant="c1-m">Laugh your way to love</StyledText>
+            </View>
+          </ScrollView>
         </View>
       </ScreenFrame>
       <DeleteSheets ref={deleteSheetsRef} />

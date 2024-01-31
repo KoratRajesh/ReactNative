@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   },
   bottomContainer: {
     alignItems: 'center',
-    paddingVertical: dimensions[8],
+    paddingVertical: dimensions[12],
   },
   card: {
     backgroundColor: colors.white,

@@ -265,7 +265,10 @@ const useAuth = create<Auth>((set, get) => ({
 
     try {
       const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(userDetails);
+        await signInToServer(
+          userDetails.firebaseUser,
+          userDetails.appleIdToken
+        );
       AnalyticsManager.registerUserProperties({ user_id: userId });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
