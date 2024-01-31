@@ -28,13 +28,7 @@ Props) => {
     <Show when={type === 'UGC_FEATURED_CREATOR'}>
       <>
         <View style={styles.metrics}>
-          <Animated.View
-            style={{
-              flexDirection: 'row',
-              gap: 4,
-              alignItems: 'center',
-            }}
-          >
+          <Animated.View style={styles.innerWrapper}>
             <ProfileIcon color={colors.steelBlue} size={12} />
             <StyledText variant="b2-m">@{handleName}</StyledText>
             <FastImage
@@ -42,38 +36,16 @@ Props) => {
               style={styles.dodge}
             />
           </Animated.View>
-          <Animated.View
-            style={{
-              flexDirection: 'row',
-              gap: 8,
-              alignItems: 'center',
-            }}
-          >
-            <Show when={usersReached !== '0'}>
-              <>
-                <UptrendIcon color={colors.steelBlue} />
-                <StyledText variant="b2-m">
-                  {usersReached} users reached
-                </StyledText>
-              </>
-            </Show>
-            <Show when={usersReached == '0'}>
-              <Animated.View style={styles.propertyWrapper}>
-                <>
-                  <UptrendIcon color={colors.steelBlue} />
-                  <StyledText variant="b2-m">
-                    {usersReached} users reached
-                  </StyledText>
-                </>
-              </Animated.View>
-            </Show>
+          <Animated.View style={styles.infoWrapper}>
+            <UptrendIcon color={colors.steelBlue} />
+            <StyledText variant="b2-m">{usersReached} users reached</StyledText>
+            <Pressable
+              style={styles.infoIcon}
+              onPress={() => infoSheetRef.current?.present()}
+            >
+              <InfoIcon color={colors.steelBlue} />
+            </Pressable>
           </Animated.View>
-          <Pressable
-            style={styles.infoIcon}
-            onPress={() => infoSheetRef.current?.present()}
-          >
-            <InfoIcon color={colors.steelBlue} />
-          </Pressable>
         </View>
         <BottomSheet ref={infoSheetRef}>
           <UgcDataInfoSheet />

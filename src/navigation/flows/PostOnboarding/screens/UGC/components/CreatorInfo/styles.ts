@@ -7,8 +7,19 @@ const styles = StyleSheet.create({
     height: dimensions[4],
   },
   infoIcon: {
+    marginLeft: 'auto',
     padding: 2,
     transform: [{ scaleY: -1 }],
+  },
+  infoWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  innerWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
   },
   metrics: { gap: dimensions[2] },
   metricsWrapper: {
