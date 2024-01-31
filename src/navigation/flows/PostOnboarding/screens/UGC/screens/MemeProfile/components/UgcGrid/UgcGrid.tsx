@@ -36,38 +36,39 @@ const TabScene = ({
   handleLoadMore,
 }: TabSceneProps) => {
   return (
-    <Animated.FlatList
-      ref={onGetRef}
-      scrollToOverflowEnabled
-      ListEmptyComponent={emptyFallback}
-      ListFooterComponent={renderFooter}
-      ListHeaderComponent={() => <View style={{ height: overAllMargin }} />}
-      data={data}
-      keyExtractor={(_, index) => index.toString()}
-      numColumns={numCols}
-      refreshControl={refreshControl}
-      renderItem={renderItem}
-      scrollEventThrottle={16}
-      showsHorizontalScrollIndicator={false}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{
-        minHeight: windowHeight - tabBarHeight,
-        paddingHorizontal: overAllMargin,
-        paddingTop: headerHeight + tabBarHeight,
-        paddingBottom: 32,
-      }}
-      onEndReached={handleLoadMore}
-      onEndReachedThreshold={0.1}
-      onMomentumScrollBegin={onMomentumScrollBegin}
-      onMomentumScrollEnd={onMomentumScrollEnd}
-      onScrollEndDrag={onScrollEndDrag}
-      onScroll={Animated.event(
-        [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-        {
-          useNativeDriver: true,
-        }
-      )}
-    />
+    <Show fallback={emptyFallback} when={data.length > 0}>
+      <Animated.FlatList
+        ref={onGetRef}
+        scrollToOverflowEnabled
+        ListFooterComponent={renderFooter}
+        ListHeaderComponent={() => <View style={{ height: overAllMargin }} />}
+        data={data}
+        keyExtractor={(_, index) => index.toString()}
+        numColumns={numCols}
+        refreshControl={refreshControl}
+        renderItem={renderItem}
+        scrollEventThrottle={16}
+        showsHorizontalScrollIndicator={false}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          minHeight: windowHeight - tabBarHeight,
+          paddingHorizontal: overAllMargin,
+          paddingTop: headerHeight + tabBarHeight,
+          paddingBottom: 32,
+        }}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.3}
+        onMomentumScrollBegin={onMomentumScrollBegin}
+        onMomentumScrollEnd={onMomentumScrollEnd}
+        onScrollEndDrag={onScrollEndDrag}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+          {
+            useNativeDriver: true,
+          }
+        )}
+      />
+    </Show>
   );
 };
 
@@ -86,6 +87,9 @@ const CollapsibleTabView = ({
   });
   const profileMemes = useMemo(() => {
     if (!memesData) return [];
+    memesData.pages.forEach((page) => {
+      console.log(page.items.length, { aa: page.totalCount });
+    });
     return memesData.pages.flatMap((page) => page.items as ProfileUgcMeme[]);
   }, [memesData]);
 

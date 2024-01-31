@@ -22,7 +22,7 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
   const onScroll = (event) => {
     const totalWidth = event.nativeEvent.layoutMeasurement.width;
     const xPosition = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.round(xPosition / totalWidth);
+    const newIndex = Math.ceil(xPosition / totalWidth);
     if (newIndex + 1 === currentStep) return;
     setCurrentStep(newIndex + 1);
   };
