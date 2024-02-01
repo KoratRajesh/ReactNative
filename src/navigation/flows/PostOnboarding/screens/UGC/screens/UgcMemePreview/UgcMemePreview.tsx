@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Modal, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
@@ -9,7 +9,6 @@ import { AnalyticsManager } from '@managers';
 import { Props } from './types';
 import styles from './styles';
 import { Footer, Header } from './components';
-import { calculateItemWitdh, gutter } from './gridCalculator';
 import { UgcMemePreviewList } from '../../components';
 import { NewUgcMeme } from '@types';
 import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
@@ -18,10 +17,10 @@ import { DeleteMemeModal, LoadingModal } from '@components';
 import { queryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { ICarouselInstance } from 'react-native-reanimated-carousel';
 
-const itemWidth = calculateItemWitdh(20, 8);
 const UgcMemePreview = ({ navigation, route }: Props) => {
-  const flatlistRef = useRef<FlatList>(null);
+  const flatlistRef = useRef<ICarouselInstance>(null);
   const { top } = useSafeAreaInsets();
   const [currentIndex, setCurrentIndex] = useState(route.params.index);
   const [isLoading, setIsLoading] = useState(false);
@@ -56,8 +55,12 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
   } = useFetchMemesQuery({ publishSection: route.params.publishSection ?? 1 });
   const ugcMemes = useMemo(() => {
     if (!memesData) return [];
-    return memesData.pages.flatMap((page) => page.items as NewUgcMeme[]);
+    const ugcData = memesData.pages
+      .map((page) => page.items as NewUgcMeme[])
+      .flat();
+    return ugcData;
   }, [memesData]);
+
   const totalCount = useMemo(() => {
     if (!memesData) return 0;
     return memesData.pages[0].totalCount;
@@ -68,15 +71,6 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   }, [navigation]);
-
-  const onScroll = (event) => {
-    const totalWidth = event.nativeEvent.layoutMeasurement.width;
-    const xPosition = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.ceil(xPosition / totalWidth);
-    if (newIndex !== currentIndex) {
-      setCurrentIndex(newIndex);
-    }
-  };
 
   // Function to handle loading more data on reaching the end of the list
   const handleLoadMore = useCallback(() => {
@@ -101,11 +95,11 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (index > 0) {
       setTimeout(() => {
-        flatlistRef.current?.scrollToOffset({
+        flatlistRef.current?.scrollTo({
           animated: false,
-          offset: (itemWidth + gutter) * index,
+          index: index,
         });
-      }, 10);
+      }, 0);
     }
   }, [index]);
   useEffect(() => {
@@ -125,11 +119,11 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
         </View>
         <View style={styles.innerWrapper}>
           <UgcMemePreviewList
-            ref={flatlistRef}
             currentIndex={currentIndex}
             handleLoadMore={handleLoadMore}
+            initialIndex={index}
+            setCurrentIndex={setCurrentIndex}
             ugcMemes={ugcMemes}
-            onScroll={onScroll}
           />
         </View>
         <Footer meme={ugcMemes[currentIndex]} onDeletePress={openDeleteModal} />

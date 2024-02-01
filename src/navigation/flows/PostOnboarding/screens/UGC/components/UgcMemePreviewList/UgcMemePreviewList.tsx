@@ -1,55 +1,79 @@
-import { Animated, FlatList, Platform } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import { Props } from './types';
-import { forwardRef } from 'react';
+import { useRef } from 'react';
 import {
   gutter,
   calculateItemWitdh,
 } from '../../screens/UgcMemePreview/gridCalculator';
-import styles from './styles';
 import { NewUgcMeme } from '@types';
 import SingleMeme from '../SingleMeme';
-
+import { Show } from '@components';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { MatchUgcMemes } from '@api/v3/matches/types';
 const itemWidth = calculateItemWitdh(20, 8);
+const screenWidth = Dimensions.get('screen').width;
 
-const UgcMemePreviewList = forwardRef<FlatList, Props>(
-  ({ ugcMemes, currentIndex, onScroll, handleLoadMore }, flatlistRef) => {
-    const renderTile = ({
-      item,
-      index,
-    }: {
-      item: NewUgcMeme;
-      index: number;
-    }) => {
-      return (
+const UgcMemePreviewList = ({
+  ugcMemes,
+  currentIndex,
+  handleLoadMore,
+  setCurrentIndex,
+  initialIndex,
+}: Props) => {
+  const ref = useRef<ICarouselInstance>(null);
+
+  const renderTile = ({
+    item,
+    index,
+  }: {
+    item: NewUgcMeme | MatchUgcMemes;
+    index: number;
+  }) => {
+    return (
+      <View style={{ alignSelf: 'center' }}>
         <SingleMeme
           item={item}
           itemGap={gutter}
           itemWidth={itemWidth}
           shouldPlayVideo={currentIndex === index}
         />
-      );
-    };
-    return (
-      <Animated.FlatList
-        ref={flatlistRef}
-        disableIntervalMomentum // to scroll items one by one [VIMP]
-        horizontal
-        pagingEnabled
-        bounces={false}
-        contentContainerStyle={styles.scrollView}
-        data={ugcMemes}
-        decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
-        keyboardShouldPersistTaps="handled"
-        renderItem={renderTile}
-        scrollEventThrottle={16}
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={itemWidth + gutter}
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.5}
-        onScroll={onScroll}
-      />
+      </View>
     );
-  }
-);
+  };
+  const onSnapToItem = (index: number) => {
+    if (ugcMemes.length - index === 3) {
+      if (handleLoadMore) {
+        handleLoadMore();
+      }
+    }
+    setCurrentIndex(index);
+  };
+  return (
+    <Show when={ugcMemes.length > 0}>
+      <View style={{ alignItems: 'center', paddingHorizontal: 20 }}>
+        <Carousel
+          ref={ref}
+          pagingEnabled
+          data={ugcMemes}
+          defaultIndex={initialIndex}
+          loop={false}
+          renderItem={renderTile}
+          style={{ width: itemWidth + gutter }}
+          vertical={false}
+          width={screenWidth}
+          onSnapToItem={onSnapToItem}
+          onProgressChange={(_, absoluteProgress) => {
+            if (
+              ref.current &&
+              (absoluteProgress > 0.5 || ref.current?.getCurrentIndex() === 0)
+            ) {
+              setCurrentIndex(ref.current.getCurrentIndex());
+            }
+          }}
+        />
+      </View>
+    </Show>
+  );
+};
 
 export default UgcMemePreviewList;
