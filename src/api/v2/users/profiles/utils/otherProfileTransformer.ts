@@ -114,6 +114,7 @@ export const matchUgcMemesTransformer = (
       thumbnailUrl: raw.thumbnail_url,
       ugcMemeId: raw.ugc_meme_id,
       url: raw.url,
+      isPinned: raw.is_pinned,
     };
   });
 };

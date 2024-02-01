@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   Dimensions,
   Platform,
@@ -20,6 +20,7 @@ import {
   ArrowIcon,
   BottomSheet,
   BottomSheetRef,
+  PinIcon,
   Show,
   StyledText,
   TextButton,
@@ -47,6 +48,11 @@ const UgcMemesField = ({
 }: // onSnapToIndex,
 Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [imageDimensions, setImageDimensions] = useState({
+    height: 0,
+    width: 0,
+  });
 
   const navigateToMemesPreview = useCallback(
     (index: number) => {
@@ -89,10 +95,12 @@ Props) => {
   };
 
   const renderItem = ({ item, index }) => {
+    const isVideo = item.mediaType === 'video';
     return (
       <Pressable
         key={item.externalId}
         style={styles.tileWrapper}
+        onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
         onPress={() => onPressItem(item, index)}
       >
         <View style={[styles.tile, { width: itemWidth }]}>
@@ -105,9 +113,38 @@ Props) => {
             source={{ uri: item.thumbnailUrl }}
             style={styles.image}
           />
+          <Show when={item.isPinned}>
+            <View style={styles.pin}>
+              <PinIcon
+                color={colors.white}
+                fillColor={colors.white}
+                size={dimensions[4]}
+              />
+            </View>
+          </Show>
         </View>
+        <Show when={isVideo}>
+          <FastImage
+            source={require('@images/UGCFlow/MemePreview.webp')}
+            style={[
+              styles.playButton,
+              {
+                top: imageDimensions.height / 2 - 16,
+                left: imageDimensions.width / 2 - 16,
+              },
+            ]}
+          />
+        </Show>
       </Pressable>
     );
+  };
+
+  const onScroll = (event) => {
+    const totalWidth = event.nativeEvent.layoutMeasurement.width;
+    const xPosition = event.nativeEvent.contentOffset.x;
+    const newIndex = Math.ceil(xPosition / totalWidth);
+    if (newIndex + 1 === currentIndex) return;
+    setCurrentIndex(newIndex);
   };
 
   return (
@@ -144,11 +181,13 @@ Props) => {
           scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
           snapToInterval={itemWidth + gutter}
+          onScroll={onScroll}
         />
       </View>
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={16}
+          meta={{ meme: data[currentIndex] }}
           section="UGC_MEMES"
           variant={variant}
         />

@@ -93,7 +93,9 @@ const MemePreviewModal = ({
           </>
         </Show>
         <Pressable style={styles.itemWrapper} onPress={onPrivacy}>
-          <StyledText style={{ color: colors.black }}>Privacy</StyledText>
+          <StyledText style={{ color: colors.black }}>
+            Privacy Settings
+          </StyledText>
         </Pressable>
         <Divider />
         <Pressable style={styles.itemWrapper} onPress={onDelete}>

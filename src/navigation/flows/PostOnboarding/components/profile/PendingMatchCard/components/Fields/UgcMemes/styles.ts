@@ -21,6 +21,12 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
   },
+  pin: { position: 'absolute', right: 8, top: 8 },
+  playButton: {
+    aspectRatio: 1,
+    height: 32,
+    position: 'absolute',
+  },
   tile: {
     aspectRatio: 0.75,
     borderRadius: borderRadii['sm'],

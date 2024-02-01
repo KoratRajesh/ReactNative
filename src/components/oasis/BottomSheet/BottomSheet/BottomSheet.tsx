@@ -14,6 +14,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props, Ref } from './types';
+import { useBottomSheetBackHandler } from '@hooks';
 
 const BOTTOM_SHEET_SNAP_POINTS = ['CONTENT_HEIGHT'];
 
@@ -37,6 +38,7 @@ const BottomSheet = forwardRef<Ref, Props>(
     } = useBottomSheetDynamicSnapPoints(snapPoints ?? BOTTOM_SHEET_SNAP_POINTS);
 
     const { bottom } = useSafeAreaInsets();
+    const { handleSheetPositionChange } = useBottomSheetBackHandler(ref);
     const bottomSheetContentStyle = {
       paddingBottom: Math.max(bottom, paddingBottom),
       flex: 1,
@@ -64,6 +66,7 @@ const BottomSheet = forwardRef<Ref, Props>(
             pressBehaviour={pressBehaviour}
           />
         )}
+        onChange={handleSheetPositionChange}
         {...props}
         {...animatedProps}
       >

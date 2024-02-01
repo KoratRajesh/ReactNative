@@ -11,6 +11,16 @@ const styles = StyleSheet.create({
     height: 80,
     width: 80,
   },
+  pin: {
+    bottom: 8,
+    left: 8,
+    position: 'absolute',
+  },
+  playButton: {
+    aspectRatio: 1,
+    height: 32,
+    position: 'absolute',
+  },
   wrapper: {
     flex: 1,
     gap: dimensions[3],

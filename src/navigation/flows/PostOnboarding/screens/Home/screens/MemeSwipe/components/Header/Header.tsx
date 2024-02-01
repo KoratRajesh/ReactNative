@@ -81,7 +81,10 @@ const Header = () => {
         ugcSheetRef.current?.present();
       }
     } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
-      if (!configData?.userAppConfig.ugcTncAccepted) {
+      if (
+        !configData?.userAppConfig.ugcTncAccepted ||
+        ugcUser.state === 'NO_UGC_MEME_UPLOADED'
+      ) {
         ugcSheetRef.current?.present();
       } else {
         navigateToMemeProfile();

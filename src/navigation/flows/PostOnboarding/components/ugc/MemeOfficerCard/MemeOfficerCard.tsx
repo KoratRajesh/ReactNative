@@ -222,12 +222,7 @@ const MemeOfficerCard = ({
               usersReached={user.engagementMetrics.usersReached}
             />
           </Show>
-          <Show
-            when={
-              user.state != 'NO_UGC_MEME_UPLOADED' &&
-              user.engagementMetrics.usersReached !== '0'
-            }
-          >
+          <Show when={user.state != 'NO_UGC_MEME_UPLOADED'}>
             <View
               style={{
                 flexDirection: 'row',
@@ -236,7 +231,9 @@ const MemeOfficerCard = ({
                 alignContent: 'center',
               }}
             >
-              <UptrendIcon color={colors.steelBlue} size={16} />
+              <View style={{ top: 3 }}>
+                <UptrendIcon color={colors.steelBlue} />
+              </View>
               <StyledText variant="b2-m">
                 {user.engagementMetrics.usersReached} users reached
               </StyledText>

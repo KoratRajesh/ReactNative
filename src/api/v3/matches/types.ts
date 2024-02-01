@@ -183,6 +183,7 @@ export interface MatchUgcMemesRaw {
   media_type: 'image' | 'video';
   has_audio: boolean;
   content_blurhash: string;
+  is_pinned: boolean;
 }
 
 export interface UgcUserDataRaw {

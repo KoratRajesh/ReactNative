@@ -27,7 +27,7 @@ const EngagementCard = ({
           <View style={[styles.metricCard, backgroundStyles]}>
             <StyledText variant="h4">{totalMemes}</StyledText>
             <StyledText style={{ color: colors.onyx }} variant="c1-m">
-              Live Memes
+              Memes
             </StyledText>
           </View>
           <View style={[styles.metricCard, backgroundStyles]}>

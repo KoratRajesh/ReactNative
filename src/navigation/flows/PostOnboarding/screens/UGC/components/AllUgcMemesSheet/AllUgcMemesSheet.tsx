@@ -1,18 +1,24 @@
-import { useCallback, useMemo, useRef } from 'react';
-import { View, Animated, FlatList, Pressable } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { View, Pressable } from 'react-native';
 
 import { useFetchOtherUserUgcMemes } from '@hooks';
-
+import { FlatList } from 'react-native-gesture-handler';
 import type { Props } from './types';
-import { StyledText } from '@components';
+import { PinIcon, Show, StyledText } from '@components';
 import styles from './styles';
 import { capitalizeFirstLetter } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import UgcSingleMeme from '../../screens/MemeProfile/components/UgcSingleMeme';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchSuggestion/screens/SuggestionScreen/types';
 import { useNavigation } from '@react-navigation/native';
+import { colors, dimensions } from '@foundation';
+import FastImage from 'react-native-fast-image';
 const overAllMargin = 4;
 const AllUgcMemesSheet = ({ title, otherUserId, variant }: Props) => {
+  const [imageDimensions, setImageDimensions] = useState({
+    height: 0,
+    width: 0,
+  });
   const {
     data: memes,
     fetchNextPage,
@@ -45,9 +51,35 @@ const AllUgcMemesSheet = ({ title, otherUserId, variant }: Props) => {
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   const renderItem = ({ item, index }) => {
+    const isVideo = item.mediaType === 'video';
     return (
-      <Pressable onPress={() => navigateToMemesPreview(index)}>
+      <Pressable
+        onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
+        onPress={() => navigateToMemesPreview(index)}
+      >
         <UgcSingleMeme index={index} item={item} showFooter={false} />
+
+        <Show when={item.isPinned}>
+          <View style={styles.pin}>
+            <PinIcon
+              color={colors.white}
+              fillColor={colors.white}
+              size={dimensions[4]}
+            />
+          </View>
+        </Show>
+        <Show when={isVideo}>
+          <FastImage
+            source={require('@images/UGCFlow/MemePreview.webp')}
+            style={[
+              styles.playButton,
+              {
+                top: imageDimensions.height / 2 - 16,
+                left: imageDimensions.width / 2 - 16,
+              },
+            ]}
+          />
+        </Show>
       </Pressable>
     );
   };
@@ -73,7 +105,7 @@ const AllUgcMemesSheet = ({ title, otherUserId, variant }: Props) => {
       <View style={styles.header}>
         <StyledText variant="h4">{capitalizeFirstLetter(title)}</StyledText>
       </View>
-      <Animated.FlatList
+      <FlatList
         ref={flatlistRef}
         scrollToOverflowEnabled
         ListFooterComponent={renderFooter}

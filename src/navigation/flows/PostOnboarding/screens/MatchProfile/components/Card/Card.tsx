@@ -20,6 +20,7 @@ import {
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
+  UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import {
   BasicUserDetails,
@@ -172,6 +173,23 @@ const CardContent = ({ userData }: Props) => {
           </PaddedWrapper>
         </Show>
         {/* Bio & Prompt */}
+
+        <Show
+          when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
+        >
+          <PaddedWrapper>
+            <UgcMemesField
+              data={otherUserProfile.ugcUserData.profileUgcMemes.items}
+              flow="match"
+              otherUserId={otherUserProfile.userId}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+              totalCount={
+                otherUserProfile.ugcUserData.profileUgcMemes.totalCount
+              }
+            />
+          </PaddedWrapper>
+        </Show>
 
         {otherUserProfile.bioPromptResponses.length > 0 ? (
           <PaddedWrapper>
