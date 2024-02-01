@@ -1299,6 +1299,10 @@ const PostOnboardingFlow = () => {
           handleSupportChatRouting();
           navigationCheckedforSchmoozedYou.current = true;
           break;
+        case 'match':
+          navigationCheckedforSchmoozedYou.current = false;
+          await updateMatchesData();
+          checkForSchmoozedYouMatches();
       }
     }
   };
