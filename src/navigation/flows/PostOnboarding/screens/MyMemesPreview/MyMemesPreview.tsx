@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, FlatList } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
@@ -9,15 +9,9 @@ import { Props } from './types';
 import styles from './styles';
 import { Footer, Header } from './components';
 import { UgcMemePreviewList } from '../UGC/components';
-import {
-  calculateItemWitdh,
-  gutter,
-} from '../UGC/screens/UgcMemePreview/gridCalculator';
 import { FooterType } from './components/Footer/types';
 
-const itemWidth = calculateItemWitdh(20, 8);
 const MyMemesPreview = ({ navigation, route }: Props) => {
-  const flatlistRef = useRef<FlatList>(null);
   const { top } = useSafeAreaInsets();
   const [currentIndex, setCurrentIndex] = useState(route.params.index);
   const wrapperStyles = {
@@ -46,15 +40,6 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
     }
   }, [navigation]);
 
-  const onScroll = (event) => {
-    const totalWidth = event.nativeEvent.layoutMeasurement.width;
-    const xPosition = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.ceil(xPosition / totalWidth);
-    if (newIndex !== currentIndex) {
-      setCurrentIndex(newIndex);
-    }
-  };
-
   // Function to handle loading more data on reaching the end of the list
   const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -64,16 +49,6 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
 
   const index = route.params.index;
 
-  useEffect(() => {
-    if (index > 0) {
-      setTimeout(() => {
-        flatlistRef.current?.scrollToOffset({
-          animated: false,
-          offset: (itemWidth + gutter) * index,
-        });
-      }, 10);
-    }
-  }, [index]);
   return (
     <View style={styles.wrapper}>
       <View style={wrapperStyles}>
@@ -84,11 +59,11 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
       </View>
       <View style={styles.innerWrapper}>
         <UgcMemePreviewList
-          ref={flatlistRef}
           currentIndex={currentIndex}
           handleLoadMore={handleLoadMore}
+          initialIndex={index}
+          setCurrentIndex={setCurrentIndex}
           ugcMemes={ugcMemes}
-          onScroll={onScroll}
         />
       </View>
       <Footer

@@ -62,11 +62,10 @@ const MemeProfileOptionsModal = ({
 
   const optionsToRender = useMemo(() => {
     if (isFeaturedCreator) {
-      return [
-        ...commonOptions.slice(0, 1),
-        { title: 'Edit Handle', onPress: presentEditHandleSheet },
-        ...commonOptions.slice(1),
-      ];
+      commonOptions.unshift({
+        title: 'Edit Handle',
+        onPress: presentEditHandleSheet,
+      });
     }
     return commonOptions;
   }, [commonOptions, isFeaturedCreator, presentEditHandleSheet]);

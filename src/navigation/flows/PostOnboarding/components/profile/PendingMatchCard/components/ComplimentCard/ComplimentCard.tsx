@@ -10,6 +10,7 @@ const sectionMap = {
   PROMPTS: 'prompt',
   WATCHLIST: 'binge list',
   ARTISTS: 'Playlist',
+  UGC_MEMES: 'meme',
 };
 
 const ComplimentCard = ({ compliment }: Props) => {

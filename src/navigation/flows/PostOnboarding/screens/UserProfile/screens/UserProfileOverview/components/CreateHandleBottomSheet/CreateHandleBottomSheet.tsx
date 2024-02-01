@@ -99,7 +99,9 @@ const CreateHandleBottomSheet = ({
             style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
           >
             <ProfileIcon color={colors.steelBlue} />
-            <StyledText variant="h4">Create your handle</StyledText>
+            <StyledText variant="h4">
+              {handle ? 'Your handle' : `Create your handle`}
+            </StyledText>
           </Animated.View>
           <TextField
             autoFocus

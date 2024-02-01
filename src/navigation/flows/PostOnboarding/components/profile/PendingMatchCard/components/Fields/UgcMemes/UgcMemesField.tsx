@@ -121,7 +121,7 @@ Props) => {
       >
         <View style={styles.header}>
           <StyledText style={styles.title} variant="h4">
-            My memes (n)
+            My memes ({totalCount})
           </StyledText>
           <Show when={totalCount > 4}>
             <TextButton
