@@ -8,4 +8,6 @@ export type Props = {
   isSelectable?: boolean; // whether to show the checkbox
   isSelected?: boolean; // whether the checkbox is selected
   isFirstUpload?: boolean;
+  onLongPress?: (item: NewUgcMeme, index: number) => void;
+  onPressPrivacy: () => void;
 };

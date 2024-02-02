@@ -7,22 +7,10 @@ import { ModalProperties } from '../../types';
 import MemeOptionsModal from '../MemeOptionsModal';
 import UgcSingleMeme from '../UgcSingleMeme';
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
-import {
-  BottomSheet,
-  BottomSheetRef,
-  DeleteMemeModal,
-  Show,
-  TickIcon,
-} from '@components';
+import { Show, TickIcon } from '@components';
 import { colors } from '@foundation';
-import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
-import { useDeleteMemeMutation, useTogglePublishSectionMutation } from '@hooks';
-import { useToggleUgcSections } from '../../../../utils';
-import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { ModerationModal } from '../../../UgcMemePreview/components';
 import { useIsFocused } from '@react-navigation/native';
-import { arraysContainSameItems } from '@utils';
 
 const initialModalData: ModalProperties = {
   coordinates: {
@@ -44,75 +32,18 @@ const NewMemeItem = ({
   isSelectable = false,
   isSelected = false,
   isFirstUpload,
+  onLongPress,
+  onPressPrivacy,
 }: Props) => {
-  const privacySheetRef = useRef<BottomSheetRef>(null);
-  const newPublishSections = new Set(item.publishSections);
-  const [privacySettings, setPrivacySettings] =
-    useState<Set<number>>(newPublishSections);
-
   const [modalProperties, setModalProperties] =
     useState<ModalProperties>(initialModalData);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isModerationModalVisible, setIsModerationModalVisible] =
-    useState(false);
-  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
-  const { mutate: deleteMutate } = useDeleteMemeMutation({
-    publishSection: item.parentSection === 'profile' ? 1 : 2,
-    onMutate: () => setIsLoading(true),
-  });
-
-  const closeDeleteModal = () => setIsDeleteModalVisible(false);
-  const deleteMeme = () => {
-    deleteMutate({ ugc_meme_ids: [item.ugcMemeId] });
-    setIsLoading(false);
-  };
-
-  const { handleToggle } = useToggleUgcSections({
-    memeId: modalProperties.meme?.ugcMemeId ?? 0,
-  });
-  const { mutate } = useTogglePublishSectionMutation({
-    onSuccess: () => {
-      setTimeout(() => {
-        const updatedState = new Set(privacySettings);
-        const prevState = new Set(modalProperties.meme?.publishSections ?? []);
-
-        handleToggle(prevState, updatedState);
-      }, 100);
-    },
-  });
-  const onChange = useCallback(
-    (id: number) => {
-      const setCopy = new Set(privacySettings);
-      if (setCopy.has(id)) {
-        if (setCopy.size === 1) {
-          Toast.show({
-            bottomOffset: 64,
-            position: 'bottom',
-            type: 'infoToast',
-            visibilityTime: 2000,
-            props: {
-              text1: `Select at least one to continue`,
-              bgColor: colors.black,
-            },
-          });
-        }
-        setCopy.delete(id);
-      } else {
-        setCopy.add(id);
-      }
-      setPrivacySettings(setCopy);
-    },
-    [privacySettings]
-  );
 
   const onPressPrivacySettings = () => {
     setModalProperties({
       ...modalProperties,
       visible: false,
     });
-    setTimeout(() => {
-      privacySheetRef.current?.present();
-    }, 10);
+    onPressPrivacy();
   };
   const memeViewRef = useRef<View>(null);
 
@@ -125,12 +56,6 @@ const NewMemeItem = ({
    */
   const openSingleMemeModal = useCallback(
     (showOptions: boolean) => {
-      console.log(
-        item.publishSections,
-        index,
-        item.ugcMemeId,
-        'openSingleMemeModal'
-      );
       setTimeout(() => {
         if (memeViewRef.current) {
           memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
@@ -163,35 +88,14 @@ const NewMemeItem = ({
       onPress(item, index);
     }
   }, [index, item, onPress]);
-  const onSheetDismiss = () => {
-    if (privacySettings.size === 0) {
-      setIsDeleteModalVisible(true);
-      setPrivacySettings(new Set(item.publishSections));
-      privacySheetRef.current?.present();
-      return;
-    }
-
-    if (
-      arraysContainSameItems(item.publishSections, Array.from(privacySettings))
-    ) {
-      return;
-    }
-
-    if (privacySettings.has(2) && !item.publishSections.includes(2)) {
-      setIsModerationModalVisible(true);
-      return;
-    }
-
-    fireToggleMutation();
-  };
-
-  const fireToggleMutation = () => {
-    mutate({
-      memeId: item.ugcMemeId,
-      publish_sections: Array.from(privacySettings),
-    });
-  };
-
+  const onLongPressMeme = useCallback(() => {
+    openSingleMemeModal(true);
+    setTimeout(() => {
+      if (onLongPress) {
+        onLongPress(item, index);
+      }
+    }, 0);
+  }, [index, item, onLongPress, openSingleMemeModal]);
   useEffect(() => {
     if (isFirstUpload) {
       openSingleMemeModal(false);
@@ -205,7 +109,7 @@ const NewMemeItem = ({
       <Pressable
         ref={memeViewRef}
         disabled={disablePress}
-        onLongPress={() => openSingleMemeModal(true)}
+        onLongPress={onLongPressMeme}
         onPress={onPressMeme}
       >
         <UgcSingleMeme index={index} item={item} />
@@ -236,35 +140,6 @@ const NewMemeItem = ({
           />
         </View>
       </Modal>
-      <DeleteMemeModal
-        deleteMeme={deleteMeme}
-        ids={[item.ugcMemeId]}
-        isLoading={isLoading}
-        isVisible={isDeleteModalVisible ? !isLoading : false}
-        textKey={'deselect_both'}
-        onClose={closeDeleteModal}
-      />
-
-      <Modal
-        transparent
-        animationType="fade"
-        visible={isModerationModalVisible}
-      >
-        <ModerationModal
-          onPressOkay={() => {
-            fireToggleMutation();
-            setIsModerationModalVisible(false);
-          }}
-        />
-      </Modal>
-      <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
-        <MemePrivacySheet
-          id={modalProperties.meme?.ugcMemeId ?? 0}
-          privacySettings={privacySettings}
-          scope="meme"
-          onChange={onChange}
-        />
-      </BottomSheet>
     </>
   );
 };

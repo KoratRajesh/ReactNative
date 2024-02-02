@@ -1,27 +1,38 @@
 import { useCallback, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import * as Haptics from 'expo-haptics';
 import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  DeleteMemeModal,
   FloatingButton,
   PlusIcon,
   ScreenFrame,
   Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useFetchUgcProfile, useUploadMemesFromGallery } from '@hooks';
+import {
+  useDeleteMemeMutation,
+  useFetchUgcProfile,
+  useTogglePublishSectionMutation,
+  useUploadMemesFromGallery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import { NewUgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
-import { DuplicateMemeSheet, Header, UgcGrid } from './components';
+import { DuplicateMemeSheet, Header, NewMemeItem, UgcGrid } from './components';
 import { styles } from './styles';
 import type { ITab, Props } from './types';
+import MemePrivacySheet from '../MemeTagging/components/MemePrivacySheet';
+import Toast from 'react-native-toast-message';
+import { ModerationModal } from '../UgcMemePreview/components';
+import { arraysContainSameItems } from '@utils';
+import { useToggleUgcSections } from '../../utils';
 
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
@@ -33,7 +44,40 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
+  const privacySheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
+  const [privacySettings, setPrivacySettings] = useState<Set<number>>(
+    new Set()
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const [isModerationModalVisible, setIsModerationModalVisible] =
+    useState(false);
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+
+  const { handleToggle } = useToggleUgcSections({
+    memeId: currentMeme?.ugcMemeId ?? 0,
+  });
+  const { mutate } = useTogglePublishSectionMutation({
+    onSuccess: () => {
+      setTimeout(() => {
+        const updatedState = new Set(privacySettings);
+        const prevState = new Set(currentMeme?.publishSections ?? []);
+
+        handleToggle(prevState, updatedState);
+      }, 100);
+    },
+  });
+  const { mutate: deleteMutate } = useDeleteMemeMutation({
+    publishSection: currentMeme?.parentSection === 'profile' ? 1 : 2,
+    onMutate: () => setIsLoading(true),
+  });
+
+  const closeDeleteModal = () => setIsDeleteModalVisible(false);
+  const deleteMeme = () => {
+    deleteMutate({ ugc_meme_ids: currentMeme ? [currentMeme.ugcMemeId] : [] });
+    setIsLoading(false);
+  };
+
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { data } = useFetchUgcProfile({});
@@ -117,8 +161,70 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     },
     [navigateToMemePreview]
   );
+  const onLongPressMeme = useCallback((item: NewUgcMeme) => {
+    setPrivacySettings(new Set(item.publishSections));
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setCurrentMeme(item);
+  }, []);
 
-  // useEffect(handleBackPress, [navigation]);
+  const onSheetDismiss = () => {
+    if (privacySettings.size === 0) {
+      setIsDeleteModalVisible(true);
+      setPrivacySettings(new Set(currentMeme?.publishSections));
+      privacySheetRef.current?.present();
+      return;
+    }
+
+    if (
+      arraysContainSameItems(
+        currentMeme?.publishSections ?? [],
+        Array.from(privacySettings)
+      )
+    ) {
+      return;
+    }
+
+    if (privacySettings.has(2) && !currentMeme?.publishSections.includes(2)) {
+      setIsModerationModalVisible(true);
+      return;
+    }
+
+    fireToggleMutation();
+  };
+
+  const fireToggleMutation = () => {
+    if (currentMeme) {
+      mutate({
+        memeId: currentMeme.ugcMemeId,
+        publish_sections: Array.from(privacySettings),
+      });
+    }
+  };
+
+  const onChangePrivacySettings = useCallback(
+    (id: number) => {
+      const setCopy = new Set(privacySettings);
+      if (setCopy.has(id)) {
+        if (setCopy.size === 1) {
+          Toast.show({
+            bottomOffset: 64,
+            position: 'bottom',
+            type: 'infoToast',
+            visibilityTime: 2000,
+            props: {
+              text1: `Select at least one to continue`,
+              bgColor: colors.black,
+            },
+          });
+        }
+        setCopy.delete(id);
+      } else {
+        setCopy.add(id);
+      }
+      setPrivacySettings(setCopy);
+    },
+    [privacySettings]
+  );
 
   const header = (
     <View style={styles.card}>
@@ -143,6 +249,26 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       />
     </View>
   );
+  const onPressPrivacySettings = () => {
+    setTimeout(() => {
+      privacySheetRef.current?.present();
+    }, 10);
+  };
+  const renderItem = useCallback(
+    ({ item, index }: { item: NewUgcMeme; index: number }) => {
+      return (
+        <NewMemeItem
+          index={index}
+          isFirstUpload={route.params.firstUpload ?? false}
+          item={item}
+          onLongPress={onLongPressMeme}
+          onPress={onPressMeme}
+          onPressPrivacy={onPressPrivacySettings}
+        />
+      );
+    },
+    [onLongPressMeme, onPressMeme, route.params.firstUpload]
+  );
 
   return (
     <BottomSheetProvider>
@@ -157,10 +283,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             </View>
             <UgcGrid
               header={header}
-              isFirstUpload={route.params.firstUpload ?? false}
+              renderItem={renderItem}
               setTabIndex={setTabIndex}
               tabIndex={tabIndex}
-              onPressItem={onPressMeme}
             />
 
             <Animated.View style={styles.floatingButton}>
@@ -174,6 +299,28 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           </View>
         </Show>
       </ScreenFrame>
+
+      <DeleteMemeModal
+        deleteMeme={deleteMeme}
+        ids={currentMeme ? [currentMeme.ugcMemeId] : []}
+        isLoading={isLoading}
+        isVisible={isDeleteModalVisible ? !isLoading : false}
+        textKey={'deselect_both'}
+        onClose={closeDeleteModal}
+      />
+
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isModerationModalVisible}
+      >
+        <ModerationModal
+          onPressOkay={() => {
+            fireToggleMutation();
+            setIsModerationModalVisible(false);
+          }}
+        />
+      </Modal>
       <BottomSheet ref={duplicateSheetRef}>
         <Show when={!!currentMeme}>
           <DuplicateMemeSheet meme={currentMeme!} onPress={onPressDuplicate} />
@@ -183,6 +330,15 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         <CreateHandleBottomSheet
           handle={data?.ugcUser.handleName}
           onSuccess={() => editHandleRef.current?.dismiss()}
+        />
+      </BottomSheet>
+
+      <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
+        <MemePrivacySheet
+          id={currentMeme?.ugcMemeId ?? 0}
+          privacySettings={privacySettings}
+          scope="meme"
+          onChange={onChangePrivacySettings}
         />
       </BottomSheet>
     </BottomSheetProvider>

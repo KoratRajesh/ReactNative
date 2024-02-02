@@ -11,7 +11,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { TabView, TabBar } from 'react-native-tab-view';
 
-import NewMemeItem from '../NewMemeItem';
 import { Props, TabSceneProps } from './types';
 import styles from './styles';
 import {
@@ -86,10 +85,11 @@ const TabScene = ({
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
 
   return (
-    <Show fallback={emptyFallback} when={data.length > 0}>
+    <Show when={data.length > 0}>
       <Animated.FlatList
         ref={onGetRef}
         scrollToOverflowEnabled
+        ListEmptyComponent={emptyFallback}
         ListFooterComponent={renderFooter}
         ListHeaderComponent={() => <View style={{ height: overAllMargin }} />}
         bounces={false}
@@ -126,11 +126,9 @@ const TabScene = ({
 
 const CollapsibleTabView = ({
   header,
-  onPressItem,
   setTabIndex,
   tabIndex,
-  selectedMemes,
-  isFirstUpload,
+  renderItem,
 }: Props) => {
   const { data: allUgcRelatedConfigs } = useFetchInitData({
     select: (data) => data.allUgcRelatedConfigs,
@@ -267,26 +265,7 @@ const CollapsibleTabView = ({
     route: { key: string; title: string };
   }) => {
     // const focused = route.key === routes[tabIndex].key;
-    const renderItem = ({
-      item,
-      index,
-    }: {
-      item: NewUgcMeme;
-      index: number;
-    }) => {
-      const isSelectable = !!selectedMemes;
-      const isSelected = selectedMemes?.has(item.ugcMemeId);
-      return (
-        <NewMemeItem
-          index={index}
-          isFirstUpload={isFirstUpload}
-          isSelectable={isSelectable}
-          isSelected={isSelected}
-          item={item}
-          onPress={onPressItem}
-        />
-      );
-    };
+
     let renderedData: NewUgcMeme[] = [];
     let emptyText = '';
     switch (route.key) {

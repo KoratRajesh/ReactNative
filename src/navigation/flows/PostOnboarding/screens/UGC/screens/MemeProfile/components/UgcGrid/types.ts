@@ -28,10 +28,14 @@ export type TabSceneProps = {
 
 export type Props = {
   header?: JSX.Element;
-  onPressItem?: (item: Item, index: number) => void;
-  selectedMemes?: Set<number>; // ids of meme selected in ugc actions screen
   setCurrentTab?: (index: number) => void;
   tabIndex: number;
   setTabIndex: Dispatch<SetStateAction<number>>;
-  isFirstUpload: boolean;
+  renderItem: ({
+    item,
+    index,
+  }: {
+    item: Item;
+    index: number;
+  }) => React.ReactElement | null;
 };
