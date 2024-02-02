@@ -37,15 +37,15 @@ import { useToggleUgcSections } from '../../utils';
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
-  const [tabIndex, setTabIndex] = useState(route.params.initialTab ?? 0);
-
-  const [currentMeme, setCurrentMeme] = useState<NewUgcMeme>();
-
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const privacySheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
+
+  const [tabIndex, setTabIndex] = useState(route.params.initialTab ?? 0);
+  const [currentMeme, setCurrentMeme] = useState<NewUgcMeme>();
   const [privacySettings, setPrivacySettings] = useState<Set<number>>(
     new Set()
   );
@@ -81,11 +81,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { data } = useFetchUgcProfile({});
-  // const { hasNextPage, isFetchingNextPage } = useFetchMemesQuery(
-  //   { publishSection: tabIndex + 1 }
-  // );
 
-  const navigateToPrevScreen = () => {
+  const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack() && route.params.canGoBack) {
       navigation.goBack();
     } else {
@@ -98,7 +95,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
         section: tabIndex === 0 ? 'Profile' : 'Memeverse',
       },
     });
-  };
+  }, [navigation, route.params.canGoBack, tabIndex]);
 
   const onAddMemes = useCallback(async () => {
     const isUploadingFirstTime = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
@@ -123,14 +120,14 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     navigation,
   ]);
 
-  const onPressDuplicate = () => {
+  const onPressDuplicate = useCallback(() => {
     duplicateSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDuplicateMeme,
       eventName: 'Appeared',
       properties: { ugcMemeId: currentMeme?.ugcMemeId },
     });
-  };
+  }, [currentMeme?.ugcMemeId]);
 
   const navigateToMemePreview = useCallback(
     (index: number) => {
