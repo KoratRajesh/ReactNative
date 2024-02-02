@@ -58,6 +58,12 @@ const MemeOfficerCard = ({
   };
   const onPressUpload = async () => {
     const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+    const tncAccepted = config?.ugcTncAccepted;
+    const isNormieUser = user.type === 'UGC_NORMAL_CREATOR';
+    if (!tncAccepted && isNormieUser) {
+      navigation.navigate('UGC', { screen: 'TnC' });
+      return;
+    }
     const maxFiles = isUploadingFirstTime ? 1 : 4;
 
     AnalyticsManager.logEvent({
