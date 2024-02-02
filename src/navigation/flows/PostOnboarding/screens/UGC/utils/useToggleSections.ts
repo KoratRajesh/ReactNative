@@ -26,8 +26,13 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
     return allMemes.find((meme) => meme.ugcMemeId === memeId);
   };
 
-  const removeMemeFromList = (key: 'profile' | 'memeverse') => {
+  const removeMemeFromList = (
+    key: 'profile' | 'memeverse',
+    prevState: number[],
+    updatedState: number[]
+  ) => {
     const queryKey = key === 'profile' ? profileQueryKey : memeverseQueryKey;
+    const otherKey = key === 'profile' ? memeverseQueryKey : profileQueryKey;
 
     queryClient.setQueryData(queryKey, (oldData: IData) => {
       return {
@@ -40,6 +45,28 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
         }),
       };
     });
+
+    if (prevState.length == 2) {
+      queryClient.setQueryData(otherKey, (oldData: IData) => {
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page) => {
+            return {
+              ...page,
+              items: page.items.map((meme) => {
+                if (meme.ugcMemeId === memeId) {
+                  return {
+                    ...meme,
+                    publishSections: updatedState,
+                  };
+                }
+                return meme;
+              }),
+            };
+          }),
+        };
+      });
+    }
   };
   const addToList = (
     key: 'profile' | 'memeverse',
@@ -50,6 +77,7 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
     const meme = findInList(previousSections);
     if (!meme) return;
     const queryKey = key === 'profile' ? profileQueryKey : memeverseQueryKey;
+    const otherKey = key === 'profile' ? memeverseQueryKey : profileQueryKey;
     queryClient.setQueryData(queryKey, (oldData: IData) => {
       return {
         ...oldData,
@@ -74,6 +102,27 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
         }),
       };
     });
+    if (updatedSections.length == 2) {
+      queryClient.setQueryData(otherKey, (oldData: IData) => {
+        return {
+          ...oldData,
+          pages: oldData.pages.map((page) => {
+            return {
+              ...page,
+              items: page.items.map((meme) => {
+                if (meme.ugcMemeId === memeId) {
+                  return {
+                    ...meme,
+                    publishSections: updatedSections,
+                  };
+                }
+                return meme;
+              }),
+            };
+          }),
+        };
+      });
+    }
   };
 
   const handleToggle = (prevState: Set<number>, updatedState: Set<number>) => {
@@ -113,9 +162,17 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
 
     sectionsRemoved.forEach((section) => {
       if (section === 1) {
-        removeMemeFromList('profile');
+        removeMemeFromList(
+          'profile',
+          Array.from(prevState),
+          Array.from(updatedState)
+        );
       } else if (section === 2) {
-        removeMemeFromList('memeverse');
+        removeMemeFromList(
+          'memeverse',
+          Array.from(prevState),
+          Array.from(updatedState)
+        );
       }
     });
   };
