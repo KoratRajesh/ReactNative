@@ -33,7 +33,7 @@ const colorSchemes = {
     defaultContentColor: colors.blueTypo,
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
-    pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
+    pressedBackgroundColor: colors.transparent,
     pressedContentColor: colors.vampireBlack,
   },
   green: {

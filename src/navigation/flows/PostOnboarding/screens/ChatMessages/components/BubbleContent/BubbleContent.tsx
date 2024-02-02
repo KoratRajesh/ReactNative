@@ -320,9 +320,10 @@ const BubbleContent = ({
         const aspectRatios = {
           ARTISTS: 1,
           PHOTO_DUMP: 3 / 4,
-          POV_MEMES: 3 / 4,
+          POV_MEMES: 1,
           PROMPTS: 3 / 4,
           WATCHLIST: 1 / 1.5,
+          UGC_MEMES: 1,
         };
         let renderedMedia: ReactNode = null;
         let renderedFooter: ReactNode = null;
