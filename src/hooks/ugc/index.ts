@@ -2,7 +2,6 @@ export { default as useDeleteMemeMutation } from './useDeleteMemeMutation';
 
 export { default as useFetchAllUgcTags } from './useFetchAllUgcTags';
 export { default as useFetchMemesQuery } from './useFetchMemesQuery';
-export { default as useFetchUgcMemes } from './useFetchUgcMemes';
 export { default as useFetchUgcProfile } from './useFetchUgcProfile';
 
 export { default as useMemeTaggingData } from './useMemeTaggingData';

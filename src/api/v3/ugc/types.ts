@@ -32,6 +32,36 @@ export type ShareUrlAPIResponse = {
   success: boolean;
 };
 
+export interface SearchHandleNamePayload {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  query: string;
+}
+
+export interface SearchHandleNameResponse {
+  success: boolean;
+  data: boolean;
+}
+
+export type SearchTagsPayload = {
+  abortSignal?: AbortSignal;
+  authToken: string;
+  query: string;
+  limit: number;
+};
+
+export type SearchTag = {
+  id: number;
+  name: string;
+  type: number;
+  type_meta: string;
+};
+
+export type SearchTagsResponse = {
+  success: boolean;
+  data: SearchTag[];
+};
+
 export type SaveShareMemeInteractionAPIPayload = {
   abortSignal?: AbortSignal;
   authToken: string;

@@ -296,6 +296,12 @@ export const downloadUgcMemeInteraction = async ({
   }
 };
 
+/**
+ * Generate a UGC share URL.
+ *
+ * @param {ApiTypes.ShareUrlAPIPayload} authToken - authentication token
+ * @return {Promise<{ shareUrl: string }>} share URL object
+ */
 export const generateUgcShareUrl = async ({
   authToken,
   postId,
@@ -318,4 +324,51 @@ export const generateUgcShareUrl = async ({
     throw new Error('Failed to download meme');
   }
   return { shareUrl: data.share_url };
+};
+
+/**
+ * Asynchronous function to search for a handle name using the provided authentication token, abort signal, and query.
+ *
+ * @param {ApiTypes.SearchHandleNamePayload} authToken - The authentication token.
+ * @param {ApiTypes.SearchHandleNamePayload} abortSignal - The abort signal.
+ * @param {ApiTypes.SearchHandleNamePayload} query - The query for handle name search.
+ * @return {Promise<ApiTypes.SearchHandleNameResponse>} The response data of the handle name search.
+ */
+export const searchHandleName = async ({
+  authToken,
+  abortSignal,
+  query,
+}: ApiTypes.SearchHandleNamePayload) => {
+  const { data } = await fetcher<ApiTypes.SearchHandleNameResponse>(
+    `${PATH_PREFIX}/user/handle-name/search?q=${query}`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return data;
+};
+
+/**
+ * Asynchronously searches tags based on the provided payload.
+ *
+ * @param {ApiTypes.SearchTagsPayload} authToken - The authentication token.
+ * @return {Promise<ApiTypes.SearchTagsResponse>} The search result data.
+ */
+export const searchTags = async ({
+  authToken,
+  query,
+  limit,
+  abortSignal,
+}: ApiTypes.SearchTagsPayload) => {
+  const { data } = await fetcher<ApiTypes.SearchTagsResponse>(
+    `${PATH_PREFIX}/memes/tags/search?q=${query}&limit=${limit}`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+      signal: abortSignal,
+    }
+  );
+  return data;
 };
