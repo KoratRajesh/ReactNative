@@ -19,6 +19,7 @@ import { useToggleUgcSections } from '../../../../utils';
 import { useTogglePublishSectionMutation } from '@hooks';
 import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
+import ModerationModal from '../ModerationModal';
 
 const Header = ({
   text,
@@ -28,6 +29,8 @@ const Header = ({
   onDeletePress,
 }: Props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isModerationModalVisible, setIsModerationModalVisible] =
+    useState(false);
   const { handleToggle } = useToggleUgcSections({ memeId: meme.ugcMemeId });
   const { mutate } = useTogglePublishSectionMutation({
     onSuccess: () => {
@@ -96,11 +99,28 @@ const Header = ({
       privacySheetRef.current?.present();
       return;
     }
-    const updatedState = new Set(privacySettings);
 
+    const updatedState = new Set(privacySettings);
+    if (
+      Array.from(updatedState).every(
+        (element, index) => element === meme.publishSections[index]
+      )
+    ) {
+      return;
+    }
+
+    if (updatedState.has(2) && !meme.publishSections.includes(2)) {
+      setIsModerationModalVisible(true);
+      return;
+    }
+
+    fireToggleMutation();
+  };
+
+  const fireToggleMutation = () => {
     mutate({
       memeId: meme.ugcMemeId,
-      publish_sections: Array.from(updatedState),
+      publish_sections: Array.from(privacySettings),
     });
   };
 
@@ -121,6 +141,18 @@ const Header = ({
           onPress={onPressMenu}
         />
       </View>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isModerationModalVisible}
+      >
+        <ModerationModal
+          onPressOkay={() => {
+            fireToggleMutation();
+            setIsModerationModalVisible(false);
+          }}
+        />
+      </Modal>
       <Modal transparent animationType="fade" visible={isModalVisible}>
         <MemePreviewModal
           item={meme}

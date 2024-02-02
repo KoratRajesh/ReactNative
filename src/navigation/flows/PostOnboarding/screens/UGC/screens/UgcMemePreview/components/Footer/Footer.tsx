@@ -8,22 +8,14 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import styles from './styles';
 import { Props } from './types';
 import { useMemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
+import useDeleteMemes from '../../../../utils/useDeleteMemes';
 
 const Footer = ({ meme, onDeletePress }: Props) => {
   const { showSheet } = useMemeShareSheet();
 
-  const determineTextKey = (): string => {
-    const lookupTable = {
-      '1': 'profile',
-      '2': 'memeverse',
-      '1,2': 'profile_memeverse',
-    };
-
-    const key = meme.publishSections.sort().join(',');
-
-    return lookupTable[key] || '';
-  };
-
+  const { determineTextKey } = useDeleteMemes({
+    publishSection: meme.parentSection === 'memeverse' ? 2 : 1,
+  });
   const onSharePress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMemeExpanded,
@@ -40,7 +32,7 @@ const Footer = ({ meme, onDeletePress }: Props) => {
     });
   };
   const onDelete = () => {
-    onDeletePress(determineTextKey());
+    onDeletePress(determineTextKey(meme.publishSections));
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMemeExpanded,
       eventName: 'Delete meme',
@@ -49,6 +41,7 @@ const Footer = ({ meme, onDeletePress }: Props) => {
       },
     });
   };
+  console.log(meme);
 
   return (
     <View style={styles.footerWrapper}>

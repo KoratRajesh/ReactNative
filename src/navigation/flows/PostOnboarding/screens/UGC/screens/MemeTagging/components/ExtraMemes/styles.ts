@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderWidth: 2,
     justifyContent: 'center',
-    width: dimensions[15],
+    width: dimensions[13],
   },
   container: {
     flexDirection: 'row',
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: dimensions[2],
     marginRight: dimensions[4],
-    width: dimensions[15],
+    width: dimensions[13],
   },
   shadowWrapper: {
     backgroundColor: colors.white,
