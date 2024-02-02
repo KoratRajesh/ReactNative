@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import styles, { commonItemStyles } from './styles';
@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { Show } from '@components';
 import MemeFooter from '../MemeFooter';
 import { Props } from './types';
+import { Blurhash } from 'react-native-blurhash';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
@@ -33,7 +34,12 @@ const Meme = ({ item, index, showFooter = true }: Props) => {
         })
       }
     >
+      <Blurhash
+        blurhash={item.contentBlurhash}
+        style={StyleSheet.absoluteFillObject}
+      />
       <FastImage
+        resizeMode="contain"
         source={{ uri: item.thumbnailUrl ?? '' }}
         style={styles.memeMedia}
       />

@@ -1,4 +1,5 @@
 export { default as animatedIconPropAdapter } from './animatedIconPropAdapter';
+export { default as arraysContainSameItems } from './arraysContainSameItems';
 export { default as createTextMessage } from './createTextMessage';
 export { default as convertBase100ToHex } from './convertBase100ToHex';
 export { default as debounce } from './debounce';

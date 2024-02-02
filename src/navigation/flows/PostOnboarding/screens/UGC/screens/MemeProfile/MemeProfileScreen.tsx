@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -26,7 +26,7 @@ import type { ITab, Props } from './types';
 export const UGC_TABS: ITab[] = ['My profile', 'Memeverse'];
 
 const MemeProfileScreen = ({ navigation, route }: Props) => {
-  const [tabIndex, setTabIndex] = useState(0);
+  const [tabIndex, setTabIndex] = useState(route.params.initialTab ?? 0);
 
   const [currentMeme, setCurrentMeme] = useState<NewUgcMeme>();
 
@@ -118,23 +118,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     [navigateToMemePreview]
   );
 
-  const checkRef = useRef(true);
-  const handleBackPress = () =>
-    navigation.addListener('beforeRemove', (event) => {
-      const isGoBackAction = event.data.action.type === 'GO_BACK';
-      const isPopAction = event.data.action.type === 'POP';
-      const shouldPreventDefault = Platform.OS === 'android' && isGoBackAction;
-
-      if (isGoBackAction || isPopAction) {
-        checkRef.current = false;
-        if (shouldPreventDefault) {
-          event.preventDefault();
-        }
-        navigation.navigate('Home', { screen: 'MemeSwipe' });
-      }
-    });
-
-  useEffect(handleBackPress, [navigation]);
+  // useEffect(handleBackPress, [navigation]);
 
   const header = (
     <View style={styles.card}>
@@ -165,12 +149,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       <ScreenFrame screenName="Meme Profile Screen">
         <Show when={!!data}>
           <View style={styles.wrapper}>
-            <View
-              style={[
-                { zIndex: 10, backgroundColor: colors.waterBlue },
-                wrapperStyles,
-              ]}
-            >
+            <View style={[styles.header, wrapperStyles]}>
               <Header
                 navigateToPrevScreen={navigateToPrevScreen}
                 tabIndex={tabIndex}
@@ -178,6 +157,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             </View>
             <UgcGrid
               header={header}
+              isFirstUpload={route.params.firstUpload ?? false}
               setTabIndex={setTabIndex}
               tabIndex={tabIndex}
               onPressItem={onPressMeme}

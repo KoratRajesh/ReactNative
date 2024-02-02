@@ -7,7 +7,6 @@ import {
   Show,
   StyledText,
   UploadIcon,
-  UptrendIcon,
 } from '@components';
 import FeaturedTitle from '../FeaturedTitle';
 
@@ -227,23 +226,6 @@ const MemeOfficerCard = ({
               type={user.type}
               usersReached={user.engagementMetrics.usersReached}
             />
-          </Show>
-          <Show when={user.state != 'NO_UGC_MEME_UPLOADED'}>
-            <View
-              style={{
-                flexDirection: 'row',
-                flex: 1,
-                alignItems: 'center',
-                alignContent: 'center',
-              }}
-            >
-              <View style={{ top: 3 }}>
-                <UptrendIcon color={colors.steelBlue} />
-              </View>
-              <StyledText variant="b2-m">
-                {user.engagementMetrics.usersReached} users reached
-              </StyledText>
-            </View>
           </Show>
         </View>
       </View>

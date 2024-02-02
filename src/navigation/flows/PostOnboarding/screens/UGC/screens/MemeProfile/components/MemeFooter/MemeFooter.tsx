@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { PinIcon, StyledText, UserIcon } from '@components';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { Props } from './types';
 
@@ -12,16 +12,22 @@ const MemeFooter = ({ item }: Props) => {
   const isPinned = item.isPinned as boolean;
 
   const leftElement = useMemo(() => {
-    if (isPinned) {
-      return <PinIcon color={colors.white} fillColor={colors.white} />;
+    if (isPinned && item.parentSection === 'profile') {
+      return (
+        <PinIcon
+          color={colors.white}
+          fillColor={colors.white}
+          size={dimensions[3]}
+        />
+      );
     }
-  }, [isPinned]);
+  }, [isPinned, item.parentSection]);
 
   const rightElement = useMemo(() => {
     if (item.state === 'REJECTED' || item.state === 'DUPLICATE') {
       return (
         <FastImage
-          source={require('@images/UGCFlow/Report.webp')}
+          source={require('@images/UGCFlow/report.webp')}
           style={styles.image}
         />
       );
@@ -37,7 +43,7 @@ const MemeFooter = ({ item }: Props) => {
           </StyledText>
         </View>
       );
-    } else if (item.state === 'LIVE') {
+    } else if (item.state == 'LIVE') {
       return (
         <View style={styles.memeModaration}>
           <FastImage
@@ -50,7 +56,7 @@ const MemeFooter = ({ item }: Props) => {
         </View>
       );
     }
-    return <UserIcon color={colors.transparent} />;
+    return <UserIcon color={colors.transparent} size={dimensions[3]} />;
   }, [item.state, swipes]);
   return (
     <View style={styles.wrapper}>

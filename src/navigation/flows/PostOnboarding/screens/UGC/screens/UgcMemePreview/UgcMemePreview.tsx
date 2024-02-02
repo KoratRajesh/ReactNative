@@ -81,11 +81,6 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
 
   const index = route.params.index;
 
-  const showMenu = useMemo(() => {
-    const states = ['LIVE', 'IN_CONTENT_MODERATION', 'ACCEPTED'];
-    const isMemeLive = states.includes(ugcMemes[currentIndex]['state']);
-    return isMemeLive;
-  }, [currentIndex, ugcMemes]);
   const deleteMeme = () => {
     mutate({ ugc_meme_ids: [ugcMemes[currentIndex]['ugcMemeId']] });
     setIsLoading(false);
@@ -110,9 +105,9 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
       <View style={styles.wrapper}>
         <View style={wrapperStyles}>
           <Header
+            showMenu
             meme={ugcMemes[currentIndex]}
             navigateToPreviousScreen={navigateToPreviousScreen}
-            showMenu={showMenu}
             text={`${currentIndex + 1} of ${totalCount} Memes`}
             onDeletePress={openDeleteModal}
           />

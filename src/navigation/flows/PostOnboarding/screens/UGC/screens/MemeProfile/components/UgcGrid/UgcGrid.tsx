@@ -89,10 +89,10 @@ const TabScene = ({
     <Show fallback={emptyFallback} when={data.length > 0}>
       <Animated.FlatList
         ref={onGetRef}
-        bounces
         scrollToOverflowEnabled
         ListFooterComponent={renderFooter}
         ListHeaderComponent={() => <View style={{ height: overAllMargin }} />}
+        bounces={false}
         data={data}
         keyExtractor={(_, index) => index.toString()}
         numColumns={numCols}
@@ -130,6 +130,7 @@ const CollapsibleTabView = ({
   setTabIndex,
   tabIndex,
   selectedMemes,
+  isFirstUpload,
 }: Props) => {
   const { data: allUgcRelatedConfigs } = useFetchInitData({
     select: (data) => data.allUgcRelatedConfigs,
@@ -278,6 +279,7 @@ const CollapsibleTabView = ({
       return (
         <NewMemeItem
           index={index}
+          isFirstUpload={isFirstUpload}
           isSelectable={isSelectable}
           isSelected={isSelected}
           item={item}

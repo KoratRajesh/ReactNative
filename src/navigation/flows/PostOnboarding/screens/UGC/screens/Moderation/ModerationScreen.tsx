@@ -17,7 +17,7 @@ const ModerationScreen = ({ navigation }: Props) => {
     select: (data) => data.ugcModerationGuidelines,
   });
   const onProceed = () => {
-    navigation.replace('MemeProfile', { canGoBack: false });
+    navigation.replace('MemeProfile', { canGoBack: false, firstUpload: true });
   };
 
   return (

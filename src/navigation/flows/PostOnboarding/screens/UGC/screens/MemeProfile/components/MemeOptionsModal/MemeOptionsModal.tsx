@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, Modal, Dimensions, Animated } from 'react-native';
+import { View, Pressable, Dimensions, Animated } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { NewUgcMeme } from '@types';
 import { Show, StyledText } from '@components';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
 
 import { type Props } from './types';
 import styles from './styles';
 
-import MemeFtuModal from '../MemeFtuModal';
 import MemeOptions from '../MemeOptions';
 import UgcSingleMeme from '../UgcSingleMeme';
 
@@ -22,14 +20,9 @@ const MemeOptionsModal = ({
   onPressPrivacySettings,
 }: Props) => {
   // for the other modal showing lottie animations on how the flow works
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const [optionsHeight, setOptionsHeight] = useState(0);
+  const [showOptions, setShowOptions] = useState(modalProperties.showOptions);
   const [hasOptionsLoaded, setHasOptionsLoaded] = useState(false);
-
-  const { mutate } = useInitDataMutation();
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
 
   const optionsViewRef = useRef<View>(null);
   const opacity = useRef(new Animated.Value(0));
@@ -51,21 +44,9 @@ const MemeOptionsModal = ({
   ]);
   const translateY = useRef(new Animated.Value(0));
 
-  const firstTimeUgcModerationShown = useMemo(() => {
-    return userAppConfig ? userAppConfig.firstTimeUgcModerationShown : false;
-  }, [userAppConfig]);
-
   const closeAllModals = () => {
-    setIsModalVisible(false);
     onClose();
-    if (!firstTimeUgcModerationShown) {
-      mutate({ firstTimeUgcModerationShown: true });
-    }
   };
-  const onLongPress = () => {
-    setIsModalVisible(true);
-  };
-
   useEffect(() => {
     if (hasOptionsLoaded) {
       optionsViewRef.current?.measure((_, __, ___, height) => {
@@ -89,58 +70,53 @@ const MemeOptionsModal = ({
   }, [modalProperties.coordinates.y]);
 
   return (
-    <>
-      <View style={styles.wrapper}>
-        <Pressable style={styles.backgroundWrapper} onPress={closeAllModals} />
-        <Animated.View
-          style={[
-            styles.innerWrapper,
-            { top: memeWrapperStyles.top, left: memeWrapperStyles.left },
-            {
-              flexDirection: memeWrapperStyles.renderOptionsOnTop
-                ? 'column-reverse'
-                : 'column',
-              gap: gapBetweenOptionsAndMeme,
-              opacity: opacity.current,
-              transform: [
-                {
-                  translateY:
-                    modalProperties.coordinates.y < safeTopOffset
-                      ? translateY.current
-                      : 0,
-                },
-              ],
-            },
-          ]}
+    <View style={styles.wrapper}>
+      <Pressable style={styles.backgroundWrapper} onPress={closeAllModals} />
+      <Animated.View
+        style={[
+          styles.innerWrapper,
+          { top: memeWrapperStyles.top, left: memeWrapperStyles.left },
+          {
+            flexDirection: memeWrapperStyles.renderOptionsOnTop
+              ? 'column-reverse'
+              : 'column',
+            gap: gapBetweenOptionsAndMeme,
+            opacity: opacity.current,
+            transform: [
+              {
+                translateY:
+                  modalProperties.coordinates.y < safeTopOffset
+                    ? translateY.current
+                    : 0,
+              },
+            ],
+          },
+        ]}
+      >
+        <Pressable
+          onLongPress={() => {
+            if (!showOptions) {
+              setShowOptions(true);
+            }
+          }}
         >
-          <Pressable
-            disabled={firstTimeUgcModerationShown}
-            onPressIn={onLongPress}
-          >
-            <UgcSingleMeme
-              index={modalProperties.index}
-              item={modalProperties.meme as NewUgcMeme}
-            />
-          </Pressable>
+          <UgcSingleMeme
+            index={modalProperties.index}
+            item={modalProperties.meme as NewUgcMeme}
+          />
+        </Pressable>
 
-          <View ref={optionsViewRef} onLayout={() => setHasOptionsLoaded(true)}>
-            <Show
-              fallback={<PressAndHoldNudge />}
-              when={firstTimeUgcModerationShown}
-            >
-              <MemeOptions
-                item={modalProperties.meme as NewUgcMeme}
-                onClose={closeAllModals}
-                onPressPrivacySettings={onPressPrivacySettings}
-              />
-            </Show>
-          </View>
-        </Animated.View>
-      </View>
-      <Modal transparent visible={isModalVisible}>
-        <MemeFtuModal closeAllModals={closeAllModals} />
-      </Modal>
-    </>
+        <View ref={optionsViewRef} onLayout={() => setHasOptionsLoaded(true)}>
+          <Show fallback={<PressAndHoldNudge />} when={showOptions}>
+            <MemeOptions
+              item={modalProperties.meme as NewUgcMeme}
+              onClose={closeAllModals}
+              onPressPrivacySettings={onPressPrivacySettings}
+            />
+          </Show>
+        </View>
+      </Animated.View>
+    </View>
   );
 };
 

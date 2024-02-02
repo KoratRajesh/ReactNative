@@ -178,6 +178,7 @@ Props) => {
           data={data}
           decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
           renderItem={renderItem}
+          scrollEnabled={data.length > 1}
           scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
           snapToInterval={itemWidth + gutter}

@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   image: {
     aspectRatio: 1,
-    height: 16,
+    height: 12,
   },
   leftElement: {
     marginRight: 'auto',

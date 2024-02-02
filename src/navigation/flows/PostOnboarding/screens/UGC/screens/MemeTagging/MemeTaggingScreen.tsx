@@ -76,24 +76,33 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }),
   });
 
-  const onUploadSuccess = useCallback(() => {
-    setUploadModalVisible(false);
-    setTimeout(() => {
-      setIsLoading(false);
-      const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
-
-      if (isUploadingFirstTime) {
-        navigation.replace('UGC', { screen: 'Moderation' });
-        return;
-      }
-      const routes = navigation.getState().routes.map((route) => route.name);
-      if (routes.includes('MemeProfile')) {
-        navigation.goBack();
-      } else {
-        navigation.replace('MemeProfile', { canGoBack: false });
-      }
-    }, 1000);
-  }, [navigation, ugcProfile?.state]);
+  const onUploadSuccess = useCallback(
+    (uploadSections: Set<number>) => {
+      setTimeout(() => {
+        setIsLoading(false);
+        const isUploadingFirstTime =
+          ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+        if (isUploadingFirstTime) {
+          navigation.replace('UGC', { screen: 'Moderation' });
+          return;
+        }
+        const routes = navigation.getState().routes.map((route) => route.name);
+        // If we have meme uploaded to only memeverse then we should navigate to memeverse, otherwise profile in all other cases
+        const navigateTo = uploadSections.has(1) ? 0 : 1;
+        if (routes.includes('MemeProfile')) {
+          navigation.goBack();
+        } else {
+          navigation.replace('MemeProfile', {
+            canGoBack: false,
+            initialTab: navigateTo,
+            firstUpload: isUploadingFirstTime,
+          });
+        }
+      }, 0);
+      setUploadModalVisible(false);
+    },
+    [navigation, ugcProfile?.state]
+  );
 
   const { mutateAsync: profileMutation } = useUgcProfileMutation({});
   const { mutateAsync } = useUploadMemeMutation({});
@@ -206,7 +215,13 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       // Check if both mutations were successful
       if (allSuccess) {
         // Call onSuccess function
-        onUploadSuccess();
+        const uploadSections = new Set<number>();
+        user_memes.forEach((meme) => {
+          meme.publish_sections.forEach((section) =>
+            uploadSections.add(section)
+          );
+        });
+        onUploadSuccess(uploadSections);
         AnalyticsManager.logEvent({
           eventType: EventEnum.UGCMemeTagScreen,
           eventName: 'Publish Your memes',
@@ -241,16 +256,15 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const onAddPress = async (action?: 'add' | 'update') => {
     const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
     const maxAllowed = isUploadingFirstTime ? 1 : 4;
-
-    const maxFiles =
-      action === 'update'
-        ? maxAllowed
-        : maxAllowed - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
+    const maxToSelect =
+      maxAllowed - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
+    const maxFiles = action === 'update' ? maxAllowed : maxToSelect;
 
     const images = await getMemeFromGallery({
       maxFiles,
       canUploadVideo: ugcProfile?.permissions?.uploads.video,
     });
+    if (!images) return;
 
     const mapCopy = new Map(memeTaaggingData?.ugcMemes);
     if (action === 'update') {
@@ -260,7 +274,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     // Find the maximum key in the map
     const maxKey = Math.max(...Array.from(mapCopy.keys()), -1);
 
-    images?.forEach((image, index) => {
+    images.slice(0, maxToSelect).forEach((image, index) => {
       // Generate the next key by adding 1 to the maximum key
       const nextKey = maxKey + 1 + index;
       mapCopy.set(nextKey, setInitialMemeData(image, nextKey));
@@ -440,7 +454,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           </ScrollView>
         </View>
         <View style={styles.footerWrapper}>
-          <ExtraMemes onAddPress={() => onAddPress()} />
+          <ExtraMemes onAddPress={() => onAddPress('add')} />
           <Footer isLoading={isLoading} onPressUpload={handleMutations} />
         </View>
       </ScreenFrame>

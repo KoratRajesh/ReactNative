@@ -72,7 +72,7 @@ const useUploadMemesFromGallery = () => {
       mediaType: canUploadVideo ? 'any' : 'photo',
       compressImageQuality: 0.8,
       includeBase64: true,
-      multiple: true,
+      multiple: !isUploadingFirstTime,
       maxFiles: isUploadingFirstTime ? 1 : maxFiles,
       minFiles: 1,
       smartAlbums: [
@@ -87,8 +87,9 @@ const useUploadMemesFromGallery = () => {
         'RecentlyAdded',
       ],
     });
+    const memesToMap = Array.isArray(memes) ? memes : [memes];
     const images = await Promise.all(
-      memes.map(async (img) => {
+      memesToMap.map(async (img) => {
         return {
           path: img.path,
           mime: img.mime,

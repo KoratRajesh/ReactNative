@@ -20,6 +20,7 @@ import { useTogglePublishSectionMutation } from '@hooks';
 import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
 import ModerationModal from '../ModerationModal';
+import { arraysContainSameItems } from '@utils';
 
 const Header = ({
   text,
@@ -42,6 +43,7 @@ const Header = ({
 
         handleToggle(prevState, updatedState);
       }, 100);
+      setPrivacySettings(new Set());
     },
   });
 
@@ -65,8 +67,10 @@ const Header = ({
   };
   const onChange = useCallback(
     (id: number) => {
-      if (privacySettings.has(id)) {
-        if (privacySettings.size === 1) {
+      const setCopy = new Set(privacySettings);
+
+      if (setCopy.has(id)) {
+        if (setCopy.size === 1) {
           Toast.show({
             bottomOffset: 64,
             position: 'bottom',
@@ -77,12 +81,11 @@ const Header = ({
             },
           });
         }
-        privacySettings.delete(id);
+        setCopy.delete(id);
       } else {
-        privacySettings.add(id);
+        setCopy.add(id);
       }
-      const updatedSettings = new Set(privacySettings);
-      setPrivacySettings(updatedSettings);
+      setPrivacySettings(setCopy);
     },
     [privacySettings]
   );
@@ -100,16 +103,13 @@ const Header = ({
       return;
     }
 
-    const updatedState = new Set(privacySettings);
     if (
-      Array.from(updatedState).every(
-        (element, index) => element === meme.publishSections[index]
-      )
+      arraysContainSameItems(meme.publishSections, Array.from(privacySettings))
     ) {
       return;
     }
 
-    if (updatedState.has(2) && !meme.publishSections.includes(2)) {
+    if (privacySettings.has(2) && !meme.publishSections.includes(2)) {
       setIsModerationModalVisible(true);
       return;
     }

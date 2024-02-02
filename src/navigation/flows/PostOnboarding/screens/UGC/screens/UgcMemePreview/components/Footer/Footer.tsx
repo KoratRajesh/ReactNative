@@ -41,7 +41,6 @@ const Footer = ({ meme, onDeletePress }: Props) => {
       },
     });
   };
-  console.log(meme);
 
   return (
     <View style={styles.footerWrapper}>

@@ -5,7 +5,7 @@ const windowWidth = Dimensions.get('window').width;
 export const commonItemStyles = (columns: number, index: number): ViewStyle => {
   const height = (windowWidth - overAllMargin * (columns + 1)) / columns;
   return {
-    borderRadius: 8,
+    borderRadius: 4,
     marginLeft: index % columns === 0 ? 0 : overAllMargin,
     marginBottom: overAllMargin,
     aspectRatio: 1,

@@ -1,11 +1,13 @@
 import {
   BaseButton,
   Chip,
+  DeleteIcon,
   DeleteMemeModal,
   Show,
   StyledText,
+  TextButton,
 } from '@components';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -16,6 +18,8 @@ import {
   useFetchUgcProfile,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Blurhash } from 'react-native-blurhash';
+import { colors } from '@foundation';
 
 const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
   const memeState =
@@ -23,7 +27,6 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
       ? meme.profilePublishState
       : meme.memeversePublishState;
   const isRejected = memeState === 'REJECTED';
-  const isVideo = meme.mediaType === 'video';
 
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const { refetch } = useFetchUgcProfile({});
@@ -60,17 +63,15 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
         </StyledText>
       </Show>
       <View key={meme.ugcMemeId} style={styles.meme}>
-        <Show
-          when={!isVideo}
-          fallback={
-            <FastImage
-              source={{ uri: meme.url.slice(0, -4) + '.png' }}
-              style={styles.memeImage}
-            />
-          }
-        >
-          <FastImage source={{ uri: meme.url }} style={styles.memeImage} />
-        </Show>
+        <Blurhash
+          blurhash={meme.contentBlurhash}
+          style={StyleSheet.absoluteFillObject}
+        />
+        <FastImage
+          resizeMode="contain"
+          source={{ uri: meme.thumbnailUrl }}
+          style={styles.memeImage}
+        />
       </View>
       <Show
         when={!isRejected}
@@ -80,6 +81,9 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
               This meme is not in line with our community guidelines
             </StyledText>
             <View style={styles.concerns}>
+              <StyledText variant="b2-m">
+                Following are the concerns:
+              </StyledText>
               <FlatList
                 data={meme.rejectedReasons}
                 renderItem={({ item }) => (
@@ -88,8 +92,8 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
                     colorScheme="orange"
                     icon={<View style={styles.reasonIcon} />}
                     iconPosition="left"
-                    // justifyContent="flex-start"
                     label={item}
+                    size="sm"
                   />
                 )}
               />
@@ -101,7 +105,18 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
           This meme is already on schmooze and won’t be shown to users again!
         </StyledText>
       </Show>
-      <BaseButton label="Delete this meme" onPress={openModal} />
+      <View style={{ gap: 16 }}>
+        <BaseButton label="Ok, got it" onPress={onPress} />
+        <View style={{ alignSelf: 'center' }}>
+          <TextButton
+            colorScheme="red"
+            icon={<DeleteIcon color={colors.cinnabarRed} strokeWidth={2} />}
+            iconPosition="left"
+            label="Delete this meme"
+            onPress={openModal}
+          />
+        </View>
+      </View>
       <DeleteMemeModal
         deleteMeme={deleteMeme}
         ids={[meme.ugcMemeId]}

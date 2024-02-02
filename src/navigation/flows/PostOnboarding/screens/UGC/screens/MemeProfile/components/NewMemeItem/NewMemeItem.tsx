@@ -1,20 +1,28 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
 import { Props } from './types';
 import { ModalProperties } from '../../types';
-import { NewUgcMeme } from '@types';
 
 import MemeOptionsModal from '../MemeOptionsModal';
 import UgcSingleMeme from '../UgcSingleMeme';
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
-import { BottomSheet, BottomSheetRef, Show, TickIcon } from '@components';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  DeleteMemeModal,
+  Show,
+  TickIcon,
+} from '@components';
 import { colors } from '@foundation';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
-import { useTogglePublishSectionMutation } from '@hooks';
+import { useDeleteMemeMutation, useTogglePublishSectionMutation } from '@hooks';
 import { useToggleUgcSections } from '../../../../utils';
 import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ModerationModal } from '../../../UgcMemePreview/components';
+import { useIsFocused } from '@react-navigation/native';
+import { arraysContainSameItems } from '@utils';
 
 const initialModalData: ModalProperties = {
   coordinates: {
@@ -35,15 +43,30 @@ const NewMemeItem = ({
   disablePress = false,
   isSelectable = false,
   isSelected = false,
+  isFirstUpload,
 }: Props) => {
-  //   const [isMediaLoading, setIsMediaLoading] = useState(false);
   const privacySheetRef = useRef<BottomSheetRef>(null);
-  const [privacySettings, setPrivacySettings] = useState<Set<number>>(
-    new Set(item.publishSections)
-  );
+  const newPublishSections = new Set(item.publishSections);
+  const [privacySettings, setPrivacySettings] =
+    useState<Set<number>>(newPublishSections);
 
   const [modalProperties, setModalProperties] =
     useState<ModalProperties>(initialModalData);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isModerationModalVisible, setIsModerationModalVisible] =
+    useState(false);
+  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
+  const { mutate: deleteMutate } = useDeleteMemeMutation({
+    publishSection: item.parentSection === 'profile' ? 1 : 2,
+    onMutate: () => setIsLoading(true),
+  });
+
+  const closeDeleteModal = () => setIsDeleteModalVisible(false);
+  const deleteMeme = () => {
+    deleteMutate({ ugc_meme_ids: [item.ugcMemeId] });
+    setIsLoading(false);
+  };
+
   const { handleToggle } = useToggleUgcSections({
     memeId: modalProperties.meme?.ugcMemeId ?? 0,
   });
@@ -59,23 +82,25 @@ const NewMemeItem = ({
   });
   const onChange = useCallback(
     (id: number) => {
-      if (privacySettings.has(id)) {
-        if (privacySettings.size === 1) {
+      const setCopy = new Set(privacySettings);
+      if (setCopy.has(id)) {
+        if (setCopy.size === 1) {
           Toast.show({
             bottomOffset: 64,
             position: 'bottom',
             type: 'infoToast',
+            visibilityTime: 2000,
             props: {
               text1: `Select at least one to continue`,
               bgColor: colors.black,
             },
           });
         }
-        privacySettings.delete(id);
+        setCopy.delete(id);
       } else {
-        privacySettings.add(id);
+        setCopy.add(id);
       }
-      setPrivacySettings(privacySettings);
+      setPrivacySettings(setCopy);
     },
     [privacySettings]
   );
@@ -91,8 +116,21 @@ const NewMemeItem = ({
   };
   const memeViewRef = useRef<View>(null);
 
+  /**
+   * Opens a modal for a single meme. This modal shows more options for the meme.
+   * The location and size of the modal are determined by the measurements of the current meme view.
+   * An analytic event is also logged when this function is called.
+   *
+   * @param {boolean} showOptions - A flag to indicate whether or not to show options in the modal.
+   */
   const openSingleMemeModal = useCallback(
-    (meme: NewUgcMeme) => {
+    (showOptions: boolean) => {
+      console.log(
+        item.publishSections,
+        index,
+        item.ugcMemeId,
+        'openSingleMemeModal'
+      );
       setTimeout(() => {
         if (memeViewRef.current) {
           memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
@@ -103,9 +141,9 @@ const NewMemeItem = ({
                 height,
                 width,
               },
-              showOptions: true,
+              showOptions,
               visible: true,
-              meme,
+              meme: item,
               index,
             });
           });
@@ -114,10 +152,10 @@ const NewMemeItem = ({
       AnalyticsManager.logEvent({
         eventName: 'Long press for more',
         eventType: EventEnum.UGCMyMemeScreen,
-        properties: { ugcMemeId: meme.ugcMemeId },
+        properties: { ugcMemeId: item.ugcMemeId },
       });
     },
-    [index]
+    [index, item]
   );
 
   const onPressMeme = useCallback(() => {
@@ -127,25 +165,47 @@ const NewMemeItem = ({
   }, [index, item, onPress]);
   const onSheetDismiss = () => {
     if (privacySettings.size === 0) {
-      // onDeletePress('deselect_both');
-      setPrivacySettings(new Set(modalProperties.meme?.publishSections || []));
+      setIsDeleteModalVisible(true);
+      setPrivacySettings(new Set(item.publishSections));
       privacySheetRef.current?.present();
       return;
     }
-    const updatedState = new Set(privacySettings);
 
+    if (
+      arraysContainSameItems(item.publishSections, Array.from(privacySettings))
+    ) {
+      return;
+    }
+
+    if (privacySettings.has(2) && !item.publishSections.includes(2)) {
+      setIsModerationModalVisible(true);
+      return;
+    }
+
+    fireToggleMutation();
+  };
+
+  const fireToggleMutation = () => {
     mutate({
-      memeId: modalProperties.meme?.ugcMemeId ?? 0,
-      publish_sections: Array.from(updatedState),
+      memeId: item.ugcMemeId,
+      publish_sections: Array.from(privacySettings),
     });
   };
+
+  useEffect(() => {
+    if (isFirstUpload) {
+      openSingleMemeModal(false);
+    }
+  }, [isFirstUpload, openSingleMemeModal]);
+
+  const isFocused = useIsFocused();
 
   return (
     <>
       <Pressable
         ref={memeViewRef}
         disabled={disablePress}
-        onLongPress={() => openSingleMemeModal(item)}
+        onLongPress={() => openSingleMemeModal(true)}
         onPress={onPressMeme}
       >
         <UgcSingleMeme index={index} item={item} />
@@ -159,7 +219,10 @@ const NewMemeItem = ({
           </View>
         </Show>
       </Pressable>
-      <Modal transparent visible={modalProperties?.visible ?? false}>
+      <Modal
+        transparent
+        visible={modalProperties?.visible ?? false ? isFocused : false}
+      >
         <View style={{ flex: 1 }}>
           <MemeOptionsModal
             modalProperties={modalProperties}
@@ -173,7 +236,27 @@ const NewMemeItem = ({
           />
         </View>
       </Modal>
+      <DeleteMemeModal
+        deleteMeme={deleteMeme}
+        ids={[item.ugcMemeId]}
+        isLoading={isLoading}
+        isVisible={isDeleteModalVisible ? !isLoading : false}
+        textKey={'deselect_both'}
+        onClose={closeDeleteModal}
+      />
 
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isModerationModalVisible}
+      >
+        <ModerationModal
+          onPressOkay={() => {
+            fireToggleMutation();
+            setIsModerationModalVisible(false);
+          }}
+        />
+      </Modal>
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet
           id={modalProperties.meme?.ugcMemeId ?? 0}

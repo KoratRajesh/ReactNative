@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     height: dimensions[8],
   },
+  header: { backgroundColor: colors.waterBlue, zIndex: 10 },
   innerWrapper: {
     flex: 1,
   },

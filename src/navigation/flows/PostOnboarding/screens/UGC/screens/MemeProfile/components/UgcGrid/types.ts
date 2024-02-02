@@ -33,4 +33,5 @@ export type Props = {
   setCurrentTab?: (index: number) => void;
   tabIndex: number;
   setTabIndex: Dispatch<SetStateAction<number>>;
+  isFirstUpload: boolean;
 };

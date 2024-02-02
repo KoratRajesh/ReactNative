@@ -20,6 +20,7 @@ import { useDeleteMemeMutation } from '@hooks';
 import { colors, dimensions } from '@foundation';
 import { PinSection } from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
+import useDeleteMemes from '../../../../utils/useDeleteMemes';
 
 const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   const isPinned = item.isPinned;
@@ -91,18 +92,9 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   );
 
   const pinLabel = isPinned ? 'Unpin' : 'Pin';
-  const determineTextKey = (): string => {
-    const lookupTable = {
-      '1': 'profile',
-      '2': 'memeverse',
-      '1,2': 'profile_memeverse',
-    };
-
-    const key = item.publishSections.sort().join(',');
-
-    return lookupTable[key] || '';
-  };
-
+  const { determineTextKey } = useDeleteMemes({
+    publishSection: item.parentSection === 'memeverse' ? 2 : 1,
+  });
   return (
     <View style={styles.wrapper}>
       {/* <Pressable style={styles.optionWrapper} onPress={navigateToUgcActions}>
@@ -132,17 +124,19 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
         <SettingsIcon color={colors.black} size={dimensions[4]} />
       </Pressable>
       <Divider />
-      <Pressable style={styles.optionWrapper} onPress={openDeleteModal}>
-        <StyledText variant="b2-m">Delete</StyledText>
-        <DeleteIcon color={colors.red} size={dimensions[5]} strokeWidth={2} />
-      </Pressable>
+      <Show when={item.isDeletable}>
+        <Pressable style={styles.optionWrapper} onPress={openDeleteModal}>
+          <StyledText variant="b2-m">Delete</StyledText>
+          <DeleteIcon color={colors.red} size={dimensions[5]} strokeWidth={2} />
+        </Pressable>
+      </Show>
 
       <DeleteMemeModal
         deleteMeme={deleteMeme}
         ids={[item.ugcMemeId]}
         isLoading={isLoading}
         isVisible={isDeleteModalVisible ? !isLoading : false}
-        textKey={determineTextKey()}
+        textKey={determineTextKey(item.publishSections)}
         onClose={onClose}
       />
       <Modal transparent animationType="fade" visible={isLoading}>

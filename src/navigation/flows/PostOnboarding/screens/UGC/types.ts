@@ -11,7 +11,11 @@ export type Tag = {
 };
 export type UGCScreenStackParamList = {
   TnC: undefined;
-  MemeProfile: { canGoBack: boolean };
+  MemeProfile: {
+    canGoBack: boolean;
+    initialTab?: number;
+    firstUpload?: boolean;
+  };
   CategoryTags: { imageUri: string; mime: string };
   SpecificSeeds: { imageUri: string; mime: string };
   MemeTagging: { images: LocalImageData[] };

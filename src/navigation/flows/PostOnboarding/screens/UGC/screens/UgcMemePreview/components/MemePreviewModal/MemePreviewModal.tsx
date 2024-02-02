@@ -98,9 +98,11 @@ const MemePreviewModal = ({
           </StyledText>
         </Pressable>
         <Divider />
-        <Pressable style={styles.itemWrapper} onPress={onDelete}>
-          <StyledText style={{ color: colors.red }}>Delete</StyledText>
-        </Pressable>
+        <Show when={item.isDeletable}>
+          <Pressable style={styles.itemWrapper} onPress={onDelete}>
+            <StyledText style={{ color: colors.red }}>Delete</StyledText>
+          </Pressable>
+        </Show>
       </View>
       <Modal transparent animationType="fade" visible={isLoading}>
         <LoadingModal />

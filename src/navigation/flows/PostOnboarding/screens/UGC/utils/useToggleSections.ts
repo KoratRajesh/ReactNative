@@ -1,17 +1,21 @@
-import { useQueryClient } from '@providers';
 import { InfiniteData } from '@tanstack/react-query';
-import { NewUgcMeme } from '@types';
+
+import { useQueryClient } from '@providers';
+import { NewUgcMeme, ProfileUgcMeme } from '@types';
 import { QueryKeyGenerator } from '@utils';
 type IData = InfiniteData<{
   totalCount: number;
   items: NewUgcMeme[];
+}>;
+type IProfileData = InfiniteData<{
+  totalCount: number;
+  items: ProfileUgcMeme[];
 }>;
 const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
   const queryClient = useQueryClient();
 
   const profileQueryKey = QueryKeyGenerator.MyMemes(1);
   const memeverseQueryKey = QueryKeyGenerator.MyMemes(2);
-
   const findInList = (sections: number[]) => {
     const queryData = sections.includes(1)
       ? queryClient.getQueryData<IData>(profileQueryKey)
@@ -39,10 +43,11 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
   };
   const addToList = (
     key: 'profile' | 'memeverse',
-    sections: number[],
-    updatedSections: number[]
+    previousSections: number[],
+    updatedSections: number[],
+    skipCount: number
   ) => {
-    const meme = findInList(sections);
+    const meme = findInList(previousSections);
     if (!meme) return;
     const queryKey = key === 'profile' ? profileQueryKey : memeverseQueryKey;
     queryClient.setQueryData(queryKey, (oldData: IData) => {
@@ -55,11 +60,14 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
             return {
               ...page,
               items: [
+                ...page.items.slice(0, skipCount),
                 {
                   ...meme,
                   publishSections: updatedSections,
+                  parentSection: key,
+                  isPinned: key === 'memeverse' ? false : meme.isPinned,
                 },
-                ...page.items,
+                ...page.items.slice(skipCount),
               ],
             };
           }
@@ -74,13 +82,32 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
 
     sectionsAdded.forEach((section) => {
       if (section === 1) {
-        // If added to profile, remove from memeverse and add to profile
-        addToList('profile', Array.from(prevState), Array.from(updatedState));
-        // removeMemeFromList('memeverse');
+        let skipCount = 0;
+        const profileFirstPageItems =
+          queryClient.getQueryData<IProfileData>(profileQueryKey)?.pages[0]
+            .items ?? [];
+
+        // calculate the pinned memes in profile
+        for (let i = 0; i < profileFirstPageItems.length; i++) {
+          const element = profileFirstPageItems[i];
+          if (!element.isPinned) {
+            break;
+          }
+          skipCount++;
+        }
+        addToList(
+          'profile',
+          Array.from(prevState),
+          Array.from(updatedState),
+          skipCount // for inserting the meme that comes to my profile only after the pinned memes
+        );
       } else if (section === 2) {
-        // If added to memeverse, remove from profile and add to memeverse
-        addToList('memeverse', Array.from(prevState), Array.from(updatedState));
-        // removeMemeFromList('profile');
+        addToList(
+          'memeverse',
+          Array.from(prevState),
+          Array.from(updatedState),
+          0
+        );
       }
     });
 
