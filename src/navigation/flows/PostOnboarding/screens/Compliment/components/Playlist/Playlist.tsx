@@ -1,13 +1,17 @@
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import Compliment from '../Compliment';
-import { Props } from './types';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import * as Haptics from 'expo-haptics';
-import { RegisteredArtist } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
-import styles from './styles';
+import * as Haptics from 'expo-haptics';
+
+import { RegisteredArtist } from '@types';
+import { StyledText } from '@components';
+
+import Compliment from '../Compliment';
 import { ComplimentContext } from '../../ComplimentScreen';
+
+import { Props } from './types';
+import styles from './styles';
 
 const { width } = Dimensions.get('window');
 
@@ -78,6 +82,7 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
           borderRadius: 12,
         }}
       />
+      <StyledText>{item.name}</StyledText>
     </View>
   );
 
