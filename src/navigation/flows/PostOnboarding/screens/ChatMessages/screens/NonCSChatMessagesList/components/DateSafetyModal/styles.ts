@@ -1,0 +1,56 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  backgroundWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.black,
+    opacity: 0.8,
+  },
+  badge: { height: 44, width: 40 },
+  blurImage: { flex: 1 },
+  flatlistContainer: { paddingVertical: 16 },
+  grayText: { color: colors.mediumGray },
+  image: {
+    aspectRatio: 1.55,
+    borderRadius: 12,
+    width: '100%',
+  },
+  innerWrapper: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    overflow: 'hidden',
+    paddingBottom: 24,
+  },
+  itemDataWrapper: {
+    gap: 12,
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    position: 'absolute',
+  },
+  itemWrapper: {
+    aspectRatio: 0.85,
+    borderRadius: 16,
+    overflow: 'hidden',
+    width: 273,
+  },
+  safelyTitle: { color: colors.blueTypo },
+  scrollView: { gap: 12, paddingHorizontal: 16 },
+  textWrapper: { gap: 8 },
+  topWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.blueL5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 16,
+  },
+  whiteText: { color: colors.white },
+  wrapper: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+  },
+});
+
+export default styles;

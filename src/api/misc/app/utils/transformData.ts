@@ -7,6 +7,12 @@ const transformInitData = (rawData: Init_Raw) => {
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
+    dateSafelyData: rawData.date_safely_data.map((data) => ({
+      title: data.title,
+      description: data.description,
+      url: data.url,
+      blurredUrl: data.blurred_url,
+    })),
     excludeComplimentOnPovCardTypes:
       rawData.exclude_compliment_on_pov_card_types ?? [],
     faqList: rawData.faq_list,
@@ -76,6 +82,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
       firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
+      isDateSafetyModalShown:
+        rawData.user_app_config.isDateSafetyModalShown ?? false,
       firstTimeComplimentModalShown:
         rawData.user_app_config.firstTimeComplimentModalShown ?? false,
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
