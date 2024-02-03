@@ -6,3 +6,4 @@ export { default as ReportOptionsSheetContent } from './ReportOptionssheetConten
 export { default as OtherOptionsSheet } from './OtherOptionsSheet';
 export { default as DeletedBottomMenuSheetContent } from './DeletedBottomMenuSheet';
 export { default as InstagramFollowContainer } from './InstagramFollowContainer';
+export { default as SchmoozeSafetyBox } from './SchmoozeSafetyBox';

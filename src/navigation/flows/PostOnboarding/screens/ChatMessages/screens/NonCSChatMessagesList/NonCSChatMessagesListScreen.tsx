@@ -19,6 +19,7 @@ import {
   InstagramFollowContainer,
   MessageList,
   ReportOptionsSheetContent,
+  SchmoozeSafetyBox,
   UnmatchBottomSheetContent,
 } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
@@ -46,6 +47,7 @@ import { StackActions } from '@react-navigation/native';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
+const INPUTBOX_BG_COLOR = '#9FD2F4';
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -288,6 +290,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const navigateToCsChatroom = () => {
+    navigation.navigate('CSChatMessagesList');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Opened chatroom through safety box',
+    });
+  };
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
@@ -342,7 +352,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               source={require('@images/common/doodle-black.webp')}
               style={{
                 position: 'absolute',
-                bottom: 66,
+                bottom: 10,
                 left: 0,
                 right: 0,
                 width: '100%',
@@ -390,7 +400,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   )
                 }
               >
-                <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+                <View
+                  style={{
+                    backgroundColor: INPUTBOX_BG_COLOR,
+                  }}
+                >
+                  <SchmoozeSafetyBox
+                    navigateToCsChatroom={navigateToCsChatroom}
+                  />
+                  <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+                </View>
               </Show>
             </Show>
           </KeyboardAdjustableFrame>

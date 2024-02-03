@@ -130,6 +130,7 @@ interface UserAppConfig {
     }[];
   };
   clickedInstagramFollow: boolean;
+  hasClosedChatroomSafety: boolean;
 }
 
 interface Chat {

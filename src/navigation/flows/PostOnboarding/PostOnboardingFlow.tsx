@@ -1241,6 +1241,7 @@ const PostOnboardingFlow = () => {
 
       switch (type) {
         case 'chat':
+          navigationCheckedforSchmoozedYou.current = true;
           handleChatRouting(message.data, false);
           break;
         case 'purchased-items-refetch':
@@ -1250,7 +1251,14 @@ const PostOnboardingFlow = () => {
           }
           break;
         case 'supportChat':
+          navigationCheckedforSchmoozedYou.current = true;
           handleSupportChatRouting();
+          break;
+        case 'match':
+          navigationCheckedforSchmoozedYou.current = false;
+          break;
+        default:
+          navigationCheckedforSchmoozedYou.current = true;
       }
     }
   };
@@ -1279,12 +1287,16 @@ const PostOnboardingFlow = () => {
           break;
         case 'purchased-items-refetch':
           handlePurchaseItemsRefetch(message);
+          navigationCheckedforSchmoozedYou.current = true;
           break;
         case 'chat':
           handleChatRouting(message.data, true);
+          navigationCheckedforSchmoozedYou.current = true;
           break;
         case 'supportChat':
           handleSupportChatRouting();
+          navigationCheckedforSchmoozedYou.current = true;
+          break;
       }
     }
   };
