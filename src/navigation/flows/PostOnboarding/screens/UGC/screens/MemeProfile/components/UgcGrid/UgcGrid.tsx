@@ -85,42 +85,40 @@ const TabScene = ({
   const { isRefetchingByUser, refetchByUser } = useRefreshByUser(refetchData);
 
   return (
-    <Show when={data.length > 0}>
-      <Animated.FlatList
-        ref={onGetRef}
-        scrollToOverflowEnabled
-        ListEmptyComponent={emptyFallback}
-        ListFooterComponent={renderFooter}
-        ListHeaderComponent={() => <View style={{ height: overAllMargin }} />}
-        bounces={false}
-        data={data}
-        keyExtractor={(_, index) => index.toString()}
-        numColumns={numCols}
-        renderItem={renderItem}
-        scrollEventThrottle={16}
-        showsHorizontalScrollIndicator={false}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{
-          minHeight: windowHeight - tabBarHeight,
-          paddingHorizontal: overAllMargin,
-          paddingTop: headerHeight + tabBarHeight,
-          paddingBottom: 32,
-        }}
-        refreshControl={
-          <RefreshControl
-            progressViewOffset={headerHeight + tabBarHeight}
-            refreshing={isRefetchingByUser}
-            onRefresh={refetchByUser}
-          />
-        }
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.3}
-        onMomentumScrollBegin={onMomentumScrollBegin}
-        onMomentumScrollEnd={onMomentumScrollEnd}
-        onScroll={handleScroll}
-        onScrollEndDrag={onScrollEndDrag}
-      />
-    </Show>
+    <Animated.FlatList
+      ref={onGetRef}
+      scrollToOverflowEnabled
+      ListEmptyComponent={emptyFallback}
+      ListFooterComponent={renderFooter}
+      ListHeaderComponent={() => <View style={{ height: overAllMargin }} />}
+      bounces={false}
+      data={data}
+      keyExtractor={(_, index) => index.toString()}
+      numColumns={numCols}
+      renderItem={renderItem}
+      scrollEventThrottle={16}
+      showsHorizontalScrollIndicator={false}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        minHeight: windowHeight - tabBarHeight,
+        paddingHorizontal: overAllMargin,
+        paddingTop: headerHeight + tabBarHeight,
+        paddingBottom: 32,
+      }}
+      refreshControl={
+        <RefreshControl
+          progressViewOffset={headerHeight + tabBarHeight}
+          refreshing={isRefetchingByUser}
+          onRefresh={refetchByUser}
+        />
+      }
+      onEndReached={handleLoadMore}
+      onEndReachedThreshold={0.3}
+      onMomentumScrollBegin={onMomentumScrollBegin}
+      onMomentumScrollEnd={onMomentumScrollEnd}
+      onScroll={handleScroll}
+      onScrollEndDrag={onScrollEndDrag}
+    />
   );
 };
 

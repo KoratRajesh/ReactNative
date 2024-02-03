@@ -46,9 +46,9 @@ const styles = StyleSheet.create({
   tick: {
     aspectRatio: 1,
     height: dimensions[5],
-    left: 18,
+    left: 15,
     position: 'absolute',
-    top: 18,
+    top: 15,
   },
 });
 

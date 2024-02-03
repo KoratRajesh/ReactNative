@@ -10,6 +10,22 @@ type InfiniteQueryData = {
 const useDeleteMemes = ({ publishSection }: { publishSection: number }) => {
   const queryClient = useQueryClient();
   const queryKey = QueryKeyGenerator.MyMemes(publishSection);
+  const otherQueryKey = QueryKeyGenerator.MyMemes(3 - publishSection);
+
+  /**
+   * Finds a meme by its ID in the given array of pages.
+   *
+   * @param {number} memeId - The ID of the meme to find
+   * @param {IPages[]} pages - The array of pages containing memes
+   * @return {ProfileUgcMeme | undefined} The found meme or undefined if not found
+   */
+  const findMeme = (memeId: number): NewUgcMeme | undefined => {
+    const pages =
+      queryClient.getQueryData<InfiniteQueryData>(queryKey)?.pages ?? [];
+    const memes = pages.flatMap((page) => page.items);
+    const meme = memes.find((meme) => meme.ugcMemeId === memeId);
+    return meme;
+  };
   /**
    * Deletes multiple memes from the query data.
    *
@@ -21,6 +37,8 @@ const useDeleteMemes = ({ publishSection }: { publishSection: number }) => {
       queryKey
     ) as InfiniteQueryData;
     const newData = { ...oldData };
+    const meme = findMeme(memeIds[0]);
+    if (!meme) return;
     queryClient.setQueryData(queryKey, () => ({
       ...newData,
       pages: oldData.pages.map((page) => {
@@ -33,6 +51,25 @@ const useDeleteMemes = ({ publishSection }: { publishSection: number }) => {
         };
       }),
     }));
+    if (meme.publishSections.length > 1) {
+      queryClient.setQueryData(otherQueryKey, (prev: InfiniteQueryData) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          pages: prev.pages.map((page) => {
+            return {
+              ...page,
+              totalCount: page.items.filter(
+                (item) => !memeIds.includes(item.ugcMemeId)
+              ).length,
+              items: page.items.filter(
+                (item) => !memeIds.includes(item.ugcMemeId)
+              ),
+            };
+          }),
+        };
+      });
+    }
   };
   /**
    * Deletes a single meme from the query data.

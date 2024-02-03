@@ -10,6 +10,7 @@ import styles from './styles';
 
 import MemeOptions from '../MemeOptions';
 import UgcSingleMeme from '../UgcSingleMeme';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const { height } = Dimensions.get('screen');
 const gapBetweenOptionsAndMeme = 12;
@@ -96,6 +97,7 @@ const MemeOptionsModal = ({
         <Pressable
           onLongPress={() => {
             if (!showOptions) {
+              primitiveStorage.set(MetaInfoStorageKeys.UgcFtueShown, true);
               setShowOptions(true);
             }
           }}

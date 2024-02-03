@@ -4,6 +4,7 @@ import { uploadMemes } from '@api';
 import { Logger } from '@utils';
 import { useAuth } from '../auth';
 import useFetchMemesQuery from './useFetchMemesQuery';
+import useFetchUgcProfile from './useFetchUgcProfile';
 
 type MemeUploadApi = typeof uploadMemes;
 type ApiParams = Parameters<MemeUploadApi>[0];
@@ -23,6 +24,7 @@ const useUploadMemeMutation = ({ onSuccess, onError, ...options }: Options) => {
   const { refetch: refetchMemeverseMemes } = useFetchMemesQuery({
     publishSection: 2,
   });
+  const { refetch } = useFetchUgcProfile({});
   if (!authToken) {
     throw Error('not auth');
   }
@@ -36,6 +38,7 @@ const useUploadMemeMutation = ({ onSuccess, onError, ...options }: Options) => {
     onSuccess: (data, variables, context) => {
       refetchProfileMemes();
       refetchMemeverseMemes();
+      refetch();
       if (onSuccess) {
         onSuccess(data, variables, context);
       }

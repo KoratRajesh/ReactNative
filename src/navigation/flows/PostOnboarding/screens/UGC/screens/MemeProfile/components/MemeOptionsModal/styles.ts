@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   innerWrapper: { position: 'absolute' },
   lottieWrapper: {
     alignItems: 'flex-start',
-    bottom: -60,
+    bottom: -56,
     position: 'absolute',
     width: '100%',
   },

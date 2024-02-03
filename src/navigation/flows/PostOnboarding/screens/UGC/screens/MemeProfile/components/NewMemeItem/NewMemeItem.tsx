@@ -8,6 +8,7 @@ import MemeOptionsModal from '../MemeOptionsModal';
 import UgcSingleMeme from '../UgcSingleMeme';
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
 import { Show, TickIcon } from '@components';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useIsFocused } from '@react-navigation/native';
@@ -31,12 +32,12 @@ const NewMemeItem = ({
   disablePress = false,
   isSelectable = false,
   isSelected = false,
-  isFirstUpload,
   onLongPress,
   onPressPrivacy,
 }: Props) => {
   const [modalProperties, setModalProperties] =
     useState<ModalProperties>(initialModalData);
+  const [isViewLoaded, setIsViewLoaded] = useState(false);
 
   const onPressPrivacySettings = () => {
     setModalProperties({
@@ -57,7 +58,7 @@ const NewMemeItem = ({
   const openSingleMemeModal = useCallback(
     (showOptions: boolean) => {
       setTimeout(() => {
-        if (memeViewRef.current) {
+        if (memeViewRef.current && isViewLoaded) {
           memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
             setModalProperties({
               coordinates: {
@@ -80,7 +81,7 @@ const NewMemeItem = ({
         properties: { ugcMemeId: item.ugcMemeId },
       });
     },
-    [index, item]
+    [index, isViewLoaded, item]
   );
 
   const onPressMeme = useCallback(() => {
@@ -97,10 +98,10 @@ const NewMemeItem = ({
     }, 0);
   }, [index, item, onLongPress, openSingleMemeModal]);
   useEffect(() => {
-    if (isFirstUpload) {
+    if (!primitiveStorage.getBoolean(MetaInfoStorageKeys.UgcFtueShown)) {
       openSingleMemeModal(false);
     }
-  }, [isFirstUpload, openSingleMemeModal]);
+  }, [openSingleMemeModal]);
 
   const isFocused = useIsFocused();
 
@@ -109,6 +110,7 @@ const NewMemeItem = ({
       <Pressable
         ref={memeViewRef}
         disabled={disablePress}
+        onLayout={() => setIsViewLoaded(true)}
         onLongPress={onLongPressMeme}
         onPress={onPressMeme}
       >
