@@ -82,7 +82,7 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
           borderRadius: 12,
         }}
       />
-      <StyledText>{item.name}</StyledText>
+      <StyledText variant="b2-m">{item.name}</StyledText>
     </View>
   );
 
