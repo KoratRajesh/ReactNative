@@ -31,7 +31,6 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchMemeOfficerData,
-  useFetchReferralCard,
   useUserDetailsQuery,
 } from '@hooks';
 import type { Props } from './types';
@@ -68,7 +67,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const [reason, setReason] = useState('');
   const { data } = useFetchInitData({});
-  const { data: referralData } = useFetchReferralCard();
+
   const { data: isWhitelistedUser } = useUserDetailsQuery({
     select: (data) => data.isWhitelistedUser,
     notifyOnChangeProps: ['data'],
@@ -293,21 +292,21 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(referralCard);
       list.push(spacingView);
       list.push(ugcCard);
-    } else if (referralData?.progressBarDetails.invitedCount === 0) {
-      list.push(spacingView);
-      list.push(ugcCard);
-      list.push(spacingView);
-      list.push(referralCard);
+      if (data?.userAppConfig.clickedInstagramFollow) {
+        list.push(spacingView);
+        list.push(<InstagramExploreCard />);
+      }
     } else {
       list.push(spacingView);
-      list.push(ugcCard);
-      list.push(spacingView);
       list.push(referralCard);
-    }
-    if (data?.userAppConfig.clickedInstagramFollow) {
+      if (data?.userAppConfig.clickedInstagramFollow) {
+        list.push(spacingView);
+        list.push(<InstagramExploreCard />);
+      }
       list.push(spacingView);
-      list.push(<InstagramExploreCard />);
+      list.push(ugcCard);
     }
+
     if (data?.showRatingCard) {
       list.push(spacingView);
       list.push(<AppRatingCard onPressRate={onPressRate} />);
@@ -320,7 +319,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     initData?.isUgcEnabled,
     navigateToUgc,
     navigation,
-    referralData?.progressBarDetails.invitedCount,
     user,
   ]);
 
