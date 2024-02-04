@@ -4,4 +4,5 @@ export interface Props {
   description?: string;
   isSelected: boolean;
   onPress: () => void;
+  showSelection?: boolean;
 }

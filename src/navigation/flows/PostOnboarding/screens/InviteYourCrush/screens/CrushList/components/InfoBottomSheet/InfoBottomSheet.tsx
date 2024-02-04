@@ -1,37 +1,80 @@
 import { View } from 'react-native';
 
 import { ClockIcon, ContactIcon, StyledText } from '@components';
+import { CrushData } from '@hooks';
+import { colors } from '@foundation';
 
-const InfoBottomSheet = () => {
+type Props = {
+  data?: CrushData;
+};
+
+const InfoBottomSheet = ({ data }: Props) => {
   return (
     <View
       style={{
-        padding: 8,
+        paddingHorizontal: 20,
+        gap: 12,
       }}
     >
-      <StyledText>Your crush</StyledText>
+      <StyledText
+        variant="h3"
+        style={{
+          alignSelf: 'center',
+        }}
+      >
+        Your crush
+      </StyledText>
       <View
         style={{
           flexDirection: 'row',
-          gap: 8,
+          gap: 12,
         }}
       >
-        <ContactIcon />
-        <View>
-          <StyledText>akslakslaskl</StyledText>
-          <StyledText>+91 9407552095</StyledText>
+        <ContactIcon size={20} />
+        <View
+          style={{
+            gap: 8,
+          }}
+        >
+          <StyledText variant="b1-m">{data ? data.name : ''}</StyledText>
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.mediumGray,
+            }}
+          >
+            {data ? data.crushDetails.providerMeta : ''}
+          </StyledText>
         </View>
       </View>
       <View
         style={{
+          backgroundColor: colors.dividerBlue,
+          width: '100%',
+          height: 1.2,
+        }}
+      />
+      <View
+        style={{
           flexDirection: 'row',
-          gap: 8,
+          gap: 12,
         }}
       >
         <ClockIcon />
-        <View>
-          <StyledText>akslakslaskl</StyledText>
-          <StyledText>+91 9407552095</StyledText>
+        <View
+          style={{
+            gap: 8,
+          }}
+        >
+          <StyledText>{data ? data.crushDetails.description : ''}</StyledText>
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.mediumGray,
+            }}
+          >
+            {data ? data.crushDetails.invitedDateMsg : ''}
+          </StyledText>
         </View>
       </View>
     </View>

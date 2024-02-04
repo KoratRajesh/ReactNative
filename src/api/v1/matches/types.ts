@@ -78,12 +78,15 @@ type InvitedCrushAPIRawResponse = {
       | 'MATCH_CREATED'
       | 'OTHER_USER_SNOOZED';
     profile_pic: string;
-    modal_details: {
+    chatroom_id: string;
+    crush_details: {
       provider_meta: string;
       description: string;
       invited_date_msg: string;
+      name: string;
     };
   }[];
+  total_count: number;
 };
 
 type InvitedCrushAPIResponse =

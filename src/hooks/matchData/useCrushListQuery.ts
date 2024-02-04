@@ -3,14 +3,16 @@ import Constants from 'expo-constants';
 
 import { useAuth, useSignInStatus } from '../auth';
 
-import { fetchMyMemes } from '@api';
+import { getInvitedCrushes } from '@api';
 import { QueryKeyGenerator } from '@utils';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 const LIMIT = 10;
-type FetchMemesAPI = typeof fetchMyMemes;
-type MemesData = Awaited<ReturnType<FetchMemesAPI>>;
+type FetchInvitedCrushedAPI = typeof getInvitedCrushes;
+type CrushesData = Awaited<ReturnType<FetchInvitedCrushedAPI>>;
+
+type CrushData = CrushesData['list'][number];
 
 const useCrushListQuery = () => {
   const authToken = useAuth((auth) => auth.token);
@@ -23,15 +25,15 @@ const useCrushListQuery = () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const { memes } = await fetchMyMemes({
+      const data = await getInvitedCrushes({
         authToken,
         limit: LIMIT,
         offset, // Always start from the first page,
       });
-      return { memes };
+      return data;
     },
     getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.memes.length === 0) {
+      if (lastPage.list.length === 0) {
         return false;
       }
       const nextPageIndex = allPages.length + 1;
@@ -50,4 +52,4 @@ const useCrushListQuery = () => {
 };
 
 export default useCrushListQuery;
-export type { MemesData };
+export type { CrushesData, CrushData };

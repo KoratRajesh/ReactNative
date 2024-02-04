@@ -62,13 +62,40 @@ const reactToMatch = async ({
 };
 
 const getInvitedCrushes = async ({ authToken, offset, limit }) => {
-  const { candidateDetails } = await fetcher<InvitedCrushAPIResponse>(
-    `${PATH_PREFIX}/invite-your-crush?offset=${offset}&limit=${limit}`,
-    {
-      headers: getHeaders({ authToken }),
-    }
-  );
-  return candidateDetails;
+  const { candidateDetails, totalCount } =
+    await fetcher<InvitedCrushAPIResponse>(
+      `${PATH_PREFIX}/invite-your-crush?offset=${offset}&limit=${limit}`,
+      {
+        headers: getHeaders({ authToken }),
+      }
+    );
+  return { list: candidateDetails, totalCount };
 };
 
-export { getMatchEquation, reactToMatch, getInvitedCrushes };
+const inviteCrush = async ({
+  authToken,
+  name,
+  providerMeta,
+  inviteLink,
+  inviteMessage,
+}: {
+  authToken: string;
+  name: string;
+  providerMeta: string;
+  inviteLink: string;
+  inviteMessage?: string;
+}) => {
+  const data = await fetcher(`${PATH_PREFIX}/invite-your-crush`, {
+    headers: getHeaders({ authToken }),
+    body: JSON.stringify({
+      name: name,
+      provider_meta: providerMeta,
+      invite_link: inviteLink,
+      invite_message: inviteMessage,
+    }),
+    method: 'POST',
+  });
+  return data;
+};
+
+export { getMatchEquation, reactToMatch, getInvitedCrushes, inviteCrush };

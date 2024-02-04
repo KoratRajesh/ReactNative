@@ -1,10 +1,14 @@
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
+import { useCrushListQuery } from '@hooks';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 
 const InviteYourCrushCard = ({ onPressInviteCrush }) => {
+  const { data } = useCrushListQuery();
+  const hasInvited = data?.pages && data.pages[0].totalCount > 0;
+
   return (
     <View style={styles.wrapper}>
       <FastImage
@@ -49,7 +53,6 @@ const InviteYourCrushCard = ({ onPressInviteCrush }) => {
           </StyledText>
         </StyledText>
         <BaseButton
-          label="Invite your crush"
           size="sm"
           icon={
             <FastImage
@@ -59,6 +62,11 @@ const InviteYourCrushCard = ({ onPressInviteCrush }) => {
                 width: 16,
               }}
             />
+          }
+          label={
+            hasInvited
+              ? `Invited (${data.pages[0].totalCount})`
+              : 'Invite your crush'
           }
           onPress={onPressInviteCrush}
         />

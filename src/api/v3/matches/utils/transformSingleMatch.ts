@@ -33,6 +33,14 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
         noteText: match_details.other_user_meta?.note_text,
       },
       otherUserStatus: match_details.other_user_status,
+      crushDetails: match_details.crush_details
+        ? {
+            description: match_details.crush_details?.description ?? '',
+            invitedDateMsg: match_details.crush_details?.invited_date_msg ?? '',
+            name: match_details.crush_details?.name ?? '',
+            providerMeta: match_details.crush_details?.provider_meta ?? '',
+          }
+        : undefined,
     },
     otherUserProfile: {
       artists: other_user_profile.artists?.map((artistRaw) => {
@@ -123,8 +131,9 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
             },
           })),
           isSuperliked: match_user_actions.is_superliked,
+          hasCrush: match_user_actions.has_crush,
         }
-      : { compliments: [], isSuperliked: false },
+      : { compliments: [], isSuperliked: false, hasCrush: false },
   };
   return transformedMatch;
 };

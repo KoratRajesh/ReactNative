@@ -100,7 +100,11 @@ const CardContent = ({
         <PaddedWrapper>
           <ProfilePicTile
             compliment={compliments.length > 0 ? compliments[0] : null}
+            crushDetails={matchDetails.crushDetails}
+            hasCrush={matchUserActions.hasCrush}
             isSuperLiked={isSuperliked}
+            isYourCrush={!!matchDetails.crushDetails}
+            name={otherUserProfile.firstName}
             openUgcSheet={openUgcSheet}
             variant={variant}
             mediaDetails={{

@@ -96,6 +96,7 @@ export interface MatchRaw {
 export interface MatchUserActionsRaw {
   compliments: ComplimentRaw[];
   is_superliked: boolean;
+  has_crush: boolean;
 }
 
 export interface MatchCompatibilityRaw {
@@ -134,6 +135,12 @@ export interface MatchDetailsRaw {
   other_user_status: boolean;
   other_user_meta: OtherUserMetaRaw;
   location_text: string;
+  crush_details?: {
+    name: string;
+    provider_meta: string;
+    description: string;
+    invited_date_msg: string;
+  };
 }
 
 export interface OtherUserMetaRaw {

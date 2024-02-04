@@ -2,9 +2,12 @@ import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, Pressable, Dimensions } from 'react-native';
+import { StyleSheet, Pressable, Dimensions, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+
+const SNOOZED_COLOR = '#FDA69B';
+const U1_SCHMOOZE_COLOR = '#E7FF9C';
 
 const CrushInfoCard = ({ data, onPress }: Props) => {
   const { name, state } = data;
@@ -26,6 +29,29 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
     NOT_ACTIVE: 'Not active',
   };
 
+  const chipColor =
+    state === 'MATCH_CREATED'
+      ? colors.aquamarineGreen
+      : state === 'USER_SNOOZED' || state === 'OTHER_USER_SNOOZED'
+      ? SNOOZED_COLOR
+      : U1_SCHMOOZE_COLOR;
+
+  let chipText = '';
+
+  switch (state) {
+    case 'MATCH_CREATED':
+      chipText = `It's a match !`;
+      break;
+    case 'OTHER_USER_SNOOZED':
+      chipText = `Snoozed you`;
+      break;
+    case 'USER_SNOOZED':
+      chipText = `You've snoozed`;
+      break;
+    case 'USER_SCHMOOZED':
+      chipText = `You've schmoozed`;
+  }
+
   return (
     <Pressable
       style={{
@@ -38,7 +64,38 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
       }}
       onPress={onPress}
     >
-      <Show when={state in gradientColorsMap}>
+      <Show
+        when={state in gradientColorsMap}
+        fallback={
+          <View
+            style={{
+              flex: 1,
+            }}
+          >
+            <FastImage
+              source={{
+                uri: 'https://res.cloudinary.com/schmooze/image/upload/f_auto,q_auto:eco,dpr_auto,w_auto/v1701251035/user-profile-pics/zlsnurbyixgsmfrv9pdj.jpg',
+              }}
+              style={{
+                flex: 1,
+              }}
+            />
+            <View
+              style={{
+                position: 'absolute',
+                bottom: 8,
+                left: 8,
+                paddingHorizontal: 4,
+                paddingVertical: 1,
+                borderRadius: 12,
+                backgroundColor: chipColor,
+              }}
+            >
+              <StyledText variant="c1-m">{chipText}</StyledText>
+            </View>
+          </View>
+        }
+      >
         <LinearGradient
           colors={gradientColorsMap[state]}
           style={{

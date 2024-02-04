@@ -19,6 +19,7 @@ const SelectablePersonTile = ({
   name,
   isSelected,
   onPress,
+  showSelection = true,
 }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
@@ -52,16 +53,18 @@ const SelectablePersonTile = ({
           </StyledText>
         </Show>
       </View>
-      <Show
-        fallback={<View style={styles.unselectedButton} />}
-        when={isSelected}
-      >
-        <InnerShadowView
-          shadowOffset={TILE_BUTTON_SHADOW}
-          style={styles.selectedButton}
+      <Show when={showSelection}>
+        <Show
+          fallback={<View style={styles.unselectedButton} />}
+          when={isSelected}
         >
-          <TickIcon color={colors.white} size={dimensions[3.5]} />
-        </InnerShadowView>
+          <InnerShadowView
+            shadowOffset={TILE_BUTTON_SHADOW}
+            style={styles.selectedButton}
+          >
+            <TickIcon color={colors.white} size={dimensions[3.5]} />
+          </InnerShadowView>
+        </Show>
       </Show>
     </Pressable>
   );
