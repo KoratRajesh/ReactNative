@@ -22,7 +22,12 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
   const { data } = useUserDetailsQuery();
 
   const onSubmit = () => {
-    navigation.navigate('MatchPreferencesInit');
+    const isUnderAge = getAge(data?.dob ?? new Date()) < 18;
+    if (isUnderAge) {
+      navigation.navigate('MemeVibeInit');
+    } else {
+      navigation.navigate('MatchPreferencesInit');
+    }
   };
 
   return (
