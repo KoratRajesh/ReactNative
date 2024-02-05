@@ -18,7 +18,11 @@ const toastConfig: ToastConfig = {
   customToast: ({ text1, props }) => (
     <View style={styles.wrapper}>
       <View style={styles.imageWrapper}>
-        <FastImage source={props.imageSource} style={styles.image} />
+        <FastImage
+          resizeMode="contain"
+          source={props.imageSource}
+          style={{ flex: 1 }}
+        />
       </View>
       <StyledText style={styles.label} variant="b1-m">
         {text1}
@@ -29,17 +33,12 @@ const toastConfig: ToastConfig = {
     <View style={styles.successWrapper}>
       <View style={styles.imageWrapper}>
         <FastImage
+          resizeMode="contain"
           source={require('@assets/images/toast/success-toast.webp')}
-          style={styles.successImage}
+          style={{ flex: 1 }}
         />
       </View>
-      <View
-        style={{
-          flex: 1,
-          alignContent: 'center',
-          justifyContent: 'center',
-        }}
-      >
+      <View style={{ flex: 1 }}>
         <StyledText style={styles.label} variant="b1-m">
           {text1}
         </StyledText>
