@@ -9,12 +9,13 @@ const styles = StyleSheet.create({
     padding: dimensions[4],
   },
   gif: { borderRadius: dimensions[3], height: dimensions[45], width: '100%' },
+  text: { alignSelf: 'center' },
   titleWrapper: { gap: dimensions[4] },
 
   wrapper: {
-    alignItems: 'center',
     flex: 1,
     gap: dimensions[6],
+    justifyContent: 'center',
     paddingHorizontal: dimensions[5],
   },
 });

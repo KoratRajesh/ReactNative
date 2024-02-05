@@ -6,17 +6,7 @@ import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { Props } from './types';
-const text = (
-  <StyledText>
-    Schmooze has funny memes & funnier users.{`\n`} We want you to be part of
-    the craze, be safe,{' '}
-    <StyledText style={{ color: colors.steelBlue }}>
-      and find your new BFF on Schmooze
-    </StyledText>
-    . You will only be matched with other teens.{'\n'} We hope you have the best
-    time on Schmooze.
-  </StyledText>
-);
+
 const AgeBlocker = ({ navigation }: Props) => {
   const { data: firstName = '' } = useUserDetailsQuery({
     select: (data) => data.firstName,
@@ -28,15 +18,29 @@ const AgeBlocker = ({ navigation }: Props) => {
     <ScreenFrame>
       <View style={styles.wrapper}>
         <View style={styles.titleWrapper}>
-          <OutlinedText variant="h1-pro">Welcome {firstName}</OutlinedText>
-          <StyledText variant="b-ultra">Schmooze with safety</StyledText>
+          <OutlinedText style={styles.text} variant="h1-pro">
+            Welcome {firstName}
+          </OutlinedText>
+          <StyledText style={styles.text} variant="b-ultra">
+            Schmooze with safety
+          </StyledText>
         </View>
         <View style={styles.cardWrapper}>
           <FastImage
             source={require('@gif/onboarding-screens/age-blocker.gif')}
             style={styles.gif}
           />
-          {text}
+          <View style={{ gap: 12 }}>
+            <StyledText>Schmooze has funny memes & funnier users</StyledText>
+            <StyledText>
+              We want you to be part of the craze, be safe,{' '}
+              <StyledText style={{ color: colors.steelBlue }}>
+                and find your new BFF on Schmooze
+              </StyledText>
+              . You will only be matched with other teens.
+            </StyledText>
+            <StyledText>We hope you have the best time on Schmooze</StyledText>
+          </View>
           <BaseButton label="ontinue" onPress={onPressContinue} />
         </View>
       </View>
