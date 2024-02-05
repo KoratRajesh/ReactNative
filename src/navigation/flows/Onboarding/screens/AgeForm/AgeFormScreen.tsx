@@ -109,8 +109,11 @@ const AgeFormScreen = ({ navigation }: Props) => {
             onPress: async () => {
               increaseProgress();
               await mutateAsync({ dob, onboardingStatus: 'AGE' });
-
-              navigation.navigate('Profession');
+              if (age < 18) {
+                navigation.navigate('AgeBlocker');
+              } else {
+                navigation.navigate('Profession');
+              }
 
               AnalyticsManager.logEvent({
                 eventType: EventEnum.OnboardingBasicDetails,

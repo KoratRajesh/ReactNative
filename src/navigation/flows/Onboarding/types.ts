@@ -38,7 +38,7 @@ export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 export type OnboardingFlowStackParamList = {
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
   AgeForm: undefined;
-  AgeFormBlocker: undefined;
+  AgeBlocker: undefined;
   ArtistPreferences: undefined;
   CustomerSupportChat: {
     profilePic: string;

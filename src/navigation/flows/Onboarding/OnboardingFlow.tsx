@@ -198,7 +198,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             />
             <OnboardingFlowStack.Screen
               component={AgeBlockerScreen}
-              name="AgeFormBlocker"
+              name="AgeBlocker"
             />
             <OnboardingFlowStack.Screen
               component={ProfessionScreen}
