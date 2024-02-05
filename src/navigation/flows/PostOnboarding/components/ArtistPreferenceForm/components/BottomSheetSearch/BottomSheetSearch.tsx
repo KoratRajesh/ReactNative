@@ -1,5 +1,5 @@
-import { useCallback, useContext, useRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { useCallback, useContext, useEffect, useRef } from 'react';
+import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
@@ -63,6 +63,14 @@ const BottomSheetSearchBar = ({
   );
   const hasListReachedLimit = selectedItems.size === maxItemsCount;
 
+  useEffect(() => {
+    Keyboard.addListener('keyboardDidHide', () => {
+      if (searchBarRef.current) {
+        searchBarRef.current.clear();
+      }
+    });
+  }, []);
+
   return (
     <>
       <Show when={!hasListReachedLimit}>
@@ -75,6 +83,7 @@ const BottomSheetSearchBar = ({
       <ItemRow
         items={selectedItems}
         maxItemsCount={maxItemsCount}
+        onPress={() => searchBarRef.current?.focus()}
         onRemove={onRemove}
       />
       <Show when={isSearchResultsVisible}>
