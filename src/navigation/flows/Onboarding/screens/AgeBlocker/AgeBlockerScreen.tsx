@@ -6,6 +6,7 @@ import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { Props } from './types';
+import { useEffect } from 'react';
 
 const AgeBlocker = ({ navigation }: Props) => {
   const { data: firstName = '' } = useUserDetailsQuery({
@@ -14,6 +15,14 @@ const AgeBlocker = ({ navigation }: Props) => {
   const onPressContinue = () => {
     navigation.navigate('PhotoUpload', { incognitoStatus: false });
   };
+
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+    });
+    return listener;
+  }, [navigation]);
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -41,7 +50,7 @@ const AgeBlocker = ({ navigation }: Props) => {
             </StyledText>
             <StyledText>We hope you have the best time on Schmooze</StyledText>
           </View>
-          <BaseButton label="ontinue" onPress={onPressContinue} />
+          <BaseButton label="Continue" onPress={onPressContinue} />
         </View>
       </View>
     </ScreenFrame>
