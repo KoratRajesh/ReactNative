@@ -17,6 +17,7 @@ export { default as WavyTopContainer } from './WavyTopContainer';
 export { default as VideoContent } from './VideoContent';
 export { default as RNVideo } from './RNVideo';
 export { default as GradientText } from './GradientText';
+export { default as DashedLine } from './DashedLine';
 // Named exports
 export * from './BlurView';
 export * from './BottomSheet';

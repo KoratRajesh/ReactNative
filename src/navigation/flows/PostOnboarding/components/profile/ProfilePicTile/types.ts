@@ -11,7 +11,16 @@ export interface Props {
   showUGCBadge: boolean;
   compliment: Compliment | null;
   isSuperLiked: boolean;
+  name: string;
   viewProfile?: boolean;
   variant: 'blue' | 'green';
   onPressPhoto?: () => void;
+  hasCrush?: boolean;
+  isYourCrush?: boolean;
+  crushDetails?: {
+    description: string;
+    invitedDateMsg: string;
+    name: string;
+    providerMeta: string;
+  };
 }

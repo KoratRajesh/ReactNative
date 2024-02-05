@@ -10,3 +10,4 @@ export { default as InstagramExploreCard } from './InstagramExploreCard';
 export { default as AppRatingCard } from './AppRatingCard';
 export { default as FooterCard } from './FooterCard';
 export { default as PurchaseCard } from './PurchaseCard';
+export { default as InviteYourCrushCard } from './InviteYourCrushCard';

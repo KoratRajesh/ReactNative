@@ -25,6 +25,7 @@ export enum AppsFlyerCampaignEnum {
   BffInvite = 'invite_friends',
   ReferToWinInvite = 'refer_to_win_invite',
   ContactConnectionsInvite = 'invite_contact_connections',
+  CrushInvite = 'invite_your_crush',
 }
 
 export enum EventEnum {

@@ -14,8 +14,11 @@ const MatchItem = ({ item }: Props) => {
     ? item.matchUserActions.compliments[0].message
     : '';
   const isVerified = item.otherUserProfile.isProfileVerified;
+  const hasCrush = item.matchUserActions.hasCrush;
   const hasUserAction = isSuperliked || isComplimented;
-  const gradientColors = isSuperliked
+  const gradientColors = hasCrush
+    ? ['#62D9B2', '#62D9B2']
+    : isSuperliked
     ? ['#EED344', '#F1C633', '#F4B923']
     : [colors.white, colors.white];
 
@@ -23,7 +26,11 @@ const MatchItem = ({ item }: Props) => {
     <LinearGradient colors={gradientColors} style={styles.wrapper}>
       <Show when={hasUserAction}>
         <View style={styles.matchActionWrapper}>
-          <MatchAction compliment={compliment} isSuperLiked={isSuperliked} />
+          <MatchAction
+            compliment={compliment}
+            hasCrush={hasCrush}
+            isSuperLiked={isSuperliked}
+          />
         </View>
       </Show>
       <View style={{ flex: 1 }}>
@@ -47,18 +54,34 @@ const MatchItem = ({ item }: Props) => {
 const MatchAction = ({
   compliment,
   isSuperLiked,
+  hasCrush,
 }: {
   compliment: string;
   isSuperLiked: boolean;
+  hasCrush: boolean;
 }) => {
-  const matchActionAsset = isSuperLiked
+  const matchActionAsset = hasCrush
+    ? null
+    : isSuperLiked
     ? require('@images/match-recommendation-screen/SuperlikeBlue.webp')
     : require('@images/match-recommendation-screen/blueThunder.webp');
   return (
     <View style={styles.matchAction}>
-      <FastImage source={matchActionAsset} style={styles.matchActionImage} />
-      <StyledText numberOfLines={1} variant="b2-m">
-        {isSuperLiked ? `Supervibed you` : compliment}
+      <Show when={!hasCrush}>
+        <FastImage source={matchActionAsset} style={styles.matchActionImage} />
+      </Show>
+      <StyledText
+        numberOfLines={1}
+        variant="b2-m"
+        style={{
+          textAlign: 'center',
+        }}
+      >
+        {hasCrush
+          ? '♥️ Has a crush on you'
+          : isSuperLiked
+          ? `Supervibed you`
+          : compliment}
       </StyledText>
     </View>
   );

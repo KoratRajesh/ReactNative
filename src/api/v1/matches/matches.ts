@@ -4,6 +4,7 @@ import { transformAvailableItemsData } from '../products/utils';
 import type {
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
+  InvitedCrushAPIResponse,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
@@ -60,4 +61,41 @@ const reactToMatch = async ({
   return transformAvailableItemsData(data.purchased_item_details);
 };
 
-export { getMatchEquation, reactToMatch };
+const getInvitedCrushes = async ({ authToken, offset, limit }) => {
+  const { candidateDetails, totalCount } =
+    await fetcher<InvitedCrushAPIResponse>(
+      `${PATH_PREFIX}/invite-your-crush?offset=${offset}&limit=${limit}`,
+      {
+        headers: getHeaders({ authToken }),
+      }
+    );
+  return { list: candidateDetails, totalCount };
+};
+
+const inviteCrush = async ({
+  authToken,
+  name,
+  providerMeta,
+  inviteLink,
+  inviteMessage,
+}: {
+  authToken: string;
+  name: string;
+  providerMeta: string;
+  inviteLink: string;
+  inviteMessage?: string;
+}) => {
+  const data = await fetcher(`${PATH_PREFIX}/invite-your-crush`, {
+    headers: getHeaders({ authToken }),
+    body: JSON.stringify({
+      name: name,
+      provider_meta: providerMeta,
+      invite_link: inviteLink,
+      invite_message: inviteMessage,
+    }),
+    method: 'POST',
+  });
+  return data;
+};
+
+export { getMatchEquation, reactToMatch, getInvitedCrushes, inviteCrush };
