@@ -1,3 +1,4 @@
+import { InviteYourCrushDetails } from '@api/v3/matches/types';
 import { Compliment } from '@types';
 import type { ReactNode } from 'react';
 
@@ -15,12 +16,6 @@ export interface Props {
   viewProfile?: boolean;
   variant: 'blue' | 'green';
   onPressPhoto?: () => void;
-  hasCrush?: boolean;
-  isYourCrush?: boolean;
-  crushDetails?: {
-    description: string;
-    invitedDateMsg: string;
-    name: string;
-    providerMeta: string;
-  };
+  crushFlow?: boolean;
+  crushDetails: InviteYourCrushDetails | null;
 }

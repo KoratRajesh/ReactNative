@@ -12,7 +12,7 @@ const LIMIT = 10;
 type FetchInvitedCrushedAPI = typeof getInvitedCrushes;
 type CrushesData = Awaited<ReturnType<FetchInvitedCrushedAPI>>;
 
-type CrushData = CrushesData['list'][number];
+type CrushData = CrushesData['candidateDetails'][number];
 
 const useCrushListQuery = () => {
   const authToken = useAuth((auth) => auth.token);
@@ -33,7 +33,7 @@ const useCrushListQuery = () => {
       return data;
     },
     getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.list.length === 0) {
+      if (lastPage.candidateDetails.length === 0) {
         return false;
       }
       const nextPageIndex = allPages.length + 1;

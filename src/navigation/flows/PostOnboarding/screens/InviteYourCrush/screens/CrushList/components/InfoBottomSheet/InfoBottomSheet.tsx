@@ -13,7 +13,7 @@ const InfoBottomSheet = ({ data }: Props) => {
     <View
       style={{
         paddingHorizontal: 20,
-        gap: 12,
+        gap: 20,
       }}
     >
       <StyledText

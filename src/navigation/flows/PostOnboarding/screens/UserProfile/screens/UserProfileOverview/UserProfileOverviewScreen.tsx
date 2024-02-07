@@ -86,6 +86,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       config: data.userAppConfig,
       isUgcEnabled: data.isUgcEnabled,
       isReferralFlowEnabled: data.isReferralFlowEnabled,
+      isInviteYourCrushFlowEnabled: data.isInviteYourCrushFlowEnabled,
     }),
   });
 
@@ -227,12 +228,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     ratingReviewRef.current?.present();
   };
 
-  const onPressInviteCrush = useCallback(() => {
-    navigation.navigate('InviteYourCrush', {
-      screen: 'CrushList',
-    });
-  }, [navigation]);
-
   useEffect(() => {
     if (route.params && route.params.initialCard) {
       paymentCardsRef.current?.scrollTo({
@@ -291,7 +286,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           paddingHorizontal: dimensions[5],
         }}
       >
-        <InviteYourCrushCard onPressInviteCrush={onPressInviteCrush} />
+        <InviteYourCrushCard />
       </View>
     );
 
@@ -311,7 +306,9 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(spacingView);
       list.push(referralCard);
       list.push(spacingView);
-      list.push(inviteCrushCard);
+      if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(inviteCrushCard);
+      }
       list.push(spacingView);
       list.push(ugcCard);
     } else if (referralData?.progressBarDetails.invitedCount === 0) {
@@ -320,14 +317,18 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(spacingView);
       list.push(referralCard);
       list.push(spacingView);
-      list.push(inviteCrushCard);
+      if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(inviteCrushCard);
+      }
     } else {
       list.push(spacingView);
       list.push(ugcCard);
       list.push(spacingView);
       list.push(referralCard);
       list.push(spacingView);
-      list.push(inviteCrushCard);
+      if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(inviteCrushCard);
+      }
     }
     if (data?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
@@ -342,10 +343,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [
     data?.showRatingCard,
     data?.userAppConfig.clickedInstagramFollow,
+    initData?.isInviteYourCrushFlowEnabled,
     initData?.isUgcEnabled,
     navigateToUgc,
     navigation,
-    onPressInviteCrush,
     referralData?.progressBarDetails.invitedCount,
     user,
   ]);
@@ -398,45 +399,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Show>
             {cardList}
 
-            {/* <Show when={!!initData?.isReferralFlowEnabled}>
-              <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
-                <ReferralCard
-                  variant="blue"
-                  onPressInvite={() => {
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.MyProfileScreen,
-                      eventName: 'Invite friends',
-                    });
-                    referralSheetRef.current?.present();
-                  }}
-                />
-              </View>
-            </Show> */}
-            {/* <View
-              style={{
-                paddingHorizontal: dimensions[5],
-                paddingTop: dimensions[6],
-              }}
-            >
-              <Show when={!!user}>
-                <Show when={!!initData?.isUgcEnabled}>
-                  <View style={{ marginBottom: 20 }}>
-                    <MemeOfficerCard
-                      navigateToCreateHandle={navigateToCreateHandle}
-                      navigateToMemeProfile={navigateToUgc}
-                      parent="user profile"
-                      user={user!}
-                      navigateToAddMemes={(images) => {
-                        navigation.navigate('UGC', {
-                          screen: 'MemeTagging',
-                          params: { images },
-                        });
-                      }}
-                    />
-                  </View>
-                </Show>
-              </Show>
-            </View> */}
             <FooterCard />
           </ScrollView>
         </View>

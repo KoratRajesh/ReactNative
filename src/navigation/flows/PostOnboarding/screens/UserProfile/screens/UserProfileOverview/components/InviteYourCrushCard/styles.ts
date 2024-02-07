@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     flexDirection: 'row',
     gap: 12,
-    padding: 20,
+    padding: 16,
   },
 });
 

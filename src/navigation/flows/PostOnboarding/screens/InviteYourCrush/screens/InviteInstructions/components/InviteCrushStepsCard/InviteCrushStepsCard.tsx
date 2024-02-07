@@ -1,7 +1,29 @@
 import { DashedLine, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Fragment } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+
+const assetMapping = [
+  {
+    image: require('@images/invite-crush/send-message-crush.webp'),
+    title: 'Send an anonymous invite through Schmooze',
+  },
+
+  {
+    image: require('@images/invite-crush/crush-joins.webp'),
+    title: 'Crush accepts and joins schmooze',
+  },
+  {
+    image: require('@images/invite-crush/meme-compatible.webp'),
+    title: 'You are compatible based on meme swipes',
+  },
+  {
+    image: require('@images/invite-crush/schmooze-crush.webp'),
+    title: 'You can schmooze your crush',
+  },
+];
 
 const InviteCrushStepsCard = () => {
   return (
@@ -11,15 +33,16 @@ const InviteCrushStepsCard = () => {
           borderRadius: 20,
           backgroundColor: colors.blueL5,
           padding: 16,
-          marginTop: 20,
+          marginTop: 12,
+          marginBottom: 24,
         }}
       >
         <View
           style={{
             flexDirection: 'row',
-            marginVertical: 12,
             alignItems: 'center',
             gap: 8,
+            marginBottom: 16,
           }}
         >
           <FastImage
@@ -29,27 +52,16 @@ const InviteCrushStepsCard = () => {
               width: 20,
             }}
           />
-          <StyledText>How it works</StyledText>
+          <StyledText variant="h4">How it works</StyledText>
         </View>
-        <InstructionTile
-          image={require('@images/invite-crush/send-message-crush.webp')}
-          title={`Send an anonymous invite through Schmooze`}
-        />
-        <DottedLine />
-        <InstructionTile
-          image={require('@images/invite-crush/crush-joins.webp')}
-          title={`Crush accepts and joins schmooze`}
-        />
-        <DottedLine />
-        <InstructionTile
-          image={require('@images/invite-crush/meme-compatible.webp')}
-          title={`You are compatible based on meme swipes`}
-        />
-        <DottedLine />
-        <InstructionTile
-          image={require('@images/invite-crush/schmooze-crush.webp')}
-          title={`You can schmooze your crush`}
-        />
+        {assetMapping.map((asset, index) => {
+          return (
+            <Fragment key={asset.title}>
+              <InstructionTile image={asset.image} title={asset.title} />
+              {index !== assetMapping.length - 1 && <DottedLine />}
+            </Fragment>
+          );
+        })}
       </View>
     </PaddedWrapper>
   );
@@ -93,7 +105,6 @@ const DottedLine = () => {
     <View
       style={{
         height: 20,
-
         width: 32,
         alignContent: 'center',
         alignItems: 'center',
@@ -116,5 +127,12 @@ const DottedLine = () => {
 };
 
 const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
-  return <View style={{ paddingHorizontal: dimensions[5] }}>{children}</View>;
+  return (
+    <LinearGradient
+      colors={['#C5E5F9', '#B9DFF8']}
+      style={{ paddingHorizontal: dimensions[5] }}
+    >
+      {children}
+    </LinearGradient>
+  );
 };

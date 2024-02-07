@@ -9,7 +9,7 @@ import type { Props } from './types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const KeyboardAdjustableFrame = ({ children, style }: Props) => {
+const KeyboardAdjustableFrame = ({ children, style, extraPadding }: Props) => {
   const { height } = useKeyboardInsets();
 
   /**
@@ -25,7 +25,8 @@ const KeyboardAdjustableFrame = ({ children, style }: Props) => {
       flex: 1,
       paddingBottom: Math.max(
         0,
-        height.value - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
+        extraPadding ??
+          height.value - noKeyboardBottomOffset + MIN_BOTTOM_PADDING
       ),
     };
   });

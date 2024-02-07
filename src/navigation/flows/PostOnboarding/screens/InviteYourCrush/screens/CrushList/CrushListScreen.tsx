@@ -11,150 +11,50 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { CrushData } from '@hooks';
+import { CrushData, useCrushListQuery } from '@hooks';
 import { FlashList } from '@shopify/flash-list';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
-import { Dimensions, View } from 'react-native';
+import { Dimensions, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CrushInfoCard, InfoBottomSheet } from './components';
 import styles from './styles';
 import { Props } from './types';
 
 const CrushListScreen = ({ navigation }: Props) => {
+  const onPress = (item) => {
+    setSelectedData(item);
+    if (item.state === 'MATCH_CREATED') {
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId: item.chatroomId,
+        },
+      });
+    } else bottomSheetRef.current?.present();
+  };
   const renderCard = ({ item }) => {
-    const onPress = () => {
-      setSelectedData(item);
-      if (item.state === 'MATCH_CREATED') {
-        navigation.navigate('ChatMessages', {
-          screen: 'NonCSChatMessagesList',
-          params: {
-            chatRoomId: item.chatroomId,
-          },
-        });
-      } else bottomSheetRef.current?.present();
-    };
-    return <CrushInfoCard data={item} onPress={onPress} />;
+    return <CrushInfoCard data={item} onPress={() => onPress(item)} />;
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const data = [
-    {
-      name: 'hello',
-      state: 'INVITE_SENT',
-      profilePic: 'string',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-
-    {
-      name: 'hello',
-      state: 'CRUSH_ON_APP',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'asas',
-      state: 'NOT_COMPATIBLE',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'asasasas',
-      state: 'COMPATIBILITY_SURGE',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'left the app',
-      state: 'LEFT_THE_APP',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'not active',
-      state: 'NOT_ACTIVE',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: 'On schmooze',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'hello',
-      state: 'INVITE_SENT',
-      profilePic: 'string',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-
-    {
-      name: 'hello',
-      state: 'CRUSH_ON_APP',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'asas',
-      state: 'NOT_COMPATIBLE',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'asasasas',
-      state: 'COMPATIBILITY_SURGE',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'left the app',
-      state: 'USER_SCHMOOZED',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: '',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-    {
-      name: 'not active',
-      state: 'MATCH_CREATED',
-      crushDetails: {
-        providerMeta: '+919407552095',
-        description: 'On schmooze',
-        invitedDateMsg: 'Invited 3 days ago',
-      },
-    },
-  ];
-
-  // const { data: crushData } = useCrushListQuery();
+  const {
+    data: crushData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isRefetching,
+  } = useCrushListQuery();
+  const dataToRender = useMemo(() => {
+    if (!crushData) return [];
+    return crushData.pages.flatMap((each) => each.candidateDetails);
+  }, [crushData]);
+  const totalCountToRender = useMemo(() => {
+    if (!crushData) return 0;
+    return crushData.pages[0].totalCount;
+  }, [crushData]);
 
   const [selectedData, setSelectedData] = useState<CrushData>();
 
@@ -166,6 +66,11 @@ const CrushListScreen = ({ navigation }: Props) => {
 
   const onPressInvite = () => {
     navigation.navigate('InviteInstructions');
+  };
+  const handleLoadMore = () => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
   };
 
   return (
@@ -195,12 +100,15 @@ const CrushListScreen = ({ navigation }: Props) => {
               backgroundColor: colors.blueL5,
               alignSelf: 'center',
               marginVertical: 12,
+              gap: 16,
               borderRadius: 20,
             }}
           >
-            <StyledText variant="b2-m">You invited 10 people</StyledText>
+            <StyledText variant="b2-m">
+              You invited {totalCountToRender} people
+            </StyledText>
           </View>
-          <Show when={!!data}>
+          <Show when={!!dataToRender}>
             <View
               style={{
                 flex: 1,
@@ -208,7 +116,7 @@ const CrushListScreen = ({ navigation }: Props) => {
               }}
             >
               <FlashList
-                data={data}
+                data={dataToRender}
                 estimatedItemSize={(Dimensions.get('screen').width - 48) / 2}
                 numColumns={2}
                 renderItem={renderCard}
@@ -216,6 +124,14 @@ const CrushListScreen = ({ navigation }: Props) => {
                 contentContainerStyle={{
                   paddingBottom: 120,
                 }}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={isRefetching}
+                    onRefresh={refetch}
+                  />
+                }
+                onEndReached={handleLoadMore}
+                onEndReachedThreshold={0.5}
               />
             </View>
           </Show>

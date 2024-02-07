@@ -29,7 +29,7 @@ const InvitePreviewModal = ({ onPress }) => {
             color: colors.onyxBlue,
           }}
         >
-          Your crush will get a message from Schmooze on the WhatsApp number you
+          Your crush will get a message from Schmooze on the contact number you
           share with us!
         </StyledText>
         <BaseButton label="Ok, got it" size="lg" onPress={onPress} />

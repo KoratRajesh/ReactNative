@@ -5,6 +5,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 interface Init_Raw {
   ask_a_question_prompts: string[];
   cancel_subscription: string[];
+  is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
   delete_profile: DeleteProfile;
   gender: string[];

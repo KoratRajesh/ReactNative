@@ -11,8 +11,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.6,
     flexDirection: 'row',
     gap: 12,
-    padding: 8,
-    width: '100%',
+    padding: 12,
   },
   callIcon: {
     height: 12,
@@ -30,12 +29,17 @@ const styles = StyleSheet.create({
   inputWrapper: {
     backgroundColor: colors.white,
     flex: 1,
-    gap: 12,
-    marginTop: 48,
-    padding: 20,
+    gap: 32,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
     width: '100%',
   },
 
+  inviteContainer: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+  },
   nameInputWrapper: {
     fontFamily: GTMaruFont.Regular,
     fontSize: 14,

@@ -14,12 +14,6 @@ const TextArea = ({ ...props }: Props) => {
   const { isTextEmpty, onPress, showButton } = props;
   return (
     <View style={styles.wrapper}>
-      {/* <View style={styles.labelWrapper}>
-        <StyledText style={styles.label} variant="b1-m">
-          {label}
-        </StyledText>
-      </View> */}
-
       <TextInput
         multiline
         style={styles.input}

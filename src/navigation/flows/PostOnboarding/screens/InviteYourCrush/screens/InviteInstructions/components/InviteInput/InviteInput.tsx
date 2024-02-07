@@ -18,12 +18,13 @@ const InviteInput = ({
   onChangeNumber,
   onPressAdd,
   onRemoveContact,
+  selectedContact,
+  onChangeMessage,
 }: Props) => {
   const [isPreviewModalVisible, setIsPreviewModalVisible] = useState(false);
   const onPressPhonebook = () => {
     ContactsManager.requestPermission();
   };
-  const selectedContact = { name: 'Manan', phoneNumber: '+919328483009' };
 
   const onPressHow = () => {
     setIsPreviewModalVisible(true);
@@ -31,58 +32,75 @@ const InviteInput = ({
 
   return (
     <View style={styles.inputWrapper}>
-      <StyledText>💌 Add details to send the invite</StyledText>
-      <StyledText style={styles.onyxText} variant="b2-m">
-        Message is sent through our official WhatsApp account, without
-        mentioning your details
-      </StyledText>
-      <View style={styles.rowWrapper}>
-        <FastImage
-          source={require('@images/invite-crush/call.webp')}
-          style={styles.callIcon}
-        />
-        <StyledText>Phone number</StyledText>
+      <View style={{ gap: 8 }}>
+        <StyledText variant="h4">💌 Add details to send the invite</StyledText>
+        <StyledText style={styles.onyxText} variant="b2-m">
+          Message is sent through our official schmooze account, without
+          mentioning your details
+        </StyledText>
       </View>
       <Show
         when={!isContactPrompted || (isContactPrompted && isContactsEnabled)}
       >
-        <Pressable style={styles.addContactWrapper} onPress={onPressAdd}>
-          <Show when={!selectedContact}>
-            <IconButton icon={<PlusIcon color={colors.white} size={20} />} />
-          </Show>
-          <StyledText style={{ color: colors.disabledContentColor }}>
-            {selectedContact
-              ? `${selectedContact.name} (${selectedContact.phoneNumber})`
-              : `Add your crush's contact`}
-          </StyledText>
-          <View style={{ flex: 1 }} />
-          <Show when={!!selectedContact}>
-            <Pressable style={styles.crossWrapper} onPress={onRemoveContact}>
-              <CrossIcon color={colors.neumLimeGreen} size={12} />
-            </Pressable>
-          </Show>
-        </Pressable>
+        <View style={{ gap: 12 }}>
+          <View style={styles.rowWrapper}>
+            <FastImage
+              source={require('@images/invite-crush/call.webp')}
+              style={styles.callIcon}
+            />
+            <StyledText>Phone number</StyledText>
+          </View>
+          <Pressable style={styles.addContactWrapper} onPress={onPressAdd}>
+            <Show when={!selectedContact}>
+              <IconButton
+                icon={<PlusIcon color={colors.white} size={14} />}
+                size="sm"
+              />
+            </Show>
+            <StyledText style={{ color: colors.disabledContentColor }}>
+              {selectedContact
+                ? `${selectedContact.name} (${selectedContact.phoneNumber})`
+                : `Add your crush's contact`}
+            </StyledText>
+            <View style={{ flex: 1 }} />
+            <Show when={!!selectedContact}>
+              <Pressable style={styles.crossWrapper} onPress={onRemoveContact}>
+                <CrossIcon color={colors.neumLimeGreen} size={12} />
+              </Pressable>
+            </Show>
+          </Pressable>
+          <InviteSentCommunication onPressHow={onPressHow} />
+        </View>
       </Show>
-      <MessageContainer onChangeName={onChangeName} onPressHow={onPressHow} />
+
       <Show when={isContactPrompted ? !isContactsEnabled : false}>
         <>
-          <View style={styles.phoneWrapper}>
-            <StyledText style={{ bottom: 2 }} variant="b1">
-              +91
-            </StyledText>
-            <TextInput
-              keyboardType="phone-pad"
-              style={styles.phoneInputWrapper}
-              textContentType="telephoneNumber"
-              value={selectedContact?.phoneNumber}
-              onChangeText={onChangeNumber}
-            />
-            <Pressable onPress={onPressPhonebook}>
+          <View style={{ gap: 12 }}>
+            <View style={styles.rowWrapper}>
               <FastImage
-                source={require('@images/invite-crush/phonebook.webp')}
-                style={styles.phoneBook}
+                source={require('@images/invite-crush/call.webp')}
+                style={styles.callIcon}
               />
-            </Pressable>
+              <StyledText variant="b2-m">Phone number</StyledText>
+            </View>
+            <View style={styles.phoneWrapper}>
+              <StyledText style={{ bottom: 2 }} variant="b1">
+                +91
+              </StyledText>
+              <TextInput
+                keyboardType="phone-pad"
+                style={styles.phoneInputWrapper}
+                textContentType="telephoneNumber"
+                value={selectedContact?.phoneNumber}
+                onChangeText={onChangeNumber}
+              />
+              <Pressable onPress={onPressPhonebook}>
+                <FastImage
+                  source={require('@images/invite-crush/phonebook.webp')}
+                  style={styles.phoneBook}
+                />
+              </Pressable>
+            </View>
           </View>
           <View style={{ gap: 12 }}>
             <StyledText
@@ -91,35 +109,27 @@ const InviteInput = ({
                 color: colors.vampireBlack,
               }}
             >
-              Your crush name
+              {`Your crush's name`}
             </StyledText>
             <View style={styles.nameWrapper}>
               <TextInput
+                maxLength={64}
                 placeholder="Their name"
                 placeholderTextColor={colors.silverStoneGray}
                 style={styles.nameInputWrapper}
                 onChangeText={onChangeName}
               />
             </View>
-            <Pressable onPress={onPressHow}>
-              <StyledText
-                variant="b2-m"
-                style={{
-                  color: colors.onyx,
-                  marginBottom: 12,
-                  marginTop: 12,
-                }}
-              >
-                How is the invite sent
-              </StyledText>
-            </Pressable>
+            <View>
+              <InviteSentCommunication onPressHow={onPressHow} />
+            </View>
           </View>
-          <MessageContainer
-            onChangeName={onChangeName}
-            onPressHow={onPressHow}
-          />
         </>
       </Show>
+      <MessageContainer
+        onChangeMessage={onChangeMessage}
+        onPressHow={onPressHow}
+      />
       <Modal transparent animationType="fade" visible={isPreviewModalVisible}>
         <InvitePreviewModal onPress={() => setIsPreviewModalVisible(false)} />
       </Modal>
@@ -129,28 +139,64 @@ const InviteInput = ({
 
 export default InviteInput;
 
-const MessageContainer = ({ onChangeName, onPressHow }) => {
+const MessageContainer = ({
+  onChangeMessage,
+  onPressHow,
+}: {
+  onChangeMessage: (text: string) => void;
+  onPressHow: () => void;
+}) => {
   return (
     <View style={{ gap: 12 }}>
-      <StyledText
-        variant="b2-m"
-        style={{
-          color: colors.vampireBlack,
-        }}
-      >
-        Add your personalized Message{' '}
-        <StyledText style={{ color: colors.mediumGray }} variant="b2-m">
-          (optional)
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <FastImage
+          source={require('@images/invite-crush/mail-invite.webp')}
+          style={{ height: 12, aspectRatio: 1 }}
+        />
+        <StyledText
+          variant="b2-m"
+          style={{
+            color: colors.vampireBlack,
+          }}
+        >
+          Add your personalized Message{' '}
+          <StyledText style={{ color: colors.mediumGray }} variant="b2-m">
+            (optional)
+          </StyledText>
         </StyledText>
-      </StyledText>
+      </View>
       <TextArea
         autoFocus={false}
-        placeholder="Their name"
+        maxLength={180}
+        placeholder="Say something nice & be anonymous"
         placeholderTextColor={colors.silverStoneGray}
         showButton={false}
-        onChangeText={onChangeName}
+        onChangeText={onChangeMessage}
         onPress={onPressHow}
       />
     </View>
+  );
+};
+
+const InviteSentCommunication = ({
+  onPressHow,
+}: {
+  onPressHow: () => void;
+}) => {
+  return (
+    <Pressable style={styles.inviteContainer} onPress={onPressHow}>
+      <StyledText
+        variant="b2-m"
+        style={{
+          color: colors.onyx,
+        }}
+      >
+        How is the invite sent
+      </StyledText>
+      <FastImage
+        source={require('@images/invite-crush/question.webp')}
+        style={{ height: 12, aspectRatio: 1 }}
+      />
+    </Pressable>
   );
 };

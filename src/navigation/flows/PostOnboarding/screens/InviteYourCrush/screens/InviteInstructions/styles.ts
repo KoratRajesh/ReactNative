@@ -1,5 +1,4 @@
-import { dimensions, colors, GTMaruFont } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+import { dimensions, colors, GTMaruFont, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -14,6 +13,14 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 8,
     width: '100%',
+  },
+  buttonWrapper: {
+    backgroundColor: colors.white,
+    borderTopColor: colors.chillGrey2,
+    borderTopWidth: 1.2,
+    paddingBottom: 28,
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: 16,
   },
   crossWrapper: {
     alignContent: 'center',
@@ -35,7 +42,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     flex: 1,
     gap: 12,
-    marginTop: 24,
+    marginTop: 48,
     padding: 20,
     width: '100%',
   },
@@ -48,15 +55,10 @@ const styles = StyleSheet.create({
   nameWrapper: {
     alignContent: 'center',
     backgroundColor: colors.white,
+    borderColor: colors.chillGrey2,
     borderRadius: 8,
+    borderWidth: 1.2,
     padding: 12,
-    shadowColor: colors.black + convertBase100ToHex(40),
-    shadowOffset: {
-      height: 1,
-      width: 1,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
   },
   phoneInputWrapper: {
     bottom: 2,
@@ -68,19 +70,14 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   phoneWrapper: {
-    alignContent: 'center',
+    alignItems: 'center',
     backgroundColor: colors.white,
+    borderColor: colors.chillGrey2,
     borderRadius: 8,
+    borderWidth: 1.2,
     flexDirection: 'row',
     gap: 8,
     padding: 12,
-    shadowColor: colors.black + convertBase100ToHex(40),
-    shadowOffset: {
-      height: 1,
-      width: 1,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
   },
   wrapper: {
     flex: 1,

@@ -32,9 +32,10 @@ const PopularProfileModal = ({
             Compliments{' '}
           </StyledText>
         </View>
-        <View style={styles.section}>
+        <View style={[styles.section, { alignItems: 'center' }]}>
           <BaseButton
             label="Send a Compliment"
+            size="md"
             icon={
               <FastImage
                 source={require('@images/common/Thunder3D.webp')}

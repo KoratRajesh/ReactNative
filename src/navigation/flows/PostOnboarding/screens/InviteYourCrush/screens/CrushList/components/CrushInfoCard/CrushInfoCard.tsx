@@ -8,27 +8,26 @@ import { Props } from './types';
 
 const SNOOZED_COLOR = '#FDA69B';
 const U1_SCHMOOZE_COLOR = '#E7FF9C';
+const gradientColorsMap = {
+  INVITE_SENT: ['#0C728A', '#06162E'],
+  CRUSH_ON_APP: ['#213D28', '#6D8D4E'],
+  NOT_COMPATIBLE: ['#A7452A', '#632A1B', '#3A150B'],
+  COMPATIBILITY_SURGE: ['#213D28', '#6D8D4E'],
+  LEFT_THE_APP: ['#A7452A', '#632A1B', '#3A150B'],
+  NOT_ACTIVE: ['#A7452A', '#632A1B', '#3A150B'],
+};
+
+const infoMap = {
+  INVITE_SENT: 'Invite Sent',
+  CRUSH_ON_APP: 'Crush is on app',
+  NOT_COMPATIBLE: '🙅🏻‍♂️ Not compatible',
+  COMPATIBILITY_SURGE: '🚀Compatibility',
+  LEFT_THE_APP: 'Left the app',
+  NOT_ACTIVE: 'Not active',
+};
 
 const CrushInfoCard = ({ data, onPress }: Props) => {
   const { name, state } = data;
-  const gradientColorsMap = {
-    INVITE_SENT: ['#0C728A', '#06162E'],
-    CRUSH_ON_APP: ['#213D28', '#6D8D4E'],
-    NOT_COMPATIBLE: ['#A7452A', '#632A1B', '#3A150B'],
-    COMPATIBILITY_SURGE: ['#213D28', '#6D8D4E'],
-    LEFT_THE_APP: ['#A7452A', '#632A1B', '#3A150B'],
-    NOT_ACTIVE: ['#A7452A', '#632A1B', '#3A150B'],
-  };
-
-  const infoMap = {
-    INVITE_SENT: 'Invite Sent',
-    CRUSH_ON_APP: 'Crush is on app',
-    NOT_COMPATIBLE: '🙅🏻‍♂️ Not compatible',
-    COMPATIBILITY_SURGE: 'Compatibility',
-    LEFT_THE_APP: 'Left the app',
-    NOT_ACTIVE: 'Not active',
-  };
-
   const chipColor =
     state === 'MATCH_CREATED'
       ? colors.aquamarineGreen
@@ -50,6 +49,10 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
       break;
     case 'USER_SCHMOOZED':
       chipText = `You've schmoozed`;
+      break;
+    case 'OTHER_USER_SCHMOOZED':
+      chipText = `Schmoozed you`;
+      break;
   }
 
   return (
@@ -117,7 +120,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
               color: colors.white,
             }}
           >
-            {name}
+            {name.length > 18 ? name.slice(0, 18) + '...' : name}
           </StyledText>
           <StyledText
             variant="b2-m"

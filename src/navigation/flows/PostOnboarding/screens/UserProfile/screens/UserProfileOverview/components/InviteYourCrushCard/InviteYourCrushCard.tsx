@@ -1,13 +1,26 @@
+import { View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useCrushListQuery } from '@hooks';
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import styles from './styles';
 
-const InviteYourCrushCard = ({ onPressInviteCrush }) => {
+import { NavigationProp } from '../../types';
+
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+
+const InviteYourCrushCard = () => {
+  const navigation = useNavigation<NavigationProp>();
   const { data } = useCrushListQuery();
   const hasInvited = data?.pages && data.pages[0].totalCount > 0;
+  const onPressInvite = () => {
+    if (hasInvited) {
+      navigation.navigate('InviteYourCrush', { screen: 'CrushList' });
+    } else {
+      navigation.navigate('InviteYourCrush', { screen: 'InviteInstructions' });
+    }
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -25,33 +38,28 @@ const InviteYourCrushCard = ({ onPressInviteCrush }) => {
           flex: 0.68,
         }}
       >
-        <StyledText
-          variant="h4"
-          style={{
-            color: colors.vampireBlack,
-          }}
-        >
-          Match with your crush?
-        </StyledText>
-        <StyledText variant="b2-m">
-          {`Send an `}
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.blueTypo,
-            }}
-          >
-            anonymous invite.
+        <View style={{ flex: 1, gap: 8 }}>
+          <StyledText variant="h4">Match with your crush?</StyledText>
+          <StyledText variant="b2-m">
+            {`Send an `}
+            <StyledText
+              variant="b2-m"
+              style={{
+                color: colors.blueTypo,
+              }}
+            >
+              anonymous invite.
+            </StyledText>
+            <StyledText
+              variant="b2-m"
+              style={{
+                color: colors.onyxBlue,
+              }}
+            >
+              {` If they accept and your compatibility is good, you can schmooze them!`}
+            </StyledText>
           </StyledText>
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.onyxBlue,
-            }}
-          >
-            {` If they accept and your compatibility is good, you can schmooze them!`}
-          </StyledText>
-        </StyledText>
+        </View>
         <BaseButton
           size="sm"
           icon={
@@ -68,7 +76,7 @@ const InviteYourCrushCard = ({ onPressInviteCrush }) => {
               ? `Invited (${data.pages[0].totalCount})`
               : 'Invite your crush'
           }
-          onPress={onPressInviteCrush}
+          onPress={onPressInvite}
         />
       </View>
     </View>

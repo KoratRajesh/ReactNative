@@ -1,4 +1,4 @@
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -52,6 +52,7 @@ const InviteContactsSheetContent = ({ onSelect }: Props) => {
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
+      <StyledText variant="h3">Select Contacts</StyledText>
       <SearchBar
         placeholder="Search contacts"
         onBlur={blurHandler}
@@ -62,8 +63,8 @@ const InviteContactsSheetContent = ({ onSelect }: Props) => {
         <Show
           when={contactList.length > 0}
           fallback={
-            <StyledText style={{ textAlign: 'center' }}>
-              No Contacts found😔
+            <StyledText style={{ textAlign: 'center', color: colors.dGray }}>
+              No Contact found
             </StyledText>
           }
         >

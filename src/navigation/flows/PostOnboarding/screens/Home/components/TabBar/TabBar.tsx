@@ -13,7 +13,6 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
 import type { HomeScreenRoute } from '../../types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -45,13 +44,6 @@ const TabBar = ({ navigation, state }: Props) => {
     const isActive = state.index === index;
 
     const openTab = () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.BottomNavigation,
-        eventName: 'Bottom Tab Press',
-        properties: {
-          screen: route.name,
-        },
-      });
       const event = navigation.emit({
         type: 'tabPress',
         target: route.key,

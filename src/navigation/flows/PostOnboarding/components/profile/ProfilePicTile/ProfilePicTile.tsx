@@ -41,8 +41,7 @@ const ProfilePicTile = ({
   variant,
   onPressPhoto,
   name,
-  hasCrush,
-  isYourCrush,
+  crushFlow,
   crushDetails,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
@@ -115,7 +114,9 @@ const ProfilePicTile = ({
             />
           </Pressable>
         </Show>
-        <Show when={!!hasCrush}>
+        <Show
+          when={crushFlow ? crushDetails?.inviteUserType === 'INVITEE' : false}
+        >
           <Pressable
             style={styles.crushTooltipWrapper}
             onPress={() => crushSheetRef.current?.present()}
@@ -127,7 +128,9 @@ const ProfilePicTile = ({
             />
           </Pressable>
         </Show>
-        <Show when={isYourCrush ?? false}>
+        <Show
+          when={crushFlow ? crushDetails?.inviteUserType === 'INVITER' : false}
+        >
           <Pressable
             style={styles.crushTooltipWrapper}
             onPress={() => invitedCrushSheetRef.current?.present()}
@@ -202,12 +205,19 @@ const ProfilePicTile = ({
         <InfoBottomSheet
           data={{
             chatroomId: '',
-            crushDetails: crushDetails ?? {
-              description: '',
-              invitedDateMsg: '',
-              name: '',
-              providerMeta: '',
-            },
+            crushDetails: crushDetails
+              ? {
+                  description: crushDetails.description,
+                  invitedDateMsg: crushDetails.invitedDateMsg,
+                  name: crushDetails.inviteeName,
+                  providerMeta: crushDetails.inviteeProviderMeta,
+                }
+              : {
+                  description: '',
+                  invitedDateMsg: '',
+                  name: '',
+                  providerMeta: '',
+                },
             name: name,
             profilePic: mediaDetails.url,
             state: 'INVITE_SENT',

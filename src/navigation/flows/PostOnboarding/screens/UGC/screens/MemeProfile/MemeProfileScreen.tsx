@@ -47,8 +47,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    data: memesData,
     refetch,
+    data: memesData,
   } = useFetchUgcMemes();
   const refetchData = async () => {
     refetch();
