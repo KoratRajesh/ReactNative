@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Keyboard, View } from 'react-native';
+import { Dimensions, Keyboard, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
@@ -29,6 +29,7 @@ import { LoadingMatchCard, PendingMatchCard } from '../../../../components';
 import styles from './styles';
 
 import {
+  PopularProfileModal,
   SchmoozedYouSheet,
   UgcProfileSheet,
   VerifiedBottomSheet,
@@ -82,6 +83,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const allowBackActionRef = useRef<boolean>(false);
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
+  const [isPopularProfileModalVisible, setIsPopularProfileModalVisible] =
+    useState(false);
+  const openPopularModal = () => setIsPopularProfileModalVisible(true);
+  const closePopularModal = () => setIsPopularProfileModalVisible(false);
   const { mutate } = useReactToMatchMutation({
     onSuccess: () => {
       const matchData =
@@ -178,11 +183,20 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const onReportPress = () => reportOptionsRef.current?.present();
 
-  const reactToMatch = async (type: MatchReaction) => {
+  const reactToMatch = async (
+    type: MatchReaction,
+    flow: 'normal' | 'popular-modal'
+  ) => {
     if (!!config && !config.firstMatchShown) {
       initMutation.mutate({
         firstMatchShown: true,
       });
+    }
+    if (localMatchData && flow === 'popular-modal') {
+      if (!localMatchData.otherUserProfile.isPopularProfile) {
+        openPopularModal();
+        return;
+      }
     }
 
     setAction(type);
@@ -275,6 +289,18 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     }
   };
 
+  const navigateToCompliment = () => {
+    if (localMatchData) {
+      closePopularModal();
+      setTimeout(() => {
+        navigation.navigate('Compliment', {
+          index: 0,
+          section: 'PHOTO_DUMP',
+        });
+      }, 100);
+    }
+  };
+
   useEffect(() => {
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
@@ -327,12 +353,25 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                   widgetState?.widgetDetails.reactedSchmooze
                     ?.switchToCustomState
                 }
-                onAction={reactToMatch}
+                onAction={(type) => reactToMatch(type, 'normal')}
                 onReportPress={onReportPress}
               />
             </Show>
           </Show>
         </View>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isPopularProfileModalVisible}
+        >
+          <PopularProfileModal
+            name={localMatchData?.otherUserProfile.firstName ?? ''}
+            uri={localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''}
+            onClose={closePopularModal}
+            onPressCompliment={navigateToCompliment}
+            onPressSchmooze={() => reactToMatch('schmooze', 'normal')}
+          />
+        </Modal>
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}
