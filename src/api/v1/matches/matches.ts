@@ -4,12 +4,12 @@ import { transformAvailableItemsData } from '../products/utils';
 import type {
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
-  InvitedCrushAPIResponse,
+  InvitedCrushAPIRawResponse,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
 } from './types';
-import { transformMatchReactionData } from './utils';
+import { crushDataTransformer, transformMatchReactionData } from './utils';
 
 const PATH_PREFIX = '/v1/matches';
 
@@ -62,14 +62,13 @@ const reactToMatch = async ({
 };
 
 const getInvitedCrushes = async ({ authToken, offset, limit }) => {
-  const { candidateDetails, totalCount } =
-    await fetcher<InvitedCrushAPIResponse>(
-      `${PATH_PREFIX}/invite-your-crush?offset=${offset}&limit=${limit}`,
-      {
-        headers: getHeaders({ authToken }),
-      }
-    );
-  return { list: candidateDetails, totalCount };
+  const { data } = await fetcher<InvitedCrushAPIRawResponse>(
+    `${PATH_PREFIX}/invite-your-crush?offset=${offset}&limit=${limit}`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return crushDataTransformer(data);
 };
 
 const inviteCrush = async ({

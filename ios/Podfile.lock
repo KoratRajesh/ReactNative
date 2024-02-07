@@ -1561,7 +1561,7 @@ PODS:
     - SDWebImage/Core (~> 5.10)
   - simdjson (3.1.0-wmelon1)
   - TOCropViewController (2.6.1)
-  - UXCam (3.6.8)
+  - UXCam (3.6.9)
   - VisionCamera (3.3.1):
     - React
     - React-callinvoker
@@ -2160,7 +2160,7 @@ SPEC CHECKSUMS:
   SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
   simdjson: e6bfae9ce4bcdc80452d388d593816f1ca2106f3
   TOCropViewController: edfd4f25713d56905ad1e0b9f5be3fbe0f59c863
-  UXCam: 1810c7647d666681687dccf0848624b58ee812ca
+  UXCam: bc7af0044c888c00b4785b4198efdb0238dccf65
   VisionCamera: ed0b360805f140c0108d9039fd8a58abbde2ff51
   WatermelonDB: 8c33b401e36fcea605cf72aa4c00a036b9508b75
   WebEngage: 440e5cd8e5cb5f4d573ef4fd36d74c299e99cae5

@@ -63,7 +63,12 @@ type ReactToMatchAPIResponse = {
   };
 };
 
-type InvitedCrushAPIRawResponse = {
+export interface InvitedCrushAPIRawResponse {
+  success: boolean;
+  data: InvitedCrushDataRaw;
+}
+
+type InvitedCrushDataRaw = {
   candidate_details: {
     name: string;
     state:
@@ -76,7 +81,8 @@ type InvitedCrushAPIRawResponse = {
       | 'USER_SCHMOOZED'
       | 'USER_SNOOZED'
       | 'MATCH_CREATED'
-      | 'OTHER_USER_SNOOZED';
+      | 'OTHER_USER_SNOOZED'
+      | 'OTHER_USER_SCHMOOZED';
     profile_pic: string;
     chatroom_id: string;
     crush_details: {
@@ -89,8 +95,7 @@ type InvitedCrushAPIRawResponse = {
   total_count: number;
 };
 
-type InvitedCrushAPIResponse =
-  CamelCasedPropertiesDeep<InvitedCrushAPIRawResponse>;
+type InvitedCrushData = CamelCasedPropertiesDeep<InvitedCrushDataRaw>;
 
 type GetMatchEquationAPIPayload = BaseAPIPayload;
 
@@ -105,6 +110,6 @@ export type {
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
   ReactToMatchData,
-  InvitedCrushAPIRawResponse,
-  InvitedCrushAPIResponse,
+  InvitedCrushDataRaw,
+  InvitedCrushData,
 };
