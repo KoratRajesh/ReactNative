@@ -1247,6 +1247,7 @@ const PostOnboardingFlow = () => {
   const handleGetInitialNotification = async (
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
+    navigationCheckedforSchmoozedYou.current = true;
     if (!message.data) return;
     if (message.data['campaign_code']) {
       notificationMutate({
@@ -1285,6 +1286,7 @@ const PostOnboardingFlow = () => {
   const handleOnNotificationOpenedApp = async (
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
+    navigationCheckedforSchmoozedYou.current = true;
     if (!message.data) return;
     if (message.data['campaign_code']) {
       notificationMutate({
@@ -1316,6 +1318,10 @@ const PostOnboardingFlow = () => {
           handleSupportChatRouting();
           navigationCheckedforSchmoozedYou.current = true;
           break;
+        case 'match':
+          navigationCheckedforSchmoozedYou.current = false;
+          await updateMatchesData();
+          checkForSchmoozedYouMatches();
       }
     }
   };
