@@ -8,7 +8,7 @@ import {
   AppRatingCard,
   FooterCard,
   PurchaseCard,
-  InviteYourCrushCard,
+  // InviteYourCrushCard,
 } from './components';
 import {
   BottomSheet,
@@ -280,15 +280,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       </Show>
     );
 
-    const inviteCrushCard = (
-      <View
-        style={{
-          paddingHorizontal: dimensions[5],
-        }}
-      >
-        <InviteYourCrushCard />
-      </View>
-    );
+    // const inviteCrushCard = (
+    //   <View
+    //     style={{
+    //       paddingHorizontal: dimensions[5],
+    //     }}
+    //   >
+    //     <InviteYourCrushCard />
+    //   </View>
+    // );
 
     const spacingView = (
       <View
@@ -306,9 +306,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(spacingView);
       list.push(referralCard);
       list.push(spacingView);
-      if (initData?.isInviteYourCrushFlowEnabled) {
-        list.push(inviteCrushCard);
-      }
+
       list.push(spacingView);
       list.push(ugcCard);
     } else if (referralData?.progressBarDetails.invitedCount === 0) {
@@ -317,18 +315,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(spacingView);
       list.push(referralCard);
       list.push(spacingView);
-      if (initData?.isInviteYourCrushFlowEnabled) {
-        list.push(inviteCrushCard);
-      }
     } else {
       list.push(spacingView);
       list.push(ugcCard);
       list.push(spacingView);
       list.push(referralCard);
       list.push(spacingView);
-      if (initData?.isInviteYourCrushFlowEnabled) {
-        list.push(inviteCrushCard);
-      }
     }
     if (data?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
@@ -343,7 +335,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [
     data?.showRatingCard,
     data?.userAppConfig.clickedInstagramFollow,
-    initData?.isInviteYourCrushFlowEnabled,
     initData?.isUgcEnabled,
     navigateToUgc,
     navigation,
