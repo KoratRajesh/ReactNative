@@ -192,8 +192,8 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         firstMatchShown: true,
       });
     }
-    if (localMatchData && flow === 'normal') {
-      if (!localMatchData.otherUserProfile.isPopularProfile) {
+    if (localMatchData && flow === 'normal' && type === 'schmooze') {
+      if (localMatchData.otherUserProfile.isPopularProfile) {
         openPopularModal();
         return;
       }

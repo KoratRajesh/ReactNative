@@ -23,6 +23,12 @@ interface PurchasedItemDetailsRaw {
     renewal_date: string;
   };
 }
+export interface InviteCrushAPIResponse {
+  success: boolean;
+  data: {
+    message: 'ALREADY_INVITED';
+  };
+}
 
 interface BaseAPIPayload {
   abortSignal?: AbortSignal;
@@ -83,7 +89,7 @@ type InvitedCrushDataRaw = {
       | 'MATCH_CREATED'
       | 'OTHER_USER_SNOOZED'
       | 'OTHER_USER_SCHMOOZED';
-    profile_pic: string;
+    profile_photo: string;
     chatroom_id: string;
     crush_details: {
       provider_meta: string;

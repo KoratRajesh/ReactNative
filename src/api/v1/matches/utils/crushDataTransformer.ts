@@ -12,7 +12,7 @@ const crushDataTransformer = (data: InvitedCrushDataRaw): InvitedCrushData => {
           providerMeta: candidate.crush_details.provider_meta,
         },
         name: candidate.name,
-        profilePic: candidate.profile_pic,
+        profilePhoto: candidate.profile_photo,
         state: candidate.state,
       };
     }),

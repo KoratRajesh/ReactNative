@@ -17,5 +17,5 @@ export interface Props {
   variant: 'blue' | 'green';
   onPressPhoto?: () => void;
   crushFlow?: boolean;
-  crushDetails: InviteYourCrushDetails | null;
+  crushDetails?: InviteYourCrushDetails | null;
 }

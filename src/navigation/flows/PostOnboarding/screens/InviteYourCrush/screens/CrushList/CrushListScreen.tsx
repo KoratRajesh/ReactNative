@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CrushInfoCard, InfoBottomSheet } from './components';
 import styles from './styles';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CrushListScreen = ({ navigation }: Props) => {
   const onPress = (item) => {
@@ -62,10 +63,18 @@ const CrushListScreen = ({ navigation }: Props) => {
 
   const onGoBack = () => {
     navigation.goBack();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteYourCrushScreen,
+      eventName: 'Cross button',
+    });
   };
 
   const onPressInvite = () => {
     navigation.navigate('InviteInstructions');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteYourCrushScreen,
+      eventName: 'Invite Top Button',
+    });
   };
   const handleLoadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {

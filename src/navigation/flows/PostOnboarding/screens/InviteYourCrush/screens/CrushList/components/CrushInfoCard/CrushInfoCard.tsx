@@ -76,25 +76,30 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
             }}
           >
             <FastImage
-              source={{
-                uri: 'https://res.cloudinary.com/schmooze/image/upload/f_auto,q_auto:eco,dpr_auto,w_auto/v1701251035/user-profile-pics/zlsnurbyixgsmfrv9pdj.jpg',
-              }}
-              style={{
-                flex: 1,
-              }}
+              source={{ uri: data.profilePhoto }}
+              style={{ flex: 1 }}
             />
             <View
               style={{
                 position: 'absolute',
                 bottom: 8,
                 left: 8,
-                paddingHorizontal: 4,
-                paddingVertical: 1,
-                borderRadius: 12,
-                backgroundColor: chipColor,
+                gap: 4,
               }}
             >
-              <StyledText variant="c1-m">{chipText}</StyledText>
+              <StyledText style={{ color: colors.white }} variant="h4">
+                {data.name}
+              </StyledText>
+              <View
+                style={{
+                  paddingHorizontal: 4,
+                  paddingVertical: 1,
+                  borderRadius: 12,
+                  backgroundColor: chipColor,
+                }}
+              >
+                <StyledText variant="c1-m">{chipText}</StyledText>
+              </View>
             </View>
           </View>
         }
