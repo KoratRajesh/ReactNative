@@ -324,7 +324,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
   }, [chatRoomId]);
-
+  console.log(
+    userAppConfig?.isDateSafetyModalShown,
+    otherUserData?.userId === 18868
+  );
   useEffect(() => {
     if (
       !userAppConfig?.isDateSafetyModalShown &&

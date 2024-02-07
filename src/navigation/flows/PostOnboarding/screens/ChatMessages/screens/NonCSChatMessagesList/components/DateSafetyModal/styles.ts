@@ -9,7 +9,8 @@ const styles = StyleSheet.create({
   },
   badge: { height: 44, width: 40 },
   blurImage: { flex: 1 },
-  flatlistContainer: { paddingVertical: 16 },
+  bulletWrapper: { alignSelf: 'center' },
+  flatlistContainer: { gap: 12, paddingVertical: 16 },
   grayText: { color: colors.mediumGray },
   image: {
     aspectRatio: 1.55,
@@ -29,6 +30,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   itemWrapper: {
+    alignSelf: 'center',
     aspectRatio: 0.85,
     borderRadius: 16,
     overflow: 'hidden',
