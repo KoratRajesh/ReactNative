@@ -7,6 +7,12 @@ interface Init_Raw {
   cancel_subscription: string[];
   is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
+  date_safely_data: {
+    title: string;
+    description: string;
+    url: string;
+    blurred_url: string;
+  }[];
   delete_profile: DeleteProfile;
   gender: string[];
   is_early_user_flow_enabled: boolean;
@@ -90,6 +96,7 @@ interface ReportProfile {
 }
 
 interface UserAppConfig {
+  isDateSafetyModalShown: boolean;
   test: boolean;
   ugcTncAccepted: boolean;
   matchRecCount: number;
