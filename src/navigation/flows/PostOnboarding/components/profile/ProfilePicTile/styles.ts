@@ -16,10 +16,8 @@ const styles = StyleSheet.create({
     width: 173,
   },
   crushTooltipWrapper: {
-    bottom: 60,
-
-    left: 10,
-    position: 'absolute',
+    // left: 10,
+    // position: 'absolute',
   },
 
   gradient: {

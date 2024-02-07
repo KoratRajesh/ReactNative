@@ -6,12 +6,20 @@ import { Show, StyledText } from '@components';
 
 import { Props } from './types';
 import styles from './styles';
+import { useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const InviteCrushModal = ({ onClose, data }: Props) => {
   const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
   const uri = userMedia[0]?.photoUrl ?? '';
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteCrushPopup,
+      eventName: 'Intervention appeared',
+    });
+  }, []);
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onClose} />

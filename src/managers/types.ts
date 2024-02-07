@@ -67,6 +67,10 @@ export enum EventEnum {
   //Match Widget
   MatchWidget = 'Match Widget',
 
+  // Invite your Crush Screen
+  InviteYourCrushScreen = 'Invite Your Crush Screen',
+  InviteCrushPopup = 'Invite Crush Popup',
+
   // FTUE
   MatchFtue = 'Match FTUE',
   MemeFtue = 'Meme FTUE',

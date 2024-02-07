@@ -100,6 +100,35 @@ const ProfilePicTile = ({
             variant == 'blue' ? gradientBorderStyles : null,
           ]}
         >
+          <Show
+            when={
+              crushFlow ? crushDetails?.inviteUserType === 'INVITER' : false
+            }
+          >
+            <Pressable
+              style={styles.crushTooltipWrapper}
+              onPress={() => crushSheetRef.current?.present()}
+            >
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/match-recommendation-screen/crushTooltip.webp')}
+                style={styles.crushTooltipImage}
+              />
+            </Pressable>
+          </Show>
+          <Show
+            when={
+              crushFlow ? crushDetails?.inviteUserType === 'INVITEE' : false
+            }
+          >
+            <Pressable onPress={() => invitedCrushSheetRef.current?.present()}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/match-recommendation-screen/yourCrushTooltip.webp')}
+                style={styles.yourCrushTooltipImage}
+              />
+            </Pressable>
+          </Show>
           {children}
         </LinearGradient>
         <Show when={isSuperLiked}>
@@ -111,34 +140,6 @@ const ProfilePicTile = ({
               resizeMode="contain"
               source={require('@images/match-recommendation-screen/SupervibeTooltip.webp')}
               style={styles.tooltipImage}
-            />
-          </Pressable>
-        </Show>
-        <Show
-          when={crushFlow ? crushDetails?.inviteUserType === 'INVITEE' : false}
-        >
-          <Pressable
-            style={styles.crushTooltipWrapper}
-            onPress={() => crushSheetRef.current?.present()}
-          >
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/match-recommendation-screen/crushTooltip.webp')}
-              style={styles.crushTooltipImage}
-            />
-          </Pressable>
-        </Show>
-        <Show
-          when={crushFlow ? crushDetails?.inviteUserType === 'INVITER' : false}
-        >
-          <Pressable
-            style={styles.crushTooltipWrapper}
-            onPress={() => invitedCrushSheetRef.current?.present()}
-          >
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/match-recommendation-screen/yourCrushTooltip.webp')}
-              style={styles.yourCrushTooltipImage}
             />
           </Pressable>
         </Show>
@@ -219,7 +220,7 @@ const ProfilePicTile = ({
                   providerMeta: '',
                 },
             name: name,
-            profilePic: mediaDetails.url,
+            profilePhoto: mediaDetails.url,
             state: 'INVITE_SENT',
           }}
         />

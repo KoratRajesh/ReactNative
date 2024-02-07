@@ -20,7 +20,12 @@ import {
   useInviteCrushMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { AppsFlyerCampaignEnum, ContactsManager } from '@managers';
+import {
+  AnalyticsManager,
+  AppsFlyerCampaignEnum,
+  ContactsManager,
+  EventEnum,
+} from '@managers';
 import { Logger } from '@utils';
 import {
   Header,
@@ -36,6 +41,10 @@ import Toast from 'react-native-toast-message';
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
 
+const notifMap = {
+  ALREADY_INVITED: "You've already invited this person",
+};
+
 const InviteInstructions = ({ navigation }: Props) => {
   const authToken = useAuth((auth) => auth.token);
   const { refetch: crushDataRefetch } = useCrushListQuery();
@@ -47,10 +56,18 @@ const InviteInstructions = ({ navigation }: Props) => {
       Toast.show({
         text1: 'Failed to send invite. Please try again later.',
         type: 'warningToast',
+        bottomOffset: 64,
       });
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       setIsLoading(false);
+      if (data.message) {
+        Toast.show({
+          text1: notifMap[data.message] || data.message,
+          type: 'infoToast',
+        });
+        return;
+      }
       crushDataRefetch();
       setTimeout(() => {
         navigation.navigate('CrushList');
@@ -191,6 +208,11 @@ const InviteInstructions = ({ navigation }: Props) => {
           name: selectedContact?.name,
           providerMeta: selectedContact?.phoneNumber,
           inviteMessage: optionalMessage,
+        });
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.InviteYourCrushScreen,
+          eventName: 'Submit button',
+          properties: { contact: selectedContact, message: optionalMessage },
         });
       },
       (error) => {

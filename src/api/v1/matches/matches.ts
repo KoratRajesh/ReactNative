@@ -8,6 +8,7 @@ import type {
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
+  InviteCrushAPIResponse,
 } from './types';
 import { crushDataTransformer, transformMatchReactionData } from './utils';
 
@@ -84,16 +85,19 @@ const inviteCrush = async ({
   inviteLink: string;
   inviteMessage?: string;
 }) => {
-  const data = await fetcher(`${PATH_PREFIX}/invite-your-crush`, {
-    headers: getHeaders({ authToken }),
-    body: JSON.stringify({
-      name: name,
-      provider_meta: providerMeta,
-      invite_link: inviteLink,
-      invite_message: inviteMessage,
-    }),
-    method: 'POST',
-  });
+  const { data } = await fetcher<InviteCrushAPIResponse>(
+    `${PATH_PREFIX}/invite-your-crush`,
+    {
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        name: name,
+        provider_meta: providerMeta,
+        invite_link: inviteLink,
+        invite_message: inviteMessage,
+      }),
+      method: 'POST',
+    }
+  );
   return data;
 };
 
