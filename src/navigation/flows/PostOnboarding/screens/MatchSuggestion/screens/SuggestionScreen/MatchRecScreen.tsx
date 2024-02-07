@@ -192,7 +192,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         firstMatchShown: true,
       });
     }
-    if (localMatchData && flow === 'popular-modal') {
+    if (localMatchData && flow === 'normal') {
       if (!localMatchData.otherUserProfile.isPopularProfile) {
         openPopularModal();
         return;
@@ -369,7 +369,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
             uri={localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''}
             onClose={closePopularModal}
             onPressCompliment={navigateToCompliment}
-            onPressSchmooze={() => reactToMatch('schmooze', 'normal')}
+            onPressSchmooze={() => {
+              closePopularModal();
+              setTimeout(() => {
+                reactToMatch('schmooze', 'popular-modal');
+              }, 100);
+            }}
           />
         </Modal>
       </ScreenFrame>

@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   flashIcon: { height: 24, width: 20 },
+  iconWrapper: { bottom: 0, position: 'absolute', right: -5, zIndex: 2 },
   image: {
     alignSelf: 'center',
     aspectRatio: 1,
