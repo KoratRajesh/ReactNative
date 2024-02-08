@@ -4,6 +4,7 @@ import { Contact } from 'expo-contacts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import appsFlyer from 'react-native-appsflyer';
 import { ScrollView } from 'react-native-gesture-handler';
+import * as Haptics from 'expo-haptics';
 
 import {
   ScreenFrame,
@@ -63,9 +64,16 @@ const InviteInstructions = ({ navigation }: Props) => {
       setIsLoading(false);
       if (data.message) {
         Toast.show({
-          text1: notifMap[data.message] || data.message,
           type: 'infoToast',
+          props: {
+            bgColor: colors.black,
+            text1: notifMap[data.message] || data.message,
+          },
+          bottomOffset: 128,
+          position: 'bottom',
+          visibilityTime: 2000,
         });
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         return;
       }
       crushDataRefetch();

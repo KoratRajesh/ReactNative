@@ -305,6 +305,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       list.push(spacingView);
       list.push(referralCard);
       if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(spacingView);
         list.push(inviteCrushCard);
       }
       list.push(spacingView);
@@ -320,8 +321,8 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     } else {
       list.push(spacingView);
       list.push(referralCard);
-      list.push(spacingView);
       if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(spacingView);
         list.push(inviteCrushCard);
       }
 

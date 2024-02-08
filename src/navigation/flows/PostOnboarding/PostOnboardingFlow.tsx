@@ -994,7 +994,7 @@ const PostOnboardingFlow = () => {
               interventionData.subtype
             );
           } else if (
-            interventionData.type === 'CRUSH_JOINED' &&
+            interventionData.type === 'INVITE_YOUR_CRUSH' &&
             interventionData.subtype === 'CRUSH_JOINED'
           ) {
             setInviteCrushData({
