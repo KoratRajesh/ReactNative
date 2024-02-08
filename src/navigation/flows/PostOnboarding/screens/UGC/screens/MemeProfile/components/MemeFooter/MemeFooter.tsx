@@ -27,7 +27,7 @@ const MemeFooter = ({ item }: Props) => {
     if (item.state === 'REJECTED' || item.state === 'DUPLICATE') {
       return (
         <FastImage
-          source={require('@images/UGCFlow/report.webp')}
+          source={require('@images/UGCFlow/Report.webp')}
           style={styles.image}
         />
       );

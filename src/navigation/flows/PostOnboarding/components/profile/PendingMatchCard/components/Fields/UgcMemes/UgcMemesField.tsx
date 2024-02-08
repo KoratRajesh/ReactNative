@@ -45,14 +45,23 @@ const UgcMemesField = ({
   flow,
   totalCount,
   otherUserId,
-}: // onSnapToIndex,
-Props) => {
+}: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
     width: 0,
   });
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: '70%',
+  }).current;
+
+  const onViewableItemsChanged = ({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      setCurrentIndex(viewableItems[0].index);
+    }
+  };
 
   const navigateToMemesPreview = useCallback(
     (index: number) => {
@@ -138,15 +147,6 @@ Props) => {
       </Pressable>
     );
   };
-
-  const onScroll = (event) => {
-    const totalWidth = event.nativeEvent.layoutMeasurement.width;
-    const xPosition = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.ceil(xPosition / totalWidth);
-    if (newIndex + 1 === currentIndex) return;
-    setCurrentIndex(newIndex);
-  };
-
   return (
     <View style={{ gap: 1.5 }}>
       <View
@@ -182,7 +182,8 @@ Props) => {
           scrollEventThrottle={16}
           showsHorizontalScrollIndicator={false}
           snapToInterval={itemWidth + gutter}
-          onScroll={onScroll}
+          viewabilityConfig={viewabilityConfig}
+          onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
       <Show when={variant == 'green'}>

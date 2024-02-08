@@ -63,7 +63,7 @@ const NewMemeItem = ({
             setModalProperties({
               coordinates: {
                 x: pageX,
-                y: pageY - 30,
+                y: pageY,
                 height,
                 width,
               },

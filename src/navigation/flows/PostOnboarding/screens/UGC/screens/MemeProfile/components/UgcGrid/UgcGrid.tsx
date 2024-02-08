@@ -225,35 +225,30 @@ const CollapsibleTabView = ({
 
   const renderLabel = ({ route }) => {
     return (
-      <>
-        <View style={styles.labelWrapper}>
-          <StyledText
-            style={{
-              color:
-                routes[tabIndex].key === route.key
-                  ? colors.blueTypo
-                  : colors.black,
-            }}
-          >
-            {route.title}
-          </StyledText>
-          <Show
-            when={
-              route.key === 'profile' &&
-              (allUgcRelatedConfigs?.showNewBubbleOnProfileSection ?? false)
-            }
-          >
-            <View style={styles.newLabel}>
-              <StyledText style={{ color: colors.white }} variant="c2-m">
-                NEW
-              </StyledText>
-            </View>
-          </Show>
-        </View>
-        <Show when={route.key === 'memeverse'}>
-          <View style={[styles.divider, styles.dividerAbsolute]} />
+      <View style={styles.labelWrapper}>
+        <StyledText
+          style={{
+            color:
+              routes[tabIndex].key === route.key
+                ? colors.blueTypo
+                : colors.black,
+          }}
+        >
+          {route.title}
+        </StyledText>
+        <Show
+          when={
+            route.key === 'profile' &&
+            (allUgcRelatedConfigs?.showNewBubbleOnProfileSection ?? false)
+          }
+        >
+          <View style={styles.newLabel}>
+            <StyledText style={{ color: colors.white }} variant="c2-m">
+              NEW
+            </StyledText>
+          </View>
         </Show>
-      </>
+      </View>
     );
   };
 
@@ -329,6 +324,7 @@ const CollapsibleTabView = ({
             }
           }}
         />
+        <View style={[styles.divider, styles.dividerAbsolute]} />
       </Animated.View>
     );
   };

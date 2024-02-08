@@ -275,7 +275,7 @@ export const saveUgcShareMemeInteraction = async ({
 };
 
 /**
- * Downloads a user-generated content (UGC) meme interaction.
+ * Downloads a user-generated content (UGC) meme.
  *
  * @param {ApiTypes.DownloadUgcMemePayload} authToken - user authentication token
  * @return {Promise<void>} undefined

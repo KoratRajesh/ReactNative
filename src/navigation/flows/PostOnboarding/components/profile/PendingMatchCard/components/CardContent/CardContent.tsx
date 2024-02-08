@@ -191,7 +191,6 @@ const CardContent = ({
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
               }
-              onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />
           </PaddedWrapper>
         </Show>
