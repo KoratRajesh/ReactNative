@@ -9,7 +9,7 @@ import { useFetchInitData } from '@hooks';
 import Bullets from '@components/oasis/Carousel/Bullets';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { colors } from '@foundation';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 const AnimatedFlatlist = Animated.createAnimatedComponent(FlatList);
 
 const DateSafetyModal = ({ onClose }: Props) => {
@@ -20,11 +20,14 @@ const DateSafetyModal = ({ onClose }: Props) => {
     itemVisiblePercentThreshold: '70%',
   }).current;
 
-  const onViewableItemsChanged = ({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      activeIndex.value = viewableItems[0].index;
-    }
-  };
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        activeIndex.value = viewableItems[0].index;
+      }
+    },
+    [activeIndex]
+  );
   const { data: dateSafelyData = [] } = useFetchInitData({
     select: (data) => data.dateSafelyData,
   });
