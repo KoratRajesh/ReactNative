@@ -223,6 +223,7 @@ export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
 export type ReactedSnooze = CamelCasedPropertiesDeep<ReactedSnoozeRaw>;
 export type MatchUgcMemes = CamelCasedPropertiesDeep<MatchUgcMemesRaw>;
 export type OtherUserMedia = CamelCasedPropertiesDeep<UserMediaRaw>;
+export type UgcUserData = CamelCasedPropertiesDeep<UgcUserDataRaw>;
 export type CustomStateDetails =
   CamelCasedPropertiesDeep<CustomStateDetailsRaw>;
 export type Widget = ReactedSnooze & {
