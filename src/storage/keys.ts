@@ -43,5 +43,4 @@ export enum MetaInfoStorageKeys {
   YayPressTime = 'meta.yayPresstime',
   YayBackgroundTimestamp = 'meta.yaybackgroundTimestamp',
   TempMatchCountSnapshot = 'meta.tempMatchCountSnapshot',
-  UgcFtueShown = 'meta.ugcFtueShown',
 }

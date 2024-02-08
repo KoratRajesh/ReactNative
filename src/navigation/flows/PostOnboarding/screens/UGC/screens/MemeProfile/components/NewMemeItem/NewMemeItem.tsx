@@ -8,7 +8,7 @@ import MemeOptionsModal from '../MemeOptionsModal';
 import UgcSingleMeme from '../UgcSingleMeme';
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
 import { Show, TickIcon } from '@components';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useIsFocused } from '@react-navigation/native';
@@ -35,6 +35,9 @@ const NewMemeItem = ({
   onLongPress,
   onPressPrivacy,
 }: Props) => {
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
   const [modalProperties, setModalProperties] =
     useState<ModalProperties>(initialModalData);
   const [isViewLoaded, setIsViewLoaded] = useState(false);
@@ -98,10 +101,10 @@ const NewMemeItem = ({
     }, 0);
   }, [index, item, onLongPress, openSingleMemeModal]);
   useEffect(() => {
-    if (!primitiveStorage.getBoolean(MetaInfoStorageKeys.UgcFtueShown)) {
+    if (!config?.ugcFtueShown) {
       openSingleMemeModal(false);
     }
-  }, [openSingleMemeModal]);
+  }, [config?.ugcFtueShown, openSingleMemeModal]);
 
   const isFocused = useIsFocused();
 

@@ -124,6 +124,7 @@ interface ReportProfile {
 }
 
 interface UserAppConfig {
+  ugcFtueShown: boolean;
   ugcPrivateSheetTextAppeared: boolean;
   test: boolean;
   ugcTncAccepted: boolean;

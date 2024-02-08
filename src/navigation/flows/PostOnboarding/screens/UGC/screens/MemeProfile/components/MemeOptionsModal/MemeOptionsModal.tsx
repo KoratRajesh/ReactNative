@@ -4,13 +4,13 @@ import AnimatedLottieView from 'lottie-react-native';
 
 import { NewUgcMeme } from '@types';
 import { Show, StyledText } from '@components';
+import { useInitDataMutation } from '@hooks';
 
 import { type Props } from './types';
 import styles from './styles';
 
 import MemeOptions from '../MemeOptions';
 import UgcSingleMeme from '../UgcSingleMeme';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const { height } = Dimensions.get('screen');
 const gapBetweenOptionsAndMeme = 12;
@@ -20,6 +20,7 @@ const MemeOptionsModal = ({
   onClose,
   onPressPrivacySettings,
 }: Props) => {
+  const { mutateAsync } = useInitDataMutation();
   // for the other modal showing lottie animations on how the flow works
   const [optionsHeight, setOptionsHeight] = useState(0);
   const [showOptions, setShowOptions] = useState(modalProperties.showOptions);
@@ -70,6 +71,16 @@ const MemeOptionsModal = ({
     }).start();
   }, [modalProperties.coordinates.y]);
 
+  useEffect(() => {
+    setTimeout(() => {
+      if (!modalProperties.showOptions) {
+        mutateAsync({
+          ugcFtueShown: true,
+        });
+      }
+    }, 2000);
+  }, [modalProperties.showOptions, mutateAsync]);
+
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={closeAllModals} />
@@ -97,7 +108,6 @@ const MemeOptionsModal = ({
         <Pressable
           onLongPress={() => {
             if (!showOptions) {
-              primitiveStorage.set(MetaInfoStorageKeys.UgcFtueShown, true);
               setShowOptions(true);
             }
           }}
