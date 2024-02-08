@@ -12,7 +12,7 @@ const UnderageModal = ({ modalData }: Props) => {
     <ScreenFrame>
       <View style={styles.wrapper}>
         <View style={styles.titleWrapper}>
-          <OutlinedText>{modalData.title}</OutlinedText>
+          <OutlinedText variant="h1-pro">{modalData.title}</OutlinedText>
           <StyledText variant="h3">{modalData.body1}</StyledText>
         </View>
         <View style={styles.gifWrapper}>
