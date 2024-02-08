@@ -304,6 +304,11 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
       list.push(spacingView);
       list.push(referralCard);
+      if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(inviteCrushCard);
+      }
+      list.push(spacingView);
+
       list.push(spacingView);
 
       list.push(spacingView);
@@ -315,15 +320,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     } else {
       list.push(spacingView);
       list.push(referralCard);
+      list.push(spacingView);
+      if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(inviteCrushCard);
+      }
+
       if (data?.userAppConfig.clickedInstagramFollow) {
         list.push(spacingView);
         list.push(<InstagramExploreCard />);
       }
       list.push(spacingView);
       list.push(ugcCard);
-    }
-    if (initData?.isInviteYourCrushFlowEnabled) {
-      list.push(inviteCrushCard);
     }
 
     if (data?.showRatingCard) {
