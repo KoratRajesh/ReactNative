@@ -7,6 +7,7 @@ import { colors } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PopularProfileModal = ({
   name,
@@ -15,6 +16,21 @@ const PopularProfileModal = ({
   onPressSchmooze,
   uri,
 }: Props) => {
+  const complimentPress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PopularProfile,
+      eventName: 'Compliment',
+    });
+    onPressCompliment();
+  };
+
+  const schmoozePress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PopularProfile,
+      eventName: 'Schmooze',
+    });
+    onPressSchmooze();
+  };
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onClose} />
@@ -40,13 +56,13 @@ const PopularProfileModal = ({
                 style={styles.flashIcon}
               />
             }
-            onPress={onPressCompliment}
+            onPress={complimentPress}
           />
           <View style={styles.textButton}>
             <TextButton
               colorScheme="emeraldGreen"
               label="Send Schmooze anyway"
-              onPress={onPressSchmooze}
+              onPress={schmoozePress}
             />
           </View>
         </View>

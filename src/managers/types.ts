@@ -55,6 +55,8 @@ export enum EventEnum {
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',
 
+  PopularProfile = 'Popular Profile',
+
   //login flow
   LoginScreen = 'Login Screen',
   OTPScreen = 'OTP Screen',

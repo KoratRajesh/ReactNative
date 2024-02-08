@@ -193,7 +193,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       });
     }
     if (localMatchData && flow === 'normal' && type === 'schmooze') {
-      if (!localMatchData.otherUserProfile.isPopularProfile) {
+      if (localMatchData.otherUserProfile.isPopularProfile) {
         openPopularModal();
         return;
       }

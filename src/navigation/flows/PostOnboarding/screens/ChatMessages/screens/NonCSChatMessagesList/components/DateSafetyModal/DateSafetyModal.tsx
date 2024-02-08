@@ -1,33 +1,30 @@
+import { useCallback, useRef, useState } from 'react';
 import { View, Pressable } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
 
 import styles from './styles';
 import { StyledText } from '@components';
 import { Props } from './types';
-import FastImage from 'react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
 import { useFetchInitData } from '@hooks';
-import Bullets from '@components/oasis/Carousel/Bullets';
-import Animated, { useSharedValue } from 'react-native-reanimated';
 import { colors } from '@foundation';
-import { useCallback, useRef } from 'react';
+import Pagination from '../Pagination';
 const AnimatedFlatlist = Animated.createAnimatedComponent(FlatList);
 
 const DateSafetyModal = ({ onClose }: Props) => {
-  const activeIndex = useSharedValue(0);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
-    itemVisiblePercentThreshold: '70%',
+    itemVisiblePercentThreshold: '50%',
   }).current;
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }) => {
-      if (viewableItems.length > 0) {
-        activeIndex.value = viewableItems[0].index;
-      }
-    },
-    [activeIndex]
-  );
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      setActiveIndex(viewableItems[0].index);
+    }
+  }, []);
   const { data: dateSafelyData = [] } = useFetchInitData({
     select: (data) => data.dateSafelyData,
   });
@@ -50,6 +47,7 @@ const DateSafetyModal = ({ onClose }: Props) => {
             </StyledText>
           </View>
           <FastImage
+            resizeMode="contain"
             source={require('@images/common/safety-badge.webp')}
             style={styles.badge}
           />
@@ -65,11 +63,16 @@ const DateSafetyModal = ({ onClose }: Props) => {
             onViewableItemsChanged={onViewableItemsChanged}
           />
           <View style={styles.bulletWrapper}>
-            <Bullets
-              activeIndex={activeIndex}
-              color={colors.black}
-              count={dateSafelyData.length}
-            />
+            {Array.from({ length: dateSafelyData.length }, (_, k) => k).map(
+              (num, i) => (
+                <Pagination
+                  key={num}
+                  backgroundColor={colors.greenAccent}
+                  currentIndex={activeIndex}
+                  index={i}
+                />
+              )
+            )}
           </View>
         </View>
       </View>
