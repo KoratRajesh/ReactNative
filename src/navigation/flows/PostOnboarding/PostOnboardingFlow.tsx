@@ -113,6 +113,7 @@ import {
   ExternalModal,
   ForceUpdateIntervention,
   ResetCompleteIntervention,
+  UnderageModal,
 } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
 import { setUserIdentifier } from 'react-native-embrace';
@@ -200,6 +201,19 @@ const PostOnboardingFlow = () => {
       friendsCount: 0,
       showModal: false,
     });
+
+  // state for underage modal
+  const [underageData, setUnderageData] = useState({
+    showModal: false,
+    title: 'Hey Dewanshi',
+    body1: 'Welcome to the 18+ club 🎉',
+    body2:
+      "You've officially unlocked the full dating experience on Schmooze!\n\nFill out your profile to start exploring deeper connections and a wider range of features. Let's find your perfect match! ❤️",
+    otherMeta: {
+      mediaUrl:
+        'https://vormir.schmooze.tech/app-assets/other/underage_turned_18.gif',
+    },
+  });
 
   const [externalChatroomData, setExternalChatroomData] = useState<{
     modalMeta: {
@@ -984,6 +998,19 @@ const PostOnboardingFlow = () => {
             AnalyticsManager.registerAppsflyerEventForAttribution(
               interventionData.subtype
             );
+          } else if (interventionData.type === 'UNDERAGE') {
+            if (interventionData.subtype === 'TURNED_18') {
+              setUnderageData({
+                showModal: true,
+                body1: interventionData.modal_meta.body_1,
+                body2: interventionData.modal_meta.body_2,
+                otherMeta: {
+                  mediaUrl:
+                    interventionData.modal_meta.other_meta?.media_url ?? '',
+                },
+                title: interventionData.modal_meta.title,
+              });
+            }
           }
           if (!interventionData.is_consumed) {
             const currentTimeStamp = Date.now();
@@ -1564,6 +1591,13 @@ const PostOnboardingFlow = () => {
             });
           }}
         />
+      </Modal>
+      <Modal
+        transparent
+        animationType="slide"
+        visible={!underageData.showModal}
+      >
+        <UnderageModal modalData={underageData} />
       </Modal>
       <Modal transparent animationType="fade" visible={showResetModal}>
         <ResetCompleteIntervention
