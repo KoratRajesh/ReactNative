@@ -29,7 +29,7 @@ const InviteCrushModal = ({ onClose, data }: Props) => {
           {data.title}
         </StyledText>
         <StyledText style={styles.text} variant="b2-m">
-          {data.title}
+          {data.body1}
         </StyledText>
         <Show when={data.body2.length > 0}>
           <View style={styles.infoWrapper}>

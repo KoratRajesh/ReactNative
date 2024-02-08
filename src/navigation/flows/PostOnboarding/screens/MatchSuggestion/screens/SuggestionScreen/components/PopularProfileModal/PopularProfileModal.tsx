@@ -1,15 +1,12 @@
 import { View, Pressable, Image, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import FastImage from 'react-native-fast-image';
+
+import { BaseButton, StyledText, TextButton, UptrendIcon } from '@components';
+import { colors } from '@foundation';
+
 import styles from './styles';
 import { Props } from './types';
-import FastImage from 'react-native-fast-image';
-import {
-  BaseButton,
-  IconButton,
-  StyledText,
-  TextButton,
-  UptrendIcon,
-} from '@components';
-import { colors, dimensions } from '@foundation';
 
 const PopularProfileModal = ({
   name,
@@ -36,6 +33,7 @@ const PopularProfileModal = ({
           <BaseButton
             label="Send a Compliment"
             size="md"
+            variant="greenText"
             icon={
               <FastImage
                 source={require('@images/common/Thunder3D.webp')}
@@ -47,7 +45,7 @@ const PopularProfileModal = ({
           <View style={styles.textButton}>
             <TextButton
               colorScheme="emeraldGreen"
-              label="Send schmooze anyway"
+              label="Send Schmooze anyway"
               onPress={onPressSchmooze}
             />
           </View>
@@ -62,17 +60,9 @@ export default PopularProfileModal;
 const ProfileImage = ({ uri }: { uri: string }) => (
   <View style={styles.image}>
     <View style={styles.iconWrapper}>
-      <IconButton
-        colorScheme="emeraldGreen"
-        size="md"
-        icon={
-          <UptrendIcon
-            color={colors.cardGreenColor}
-            size={dimensions[5]}
-            strokeWidth={2.4}
-          />
-        }
-      />
+      <LinearGradient colors={['#459B6C', '#2B6345']} style={styles.gradient}>
+        <UptrendIcon color={colors.white} size={17} strokeWidth={2} />
+      </LinearGradient>
     </View>
     <View style={[styles.image, { flex: 1, overflow: 'hidden' }]}>
       <Image

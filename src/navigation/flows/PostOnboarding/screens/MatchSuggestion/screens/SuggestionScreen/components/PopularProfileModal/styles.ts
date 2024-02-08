@@ -9,7 +9,17 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   flashIcon: { height: 24, width: 20 },
-  iconWrapper: { bottom: 0, position: 'absolute', right: -5, zIndex: 2 },
+  gradient: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.red,
+    borderColor: colors.white,
+    borderRadius: borderRadii.full,
+    borderWidth: 2,
+    height: 28,
+    justifyContent: 'center',
+  },
+  iconWrapper: { bottom: 0, position: 'absolute', right: -2, zIndex: 2 },
   image: {
     alignSelf: 'center',
     aspectRatio: 1,

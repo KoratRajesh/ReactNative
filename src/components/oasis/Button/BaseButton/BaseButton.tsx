@@ -27,6 +27,7 @@ const BaseButton = ({
   size = 'lg',
   variant = 'blue',
   iconPosition = 'left',
+  textColor,
   ...props
 }: Props) => {
   const { bounceAnimation, extrudeButton, flattenButton } =
@@ -43,8 +44,11 @@ const BaseButton = ({
       ? 'b1-m'
       : size === 'xs'
       ? 'b2-m'
+      : size === 'md'
+      ? 'b1-m'
       : 'h4';
   const colors = colorSchemes[variant];
+  console.log({ textVariant });
 
   const contentWrapperStyle = useAnimatedStyle(() => {
     const bounceFactor = (1 - bounceAnimation.value) / 4;
@@ -74,7 +78,10 @@ const BaseButton = ({
   });
 
   const labelStyle = {
-    color: isDisabled ? colors['disabledContentColor'] : colors['contentColor'],
+    color:
+      textColor ?? isDisabled
+        ? colors['disabledContentColor']
+        : colors['contentColor'],
   };
   // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
