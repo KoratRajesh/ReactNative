@@ -14,10 +14,14 @@ const MatchItem = ({ item }: Props) => {
     ? item.matchUserActions.compliments[0].message
     : '';
   const isVerified = item.otherUserProfile.isProfileVerified;
-  const hasCrush = item.inviteYourCrushDetails?.inviteUserType === 'INVITER';
+  const isCrushMatch = !!item.inviteYourCrushDetails;
+  const crushText =
+    item.inviteYourCrushDetails?.inviteUserType === 'INVITEE'
+      ? 'Your crush'
+      : '♥️ Has a crush on you';
 
-  const hasUserAction = isSuperliked || isComplimented || hasCrush;
-  const gradientColors = hasCrush
+  const hasUserAction = isSuperliked || isComplimented || isCrushMatch;
+  const gradientColors = isCrushMatch
     ? ['#62D9B2', '#62D9B2']
     : isSuperliked
     ? ['#EED344', '#F1C633', '#F4B923']
@@ -29,7 +33,8 @@ const MatchItem = ({ item }: Props) => {
         <View style={styles.matchActionWrapper}>
           <MatchAction
             compliment={compliment}
-            hasCrush={hasCrush}
+            crushText={crushText}
+            isCrushMatch={isCrushMatch}
             isSuperLiked={isSuperliked}
           />
         </View>
@@ -55,20 +60,22 @@ const MatchItem = ({ item }: Props) => {
 const MatchAction = ({
   compliment,
   isSuperLiked,
-  hasCrush,
+  isCrushMatch,
+  crushText,
 }: {
   compliment: string;
   isSuperLiked: boolean;
-  hasCrush: boolean;
+  isCrushMatch: boolean;
+  crushText: string;
 }) => {
-  const matchActionAsset = hasCrush
+  const matchActionAsset = isCrushMatch
     ? null
     : isSuperLiked
     ? require('@images/match-recommendation-screen/SuperlikeBlue.webp')
     : require('@images/match-recommendation-screen/blueThunder.webp');
   return (
     <View style={styles.matchAction}>
-      <Show when={!hasCrush}>
+      <Show when={!isCrushMatch}>
         <FastImage source={matchActionAsset} style={styles.matchActionImage} />
       </Show>
       <StyledText
@@ -78,8 +85,8 @@ const MatchAction = ({
           textAlign: 'center',
         }}
       >
-        {hasCrush
-          ? '♥️ Has a crush on you'
+        {isCrushMatch
+          ? crushText
           : isSuperLiked
           ? `Supervibed you`
           : compliment}
