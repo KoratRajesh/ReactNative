@@ -48,7 +48,6 @@ const BaseButton = ({
       ? 'b1-m'
       : 'h4';
   const colors = colorSchemes[variant];
-  console.log({ textVariant });
 
   const contentWrapperStyle = useAnimatedStyle(() => {
     const bounceFactor = (1 - bounceAnimation.value) / 4;

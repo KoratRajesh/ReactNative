@@ -4,6 +4,10 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
+    photoUploadPlaceholder: {
+      images: rawData.photo_upload_placeholder?.images ?? [],
+      text: rawData.photo_upload_placeholder.text ?? { female: '', male: '' },
+    },
     isInviteYourCrushFlowEnabled:
       rawData.is_invite_your_crush_flow_enabled ?? false,
     msUploadSources: {

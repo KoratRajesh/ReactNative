@@ -63,6 +63,13 @@ interface Init_Raw {
   ms_upload_sources: {
     [key in MsUploadSources]: boolean;
   };
+  photo_upload_placeholder: {
+    images: string[];
+    text: {
+      male: string;
+      female: string;
+    };
+  };
   delete_profile_with_urls: { text: string; url: string }[];
   schmooze_insta_follower_count: string;
   live_in_cities_count: number;
