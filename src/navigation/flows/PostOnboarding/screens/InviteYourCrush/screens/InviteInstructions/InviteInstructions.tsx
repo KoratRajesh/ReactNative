@@ -78,7 +78,13 @@ const InviteInstructions = ({ navigation }: Props) => {
       }
       crushDataRefetch();
       setTimeout(() => {
-        navigation.navigate('CrushList');
+        const routes = navigation.getState().routes.map((r) => r.name);
+        const hasCrushlist = routes.includes('CrushList');
+        if (hasCrushlist) {
+          navigation.navigate('CrushList');
+        } else {
+          navigation.replace('CrushList');
+        }
       }, 10);
     },
   });
