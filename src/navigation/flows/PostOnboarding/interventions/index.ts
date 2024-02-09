@@ -5,7 +5,7 @@ export { default as ExternalModal } from './ExternalModal';
 export { default as ForceUpdateIntervention } from './ForceUpdateIntervention';
 export { default as NotificationIntervention } from './NotificationIntervention';
 export { default as ResetCompleteIntervention } from './ResetCompleteIntervention';
-export { default as UnderageModal } from './UnderageModal';
+export { default as UnderageBlocker } from './UnderageBlocker';
 
 export {
   RatingReviewModal as RatingReviewInterventionContent,

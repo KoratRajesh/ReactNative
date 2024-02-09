@@ -4,7 +4,7 @@ import styles from './styles';
 import { Props } from './types';
 import FastImage from 'react-native-fast-image';
 
-const UnderageModal = ({ modalData }: Props) => {
+const UnderageBlocker = ({ modalData }: Props) => {
   const onSubmit = () => {
     console.log('underage modal submit');
   };
@@ -30,4 +30,4 @@ const UnderageModal = ({ modalData }: Props) => {
   );
 };
 
-export default UnderageModal;
+export default UnderageBlocker;

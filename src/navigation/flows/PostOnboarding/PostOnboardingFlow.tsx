@@ -113,7 +113,7 @@ import {
   ExternalModal,
   ForceUpdateIntervention,
   ResetCompleteIntervention,
-  UnderageModal,
+  UnderageBlocker,
 } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
 import { setUserIdentifier } from 'react-native-embrace';
@@ -1597,7 +1597,7 @@ const PostOnboardingFlow = () => {
         animationType="slide"
         visible={!underageData.showModal}
       >
-        <UnderageModal modalData={underageData} />
+        <UnderageBlocker modalData={underageData} />
       </Modal>
       <Modal transparent animationType="fade" visible={showResetModal}>
         <ResetCompleteIntervention
