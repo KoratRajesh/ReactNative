@@ -1,6 +1,13 @@
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
+  avatar: {
+    aspectRatio: 1,
+    borderColor: colors.paleBlue,
+    borderRadius: borderRadii.full,
+    borderWidth: 2,
+    width: 32,
+  },
   bottomSheet: {
     backgroundColor: colors.white,
     flexDirection: 'column',

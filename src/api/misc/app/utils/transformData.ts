@@ -6,7 +6,11 @@ const transformInitData = (rawData: Init_Raw) => {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
     photoUploadPlaceholder: {
       images: rawData.photo_upload_placeholder?.images ?? [],
-      text: rawData.photo_upload_placeholder.text ?? { female: '', male: '' },
+      text: {
+        female: rawData.photo_upload_placeholder?.text?.female ?? '',
+        male: rawData.photo_upload_placeholder?.text?.male ?? '',
+        nonBinary: rawData.photo_upload_placeholder?.text?.non_binary ?? '',
+      },
     },
     isInviteYourCrushFlowEnabled:
       rawData.is_invite_your_crush_flow_enabled ?? false,

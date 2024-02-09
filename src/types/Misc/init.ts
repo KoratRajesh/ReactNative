@@ -68,6 +68,7 @@ interface Init_Raw {
     text: {
       male: string;
       female: string;
+      non_binary: string;
     };
   };
   delete_profile_with_urls: { text: string; url: string }[];
