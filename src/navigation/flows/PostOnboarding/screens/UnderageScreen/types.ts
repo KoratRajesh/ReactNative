@@ -1,5 +1,4 @@
-export interface ModalData {
-  showModal: boolean;
+export interface InitData {
   title: string;
   body1: string;
   body2: string;
@@ -13,6 +12,6 @@ export interface OtherMeta {
 export type UnderageScreenStackParamList = {
   Incognito: undefined;
   UnderageInit: {
-    modalData: ModalData;
+    initData: InitData;
   };
 };
