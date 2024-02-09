@@ -1,6 +1,10 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { IncognitoScreen, UnderageInitScreen } from './screens';
+import {
+  IncognitoScreen,
+  MatchPreferencesInitScreen,
+  UnderageInitScreen,
+} from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
 
@@ -12,16 +16,20 @@ const UnderageScreenStack =
 const UnderageScreen = () => {
   return (
     <UnderageScreenStack.Navigator
-      initialRouteName="Incognito"
+      initialRouteName="UnderageInit"
       screenOptions={navigatorOptions}
     >
       <UnderageScreenStack.Screen
-        component={UnderageInitScreen}
-        name="UnderageInit"
-      />
-      <UnderageScreenStack.Screen
         component={IncognitoScreen}
         name="Incognito"
+      />
+      <UnderageScreenStack.Screen
+        component={MatchPreferencesInitScreen}
+        name="MatchPreferencesInit"
+      />
+      <UnderageScreenStack.Screen
+        component={UnderageInitScreen}
+        name="UnderageInit"
       />
     </UnderageScreenStack.Navigator>
   );

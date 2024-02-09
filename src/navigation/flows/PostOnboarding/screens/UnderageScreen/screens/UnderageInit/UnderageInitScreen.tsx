@@ -7,7 +7,7 @@ import { Props } from './types';
 const UnderageInitScreen = ({ navigation, route }: Props) => {
   const { initData } = route.params;
   const navigateToIncognito = () => {
-    navigation.navigate('Incognito');
+    navigation.navigate('MatchPreferencesInit');
   };
   return (
     <ScreenFrame>
