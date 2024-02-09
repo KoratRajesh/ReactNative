@@ -1590,11 +1590,7 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
-      <Modal
-        transparent
-        animationType="slide"
-        visible={!underageData.showModal}
-      >
+      <Modal transparent animationType="slide" visible={underageData.showModal}>
         <UnderageBlocker
           modalData={underageData}
           onClose={() => {
