@@ -1,10 +1,11 @@
 import { Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, Pressable, Dimensions, View } from 'react-native';
+import { StyleSheet, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+import styles from './styles';
 
 const SNOOZED_COLOR = '#FDA69B';
 const U1_SCHMOOZE_COLOR = '#E7FF9C';
@@ -56,17 +57,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
   }
 
   return (
-    <Pressable
-      style={{
-        alignSelf: 'center',
-        borderRadius: dimensions[4],
-        aspectRatio: 1,
-        margin: dimensions[1],
-        width: (Dimensions.get('screen').width - 48) / 2,
-        overflow: 'hidden',
-      }}
-      onPress={onPress}
-    >
+    <Pressable style={styles.wrapper} onPress={onPress}>
       <Show
         when={state in gradientColorsMap}
         fallback={
@@ -79,25 +70,21 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
               source={{ uri: data.profilePhoto }}
               style={{ flex: 1 }}
             />
-            <View
-              style={{
-                position: 'absolute',
-                bottom: 8,
-                left: 8,
-                gap: 4,
-              }}
-            >
+            <LinearGradient
+              end={[0, 1]}
+              start={[0, 0]}
+              style={styles.gradient}
+              colors={[
+                'rgba(0, 0, 0, 0)',
+                'rgba(0, 0, 0, 0.220454)',
+                'rgba(0, 0, 0, 0.8)',
+              ]}
+            />
+            <View style={styles.metaDataWrapper}>
               <StyledText style={{ color: colors.white }} variant="h4">
                 {data.name}
               </StyledText>
-              <View
-                style={{
-                  paddingHorizontal: 4,
-                  paddingVertical: 1,
-                  borderRadius: 12,
-                  backgroundColor: chipColor,
-                }}
-              >
+              <View style={[styles.chip, { backgroundColor: chipColor }]}>
                 <StyledText variant="c1-m">{chipText}</StyledText>
               </View>
             </View>
@@ -106,12 +93,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
       >
         <LinearGradient
           colors={gradientColorsMap[state]}
-          style={{
-            flex: 1,
-            alignContent: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          style={styles.stateGradient}
         >
           <FastImage
             source={require('@images/common/doodle-white.webp')}

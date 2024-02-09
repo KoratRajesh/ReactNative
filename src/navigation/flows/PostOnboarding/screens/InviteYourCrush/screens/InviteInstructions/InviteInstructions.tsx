@@ -127,20 +127,22 @@ const InviteInstructions = ({ navigation }: Props) => {
   }, [authToken]);
 
   const onSelectContact = (contact: Contact) => {
-    if (contact)
-      setSelectedContact({
-        name: contact.firstName ?? contact.name,
-        phoneNumber: contact.phoneNumbers
-          ? contact.phoneNumbers[0].number ?? ''
-          : '',
+    const contactToAdd = {
+      name: contact.firstName ?? contact.name,
+      phoneNumber: contact.phoneNumbers
+        ? contact.phoneNumbers[0].number ?? ''
+        : '',
+    };
+    if (contact) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.InviteYourCrushScreen,
+        eventName: 'Select contact',
+        properties: {
+          contact: contactToAdd,
+        },
       });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.InviteYourCrushScreen,
-      eventName: 'Select contact',
-      properties: {
-        contact: selectedContact,
-      },
-    });
+      setSelectedContact(contactToAdd);
+    }
     contactBottomSheet.current?.dismiss();
   };
 

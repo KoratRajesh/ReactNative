@@ -109,8 +109,6 @@ const PendingMatchCard = ({
     }
     onAction('schmooze');
   };
-  console.log('count', MemeSwipeCountManager.swipeCount);
-
   const snoozeMatch = async (floatingButton: boolean) => {
     if (floatingButton) {
       AnalyticsManager.logEvent({

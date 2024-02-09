@@ -309,10 +309,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         list.push(inviteCrushCard);
       }
       list.push(spacingView);
-
-      list.push(spacingView);
-
-      list.push(spacingView);
       list.push(ugcCard);
       if (data?.userAppConfig.clickedInstagramFollow) {
         list.push(spacingView);
@@ -330,7 +326,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         list.push(spacingView);
         list.push(<InstagramExploreCard />);
       }
-      list.push(spacingView);
       list.push(ugcCard);
     }
 

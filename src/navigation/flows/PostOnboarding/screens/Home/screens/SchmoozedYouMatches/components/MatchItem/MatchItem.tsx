@@ -16,7 +16,7 @@ const MatchItem = ({ item }: Props) => {
   const isVerified = item.otherUserProfile.isProfileVerified;
   const hasCrush = item.inviteYourCrushDetails?.inviteUserType === 'INVITER';
 
-  const hasUserAction = isSuperliked || isComplimented;
+  const hasUserAction = isSuperliked || isComplimented || hasCrush;
   const gradientColors = hasCrush
     ? ['#62D9B2', '#62D9B2']
     : isSuperliked
