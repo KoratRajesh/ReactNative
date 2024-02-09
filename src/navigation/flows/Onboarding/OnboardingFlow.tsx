@@ -7,10 +7,10 @@ import {
   ArtistPreferencesScreen,
   CustomerSupportChat,
   GenderFormScreen,
-  IncognitoScreen,
+  IncognitoScreen, //
   LocationBlockerScreen,
-  MatchPreferencesInitScreen,
-  MatchPreferencesScreen,
+  MatchPreferencesInitScreen, //
+  MatchPreferencesScreen, //
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
   MemeSwipeFUEScreen,
@@ -21,9 +21,9 @@ import {
   OnboardingInitScreen,
   OnboardingLocationScreen,
   PermissionsScreen,
-  PhotoUploadScreen,
+  PhotoUploadScreen, //
   ProfessionScreen,
-  RejectedPhotoUploadScreen,
+  RejectedPhotoUploadScreen, //
   SchmoozerScreen,
   WatchlistPreferencesScreen,
 } from './screens';

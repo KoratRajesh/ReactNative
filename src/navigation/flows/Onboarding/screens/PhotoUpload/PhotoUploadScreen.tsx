@@ -8,6 +8,8 @@ import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { colors, dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
+import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
 import {
   Logger,
   QueryKeyGenerator,
@@ -54,8 +56,6 @@ import { useProfileProgress } from '../../hooks';
 import InstagramPhotosScreen from '../InstagramPhotosScreen';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
-import { ScrollView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
