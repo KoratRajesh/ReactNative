@@ -3,11 +3,17 @@ import { View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 import FastImage from 'react-native-fast-image';
+import { useNavigation } from '@react-navigation/native';
+import { PostOnboardingNavigationProp } from '../../types';
 
-const UnderageBlocker = ({ modalData }: Props) => {
-  const onSubmit = () => {
-    console.log('underage modal submit');
+const UnderageBlocker = ({ modalData, onClose }: Props) => {
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
+  const navigateToUnderageFlow = () => {
+    onClose();
+    console.log('apwodospdsd');
+    navigation.navigate('Underage', { screen: 'Incognito' });
   };
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -23,7 +29,7 @@ const UnderageBlocker = ({ modalData }: Props) => {
         </View>
         <StyledText>{modalData.body2}</StyledText>
         <View style={styles.buttonWrapper}>
-          <BaseButton label={'Continue'} onPress={onSubmit} />
+          <BaseButton label={'Continue'} onPress={navigateToUnderageFlow} />
         </View>
       </View>
     </ScreenFrame>

@@ -35,7 +35,7 @@ export { default as SharedScreen } from './Shared';
 
 export { default as UGCScreen } from './UGC';
 export { default as UserProfileScreen } from './UserProfile';
-
+export { default as UnderageScreen } from './UnderageScreen';
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';
@@ -51,3 +51,4 @@ export * from './Settings';
 export * from './Shared';
 export * from './UGC';
 export * from './UserProfile';
+export * from './UnderageScreen';

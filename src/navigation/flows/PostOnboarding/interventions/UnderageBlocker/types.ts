@@ -1,4 +1,5 @@
 export type Props = {
+  onClose: () => void;
   modalData: {
     showModal: boolean;
     title: string;

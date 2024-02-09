@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  createNativeStackNavigator,
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
 import { initialize, setCustomUserId } from 'react-native-clarity';
@@ -33,6 +30,7 @@ import {
   DeleteScreen,
   ChatMatchGuideScreen,
   SchmoozeGuideScreen,
+  UnderageScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -53,6 +51,7 @@ import type {
   ChatroomInterventionData,
   ItemType,
   PostOnboardingFlowStackParamList,
+  PostOnboardingNavigationProp,
 } from './types';
 import {
   InterventionQueryData,
@@ -119,13 +118,8 @@ import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtil
 import { setUserIdentifier } from 'react-native-embrace';
 
 // import { MatchProfile } from '@api/v3/matches/types';
-
-type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
-
-type NavigationProp = Props['navigation'];
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
-
 const notShowSuccessToast = [
   'SchmoozedYouMatches',
   'ReactToMatch',
@@ -147,7 +141,7 @@ const PostOnboardingFlow = () => {
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
 
-  const navigation = useNavigation<NavigationProp>();
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
 
   const schmoozedYouToastCountRef = useRef(0);
   const showMatchToastRef = useRef(false);
@@ -1484,6 +1478,10 @@ const PostOnboardingFlow = () => {
             component={DeleteScreen}
             name="Delete"
           />
+          <PostOnboardingFlowStack.Screen
+            component={UnderageScreen}
+            name="Underage"
+          />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
 
@@ -1597,7 +1595,17 @@ const PostOnboardingFlow = () => {
         animationType="slide"
         visible={!underageData.showModal}
       >
-        <UnderageBlocker modalData={underageData} />
+        <UnderageBlocker
+          modalData={underageData}
+          onClose={() => {
+            setUnderageData((prev) => {
+              return {
+                ...prev,
+                showModal: !prev.showModal,
+              };
+            });
+          }}
+        />
       </Modal>
       <Modal transparent animationType="fade" visible={showResetModal}>
         <ResetCompleteIntervention
