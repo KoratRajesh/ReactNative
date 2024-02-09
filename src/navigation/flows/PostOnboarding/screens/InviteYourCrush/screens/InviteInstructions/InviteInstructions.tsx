@@ -134,6 +134,13 @@ const InviteInstructions = ({ navigation }: Props) => {
           ? contact.phoneNumbers[0].number ?? ''
           : '',
       });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteYourCrushScreen,
+      eventName: 'Select contact',
+      properties: {
+        contact: selectedContact,
+      },
+    });
     contactBottomSheet.current?.dismiss();
   };
 
@@ -142,6 +149,10 @@ const InviteInstructions = ({ navigation }: Props) => {
   };
 
   const onPressAdd = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteYourCrushScreen,
+      eventName: 'Add contact',
+    });
     const status = await ContactsManager.requestPermission();
     setIsContactPrompted(true);
     if (status === 'GRANTED') {
@@ -238,6 +249,10 @@ const InviteInstructions = ({ navigation }: Props) => {
   }, [selectedContact]);
 
   const onGoBack = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.InviteYourCrushScreen,
+      eventName: 'Cross button',
+    });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
