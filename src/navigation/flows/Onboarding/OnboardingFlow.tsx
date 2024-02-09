@@ -7,9 +7,9 @@ import {
   ArtistPreferencesScreen,
   CustomerSupportChat,
   GenderFormScreen,
-  IncognitoScreen, //
+  IncognitoScreen, //done
   LocationBlockerScreen,
-  MatchPreferencesInitScreen, //
+  MatchPreferencesInitScreen, // done
   MatchPreferencesScreen, //
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
