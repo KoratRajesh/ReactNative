@@ -89,6 +89,7 @@ const InviteInput = ({
               </StyledText>
               <TextInput
                 keyboardType="phone-pad"
+                placeholder="Enter mobile number"
                 style={styles.phoneInputWrapper}
                 textContentType="telephoneNumber"
                 value={selectedContact?.phoneNumber}

@@ -326,6 +326,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         list.push(spacingView);
         list.push(<InstagramExploreCard />);
       }
+      list.push(spacingView);
       list.push(ugcCard);
     }
 
