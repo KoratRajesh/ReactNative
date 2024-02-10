@@ -215,39 +215,6 @@ const useReactToMatchMutation = ({
           reaction: payload.status,
         };
       }
-      const totalSchmoozedCount = config
-        ? config.userAppConfig.matchReactions.pendingMatches.filter(
-            (item) => item.reaction !== 'snooze'
-          ).length
-        : 0;
-
-      if (totalSchmoozedCount < 3 && config) {
-        if (payload.type === 'schmoozedYou') {
-          localUserAppConfig['matchReactions'] = {
-            ...config.userAppConfig.matchReactions,
-            schmoozedYouMatches: [
-              ...config.userAppConfig.matchReactions.schmoozedYouMatches,
-              { matchId: payload.matchId, reaction: payload.status },
-            ],
-          };
-        } else if (payload.type === 'pendingMatch') {
-          localUserAppConfig['matchReactions'] = {
-            ...config.userAppConfig.matchReactions,
-            pendingMatches: [
-              ...config.userAppConfig.matchReactions.pendingMatches,
-              { matchId: payload.matchId, reaction: payload.status },
-            ],
-          };
-        }
-      }
-
-      if (
-        config &&
-        config.userAppConfig.firstChatroomId === 'NA' &&
-        payload.type === 'schmoozedYou'
-      ) {
-        localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
-      }
 
       initMutation(localUserAppConfig);
       if (onSuccess) {
