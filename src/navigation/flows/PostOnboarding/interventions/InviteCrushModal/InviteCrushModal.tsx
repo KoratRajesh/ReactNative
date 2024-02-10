@@ -2,7 +2,7 @@ import { View, Pressable, Image } from 'react-native';
 
 import { colors } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
-import { Show, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 
 import { Props } from './types';
 import styles from './styles';
@@ -41,6 +41,7 @@ const InviteCrushModal = ({ onClose, data }: Props) => {
             </StyledText>
           </View>
         </Show>
+        <BaseButton label="Ok, got it" onPress={onClose} />
       </View>
     </View>
   );

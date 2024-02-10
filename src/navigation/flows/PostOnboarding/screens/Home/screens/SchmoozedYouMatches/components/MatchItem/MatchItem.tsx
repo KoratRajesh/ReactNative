@@ -17,7 +17,7 @@ const MatchItem = ({ item }: Props) => {
   const isCrushMatch = !!item.inviteYourCrushDetails;
   const crushText =
     item.inviteYourCrushDetails?.inviteUserType === 'INVITEE'
-      ? 'Your crush'
+      ? '♥️ Your crush'
       : '♥️ Has a crush on you';
 
   const hasUserAction = isSuperliked || isComplimented || isCrushMatch;
