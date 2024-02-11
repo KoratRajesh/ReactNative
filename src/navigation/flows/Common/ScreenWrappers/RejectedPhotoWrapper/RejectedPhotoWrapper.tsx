@@ -10,11 +10,21 @@ import {
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import FastImage from 'react-native-fast-image';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Props } from './types';
 
-const RejectedPhotoWrapper = ({ canChallenge, profilePics }) => {
+const RejectedPhotoWrapper = ({
+  canChallenge,
+  profilePics,
+  onClickUpload,
+  onClickChallenge,
+  isTooltipVisible,
+  isUnread,
+  navigateToCSChatRoom,
+  onPressIncognito,
+}: Props) => {
   const { bottom } = useSafeAreaInsets();
 
   const { data } = useFetchInitData({
