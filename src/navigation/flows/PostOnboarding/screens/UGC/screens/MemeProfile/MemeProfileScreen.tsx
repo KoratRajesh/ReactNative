@@ -70,12 +70,18 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const { mutate: deleteMutate } = useDeleteMemeMutation({
     publishSection: currentMeme?.parentSection === 'profile' ? 1 : 2,
     onMutate: () => setIsLoading(true),
+    onSuccess: () => {
+      setIsLoading(false);
+      setIsDeleteModalVisible(false);
+      setTimeout(() => {
+        privacySheetRef.current?.dismiss();
+      }, 10);
+    },
   });
 
   const closeDeleteModal = () => setIsDeleteModalVisible(false);
   const deleteMeme = () => {
     deleteMutate({ ugc_meme_ids: currentMeme ? [currentMeme.ugcMemeId] : [] });
-    setIsLoading(false);
   };
 
   const { getMemeFromGallery } = useUploadMemesFromGallery();
@@ -165,6 +171,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const onSheetDismiss = () => {
+    setIsLoading(false);
+    console.log({ privacySettings: privacySettings.size });
     if (privacySettings.size === 0) {
       setIsDeleteModalVisible(true);
       setPrivacySettings(new Set(currentMeme?.publishSections));
@@ -266,7 +274,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     },
     [onLongPressMeme, onPressMeme, route.params.firstUpload]
   );
-
+  console.log({
+    isDeleteModalVisible,
+    isLoading,
+  });
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Meme Profile Screen">

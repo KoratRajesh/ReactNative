@@ -102,7 +102,9 @@ const NewMemeItem = ({
   }, [index, item, onLongPress, openSingleMemeModal]);
   useEffect(() => {
     if (!config?.ugcFtueShown) {
-      openSingleMemeModal(false);
+      setTimeout(() => {
+        openSingleMemeModal(false);
+      }, 100);
     }
   }, [config?.ugcFtueShown, openSingleMemeModal]);
 
