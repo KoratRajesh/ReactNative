@@ -147,7 +147,9 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           }}
         >
           <FastImage
-            source={require('@gif/delete-screen/pause-account.gif')}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/other/pause-account.gif',
+            }}
             style={{
               width: '100%',
               aspectRatio: 303 / 200,

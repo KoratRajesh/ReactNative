@@ -137,7 +137,9 @@ const FreshStartScreen = ({ navigation }: Props) => {
       <ScrollView style={wrapperStyle}>
         <View style={styles.outerWrapper}>
           <FastImage
-            source={require('@gif/delete-screen/freshStart.gif')}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/other/freshStart.gif',
+            }}
             style={{
               width: '100%',
               aspectRatio: 303 / 180,
