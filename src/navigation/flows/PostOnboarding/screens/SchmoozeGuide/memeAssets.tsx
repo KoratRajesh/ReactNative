@@ -9,7 +9,9 @@ export const memeAssets = [
         After every few swipes, you’ll see a profile compatible with your humor
       </StyledText>
     ),
-    lottie: require('@lottie/meme-fue/meme-fue-one.json'),
+    lottie: {
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/meme-fue-one.json',
+    },
     title: (
       <StyledText style={styles.text} variant="h3">
         Swipe memes to see profiles
@@ -18,7 +20,9 @@ export const memeAssets = [
   },
   {
     metaText: null,
-    lottie: require('@lottie/meme-fue/meme-fue-two.json'),
+    lottie: {
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/meme-fue-two.json',
+    },
     title: (
       <StyledText style={styles.text} variant="h3">
         Swipe
@@ -35,7 +39,9 @@ export const memeAssets = [
   },
   {
     metaText: null,
-    lottie: require('@lottie/meme-fue/meme-fue-three.json'),
+    lottie: {
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/meme-fue-three.json',
+    },
     title: (
       <StyledText style={styles.text} variant="h3">
         Swipe up on the meme if you
