@@ -53,7 +53,9 @@ const LocationBlockerScreen = () => {
           }}
         >
           <FastImage
-            source={require('@gif/onboarding-screens/waiting.gif')}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/gifs/waiting.gif',
+            }}
             style={{
               width: '100%',
               height: 220,
