@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
   IncognitoScreen,
   MatchPreferencesInitScreen,
+  MatchPreferencesScreen,
   UnderageInitScreen,
 } from './screens';
 
@@ -26,6 +27,10 @@ const UnderageScreen = () => {
       <UnderageScreenStack.Screen
         component={MatchPreferencesInitScreen}
         name="MatchPreferencesInit"
+      />
+      <UnderageScreenStack.Screen
+        component={MatchPreferencesScreen}
+        name="MatchPreferences"
       />
       <UnderageScreenStack.Screen
         component={UnderageInitScreen}
