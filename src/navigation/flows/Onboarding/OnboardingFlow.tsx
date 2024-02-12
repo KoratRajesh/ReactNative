@@ -23,7 +23,7 @@ import {
   PermissionsScreen,
   PhotoUploadScreen, //
   ProfessionScreen,
-  RejectedPhotoUploadScreen, //
+  RejectedPhotoUploadScreen, // done
   SchmoozerScreen,
   WatchlistPreferencesScreen,
 } from './screens';

@@ -5,8 +5,6 @@ import { ScreenFrame, StyledText, WavyBottomSheetHost } from '@components';
 import { ProfileProgressBar } from '../../components';
 import { Form } from './components';
 
-import { useProfileProgress } from '../../hooks';
-
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
@@ -18,11 +16,7 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
   const { data } = useUserDetailsQuery();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
 
-  const increaseProgress = useProfileProgress(
-    (progress) => progress.increaseProgress
-  );
   const submitHandler = () => {
-    increaseProgress();
     //TODO add conditional onboarding
 
     navigation.navigate('MemeVibeInit');
