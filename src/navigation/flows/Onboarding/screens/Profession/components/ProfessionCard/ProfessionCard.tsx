@@ -13,7 +13,7 @@ const imageSources = {
   Studying: {
     uri: 'https://vormir.schmooze.tech/app-assets/gifs/studying.gif',
   },
-  Working: require('@gif/onboarding-screens/working.gif'),
+  Working: { uri: 'https://vormir.schmooze.tech/app-assets/gifs/working.gif' },
 };
 const ProfessionCard = ({ isSelected, profession, onChange }: Props) => {
   const imageSource = imageSources[profession];
