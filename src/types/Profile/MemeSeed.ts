@@ -5,6 +5,7 @@ type MemeSeed = {
   name: string;
   serverName: string;
   isFollowed: boolean;
+  isNew: boolean;
 };
 
 export default MemeSeed;
