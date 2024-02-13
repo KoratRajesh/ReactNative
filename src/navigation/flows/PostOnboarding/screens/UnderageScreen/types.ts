@@ -14,6 +14,8 @@ export type UnderageScreenStackParamList = {
   MatchPreferences: undefined;
   MatchPreferencesInit: undefined;
   Profession: undefined;
+  Memevibe: undefined;
+  MemeLanguage: undefined;
   RejectedPhoto: undefined;
   UnderageInit: {
     initData: InitData;

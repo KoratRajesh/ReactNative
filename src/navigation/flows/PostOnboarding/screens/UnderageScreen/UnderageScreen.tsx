@@ -6,6 +6,8 @@ import {
   MatchPreferencesScreen,
   UnderageInitScreen,
   ProfessionScreen,
+  MemeLanguageScreen,
+  MemevibeScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -21,6 +23,15 @@ const UnderageScreen = () => {
       initialRouteName="UnderageInit"
       screenOptions={navigatorOptions}
     >
+      <UnderageScreenStack.Screen
+        component={MemevibeScreen}
+        name="Memevibe"
+        options={{ gestureEnabled: false }}
+      />
+      <UnderageScreenStack.Screen
+        component={MemeLanguageScreen}
+        name="MemeLanguage"
+      />
       <UnderageScreenStack.Screen
         component={ProfessionScreen}
         name="Profession"
