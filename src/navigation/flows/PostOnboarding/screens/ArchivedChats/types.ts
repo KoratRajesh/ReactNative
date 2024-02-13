@@ -1,8 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import type { DateStampMessage, Message } from '@types';
+import type { ChatRoom, DateStampMessage, Message } from '@types';
 import type { PostOnboardingFlowStackParamList } from '../../types';
-import { Chatroom } from '@db';
 
 type Props = NativeStackScreenProps<
   PostOnboardingFlowStackParamList,
@@ -16,7 +15,7 @@ interface EmptyChatsCardProps {
 }
 
 interface NonEmptyChatsCardProps {
-  list: Chatroom[];
+  list: ChatRoom[];
   onRestoreSuccess: () => void;
   onTilePress: (data: {
     chatRoomId: string;

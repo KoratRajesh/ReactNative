@@ -93,12 +93,7 @@ const useReactToMessageMutation = ({
               messageToUpdate,
               data.pages
             );
-            addMessageToDB({
-              database,
-              chatroomId: chatRoomId,
-              message: messageToUpdate,
-              messagesRef: null,
-            });
+
             return { ...data, pages: updatedPages };
           }
         }

@@ -11,10 +11,7 @@ import {
   createFirestoreQuery,
   getParsedChatList,
   parseMnOChatRoom,
-  removeChatroomFromDb,
   sortChatRoomList,
-  writeChatroomsToDb,
-  writeChatroomToDb,
 } from './utils';
 import { reorderChatRoom, transformRawChatRoom } from '../utils';
 
@@ -30,7 +27,6 @@ import type {
   MnOQueryResult,
 } from './types';
 import type { ChatRoomRaw, FriendChatRoom } from '@types';
-import { useDatabase } from '@providers/DatabaseProvider';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -56,7 +52,7 @@ function useChatListQuery({
   });
 
   const chatRoomTypeValue = chatRoomType ?? 'both';
-  const database = useDatabase();
+
   /**
    * Reads data from Firebase only once and caches it. Change listener to it is created
    * inside useEffect.
@@ -87,13 +83,6 @@ function useChatListQuery({
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
 
-      writeChatroomsToDb({
-        database,
-        chatrooms: sortedChatRoomList,
-        chatListType: chatListType,
-        queryType: chatRoomTypeValue,
-        userId: userId,
-      });
       return sortedChatRoomList;
     },
     // initialData: getInitialDataFromDB(
@@ -152,10 +141,6 @@ function useChatListQuery({
             updatedRoomRaw.archived?.includes(userId) ?? false;
 
           if (changedSnapshot.type === 'removed') {
-            await removeChatroomFromDb({
-              database,
-              chatroomId: updatedRoomRaw.chatroom_id,
-            });
             queryClient.setQueryData<Array<FriendChatRoom | MnOChatRoom>>(
               queryKey,
               (chatlist) => {
@@ -183,14 +168,6 @@ function useChatListQuery({
                   queryData ?? []
                 );
 
-                await writeChatroomToDb({
-                  database,
-                  chatroom: updatedRoom,
-                  chatListType: chatListType,
-                  queryType: chatRoomTypeValue,
-                  userId: userId,
-                });
-
                 queryClient.setQueryData<Array<FriendChatRoom | MnOChatRoom>>(
                   queryKey,
                   (chatList) => {
@@ -217,13 +194,7 @@ function useChatListQuery({
                     updatedRoom,
                     queryData ?? []
                   );
-                  await writeChatroomToDb({
-                    database,
-                    chatroom: updatedRoom,
-                    chatListType: chatListType,
-                    queryType: chatRoomTypeValue,
-                    userId: userId,
-                  });
+
                   queryClient.setQueryData<FriendChatRoom[]>(queryKey, () => {
                     return reorderedList;
                   });
@@ -242,13 +213,6 @@ function useChatListQuery({
                     queryData ?? []
                   );
 
-                  await writeChatroomToDb({
-                    database,
-                    chatroom: updatedRoom,
-                    chatListType: chatListType,
-                    queryType: chatRoomTypeValue,
-                    userId: userId,
-                  });
                   queryClient.setQueryData<MnOChatRoom[]>(queryKey, () => {
                     return reorderedList;
                   });
@@ -267,13 +231,6 @@ function useChatListQuery({
                     queryData ?? []
                   );
 
-                  await writeChatroomToDb({
-                    database,
-                    chatroom: updatedRoom,
-                    chatListType: chatListType,
-                    queryType: chatRoomTypeValue,
-                    userId: userId,
-                  });
                   queryClient.setQueryData<MnOChatRoom[]>(queryKey, () => {
                     return reorderedList;
                   });
@@ -288,14 +245,7 @@ function useChatListQuery({
 
       return unsubscribe;
     }
-  }, [
-    chatListType,
-    chatRoomTypeValue,
-    isSignedIn,
-    queryClient,
-    userId,
-    database,
-  ]);
+  }, [chatListType, chatRoomTypeValue, isSignedIn, queryClient, userId]);
 
   return chatListQuery;
 }

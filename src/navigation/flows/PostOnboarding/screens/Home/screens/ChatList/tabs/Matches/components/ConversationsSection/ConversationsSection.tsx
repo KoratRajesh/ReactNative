@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useRef } from 'react';
 import { Animated as RNAnimated, Pressable, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
@@ -31,11 +31,9 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { ChatRoom, UserSentMessage } from '@types';
+import type { UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
-import { Q } from '@nozbe/watermelondb';
-import { useDatabase } from '@providers';
-import { Chatroom } from '@db';
+
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
@@ -47,97 +45,36 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   });
 
   // TODO: Handle cases of archived/deleted chatrooms.
-  const { data, isError, refetch, isRefetching } = useChatListQuery({
+  const { data, isError, refetch } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
-
-  const [isChatAvailable, setIsChatAvailable] = useState(false);
 
   const swipeableRef = useRef<Swipeable>(null);
 
   useRefreshOnScreenFocus(refetch);
 
-  const database = useDatabase();
-  const [chatList, setChatList] = useState<Chatroom[]>([]);
-
-  useEffect(() => {
-    database
-      .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
-          Q.where('is_archived', false),
-          Q.where('last_message_details', Q.notEq(null)),
-          Q.where('is_deleted', Q.notEq(true))
-        )
-      )
-      .then((chatrooms) => {
-        const list = chatrooms as Chatroom[];
-        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
-          const first = JSON.parse(firstChatRoom.chatroom);
-          const second = JSON.parse(secondChatRoom.chatroom);
-          const firstRoomTimestamp =
-            first.lastMessageDetails?.updatedAt ?? first.createdOn;
-          const secondRoomTimestamp =
-            second.lastMessageDetails?.updatedAt ?? second.createdOn;
-
-          return secondRoomTimestamp - firstRoomTimestamp;
-        });
-        setChatList(sortedList as Chatroom[]);
-
-        setIsChatAvailable(true);
-      });
-  }, [database, data, isRefetching]);
-
-  const isDataAvailable = isChatAvailable && !isError && !!chatList;
-  const isListEmpty = isDataAvailable && chatList.length === 0;
-  const isErrorWithNoData = isError && !chatList;
-  const hasMoreThan10Rooms = chatList ? chatList.length > 10 : false;
+  const isDataAvailable = !isError && !!data;
+  const isListEmpty = isDataAvailable && data.length === 0;
+  const isErrorWithNoData = isError && !data;
+  const hasMoreThan10Rooms = data ? data.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { mutate } = useArchiveChatRoomMutation({
     onSuccess: () => {
-      refetchChatList();
+      // refetchChatList();
     },
   });
 
-  const refetchChatList = () => {
-    database
-      .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
-          Q.where('is_archived', false),
-          Q.where('last_message_details', Q.notEq(null)),
-          Q.where('is_deleted', Q.notEq(true))
-        )
-      )
-      .then((chatrooms) => {
-        const list = chatrooms as Chatroom[];
-        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
-          const first = JSON.parse(firstChatRoom.chatroom);
-          const second = JSON.parse(secondChatRoom.chatroom);
-          const firstRoomTimestamp =
-            first.lastMessageDetails?.updatedAt ?? first.createdOn;
-          const secondRoomTimestamp =
-            second.lastMessageDetails?.updatedAt ?? second.createdOn;
-
-          return secondRoomTimestamp - firstRoomTimestamp;
-        });
-        setChatList(sortedList as Chatroom[]);
-        setIsChatAvailable(true);
-      });
-  };
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
   const renderedList: ReactNode[] = [];
 
   if (isDataAvailable && userId) {
-    const maxChatrooms = Math.min(maxVisibleCount, chatList.length);
+    const maxChatrooms = Math.min(maxVisibleCount, data.length);
 
     for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = JSON.parse(chatList[index].chatroom) as ChatRoom;
+      const chatRoomDetails = data[index];
 
       const matchUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
@@ -222,6 +159,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
                 name={matchUser.firstName}
+                otherUserId={matchUser.userId}
                 isUnread={
                   (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
                 }
@@ -253,7 +191,8 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         fallback={
           <ErrorFallback
             onRetryPress={() => {
-              refetchChatList();
+              refetch();
+              // refetchChatList();
             }}
           />
         }

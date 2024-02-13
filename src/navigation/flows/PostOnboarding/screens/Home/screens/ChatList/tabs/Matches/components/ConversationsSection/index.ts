@@ -1,1 +1,1 @@
-export { default } from './ObservableConversationsSection';
+export { default } from './ConversationsSection';

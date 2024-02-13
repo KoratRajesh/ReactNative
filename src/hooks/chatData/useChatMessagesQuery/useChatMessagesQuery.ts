@@ -10,8 +10,7 @@ import { getIsOnSameDay, Logger, QueryKeyGenerator } from '@utils';
 
 import type { Args } from './types';
 import type { Message, MessageRaw, UserSentMessage } from '@types';
-import { addMessagesToDB } from '../useChatListQuery/utils';
-import { useDatabase } from '@providers';
+
 import { useRef } from 'react';
 
 const REQUEST_RETRY_COUNT: number =
@@ -23,7 +22,7 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
   const messagesRef = useRef<Set<string>>(new Set<string>());
 
   const { isSignedIn } = useSignInStatus();
-  const database = useDatabase();
+
   // TODO: Update stale time and cache time to minimum when storage layer is added.
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
@@ -80,17 +79,21 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         const parsedMessage = transformRawMessage({
           rawMessage: messageRaw,
         });
-        if (parsedMessage) {
+        if (
+          parsedMessage &&
+          !messagesRef.current.has(parsedMessage.messageId)
+        ) {
           parsedMessages.push(parsedMessage);
+          messagesRef.current.add(parsedMessage.messageId);
         }
       }
 
-      await addMessagesToDB({
-        database,
-        messages: parsedMessages,
-        chatroomId: chatRoomId,
-        messagesRef: messagesRef,
-      });
+      // await addMessagesToDB({
+      //   database,
+      //   messages: parsedMessages,
+      //   chatroomId: chatRoomId,
+      //   messagesRef: messagesRef,
+      // });
       return parsedMessages;
     },
     staleTime: 0,
@@ -131,6 +134,7 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
     getNextPageParam: (lastBatch: Message[]) => {
       if (lastBatch.length > 0) {
         const firstMessage = lastBatch[lastBatch.length - 1];
+        console.log(firstMessage, 'next page param');
         switch (firstMessage.type) {
           /**
            * `dateStamp` because it isn't provided by the server as a separate message. It
@@ -148,7 +152,9 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         return firstMessage;
       }
     },
+
     onError: (error) => {
+      console.log(error);
       Logger.error({
         error: new Error(
           `Failed to fetch chat room messages for ${chatRoomId}`,

@@ -37,10 +37,8 @@ import type {
   Message,
   UserSentMessage,
 } from '@types';
-import { useEffect, useRef, useState } from 'react';
-import { useDatabase } from '@providers';
-import { Chatroom } from '@db';
-import { Q } from '@nozbe/watermelondb';
+import { useRef } from 'react';
+
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
@@ -63,23 +61,6 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
-
-  const database = useDatabase();
-  const [chatList, setChatList] = useState<Chatroom[]>([]);
-
-  useEffect(() => {
-    database
-      .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('is_archived', true),
-          Q.where('is_deleted', Q.notEq(true))
-        )
-      )
-      .then((chatrooms) => {
-        setChatList(chatrooms as Chatroom[]);
-      });
-  }, [database, data]);
 
   const navigateToChatScreen = (data: {
     chatRoomId: ChatRoom['chatRoomId'];
@@ -109,18 +90,13 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
         <Show
           fallback={<EmptyChatsCard onButtonPress={navigateToPrevScreen} />}
-          when={chatList.length > 0}
+          when={data ? data.length > 0 : false}
         >
           <NonEmptyChatsCard
-            list={chatList}
+            list={data ?? []}
             onTilePress={navigateToChatScreen}
             onRestoreSuccess={() => {
-              database
-                .get('chatrooms')
-                .query(Q.and(Q.where('is_archived', true)))
-                .then((chatrooms) => {
-                  setChatList(chatrooms as Chatroom[]);
-                });
+              console.log('restored');
             }}
           />
         </Show>
@@ -168,7 +144,7 @@ const NonEmptyChatsCard = ({
   });
   const swipeableRef = useRef<Swipeable>(null);
   const renderItem = ({ item: chatRoomDetails }) => {
-    const chatroom = JSON.parse(chatRoomDetails.chatroom) as ChatRoom;
+    const chatroom = chatRoomDetails;
     const otherUser = chatroom.userList.find((user) => {
       return user.userId !== userId;
     });

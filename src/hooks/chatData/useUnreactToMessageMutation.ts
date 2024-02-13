@@ -102,6 +102,7 @@ const useUnreactToMessageMutation = ({
               chatroomId: chatRoomId,
               database,
               message: messageToUpdate,
+              messagesRef: null,
             });
 
             return { ...data, pages: [...updatedPages] };

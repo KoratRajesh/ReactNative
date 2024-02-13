@@ -13,8 +13,8 @@ import { deleteMessageFromPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
-import { addMessageToDB, deleteMessageFromDB } from './useChatListQuery';
-import { Message as DBMessage } from '@db';
+import { addMessageToDB } from './useChatListQuery';
+
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
@@ -22,9 +22,7 @@ type DeleteMessageApi = typeof deleteMessage;
 type ApiParams = Parameters<DeleteMessageApi>[0];
 type ApiReturnType = ReturnType<DeleteMessageApi>;
 
-type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'> & {
-  message: DBMessage;
-};
+type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'>;
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs, Message[]>,
@@ -40,23 +38,11 @@ const useDeleteMessageMutation = ({
   const queryClient = useQueryClient();
   const database = useDatabase();
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, messageId, message }) => {
+    mutationFn: async ({ chatRoomId, messageId }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      if (
-        message.status === 'failed' ||
-        (message.status === 'sending' &&
-          (Date.now() - message.createdAt) / 1000 > 15)
-      ) {
-        return await deleteMessage({
-          authToken,
-          chatRoomId,
-          messageId,
-          checkMessageExists: true,
-        });
-      }
       return await deleteMessage({
         authToken,
         chatRoomId,
@@ -65,7 +51,7 @@ const useDeleteMessageMutation = ({
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onMutate: async ({ chatRoomId, messageId, message }) => {
+    onMutate: async ({ chatRoomId, messageId }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       let deletedMessages: Message[] = [];
 
@@ -75,10 +61,6 @@ const useDeleteMessageMutation = ({
         deleteMessageFromPages(messageId, data.pages);
       deletedMessages = deletedMessagesList;
 
-      await deleteMessageFromDB({
-        database,
-        messageId,
-      });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
@@ -87,16 +69,12 @@ const useDeleteMessageMutation = ({
       });
 
       if (onMutate) {
-        onMutate({ chatRoomId, messageId, message });
+        onMutate({ chatRoomId, messageId });
       }
 
       return deletedMessages;
     },
-    onError: async (
-      error,
-      { chatRoomId, messageId, message },
-      deletedMessages
-    ) => {
+    onError: async (error, { chatRoomId, messageId }, deletedMessages) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       if (deletedMessages && deletedMessages.length > 0) {
         await addMessageToDB({
@@ -166,7 +144,7 @@ const useDeleteMessageMutation = ({
 
       Logger.error({ error: error as Error });
       if (onError) {
-        onError(error, { chatRoomId, messageId, message }, deletedMessages);
+        onError(error, { chatRoomId, messageId }, deletedMessages);
       }
     },
     ...options,

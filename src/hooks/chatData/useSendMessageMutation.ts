@@ -4,24 +4,21 @@ import {
   UseMutationOptions,
 } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { Message as DBMessage } from '@db';
-import { useDatabase, useQueryClient } from '@providers';
+
+import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { sendMessage, uploadImageToCloudinary } from '@api';
-import { addNewMessageToPages, deleteMessageFromPages } from './utils';
+import {
+  addNewMessageToPages,
+  deleteMessageFromPages,
+  findMessageInPages,
+} from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
 
 import * as Haptics from 'expo-haptics';
-import {
-  addMessageToDB,
-  deleteMessageFromDB,
-  getMessageFromDB,
-  // getMessageFromDB,
-  updateLastMessageForChatroom,
-} from './useChatListQuery/utils';
 import Toast from 'react-native-toast-message';
 
 const REQUEST_RETRY_COUNT: number =
@@ -51,7 +48,7 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const database = useDatabase();
+
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, isRetry }) => {
       if (!authToken) {
@@ -59,31 +56,32 @@ const useSendMessageMutation = ({
       }
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
-        const parentMessage = (await getMessageFromDB({
-          database,
-          messageId: parentMessageId,
-        })) as DBMessage;
-        const parentMessageJSON = JSON.parse(parentMessage.chatMessage);
+        const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
+          QueryKeyGenerator.ChatMessages(chatRoomId)
+        );
+        console.log('data', queryData);
+        if (!queryData) return;
+        const { messageIndex, pageIndex } = findMessageInPages(
+          parentMessageId,
+          queryData.pages
+        );
+
+        const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
+        console.log('parentMessageJson');
         const sender = parentMessageJSON['senderId'];
         if (
-          parentMessage.status === 'failed' ||
-          (parentMessage.status === 'sending' &&
-            (Date.now() - parentMessage.createdAt) / 1000 > 15 &&
+          parentMessageJSON.status === 'failed' ||
+          (parentMessageJSON.status === 'sending' &&
+            (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
             sender === message.senderId)
         ) {
           await sendMessage({
             authToken,
             chatRoomId,
-            message: JSON.parse(parentMessage.chatMessage),
+            message: parentMessageJSON,
             isRetry: true,
           });
-          parentMessage.updatedAt = parentMessage.updatedAt + 1;
-          await addMessageToDB({
-            chatroomId: chatRoomId,
-            database: database,
-            message: parentMessage,
-            messagesRef: null,
-          });
+
           if (
             message.type === 'mediaReply' &&
             message.content[0].type === 'image'
@@ -176,17 +174,13 @@ const useSendMessageMutation = ({
         message.sendStatus = 'autoResending';
         message.updatedAt = message.updatedAt + 10;
       }
-      await addMessageToDB({
-        database,
-        message: message,
-        chatroomId: chatRoomId,
-        messagesRef: null,
-      });
-      await updateLastMessageForChatroom({
-        database,
-        chatroomId: chatRoomId,
-        message: message,
-      });
+      // await addMessageToDB({
+      //   database,
+      //   message: message,
+      //   chatroomId: chatRoomId,
+      //   messagesRef: null,
+      // });
+
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
@@ -206,14 +200,7 @@ const useSendMessageMutation = ({
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
           if (message.type === 'mediaReply' || message.type === 'textReply') {
             const parentMessageId = message.reply.messageId;
-            await deleteMessageFromDB({
-              database: database,
-              messageId: parentMessageId,
-            });
-            await deleteMessageFromDB({
-              database: database,
-              messageId: message.messageId,
-            });
+
             const data =
               queryClient.getQueryData<InfiniteData<Message[]>>(query);
             if (!data) return;
@@ -244,13 +231,7 @@ const useSendMessageMutation = ({
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       message.sendStatus = 'failed';
-      message.updatedAt = message.updatedAt - 1;
-      await addMessageToDB({
-        chatroomId: chatRoomId,
-        database: database,
-        message: message,
-        messagesRef: null,
-      });
+
       // await deleteMessageFromDB({
       //   database,
       //   messageId: message.messageId,

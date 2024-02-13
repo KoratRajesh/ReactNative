@@ -1,16 +1,14 @@
 import { DeleteIcon } from '@components';
 import MenuOption from '../MenuOption';
 
-import { getMessageFromDB, useDeleteMessageMutation } from '@hooks';
-import { Message as DBMessage } from '@db';
+import { useDeleteMessageMutation } from '@hooks';
+
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
-import { useDatabase } from '@providers';
 
 const DeleteMenuOption = ({ chatRoomId, messageId, onDelete }: Props) => {
-  const database = useDatabase();
   const { mutate } = useDeleteMessageMutation({
     onError: () => {
       Toast.show({
@@ -21,11 +19,7 @@ const DeleteMenuOption = ({ chatRoomId, messageId, onDelete }: Props) => {
   });
 
   const deleteMessage = async () => {
-    const message = (await getMessageFromDB({
-      database,
-      messageId,
-    })) as DBMessage;
-    mutate({ chatRoomId, messageId, message });
+    mutate({ chatRoomId, messageId });
     onDelete();
   };
 

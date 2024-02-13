@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Show, StyledText } from '@components';
@@ -8,11 +8,6 @@ import styles from './styles';
 import type { Props } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useChatListQuery, useUserDetailsQuery } from '@hooks';
-import {
-  checkIfAnyFriendChatroomIsUnread,
-  checkIfAnyMatchChatroomIsUnread,
-} from '@hooks/chatData/useChatListQuery/utils/dbUtils';
-import { useDatabase } from '@providers';
 
 const TabBar = <T extends string>({
   options,
@@ -23,30 +18,18 @@ const TabBar = <T extends string>({
     initialValue ?? options[0]
   );
 
-  const database = useDatabase();
-
   const [isFriendsUnread, setIsFriendsUnread] = useState(false);
 
   const [isMatchUnread, setIsMatchUnread] = useState(false);
 
-  const { data: friendsEmpty } = useChatListQuery({
+  const { data: friends } = useChatListQuery({
     chatListType: 'friends',
-    chatRoomType: 'empty',
-  });
-
-  const { data: friendsNonEmpty } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'nonEmpty',
+    chatRoomType: 'both',
   });
 
   const { data: matches } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
-    chatRoomType: 'nonEmpty',
-  });
-
-  const { data: matchesEmpty } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'empty',
+    chatRoomType: 'both',
   });
 
   const { data: userId } = useUserDetailsQuery({
@@ -54,14 +37,60 @@ const TabBar = <T extends string>({
     notifyOnChangeProps: ['data'],
   });
 
+  const isFriendChatroomUnread = useCallback(() => {
+    if (!friends) return false;
+    for (const chatroom of friends) {
+      if (chatroom) {
+        const parsedChatroom = chatroom;
+        const lastMessageDetails = parsedChatroom.lastMessageDetails;
+        const users = parsedChatroom.userList;
+        const user = users.find((user) => user.userId === userId);
+        const lastReadTime = user?.lastReadTime ?? 0;
+
+        if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+          continue;
+
+        if (
+          (!!lastMessageDetails &&
+            lastMessageDetails.createdAt > lastReadTime &&
+            lastMessageDetails.senderId !== userId) ||
+          lastReadTime === 0
+        )
+          return true;
+      }
+    }
+    return false;
+  }, [friends, userId]);
+
+  const isMatchChatroomUnread = useCallback(() => {
+    if (!matches) return false;
+    for (const chatroom of matches) {
+      if (chatroom) {
+        const parsedChatroom = chatroom;
+        const lastMessageDetails = parsedChatroom.lastMessageDetails;
+        const users = parsedChatroom.userList;
+        const user = users.find((user) => user.userId === userId);
+        const lastReadTime = user?.lastReadTime ?? 0;
+
+        if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+          continue;
+
+        if (
+          (!!lastMessageDetails &&
+            lastMessageDetails.createdAt > lastReadTime &&
+            lastMessageDetails.senderId !== userId) ||
+          lastReadTime === 0
+        )
+          return true;
+      }
+    }
+    return false;
+  }, [matches, userId]);
+
   useEffect(() => {
-    checkIfAnyFriendChatroomIsUnread({ database, userId }).then((isUnread) => {
-      setIsFriendsUnread(isUnread);
-    });
-    checkIfAnyMatchChatroomIsUnread({ database, userId }).then((isUnread) => {
-      setIsMatchUnread(isUnread);
-    });
-  }, [userId, friendsEmpty, friendsNonEmpty, database, matches, matchesEmpty]);
+    setIsMatchUnread(isMatchChatroomUnread());
+    setIsFriendsUnread(isFriendChatroomUnread());
+  }, [userId, friends, matches, isMatchChatroomUnread, isFriendChatroomUnread]);
 
   useEffect(() => {
     setSelectedOption(initialValue ?? ('Matches' as T));
