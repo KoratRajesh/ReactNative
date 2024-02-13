@@ -78,6 +78,7 @@ const CardContent = ({ userData }: Props) => {
         <ProfilePicTile
           compliment={null}
           isSuperLiked={false}
+          name={otherUserProfile.firstName}
           variant="blue"
           mediaDetails={{
             url: otherUserProfile.userMedia[0].photoUrl ?? '',
@@ -113,6 +114,7 @@ const CardContent = ({ userData }: Props) => {
           <ProfilePicTile
             compliment={null}
             isSuperLiked={false}
+            name={otherUserProfile.firstName}
             variant="blue"
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',

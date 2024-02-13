@@ -32,7 +32,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { PhotoGallery } from '../Fields/PhotoGallery';
 import { ProfileVerificationTile } from '../ProfileVerificationTile';
 
-import { QueryKeyGenerator } from '@utils';
+import { QueryKeyGenerator, getAge } from '@utils';
 
 import {
   useFetchInitData,
@@ -86,6 +86,7 @@ const Card = ({
     useState(false);
 
   const queryClient = useQueryClient();
+  const isUnderAge = getAge(user?.dob ?? new Date()) < 18;
 
   useEffect(() => {
     if (openProfileCompleteModal) {
@@ -275,43 +276,52 @@ const Card = ({
               <GenderField />
               <View style={styles.divider} />
               <PronounsField />
+              <Show when={!isUnderAge}>
+                <>
+                  <View style={styles.divider} />
+
+                  <WorkField />
+                </>
+              </Show>
               <View style={styles.divider} />
-              <WorkField />
-              <View style={styles.divider} />
-              <SchoolField />
+              <SchoolField isUnderAge={isUnderAge} />
               <View style={styles.divider} />
               <HometownField ref={hometownFieldRef} />
               <View style={styles.divider} />
               <LanguagesField ref={languageFieldRef} />
             </View>
           </View>
-          <View style={styles.sectionDivider} />
-          <View
-            style={{ gap: 20 }}
-            onLayout={(e) => {
-              setMoreSectionsOffset(e.nativeEvent.layout.y);
-            }}
-          >
-            <StyledText variant="h4">More about me</StyledText>
-            <View
-              style={[
-                styles.primaryDetailsWrapper,
-                highlightMoreSection
-                  ? { borderColor: colors.cinnabarRed, borderWidth: 1.2 }
-                  : {},
-              ]}
-            >
-              <DatingIntentionField />
-              <View style={styles.divider} />
-              <ReligionField />
-              <View style={styles.divider} />
-              <HeightField />
-              <View style={styles.divider} />
-              <DrinkingField />
-              <View style={styles.divider} />
-              <SmokingField />
-            </View>
-          </View>
+          <Show when={!isUnderAge}>
+            <>
+              <View style={styles.sectionDivider} />
+              <View
+                style={{ gap: 20 }}
+                onLayout={(e) => {
+                  setMoreSectionsOffset(e.nativeEvent.layout.y);
+                }}
+              >
+                <StyledText variant="h4">More about me</StyledText>
+                <View
+                  style={[
+                    styles.primaryDetailsWrapper,
+                    highlightMoreSection
+                      ? { borderColor: colors.cinnabarRed, borderWidth: 1.2 }
+                      : {},
+                  ]}
+                >
+                  <DatingIntentionField />
+                  <View style={styles.divider} />
+                  <ReligionField />
+                  <View style={styles.divider} />
+                  <HeightField />
+                  <View style={styles.divider} />
+                  <DrinkingField />
+                  <View style={styles.divider} />
+                  <SmokingField />
+                </View>
+              </View>
+            </>
+          </Show>
           <View style={styles.sectionDivider} />
           <PromptsField ref={promptsFieldRef} />
           <View style={styles.sectionDivider} />

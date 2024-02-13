@@ -69,6 +69,19 @@ const styles = StyleSheet.create({
   suggestionWrapper: {
     flexDirection: 'column',
   },
+
+  tipWrapper: {
+    bottom: -dimensions[3.5],
+    position: 'absolute',
+    right: 16,
+  },
+  toolTipTextWrapper: {
+    backgroundColor: colors.black,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  tooltipWrapper: { position: 'absolute', right: 0, top: -44 },
 });
 
 export default styles;

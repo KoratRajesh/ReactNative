@@ -1,6 +1,8 @@
 export { default as AgeFormScreen } from './AgeForm';
 export * from './AgeForm';
 
+export { default as AgeBlockerScreen } from './AgeBlocker';
+
 export { default as ArtistPreferencesScreen } from './ArtistPreferences';
 
 export { default as CustomerSupportChat } from './CustomerSupportChat';

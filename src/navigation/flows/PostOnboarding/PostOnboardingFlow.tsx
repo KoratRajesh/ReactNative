@@ -33,6 +33,7 @@ import {
   DeleteScreen,
   ChatMatchGuideScreen,
   SchmoozeGuideScreen,
+  InviteYourCrush,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -112,6 +113,7 @@ import {
   ChatroomCreatedModal,
   ExternalModal,
   ForceUpdateIntervention,
+  InviteCrushModal,
   ResetCompleteIntervention,
 } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
@@ -200,6 +202,12 @@ const PostOnboardingFlow = () => {
       friendsCount: 0,
       showModal: false,
     });
+  const [inviteCrushData, setInviteCrushData] = useState({
+    title: '',
+    showModal: false,
+    body1: '',
+    body2: '',
+  });
 
   const [externalChatroomData, setExternalChatroomData] = useState<{
     modalMeta: {
@@ -674,6 +682,7 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
+
           if (
             interventionData.type === 'INVITE' &&
             interventionData.subtype === 'SUGGESTION_CREATED'
@@ -984,6 +993,16 @@ const PostOnboardingFlow = () => {
             AnalyticsManager.registerAppsflyerEventForAttribution(
               interventionData.subtype
             );
+          } else if (
+            interventionData.type === 'INVITE_YOUR_CRUSH' &&
+            interventionData.subtype === 'CRUSH_JOINED'
+          ) {
+            setInviteCrushData({
+              body1: interventionData.modal_meta.body_1,
+              body2: interventionData.modal_meta.body_2,
+              showModal: true,
+              title: interventionData.modal_meta.title,
+            });
           }
           if (!interventionData.is_consumed) {
             const currentTimeStamp = Date.now();
@@ -1463,6 +1482,10 @@ const PostOnboardingFlow = () => {
             component={DeleteScreen}
             name="Delete"
           />
+          <PostOnboardingFlowStack.Screen
+            component={InviteYourCrush}
+            name="InviteYourCrush"
+          />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
 
@@ -1551,6 +1574,23 @@ const PostOnboardingFlow = () => {
       {/* <Modal transparent visible={!isInternetReachable}>
         <NoInternetBlocker />
       </Modal> */}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={inviteCrushData.showModal}
+      >
+        <InviteCrushModal
+          data={inviteCrushData}
+          onClose={() => {
+            setInviteCrushData((prev) => {
+              return {
+                ...prev,
+                showModal: false,
+              };
+            });
+          }}
+        />
+      </Modal>
       <Modal
         transparent
         animationType="fade"
