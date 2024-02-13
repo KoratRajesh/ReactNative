@@ -12,8 +12,9 @@ export interface OtherMeta {
 export type UnderageScreenStackParamList = {
   Incognito: undefined;
   MatchPreferences: undefined;
-  RejectedPhoto: undefined;
   MatchPreferencesInit: undefined;
+  Profession: undefined;
+  RejectedPhoto: undefined;
   UnderageInit: {
     initData: InitData;
   };

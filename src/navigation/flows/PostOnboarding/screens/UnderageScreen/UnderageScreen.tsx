@@ -5,6 +5,7 @@ import {
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
   UnderageInitScreen,
+  ProfessionScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -20,6 +21,11 @@ const UnderageScreen = () => {
       initialRouteName="UnderageInit"
       screenOptions={navigatorOptions}
     >
+      <UnderageScreenStack.Screen
+        component={ProfessionScreen}
+        name="Profession"
+        options={{ gestureEnabled: false }}
+      />
       <UnderageScreenStack.Screen
         component={IncognitoScreen}
         name="Incognito"
