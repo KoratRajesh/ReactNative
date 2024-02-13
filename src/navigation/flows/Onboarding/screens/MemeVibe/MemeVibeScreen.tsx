@@ -1,19 +1,9 @@
 import { useEffect } from 'react';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { ScreenFrame } from '@components';
-import { Form } from './components';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { MemevibeWrapper } from '@navigation/flows/Common';
 
 const MemeVibeScreen = ({ navigation }: Props) => {
-  const { top } = useSafeAreaInsets();
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
-
   const navigateToLanguageScreen = () => {
     navigation.navigate('MemeLanguage');
   };
@@ -26,11 +16,7 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   return (
-    <ScreenFrame screenName="Onboarding">
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <Form onSubmit={navigateToLanguageScreen} />
-      </View>
-    </ScreenFrame>
+    <MemevibeWrapper navigateToLanguageScreen={navigateToLanguageScreen} />
   );
 };
 
