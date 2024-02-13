@@ -1,0 +1,744 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Linking, Modal, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FastImage from 'react-native-fast-image';
+import { Image as PickerImage } from 'react-native-image-crop-picker';
+import * as Crypto from 'expo-crypto';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { useCameraPermission } from 'react-native-vision-camera';
+import { colors, dimensions } from '@foundation';
+import firestore from '@react-native-firebase/firestore';
+import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
+import {
+  Logger,
+  QueryKeyGenerator,
+  getProfilePicFromCamera,
+  getProfilePicFromGallery,
+} from '@utils';
+
+import {
+  uploadImageToCloudinary,
+  uploadInstagramImageToCloudinary,
+} from '@api';
+import {
+  BaseButton,
+  BottomMenuSheet,
+  BottomMenuSheetRef,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
+
+import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
+
+import { styles } from './styles';
+
+import {
+  useUserMediaMutation,
+  useFetchInitData,
+  InstagramMediaItem,
+  useUserDetailsQuery,
+  useUserDetailsMutation,
+} from '@hooks';
+
+import { useSelectedGalleryPhotos } from './hooks';
+
+import { InitData, UserMedia, UserProfile } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import { Props, TransformedData } from './types';
+import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+
+const PhotoUploadScreen = ({
+  incognitoStatus,
+  navigateToMediaPicker,
+  navigateToRejectedPhotoUpload,
+  navigateToSchmoozer,
+  navigateToWatchlist,
+}: Props) => {
+  const queryClient = useQueryClient();
+  const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
+  const { mutateAsync: userMutation } = useUserDetailsMutation({});
+  const { top } = useSafeAreaInsets();
+  const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+
+  const { data: configData } = useFetchInitData({});
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+      userId: data.userId,
+      humanFaceReviewState: data.humanFaceReviewState,
+    }),
+  });
+
+  useEffect(() => {
+    if (isPaused) {
+      Toast.show({
+        type: 'customToast',
+        autoHide: false,
+        props: {
+          imageSource: require('@images/common/no-internet.webp'),
+        },
+        text1: 'Please check your internet connection!',
+      });
+    } else {
+      Toast.hide();
+    }
+  }, [isPaused]);
+
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const firstTimeRef = useRef<boolean>(true);
+
+  const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
+  const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
+
+  const {
+    addPhoto,
+    getProfilePhoto,
+    getSelectedPhotosArray,
+    getStatusArray,
+    removePhoto,
+    selectedPhotos,
+    updatePhoto,
+    addMultiplePhotos,
+    removeAllPhotos,
+  } = useSelectedGalleryPhotos();
+  const isImageUploadLoading = getStatusArray().includes('loading');
+
+  const [showUserImages, setShowUserImages] = useState(false);
+
+  const [isInstagramScreenVisible, setIsInstagramScreenVisible] =
+    useState(false);
+  const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
+
+  const uploadImageAndUpdate = useCallback(
+    async (image: PickerImage) => {
+      updatePhoto({
+        local: image.path,
+        status: 'loading',
+        uuid: selectedPhoto?.uuid ?? '',
+      });
+      setShowUserImages(true);
+      // Upload image to cloudinary.
+      try {
+        const data = await uploadImageToCloudinary({
+          type: 'USER_PIC',
+          base64: `data:${
+            image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
+          };base64,${image.data}`,
+          filePath: image.path,
+        });
+        if (!data) {
+          return;
+        }
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPictures,
+          eventName: 'Pictures Uploaded - Cloudinary',
+          properties: {
+            url: data.url,
+          },
+        });
+        updatePhoto({
+          local: image.path,
+          status: 'success',
+          cloudinary: data.url,
+          uuid: selectedPhoto?.uuid ?? '',
+          publicId: data.publicId,
+        });
+      } catch (error) {
+        addPhoto({
+          local: '',
+          status: 'failure',
+          uuid: selectedPhoto?.uuid ?? '',
+        });
+        crashlytics().recordError(error);
+      }
+    },
+    [addPhoto, selectedPhoto?.uuid, updatePhoto]
+  );
+
+  const saveImageUriAndUpload = useCallback(
+    async (image: PickerImage) => {
+      const uuid = Crypto.randomUUID();
+      addPhoto({
+        local: image.path,
+        status: 'loading',
+        uuid,
+      });
+      setShowUserImages(true);
+      try {
+        const data = await uploadImageToCloudinary({
+          type: 'USER_PIC',
+          base64: '',
+          filePath: image.path,
+        });
+        if (!data) {
+          return;
+        }
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPictures,
+          eventName: 'Pictures Uploaded - Cloudinary',
+          properties: {
+            imageUrl: data.url,
+          },
+        });
+        addPhoto({
+          local: image.path,
+          status: 'success',
+          cloudinary: data.url,
+          publicId: data.publicId,
+          uuid,
+        });
+      } catch (error) {
+        crashlytics().recordError(error);
+        addPhoto({ local: '', status: 'failure', uuid });
+      }
+    },
+    [addPhoto]
+  );
+
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+    console.log(userData?.userId);
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data) return;
+      const humanFaceReviewState = data['human_face_review_state'];
+      console.log(humanFaceReviewState);
+      if (
+        humanFaceReviewState === 'APPROVED' &&
+        humanFaceReviewState != userData?.humanFaceReviewState
+      ) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              humanFaceReviewState: 'APPROVED',
+            };
+          }
+        );
+        if (configData?.isMovieTvMusicEnabledInOnboarding) {
+          navigateToWatchlist();
+        } else {
+          navigateToSchmoozer(getProfilePhoto());
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [
+    configData?.isMovieTvMusicEnabledInOnboarding,
+    getProfilePhoto,
+    navigateToSchmoozer,
+    navigateToWatchlist,
+    queryClient,
+    userData,
+  ]);
+
+  const openMediaPicker: ({ isUpdate }) => void = useCallback(
+    async ({ isUpdate }) => {
+      if (isUpdate) {
+        navigateToMediaPicker({
+          isOnboarding: true,
+          maxLimit: 1,
+          onSelectPhotos: async (photos: string[]) => {
+            const image = photos[0];
+            updatePhoto({
+              local: image,
+              status: 'loading',
+              uuid: selectedPhoto?.uuid ?? '',
+            });
+            setShowUserImages(true);
+            // Upload image to cloudinary.
+            try {
+              const data = await uploadImageToCloudinary({
+                type: 'USER_PIC',
+
+                filePath: image,
+              });
+              if (!data) {
+                return;
+              }
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.OnboardingPictures,
+                eventName: 'Pictures Uploaded - Cloudinary',
+                properties: {
+                  url: data.url,
+                },
+              });
+              updatePhoto({
+                local: image,
+                status: 'success',
+                cloudinary: data.url,
+                uuid: selectedPhoto?.uuid ?? '',
+                publicId: data.publicId,
+              });
+            } catch (error) {
+              addPhoto({
+                local: '',
+                status: 'failure',
+                uuid: selectedPhoto?.uuid ?? '',
+              });
+              crashlytics().recordError(error);
+            }
+          },
+        });
+      } else {
+        const imagesArray = await getSelectedPhotosArray();
+        navigateToMediaPicker({
+          isOnboarding: true,
+          maxLimit: 4 - imagesArray.length,
+          onSelectPhotos: async (photos: string[]) => {
+            const idMap = {} as Map<string, string>;
+            // addMultiplePhotos()
+            addMultiplePhotos(
+              photos.map((item) => {
+                const uuid = Crypto.randomUUID();
+                idMap[item] = uuid;
+                return {
+                  local: item,
+                  status: 'loading',
+                  cloudinary: '',
+
+                  uuid,
+                };
+              })
+            );
+            setShowUserImages(true);
+            const requests = photos.map((item) => {
+              return uploadImageToCloudinary({
+                filePath: item,
+                type: 'USER_PIC',
+              });
+            });
+
+            const results = await Promise.all(requests);
+            const data = results.map((item) => {
+              return {
+                local: item?.url,
+                status: 'success',
+                cloudinary: item?.url,
+                publicId: item?.publicId,
+                uuid: idMap[item?.filePath ?? ''],
+              } as TransformedData;
+            });
+
+            addMultiplePhotos(data);
+          },
+        });
+      }
+    },
+    [
+      addMultiplePhotos,
+      addPhoto,
+      getSelectedPhotosArray,
+      navigateToMediaPicker,
+      selectedPhoto?.uuid,
+      updatePhoto,
+    ]
+  );
+
+  const galleryPress = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Gallery Button',
+    });
+    if (configData?.isCustomMediaPickerEnabled) {
+      openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
+    } else {
+      try {
+        const profilePic = await getProfilePicFromGallery();
+        if (!profilePic) return;
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          uploadImageAndUpdate(profilePic);
+        }
+      } catch (e) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: e }),
+        });
+        crashlytics().recordError(e);
+      }
+    }
+    bottomSheetRef.current?.close();
+  }, [
+    configData?.isCustomMediaPickerEnabled,
+    openMediaPicker,
+    operation,
+    saveImageUriAndUpload,
+    uploadImageAndUpdate,
+  ]);
+
+  const { hasPermission, requestPermission } = useCameraPermission();
+
+  const cameraPress = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Camera Button',
+    });
+    if (hasPermission) {
+      try {
+        const profilePic = await getProfilePicFromCamera();
+        bottomSheetRef.current?.close();
+        if (operation === 'ADD') {
+          await saveImageUriAndUpload(profilePic);
+        } else {
+          await uploadImageAndUpdate(profilePic);
+        }
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic', { cause: error }),
+        });
+        crashlytics().recordError(error);
+      }
+    } else {
+      const status = await requestPermission();
+      if (!status) {
+        Alert.alert(
+          'This feature requires camera access',
+          'In phone settings, tap Schmooze and turn on camera',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      } else {
+        try {
+          const profilePic = await getProfilePicFromCamera();
+          bottomSheetRef.current?.close();
+          if (operation === 'ADD') {
+            await saveImageUriAndUpload(profilePic);
+          } else {
+            await uploadImageAndUpdate(profilePic);
+          }
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic', { cause: error }),
+          });
+          crashlytics().recordError(error);
+        }
+      }
+    }
+  }, [
+    hasPermission,
+    operation,
+    requestPermission,
+    saveImageUriAndUpload,
+    uploadImageAndUpdate,
+  ]);
+
+  const onPressPlusButton = () => {
+    bottomSheetRef.current?.present();
+    setOperation('ADD');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Add Picture',
+    });
+  };
+  const onPressEditButton = (data) => {
+    setSelectedPhoto(data);
+    menuSheetRef.current?.present();
+  };
+
+  const onPressUpdatePhoto = () => {
+    menuSheetRef.current?.dismiss();
+    setOperation('UPDATE');
+    bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Edit Picture',
+    });
+  };
+
+  const onPressRemovePhoto = () => {
+    removePhoto(selectedPhoto!);
+    menuSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingPictures,
+      eventName: 'Remove Picture',
+    });
+  };
+
+  const addInstagramPhotos = useCallback(
+    async (list: InstagramMediaItem[]) => {
+      const idMap = {} as Map<string, string>;
+      addMultiplePhotos(
+        list.map((item) => {
+          const uuid = Crypto.randomUUID();
+          idMap[item.id] = uuid;
+          return {
+            local: item.media_url,
+            status: 'loading',
+            cloudinary: item.media_url,
+            externalId: item.id,
+            externalSource: 'INSTAGRAM',
+            uuid,
+          };
+        })
+      );
+      setShowUserImages(true);
+      const requests = list.map((item) => {
+        return uploadInstagramImageToCloudinary({
+          item,
+        });
+      });
+
+      const results = await Promise.all(requests);
+      const data = results.map((item) => {
+        return {
+          local: item?.url,
+          status: 'success',
+          cloudinary: item?.url,
+          externalId: item?.item.id,
+          externalSource: 'INSTAGRAM',
+          publicId: item?.publicId,
+          uuid: idMap[item?.item.id ?? ''],
+        } as TransformedData;
+      });
+
+      addMultiplePhotos(data);
+    },
+    [addMultiplePhotos]
+  );
+
+  const onPressIncognitoUpload = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingIncognito,
+      eventName: 'Upload your photo',
+    });
+    setIsIncognitoModalVisible(false);
+    bottomSheetRef.current?.present();
+  };
+
+  const onSubmit = async () => {
+    const imagesArray = await getSelectedPhotosArray();
+    firstTimeRef.current = false;
+    if (imagesArray.length <= 0) {
+      return;
+    }
+    const imageMap = imagesArray.map((image) => {
+      return {
+        mediaType: 'gallery',
+        photoUrl: image.cloudinary,
+        userMediaId: 0,
+        publicId: image.publicId ?? '',
+        externalId: image.externalId,
+        externalSource: image.externalSource,
+      };
+    }) as UserMedia[];
+    const response = await mutateAsync({ userMedia: imageMap });
+    if (
+      response.data.human_face_review_state === 'APPROVED' ||
+      response.data.human_face_review_state === 'UNDER_REVIEW'
+    ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Updated - Backend',
+        properties: {
+          imagesArray,
+        },
+      });
+      const profileImage = getProfilePhoto();
+      if (configData?.isMovieTvMusicEnabledInOnboarding) {
+        navigateToWatchlist();
+      } else {
+        navigateToSchmoozer(profileImage);
+      }
+      userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Pictures Continue Button',
+      });
+    } else {
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (initData: InitData) => {
+          return {
+            ...initData,
+            isIncognitoEnabled: response.data.is_incognito_enabled,
+          };
+        }
+      );
+
+      //   navigation.navigate('RejectedPhotoUpload', {
+      //     canChallenge:
+      //       response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
+      //     profilePics: imageMap.map((im) => im.photoUrl),
+      //   });
+      navigateToRejectedPhotoUpload(
+        response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
+        imageMap.map((im) => im.photoUrl)
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (incognitoStatus) {
+      setTimeout(() => {
+        setIsIncognitoModalVisible(true);
+      }, 300);
+      setShowUserImages(true);
+      removeAllPhotos();
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (
+      userData?.userMedia &&
+      userData.userMedia.length > 0 &&
+      firstTimeRef.current
+    ) {
+      firstTimeRef.current = false;
+      setShowUserImages(true);
+      const photos: TransformedData[] = [];
+      userData.userMedia.map((photo) => {
+        photos.push({
+          local: photo.photoUrl,
+          status: 'success',
+          cloudinary: photo.photoUrl,
+          externalId: photo.externalId,
+          externalSource: photo.externalSource,
+          publicId: photo.publicId,
+          uuid: Crypto.randomUUID(),
+        });
+      });
+      addMultiplePhotos(photos);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userData?.userMedia]);
+
+  const isDisabled =
+    selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame screenName="Onboarding">
+        <View style={[styles.contentWrapper, contentWrapperStyle]}>
+          <ProfileProgressBar progress={5} />
+          <ScrollView
+            bounces={false}
+            contentContainerStyle={styles.innerWrapper}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.metaText}>
+              <StyledText variant="h3">
+                📷 Add a photo with your face
+              </StyledText>
+              <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+                Add at least 1 photo to continue. You can change these photos
+                later
+              </StyledText>
+            </View>
+            <View style={styles.tagline}>
+              <FastImage
+                source={require('@images/Onboarding/ProfEdit.webp')}
+                style={styles.taglineImage}
+              />
+              <StyledText numberOfLines={2} style={styles.text} variant="c1-m">
+                Spice up your profile with a killer picture and score more
+                matches!
+              </StyledText>
+            </View>
+            <Show
+              when={!showUserImages}
+              fallback={
+                <PhotoRender
+                  isOnboarding
+                  selectedPhotos={selectedPhotos}
+                  updatePhoto={onPressEditButton}
+                  onPressPlusBotton={onPressPlusButton}
+                />
+              }
+            >
+              <PhotoPicker
+                cameraPress={cameraPress}
+                galleryPress={galleryPress}
+                onSelectPhoto={() => {
+                  setIsInstagramScreenVisible(true);
+                }}
+              />
+            </Show>
+          </ScrollView>
+          <View style={styles.buttonWrapper}>
+            <BaseButton
+              isDisabled={isDisabled}
+              // eslint-disable-next-line react/jsx-no-leaked-render
+              isLoading={isLoading && !isPaused}
+              label={'Continue'}
+              onPress={onSubmit}
+            />
+          </View>
+        </View>
+        <BottomSheet ref={bottomSheetRef}>
+          <View style={styles.bottomSheet}>
+            <StyledText>Add Photos from</StyledText>
+            <PhotoPicker
+              fromBottomSheet
+              cameraPress={cameraPress}
+              galleryPress={galleryPress}
+              onSelectPhoto={() => {
+                setIsInstagramScreenVisible(true);
+              }}
+            />
+          </View>
+        </BottomSheet>
+        <BottomMenuSheet ref={menuSheetRef}>
+          <MenuSheetContent
+            onPressRemovePhoto={onPressRemovePhoto}
+            onPressUpdatePhoto={onPressUpdatePhoto}
+          />
+        </BottomMenuSheet>
+        <Modal visible={isInstagramScreenVisible}>
+          <InstagramPhotosScreen
+            isOnboarding
+            maxLimit={4 - selectedPhotos.size}
+            onClose={() => {
+              setIsInstagramScreenVisible(false);
+            }}
+            onPressSelect={(items) => {
+              addInstagramPhotos(items);
+              setIsInstagramScreenVisible(false);
+              bottomSheetRef.current?.dismiss();
+            }}
+          />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isIncognitoModalVisible}
+        >
+          <IncognitoOnModal
+            screen="photo"
+            onClose={() => setIsIncognitoModalVisible(false)}
+            onPressCTA={onPressIncognitoUpload}
+          />
+        </Modal>
+      </ScreenFrame>
+    </BottomSheetProvider>
+  );
+};
+
+export default PhotoUploadScreen;

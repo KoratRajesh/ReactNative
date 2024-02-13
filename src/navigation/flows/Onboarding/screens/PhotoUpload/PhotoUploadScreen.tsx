@@ -59,9 +59,9 @@ import { useQueryClient } from '@providers';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
-  const { top } = useSafeAreaInsets();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
   const { mutateAsync: userMutation } = useUserDetailsMutation({});
+  const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { data: configData } = useFetchInitData({});
