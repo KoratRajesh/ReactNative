@@ -1,6 +1,5 @@
 export type Props = {
-  navigateToWatchlist: () => void;
-  navigateToSchmoozer: (profilePic: string) => void;
+  navigateToNextScreen: (profileImage: string) => void;
   navigateToMediaPicker: ({
     maxLimit,
     onSelectPhotos,

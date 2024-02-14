@@ -60,8 +60,7 @@ const PhotoUploadScreen = ({
   incognitoStatus,
   navigateToMediaPicker,
   navigateToRejectedPhotoUpload,
-  navigateToSchmoozer,
-  navigateToWatchlist,
+  navigateToNextScreen,
 }: Props) => {
   const queryClient = useQueryClient();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
@@ -229,24 +228,13 @@ const PhotoUploadScreen = ({
             };
           }
         );
-        if (configData?.isMovieTvMusicEnabledInOnboarding) {
-          navigateToWatchlist();
-        } else {
-          navigateToSchmoozer(getProfilePhoto());
-        }
+        navigateToNextScreen(getProfilePhoto());
       }
     });
     return () => {
       unsubscribe();
     };
-  }, [
-    configData?.isMovieTvMusicEnabledInOnboarding,
-    getProfilePhoto,
-    navigateToSchmoozer,
-    navigateToWatchlist,
-    queryClient,
-    userData,
-  ]);
+  }, [getProfilePhoto, navigateToNextScreen, queryClient, userData]);
 
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -560,11 +548,7 @@ const PhotoUploadScreen = ({
         },
       });
       const profileImage = getProfilePhoto();
-      if (configData?.isMovieTvMusicEnabledInOnboarding) {
-        navigateToWatchlist();
-      } else {
-        navigateToSchmoozer(profileImage);
-      }
+      navigateToNextScreen(profileImage);
       userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,

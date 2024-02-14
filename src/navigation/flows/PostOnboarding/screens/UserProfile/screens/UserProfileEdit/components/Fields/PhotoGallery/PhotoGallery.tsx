@@ -31,9 +31,6 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
-import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
-import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
 import {
   getProfilePicFromCamera,
   getProfilePicFromGallery,
@@ -56,6 +53,9 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { FieldRef } from '../types';
+import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 

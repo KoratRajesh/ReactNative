@@ -8,6 +8,8 @@ import {
   ProfessionScreen,
   MemeLanguageScreen,
   MemevibeScreen,
+  PhotoUploadScreen,
+  RejectedPhotoScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -35,7 +37,6 @@ const UnderageScreen = () => {
       <UnderageScreenStack.Screen
         component={ProfessionScreen}
         name="Profession"
-        options={{ gestureEnabled: false }}
       />
       <UnderageScreenStack.Screen
         component={IncognitoScreen}
@@ -48,6 +49,14 @@ const UnderageScreen = () => {
       <UnderageScreenStack.Screen
         component={MatchPreferencesScreen}
         name="MatchPreferences"
+      />
+      <UnderageScreenStack.Screen
+        component={PhotoUploadScreen}
+        name="PhotoUpload"
+      />
+      <UnderageScreenStack.Screen
+        component={RejectedPhotoScreen}
+        name="RejectedPhoto"
       />
       <UnderageScreenStack.Screen
         component={UnderageInitScreen}

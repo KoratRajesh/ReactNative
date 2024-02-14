@@ -3,11 +3,17 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { Props } from './types';
+import { useUserDetailsQuery } from '@hooks';
 
 const UnderageInitScreen = ({ navigation, route }: Props) => {
   const { initData } = route.params;
+  const { data: incognitoStatus } = useUserDetailsQuery({
+    select: (data) => data.incognitoStatus,
+  });
   const navigateToIncognito = () => {
-    navigation.navigate('Profession');
+    navigation.navigate('PhotoUpload', {
+      incognitoStatus: incognitoStatus ?? false,
+    });
   };
   return (
     <ScreenFrame>
