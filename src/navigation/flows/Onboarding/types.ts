@@ -59,7 +59,12 @@ export type OnboardingFlowStackParamList = {
   MemeVibe: undefined;
   MemeVibeInit: undefined;
   NameGenderForm: undefined;
-  NewCityLocation: { city: string };
+  NewCityLocation: {
+    regionType: 'TG' | 'NON_TG' | 'LV_TG';
+    header: string;
+    body: string;
+    city: string;
+  };
   OnboardingInit: undefined;
   OnboardingLocation: undefined;
   Permissions: undefined;

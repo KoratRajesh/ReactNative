@@ -293,7 +293,7 @@ interface SaveUserProfileAPIPayload extends BasePayload {
   userData: SaveUserProfileAPIInputData;
 }
 
-interface UserMoveRegionRaw {
+export interface UserMoveRegionRaw {
   current_city: string;
   match_city: string;
   case: 'TG_TO_TG' | 'TG_TO_NON_TG' | 'NA' | 'IN_TG' | 'NOT_IN_TG';

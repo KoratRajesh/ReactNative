@@ -11,7 +11,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { useFetchInitData, useUserDetailsMutation } from '@hooks';
+import { useFetchInitData, useLocationDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
 import { colors } from '@foundation';
@@ -23,23 +23,19 @@ import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const { mutateAsync, isPaused } = useUserDetailsMutation({
+  const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data) => {
-      const userMoveRegion = data.userMoveRegion;
-      console.log(userMoveRegion);
-      navigation.navigate('NewCityLocation', { city: 'Masjnaj' });
-
-      // if (userMoveRegion.case === 'IN_TG') {
-      //   if (userMoveRegion.isInNewCity ?? false) {
-      //     navigation.navigate('NewCityLocation', {
-      //       city: userMoveRegion.currentCity,
-      //     });
-      //   } else {
-      //     navigation.navigate('OnboardingInit');
-      //   }
-      // } else {
-      //   navigation.navigate('LocationBlocker');
-      // }
+      const { regionType } = data.schmoozeRegionDetails;
+      console.log(data);
+      if (regionType === 'TG') {
+        navigation.navigate('OnboardingInit');
+        return;
+      } else {
+        navigation.navigate('NewCityLocation', {
+          ...data.schmoozeRegionDetails,
+          city: data.userMovesRegion.currentCity,
+        });
+      }
     },
   });
 
@@ -75,8 +71,10 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       const { latitude, longitude } = await LocationManager.getCoordinates();
       // TODO: This is taking a lot of time. Please check before pushing to release
       await mutateAsync({
-        locationLat: truncateDecimal(latitude, 6),
-        locationLon: truncateDecimal(longitude, 6),
+        payload: {
+          location_lat: truncateDecimal(latitude, 6),
+          location_lon: truncateDecimal(longitude, 6),
+        },
       });
       primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
       primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);

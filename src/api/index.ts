@@ -15,5 +15,6 @@ export * from './v2/auth';
 export * from './v2/ugc';
 export * from './v3/matches';
 export * from './v3/ugc';
+export * from './v3/users';
 export * from './external';
 export * from './misc';

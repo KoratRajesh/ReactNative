@@ -1,0 +1,31 @@
+import { View, Pressable } from 'react-native';
+import styles from './styles';
+import { Props } from './types';
+import FastImage from 'react-native-fast-image';
+import { BaseButton, StyledText } from '@components';
+import { colors } from '@foundation';
+
+const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
+  return (
+    <View style={styles.wrapper}>
+      <Pressable style={styles.bgWrapper} onPress={onClose} />
+      <View style={styles.innerWrapper}>
+        <FastImage
+          source={require('@images/location-permission-screen/location.webp')}
+          style={styles.locationIcon}
+        />
+        <View style={styles.textWrapper}>
+          <StyledText style={styles.text} variant="h3">
+            {data.header}
+          </StyledText>
+          <StyledText style={[styles.text, { color: colors.onyx }]}>
+            {data.body}
+          </StyledText>
+        </View>
+        <BaseButton label="Yes, get me in!" onPress={onSubmit} />
+      </View>
+    </View>
+  );
+};
+
+export default NewLocationModal;

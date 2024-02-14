@@ -3,17 +3,27 @@ import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
+import { useEffect, useState } from 'react';
+import { NewLocationModal } from './components';
 
 const NewCityLocationScreen = ({ navigation, route }: Props) => {
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[13]) };
+  useEffect(() => {
+    if (route.params.regionType === 'NON_TG') {
+      setTimeout(() => {
+        setIsModalVisible(true);
+      }, 600);
+    }
+  }, [route.params.regionType]);
 
   return (
     <ScreenFrame screenName="Onboarding">
@@ -94,6 +104,18 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
           </View>
         </View>
       </View>
+      <Modal transparent animationType="fade" visible={isModalVisible}>
+        <NewLocationModal
+          data={{ body: route.params.body, header: route.params.header }}
+          onClose={() => setIsModalVisible(false)}
+          onSubmit={() => {
+            setIsModalVisible(false);
+            setTimeout(() => {
+              navigation.navigate('OnboardingInit');
+            }, 100);
+          }}
+        />
+      </Modal>
     </ScreenFrame>
   );
 };
