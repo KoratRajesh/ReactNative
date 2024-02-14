@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { BottomSheetRef, Show } from '@components';
@@ -112,22 +112,26 @@ const MessageList = ({
   const onRetry = async () => {
     console.log('retry');
   };
+
   // const messageNotSentRef = useRef(false);
-  const renderItem = ({ item }) => {
-    return (
-      <Message
-        avatarUrl={avatarUrl}
-        chatRoomId={chatRoomId}
-        data={item}
-        isDeletedChatroom={isDeleted}
-        otherUserName={otherUserName ?? ''}
-        selfUserId={selfId}
-        onClickAppAction={onClickAppAction}
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        onRetry={onRetry}
-      />
-    );
-  };
+  const renderItem = useCallback(
+    ({ item }) => {
+      return (
+        <Message
+          avatarUrl={avatarUrl}
+          chatRoomId={chatRoomId}
+          data={item}
+          isDeletedChatroom={isDeleted}
+          otherUserName={otherUserName ?? ''}
+          selfUserId={selfId}
+          onClickAppAction={onClickAppAction}
+          // eslint-disable-next-line @typescript-eslint/no-empty-function
+          onRetry={onRetry}
+        />
+      );
+    },
+    [avatarUrl, chatRoomId, isDeleted, otherUserName, selfId]
+  );
   const keyExtractor = (item) => {
     if (item.type === 'dateStamp') {
       return item.time.toString();
@@ -266,23 +270,8 @@ const MessageList = ({
   //     chatroom?.createdOn,
   //   ]
   // );
-  // useEffect(() => {
-  //   setIsLoadingFromDB(true);
-  //   database
-  //     .get('messages')
-  //     .query(
-  //       Q.where('chatroom_id', Q.eq(chatRoomId)),
-  //       Q.sortBy('created_at', Q.desc),
-  //       Q.take(data?.pages.flat(1).length ?? 0)
-  //     )
-  //     .then((messages) => {
-  //       mutate({
-  //         chatRoomId: chatRoomId,
-  //         isCustomerSupport: false,
-  //       });
-  //       processMessages(messages as DBMessage[]);
-  //     });
-  // }, [database, chatRoomId, data, mutate, processMessages, lastReadTime]);
+
+  console.log('data is', data?.pages.flat(1));
 
   // const isclosetobottom = ({
   //   layoutmeasurement,
@@ -301,14 +290,14 @@ const MessageList = ({
    */
   return (
     <>
-      <Show when={!!data}>
+      <Show fallback={<View style={{ flex: 1 }} />} when={!!data}>
         <>
           <FlashList
             // ref={listRef}
             inverted
             contentContainerStyle={styles.list}
             data={messagesList}
-            estimatedItemSize={70}
+            estimatedItemSize={100}
             keyExtractor={keyExtractor}
             keyboardShouldPersistTaps="handled"
             renderItem={renderItem}

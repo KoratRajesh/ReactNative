@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
 import { useSignInStatus } from '../../auth';
@@ -11,7 +11,13 @@ import { getIsOnSameDay, Logger, QueryKeyGenerator } from '@utils';
 import type { Args } from './types';
 import type { Message, MessageRaw, UserSentMessage } from '@types';
 
+import { Message as DBMessage } from '@db';
+
 import { useRef } from 'react';
+import { addMessagesToDB } from '../useChatListQuery';
+import { useDatabase, useQueryClient } from '@providers';
+import { Q } from '@nozbe/watermelondb';
+import { logMessage, ERROR } from 'react-native-embrace';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -22,7 +28,8 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
   const messagesRef = useRef<Set<string>>(new Set<string>());
 
   const { isSignedIn } = useSignInStatus();
-
+  const database = useDatabase();
+  const queryClient = useQueryClient();
   // TODO: Update stale time and cache time to minimum when storage layer is added.
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
@@ -36,7 +43,10 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
 
       const snapshot = await firestoreQuery.get();
       const parsedMessages: Message[] = [];
-
+      if (snapshot.metadata.fromCache) {
+        logMessage('Firebase Chat hit cache', ERROR, undefined, true);
+        throw Error('getting from cache');
+      }
       /**
        * Messages are iterated in descending order since latest messages come first and
        * old messages come last.
@@ -79,21 +89,20 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         const parsedMessage = transformRawMessage({
           rawMessage: messageRaw,
         });
-        if (
-          parsedMessage &&
-          !messagesRef.current.has(parsedMessage.messageId)
-        ) {
+        if (parsedMessage) {
           parsedMessages.push(parsedMessage);
           messagesRef.current.add(parsedMessage.messageId);
         }
       }
+      console.log('adding to db', parsedMessages.length);
+      if (!pageParam)
+        addMessagesToDB({
+          database,
+          messages: parsedMessages,
+          chatroomId: chatRoomId,
+          messagesRef: messagesRef,
+        });
 
-      // await addMessagesToDB({
-      //   database,
-      //   messages: parsedMessages,
-      //   chatroomId: chatRoomId,
-      //   messagesRef: messagesRef,
-      // });
       return parsedMessages;
     },
     staleTime: 0,
@@ -132,6 +141,7 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
      * pages -> [['sent second', 'sent first'], ['sent fourth', 'sent third']]
      */
     getNextPageParam: (lastBatch: Message[]) => {
+      if (!lastBatch) return;
       if (lastBatch.length > 0) {
         const firstMessage = lastBatch[lastBatch.length - 1];
         console.log(firstMessage, 'next page param');
@@ -161,6 +171,34 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
           { cause: error }
         ),
       });
+      const data = queryClient.getQueryData<InfiniteData<Message[]>>(
+        QueryKeyGenerator.ChatMessages(chatRoomId)
+      );
+      if (!data) {
+        database
+          .get('messages')
+          .query(
+            Q.where('chatroom_id', Q.eq(chatRoomId)),
+            Q.sortBy('created_at', Q.desc),
+            Q.take(50)
+          )
+          .then((messages) => {
+            console.log('messages from db', messages.length);
+            const dbMessages = messages as DBMessage[];
+            const messagesJson = dbMessages.map((m) =>
+              JSON.parse(m.chatMessage)
+            );
+            queryClient.setQueryData<InfiniteData<Message[]>>(
+              QueryKeyGenerator.ChatMessages(chatRoomId),
+              () => {
+                return {
+                  pageParams: [],
+                  pages: [[...messagesJson]],
+                };
+              }
+            );
+          });
+      }
     },
   });
 

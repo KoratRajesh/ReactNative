@@ -253,7 +253,7 @@ const addMessagesToDB = async ({
 
         if (messageList.length === 0) {
           if (messagesRef) {
-            if (!messagesRef.current?.has(message.messageId)) {
+            if (messagesRef.current?.has(message.messageId)) {
               messagesRef.current?.add(message.messageId);
               const newMessage = database
                 .get('messages')
@@ -301,6 +301,7 @@ const addMessagesToDB = async ({
       }
     }
     await database.batch(operations);
+    console.log('added messages to db');
   });
 };
 

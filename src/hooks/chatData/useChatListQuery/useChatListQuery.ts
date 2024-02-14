@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 
 import { useSignInStatus } from '../../auth';
 import { useUserDetailsQuery } from '../../userDetails';
-import { useQueryClient } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import {
@@ -12,6 +12,7 @@ import {
   getParsedChatList,
   parseMnOChatRoom,
   sortChatRoomList,
+  writeChatroomsToDb,
 } from './utils';
 import { reorderChatRoom, transformRawChatRoom } from '../utils';
 
@@ -27,6 +28,9 @@ import type {
   MnOQueryResult,
 } from './types';
 import type { ChatRoomRaw, FriendChatRoom } from '@types';
+import { Q } from '@nozbe/watermelondb';
+import { Chatroom } from '@db';
+import { ERROR, logMessage } from 'react-native-embrace';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -51,6 +55,8 @@ function useChatListQuery({
     notifyOnChangeProps: ['data'],
   });
 
+  const database = useDatabase();
+
   const chatRoomTypeValue = chatRoomType ?? 'both';
 
   /**
@@ -73,6 +79,10 @@ function useChatListQuery({
       });
 
       const collectionSnapshot = await query.get();
+      if (collectionSnapshot.metadata.fromCache) {
+        logMessage('Firebase Chat list hit cache', ERROR, undefined, true);
+        throw Error('getting from cache');
+      }
       const chatRoomList = getParsedChatList({
         chatRoomRawCollection: collectionSnapshot,
         listType: chatListType,
@@ -82,7 +92,16 @@ function useChatListQuery({
           room.invisible_to_user_ids?.includes(userId) ?? false,
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
-
+      writeChatroomsToDb({
+        database,
+        chatListType,
+        chatrooms: sortedChatRoomList.slice(
+          0,
+          Math.min(20, sortChatRoomList.length)
+        ),
+        queryType: chatRoomTypeValue,
+        userId: userId,
+      });
       return sortedChatRoomList;
     },
     // initialData: getInitialDataFromDB(
@@ -97,7 +116,48 @@ function useChatListQuery({
       if (onError) {
         onError(error);
       }
+      const data = queryClient.getQueryData(
+        QueryKeyGenerator.ChatRoomList(chatListType, chatRoomTypeValue)
+      );
+      const typeArray =
+        chatListType === 'matchesAndOutreach'
+          ? ['MATCH', 'OUTREACH']
+          : ['FRIEND'];
 
+      const andQuery = [] as Q.Where[];
+
+      if (chatListType != 'archived') {
+        andQuery.push(Q.where('type', Q.oneOf(typeArray)));
+      }
+
+      andQuery.push(
+        Q.where('is_archived', chatListType === 'archived' ? true : false)
+      );
+      if (chatRoomType != 'both')
+        andQuery.push(
+          Q.where(
+            'last_message_details',
+            chatRoomType === 'empty' ? Q.eq(null) : Q.notEq(null)
+          )
+        );
+
+      andQuery.push(Q.where('is_deleted', Q.notEq(true)));
+
+      if (!data) {
+        database
+          .get('chatrooms')
+          .query(Q.and(andQuery))
+          .then((dbchatrooms: Chatroom[]) => {
+            const chatrooms = dbchatrooms.map((a) => JSON.parse(a.chatroom));
+
+            queryClient.setQueryData(
+              QueryKeyGenerator.ChatRoomList(chatListType, chatRoomTypeValue),
+              () => {
+                return chatrooms;
+              }
+            );
+          });
+      }
       Logger.error({
         error: new Error('Failed to fetch chatrooms list', { cause: error }),
       });
