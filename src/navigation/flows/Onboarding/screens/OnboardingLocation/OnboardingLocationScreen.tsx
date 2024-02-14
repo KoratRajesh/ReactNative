@@ -20,23 +20,26 @@ import { Logger, truncateDecimal } from '@utils';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import AnimatedLottieView from 'lottie-react-native';
+import styles from './styles';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: (data) => {
       const userMoveRegion = data.userMoveRegion;
-      console.log('userMoveRegion', userMoveRegion);
+      console.log(userMoveRegion);
+      navigation.navigate('NewCityLocation', { city: 'Masjnaj' });
 
-      if (userMoveRegion.case === 'IN_TG') {
-        if (userMoveRegion.isInNewCity ?? false) {
-          navigation.navigate('NewCityLocation', {
-            city: userMoveRegion.currentCity,
-          });
-        } else {
-          navigation.navigate('OnboardingInit');
-        }
-      } else {
-        navigation.navigate('LocationBlocker');
-      }
+      // if (userMoveRegion.case === 'IN_TG') {
+      //   if (userMoveRegion.isInNewCity ?? false) {
+      //     navigation.navigate('NewCityLocation', {
+      //       city: userMoveRegion.currentCity,
+      //     });
+      //   } else {
+      //     navigation.navigate('OnboardingInit');
+      //   }
+      // } else {
+      //   navigation.navigate('LocationBlocker');
+      // }
     },
   });
 
@@ -87,46 +90,27 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
-        <View
-          style={{ paddingTop: 100, paddingHorizontal: 20, gap: 24, flex: 1 }}
-        >
+        <View style={styles.wrapper}>
           <View style={{ gap: 12 }}>
             <OutlinedText shadowVariant="lg" variant="a1-black">
               Hi you,
             </OutlinedText>
             <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
           </View>
-          <View
-            style={{
-              overflow: 'hidden',
-              borderRadius: 20,
-            }}
-          >
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: data?.liveInCitiesMapUrl }}
-              style={{
-                width: '100%',
-                aspectRatio: 1,
-                backgroundColor: colors.white,
-              }}
+          <View style={styles.innerWrapper}>
+            <AnimatedLottieView
+              autoPlay
+              loop
+              source={require('@lottie/Onboarding/locaiton-india.json')}
+              style={{ flex: 1, borderRadius: 20 }}
             />
-            <View
-              style={{
-                backgroundColor: colors.blueL5,
-                padding: 16,
-                flexDirection: 'row',
-                gap: 8,
-                alignItems: 'center',
-              }}
-            >
+            <View style={styles.locationInfoWrapper}>
               <FastImage
                 source={require('@images/location-permission-screen/location.webp')}
-                style={{ aspectRatio: 1, height: 40 }}
+                style={styles.locationIcon}
               />
-              {/* TODO: the count should come from config api, for now it is hard coded. Check before pushing to release */}
               <StyledText>
-                We’re live in {data?.liveInCitiesCount} locations in India
+                {`We’re live in ${data?.liveInCitiesCount}+ locations in India`}
               </StyledText>
             </View>
           </View>

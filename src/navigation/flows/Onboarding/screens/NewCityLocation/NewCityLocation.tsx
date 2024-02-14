@@ -1,4 +1,4 @@
-import { BaseButton, OutlinedText, ScreenFrame, StyledText } from '@components';
+import { BaseButton, ScreenFrame, StyledText } from '@components';
 
 import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
@@ -8,25 +8,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import AnimatedLottieView from 'lottie-react-native';
+import styles from './styles';
 
 const NewCityLocationScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+  const wrapperStyles = { paddingTop: Math.max(top, dimensions[13]) };
 
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[{ flex: 1 }, wrapperStyles]}>
-        <OutlinedText
-          shadowVariant="lg"
-          style={{ alignSelf: 'center' }}
-          variant="h2-pro"
-        >
-          SCHMOOZE
-        </OutlinedText>
-        <View style={{ paddingTop: 44, alignItems: 'center', gap: 16 }}>
+        <View style={{ alignItems: 'center', gap: 8 }}>
           <FastImage
             source={require('@images/location-permission-screen/location.webp')}
-            style={{ aspectRatio: 1, height: 100 }}
+            style={styles.locationIcon}
           />
           <StyledText variant="h2">
             We just launched in
@@ -50,11 +45,12 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
               variant="b2-b"
               style={{
                 color: colors.blueTypo,
+                flex: 1,
               }}
             >
               {' #1000 '}
             </StyledText>
-            users
+            users🎉 in your city
           </StyledText>
         </View>
         <View
@@ -62,36 +58,17 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
             flex: 1,
           }}
         />
-        <View
-          style={{
-            paddingBottom: 60,
-            alignItems: 'center',
-            paddingHorizontal: 20,
-            borderRadius: 20,
-          }}
-        >
-          <FastImage
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/newCity.gif',
-            }}
-            style={{
-              width: '100%',
-              height: 220,
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-            }}
-          />
-          <View
-            style={{
-              backgroundColor: colors.cardBG,
-              paddingVertical: 20,
-              paddingHorizontal: 16,
-              gap: 8,
-              borderBottomLeftRadius: 20,
-              borderBottomRightRadius: 20,
-              width: '100%',
-            }}
-          >
+        <View style={styles.bottomWrapper}>
+          <View style={styles.lottieWrapper}>
+            <AnimatedLottieView
+              autoPlay
+              loop
+              source={require('@lottie/Onboarding/locaiton-india.json')}
+              style={{ flex: 1 }}
+            />
+          </View>
+
+          <View style={styles.cardWrapper}>
             <StyledText
               style={{ textAlign: 'center', color: colors.onyxBlue }}
               variant="b1-m"
