@@ -114,6 +114,7 @@ const NewMemeItem = ({
     <>
       <Pressable
         ref={memeViewRef}
+        collapsable={false}
         disabled={disablePress}
         onLayout={() => setIsViewLoaded(true)}
         onLongPress={onLongPressMeme}
