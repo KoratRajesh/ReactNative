@@ -35,7 +35,9 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
         }}
       >
         <FastImage
-          source={require('@images/UGCFlow/flyingDodge.webp')}
+          source={{
+            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+          }}
           style={{
             height: 25,
             width: 25,

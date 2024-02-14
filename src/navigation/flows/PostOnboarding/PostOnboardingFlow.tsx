@@ -20,7 +20,6 @@ import {
   SettingsScreen,
   UserProfileScreen,
   ProfileVerificationScreen,
-  InviteFlowScreen,
   UGCScreen,
   SharedScreen,
   PersonalSettingsScreen,
@@ -1420,10 +1419,6 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={UserProfileScreen}
             name="UserProfile"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={InviteFlowScreen}
-            name="Invite"
           />
           <PostOnboardingFlowStack.Screen
             component={ComplimentScreen}

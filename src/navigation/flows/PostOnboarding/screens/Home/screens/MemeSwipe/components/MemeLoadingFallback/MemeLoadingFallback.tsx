@@ -1,4 +1,5 @@
 import AnimatedLottieView from 'lottie-react-native';
+import styles from './styles';
 
 const MemeLoadingFallback = () => {
   return (
@@ -6,12 +7,7 @@ const MemeLoadingFallback = () => {
       autoPlay
       loop
       source={require('@lottie/meme-swipe/pullingFromMemeverse.json')}
-      style={{
-        flex: 1,
-        aspectRatio: 0.8,
-        bottom: 20,
-        alignSelf: 'center',
-      }}
+      style={styles.lottie}
     />
   );
 };

@@ -18,7 +18,9 @@ const FreshStartLoaderScreen = () => {
         <AnimatedLottieView
           autoPlay
           resizeMode="contain"
-          source={require('@lottie/delete-flow/fresh-start-loader.json')}
+          source={{
+            uri: 'https://vormir.schmooze.tech/app-assets/lotties/fresh-start-loader.json',
+          }}
           style={{
             // width: 500,
             width: '100%',

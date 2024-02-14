@@ -71,7 +71,9 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
           }}
         >
           <FastImage
-            source={require('@gif/onboarding-screens/newCity.gif')}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/gifs/newCity.gif',
+            }}
             style={{
               width: '100%',
               height: 220,

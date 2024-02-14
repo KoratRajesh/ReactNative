@@ -11,8 +11,6 @@ export { default as FAQScreen } from './FAQ';
 
 export { default as HomeScreen } from './Home';
 
-export { default as InviteFlowScreen } from './InviteFlow';
-
 export { default as LocationBlockerScreen } from './LocationBlocker';
 
 export { default as MatchProfileScreen } from './MatchProfile';
@@ -43,7 +41,6 @@ export * from './ArchivedChats';
 export * from './ChatMessages';
 export * from './DeleteFlow';
 export * from './Home';
-export * from './InviteFlow';
 export * from './MatchProfile';
 export * from './MatchSuccess';
 export * from './MatchSuggestion';

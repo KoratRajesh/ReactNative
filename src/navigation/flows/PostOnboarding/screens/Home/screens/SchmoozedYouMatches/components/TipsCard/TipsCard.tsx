@@ -105,8 +105,10 @@ const TipsCard = () => {
             ref={premiumRef}
             autoPlay
             loop={false}
-            source={require('@lottie/schmoozed-you/premium.json')}
             style={styles.memesImage}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/lotties/premium.json',
+            }}
           />
         ),
         cardLabel:

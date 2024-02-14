@@ -8,8 +8,10 @@ const Header = ({ title, variant = 'lg' }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage
-        source={require('@images/UGCFlow/leaves.webp')}
         style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
+        source={{
+          uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
+        }}
       />
       <StyledText
         numberOfLines={3}
@@ -19,8 +21,10 @@ const Header = ({ title, variant = 'lg' }: Props) => {
         {title}
       </StyledText>
       <FastImage
-        source={require('@images/UGCFlow/leaves.webp')}
         style={styles.leaves}
+        source={{
+          uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
+        }}
       />
     </View>
   );

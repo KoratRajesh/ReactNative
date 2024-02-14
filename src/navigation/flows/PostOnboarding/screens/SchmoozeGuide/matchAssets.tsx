@@ -11,7 +11,9 @@ export const matchAssets = [
         this profile to swipe memes again and see more profiles
       </StyledText>
     ),
-    lottie: require('@lottie/match-fue/match-fue-one.json'),
+    lottie: {
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/match-fue-one.json',
+    },
     title: (
       <StyledText style={styles.text} variant="h3">
         You get profiles based on meme-taste
@@ -24,7 +26,9 @@ export const matchAssets = [
         This will send them your like
       </StyledText>
     ),
-    lottie: require('@lottie/match-fue/match-fue-two.json'),
+    lottie: {
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/match-fue-two.json',
+    },
     title: (
       <StyledText style={styles.text} variant="h3">
         Like the profile? Click
@@ -40,7 +44,9 @@ export const matchAssets = [
         You will not see their profile again
       </StyledText>
     ),
-    lottie: require('@lottie/match-fue/match-fue-three.json'),
+    lottie: {
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/match-fue-three.json',
+    },
     title: (
       <StyledText style={styles.text} variant="h3">
         .. or
