@@ -119,6 +119,7 @@ const Form = ({ onSubmit }: Props) => {
                 <ExperimentalImageWithDetailTile
                   description={item.description}
                   imageUrl={item.imageUrl}
+                  isNew={item.isNew}
                   isSelected={selectedSeeds.has(item.id)}
                   title={item.name}
                 />

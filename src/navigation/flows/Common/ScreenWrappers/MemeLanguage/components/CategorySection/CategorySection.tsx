@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { StyledText, Switch } from '@components';
+import { Show, StyledText, Switch } from '@components';
 
 import { useMemeSeedsQuery } from '@hooks';
 
@@ -67,9 +67,14 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
 
     renderedContent.push(
       <View key={seed.id} style={styles.tile}>
-        <StyledText style={styles.tileLabel} variant="b1-m">
-          {seed.name}
-        </StyledText>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <StyledText style={styles.tileLabel} variant="b1-m">
+            {seed.name}
+          </StyledText>
+          <Show when={seed.isNew}>
+            <NewChip />
+          </Show>
+        </View>
         <Switch
           isSelected={isSeedSelected}
           variant="experimental_blue_bg"
@@ -96,3 +101,12 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
 });
 
 export default CategorySection;
+const NewChip = () => {
+  return (
+    <View style={styles.newChipWrapper}>
+      <StyledText style={{ color: colors.white }} variant="c1-m">
+        NEW
+      </StyledText>
+    </View>
+  );
+};

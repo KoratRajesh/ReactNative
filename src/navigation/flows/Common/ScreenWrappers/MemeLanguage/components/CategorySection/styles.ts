@@ -13,6 +13,14 @@ const styles = StyleSheet.create({
     height: stroke['md'],
     width: '100%',
   },
+  newChipWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.cinnabarRed,
+    borderRadius: 20,
+    justifyContent: 'center',
+    padding: 2,
+    width: 36,
+  },
   tile: {
     alignItems: 'center',
     flexDirection: 'row',
