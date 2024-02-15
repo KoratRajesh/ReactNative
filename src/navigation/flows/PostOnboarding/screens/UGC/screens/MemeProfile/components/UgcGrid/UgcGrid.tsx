@@ -49,7 +49,6 @@ const TabScene = ({
   const { refetch: refetchOfficerData } = useFetchUgcProfile({});
   const { refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useFetchMemesQuery({ publishSection: tabIndex + 1 });
-
   // Function to handle loading more data on reaching the end of the list
   const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -242,11 +241,13 @@ const CollapsibleTabView = ({
             (allUgcRelatedConfigs?.showNewBubbleOnProfileSection ?? false)
           }
         >
-          <View style={styles.newLabel}>
-            <StyledText style={{ color: colors.white }} variant="c2-m">
-              NEW
-            </StyledText>
-          </View>
+          <Show when={profileMemes.length > 2}>
+            <View style={styles.newLabel}>
+              <StyledText style={{ color: colors.white }} variant="c2-m">
+                NEW
+              </StyledText>
+            </View>
+          </Show>
         </Show>
       </View>
     );
