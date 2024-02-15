@@ -18,6 +18,7 @@ import { addMessagesToDB } from '../useChatListQuery';
 import { useDatabase, useQueryClient } from '@providers';
 import { Q } from '@nozbe/watermelondb';
 import { logMessage, ERROR } from 'react-native-embrace';
+import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -30,6 +31,7 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
   const { isSignedIn } = useSignInStatus();
   const database = useDatabase();
   const queryClient = useQueryClient();
+  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
   // TODO: Update stale time and cache time to minimum when storage layer is added.
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
@@ -93,7 +95,17 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
           parsedMessages.push(parsedMessage);
           messagesRef.current.add(parsedMessage.messageId);
         }
+        if (
+          messageRaw.type === 'match_compatibility_card' ||
+          messageRaw.type == 'bff_match_card'
+        ) {
+          parsedMessages.push({
+            type: 'dateStamp',
+            time: data?.createdOn ?? 0,
+          });
+        }
       }
+
       console.log('adding to db', parsedMessages.length);
       if (!pageParam)
         addMessagesToDB({

@@ -161,7 +161,9 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                 name={matchUser.firstName}
                 otherUserId={matchUser.userId}
                 isUnread={
-                  (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
+                  (selfUser?.lastReadTime ?? 0) <
+                    (lastMessage?.createdAt ?? 0) &&
+                  lastMessage?.senderId != selfUser?.userId
                 }
                 profilePicUrl={
                   isDeleted
