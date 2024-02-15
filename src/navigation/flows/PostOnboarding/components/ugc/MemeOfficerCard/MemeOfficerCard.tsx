@@ -231,8 +231,7 @@ const MemeOfficerCard = ({
       </View>
       <Show
         when={
-          user.type === 'UGC_FEATURED_CREATOR' &&
-          user.state === 'NO_UGC_MEME_UPLOADED'
+          user.type === 'UGC_FEATURED_CREATOR' && user.handleName.length > 0
         }
       >
         <FeaturedCreatorFlow

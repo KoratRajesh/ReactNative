@@ -25,9 +25,15 @@ import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import { NewUgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 import { CreatorInfo } from '../../components';
-import { DuplicateMemeSheet, Header, NewMemeItem, UgcGrid } from './components';
+import {
+  DuplicateMemeSheet,
+  Header,
+  MemeOptionsModal,
+  NewMemeItem,
+  UgcGrid,
+} from './components';
 import { styles } from './styles';
-import type { ITab, Props } from './types';
+import type { ITab, ModalProperties, Props } from './types';
 import MemePrivacySheet from '../MemeTagging/components/MemePrivacySheet';
 import Toast from 'react-native-toast-message';
 import { ModerationModal } from '../UgcMemePreview/components';
@@ -43,6 +49,8 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const privacySheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
+
+  const [modalProperties, setModalProperties] = useState<ModalProperties>();
 
   const [tabIndex, setTabIndex] = useState(route.params.initialTab ?? 0);
   const [currentMeme, setCurrentMeme] = useState<NewUgcMeme>();
@@ -172,7 +180,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const onSheetDismiss = () => {
     setIsLoading(false);
-    console.log({ privacySettings: privacySettings.size });
     if (privacySettings.size === 0) {
       setIsDeleteModalVisible(true);
       setPrivacySettings(new Set(currentMeme?.publishSections));
@@ -254,7 +261,17 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       />
     </View>
   );
+  const closeMemeOptionsModal = () => {
+    setModalProperties((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        visible: false,
+      };
+    });
+  };
   const onPressPrivacySettings = () => {
+    closeMemeOptionsModal();
     setTimeout(() => {
       privacySheetRef.current?.present();
     }, 10);
@@ -266,18 +283,14 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           index={index}
           isFirstUpload={route.params.firstUpload ?? false}
           item={item}
+          setModalProperties={setModalProperties}
           onLongPress={onLongPressMeme}
           onPress={onPressMeme}
-          onPressPrivacy={onPressPrivacySettings}
         />
       );
     },
     [onLongPressMeme, onPressMeme, route.params.firstUpload]
   );
-  console.log({
-    isDeleteModalVisible,
-    isLoading,
-  });
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Meme Profile Screen">
@@ -340,7 +353,13 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           onSuccess={() => editHandleRef.current?.dismiss()}
         />
       </BottomSheet>
-
+      <Modal transparent visible={modalProperties?.visible ?? false}>
+        <MemeOptionsModal
+          modalProperties={modalProperties!}
+          onClose={closeMemeOptionsModal}
+          onPressPrivacySettings={onPressPrivacySettings}
+        />
+      </Modal>
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet
           id={currentMeme?.ugcMemeId ?? 0}

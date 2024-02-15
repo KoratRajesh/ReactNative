@@ -1,4 +1,5 @@
 import { NewUgcMeme } from '@types';
+import { ModalProperties } from '../../types';
 
 export type Props = {
   item: NewUgcMeme;
@@ -9,5 +10,5 @@ export type Props = {
   isSelected?: boolean; // whether the checkbox is selected
   isFirstUpload?: boolean;
   onLongPress?: (item: NewUgcMeme, index: number) => void;
-  onPressPrivacy: () => void;
+  setModalProperties: React.Dispatch<React.SetStateAction<ModalProperties>>;
 };

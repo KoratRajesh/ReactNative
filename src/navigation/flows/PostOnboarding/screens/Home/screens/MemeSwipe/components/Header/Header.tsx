@@ -129,7 +129,12 @@ const Header = () => {
       <BottomSheet ref={createHandleRef} snapPoints={['100%']}>
         <CreateHandleBottomSheet
           closeBottomSheet={() => createHandleRef.current?.dismiss()}
-          onSuccess={() => createHandleRef.current?.dismiss()}
+          onSuccess={() => {
+            createHandleRef.current?.dismiss();
+            setTimeout(() => {
+              navigateToMemeProfile();
+            }, 10);
+          }}
         />
       </BottomSheet>
       <BottomSheet ref={ugcSheetRef}>

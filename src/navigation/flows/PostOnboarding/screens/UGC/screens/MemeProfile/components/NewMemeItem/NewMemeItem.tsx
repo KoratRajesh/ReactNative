@@ -1,29 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Props } from './types';
-import { ModalProperties } from '../../types';
 
-import MemeOptionsModal from '../MemeOptionsModal';
 import UgcSingleMeme from '../UgcSingleMeme';
 import { Checkbox } from '@navigation/flows/Onboarding/screens/NameGenderForm/components';
 import { Show, TickIcon } from '@components';
 import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useIsFocused } from '@react-navigation/native';
-
-const initialModalData: ModalProperties = {
-  coordinates: {
-    x: 0,
-    y: 0,
-    height: 188,
-    width: 0,
-  },
-  showOptions: false,
-  visible: false,
-  index: 0,
-};
 
 const NewMemeItem = ({
   item,
@@ -33,22 +18,12 @@ const NewMemeItem = ({
   isSelectable = false,
   isSelected = false,
   onLongPress,
-  onPressPrivacy,
+  setModalProperties,
 }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const [modalProperties, setModalProperties] =
-    useState<ModalProperties>(initialModalData);
   const [isViewLoaded, setIsViewLoaded] = useState(false);
-
-  const onPressPrivacySettings = () => {
-    setModalProperties({
-      ...modalProperties,
-      visible: false,
-    });
-    onPressPrivacy();
-  };
   const memeViewRef = useRef<View>(null);
 
   /**
@@ -60,31 +35,39 @@ const NewMemeItem = ({
    */
   const openSingleMemeModal = useCallback(
     (showOptions: boolean) => {
-      setTimeout(() => {
-        if (memeViewRef.current && isViewLoaded) {
-          memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
-            setModalProperties({
-              coordinates: {
-                x: pageX,
-                y: pageY,
-                height,
-                width,
-              },
-              showOptions,
-              visible: true,
-              meme: item,
-              index,
-            });
-          });
+      // Ensure memeViewRef is available and the view is loaded
+      if (!memeViewRef.current || !isViewLoaded) {
+        return;
+      }
+
+      memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
+        // Ensure measurements are valid
+        if (!width || !height || !pageX || !pageY) {
+          return;
         }
-      }, 0);
+
+        // Set modal properties
+        setModalProperties({
+          coordinates: {
+            x: pageX,
+            y: pageY,
+            height,
+            width,
+          },
+          showOptions,
+          visible: true,
+          meme: item,
+          index,
+        });
+      });
+
       AnalyticsManager.logEvent({
         eventName: 'Long press for more',
         eventType: EventEnum.UGCMyMemeScreen,
         properties: { ugcMemeId: item.ugcMemeId },
       });
     },
-    [index, isViewLoaded, item]
+    [index, isViewLoaded, item, setModalProperties]
   );
 
   const onPressMeme = useCallback(() => {
@@ -104,51 +87,29 @@ const NewMemeItem = ({
     if (!config?.ugcFtueShown) {
       setTimeout(() => {
         openSingleMemeModal(false);
-      }, 100);
+      }, 200);
     }
   }, [config?.ugcFtueShown, openSingleMemeModal]);
-
-  const isFocused = useIsFocused();
-
   return (
-    <>
-      <Pressable
-        ref={memeViewRef}
-        collapsable={false}
-        disabled={disablePress}
-        onLayout={() => setIsViewLoaded(true)}
-        onLongPress={onLongPressMeme}
-        onPress={onPressMeme}
-      >
-        <UgcSingleMeme index={index} item={item} />
-        <Show when={isSelectable}>
-          <View style={{ position: 'absolute', top: 4, right: 4 }}>
-            <Checkbox
-              icon={<TickIcon color={colors.white} />}
-              isSelected={isSelected}
-              onPress={onPressMeme}
-            />
-          </View>
-        </Show>
-      </Pressable>
-      <Modal
-        transparent
-        visible={modalProperties?.visible ?? false ? isFocused : false}
-      >
-        <View style={{ flex: 1 }}>
-          <MemeOptionsModal
-            modalProperties={modalProperties}
-            onPressPrivacySettings={onPressPrivacySettings}
-            onClose={() => {
-              setModalProperties((prev) => ({
-                ...prev,
-                visible: false,
-              }));
-            }}
+    <Pressable
+      ref={memeViewRef}
+      collapsable={false}
+      disabled={disablePress}
+      onLayout={() => setIsViewLoaded(true)}
+      onLongPress={onLongPressMeme}
+      onPress={onPressMeme}
+    >
+      <UgcSingleMeme index={index} item={item} />
+      <Show when={isSelectable}>
+        <View style={{ position: 'absolute', top: 4, right: 4 }}>
+          <Checkbox
+            icon={<TickIcon color={colors.white} />}
+            isSelected={isSelected}
+            onPress={onPressMeme}
           />
         </View>
-      </Modal>
-    </>
+      </Show>
+    </Pressable>
   );
 };
 
