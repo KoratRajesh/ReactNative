@@ -5,8 +5,8 @@ import { useLocationDataMutation } from '@hooks';
 
 import { LocationManager } from '@managers';
 import { getCoordinateDistance, truncateDecimal } from '@utils';
-import { UserMoveRegion } from '@api/v2/users/profiles/types';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import { UserMoveRegion } from '@api/v3/users/types';
 
 const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);

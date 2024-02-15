@@ -12,12 +12,11 @@ import type {
 } from './screens';
 
 import type { ChatRoom } from '@types';
-import { InviteFlowStackParamList } from './screens/InviteFlow';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
-import { UserMoveRegion } from '@api/v2/users/profiles/types';
 import { MatchProfile } from '@api/v3/matches/types';
 import { SectionType } from './screens/Compliment/types';
+import { UserMoveRegion } from '@api/v3/users/types';
 export type PurchaseNotification = {
   body: string;
   campaign_code: string;
@@ -90,9 +89,6 @@ type PostOnboardingFlowStackParamList = {
   EditWatchlistPreferences: undefined;
 
   Home: NavigatorScreenParams<HomeScreenTabParamList>;
-
-  Invite: NavigatorScreenParams<InviteFlowStackParamList>;
-
   LocationBlocker: undefined;
 
   MatchProfile: {

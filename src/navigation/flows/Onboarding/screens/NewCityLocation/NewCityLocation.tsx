@@ -17,13 +17,14 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[13]) };
+
   useEffect(() => {
-    if (route.params.regionType === 'NON_TG') {
+    if (route.params.showModal) {
       setTimeout(() => {
         setIsModalVisible(true);
       }, 600);
     }
-  }, [route.params.regionType]);
+  }, [route.params.showModal]);
 
   return (
     <ScreenFrame screenName="Onboarding">

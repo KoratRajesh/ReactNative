@@ -25,14 +25,22 @@ import styles from './styles';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data) => {
-      const { regionType } = data.schmoozeRegionDetails;
-      console.log(data);
-      if (regionType === 'TG') {
+      /**
+       TG -> sub_case == NA => Continue onboarding
+       LG_TV -> sub_case == LG_TV => Take the user to location screen and do now show the NON_TG modal
+       NON_TG -> sub_case == NA => Take the user to location screen and show the NON_TG modal
+       */
+      if (
+        data.userMovesRegion.case === 'IN_TG' &&
+        data.userMovesRegion.subCase === 'NA'
+      ) {
         navigation.navigate('OnboardingInit');
         return;
       } else {
         navigation.navigate('NewCityLocation', {
-          ...data.schmoozeRegionDetails,
+          body: data.userMovesRegion.body,
+          header: data.userMovesRegion.header,
+          showModal: data.userMovesRegion.subCase === 'NA',
           city: data.userMovesRegion.currentCity,
         });
       }
