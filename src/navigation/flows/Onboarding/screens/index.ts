@@ -13,8 +13,6 @@ export { default as IncognitoScreen } from './Incognito';
 
 export { default as InstagramPhotosScreen } from './InstagramPhotosScreen';
 
-export { default as LocationBlockerScreen } from './LocationBlocker';
-
 export { default as MatchPreferencesInitScreen } from './MatchPreferencesInit';
 export { default as MatchPreferencesScreen } from './MatchPreferences';
 
