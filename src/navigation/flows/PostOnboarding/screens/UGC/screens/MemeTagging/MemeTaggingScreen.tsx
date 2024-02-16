@@ -43,6 +43,7 @@ import {
   useUploadMemeMutation,
   useUploadMemesFromGallery,
   useUgcProfileMutation,
+  useFetchInitData,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
@@ -68,6 +69,9 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
+  const { data: allUgcRelatedConfigs } = useFetchInitData({
+    select: (data) => data.allUgcRelatedConfigs,
+  });
 
   const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => ({
@@ -196,7 +200,8 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       // todo: improve the flow once keys are changes
       const { user_memes } = await getSelectedTags(
         memeTaaggingData,
-        setUploadProgress
+        setUploadProgress,
+        allUgcRelatedConfigs?.generateBlurhash ?? false
       );
 
       const functionsList = [mutateAsync({ payload: { user_memes } })];

@@ -94,6 +94,7 @@ interface Init_Raw {
   show_rating_card: boolean;
   show_distance_slider: boolean;
   all_ugc_related_configs: {
+    generate_blurhash: boolean;
     ugc_publish_sections: UgcPublishSection[];
     ugc_publish_section_settings: {
       global: PublishSection;

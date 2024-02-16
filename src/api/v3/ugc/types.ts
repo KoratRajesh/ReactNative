@@ -242,6 +242,7 @@ export interface NewUserMeme {
   url: string;
   cloudinary_public_id?: string;
   publish_sections: number[];
+  content_blurhash?: string;
 }
 
 export type DeleteMemePayload = {

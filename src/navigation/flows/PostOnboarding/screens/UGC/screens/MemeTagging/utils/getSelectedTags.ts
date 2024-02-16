@@ -1,10 +1,19 @@
 import { uploadImageToCloudinary } from '@api';
 import { NewUserMeme, SingleUploadTag } from '@api/v3/ugc/types';
 import { MemeTaggingData } from '@hooks';
+import { Blurhash } from 'react-native-blurhash';
+
+const getBlurhash = async (image: string): Promise<string> => {
+  console.log('image', performance.now());
+  const hash = await Blurhash.encode(image, 4, 3);
+  console.log(hash, performance.now());
+  return hash;
+};
 
 const getSelectedTags = async (
   memeTaaggingData: MemeTaggingData,
-  setUploadProgress: (progress: number) => void
+  setUploadProgress: (progress: number) => void,
+  generateBlurhash: boolean
 ) => {
   const ugcMemes = Array.from(memeTaaggingData.ugcMemes.values());
   try {
@@ -15,6 +24,7 @@ const getSelectedTags = async (
         const artists: { external_id: number }[] = [];
         const tvShows: { external_id: number }[] = [];
         const publishSections: number[] = [];
+        let blurhash = '';
         meme.publishSections.forEach((source) => publishSections.push(source));
 
         meme.miscTags.forEach((tag) =>
@@ -50,7 +60,9 @@ const getSelectedTags = async (
             }
           });
         });
-
+        if (generateBlurhash) {
+          blurhash = await getBlurhash(meme.local.path);
+        }
         const data = await uploadImageToCloudinary({
           type: 'USER_MEME',
           filePath: meme.local.path,
@@ -71,6 +83,10 @@ const getSelectedTags = async (
           url: cloudinaryUrl,
           cloudinary_public_id: data?.publicId,
         };
+
+        if (blurhash.length > 0) {
+          ugcMeme.content_blurhash = blurhash;
+        }
         return ugcMeme;
       })
     );

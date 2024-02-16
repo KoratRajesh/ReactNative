@@ -5,6 +5,8 @@ const transformInitData = (rawData: Init_Raw) => {
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
     allUgcRelatedConfigs: {
+      generateBlurhash:
+        rawData.all_ugc_related_configs.generate_blurhash ?? false,
       ugcPublishSections: rawData.all_ugc_related_configs.ugc_publish_sections,
       showNewBubbleOnProfileSection:
         rawData.all_ugc_related_configs.show_new_bubble_on_profile_section,
