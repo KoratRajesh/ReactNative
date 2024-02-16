@@ -57,11 +57,11 @@ const UgcMemesField = ({
     itemVisiblePercentThreshold: '70%',
   }).current;
 
-  const onViewableItemsChanged = ({ viewableItems }) => {
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
     if (viewableItems.length > 0) {
       setCurrentIndex(viewableItems[0].index);
     }
-  };
+  }, []);
 
   const navigateToMemesPreview = useCallback(
     (index: number) => {
