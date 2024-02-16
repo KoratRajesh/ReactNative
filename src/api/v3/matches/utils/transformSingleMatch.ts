@@ -4,6 +4,17 @@ import { MatchRaw, MatchProfile } from '../types';
 const transformSingleMatch = (match: MatchRaw): MatchProfile => {
   const { match_details, match_user_actions, other_user_profile } = match;
   const transformedMatch: MatchProfile = {
+    inviteYourCrushDetails: match.invite_your_crush_details
+      ? {
+          description: match.invite_your_crush_details.description,
+          invitedDateMsg: match.invite_your_crush_details.invited_date_msg,
+          inviteeName: match.invite_your_crush_details.invitee_name,
+          inviteeProviderMeta:
+            match.invite_your_crush_details.invitee_provider_meta,
+          inviteMessage: match.invite_your_crush_details.invite_message,
+          inviteUserType: match.invite_your_crush_details.invite_user_type,
+        }
+      : null,
     matchCompatibility: {
       pov: match.match_compatibility.pov.map((raw) => ({
         contentBlurhash: raw.content_blurhash,
@@ -48,6 +59,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       }),
       bio: other_user_profile.bio,
       dob: other_user_profile.dob,
+      isPopularProfile: other_user_profile.is_popular_profile ?? false,
       firstName: other_user_profile.first_name,
       bioPromptResponses: other_user_profile.bio_prompt_responses ?? [],
       datingIntentions: other_user_profile.dating_intentions,
@@ -130,8 +142,9 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
             },
           })),
           isSuperliked: match_user_actions.is_superliked,
+          hasCrush: match_user_actions.has_crush,
         }
-      : { compliments: [], isSuperliked: false },
+      : { compliments: [], isSuperliked: false, hasCrush: false },
   };
   return transformedMatch;
 };

@@ -133,7 +133,6 @@ const MemeOfficerCard = ({
                 flexDirection: 'row',
                 flex: 1,
                 gap: 16,
-                alignContent: 'center',
                 alignItems: 'center',
               }}
             >
@@ -167,20 +166,14 @@ const MemeOfficerCard = ({
                         alignItems: 'center',
                       }}
                     >
-                      <StyledText
-                        variant="h4"
-                        style={{
-                          color: colors.vampireBlack,
-                        }}
-                      >
-                        Are you a meme lord?
-                      </StyledText>
+                      <StyledText variant="h4">Are you a meme lord?</StyledText>
                     </View>
                   </Show>
                   <StyledText
                     variant="b2-m"
                     style={{
                       color: colors.onyxBlue,
+                      flex: 1,
                     }}
                   >
                     {user.type === 'UGC_FEATURED_CREATOR'

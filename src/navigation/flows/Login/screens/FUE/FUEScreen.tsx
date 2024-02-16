@@ -138,7 +138,9 @@ const FUEScreen = ({ navigation }: Props) => {
         </View> */}
         <FastImage
           resizeMode="contain"
-          source={require('@images/UGCFlow/flyingDodge.webp')}
+          source={{
+            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+          }}
           style={{
             width: '100%',
             height: '40%',

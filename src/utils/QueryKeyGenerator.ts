@@ -76,6 +76,7 @@ const QueryKeyGenerator = {
   WidgetData: () => ['widget data'],
   ReactedMatchesCache: () => ['reacted matches data'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
+  CrushList: () => ['crush', 'list'],
 
   // UGC
   UgcTags: () => ['ugc', 'tags'],

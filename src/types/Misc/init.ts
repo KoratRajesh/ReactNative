@@ -5,7 +5,14 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 interface Init_Raw {
   ask_a_question_prompts: string[];
   cancel_subscription: string[];
+  is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
+  date_safely_data: {
+    title: string;
+    description: string;
+    url: string;
+    blurred_url: string;
+  }[];
   delete_profile: DeleteProfile;
   gender: string[];
   is_early_user_flow_enabled: boolean;
@@ -60,6 +67,14 @@ interface Init_Raw {
   show_complete_profile_card: boolean;
   ms_upload_sources: {
     [key in MsUploadSources]: boolean;
+  };
+  photo_upload_placeholder: {
+    images: string[];
+    text: {
+      male: string;
+      female: string;
+      non_binary: string;
+    };
   };
   delete_profile_with_urls: { text: string; url: string }[];
   schmooze_insta_follower_count: string;
@@ -126,6 +141,7 @@ interface ReportProfile {
 interface UserAppConfig {
   ugcFtueShown: boolean;
   ugcPrivateSheetTextAppeared: boolean;
+  isDateSafetyModalShown: boolean;
   test: boolean;
   ugcTncAccepted: boolean;
   matchRecCount: number;
@@ -168,6 +184,7 @@ interface UserAppConfig {
     }[];
   };
   clickedInstagramFollow: boolean;
+  hasClosedChatroomSafety: boolean;
 }
 
 interface Chat {

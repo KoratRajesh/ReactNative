@@ -23,6 +23,7 @@ import { getDeviceKey, Logger } from '@utils';
 import Toast from 'react-native-toast-message';
 import { queryClient } from '@providers';
 import { UserProfile } from '@types';
+import { logMessage, ERROR } from 'react-native-embrace';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -40,6 +41,10 @@ const useAuth = create<Auth>((set, get) => ({
   restoreData: async (fetched) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
     if (!authToken) {
+      return;
+    }
+    if (!auth().currentUser) {
+      set({ token: null, meta: { isOnboardingComplete: null } });
       return;
     }
     let profile: UserProfile;
@@ -64,6 +69,22 @@ const useAuth = create<Auth>((set, get) => ({
       }
       fetched(profile);
     } catch (e) {
+      logMessage(
+        'Fetch profile Failed',
+        ERROR,
+        {
+          error: e.toString(),
+        },
+        true
+      );
+      if (e.message === 'Unauthorized' || e.message === 'Blacklisted') {
+        await primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        if (!auth().currentUser) return;
+        await auth().signOut();
+        await GoogleSignin.signOut();
+        return;
+      }
       // const savedStateString = primitiveStorage.getString(
       //   UserInfoStorageKeys.OnboardingNavState
       // );
@@ -97,14 +118,6 @@ const useAuth = create<Auth>((set, get) => ({
         }
       }
 
-      if (e.message === 'Unauthorized') {
-        await primitiveStorage.clearAll();
-        set({ token: null, meta: { isOnboardingComplete: null } });
-        if (!auth().currentUser) return;
-        await auth().signOut();
-        await GoogleSignin.signOut();
-        return;
-      }
       if (count < 2) {
         count += 1;
         try {
@@ -263,7 +276,10 @@ const useAuth = create<Auth>((set, get) => ({
 
     try {
       const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(userDetails);
+        await signInToServer(
+          userDetails.firebaseUser,
+          userDetails.appleIdToken
+        );
       AnalyticsManager.registerUserProperties({ user_id: userId });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(

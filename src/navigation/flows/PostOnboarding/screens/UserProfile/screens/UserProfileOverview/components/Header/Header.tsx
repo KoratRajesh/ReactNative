@@ -99,9 +99,11 @@ const Header = ({ scrollOffset }: Props) => {
   return (
     <ImageBackground
       resizeMode={'cover'}
-      source={require('@images/UGCFlow/profile-bg.webp')}
       imageStyle={{
         flex: 1,
+      }}
+      source={{
+        uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744696/app-assets/profile-bg_zpsp2w.webp',
       }}
     >
       <Animated.View style={[styles.wrapper, wrapperStyle]}>

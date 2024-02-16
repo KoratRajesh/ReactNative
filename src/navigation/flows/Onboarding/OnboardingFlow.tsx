@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import NetInfo from '@react-native-community/netinfo';
 import {
   AgeFormScreen,
+  AgeBlockerScreen,
   ArtistPreferencesScreen,
   CustomerSupportChat,
   GenderFormScreen,
@@ -194,6 +195,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             <OnboardingFlowStack.Screen
               component={AgeFormScreen}
               name="AgeForm"
+            />
+            <OnboardingFlowStack.Screen
+              component={AgeBlockerScreen}
+              name="AgeBlocker"
+              options={{ gestureEnabled: false }}
             />
             <OnboardingFlowStack.Screen
               component={ProfessionScreen}

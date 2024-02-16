@@ -20,6 +20,8 @@ export interface SignInPayload {
   /** OS of the device on which the app is running. */
   platform: PlatformOSType;
 
+  appleIdToken?: string;
+
   abortSignal?: AbortSignal;
 }
 
@@ -29,6 +31,7 @@ export interface SignInRawPayload {
   id_token: string;
   phone_no?: string;
   platform: PlatformOSType;
+  apple_id_token?: string;
 }
 
 export interface SignInResponse {

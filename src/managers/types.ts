@@ -25,6 +25,7 @@ export enum AppsFlyerCampaignEnum {
   BffInvite = 'invite_friends',
   ReferToWinInvite = 'refer_to_win_invite',
   ContactConnectionsInvite = 'invite_contact_connections',
+  CrushInvite = 'invite_your_crush',
 }
 
 export enum EventEnum {
@@ -54,6 +55,8 @@ export enum EventEnum {
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',
 
+  PopularProfile = 'Popular Profile',
+
   //login flow
   LoginScreen = 'Login Screen',
   OTPScreen = 'OTP Screen',
@@ -65,6 +68,10 @@ export enum EventEnum {
 
   //Match Widget
   MatchWidget = 'Match Widget',
+
+  // Invite your Crush Screen
+  InviteYourCrushScreen = 'Invite Your Crush Screen',
+  InviteCrushPopup = 'Invite Crush Popup',
 
   // FTUE
   MatchFtue = 'Match FTUE',

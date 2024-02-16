@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
+// import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
@@ -56,6 +56,13 @@ import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
+import { getRandomImages } from './utils';
+import FastImage from 'react-native-fast-image';
+const genderCamelcaseMap = {
+  Male: 'male',
+  Female: 'female',
+  'Non-Binary': 'nonBinary',
+};
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
@@ -71,8 +78,23 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       userMedia: data.userMedia,
       userId: data.userId,
       humanFaceReviewState: data.humanFaceReviewState,
+      gender: data.gender,
     }),
   });
+
+  const metaInfoToRender = useMemo(() => {
+    if (!configData || !userData?.gender)
+      return {
+        images: [],
+        text: '',
+      };
+    return {
+      images: getRandomImages(configData.photoUploadPlaceholder.images, 2),
+      text: configData.photoUploadPlaceholder['text'][
+        genderCamelcaseMap[userData?.gender]
+      ],
+    };
+  }, [configData, userData?.gender]);
 
   useEffect(() => {
     if (isPaused) {
@@ -650,14 +672,32 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
               </StyledText>
             </View>
             <View style={styles.tagline}>
-              <FastImage
-                source={require('@images/Onboarding/ProfEdit.webp')}
-                style={styles.taglineImage}
-              />
-              <StyledText numberOfLines={2} style={styles.text} variant="c1-m">
-                Spice up your profile with a killer picture and score more
-                matches!
-              </StyledText>
+              <Show when={!!userData}>
+                <Show
+                  when={userData?.gender === 'Male'}
+                  fallback={
+                    <>
+                      <View style={{ flexDirection: 'row' }}>
+                        <FastImage
+                          source={{ uri: metaInfoToRender.images[0] }}
+                          style={styles.avatar}
+                        />
+                        <FastImage
+                          source={{ uri: metaInfoToRender.images[1] }}
+                          style={[styles.avatar, { right: 7 }]}
+                        />
+                      </View>
+                      <StyledText style={{ flex: 1 }} variant="c1-m">
+                        {metaInfoToRender.text}
+                      </StyledText>
+                    </>
+                  }
+                >
+                  <StyledText style={{ flex: 1 }} variant="c1-m">
+                    {metaInfoToRender.text}
+                  </StyledText>
+                </Show>
+              </Show>
             </View>
             <Show
               when={!showUserImages}

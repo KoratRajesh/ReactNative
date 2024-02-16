@@ -52,6 +52,7 @@ const CardContent = ({
     otherUserProfile,
     matchCompatibility,
     matchUserActions,
+    inviteYourCrushDetails,
   } = data;
 
   const [indexToCompliment, setIndexToCompliment] = useState<number>(0);
@@ -104,7 +105,10 @@ const CardContent = ({
         <PaddedWrapper>
           <ProfilePicTile
             compliment={compliments.length > 0 ? compliments[0] : null}
+            crushDetails={inviteYourCrushDetails}
+            crushFlow={!!inviteYourCrushDetails}
             isSuperLiked={isSuperliked}
+            name={otherUserProfile.firstName}
             openUgcSheet={openUgcSheet}
             variant={variant}
             mediaDetails={{

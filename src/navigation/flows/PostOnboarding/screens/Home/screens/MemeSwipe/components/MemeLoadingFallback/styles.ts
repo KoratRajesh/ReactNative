@@ -1,13 +1,11 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
-
 const styles = StyleSheet.create({
-  wrapper: {
-    alignItems: 'center',
+  lottie: {
+    alignSelf: 'center',
+    aspectRatio: 0.8,
+    bottom: 20,
     flex: 1,
-    gap: dimensions[2],
-    justifyContent: 'center',
   },
 });
 

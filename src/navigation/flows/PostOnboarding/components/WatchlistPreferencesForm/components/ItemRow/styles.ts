@@ -6,6 +6,12 @@ const ROW_ITEM_CARD_PADDING = dimensions[0.5];
 const ROW_ITEM_CARD_RADIUS = borderRadii['xs'];
 
 const styles = StyleSheet.create({
+  crossWrapper: {
+    padding: 4,
+    position: 'absolute',
+    right: -10,
+    top: -10,
+  },
   emptyRowItem: {
     alignItems: 'center',
     aspectRatio: 1 / 1.5,
@@ -29,15 +35,10 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   rowItemIconButton: {
-    alignItems: 'center',
+    aspectRatio: 1,
     backgroundColor: colors.vampireBlack + convertBase100ToHex(80),
     borderRadius: borderRadii['full'],
     height: dimensions[4],
-    justifyContent: 'center',
-    position: 'absolute',
-    right: -dimensions[1.5],
-    top: -dimensions[1.5],
-    width: dimensions[4],
   },
   rowItemImage: {
     aspectRatio: 1 / 1.5,

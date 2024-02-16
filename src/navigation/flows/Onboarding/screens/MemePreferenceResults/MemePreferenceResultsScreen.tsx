@@ -42,8 +42,10 @@ const MemePreferenceResultsScreen = ({ navigation }: Props) => {
       <Show fallback={<LoadingFallback />} when={isNumberGenerated}>
         <View style={styles.wrapper}>
           <FastImage
-            source={require('@gif/meme-preference-results/people.gif')}
             style={styles.gif}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/gifs/people.gif',
+            }}
           />
           <View style={styles.textWrapper}>
             <StyledText style={styles.text} variant="h1">

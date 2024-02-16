@@ -12,7 +12,7 @@ const fetcher = async <TResponse>(
   const response = await fetch(apiPath, config);
   const parsedResponse = await response.json();
 
-  if (response.status === 401) {
+  if (response.status === 401 || response.status === 404) {
     throw new Error('Unauthorized');
   }
 

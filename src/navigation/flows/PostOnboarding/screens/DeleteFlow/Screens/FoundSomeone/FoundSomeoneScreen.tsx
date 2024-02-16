@@ -101,7 +101,9 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         </View>
         <View style={styles.outerWrapper}>
           <FastImage
-            source={require('@gif/delete-screen/found-someone.gif')}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/other/found-someone.gif',
+            }}
             style={{
               width: '100%',
               aspectRatio: 303 / 180,

@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: dimensions[5],
     flexDirection: 'column',
-    gap: dimensions[5],
+    // gap: dimensions[5],
 
     padding: dimensions[4],
   },

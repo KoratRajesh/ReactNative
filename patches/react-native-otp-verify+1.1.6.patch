@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native-otp-verify/android/src/main/java/com/faizal/OtpVerify/OtpVerifyModule.java b/node_modules/react-native-otp-verify/android/src/main/java/com/faizal/OtpVerify/OtpVerifyModule.java
+index f500410..040ad6b 100644
+--- a/node_modules/react-native-otp-verify/android/src/main/java/com/faizal/OtpVerify/OtpVerifyModule.java
++++ b/node_modules/react-native-otp-verify/android/src/main/java/com/faizal/OtpVerify/OtpVerifyModule.java
+@@ -51,7 +51,7 @@ public class OtpVerifyModule extends ReactContextBaseJavaModule implements Lifec
+         registerReceiverIfNecessary(mReceiver);
+         reactContext.addActivityEventListener(this);
+         apiClient = new GoogleApiClient.Builder(reactContext)
+-                .addApi(Auth.CREDENTIALS_API)
++                .addApi(Auth.GOOGLE_SIGN_IN_API)
+                 .build();
+     }
+ 

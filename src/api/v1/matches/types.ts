@@ -1,4 +1,5 @@
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
+import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface PurchasedItemDetailsRaw {
   items_allocated: {
@@ -20,6 +21,12 @@ interface PurchasedItemDetailsRaw {
     entitlement_id: number;
     auto_renew_enabled: boolean;
     renewal_date: string;
+  };
+}
+export interface InviteCrushAPIResponse {
+  success: boolean;
+  data: {
+    message: 'ALREADY_INVITED';
   };
 }
 
@@ -62,6 +69,40 @@ type ReactToMatchAPIResponse = {
   };
 };
 
+export interface InvitedCrushAPIRawResponse {
+  success: boolean;
+  data: InvitedCrushDataRaw;
+}
+
+type InvitedCrushDataRaw = {
+  candidate_details: {
+    name: string;
+    state:
+      | 'INVITE_SENT'
+      | 'CRUSH_ON_APP'
+      | 'NOT_COMPATIBLE'
+      | 'COMPATIBILITY_SURGE'
+      | 'LEFT_THE_APP'
+      | 'NOT_ACTIVE'
+      | 'USER_SCHMOOZED'
+      | 'USER_SNOOZED'
+      | 'MATCH_CREATED'
+      | 'OTHER_USER_SNOOZED'
+      | 'OTHER_USER_SCHMOOZED';
+    profile_photo: string;
+    chatroom_id: string;
+    crush_details: {
+      provider_meta: string;
+      description: string;
+      invited_date_msg: string;
+      name: string;
+    };
+  }[];
+  total_count: number;
+};
+
+type InvitedCrushData = CamelCasedPropertiesDeep<InvitedCrushDataRaw>;
+
 type GetMatchEquationAPIPayload = BaseAPIPayload;
 
 interface GetMatchEquationAPIResponse extends BaseAPIResponse {
@@ -75,4 +116,6 @@ export type {
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
   ReactToMatchData,
+  InvitedCrushDataRaw,
+  InvitedCrushData,
 };

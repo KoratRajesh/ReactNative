@@ -1,4 +1,4 @@
-import { Keyboard, Platform, View } from 'react-native';
+import { Keyboard, Modal, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
@@ -15,10 +15,12 @@ import {
 } from '@components';
 import {
   DeletedBottomMenuSheetContent,
+  DateSafetyModal,
   InputBox,
   InstagramFollowContainer,
   MessageList,
   ReportOptionsSheetContent,
+  SchmoozeSafetyBox,
   UnmatchBottomSheetContent,
 } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
@@ -37,15 +39,18 @@ import {
   useChatRoomDetailsQuery,
   useIgnoreCatfishMutation,
   useUpdateLastReadTimeMutation,
+  useFetchInitData,
+  useInitDataMutation,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import { StackActions } from '@react-navigation/native';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
+const INPUTBOX_BG_COLOR = '#9FD2F4';
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -69,9 +74,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
 
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const { mutate: initDataMutate } = useInitDataMutation();
+
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
 
   const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
+
+  const [isDateSafetyModalVisible, setIsDateSafetyModalVisible] =
+    useState(false);
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
   const otherChatroomUser = userList?.filter(
@@ -288,6 +302,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const navigateToCsChatroom = () => {
+    navigation.navigate('CSChatMessagesList');
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Opened chatroom through safety box',
+    });
+  };
+
+  const onCloseDateSafetyModal = () => {
+    setIsDateSafetyModalVisible(false);
+    initDataMutate({ isDateSafetyModalShown: true });
+  };
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
@@ -297,6 +324,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
   }, [chatRoomId]);
+
+  useEffect(() => {
+    if (
+      !userAppConfig?.isDateSafetyModalShown &&
+      otherUserData?.userId &&
+      otherUserData?.userId !== 18868
+    ) {
+      setTimeout(() => {
+        setIsDateSafetyModalVisible(true);
+      }, 50);
+    }
+  }, [otherUserData?.userId, userAppConfig?.isDateSafetyModalShown]);
 
   return (
     <BottomSheetProvider>
@@ -342,7 +381,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               source={require('@images/common/doodle-black.webp')}
               style={{
                 position: 'absolute',
-                bottom: 66,
+                bottom: 10,
                 left: 0,
                 right: 0,
                 width: '100%',
@@ -390,7 +429,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   )
                 }
               >
-                <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+                <View
+                  style={{
+                    backgroundColor: INPUTBOX_BG_COLOR,
+                  }}
+                >
+                  <SchmoozeSafetyBox
+                    navigateToCsChatroom={navigateToCsChatroom}
+                  />
+                  <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+                </View>
               </Show>
             </Show>
           </KeyboardAdjustableFrame>
@@ -437,6 +485,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isDateSafetyModalVisible}
+      >
+        <DateSafetyModal onClose={onCloseDateSafetyModal} />
+      </Modal>
     </BottomSheetProvider>
   );
 };

@@ -10,8 +10,10 @@ const IncognitoOnModal = ({ onClose, onPressCTA, screen }: Props) => {
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={styles.actionView}>
         <FastImage
-          source={require('@gif/onboarding-screens/incognito.gif')}
           style={styles.gif}
+          source={{
+            uri: 'https://vormir.schmooze.tech/app-assets/gifs/incognito.gif',
+          }}
         />
         <View style={{ gap: 12 }}>
           <StyledText

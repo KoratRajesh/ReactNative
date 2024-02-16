@@ -52,9 +52,25 @@ const transformInitData = (rawData: Init_Raw) => {
       faqList: rawData.all_ugc_related_configs.faq_list ?? [],
     },
 
+    photoUploadPlaceholder: {
+      images: rawData.photo_upload_placeholder?.images ?? [],
+      text: {
+        female: rawData.photo_upload_placeholder?.text?.female ?? '',
+        male: rawData.photo_upload_placeholder?.text?.male ?? '',
+        nonBinary: rawData.photo_upload_placeholder?.text?.non_binary ?? '',
+      },
+    },
+    isInviteYourCrushFlowEnabled:
+      rawData.is_invite_your_crush_flow_enabled ?? false,
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
+    dateSafelyData: rawData.date_safely_data.map((data) => ({
+      title: data.title,
+      description: data.description,
+      url: data.url,
+      blurredUrl: data.blurred_url,
+    })),
     excludeComplimentOnPovCardTypes:
       rawData.exclude_compliment_on_pov_card_types ?? [],
     faqList: rawData.faq_list,
@@ -137,6 +153,8 @@ const transformInitData = (rawData: Init_Raw) => {
       firstMemeUploadedInUgcV3:
         rawData.user_app_config.firstMemeUploadedInUgcV3 ?? false,
       firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
+      isDateSafetyModalShown:
+        rawData.user_app_config.isDateSafetyModalShown ?? false,
       firstTimeComplimentModalShown:
         rawData.user_app_config.firstTimeComplimentModalShown ?? false,
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
@@ -183,6 +201,8 @@ const transformInitData = (rawData: Init_Raw) => {
       },
       clickedInstagramFollow:
         rawData.user_app_config.clickedInstagramFollow ?? false,
+      hasClosedChatroomSafety:
+        rawData.user_app_config.hasClosedChatroomSafety ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

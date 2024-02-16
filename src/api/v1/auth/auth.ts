@@ -27,6 +27,7 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     firebase_id: payload.firebaseId,
     id_token: payload.idToken,
     platform: payload.platform,
+    apple_id_token: payload.appleIdToken,
   };
 
   if (payload.phoneNumber) {

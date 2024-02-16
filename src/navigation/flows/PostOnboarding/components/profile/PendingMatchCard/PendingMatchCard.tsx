@@ -202,14 +202,6 @@ const PendingMatchCard = ({
     }
   }, [invoiceTitle, type]);
 
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Match Rec Appeared',
-      properties: commonMixPanelProperties,
-    });
-  }, [commonMixPanelProperties]);
-
   return (
     <Reanimated.View style={styles.wrapper}>
       <LinearGradient colors={gradientColors}>
