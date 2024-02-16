@@ -24,6 +24,10 @@ const MemeFooter = ({ item }: Props) => {
   }, [isPinned, item.parentSection]);
 
   const rightElement = useMemo(() => {
+    if (item.parentSection === 'profile' && item.state === 'ACCEPTED') {
+      return <UserIcon color={colors.transparent} size={dimensions[3]} />;
+    }
+
     if (item.state === 'REJECTED' || item.state === 'DUPLICATE') {
       return (
         <FastImage
@@ -56,8 +60,7 @@ const MemeFooter = ({ item }: Props) => {
         </View>
       );
     }
-    return <UserIcon color={colors.transparent} size={dimensions[3]} />;
-  }, [item.state, swipes]);
+  }, [item.parentSection, item.state, swipes]);
   return (
     <View style={styles.wrapper}>
       <View style={styles.leftElement}>{leftElement}</View>
