@@ -241,7 +241,7 @@ const CollapsibleTabView = ({
             (allUgcRelatedConfigs?.showNewBubbleOnProfileSection ?? false)
           }
         >
-          <Show when={profileMemes.length > 2}>
+          <Show when={profileMemes.length < 2}>
             <View style={styles.newLabel}>
               <StyledText style={{ color: colors.white }} variant="c2-m">
                 NEW
