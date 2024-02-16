@@ -23,6 +23,7 @@ const useLocation = () => {
         payload: {
           location_lat: truncateDecimal(latitude, 6),
           location_lon: truncateDecimal(longitude, 6),
+          is_onboarding: false,
         },
       });
       setUserRegion(userMovesRegion);
@@ -102,6 +103,7 @@ const useLocation = () => {
           payload: {
             location_lat: truncateDecimal(latitude, 6),
             location_lon: truncateDecimal(longitude, 6),
+            is_onboarding: false,
           },
         });
         primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);

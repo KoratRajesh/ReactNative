@@ -82,6 +82,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         payload: {
           location_lat: truncateDecimal(latitude, 6),
           location_lon: truncateDecimal(longitude, 6),
+          is_onboarding: true,
         },
       });
       primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
