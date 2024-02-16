@@ -1,7 +1,8 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions } from '@foundation';
-
+const screenHeight = Dimensions.get('screen').height;
+const cardHeight = screenHeight - 200 - 140;
 const styles = StyleSheet.create({
   circleWrapper: {
     alignItems: 'center',
@@ -31,16 +32,16 @@ const styles = StyleSheet.create({
   innerCard: {
     backgroundColor: colors.white,
     borderRadius: dimensions[5],
-    gap: dimensions[4],
-    marginTop: dimensions[15],
+    height: cardHeight,
+    marginTop: dimensions[17],
     paddingBottom: dimensions[5],
-    paddingHorizontal: dimensions[4],
     paddingTop: dimensions[15],
   },
   section: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingHorizontal: dimensions[4],
   },
 
   tagWrapper: {

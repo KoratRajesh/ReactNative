@@ -1,3 +1,5 @@
+import { EditProfileSectionEnum } from '@navigation/flows/PostOnboarding/screens/UserProfile/types';
+
 export type Props = {
-  navigateToEditProfile: (section: string) => void;
+  navigateToEditProfile: (section: EditProfileSectionEnum) => void;
 };

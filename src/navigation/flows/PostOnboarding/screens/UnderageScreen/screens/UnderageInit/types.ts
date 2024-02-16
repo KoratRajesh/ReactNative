@@ -7,5 +7,3 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<UnderageScreenStackParamList, 'UnderageInit'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
-
-export type CategorySeedNavigationProp = Props['navigation'];

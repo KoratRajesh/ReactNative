@@ -1,12 +1,14 @@
 import { View } from 'react-native';
 import styles from './styles';
-import { ArrowIcon, Divider, StyledText, TextButton } from '@components';
-import { colors } from '@foundation';
+import { ArrowIcon, Divider, Show, StyledText, TextButton } from '@components';
+import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+import { EditProfileSectionEnum } from '@navigation/flows/PostOnboarding/screens/UserProfile/types';
+import { ScrollView } from 'react-native-gesture-handler';
 const initialData = {
   photos: {
     maxCount: 5,
@@ -68,9 +70,17 @@ const EditProfileCard = ({ navigateToEditProfile }: Props) => {
       },
     };
   }, [profile]);
-  const onPress = (section: string) => {
+  const onPress = (section: EditProfileSectionEnum) => {
     navigateToEditProfile(section);
   };
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    setTimeout(() => {
+      scrollRef.current?.flashScrollIndicators();
+    }, 1000);
+  }, []);
+
   return (
     <View style={styles.innerCard}>
       <View style={styles.imageTile}>
@@ -94,57 +104,127 @@ const EditProfileCard = ({ navigateToEditProfile }: Props) => {
           </View>
         </View>
       </View>
-      <SectionWithCount
-        header="Upload Photos"
-        subHeader={`${profileDetails.photos.currentCount} of ${profileDetails.photos.maxCount}`}
-        onPress={() => onPress('photos')}
-      />
-      <Divider color={colors.dividerColor} />
-      <SectionWithoutCount
-        header="Verify photo"
-        label="Verify"
-        onPress={() => onPress('verify')}
-      />
-      <Divider color={colors.dividerColor} />
-      <SectionWithoutCount
-        header="Add work/college"
-        label="Add"
-        onPress={() => onPress('profession')}
-      />
-      <Divider color={colors.dividerColor} />
-      <SectionWithoutCount
-        header="Hometown"
-        label="Add"
-        onPress={() => onPress('hometown')}
-      />
-      <Divider color={colors.dividerColor} />
-      <SectionWithCount
-        header="About you"
-        subHeader={`${profileDetails.prompts.currentCount} of ${profileDetails.prompts.maxCount}`}
-        onPress={() => onPress('prompts')}
-      />
-      <Divider color={colors.dividerColor} />
-      <SectionWithCount
-        header="More About me"
-        subHeader={`${profileDetails.aboutMe.currentCount} of ${profileDetails.aboutMe.maxCount}`}
-        onPress={() => onPress('aboutMe')}
-      />
-      <Divider color={colors.dividerColor} />
-      <SectionWithCount
-        header="Bingelist"
-        subHeader={`${profileDetails.bingelist.currentCount} of ${profileDetails.bingelist.maxCount}`}
-        onPress={() => onPress('bingelist')}
-      />
-      <Divider color={colors.dividerColor} />
-      <SectionWithCount
-        header="Playlsit"
-        subHeader={`${profileDetails.artists.currentCount} of ${profileDetails.artists.maxCount}`}
-        onPress={() => onPress('artists')}
-      />
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={{ gap: dimensions[4] }}
+      >
+        <Show
+          when={
+            profileDetails.photos.maxCount > profileDetails.photos.currentCount
+          }
+        >
+          <>
+            <SectionWithCount
+              header="Upload Photos"
+              subHeader={`${profileDetails.photos.currentCount} of ${profileDetails.photos.maxCount}`}
+              onPress={() => onPress('photos')}
+            />
+            <SectionDivider />
+          </>
+        </Show>
+        <Show when={profile?.verificationState !== 'VERIFIED'}>
+          <>
+            <SectionWithoutCount
+              header="Verify photo"
+              label="Verify"
+              onPress={() => onPress('verify')}
+            />
+            <SectionDivider />
+          </>
+        </Show>
+        <Show
+          when={
+            (profile?.school?.length ?? 0) < 1 ||
+            (profile?.work?.length ?? 0) < 1
+          }
+        >
+          <>
+            <SectionWithoutCount
+              header="Add work/college"
+              label="Add"
+              onPress={() => onPress('profession')}
+            />
+            <SectionDivider />
+          </>
+        </Show>
+        <Show when={(profile?.hometown?.length ?? 0) < 1}>
+          <>
+            <SectionWithoutCount
+              header="Hometown"
+              label="Add"
+              onPress={() => onPress('hometown')}
+            />
+            <SectionDivider />
+          </>
+        </Show>
+        <Show
+          when={
+            profileDetails.prompts.maxCount >
+            profileDetails.prompts.currentCount
+          }
+        >
+          <>
+            <SectionWithCount
+              header="About you"
+              subHeader={`${profileDetails.prompts.currentCount} of ${profileDetails.prompts.maxCount}`}
+              onPress={() => onPress('prompts')}
+            />
+            <SectionDivider />
+          </>
+        </Show>
+        <Show
+          when={
+            profileDetails.aboutMe.maxCount >
+            profileDetails.aboutMe.currentCount
+          }
+        >
+          <>
+            <SectionWithCount
+              header="More About me"
+              subHeader={`${profileDetails.aboutMe.currentCount} of ${profileDetails.aboutMe.maxCount}`}
+              onPress={() => onPress('aboutMe')}
+            />
+            <SectionDivider />
+          </>
+        </Show>
+        <Show
+          when={
+            profileDetails.bingelist.maxCount >
+            profileDetails.bingelist.currentCount
+          }
+        >
+          <>
+            <SectionWithCount
+              header="Bingelist"
+              subHeader={`${profileDetails.bingelist.currentCount} of ${profileDetails.bingelist.maxCount}`}
+              onPress={() => onPress('bingelist')}
+            />
+            <SectionDivider />
+          </>
+        </Show>
+        <Show
+          when={
+            profileDetails.artists.maxCount >
+            profileDetails.artists.currentCount
+          }
+        >
+          <SectionWithCount
+            header="Playlsit"
+            subHeader={`${profileDetails.artists.currentCount} of ${profileDetails.artists.maxCount}`}
+            onPress={() => onPress('artists')}
+          />
+        </Show>
+      </ScrollView>
     </View>
   );
 };
-
+const SectionDivider = React.memo(() => {
+  return (
+    <View style={{ paddingHorizontal: 12 }}>
+      <Divider color={colors.dividerColor} />
+    </View>
+  );
+});
 const SectionWithCount = React.memo(
   ({
     header,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, View, Pressable } from 'react-native';
 
 import Animated from 'react-native-reanimated';
@@ -46,6 +46,15 @@ import FreePremiumCard from '../FreePremiumCard';
 import { ProfileVerificationDisclaimer } from '../ProfileVerificationDisclaimer';
 import { CompleteProfileModal } from '../CompleteProfileModal';
 import { colors } from '@foundation';
+// const toolTipTextMap = {
+//   verify: 'Verify your photo',
+//   aboutMe: 'Fill your extra details here',
+//   hometown: 'Fill your basic details here',
+//   prompts: 'Fill your prompts here',
+//   profession: 'Fill your basic details here',
+//   artists: 'Add your interests here',
+//   bingelist: 'Add your interests here',
+// };
 
 const Card = ({
   routeToProfileVerification,
@@ -53,6 +62,7 @@ const Card = ({
   navigateToWatchlistPreferences,
   routeToRejectedPose,
   openProfileCompleteModal,
+  scrollTo,
 }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
@@ -68,7 +78,10 @@ const Card = ({
 
   const [highlightMoreSection, setHighlightMoreSection] = useState(false);
 
-  const [moreSectionsOffset, setMoreSectionsOffset] = useState(0);
+  const [moreSectionsOffset, setMoreSectionsOffset] = useState({
+    hasLoaded: false,
+    y: 0,
+  });
   const [workOffset, setWorkOffset] = useState(0);
 
   const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
@@ -129,6 +142,40 @@ const Card = ({
       );
     }
   }, [queryClient, user]);
+  const firstTimeRef = useRef(true);
+  const scrollToSection = useCallback(() => {
+    switch (scrollTo) {
+      case 'artists':
+      case 'bingelist':
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+        break;
+      case 'profession':
+      case 'hometown':
+        scrollViewRef.current?.scrollTo({
+          y: workOffset + 200,
+          animated: true,
+        });
+        break;
+      case 'aboutMe':
+        scrollViewRef.current?.scrollTo({
+          y: moreSectionsOffset.y - 200,
+          animated: true,
+        });
+        break;
+
+      default:
+        break;
+    }
+  }, [moreSectionsOffset.y, scrollTo, workOffset]);
+  console.log(moreSectionsOffset);
+  useEffect(() => {
+    if (scrollTo && firstTimeRef.current) {
+      firstTimeRef.current = false;
+      setTimeout(() => {
+        scrollToSection();
+      }, 1000);
+    }
+  }, [scrollTo, scrollToSection]);
 
   const refMap = {
     Memes: memesFieldRef,
@@ -211,7 +258,7 @@ const Card = ({
         break;
       case 'More':
         scrollViewRef.current?.scrollTo({
-          y: moreSectionsOffset,
+          y: moreSectionsOffset.y,
           animated: true,
         });
         setTimeout(() => {
@@ -297,7 +344,11 @@ const Card = ({
               <View
                 style={{ gap: 20 }}
                 onLayout={(e) => {
-                  setMoreSectionsOffset(e.nativeEvent.layout.y);
+                  console.log('ondsdas');
+                  setMoreSectionsOffset({
+                    y: e.nativeEvent.layout.y,
+                    hasLoaded: true,
+                  });
                 }}
               >
                 <StyledText variant="h4">More about me</StyledText>

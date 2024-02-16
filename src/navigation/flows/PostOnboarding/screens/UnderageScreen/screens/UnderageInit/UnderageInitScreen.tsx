@@ -10,10 +10,11 @@ const UnderageInitScreen = ({ navigation, route }: Props) => {
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
-  const navigateToIncognito = () => {
+  const navigateToNextScreen = () => {
     navigation.navigate('PhotoUpload', {
       incognitoStatus: incognitoStatus ?? false,
     });
+    // navigation.navigate('ProfileEdit');
   };
   return (
     <ScreenFrame>
@@ -30,7 +31,7 @@ const UnderageInitScreen = ({ navigation, route }: Props) => {
         </View>
         <StyledText>{initData.body2}</StyledText>
         <View style={styles.buttonWrapper}>
-          <BaseButton label={'Continue'} onPress={navigateToIncognito} />
+          <BaseButton label={'Continue'} onPress={navigateToNextScreen} />
         </View>
       </View>
     </ScreenFrame>
