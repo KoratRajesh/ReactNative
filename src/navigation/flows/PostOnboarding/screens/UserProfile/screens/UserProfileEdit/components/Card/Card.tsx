@@ -78,6 +78,9 @@ const Card = ({
   const promptsFieldRef = useRef<FieldRef>(null);
   const languageFieldRef = useRef<FieldRef>(null);
 
+  const moreSectionViewRef = useRef<View>(null);
+  const promptViewRef = useRef<View>(null);
+
   const [highlightMoreSection, setHighlightMoreSection] = useState(false);
 
   const [moreSectionsOffset, setMoreSectionsOffset] = useState({
@@ -147,6 +150,14 @@ const Card = ({
   const firstTimeRef = useRef(true);
   const scrollToSection = useCallback(() => {
     switch (scrollTo) {
+      case 'prompts':
+        promptViewRef.current?.measure((_, __, ___, ____, _____, pageY) => {
+          scrollViewRef.current?.scrollTo({
+            y: pageY - 200,
+            animated: true,
+          });
+        });
+        break;
       case 'artists':
       case 'bingelist':
         scrollViewRef.current?.scrollToEnd({ animated: true });
@@ -154,11 +165,19 @@ const Card = ({
       case 'profession':
       case 'hometown':
         scrollViewRef.current?.scrollTo({
-          y: workOffset + 200,
+          y: workOffset - 200,
           animated: true,
         });
         break;
       case 'aboutMe':
+        moreSectionViewRef.current?.measure(
+          (_, __, ___, ____, _____, pageY) => {
+            scrollViewRef.current?.scrollTo({
+              y: pageY - 200,
+              animated: true,
+            });
+          }
+        );
         scrollViewRef.current?.scrollTo({
           y: moreSectionsOffset.y - 200,
           animated: true,
@@ -170,23 +189,13 @@ const Card = ({
     }
   }, [moreSectionsOffset.y, scrollTo, workOffset]);
   useEffect(() => {
-    console.log('effect');
+    if (!firstTimeRef.current) return;
     if (!moreSectionsOffset.hasLoaded) return;
-    if (scrollTo && firstTimeRef.current) {
+    if (scrollTo) {
       firstTimeRef.current = false;
-      if (moreSectionsOffset.hasLoaded) {
-        scrollViewRef.current?.scrollTo({
-          y: moreSectionsOffset.y - 200,
-          animated: true,
-        });
-      }
+      scrollToSection();
     }
-  }, [
-    moreSectionsOffset.hasLoaded,
-    moreSectionsOffset.y,
-    scrollTo,
-    scrollToSection,
-  ]);
+  }, [moreSectionsOffset.hasLoaded, scrollTo, scrollToSection]);
 
   const refMap = {
     Memes: memesFieldRef,
@@ -330,7 +339,7 @@ const Card = ({
               setWorkOffset(e.nativeEvent.layout.y);
             }}
           >
-            <MoreOptionsTip scrollTo={scrollTo} section="profession" />
+            <MoreOptionsTip scrollTo={scrollTo} section="profession,hometown" />
             <StyledText variant="h4">Basic details</StyledText>
             <View style={styles.primaryDetailsWrapper}>
               <NameField />
@@ -358,6 +367,7 @@ const Card = ({
               <View style={styles.sectionDivider} />
               <MoreOptionsTip scrollTo={scrollTo} section="aboutMe" />
               <View
+                ref={moreSectionViewRef}
                 style={{ gap: 20 }}
                 onLayout={(e) => {
                   setMoreSectionsOffset({
@@ -388,20 +398,32 @@ const Card = ({
               </View>
             </>
           </Show>
-          <View style={styles.sectionDivider} />
+          <View ref={promptViewRef} style={styles.sectionDivider} />
           <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
           <PromptsField ref={promptsFieldRef} />
           <View style={styles.sectionDivider} />
-          <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />
+          <Show when={(user?.watchlist?.length ?? 0) > 0}>
+            <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />
+          </Show>
           <BingeListField
             ref={bingeListFieldRef}
             navigateToWatchlistPreferences={navigateToWatchlistPreferences}
           />
-          <MoreOptionsTip scrollTo={scrollTo} section="artists" />
+          <Show when={(user?.artists?.length ?? 0) > 0}>
+            <MoreOptionsTip scrollTo={scrollTo} section="artists" />
+          </Show>
           <MusicListField
             ref={musicListFieldRef}
             navigateToEditArtistPreferences={navigateToEditArtistPreferences}
           />
+          <Show
+            when={
+              (user?.artists?.length ?? 0) === 0 ||
+              (user?.watchlist?.length ?? 0) === 0
+            }
+          >
+            <MoreOptionsTip scrollTo={scrollTo} section="bingelist,artists" />
+          </Show>
           <UnfilledSections pressHandler={onPress} />
         </View>
       </Animated.ScrollView>
@@ -459,7 +481,7 @@ const MoreOptionsTip = ({
   section,
 }: {
   scrollTo?: EditProfileSectionEnum;
-  section: EditProfileSectionEnum;
+  section: string;
 }) => {
   const [showTip, setShowTip] = useState(true);
   useEffect(() => {
@@ -468,7 +490,9 @@ const MoreOptionsTip = ({
     }, 5000);
   }, []);
   return (
-    <Show when={scrollTo === section ? showTip : false}>
+    <Show
+      when={scrollTo && section.split(',').includes(scrollTo) ? showTip : false}
+    >
       <Animated.View
         entering={FadeIn.duration(500)}
         exiting={FadeOut.duration(150)}
