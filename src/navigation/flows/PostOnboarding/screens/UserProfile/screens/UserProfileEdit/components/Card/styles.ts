@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
 
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
+
   primaryDetailsWrapper: {
     backgroundColor: colors.white,
     borderRadius: borderRadii['sm'],
@@ -46,6 +47,18 @@ const styles = StyleSheet.create({
     marginTop: 8,
     width: '100%',
   },
+  tipWrapper: {
+    bottom: -dimensions[3.5],
+    left: 16,
+    position: 'absolute',
+  },
+  toolTipTextWrapper: {
+    backgroundColor: colors.black,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  tooltipWrapper: { width: 250 },
   wrapper: {
     backgroundColor: colors.transparent,
 

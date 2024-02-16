@@ -14,7 +14,6 @@ const UnderageInitScreen = ({ navigation, route }: Props) => {
     navigation.navigate('PhotoUpload', {
       incognitoStatus: incognitoStatus ?? false,
     });
-    // navigation.navigate('ProfileEdit');
   };
   return (
     <ScreenFrame>
