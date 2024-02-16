@@ -1,0 +1,47 @@
+import { StyleSheet } from 'react-native';
+
+import { borderRadii, colors, dimensions } from '@foundation';
+
+const styles = StyleSheet.create({
+  bgWrapper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.black,
+    opacity: 0.75,
+  },
+  flashIcon: { height: 24, width: 20 },
+  gradient: {
+    alignItems: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.red,
+    borderColor: colors.white,
+    borderRadius: borderRadii.full,
+    borderWidth: 2,
+    height: 28,
+    justifyContent: 'center',
+  },
+  iconWrapper: { bottom: 0, position: 'absolute', right: -2, zIndex: 2 },
+  image: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    borderRadius: borderRadii.full,
+    height: 108,
+  },
+  innerWrapper: {
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    gap: 24,
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+  },
+  section: { gap: 12 },
+  text: { textAlign: 'center' },
+  textButton: { alignSelf: 'center' },
+  wrapper: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+  },
+});
+
+export default styles;

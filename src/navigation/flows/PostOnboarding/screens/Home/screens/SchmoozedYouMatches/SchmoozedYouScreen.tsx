@@ -218,6 +218,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     mutate({ firstTimeComplimentModalShown: true });
   }, [mutate]);
 
+  const hasCrushMatches = useMemo(() => {
+    if (!data) return false;
+    const firstMatch = data.pages[0].schmoozedYouMatches[0];
+    if (!firstMatch) return false;
+    return !!firstMatch.matchSuggestion.inviteYourCrushDetails;
+  }, [data]);
+
   useEffect(() => {
     AnalyticsManager.registerScreen('SchmoozedYou Matches Screen');
   }, []);
@@ -282,7 +289,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             </>
           </Show>
         </Show>
-        <PauseModeContent />
+        <Show when={!hasCrushMatches}>
+          <PauseModeContent />
+        </Show>
       </View>
       <Modal transparent animationType="fade" visible={incognitoModalState}>
         <IncognitoOffModal

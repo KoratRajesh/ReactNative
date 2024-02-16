@@ -8,6 +8,7 @@ import {
   AppRatingCard,
   FooterCard,
   PurchaseCard,
+  InviteYourCrushCard,
 } from './components';
 import {
   BottomSheet,
@@ -31,7 +32,6 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchMemeOfficerData,
-  useFetchReferralCard,
   useUserDetailsQuery,
 } from '@hooks';
 import type { Props } from './types';
@@ -68,7 +68,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const [reason, setReason] = useState('');
   const { data } = useFetchInitData({});
-  const { data: referralData } = useFetchReferralCard();
+
   const { data: isWhitelistedUser } = useUserDetailsQuery({
     select: (data) => data.isWhitelistedUser,
     notifyOnChangeProps: ['data'],
@@ -85,6 +85,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
       config: data.userAppConfig,
       isUgcEnabled: data.isUgcEnabled,
       isReferralFlowEnabled: data.isReferralFlowEnabled,
+      isInviteYourCrushFlowEnabled: data.isInviteYourCrushFlowEnabled,
     }),
   });
 
@@ -277,6 +278,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         </Show>
       </Show>
     );
+
+    const inviteCrushCard = (
+      <View
+        style={{
+          paddingHorizontal: dimensions[5],
+        }}
+      >
+        <InviteYourCrushCard />
+      </View>
+    );
+
     const spacingView = (
       <View
         style={{
@@ -284,6 +296,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         }}
       />
     );
+
     if (!data?.userAppConfig.clickedInstagramFollow) {
       list.push(spacingView);
       list.push(<InstagramExploreCard />);
@@ -291,23 +304,32 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     if (user?.state === 'NO_UGC_MEME_UPLOADED') {
       list.push(spacingView);
       list.push(referralCard);
+      if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(spacingView);
+        list.push(inviteCrushCard);
+      }
       list.push(spacingView);
       list.push(ugcCard);
-    } else if (referralData?.progressBarDetails.invitedCount === 0) {
-      list.push(spacingView);
-      list.push(ugcCard);
-      list.push(spacingView);
-      list.push(referralCard);
+      if (data?.userAppConfig.clickedInstagramFollow) {
+        list.push(spacingView);
+        list.push(<InstagramExploreCard />);
+      }
     } else {
       list.push(spacingView);
-      list.push(ugcCard);
-      list.push(spacingView);
       list.push(referralCard);
-    }
-    if (data?.userAppConfig.clickedInstagramFollow) {
+      if (initData?.isInviteYourCrushFlowEnabled) {
+        list.push(spacingView);
+        list.push(inviteCrushCard);
+      }
+
+      if (data?.userAppConfig.clickedInstagramFollow) {
+        list.push(spacingView);
+        list.push(<InstagramExploreCard />);
+      }
       list.push(spacingView);
-      list.push(<InstagramExploreCard />);
+      list.push(ugcCard);
     }
+
     if (data?.showRatingCard) {
       list.push(spacingView);
       list.push(<AppRatingCard onPressRate={onPressRate} />);
@@ -317,10 +339,10 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   }, [
     data?.showRatingCard,
     data?.userAppConfig.clickedInstagramFollow,
+    initData?.isInviteYourCrushFlowEnabled,
     initData?.isUgcEnabled,
     navigateToUgc,
     navigation,
-    referralData?.progressBarDetails.invitedCount,
     user,
   ]);
 
@@ -372,45 +394,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             </Show>
             {cardList}
 
-            {/* <Show when={!!initData?.isReferralFlowEnabled}>
-              <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
-                <ReferralCard
-                  variant="blue"
-                  onPressInvite={() => {
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.MyProfileScreen,
-                      eventName: 'Invite friends',
-                    });
-                    referralSheetRef.current?.present();
-                  }}
-                />
-              </View>
-            </Show> */}
-            {/* <View
-              style={{
-                paddingHorizontal: dimensions[5],
-                paddingTop: dimensions[6],
-              }}
-            >
-              <Show when={!!user}>
-                <Show when={!!initData?.isUgcEnabled}>
-                  <View style={{ marginBottom: 20 }}>
-                    <MemeOfficerCard
-                      navigateToCreateHandle={navigateToCreateHandle}
-                      navigateToMemeProfile={navigateToUgc}
-                      parent="user profile"
-                      user={user!}
-                      navigateToAddMemes={(images) => {
-                        navigation.navigate('UGC', {
-                          screen: 'MemeTagging',
-                          params: { images },
-                        });
-                      }}
-                    />
-                  </View>
-                </Show>
-              </Show>
-            </View> */}
             <FooterCard />
           </ScrollView>
         </View>

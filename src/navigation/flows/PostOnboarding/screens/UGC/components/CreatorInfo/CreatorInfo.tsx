@@ -31,8 +31,10 @@ const CreatorInfo = ({
           <ProfileIcon color={colors.steelBlue} size={12} />
           <StyledText variant="b2-m">@{handleName}</StyledText>
           <FastImage
-            source={require('@images/UGCFlow/flyingDodge.webp')}
             style={styles.dodge}
+            source={{
+              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+            }}
           />
         </Animated.View>
         <Animated.View

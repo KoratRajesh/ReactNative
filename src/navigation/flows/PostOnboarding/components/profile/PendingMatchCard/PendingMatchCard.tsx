@@ -109,8 +109,6 @@ const PendingMatchCard = ({
     }
     onAction('schmooze');
   };
-  console.log('count', MemeSwipeCountManager.swipeCount);
-
   const snoozeMatch = async (floatingButton: boolean) => {
     if (floatingButton) {
       AnalyticsManager.logEvent({
@@ -202,14 +200,6 @@ const PendingMatchCard = ({
       setIsInvoiceModalVisible(true);
     }
   }, [invoiceTitle, type]);
-
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Match Rec Appeared',
-      properties: commonMixPanelProperties,
-    });
-  }, [commonMixPanelProperties]);
 
   return (
     <Reanimated.View style={styles.wrapper}>

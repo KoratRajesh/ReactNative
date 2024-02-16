@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
@@ -55,7 +55,12 @@ import { useQueryClient } from '@providers';
 import { Props, TransformedData } from './types';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
-
+import { getRandomImages } from './utils';
+const genderCamelcaseMap = {
+  Male: 'male',
+  Female: 'female',
+  'Non-Binary': 'nonBinary',
+};
 const PhotoUploadScreen = ({
   incognitoStatus,
   navigateToMediaPicker,
@@ -75,6 +80,7 @@ const PhotoUploadScreen = ({
       userMedia: data.userMedia,
       userId: data.userId,
       humanFaceReviewState: data.humanFaceReviewState,
+      gender: data.gender,
     }),
   });
 
@@ -99,6 +105,20 @@ const PhotoUploadScreen = ({
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
+
+  const metaInfoToRender = useMemo(() => {
+    if (!configData || !userData?.gender)
+      return {
+        images: [],
+        text: '',
+      };
+    return {
+      images: getRandomImages(configData.photoUploadPlaceholder.images, 2),
+      text: configData.photoUploadPlaceholder['text'][
+        genderCamelcaseMap[userData?.gender]
+      ],
+    };
+  }, [configData, userData?.gender]);
 
   const {
     addPhoto,
@@ -637,14 +657,32 @@ const PhotoUploadScreen = ({
               </StyledText>
             </View>
             <View style={styles.tagline}>
-              <FastImage
-                source={require('@images/Onboarding/ProfEdit.webp')}
-                style={styles.taglineImage}
-              />
-              <StyledText numberOfLines={2} style={styles.text} variant="c1-m">
-                Spice up your profile with a killer picture and score more
-                matches!
-              </StyledText>
+              <Show when={!!userData}>
+                <Show
+                  when={userData?.gender === 'Male'}
+                  fallback={
+                    <>
+                      <View style={{ flexDirection: 'row' }}>
+                        <FastImage
+                          source={{ uri: metaInfoToRender.images[0] }}
+                          style={styles.avatar}
+                        />
+                        <FastImage
+                          source={{ uri: metaInfoToRender.images[1] }}
+                          style={[styles.avatar, { right: 7 }]}
+                        />
+                      </View>
+                      <StyledText style={{ flex: 1 }} variant="c1-m">
+                        {metaInfoToRender.text}
+                      </StyledText>
+                    </>
+                  }
+                >
+                  <StyledText style={{ flex: 1 }} variant="c1-m">
+                    {metaInfoToRender.text}
+                  </StyledText>
+                </Show>
+              </Show>
             </View>
             <Show
               when={!showUserImages}

@@ -3,12 +3,13 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useRef,
   useState,
 } from 'react';
 import { Keyboard, View } from 'react-native';
 
-import { ShuffleIcon, StyledText, TopNavIconButton } from '@components';
-import { colors } from '@foundation';
+import { Show, ShuffleIcon, StyledText, TopNavIconButton } from '@components';
+import { colors, dimensions } from '@foundation';
 import { useFetchInitData } from '@hooks';
 import * as Haptics from 'expo-haptics';
 import styles from './styles';
@@ -16,6 +17,8 @@ import SuggestionItems from '../SuggestionItems';
 
 import type { Props, SuggestionRef, WatchlistCopy } from './types';
 import Toast from 'react-native-toast-message';
+import Tip from '@components/oasis/Tooltip/Tip';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 const itemsPerPage = 4;
 
 const SuggestionContainer = forwardRef<SuggestionRef, Props>(
@@ -28,6 +31,8 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     );
     const [listToRender, setListToRender] = useState<Array<WatchlistCopy>>([]);
     const [displayIndex, setDisplayIndex] = useState(itemsPerPage);
+    const [showTip, setShowTip] = useState(false);
+    const firstClickRef = useRef(false);
     const [shuffleClickCount, setShuffleClickCount] = useState(0);
 
     const setInitialState = useCallback(async () => {
@@ -111,6 +116,13 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     );
 
     const onClick = (clickedItem: WatchlistCopy) => {
+      if (!firstClickRef.current) {
+        firstClickRef.current = true;
+        setShowTip(true);
+        setTimeout(() => {
+          setShowTip(false);
+        }, 3000);
+      }
       const musicKeysMap = Array.from(items.keys());
       if (musicKeysMap.includes(clickedItem.externalId)) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -137,6 +149,9 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
             💡 Popular on Schmooze
           </StyledText>
           <TopNavIconButton icon={<ShuffleIcon />} onPress={shuffleItems} />
+          <Show when={showTip}>
+            <MoreOptionsTip />
+          </Show>
         </View>
         <View style={styles.suggestionBody}>
           <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
@@ -154,3 +169,23 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
 );
 
 export default SuggestionContainer;
+
+const MoreOptionsTip = () => {
+  return (
+    <Animated.View
+      entering={FadeIn.duration(500)}
+      exiting={FadeOut.duration(200)}
+      style={styles.tooltipWrapper}
+    >
+      <View style={styles.toolTipTextWrapper}>
+        <StyledText style={{ color: colors.white }}>
+          See more options
+        </StyledText>
+      </View>
+
+      <View style={styles.tipWrapper}>
+        <Tip color={colors.black} size={dimensions[4.5]} />
+      </View>
+    </Animated.View>
+  );
+};

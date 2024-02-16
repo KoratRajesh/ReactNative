@@ -20,6 +20,7 @@ import {
   ComplimentSection,
 } from '../PendingMatchCard/components';
 import { Blurhash } from 'react-native-blurhash';
+import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 
 const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
 const UGC_FC_BADGE_RSTZNR =
@@ -39,11 +40,17 @@ const ProfilePicTile = ({
   isSuperLiked,
   variant,
   onPressPhoto,
+  name,
+  crushFlow,
+  crushDetails,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const visibleGradient = isImageLoaded ? gradientColors : TRANSPARENT_COLORS;
   const supervibeSheetRef = useRef<BottomSheetRef>(null);
+
+  const crushSheetRef = useRef<BottomSheetRef>(null);
+  const invitedCrushSheetRef = useRef<BottomSheetRef>(null);
 
   const gradientBorderStyles = {
     borderBottomLeftRadius: dimensions[5],
@@ -93,6 +100,35 @@ const ProfilePicTile = ({
             variant == 'blue' ? gradientBorderStyles : null,
           ]}
         >
+          <Show
+            when={
+              crushFlow ? crushDetails?.inviteUserType === 'INVITER' : false
+            }
+          >
+            <Pressable
+              style={styles.crushTooltipWrapper}
+              onPress={() => crushSheetRef.current?.present()}
+            >
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/match-recommendation-screen/crushTooltip.webp')}
+                style={styles.crushTooltipImage}
+              />
+            </Pressable>
+          </Show>
+          <Show
+            when={
+              crushFlow ? crushDetails?.inviteUserType === 'INVITEE' : false
+            }
+          >
+            <Pressable onPress={() => invitedCrushSheetRef.current?.present()}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/match-recommendation-screen/yourCrushTooltip.webp')}
+                style={styles.yourCrushTooltipImage}
+              />
+            </Pressable>
+          </Show>
           {children}
         </LinearGradient>
         <Show when={isSuperLiked}>
@@ -141,6 +177,53 @@ const ProfilePicTile = ({
             }
           </StyledText>
         </View>
+      </BottomSheet>
+      <BottomSheet ref={crushSheetRef}>
+        <View style={styles.crushSheet}>
+          <FastImage
+            source={{ uri: mediaDetails.url }}
+            style={{
+              height: 120,
+              aspectRatio: 1,
+              borderRadius: 60,
+              marginBottom: 12,
+            }}
+          />
+          <StyledText style={{ textAlign: 'center' }} variant="h3">
+            {`${name} invited you as their crush!`}
+          </StyledText>
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.onyxBlue,
+            }}
+          >
+            If you schmooze them it will be a match
+          </StyledText>
+        </View>
+      </BottomSheet>
+      <BottomSheet ref={invitedCrushSheetRef}>
+        <InfoBottomSheet
+          data={{
+            chatroomId: '',
+            crushDetails: crushDetails
+              ? {
+                  description: crushDetails.description,
+                  invitedDateMsg: crushDetails.invitedDateMsg,
+                  name: crushDetails.inviteeName,
+                  providerMeta: crushDetails.inviteeProviderMeta,
+                }
+              : {
+                  description: '',
+                  invitedDateMsg: '',
+                  name: '',
+                  providerMeta: '',
+                },
+            name: name,
+            profilePhoto: mediaDetails.url,
+            state: 'INVITE_SENT',
+          }}
+        />
       </BottomSheet>
     </View>
   );

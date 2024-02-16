@@ -1,4 +1,4 @@
-import { Keyboard, Platform, View } from 'react-native';
+import { Keyboard, Modal, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@components';
 import {
   DeletedBottomMenuSheetContent,
+  DateSafetyModal,
   InputBox,
   InstagramFollowContainer,
   MessageList,
@@ -38,9 +39,11 @@ import {
   useChatRoomDetailsQuery,
   useIgnoreCatfishMutation,
   useUpdateLastReadTimeMutation,
+  useFetchInitData,
+  useInitDataMutation,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import { StackActions } from '@react-navigation/native';
@@ -71,9 +74,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
 
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const { mutate: initDataMutate } = useInitDataMutation();
+
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
 
   const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
+
+  const [isDateSafetyModalVisible, setIsDateSafetyModalVisible] =
+    useState(false);
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
   const otherChatroomUser = userList?.filter(
@@ -298,6 +310,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const onCloseDateSafetyModal = () => {
+    setIsDateSafetyModalVisible(false);
+    initDataMutate({ isDateSafetyModalShown: true });
+  };
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
@@ -307,6 +324,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
   }, [chatRoomId]);
+
+  useEffect(() => {
+    if (
+      !userAppConfig?.isDateSafetyModalShown &&
+      otherUserData?.userId &&
+      otherUserData?.userId !== 18868
+    ) {
+      setTimeout(() => {
+        setIsDateSafetyModalVisible(true);
+      }, 50);
+    }
+  }, [otherUserData?.userId, userAppConfig?.isDateSafetyModalShown]);
 
   return (
     <BottomSheetProvider>
@@ -456,6 +485,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </ScreenFrame>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isDateSafetyModalVisible}
+      >
+        <DateSafetyModal onClose={onCloseDateSafetyModal} />
+      </Modal>
     </BottomSheetProvider>
   );
 };

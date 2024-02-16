@@ -9,10 +9,10 @@ import type {
   UGCScreenStackParamList,
   UserProfileScreenStackParamList,
   UnderageScreenStackParamList,
+  InviteYourCrushStackParamList,
 } from './screens';
 
 import type { ChatRoom } from '@types';
-import { InviteFlowStackParamList } from './screens/InviteFlow';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { UserMoveRegion } from '@api/v2/users/profiles/types';
@@ -63,6 +63,7 @@ const PostOnboardingFlowRoutes = [
   'MediaPicker',
   'AlbumPicker',
   'Delete',
+  'InviteYourCrush',
 ] as const;
 
 type ShareableItem = {
@@ -95,9 +96,6 @@ type PostOnboardingFlowStackParamList = {
   EditWatchlistPreferences: undefined;
 
   Home: NavigatorScreenParams<HomeScreenTabParamList>;
-
-  Invite: NavigatorScreenParams<InviteFlowStackParamList>;
-
   LocationBlocker: undefined;
 
   MatchProfile: {
@@ -148,6 +146,7 @@ type PostOnboardingFlowStackParamList = {
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Underage: NavigatorScreenParams<UnderageScreenStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
+  InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;
 };
 
 type ChatroomInterventionData = {

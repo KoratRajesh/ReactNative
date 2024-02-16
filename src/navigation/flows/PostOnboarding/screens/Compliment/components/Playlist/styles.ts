@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     backgroundColor: colors.transparent,
     borderRadius: 20,
+    gap: 8,
     marginRight: gap,
     width: itemWidth,
   },

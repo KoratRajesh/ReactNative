@@ -10,3 +10,4 @@ export {
   RatingReviewModal as RatingReviewInterventionContent,
   RatingReviewAnswerContent,
 } from './RatingReviewModal';
+export { default as InviteCrushModal } from './InviteCrushModal';

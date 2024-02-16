@@ -17,7 +17,6 @@ import {
   SettingsScreen,
   UserProfileScreen,
   ProfileVerificationScreen,
-  InviteFlowScreen,
   UGCScreen,
   SharedScreen,
   PersonalSettingsScreen,
@@ -31,6 +30,7 @@ import {
   ChatMatchGuideScreen,
   SchmoozeGuideScreen,
   UnderageScreen,
+  InviteYourCrush,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -111,6 +111,7 @@ import {
   ChatroomCreatedModal,
   ExternalModal,
   ForceUpdateIntervention,
+  InviteCrushModal,
   ResetCompleteIntervention,
 } from './interventions';
 import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
@@ -194,6 +195,12 @@ const PostOnboardingFlow = () => {
       friendsCount: 0,
       showModal: false,
     });
+  const [inviteCrushData, setInviteCrushData] = useState({
+    title: '',
+    showModal: false,
+    body1: '',
+    body2: '',
+  });
 
   const [externalChatroomData, setExternalChatroomData] = useState<{
     modalMeta: {
@@ -668,6 +675,7 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
+
           if (
             interventionData.type === 'INVITE' &&
             interventionData.subtype === 'SUGGESTION_CREATED'
@@ -995,6 +1003,16 @@ const PostOnboardingFlow = () => {
                 },
               });
             }
+          } else if (
+            interventionData.type === 'INVITE_YOUR_CRUSH' &&
+            interventionData.subtype === 'CRUSH_JOINED'
+          ) {
+            setInviteCrushData({
+              body1: interventionData.modal_meta.body_1,
+              body2: interventionData.modal_meta.body_2,
+              showModal: true,
+              title: interventionData.modal_meta.title,
+            });
           }
           if (!interventionData.is_consumed) {
             const currentTimeStamp = Date.now();
@@ -1239,6 +1257,7 @@ const PostOnboardingFlow = () => {
   const handleGetInitialNotification = async (
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
+    navigationCheckedforSchmoozedYou.current = true;
     if (!message.data) return;
     if (message.data['campaign_code']) {
       notificationMutate({
@@ -1277,6 +1296,7 @@ const PostOnboardingFlow = () => {
   const handleOnNotificationOpenedApp = async (
     message: FirebaseMessagingTypes.RemoteMessage
   ) => {
+    navigationCheckedforSchmoozedYou.current = true;
     if (!message.data) return;
     if (message.data['campaign_code']) {
       notificationMutate({
@@ -1308,6 +1328,10 @@ const PostOnboardingFlow = () => {
           handleSupportChatRouting();
           navigationCheckedforSchmoozedYou.current = true;
           break;
+        case 'match':
+          navigationCheckedforSchmoozedYou.current = false;
+          await updateMatchesData();
+          checkForSchmoozedYouMatches();
       }
     }
   };
@@ -1408,10 +1432,6 @@ const PostOnboardingFlow = () => {
             name="UserProfile"
           />
           <PostOnboardingFlowStack.Screen
-            component={InviteFlowScreen}
-            name="Invite"
-          />
-          <PostOnboardingFlowStack.Screen
             component={ComplimentScreen}
             name="Compliment"
             options={{
@@ -1471,6 +1491,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={UnderageScreen}
             name="Underage"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={InviteYourCrush}
+            name="InviteYourCrush"
           />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>
@@ -1560,6 +1584,23 @@ const PostOnboardingFlow = () => {
       {/* <Modal transparent visible={!isInternetReachable}>
         <NoInternetBlocker />
       </Modal> */}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={inviteCrushData.showModal}
+      >
+        <InviteCrushModal
+          data={inviteCrushData}
+          onClose={() => {
+            setInviteCrushData((prev) => {
+              return {
+                ...prev,
+                showModal: false,
+              };
+            });
+          }}
+        />
+      </Modal>
       <Modal
         transparent
         animationType="fade"

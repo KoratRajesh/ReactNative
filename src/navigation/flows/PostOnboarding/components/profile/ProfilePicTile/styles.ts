@@ -4,6 +4,22 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   background: { flex: 1 },
+  crushSheet: {
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    flexDirection: 'column',
+    gap: 12,
+    padding: 20,
+  },
+  crushTooltipImage: {
+    height: 36,
+    width: 173,
+  },
+  crushTooltipWrapper: {
+    // left: 10,
+    // position: 'absolute',
+  },
+
   gradient: {
     alignItems: 'flex-start',
     // borderBottomLeftRadius: dimensions[5],
@@ -50,6 +66,10 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     width: '100%',
     zIndex: 2,
+  },
+  yourCrushTooltipImage: {
+    height: 36,
+    width: 120,
   },
 });
 

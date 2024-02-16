@@ -4,9 +4,25 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
+    photoUploadPlaceholder: {
+      images: rawData.photo_upload_placeholder?.images ?? [],
+      text: {
+        female: rawData.photo_upload_placeholder?.text?.female ?? '',
+        male: rawData.photo_upload_placeholder?.text?.male ?? '',
+        nonBinary: rawData.photo_upload_placeholder?.text?.non_binary ?? '',
+      },
+    },
+    isInviteYourCrushFlowEnabled:
+      rawData.is_invite_your_crush_flow_enabled ?? false,
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
+    dateSafelyData: rawData.date_safely_data.map((data) => ({
+      title: data.title,
+      description: data.description,
+      url: data.url,
+      blurredUrl: data.blurred_url,
+    })),
     excludeComplimentOnPovCardTypes:
       rawData.exclude_compliment_on_pov_card_types ?? [],
     faqList: rawData.faq_list,
@@ -76,6 +92,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
       firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
+      isDateSafetyModalShown:
+        rawData.user_app_config.isDateSafetyModalShown ?? false,
       firstTimeComplimentModalShown:
         rawData.user_app_config.firstTimeComplimentModalShown ?? false,
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,

@@ -88,14 +88,24 @@ export interface CustomStateDetailsRaw {
 
 export interface MatchRaw {
   other_user_profile: OtherUserProfileRaw;
+  invite_your_crush_details: InviteYourCrushDetailsRaw | null;
   match_details: MatchDetailsRaw;
   match_compatibility: MatchCompatibilityRaw;
   match_user_actions: MatchUserActionsRaw;
 }
 
+export interface InviteYourCrushDetailsRaw {
+  invite_user_type: 'INVITEE' | 'INVITER';
+  invitee_name: string;
+  invitee_provider_meta: string;
+  description: string;
+  invited_date_msg: string;
+  invite_message: string;
+}
 export interface MatchUserActionsRaw {
   compliments: ComplimentRaw[];
   is_superliked: boolean;
+  has_crush: boolean;
 }
 
 export interface MatchCompatibilityRaw {
@@ -145,6 +155,7 @@ export interface OtherUserProfileRaw {
   pronouns: string[];
   user_media: UserMediaRaw[];
   dob: Date;
+  is_popular_profile: boolean;
   user_id: number;
   bio: string;
   first_name: string;
@@ -209,6 +220,8 @@ export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
 export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
 export type ReactedSnooze = CamelCasedPropertiesDeep<ReactedSnoozeRaw>;
 export type OtherUserMedia = CamelCasedPropertiesDeep<UserMediaRaw>;
+export type InviteYourCrushDetails =
+  CamelCasedPropertiesDeep<InviteYourCrushDetailsRaw>;
 export type CustomStateDetails =
   CamelCasedPropertiesDeep<CustomStateDetailsRaw>;
 export type Widget = ReactedSnooze & {

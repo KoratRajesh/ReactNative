@@ -12,7 +12,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-// import ImageEditor from '@react-native-community/image-editor';
+
 import { Props } from './types';
 import { manipulateAsync } from 'expo-image-manipulator';
 import { colors } from '@foundation';

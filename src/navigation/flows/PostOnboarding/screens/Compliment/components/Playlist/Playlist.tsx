@@ -12,6 +12,7 @@ import { ComplimentContext } from '../../ComplimentScreen';
 
 import { Props } from './types';
 import styles from './styles';
+import { colors } from '@foundation';
 
 const { width } = Dimensions.get('window');
 
@@ -82,7 +83,9 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
           borderRadius: 12,
         }}
       />
-      <StyledText variant="b2-m">{item.name}</StyledText>
+      <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+        {item.name}
+      </StyledText>
     </View>
   );
 
