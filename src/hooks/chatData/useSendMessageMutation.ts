@@ -13,6 +13,7 @@ import {
   addNewMessageToPages,
   deleteMessageFromPages,
   findMessageInPages,
+  updateMessageInPages,
 } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
@@ -168,7 +169,7 @@ const useSendMessageMutation = ({
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onMutate: async ({ chatRoomId, message, isAutoResending }) => {
+    onMutate: async ({ chatRoomId, message, isAutoResending, isRetry }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       if (isAutoResending) {
         message.sendStatus = 'autoResending';
@@ -185,11 +186,43 @@ const useSendMessageMutation = ({
         if (!data) {
           return;
         }
-        const updatedPages = addNewMessageToPages(message, data.pages);
+        const updatedPages = isRetry
+          ? updateMessageInPages(message, data.pages)
+          : addNewMessageToPages(message, data.pages);
 
         return { ...data, pages: updatedPages };
       });
-
+      setTimeout(() => {
+        const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
+        if (!data) return;
+        const { pageIndex, messageIndex } = findMessageInPages(
+          message.messageId,
+          data.pages
+        );
+        const pageMessage = data.pages[pageIndex][messageIndex];
+        if (pageMessage.type === 'dateStamp') return;
+        if (pageMessage.sendStatus === 'sending') {
+          queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
+            if (!data) {
+              return;
+            }
+            const updatedPages = [...data.pages];
+            updatedPages[0] = data.pages[0].map((storedMessage) => {
+              if (storedMessage.type === 'dateStamp') {
+                return storedMessage;
+              }
+              if (storedMessage.messageId === message.messageId) {
+                return {
+                  ...storedMessage,
+                  sendStatus: 'failed',
+                };
+              }
+              return storedMessage;
+            });
+            return { ...data, pages: updatedPages };
+          });
+        }
+      }, 15000);
       if (onMutate) {
         onMutate({ chatRoomId, message });
       }

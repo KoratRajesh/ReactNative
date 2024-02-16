@@ -21,6 +21,15 @@ const writeChatroomsToDb = async ({
   if (chatrooms.length == 0) {
     return;
   }
+  const chatCollection = database.get('chatrooms');
+  await database.write(async () => {
+    const allRecords = await chatCollection.query().fetch();
+
+    const deleted = allRecords.map((message) =>
+      message.prepareDestroyPermanently()
+    );
+    await database.batch(deleted);
+  });
   await database.write(async () => {
     const operations = [] as Model[];
 

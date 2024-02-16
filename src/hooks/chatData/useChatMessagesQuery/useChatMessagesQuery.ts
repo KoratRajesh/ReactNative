@@ -25,7 +25,7 @@ const REQUEST_RETRY_COUNT: number =
 const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 
-const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
+const useChatMessagesQuery = ({ chatRoomId }: Args) => {
   const messagesRef = useRef<Set<string>>(new Set<string>());
 
   const { isSignedIn } = useSignInStatus();
@@ -214,7 +214,7 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
     },
   });
 
-  useRoomMessageSubscription(chatRoomId, mediaPreviewWidth, messagesRef);
+  useRoomMessageSubscription(chatRoomId, messagesRef);
 
   return chatMessagesQuery;
 };

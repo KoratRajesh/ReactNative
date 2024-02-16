@@ -1,4 +1,4 @@
-import { ReactNode, useRef } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { Animated as RNAnimated, Pressable, View } from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
@@ -31,10 +31,16 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { UserSentMessage } from '@types';
+import type { Message, MessageRaw, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import { queryClient } from '@providers';
+import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
+import { ERROR, logMessage } from 'react-native-embrace';
+import { getIsOnSameDay, QueryKeyGenerator } from '@utils';
+import { transformRawMessage } from '@hooks/chatData/utils';
+import { InfiniteData } from '@tanstack/react-query';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -49,6 +55,89 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
+
+  const onceCheck = useRef(true);
+
+  const fetchMessages = async (chatroomId, createdOn) => {
+    const firestoreQuery = createSingleReadQuery({
+      chatRoomId: chatroomId,
+      requestedListSize: 20,
+    });
+
+    const snapshot = await firestoreQuery.get();
+    const parsedMessages: Message[] = [];
+    if (snapshot.metadata.fromCache) {
+      logMessage('Firebase Chat hit cache', ERROR, undefined, true);
+      // throw Error('getting from cache');
+    }
+
+    /**
+     * Messages are iterated in descending order since latest messages come first and
+     * old messages come last.
+     */
+    let nextMessageTime = undefined as number | undefined;
+    for (let index = 0; index < snapshot.docs.length; index++) {
+      const doc = snapshot.docs[index];
+      const messageRaw = doc.data() as MessageRaw;
+
+      const currentMessageTime = messageRaw.created_at;
+      const isOnSameDay = nextMessageTime
+        ? getIsOnSameDay(nextMessageTime, currentMessageTime)
+        : false;
+
+      if (
+        nextMessageTime &&
+        (messageRaw.type === 'humor_match_card' ||
+          (index !== 0 && !isOnSameDay))
+      ) {
+        parsedMessages.push({
+          type: 'dateStamp',
+          time: nextMessageTime,
+        });
+      }
+      nextMessageTime = currentMessageTime;
+
+      const parsedMessage = transformRawMessage({
+        rawMessage: messageRaw,
+      });
+      if (parsedMessage) {
+        parsedMessages.push(parsedMessage);
+      }
+      if (
+        messageRaw.type === 'match_compatibility_card' ||
+        messageRaw.type == 'bff_match_card'
+      ) {
+        parsedMessages.push({
+          type: 'dateStamp',
+          time: createdOn,
+        });
+      }
+    }
+    queryClient.setQueryData<InfiniteData<Message[]>>(
+      QueryKeyGenerator.ChatMessages(chatroomId),
+      (data) => {
+        if (data) {
+          return data;
+        } else {
+          return {
+            pageParams: [],
+            pages: [[...parsedMessages]],
+          };
+        }
+      }
+    );
+  };
+
+  useEffect(() => {
+    if (onceCheck.current && data) {
+      onceCheck.current = false;
+      const topChatrooms = data.slice(0, Math.min(20, data.length));
+      for (const chatroom of topChatrooms) {
+        const createdOn = chatroom.createdOn;
+        fetchMessages(chatroom.chatRoomId, createdOn);
+      }
+    }
+  }, [data]);
 
   const swipeableRef = useRef<Swipeable>(null);
 

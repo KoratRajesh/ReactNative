@@ -5,7 +5,7 @@ import {
 } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useDatabase, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { sendReaction } from '@api';
@@ -13,7 +13,6 @@ import { findMessageInPages, updateMessageInPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message, UserProfile } from '@types';
-import { addMessageToDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -36,7 +35,7 @@ const useReactToMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const database = useDatabase();
+
   const reactToMessageMutation = useMutation({
     mutationFn: ({ chatRoomId, messageId, reaction }) => {
       if (!authToken) {
@@ -139,12 +138,7 @@ const useReactToMessageMutation = ({
               messageToRevert,
               data.pages
             );
-            addMessageToDB({
-              database,
-              chatroomId: chatRoomId,
-              message: messageToRevert,
-              messagesRef: null,
-            });
+
             return { ...data, pages: updatedPages };
           }
         }

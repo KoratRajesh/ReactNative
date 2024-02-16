@@ -3,14 +3,13 @@ import Constants from 'expo-constants';
 import firestore from '@react-native-firebase/firestore';
 
 import { useAuth } from '../auth';
-import { useDatabase, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import { useUserDetailsQuery } from '../userDetails';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { reorderChatRoom } from './utils';
 
 import type { ChatRoom } from '@types';
-import { archiveChatroomInDB, writeChatroomsToDb } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -32,7 +31,7 @@ const useArchiveChatRoomMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const database = useDatabase();
+
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -58,11 +57,6 @@ const useArchiveChatRoomMutation = ({
 
       if (chatRoomType === 'archived') {
         if ('archived' in roomData && Array.isArray(roomData['archived'])) {
-          await archiveChatroomInDB({
-            archive: false,
-            chatroomId: chatRoomId,
-            database,
-          });
           const updatedArchivedIds = roomData['archived'].filter(
             (roomUserId: number) => roomUserId !== userId
           );
@@ -70,11 +64,6 @@ const useArchiveChatRoomMutation = ({
           chatRoomQuery.set({ archived: updatedArchivedIds }, { merge: true });
         }
       } else {
-        await archiveChatroomInDB({
-          archive: true,
-          chatroomId: chatRoomId,
-          database,
-        });
         if ('archived' in roomData && Array.isArray(roomData['archived'])) {
           if (!roomData['archived'].includes(userId)) {
             chatRoomQuery.set(
@@ -93,11 +82,7 @@ const useArchiveChatRoomMutation = ({
     retryDelay: (attempt) => attempt * 1000,
     onMutate: async ({ chatRoomId, chatRoomType, chatType }) => {
       const queryKey = QueryKeyGenerator.ChatRoomList(chatRoomType, chatType);
-      await archiveChatroomInDB({
-        archive: chatRoomType !== 'archived',
-        chatroomId: chatRoomId,
-        database,
-      });
+
       let deletedChatRoom: ChatRoom | null = null;
       queryClient.setQueryData<ChatRoom[]>(queryKey, (chatRoomList) => {
         const filteredChatRooms = chatRoomList?.filter((chatRoom) => {
@@ -111,14 +96,6 @@ const useArchiveChatRoomMutation = ({
         });
 
         if (chatRoomList?.length !== filteredChatRooms?.length) {
-          writeChatroomsToDb({
-            database,
-            chatrooms: filteredChatRooms ?? [],
-            chatListType: chatRoomType,
-            queryType: 'nonEmpty',
-            userId: userId,
-          });
-
           return filteredChatRooms;
         }
       });

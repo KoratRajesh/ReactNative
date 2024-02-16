@@ -271,8 +271,6 @@ const MessageList = ({
   //   ]
   // );
 
-  console.log('data is', data?.pages.flat(1));
-
   // const isclosetobottom = ({
   //   layoutmeasurement,
   //   contentoffset,

@@ -22,7 +22,7 @@ import type { Message, MessageRaw } from '@types';
 const time = Date.now();
 const useRoomMessageSubscription = (
   chatRoomId: string,
-  mediaPreviewWidth: number,
+
   messagesRef: React.RefObject<Set<string>>
 ) => {
   const { isSignedIn } = useSignInStatus();
@@ -96,7 +96,7 @@ const useRoomMessageSubscription = (
         unsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient, mediaPreviewWidth, messagesRef]);
+  }, [chatRoomId, isSignedIn, queryClient, messagesRef]);
 };
 
 export default useRoomMessageSubscription;
