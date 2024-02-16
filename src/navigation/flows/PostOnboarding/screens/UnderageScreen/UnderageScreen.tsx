@@ -9,6 +9,7 @@ import {
   MemeLanguageScreen,
   MemevibeScreen,
   PhotoUploadScreen,
+  ProfileEditScreen,
   RejectedPhotoScreen,
 } from './screens';
 
@@ -37,6 +38,10 @@ const UnderageScreen = () => {
       <UnderageScreenStack.Screen
         component={ProfessionScreen}
         name="Profession"
+      />
+      <UnderageScreenStack.Screen
+        component={ProfileEditScreen}
+        name="ProfileEdit"
       />
       <UnderageScreenStack.Screen
         component={IncognitoScreen}

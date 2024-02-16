@@ -17,6 +17,7 @@ export type UnderageScreenStackParamList = {
   PhotoUpload: { incognitoStatus: boolean };
   Memevibe: undefined;
   MemeLanguage: undefined;
+  ProfileEdit: undefined;
   RejectedPhoto: {
     canChallenge: boolean;
     profilePics: string[];

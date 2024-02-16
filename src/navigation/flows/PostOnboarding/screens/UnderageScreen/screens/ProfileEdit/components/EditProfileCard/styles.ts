@@ -1,0 +1,56 @@
+import { StyleSheet } from 'react-native';
+
+import { borderRadii, colors, dimensions } from '@foundation';
+
+const styles = StyleSheet.create({
+  circleWrapper: {
+    alignItems: 'center',
+
+    justifyContent: 'center',
+  },
+  image: {
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii.full,
+  },
+  imageTile: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    position: 'absolute',
+    top: -80,
+  },
+  imageWrapper: {
+    aspectRatio: 1 / 1,
+    backgroundColor: colors.white,
+    borderRadius: borderRadii.full,
+
+    height: dimensions[32],
+
+    padding: dimensions[1.5],
+    width: dimensions[32],
+  },
+  innerCard: {
+    backgroundColor: colors.white,
+    borderRadius: dimensions[5],
+    gap: dimensions[4],
+    marginTop: dimensions[15],
+    paddingBottom: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[15],
+  },
+  section: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+
+  tagWrapper: {
+    backgroundColor: colors.sunYellow,
+    borderRadius: 20,
+    bottom: -2,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    position: 'absolute',
+  },
+});
+
+export default styles;

@@ -3,7 +3,7 @@ import { MemeLanguageWrapper } from '@navigation/flows/Common';
 
 const MemeLanguageScreen = ({ navigation }: Props) => {
   const onMutateSuccess = () => {
-    navigation.navigate('Incognito');
+    navigation.navigate('ProfileEdit');
   };
   return <MemeLanguageWrapper onMutateSuccess={onMutateSuccess} />;
 };
