@@ -46,8 +46,13 @@ const TabBar = <T extends string>({
         const users = parsedChatroom.userList;
         const user = users.find((user) => user.userId === userId);
         const lastReadTime = user?.lastReadTime ?? 0;
+        const archived = parsedChatroom.archived;
 
-        if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+        if (
+          parsedChatroom.isDeleted ||
+          lastMessageDetails?.type === 'memeDrop' ||
+          archived?.includes(userId ?? 0)
+        )
           continue;
 
         if (
@@ -71,8 +76,13 @@ const TabBar = <T extends string>({
         const users = parsedChatroom.userList;
         const user = users.find((user) => user.userId === userId);
         const lastReadTime = user?.lastReadTime ?? 0;
+        const archived = parsedChatroom.archived;
 
-        if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+        if (
+          parsedChatroom.isDeleted ||
+          lastMessageDetails?.type === 'memeDrop' ||
+          archived?.includes(userId ?? 0)
+        )
           continue;
 
         if (
