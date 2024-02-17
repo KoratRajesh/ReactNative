@@ -6,6 +6,7 @@ import {
   Animated,
   FlatList,
   RefreshControl,
+  Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
@@ -106,8 +107,10 @@ const TabScene = ({
       }}
       refreshControl={
         <RefreshControl
-          progressViewOffset={headerHeight + tabBarHeight}
           refreshing={isRefetchingByUser}
+          progressViewOffset={
+            Platform.OS === 'ios' ? undefined : headerHeight + tabBarHeight
+          }
           onRefresh={refetchByUser}
         />
       }

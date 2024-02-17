@@ -13,7 +13,7 @@ import { colors, dimensions } from '@foundation';
 import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
 import FastImage from 'react-native-fast-image';
-import { useUserDetailsMutation, useValidateMemeHandle } from '@hooks';
+import { useUgcProfileMutation, useValidateMemeHandle } from '@hooks';
 import { debounce } from '@utils';
 
 import type { Props } from './types';
@@ -25,7 +25,7 @@ const CreateHandleBottomSheet = ({
   closeBottomSheet,
   onSuccess,
 }: Props) => {
-  const { isLoading, mutateAsync } = useUserDetailsMutation({
+  const { isLoading, mutateAsync } = useUgcProfileMutation({
     onSuccess: () => {
       if (closeBottomSheet) {
         closeBottomSheet();
@@ -50,7 +50,7 @@ const CreateHandleBottomSheet = ({
   const createHandle = async () => {
     Keyboard.dismiss();
     if (data?.isValid) {
-      await mutateAsync({ ugcHandleName: name });
+      await mutateAsync({ payload: { handleName: name } });
     }
   };
 

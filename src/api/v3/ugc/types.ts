@@ -291,7 +291,8 @@ export type UGCProfileRaw = {
 };
 
 export type UpdateUgcProfilePayloadRaw = {
-  default_publish_sections: number[]; // list of IDs for which the preference is marked true
+  default_publish_sections?: number[]; // list of IDs for which the preference is marked true
+  handle_name?: string;
 };
 
 // --------------- UGC Tags ---------------
