@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -121,7 +121,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
     if (!images) return;
     setTimeout(() => {
-      navigation.navigate('MemeTagging', { images: images.slice(0, maxFiles) });
+      navigation.navigate('MemeTagging', {
+        images: images.slice(0, maxFiles),
+        initialTabCallback: (index) => setTabIndex(index),
+      });
     }, 0);
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCMyMemeScreen,
@@ -291,6 +294,13 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     },
     [onLongPressMeme, onPressMeme, route.params.firstUpload]
   );
+  useEffect(() => {
+    if (route.params.initialTab) {
+      setTimeout(() => {
+        setTabIndex(route.params.initialTab as number);
+      }, 1200);
+    }
+  }, [route.params.initialTab]);
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Meme Profile Screen">

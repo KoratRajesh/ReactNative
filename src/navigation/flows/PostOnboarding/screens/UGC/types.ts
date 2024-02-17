@@ -18,7 +18,10 @@ export type UGCScreenStackParamList = {
   };
   CategoryTags: { imageUri: string; mime: string };
   SpecificSeeds: { imageUri: string; mime: string };
-  MemeTagging: { images: LocalImageData[] };
+  MemeTagging: {
+    images: LocalImageData[];
+    initialTabCallback?: (tabIndex: number) => void;
+  };
   Moderation: undefined;
   UgcGuidelines: undefined;
   UgcFTUE: undefined;

@@ -95,6 +95,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         const navigateTo = uploadSections.has(1) ? 0 : 1;
         if (routes.includes('MemeProfile')) {
           navigation.goBack();
+          route.params.initialTabCallback?.(navigateTo);
         } else {
           navigation.replace('MemeProfile', {
             canGoBack: false,
@@ -105,7 +106,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }, 0);
       setUploadModalVisible(false);
     },
-    [navigation, ugcProfile?.state]
+    [navigation, route.params, ugcProfile?.state]
   );
 
   const { mutateAsync: profileMutation } = useUgcProfileMutation({});
