@@ -76,7 +76,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => ({
       permissions: data.ugcUser.permissions,
-      state: data.ugcUser.state,
+      defaultPublishSections: data.ugcUser.defaultPublishSections,
     }),
   });
 
@@ -85,7 +85,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       setTimeout(() => {
         setIsLoading(false);
         const isUploadingFirstTime =
-          ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+          ugcProfile?.defaultPublishSections.length === 0;
         if (isUploadingFirstTime) {
           navigation.replace('UGC', { screen: 'Moderation' });
           return;
@@ -106,7 +106,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }, 0);
       setUploadModalVisible(false);
     },
-    [navigation, route.params, ugcProfile?.state]
+    [navigation, route.params, ugcProfile?.defaultPublishSections.length]
   );
 
   const { mutateAsync: profileMutation } = useUgcProfileMutation({});
@@ -206,7 +206,8 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       );
 
       const functionsList = [mutateAsync({ payload: { user_memes } })];
-      const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+      const isUploadingFirstTime =
+        ugcProfile?.defaultPublishSections.length === 0;
       if (isUploadingFirstTime) {
         functionsList.push(
           profileMutation({
@@ -260,7 +261,8 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   };
 
   const onAddPress = async (action?: 'add' | 'update') => {
-    const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+    const isUploadingFirstTime =
+      ugcProfile?.defaultPublishSections.length === 0;
     const maxAllowed = isUploadingFirstTime ? 1 : 4;
     const maxToSelect =
       maxAllowed - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);

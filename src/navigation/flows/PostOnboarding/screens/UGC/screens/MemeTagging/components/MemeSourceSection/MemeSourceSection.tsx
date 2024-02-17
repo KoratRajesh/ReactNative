@@ -88,15 +88,22 @@ const MemeSourceSection = () => {
           };
         }
       );
+
+      const isUploadingFirstTime =
+        ugcProfile?.ugcUser.defaultPublishSections.length === 0;
       if (
-        ugcProfile?.ugcUser.state === 'NO_UGC_MEME_UPLOADED' &&
+        isUploadingFirstTime &&
         calledFrom === 'chip' &&
         memePublishSections.size === 0
       ) {
         privacySheetRef.current?.present();
       }
     },
-    [currentMeme, memePublishSections.size, ugcProfile?.ugcUser.state]
+    [
+      currentMeme,
+      memePublishSections.size,
+      ugcProfile?.ugcUser.defaultPublishSections.length,
+    ]
   );
   const navigateToFtue = () => {
     navigation.navigate('UgcFTUE');
