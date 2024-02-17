@@ -222,7 +222,7 @@ const MemeOfficerCard = ({
           </Show>
         </View>
       </View>
-      <Show when={user.type === 'UGC_FEATURED_CREATOR' && !!user.handleName}>
+      <Show when={user.type === 'UGC_FEATURED_CREATOR'}>
         <FeaturedCreatorFlow
           hasHandle={!user.handleName}
           navigateToCreateHandle={onCreateHandle}
