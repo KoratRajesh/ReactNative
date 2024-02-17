@@ -138,7 +138,20 @@ const CollapsibleTabView = ({
   });
   const profileMemes = useMemo(() => {
     if (!memesData) return [];
-    return memesData.pages.flatMap((page) => page.items as ProfileUgcMeme[]);
+
+    const uniqueMemeIds = new Set<number>();
+    const uniqueMemes: ProfileUgcMeme[] = [];
+
+    memesData.pages.forEach((page) => {
+      (page.items as ProfileUgcMeme[]).forEach((item) => {
+        if (!uniqueMemeIds.has(item.ugcMemeId)) {
+          uniqueMemeIds.add(item.ugcMemeId);
+          uniqueMemes.push(item);
+        }
+      });
+    });
+
+    return uniqueMemes;
   }, [memesData]);
 
   const { data: memeverseData } = useFetchMemesQuery({
@@ -146,9 +159,20 @@ const CollapsibleTabView = ({
   });
   const memeverseMemes = useMemo(() => {
     if (!memeverseData) return [];
-    return memeverseData.pages.flatMap(
-      (page) => page.items as MemeverseUgcMeme[]
-    );
+
+    const uniqueMemeIds = new Set<number>();
+    const uniqueMemes: MemeverseUgcMeme[] = [];
+
+    memeverseData.pages.forEach((page) => {
+      (page.items as MemeverseUgcMeme[]).forEach((item) => {
+        if (!uniqueMemeIds.has(item.ugcMemeId)) {
+          uniqueMemeIds.add(item.ugcMemeId);
+          uniqueMemes.push(item);
+        }
+      });
+    });
+
+    return uniqueMemes;
   }, [memeverseData]);
 
   const [headerHeight, setHeaderHeight] = useState<number>(175);

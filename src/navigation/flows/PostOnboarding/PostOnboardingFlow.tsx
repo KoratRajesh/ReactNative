@@ -33,6 +33,7 @@ import {
   ChatMatchGuideScreen,
   SchmoozeGuideScreen,
   InviteYourCrush,
+  MyMemesPreviewScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -1407,6 +1408,10 @@ const PostOnboardingFlow = () => {
               animationDuration: 300,
               gestureEnabled: Platform.OS == 'android',
             }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MyMemesPreviewScreen}
+            name="MyMemesPreview"
           />
           <PostOnboardingFlowStack.Screen
             component={SettingsScreen}

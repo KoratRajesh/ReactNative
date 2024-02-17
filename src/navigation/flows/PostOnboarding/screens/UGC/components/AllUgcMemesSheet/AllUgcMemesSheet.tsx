@@ -24,7 +24,7 @@ const AllUgcMemesSheet = ({ title, otherUserId, variant }: Props) => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useFetchOtherUserUgcMemes({ otherUserId }); // replace it with user id
+  } = useFetchOtherUserUgcMemes({ otherUserId });
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
 
   const flatlistRef = useRef<FlatList>(null);

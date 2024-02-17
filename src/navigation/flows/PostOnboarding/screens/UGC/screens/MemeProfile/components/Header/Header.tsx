@@ -105,6 +105,19 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
   );
 
   const onDismissPrivacySheet = () => {
+    if (privacySettings.size === 0) {
+      privacySheetRef.current?.present();
+      Toast.show({
+        bottomOffset: 64,
+        position: 'bottom',
+        type: 'infoToast',
+        props: {
+          text1: `Select at least one to continue`,
+          bgColor: colors.black,
+        },
+      });
+      return;
+    }
     mutateAsync({
       payload: { defaultPublishSections: Array.from(privacySettings) },
     });

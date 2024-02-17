@@ -85,7 +85,7 @@ const getSelectedTags = async (
         };
 
         if (blurhash.length > 0) {
-          ugcMeme.content_blurhash = blurhash;
+          ugcMeme['content_blurhash'] = blurhash;
         }
         return ugcMeme;
       })
