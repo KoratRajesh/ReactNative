@@ -91,7 +91,7 @@ const TabScene = ({
       ListEmptyComponent={emptyFallback}
       ListFooterComponent={renderFooter}
       ListHeaderComponent={() => <View style={{ height: overAllMargin }} />}
-      bounces={false}
+      bounces={Platform.OS === 'ios'}
       data={data}
       keyExtractor={(_, index) => index.toString()}
       numColumns={numCols}
