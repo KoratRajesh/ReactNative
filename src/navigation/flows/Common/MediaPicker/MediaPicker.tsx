@@ -238,7 +238,7 @@ const MediaPicker = () => {
                   colorScheme="white"
                   size="md"
                   icon={
-                    <CrossIcon color={colors.tfBlue} size={dimensions[4]} />
+                    <CrossIcon color={colors.steelBlue} size={dimensions[4]} />
                   }
                   onPress={() => {
                     navigation.goBack();
@@ -486,14 +486,12 @@ const MediaPicker = () => {
                     // setSelectedItem(item);
 
                     if (selectedItems.map((i) => i.id).includes(item.id)) {
-                      console.log('remove item');
                       const filteredList = selectedItems.filter(
                         (a) => a.id !== item.id
                       );
                       if (filteredList.length === 0) {
                         setSelectedItem(undefined);
                       } else {
-                        console.log('setting new item', filteredList);
                         const newItem = {
                           ...filteredList[filteredList.length - 1],
                         };

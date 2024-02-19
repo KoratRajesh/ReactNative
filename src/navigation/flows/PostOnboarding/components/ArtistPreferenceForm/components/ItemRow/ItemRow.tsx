@@ -6,7 +6,7 @@ import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 
-const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
+const ItemRow = ({ items, maxItemsCount, onRemove, onPress }: ItemRowProps) => {
   const renderedItems: ReactNode[] = [];
   items.forEach((item) => {
     const removeItem = () => {
@@ -18,8 +18,10 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
           source={{ uri: item.thumbnailUrl }}
           style={styles.rowItemImage}
         />
-        <Pressable style={styles.rowItemIconButton} onPress={removeItem}>
-          <CrossIcon color={colors.white} size={dimensions[4]} />
+        <Pressable style={styles.crossWrapper} onPress={removeItem}>
+          <View style={styles.rowItemIconButton}>
+            <CrossIcon color={colors.white} size={dimensions[4]} />
+          </View>
         </Pressable>
       </View>
     );
@@ -27,12 +29,16 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
 
   for (let index = 0; index < maxItemsCount - items.size; index++) {
     renderedItems.push(
-      <View key={`empty-${index + items.size}`} style={styles.emptyRowItem}>
+      <Pressable
+        key={`empty-${index + items.size}`}
+        style={styles.emptyRowItem}
+        onPress={onPress}
+      >
         <FastImage
           source={require('@assets/images/user-profile-edit-screen/music.webp')}
           style={{ height: dimensions[4], width: dimensions[4], opacity: 0.8 }}
         />
-      </View>
+      </Pressable>
     );
   }
 

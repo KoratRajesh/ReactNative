@@ -24,7 +24,6 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { mutateAsync, isPaused } = useUserDetailsMutation({
     onSuccess: (data) => {
       const userMoveRegion = data.userMoveRegion;
-      console.log('userMoveRegion', userMoveRegion);
 
       if (userMoveRegion.case === 'IN_TG') {
         if (userMoveRegion.isInNewCity ?? false) {

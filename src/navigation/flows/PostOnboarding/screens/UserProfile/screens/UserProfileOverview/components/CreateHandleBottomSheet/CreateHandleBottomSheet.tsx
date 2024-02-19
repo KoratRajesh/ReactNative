@@ -13,23 +13,41 @@ import { colors, dimensions } from '@foundation';
 import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
 import FastImage from 'react-native-fast-image';
-import { useUserDetailsMutation, useValidateMemeHandle } from '@hooks';
-import { debounce } from '@utils';
+import {
+  UgcProfileQueryData,
+  useUgcProfileMutation,
+  useValidateMemeHandle,
+} from '@hooks';
+import { QueryKeyGenerator, debounce } from '@utils';
 
 import type { Props } from './types';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { queryClient } from '@providers';
 
 const CreateHandleBottomSheet = ({
   handle,
   closeBottomSheet,
   onSuccess,
 }: Props) => {
-  const { isLoading, mutateAsync } = useUserDetailsMutation({
+  const { isLoading, mutateAsync } = useUgcProfileMutation({
     onSuccess: () => {
       if (closeBottomSheet) {
         closeBottomSheet();
       }
+      queryClient.setQueryData<UgcProfileQueryData>(
+        QueryKeyGenerator.UgcProfile(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            ugcUser: {
+              ...prev.ugcUser,
+              handleName: name,
+            },
+          };
+        }
+      );
       AnalyticsManager.logEvent({
         eventType: EventEnum.UGCCreatorHandle,
         eventName: `${handle ? 'Update' : 'Create'} Handle`,
@@ -50,7 +68,7 @@ const CreateHandleBottomSheet = ({
   const createHandle = async () => {
     Keyboard.dismiss();
     if (data?.isValid) {
-      await mutateAsync({ ugcHandleName: name });
+      await mutateAsync({ payload: { handleName: name } });
     }
   };
 
@@ -85,13 +103,17 @@ const CreateHandleBottomSheet = ({
       <View style={styles.innerWrapper}>
         <View style={styles.titleView}>
           <FastImage
-            source={require('@images/UGCFlow/leaves.webp')}
             style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
+            source={{
+              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
+            }}
           />
           <GradientText variant="h3">Featured Creator</GradientText>
           <FastImage
-            source={require('@images/UGCFlow/leaves.webp')}
             style={styles.leaves}
+            source={{
+              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
+            }}
           />
         </View>
         <View style={styles.searchSection}>
@@ -99,7 +121,9 @@ const CreateHandleBottomSheet = ({
             style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
           >
             <ProfileIcon color={colors.steelBlue} />
-            <StyledText variant="h4">Create your handle</StyledText>
+            <StyledText variant="h4">
+              {handle ? 'Your handle' : `Create your handle`}
+            </StyledText>
           </Animated.View>
           <TextField
             autoFocus

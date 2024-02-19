@@ -106,8 +106,10 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
           </View>
           <View style={styles.cardWrapper}>
             <FastImage
-              source={require('@gif/user-profile/cancelCat.gif')}
               style={styles.catGif}
+              source={{
+                uri: 'https://vormir.schmooze.tech/app-assets/gifs/cancelCat.gif',
+              }}
             />
             <View style={{ gap: 16 }}>
               <StyledText style={{ paddingLeft: 20 }} variant="h4">

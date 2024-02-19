@@ -3,28 +3,18 @@ import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  image: {
-    aspectRatio: 1 / 1,
-    height: dimensions[7],
-  },
   imageWrapper: {
-    alignItems: 'center',
-    alignSelf: 'flex-start',
     aspectRatio: 1 / 1,
-    justifyContent: 'center',
-    width: dimensions[9],
+    width: dimensions[8],
   },
   infoText: { color: colors.white },
   infoWrapper: {
-    backgroundColor: colors.blueTypo,
     borderRadius: dimensions[1],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
   label: {
     color: colors.vampireBlack,
-    flex: 1,
-    flexWrap: 'wrap',
   },
   limitWrapper: {
     alignItems: 'center',
@@ -57,7 +47,6 @@ const styles = StyleSheet.create({
     height: dimensions[8],
   },
   successWrapper: {
-    alignContent: 'center',
     alignItems: 'center',
 
     backgroundColor: colors.white,

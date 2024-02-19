@@ -76,18 +76,20 @@ const QueryKeyGenerator = {
   WidgetData: () => ['widget data'],
   ReactedMatchesCache: () => ['reacted matches data'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
+  CrushList: () => ['crush', 'list'],
 
   // UGC
   UgcTags: () => ['ugc', 'tags'],
   AllUgcTags: () => ['ugc', 'tags', 'all'],
-  UgcMemeOfficer: () => ['ugc', 'meme officer'],
+  UgcProfile: () => ['ugc', 'profile'],
   UgcTagsSearch: (searchTerm: string) => [
     'ugc',
     'searchTags',
     'new_ugc',
     searchTerm,
   ],
-  MyUgcMemesData: () => ['ugc', 'memes'],
+  MyMemes: (publishSection: number) => ['ugc', 'memes', publishSection],
+  MatchMemes: (id) => ['ugc', 'memes', 'match', id],
 
   // Products
   AllProducts: () => ['products', 'all'],

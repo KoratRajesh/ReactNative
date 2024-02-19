@@ -14,8 +14,16 @@ const MatchItem = ({ item }: Props) => {
     ? item.matchUserActions.compliments[0].message
     : '';
   const isVerified = item.otherUserProfile.isProfileVerified;
-  const hasUserAction = isSuperliked || isComplimented;
-  const gradientColors = isSuperliked
+  const isCrushMatch = !!item.inviteYourCrushDetails;
+  const crushText =
+    item.inviteYourCrushDetails?.inviteUserType === 'INVITEE'
+      ? '♥️ Your crush'
+      : '♥️ Has a crush on you';
+
+  const hasUserAction = isSuperliked || isComplimented || isCrushMatch;
+  const gradientColors = isCrushMatch
+    ? ['#62D9B2', '#62D9B2']
+    : isSuperliked
     ? ['#EED344', '#F1C633', '#F4B923']
     : [colors.white, colors.white];
 
@@ -23,7 +31,12 @@ const MatchItem = ({ item }: Props) => {
     <LinearGradient colors={gradientColors} style={styles.wrapper}>
       <Show when={hasUserAction}>
         <View style={styles.matchActionWrapper}>
-          <MatchAction compliment={compliment} isSuperLiked={isSuperliked} />
+          <MatchAction
+            compliment={compliment}
+            crushText={crushText}
+            isCrushMatch={isCrushMatch}
+            isSuperLiked={isSuperliked}
+          />
         </View>
       </Show>
       <View style={{ flex: 1 }}>
@@ -47,18 +60,36 @@ const MatchItem = ({ item }: Props) => {
 const MatchAction = ({
   compliment,
   isSuperLiked,
+  isCrushMatch,
+  crushText,
 }: {
   compliment: string;
   isSuperLiked: boolean;
+  isCrushMatch: boolean;
+  crushText: string;
 }) => {
-  const matchActionAsset = isSuperLiked
+  const matchActionAsset = isCrushMatch
+    ? null
+    : isSuperLiked
     ? require('@images/match-recommendation-screen/SuperlikeBlue.webp')
     : require('@images/match-recommendation-screen/blueThunder.webp');
   return (
     <View style={styles.matchAction}>
-      <FastImage source={matchActionAsset} style={styles.matchActionImage} />
-      <StyledText numberOfLines={1} variant="b2-m">
-        {isSuperLiked ? `Supervibed you` : compliment}
+      <Show when={!isCrushMatch}>
+        <FastImage source={matchActionAsset} style={styles.matchActionImage} />
+      </Show>
+      <StyledText
+        numberOfLines={1}
+        variant="b2-m"
+        style={{
+          textAlign: 'center',
+        }}
+      >
+        {isCrushMatch
+          ? crushText
+          : isSuperLiked
+          ? `Supervibed you`
+          : compliment}
       </StyledText>
     </View>
   );

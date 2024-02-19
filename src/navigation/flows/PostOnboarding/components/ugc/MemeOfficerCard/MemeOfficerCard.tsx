@@ -7,7 +7,6 @@ import {
   Show,
   StyledText,
   UploadIcon,
-  UptrendIcon,
 } from '@components';
 import FeaturedTitle from '../FeaturedTitle';
 
@@ -19,10 +18,13 @@ import type {
 } from './types';
 import EngagementCard from '../EngagementCard';
 import { colors, dimensions } from '@foundation';
-import { getMemeFromGallery } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreatorInfo } from '@navigation/flows/PostOnboarding/screens/UGC/components';
-import { useFetchInitData } from '@hooks';
+import {
+  useFetchInitData,
+  useUploadMemesFromGallery,
+  useFetchUgcProfile,
+} from '@hooks';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/types';
 import FastImage from 'react-native-fast-image';
@@ -34,6 +36,11 @@ const MemeOfficerCard = ({
   parent = 'user profile',
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => data.ugcUser,
+  });
+
+  const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -49,21 +56,24 @@ const MemeOfficerCard = ({
     backgroundColor: parent === 'meme swipe' ? colors.white : colors.paleBlue,
   };
   const onPressUpload = async () => {
-    if (!config?.ugcTncAccepted) {
-      navigation.navigate('UGC', {
-        screen: 'TnC',
-      });
-    } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MyProfileScreen,
-        eventName: 'Upload A Meme',
-      });
-      const images = await getMemeFromGallery({
-        maxFiles: 4,
-        canUploadVideo: user.permissions.uploads.video,
-      });
-      if (images) navigateToAddMemes(images.slice(0, 4));
+    const isUploadingFirstTime = ugcProfile?.state === 'NO_UGC_MEME_UPLOADED';
+    const tncAccepted = config?.ugcTncAccepted;
+    const isNormieUser = user.type === 'UGC_NORMAL_CREATOR';
+    if (!tncAccepted && isNormieUser) {
+      navigation.navigate('UGC', { screen: 'TnC' });
+      return;
     }
+    const maxFiles = isUploadingFirstTime ? 1 : 4;
+
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Upload A Meme',
+    });
+    const images = await getMemeFromGallery({
+      maxFiles: maxFiles,
+      canUploadVideo: user.permissions.uploads.video,
+    });
+    if (images) navigateToAddMemes(images.slice(0, maxFiles));
   };
 
   const isEligible = () => {
@@ -123,7 +133,6 @@ const MemeOfficerCard = ({
                 flexDirection: 'row',
                 flex: 1,
                 gap: 16,
-                alignContent: 'center',
                 alignItems: 'center',
               }}
             >
@@ -157,20 +166,14 @@ const MemeOfficerCard = ({
                         alignItems: 'center',
                       }}
                     >
-                      <StyledText
-                        variant="h4"
-                        style={{
-                          color: colors.vampireBlack,
-                        }}
-                      >
-                        Are you a meme lord?
-                      </StyledText>
+                      <StyledText variant="h4">Are you a meme lord?</StyledText>
                     </View>
                   </Show>
                   <StyledText
                     variant="b2-m"
                     style={{
                       color: colors.onyxBlue,
+                      flex: 1,
                     }}
                   >
                     {user.type === 'UGC_FEATURED_CREATOR'
@@ -201,7 +204,7 @@ const MemeOfficerCard = ({
             badgeUrl={user.badgeUrl}
             parent={parent}
             rightSwipes={user.engagementMetrics.rightSwipes}
-            totalMemes={user.totalMemes}
+            totalMemes={user.liveMemes}
             type={user.type}
           />
         </Show>
@@ -217,34 +220,9 @@ const MemeOfficerCard = ({
               usersReached={user.engagementMetrics.usersReached}
             />
           </Show>
-          <Show
-            when={
-              user.state != 'NO_UGC_MEME_UPLOADED' &&
-              user.engagementMetrics.usersReached !== '0'
-            }
-          >
-            <View
-              style={{
-                flexDirection: 'row',
-                flex: 1,
-                alignItems: 'center',
-                alignContent: 'center',
-              }}
-            >
-              <UptrendIcon color={colors.steelBlue} size={16} />
-              <StyledText variant="b2-m">
-                {user.engagementMetrics.usersReached} users reached
-              </StyledText>
-            </View>
-          </Show>
         </View>
       </View>
-      <Show
-        when={
-          user.type === 'UGC_FEATURED_CREATOR' &&
-          user.state === 'NO_UGC_MEME_UPLOADED'
-        }
-      >
+      <Show when={user.type === 'UGC_FEATURED_CREATOR'}>
         <FeaturedCreatorFlow
           hasHandle={!user.handleName}
           navigateToCreateHandle={onCreateHandle}

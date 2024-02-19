@@ -97,6 +97,7 @@ const ShareWithContactsSheetContent = ({ data, onSubmit }: Props) => {
       type: 'external',
       contactList: selectedContactList,
       contactsWithoutName: contactWithoutNameList,
+      flow: data.flow,
     });
 
     onSubmit();

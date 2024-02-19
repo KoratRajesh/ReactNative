@@ -605,7 +605,6 @@ PODS:
   - AppsFlyerFramework (6.10.1):
     - AppsFlyerFramework/Main (= 6.10.1)
   - AppsFlyerFramework/Main (6.10.1)
-  - Base64 (1.1.2)
   - boost (1.76.0)
   - BoringSSL-GRPC (0.0.24):
     - BoringSSL-GRPC/Implementation (= 0.0.24)
@@ -626,12 +625,6 @@ PODS:
     - ExpoModulesCore
   - EXContacts (12.0.1):
     - ExpoModulesCore
-  - EXFaceDetector (12.1.1):
-    - ExpoModulesCore
-    - GoogleMLKit/FaceDetection
-    - MLKitCommon
-    - MLKitFaceDetection
-    - MLKitVision
   - EXFileSystem (15.2.2):
     - ExpoModulesCore
   - EXFont (11.1.1):
@@ -785,11 +778,6 @@ PODS:
   - Firebase/Messaging (10.7.0):
     - Firebase/CoreOnly
     - FirebaseMessaging (~> 10.7.0)
-  - Firebase/RemoteConfig (10.7.0):
-    - Firebase/CoreOnly
-    - FirebaseRemoteConfig (~> 10.7.0)
-  - FirebaseABTesting (10.20.0):
-    - FirebaseCore (~> 10.0)
   - FirebaseAnalytics (10.7.0):
     - FirebaseAnalytics/AdIdSupport (= 10.7.0)
     - FirebaseCore (~> 10.0)
@@ -856,12 +844,6 @@ PODS:
     - GoogleUtilities/Reachability (~> 7.8)
     - GoogleUtilities/UserDefaults (~> 7.8)
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - FirebaseRemoteConfig (10.7.0):
-    - FirebaseABTesting (~> 10.0)
-    - FirebaseCore (~> 10.0)
-    - FirebaseInstallations (~> 10.0)
-    - GoogleUtilities/Environment (~> 7.8)
-    - "GoogleUtilities/NSData+zlib (~> 7.8)"
   - FirebaseSessions (10.20.0):
     - FirebaseCore (~> 10.5)
     - FirebaseCoreExtension (~> 10.0)
@@ -901,27 +883,10 @@ PODS:
     - GoogleUtilities/Environment (~> 7.7)
     - nanopb (< 2.30910.0, >= 2.30908.0)
     - PromisesObjC (< 3.0, >= 1.2)
-  - GoogleMLKit/FaceDetection (4.0.0):
-    - GoogleMLKit/MLKitCore
-    - MLKitFaceDetection (~> 3.0.0)
-  - GoogleMLKit/MLKitCore (4.0.0):
-    - MLKitCommon (~> 9.0.0)
   - GoogleSignIn (6.2.4):
     - AppAuth (~> 1.5)
     - GTMAppAuth (~> 1.3)
     - GTMSessionFetcher/Core (< 3.0, >= 1.1)
-  - GoogleToolboxForMac/DebugUtils (2.3.2):
-    - GoogleToolboxForMac/Defines (= 2.3.2)
-  - GoogleToolboxForMac/Defines (2.3.2)
-  - GoogleToolboxForMac/Logger (2.3.2):
-    - GoogleToolboxForMac/Defines (= 2.3.2)
-  - "GoogleToolboxForMac/NSData+zlib (2.3.2)":
-    - GoogleToolboxForMac/Defines (= 2.3.2)
-  - "GoogleToolboxForMac/NSDictionary+URLArguments (2.3.2)":
-    - GoogleToolboxForMac/DebugUtils (= 2.3.2)
-    - GoogleToolboxForMac/Defines (= 2.3.2)
-    - "GoogleToolboxForMac/NSString+URLArguments (= 2.3.2)"
-  - "GoogleToolboxForMac/NSString+URLArguments (2.3.2)"
   - GoogleUtilities/AppDelegateSwizzler (7.12.0):
     - GoogleUtilities/Environment
     - GoogleUtilities/Logger
@@ -940,8 +905,6 @@ PODS:
   - GoogleUtilities/Reachability (7.12.0):
     - GoogleUtilities/Logger
   - GoogleUtilities/UserDefaults (7.12.0):
-    - GoogleUtilities/Logger
-  - GoogleUtilitiesComponents (1.1.0):
     - GoogleUtilities/Logger
   - "gRPC-C++ (1.44.0)":
     - "gRPC-C++/Implementation (= 1.44.0)"
@@ -1001,8 +964,6 @@ PODS:
   - hermes-engine (0.71.14):
     - hermes-engine/Pre-built (= 0.71.14)
   - hermes-engine/Pre-built (0.71.14)
-  - JWT (3.0.0-beta.12):
-    - Base64 (~> 1.1.2)
   - leveldb-library (1.22.2)
   - libevent (2.1.12)
   - Libuv-gRPC (0.0.10):
@@ -1033,24 +994,6 @@ PODS:
   - MixpanelReactNative (2.3.0):
     - Mixpanel-swift (= 4.1.3)
     - React-Core
-  - MLImage (1.0.0-beta4)
-  - MLKitCommon (9.0.0):
-    - GoogleDataTransport (~> 9.0)
-    - GoogleToolboxForMac/Logger (~> 2.1)
-    - "GoogleToolboxForMac/NSData+zlib (~> 2.1)"
-    - "GoogleToolboxForMac/NSDictionary+URLArguments (~> 2.1)"
-    - GoogleUtilities/UserDefaults (~> 7.0)
-    - GoogleUtilitiesComponents (~> 1.0)
-    - GTMSessionFetcher/Core (< 3.0, >= 1.1)
-  - MLKitFaceDetection (3.0.0):
-    - MLKitCommon (~> 9.0)
-    - MLKitVision (~> 5.0)
-  - MLKitVision (5.0.0):
-    - GoogleToolboxForMac/Logger (~> 2.1)
-    - "GoogleToolboxForMac/NSData+zlib (~> 2.1)"
-    - GTMSessionFetcher/Core (< 3.0, >= 1.1)
-    - MLImage (= 1.0.0-beta4)
-    - MLKitCommon (~> 9.0)
   - MMKV (1.3.2):
     - MMKVCore (~> 1.3.2)
   - MMKVCore (1.3.2)
@@ -1320,15 +1263,8 @@ PODS:
     - React-Core
   - react-native-clarity (1.0.1):
     - React-Core
-  - react-native-date-picker (4.2.13):
-    - React-Core
   - react-native-detector (0.2.3):
     - React
-  - react-native-image-editor (2.3.0):
-    - React
-    - React-RCTImage
-  - react-native-image-resizer (3.0.7):
-    - React-Core
   - react-native-in-app-review (4.3.3):
     - React-Core
   - react-native-keyboard-controller (1.5.3):
@@ -1340,9 +1276,9 @@ PODS:
     - React-Core
   - react-native-otp-verify (1.1.6):
     - React-Core
-  - react-native-pure-jwt (3.0.2):
-    - JWT (= 3.0.0-beta.12)
-    - React
+  - react-native-pager-view (6.2.3):
+    - RCT-Folly (= 2021.07.22.00)
+    - React-Core
   - react-native-render-html (6.3.4):
     - React-Core
   - react-native-safe-area-context (4.5.0):
@@ -1490,10 +1426,6 @@ PODS:
     - FirebaseCoreExtension (= 10.7.0)
     - React-Core
     - RNFBApp
-  - RNFBRemoteConfig (18.3.1):
-    - Firebase/RemoteConfig (= 10.7.0)
-    - React-Core
-    - RNFBApp
   - RNFlashList (1.6.1):
     - React-Core
   - RNGestureHandler (2.9.0):
@@ -1561,7 +1493,7 @@ PODS:
     - SDWebImage/Core (~> 5.10)
   - simdjson (3.1.0-wmelon1)
   - TOCropViewController (2.6.1)
-  - UXCam (3.6.8)
+  - UXCam (3.6.9)
   - VisionCamera (3.3.1):
     - React
     - React-callinvoker
@@ -1580,7 +1512,6 @@ DEPENDENCIES:
   - EXCamera (from `../node_modules/expo-camera/ios`)
   - EXConstants (from `../node_modules/expo-constants/ios`)
   - EXContacts (from `../node_modules/expo-contacts/ios`)
-  - EXFaceDetector (from `../node_modules/expo-face-detector/ios`)
   - EXFileSystem (from `../node_modules/expo-file-system/ios`)
   - EXFont (from `../node_modules/expo-font/ios`)
   - EXImageLoader (from `../node_modules/expo-image-loader/ios`)
@@ -1635,16 +1566,13 @@ DEPENDENCIES:
   - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
   - react-native-clarity (from `../node_modules/react-native-clarity`)
-  - react-native-date-picker (from `../node_modules/react-native-date-picker`)
   - react-native-detector (from `../node_modules/react-native-detector`)
-  - "react-native-image-editor (from `../node_modules/@react-native-community/image-editor`)"
-  - "react-native-image-resizer (from `../node_modules/@bam.tech/react-native-image-resizer`)"
   - react-native-in-app-review (from `../node_modules/react-native-in-app-review`)
   - react-native-keyboard-controller (from `../node_modules/react-native-keyboard-controller`)
   - react-native-mmkv (from `../node_modules/react-native-mmkv`)
   - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-otp-verify (from `../node_modules/react-native-otp-verify`)
-  - react-native-pure-jwt (from `../node_modules/react-native-pure-jwt`)
+  - react-native-pager-view (from `../node_modules/react-native-pager-view`)
   - react-native-render-html (from `../node_modules/react-native-render-html`)
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - react-native-video (from `../node_modules/react-native-video`)
@@ -1677,7 +1605,6 @@ DEPENDENCIES:
   - "RNFBCrashlytics (from `../node_modules/@react-native-firebase/crashlytics`)"
   - "RNFBFirestore (from `../node_modules/@react-native-firebase/firestore`)"
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
-  - "RNFBRemoteConfig (from `../node_modules/@react-native-firebase/remote-config`)"
   - "RNFlashList (from `../node_modules/@shopify/flash-list`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
   - "RNGoogleSignin (from `../node_modules/@react-native-google-signin/google-signin`)"
@@ -1701,11 +1628,9 @@ SPEC REPOS:
     - abseil
     - AppAuth
     - AppsFlyerFramework
-    - Base64
     - BoringSSL-GRPC
     - EmbraceIO
     - Firebase
-    - FirebaseABTesting
     - FirebaseAnalytics
     - FirebaseAuth
     - FirebaseCore
@@ -1715,32 +1640,23 @@ SPEC REPOS:
     - FirebaseFirestore
     - FirebaseInstallations
     - FirebaseMessaging
-    - FirebaseRemoteConfig
     - FirebaseSessions
     - fmt
     - Giphy
     - GoogleAppMeasurement
     - GoogleDataTransport
-    - GoogleMLKit
     - GoogleSignIn
-    - GoogleToolboxForMac
     - GoogleUtilities
-    - GoogleUtilitiesComponents
     - "gRPC-C++"
     - gRPC-Core
     - GTMAppAuth
     - GTMSessionFetcher
-    - JWT
     - leveldb-library
     - libevent
     - Libuv-gRPC
     - libwebp
     - lottie-ios
     - Mixpanel-swift
-    - MLImage
-    - MLKitCommon
-    - MLKitFaceDetection
-    - MLKitVision
     - MMKV
     - MMKVCore
     - nanopb
@@ -1767,8 +1683,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-constants/ios"
   EXContacts:
     :path: "../node_modules/expo-contacts/ios"
-  EXFaceDetector:
-    :path: "../node_modules/expo-face-detector/ios"
   EXFileSystem:
     :path: "../node_modules/expo-file-system/ios"
   EXFont:
@@ -1873,14 +1787,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-blurhash"
   react-native-clarity:
     :path: "../node_modules/react-native-clarity"
-  react-native-date-picker:
-    :path: "../node_modules/react-native-date-picker"
   react-native-detector:
     :path: "../node_modules/react-native-detector"
-  react-native-image-editor:
-    :path: "../node_modules/@react-native-community/image-editor"
-  react-native-image-resizer:
-    :path: "../node_modules/@bam.tech/react-native-image-resizer"
   react-native-in-app-review:
     :path: "../node_modules/react-native-in-app-review"
   react-native-keyboard-controller:
@@ -1891,8 +1799,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-community/netinfo"
   react-native-otp-verify:
     :path: "../node_modules/react-native-otp-verify"
-  react-native-pure-jwt:
-    :path: "../node_modules/react-native-pure-jwt"
+  react-native-pager-view:
+    :path: "../node_modules/react-native-pager-view"
   react-native-render-html:
     :path: "../node_modules/react-native-render-html"
   react-native-safe-area-context:
@@ -1957,8 +1865,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-firebase/firestore"
   RNFBMessaging:
     :path: "../node_modules/@react-native-firebase/messaging"
-  RNFBRemoteConfig:
-    :path: "../node_modules/@react-native-firebase/remote-config"
   RNFlashList:
     :path: "../node_modules/@shopify/flash-list"
   RNGestureHandler:
@@ -1996,7 +1902,6 @@ SPEC CHECKSUMS:
   abseil: ebe5b5529fb05d93a8bdb7951607be08b7fa71bc
   AppAuth: 3bb1d1cd9340bd09f5ed189fb00b1cc28e1e8570
   AppsFlyerFramework: 88a6eed37ad52bcee4ad74232efa8e22809d06c9
-  Base64: cecfb41a004124895a7bcee567a89bae5a89d49b
   boost: 57d2868c099736d80fcd648bf211b4431e51a558
   BoringSSL-GRPC: 3175b25143e648463a56daeaaa499c6cb86dad33
   DoubleConversion: 5189b271737e1565bdce30deb4a08d647e3f5f54
@@ -2006,7 +1911,6 @@ SPEC CHECKSUMS:
   EXCamera: 0fbfa338a3776af2722d626a3437abe33f708aad
   EXConstants: f348da07e21b23d2b085e270d7b74f282df1a7d9
   EXContacts: 44ced67015dab45ca8ae1eb8950738d60de0af64
-  EXFaceDetector: a7bad173da22282bba225c0600886ceefc2c43b6
   EXFileSystem: 844e86ca9b5375486ecc4ef06d3838d5597d895d
   EXFont: 6ea3800df746be7233208d80fe379b8ed74f4272
   EXImageLoader: 03063370bc06ea1825713d3f55fe0455f7c88d04
@@ -2038,7 +1942,6 @@ SPEC CHECKSUMS:
   FBLazyVector: 12ea01e587c9594e7b144e1bfc86ac4d9ac28fde
   FBReactNativeSpec: b6ae48e67aaba46442f84d6f9ba598ccfbe2ee66
   Firebase: 0219acf760880eeec8ce479895bd7767466d9f81
-  FirebaseABTesting: 1d5d49804bcfc5fa782bc2491a8c1364e2cf7241
   FirebaseAnalytics: f8133442ee6f8512e28ff19e62ce15398bfaeace
   FirebaseAuth: dd64c01631df724b09f33e584625775c52f7d71f
   FirebaseCore: e317665b9d744727a97e623edbbed009320afdd7
@@ -2048,7 +1951,6 @@ SPEC CHECKSUMS:
   FirebaseFirestore: 3963a6edd1c84b4748dab3e2c62624a29d03eca1
   FirebaseInstallations: 558b1da7d65afeb996fd5c814332f013234ece4e
   FirebaseMessaging: ac9062bcc35ed56e15a0241d8fd317022499baf8
-  FirebaseRemoteConfig: d5de62211e2eaa2152d8ee85a23c301b70887a74
   FirebaseSessions: 2f348975f6d1c139231c180e12194161da2e0cd6
   fmt: ff9d55029c625d3757ed641535fd4a75fedc7ce9
   Giphy: f0ae17f1fb32141b6eaff0043fba1f707106e8aa
@@ -2056,17 +1958,13 @@ SPEC CHECKSUMS:
   glog: 04b94705f318337d7ead9e6d17c019bd9b1f6b1b
   GoogleAppMeasurement: fe17c92a32207dd5cdd4e8d742767f2da74857f6
   GoogleDataTransport: 57c22343ab29bc686febbf7cbb13bad167c2d8fe
-  GoogleMLKit: 2bd0dc6253c4d4f227aad460f69215a504b2980e
   GoogleSignIn: 5651ce3a61e56ca864160e79b484cd9ed3f49b7a
-  GoogleToolboxForMac: 8bef7c7c5cf7291c687cf5354f39f9db6399ad34
   GoogleUtilities: 0759d1a57ebb953965c2dfe0ba4c82e95ccc2e34
-  GoogleUtilitiesComponents: 679b2c881db3b615a2777504623df6122dd20afe
   "gRPC-C++": 9675f953ace2b3de7c506039d77be1f2e77a8db2
   gRPC-Core: 943e491cb0d45598b0b0eb9e910c88080369290b
   GTMAppAuth: 0ff230db599948a9ad7470ca667337803b3fc4dd
   GTMSessionFetcher: 3a63d75eecd6aa32c2fc79f578064e1214dfdec2
   hermes-engine: d7cc127932c89c53374452d6f93473f1970d8e88
-  JWT: 9b5c05abbcc1a0e69c3c91e1655b3387fc7e581d
   leveldb-library: f03246171cce0484482ec291f88b6d563699ee06
   libevent: 4049cae6c81cdb3654a443be001fb9bdceff7913
   Libuv-gRPC: 55e51798e14ef436ad9bc45d12d43b77b49df378
@@ -2075,10 +1973,6 @@ SPEC CHECKSUMS:
   lottie-react-native: 701060db35cf892b3baa26e8f0fccdc9101a2f80
   Mixpanel-swift: d7c7c6a2f7c65f735af3cb4746ed61a5aab0e551
   MixpanelReactNative: 7e74bd39a38367876b4dc03bc86fda5869315215
-  MLImage: 7bb7c4264164ade9bf64f679b40fb29c8f33ee9b
-  MLKitCommon: c1b791c3e667091918d91bda4bba69a91011e390
-  MLKitFaceDetection: 4981488f71ea8ed718cda692a29ab562637d9ae5
-  MLKitVision: 8baa5f46ee3352614169b85250574fde38c36f49
   MMKV: f21593c0af4b3f2a0ceb8f820f28bb639ea22bb7
   MMKVCore: 31b4cb83f8266467eef20a35b6d78e409a11060d
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
@@ -2101,16 +1995,13 @@ SPEC CHECKSUMS:
   react-native-appsflyer: 153e96b97ecc0c26b14fc79911675e51cfd35b36
   react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
   react-native-clarity: b97c545647afab08571fd278c0d010b6d424c37e
-  react-native-date-picker: 04e866ba4e7857f83abd504ad42e787f0f02ae00
   react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
-  react-native-image-editor: 9361a215c3991cafbe5e7f28cbbad6e72c9c2705
-  react-native-image-resizer: 681f7607418b97c084ba2d0999b153b103040d8a
   react-native-in-app-review: db8bb167a5f238e7ceca5c242d6b36ce8c4404a4
   react-native-keyboard-controller: ecb81049e38b4005735e18190ca7530ba15976e8
   react-native-mmkv: 28af0c2a3dc9495c2cea80f9d41444e096c2a1ef
   react-native-netinfo: fefd4e98d75cbdd6e85fc530f7111a8afdf2b0c5
   react-native-otp-verify: 3dbd8a52ceb8d4dfc775bddd6fc98a453091ed5f
-  react-native-pure-jwt: c7aabf3e38f688922741774c5b37d1288fc64311
+  react-native-pager-view: e26d35e382d86950c936f8917e3beb9188115ccc
   react-native-render-html: 984dfe2294163d04bf5fe25d7c9f122e60e05ebe
   react-native-safe-area-context: 39c2d8be3328df5d437ac1700f4f3a4f75716acc
   react-native-video: c26780b224543c62d5e1b2a7244a5cd1b50e8253
@@ -2143,7 +2034,6 @@ SPEC CHECKSUMS:
   RNFBCrashlytics: bfd3eab48b9ffbcc05f67ded2bd12990b71feac1
   RNFBFirestore: f16efbd47cd136fe84cb93dc87ad4155807db221
   RNFBMessaging: 4b8cb1215465bacca36d0fcfc2f51e7e2aa1bc91
-  RNFBRemoteConfig: 67988134b2abcc9ebae6967631adc0db62a9a9d2
   RNFlashList: 236646d48f224a034f35baa0242e1b77db063b1e
   RNGestureHandler: 071d7a9ad81e8b83fe7663b303d132406a7d8f39
   RNGoogleSignin: 81521697b2c8f97f9a586ac7257b1a1d9b51b115
@@ -2160,7 +2050,7 @@ SPEC CHECKSUMS:
   SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
   simdjson: e6bfae9ce4bcdc80452d388d593816f1ca2106f3
   TOCropViewController: edfd4f25713d56905ad1e0b9f5be3fbe0f59c863
-  UXCam: 1810c7647d666681687dccf0848624b58ee812ca
+  UXCam: bc7af0044c888c00b4785b4198efdb0238dccf65
   VisionCamera: ed0b360805f140c0108d9039fd8a58abbde2ff51
   WatermelonDB: 8c33b401e36fcea605cf72aa4c00a036b9508b75
   WebEngage: 440e5cd8e5cb5f4d573ef4fd36d74c299e99cae5

@@ -18,6 +18,7 @@ const styles = StyleSheet.create({
     height: dimensions[11],
   },
   innerWrapper: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[3],
   },
@@ -29,8 +30,6 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: dimensions[5],
     borderBottomRightRadius: dimensions[5],
     flexDirection: 'column',
-    // flex: 1,
-
     gap: dimensions[3],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],

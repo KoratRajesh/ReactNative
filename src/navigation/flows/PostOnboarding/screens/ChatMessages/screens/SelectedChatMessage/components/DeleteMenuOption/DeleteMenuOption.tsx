@@ -8,7 +8,12 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 
-const DeleteMenuOption = ({ chatRoomId, messageId, onDelete }: Props) => {
+const DeleteMenuOption = ({
+  chatRoomId,
+  messageId,
+  onDelete,
+  isNotSent,
+}: Props) => {
   const { mutate } = useDeleteMessageMutation({
     onError: () => {
       Toast.show({
@@ -19,7 +24,7 @@ const DeleteMenuOption = ({ chatRoomId, messageId, onDelete }: Props) => {
   });
 
   const deleteMessage = async () => {
-    mutate({ chatRoomId, messageId });
+    mutate({ chatRoomId, messageId, checkMessageExists: isNotSent });
     onDelete();
   };
 

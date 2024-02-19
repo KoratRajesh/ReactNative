@@ -4,9 +4,11 @@ export { default as useReactToMatchMutation } from './useReactToMatchMutation';
 export { default as useSchmoozedYouMatches } from './useSchmoozedYouMatches';
 export { default as usePendingMatches } from './usePendingMatches';
 export { default as useReactedMatchesCache } from './useReactedMatchesCache';
-
+export { default as useCrushListQuery } from './useCrushListQuery';
+export { default as useInviteCrushMutation } from './useInviteCrushMutation';
 export * from './useMatchEquationQuery';
 export * from './useMatchSuggestionsQuery';
 export * from './useReactToMatchMutation';
 export * from './usePendingMatches';
 export * from './useSchmoozedYouMatches';
+export * from './useCrushListQuery';

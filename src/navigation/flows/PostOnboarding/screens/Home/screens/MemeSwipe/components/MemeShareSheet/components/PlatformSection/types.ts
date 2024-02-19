@@ -5,6 +5,7 @@ export interface Props {
   contentType: 'image' | 'video';
   contentUrl: string;
   screen: string;
+  flow: 'ugc' | 'post';
   onPlatformPress: () => void;
 }
 

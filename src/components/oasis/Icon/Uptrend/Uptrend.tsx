@@ -17,26 +17,36 @@ import type { Props } from '../types';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const ProfileIcon = ({ color, size = dimensions[4] }: Props) => {
+const ProfileIcon = ({
+  color,
+  size = dimensions[4],
+  strokeWidth = 1.2,
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
+      <Svg fill="none" height="100%" viewBox="0 0 25 25" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
-          <IconPath color={color} />
+          <IconPath color={color} strokeWidth={strokeWidth} />
         </Show>
       </Svg>
     </View>
   );
 };
 
-const IconPath = ({ color = colors.steelBlue }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors.steelBlue,
+  strokeWidth,
+}: {
+  color?: ColorValue;
+  strokeWidth;
+}) => {
   return (
     <Path
-      d="M2 10.242l1.685-3.676a.206.206 0 01.316-.075l2.023 1.618c.108.087.27.044.32-.086l2.182-5.612m-2.69.978L8.492 1.87a.206.206 0 01.29.095L10 4.695"
+      d="M4.40039 20.8847L7.77113 13.5317C7.8826 13.2885 8.1929 13.2149 8.40177 13.382L12.4476 16.6191C12.6643 16.7925 12.9871 16.7058 13.0877 16.4471L17.4533 5.22125M12.0741 7.17855L17.3827 4.14097C17.5939 4.02015 17.8631 4.10806 17.9623 4.33017L20.4004 9.78913"
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.2}
+      strokeWidth={strokeWidth}
     />
   );
 };
@@ -52,7 +62,7 @@ const AnimatedIconPath = () => {
   return (
     <AnimatedPath
       animatedProps={animatedProps}
-      d="M2 10.242l1.685-3.676a.206.206 0 01.316-.075l2.023 1.618c.108.087.27.044.32-.086l2.182-5.612m-2.69.978L8.492 1.87a.206.206 0 01.29.095L10 4.695"
+      d="M4.40039 20.8847L7.77113 13.5317C7.8826 13.2885 8.1929 13.2149 8.40177 13.382L12.4476 16.6191C12.6643 16.7925 12.9871 16.7058 13.0877 16.4471L17.4533 5.22125M12.0741 7.17855L17.3827 4.14097C17.5939 4.02015 17.8631 4.10806 17.9623 4.33017L20.4004 9.78913"
       strokeLinecap="round"
       strokeLinejoin="round"
       strokeWidth={1.2}

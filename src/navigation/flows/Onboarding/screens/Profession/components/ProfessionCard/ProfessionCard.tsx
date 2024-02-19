@@ -10,8 +10,10 @@ import { StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 const imageSources = {
-  Studying: require('@gif/onboarding-screens/studying.gif'),
-  Working: require('@gif/onboarding-screens/working.gif'),
+  Studying: {
+    uri: 'https://vormir.schmooze.tech/app-assets/gifs/studying.gif',
+  },
+  Working: { uri: 'https://vormir.schmooze.tech/app-assets/gifs/working.gif' },
 };
 const ProfessionCard = ({ isSelected, profession, onChange }: Props) => {
   const imageSource = imageSources[profession];

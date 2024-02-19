@@ -39,6 +39,7 @@ const transformData = (data: ReactToMatchData) => {
             prompts: compliment.meta?.prompts,
             watchlist: compliment.meta?.watchlist,
             pov_memes: povMemes,
+            ugc_memes: compliment.meta?.ugcMemes,
           },
           section: compliment.section,
         };

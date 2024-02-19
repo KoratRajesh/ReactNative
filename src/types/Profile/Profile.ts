@@ -66,7 +66,6 @@ interface UserProfile extends BaseProfile {
   reviewState: ReviewState;
   watchlist?: WatchlistItem[];
   isWhitelistedUser?: boolean;
-  ugcHandleName?: string;
   allowUxCamRecording: boolean;
   verificationState:
     | 'NA'

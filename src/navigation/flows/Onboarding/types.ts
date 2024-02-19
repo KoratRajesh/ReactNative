@@ -36,38 +36,39 @@ export const OnboardingFlowRoutes = [
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
 export type OnboardingFlowStackParamList = {
-  OnboardingLocation: undefined;
-  LocationBlocker: undefined;
-  NewCityLocation: { city: string };
-  OnboardingInit: undefined;
-  NameGenderForm: undefined;
-  GenderForm: undefined;
+  AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
   AgeForm: undefined;
-  Profession: undefined;
-  PhotoUpload: { incognitoStatus: boolean };
+  AgeBlocker: undefined;
+  ArtistPreferences: undefined;
+  CustomerSupportChat: {
+    profilePic: string;
+  };
+  GenderForm: undefined;
+  Incognito: undefined;
+  LocationBlocker: undefined;
+  MatchPreferences: undefined;
+  MatchPreferencesInit: undefined;
   MediaPicker: {
     maxLimit: number;
     onSelectPhotos: (photos: string[]) => void;
     isOnboarding: boolean;
   };
-  AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
+  MemeLanguage: undefined;
+  MemePreferenceResults: undefined;
+  MemeSwipeFUE: undefined;
+  MemeVibe: undefined;
+  MemeVibeInit: undefined;
+  NameGenderForm: undefined;
+  NewCityLocation: { city: string };
+  OnboardingInit: undefined;
+  OnboardingLocation: undefined;
+  Permissions: undefined;
+  PhotoUpload: { incognitoStatus: boolean };
+  Profession: undefined;
   RejectedPhotoUpload: {
     profilePics: string[];
     canChallenge: boolean;
   };
-  CustomerSupportChat: {
-    profilePic: string;
-  };
-  Incognito: undefined;
-  ArtistPreferences: undefined;
-  WatchlistPreferences: undefined;
   Schmoozer: { profilePic: string };
-  MatchPreferencesInit: undefined;
-  MatchPreferences: undefined;
-  MemeVibeInit: undefined;
-  MemeVibe: undefined;
-  MemeLanguage: undefined;
-  MemePreferenceResults: undefined;
-  Permissions: undefined;
-  MemeSwipeFUE: undefined;
+  WatchlistPreferences: undefined;
 };

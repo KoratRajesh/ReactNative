@@ -4,6 +4,7 @@ export interface Props {
     type: 'video' | 'image';
     shareUrl: string;
     screen: string;
+    flow: 'ugc' | 'post';
   };
   onContactsOpen: () => void;
   onSubmit: () => void;

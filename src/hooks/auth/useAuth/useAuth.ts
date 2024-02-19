@@ -43,6 +43,10 @@ const useAuth = create<Auth>((set, get) => ({
     if (!authToken) {
       return;
     }
+    if (!auth().currentUser) {
+      set({ token: null, meta: { isOnboardingComplete: null } });
+      return;
+    }
     let profile: UserProfile;
     let count = 0;
     try {
@@ -73,6 +77,14 @@ const useAuth = create<Auth>((set, get) => ({
         },
         true
       );
+      if (e.message === 'Unauthorized' || e.message === 'Blacklisted') {
+        await primitiveStorage.clearAll();
+        set({ token: null, meta: { isOnboardingComplete: null } });
+        if (!auth().currentUser) return;
+        await auth().signOut();
+        await GoogleSignin.signOut();
+        return;
+      }
       // const savedStateString = primitiveStorage.getString(
       //   UserInfoStorageKeys.OnboardingNavState
       // );
@@ -106,14 +118,6 @@ const useAuth = create<Auth>((set, get) => ({
         }
       }
 
-      if (e.message === 'Unauthorized') {
-        await primitiveStorage.clearAll();
-        set({ token: null, meta: { isOnboardingComplete: null } });
-        if (!auth().currentUser) return;
-        await auth().signOut();
-        await GoogleSignin.signOut();
-        return;
-      }
       if (count < 2) {
         count += 1;
         try {
@@ -174,7 +178,6 @@ const useAuth = create<Auth>((set, get) => ({
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
-    console.log('signing in with user details');
     try {
       const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
         await signInToServer(userDetails);
@@ -190,7 +193,6 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
-      console.log(e);
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
         Toast.show({

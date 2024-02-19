@@ -1,5 +1,5 @@
-import { useCallback, useContext, useRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { useCallback, useContext, useEffect, useRef } from 'react';
+import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
@@ -34,6 +34,14 @@ const BottomSheetSearch = ({
   const isSearchTermNotEmpty = searchTerm.length > 0;
 
   const searchBarRef = useRef<SearchBarRef>(null);
+
+  useEffect(() => {
+    Keyboard.addListener('keyboardDidHide', () => {
+      if (searchBarRef.current) {
+        searchBarRef.current.clear();
+      }
+    });
+  }, []);
 
   const {
     data: artistList,
@@ -74,6 +82,7 @@ const BottomSheetSearch = ({
       <ItemRow
         items={selectedItems}
         maxItemsCount={maxItemsCount}
+        onPress={() => searchBarRef.current?.focus()}
         onRemove={onRemove}
       />
       <Show when={isSearchResultsVisible}>

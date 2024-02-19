@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   },
   title: {
     alignSelf: 'center',
-    color: colors.tfBlue,
+    color: colors.steelBlue,
   },
   tooltip: {
     alignSelf: 'center',

@@ -13,7 +13,6 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
 import type { HomeScreenRoute } from '../../types';
-// import { AnalyticsManager, EventEnum } from '@managers';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,

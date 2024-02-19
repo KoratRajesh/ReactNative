@@ -18,8 +18,9 @@ import styles from './styles';
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Props } from './types';
 
-const SchoolField = forwardRef<FieldRef>((_, ref) => {
+const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   const { data: school = '' } = useUserDetailsQuery({
     select: (userData) => userData.school ?? '',
     notifyOnChangeProps: ['data'],
@@ -80,7 +81,7 @@ const SchoolField = forwardRef<FieldRef>((_, ref) => {
   return (
     <>
       <BasicDetailsTile
-        field="College"
+        field={isUnderAge ? 'School' : 'College'}
         value={school}
         onPress={() => {
           if (hasData) {

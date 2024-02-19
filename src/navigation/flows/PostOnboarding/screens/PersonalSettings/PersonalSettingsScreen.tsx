@@ -211,8 +211,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
             <View style={styles.bottomContainer}>
               <FastImage
                 resizeMode="contain"
-                source={require('@images/UGCFlow/flyingDodge.webp')}
                 style={styles.logo}
+                source={{
+                  uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+                }}
               />
               <StyledText style={{ marginBottom: 8 }} variant="c1-m">
                 Version {VERSION}

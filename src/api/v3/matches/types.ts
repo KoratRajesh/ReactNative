@@ -88,14 +88,24 @@ export interface CustomStateDetailsRaw {
 
 export interface MatchRaw {
   other_user_profile: OtherUserProfileRaw;
+  invite_your_crush_details: InviteYourCrushDetailsRaw | null;
   match_details: MatchDetailsRaw;
   match_compatibility: MatchCompatibilityRaw;
   match_user_actions: MatchUserActionsRaw;
 }
 
+export interface InviteYourCrushDetailsRaw {
+  invite_user_type: 'INVITEE' | 'INVITER';
+  invitee_name: string;
+  invitee_provider_meta: string;
+  description: string;
+  invited_date_msg: string;
+  invite_message: string;
+}
 export interface MatchUserActionsRaw {
   compliments: ComplimentRaw[];
   is_superliked: boolean;
+  has_crush: boolean;
 }
 
 export interface MatchCompatibilityRaw {
@@ -145,6 +155,7 @@ export interface OtherUserProfileRaw {
   pronouns: string[];
   user_media: UserMediaRaw[];
   dob: Date;
+  is_popular_profile: boolean;
   user_id: number;
   bio: string;
   first_name: string;
@@ -176,13 +187,26 @@ export interface ArtistRaw {
   thumbnail_url: string;
 }
 
+export interface MatchUgcMemesRaw {
+  ugc_meme_id: number;
+  url: string;
+  thumbnail_url: string;
+  media_type: 'image' | 'video';
+  has_audio: boolean;
+  content_blurhash: string;
+  is_pinned: boolean;
+}
+
 export interface UgcUserDataRaw {
   right_swipes: string;
   badge_url: string;
   total_memes: string;
-  rank: number;
   state: string;
   type: 'UGC_FEATURED_CREATOR' | 'UGC_NORMAL_CREATOR';
+  profile_ugc_memes: {
+    total_count: number;
+    items: MatchUgcMemesRaw[];
+  };
 }
 
 export interface UserMediaRaw {
@@ -208,7 +232,11 @@ export type IPov = CamelCasedPropertiesDeep<PovRaw>;
 export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
 export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
 export type ReactedSnooze = CamelCasedPropertiesDeep<ReactedSnoozeRaw>;
+export type MatchUgcMemes = CamelCasedPropertiesDeep<MatchUgcMemesRaw>;
 export type OtherUserMedia = CamelCasedPropertiesDeep<UserMediaRaw>;
+export type UgcUserData = CamelCasedPropertiesDeep<UgcUserDataRaw>;
+export type InviteYourCrushDetails =
+  CamelCasedPropertiesDeep<InviteYourCrushDetailsRaw>;
 export type CustomStateDetails =
   CamelCasedPropertiesDeep<CustomStateDetailsRaw>;
 export type Widget = ReactedSnooze & {

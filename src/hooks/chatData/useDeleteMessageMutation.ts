@@ -37,7 +37,7 @@ const useDeleteMessageMutation = ({
   const queryClient = useQueryClient();
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, messageId }) => {
+    mutationFn: async ({ chatRoomId, messageId, checkMessageExists }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -46,6 +46,7 @@ const useDeleteMessageMutation = ({
         authToken,
         chatRoomId,
         messageId,
+        checkMessageExists,
       });
     },
     retry: REQUEST_RETRY_COUNT,
@@ -73,7 +74,29 @@ const useDeleteMessageMutation = ({
 
       return deletedMessages;
     },
-    onError: async (error, { chatRoomId, messageId }, deletedMessages) => {
+    onError: async (
+      error,
+      { chatRoomId, messageId, checkMessageExists },
+      deletedMessages
+    ) => {
+      if (checkMessageExists) {
+        const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+
+        const data = queryClient.getQueryData<InfiniteData<Message[]>>(query);
+        if (!data) return;
+        const { pages: updatedPages } = deleteMessageFromPages(
+          messageId,
+          data.pages
+        );
+
+        queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
+          if (!data) {
+            return;
+          }
+          return { ...data, pages: updatedPages };
+        });
+        return;
+      }
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
 
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {

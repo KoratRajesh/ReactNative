@@ -11,8 +11,21 @@ export type Tag = {
 };
 export type UGCScreenStackParamList = {
   TnC: undefined;
-  MemeProfile: { canGoBack: boolean };
+  MemeProfile: {
+    canGoBack: boolean;
+    initialTab?: number;
+    firstUpload?: boolean;
+  };
   CategoryTags: { imageUri: string; mime: string };
   SpecificSeeds: { imageUri: string; mime: string };
-  MemeTagging: { images: LocalImageData[] };
+  MemeTagging: {
+    images: LocalImageData[];
+    initialTabCallback?: (tabIndex: number) => void;
+  };
+  Moderation: undefined;
+  UgcGuidelines: undefined;
+  UgcFTUE: undefined;
+  UgcMemePreview: { index: number; publishSection: number };
+  UgcActions: { ugcMemeId: number };
+  UgcFaq: undefined;
 };

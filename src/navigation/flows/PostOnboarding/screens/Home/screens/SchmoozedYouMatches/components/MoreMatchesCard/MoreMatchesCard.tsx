@@ -18,8 +18,10 @@ const MoreMatchesCard = () => {
           </StyledText>
         </View>
         <FastImage
-          source={require('@gif/common/unlock-people.gif')}
           style={styles.gif}
+          source={{
+            uri: 'https://vormir.schmooze.tech/app-assets/gifs/unlock-people.gif',
+          }}
         />
       </View>
       <View style={styles.lock}>
