@@ -186,6 +186,10 @@ const NonEmptyChatsCard = ({
         chatRoomId: chatRoomDetails.chatRoomId,
         chatRoomType: 'archived',
         chatType: 'both',
+        chatroomOriginalType: chatRoomDetails.type,
+        chatroomOriginalStatus: chatRoomDetails.lastMessageDetails
+          ? 'nonEmpty'
+          : 'empty',
       });
     };
 

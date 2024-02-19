@@ -21,6 +21,7 @@ import type { Message } from '@types';
 
 import * as Haptics from 'expo-haptics';
 import Toast from 'react-native-toast-message';
+// import { forceAddMessageToDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -49,7 +50,7 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  // const database = useDatabase();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, isRetry }) => {
       if (!authToken) {
@@ -206,6 +207,7 @@ const useSendMessageMutation = ({
             if (!data) {
               return;
             }
+
             const updatedPages = [...data.pages];
             updatedPages[0] = data.pages[0].map((storedMessage) => {
               if (storedMessage.type === 'dateStamp') {

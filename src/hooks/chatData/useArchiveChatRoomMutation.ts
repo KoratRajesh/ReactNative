@@ -10,6 +10,7 @@ import { Logger, QueryKeyGenerator } from '@utils';
 import { reorderChatRoom } from './utils';
 
 import type { ChatRoom } from '@types';
+import { sortChatRoomList } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -18,6 +19,14 @@ type MutationArgs = {
   chatRoomId: ChatRoom['chatRoomId'];
   chatRoomType: 'archived' | 'matchesAndOutreach' | 'friends';
   chatType: 'nonEmpty' | 'empty' | 'both';
+  chatroomOriginalType?:
+    | 'CUSTOMER_SUPPORT'
+    | 'FRIEND'
+    | 'GOLDEN_MATCH'
+    | 'MATCH'
+    | 'OUTREACH'
+    | 'EXTERNAL';
+  chatroomOriginalStatus?: 'empty' | 'nonEmpty';
 };
 type Options = Omit<
   UseMutationOptions<void, unknown, MutationArgs, ChatRoom | null>,
@@ -80,7 +89,13 @@ const useArchiveChatRoomMutation = ({
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onMutate: async ({ chatRoomId, chatRoomType, chatType }) => {
+    onMutate: async ({
+      chatRoomId,
+      chatRoomType,
+      chatType,
+      chatroomOriginalType,
+      chatroomOriginalStatus,
+    }) => {
       const queryKey = QueryKeyGenerator.ChatRoomList(chatRoomType, chatType);
 
       let deletedChatRoom: ChatRoom | null = null;
@@ -99,6 +114,21 @@ const useArchiveChatRoomMutation = ({
           return filteredChatRooms;
         }
       });
+
+      if (chatroomOriginalStatus && chatroomOriginalType) {
+        const newQueryType =
+          chatroomOriginalType === 'FRIEND' ? 'friends' : 'matchesAndOutreach';
+        const newChatroomType = chatroomOriginalStatus;
+        const newQueryKey = QueryKeyGenerator.ChatRoomList(
+          newQueryType,
+          newChatroomType
+        );
+        const newData = queryClient.getQueryData<ChatRoom[]>(newQueryKey);
+        if (!newData || !deletedChatRoom) return;
+        const chatroomList = [...newData, deletedChatRoom];
+        const sortedChatRoomList = sortChatRoomList(chatroomList);
+        queryClient.setQueryData(newQueryKey, sortedChatRoomList);
+      }
 
       if (onMutate) {
         onMutate({ chatRoomId, chatRoomType, chatType });
