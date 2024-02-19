@@ -10,27 +10,59 @@ import {
   TickIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { Fragment } from 'react';
+import { Fragment, useMemo } from 'react';
+import { useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
+import { Props } from './types';
 const DIVIDER_COLOR = colors.dividerBlue;
-export type Props = {
-  onClose: () => void;
-  uri: string;
-};
-const steps = [
-  {
-    name: 'Profile Details',
-    isCompleted: false,
-  },
-  {
-    name: 'Dating Preferences',
-    isCompleted: true,
-  },
-  {
-    name: 'Meme Preferences',
-    isCompleted: true,
-  },
-];
-const StepOnboardModal = ({ onClose, uri }: Props) => {
+
+const StepOnboardModal = ({ onClose }: Props) => {
+  const { data: userData } = useUserDetailsQuery({});
+
+  const { data: vibeSeeds = [] } = useMemeSeedsQuery({
+    select: (data) => data.vibeSeeds,
+  });
+  const userLoginMethod = useMemo(() => {
+    if (!userData) {
+      return 'email';
+    }
+    return userData.userLoginMethod;
+  }, [userData]);
+  const photoDetails = useMemo(() => {
+    if (!userData) {
+      return {
+        hasPhoto: false,
+        uri: '',
+      };
+    }
+    return {
+      hasPhoto: userData.userMedia.length > 0,
+      uri:
+        userData.userMedia.length > 0
+          ? userData.userMedia[0].photoUrl
+          : 'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png',
+    };
+  }, [userData]);
+
+  const steps = useMemo(() => {
+    const hasDatingPreference = (userData?.matchWithGenders.length ?? 0) > 0;
+    const hasMemePreference =
+      vibeSeeds.filter((item) => item.isFollowed).length > 0;
+    return [
+      {
+        name: 'Profile Details',
+        isCompleted: photoDetails.hasPhoto,
+      },
+      {
+        name: 'Dating Preferences',
+        isCompleted: hasDatingPreference,
+      },
+      {
+        name: 'Meme Preferences',
+        isCompleted: hasMemePreference,
+      },
+    ];
+  }, [photoDetails.hasPhoto, userData?.matchWithGenders.length, vibeSeeds]);
+
   const renderSteps = steps.map((step, index) => {
     return (
       <Fragment key={step.name}>
@@ -48,7 +80,7 @@ const StepOnboardModal = ({ onClose, uri }: Props) => {
           <StyledText>{step.name}</StyledText>
         </View>
         <Show when={index !== steps.length - 1}>
-          <View style={{ left: 10 }}>
+          <View style={{ left: 9 }}>
             <DottedLine />
           </View>
         </Show>
@@ -60,9 +92,12 @@ const StepOnboardModal = ({ onClose, uri }: Props) => {
       <Pressable style={styles.bgWrapper} onPress={onClose} />
       <View style={styles.innerWrapper}>
         <View style={styles.profilePicWrapper}>
-          <FastImage source={{ uri }} style={styles.profilePic} />
+          <FastImage
+            source={{ uri: photoDetails.uri }}
+            style={styles.profilePic}
+          />
           <StyledText style={styles.text} variant="b2-m">
-            signed in via: rdewanshi@gmail.com
+            signed in via: {userLoginMethod}
           </StyledText>
         </View>
         <Divider color={DIVIDER_COLOR} />

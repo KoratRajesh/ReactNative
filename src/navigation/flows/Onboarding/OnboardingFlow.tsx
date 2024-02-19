@@ -59,6 +59,7 @@ const OnboardingFlowStack =
 const OnboardingFlow = ({ onComplete }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isReady, setIsReady] = useState(false);
+  const [isStepModalVisible, setIsStepModalVisible] = useState(false);
   const initializeProgress = useProfileProgress((state) => state.initialize);
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
@@ -120,7 +121,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             const lastRouteName =
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
-
+            setIsStepModalVisible(true);
             if (
               lastRouteName === 'AlbumPicker' ||
               lastRouteName === 'MediaPicker'
@@ -292,13 +293,8 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           </ReplyProvider>
         </FinishOnboardingProvider>
       </ToastProvider>
-      <Modal transparent visible animationType="fade">
-        <StepOnboardModal
-          uri={
-            'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png'
-          }
-          onClose={() => console.log('onclose')}
-        />
+      <Modal transparent animationType="fade" visible={isStepModalVisible}>
+        <StepOnboardModal onClose={() => setIsStepModalVisible(false)} />
       </Modal>
     </>
   );
