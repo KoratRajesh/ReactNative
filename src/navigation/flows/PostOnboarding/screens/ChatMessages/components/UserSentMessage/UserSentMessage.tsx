@@ -79,10 +79,16 @@ const UserSentMessage = forwardRef<View, Props>(
     const TIME_COLOR = '#a1b565';
 
     const onPressResend = async () => {
-      setIsResending(true);
+      try {
+        setIsResending(true);
 
-      await onRetry();
-      setIsResending(false);
+        await onRetry();
+        setIsResending(false);
+      } catch (e) {
+        console.log(e);
+      } finally {
+        setIsResending(false);
+      }
     };
 
     return (

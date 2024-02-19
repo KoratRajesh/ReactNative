@@ -107,6 +107,7 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
       }
 
       console.log('adding to db', parsedMessages.length);
+
       if (!pageParam)
         addMessagesToDB({
           database,
@@ -114,7 +115,34 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
           chatroomId: chatRoomId,
           messagesRef: messagesRef,
         });
+      if (!pageParam) {
+        const failedMessages = (await database
+          .get('messages')
+          .query(
+            Q.and(
+              Q.where('status', 'failed'),
+              Q.where('chatroom_id', chatRoomId)
+            )
+          )
+          .fetch()) as DBMessage[];
 
+        for (const failedMessage of failedMessages) {
+          const messageJson = JSON.parse(failedMessage.chatMessage) as Message;
+          if (messageJson.type === 'dateStamp') continue;
+          const insertIndex = parsedMessages.findIndex((message) =>
+            message.type === 'dateStamp'
+              ? messageJson.createdAt > message.time
+              : messageJson.createdAt > message.createdAt
+          );
+          if (insertIndex === -1) {
+            // If the new message has the latest timestamp, append it to the end of the array
+            parsedMessages.push(messageJson);
+          } else {
+            // Insert the new message at the correct position
+            parsedMessages.splice(insertIndex, 0, messageJson);
+          }
+        }
+      }
       return parsedMessages;
     },
     staleTime: 0,

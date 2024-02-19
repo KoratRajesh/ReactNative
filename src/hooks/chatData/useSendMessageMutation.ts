@@ -5,7 +5,7 @@ import {
 } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useQueryClient } from '@providers';
+import { useDatabase, useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { sendMessage, uploadImageToCloudinary } from '@api';
@@ -21,6 +21,7 @@ import type { Message } from '@types';
 
 import * as Haptics from 'expo-haptics';
 import Toast from 'react-native-toast-message';
+import { forceAddMessageToDB } from './useChatListQuery';
 // import { forceAddMessageToDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
@@ -50,7 +51,7 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  // const database = useDatabase();
+  const database = useDatabase();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, isRetry }) => {
       if (!authToken) {
@@ -203,6 +204,13 @@ const useSendMessageMutation = ({
         const pageMessage = data.pages[pageIndex][messageIndex];
         if (pageMessage.type === 'dateStamp') return;
         if (pageMessage.sendStatus === 'sending') {
+          const newMessage = { ...message, sendStatus: 'failed' };
+          forceAddMessageToDB({
+            message: newMessage,
+            chatroomId: chatRoomId,
+            database: database,
+            messagesRef: undefined,
+          });
           queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
             if (!data) {
               return;
@@ -261,6 +269,13 @@ const useSendMessageMutation = ({
           }
         }
       }
+      const newMessage = { ...message, sendStatus: 'sent' };
+      forceAddMessageToDB({
+        message: newMessage,
+        chatroomId: chatRoomId,
+        database: database,
+        messagesRef: undefined,
+      });
     },
     onError: async (error, { chatRoomId, message }, context) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
@@ -271,6 +286,16 @@ const useSendMessageMutation = ({
       //   database,
       //   messageId: message.messageId,
       // });
+      const failedMessage = {
+        ...message,
+        sendStatus: 'failed',
+      } as Message;
+      forceAddMessageToDB({
+        chatroomId: chatRoomId,
+        database: database,
+        message: failedMessage,
+        messagesRef: undefined,
+      });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
