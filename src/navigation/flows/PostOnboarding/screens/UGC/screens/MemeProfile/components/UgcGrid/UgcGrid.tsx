@@ -369,7 +369,7 @@ const CollapsibleTabView = ({
           setTabIndex(index);
           AnalyticsManager.logEvent({
             eventType: EventEnum.UGCMyMemeScreen,
-            eventName: 'Edit handle',
+            eventName: 'Tab selected',
             properties: {
               section: routes[index]['key'],
             },

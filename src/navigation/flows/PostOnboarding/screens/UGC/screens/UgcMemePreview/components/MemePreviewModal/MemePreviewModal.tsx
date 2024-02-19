@@ -37,7 +37,7 @@ const MemePreviewModal = ({
   };
   const onPin = () => {
     AnalyticsManager.logEvent({
-      eventName: 'More options-Delete',
+      eventName: `More options-${isPinned ? 'Unpin' : 'Pin'}`,
       eventType: EventEnum.UGCMemeExpanded,
       properties: {
         id: item.ugcMemeId,
@@ -58,7 +58,7 @@ const MemePreviewModal = ({
   };
   const onPrivacy = () => {
     AnalyticsManager.logEvent({
-      eventName: 'More options-Delete',
+      eventName: 'More options-Privacy',
       eventType: EventEnum.UGCMemeExpanded,
       properties: {
         id: item.ugcMemeId,

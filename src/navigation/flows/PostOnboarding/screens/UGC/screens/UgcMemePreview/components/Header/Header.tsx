@@ -60,6 +60,7 @@ const Header = ({
         eventType: EventEnum.UGCMemeExpanded,
         properties: {
           section: meme.parentSection,
+          id: meme.ugcMemeId,
         },
       });
       setIsModalVisible(true);
