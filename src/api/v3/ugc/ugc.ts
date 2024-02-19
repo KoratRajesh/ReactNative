@@ -59,6 +59,7 @@ export const updateUgcProfile = async ({
 }: ApiTypes.UpdateUGCProfileAPIPayload) => {
   const rawPayload = {
     default_publish_sections: payload.defaultPublishSections,
+    handle_name: payload.handleName,
   };
   const data = await fetcher<ApiTypes.CommonSuccessResponse>(
     `${PATH_PREFIX}/user/me/profile`,
