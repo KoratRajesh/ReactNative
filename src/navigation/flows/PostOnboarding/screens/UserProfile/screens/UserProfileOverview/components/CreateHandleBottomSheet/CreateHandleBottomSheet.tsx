@@ -13,12 +13,17 @@ import { colors, dimensions } from '@foundation';
 import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
 import FastImage from 'react-native-fast-image';
-import { useUgcProfileMutation, useValidateMemeHandle } from '@hooks';
-import { debounce } from '@utils';
+import {
+  UgcProfileQueryData,
+  useUgcProfileMutation,
+  useValidateMemeHandle,
+} from '@hooks';
+import { QueryKeyGenerator, debounce } from '@utils';
 
 import type { Props } from './types';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { queryClient } from '@providers';
 
 const CreateHandleBottomSheet = ({
   handle,
@@ -30,6 +35,19 @@ const CreateHandleBottomSheet = ({
       if (closeBottomSheet) {
         closeBottomSheet();
       }
+      queryClient.setQueryData<UgcProfileQueryData>(
+        QueryKeyGenerator.UgcProfile(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            ugcUser: {
+              ...prev.ugcUser,
+              handleName: name,
+            },
+          };
+        }
+      );
       AnalyticsManager.logEvent({
         eventType: EventEnum.UGCCreatorHandle,
         eventName: `${handle ? 'Update' : 'Create'} Handle`,

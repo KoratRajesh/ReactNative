@@ -124,7 +124,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
   };
 
   useEffect(() => {
-    if (ugcUser) {
+    if (ugcUser && ugcUser.defaultPublishSections) {
       ugcUser.defaultPublishSections.forEach((tag) => {
         setPrivacySettings((prev) => {
           const setCopy = new Set(prev);
