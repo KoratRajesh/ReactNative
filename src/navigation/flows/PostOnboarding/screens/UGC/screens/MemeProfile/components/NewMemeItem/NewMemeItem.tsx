@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { Props } from './types';
 
@@ -25,6 +25,7 @@ const NewMemeItem = ({
   });
   const [isViewLoaded, setIsViewLoaded] = useState(false);
   const memeViewRef = useRef<View>(null);
+  const firstTimeRef = useRef(true);
 
   /**
    * Opens a modal for a single meme. This modal shows more options for the meme.
@@ -50,7 +51,7 @@ const NewMemeItem = ({
         setModalProperties({
           coordinates: {
             x: pageX,
-            y: pageY,
+            y: Platform.OS === 'android' ? pageY - 25 : pageY,
             height,
             width,
           },
@@ -84,9 +85,10 @@ const NewMemeItem = ({
     }, 0);
   }, [index, item, onLongPress, openSingleMemeModal]);
   useEffect(() => {
-    if (!config?.ugcFtueShown) {
+    if (!config?.ugcFtueShown && firstTimeRef.current) {
       setTimeout(() => {
         openSingleMemeModal(false);
+        firstTimeRef.current = false;
       }, 200);
     }
   }, [config?.ugcFtueShown, openSingleMemeModal]);
