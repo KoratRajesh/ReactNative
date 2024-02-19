@@ -13,6 +13,7 @@ import { colors, dimensions } from '@foundation';
 import { Fragment, useMemo } from 'react';
 import { useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 const DIVIDER_COLOR = colors.dividerBlue;
 
 const StepOnboardModal = ({ onClose }: Props) => {
@@ -21,6 +22,16 @@ const StepOnboardModal = ({ onClose }: Props) => {
   const { data: vibeSeeds = [] } = useMemeSeedsQuery({
     select: (data) => data.vibeSeeds,
   });
+  const onCloseModal = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.StepOnboarding,
+      eventName: 'Popup appeared',
+      properties: {
+        steps,
+      },
+    });
+    onClose();
+  };
   const userLoginMethod = useMemo(() => {
     if (!userData) {
       return 'email';
@@ -89,7 +100,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
   });
   return (
     <View style={styles.wrapper}>
-      <Pressable style={styles.bgWrapper} onPress={onClose} />
+      <Pressable style={styles.bgWrapper} onPress={onCloseModal} />
       <View style={styles.innerWrapper}>
         <View style={styles.profilePicWrapper}>
           <FastImage
@@ -107,7 +118,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
           </StyledText>
           <View style={styles.stepsCard}>{renderSteps}</View>
         </View>
-        <BaseButton label="Ok, got it" onPress={onClose} />
+        <BaseButton label="Ok, got it" onPress={onCloseModal} />
       </View>
     </View>
   );
