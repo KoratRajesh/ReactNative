@@ -94,7 +94,9 @@ const MemeProfileOptionsModal = ({
             </StyledText>
           </Pressable>
           <Show when={!isLast}>
-            <Divider />
+            <View style={{ paddingHorizontal: 20 }}>
+              <Divider />
+            </View>
           </Show>
         </Fragment>
       );

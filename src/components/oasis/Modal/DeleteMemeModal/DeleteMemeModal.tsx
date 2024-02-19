@@ -76,7 +76,7 @@ const DeleteMemeModal = ({
         </Pressable>
         <View style={styles.carouselWrapper}>
           <View style={styles.alertWrapper}>
-            <StyledText>Delete meme?</StyledText>
+            <StyledText>Delete this meme?</StyledText>
             <View style={styles.dustbinView}>
               <FastImage
                 source={require('@images/common/dustbin.webp')}

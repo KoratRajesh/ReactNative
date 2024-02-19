@@ -73,7 +73,7 @@ const Memes = () => {
   return (
     <View>
       <Show
-        when={ugcUser?.state === 'NO_UGC_MEME_UPLOADED'}
+        when={ugcUser?.state !== 'NO_UGC_MEME_UPLOADED' && ugcMemes.length > 0}
         fallback={
           <View style={{ gap: 20 }}>
             <View style={{ gap: 4 }}>

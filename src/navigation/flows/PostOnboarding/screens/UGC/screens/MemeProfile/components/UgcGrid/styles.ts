@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   indicator: {
-    backgroundColor: colors.blueTypo,
+    backgroundColor: colors.steelBlue,
     left: 20,
     width: indicatorWidth,
   },

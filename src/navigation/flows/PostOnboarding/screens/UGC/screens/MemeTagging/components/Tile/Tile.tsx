@@ -6,14 +6,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const Tile = ({
-  description,
-  isEnabled,
-  title,
-  onChange,
-  icon,
-  toggleEnabled = true,
-}: Props) => {
+const Tile = ({ description, isEnabled, title, onChange, icon }: Props) => {
   const hasDescription = description.length > 0;
   return (
     <View style={styles.wrapper}>
@@ -36,7 +29,6 @@ const Tile = ({
         </Show>
       </View>
       <Switch
-        isEnabled={toggleEnabled}
         isSelected={isEnabled}
         variant="experimental"
         onChange={onChange}

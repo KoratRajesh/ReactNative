@@ -36,7 +36,7 @@ const Footer = ({ footerType, currentIndex, meme }: Props) => {
     <>
       <Show when={shouldRenderDivider}>
         <View style={styles.dividerWrapper}>
-          <Divider />
+          <Divider color={colors.onyx} />
         </View>
       </Show>
       <View style={styles.wrapper}>{renderFooter}</View>

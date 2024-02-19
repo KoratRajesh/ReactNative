@@ -257,7 +257,7 @@ const CollapsibleTabView = ({
             color:
               routes[tabIndex].key === route.key
                 ? colors.blueTypo
-                : colors.black,
+                : colors.onyxBlue,
           }}
         >
           {route.title}
@@ -366,6 +366,7 @@ const CollapsibleTabView = ({
           width: Dimensions.get('window').width,
         }}
         onIndexChange={(index) => {
+          syncScrollOffset();
           setTabIndex(index);
           AnalyticsManager.logEvent({
             eventType: EventEnum.UGCMyMemeScreen,
@@ -378,6 +379,16 @@ const CollapsibleTabView = ({
       />
     );
   };
+  const firstTimeRef = useRef(true);
+
+  useEffect(() => {
+    if (profileMemes.length == 0 && memeverseMemes.length > 0) {
+      if (firstTimeRef.current) {
+        setTabIndex(1);
+        firstTimeRef.current = false;
+      }
+    }
+  }, [memeverseMemes.length, profileMemes.length, setTabIndex]);
 
   return (
     <View style={{ flex: 1 }}>

@@ -13,10 +13,14 @@ const Header = ({ text, navigateToPreviousScreen }: Props) => {
         icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
         onPress={navigateToPreviousScreen}
       />
-      <View style={{ flex: 1, alignItems: 'center' }}>
-        <StyledText style={styles.headerText} variant="h3">
-          {text}
-        </StyledText>
+      <StyledText style={styles.headerText} variant="h3">
+        {text}
+      </StyledText>
+      <View style={{ opacity: 0 }}>
+        <TopNavIconButton
+          icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+          onPress={() => console.log('hey')}
+        />
       </View>
     </View>
   );

@@ -41,8 +41,9 @@ const UgcGuidelinesWrapper = ({
           </View>
         </Show>
         <View style={styles.innerWrapper}>
-          <View style={styles.flatlistContainer}>
+          <View>
             <FlatList
+              contentContainerStyle={{ gap: 16 }}
               data={data}
               renderItem={TnCItem}
               showsVerticalScrollIndicator={false}

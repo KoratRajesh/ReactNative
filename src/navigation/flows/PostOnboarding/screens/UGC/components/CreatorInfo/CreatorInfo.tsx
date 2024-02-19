@@ -9,7 +9,6 @@ import {
   ProfileIcon,
   Show,
   StyledText,
-  UptrendIcon,
 } from '@components';
 import { colors } from '@foundation';
 import { styles } from './styles';
@@ -40,9 +39,10 @@ Props) => {
           </Animated.View>
         </Show>
         <Animated.View style={styles.infoWrapper}>
-          <View style={{ top: 3 }}>
-            <UptrendIcon color={colors.steelBlue} />
-          </View>
+          <FastImage
+            source={require('@images/common/uptrend.webp')}
+            style={{ height: 12, aspectRatio: 1 }}
+          />
           <StyledText variant="b2-m">{usersReached} users reached</StyledText>
           <Pressable
             style={styles.infoIcon}

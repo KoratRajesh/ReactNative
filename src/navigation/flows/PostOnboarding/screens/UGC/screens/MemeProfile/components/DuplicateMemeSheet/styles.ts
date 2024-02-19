@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   text: { textAlign: 'center' },
-  wrapper: { gap: 32, paddingHorizontal: 20 },
+  wrapper: { gap: 32, paddingHorizontal: 20, paddingTop: 12 },
 });
 
 export { styles };

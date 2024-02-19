@@ -5,6 +5,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },

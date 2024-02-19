@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     width: '100%',
   },
-  itemWrapper: { alignItems: 'center', paddingVertical: 16 },
+  itemWrapper: { alignItems: 'center', paddingVertical: dimensions[5] },
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',

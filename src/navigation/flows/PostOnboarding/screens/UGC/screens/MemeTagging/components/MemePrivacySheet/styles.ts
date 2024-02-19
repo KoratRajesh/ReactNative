@@ -24,15 +24,13 @@ const styles = StyleSheet.create({
   },
   switchWrapper: {
     backgroundColor: colors.white,
+    borderColor: colors.dividerBlue,
     borderRadius: dimensions[5],
-    elevation: 3,
+    borderWidth: 1.2,
     flex: 1,
     gap: 20,
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
-    shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.1,
   },
   tooltipText: { color: colors.shadyGreen, flex: 1 },
 });

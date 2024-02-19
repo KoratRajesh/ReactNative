@@ -41,6 +41,7 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
           return {
             ...page,
             items: page.items.filter((meme) => meme.ugcMemeId !== memeId),
+            totalCount: page.totalCount - 1,
           };
         }),
       };
@@ -97,6 +98,7 @@ const useToggleUgcSections = ({ memeId }: { memeId: number }) => {
                 },
                 ...page.items.slice(skipCount),
               ],
+              totalCount: page.totalCount + 1,
             };
           }
         }),

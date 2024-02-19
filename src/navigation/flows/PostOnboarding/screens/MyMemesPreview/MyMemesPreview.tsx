@@ -54,7 +54,7 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
       <View style={wrapperStyles}>
         <Header
           navigateToPreviousScreen={navigateToPrevScreen}
-          text={`${currentIndex + 1} of ${totalMemes}`}
+          text={`${currentIndex + 1} of ${totalMemes} Memes`}
         />
       </View>
       <View style={styles.innerWrapper}>

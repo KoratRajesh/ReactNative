@@ -37,7 +37,8 @@ import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
-
+const GREEN_BORDER = '#A1B565';
+const BLUE_BORDER = colors.babyBlue;
 const UgcMemesField = ({
   data,
   ownerName,
@@ -112,7 +113,16 @@ const UgcMemesField = ({
         onLayout={(e) => setImageDimensions(e.nativeEvent.layout)}
         onPress={() => onPressItem(item, index)}
       >
-        <View style={[styles.tile, { width: itemWidth }]}>
+        <View
+          style={[
+            styles.tile,
+            {
+              borderColor: variant === 'green' ? GREEN_BORDER : BLUE_BORDER,
+              borderWidth: 1.2,
+              width: itemWidth,
+            },
+          ]}
+        >
           <Blurhash
             blurhash={item.contentBlurhash}
             style={StyleSheet.absoluteFillObject}

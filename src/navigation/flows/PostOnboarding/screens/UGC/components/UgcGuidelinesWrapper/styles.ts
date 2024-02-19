@@ -9,10 +9,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
   },
-  flatlistContainer: {
-    flex: 1,
-    gap: dimensions[4],
-  },
   gif: { borderRadius: 12, height: dimensions[60] },
   header: {
     flexDirection: 'row',
@@ -30,7 +26,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     flex: 1,
-    gap: 20,
+    justifyContent: 'center',
     paddingBottom: 20,
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },

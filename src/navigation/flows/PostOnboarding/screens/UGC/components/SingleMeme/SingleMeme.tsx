@@ -72,7 +72,7 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
   return (
     <>
       <Pressable
-        style={[styles.item, { marginRight: itemGap, width: itemWidth }]}
+        style={[styles.item, { marginRight: itemGap * 1.25, width: itemWidth }]}
         onLongPress={() => setShouldPlay(false)}
         onPress={onPressMeme}
         onPressOut={() => setShouldPlay(true)}

@@ -50,7 +50,7 @@ const UgcMemePreviewList = ({
   };
   return (
     <Show when={ugcMemes.length > 0}>
-      <View style={{ alignItems: 'center', paddingHorizontal: 20 }}>
+      <View style={{ alignItems: 'center' }}>
         <Carousel
           ref={ref}
           pagingEnabled
