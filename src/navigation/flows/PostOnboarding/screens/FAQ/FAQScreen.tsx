@@ -1,18 +1,4 @@
 import {
-  BackWithShaftIcon,
-  BaseButton,
-  OutlinedText,
-  ScreenFrame,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
-import { colors, dimensions } from '@foundation';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import styles from './styles';
-import { ScrollView } from 'react-native-gesture-handler';
-import { FaqItem } from './components';
-import {
   useCSChatRoomIdQuery,
   useFetchInitData,
   useSendCSMessageMutation,
@@ -21,6 +7,7 @@ import {
 import { createTextMessage } from '@utils';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { FaqWrapper } from '../../components';
 
 const FAQScreen = ({ navigation }: Props) => {
   const { data: faqList } = useFetchInitData({
@@ -47,13 +34,10 @@ const FAQScreen = ({ navigation }: Props) => {
   const { mutate } = useSendCSMessageMutation({
     onMutate: () => navigateToCSChat(),
   });
-  const { top } = useSafeAreaInsets();
+
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-  const wrapperStyles = {
-    paddingTop: Math.max(top, dimensions[12]),
-  };
   const sendCSMEssage = () => {
     mutate({
       chatRoomId: chatRoomId ?? '',
@@ -68,37 +52,12 @@ const FAQScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <ScreenFrame>
-      <View style={[styles.wrapper, wrapperStyles]}>
-        <View style={styles.headerWrapper}>
-          <TopNavIconButton
-            icon={<BackWithShaftIcon color={colors.steelBlue} />}
-            onPress={navigateToPrevScreen}
-          />
-          <OutlinedText>Frequently Asked</OutlinedText>
-        </View>
-        <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
-          <View style={styles.faqWrapper}>
-            {faqList?.map((faq, i) => (
-              <FaqItem
-                key={faq.title}
-                faq={faq}
-                i={i}
-                totalItems={faqList?.length}
-              />
-            ))}
-          </View>
-          <View style={styles.extraQuery}>
-            <StyledText>You have a different query?</StyledText>
-            <BaseButton
-              label="Chat with us"
-              size="sm"
-              onPress={sendCSMEssage}
-            />
-          </View>
-        </ScrollView>
-      </View>
-    </ScreenFrame>
+    <FaqWrapper
+      faqList={faqList ?? []}
+      navigateToPrevScreen={navigateToPrevScreen}
+      screen="settings"
+      sendCSMEssage={sendCSMEssage}
+    />
   );
 };
 

@@ -10,6 +10,7 @@ const sectionMap = {
   PROMPTS: 'prompt',
   WATCHLIST: 'binge list',
   ARTISTS: 'Playlist',
+  UGC_MEMES: 'meme',
 };
 
 const ComplimentCard = ({ compliment }: Props) => {
@@ -38,6 +39,7 @@ const ComplimentCard = ({ compliment }: Props) => {
           }}
         >
           <FastImage
+            resizeMode="contain"
             source={require('@images/common/quoteBlue.webp')}
             style={{ height: 10, width: 16, transform: [{ scaleX: -1 }] }}
           />

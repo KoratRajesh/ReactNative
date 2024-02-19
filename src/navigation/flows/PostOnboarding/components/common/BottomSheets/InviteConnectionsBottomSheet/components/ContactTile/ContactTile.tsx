@@ -75,7 +75,6 @@ const ContactTile = (data: {
         customerID: data ? userId?.toString() : '0000',
       },
       async (link: string) => {
-        console.log(mobileNumber);
         Linking.openURL(
           `whatsapp://send?phone=${mobileNumber}&text=` +
             encodeURIComponent(isResend ? remindText ?? '' : inviteText ?? '') +

@@ -44,6 +44,10 @@ export interface ComplimentRaw {
       id?: number;
       url: string;
     };
+    ugc_memes?: {
+      id?: number;
+      url: string;
+    };
   };
 }
 
@@ -54,6 +58,7 @@ export type ComplimentSections =
   | 'PHOTO_DUMP'
   | 'PROMPTS'
   | 'WATCHLIST'
+  | 'UGC_MEMES'
   | 'ARTISTS';
 export interface ComplimentedOnAsset {
   id: number;

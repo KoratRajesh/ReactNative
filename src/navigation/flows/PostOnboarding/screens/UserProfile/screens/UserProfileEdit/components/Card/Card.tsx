@@ -13,6 +13,7 @@ import {
   HeightField,
   HometownField,
   LanguagesField,
+  MemesField,
   MusicListField,
   NameField,
   PromptsField,
@@ -335,6 +336,8 @@ const Card = ({
           />
 
           <UnfilledSections pressHandler={onPress} />
+          <View style={styles.sectionDivider} />
+          <MemesField />
         </View>
       </Animated.ScrollView>
       <Modal transparent animationType="fade" visible={isDisclaimerModalOpen}>

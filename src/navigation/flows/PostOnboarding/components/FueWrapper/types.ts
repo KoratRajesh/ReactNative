@@ -13,7 +13,7 @@ export type IAsset = {
   lottie: ILottie;
 };
 export type Props = {
-  screen: 'match' | 'meme' | 'guide';
+  screen: 'match' | 'meme' | 'guide' | 'ugc';
   isLoading: boolean;
   onSubmit: () => void;
   assets: IAsset[];

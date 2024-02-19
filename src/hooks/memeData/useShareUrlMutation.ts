@@ -1,4 +1,4 @@
-import { getShareUrl } from '@api';
+import { generateUgcShareUrl, getShareUrl } from '@api';
 import { useAuth } from '@hooks/auth';
 
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
@@ -12,6 +12,7 @@ interface MutationArgs extends ApiParams {
   postId: ApiParams['postId'];
   platformId: ApiParams['platformId'];
   inviteUrl: ApiParams['inviteUrl'];
+  flow: 'ugc' | 'post';
 }
 
 type Options = Omit<
@@ -24,14 +25,18 @@ const useShareUrlMutation = ({ onError, ...options }: Options) => {
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ postId, platformId, inviteUrl, abortSignal }) => {
-      return getShareUrl({
+    mutationFn: async ({ postId, platformId, inviteUrl, flow }) => {
+      const payload = {
         authToken,
+        inviteUrl,
         postId,
         platformId,
-        inviteUrl,
-        abortSignal,
-      });
+      };
+      if (flow === 'ugc') {
+        return generateUgcShareUrl(payload);
+      } else {
+        return getShareUrl(payload);
+      }
     },
     onSuccess: (data) => {
       return data.shareUrl;

@@ -25,6 +25,7 @@ const PlatformSection = ({
   contentUrl,
   onPlatformPress,
   screen,
+  flow,
 }: Props) => {
   const shareMutation = useShareMemeMutation();
   const onSuccess = () => {
@@ -135,6 +136,7 @@ const PlatformSection = ({
                 contentType,
                 contentUrl,
                 memeId: contentId,
+                flow,
               });
             } else {
               AnalyticsManager.logEvent({
@@ -154,6 +156,7 @@ const PlatformSection = ({
                 type: 'external',
                 platformId: item.id,
                 platformName: item.name,
+                flow,
               });
             }
 

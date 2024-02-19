@@ -140,6 +140,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         type: 'external',
         contactList: selectedContactList,
         contactsWithoutName: selectedContactWithoutNameList,
+        flow: data.flow,
       });
     }
 
@@ -174,6 +175,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       memeId: data.id,
       type: 'internal',
       chatroomList: selectedChatRoomList,
+      flow: data.flow,
     });
     Toast.show({
       type: 'successToast',

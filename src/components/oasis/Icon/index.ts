@@ -32,17 +32,19 @@ export { default as MuteIcon } from './MuteIcon';
 export { default as NoAudioIcon } from './NoAudio';
 export { default as NotificationIcon } from './Notification';
 
+export { default as PinIcon } from './Pin';
 export { default as PlayIcon } from './Play';
 export { default as PlusIcon } from './Plus';
 export { default as PreferenceIcon } from './Preference';
 export { default as ProfileIcon } from './Profile';
 
-export { default as ReplyIcon } from './Reply';
 export { default as ReplayIcon } from './Replay';
+export { default as ReplyIcon } from './Reply';
 export { default as ReportIcon } from './Report';
 export { default as RestoreIcon } from './Restore';
 
 export { default as SearchIcon } from './Search';
+export { default as SelectIcon } from './SelectIcon';
 export { default as SettingsIcon } from './Settings';
 export { default as ShareIcon } from './Share';
 export { default as ShuffleIcon } from './Shuffle';
@@ -51,9 +53,11 @@ export { default as SoundIcon } from './Sound';
 export { default as ThunderBoltIcon } from './ThunderBolt';
 export { default as TickIcon } from './Tick';
 
+export { default as UnMuteIcon } from './UnMuteIcon';
+export { default as UnpinIcon } from './Unpin';
 export { default as UploadIcon } from './Upload';
 export { default as UptrendIcon } from './Uptrend';
-export { default as UnMuteIcon } from './UnMuteIcon';
+export { default as UserIcon } from './UserIcon';
 
 export { default as RefreshIcon } from './Refresh';
 

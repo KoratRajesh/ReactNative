@@ -1,7 +1,9 @@
 export type Props = {
-  id: number;
+  ids: number[];
   isVisible: boolean;
   isLoading: boolean;
   onClose: () => void;
   deleteMeme: () => void;
+  textKey: string;
+  onCancel?: () => void;
 };

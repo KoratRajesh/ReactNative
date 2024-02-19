@@ -145,7 +145,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   >
                     <StyledText
                       style={{
-                        color: colors.tfBlue,
+                        color: colors.steelBlue,
                       }}
                     >
                       {message.meta.linkText}

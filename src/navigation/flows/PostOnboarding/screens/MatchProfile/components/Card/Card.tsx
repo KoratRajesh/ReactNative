@@ -20,6 +20,7 @@ import {
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
+  UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import {
   BasicUserDetails,
@@ -71,7 +72,6 @@ const CardContent = ({ userData }: Props) => {
   ): boolean => Object.values(obj).some((value) => value != null);
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
-  console.log(moreSections);
   return isBFF ? (
     <View style={styles.wrapper}>
       <PaddedWrapper>
@@ -83,9 +83,6 @@ const CardContent = ({ userData }: Props) => {
           mediaDetails={{
             url: otherUserProfile.userMedia[0].photoUrl ?? '',
             blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
-          }}
-          openUgcSheet={() => {
-            console.log('open ugc sheet');
           }}
           showUGCBadge={
             otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
@@ -119,9 +116,6 @@ const CardContent = ({ userData }: Props) => {
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
               blurHash: otherUserProfile.userMedia[0].contentBlurhash ?? '',
-            }}
-            openUgcSheet={() => {
-              console.log('open ugc sheet');
             }}
             showUGCBadge={
               otherUserProfile.ugcUserData.type === 'UGC_FEATURED_CREATOR'
@@ -181,6 +175,23 @@ const CardContent = ({ userData }: Props) => {
           </PaddedWrapper>
         </Show>
         {/* Bio & Prompt */}
+
+        <Show
+          when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
+        >
+          <PaddedWrapper>
+            <UgcMemesField
+              data={otherUserProfile.ugcUserData.profileUgcMemes.items}
+              flow="match"
+              otherUserId={otherUserProfile.userId}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+              totalCount={
+                otherUserProfile.ugcUserData.profileUgcMemes.totalCount
+              }
+            />
+          </PaddedWrapper>
+        </Show>
 
         {otherUserProfile.bioPromptResponses.length > 0 ? (
           <PaddedWrapper>

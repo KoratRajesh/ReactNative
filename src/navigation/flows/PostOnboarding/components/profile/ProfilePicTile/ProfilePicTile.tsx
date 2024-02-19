@@ -70,6 +70,7 @@ const ProfilePicTile = ({
         <Show when={showUGCBadge}>
           <Pressable style={styles.ugcBadge} onPress={openUgcSheet}>
             <FastImage
+              resizeMode="contain"
               source={{ uri: UGC_FC_BADGE_RSTZNR }}
               style={styles.ugcBadgeImage}
             />

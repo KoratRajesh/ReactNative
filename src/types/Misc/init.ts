@@ -22,6 +22,11 @@ interface Init_Raw {
   match_with_gender: string[];
   pronouns: string[];
   prompt: string[];
+  ugc_moderation_guidelines: {
+    icon?: string;
+    icon_url?: string;
+    text: string;
+  }[];
   rating_review_options: {
     options: string[];
     text_options: string[];
@@ -88,6 +93,37 @@ interface Init_Raw {
   };
   show_rating_card: boolean;
   show_distance_slider: boolean;
+  all_ugc_related_configs: {
+    generate_blurhash: boolean;
+    ugc_publish_sections: UgcPublishSection[];
+    ugc_publish_section_settings: {
+      global: PublishSection;
+      meme: PublishSection;
+    };
+    show_new_bubble_on_profile_section: boolean;
+    max_pin: number;
+    max_delete: number;
+    faq_list: {
+      title: string;
+      body: string; // The body will be an HTML string and we will parse it accordingly
+    }[];
+  };
+}
+
+interface UgcPublishSection {
+  id: number;
+  name: string;
+}
+interface PublishSection {
+  publish_sections: {
+    id: number;
+    name: string;
+    icon_url: string;
+    title: string;
+    description: string;
+  }[];
+  title: string;
+  header: string;
 }
 interface Options {
   [key: string]: boolean;
@@ -104,6 +140,8 @@ interface ReportProfile {
 }
 
 interface UserAppConfig {
+  ugcFtueShown: boolean;
+  ugcPrivateSheetTextAppeared: boolean;
   isDateSafetyModalShown: boolean;
   test: boolean;
   ugcTncAccepted: boolean;
@@ -134,6 +172,7 @@ interface UserAppConfig {
   };
   firstTimeComplimentModalShown: boolean;
   firstTimeNewMatchModalShown: boolean;
+  firstMemeUploadedInUgcV3: boolean;
   firstChatroomId: string;
   matchReactions: {
     schmoozedYouMatches: {
@@ -163,7 +202,8 @@ interface SharePlatform {
 }
 
 interface UgcTermsAndCondition {
-  icon_url: string;
+  icon_url?: string;
+  icon?: string;
   text: string;
 }
 

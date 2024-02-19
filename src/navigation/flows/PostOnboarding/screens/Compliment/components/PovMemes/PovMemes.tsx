@@ -26,7 +26,6 @@ import styles from './styles';
 import { ComplimentContext } from '../../ComplimentScreen';
 import { IPov } from '@api/v3/matches/types';
 import { ComplimentPov } from '@types';
-// import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
 
 const { width } = Dimensions.get('window');
 
@@ -153,21 +152,6 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   }, [index]);
 
   const renderTile = ({ item, index: i }: { item: IPov; index: number }) => {
-    // const cardType = item.cardType;
-    // if (cardType === 'compatible_tags') {
-    //   return (
-    //     <View style={[styles.item, { overflow: 'hidden' }]}>
-    //       <FastImage
-    //         source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
-    //         style={StyleSheet.absoluteFillObject}
-    //       />
-    //       <View style={{ flex: 1 }}>
-    //         <CompatibleCategories cardDetails={item.cardDetails} variant="sm" />
-    //       </View>
-    //     </View>
-    //   );
-    // }
-
     const isVideo = item.contentType === 'video';
     const shouldPlay =
       povMemes.length > 0 && visibleItems.length > 0
@@ -253,7 +237,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         onViewableItemsChanged={onViewableItemsChanged}
       />
       <View style={styles.compliment}>
-        <Compliment section="watchList" onPressSend={onPressSend} />
+        <Compliment section="povMemes" onPressSend={onPressSend} />
       </View>
     </View>
   );

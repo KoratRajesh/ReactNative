@@ -109,7 +109,7 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
         onViewableItemsChanged={onViewableItemsChanged}
       />
       <View style={styles.compliment}>
-        <Compliment section="watchList" onPressSend={onPressSend} />
+        <Compliment section="artists" onPressSend={onPressSend} />
       </View>
     </View>
   );

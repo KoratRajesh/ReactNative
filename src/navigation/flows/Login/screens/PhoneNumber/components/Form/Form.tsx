@@ -34,7 +34,6 @@ const Form = ({ onSubmit }: Props) => {
 
   const saveNumber = async (phoneNumber?: string) => {
     const { deviceKey } = await getDeviceKey();
-    console.log(phoneNumber, number);
     mutate({
       phoneNumber: `+${data?.countryCode ?? '+91'}${
         phoneNumber ? phoneNumber : number
@@ -191,7 +190,6 @@ const Form = ({ onSubmit }: Props) => {
         break;
       case 'firebase_custom_phone':
       case 'firebase_phone':
-        console.log(data.providerMeta?.substring(3));
         setNumber(data.providerMeta?.substring(3) ?? '');
         saveNumber(data.providerMeta?.substring(3));
 

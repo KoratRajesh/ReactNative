@@ -27,7 +27,7 @@ const DeleteIcon = ({
           clipPath="url(#clip0_1454_30059)"
           stroke="#fff"
           strokeLinecap="round"
-          strokeWidth={1.6}
+          strokeWidth={strokeWidth}
         >
           <Show
             fallback={<AnimatedIconPaths fillColor={fillColor} />}
@@ -44,7 +44,7 @@ const DeleteIcon = ({
           <ClipPath id="clip0_1454_30059">
             <Path
               d="M0 0H21.0002V21.0002H0z"
-              // fill="#fff"
+              strokeWidth={strokeWidth}
               transform="translate(1.75 1.5)"
             />
           </ClipPath>

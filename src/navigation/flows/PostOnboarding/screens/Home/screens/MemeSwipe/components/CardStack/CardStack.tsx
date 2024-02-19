@@ -55,7 +55,7 @@ const CardStack = ({
       });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       if (!itemData.isPromo) {
-        onSharePress({ ...itemData, screen: 'Feed Screen' });
+        onSharePress({ ...itemData, screen: 'Feed Screen', flow: 'post' });
       }
     };
 
