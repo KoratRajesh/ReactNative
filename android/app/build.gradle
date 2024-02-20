@@ -121,8 +121,8 @@ missingDimensionStrategy "store", "play"
         applicationId 'com.schmoozeapps.schmooze'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 262
-        versionName "4.2.22"
+        versionCode 264
+        versionName "4.2.23"
     }
 
     splits {

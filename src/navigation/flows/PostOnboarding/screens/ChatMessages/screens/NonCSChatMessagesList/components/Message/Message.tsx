@@ -23,9 +23,12 @@ import FastImage from 'react-native-fast-image';
 
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { LinearGradient } from 'expo-linear-gradient';
-import { forceAddMessageToDB, useSendMessageMutation } from '@hooks';
-import { UserSentMessage as UMessage } from '@types';
-import { useDatabase } from '@providers';
+import { useSendMessageMutation } from '@hooks';
+import { Message as ChatMessage, UserSentMessage as UMessage } from '@types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { InfiniteData } from '@tanstack/react-query';
+import { updateMessageInPages } from '@hooks/chatData/utils';
 
 const Message = ({
   data,
@@ -146,7 +149,8 @@ const UserSentMessageWithGesture = ({
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
-  const database = useDatabase();
+
+  const queryClient = useQueryClient();
   const longPressHandler = () => {
     setTimeout(() => {
       if (messageBubbleRef.current) {
@@ -166,12 +170,17 @@ const UserSentMessageWithGesture = ({
   };
 
   const onGenerateLinkPreview = (message: UMessage) => {
-    forceAddMessageToDB({
-      chatroomId: chatRoomId,
-      database: database,
-      message: message,
-      messagesRef: null,
-    });
+    queryClient.setQueryData<InfiniteData<ChatMessage[]>>(
+      QueryKeyGenerator.ChatMessages(chatRoomId),
+      (data) => {
+        if (!data) {
+          return;
+        }
+        const updatedPages = updateMessageInPages(message, data.pages);
+
+        return { ...data, pages: updatedPages };
+      }
+    );
   };
 
   const isSentBySelf = message.senderId === selfUserId;

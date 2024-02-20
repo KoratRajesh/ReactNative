@@ -1,6 +1,7 @@
 import findMessageInPages from './findMessageInPages';
 
 import type { DateStampMessage, Message } from '@types';
+import addNewMessageToPages from './addNewMessageToPages';
 
 type UpdatableMessage = Exclude<Message, DateStampMessage>;
 
@@ -16,7 +17,8 @@ const updateMessageInPages = (
 
   // Send the same pages array in case message isn't found.
   if (messageIndex === -1 && pageIndex === -1) {
-    return pages;
+    const updatedPages = addNewMessageToPages(updatedMessage, pages);
+    return updatedPages;
   }
 
   updatedPages[pageIndex] = [...updatedPages[pageIndex]];

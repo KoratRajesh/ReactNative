@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
 import { useSignInStatus } from '../../auth';
@@ -10,20 +10,28 @@ import { getIsOnSameDay, Logger, QueryKeyGenerator } from '@utils';
 
 import type { Args } from './types';
 import type { Message, MessageRaw, UserSentMessage } from '@types';
-import { addMessagesToDB } from '../useChatListQuery/utils';
-import { useDatabase } from '@providers';
+
+import { Message as DBMessage } from '@db';
+
 import { useRef } from 'react';
+import { addMessagesToDB } from '../useChatListQuery';
+import { useDatabase, useQueryClient } from '@providers';
+import { Q } from '@nozbe/watermelondb';
+import { logMessage, ERROR } from 'react-native-embrace';
+import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 const MESSAGES_BATCH_SIZE: number =
   Constants.expoConfig?.extra?.chatMessagesBatchSize;
 
-const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
+const useChatMessagesQuery = ({ chatRoomId }: Args) => {
   const messagesRef = useRef<Set<string>>(new Set<string>());
 
   const { isSignedIn } = useSignInStatus();
   const database = useDatabase();
+  const queryClient = useQueryClient();
+  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
   // TODO: Update stale time and cache time to minimum when storage layer is added.
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
@@ -37,7 +45,10 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
 
       const snapshot = await firestoreQuery.get();
       const parsedMessages: Message[] = [];
-
+      if (snapshot.metadata.fromCache) {
+        logMessage('Firebase Chat hit cache', ERROR, undefined, true);
+        throw Error('getting from cache');
+      }
       /**
        * Messages are iterated in descending order since latest messages come first and
        * old messages come last.
@@ -82,15 +93,56 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         });
         if (parsedMessage) {
           parsedMessages.push(parsedMessage);
+          messagesRef.current.add(parsedMessage.messageId);
+        }
+        if (
+          messageRaw.type === 'match_compatibility_card' ||
+          messageRaw.type == 'bff_match_card'
+        ) {
+          parsedMessages.push({
+            type: 'dateStamp',
+            time: data?.createdOn ?? 0,
+          });
         }
       }
 
-      await addMessagesToDB({
-        database,
-        messages: parsedMessages,
-        chatroomId: chatRoomId,
-        messagesRef: messagesRef,
-      });
+      console.log('adding to db', parsedMessages.length);
+
+      if (!pageParam)
+        addMessagesToDB({
+          database,
+          messages: parsedMessages,
+          chatroomId: chatRoomId,
+          messagesRef: messagesRef,
+        });
+      if (!pageParam) {
+        const failedMessages = (await database
+          .get('messages')
+          .query(
+            Q.and(
+              Q.where('status', 'failed'),
+              Q.where('chatroom_id', chatRoomId)
+            )
+          )
+          .fetch()) as DBMessage[];
+
+        for (const failedMessage of failedMessages) {
+          const messageJson = JSON.parse(failedMessage.chatMessage) as Message;
+          if (messageJson.type === 'dateStamp') continue;
+          const insertIndex = parsedMessages.findIndex((message) =>
+            message.type === 'dateStamp'
+              ? messageJson.createdAt > message.time
+              : messageJson.createdAt > message.createdAt
+          );
+          if (insertIndex === -1) {
+            // If the new message has the latest timestamp, append it to the end of the array
+            parsedMessages.push(messageJson);
+          } else {
+            // Insert the new message at the correct position
+            parsedMessages.splice(insertIndex, 0, messageJson);
+          }
+        }
+      }
       return parsedMessages;
     },
     staleTime: 0,
@@ -129,8 +181,10 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
      * pages -> [['sent second', 'sent first'], ['sent fourth', 'sent third']]
      */
     getNextPageParam: (lastBatch: Message[]) => {
+      if (!lastBatch) return;
       if (lastBatch.length > 0) {
         const firstMessage = lastBatch[lastBatch.length - 1];
+        console.log(firstMessage, 'next page param');
         switch (firstMessage.type) {
           /**
            * `dateStamp` because it isn't provided by the server as a separate message. It
@@ -148,17 +202,47 @@ const useChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         return firstMessage;
       }
     },
+
     onError: (error) => {
+      console.log(error);
       Logger.error({
         error: new Error(
           `Failed to fetch chat room messages for ${chatRoomId}`,
           { cause: error }
         ),
       });
+      const data = queryClient.getQueryData<InfiniteData<Message[]>>(
+        QueryKeyGenerator.ChatMessages(chatRoomId)
+      );
+      if (!data) {
+        database
+          .get('messages')
+          .query(
+            Q.where('chatroom_id', Q.eq(chatRoomId)),
+            Q.sortBy('created_at', Q.desc),
+            Q.take(50)
+          )
+          .then((messages) => {
+            console.log('messages from db', messages.length);
+            const dbMessages = messages as DBMessage[];
+            const messagesJson = dbMessages.map((m) =>
+              JSON.parse(m.chatMessage)
+            );
+            queryClient.setQueryData<InfiniteData<Message[]>>(
+              QueryKeyGenerator.ChatMessages(chatRoomId),
+              () => {
+                return {
+                  pageParams: [],
+                  pages: [[...messagesJson]],
+                };
+              }
+            );
+          });
+      }
     },
   });
 
-  useRoomMessageSubscription(chatRoomId, mediaPreviewWidth, messagesRef);
+  useRoomMessageSubscription(chatRoomId, messagesRef);
 
   return chatMessagesQuery;
 };
