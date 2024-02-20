@@ -4,6 +4,13 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
+    profileVerificationPlaceholder: {
+      images: rawData.profile_verification_placeholder.images,
+      other: rawData.profile_verification_placeholder.other.map((item) => ({
+        iconUrl: item.icon_url,
+        text: item.text,
+      })),
+    },
     allUgcRelatedConfigs: {
       generateBlurhash:
         rawData.all_ugc_related_configs.generate_blurhash ?? false,
