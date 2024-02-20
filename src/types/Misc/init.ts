@@ -186,6 +186,7 @@ interface UserAppConfig {
   };
   clickedInstagramFollow: boolean;
   hasClosedChatroomSafety: boolean;
+  activityDateSet: string[];
 }
 
 interface Chat {

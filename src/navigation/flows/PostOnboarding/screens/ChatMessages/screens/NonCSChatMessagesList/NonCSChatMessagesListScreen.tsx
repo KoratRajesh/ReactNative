@@ -337,8 +337,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       }, 50);
     }
   }, [
-    otherUserData?.userId,
     userAppConfig,
+    otherUserData?.userId,
     userAppConfig?.isDateSafetyModalShown,
   ]);
 
