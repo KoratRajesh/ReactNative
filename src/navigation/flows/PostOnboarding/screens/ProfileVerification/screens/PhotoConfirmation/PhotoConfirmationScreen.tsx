@@ -32,6 +32,7 @@ import { useCameraPermission } from 'react-native-vision-camera';
 
 import styles from './styles';
 import { Props } from './types';
+import { VerifyNudgeModal } from './components';
 
 const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const authToken = useAuth((auth) => auth.token);
@@ -58,6 +59,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [nudgeModalVisible, setNudgeModalVisible] = useState(false);
   const client = useQueryClient();
   const { data } = useVerificationPoseQuery({});
   const { photoPath, isRejectedPose } = route.params;
@@ -149,6 +151,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       });
       const { routes } = navigation.getState();
       if (!profile?.shouldForceVerify) {
+        console.log({ shouldslsd: profile?.shouldForceVerify });
         navigation.pop();
         if (routes.length > 1) {
           navigation.pop();
@@ -370,6 +373,9 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             Submitting for verification
           </StyledText>
         </Pressable>
+      </Modal>
+      <Modal transparent animationType="fade" visible={nudgeModalVisible}>
+        <VerifyNudgeModal onClose={() => setNudgeModalVisible(false)} />
       </Modal>
     </ScreenFrame>
   );
