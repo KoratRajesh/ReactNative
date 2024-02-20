@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    paddingBottom: dimensions[8],
+    paddingBottom: dimensions[15],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
   },
