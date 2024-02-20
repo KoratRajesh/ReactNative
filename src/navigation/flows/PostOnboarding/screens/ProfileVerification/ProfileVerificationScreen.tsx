@@ -2,11 +2,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   PhotoConfirmationScreen,
-  // PoseVerificationInstructionsScreen,
-  // VerificationInstructionsScreen,
-  // PhotoConfirmationScreen,
   PoseCameraVerificationScreen,
   PoseVerificationInstructionsScreen,
+  VerificationTodosScreen,
 } from './screens';
 
 import type { ProfileVerificationScreenStackParamList } from './types';
@@ -21,12 +19,15 @@ const ProfileVerificationScreen = () => {
       initialRouteName="PoseVerificationInstructions"
       screenOptions={{
         headerShown: false,
-
         orientation: 'portrait',
         freezeOnBlur: true,
         animationDuration: Platform.OS === 'ios' ? 300 : 0,
       }}
     >
+      <ProfileVerificationScreenStack.Screen
+        component={VerificationTodosScreen}
+        name="VerificationTodos"
+      />
       <ProfileVerificationScreenStack.Screen
         component={PoseCameraVerificationScreen}
         name="VerificationInstructions"
