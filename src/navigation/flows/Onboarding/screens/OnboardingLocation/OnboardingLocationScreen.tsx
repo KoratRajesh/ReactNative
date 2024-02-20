@@ -33,7 +33,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
        */
       if (
         data.userMovesRegion.case === 'IN_TG' &&
-        data.userMovesRegion.subCase === 'NA'
+        data.userMovesRegion.subCase === 'HV_TG'
       ) {
         navigation.navigate('OnboardingInit');
         Toast.show({
