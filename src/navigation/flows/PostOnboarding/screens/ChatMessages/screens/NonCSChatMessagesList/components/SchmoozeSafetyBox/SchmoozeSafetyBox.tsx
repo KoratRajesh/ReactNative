@@ -55,7 +55,7 @@ const SchmoozeSafetyBox = ({ navigateToCsChatroom }) => {
           }}
           onPress={onPressSafetyInfoClose}
         >
-          <CrossIcon color={colors.tfBlue} size={20} />
+          <CrossIcon color={colors.steelBlue} size={20} />
         </Pressable>
       </Pressable>
     </Show>
