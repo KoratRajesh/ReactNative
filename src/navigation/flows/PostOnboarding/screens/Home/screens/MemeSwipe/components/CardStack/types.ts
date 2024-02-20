@@ -4,7 +4,9 @@ import type { MemeSwipeAction } from '../../types';
 export interface Props {
   list: Array<MemeSwipeableItem | PromoSwipeableItem>;
   onSwipe: (args: SwipeHandlerArgs) => void;
-  onSharePress: (item: MemeSwipeableItem & { screen: string }) => void;
+  onSharePress: (
+    item: MemeSwipeableItem & { screen: string; flow: 'ugc' | 'post' }
+  ) => void;
   onPress?: (item: MemeSwipeableItem) => void;
   onLongPress?: (item: MemeSwipeableItem) => void;
   hideButtons?: boolean;

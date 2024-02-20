@@ -49,7 +49,6 @@ const MessageList = ({ chatRoomId }: Props) => {
    */
 
   const onClickAppAction = (action: string) => {
-    console.log(action);
     switch (action) {
       case 'openReferral':
         bottomSheetRef.current?.present();

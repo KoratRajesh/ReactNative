@@ -19,7 +19,6 @@ const WebViewScreen = () => {
         marginBottom: bottom,
       }}
       onNavigationStateChange={(e) => {
-        console.log(e, successUrl);
         if (e.url === successUrl) {
           navigation.goBack();
         }

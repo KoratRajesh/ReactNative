@@ -22,6 +22,7 @@ import {
   MatchSuccessScreen,
   MatchSuggestionScreen,
   MemePreferencesScreen,
+  MyMemesPreviewScreen,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
   ProfileVerificationScreen,
@@ -80,7 +81,7 @@ import {
 } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { Modal, Platform } from 'react-native';
-import { ChatRoom, InitData, Intervention, UserProfile } from '@types';
+import { ChatRoomRaw, InitData, Intervention, UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
 import {
@@ -114,8 +115,9 @@ import {
   InviteCrushModal,
   ResetCompleteIntervention,
 } from './interventions';
-import { getChatroomFromDB } from '@hooks/chatData/useChatListQuery/utils/dbUtils';
+
 import { setUserIdentifier } from 'react-native-embrace';
+import { transformRawChatRoom } from '@hooks/chatData/utils';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 
@@ -782,15 +784,17 @@ const PostOnboardingFlow = () => {
             break;
           } else if (interventionData.type === 'CHATROOM_CREATED') {
             if (interventionData.subtype === 'BFF') {
-              const chatroom = await getChatroomFromDB({
-                database,
-                chatroomId:
-                  interventionData.modal_meta.other_meta?.chatroom_id ?? '',
-              });
+              const snapshot = await firestore()
+                .collection('chatrooms_v2')
+                .doc(interventionData.modal_meta.other_meta?.chatroom_id)
+                .get();
 
-              const chatroomData = chatroom
-                ? (JSON.parse(chatroom?.chatroom) as ChatRoom)
-                : undefined;
+              if (!snapshot) {
+                throw new Error('No chatroom found');
+              }
+
+              const chatroom = snapshot.data() as ChatRoomRaw;
+              const chatroomData = transformRawChatRoom(chatroom, 'FRIEND');
               const selfUser = chatroomData
                 ? chatroomData.userList.filter(
                     (user) => user.userId === userId
@@ -862,15 +866,17 @@ const PostOnboardingFlow = () => {
                 });
               }
 
-              const chatroom = await getChatroomFromDB({
-                database,
-                chatroomId:
-                  interventionData.modal_meta.other_meta?.chatroom_id ?? '',
-              });
+              const snapshot = await firestore()
+                .collection('chatrooms_v2')
+                .doc(interventionData.modal_meta.other_meta?.chatroom_id)
+                .get();
 
-              const chatroomData = chatroom
-                ? (JSON.parse(chatroom?.chatroom) as ChatRoom)
-                : undefined;
+              if (!snapshot) {
+                throw new Error('No chatroom found');
+              }
+
+              const chatroom = snapshot.data() as ChatRoomRaw;
+              const chatroomData = transformRawChatRoom(chatroom, 'MATCH');
               const selfUser = chatroomData
                 ? chatroomData.userList.filter(
                     (user) => user.userId === userId
@@ -1406,6 +1412,10 @@ const PostOnboardingFlow = () => {
               animationDuration: 300,
               gestureEnabled: Platform.OS == 'android',
             }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={MyMemesPreviewScreen}
+            name="MyMemesPreview"
           />
           <PostOnboardingFlowStack.Screen
             component={SettingsScreen}

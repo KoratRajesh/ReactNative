@@ -21,6 +21,15 @@ const writeChatroomsToDb = async ({
   if (chatrooms.length == 0) {
     return;
   }
+  const chatCollection = database.get('chatrooms');
+  await database.write(async () => {
+    const allRecords = await chatCollection.query().fetch();
+
+    const deleted = allRecords.map((message) =>
+      message.prepareDestroyPermanently()
+    );
+    await database.batch(deleted);
+  });
   await database.write(async () => {
     const operations = [] as Model[];
 
@@ -253,7 +262,7 @@ const addMessagesToDB = async ({
 
         if (messageList.length === 0) {
           if (messagesRef) {
-            if (!messagesRef.current?.has(message.messageId)) {
+            if (messagesRef.current?.has(message.messageId)) {
               messagesRef.current?.add(message.messageId);
               const newMessage = database
                 .get('messages')
@@ -301,6 +310,7 @@ const addMessagesToDB = async ({
       }
     }
     await database.batch(operations);
+    console.log('added messages to db');
   });
 };
 

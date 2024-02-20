@@ -9,6 +9,7 @@ import {
   ContactListQueryPageItem,
   RecentlySharedUser,
   SHAREABLE_PLATFORM_LIST,
+  useChatListQuery,
   useShareMemeMutation,
 } from '@hooks';
 
@@ -17,55 +18,64 @@ import reducer from './reducer';
 import styles from './styles';
 
 import type { Props } from './types';
-import type { ChatRoom } from '@types';
+import type { ChatRoom, UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
-import { Chatroom } from '@db';
-import { useDatabase } from '@providers';
-import { Q } from '@nozbe/watermelondb';
+
 import Toast from 'react-native-toast-message';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
-  const database = useDatabase();
+  const [chatList, setChatList] = useState<ChatRoom[]>([]);
 
-  const [chatList, setChatList] = useState<Chatroom[]>([]);
+  const { data: matches } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'both',
+  });
+
+  const client = useQueryClient();
+
+  const profile = client.getQueryData<UserProfile>(
+    QueryKeyGenerator.SelfUser()
+  );
+
+  const { data: friends } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'both',
+  });
 
   useEffect(() => {
-    database
-      .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('is_archived', false),
-          Q.where('is_deleted', Q.notEq(true)),
-          Q.where('type', Q.notEq('OUTREACH'))
-        )
-      )
-      .then((chatrooms) => {
-        const list = chatrooms as Chatroom[];
-        const filteredList: Chatroom[] = [];
-        for (const item of list) {
-          const parsedItem = JSON.parse(item.chatroom);
-          if (parsedItem.invisibleToUserIds.length <= 0) {
-            filteredList.push(item);
-          }
-        }
-        const sortedList = filteredList.sort(
-          (firstChatRoom, secondChatRoom) => {
-            const first = JSON.parse(firstChatRoom.chatroom);
-            const second = JSON.parse(secondChatRoom.chatroom);
-            const firstRoomTimestamp =
-              first.lastMessageDetails?.updatedAt ?? first.createdOn;
-            const secondRoomTimestamp =
-              second.lastMessageDetails?.updatedAt ?? second.createdOn;
+    const filteredFriends =
+      friends?.filter(
+        (chatroom) =>
+          chatroom.invisibleToUserIds?.length === 0 &&
+          !chatroom.archived?.includes(profile?.userId ?? 0)
+      ) ?? [];
 
-            return secondRoomTimestamp - firstRoomTimestamp;
-          }
-        );
-        setChatList(sortedList as Chatroom[]);
-      });
-  }, [database]);
+    const filteredMatches =
+      matches?.filter(
+        (chatroom) =>
+          chatroom.invisibleToUserIds?.length === 0 &&
+          !chatroom.archived?.includes(profile?.userId ?? 0) &&
+          chatroom.type != 'OUTREACH'
+      ) ?? [];
+
+    const combinedList = [...filteredFriends, ...filteredMatches];
+    const sortedList = combinedList.sort((firstChatRoom, secondChatRoom) => {
+      const first = firstChatRoom;
+      const second = secondChatRoom;
+      const firstRoomTimestamp =
+        first.lastMessageDetails?.updatedAt ?? first.createdOn;
+      const secondRoomTimestamp =
+        second.lastMessageDetails?.updatedAt ?? second.createdOn;
+      return secondRoomTimestamp - firstRoomTimestamp;
+    });
+    console.log('setting chat list', sortedList.length);
+    setChatList(sortedList as ChatRoom[]);
+  }, [friends, matches, profile?.userId]);
 
   const [selectedData, setSelectedData] = useReducer(reducer, {
     recents: new Map<number, RecentlySharedUser>(),
@@ -77,6 +87,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   });
 
   const chatRoomsSelectHandler = (item: ChatRoom) => {
+    console.log('item selected', item);
     setSelectedData({ item, type: 'chatRooms' });
   };
 
@@ -140,6 +151,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         type: 'external',
         contactList: selectedContactList,
         contactsWithoutName: selectedContactWithoutNameList,
+        flow: data.flow,
       });
     }
 
@@ -149,13 +161,13 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     });
     selectedData.recents.forEach((recentMatch) => {
       const chatRoom = chatList?.find((chatRoom) => {
-        const chatroomData = JSON.parse(chatRoom.chatroom) as ChatRoom;
+        const chatroomData = chatRoom;
         chatroomData.userIds.includes(
           recentMatch.internalShareMeta.shareWithUserId
         );
       });
       if (chatRoom) {
-        selectedChatRoomList.push(chatRoom.chatroomId);
+        selectedChatRoomList.push(chatRoom.chatRoomId);
       }
     });
     AnalyticsManager.logEvent({
@@ -174,6 +186,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       memeId: data.id,
       type: 'internal',
       chatroomList: selectedChatRoomList,
+      flow: data.flow,
     });
     Toast.show({
       type: 'successToast',
@@ -187,13 +200,9 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     <>
       <View style={styles.contentWrapper}>
         <DMSection
+          chatList={chatList.slice(0, Math.min(10, chatList.length))}
           selectedRooms={selectedData.chatRooms}
           totalCount={chatList.length}
-          chatList={
-            chatList
-              .map((chatroom) => JSON.parse(chatroom.chatroom))
-              .splice(0, Math.min(10, chatList.length)) ?? []
-          }
           onPressSearch={onSearchOpen}
           onSelect={chatRoomsSelectHandler}
         />

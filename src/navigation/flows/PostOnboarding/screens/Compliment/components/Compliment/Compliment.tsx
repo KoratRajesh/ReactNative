@@ -19,6 +19,7 @@ export const textMap = {
   PROMPTS: 'prompt',
   WATCHLIST: 'bingelist',
   ARTISTS: 'playlist',
+  UGC_MEMES: 'memes',
 };
 
 const Compliment = ({ onPressSend }: Props) => {
@@ -63,7 +64,7 @@ const Compliment = ({ onPressSend }: Props) => {
           isTextEmpty={complimentText.length === 0}
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}
-          placeholderTextColor={colors.dGray}
+          placeholderTextColor={colors.silverStoneGray}
           onChangeText={setComplimentText}
           onPress={() => {
             shouldFocusRef.current = false;

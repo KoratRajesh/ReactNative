@@ -1,14 +1,13 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useDatabase, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { blockAndReportUser } from '@api';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import { removeChatroomFromDb } from './useChatListQuery';
 import { ChatRoom } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
@@ -42,7 +41,7 @@ const useBlockUserMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const database = useDatabase();
+
   const chatMessageMutation = useMutation({
     mutationFn: ({ isReport, reportReason, reportedFromFlow, userId }) => {
       if (!authToken) {
@@ -65,11 +64,6 @@ const useBlockUserMutation = ({
         variables.chatroomType &&
         variables.roomType
       ) {
-        await removeChatroomFromDb({
-          database,
-          chatroomId: variables.chatroomId,
-        });
-
         queryClient.setQueryData<ChatRoom[]>(
           QueryKeyGenerator.ChatRoomList(
             variables.chatroomType,

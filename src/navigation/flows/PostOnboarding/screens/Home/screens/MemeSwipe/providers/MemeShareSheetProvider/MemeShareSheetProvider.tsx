@@ -12,6 +12,7 @@ type ShareableItem = {
   type: 'image' | 'video';
   shareUrl: string;
   screen: string;
+  flow: 'ugc' | 'post';
 };
 
 const MemeSheetPresenterContext = createContext<

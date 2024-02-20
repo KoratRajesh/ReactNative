@@ -6,5 +6,6 @@ export * from './SchmoozedYouIntroduction';
 export * from './common';
 export * from './referral';
 export * from './modals';
+export * from './faq';
 
 export { default as FueWrapper } from './FueWrapper';

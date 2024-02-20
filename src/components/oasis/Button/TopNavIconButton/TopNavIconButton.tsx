@@ -54,14 +54,21 @@ const IconButton = ({
   ) : (
     icon
   );
+  const disabledStyles = {
+    borderColor: colors.disabledBorderColor,
+  };
 
   return (
     <Pressable
       accessible
       accessibilityRole="button"
       disabled={isDisabled || isLoading}
-      style={[styles.wrapper, styles[`${size}Wrapper`]]}
       testID={testID}
+      style={[
+        styles.wrapper,
+        styles[`${size}Wrapper`],
+        isDisabled ? disabledStyles : null,
+      ]}
       onPress={onPress}
       onPressIn={flattenButton}
       onPressOut={extrudeButton}

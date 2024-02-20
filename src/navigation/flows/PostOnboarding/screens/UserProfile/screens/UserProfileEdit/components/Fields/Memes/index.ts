@@ -1,1 +1,1 @@
-export { default } from './MemesField';
+export { default } from './Memes';

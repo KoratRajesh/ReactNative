@@ -3,10 +3,9 @@ import firestore from '@react-native-firebase/firestore';
 import { InfiniteData } from '@tanstack/react-query';
 
 import { useSignInStatus } from '../../auth';
-import { useDatabase, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 
 import {
-  addNewMessageToPages,
   deleteMessageFromPages,
   transformRawMessage,
   updateMessageInPages,
@@ -14,31 +13,28 @@ import {
 import { QueryKeyGenerator } from '@utils';
 
 import type { Message, MessageRaw } from '@types';
-import {
-  // addMessagesToDB,
-  addMessageToDB,
-  removeMessageFromDB,
-} from '../useChatListQuery/utils';
 
 /**
  * @description
  * Attaches listener to Firestore changes and updates the query cache on every Firestore
  * update. All components consuming the query will be re-rendered on cache update.
  */
+const time = Date.now();
 const useRoomMessageSubscription = (
   chatRoomId: string,
-  mediaPreviewWidth: number,
+
   messagesRef: React.RefObject<Set<string>>
 ) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-  const database = useDatabase();
+
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
         .collection('chatrooms_v2')
         .doc(chatRoomId)
-        .collection('chats');
+        .collection('chats')
+        .where('updated_at', '>', time);
 
       // Listens to changes in Firestore document and updates query cache.
       const unsubscribe = query.onSnapshot(async (snapshot) => {
@@ -50,7 +46,9 @@ const useRoomMessageSubscription = (
         }
 
         let updatedPages = currentQueryData.pages;
+        console.log('snapshot count', snapshot.docChanges().length);
         for (const changedSnapshot of snapshot.docChanges()) {
+          console.log(changedSnapshot.type);
           const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
 
           const messageUpdate = transformRawMessage({
@@ -69,31 +67,22 @@ const useRoomMessageSubscription = (
 
               updatedPages = updatedPagesList;
             }
+
             // Add to page if message is new.
             else if (
               latestMessage.type !== 'dateStamp' &&
               changedSnapshot.type === 'added'
             ) {
-              updatedPages = addNewMessageToPages(messageUpdate, updatedPages);
+              updatedPages = updateMessageInPages(messageUpdate, updatedPages);
             }
             // Otherwise, update the message in query cache.
             else {
               updatedPages = updateMessageInPages(messageUpdate, updatedPages);
             }
-
-            if (messageUpdate.isDeleted || changedSnapshot.type === 'removed') {
-              await removeMessageFromDB({
-                database,
-                messageId: messageUpdate.messageId,
-              });
-            } else {
-              await addMessageToDB({
-                database,
-                message: messageUpdate,
-                chatroomId: chatRoomId,
-                messagesRef: messagesRef,
-              });
-            }
+            // Otherwise, update the message in query cache.
+            // else {
+            //   updatedPages = updateMessageInPages(messageUpdate, updatedPages);
+            // }
           }
         }
 
@@ -103,16 +92,11 @@ const useRoomMessageSubscription = (
         });
       });
 
-      return unsubscribe;
+      return () => {
+        unsubscribe();
+      };
     }
-  }, [
-    chatRoomId,
-    isSignedIn,
-    queryClient,
-    mediaPreviewWidth,
-    database,
-    messagesRef,
-  ]);
+  }, [chatRoomId, isSignedIn, queryClient, messagesRef]);
 };
 
 export default useRoomMessageSubscription;

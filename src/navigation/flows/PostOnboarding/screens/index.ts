@@ -15,6 +15,7 @@ export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchSuccessScreen } from './MatchSuccess';
 export { default as MatchSuggestionScreen } from './MatchSuggestion';
 export { default as MemePreferencesScreen } from './MemePreferences';
+export { default as MyMemesPreviewScreen } from './MyMemesPreview';
 
 export { default as OtherTGLocationsScreen } from './OtherTGLocations';
 

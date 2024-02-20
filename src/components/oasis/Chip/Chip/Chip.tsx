@@ -10,7 +10,7 @@ import StyledText from '../../StyledText';
 
 import styles from './styles';
 import colorSchemes from './colorSchemes';
-import { borderWidths, colors, outerShadows } from '@foundation';
+import { borderWidths, colors, dimensions, outerShadows } from '@foundation';
 
 import type { Props } from './types';
 
@@ -20,6 +20,7 @@ const Chip = ({
   isSelected,
   label,
   testID,
+  size = 'md',
   colorScheme = 'green',
   isDisabled = false,
   onChange,
@@ -79,6 +80,8 @@ const Chip = ({
     return {
       backgroundColor,
       borderColor,
+      paddingHorizontal: dimensions[2],
+      paddingVertical: size === 'md' ? dimensions[2] : dimensions[1],
       borderWidth: withTiming(borderWidth, { duration: 60 }),
       flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
       transform: [

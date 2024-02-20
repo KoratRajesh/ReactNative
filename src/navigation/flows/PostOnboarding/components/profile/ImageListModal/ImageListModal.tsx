@@ -43,7 +43,7 @@ const ImageListModal = ({
   onClose,
   type,
   title,
-}: Props) => {
+}: Omit<Props, 'changeIndex'>) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   return (
     <Modal

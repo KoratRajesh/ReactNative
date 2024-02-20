@@ -46,12 +46,25 @@ const PricingScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
+  // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the error animation
   const errorLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the pending animation
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the carousel component
   const carouselRef = useRef<ICarouselInstance>(null);
+
+  // Reference to the invite bottom sheet component
   const inviteBottomSheetRef = useRef<BottomSheetRef>(null);
+
+  // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
@@ -122,7 +135,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     let insertData = {} as typeof list[0];
 
     if (freePremiumData['COMPLIMENT']) {
-      console.log('insertingggg');
       insertIndex = 2;
       insertData = {
         title: 'Free Compliments',
@@ -389,7 +401,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const buttonLabel = selectedPlans[index]?.isDisabled
     ? 'Your plan is currently active'
     : selectedPlans[index]?.label ?? '';
-  console.log('index is', index);
   return (
     <ScreenFrame
       colors={[colors.white, colors.white]}

@@ -1,4 +1,11 @@
-import type { LocalImageData, MemeTagStatus, TagMemeItemData } from '@hooks';
+import type {
+  LocalImageData,
+  MemeTagStatus,
+  TagMemeItemData,
+  UgcProfileQueryData,
+} from '@hooks';
+import { queryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 /**
  * Initializes the meme data with the given images.
@@ -10,6 +17,21 @@ export const setInitialMemeData = (
   image: LocalImageData,
   index: number
 ): TagMemeItemData => {
+  const publishSectionsPrefill = queryClient.getQueryData<UgcProfileQueryData>(
+    QueryKeyGenerator.UgcProfile()
+  );
+
+  const computePublishSections = (): Set<number> => {
+    const mapCopy = new Set<number>();
+    if (publishSectionsPrefill) {
+      publishSectionsPrefill.ugcUser.defaultPublishSections.forEach((item) => {
+        mapCopy.add(item);
+      });
+    }
+
+    return mapCopy;
+  };
+
   return {
     local: image,
     status: 'initial' as MemeTagStatus,
@@ -17,5 +39,6 @@ export const setInitialMemeData = (
     languages: new Map(),
     miscTags: new Map(),
     identifier: index,
+    publishSections: computePublishSections(),
   };
 };

@@ -44,6 +44,8 @@ const getComplimentUrl = (
         return compliment.meta?.watchlist?.url ?? '';
       case 'PHOTO_DUMP':
         return compliment.meta?.photoDump?.url ?? '';
+      case 'UGC_MEMES':
+        return compliment.meta?.ugcMemes?.url ?? '';
       default:
         return '';
     }
@@ -242,7 +244,7 @@ const BubbleContent = ({
                         top: 0,
                         bottom: 0,
                         width: 2,
-                        backgroundColor: colors.tfBlue,
+                        backgroundColor: colors.steelBlue,
                       }}
                     />
                   </View>
@@ -318,9 +320,10 @@ const BubbleContent = ({
         const aspectRatios = {
           ARTISTS: 1,
           PHOTO_DUMP: 3 / 4,
-          POV_MEMES: 3 / 4,
+          POV_MEMES: 1,
           PROMPTS: 3 / 4,
           WATCHLIST: 1 / 1.5,
+          UGC_MEMES: 1,
         };
         let renderedMedia: ReactNode = null;
         let renderedFooter: ReactNode = null;
@@ -329,6 +332,7 @@ const BubbleContent = ({
           case 'ARTISTS':
           case 'WATCHLIST':
           case 'PHOTO_DUMP':
+          case 'UGC_MEMES':
             renderedMedia = (
               <CommonCompliment
                 assetAspectRatio={aspectRatios[compliment.section]}

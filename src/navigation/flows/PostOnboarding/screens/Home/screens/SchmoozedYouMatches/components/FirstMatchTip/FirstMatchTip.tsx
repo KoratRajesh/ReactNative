@@ -19,8 +19,6 @@ const FirstMatchTip = () => {
     },
   });
 
-  console.log(config?.firstSchmoozedYou);
-
   useEffect(() => {
     setShowTip(initialState);
   }, [initialState]);

@@ -12,7 +12,6 @@ export * from './v1/third-party';
 export * from './v2/tags';
 export * from './v2/users';
 export * from './v2/auth';
-export * from './v2/ugc';
 export * from './v3/matches';
 export * from './v3/ugc';
 export * from './v3/users';

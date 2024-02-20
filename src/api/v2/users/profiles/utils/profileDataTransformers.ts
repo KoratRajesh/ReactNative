@@ -116,7 +116,6 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     shouldForceVerify: data.should_force_verify,
     work: data.work,
     isWhitelistedUser: data.is_whitelisted_user,
-    ugcHandleName: data.ugc_handle_name,
     allowUxCamRecording: data.allow_ux_cam_recording,
     allowClarityRecording: data.allow_clarity_recording,
     isProfileVerified: data.is_profile_verified,
@@ -259,7 +258,6 @@ const convertProfileDataToPayload = (
     school: userData.school,
     should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
-    ugc_handle_name: userData.ugcHandleName,
   };
 
   const artists = userData.artists

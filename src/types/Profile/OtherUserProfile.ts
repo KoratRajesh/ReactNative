@@ -1,6 +1,7 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 import { Gender } from './Gender';
 import { Prompt } from './Prompt';
+import { MatchUgcMemesRaw } from '@api/v3/matches/types';
 
 interface MatchCompatibilityRaw {
   pov: PovRaw[];
@@ -86,9 +87,12 @@ interface UgcUserDataRaw {
   right_swipes: string;
   badge_url: string;
   total_memes: string;
-  rank: number;
   state: string;
   type: string;
+  profile_ugc_memes: {
+    total_count: number;
+    items: MatchUgcMemesRaw[];
+  };
 }
 
 interface UserMediaRaw {

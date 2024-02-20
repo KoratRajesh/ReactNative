@@ -47,7 +47,6 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
               reason_of_delete: item.text,
             },
           });
-          console.log(item.text);
           switch (item.text) {
             case 'Found someone on Schmooze':
               navigation.navigate('FoundSomeone');
@@ -128,7 +127,10 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
             colorScheme="white"
             size="md"
             icon={
-              <BackWithShaftIcon color={colors.tfBlue} size={dimensions[4]} />
+              <BackWithShaftIcon
+                color={colors.steelBlue}
+                size={dimensions[4]}
+              />
             }
             onPress={() => {
               navigation.goBack();
