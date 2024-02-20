@@ -42,6 +42,8 @@ export enum EventEnum {
 
   ChatsArchivedScreen = 'Chats Archived Screen',
 
+  StepOnboarding = 'Step Onboarding',
+
   // edit profile
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',
