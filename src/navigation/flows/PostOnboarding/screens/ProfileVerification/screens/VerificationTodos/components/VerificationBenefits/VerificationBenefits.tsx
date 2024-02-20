@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import AnimatedLottieView from 'lottie-react-native';
 
@@ -19,6 +19,9 @@ const PhotoGuidelines = () => {
 
     return profileVerificationPlaceholder.other;
   }, [profileVerificationPlaceholder]);
+  const openPrivacyPolicy = async () => {
+    await Linking.openURL('https://privacy-policy.schmooze.tech');
+  };
   const renderItem = useCallback(({ item }) => {
     return <BenefitTile iconUrl={item.iconUrl} text={item.text} />;
   }, []);
@@ -39,10 +42,10 @@ const PhotoGuidelines = () => {
         data={guidelines}
         renderItem={renderItem}
       />
-      <View style={styles.textButton}>
+      <Pressable style={styles.textButton} onPress={openPrivacyPolicy}>
         <StyledText style={styles.text}>View Privacy policy</StyledText>
         <ArrowIcon color={colors.onyx} />
-      </View>
+      </Pressable>
     </View>
   );
 };

@@ -8,9 +8,10 @@ import { ScreenFrame, Show } from '@components';
 import { Footer, PhotoGuidelines, VerificationBenefits } from './components';
 
 import styles from './styles';
+import { Props } from './types';
 
 const screenWidth = Dimensions.get('window').width;
-const VerificationTodos = () => {
+const VerificationTodos = ({ navigation }: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const progressValue = useSharedValue<number>(0);
@@ -18,9 +19,7 @@ const VerificationTodos = () => {
 
   const renderItem = ({ index }) => {
     return (
-      <View
-        style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 20 }}
-      >
+      <View style={styles.itemWrapper}>
         <Show fallback={<PhotoGuidelines />} when={index === 0}>
           <VerificationBenefits />
         </Show>
@@ -34,7 +33,7 @@ const VerificationTodos = () => {
         ref.current.scrollTo({ animated: true, count: 1 });
       }
     } else {
-      // aage badho
+      navigation.navigate('PoseVerificationInstructions');
     }
   };
 
