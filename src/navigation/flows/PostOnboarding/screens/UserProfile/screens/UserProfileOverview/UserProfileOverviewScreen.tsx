@@ -360,6 +360,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             <Show when={purchasedAnyItems}>
               <PurchaseCard
                 navigateToSubscriptionDetails={onPressPremiumCard}
+                onSuccess={onPaymentSuccess}
               />
             </Show>
             <Show when={isWhitelistedUser ?? true ? !purchasedAnyItems : false}>
