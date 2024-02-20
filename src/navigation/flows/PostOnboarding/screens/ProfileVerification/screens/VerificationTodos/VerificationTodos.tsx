@@ -9,6 +9,7 @@ import { Footer, PhotoGuidelines, VerificationBenefits } from './components';
 
 import styles from './styles';
 import { Props } from './types';
+import Pagination from '@components/oasis/Carousel/Pagination';
 
 const screenWidth = Dimensions.get('window').width;
 const VerificationTodos = ({ navigation }: Props) => {
@@ -44,6 +45,18 @@ const VerificationTodos = ({ navigation }: Props) => {
           source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
           style={styles.background}
         />
+        <View style={styles.paginationContainer}>
+          {[1, 2].map((_, index) => {
+            return (
+              <Pagination
+                key={index}
+                animValue={progressValue}
+                index={index}
+                length={2}
+              />
+            );
+          })}
+        </View>
         <Carousel
           ref={ref}
           pagingEnabled
@@ -61,7 +74,7 @@ const VerificationTodos = ({ navigation }: Props) => {
             (progressValue.value = absoluteProgress)
           }
         />
-        <Footer onPressNext={onPressNext} />
+        <Footer index={currentIndex} onPressNext={onPressNext} />
       </View>
     </ScreenFrame>
   );

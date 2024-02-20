@@ -1,19 +1,25 @@
 import { View } from 'react-native';
 
-import { ArrowIcon, IconButton } from '@components';
+import { ArrowIcon, TickIcon, IconButton } from '@components';
 import { dimensions } from '@foundation';
 
 import { Props } from './types';
 import styles from './styles';
 
-const Footer = ({ onPressNext }: Props) => {
+const Footer = ({ onPressNext, index }: Props) => {
   return (
     <View style={styles.wrapper}>
       <IconButton
         colorScheme="green"
-        icon={<ArrowIcon size={dimensions[5]} />}
         isDisabled={false}
         size="lg"
+        icon={
+          index == 0 ? (
+            <ArrowIcon size={dimensions[5]} />
+          ) : (
+            <TickIcon size={dimensions[5]} />
+          )
+        }
         onPress={onPressNext}
       />
     </View>
