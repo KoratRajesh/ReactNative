@@ -39,7 +39,6 @@ const SettingsScreen = ({ navigation }: Props) => {
   const referralSheetRef = useRef<BottomSheetRef>(null);
 
   const navigateToPreviousScreen = () => {
-    console.log(preferenceData);
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -48,7 +47,6 @@ const SettingsScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
-    console.log(preferenceData);
     const subscribe = AppState.addEventListener('change', (e) => {
       if (e != 'active' && preferenceData) {
         mutate(preferenceData);
@@ -64,8 +62,6 @@ const SettingsScreen = ({ navigation }: Props) => {
   }
 
   const onChangeData = (data: PreferencePayload) => {
-    console.log(data);
-
     setPreferenceData((prev) => {
       return prev
         ? {
@@ -77,12 +73,9 @@ const SettingsScreen = ({ navigation }: Props) => {
           };
     });
   };
-  console.log(preferenceData);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
-      console.log('before remove', preferenceData);
       if (preferenceData) {
-        console.log('mutate');
         mutate(preferenceData);
       }
     });

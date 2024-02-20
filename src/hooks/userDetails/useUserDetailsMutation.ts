@@ -7,7 +7,7 @@ import { useAuth } from '../auth';
 import { saveUserProfile } from '@api';
 import { QueryKeyGenerator } from '@utils';
 
-import type { MemeOfficerCard, UserProfile } from '@types';
+import type { UserProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -148,22 +148,6 @@ const useUserDetailsMutation = ({
       //     queryKey: QueryKeyGenerator.SelfUser(),
       //   });
       // }
-
-      queryClient.setQueryData(
-        QueryKeyGenerator.UgcMemeOfficer(),
-        (prevData: MemeOfficerCard) => {
-          if (!prevData || !userData.ugcHandleName) {
-            return;
-          }
-          return {
-            ...prevData,
-            ugcUser: {
-              ...prevData.ugcUser,
-              handleName: userData.ugcHandleName,
-            },
-          };
-        }
-      );
 
       if (onSuccess) {
         onSuccess(data, userData, context);

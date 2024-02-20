@@ -8,6 +8,7 @@ import { BaseButton, SearchBar, Show, StyledText } from '@components';
 
 import {
   ContactListQueryPageItem,
+  useChatListQuery,
   useShareMemeMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -22,8 +23,7 @@ import { FlatList } from 'react-native-gesture-handler';
 
 import { useDatabase } from '@providers';
 import { ChatRoom } from '@types';
-import { Q } from '@nozbe/watermelondb';
-import { Chatroom } from '@db';
+
 import Toast from 'react-native-toast-message';
 
 const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
@@ -38,6 +38,16 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
 
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
+  });
+
+  const { data: matches } = useChatListQuery({
+    chatListType: 'matchesAndOutreach',
+    chatRoomType: 'both',
+  });
+
+  const { data: friends } = useChatListQuery({
+    chatListType: 'friends',
+    chatRoomType: 'both',
   });
 
   const { mutate } = useShareMemeMutation();
@@ -56,32 +66,34 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   const database = useDatabase();
 
   useEffect(() => {
-    database
-      .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('is_archived', false),
-          Q.where('is_deleted', Q.notEq(true))
-        )
-      )
-      .then((chatrooms) => {
-        const list = chatrooms as Chatroom[];
-        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
-          const first = JSON.parse(firstChatRoom.chatroom);
-          const second = JSON.parse(secondChatRoom.chatroom);
-          const firstRoomTimestamp =
-            first.lastMessageDetails?.updatedAt ?? first.createdOn;
-          const secondRoomTimestamp =
-            second.lastMessageDetails?.updatedAt ?? second.createdOn;
+    const filteredMatches =
+      matches?.filter(
+        (chatroom) =>
+          !chatroom.archived?.includes(userId ?? 0) &&
+          chatroom.invisibleToUserIds?.length === 0 &&
+          chatroom.type !== 'OUTREACH'
+      ) ?? [];
+    const filteredFriends =
+      friends?.filter(
+        (chatroom) =>
+          !chatroom.archived?.includes(userId ?? 0) &&
+          chatroom.invisibleToUserIds?.length === 0
+      ) ?? [];
 
-          return secondRoomTimestamp - firstRoomTimestamp;
-        });
-        const chatroomList = sortedList.map(
-          (chatroom) => JSON.parse(chatroom.chatroom) as ChatRoom
-        );
-        setChatList(chatroomList);
-      });
-  }, [database, data]);
+    const combinedList = [...filteredMatches, ...filteredFriends];
+
+    const sortedList = combinedList.sort((firstChatRoom, secondChatRoom) => {
+      const first = firstChatRoom;
+      const second = secondChatRoom;
+      const firstRoomTimestamp =
+        first.lastMessageDetails?.updatedAt ?? first.createdOn;
+      const secondRoomTimestamp =
+        second.lastMessageDetails?.updatedAt ?? second.createdOn;
+
+      return secondRoomTimestamp - firstRoomTimestamp;
+    });
+    setChatList(sortedList);
+  }, [database, data, matches, friends, userId]);
   const debouncedSetSearchTerm = debounce(
     'setContactsSearchTerm',
     setSearchTerm
@@ -130,6 +142,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
       memeId: data.id,
       type: 'internal',
       chatroomList: [...selectedChatrooms.data.keys()],
+      flow: data.flow,
     });
     Toast.show({
       type: 'successToast',

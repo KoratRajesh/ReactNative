@@ -101,7 +101,7 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
         onViewableItemsChanged={onViewableItemsChanged}
       />
       <View style={styles.compliment}>
-        <Compliment section="watchList" onPressSend={onPressSend} />
+        <Compliment section="photoDump" onPressSend={onPressSend} />
       </View>
     </View>
   );

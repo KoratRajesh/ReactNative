@@ -327,6 +327,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (
+      userAppConfig &&
       !userAppConfig?.isDateSafetyModalShown &&
       otherUserData?.userId &&
       otherUserData?.userId !== 18868
@@ -335,7 +336,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         setIsDateSafetyModalVisible(true);
       }, 50);
     }
-  }, [otherUserData?.userId, userAppConfig?.isDateSafetyModalShown]);
+  }, [
+    otherUserData?.userId,
+    userAppConfig,
+    userAppConfig?.isDateSafetyModalShown,
+  ]);
 
   return (
     <BottomSheetProvider>
@@ -354,7 +359,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   size="md"
                   icon={
                     <MenuHorizontalIcon
-                      color={colors.tfBlue}
+                      color={colors.steelBlue}
                       size={dimensions[4]}
                     />
                   }

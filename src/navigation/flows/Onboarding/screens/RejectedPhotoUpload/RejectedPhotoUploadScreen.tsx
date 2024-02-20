@@ -113,8 +113,6 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const data = doc.data();
-      console.log(data);
-      console.log(userData?.humanFaceReviewState);
       if (!data) return;
       const humanFaceReviewState = data['human_face_review_state'];
       if (

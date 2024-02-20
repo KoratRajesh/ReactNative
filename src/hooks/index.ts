@@ -40,3 +40,4 @@ export {
   Suggestions,
 } from './useContactsDiscoveryQuery';
 export { default as useInviteContactMutation } from './useInviteContactMutation';
+export { default as useBottomSheetBackHandler } from './useBottomSheetBackHandler';

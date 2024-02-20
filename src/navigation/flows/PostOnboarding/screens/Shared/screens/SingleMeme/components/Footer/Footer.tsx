@@ -140,6 +140,7 @@ const Footer = ({ meme, deleteMeme }: Props) => {
         shareUrl: shareUrl,
         type,
         screen,
+        flow: 'post',
       });
     }
   };

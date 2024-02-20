@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bgWrapper: {
     backgroundColor: colors.black,
-    opacity: 0.6,
+    opacity: 0.8,
     ...StyleSheet.absoluteFillObject,
   },
   innerView: {

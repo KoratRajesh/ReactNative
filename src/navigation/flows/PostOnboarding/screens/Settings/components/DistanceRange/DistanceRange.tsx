@@ -27,7 +27,6 @@ const DistanceRangeSlider = ({ onChangeData }) => {
     notifyOnChangeProps: ['data'],
     onSuccess: (distance) => setDistance(distance),
   });
-  console.log(maxMatchDistance);
   const [distance, setDistance] = useState<number | null>(
     maxMatchDistance ?? null
   );
@@ -71,8 +70,6 @@ const DistanceSwitch = ({ onChangeData }) => {
     notifyOnChangeProps: ['data'],
     onSuccess: (data) => setHasMatchesSlightlyAway(data),
   });
-
-  console.log(val);
 
   const [hasMatchesSlightlyAway, setHasMatchesSlightlyAway] = useState(val);
 

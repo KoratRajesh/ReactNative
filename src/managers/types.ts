@@ -136,6 +136,11 @@ export enum EventEnum {
   FeedScreen = 'Feed Screen',
   UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
 
+  UGCMemeExpanded = 'UGC Meme Expanded',
+  UGCPrivacySheet = 'UGC Privacy Sheet',
+  UGCFaqScreen = 'UGC FAQ Screen',
+  UGCMoreOptions = 'UGC More Options',
+
   // Meme Bottom Sheet
   MemeBottomSheet = 'Meme Bottom Sheet',
 

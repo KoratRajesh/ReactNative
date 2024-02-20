@@ -178,7 +178,6 @@ const useAuth = create<Auth>((set, get) => ({
   },
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
-    console.log('signing in with user details');
     try {
       const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
         await signInToServer(userDetails);
@@ -194,7 +193,6 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
-      console.log(e);
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
         Toast.show({

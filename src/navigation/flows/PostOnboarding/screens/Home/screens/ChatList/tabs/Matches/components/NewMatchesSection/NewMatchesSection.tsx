@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useReducer, useState } from 'react';
+import { ReactNode, useEffect, useReducer } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
@@ -6,23 +6,15 @@ import { Show, StyledText } from '@components';
 import EmptyNewMatchTile from '../EmptyNewMatchTile';
 import NewMatchTile from '../NewMatchTile';
 
-import {
-  useChatListQuery,
-  useRefreshOnScreenFocus,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 
 import type { ChatListScreenNavigationProp } from '../../../../types';
-import { useDatabase } from '@providers';
-import { Chatroom } from '@db';
-import { Q } from '@nozbe/watermelondb';
-const MS_IN_HOUR = 3600000;
-const MS_IN_TWO_DAYS = 2 * 24 * MS_IN_HOUR;
+
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const { data, refetch, isRefetching } = useChatListQuery({
+  const { data } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
@@ -32,50 +24,12 @@ const NewMatchesSection = () => {
     notifyOnChangeProps: ['data'],
   });
 
-  const [isChatAvailable, setIsChatAvailable] = useState(false);
-
-  const database = useDatabase();
-  const [chatList, setChatList] = useState<Chatroom[] | null>(null);
-
-  useRefreshOnScreenFocus(refetch);
-
-  useEffect(() => {
-    database
-      .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
-          Q.where('is_archived', false),
-          Q.where('last_message_details', Q.eq(null)),
-          Q.where('is_deleted', Q.notEq(true))
-        )
-      )
-      .then((chatrooms) => {
-        const filteredList = chatrooms.filter((c: Chatroom) => {
-          const createdOn = JSON.parse(c.chatroom).createdOn;
-          const msLeft = createdOn + MS_IN_TWO_DAYS - Date.now();
-          return msLeft > 0;
-        });
-        const sortedList = filteredList.sort((a, b) => {
-          const firstChatroom = a as Chatroom;
-          const secondChatroom = b as Chatroom;
-
-          const firstCreatedOn = JSON.parse(firstChatroom.chatroom).createdOn;
-          const secondCreatedOn = JSON.parse(secondChatroom.chatroom).createdOn;
-
-          return secondCreatedOn - firstCreatedOn;
-        });
-        setChatList(sortedList as Chatroom[]);
-        setIsChatAvailable(true);
-      });
-  }, [database, data, isRefetching]);
-
-  const isEmpty = isChatAvailable && chatList ? chatList.length === 0 : true;
+  const isEmpty = data ? data.length === 0 : true;
 
   const renderedTiles: ReactNode[] | null =
-    selfUserId && chatList
-      ? chatList.map((chatRoomData) => {
-          const chatRoomDetails = JSON.parse(chatRoomData.chatroom);
+    selfUserId && data
+      ? data.map((chatRoomData) => {
+          const chatRoomDetails = chatRoomData;
           const matchDetails = chatRoomDetails.userList.find(
             (userData) => userData.userId !== selfUserId
           );
@@ -88,7 +42,7 @@ const NewMatchesSection = () => {
             navigation.navigate('ChatMessages', {
               screen: 'NonCSChatMessagesList',
               params: {
-                chatRoomId: chatRoomData.chatroomId,
+                chatRoomId: chatRoomData.chatRoomId,
                 lastMessage: chatRoomData.lastMessageDetails,
               },
             });
@@ -117,13 +71,12 @@ const NewMatchesSection = () => {
   }, []);
 
   return (
-    <Show when={(chatList?.length ?? 0) > 0}>
+    <Show when={(data?.length ?? 0) > 0}>
       <View style={styles.wrapper}>
         <View style={styles.headingWrapper}>
           <View style={styles.titleWrapper}>
             <StyledText style={styles.heading} variant="h4">
-              {`New Matches ` +
-                (isChatAvailable ? `(` + chatList?.length + `)` : '')}
+              {`New Matches ` + (data ? `(` + data?.length + `)` : '')}
             </StyledText>
             {/* <Show when={isChatAvailable}> */}
             {/* <View style={styles.countBadge}> */}

@@ -324,6 +324,7 @@ const config: ExpoConfig = {
     userBingeListMaxCount: 4,
     userMaxAge: 45,
     userMaxMatchDistance: 120,
+    maxSelectableUgcMemes: 8,
     userMemesMaxCount: 4,
     userMemeVibeMinCount: 3,
     userMinAge: 18,

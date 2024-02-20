@@ -4,7 +4,7 @@ import {
   BasicUserDetails,
   ProfilePicTile,
 } from '@navigation/flows/PostOnboarding/components';
-import { useUserDetailsQuery } from '@hooks';
+import { useFetchMemesQuery, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import {
@@ -15,10 +15,12 @@ import {
   ProfessionField,
   PromptAnswerField,
   MoreSectionsField,
+  UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
-import { Artist, WatchlistItem } from '@types';
+import { Artist, ProfileUgcMeme, WatchlistItem } from '@types';
 import { View } from 'react-native';
 import { dimensions } from '@foundation';
+import { useMemo } from 'react';
 
 type WatchList = Pick<WatchlistItem, 'externalId' | 'name' | 'thumbnailUrl'>[];
 
@@ -27,7 +29,16 @@ const getHasData = (field?: string | Array<unknown>) => {
 };
 
 const ViewProfileSheet = () => {
+  const { data: memes } = useFetchMemesQuery({ publishSection: 1 });
   const { data } = useUserDetailsQuery();
+  const ugcMemes = useMemo(() => {
+    if (!memes) return [];
+    return memes.pages.flatMap((page) => page.items as ProfileUgcMeme[]);
+  }, [memes]);
+  const totalMemes = useMemo(() => {
+    if (!memes) return 0;
+    return memes.pages[0].totalCount;
+  }, [memes]);
   if (!data) {
     return <ScreenFrame />;
   }
@@ -121,6 +132,19 @@ const ViewProfileSheet = () => {
             />
           </PaddedWrapper>
         ) : null}
+
+        <Show when={totalMemes > 0}>
+          <PaddedWrapper>
+            <UgcMemesField
+              data={ugcMemes.slice(0, 4)}
+              flow="profile"
+              otherUserId={data.userId}
+              ownerName={data.firstName}
+              totalCount={totalMemes}
+              variant={'blue'}
+            />
+          </PaddedWrapper>
+        </Show>
 
         <Show when={getHasData(data.watchlist)}>
           <PaddedWrapper>

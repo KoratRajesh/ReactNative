@@ -1,3 +1,4 @@
+import { MatchUgcMemes, MatchUgcMemesRaw } from '@api/v3/matches/types';
 import { OtherProfileRaw, OtherProfile } from '@types';
 
 const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
@@ -65,11 +66,17 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
       smokingHabit: other_user_profile.smoking_habit,
       ugcUserData: {
         badgeUrl: other_user_profile.ugc_user_data.badge_url,
-        rank: other_user_profile.ugc_user_data.rank,
         rightSwipes: other_user_profile.ugc_user_data.right_swipes,
         state: other_user_profile.ugc_user_data.state,
         totalMemes: other_user_profile.ugc_user_data.total_memes,
         type: other_user_profile.ugc_user_data.type,
+        profileUgcMemes: {
+          totalCount:
+            other_user_profile.ugc_user_data.profile_ugc_memes.total_count,
+          items: matchUgcMemesTransformer(
+            other_user_profile.ugc_user_data.profile_ugc_memes.items
+          ),
+        },
       },
       userId: other_user_profile.user_id,
       userMedia: other_user_profile.user_media.map((media) => {
@@ -94,6 +101,22 @@ const transformOtherProfile = (rawProfile: OtherProfileRaw): OtherProfile => {
       work: other_user_profile.work,
     },
   };
+};
+
+export const matchUgcMemesTransformer = (
+  rawData: MatchUgcMemesRaw[]
+): MatchUgcMemes[] => {
+  return rawData.map((raw) => {
+    return {
+      contentBlurhash: raw.content_blurhash,
+      hasAudio: raw.has_audio,
+      mediaType: raw.media_type,
+      thumbnailUrl: raw.thumbnail_url,
+      ugcMemeId: raw.ugc_meme_id,
+      url: raw.url,
+      isPinned: raw.is_pinned,
+    };
+  });
 };
 
 export default transformOtherProfile;

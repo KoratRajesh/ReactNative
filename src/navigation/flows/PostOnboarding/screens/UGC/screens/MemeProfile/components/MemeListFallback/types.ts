@@ -1,3 +1,3 @@
 export type Props = {
-  onAddPress: () => Promise<void>;
+  text: string;
 };
