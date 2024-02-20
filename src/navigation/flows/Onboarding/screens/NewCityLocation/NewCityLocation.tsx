@@ -10,7 +10,7 @@ import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { NewLocationModal } from './components';
 
 const NewCityLocationScreen = ({ navigation, route }: Props) => {
@@ -18,13 +18,29 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[13]) };
 
-  useEffect(() => {
+  const onSubmit = () => {
+    setIsModalVisible(false);
+    setTimeout(() => {
+      navigateToOnboarding();
+    }, 100);
+  };
+  const navigateToOnboarding = () => {
+    navigation.navigate('OnboardingInit');
+  };
+  const onPressButton = async () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Yes button',
+      eventType: EventEnum.LocationBlocker,
+      properties: {
+        region: route.params.showModal ? 'LV_TG' : 'NON_TG',
+      },
+    });
     if (route.params.showModal) {
-      setTimeout(() => {
-        setIsModalVisible(true);
-      }, 600);
+      setIsModalVisible(true);
+    } else {
+      navigateToOnboarding();
     }
-  }, [route.params.showModal]);
+  };
 
   return (
     <ScreenFrame screenName="Onboarding">
@@ -92,29 +108,19 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
             >
               Is it okay if we match you with users in other cities?
             </StyledText>
-            <BaseButton
-              label={'Yes, get me in!'}
-              onPress={async () => {
-                AnalyticsManager.logEvent({
-                  eventName: 'Yes button',
-                  eventType: EventEnum.LocationBlocker,
-                });
-                navigation.navigate('OnboardingInit');
-              }}
-            />
+            <BaseButton label={'Yes, get me in!'} onPress={onPressButton} />
           </View>
         </View>
       </View>
       <Modal transparent animationType="fade" visible={isModalVisible}>
         <NewLocationModal
-          data={{ body: route.params.body, header: route.params.header }}
-          onClose={() => setIsModalVisible(false)}
-          onSubmit={() => {
-            setIsModalVisible(false);
-            setTimeout(() => {
-              navigation.navigate('OnboardingInit');
-            }, 100);
+          data={{
+            body: route.params.body,
+            header: route.params.header,
+            highlightWordsHeader: route.params.highlightWordsHeader,
           }}
+          onClose={() => setIsModalVisible(false)}
+          onSubmit={onSubmit}
         />
       </Modal>
     </ScreenFrame>

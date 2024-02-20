@@ -16,7 +16,22 @@ const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
         />
         <View style={styles.textWrapper}>
           <StyledText style={styles.text} variant="h3">
-            {data.header}
+            {data.header.split(' ').map((word) => {
+              const isColoredText = data.highlightWordsHeader.includes(word);
+              return (
+                <StyledText
+                  key={word}
+                  variant="h3"
+                  style={{
+                    color: isColoredText
+                      ? colors.steelBlue
+                      : colors.vampireBlack,
+                  }}
+                >
+                  {word}{' '}
+                </StyledText>
+              );
+            })}
           </StyledText>
           <StyledText style={[styles.text, { color: colors.onyx }]}>
             {data.body}

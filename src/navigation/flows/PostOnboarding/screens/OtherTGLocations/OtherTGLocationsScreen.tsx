@@ -32,7 +32,23 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
           <Divider color={colors.dividerColor} />
           <View style={styles.section}>
             <StyledText style={{ textAlign: 'center' }} variant="h4">
-              {route.params.userRegion.header}
+              {route.params.userRegion.header.split(' ').map((word) => {
+                const isColoredText =
+                  route.params.userRegion.highlightWordsHeader.includes(word);
+                return (
+                  <StyledText
+                    key={word}
+                    variant="h3"
+                    style={{
+                      color: isColoredText
+                        ? colors.steelBlue
+                        : colors.vampireBlack,
+                    }}
+                  >
+                    {word}{' '}
+                  </StyledText>
+                );
+              })}
             </StyledText>
             <StyledText style={styles.body} variant="b2-m">
               {route.params.userRegion.body}

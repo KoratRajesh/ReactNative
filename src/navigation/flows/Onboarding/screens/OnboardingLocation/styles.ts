@@ -1,8 +1,19 @@
-import { colors } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  buttonWrapper: { gap: 16, paddingBottom: 32, paddingHorizontal: 20 },
+  buttonWrapper: {
+    backgroundColor: colors.blueL2,
+    bottom: 0,
+    gap: dimensions[3],
+    left: 0,
+    minHeight: dimensions[13],
+    paddingBottom: dimensions[6],
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: dimensions[4],
+    position: 'absolute',
+    right: 0,
+  },
   innerWrapper: {
     aspectRatio: 1 / 1.03,
     backgroundColor: colors.white,

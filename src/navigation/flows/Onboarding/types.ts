@@ -64,6 +64,7 @@ export type OnboardingFlowStackParamList = {
     body: string;
     city: string;
     showModal: boolean;
+    highlightWordsHeader: string[];
   };
   OnboardingInit: undefined;
   OnboardingLocation: undefined;

@@ -4,5 +4,6 @@ export type Props = {
   data: {
     header: string;
     body: string;
+    highlightWordsHeader: string[];
   };
 };

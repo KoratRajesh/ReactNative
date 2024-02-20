@@ -22,6 +22,7 @@ import Toast from 'react-native-toast-message';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 import AnimatedLottieView from 'lottie-react-native';
 import styles from './styles';
+import { ScrollView } from 'react-native-gesture-handler';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
   const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data) => {
@@ -35,13 +36,28 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         data.userMovesRegion.subCase === 'NA'
       ) {
         navigation.navigate('OnboardingInit');
+        Toast.show({
+          type: 'successToast',
+          text1: `We're live in your city!`,
+        });
         return;
       } else {
+        const highlightWords: string[] = [];
+        for (
+          let i = 0;
+          i < data.userMovesRegion.highlightWordsHeader.length;
+          i++
+        ) {
+          const word = data.userMovesRegion.highlightWordsHeader[i];
+          highlightWords.push(word);
+          highlightWords.push(`${word},`);
+        }
         navigation.navigate('NewCityLocation', {
           body: data.userMovesRegion.body,
           header: data.userMovesRegion.header,
           showModal: data.userMovesRegion.subCase === 'NA',
           city: data.userMovesRegion.currentCity,
+          highlightWordsHeader: data.userMovesRegion.highlightWordsHeader,
         });
       }
     },
@@ -97,31 +113,33 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
-        <View style={styles.wrapper}>
-          <View style={{ gap: 12 }}>
-            <OutlinedText shadowVariant="lg" variant="a1-black">
-              Hi you,
-            </OutlinedText>
-            <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
-          </View>
-          <View style={styles.innerWrapper}>
-            <AnimatedLottieView
-              autoPlay
-              loop
-              source={require('@lottie/Onboarding/locaiton-india.json')}
-              style={{ flex: 1, borderRadius: 20 }}
-            />
-            <View style={styles.locationInfoWrapper}>
-              <FastImage
-                source={require('@images/location-permission-screen/location.webp')}
-                style={styles.locationIcon}
+        <ScrollView>
+          <View style={styles.wrapper}>
+            <View style={{ gap: 12 }}>
+              <OutlinedText shadowVariant="lg" variant="a1-black">
+                Hi you,
+              </OutlinedText>
+              <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
+            </View>
+            <View style={styles.innerWrapper}>
+              <AnimatedLottieView
+                autoPlay
+                loop
+                source={require('@lottie/Onboarding/locaiton-india.json')}
+                style={{ flex: 1, borderRadius: 20 }}
               />
-              <StyledText>
-                {`We’re live in ${data?.liveInCitiesCount}+ locations in India`}
-              </StyledText>
+              <View style={styles.locationInfoWrapper}>
+                <FastImage
+                  source={require('@images/location-permission-screen/location.webp')}
+                  style={styles.locationIcon}
+                />
+                <StyledText>
+                  {`We’re live in ${data?.liveInCitiesCount}+ locations in India`}
+                </StyledText>
+              </View>
             </View>
           </View>
-        </View>
+        </ScrollView>
         <SafetyBottomSheet
           ref={bottomSheetRef}
           body="We use your location to check if we are available in your city. After you sign up, we use it to show you potential matches in your area."
@@ -130,7 +148,35 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             bottomSheetRef.current?.dismiss();
           }}
         />
-        <View style={{ paddingBottom: 32, paddingHorizontal: 20, gap: 16 }}>
+        <View style={styles.buttonWrapper}>
+          <BaseButton
+            isDisabled={loading && !isPaused}
+            isLoading={loading && !isPaused}
+            label="Continue"
+            onPress={onPressAllow}
+          />
+          <Pressable
+            style={{
+              alignSelf: 'center',
+            }}
+            onPress={() => {
+              bottomSheetRef.current?.present();
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.PreLoginLocationScreen,
+                eventName: 'Location Info Safety',
+              });
+            }}
+          >
+            <StyledText
+              style={{
+                color: colors.blueTypo,
+              }}
+            >
+              How do we use location information?
+            </StyledText>
+          </Pressable>
+        </View>
+        {/* <View style={{ paddingBottom: 32, paddingHorizontal: 20, gap: 16 }}>
           <BaseButton
             isDisabled={loading && !isPaused}
             isLoading={loading && !isPaused}
@@ -158,7 +204,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
               How do we use location information?
             </StyledText>
           </Pressable>
-        </View>
+        </View> */}
       </ScreenFrame>
     </BottomSheetProvider>
   );
