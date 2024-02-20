@@ -160,6 +160,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     },
     [userData?.userId]
   );
+  console.log({ isStepModalVisible });
 
   // While adding new screens, arrange according to the UX flow
   return (

@@ -82,10 +82,11 @@ const StepOnboardModal = ({ onClose }: Props) => {
             style={[
               styles.tickWrapper,
               step.isCompleted ? styles.completedStyles : null,
+              !step.isCompleted ? styles.tickBorder : null,
             ]}
           >
             <Show when={step.isCompleted}>
-              <TickIcon color={colors.white} size={dimensions[4]} />
+              <TickIcon color={colors.white} size={dimensions[3.5]} />
             </Show>
           </View>
           <StyledText>{step.name}</StyledText>
@@ -107,8 +108,14 @@ const StepOnboardModal = ({ onClose }: Props) => {
             source={{ uri: photoDetails.uri }}
             style={styles.profilePic}
           />
-          <StyledText style={styles.text} variant="b2-m">
-            signed in via: {userLoginMethod}
+          <StyledText
+            style={[styles.text, { color: colors.onyx }]}
+            variant="b2-m"
+          >
+            Signed in via:{' '}
+            <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
+              {userLoginMethod}
+            </StyledText>
           </StyledText>
         </View>
         <Divider color={DIVIDER_COLOR} />
@@ -131,7 +138,7 @@ const DottedLine = () => {
     <View style={styles.dottedLine}>
       <DashedLine
         axis="vertical"
-        dashColor={colors.dividerColor}
+        dashColor={colors.dividerBlue}
         dashGap={2}
         dashLength={5}
         dashStyle={{

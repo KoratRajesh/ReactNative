@@ -46,12 +46,14 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   text: { textAlign: 'center' },
+  tickBorder: {
+    borderColor: BORDER_COLOR,
+    borderWidth: 1.6,
+  },
   tickWrapper: {
     aspectRatio: 1,
     backgroundColor: colors.white,
-    borderColor: BORDER_COLOR,
     borderRadius: borderRadii.full,
-    borderWidth: 1.6,
     height: dimensions[5],
   },
   wrapper: {
