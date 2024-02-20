@@ -46,10 +46,10 @@ const VerificationTodos = ({ navigation }: Props) => {
           style={styles.background}
         />
         <View style={styles.paginationContainer}>
-          {[1, 2].map((_, index) => {
+          {[1, 2].map((i, index) => {
             return (
               <Pagination
-                key={index}
+                key={i}
                 animValue={progressValue}
                 index={index}
                 length={2}
