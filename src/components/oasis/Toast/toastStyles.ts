@@ -102,12 +102,10 @@ const styles = StyleSheet.create({
   wrapper: {
     alignContent: 'center',
     alignItems: 'center',
-
     backgroundColor: colors.white,
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[3],
-    // height: 60,
     marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
