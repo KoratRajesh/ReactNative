@@ -150,6 +150,7 @@ interface ReportProfile {
 }
 
 interface UserAppConfig {
+  verifyNudgeModalShown: boolean;
   ugcFtueShown: boolean;
   ugcPrivateSheetTextAppeared: boolean;
   isDateSafetyModalShown: boolean;

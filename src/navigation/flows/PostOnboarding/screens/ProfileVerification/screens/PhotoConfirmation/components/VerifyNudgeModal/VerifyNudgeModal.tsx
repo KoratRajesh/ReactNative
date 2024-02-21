@@ -1,27 +1,43 @@
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { BaseButton, StyledText } from '@components';
+import { BaseButton, RestoreIcon, StyledText } from '@components';
 import { Props } from './types';
-import { useUserDetailsQuery } from '@hooks';
+import { useInitDataMutation, useUserDetailsQuery } from '@hooks';
 import { useMemo } from 'react';
 import FastImage from 'react-native-fast-image';
+import { colors } from '@foundation';
 
-const VerifyNudgeModal = ({ onClose }: Props) => {
+const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
+  const { mutateAsync } = useInitDataMutation();
   const { data = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
+  const closeModal = () => {
+    onClose();
+    mutateAsync({ verifyNudgeModalShown: true });
+  };
+  const onTryAgain = () => {
+    closeModal();
+    setTimeout(() => {
+      onSubmit();
+    }, 100);
+  };
   const profilePhoto = useMemo(() => {
     if (!data) return '';
     return data[0].photoUrl;
   }, [data]);
   return (
     <View style={styles.wrapper}>
-      <Pressable style={styles.bgWrapper} onPress={onClose} />
+      <Pressable style={styles.bgWrapper} onPress={closeModal} />
       <View style={styles.innerWrapper}>
         <FastImage source={{ uri: profilePhoto }} style={styles.image} />
         <View style={styles.textWrapper}>
           <StyledText style={styles.text} variant="h3">
-            Get upto 3x more likes by verifying your photo
+            Get upto{' '}
+            <StyledText style={{ color: colors.blueTypo }} variant="h3">
+              3x more
+            </StyledText>{' '}
+            likes by verifying your photo
           </StyledText>
           <StyledText style={styles.text} variant="b2-m">
             Verified users prefer to connect with other verified profiles and
@@ -29,16 +45,9 @@ const VerifyNudgeModal = ({ onClose }: Props) => {
           </StyledText>
         </View>
         <BaseButton
+          icon={<RestoreIcon color={colors.white} />}
           label="Try Again"
-          icon={
-            <FastImage
-              source={require('@images/profile-verification-screen/retry.webp')}
-              style={{
-                height: 12,
-                width: 12,
-              }}
-            />
-          }
+          onPress={onTryAgain}
         />
       </View>
     </View>

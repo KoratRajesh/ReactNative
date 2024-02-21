@@ -37,7 +37,7 @@ const VerificationTodos = ({ navigation }: Props) => {
     if (currentIndex == 0) {
       snapToNext();
     } else {
-      navigation.navigate('PoseVerificationInstructions');
+      navigation.replace('PoseVerificationInstructions');
     }
   };
 
@@ -72,10 +72,15 @@ const VerificationTodos = ({ navigation }: Props) => {
           panGestureHandlerProps={{
             activeOffsetX: [-10, 10],
           }}
-          onSnapToItem={(index) => setCurrentIndex(index)}
-          onProgressChange={(_, absoluteProgress) =>
-            (progressValue.value = absoluteProgress)
-          }
+          onProgressChange={(_, absoluteProgress) => {
+            progressValue.value = absoluteProgress;
+            if (
+              ref.current &&
+              (absoluteProgress > 0.5 || ref.current?.getCurrentIndex() === 0)
+            ) {
+              setCurrentIndex(ref.current.getCurrentIndex());
+            }
+          }}
         />
         <Footer index={currentIndex} onPressNext={onPressNext} />
       </View>

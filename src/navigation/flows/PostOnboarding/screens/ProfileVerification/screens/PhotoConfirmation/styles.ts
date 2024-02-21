@@ -44,6 +44,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginTop: dimensions[5],
   },
+  warning: {
+    bottom: 8,
+    height: 20,
+    position: 'absolute',
+    right: 8,
+    width: 20,
+  },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'column',
