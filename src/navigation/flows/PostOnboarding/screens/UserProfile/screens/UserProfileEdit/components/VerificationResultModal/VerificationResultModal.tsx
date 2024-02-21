@@ -1,9 +1,11 @@
-import { StyledText } from '@components';
-import { borderRadii, colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
-import { convertBase100ToHex } from '@utils';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Pressable, View, Dimensions } from 'react-native';
+
+import { BaseButton, InfoIcon, StyledText } from '@components';
+import { useUserDetailsQuery } from '@hooks';
+
+import styles from './styles';
+import { colors, dimensions } from '@foundation';
 
 const VerificationResultModal = ({ onPressClose }) => {
   const { data: userMedia } = useUserDetailsQuery({
@@ -15,66 +17,43 @@ const VerificationResultModal = ({ onPressClose }) => {
     return <View />;
   }
   return (
-    <Pressable
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: colors.black + convertBase100ToHex(40),
-        padding: 20,
-      }}
-      onPress={() => {
-        onPressClose();
-      }}
-    >
-      <View
-        style={{
-          backgroundColor: colors.white,
-          padding: 20,
-          width: '100%',
-          borderRadius: borderRadii['sm'],
-          alignItems: 'center',
+    <View style={styles.wrapper}>
+      <Pressable style={styles.bgWrapper} onPress={onPressClose} />
 
-          position: 'absolute',
-          bottom: 40,
-        }}
-      >
-        <StyledText variant="h3">Verification Failed</StyledText>
-        <FastImage
-          source={{ uri: userMedia.length > 0 ? userMedia[0].photoUrl : '' }}
-          style={{
-            width: 160,
-            height: 160,
-            borderRadius: borderRadii['full'],
-            padding: 20,
-            marginTop: 20,
-          }}
-        />
-        <FastImage
-          source={require('@assets/images/profile-verification-screen/warning.webp')}
-          style={{
-            position: 'absolute',
-            left: Dimensions.get('screen').width / 2 + 20,
-            top: 190,
-            height: 24,
-            width: 24,
-          }}
-        />
-
-        <StyledText
-          variant="b2-m"
-          style={{
-            textAlign: 'center',
-            marginTop: 8,
-          }}
-        >
-          Ensure your face is clearly visible in one of the photos in your
-          profile
-        </StyledText>
-
-        {/* <Button title="Close" onPress={() => setModalVisible(false)} /> */}
+      <View style={styles.innerWrapper}>
+        <View>
+          <FastImage
+            source={{ uri: userMedia[0]?.photoUrl }}
+            style={styles.image}
+          />
+          <FastImage
+            source={require('@assets/images/profile-verification-screen/warning.webp')}
+            style={styles.warningIcon}
+          />
+        </View>
+        <View style={styles.textWrapper}>
+          <StyledText style={styles.text} variant="h3">
+            Verification failed
+          </StyledText>
+          <StyledText style={styles.text} variant="b2-m">
+            Ensure your face is clearly visible in one of the photos in your
+            profile
+          </StyledText>
+        </View>
+        <View style={styles.infoWrapper}>
+          <View style={{ transform: [{ scaleY: -1 }] }}>
+            <InfoIcon color={colors.shadyGreen} size={dimensions[4]} />
+          </View>
+          <StyledText
+            style={{ color: colors.shadyGreen, flex: 1 }}
+            variant="b2-m"
+          >
+            The new photo will replace the first photo in your profile
+          </StyledText>
+        </View>
+        <BaseButton label="Change your profile photo" onPress={onPressClose} />
       </View>
-    </Pressable>
+    </View>
   );
 };
 
