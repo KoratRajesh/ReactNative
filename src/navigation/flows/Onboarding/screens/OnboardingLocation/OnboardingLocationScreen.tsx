@@ -64,7 +64,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           header: data.locationPromptMeta.header,
           showModal: data.userMovesRegion.subCase === 'NA',
           city: data.userMovesRegion.currentCity,
-          highlightWordsHeader: data.locationPromptMeta.highlightWordsHeader,
+          highlightWordsHeader: highlightWords,
         });
       }
     },
