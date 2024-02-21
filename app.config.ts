@@ -294,7 +294,7 @@ const config: ExpoConfig = {
     // Data variables
     apiOrigin: IS_STAGING
       ? 'https://viserion.schmooze.tech'
-      : 'https://vhagar.schmooze.tech',
+      : 'https://drogon.schmooze.tech',
     appDomain: 'https://schmooze.app/',
     chatMessagesBatchSize: 20,
     chatMessageReplyTextLimit: 60,
