@@ -45,19 +45,19 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         const highlightWords: string[] = [];
         for (
           let i = 0;
-          i < data.userMovesRegion.highlightWordsHeader.length;
+          i < data.locationPromptMeta.highlightWordsHeader.length;
           i++
         ) {
-          const word = data.userMovesRegion.highlightWordsHeader[i];
+          const word = data.locationPromptMeta.highlightWordsHeader[i];
           highlightWords.push(word);
           highlightWords.push(`${word},`);
         }
         navigation.navigate('NewCityLocation', {
-          body: data.userMovesRegion.body,
-          header: data.userMovesRegion.header,
+          body: data.locationPromptMeta.body,
+          header: data.locationPromptMeta.header,
           showModal: data.userMovesRegion.subCase === 'NA',
           city: data.userMovesRegion.currentCity,
-          highlightWordsHeader: data.userMovesRegion.highlightWordsHeader,
+          highlightWordsHeader: data.locationPromptMeta.highlightWordsHeader,
         });
       }
     },

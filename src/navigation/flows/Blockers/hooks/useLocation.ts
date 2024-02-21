@@ -6,20 +6,22 @@ import { useLocationDataMutation } from '@hooks';
 import { LocationManager } from '@managers';
 import { getCoordinateDistance, truncateDecimal } from '@utils';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
-import { UserMoveRegion } from '@api/v3/users/types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 
 const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);
 
   const [checkRouting, setCheckRouting] = useState(false);
   const [userRegion, setUserRegion] = useState<UserMoveRegion>();
+  const [locationPromptMeta, setLocationPromptMeta] =
+    useState<LocationPromptMeta>();
   const appState = useRef(AppState.currentState);
 
   const { mutateAsync } = useLocationDataMutation({});
   const updateLocationData = useCallback(async () => {
     const { latitude, longitude } = await LocationManager.getCoordinates();
     const fireLocationMutation = async () => {
-      const { userMovesRegion } = await mutateAsync({
+      const { userMovesRegion, locationPromptMeta } = await mutateAsync({
         payload: {
           location_lat: truncateDecimal(latitude, 6),
           location_lon: truncateDecimal(longitude, 6),
@@ -27,7 +29,8 @@ const useLocation = () => {
         },
       });
       setUserRegion(userMovesRegion);
-      return userMovesRegion;
+      setLocationPromptMeta(locationPromptMeta);
+      return { userMovesRegion, locationPromptMeta };
     };
     const oldLatitude = primitiveStorage.getNumber(
       UserInfoStorageKeys.LocationLat
@@ -99,7 +102,7 @@ const useLocation = () => {
       if (isLocationEnabled) {
         const { latitude, longitude } = await LocationManager.getCoordinates();
 
-        const { userMovesRegion } = await mutateAsync({
+        const { userMovesRegion, locationPromptMeta } = await mutateAsync({
           payload: {
             location_lat: truncateDecimal(latitude, 6),
             location_lon: truncateDecimal(longitude, 6),
@@ -109,6 +112,7 @@ const useLocation = () => {
         primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
         primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);
         setUserRegion(userMovesRegion);
+        setLocationPromptMeta(locationPromptMeta);
         setCheckRouting(true);
         if (onSuccess) {
           onSuccess();
@@ -127,6 +131,7 @@ const useLocation = () => {
     checkRouting,
     setCheckRouting,
     userRegion,
+    locationPromptMeta,
   };
 };
 

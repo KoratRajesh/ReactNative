@@ -1,16 +1,52 @@
 import FastImage from 'react-native-fast-image';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 
-import { BaseButton, Divider, ScreenFrame, StyledText } from '@components';
-import { colors } from '@foundation';
+import {
+  ArrowIcon,
+  BaseButton,
+  Divider,
+  LoadingModal,
+  ScreenFrame,
+  StyledText,
+  TextButton,
+} from '@components';
+import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
+import { useMatchLocationMutation } from '@hooks';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useState } from 'react';
+import { useIsFocused } from '@react-navigation/native';
 
 const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const { mutate } = useMatchLocationMutation({
+    onSuccess: () => {
+      setIsLoading(false);
+      onPressSubmit();
+    },
+  });
   const onPressSubmit = () => {
-    navigation.navigate('Home', { screen: 'MemeSwipe' });
+    navigation.replace('Home', { screen: 'MemeSwipe' });
   };
+  const onPressLocation = useCallback(() => {
+    setIsLoading(true);
+    const lat = primitiveStorage.getNumber(UserInfoStorageKeys.LocationLat);
+    const lon = primitiveStorage.getNumber(UserInfoStorageKeys.LocationLon);
+    if (!lat || !lon) {
+      return;
+    }
+    mutate({
+      payload: {
+        location_lat: lat,
+        location_lon: lon,
+      },
+    });
+  }, [mutate]);
+
+  const isFocused = useIsFocused();
+
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
@@ -32,9 +68,11 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
           <Divider color={colors.dividerColor} />
           <View style={styles.section}>
             <StyledText style={{ textAlign: 'center' }} variant="h4">
-              {route.params.userRegion.header.split(' ').map((word) => {
+              {route.params.locationPromptMeta.header.split(' ').map((word) => {
                 const isColoredText =
-                  route.params.userRegion.highlightWordsHeader.includes(word);
+                  route.params.locationPromptMeta.highlightWordsHeader.includes(
+                    word
+                  );
                 return (
                   <StyledText
                     key={word}
@@ -51,12 +89,24 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
               })}
             </StyledText>
             <StyledText style={styles.body} variant="b2-m">
-              {route.params.userRegion.body}
+              {route.params.locationPromptMeta.body}
             </StyledText>
           </View>
-          <BaseButton label="Yes, get me in!" onPress={onPressSubmit} />
+          <BaseButton label="Continue" onPress={onPressSubmit} />
+          <TextButton
+            icon={<ArrowIcon color={colors.blueTypo} size={dimensions[3]} />}
+            label="No, show matches near me"
+            onPress={onPressLocation}
+          />
         </View>
       </View>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isLoading ? isFocused : false}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };

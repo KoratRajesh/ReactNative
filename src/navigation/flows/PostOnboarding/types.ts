@@ -17,7 +17,7 @@ import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { SectionType } from './screens/Compliment/types';
 import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { UserMoveRegion } from '@api/v3/users/types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 
 export type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -129,7 +129,10 @@ type PostOnboardingFlowStackParamList = {
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 
-  OtherTGLocations: { userRegion: UserMoveRegion };
+  OtherTGLocations: {
+    userRegion: UserMoveRegion;
+    locationPromptMeta: LocationPromptMeta;
+  };
 
   PersonalSettings: undefined;
   ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;

@@ -134,7 +134,7 @@ const HomeScreen = ({ navigation }: Props) => {
     textReviewRef.current?.present();
   };
 
-  const { userRegion } = useLocation();
+  const { userRegion, locationPromptMeta } = useLocation();
 
   const onPressBack = (shouldDismiss: boolean) => {
     if (shouldDismiss) {
@@ -157,10 +157,13 @@ const HomeScreen = ({ navigation }: Props) => {
   }, [navigation, resetOperationPending]);
 
   const checkWhitelistedRouting = useCallback(() => {
-    if (userRegion && userRegion.case !== 'IN_TG') {
-      navigation.navigate('OtherTGLocations', { userRegion });
+    if (locationPromptMeta && userRegion && userRegion.case !== 'IN_TG') {
+      navigation.navigate('OtherTGLocations', {
+        userRegion,
+        locationPromptMeta,
+      });
     }
-  }, [navigation, userRegion]);
+  }, [locationPromptMeta, navigation, userRegion]);
 
   useEffect(() => {
     checkWhitelistedRouting();
