@@ -105,6 +105,7 @@ const useUserDetailsMutation = ({
               prevData.profileCompletionPercentage,
             maxMatchDistance:
               userData.maxMatchDistance ?? prevData.maxMatchDistance,
+            pauseStatus: userData.pauseStatus ?? prevData.pauseStatus,
           };
         }
       );
