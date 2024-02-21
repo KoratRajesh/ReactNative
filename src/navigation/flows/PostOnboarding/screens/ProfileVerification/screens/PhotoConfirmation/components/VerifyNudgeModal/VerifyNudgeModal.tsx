@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import styles from './styles';
-import { BaseButton, RestoreIcon, StyledText } from '@components';
+import { BaseButton, StyledText } from '@components';
 import { Props } from './types';
 import { useUserDetailsQuery } from '@hooks';
 import { useMemo } from 'react';
@@ -28,7 +28,18 @@ const VerifyNudgeModal = ({ onClose }: Props) => {
             tend to Snooze unverified profiles.
           </StyledText>
         </View>
-        <BaseButton icon={<RestoreIcon />} label="Try Again" />
+        <BaseButton
+          label="Try Again"
+          icon={
+            <FastImage
+              source={require('@images/profile-verification-screen/retry.webp')}
+              style={{
+                height: 12,
+                width: 12,
+              }}
+            />
+          }
+        />
       </View>
     </View>
   );

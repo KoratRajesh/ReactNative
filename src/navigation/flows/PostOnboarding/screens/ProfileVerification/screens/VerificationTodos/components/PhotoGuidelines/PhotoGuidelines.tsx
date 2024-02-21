@@ -1,9 +1,10 @@
+import { useMemo } from 'react';
 import { View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+
 import styles from './styles';
 import { Divider, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
 import { useFetchInitData } from '@hooks';
-import { useMemo } from 'react';
 import { colors } from '@foundation';
 
 const PhotoGuidelines = () => {
@@ -21,7 +22,7 @@ const PhotoGuidelines = () => {
         <StyledText style={styles.header} variant="h3">
           ✅ Copy the pose exactly
         </StyledText>
-        <FastImage source={{ uri: images[0] }} style={styles.topImage} />
+        <FastImage source={{ uri: images[0].url }} style={styles.topImage} />
       </View>
       <Divider color={colors.onyxBlue} />
       <View style={styles.bottomWrapper}>
@@ -30,10 +31,10 @@ const PhotoGuidelines = () => {
         </StyledText>
         <View style={styles.imageRow}>
           {images.slice(1).map((image) => (
-            <View key={image} style={styles.imageWrapper}>
-              <FastImage source={{ uri: image }} style={styles.poseImage} />
+            <View key={image.category} style={styles.imageWrapper}>
+              <FastImage source={{ uri: image.url }} style={styles.poseImage} />
               <StyledText style={styles.poseText} variant="b2-m">
-                Sunglasses
+                {image.category}
               </StyledText>
             </View>
           ))}

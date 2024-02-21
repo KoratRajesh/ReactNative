@@ -8,7 +8,10 @@ interface Init_Raw {
   is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
   profile_verification_placeholder: {
-    images: string[];
+    images: {
+      url: string;
+      category: string;
+    }[];
     other: {
       icon_url: string;
       text: string;

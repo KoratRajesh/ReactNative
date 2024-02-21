@@ -1,13 +1,14 @@
 import {
   BaseButton,
-  CrossIcon,
-  RestoreIcon,
+  BackWithShaftIcon,
   ScreenFrame,
   Show,
   StyledText,
   TextButton,
   TopNavIconButton,
   UploadIcon,
+  OutlinedText,
+  ArrowIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -70,10 +71,8 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   };
 
   const instructions = [
-    'Show your face clearly',
-    'Match the pose perfectly',
-    'No sunglasses, caps, and masks',
-    `Ensure your face matches one of the \n  photos in your profile`,
+    'Schmooze will compare this photo with\n   your profile photo',
+    `We’ll keep your photo and scans to verify\n  your photos in the future`,
   ];
 
   const renderBulletList = ({ item }) => {
@@ -200,10 +199,13 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
-            icon={<CrossIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
+            icon={
+              <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
+            }
             onPress={navigateToPreviousScreen}
           />
+          <OutlinedText>Photo Verification</OutlinedText>
         </View>
 
         <FastImage
@@ -241,7 +243,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             style={{
               width: '50%',
               aspectRatio: 0.75,
-              borderRadius: 12,
+              borderRadius: 16,
             }}
           />
           <FastImage
@@ -251,7 +253,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             style={{
               width: '50%',
               aspectRatio: 0.75,
-              borderRadius: 12,
+              borderRadius: 16,
               borderWidth: 2.4,
               borderColor: colors.tidalGreen,
             }}
@@ -271,39 +273,23 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           </FastImage>
         </View>
         <View style={styles.instructionWrapper}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@assets/images/profile-verification-screen/instruction-note.webp')}
-            style={styles.instructionImage}
-          />
           <View>
-            <StyledText variant="h4">
-              Successful verification checklist
-            </StyledText>
+            <StyledText variant="h4">Review & save your photo</StyledText>
             <FlatList data={instructions} renderItem={renderBulletList} />
+            <View style={styles.policyWrapper}>
+              <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
+                View privacy policy
+              </StyledText>
+              <ArrowIcon color={colors.blueTypo} size={dimensions[3]} />
+            </View>
           </View>
         </View>
-        <View
-          style={[
-            {
-              width: '100%',
-
-              marginTop: dimensions[4],
-            },
-
-            {
-              position: 'absolute',
-              bottom: 0,
-              alignSelf: 'center',
-              marginBottom: dimensions[8],
-            },
-          ]}
-        >
+        <View style={styles.buttonWrapper}>
           <BaseButton
             icon={
               isRejectedPose ? (
                 <FastImage
-                  source={require('@images/profile-verification-screen/retry-icon.webp')}
+                  source={require('@images/profile-verification-screen/retry.webp')}
                   style={{
                     height: 16,
                     width: 16,
@@ -327,9 +313,17 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             >
               <TextButton
                 colorScheme="blue"
-                icon={<RestoreIcon />}
                 iconPosition={'right'}
                 label="Retake my photo"
+                icon={
+                  <FastImage
+                    source={require('@images/profile-verification-screen/retry.webp')}
+                    style={{
+                      height: 12,
+                      width: 12,
+                    }}
+                  />
+                }
                 onPress={() => {
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.VerificationScreen,

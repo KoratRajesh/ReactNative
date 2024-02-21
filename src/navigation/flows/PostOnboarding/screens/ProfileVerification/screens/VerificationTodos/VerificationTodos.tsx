@@ -17,6 +17,11 @@ const VerificationTodos = ({ navigation }: Props) => {
 
   const progressValue = useSharedValue<number>(0);
   const ref = useRef<ICarouselInstance>(null);
+  const snapToNext = () => {
+    if (ref.current) {
+      ref.current.scrollTo({ animated: true, count: 1 });
+    }
+  };
 
   const renderItem = ({ index }) => {
     return (
@@ -30,9 +35,7 @@ const VerificationTodos = ({ navigation }: Props) => {
 
   const onPressNext = () => {
     if (currentIndex == 0) {
-      if (ref.current) {
-        ref.current.scrollTo({ animated: true, count: 1 });
-      }
+      snapToNext();
     } else {
       navigation.navigate('PoseVerificationInstructions');
     }

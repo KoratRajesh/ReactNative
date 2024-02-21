@@ -1,7 +1,23 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  bulletItem: {
+    color: colors.onyxBlue,
+    marginTop: dimensions[2],
+  },
+  buttonWrapper: {
+    backgroundColor: colors.blueL2,
+    bottom: 0,
+    gap: 12,
+    left: 0,
+    minHeight: dimensions[13],
+    paddingBottom: 24,
+    paddingHorizontal: dimensions[5],
+    paddingTop: 16,
+    position: 'absolute',
+    right: 0,
+  },
   divider: {
     backgroundColor: colors.dividerColor,
     height: 1.2,
@@ -14,17 +30,23 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     justifyContent: 'center',
   },
-  instructionBox: {
-    backgroundColor: colors.cardColor,
-    borderRadius: 12,
-    gap: dimensions[3],
-    marginHorizontal: 20,
-    padding: 16,
+  instructionImage: {
+    borderTopRightRadius: borderRadii['sm'],
+    height: dimensions[15],
+    position: 'absolute',
+    right: -7,
+    top: 2,
+    width: dimensions[14],
+  },
+  instructionWrapper: {
+    backgroundColor: colors.cardBG,
+    borderRadius: borderRadii['sm'],
+    marginTop: dimensions[2],
+    padding: dimensions[4],
     width: '100%',
   },
   poseImage: {
-    backgroundColor: colors.white,
-    borderRadius: 12,
+    borderRadius: 16,
     height: 300,
     width: 225,
   },

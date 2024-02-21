@@ -17,6 +17,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCameraPermission } from 'react-native-vision-camera';
 import styles from './styles';
 import { Props } from './types';
+import { FlatList } from 'react-native-gesture-handler';
+
+const instructions = [
+  'Your face must be clearly visible',
+  'You must be copying the pose exactly, \n  including the hand gesture',
+  'Ensure your face matches one of the photos in\n   your profile',
+];
 
 const PoseVerificationInstructions = ({ navigation }: Props) => {
   const { data } = useVerificationPoseQuery({});
@@ -66,6 +73,14 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
       navigation.navigate('PoseCameraVerification');
     }
   };
+  const renderBulletList = ({ item }) => {
+    return (
+      <StyledText
+        style={styles.bulletItem}
+        variant="b2-m"
+      >{`\u2022 ${item}`}</StyledText>
+    );
+  };
 
   return (
     <ScreenFrame>
@@ -92,43 +107,42 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
             height: 60,
           }}
         />
-        <FastImage
-          resizeMode="contain"
-          style={styles.poseImage}
-          source={{
-            uri: data ?? '',
-          }}
-        />
-        <View style={styles.instructionBox}>
-          <StyledText
-            variant="b1-m"
-            style={{
-              textAlign: 'center',
+        <View>
+          <FastImage
+            resizeMode="contain"
+            style={styles.poseImage}
+            source={{
+              uri: data ?? '',
             }}
-          >
-            Let’s get a perfect shot in this pose! We’ll compare it with the
-            photos in your profile for verification
-          </StyledText>
-          <View style={styles.divider} />
-          <StyledText
-            variant="b2-m"
+          />
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/profile-verification-screen/verified-icon.webp')}
             style={{
-              textAlign: 'center',
+              height: 24,
+              aspectRatio: 1,
+              position: 'absolute',
+              bottom: 8,
+              right: 8,
             }}
-          >
-            🔒 This photo will be used only for verification and will be deleted
-            later
-          </StyledText>
+          />
+        </View>
+        <View style={styles.instructionWrapper}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@assets/images/profile-verification-screen/instruction-note.webp')}
+            style={styles.instructionImage}
+          />
+          <View>
+            <StyledText variant="h4">For Successful verification</StyledText>
+            <FlatList data={instructions} renderItem={renderBulletList} />
+          </View>
         </View>
 
-        <View
-          style={{
-            width: '100%',
-            marginHorizontal: 20,
-            position: 'absolute',
-            bottom: 20 + bottom,
-          }}
-        >
+        <View style={styles.buttonWrapper}>
+          <StyledText style={{ textAlign: 'center' }} variant="c1-m">
+            🔒 This photo will only be used for verification
+          </StyledText>
           <BaseButton label={`I'm ready`} onPress={onPress} />
         </View>
       </View>

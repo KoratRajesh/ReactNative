@@ -6,8 +6,19 @@ const styles = StyleSheet.create({
     color: colors.onyxBlue,
     marginTop: dimensions[2],
   },
+  buttonWrapper: {
+    backgroundColor: colors.blueL2,
+    bottom: 0,
+    gap: 8,
+    left: 0,
+    paddingBottom: 24,
+    paddingHorizontal: dimensions[5],
+    paddingTop: 12,
+    position: 'absolute',
+    right: 0,
+  },
   header: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     alignSelf: 'flex-start',
     flexDirection: 'row',
     gap: dimensions[3],
@@ -26,6 +37,12 @@ const styles = StyleSheet.create({
     marginTop: dimensions[2],
     padding: dimensions[4],
     width: '100%',
+  },
+  policyWrapper: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    marginTop: dimensions[5],
   },
   wrapper: {
     alignItems: 'center',
