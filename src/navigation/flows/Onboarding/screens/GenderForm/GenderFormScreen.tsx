@@ -11,11 +11,17 @@ import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 // import { GenderField } from './components';
-import { useSendFacebookEventMutation, useUserDetailsMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useSendFacebookEventMutation,
+  useUserDetailsMutation,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
+import { checkInstalledApps } from '@utils';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -23,7 +29,10 @@ const GenderFormScreen = ({ navigation }: Props) => {
   const { mutate: facebookMutate } = useSendFacebookEventMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
-
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { mutate: initMutate } = useInitDataMutation();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
 
   const genderFieldRef = useRef<FormFieldRef<'GENDER'>>(null);
@@ -76,14 +85,39 @@ const GenderFormScreen = ({ navigation }: Props) => {
 
     //TODO add conditional onboarding based on invite flow
     navigation.navigate('AgeForm');
-    facebookMutate({
-      eventName: `${gender}_selected`,
-    });
-    AnalyticsManager.registerAdsEvent(
-      gender === 'Non-Binary'
-        ? 'nonbinary_selected'
-        : `${gender}_selected`.toLowerCase()
-    );
+    if (userAppConfig && !userAppConfig.adEvents['gender_event_sent']) {
+      initMutate({
+        adEvents: {
+          ...userAppConfig.adEvents,
+          gender_event_sent: true,
+        },
+      });
+      facebookMutate({
+        eventName: `${gender}_selected`,
+      });
+      AnalyticsManager.registerAdsEvent(
+        gender === 'Non-Binary'
+          ? 'nonbinary_selected'
+          : `${gender}_selected`.toLowerCase()
+      );
+      checkInstalledApps().then((val) => {
+        if (val && gender != 'Non-Binary') {
+          if (val.length > 0) {
+            facebookMutate({ eventName: `${gender}_dating_apps_installed` });
+            AnalyticsManager.registerAdsEvent(
+              `${gender}_dating_apps_installed`
+            );
+          } else {
+            AnalyticsManager.registerAdsEvent(
+              `${gender}_dating_apps_not_installed`
+            );
+            facebookMutate({
+              eventName: `${gender}_dating_apps_not_installed`,
+            });
+          }
+        }
+      });
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
       eventName: 'Gender Continue Button',

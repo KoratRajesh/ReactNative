@@ -122,8 +122,8 @@ missingDimensionStrategy "store", "play"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
 
-        versionCode 265
-        versionName "4.2.23"
+        versionCode 266
+        versionName "4.2.24"
 
 
     }
