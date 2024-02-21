@@ -14,6 +14,8 @@ import { NameField } from './components';
 import { useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import Toast from 'react-native-toast-message';
+import { useQueryClient } from '@tanstack/react-query';
+import { QueryKeyGenerator } from '@utils';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -56,6 +58,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     const fieldValue = await field?.getValue();
     return fieldValue;
   };
+  const client = useQueryClient();
 
   const onProceed = async () => {
     const name = await validateAndRetrieveValue(nameFieldRef);
@@ -69,7 +72,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
       isNameHidden: nameFieldRef.current?.isCheckboxSelected,
       onboardingStatus: 'NAME',
     });
-
+    client.invalidateQueries(QueryKeyGenerator.SelfUser());
     //TODO add conditional onboarding based on invite flow
     navigation.navigate('GenderForm');
     AnalyticsManager.logEvent({

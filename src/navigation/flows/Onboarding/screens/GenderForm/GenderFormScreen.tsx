@@ -11,7 +11,7 @@ import type { FieldRef, FormFieldRef, GenderFields, Props } from './types';
 import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 // import { GenderField } from './components';
-import { useUserDetailsMutation } from '@hooks';
+import { useSendFacebookEventMutation, useUserDetailsMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
@@ -19,6 +19,8 @@ import Toast from 'react-native-toast-message';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
+
+  const { mutate: facebookMutate } = useSendFacebookEventMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
 
@@ -74,6 +76,14 @@ const GenderFormScreen = ({ navigation }: Props) => {
 
     //TODO add conditional onboarding based on invite flow
     navigation.navigate('AgeForm');
+    facebookMutate({
+      eventName: `${gender}_selected`,
+    });
+    AnalyticsManager.registerAdsEvent(
+      gender === 'Non-Binary'
+        ? 'nonbinary_selected'
+        : `${gender}_selected`.toLowerCase()
+    );
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingBasicDetails,
       eventName: 'Gender Continue Button',
