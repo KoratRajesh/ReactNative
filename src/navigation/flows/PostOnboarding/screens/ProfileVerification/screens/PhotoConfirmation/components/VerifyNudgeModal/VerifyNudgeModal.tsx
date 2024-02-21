@@ -30,7 +30,13 @@ const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={closeModal} />
       <View style={styles.innerWrapper}>
-        <FastImage source={{ uri: profilePhoto }} style={styles.image} />
+        <View>
+          <FastImage source={{ uri: profilePhoto }} style={styles.image} />
+          <FastImage
+            source={require('@images/profile-verification-screen/offline.webp')}
+            style={styles.offlineIcon}
+          />
+        </View>
         <View style={styles.textWrapper}>
           <StyledText style={styles.text} variant="h3">
             Get upto{' '}

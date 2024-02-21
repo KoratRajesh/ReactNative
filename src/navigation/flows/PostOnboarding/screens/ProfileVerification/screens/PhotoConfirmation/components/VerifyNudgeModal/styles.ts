@@ -1,6 +1,6 @@
 import { borderRadii, colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
-
+import { StyleSheet, Dimensions } from 'react-native';
+const screenWidth = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     aspectRatio: 1,
     borderRadius: borderRadii.full,
+    overflow: 'hidden',
     width: 120,
   },
   innerWrapper: {
@@ -19,6 +20,13 @@ const styles = StyleSheet.create({
     gap: 24,
     paddingHorizontal: 16,
     paddingVertical: 24,
+  },
+  offlineIcon: {
+    aspectRatio: 1,
+    bottom: 0,
+    height: 32,
+    left: (screenWidth - 40) / 2 + 12,
+    position: 'absolute',
   },
   text: { textAlign: 'center' },
   textWrapper: {

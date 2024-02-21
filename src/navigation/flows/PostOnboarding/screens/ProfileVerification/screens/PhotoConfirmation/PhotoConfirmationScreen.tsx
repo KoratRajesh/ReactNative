@@ -283,28 +283,33 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             style={{
               width: '50%',
               aspectRatio: 0.75,
-              borderRadius: 1,
+              borderRadius: 16,
             }}
           />
-          <FastImage
-            source={{
-              uri: isRejectedPose ? profile?.poseChallengeLog.url : photoPath,
-            }}
-            style={{
-              width: '50%',
-              aspectRatio: 0.75,
-              borderRadius: 12,
-              borderWidth: 2.4,
-              borderColor: isRejectedPose ? colors.red : colors.tidalGreen,
-            }}
+          <View
+            style={[
+              styles.userImageWrapper,
+              {
+                borderColor: isRejectedPose ? colors.red : colors.tidalGreen,
+              },
+            ]}
           >
+            <FastImage
+              source={{
+                uri: isRejectedPose ? profile?.poseChallengeLog.url : photoPath,
+              }}
+              style={{
+                flex: 1,
+              }}
+            />
+            <View style={styles.userImageBg} />
             {isRejectedPose ? (
               <FastImage
                 source={require('@images/profile-verification-screen/warning.webp')}
                 style={styles.warning}
               />
             ) : null}
-          </FastImage>
+          </View>
         </View>
         <View style={styles.instructionWrapper}>
           <Show when={isRejectedPose}>
@@ -363,7 +368,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       <Modal transparent animationType="fade" visible={loading}>
         <LoadingModal text="Submitting for verification" />
       </Modal>
-      <Modal transparent animationType="fade" visible={!nudgeModalVisible}>
+      <Modal transparent animationType="fade" visible={nudgeModalVisible}>
         <VerifyNudgeModal
           onClose={() => setNudgeModalVisible(false)}
           onSubmit={retakePhoto}
