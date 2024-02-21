@@ -34,6 +34,7 @@ export type LocationPromptMetaRaw = {
   header: string;
   body: string;
   highlight_words_header: string[];
+  can_deny_match_location: boolean;
 };
 
 export interface LocationDataRaw {

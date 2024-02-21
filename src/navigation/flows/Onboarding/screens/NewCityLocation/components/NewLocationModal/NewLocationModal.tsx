@@ -2,7 +2,7 @@ import { View, Pressable } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 import FastImage from 'react-native-fast-image';
-import { BaseButton, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
 const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
@@ -33,9 +33,11 @@ const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
               );
             })}
           </StyledText>
-          <StyledText style={[styles.text, { color: colors.onyx }]}>
-            {data.body}
-          </StyledText>
+          <Show when={data.body.length > 0}>
+            <StyledText style={[styles.text, { color: colors.onyx }]}>
+              {data.body}
+            </StyledText>
+          </Show>
         </View>
         <BaseButton label="Yes, get me in!" onPress={onSubmit} />
       </View>

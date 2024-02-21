@@ -7,6 +7,7 @@ import {
   Divider,
   LoadingModal,
   ScreenFrame,
+  Show,
   StyledText,
   TextButton,
 } from '@components';
@@ -88,16 +89,20 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
                 );
               })}
             </StyledText>
-            <StyledText style={styles.body} variant="b2-m">
-              {route.params.locationPromptMeta.body}
-            </StyledText>
+            <Show when={route.params.locationPromptMeta.body.length > 0}>
+              <StyledText style={styles.body} variant="b2-m">
+                {route.params.locationPromptMeta.body}
+              </StyledText>
+            </Show>
           </View>
           <BaseButton label="Continue" onPress={onPressSubmit} />
-          <TextButton
-            icon={<ArrowIcon color={colors.blueTypo} size={dimensions[3]} />}
-            label="No, show matches near me"
-            onPress={onPressLocation}
-          />
+          <Show when={route.params.locationPromptMeta.canDenyMatchLocation}>
+            <TextButton
+              icon={<ArrowIcon color={colors.blueTypo} size={dimensions[3]} />}
+              label="No, show matches near me"
+              onPress={onPressLocation}
+            />
+          </Show>
         </View>
       </View>
       <Modal

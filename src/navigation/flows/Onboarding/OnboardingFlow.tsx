@@ -25,6 +25,7 @@ import {
   RejectedPhotoUploadScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
+  LocationBlockerScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -185,6 +186,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               <OnboardingFlowStack.Screen
                 component={OnboardingInitScreen}
                 name="OnboardingInit"
+              />
+              <OnboardingFlowStack.Screen
+                component={LocationBlockerScreen}
+                name="LocationBlocker"
               />
 
               <OnboardingFlowStack.Screen

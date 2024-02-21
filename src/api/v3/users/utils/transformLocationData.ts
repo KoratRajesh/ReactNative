@@ -12,6 +12,8 @@ const transformLocationData = (data: LocationDataRaw): LocationData => {
     isSchmoozeAvailable: data.is_schmooze_available ?? false,
     locationPromptMeta: {
       header: data.location_prompt_meta.header ?? '',
+      canDenyMatchLocation:
+        data.location_prompt_meta.can_deny_match_location ?? false,
       body: data.location_prompt_meta.body ?? '',
       highlightWordsHeader:
         data.location_prompt_meta.highlight_words_header ?? [],

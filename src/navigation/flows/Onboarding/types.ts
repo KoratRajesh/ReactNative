@@ -45,7 +45,6 @@ export type OnboardingFlowStackParamList = {
   };
   GenderForm: undefined;
   Incognito: undefined;
-  LocationBlocker: undefined;
   MatchPreferences: undefined;
   MatchPreferencesInit: undefined;
   MediaPicker: {
@@ -58,6 +57,10 @@ export type OnboardingFlowStackParamList = {
   MemeSwipeFUE: undefined;
   MemeVibe: undefined;
   MemeVibeInit: undefined;
+  LocationBlocker: {
+    header: string;
+    currentCity: string;
+  };
   NameGenderForm: undefined;
   NewCityLocation: {
     header: string;

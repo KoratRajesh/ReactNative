@@ -31,6 +31,13 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
        LG_TV -> sub_case == LG_TV => Take the user to location screen and do now show the NON_TG modal
        NON_TG -> sub_case == NA => Take the user to location screen and show the NON_TG modal
        */
+      if (!data.isSchmoozeAvailable) {
+        navigation.navigate('LocationBlocker', {
+          currentCity: data.userMovesRegion.currentCity,
+          header: data.locationPromptMeta.header,
+        });
+        return;
+      }
       if (
         data.userMovesRegion.case === 'IN_TG' &&
         data.userMovesRegion.subCase === 'HV_TG'
