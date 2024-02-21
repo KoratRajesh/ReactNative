@@ -33,13 +33,16 @@ const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
       const loginMethod = data?.userLoginMethod;
       let hashedEmail;
       let hashedPhoneNo;
-      if (loginMethod?.includes('+')) {
+      if (!loginMethod) {
+        hashedEmail = '';
+        hashedPhoneNo = '';
+      } else if (loginMethod && loginMethod?.includes('+')) {
         hashedPhoneNo = loginMethod.replace('+', '').toLowerCase();
         hashedPhoneNo = await Crypto.digestStringAsync(
           Crypto.CryptoDigestAlgorithm.SHA256,
           hashedPhoneNo
         );
-      } else {
+      } else if (loginMethod) {
         hashedEmail = loginMethod?.toLowerCase();
         hashedEmail = await Crypto.digestStringAsync(
           Crypto.CryptoDigestAlgorithm.SHA256,

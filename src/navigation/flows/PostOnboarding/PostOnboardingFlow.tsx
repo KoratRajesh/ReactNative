@@ -80,7 +80,7 @@ import {
   QueryKeyGenerator,
 } from '@utils';
 import { useNavigation } from '@react-navigation/native';
-import { Modal, Platform } from 'react-native';
+import { AppState, Modal, Platform } from 'react-native';
 import { ChatRoomRaw, InitData, Intervention, UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
@@ -143,6 +143,7 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
+  const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
   const database = useDatabase();
   const { mutate: androidPendingMutate } =
@@ -166,8 +167,6 @@ const PostOnboardingFlow = () => {
   });
 
   const client = useQueryClient();
-
-  const { mutate: initMutate } = useInitDataMutation();
 
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -311,153 +310,170 @@ const PostOnboardingFlow = () => {
     });
   }, [navigation]);
 
-  const checkForSchmoozedYouMatches = useCallback(() => {
-    if (schmoozedYouMatchList) {
-      if (!navigationCheckedforSchmoozedYou.current) {
-        navigationCheckedforSchmoozedYou.current = true;
-        if (schmoozedYouMatchList.length > 0) {
-          Toast.hide();
-          navigation.navigate('Home', {
-            screen: 'SchmoozedYouMatches',
-          });
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.SchmoozedYouAutoOpen,
-            eventName: 'appeared',
-          });
-        }
-      } else if (schmoozedYouMatchList.length > 0) {
-        if (
-          config &&
-          !config.schmoozedYouIntroductionShown &&
-          config.showSchmoozedYouIntervention
-        ) {
-          if (navigation.getState()) {
-            const routes = navigation.getState().routes;
-            if (
-              routes[routes.length - 1].name === 'Home' &&
-              routes[routes.length - 1].state?.index != 1
-            ) {
-              client.setQueryData(
-                QueryKeyGenerator.InitData(),
-                (data: InitData) => {
-                  if (!data) {
-                    return;
-                  }
-                  return {
-                    ...data,
-                    userAppConfig: {
-                      ...data.userAppConfig,
-                      showSchmoozedYouIntervention: false,
-                    },
-                  };
-                }
-              );
+  const checkForSchmoozedYouMatches = useCallback(
+    (firstTime?: boolean) => {
+      if (schmoozedYouMatchList) {
+        if (!navigationCheckedforSchmoozedYou.current) {
+          navigationCheckedforSchmoozedYou.current = true;
+          if (schmoozedYouMatchList.length > 0) {
+            console.log('firsttime', firstTime, schmoozedYouMatchList.length);
+            if (firstTime) {
+              if ((config?.activityDateSet.length ?? 0) <= 2) {
+                Toast.hide();
+                navigation.navigate('Home', {
+                  screen: 'SchmoozedYouMatches',
+                });
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.SchmoozedYouAutoOpen,
+                  eventName: 'appeared',
+                });
+              }
+            } else {
+              Toast.hide();
+              navigation.navigate('Home', {
+                screen: 'SchmoozedYouMatches',
+              });
               AnalyticsManager.logEvent({
-                eventType: EventEnum.SchmoozedYouTooltip,
+                eventType: EventEnum.SchmoozedYouAutoOpen,
                 eventName: 'appeared',
               });
-              const routes = navigation.getState()
-                ? navigation.getState().routes
-                : [];
-              const route = routes[routes.length - 1];
-              if (!notShowAnyModal.includes(route.name)) {
-                setShowSchmoozedYouIntroduction(true);
-                initMutate({
-                  schmoozedYouIntroductionShown: true,
-                });
-                return;
-              }
             }
           }
-          return;
-        } else if (
-          config &&
-          pendingMatchList &&
-          schmoozedYouToastCountRef.current < 2 &&
-          pendingMatchList.length == 0 &&
-          showMatchToastRef.current
-        ) {
-          showMatchToastRef.current = false;
-
-          client.setQueryData(
-            QueryKeyGenerator.InitData(),
-            (data: InitData) => {
-              if (!data) {
-                return;
-              }
-              return {
-                ...data,
-                userAppConfig: {
-                  ...data.userAppConfig,
-                  showSchmoozedYouIntervention: false,
-                },
-              };
-            }
-          );
-          const routes = navigation.getState()
-            ? navigation.getState().routes
-            : [];
-          if (!routes || routes.length == 0) return;
-          schmoozedYouToastCountRef.current += 1;
-          const route = routes[routes.length - 1];
+        } else if (schmoozedYouMatchList.length > 0) {
           if (
-            !(route.name === 'Home' && route.state?.index == 1) &&
-            !notShowSuccessToast.includes(route.name)
+            config &&
+            !config.schmoozedYouIntroductionShown &&
+            config.showSchmoozedYouIntervention
           ) {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.SchmoozedYouSnackbar,
-              eventName: 'appeared',
-            });
-            Toast.show({
-              props: {
-                profilePicUrl:
-                  schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
-                    .userMedia[0].photoUrl,
-                name: schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
-                  .firstName,
-                onPressView: () => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.SchmoozedYouSnackbar,
-                    eventName: 'clicked view profile',
+            if (navigation.getState()) {
+              const routes = navigation.getState().routes;
+              if (
+                routes[routes.length - 1].name === 'Home' &&
+                routes[routes.length - 1].state?.index != 1
+              ) {
+                client.setQueryData(
+                  QueryKeyGenerator.InitData(),
+                  (data: InitData) => {
+                    if (!data) {
+                      return;
+                    }
+                    return {
+                      ...data,
+                      userAppConfig: {
+                        ...data.userAppConfig,
+                        showSchmoozedYouIntervention: false,
+                      },
+                    };
+                  }
+                );
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.SchmoozedYouTooltip,
+                  eventName: 'appeared',
+                });
+                const routes = navigation.getState()
+                  ? navigation.getState().routes
+                  : [];
+                const route = routes[routes.length - 1];
+                if (!notShowAnyModal.includes(route.name)) {
+                  setShowSchmoozedYouIntroduction(true);
+                  initMutate({
+                    schmoozedYouIntroductionShown: true,
                   });
-                  onPressToastViewProfile();
-                },
-              },
-              type: 'schmoozedYouToast',
-              autoHide: false,
-              topOffset: 60,
-            });
-          }
-
-          return;
-        } else {
-          client.setQueryData(
-            QueryKeyGenerator.InitData(),
-            (data: InitData) => {
-              if (!data) {
-                return;
+                  return;
+                }
               }
-              return {
-                ...data,
-                userAppConfig: {
-                  ...data.userAppConfig,
-                  showSchmoozedYouIntervention: false,
-                },
-              };
             }
-          );
+            return;
+          } else if (
+            config &&
+            pendingMatchList &&
+            schmoozedYouToastCountRef.current < 2 &&
+            pendingMatchList.length == 0 &&
+            showMatchToastRef.current
+          ) {
+            showMatchToastRef.current = false;
+
+            client.setQueryData(
+              QueryKeyGenerator.InitData(),
+              (data: InitData) => {
+                if (!data) {
+                  return;
+                }
+                return {
+                  ...data,
+                  userAppConfig: {
+                    ...data.userAppConfig,
+                    showSchmoozedYouIntervention: false,
+                  },
+                };
+              }
+            );
+            const routes = navigation.getState()
+              ? navigation.getState().routes
+              : [];
+            if (!routes || routes.length == 0) return;
+            schmoozedYouToastCountRef.current += 1;
+            const route = routes[routes.length - 1];
+            if (
+              !(route.name === 'Home' && route.state?.index == 1) &&
+              !notShowSuccessToast.includes(route.name)
+            ) {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouSnackbar,
+                eventName: 'appeared',
+              });
+              Toast.show({
+                props: {
+                  profilePicUrl:
+                    schmoozedYouMatchList[0].matchSuggestion.otherUserProfile
+                      .userMedia[0].photoUrl,
+                  name: schmoozedYouMatchList[0].matchSuggestion
+                    .otherUserProfile.firstName,
+                  onPressView: () => {
+                    AnalyticsManager.logEvent({
+                      eventType: EventEnum.SchmoozedYouSnackbar,
+                      eventName: 'clicked view profile',
+                    });
+                    onPressToastViewProfile();
+                  },
+                },
+                type: 'schmoozedYouToast',
+                autoHide: false,
+                topOffset: 60,
+              });
+            }
+
+            return;
+          } else {
+            client.setQueryData(
+              QueryKeyGenerator.InitData(),
+              (data: InitData) => {
+                if (!data) {
+                  return;
+                }
+                return {
+                  ...data,
+                  userAppConfig: {
+                    ...data.userAppConfig,
+                    showSchmoozedYouIntervention: false,
+                  },
+                };
+              }
+            );
+          }
         }
       }
-    }
-  }, [
-    client,
-    config,
-    initMutate,
-    navigation,
-    onPressToastViewProfile,
-    pendingMatchList,
-    schmoozedYouMatchList,
-  ]);
+    },
+    [
+      client,
+      config,
+      initMutate,
+      navigation,
+      onPressToastViewProfile,
+      pendingMatchList,
+      schmoozedYouMatchList,
+    ]
+  );
 
   useEffect(() => {
     NetInfo.addEventListener((event) => {
@@ -478,7 +494,7 @@ const PostOnboardingFlow = () => {
   }, []);
 
   useEffect(() => {
-    checkForSchmoozedYouMatches();
+    checkForSchmoozedYouMatches(true);
   }, [checkForSchmoozedYouMatches]);
 
   useAuth();
@@ -613,6 +629,25 @@ const PostOnboardingFlow = () => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState) => {
+      if (nextAppState === 'active') {
+        const today = new Date().toISOString().split('T')[0];
+        if (!config?.activityDateSet.includes(today)) {
+          const arr = [...(config?.activityDateSet ?? []), today];
+          initMutate({
+            activityDateSet: arr,
+          });
+        }
+      }
+    };
+
+    const listener = AppState.addEventListener('change', handleAppStateChange);
+    return () => {
+      listener.remove();
+    };
+  }, [config?.activityDateSet, initMutate]);
 
   messaging().setBackgroundMessageHandler(
     async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {

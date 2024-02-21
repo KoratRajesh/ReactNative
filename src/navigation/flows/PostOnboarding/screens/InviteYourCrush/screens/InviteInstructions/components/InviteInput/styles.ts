@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   addContactWrapper: {
     alignItems: 'center',
     backgroundColor: colors.blueL5,
-    borderColor: colors.tfBlue,
+    borderColor: colors.steelBlue,
     borderRadius: 8,
     borderStyle: 'dashed',
     borderWidth: 1.6,

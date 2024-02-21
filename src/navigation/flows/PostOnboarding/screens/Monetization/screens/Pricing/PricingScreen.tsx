@@ -12,6 +12,7 @@ import {
   ScreenFrame,
   ShareIcon,
   Show,
+  StyledText,
   TextButton,
 } from '@components';
 
@@ -469,6 +470,23 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
+        <Show
+          when={
+            selectedPlans[index]
+              ? selectedPlans[index].sku.type != 'CONSUMABLE'
+              : false
+          }
+        >
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.onyxBlue,
+              textAlign: 'center',
+            }}
+          >
+            This is a recurring subscription that you can cancel anytime
+          </StyledText>
+        </Show>
         <BaseButton
           isLoading={loading}
           label={buttonLabel ?? ''}

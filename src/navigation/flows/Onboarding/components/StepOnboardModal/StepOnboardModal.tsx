@@ -56,6 +56,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
 
   const steps = useMemo(() => {
     const hasDatingPreference = (userData?.matchWithGenders.length ?? 0) > 0;
+    console.log({ hasDatingPreference });
     const hasMemePreference =
       vibeSeeds.filter((item) => item.isFollowed).length > 0;
     return [
