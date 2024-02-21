@@ -134,7 +134,7 @@ const HomeScreen = ({ navigation }: Props) => {
     textReviewRef.current?.present();
   };
 
-  const { userRegion } = useLocation();
+  const { userRegion, locationPromptMeta } = useLocation();
 
   const onPressBack = (shouldDismiss: boolean) => {
     if (shouldDismiss) {
@@ -157,21 +157,18 @@ const HomeScreen = ({ navigation }: Props) => {
   }, [navigation, resetOperationPending]);
 
   const checkWhitelistedRouting = useCallback(() => {
-    if (userRegion) {
-      if (userRegion.case == 'TG_TO_NON_TG' || userRegion.case == 'TG_TO_TG') {
-        navigation.navigate('OtherTGLocations', { userRegion });
-      } else {
-        if (userRegion.case === 'NOT_IN_TG') {
-          navigation.navigate('LocationBlocker');
-        }
-      }
+    if (locationPromptMeta && userRegion && userRegion.case !== 'IN_TG') {
+      navigation.navigate('OtherTGLocations', {
+        userRegion,
+        locationPromptMeta,
+      });
     }
-  }, [navigation, userRegion]);
+  }, [locationPromptMeta, navigation, userRegion]);
 
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
-  //Add this within the App component
+
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();

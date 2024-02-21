@@ -11,7 +11,7 @@ import {
   ScreenFrame,
   StyledText,
 } from '@components';
-import { useFetchInitData, useUserDetailsMutation } from '@hooks';
+import { useFetchInitData, useLocationDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
 import { colors } from '@foundation';
@@ -20,21 +20,52 @@ import { Logger, truncateDecimal } from '@utils';
 import type { Props } from './types';
 import Toast from 'react-native-toast-message';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import AnimatedLottieView from 'lottie-react-native';
+import styles from './styles';
+import { ScrollView } from 'react-native-gesture-handler';
 const OnboardingLocationScreen = ({ navigation }: Props) => {
-  const { mutateAsync, isPaused } = useUserDetailsMutation({
+  const { mutateAsync, isPaused } = useLocationDataMutation({
     onSuccess: (data) => {
-      const userMoveRegion = data.userMoveRegion;
-
-      if (userMoveRegion.case === 'IN_TG') {
-        if (userMoveRegion.isInNewCity ?? false) {
-          navigation.navigate('NewCityLocation', {
-            city: userMoveRegion.currentCity,
-          });
-        } else {
-          navigation.navigate('OnboardingInit');
-        }
+      /**
+       TG -> sub_case == NA => Continue onboarding
+       LG_TV -> sub_case == LG_TV => Take the user to location screen and do now show the NON_TG modal
+       NON_TG -> sub_case == NA => Take the user to location screen and show the NON_TG modal
+       */
+      if (!data.isSchmoozeAvailable) {
+        navigation.navigate('LocationBlocker', {
+          currentCity: data.userMovesRegion.currentCity,
+          header: data.locationPromptMeta.header,
+        });
+        return;
+      }
+      if (
+        data.userMovesRegion.case === 'IN_TG' &&
+        data.userMovesRegion.subCase === 'HV_TG'
+      ) {
+        navigation.navigate('OnboardingInit');
+        Toast.show({
+          type: 'successToast',
+          text1: `We're live in your city!`,
+        });
+        return;
       } else {
-        navigation.navigate('LocationBlocker');
+        const highlightWords: string[] = [];
+        for (
+          let i = 0;
+          i < data.locationPromptMeta.highlightWordsHeader.length;
+          i++
+        ) {
+          const word = data.locationPromptMeta.highlightWordsHeader[i];
+          highlightWords.push(word);
+          highlightWords.push(`${word},`);
+        }
+        navigation.navigate('NewCityLocation', {
+          body: data.locationPromptMeta.body,
+          header: data.locationPromptMeta.header,
+          showModal: data.userMovesRegion.subCase === 'NA',
+          city: data.userMovesRegion.currentCity,
+          highlightWordsHeader: highlightWords,
+        });
       }
     },
   });
@@ -71,8 +102,11 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
       const { latitude, longitude } = await LocationManager.getCoordinates();
       // TODO: This is taking a lot of time. Please check before pushing to release
       await mutateAsync({
-        locationLat: truncateDecimal(latitude, 6),
-        locationLon: truncateDecimal(longitude, 6),
+        payload: {
+          location_lat: truncateDecimal(latitude, 6),
+          location_lon: truncateDecimal(longitude, 6),
+          is_onboarding: true,
+        },
       });
       primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
       primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);
@@ -86,50 +120,33 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
-        <View
-          style={{ paddingTop: 100, paddingHorizontal: 20, gap: 24, flex: 1 }}
-        >
-          <View style={{ gap: 12 }}>
-            <OutlinedText shadowVariant="lg" variant="a1-black">
-              Hi you,
-            </OutlinedText>
-            <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
-          </View>
-          <View
-            style={{
-              overflow: 'hidden',
-              borderRadius: 20,
-            }}
-          >
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: data?.liveInCitiesMapUrl }}
-              style={{
-                width: '100%',
-                aspectRatio: 1,
-                backgroundColor: colors.white,
-              }}
-            />
-            <View
-              style={{
-                backgroundColor: colors.blueL5,
-                padding: 16,
-                flexDirection: 'row',
-                gap: 8,
-                alignItems: 'center',
-              }}
-            >
-              <FastImage
-                source={require('@images/location-permission-screen/location.webp')}
-                style={{ aspectRatio: 1, height: 40 }}
+        <ScrollView>
+          <View style={styles.wrapper}>
+            <View style={{ gap: 12 }}>
+              <OutlinedText shadowVariant="lg" variant="a1-black">
+                Hi you,
+              </OutlinedText>
+              <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
+            </View>
+            <View style={styles.innerWrapper}>
+              <AnimatedLottieView
+                autoPlay
+                loop
+                source={require('@lottie/Onboarding/locaiton-india.json')}
+                style={{ flex: 1, borderRadius: 20 }}
               />
-              {/* TODO: the count should come from config api, for now it is hard coded. Check before pushing to release */}
-              <StyledText>
-                We’re live in {data?.liveInCitiesCount} locations in India
-              </StyledText>
+              <View style={styles.locationInfoWrapper}>
+                <FastImage
+                  source={require('@images/location-permission-screen/location.webp')}
+                  style={styles.locationIcon}
+                />
+                <StyledText>
+                  {`We’re live in ${data?.liveInCitiesCount}+ locations in India`}
+                </StyledText>
+              </View>
             </View>
           </View>
-        </View>
+        </ScrollView>
         <SafetyBottomSheet
           ref={bottomSheetRef}
           body="We use your location to check if we are available in your city. After you sign up, we use it to show you potential matches in your area."
@@ -138,7 +155,35 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             bottomSheetRef.current?.dismiss();
           }}
         />
-        <View style={{ paddingBottom: 32, paddingHorizontal: 20, gap: 16 }}>
+        <View style={styles.buttonWrapper}>
+          <BaseButton
+            isDisabled={loading && !isPaused}
+            isLoading={loading && !isPaused}
+            label="Continue"
+            onPress={onPressAllow}
+          />
+          <Pressable
+            style={{
+              alignSelf: 'center',
+            }}
+            onPress={() => {
+              bottomSheetRef.current?.present();
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.PreLoginLocationScreen,
+                eventName: 'Location Info Safety',
+              });
+            }}
+          >
+            <StyledText
+              style={{
+                color: colors.blueTypo,
+              }}
+            >
+              How do we use location information?
+            </StyledText>
+          </Pressable>
+        </View>
+        {/* <View style={{ paddingBottom: 32, paddingHorizontal: 20, gap: 16 }}>
           <BaseButton
             isDisabled={loading && !isPaused}
             isLoading={loading && !isPaused}
@@ -166,7 +211,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
               How do we use location information?
             </StyledText>
           </Pressable>
-        </View>
+        </View> */}
       </ScreenFrame>
     </BottomSheetProvider>
   );

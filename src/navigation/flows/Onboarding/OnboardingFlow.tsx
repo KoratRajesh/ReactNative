@@ -8,7 +8,6 @@ import {
   CustomerSupportChat,
   GenderFormScreen,
   IncognitoScreen,
-  LocationBlockerScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
   MemeLanguageScreen,
@@ -26,6 +25,7 @@ import {
   RejectedPhotoUploadScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
+  LocationBlockerScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -179,16 +179,16 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                 name="OnboardingLocation"
               />
               <OnboardingFlowStack.Screen
-                component={LocationBlockerScreen}
-                name="LocationBlocker"
-              />
-              <OnboardingFlowStack.Screen
                 component={NewCityLocationScreen}
                 name="NewCityLocation"
               />
               <OnboardingFlowStack.Screen
                 component={OnboardingInitScreen}
                 name="OnboardingInit"
+              />
+              <OnboardingFlowStack.Screen
+                component={LocationBlockerScreen}
+                name="LocationBlocker"
               />
 
               <OnboardingFlowStack.Screen

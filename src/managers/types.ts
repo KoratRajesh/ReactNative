@@ -90,6 +90,7 @@ export enum EventEnum {
   OnboardingBingelist = 'Onboarding Bingelist',
   OnboardingReUpload = 'Onboarding Pictures Re-upload',
   OnboardingIncognito = 'Onboarding Incognito',
+  OnboardingLocationBlocker = 'Onboarding Location Blocker',
 
   // Incognito prompt
   IncognitoPrompt = 'Incognito Prompt',

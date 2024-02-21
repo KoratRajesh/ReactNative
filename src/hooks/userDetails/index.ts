@@ -33,3 +33,5 @@ export {
 
 export { default as useResetAccountMutation } from './useResetAccountMutation';
 export { default as useDeleteAccountMutation } from './useDeleteAccountMutation';
+export { default as useLocationDataMutation } from './useLocationDataMutation';
+export { default as useMatchLocationMutation } from './useMatchLocationMutation';

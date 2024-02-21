@@ -11,29 +11,28 @@ import messaging from '@react-native-firebase/messaging';
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
+  ChatMatchGuideScreen,
   ChatMessagesScreen,
+  ComplimentScreen,
+  DeleteScreen,
+  FAQScreen,
   HomeScreen,
+  InviteYourCrush,
   MatchProfileScreen,
   MatchSuccessScreen,
   MatchSuggestionScreen,
   MemePreferencesScreen,
-  SettingsScreen,
-  UserProfileScreen,
-  ProfileVerificationScreen,
-  UGCScreen,
-  SharedScreen,
-  PersonalSettingsScreen,
-  OtherTGLocationsScreen,
-  LocationBlockerScreen,
-  ReactToMatchScreen,
-  ComplimentScreen,
-  FAQScreen,
-  RelateScreen,
-  DeleteScreen,
-  ChatMatchGuideScreen,
-  SchmoozeGuideScreen,
-  InviteYourCrush,
   MyMemesPreviewScreen,
+  OtherTGLocationsScreen,
+  PersonalSettingsScreen,
+  ProfileVerificationScreen,
+  ReactToMatchScreen,
+  RelateScreen,
+  SchmoozeGuideScreen,
+  SettingsScreen,
+  SharedScreen,
+  UGCScreen,
+  UserProfileScreen,
 } from './screens';
 
 import { ToastProvider, useDatabase, useQueryClient } from '@providers';
@@ -1481,13 +1480,6 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={OtherTGLocationsScreen}
             name="OtherTGLocations"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={LocationBlockerScreen}
-            name="LocationBlocker"
-            options={{
-              gestureEnabled: false,
-            }}
           />
           <PostOnboardingFlowStack.Screen
             component={ProfileVerificationScreen}

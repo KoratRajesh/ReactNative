@@ -1,1 +1,1 @@
-export { default } from './LocationBlockerScreen';
+export { default } from './LocationBlocker';

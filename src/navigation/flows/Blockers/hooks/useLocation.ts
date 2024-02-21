@@ -1,23 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { useUserDetailsMutation } from '@hooks';
+import { useLocationDataMutation } from '@hooks';
 
 import { LocationManager } from '@managers';
 import { getCoordinateDistance, truncateDecimal } from '@utils';
-import { UserMoveRegion } from '@api/v2/users/profiles/types';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
 
 const useLocation = () => {
   const [isEnabled, setIsEnabled] = useState(true);
 
   const [checkRouting, setCheckRouting] = useState(false);
   const [userRegion, setUserRegion] = useState<UserMoveRegion>();
+  const [locationPromptMeta, setLocationPromptMeta] =
+    useState<LocationPromptMeta>();
   const appState = useRef(AppState.currentState);
 
-  const { mutateAsync } = useUserDetailsMutation();
+  const { mutateAsync } = useLocationDataMutation({});
   const updateLocationData = useCallback(async () => {
     const { latitude, longitude } = await LocationManager.getCoordinates();
+    const fireLocationMutation = async () => {
+      const { userMovesRegion, locationPromptMeta } = await mutateAsync({
+        payload: {
+          location_lat: truncateDecimal(latitude, 6),
+          location_lon: truncateDecimal(longitude, 6),
+          is_onboarding: false,
+        },
+      });
+      setUserRegion(userMovesRegion);
+      setLocationPromptMeta(locationPromptMeta);
+      return { userMovesRegion, locationPromptMeta };
+    };
     const oldLatitude = primitiveStorage.getNumber(
       UserInfoStorageKeys.LocationLat
     );
@@ -35,22 +49,15 @@ const useLocation = () => {
       if (calculatedDistance > 5) {
         primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
         primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);
-        const { userMoveRegion } = await mutateAsync({
-          locationLat: truncateDecimal(latitude, 6),
-          locationLon: truncateDecimal(longitude, 6),
-        });
-        setUserRegion(userMoveRegion);
-        return userMoveRegion;
+        const userMovesRegion = await fireLocationMutation();
+        return userMovesRegion;
       }
     } else {
-      const { userMoveRegion } = await mutateAsync({
-        locationLat: truncateDecimal(latitude, 6),
-        locationLon: truncateDecimal(longitude, 6),
-      });
+      const userMovesRegion = await fireLocationMutation();
+
       primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
       primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);
-      setUserRegion(userMoveRegion);
-      return userMoveRegion;
+      return userMovesRegion;
     }
   }, [mutateAsync]);
   const updateLocationPreference = useCallback(async () => {
@@ -95,13 +102,17 @@ const useLocation = () => {
       if (isLocationEnabled) {
         const { latitude, longitude } = await LocationManager.getCoordinates();
 
-        const { userMoveRegion } = await mutateAsync({
-          locationLat: truncateDecimal(latitude, 6),
-          locationLon: truncateDecimal(longitude, 6),
+        const { userMovesRegion, locationPromptMeta } = await mutateAsync({
+          payload: {
+            location_lat: truncateDecimal(latitude, 6),
+            location_lon: truncateDecimal(longitude, 6),
+            is_onboarding: false,
+          },
         });
         primitiveStorage.set(UserInfoStorageKeys.LocationLat, latitude);
         primitiveStorage.set(UserInfoStorageKeys.LocationLon, longitude);
-        setUserRegion(userMoveRegion);
+        setUserRegion(userMovesRegion);
+        setLocationPromptMeta(locationPromptMeta);
         setCheckRouting(true);
         if (onSuccess) {
           onSuccess();
@@ -120,6 +131,7 @@ const useLocation = () => {
     checkRouting,
     setCheckRouting,
     userRegion,
+    locationPromptMeta,
   };
 };
 
