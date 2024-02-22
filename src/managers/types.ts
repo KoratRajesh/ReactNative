@@ -194,6 +194,7 @@ export enum EventEnum {
   LocationBlocker = 'Location Blocker Screen',
   AppInfo = 'App Info',
   DeleteAccountPopUp = 'Delete Account Pop-Up',
+  LocationOtherCityScreen = 'Location Other City Screen',
   DeleteAccountScreen = 'Delete Account Screen',
   DeleteFollowUpScreen = 'Delete Follow Up Screen',
   ResetAccountPopUp = 'Reset Account Pop-Up',

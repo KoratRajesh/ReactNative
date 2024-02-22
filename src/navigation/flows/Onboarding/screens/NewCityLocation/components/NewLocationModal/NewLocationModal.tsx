@@ -4,8 +4,23 @@ import { Props } from './types';
 import FastImage from 'react-native-fast-image';
 import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
+import { useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventName: 'Popup appeared',
+      eventType: EventEnum.PreLoginLocationScreen,
+    });
+  }, []);
+  const onClickSubmit = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Popup submit',
+      eventType: EventEnum.PreLoginLocationScreen,
+    });
+    onSubmit();
+  };
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onClose} />
@@ -39,7 +54,7 @@ const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
             </StyledText>
           </Show>
         </View>
-        <BaseButton label="Yes, get me in!" onPress={onSubmit} />
+        <BaseButton label="Yes, get me in!" onPress={onClickSubmit} />
       </View>
     </View>
   );

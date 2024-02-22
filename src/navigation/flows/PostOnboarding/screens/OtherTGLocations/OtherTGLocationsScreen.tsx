@@ -17,8 +17,9 @@ import styles from './styles';
 import type { Props } from './types';
 import { useMatchLocationMutation } from '@hooks';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -29,6 +30,10 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
     },
   });
   const onPressSubmit = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Get me in',
+      eventType: EventEnum.LocationOtherCityScreen,
+    });
     navigation.replace('Home', { screen: 'MemeSwipe' });
   };
   const onPressLocation = useCallback(() => {
@@ -47,6 +52,13 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
   }, [mutate]);
 
   const isFocused = useIsFocused();
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventName: 'Appeared',
+      eventType: EventEnum.LocationOtherCityScreen,
+    });
+  }, []);
 
   return (
     <ScreenFrame>

@@ -36,8 +36,25 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           currentCity: data.userMovesRegion.currentCity,
           header: data.locationPromptMeta.header,
         });
+        AnalyticsManager.logEvent({
+          eventName: 'Other country login',
+          eventType: EventEnum.PreLoginLocationScreen,
+          properties: {
+            city: data.userMovesRegion.currentCity,
+          },
+        });
         return;
       }
+
+      AnalyticsManager.logEvent({
+        eventName: 'Location Granted',
+        eventType: EventEnum.PreLoginLocationScreen,
+        properties: {
+          city: data.userMovesRegion.currentCity,
+          case: data.userMovesRegion.case,
+          subCase: data.userMovesRegion.subCase,
+        },
+      });
       if (
         data.userMovesRegion.case === 'IN_TG' &&
         data.userMovesRegion.subCase === 'HV_TG'
@@ -183,35 +200,6 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
             </StyledText>
           </Pressable>
         </View>
-        {/* <View style={{ paddingBottom: 32, paddingHorizontal: 20, gap: 16 }}>
-          <BaseButton
-            isDisabled={loading && !isPaused}
-            isLoading={loading && !isPaused}
-            label="Continue"
-            onPress={onPressAllow}
-          />
-          <Pressable
-            style={{
-              alignSelf: 'center',
-            }}
-            onPress={() => {
-              bottomSheetRef.current?.present();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.PreLoginLocationScreen,
-                eventName: 'Location Info Safety',
-              });
-            }}
-          >
-            <StyledText
-              variant="b2-m"
-              style={{
-                color: colors.blueTypo,
-              }}
-            >
-              How do we use location information?
-            </StyledText>
-          </Pressable>
-        </View> */}
       </ScreenFrame>
     </BottomSheetProvider>
   );
