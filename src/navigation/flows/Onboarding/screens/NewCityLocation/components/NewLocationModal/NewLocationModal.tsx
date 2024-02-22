@@ -18,6 +18,9 @@ const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
     AnalyticsManager.logEvent({
       eventName: 'Popup submit',
       eventType: EventEnum.PreLoginLocationScreen,
+      properties: {
+        cities: data.highlightWordsHeader,
+      },
     });
     onSubmit();
   };
