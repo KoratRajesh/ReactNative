@@ -691,6 +691,13 @@ const PostOnboardingFlow = () => {
           client.setQueryData(
             QueryKeyGenerator.SelfUser(),
             (prev: UserProfile) => {
+              if (!prev) return prev;
+              const firebaseVerificationState = data.verificationState;
+              const queryVerificationState = prev.verificationState;
+              if (firebaseVerificationState !== queryVerificationState) {
+                Toast.show({});
+              }
+
               return {
                 ...prev,
                 [keyName]: dataValue,
@@ -718,7 +725,6 @@ const PostOnboardingFlow = () => {
       for (const docChange of querySnapshot.docChanges()) {
         if (docChange.type === 'added' || docChange.type === 'modified') {
           const interventionData = docChange.doc.data() as Intervention;
-
           if (
             interventionData.type === 'INVITE' &&
             interventionData.subtype === 'SUGGESTION_CREATED'
