@@ -66,13 +66,21 @@ const UgcMemesField = ({
 
   const navigateToMemesPreview = useCallback(
     (index: number) => {
-      navigation.navigate('MyMemesPreview', {
-        otherUserId: otherUserId,
-        index,
-        flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
-      });
+      // ashamed! Fixed
+      if (flow === 'match') {
+        navigation.navigate('MyMemesPreview', {
+          otherUserId: otherUserId,
+          index,
+          flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
+        });
+      } else {
+        navigation.navigate('UGC', {
+          screen: 'UgcMemePreview',
+          params: { index, publishSection: 1 },
+        });
+      }
     },
-    [navigation, otherUserId, variant]
+    [flow, navigation, otherUserId, variant]
   );
 
   const allMemesSheet = useRef<BottomSheetRef>(null);

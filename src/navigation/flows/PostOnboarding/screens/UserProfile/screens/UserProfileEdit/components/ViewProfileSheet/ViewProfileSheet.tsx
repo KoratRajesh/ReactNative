@@ -75,6 +75,7 @@ const ViewProfileSheet = () => {
           <ProfilePicTile
             compliment={null}
             isSuperLiked={false}
+            name={data.firstName ?? ''}
             showUGCBadge={false}
             variant={'blue'}
             mediaDetails={{
