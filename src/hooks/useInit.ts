@@ -71,7 +71,6 @@ const useInit = () => {
   useEffect(() => {
     activateKeepAwakeAsync('app');
     logAppEvents();
-    // initialize();
     initialize();
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
@@ -184,19 +183,6 @@ const useInit = () => {
         sentAttributionData.current = true;
       }
     });
-    appsFlyer.onDeepLink((data) => {
-      console.log(data, 'deeplink');
-    });
-    // UXCam SDK configuration
-
-    // UxCam.optIntoSchematicRecordings; // - Add this to enable iOS screen recordings.
-
-    // UxCam.optIntoSchematicRecordings();
-    // UxCam.enableAdvancedGestureRecognizers(false);
-    // UxCam.startWithConfiguration({
-    //   userAppKey: UXCAM_APP_KEY,
-    //   enableAutomaticScreenNameTagging: false,
-    // });
 
     //Audio enabled in IOS
     Audio.setAudioModeAsync({ playsInSilentModeIOS: true });

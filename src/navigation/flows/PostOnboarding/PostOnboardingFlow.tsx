@@ -1081,9 +1081,11 @@ const PostOnboardingFlow = () => {
         if (message.data['purchase_modal_type'] == 'SUCCESS') {
           setPaymentSuccessData({
             item_type: message.data['item_type'] as ItemType,
-            title: message.data['title'],
-            showModal: JSON.parse(message.data['show_purchase_modal']),
-            body: message.data['body'],
+            title: message.data['title'] as string,
+            showModal: JSON.parse(
+              message.data['show_purchase_modal'] as string
+            ),
+            body: message.data['body'] as string,
           });
           refetchAvailableItems();
         } else if (
@@ -1091,9 +1093,11 @@ const PostOnboardingFlow = () => {
           message.data['purchase_modal_type'] == 'CANCELLED'
         ) {
           setPaymentErrorData({
-            title: message.data['title'],
-            showModal: JSON.parse(message.data['show_purchase_modal']),
-            body: message.data['body'],
+            title: message.data['title'] as string,
+            showModal: JSON.parse(
+              message.data['show_purchase_modal'] as string
+            ),
+            body: message.data['body'] as string,
             item_type: message.data['item_type'] as ItemType,
           });
         }
@@ -1167,8 +1171,8 @@ const PostOnboardingFlow = () => {
       if (!message.data) return;
       if (message.data['campaign_code']) {
         notificationMutate({
-          campaignCode: message.data['campaign_code'],
-          instanceCode: message.data['instance_code'],
+          campaignCode: message.data['campaign_code'] as string,
+          instanceCode: message.data['instance_code'] as string,
           openBy: 'foreground',
         });
       }
@@ -1189,7 +1193,7 @@ const PostOnboardingFlow = () => {
             index: 0,
             routes: [
               {
-                name: 'Invite',
+                name: 'Home',
               },
             ],
           });
@@ -1290,8 +1294,8 @@ const PostOnboardingFlow = () => {
     if (!message.data) return;
     if (message.data['campaign_code']) {
       notificationMutate({
-        campaignCode: message.data['campaign_code'],
-        instanceCode: message.data['instance_code'],
+        campaignCode: message.data['campaign_code'] as string,
+        instanceCode: message.data['instance_code'] as string,
         openBy: 'appClosed',
       });
     }
@@ -1329,8 +1333,8 @@ const PostOnboardingFlow = () => {
     if (!message.data) return;
     if (message.data['campaign_code']) {
       notificationMutate({
-        campaignCode: message.data['campaign_code'] ?? '',
-        instanceCode: message.data['instance_code'] ?? '',
+        campaignCode: (message.data['campaign_code'] as string) ?? '',
+        instanceCode: (message.data['instance_code'] as string) ?? '',
         openBy: 'appBackground',
       });
     }
