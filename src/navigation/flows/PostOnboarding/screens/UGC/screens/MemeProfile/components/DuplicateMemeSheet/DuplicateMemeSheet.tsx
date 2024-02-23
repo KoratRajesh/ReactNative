@@ -87,14 +87,16 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
               <FlatList
                 data={meme.rejectedReasons}
                 renderItem={({ item }) => (
-                  <Chip
-                    isSelected
-                    colorScheme="orange"
-                    icon={<View style={styles.reasonIcon} />}
-                    iconPosition="left"
-                    label={item}
-                    size="sm"
-                  />
+                  <View style={{ marginTop: 4 }}>
+                    <Chip
+                      isSelected
+                      colorScheme="orange"
+                      icon={<View style={styles.reasonIcon} />}
+                      iconPosition="left"
+                      label={item}
+                      size="sm"
+                    />
+                  </View>
                 )}
               />
             </View>
