@@ -65,14 +65,14 @@ const useArtistSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
 
   const artistsSearchQuery = useQuery({
     queryKey: QueryKeyGenerator.ArtistSearch(searchTerm),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!spotifyToken) {
         throw new Error('Spotify token not available');
       }
 
       const { artistList } = await searchArtist({
         searchTerm,
-        abortSignal: signal,
+
         authToken: spotifyToken,
       });
 

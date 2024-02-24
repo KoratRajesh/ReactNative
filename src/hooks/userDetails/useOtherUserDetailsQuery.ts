@@ -29,7 +29,7 @@ const useOtherUserDetailsQuery = <T = OtherProfile>({
 
   const otherUserDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.OtherUser(userId),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -37,7 +37,6 @@ const useOtherUserDetailsQuery = <T = OtherProfile>({
       const data = await getOtherUserProfile({
         authToken,
         userId,
-        abortSignal: signal,
       });
       return data;
     },

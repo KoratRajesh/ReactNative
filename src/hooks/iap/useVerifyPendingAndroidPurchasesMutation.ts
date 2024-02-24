@@ -29,10 +29,10 @@ const useVerifyPendingAndroidPurchasesMutation = ({
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, pending_purchases }) => {
+    mutationFn: async ({ pending_purchases }) => {
       return await verifyPendingPurchasesAndroid({
         authToken,
-        abortSignal,
+
         pending_purchases,
       });
     },

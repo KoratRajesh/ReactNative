@@ -30,10 +30,9 @@ const useMediaSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
 
   const mediaSearchQuery = useQuery({
     queryKey: QueryKeyGenerator.MediaSearch(searchTerm),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       const { mediaList } = await searchMedia({
         searchTerm,
-        abortSignal: signal,
       });
 
       return mediaList;

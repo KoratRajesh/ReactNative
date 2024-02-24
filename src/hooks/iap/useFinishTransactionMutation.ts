@@ -25,10 +25,10 @@ const useFinishTransactionMutation = ({
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, payload }) => {
+    mutationFn: async ({ payload }) => {
       return await finishTransaction({
         authToken,
-        abortSignal,
+
         payload,
       });
     },

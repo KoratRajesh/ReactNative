@@ -10,10 +10,12 @@ import {
   Dimensions,
   Pressable,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import { Props } from './types';
+import { ERROR, logMessage } from 'react-native-embrace';
 
 const PoseCameraVerificationScreen = ({ navigation }: Props) => {
   const ref = useRef<Camera>(null);
@@ -88,6 +90,10 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
             cameraType={CameraType.Front}
             shutterPhotoSound={false}
             style={StyleSheet.absoluteFillObject}
+            onError={(e) => {
+              if (Platform.OS === 'android')
+                logMessage(e.nativeEvent.errorMessage, ERROR, undefined, true);
+            }}
           />
         </Show>
       </View>

@@ -316,7 +316,6 @@ const PostOnboardingFlow = () => {
         if (!navigationCheckedforSchmoozedYou.current) {
           navigationCheckedforSchmoozedYou.current = true;
           if (schmoozedYouMatchList.length > 0) {
-            console.log('firsttime', firstTime, schmoozedYouMatchList.length);
             if (firstTime) {
               if ((config?.activityDateSet.length ?? 0) <= 2) {
                 Toast.hide();
@@ -642,8 +641,15 @@ const PostOnboardingFlow = () => {
         }
       }
     };
-
+    const today = new Date().toISOString().split('T')[0];
+    if (!config?.activityDateSet.includes(today)) {
+      const arr = [...(config?.activityDateSet ?? []), today];
+      initMutate({
+        activityDateSet: arr,
+      });
+    }
     const listener = AppState.addEventListener('change', handleAppStateChange);
+
     return () => {
       listener.remove();
     };
@@ -1189,7 +1195,7 @@ const PostOnboardingFlow = () => {
             index: 0,
             routes: [
               {
-                name: 'Invite',
+                name: 'Home',
               },
             ],
           });

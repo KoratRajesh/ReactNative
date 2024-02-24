@@ -75,6 +75,7 @@ const getPendingMatches = async ({
   return {
     matchWidget: transformWidgetState(data.match_widget),
     pendingMatchList: transformMatchList(data.pending_matches),
+    matchEquation: data.match_equation,
   };
 };
 
