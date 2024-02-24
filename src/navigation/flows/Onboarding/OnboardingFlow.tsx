@@ -121,7 +121,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             const lastRouteName =
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
-            setIsStepModalVisible(true);
+            setTimeout(() => {
+              setIsStepModalVisible(true);
+            }, 1000);
             if (
               lastRouteName === 'AlbumPicker' ||
               lastRouteName === 'MediaPicker'

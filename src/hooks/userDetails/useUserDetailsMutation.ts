@@ -134,9 +134,15 @@ const useUserDetailsMutation = ({
         (prevData: UserProfile) => {
           return {
             ...prevData,
-            reviewState: data.reviewState,
-            verificationState: data.verificationState,
-            isProfileVerified: data.isProfileVerified,
+            reviewState: data.reviewState
+              ? data.reviewState
+              : prevData.reviewState,
+            verificationState: data.verificationState
+              ? data.verificationState
+              : prevData.verificationState,
+            isProfileVerified: data.isProfileVerified
+              ? data.isProfileVerified
+              : prevData.isProfileVerified,
           };
         }
       );

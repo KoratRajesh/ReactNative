@@ -40,11 +40,12 @@ const useAuth = create<Auth>((set, get) => ({
   },
   restoreData: async (fetched) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
-    if (!authToken) {
-      return;
-    }
+
     if (!auth().currentUser) {
       set({ token: null, meta: { isOnboardingComplete: null } });
+      return;
+    }
+    if (!authToken) {
       return;
     }
     let profile: UserProfile;
@@ -459,21 +460,24 @@ const useAuth = create<Auth>((set, get) => ({
           event: 'SOFT_DELETE',
           reasonMoreText: moreText,
         });
-        await GoogleSignin.signOut();
-        await auth().signOut();
-        primitiveStorage.clearAll();
-        set({ token: null, meta: { isOnboardingComplete: null } });
-        queryClient.clear();
-        Toast.show({
-          type: 'successToast',
-          text1: `Your account has been deleted`,
-        });
       } catch (e) {
+        logMessage(e, 'error', undefined, true);
         Toast.show({
           type: 'warningToast',
           text1: 'Something went wrong! Please try again',
         });
+        return;
       }
+
+      await GoogleSignin.signOut();
+      await auth().signOut();
+      primitiveStorage.clearAll();
+      set({ token: null, meta: { isOnboardingComplete: null } });
+      queryClient.clear();
+      Toast.show({
+        type: 'successToast',
+        text1: `Your account has been deleted`,
+      });
     }
   },
 }));

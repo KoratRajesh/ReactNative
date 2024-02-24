@@ -35,13 +35,12 @@ const usePendingMatches = <T = QueryData>({
   const queryClient = useQueryClient();
   const pendingMatchQuery = useQuery({
     queryKey: QueryKeyGenerator.PendingMatches(),
-    queryFn: async ({ queryKey, signal }) => {
+    queryFn: async ({ queryKey }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       const { pendingMatchList, ...data } = await getPendingMatches({
         authToken,
-        abortSignal: signal,
       });
 
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());

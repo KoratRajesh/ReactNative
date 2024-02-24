@@ -34,6 +34,9 @@ import {
   usePurchaseHandler,
   useUserDetailsQuery,
   useFetchReferralCard,
+  useFetchInitData,
+  useInitDataMutation,
+  useSendFacebookEventMutation,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import { getPopularPlanIds, getUniqueSkus } from './utils';
@@ -90,10 +93,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const { mutate: initMutate } = useInitDataMutation();
+
+  const { mutate: facebookMutate } = useSendFacebookEventMutation({});
+
   const [showPauseModal, setShowPauseModal] = useState(false);
 
-  const { data: pauseStatus } = useUserDetailsQuery({
-    select: (data) => data.pauseStatus,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({ pauseStatus: data.pauseStatus, gender: data.gender }),
   });
 
   const { data: referralData } = useFetchReferralCard();
@@ -208,11 +219,42 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [index, selectedPlans]
   );
 
+  const sendEvents = useCallback(() => {
+    if ((userAppConfig?.activityDateSet.length ?? 0) <= 2) {
+      if (!userAppConfig?.adEvents['d01_payment_event_sent']) {
+        initMutate({
+          adEvents: {
+            ...userAppConfig?.adEvents,
+            d01_payment_event_sent: true,
+          },
+        });
+        facebookMutate({
+          eventName: 'd01_paid_user',
+        });
+        AnalyticsManager.registerAdsEvent('d01_paid_user');
+        if (userData?.gender != 'Non-Binary') {
+          facebookMutate({
+            eventName: `d01_${userData?.gender}_paid_user`,
+          });
+          AnalyticsManager.registerAdsEvent(
+            `d01_${userData?.gender}_paid_user`.toLowerCase()
+          );
+        }
+      }
+    }
+  }, [
+    facebookMutate,
+    initMutate,
+    userAppConfig?.activityDateSet.length,
+    userAppConfig?.adEvents,
+    userData?.gender,
+  ]);
   const onSuccess = useCallback(() => {
     setLoading(false);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
+    sendEvents();
     AnalyticsManager.logEvent({
       eventType: EventEnum.PaymentSuccessPopup,
       eventName: 'Appeared',
@@ -223,7 +265,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     setSuccessModalVisivle(true);
-  }, [index, selectedPlans]);
+  }, [index, selectedPlans, sendEvents]);
 
   const onSuccessAnimationFinish = () => {
     setSuccessModalVisivle(false);
@@ -350,12 +392,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   useEffect(() => {
-    if (pauseStatus) {
+    if (userData?.pauseStatus) {
       setShowPauseModal(true);
     } else {
       setShowPauseModal(false);
     }
-  }, [pauseStatus]);
+  }, [userData?.pauseStatus]);
 
   const onPressPurchase = useCallback(() => {
     const { sku, id } = selectedPlans[index];

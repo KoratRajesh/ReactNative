@@ -87,10 +87,10 @@ const useReactToMatchMutation = ({
   const { data: config } = useFetchInitData();
   const { data: user } = useUserDetailsQuery();
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, matchId, status, userActions, type }) => {
+    mutationFn: async ({ matchId, status, userActions, type }) => {
       return await reactToMatch({
         authToken,
-        abortSignal,
+
         matchId,
         status,
         userActions,
