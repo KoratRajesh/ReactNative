@@ -75,25 +75,29 @@ const Memes = () => {
       <Show
         when={ugcUser?.state !== 'NO_UGC_MEME_UPLOADED' && ugcMemes.length > 0}
         fallback={
-          <View style={{ gap: 20 }}>
-            <View style={{ gap: 4 }}>
-              <StyledText variant="h3">My life in memes</StyledText>
-              <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-                Show off your sense of humor to your matches
-              </StyledText>
-            </View>
-            <MemeOfficerCard
-              navigateToCreateHandle={navigateToCreateHandle}
-              navigateToMemeProfile={navigateToUgc}
-              parent="user profile"
-              user={ugcUser!}
-              navigateToAddMemes={(images) => {
-                navigation.navigate('UGC', {
-                  screen: 'MemeTagging',
-                  params: { images },
-                });
-              }}
-            />
+          <View>
+            {ugcUser ? (
+              <View style={{ gap: 20 }}>
+                <View style={{ gap: 4 }}>
+                  <StyledText variant="h3">My life in memes</StyledText>
+                  <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+                    Show off your sense of humor to your matches
+                  </StyledText>
+                </View>
+                <MemeOfficerCard
+                  navigateToCreateHandle={navigateToCreateHandle}
+                  navigateToMemeProfile={navigateToUgc}
+                  parent="user profile"
+                  user={ugcUser}
+                  navigateToAddMemes={(images) => {
+                    navigation.navigate('UGC', {
+                      screen: 'MemeTagging',
+                      params: { images },
+                    });
+                  }}
+                />
+              </View>
+            ) : null}
           </View>
         }
       >

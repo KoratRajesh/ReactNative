@@ -2,20 +2,20 @@ import { UGCProfile, UGCProfileRaw } from '../types';
 
 const transformUgcProfile = (profile: UGCProfileRaw): UGCProfile => {
   return {
-    badgeUrl: profile.badge_url,
+    badgeUrl: profile.badge_url ?? '',
     engagementMetrics: {
-      rightSwipes: profile.engagement_metrics.right_swipes,
-      usersReached: profile.engagement_metrics.users_reached,
+      rightSwipes: profile.engagement_metrics.right_swipes ?? '',
+      usersReached: profile.engagement_metrics.users_reached ?? '',
     },
-    handleName: profile.handle_name,
-    liveMemes: profile.live_memes,
+    handleName: profile.handle_name ?? '',
+    liveMemes: profile.live_memes ?? 0,
     permissions: {
-      handleName: profile.permissions.handle_name,
-      uploads: profile.permissions.uploads,
+      handleName: profile.permissions.handle_name ?? false,
+      uploads: profile.permissions.uploads ?? false,
     },
-    defaultPublishSections: profile.default_publish_sections,
-    state: profile.state,
-    type: profile.type,
+    defaultPublishSections: profile.default_publish_sections ?? [],
+    state: profile.state ?? '',
+    type: profile.type ?? 'UGC_NORMAL_CREATOR',
   };
 };
 
