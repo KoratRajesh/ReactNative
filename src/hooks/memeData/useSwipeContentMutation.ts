@@ -10,6 +10,7 @@ import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { SwipeableContentQueryData } from './useSwipeableContent';
 import type { MemeSwipeableItem } from '@types';
+import { logMessage } from 'react-native-embrace';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -120,7 +121,7 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
           { cause: error }
         ),
       });
-
+      logMessage('failed post interaction', 'warning', { ...variables }, true);
       if (onError) {
         onError(error, variables, context);
       }
