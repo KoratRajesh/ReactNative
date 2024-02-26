@@ -1948,7 +1948,7 @@ PODS:
     - React
   - react-native-in-app-review (4.3.3):
     - React-Core
-  - react-native-keyboard-controller (1.11.0):
+  - react-native-keyboard-controller (1.11.1):
     - React-Core
   - react-native-mmkv (2.12.1):
     - MMKV (>= 1.3.3)
@@ -2155,7 +2155,7 @@ PODS:
     - React-Core
   - RNCMaskedView (0.3.1):
     - React-Core
-  - RNDeviceInfo (10.12.0):
+  - RNDeviceInfo (10.13.0):
     - React-Core
   - RNEmbrace (1.1.1):
     - EmbraceIO (= 5.24.0)
@@ -2806,7 +2806,7 @@ SPEC CHECKSUMS:
   react-native-clarity: 88e51625075c87dedad3c569f433b9f6a744fa14
   react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
   react-native-in-app-review: db8bb167a5f238e7ceca5c242d6b36ce8c4404a4
-  react-native-keyboard-controller: 30f2304b54b2b34e9a6678c33d8ea12830b9cda1
+  react-native-keyboard-controller: fe785bafb89a7e8e467ecd11b06d72020b616533
   react-native-mmkv: 124b22209aacdcd172b6ac39071b9647080f0411
   react-native-netinfo: 299dad906cdbf3b67bcc6f693c807f98bdd127cc
   react-native-otp-verify: b524a7f44b691644bea08376d6a4782a2df57e09
@@ -2842,7 +2842,7 @@ SPEC CHECKSUMS:
   rn-fetch-blob: f065bb7ab7fb48dd002629f8bdcb0336602d3cba
   RNCClipboard: 60fed4b71560d7bfe40e9d35dea9762b024da86d
   RNCMaskedView: 090213d32d8b3bb83a4dcb7d12c18f0152591906
-  RNDeviceInfo: db5c64a060e66e5db3102d041ebe3ef307a85120
+  RNDeviceInfo: 5e4695f906aeb624855cee8d568a46037e4a50f7
   RNEmbrace: d022c89a1ecc9f701f93120e2f854cc55f55bc07
   RNFastImage: 5c9c9fed9c076e521b3f509fe79e790418a544e8
   RNFBAnalytics: c79cf8da7d0bbbad0e0cc233402d2cadc4a694b9
