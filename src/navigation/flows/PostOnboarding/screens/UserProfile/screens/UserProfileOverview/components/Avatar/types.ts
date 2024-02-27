@@ -8,7 +8,7 @@ export interface Props {
 }
 
 export interface NameAgeLabelProps {
-  age: number;
+  age?: number;
   name: string;
   onPress?: () => void;
   isVerified?: boolean;
