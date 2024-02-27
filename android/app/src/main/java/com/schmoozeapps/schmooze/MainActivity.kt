@@ -24,18 +24,15 @@ class MainActivity : ReactActivity() {
     super.onCreate(null)
     try {
       
-      FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
-        @Override
-        public void onComplete(@NonNull Task<String> task) {
-          try {
-            String token = task.getResult();
-            WebEngage.get().setRegistrationID(token);
-          } catch (Exception e) {
-            e.printStackTrace();
-          }
+       FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            try {
+                val token: String? = task.result
+                WebEngage.get().setRegistrationID(token)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
-      });
-    } catch (Exception e) {
+    } catch (e:Exception) {
       // handle exception
     }
   }

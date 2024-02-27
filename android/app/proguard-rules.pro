@@ -33,3 +33,5 @@
             }
           
 # @generated end expo-build-properties
+
+-dontwarn kotlinx.parcelize.Parcelize
