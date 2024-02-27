@@ -38,10 +38,12 @@ const ContentContainer = ({
   onLongPress,
   residualTime,
   trackingTime,
+  closeOptionsBottomSheet,
 }: {
   onLongPress: (item: MemeSwipeableItem) => void;
   residualTime: React.MutableRefObject<number>;
   trackingTime: React.MutableRefObject<Date>;
+  closeOptionsBottomSheet: () => void;
 }) => {
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -272,7 +274,7 @@ const ContentContainer = ({
     shownAt: Date;
   }) => {
     registerAdEventForMemeSwipe();
-
+    closeOptionsBottomSheet();
     const time =
       residualTime.current +
       (new Date().getTime() - trackingTime.current.getTime());

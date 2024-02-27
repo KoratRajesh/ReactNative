@@ -321,6 +321,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           <ContentContainer
             residualTime={residualTime}
             trackingTime={trackingTime}
+            closeOptionsBottomSheet={() =>
+              memeOptionsSheetRef.current?.dismiss()
+            }
             onLongPress={onLongPressMeme}
           />
         </View>
