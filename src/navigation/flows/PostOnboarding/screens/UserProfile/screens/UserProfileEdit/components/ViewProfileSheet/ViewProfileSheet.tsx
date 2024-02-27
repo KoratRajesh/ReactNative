@@ -57,6 +57,7 @@ const ViewProfileSheet = () => {
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
   ): boolean => Object.values(obj).some((value) => value != null);
+  const userMedia = data.userMedia || [];
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
   return (
@@ -109,7 +110,7 @@ const ViewProfileSheet = () => {
               otherUserId={data.userId}
               ownerName={data.firstName}
               variant={'blue'}
-              data={data.userMedia
+              data={userMedia
                 .map((item) => ({
                   ...item,
                   contentBlurhash: '',
@@ -137,7 +138,7 @@ const ViewProfileSheet = () => {
         <Show when={totalMemes > 0}>
           <PaddedWrapper>
             <UgcMemesField
-              data={ugcMemes.slice(0, 4)}
+              data={(ugcMemes ?? []).slice(0, 4)}
               flow="profile"
               otherUserId={data.userId}
               ownerName={data.firstName}
