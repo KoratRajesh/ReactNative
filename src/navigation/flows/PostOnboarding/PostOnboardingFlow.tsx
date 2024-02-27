@@ -633,7 +633,7 @@ const PostOnboardingFlow = () => {
     const handleAppStateChange = (nextAppState) => {
       if (nextAppState === 'active') {
         const today = new Date().toISOString().split('T')[0];
-        if (!config?.activityDateSet.includes(today)) {
+        if (config && !config?.activityDateSet.includes(today)) {
           const arr = [...(config?.activityDateSet ?? []), today];
           initMutate({
             activityDateSet: arr,
@@ -642,7 +642,7 @@ const PostOnboardingFlow = () => {
       }
     };
     const today = new Date().toISOString().split('T')[0];
-    if (!config?.activityDateSet.includes(today)) {
+    if (config && !config?.activityDateSet.includes(today)) {
       const arr = [...(config?.activityDateSet ?? []), today];
       initMutate({
         activityDateSet: arr,
@@ -653,7 +653,7 @@ const PostOnboardingFlow = () => {
     return () => {
       listener.remove();
     };
-  }, [config?.activityDateSet, initMutate]);
+  }, [config, config?.activityDateSet, initMutate]);
 
   messaging().setBackgroundMessageHandler(
     async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {

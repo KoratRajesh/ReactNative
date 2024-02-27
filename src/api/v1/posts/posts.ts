@@ -431,14 +431,12 @@ const fetchBookmarks = async ({
 const saveBookMarkInteraction = async ({
   authToken,
   postId,
-  abortSignal,
 }: SaveBookmarkPayload) => {
   const data = await fetcher<SaveBookmarkResponse>(
     `${PATH_PREFIX}/interact/${postId}/bookmark`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),
-      signal: abortSignal,
     }
   );
   return {

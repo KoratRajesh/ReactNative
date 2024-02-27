@@ -152,8 +152,7 @@ const transformInitData = (rawData: Init_Raw) => {
       ugcFtueShown: rawData.user_app_config.ugcFtueShown ?? false,
       ugcPrivateSheetTextAppeared:
         rawData.user_app_config.ugcPrivateSheetTextAppeared ?? false,
-      firstMemeUploadedInUgcV3:
-        rawData.user_app_config.firstMemeUploadedInUgcV3 ?? false,
+
       firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
       isDateSafetyModalShown:
         rawData.user_app_config.isDateSafetyModalShown ?? false,

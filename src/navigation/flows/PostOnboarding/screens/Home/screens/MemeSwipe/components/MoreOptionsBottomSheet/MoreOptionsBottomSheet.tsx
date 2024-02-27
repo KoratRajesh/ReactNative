@@ -22,6 +22,7 @@ import { Pressable, View } from 'react-native';
 import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { logMessage } from 'react-native-embrace';
 
 const MoreOptionsBottomSheet = ({
   item,
@@ -82,6 +83,10 @@ const MoreOptionsBottomSheet = ({
         memeId: item?.id ?? -1,
       },
     });
+    if (!meme?.id) {
+      console.log('logging');
+      logMessage('invalid post id', 'warning', { ...meme }, true);
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (meme?.isBookmarked) {
       deleteBookmarkMutation.mutateAsync({ bookmarkId: meme.bookmarkId ?? -1 });

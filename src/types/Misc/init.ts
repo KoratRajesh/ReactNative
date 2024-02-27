@@ -172,7 +172,7 @@ interface UserAppConfig {
   };
   firstTimeComplimentModalShown: boolean;
   firstTimeNewMatchModalShown: boolean;
-  firstMemeUploadedInUgcV3: boolean;
+
   firstChatroomId: string;
   matchReactions: {
     schmoozedYouMatches: {

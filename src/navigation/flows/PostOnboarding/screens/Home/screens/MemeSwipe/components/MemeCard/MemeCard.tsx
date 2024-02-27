@@ -31,6 +31,7 @@ import { useCardOffset } from '../../providers';
 import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import ReAnimated from 'react-native-reanimated';
 import { Video } from 'expo-av';
+import { logMessage } from 'react-native-embrace';
 const ANIMATION_CUTOFF = 10;
 
 /**
@@ -158,6 +159,9 @@ const MemeCard = ({
     [client]
   );
   const onBookmarkPress = useCallback(async () => {
+    if (!data.id) {
+      logMessage('Invalid post for bookmark', 'warning', { ...data }, true);
+    }
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -180,7 +184,7 @@ const MemeCard = ({
     }
   }, [
     bookmarkId,
-    data.id,
+    data,
     deleteBookmarkMutation,
     mutateAsync,
     updateBookmarkState,

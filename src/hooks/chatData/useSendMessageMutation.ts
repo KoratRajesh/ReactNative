@@ -201,6 +201,7 @@ const useSendMessageMutation = ({
           message.messageId,
           data.pages
         );
+        if (pageIndex === -1 || messageIndex === -1) return;
         const pageMessage = data.pages[pageIndex][messageIndex];
         if (pageMessage.type === 'dateStamp') return;
         if (pageMessage.sendStatus === 'sending') {

@@ -109,7 +109,7 @@ const NameAgeLabel = ({
         onPress={onPress}
       >
         <StyledText numberOfLines={1} variant="h3">
-          {name}, {age}
+          {name}, {age ?? ''}
         </StyledText>
         <Show when={isVerified ?? false}>
           <FastImage

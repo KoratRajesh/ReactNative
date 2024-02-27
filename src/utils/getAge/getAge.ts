@@ -1,4 +1,5 @@
 const getAge = (birthDate: Date) => {
+  if (!birthDate) return undefined;
   const today = new Date();
   let age = today.getFullYear() - birthDate.getFullYear();
   const month = today.getMonth() - birthDate.getMonth();
