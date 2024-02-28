@@ -1,5 +1,5 @@
-import { ReactNode, useEffect, useReducer } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useEffect, useMemo, useReducer } from 'react';
+import { View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import { Show, StyledText } from '@components';
@@ -11,6 +11,7 @@ import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 
 import type { ChatListScreenNavigationProp } from '../../../../types';
+import { FlatList } from 'react-native-gesture-handler';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -25,40 +26,44 @@ const NewMatchesSection = () => {
   });
 
   const isEmpty = data ? data.length === 0 : true;
+  const dataToRender = useMemo(() => {
+    if (!data || !selfUserId) return [1, 2, 3]; // To show 3 empty tiles
+    return data;
+  }, [data, selfUserId]);
 
-  const renderedTiles: ReactNode[] | null =
-    selfUserId && data
-      ? data.map((chatRoomData) => {
-          const chatRoomDetails = chatRoomData;
-          const matchDetails = chatRoomDetails.userList.find(
-            (userData) => userData.userId !== selfUserId
-          );
+  const renderItem = ({ item }) => {
+    if (isEmpty) {
+      return <EmptyNewMatchTile />;
+    }
+    const chatRoomDetails = item;
+    const matchDetails = chatRoomDetails.userList.find(
+      (userData) => userData.userId !== selfUserId
+    );
 
-          if (!matchDetails) {
-            return null;
-          }
+    if (!matchDetails) {
+      return null;
+    }
 
-          const navigateToChatScreen = () => {
-            navigation.navigate('ChatMessages', {
-              screen: 'NonCSChatMessagesList',
-              params: {
-                chatRoomId: chatRoomData.chatRoomId,
-                lastMessage: chatRoomData.lastMessageDetails,
-              },
-            });
-          };
+    const navigateToChatScreen = () => {
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId: item.chatRoomId,
+          lastMessage: item.lastMessageDetails,
+        },
+      });
+    };
 
-          return (
-            <NewMatchTile
-              key={matchDetails.userId}
-              createdAt={chatRoomDetails.createdOn}
-              name={matchDetails.firstName}
-              profilePicUrl={matchDetails.profilePicUrl}
-              onPress={navigateToChatScreen}
-            />
-          );
-        })
-      : null;
+    return (
+      <NewMatchTile
+        key={matchDetails.userId}
+        createdAt={chatRoomDetails.createdOn}
+        name={matchDetails.firstName}
+        profilePicUrl={matchDetails.profilePicUrl}
+        onPress={navigateToChatScreen}
+      />
+    );
+  };
 
   // To update the displayed timer whenever the user comes to the same screen.
   const [, rerender] = useReducer((value) => !value, false);
@@ -88,21 +93,16 @@ const NewMatchesSection = () => {
             Make your move before time runs out
           </StyledText>
         </View>
-
-        <ScrollView
-          horizontal
-          contentContainerStyle={styles.list}
-          showsHorizontalScrollIndicator={false}
-        >
-          <Show when={isEmpty}>
-            <>
-              <EmptyNewMatchTile />
-              <EmptyNewMatchTile />
-              <EmptyNewMatchTile />
-            </>
-          </Show>
-          {renderedTiles}
-        </ScrollView>
+        <View style={styles.listWrapper}>
+          <FlatList
+            horizontal
+            bounces={false}
+            contentContainerStyle={styles.list}
+            data={dataToRender}
+            renderItem={renderItem}
+            showsHorizontalScrollIndicator={false}
+          />
+        </View>
       </View>
     </Show>
   );
