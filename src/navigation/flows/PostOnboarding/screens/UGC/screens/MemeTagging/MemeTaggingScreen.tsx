@@ -11,6 +11,7 @@ import {
   BottomSheetRef,
   Divider,
   ScreenFrame,
+  ScrollIndicator,
 } from '@components';
 import {
   CategoryTags,
@@ -44,6 +45,7 @@ import {
   useUploadMemesFromGallery,
   useUgcProfileMutation,
   useFetchInitData,
+  useScrollPercent,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
@@ -72,6 +74,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { data: allUgcRelatedConfigs } = useFetchInitData({
     select: (data) => data.allUgcRelatedConfigs,
   });
+  const { scrollPercent, updateScrollPercent } = useScrollPercent({});
 
   const { data: ugcProfile } = useFetchUgcProfile({
     select: (data) => ({
@@ -114,12 +117,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
-
-  useEffect(() => {
-    setTimeout(() => {
-      scrollRef.current?.flashScrollIndicators();
-    }, 1500);
-  }, []);
 
   const miscTagsToRender: CommonTags = useMemo(() => {
     if (!tagsData)
@@ -436,13 +433,20 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         colors={[colors.white, colors.white]}
         screenName="UGC Tagging"
       >
+        <View style={styles.scroll}>
+          <ScrollIndicator
+            height={dimensions[20]}
+            scrollPercentProgress={scrollPercent}
+          />
+        </View>
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
           <ScrollView
             ref={scrollRef}
-            showsVerticalScrollIndicator
             bounces={false}
             contentContainerStyle={{ paddingBottom: 30 }}
+            showsVerticalScrollIndicator={false}
+            onScroll={updateScrollPercent}
           >
             <TopMeme crossButtonPress={crossButtonPress} />
             <View style={styles.tagsWrapper}>
