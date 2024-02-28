@@ -16,11 +16,11 @@ const TRACK_HEIGHT = dimensions[16];
 const THUMB_HEIGHT = dimensions[6.5];
 const PADDING = dimensions[0.5];
 
-const TRACK_STYLE = { height: TRACK_HEIGHT };
-
-const ScrollIndicator = ({ scrollPercentProgress }: Props) => {
+const ScrollIndicator = ({ scrollPercentProgress, height }: Props) => {
+  const scrollHeight = height ?? TRACK_HEIGHT;
+  const TRACK_STYLE = { height: scrollHeight };
   const thumbStyle = useAnimatedStyle(() => {
-    const completeOffset = TRACK_HEIGHT - THUMB_HEIGHT - 2 * PADDING;
+    const completeOffset = scrollHeight - THUMB_HEIGHT - 2 * PADDING;
 
     return {
       transform: [
