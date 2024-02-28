@@ -32,10 +32,13 @@ const UgcMemePreviewList = ({
     return (
       <View style={{ alignSelf: 'center' }}>
         <SingleMeme
-          item={item}
+          contentBlurhash={item.contentBlurhash}
+          hasAudio={item.hasAudio}
           itemGap={gutter}
           itemWidth={itemWidth}
+          mediaType={item.mediaType}
           shouldPlayVideo={currentIndex === index}
+          url={item.url}
         />
       </View>
     );

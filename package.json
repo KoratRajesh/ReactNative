@@ -39,7 +39,6 @@
     "@morrowdigital/watermelondb-expo-plugin": "^2.1.2",
     "@nozbe/watermelondb": "^0.27.0-1",
     "@nozbe/with-observables": "^1.6.0",
-    "@openspacelabs/react-native-zoomable-view": "^2.1.1",
     "@ptomasroos/react-native-multi-slider": "^2.2.2",
     "@react-native-clipboard/clipboard": "^1.11.2",
     "@react-native-community/netinfo": "11.1.0",

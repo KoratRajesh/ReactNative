@@ -21,9 +21,16 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { Props } from './types';
 import styles from './styles';
 import { Blurhash } from 'react-native-blurhash';
-
-const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
-  const isVideo = item.mediaType === 'video';
+const SingleMeme = ({
+  mediaType,
+  contentBlurhash,
+  url,
+  hasAudio,
+  itemWidth,
+  itemGap,
+  shouldPlayVideo,
+}: Props) => {
+  const isVideo = mediaType === 'video';
   const [memeDimensions, setMemeDimensions] = useState<{
     width: number;
     height: number;
@@ -69,10 +76,11 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
     }
   }, [isMuted, isVideo, opacityAnimation, shouldPlay]);
   const playVideo = isVideo && shouldPlay && shouldPlayVideo;
+  const marginStyles = itemGap ? { marginRight: itemGap * 1.25 } : null;
   return (
     <>
       <Pressable
-        style={[styles.item, { marginRight: itemGap * 1.25, width: itemWidth }]}
+        style={[styles.item, { width: itemWidth }, marginStyles]}
         onLongPress={() => setShouldPlay(false)}
         onPress={onPressMeme}
         onPressOut={() => setShouldPlay(true)}
@@ -84,7 +92,7 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
         }
       >
         <Blurhash
-          blurhash={item.contentBlurhash}
+          blurhash={contentBlurhash}
           style={StyleSheet.absoluteFillObject}
         />
         <Show
@@ -92,7 +100,7 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
           fallback={
             <FastImage
               resizeMode="contain"
-              source={{ uri: item.url }}
+              source={{ uri: url }}
               style={styles.image}
             />
           }
@@ -103,7 +111,7 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
             isMuted={isMuted}
             resizeMode={ResizeMode.CONTAIN}
             shouldPlay={playVideo}
-            source={{ uri: item.url }}
+            source={{ uri: url }}
             style={styles.image}
             onLoad={() => setIsMediaLoading(false)}
             onLoadStart={() => setIsMediaLoading(true)}
@@ -132,7 +140,7 @@ const SingleMeme = ({ item, itemWidth, itemGap, shouldPlayVideo }: Props) => {
         ]}
       >
         <Show
-          when={item.hasAudio}
+          when={!!hasAudio}
           fallback={
             <NoAudioIcon
               color={colors.white}

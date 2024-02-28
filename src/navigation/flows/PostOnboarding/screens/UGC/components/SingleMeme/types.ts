@@ -1,9 +1,9 @@
-import { MatchUgcMemes } from '@api/v3/matches/types';
-import { NewUgcMeme } from '@types';
-
 export type Props = {
-  item: NewUgcMeme | MatchUgcMemes;
+  mediaType: 'image' | 'video';
+  contentBlurhash: string;
+  url: string;
+  hasAudio?: boolean;
   itemWidth: number;
-  itemGap: number;
+  itemGap?: number;
   shouldPlayVideo: boolean;
 };

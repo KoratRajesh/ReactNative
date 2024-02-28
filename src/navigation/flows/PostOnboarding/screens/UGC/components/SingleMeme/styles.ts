@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     bottom: 4,
     height: dimensions[9],
     justifyContent: 'center',
-    left: 4,
+    left: dimensions[4],
     position: 'absolute',
   },
 });
