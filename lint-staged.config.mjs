@@ -1,4 +1,4 @@
-import baseConfig from '@schmoozedating/lint-staged-config';
+import baseConfig from '@schmooze/lint-staged-config';
 
 export default {
   ...baseConfig,

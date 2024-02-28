@@ -130,9 +130,9 @@
   "devDependencies": {
     "@babel/core": "^7.23.9",
     "@babel/plugin-proposal-decorators": "^7.23.9",
-    "@schmoozedating/eslint-config": "1.1.4",
-    "@schmoozedating/lint-staged-config": "^1.0.1",
-    "@schmoozedating/prettier-config": "^1.0.1",
+    "@schmooze/eslint-config": "1.0.2",
+    "@schmooze/lint-staged-config": "^1.0.0",
+    "@schmooze/prettier-config": "^1.0.0",
     "@types/react": "~18.2.45",
     "@types/react-native": "^0.72.5",
     "@types/react-native-video": "^5.0.17",
@@ -158,7 +158,7 @@
   },
   "eslintConfig": {
     "extends": [
-      "@schmoozedating/eslint-config",
+      "@schmooze/eslint-config",
       "prettier"
     ]
   },
@@ -168,5 +168,5 @@
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg)"
     ]
   },
-  "prettier": "@schmoozedating/prettier-config"
+  "prettier": "@schmooze/prettier-config"
 }
