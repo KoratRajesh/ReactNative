@@ -1,10 +1,4 @@
-import {
-  BookmarkIcon,
-  DeleteIcon,
-  ShareIcon,
-  Show,
-  StyledText,
-} from '@components';
+import { BookmarkIcon, ShareIcon, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   useBookmarkMemeMutation,
@@ -21,8 +15,12 @@ import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
+import {
+  SwipeableContentItem,
+  SwipeableContentQueryData,
+} from '@hooks/memeData/useSwipeableContent';
 
-const Footer = ({ meme, deleteMeme }: Props) => {
+const Footer = ({ meme }: Props) => {
   const { showSheet } = useMemeShareSheet();
   const { id, shareUrl, type, bookmark, isFromFeed, screen } = meme;
 
@@ -70,11 +68,13 @@ const Footer = ({ meme, deleteMeme }: Props) => {
         navigateToPrevScreen();
         client.setQueryData(
           QueryKeyGenerator.SwipeableMemes(),
-          (oldData: any) => {
+          (oldData: SwipeableContentQueryData) => {
             const newData = oldData.list.filter(
-              (item: any) => item.id === id
+              (item: SwipeableContentItem) => item.id === id
             )[0];
-            const old = oldData.list.filter((item: any) => item.id !== id);
+            const old = oldData.list.filter(
+              (item: SwipeableContentItem) => item.id !== id
+            );
             return {
               ...oldData,
               list: [
@@ -94,11 +94,13 @@ const Footer = ({ meme, deleteMeme }: Props) => {
         });
         client.setQueryData(
           QueryKeyGenerator.SwipeableMemes(),
-          (oldData: any) => {
+          (oldData: SwipeableContentQueryData) => {
             const newData = oldData.list.filter(
-              (item: any) => item.id === id
+              (item: SwipeableContentItem) => item.id === id
             )[0];
-            const old = oldData.list.filter((item: any) => item.id !== id);
+            const old = oldData.list.filter(
+              (item: SwipeableContentItem) => item.id !== id
+            );
             return {
               ...oldData,
               list: [
@@ -145,16 +147,6 @@ const Footer = ({ meme, deleteMeme }: Props) => {
     }
   };
 
-  const onDeletePress = () => {
-    if (meme.id) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UGCExpanded,
-        eventName: 'Delete Button',
-        properties: { ugcMemeId: meme.id },
-      }).then(() => deleteMeme());
-    }
-  };
-
   return (
     <View style={styles.footer}>
       <Pressable style={styles.footerButton} onPress={onSharePress}>
@@ -164,37 +156,21 @@ const Footer = ({ meme, deleteMeme }: Props) => {
         </StyledText>
       </Pressable>
       <View style={styles.pipe} />
-      <Show
-        when={bookmark || (isFromFeed ?? false)}
-        fallback={
-          <Pressable style={styles.footerButton} onPress={onDeletePress}>
-            <DeleteIcon
-              color={colors.white}
-              fillColor={colors.transparent}
-              size={dimensions[6]}
-            />
-            <StyledText style={styles.footerText} variant="h4">
-              Delete
-            </StyledText>
-          </Pressable>
-        }
+      <Pressable
+        style={styles.footerButton}
+        onPress={() => {
+          onPressBookmark();
+        }}
       >
-        <Pressable
-          style={styles.footerButton}
-          onPress={() => {
-            onPressBookmark();
-          }}
-        >
-          <BookmarkIcon
-            color={colors.white}
-            fillColor={isBookmarked ? colors.white : colors.transparent}
-            size={dimensions[6]}
-          />
-          <StyledText style={styles.footerText} variant="h4">
-            Bookmark
-          </StyledText>
-        </Pressable>
-      </Show>
+        <BookmarkIcon
+          color={colors.white}
+          fillColor={isBookmarked ? colors.white : colors.transparent}
+          size={dimensions[6]}
+        />
+        <StyledText style={styles.footerText} variant="h4">
+          Bookmark
+        </StyledText>
+      </Pressable>
     </View>
   );
 };

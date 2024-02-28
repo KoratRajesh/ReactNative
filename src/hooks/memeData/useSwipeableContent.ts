@@ -106,4 +106,7 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
 };
 
 export default useSwipeableContent;
-export type { QueryData as SwipeableContentQueryData };
+export type {
+  QueryData as SwipeableContentQueryData,
+  SwipeableItem as SwipeableContentItem,
+};

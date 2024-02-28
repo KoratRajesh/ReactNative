@@ -9,5 +9,4 @@ export type Props = {
     bookmarkId?: number;
     screen: string;
   };
-  deleteMeme: () => void;
 };
