@@ -342,6 +342,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     queryClient.setQueryData(
       QueryKeyGenerator.AllUgcTags(),
       (prev: AllUgcTagsData) => {
+        if (!prev) return prev;
         const updatedSeeds = prev.categories.seeds.map((seed) => ({
           ...seed,
           groups: seed.groups.filter((group) => !group.fromSearch),
