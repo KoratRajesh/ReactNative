@@ -25,7 +25,6 @@ const styles = StyleSheet.create({
   closeButton: {
     bottom: 0,
     position: 'absolute',
-    right: dimensions[5],
   },
   icon: { aspectRatio: 1, height: dimensions[5] },
   wrapper: {
