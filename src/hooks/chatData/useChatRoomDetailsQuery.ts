@@ -96,6 +96,7 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const chatRoomRaw = doc.data() as ChatRoomRaw;
+      if (!chatRoomRaw) return;
       let newData = null as ChatRoom | null;
       switch (chatRoomRaw.doc_type) {
         case 'BFF_MATCH':
