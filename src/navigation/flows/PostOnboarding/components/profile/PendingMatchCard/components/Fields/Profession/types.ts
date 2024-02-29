@@ -1,19 +1,21 @@
+import { FastImageProps } from 'react-native-fast-image';
 import { assetMap } from './ProfessionField';
 
 export type Props = {
   profession: {
     Work: string | undefined;
     College: string | undefined;
-    Languages: string | undefined;
+    'Languages I know': string | undefined;
   };
   variant: 'blue' | 'green';
 };
 
 export type FieldProps = {
-  variant: 'blue' | 'green';
+  source: FastImageProps['source'];
   field: keyof typeof assetMap;
   value: string;
 };
 export type DividerProps = {
   variant: 'blue' | 'green';
 };
+export type Fields = keyof typeof assetMap;
