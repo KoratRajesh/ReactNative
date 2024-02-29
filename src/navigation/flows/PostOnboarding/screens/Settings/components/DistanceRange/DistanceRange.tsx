@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { Slider, StyledText, Switch } from '@components';
+import { StyledText, Switch } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { colors } from '@foundation';
+import { borderRadii, colors } from '@foundation';
+import MultiSlider from '@ptomasroos/react-native-multi-slider';
 
 const MIN_DIST: number = Constants.expoConfig?.extra?.userMinMatchDistance;
 const MAX_DIST: number = Constants.expoConfig?.extra?.userMaxMatchDistance;
@@ -52,13 +53,56 @@ const DistanceRangeSlider = ({ onChangeData }) => {
           away
         </StyledText>
       </View>
-      <Slider
-        hasLabel
-        initialValue={distance!}
+      <MultiSlider
+        enableLabel
+        enabledOne
+        enabledTwo
+        isMarkersSeparated
+        allowOverlap={false}
+        containerStyle={{ height: 40 }}
+        markerOffsetY={4}
         max={MAX_DIST}
         min={MIN_DIST}
-        variant="experimental"
-        onChange={updateDistance}
+        sliderLength={Dimensions.get('screen').width - 80 - 20}
+        values={[distance!]}
+        customLabel={(props) => {
+          const { oneMarkerLeftPosition, oneMarkerValue } = props;
+
+          const width = 40;
+          return (
+            <View style={{ position: 'relative' }}>
+              {Number.isFinite(oneMarkerLeftPosition) &&
+                Number.isFinite(oneMarkerValue) && (
+                  <View
+                    style={[
+                      styles.sliderLabel,
+                      {
+                        left: oneMarkerLeftPosition - width / 2 + 6,
+                      },
+                    ]}
+                  >
+                    <StyledText style={styles.sliderLabelText}>
+                      {oneMarkerValue}
+                    </StyledText>
+                  </View>
+                )}
+            </View>
+          );
+        }}
+        customMarkerLeft={() => {
+          return <View style={styles.customMarker} />;
+        }}
+        selectedStyle={{
+          backgroundColor: colors.deepDarkBlue,
+        }}
+        trackStyle={{
+          height: 8,
+          backgroundColor: colors.chillGrey3,
+          borderRadius: borderRadii['lg'],
+        }}
+        onValuesChangeFinish={(values) => {
+          updateDistance(values[0]);
+        }}
       />
     </View>
   );
@@ -94,3 +138,57 @@ const DistanceSwitch = ({ onChangeData }) => {
 };
 
 export default DistanceRange;
+/**
+ 
+      <MultiSlider
+        enableLabel
+        enabledOne
+        enabledTwo
+        isMarkersSeparated
+        allowOverlap={false}
+        containerStyle={{ height: 40 }}
+        markerOffsetY={4}
+        max={MAX_DIST}
+        min={MIN_DIST}
+        sliderLength={Dimensions.get('screen').width - 80}
+        values={[distance!]}
+        customLabel={(props) => {
+          const { oneMarkerLeftPosition, oneMarkerValue } = props;
+
+          const width = 40;
+          return (
+            <View style={{ position: 'relative' }}>
+              {Number.isFinite(oneMarkerLeftPosition) &&
+                Number.isFinite(oneMarkerValue) && (
+                  <View
+                    style={[
+                      styles.sliderLabel,
+                      {
+                        left: oneMarkerLeftPosition - width / 2 + 10,
+                      },
+                    ]}
+                  >
+                    <StyledText style={styles.sliderLabelText}>
+                      {oneMarkerValue}
+                    </StyledText>
+                  </View>
+                )}
+            </View>
+          );
+        }}
+        customMarkerLeft={() => {
+          return <View style={styles.customMarker} />;
+        }}
+        selectedStyle={{
+          backgroundColor: colors.deepDarkBlue,
+        }}
+        trackStyle={{
+          height: 8,
+          backgroundColor: colors.chillGrey3,
+          borderRadius: borderRadii['lg'],
+        }}
+        onValuesChangeFinish={(values) => {
+          updateDistance(values[0]);
+        }}
+      />
+ */
