@@ -92,6 +92,7 @@ const MoreOptionsBottomSheet = ({
       deleteBookmarkMutation.mutateAsync({ bookmarkId: meme.bookmarkId ?? -1 });
       client.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (oldData: any) => {
           const newData = oldData.list.filter(
             (item: MemeSwipeableItem) => item.id === meme.id
@@ -113,11 +114,13 @@ const MoreOptionsBottomSheet = ({
         }
       );
     } else {
+      if (!meme?.id) return;
       const { bookmarkId } = await saveBookmarkMutation.mutateAsync({
         postId: meme?.id ?? -1,
       });
       client.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (oldData: any) => {
           const newData = oldData.list.filter(
             (item: MemeSwipeableItem) => item.id === meme?.id
@@ -127,14 +130,16 @@ const MoreOptionsBottomSheet = ({
           );
           return {
             ...oldData,
-            list: [
-              {
-                ...newData,
-                bookmarkId,
-                isBookmarked: true,
-              },
-              ...old,
-            ],
+            list: newData
+              ? [
+                  {
+                    ...newData,
+                    bookmarkId,
+                    isBookmarked: true,
+                  },
+                  ...old,
+                ]
+              : [...old],
           };
         }
       );

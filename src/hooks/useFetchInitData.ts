@@ -22,6 +22,7 @@ const useFetchInitData = <T = InitData>({
   ...options
 }: Options<T> = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const clearAuthData = useAuth((auth) => auth.clearAuthData);
   const { isSignedIn } = useSignInStatus();
   if (!authToken) {
     throw new Error('User not authenticated');
@@ -38,9 +39,13 @@ const useFetchInitData = <T = InitData>({
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
     staleTime: Infinity,
-    onError: (error) => {
+    onError: (error: Error) => {
       if (onError) {
         onError(error);
+      }
+
+      if (error.message === 'Unauthorized') {
+        clearAuthData();
       }
 
       Logger.error({

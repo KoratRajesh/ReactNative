@@ -47,6 +47,7 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
       }
 
       const chatRoomRaw = snapshot.data() as ChatRoomRaw;
+      if (!chatRoomRaw) return;
 
       switch (chatRoomRaw.doc_type) {
         case 'BFF_MATCH':
