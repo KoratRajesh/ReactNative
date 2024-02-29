@@ -184,7 +184,6 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
       if (!lastBatch) return;
       if (lastBatch.length > 0) {
         const firstMessage = lastBatch[lastBatch.length - 1];
-        console.log(firstMessage, 'next page param');
         switch (firstMessage.type) {
           /**
            * `dateStamp` because it isn't provided by the server as a separate message. It
@@ -223,7 +222,6 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
             Q.take(50)
           )
           .then((messages) => {
-            console.log('messages from db', messages.length);
             const dbMessages = messages as DBMessage[];
             const messagesJson = dbMessages.map((m) =>
               JSON.parse(m.chatMessage)
