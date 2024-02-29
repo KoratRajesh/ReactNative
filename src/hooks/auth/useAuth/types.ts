@@ -62,6 +62,8 @@ export interface Auth {
     confirmationResult: FirebaseAuthTypes.ConfirmationResult
   ) => Promise<void>;
 
+  clearAuthData: () => void;
+
   sendCustomOtp: (
     phoneNumber: string,
     attempt: number

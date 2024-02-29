@@ -58,7 +58,6 @@ import {
   InterventionQueryData,
   useAuth,
   useFetchInitData,
-  useOnboardingStatus,
   useUserDetailsQuery,
   useVerifyPendingPurchasesMutation,
   useNotificationReadMutation,
@@ -138,7 +137,7 @@ const notShowAnyModal = ['MatchSuggestion'];
 
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
-  const { isWhitelistedUser } = useOnboardingStatus();
+
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -1143,6 +1142,7 @@ const PostOnboardingFlow = () => {
       if (!state) {
         return;
       }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { name, params } = state.routes[state.routes.length - 1] as any;
 
       if (
@@ -1199,17 +1199,6 @@ const PostOnboardingFlow = () => {
               },
             ],
           });
-        } else {
-          if (!isWhitelistedUser) {
-            navigation.reset({
-              index: 0,
-              routes: [
-                {
-                  name: 'Home',
-                },
-              ],
-            });
-          }
         }
       }
       if (message.data && message.data['is_profile_verification_complete']) {
@@ -1280,7 +1269,6 @@ const PostOnboardingFlow = () => {
     [
       client,
       handlePurchaseItemsRefetch,
-      isWhitelistedUser,
       navigation,
       notificationMutate,
       refetch,

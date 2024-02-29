@@ -21,13 +21,13 @@ type Options = Omit<
 
 const useNotificationReadMutation = ({ ...options }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const clearAuthData = useAuth((auth) => auth.clearAuthData);
   const useInitMutation = useMutation({
-    mutationFn: ({ campaignCode, instanceCode, openBy }) => {
+    mutationFn: async ({ campaignCode, instanceCode, openBy }) => {
       if (!authToken) {
         throw Error('no auth token');
       }
-      return sendNotificationReadReceipt({
+      return await sendNotificationReadReceipt({
         campaignCode,
         instanceCode,
         openBy,
@@ -36,6 +36,11 @@ const useNotificationReadMutation = ({ ...options }: Options = {}) => {
     },
 
     retry: 2,
+    onError: (error: Error) => {
+      if (error.message === 'Unauthorized') {
+        clearAuthData();
+      }
+    },
     retryDelay: (attempt) => attempt * 1000,
     ...options,
   });

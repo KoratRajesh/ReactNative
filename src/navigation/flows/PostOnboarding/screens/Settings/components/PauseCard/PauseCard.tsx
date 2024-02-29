@@ -33,7 +33,10 @@ const PauseCard = () => {
         >
           <FastImage
             source={{
-              uri: data?.userMedia ? data.userMedia[0].photoUrl : '',
+              uri:
+                data?.userMedia && data.userMedia.length > 0
+                  ? data.userMedia[0].photoUrl
+                  : '',
             }}
             style={{
               height: 40,
