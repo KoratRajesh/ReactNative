@@ -33,7 +33,6 @@ const ProfessionField = ({ profession, variant }: Props) => {
     }
     return items;
   }, [profession]);
-  console.log('keys', keys);
   const renderFields = keys.map((field, index) => {
     return (
       <Fragment key={field}>
