@@ -77,7 +77,7 @@ const ProfilePicTile = ({
           </Pressable>
         </Show>
         <Pressable
-          style={{ borderRadius: 20, overflow: 'hidden' }}
+          style={[styles.image, { borderRadius: 20, overflow: 'hidden' }]}
           onPress={onPress}
         >
           <Blurhash
@@ -87,7 +87,7 @@ const ProfilePicTile = ({
           <FastImage
             resizeMode="cover"
             source={{ uri: mediaDetails.url }}
-            style={styles.image}
+            style={{ flex: 1 }}
             onLoad={markImageAsLoaded}
           />
         </Pressable>
