@@ -5,6 +5,7 @@ import { ReactNode, useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
 import FastImage from 'react-native-fast-image';
+import convertToProxy from 'react-native-video-cache';
 
 import type { IPovCardDetails } from '@api/v3/matches/types';
 import {
@@ -128,7 +129,7 @@ const MemeCard = ({
               isMuted={isMuted}
               resizeMode={ResizeMode.CONTAIN}
               shouldPlay={false}
-              source={{ uri: povItem.contentUrl }}
+              source={{ uri: convertToProxy(povItem.contentUrl) }}
               style={styles.povMeme}
               onLoad={() => setLoading(false)}
               onLoadStart={() => setLoading(true)}

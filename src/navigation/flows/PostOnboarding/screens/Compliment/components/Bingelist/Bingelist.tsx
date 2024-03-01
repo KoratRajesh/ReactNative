@@ -45,7 +45,7 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
   };
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
-    itemVisiblePercentThreshold: '70%',
+    itemVisiblePercentThreshold: 70,
   }).current;
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {

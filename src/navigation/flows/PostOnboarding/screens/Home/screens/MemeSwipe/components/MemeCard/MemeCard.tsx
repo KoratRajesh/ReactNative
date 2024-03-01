@@ -32,6 +32,7 @@ import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import ReAnimated from 'react-native-reanimated';
 import { Video } from 'expo-av';
 import { logMessage } from 'react-native-embrace';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 const ANIMATION_CUTOFF = 10;
 
 /**
@@ -137,7 +138,7 @@ const MemeCard = ({
     (postId, newBookmarkId, isBookmarked) => {
       client.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
-        (oldData: any) => {
+        (oldData: SwipeableContentQueryData) => {
           const updatedList = oldData.list.map((item) => {
             if (item.id === postId) {
               return {

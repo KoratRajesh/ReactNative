@@ -9761,6 +9761,11 @@ react-native-ux-cam@^5.4.6:
   resolved "https://registry.yarnpkg.com/react-native-ux-cam/-/react-native-ux-cam-5.4.14.tgz#267d00a58db7474622a8fa341f7bd60fb10e84af"
   integrity sha512-8MK07vT0v+n+2jQ5XsEfoVtWz47uzmpT9NkNvBOoA+onj97nglgUIl1tKIdujGA3MMLLDeVkA5pBoNU/SM+dMA==
 
+react-native-video-cache@^2.7.4:
+  version "2.7.4"
+  resolved "https://registry.yarnpkg.com/react-native-video-cache/-/react-native-video-cache-2.7.4.tgz#d81b66faa58c315d33a23051f2864145e3f4b82d"
+  integrity sha512-0bSJowf9jZaPX+OohjNH6DFPf0/UDgX1foWJAS5Uyv7tuByj9sD9UNbVreEGFjNNya/xVhZffmDaLWMTrx7VBg==
+
 react-native-video@^5.2.1:
   version "5.2.1"
   resolved "https://registry.yarnpkg.com/react-native-video/-/react-native-video-5.2.1.tgz#a17e856759d7e17eee9cbd9df0d05ba22e88d457"

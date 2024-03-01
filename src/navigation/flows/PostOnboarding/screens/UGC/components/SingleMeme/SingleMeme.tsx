@@ -3,7 +3,7 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import { ResizeMode, Video } from 'expo-av';
 import FastImage from 'react-native-fast-image';
-
+import convertToProxy from 'react-native-video-cache';
 import {
   MuteIcon,
   NoAudioIcon,
@@ -111,7 +111,7 @@ const SingleMeme = ({
             isMuted={isMuted}
             resizeMode={ResizeMode.CONTAIN}
             shouldPlay={playVideo}
-            source={{ uri: url }}
+            source={{ uri: convertToProxy(url) }}
             style={styles.image}
             onLoad={() => setIsMediaLoading(false)}
             onLoadStart={() => setIsMediaLoading(true)}

@@ -1,5 +1,6 @@
 import { Animated, Image, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import convertToProxy from 'react-native-video-cache';
 
 import { colors, dimensions } from '@foundation';
 import { Show, StyledText, VideoContent } from '@components';
@@ -51,7 +52,7 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
                 isLooping
                 resizeMode={ResizeMode.CONTAIN}
                 shouldPlay={shouldPlay}
-                source={{ uri: memeInfo.uri }}
+                source={{ uri: convertToProxy(memeInfo.uri) }}
                 style={styles.image}
               />
             </>
