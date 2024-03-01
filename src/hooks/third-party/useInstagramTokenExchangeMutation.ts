@@ -1,5 +1,5 @@
 import { exchangeInstagramToken } from '@api';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';

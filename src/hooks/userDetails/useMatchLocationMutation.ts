@@ -1,7 +1,7 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { postMatchLocation } from '@api';
 import { Logger } from '@utils';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 
 type LocationApi = typeof postMatchLocation;
 type ApiParams = Parameters<LocationApi>[0];

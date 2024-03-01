@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { getForceUpdateVersion } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;

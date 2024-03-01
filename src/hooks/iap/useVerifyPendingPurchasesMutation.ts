@@ -2,7 +2,7 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { fetchAvailableItems, verifyPendingPurchases } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 
 type MemeDeleteApi = typeof verifyPendingPurchases;

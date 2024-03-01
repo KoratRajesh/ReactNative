@@ -49,6 +49,7 @@ const usePendingMatches = <T = QueryData>({
         queryClient.setQueryData(
           QueryKeyGenerator.MatchEquation(),
           (prev: { equation: number[] }) => {
+            if (!prev) return prev;
             return {
               equation: [
                 prev.equation[0],

@@ -36,7 +36,7 @@ const MoreSections = ({ moreSections, variant }: Props) => {
 
   const renderItem = ({ item }) => {
     return (
-      <View style={[styles.renderItemWrapper, backgroundStyles]}>
+      <View key={item[0]} style={[styles.renderItemWrapper, backgroundStyles]}>
         <FastImage source={assetsMap[item[0]][variant]} style={styles.icon} />
         <StyledText>{item[1]}</StyledText>
       </View>
@@ -56,15 +56,6 @@ const MoreSections = ({ moreSections, variant }: Props) => {
       })}
     </View>
   );
-  // return (
-  //   <FlatList
-  //     horizontal
-  //     contentContainerStyle={styles.wrapper}
-  //     data={sections}
-  //     renderItem={renderItem}
-  //     showsHorizontalScrollIndicator={false}
-  //   />
-  // );
 };
 
 export default MoreSections;
