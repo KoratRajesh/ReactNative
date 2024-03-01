@@ -68,23 +68,23 @@ const useSendMessageMutation = ({
           parentMessageId,
           queryData.pages
         );
-
-        const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
-        console.log('parentMessageJson');
-        const sender = parentMessageJSON['senderId'];
-        if (
-          parentMessageJSON.status === 'failed' ||
-          (parentMessageJSON.status === 'sending' &&
-            (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
-            sender === message.senderId)
-        ) {
-          await sendMessage({
-            authToken,
-            chatRoomId,
-            message: parentMessageJSON,
-            isRetry: true,
-          });
-
+        if (messageIndex !== -1 && pageIndex !== -1) {
+          const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
+          console.log('parentMessageJson');
+          const sender = parentMessageJSON['senderId'];
+          if (
+            parentMessageJSON.status === 'failed' ||
+            (parentMessageJSON.status === 'sending' &&
+              (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
+              sender === message.senderId)
+          ) {
+            await sendMessage({
+              authToken,
+              chatRoomId,
+              message: parentMessageJSON,
+              isRetry: true,
+            });
+          }
           if (
             message.type === 'mediaReply' &&
             message.content[0].type === 'image'

@@ -82,7 +82,7 @@ const Header = () => {
       }
     } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
       if (
-        !configData?.userAppConfig.ugcTncAccepted ||
+        (configData && !configData?.userAppConfig.ugcTncAccepted) ||
         ugcUser.state === 'NO_UGC_MEME_UPLOADED'
       ) {
         ugcSheetRef.current?.present();

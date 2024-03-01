@@ -184,6 +184,7 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
       if (!lastBatch) return;
       if (lastBatch.length > 0) {
         const firstMessage = lastBatch[lastBatch.length - 1];
+
         switch (firstMessage.type) {
           /**
            * `dateStamp` because it isn't provided by the server as a separate message. It

@@ -177,7 +177,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = (
     eventName: string,
-    properties?: Record<string, unknown>
+    properties?: Record<string, string | number>
   ) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PurchaseOptionsScreen,

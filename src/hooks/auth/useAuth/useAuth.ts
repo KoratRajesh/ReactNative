@@ -38,6 +38,13 @@ const useAuth = create<Auth>((set, get) => ({
       };
     });
   },
+  clearAuthData: async () => {
+    await GoogleSignin.signOut();
+    await auth().signOut();
+    primitiveStorage.clearAll();
+    set({ token: null, meta: { isOnboardingComplete: null } });
+    queryClient.clear();
+  },
   restoreData: async (fetched) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
 

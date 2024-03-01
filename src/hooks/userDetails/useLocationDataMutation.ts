@@ -15,9 +15,12 @@ type Options = Omit<
 >;
 const useLocationDataMutation = ({ onError, ...options }: Options) => {
   const authToken = useAuth((auth) => auth.token);
+  const clearAuthData = useAuth((auth) => auth.clearAuthData);
+
   if (!authToken) {
     throw Error('not auth');
   }
+
   const mutation = useMutation({
     mutationFn: async ({ payload }) => {
       return await postLocationData({
@@ -25,9 +28,12 @@ const useLocationDataMutation = ({ onError, ...options }: Options) => {
         payload,
       });
     },
-    onError(error, variables, context) {
+    onError(error: Error, variables, context) {
       if (onError) {
         onError(error, variables, context);
+      }
+      if (error.message === 'Unauthorized') {
+        clearAuthData();
       }
       Logger.error({ error: error as Error });
     },
