@@ -203,6 +203,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     navigation.navigate('MatchProfile', {
       chatRoomId: localMatchData.matchDetails.chatroomId,
       userId: localMatchData.otherUserProfile.userId,
+      from: 'schmoozedYou',
     });
   };
   return (

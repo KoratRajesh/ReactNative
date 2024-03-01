@@ -129,11 +129,10 @@ const useCSChatMessagesQuery = ({ chatRoomId, mediaPreviewWidth }: Args) => {
         return firstMessage;
       }
     },
-    onError: (error) => {
+    onError: () => {
       Logger.error({
         error: new Error(
-          `Failed to fetch CS chat room messages for ${chatRoomId}`,
-          { cause: error }
+          `Failed to fetch CS chat room messages for ${chatRoomId}`
         ),
       });
     },

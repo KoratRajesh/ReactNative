@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { getForceUpdateVersion } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -47,7 +47,7 @@ const useForceUpdateQuery = ({ onError, ...options }: BaseOptions = {}) => {
       }
 
       Logger.error({
-        error: new Error('Failed to fetch country code', { cause: error }),
+        error: new Error('Failed to fetch country code'),
       });
     },
     cacheTime: Infinity,

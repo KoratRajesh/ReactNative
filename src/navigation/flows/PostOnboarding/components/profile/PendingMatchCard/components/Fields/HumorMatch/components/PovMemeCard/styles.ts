@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   tooltipWrapper: {
     alignItems: 'center',
     backgroundColor: colors.tidalGreen,
-    borderRadius: 12,
+    borderRadius: 8,
     paddingHorizontal: 6,
     paddingVertical: 4,
   },

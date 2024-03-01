@@ -31,12 +31,10 @@ const getDeviceKey = async () => {
           try {
             deviceKey = await Application.getIosIdForVendorAsync();
           } catch (error) {
-            throw new Error('Failed to obtain iOS Vendor key', {
-              cause: error,
-            });
+            throw new Error('Failed to obtain iOS Vendor key');
           }
         } else {
-          deviceKey = Application.androidId;
+          deviceKey = Application.getAndroidId();
         }
       }
     }
@@ -51,12 +49,10 @@ const getDeviceKey = async () => {
           try {
             deviceKey = await Application.getIosIdForVendorAsync();
           } catch (error) {
-            throw new Error('Failed to obtain iOS Vendor key', {
-              cause: error,
-            });
+            throw new Error('Failed to obtain iOS Vendor key');
           }
         } else {
-          deviceKey = Application.androidId;
+          deviceKey = Application.getAndroidId();
         }
       }
     }

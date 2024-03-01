@@ -159,7 +159,7 @@ function useChatListQuery({
           });
       }
       Logger.error({
-        error: new Error('Failed to fetch chatrooms list', { cause: error }),
+        error: new Error('Failed to fetch chatrooms list'),
       });
     },
     ...options,

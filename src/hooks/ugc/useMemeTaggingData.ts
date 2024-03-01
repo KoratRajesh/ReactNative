@@ -54,9 +54,9 @@ const useMemeTaggingDataQuery = <T = QueryData>(options?: Options<T>) => {
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
-    onError: (error) => {
+    onError: () => {
       Logger.error({
-        error: new Error('Failed to fetch swipeable memes', { cause: error }),
+        error: new Error('Failed to fetch swipeable memes'),
       });
     },
     ...options,

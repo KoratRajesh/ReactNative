@@ -7,11 +7,13 @@ import { Show } from '@components';
 import styles from './styles';
 
 import type { Props } from './types';
+import { colors } from '@foundation';
 
 const ImageWithSkeleton = ({
   source,
   style,
   resizeMode = 'cover',
+  variant,
   imageStyle = {},
   ...props
 }: Props) => {
@@ -26,7 +28,15 @@ const ImageWithSkeleton = ({
         onLoad={markImageAsLoaded}
       />
       <Show when={!isImageLoaded}>
-        <View style={styles.imageFallbackWrapper}>
+        <View
+          style={[
+            styles.imageFallbackWrapper,
+            {
+              backgroundColor:
+                variant === 'blue' ? colors.blueL3 : colors.cardGreenColor,
+            },
+          ]}
+        >
           <View style={[styles.image, styles.imageFallback]}>
             <FastImage
               resizeMode="contain"

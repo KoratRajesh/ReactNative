@@ -85,10 +85,7 @@ const Form = ({ onSubmit }: Props) => {
             error: new Error(
               `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
                 phoneNumber ? phoneNumber : number
-              }`,
-              {
-                cause: error,
-              }
+              }`
             ),
           });
         } catch (e) {
@@ -100,10 +97,7 @@ const Form = ({ onSubmit }: Props) => {
             error: new Error(
               `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
                 phoneNumber ? phoneNumber : number
-              }`,
-              {
-                cause: error,
-              }
+              }`
             ),
           });
         }
@@ -160,7 +154,7 @@ const Form = ({ onSubmit }: Props) => {
         },
       });
       Logger.error({
-        error: new Error('Failed to sign in with Google', { cause: error }),
+        error: new Error('Failed to sign in with Google'),
       });
     }
   };
@@ -178,7 +172,7 @@ const Form = ({ onSubmit }: Props) => {
         eventName: 'Firebase Auth Failed',
       });
       Logger.error({
-        error: new Error('Failed to sign in with Apple', { cause: error }),
+        error: new Error('Failed to sign in with Apple'),
       });
     }
   };

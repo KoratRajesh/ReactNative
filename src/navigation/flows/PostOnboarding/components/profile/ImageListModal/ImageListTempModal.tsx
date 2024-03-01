@@ -12,7 +12,7 @@ import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { ResizeMode, Video } from 'expo-av';
-
+import convertToProxy from 'react-native-video-cache';
 import {
   MuteIcon,
   Show,
@@ -237,7 +237,7 @@ const RenderItem = ({
             isMuted={isMuted}
             resizeMode={ResizeMode.CONTAIN}
             shouldPlay={shouldPlay}
-            source={{ uri: contentUrl }}
+            source={{ uri: convertToProxy(contentUrl) }}
             onLoad={() => setLoading(false)}
             onLoadStart={() => setLoading(true)}
           />

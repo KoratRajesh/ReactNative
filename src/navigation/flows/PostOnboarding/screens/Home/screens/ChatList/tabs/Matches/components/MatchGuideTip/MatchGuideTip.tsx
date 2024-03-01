@@ -157,8 +157,10 @@ const MatchGuide = ({
 }) => {
   return (
     <Pressable style={styles.guideWrapper} onPress={navigateToMatchGuide}>
-      <StyledText>❤️</StyledText>
-      <StyledText variant="b2-m">How do you match on Schmooze?</StyledText>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <StyledText>❤️</StyledText>
+        <StyledText variant="b2-m">How do you match on Schmooze?</StyledText>
+      </View>
       <ArrowIcon color={colors.blueTypo} />
     </Pressable>
   );

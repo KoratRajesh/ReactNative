@@ -9,23 +9,22 @@ const styles = StyleSheet.create({
   },
   innerWrapper: { position: 'absolute' },
   lottieWrapper: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     bottom: -56,
     position: 'absolute',
     width: '100%',
   },
   moreOptionsText: {
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     bottom: 10,
     color: colors.white,
-    left: '30%',
-    position: 'relative',
+    textAlign: 'center',
   },
 
   pressLottie: {
     aspectRatio: 1,
-    left: '50%',
-    width: 40,
+    left: 0,
+    width: 100,
   },
   wrapper: {
     flex: 1,

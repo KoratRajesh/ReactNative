@@ -35,7 +35,7 @@ const GSignInButton = () => {
         },
       });
       Logger.error({
-        error: new Error('Failed to sign in with Google', { cause: error }),
+        error: new Error('Failed to sign in with Google'),
       });
     } finally {
       setIsLoading(false);

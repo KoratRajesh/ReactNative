@@ -81,9 +81,9 @@ const ContactTile = (data: {
             link
         );
       },
-      async (err) => {
+      async () => {
         Logger.error({
-          error: new Error('Failed to share invite link', { cause: err }),
+          error: new Error('Failed to share invite link'),
         });
       }
     );

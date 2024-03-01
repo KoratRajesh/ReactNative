@@ -10,8 +10,6 @@ import styles from './styles';
 import type { MessageIconsRowProps, Props } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
 
-const MAX_MESSAGE_LENGTH = 16;
-
 const ChatRoomTile = ({
   // createdAtTimestamp,
   isMessageSentBySelf,
@@ -43,13 +41,10 @@ const ChatRoomTile = ({
         break;
       case 'text':
       case 'textReply':
-        lastMessageLabel =
-          lastMessageDetails.content.length > MAX_MESSAGE_LENGTH
-            ? lastMessageDetails.content
-                .replace(/(\r\n|\n|\r)/gm, '')
-                .substring(0, MAX_MESSAGE_LENGTH) + '...'
-            : lastMessageDetails.content.replace(/(\r\n|\n|\r)/gm, '');
-
+        lastMessageLabel = lastMessageDetails.content.replace(
+          /(\r\n|\n|\r)/gm,
+          ''
+        );
         break;
     }
   }
@@ -121,6 +116,7 @@ const ChatRoomTile = ({
             </Show>
             {/* TODO: Show text in vampire black if message is unread. */}
             <StyledText
+              numberOfLines={1}
               style={isUnread ? { color: colors.vampireBlack } : styles.message}
               variant={'b2-m'}
             >

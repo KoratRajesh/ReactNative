@@ -44,6 +44,7 @@ import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import FastImage from 'react-native-fast-image';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -335,8 +336,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
-        <View style={[styles.wrapper, wrapperStyles]}>
-          <View style={styles.headerWrapper}>
+        <View style={styles.wrapper}>
+          <View style={[styles.headerWrapper, wrapperStyles]}>
+            <View style={[styles.topHearts, { top: top }]}>
+              <FastImage
+                source={require('@images/match-recommendation-screen/hearts.webp')}
+                style={styles.image}
+              />
+            </View>
             <OutlinedText shadowVariant="sm" variant="h2-pro">
               #profilerec
             </OutlinedText>

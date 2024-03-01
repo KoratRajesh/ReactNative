@@ -45,7 +45,7 @@ const useInstagramTokenQuery = ({ onError, ...options }: BaseOptions) => {
       }
 
       Logger.error({
-        error: new Error('Failed to fetch artist list', { cause: error }),
+        error: new Error('Failed to fetch artist list'),
       });
     },
     ...options,

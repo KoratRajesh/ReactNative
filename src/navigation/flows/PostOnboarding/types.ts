@@ -110,6 +110,7 @@ type PostOnboardingFlowStackParamList = {
   MatchProfile: {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
+    from?: string;
   };
   MatchSuccess: {
     chatRoomId: ChatRoom['chatRoomId'];

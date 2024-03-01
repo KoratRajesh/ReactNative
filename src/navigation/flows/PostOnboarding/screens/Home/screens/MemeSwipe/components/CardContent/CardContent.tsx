@@ -9,6 +9,7 @@ import { forwardRef, useState } from 'react';
 import { Show, VideoContent } from '@components';
 import AnimatedLottieView from 'lottie-react-native';
 import { ResizeMode, Video } from 'expo-av';
+import convertToProxy from 'react-native-video-cache';
 
 const CardContent = forwardRef<Video, Props>(
   ({ blurhash, contentUrl, isMuted, isVideo, shouldPlayVideo }, videoRef) => {
@@ -25,7 +26,7 @@ const CardContent = forwardRef<Video, Props>(
         isMuted={isMuted}
         resizeMode={ResizeMode.CONTAIN}
         shouldPlay={shouldPlay}
-        source={{ uri: contentUrl }}
+        source={{ uri: convertToProxy(contentUrl) }}
         onLoad={() => setLoading(false)}
         onLoadStart={() => setLoading(true)}
       />

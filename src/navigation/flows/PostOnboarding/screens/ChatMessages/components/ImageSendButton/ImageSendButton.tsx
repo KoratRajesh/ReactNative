@@ -19,7 +19,7 @@ const ImageSendButton = ({ onSend }: Props) => {
       onSend(localPath);
     } catch (error) {
       Logger.error({
-        error: new Error('Failed to pick image from gallery', { cause: error }),
+        error: new Error('Failed to pick image from gallery'),
       });
     }
   };

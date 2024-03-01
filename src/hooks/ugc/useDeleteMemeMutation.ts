@@ -2,7 +2,7 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { deleteUgcMemes } from '@api';
 import { Logger } from '@utils';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 import useDeleteMemes from '@navigation/flows/PostOnboarding/screens/UGC/utils/useDeleteMemes';
 
 type MemeDeleteApi = typeof deleteUgcMemes;

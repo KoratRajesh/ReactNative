@@ -100,7 +100,7 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
         clearAuthData();
       }
       Logger.error({
-        error: new Error('Failed to fetch swipeable memes', { cause: error }),
+        error: new Error('Failed to fetch swipeable memes'),
       });
     },
     ...options,

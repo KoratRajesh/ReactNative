@@ -51,8 +51,7 @@ const useOtherUserDetailsQuery = <T = OtherProfile>({
 
       Logger.error({
         error: new Error(
-          `Failed to fetch other user data (User ID: ${userId})`,
-          { cause: error }
+          `Failed to fetch other user data (User ID: ${userId})`
         ),
       });
     },

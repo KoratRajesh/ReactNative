@@ -61,7 +61,7 @@ const CardContent = ({
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
-    Languages: otherUserProfile.languages?.join(', '),
+    'Languages I know': otherUserProfile.languages?.join(', '),
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
@@ -72,7 +72,12 @@ const CardContent = ({
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
-  ): boolean => Object.values(obj).some((value) => value != null);
+  ): boolean => {
+    for (const key in obj) {
+      if (obj[key]) return true;
+    }
+    return false;
+  };
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const { compliments, isSuperliked } = matchUserActions;
@@ -84,7 +89,6 @@ const CardContent = ({
         eventName: 'Add compliments',
         properties: { section },
       });
-      console.log({ meta });
       const itemIndex =
         section === 'ARTISTS' || section === 'WATCHLIST'
           ? 0
@@ -147,7 +151,9 @@ const CardContent = ({
 
         <Show
           when={
-            !!profession.Work || !!profession.College || !!profession.Languages
+            !!profession.Work ||
+            !!profession.College ||
+            !!profession['Languages I know']
           }
         >
           <PaddedWrapper>

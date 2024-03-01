@@ -48,7 +48,7 @@ const useFetchUgcProfile = <T = ApiReturnType>({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch ugc profile', { cause: error }),
+        error: new Error('Failed to fetch ugc profile'),
       });
     },
     ...options,

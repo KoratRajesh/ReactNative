@@ -60,7 +60,7 @@ const useUserDetailsQuery = <T = UserProfile>({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch self user data', { cause: error }),
+        error: new Error('Failed to fetch self user data'),
       });
     },
     ...options,

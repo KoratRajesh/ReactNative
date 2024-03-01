@@ -1,5 +1,5 @@
 import { deleteAccount } from '@api';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { Logger } from '@utils';

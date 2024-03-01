@@ -45,9 +45,7 @@ const useAppAvailabilityStatusQuery = ({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch app availability status', {
-          cause: error,
-        }),
+        error: new Error('Failed to fetch app availability status'),
       });
     },
     ...options,

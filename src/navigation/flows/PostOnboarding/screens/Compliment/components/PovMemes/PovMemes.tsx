@@ -12,6 +12,7 @@ import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import { ResizeMode } from 'expo-av';
+import convertToProxy from 'react-native-video-cache';
 
 import { MuteIcon, Show, UnMuteIcon, VideoContent } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -45,7 +46,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
-    itemVisiblePercentThreshold: '70%',
+    itemVisiblePercentThreshold: 70,
   }).current;
 
   const toggleMute = useCallback(
@@ -208,7 +209,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
               isMuted={isMuted}
               resizeMode={ResizeMode.CONTAIN}
               shouldPlay={shouldPlay}
-              source={{ uri: item.contentUrl }}
+              source={{ uri: convertToProxy(item.contentUrl) }}
               style={styles.imageTile}
             />
           </>

@@ -49,9 +49,9 @@ export const useSpotifyToken = () => {
 
     // Infinite stale time because this token does not expire.
     staleTime: Infinity,
-    onError: (error) => {
+    onError: () => {
       Logger.error({
-        error: new Error('Failed to fetch Spotify token', { cause: error }),
+        error: new Error('Failed to fetch Spotify token'),
       });
     },
   });
@@ -92,7 +92,7 @@ const useArtistSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
       }
 
       Logger.error({
-        error: new Error('Failed to search artists', { cause: error }),
+        error: new Error('Failed to search artists'),
       });
     },
     ...options,

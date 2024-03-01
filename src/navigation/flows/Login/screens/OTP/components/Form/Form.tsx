@@ -79,9 +79,7 @@ const Form = ({ phoneNumber }: Props) => {
         }));
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Logger.error({
-          error: new Error('Failed to sign-in with OTP', {
-            cause: error,
-          }),
+          error: new Error('Failed to sign-in with OTP'),
         });
       } catch (e) {
         setSigningInData((oldData) => ({
@@ -90,9 +88,7 @@ const Form = ({ phoneNumber }: Props) => {
         }));
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Logger.error({
-          error: new Error('Failed to sign-in with OTP', {
-            cause: error,
-          }),
+          error: new Error('Failed to sign-in with OTP'),
         });
       }
     } finally {

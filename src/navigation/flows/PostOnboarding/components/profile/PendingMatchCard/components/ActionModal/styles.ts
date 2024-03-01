@@ -10,8 +10,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: dimensions[3],
     bottom: dimensions[26],
-    gap: dimensions[3],
-    paddingHorizontal: 20,
+    gap: dimensions[3.5],
+    paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[5],
     position: 'absolute',
     right: dimensions[4],
@@ -25,7 +25,6 @@ const styles = StyleSheet.create({
   closeButton: {
     bottom: 0,
     position: 'absolute',
-    right: dimensions[5],
   },
   icon: { aspectRatio: 1, height: dimensions[5] },
   wrapper: {

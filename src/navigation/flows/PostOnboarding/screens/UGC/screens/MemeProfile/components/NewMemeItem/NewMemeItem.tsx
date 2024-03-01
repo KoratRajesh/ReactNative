@@ -25,6 +25,12 @@ const NewMemeItem = ({
   });
   const [isViewLoaded, setIsViewLoaded] = useState(false);
   const memeViewRef = useRef<View>(null);
+  const [memeCoordinates, setMemeCoordinates] = useState({
+    x: 0,
+    y: 0,
+    height: 0,
+    width: 0,
+  });
   const firstTimeRef = useRef(true);
 
   /**
@@ -40,26 +46,12 @@ const NewMemeItem = ({
       if (!memeViewRef.current || !isViewLoaded) {
         return;
       }
-
-      memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
-        // Ensure measurements are valid
-        if (!width || !height || !pageX || !pageY) {
-          return;
-        }
-
-        // Set modal properties
-        setModalProperties({
-          coordinates: {
-            x: pageX,
-            y: Platform.OS === 'android' ? pageY - 25 : pageY,
-            height,
-            width,
-          },
-          showOptions,
-          visible: true,
-          meme: item,
-          index,
-        });
+      setModalProperties({
+        coordinates: memeCoordinates,
+        showOptions,
+        visible: true,
+        meme: item,
+        index,
       });
 
       AnalyticsManager.logEvent({
@@ -68,7 +60,7 @@ const NewMemeItem = ({
         properties: { ugcMemeId: item.ugcMemeId },
       });
     },
-    [index, isViewLoaded, item, setModalProperties]
+    [index, isViewLoaded, item, memeCoordinates, setModalProperties]
   );
 
   const onPressMeme = useCallback(() => {
@@ -84,6 +76,21 @@ const NewMemeItem = ({
       }
     }, 0);
   }, [index, item, onLongPress, openSingleMemeModal]);
+  useEffect(() => {
+    setTimeout(() => {
+      if (memeViewRef.current && isViewLoaded) {
+        memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
+          setMemeCoordinates({
+            x: pageX,
+            y: Platform.OS === 'ios' ? pageY : pageY - 35,
+            height,
+            width,
+          });
+        });
+      }
+    }, 200);
+  }, [isViewLoaded]);
+
   useEffect(() => {
     if (!config?.ugcFtueShown && firstTimeRef.current) {
       setTimeout(() => {

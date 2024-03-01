@@ -8,7 +8,7 @@ import {
   Image,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-
+import convertToProxy from 'react-native-video-cache';
 import {
   BlurView,
   MuteIcon,
@@ -192,7 +192,7 @@ const RenderItem = ({
               isMuted={isMuted}
               resizeMode={ResizeMode.COVER}
               shouldPlay={shouldPlay}
-              source={{ uri: contentUrl }}
+              source={{ uri: convertToProxy(contentUrl) }}
               onLoad={() => setLoading(false)}
               onLoadStart={() => setLoading(true)}
             />

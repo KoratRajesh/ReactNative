@@ -47,7 +47,7 @@ const useMediaSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
       }
 
       Logger.error({
-        error: new Error('Failed to fetch shows/movies list', { cause: error }),
+        error: new Error('Failed to fetch shows/movies list'),
       });
     },
     ...options,

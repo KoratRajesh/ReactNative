@@ -130,7 +130,7 @@ const PhotoGallery = (props: Props, ref) => {
         }
       } catch (error) {
         Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: error }),
+          error: new Error('Failed to obtain profile pic'),
         });
       }
     }
@@ -243,7 +243,7 @@ const PhotoGallery = (props: Props, ref) => {
         }
       } catch (error) {
         Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: error }),
+          error: new Error('Failed to obtain profile pic'),
         });
       }
     } else {
@@ -275,7 +275,7 @@ const PhotoGallery = (props: Props, ref) => {
           }
         } catch (error) {
           Logger.error({
-            error: new Error('Failed to obtain profile pic', { cause: error }),
+            error: new Error('Failed to obtain profile pic'),
           });
         }
       }

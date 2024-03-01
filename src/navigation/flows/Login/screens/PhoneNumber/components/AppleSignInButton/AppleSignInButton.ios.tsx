@@ -30,7 +30,7 @@ const AppleSignInButton = () => {
         eventName: 'Firebase Auth Failed',
       });
       Logger.error({
-        error: new Error('Failed to sign in with Apple', { cause: error }),
+        error: new Error('Failed to sign in with Apple'),
       });
     } finally {
       setIsLoading(false);

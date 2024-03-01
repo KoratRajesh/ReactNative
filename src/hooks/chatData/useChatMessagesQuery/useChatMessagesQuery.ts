@@ -207,8 +207,7 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
       console.log(error);
       Logger.error({
         error: new Error(
-          `Failed to fetch chat room messages for ${chatRoomId}`,
-          { cause: error }
+          `Failed to fetch chat room messages for ${chatRoomId}`
         ),
       });
       const data = queryClient.getQueryData<InfiniteData<Message[]>>(
@@ -223,7 +222,6 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
             Q.take(50)
           )
           .then((messages) => {
-            console.log('messages from db', messages.length);
             const dbMessages = messages as DBMessage[];
             const messagesJson = dbMessages.map((m) =>
               JSON.parse(m.chatMessage)

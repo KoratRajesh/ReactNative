@@ -72,11 +72,9 @@ const useRecentlySharedUserListQuery = <T = QueryData>(
     retry: REQUEST_RETRY_COUNT,
     cacheTime: 5000,
     staleTime: 10000,
-    onError: (error) => {
+    onError: () => {
       Logger.error({
-        error: new Error('Failed to fetch recently shared users list', {
-          cause: error,
-        }),
+        error: new Error('Failed to fetch recently shared users list'),
       });
     },
     ...options,

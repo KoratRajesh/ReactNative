@@ -70,9 +70,7 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
       }
 
       Logger.error({
-        error: new Error(`Failed to fetch chat room details for ${roomId}`, {
-          cause: error,
-        }),
+        error: new Error(`Failed to fetch chat room details for ${roomId}`),
       });
     },
     // placeholderData: () => {
