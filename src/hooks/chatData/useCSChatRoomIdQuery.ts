@@ -60,9 +60,7 @@ const useCSChatRoomIdQuery = <T = ChatRoomId>({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch customer support chat room ID.', {
-          cause: error,
-        }),
+        error: new Error('Failed to fetch customer support chat room ID.'),
       });
     },
     ...options,

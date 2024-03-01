@@ -37,9 +37,9 @@ const useMemeSeedsQuery = <T = SeedCollectionData>(options?: Options<T>) => {
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
-    onError: (error) =>
+    onError: () =>
       Logger.error({
-        error: new Error('Failed to fetch meme seeds', { cause: error }),
+        error: new Error('Failed to fetch meme seeds'),
       }),
     ...options,
   });

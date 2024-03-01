@@ -86,7 +86,7 @@ const useValidateMemeHandle = ({ query, onError, ...options }: Options) => {
       }
 
       Logger.error({
-        error: new Error('Failed to fetch tags list', { cause: error }),
+        error: new Error('Failed to fetch tags list'),
       });
     },
     ...options,

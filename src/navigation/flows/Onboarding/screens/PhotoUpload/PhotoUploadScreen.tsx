@@ -385,7 +385,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
         }
       } catch (e) {
         Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: e }),
+          error: new Error('Failed to obtain profile pic'),
         });
         crashlytics().recordError(e);
       }
@@ -417,7 +417,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
         }
       } catch (error) {
         Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: error }),
+          error: new Error('Failed to obtain profile pic'),
         });
         crashlytics().recordError(error);
       }
@@ -450,7 +450,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           }
         } catch (error) {
           Logger.error({
-            error: new Error('Failed to obtain profile pic', { cause: error }),
+            error: new Error('Failed to obtain profile pic'),
           });
           crashlytics().recordError(error);
         }

@@ -44,7 +44,7 @@ const useFetchInitData = <T = InitData>({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch self init data', { cause: error }),
+        error: new Error('Failed to fetch self init data'),
       });
     },
     ...options,

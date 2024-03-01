@@ -36,7 +36,7 @@ const useVerificationPoseQuery = ({ onError, ...options }: BaseOptions) => {
       }
 
       Logger.error({
-        error: new Error('Failed to search artists', { cause: error }),
+        error: new Error('Failed to search artists'),
       });
     },
     ...options,

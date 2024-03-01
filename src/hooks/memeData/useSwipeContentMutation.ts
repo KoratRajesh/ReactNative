@@ -117,8 +117,7 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
 
       Logger.error({
         error: new Error(
-          `Failed to save interacton status for meme ${variables.memeId}`,
-          { cause: error }
+          `Failed to save interacton status for meme ${variables.memeId}`
         ),
       });
       logMessage('failed post interaction', 'warning', { ...variables }, true);

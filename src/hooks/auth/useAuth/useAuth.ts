@@ -226,22 +226,17 @@ const useAuth = create<Auth>((set, get) => ({
       switch (error.code) {
         case 'auth/too-many-requests':
           throw new Error(
-            'Too many sign-in requests received from this device. Please try again later.',
-            { cause: error }
+            'Too many sign-in requests received from this device. Please try again later.'
           );
         case 'auth/captcha-check-failed':
           throw new Error(
-            'Failed to verify using captcha. Please try again later.',
-            { cause: error }
+            'Failed to verify using captcha. Please try again later.'
           );
         case 'auth/internal-error':
-          throw new Error('Failed to send OTP. Please try again later.', {
-            cause: error,
-          });
+          throw new Error('Failed to send OTP. Please try again later.');
         case 'auth/invalid-phone-number':
           throw new Error(
-            'The number is invalid. Please enter a valid number.',
-            { cause: error }
+            'The number is invalid. Please enter a valid number.'
           );
 
         case 'auth/invalid-action-code':
@@ -250,20 +245,14 @@ const useAuth = create<Auth>((set, get) => ({
         case 'auth/invalid-verification-code':
         case 'auth/invalid-user-token':
           throw new Error(
-            'The OTP is incorrect. Please enter the correct OTP.',
-            { cause: error }
+            'The OTP is incorrect. Please enter the correct OTP.'
           );
         case 'auth/code-expired':
-          throw new Error('OTP has expired. Please generate a new OTP.', {
-            cause: error,
-          });
+          throw new Error('OTP has expired. Please generate a new OTP.');
         default: {
           const startIndex = error.message.indexOf('] ') + 2;
           const endIndex = error.message.indexOf('.', startIndex) + 1;
-          throw new Error(
-            error.message.substring(startIndex, endIndex).trim(),
-            { cause: error }
-          );
+          throw new Error(error.message.substring(startIndex, endIndex).trim());
         }
       }
     }
@@ -398,34 +387,28 @@ const useAuth = create<Auth>((set, get) => ({
       switch (error.code) {
         case 'auth/too-many-requests':
           throw new Error(
-            'Too many OTP requests received from this device. Please try again later., { cause: error }'
+            'Too many OTP requests received from this device. Please try again later.'
           );
         case 'auth/captcha-check-failed':
           throw new Error(
-            'Failed to verify using captcha. Please try again later.',
-            { cause: error }
+            'Failed to verify using captcha. Please try again later.'
           );
         case 'auth/internal-error':
-          throw new Error('Failed to verify OTP. Please try again later.', {
-            cause: error,
-          });
+          throw new Error('Failed to verify OTP. Please try again later.');
         case 'auth/invalid-action-code':
         case 'auth/invalid-credential':
         case 'auth/invalid-custom-token':
         case 'auth/invalid-verification-code':
         case 'auth/invalid-user-token':
           throw new Error(
-            'The OTP is incorrect. Please enter the correct OTP.',
-            { cause: error }
+            'The OTP is incorrect. Please enter the correct OTP.'
           );
         case 'auth/code-expired':
-          throw new Error('OTP has expired. Please generate a new OTP.', {
-            cause: error,
-          });
+          throw new Error('OTP has expired. Please generate a new OTP.');
         default: {
           if (error.code) {
             const message = error.code.split('/')[1];
-            throw new Error(message, { cause: error });
+            throw new Error(message);
           } else {
             throw error;
           }

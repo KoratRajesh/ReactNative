@@ -47,7 +47,7 @@ const useForceUpdateQuery = ({ onError, ...options }: BaseOptions = {}) => {
       }
 
       Logger.error({
-        error: new Error('Failed to fetch country code', { cause: error }),
+        error: new Error('Failed to fetch country code'),
       });
     },
     cacheTime: Infinity,

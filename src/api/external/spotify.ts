@@ -50,9 +50,7 @@ const searchArtist: SearchArtistApi = async ({
   );
 
   if (!response.ok) {
-    throw new Error('Failed to search artists', {
-      cause: response.toString(),
-    });
+    throw new Error('Failed to search artists');
   }
 
   const { artists }: SearchArtistApiRawResponse = await response.json();

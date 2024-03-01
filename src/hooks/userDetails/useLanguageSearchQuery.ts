@@ -53,7 +53,7 @@ const useLanguageSearchQuery = ({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch language list', { cause: error }),
+        error: new Error('Failed to fetch language list'),
       });
     },
     ...options,

@@ -39,7 +39,7 @@ const useContactsDiscoveryQuery = ({ onError, ...options }: BaseOptions) => {
       }
 
       Logger.error({
-        error: new Error('Failed to get contact suggestions', { cause: error }),
+        error: new Error('Failed to get contact suggestions'),
       });
     },
     ...options,

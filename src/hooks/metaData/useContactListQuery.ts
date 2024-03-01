@@ -40,9 +40,9 @@ const useContactListQuery = ({ query }: { query: string }) => {
     retry: REQUEST_RETRY_COUNT,
     staleTime: 0,
     cacheTime: 0,
-    onError: (error) => {
+    onError: () => {
       Logger.error({
-        error: new Error('Failed to search contacts', { cause: error }),
+        error: new Error('Failed to search contacts'),
       });
     },
   });

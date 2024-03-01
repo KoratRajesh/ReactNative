@@ -143,9 +143,9 @@ class AnalyticsManager {
       async (link: string) => {
         primitiveStorage.set(UserInfoStorageKeys.MemeShareUrl, link);
       },
-      async (err) => {
+      async () => {
         Logger.error({
-          error: new Error('Failed to share invite link', { cause: err }),
+          error: new Error('Failed to share invite link'),
         });
       }
     );
