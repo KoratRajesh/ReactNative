@@ -157,7 +157,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
                   source={require('@images/location-permission-screen/location.webp')}
                   style={styles.locationIcon}
                 />
-                <StyledText>
+                <StyledText style={{ flex: 1 }}>
                   {`We’re live in ${data?.liveInCitiesCount}+ locations in India`}
                 </StyledText>
               </View>
