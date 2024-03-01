@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
   timeTagWrapper: {
     gap: dimensions[1.5],
     height: '100%',
+    paddingLeft: dimensions[3],
     paddingTop: dimensions[0.5],
     top: 20,
   },

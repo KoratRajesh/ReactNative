@@ -37,12 +37,10 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.white,
+    borderColor: colors.flashWhite,
     borderRadius: 12,
-    elevation: 6,
+    borderWidth: 1.2,
     flex: 1,
-    shadowColor: colors.black,
-    shadowOffset: { height: 0, width: 0 },
-    shadowOpacity: 0.1,
   },
 });
 
