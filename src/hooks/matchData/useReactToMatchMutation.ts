@@ -223,7 +223,9 @@ const useReactToMatchMutation = ({
         localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
       }
 
-      initMutation(localUserAppConfig);
+      if (Object.keys(localUserAppConfig).length > 0) {
+        initMutation(localUserAppConfig);
+      }
       if (onSuccess) {
         onSuccess(data, payload, context);
       }
