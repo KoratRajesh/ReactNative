@@ -118,7 +118,7 @@ const LocationPermissionButton = ({
   return (
     <BaseButton
       isLoading={isLoading}
-      label="Allow Location"
+      label="Continue"
       onPress={enableLocation}
     />
   );
