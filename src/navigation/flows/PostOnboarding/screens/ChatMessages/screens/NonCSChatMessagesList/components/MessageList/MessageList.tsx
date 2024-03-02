@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { BottomSheetRef, Show } from '@components';
 import Message from '../Message';
@@ -14,7 +14,7 @@ import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import { FlashList } from '@shopify/flash-list';
+// import { FlashList } from '@shopify/flash-list';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -290,12 +290,12 @@ const MessageList = ({
     <>
       <Show fallback={<View style={{ flex: 1 }} />} when={!!data}>
         <>
-          <FlashList
+          <FlatList
             // ref={listRef}
             inverted
             contentContainerStyle={styles.list}
             data={messagesList}
-            estimatedItemSize={100}
+            // estimatedItemSize={100}
             keyExtractor={keyExtractor}
             keyboardShouldPersistTaps="handled"
             renderItem={renderItem}
