@@ -7,6 +7,7 @@ import {
   gridSystem,
   stroke,
 } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   divider: {
@@ -29,7 +30,7 @@ const styles = StyleSheet.create({
   },
   otherUserMessageWrapper: { alignSelf: 'flex-end' },
   selfUserMessageWrapper: { alignSelf: 'flex-end' },
-  wrapper: { flex: 1 },
+  wrapper: { backgroundColor: colors.black + convertBase100ToHex(70), flex: 1 },
 });
 
 export default styles;
