@@ -28,7 +28,7 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
-  const { data } = useFetchInitData({
+  const { data: initData } = useFetchInitData({
     select: (data) => ({
       isIncognitoEnabled: data.isIncognitoEnabled,
       isMovieTvMusicEnabledInOnboarding: data.isMovieTvMusicEnabledInOnboarding,
@@ -55,7 +55,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
 
   const [isUnread, setIsUnread] = useState(true);
 
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const [isTooltipVisible, setIsTooltipVisible] = useState(true);
 
   const { profilePics, canChallenge } = route.params;
 
@@ -128,7 +128,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             };
           }
         );
-        if (data?.isMovieTvMusicEnabledInOnboarding) {
+        if (initData?.isMovieTvMusicEnabledInOnboarding) {
           navigation.navigate('WatchlistPreferences');
         } else {
           navigation.navigate('Schmoozer', {
@@ -140,13 +140,14 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
     return () => {
       unsubscribe();
     };
-  }, [navigation, profilePics, queryClient, userData]);
-
-  useEffect(() => {
-    setTimeout(() => {
-      setIsTooltipVisible(true);
-    }, 0);
-  }, []);
+  }, [
+    initData?.isMovieTvMusicEnabledInOnboarding,
+    navigation,
+    profilePics,
+    queryClient,
+    userData?.humanFaceReviewState,
+    userData?.userId,
+  ]);
 
   const onClickUpload = () => {
     logEvent('Upload your photo');
@@ -281,7 +282,9 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             </View>
           </Show>
         </View>
-        <Show when={!!data?.isIncognitoEnabled && !userData?.incognitoStatus}>
+        <Show
+          when={!!initData?.isIncognitoEnabled && !userData?.incognitoStatus}
+        >
           <View style={styles.incognitoText}>
             <TextButton
               colorScheme="blue"

@@ -77,7 +77,7 @@ const interestReducer = <T extends Interest>(
         if (payload.callback) {
           payload.callback(payload.items);
         }
-      });
+      }, 0);
 
       return { items: payload.items };
   }
