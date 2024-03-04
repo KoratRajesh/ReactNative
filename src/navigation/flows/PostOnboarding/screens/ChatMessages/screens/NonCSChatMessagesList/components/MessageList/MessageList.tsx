@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { BottomSheetRef, Show } from '@components';
 import Message from '../Message';
@@ -14,7 +14,6 @@ import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import { FlashList } from '@shopify/flash-list';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -286,27 +285,59 @@ const MessageList = ({
    * TODO: Evaluate estimated item size. Current value is from list with 2
    * messages
    */
+  if (!data || messagesList.length === 0) return <View />;
+  const isclosetobottom = ({
+    layoutmeasurement,
+    contentoffset,
+    contentsize,
+  }) => {
+    const paddingtobottom = 180; //distance from the bottom you want it to trigger.
+
+    return (
+      layoutmeasurement.height + contentoffset.y >=
+      contentsize.height - paddingtobottom
+    );
+  };
   return (
     <>
       <Show fallback={<View style={{ flex: 1 }} />} when={!!data}>
         <>
-          <FlashList
+          <FlatList
             // ref={listRef}
             inverted
             contentContainerStyle={styles.list}
             data={messagesList}
-            estimatedItemSize={100}
+            // estimatedItemSize={100}
             keyExtractor={keyExtractor}
             keyboardShouldPersistTaps="handled"
             renderItem={renderItem}
-            scrollEventThrottle={1000}
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
-            onEndReachedThreshold={0.4}
-            onEndReached={() => {
-              if (!isFetching && hasNextPage) {
-                fetchNextPage();
+            onEndReachedThreshold={0.2}
+            onScroll={(event) => {
+              if (
+                isclosetobottom({
+                  contentoffset: event.nativeEvent.contentOffset,
+                  contentsize: event.nativeEvent.contentSize,
+                  layoutmeasurement: event.nativeEvent.layoutMeasurement,
+                })
+              ) {
+                if (!isFetching && hasNextPage) {
+                  fetchNextPage();
+                }
               }
             }}
+            // estimatedListSize={{
+            //   height: Dimensions.get('screen').height - 200,
+            //   width: Dimensions.get('screen').width,
+            // }}
+            // onEndReached={() => {
+            //   console.log('end reached called');
+
+            //   if (!isFetching && hasNextPage) {
+            //     fetchNextPage();
+            //   }
+            // }}
           />
           <Show when={isFetching}>
             <View

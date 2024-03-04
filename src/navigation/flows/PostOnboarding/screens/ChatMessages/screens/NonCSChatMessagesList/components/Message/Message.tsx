@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
@@ -149,9 +149,9 @@ const UserSentMessageWithGesture = ({
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
-
   const queryClient = useQueryClient();
-  const longPressHandler = () => {
+
+  const longPressHandler = useCallback(() => {
     setTimeout(() => {
       if (messageBubbleRef.current) {
         messageBubbleRef.current.measure((_, __, ___, ____, pageX, pageY) => {
@@ -167,60 +167,59 @@ const UserSentMessageWithGesture = ({
         });
       }
     }, 0);
-  };
+  }, [chatRoomId, message, navigation, otherUserName]);
 
-  const onGenerateLinkPreview = (message: UMessage) => {
-    queryClient.setQueryData<InfiniteData<ChatMessage[]>>(
-      QueryKeyGenerator.ChatMessages(chatRoomId),
-      (data) => {
-        if (!data) {
-          return;
+  const onGenerateLinkPreview = useCallback(
+    (message: UMessage) => {
+      queryClient.setQueryData<InfiniteData<ChatMessage[]>>(
+        QueryKeyGenerator.ChatMessages(chatRoomId),
+        (data) => {
+          if (!data) {
+            return;
+          }
+          const updatedPages = updateMessageInPages(message, data.pages);
+          return { ...data, pages: updatedPages };
         }
-        const updatedPages = updateMessageInPages(message, data.pages);
-
-        return { ...data, pages: updatedPages };
-      }
-    );
-  };
+      );
+    },
+    [chatRoomId, queryClient]
+  );
 
   const isSentBySelf = message.senderId === selfUserId;
   const dispatchReply = useReplyDetailsDispatcher();
-  const onRetry = async () => {
+
+  const onRetry = useCallback(async () => {
     await mutateAsync({
       chatRoomId: chatRoomId,
       message: message,
       isRetry: true,
     });
-  };
-  const setReply = () => {
+  }, [chatRoomId, message, mutateAsync]);
+
+  const setReply = useCallback(() => {
     dispatchReply({
       message,
       senderName: isSentBySelf ? 'You' : otherUserName,
       type: 'setReply',
     });
+  }, [dispatchReply, message, isSentBySelf, otherUserName]);
+
+  const onLongPress = isDeletedChatroom
+    ? () => console.log('deleted chatroom')
+    : longPressHandler;
+  const onSwipe = isDeletedChatroom
+    ? () => console.log('deleted chatroom')
+    : setReply;
+
+  const wrapperStyle = {
+    ...styles.wrapper,
+    ...(isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper),
+    marginBottom: message.reactions.length > 0 ? 4 : 0,
   };
 
-  const onLongPress =
-    isDeletedChatroom ?? false
-      ? () => {
-          console.log('deleted chatroom');
-        }
-      : longPressHandler;
-  const onSwipe =
-    isDeletedChatroom ?? false
-      ? () => {
-          console.log('deleted chatroom');
-        }
-      : setReply;
   return (
     <ChatGestureDetector
-      style={{
-        ...styles.wrapper,
-        ...(isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper),
-        ...{
-          marginBottom: message.reactions.length > 0 ? 4 : 0,
-        },
-      }}
+      style={wrapperStyle}
       onLongPress={onLongPress}
       onSwipe={onSwipe}
     >

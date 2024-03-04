@@ -106,8 +106,6 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
         }
       }
 
-      console.log('adding to db', parsedMessages.length);
-
       if (!pageParam)
         addMessagesToDB({
           database,

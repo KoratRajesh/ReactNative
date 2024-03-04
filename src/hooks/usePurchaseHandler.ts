@@ -185,12 +185,14 @@ const usePurchaseHandler = (
           },
         });
       } else {
-        await playStoreMutation({
-          payload: {
-            product_details: productDetails,
-            order_details: orderDetails,
-          },
-        });
+        if (orderDetails && orderDetails.order_id) {
+          await playStoreMutation({
+            payload: {
+              product_details: productDetails,
+              order_details: orderDetails,
+            },
+          });
+        }
       }
       if (Platform.OS === 'ios') {
         try {

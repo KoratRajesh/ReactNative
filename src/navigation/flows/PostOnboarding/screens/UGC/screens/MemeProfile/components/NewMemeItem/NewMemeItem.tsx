@@ -25,12 +25,6 @@ const NewMemeItem = ({
   });
   const [isViewLoaded, setIsViewLoaded] = useState(false);
   const memeViewRef = useRef<View>(null);
-  const [memeCoordinates, setMemeCoordinates] = useState({
-    x: 0,
-    y: 0,
-    height: 0,
-    width: 0,
-  });
   const firstTimeRef = useRef(true);
 
   /**
@@ -46,13 +40,23 @@ const NewMemeItem = ({
       if (!memeViewRef.current || !isViewLoaded) {
         return;
       }
-      setModalProperties({
-        coordinates: memeCoordinates,
-        showOptions,
-        visible: true,
-        meme: item,
-        index,
-      });
+      if (memeViewRef.current && isViewLoaded) {
+        memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
+          if (!width || !height || !pageX || !pageY) return;
+          setModalProperties({
+            coordinates: {
+              x: pageX,
+              y: Platform.OS === 'ios' ? pageY : pageY - 35,
+              height,
+              width,
+            },
+            showOptions,
+            visible: true,
+            meme: item,
+            index,
+          });
+        });
+      }
 
       AnalyticsManager.logEvent({
         eventName: 'Long press for more',
@@ -60,7 +64,7 @@ const NewMemeItem = ({
         properties: { ugcMemeId: item.ugcMemeId },
       });
     },
-    [index, isViewLoaded, item, memeCoordinates, setModalProperties]
+    [index, isViewLoaded, item, setModalProperties]
   );
 
   const onPressMeme = useCallback(() => {
@@ -76,27 +80,16 @@ const NewMemeItem = ({
       }
     }, 0);
   }, [index, item, onLongPress, openSingleMemeModal]);
-  useEffect(() => {
-    setTimeout(() => {
-      if (memeViewRef.current && isViewLoaded) {
-        memeViewRef.current.measure((_, __, width, height, pageX, pageY) => {
-          setMemeCoordinates({
-            x: pageX,
-            y: Platform.OS === 'ios' ? pageY : pageY - 35,
-            height,
-            width,
-          });
-        });
-      }
-    }, 200);
-  }, [isViewLoaded]);
 
   useEffect(() => {
     if (!config?.ugcFtueShown && firstTimeRef.current) {
-      setTimeout(() => {
+      const timeout = setTimeout(() => {
         openSingleMemeModal(false);
         firstTimeRef.current = false;
-      }, 200);
+      }, 500);
+      return () => {
+        clearTimeout(timeout);
+      };
     }
   }, [config?.ugcFtueShown, openSingleMemeModal]);
   return (
