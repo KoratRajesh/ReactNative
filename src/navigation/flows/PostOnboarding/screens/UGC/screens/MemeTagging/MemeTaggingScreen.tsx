@@ -234,6 +234,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
               meme.tags.map((tag) => ({ id: tag.id, name: tag.name }))
             ),
             profileSections: user_memes.map((meme) => meme.publish_sections),
+            totalMemeCount: user_memes.length,
           },
         });
       } else {
