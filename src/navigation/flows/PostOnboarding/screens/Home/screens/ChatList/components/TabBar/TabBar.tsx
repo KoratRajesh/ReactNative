@@ -56,7 +56,7 @@ const TabBar = <T extends string>({
         const user = users.find((user) => user.userId === userId);
         const lastReadTime = user?.lastReadTime ?? 0;
         const archived = parsedChatroom.archived;
-        console.log('archived', archived);
+
         if (
           parsedChatroom.isDeleted ||
           lastMessageDetails?.type === 'memeDrop' ||
