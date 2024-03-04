@@ -145,7 +145,6 @@ interface UserAppConfig {
   isDateSafetyModalShown: boolean;
   test: boolean;
   ugcTncAccepted: boolean;
-  matchRecCount: number;
   rejectedModalShown: boolean;
   verificationDisclaimerShown: boolean;
   earlyUserModalShown: boolean;

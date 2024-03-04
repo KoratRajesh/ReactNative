@@ -204,15 +204,19 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     if (config && matchProfileData) {
       primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
       if (type !== 'snooze') {
-        if (config.matchRecCount > 2) {
+        const matchRecCount = primitiveStorage.getNumber(
+          MetaInfoStorageKeys.MatchRecCount
+        );
+        if (matchRecCount && matchRecCount > 2) {
           setTimeout(() => {
             updateInitData();
           }, 2500);
         }
         schmoozedYouRef.current?.present();
-        initMutation.mutateAsync({
-          matchRecCount: (config.matchRecCount ?? 0) + 1,
-        });
+        primitiveStorage.set(
+          MetaInfoStorageKeys.MatchRecCount,
+          (matchRecCount ?? 0) + 1
+        );
       } else {
         updateInitData();
       }
@@ -422,7 +426,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
           navigateToSwipeMemes={
-            (config?.matchRecCount ?? 0) <= 2 ? navigateToSwipeMemes : undefined
+            (primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0) <= 2
+              ? navigateToSwipeMemes
+              : undefined
           }
           photoUrl={
             localMatchData

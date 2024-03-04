@@ -167,7 +167,6 @@ const transformInitData = (rawData: Init_Raw) => {
       },
       test: rawData.user_app_config.test ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
-      matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
       rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,
       verificationDisclaimerShown:
         rawData.user_app_config.verificationDisclaimerShown ?? false,
