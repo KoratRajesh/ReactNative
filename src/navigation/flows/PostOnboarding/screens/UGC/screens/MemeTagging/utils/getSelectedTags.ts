@@ -4,9 +4,7 @@ import { MemeTaggingData } from '@hooks';
 import { Blurhash } from 'react-native-blurhash';
 
 const getBlurhash = async (image: string): Promise<string> => {
-  console.log('image', performance.now());
   const hash = await Blurhash.encode(image, 4, 3);
-  console.log(hash, performance.now());
   return hash;
 };
 

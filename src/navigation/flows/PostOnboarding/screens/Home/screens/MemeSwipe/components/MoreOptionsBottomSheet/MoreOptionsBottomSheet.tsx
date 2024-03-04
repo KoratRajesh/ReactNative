@@ -84,7 +84,6 @@ const MoreOptionsBottomSheet = ({
       },
     });
     if (!meme?.id) {
-      console.log('logging');
       logMessage('invalid post id', 'warning', { ...meme }, true);
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

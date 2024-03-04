@@ -84,6 +84,9 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
   });
   const deleteMeme = () => {
     mutate({ ugc_meme_ids: [item.ugcMemeId] });
+    setTimeout(() => {
+      setIsDeleteModalVisible(false);
+    }, 10);
   };
   const pinIcon = !isPinned ? (
     <PinIcon color={colors.black} size={dimensions[4]} />
