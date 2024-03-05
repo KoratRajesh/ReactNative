@@ -7,7 +7,9 @@ import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { colors, dimensions } from '@foundation';
-import firestore from '@react-native-firebase/firestore';
+import firestore, {
+  FirebaseFirestoreTypes,
+} from '@react-native-firebase/firestore';
 import {
   Logger,
   QueryKeyGenerator,
@@ -223,11 +225,10 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     [addPhoto]
   );
 
-  useEffect(() => {
-    const snapshot = firestore()
-      .collection('user-profiles')
-      .doc(`${userData?.userId ?? 0}`);
-    const unsubscribe = snapshot.onSnapshot((doc) => {
+  const firebaseListener = useCallback(
+    (
+      doc: FirebaseFirestoreTypes.DocumentSnapshot<FirebaseFirestoreTypes.DocumentData>
+    ) => {
       const data = doc.data();
       if (!data) return;
       const humanFaceReviewState = data['human_face_review_state'];
@@ -252,17 +253,23 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           });
         }
       }
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, [
-    configData?.isMovieTvMusicEnabledInOnboarding,
-    getProfilePhoto,
-    navigation,
-    queryClient,
-    userData,
-  ]);
+    },
+    [
+      configData?.isMovieTvMusicEnabledInOnboarding,
+      getProfilePhoto,
+      navigation,
+      queryClient,
+      userData?.humanFaceReviewState,
+    ]
+  );
+
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+    const unsubscribe = snapshot.onSnapshot(firebaseListener);
+    return unsubscribe;
+  }, [firebaseListener, userData?.userId]);
 
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
