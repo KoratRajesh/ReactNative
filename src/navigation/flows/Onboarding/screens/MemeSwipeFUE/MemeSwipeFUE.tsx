@@ -2,11 +2,7 @@ import * as Haptics from 'expo-haptics';
 
 import { OutlinedText, ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
-import {
-  useFetchInitData,
-  useInitDataMutation,
-  useUserDetailsMutation,
-} from '@hooks';
+import { useUserDetailsMutation } from '@hooks';
 import {
   AnalyticsManager,
   ContactsManager,
@@ -14,9 +10,6 @@ import {
   LocationManager,
   NotificationManager,
 } from '@managers';
-import { useQueryClient } from '@providers';
-import { InitData } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -81,13 +74,8 @@ const assetMapping = [
 
 const MemeSwipeFUE = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const queryClient = useQueryClient();
-  const { mutateAsync, isLoading } = useInitDataMutation({
+  const { mutateAsync: userMutation, isLoading } = useUserDetailsMutation({
     onSuccess: () => completeOnboarding(),
-  });
-  const { mutateAsync: userMutation } = useUserDetailsMutation();
-  const { data: userConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
   });
   const finishOnboarding = useFinishOnboardingHandler();
   const completeOnboarding = async () => {
@@ -112,16 +100,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
   };
 
   const onSubmit = async () => {
-    mutateAsync({ memeFUEShown: true });
     userMutation({ onboardingStatus: 'COMPLETED' });
-    if (!userConfig) return;
-    queryClient.setQueryData(
-      QueryKeyGenerator.InitData(),
-      (prev: InitData) => ({
-        ...prev,
-        userAppConfig: { ...prev.userAppConfig, memeFUEShown: true },
-      })
-    );
   };
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
