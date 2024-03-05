@@ -36,6 +36,12 @@ const MemeProfileOptionsModal = ({
       navigation.navigate('UgcGuidelines');
     }, 100);
   }, [navigation, onClose]);
+  const navigateToUgcFTUE = useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      navigation.navigate('UgcFTUE');
+    }, 100);
+  }, [navigation, onClose]);
 
   const commonOptions = useMemo(() => {
     return [
@@ -44,15 +50,24 @@ const MemeProfileOptionsModal = ({
         onPress: presentPrivacySheet,
       },
       {
+        title: 'How it works?',
+        onPress: navigateToUgcFTUE,
+      },
+      {
         title: 'FAQs',
         onPress: navigateToFaq,
       },
       {
-        title: 'Schmooze guidelines',
+        title: 'Upload guidelines',
         onPress: navigateToUgcGuidelines,
       },
     ];
-  }, [navigateToFaq, navigateToUgcGuidelines, presentPrivacySheet]);
+  }, [
+    navigateToFaq,
+    navigateToUgcFTUE,
+    navigateToUgcGuidelines,
+    presentPrivacySheet,
+  ]);
 
   const { data: ugcUser } = useFetchUgcProfile({
     select: (data) => data.ugcUser,

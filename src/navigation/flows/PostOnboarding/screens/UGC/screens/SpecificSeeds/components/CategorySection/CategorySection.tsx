@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Dimensions, Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
@@ -23,7 +23,6 @@ import {
   StyledText,
 } from '@components';
 import {
-  LocalCategory,
   MemeTaggingData,
   TagMemeItemData,
   useFetchAllUgcTags,
@@ -37,12 +36,11 @@ import { Props, SearchType } from './types';
 
 import { getSelectedSeedsV2 } from '../../../../utils';
 import SearchTagSheet from '../SearchTagSheet';
-import { useNavigation } from '@react-navigation/native';
-import { SpecificSeedsNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { SpecificSeedsNavigationProp } from '../../types';
+import { useNavigation } from '@react-navigation/native';
 
 const CategorySection = ({ categoryId }: Props) => {
-  const categorySnapshot = useRef<LocalCategory>();
   const { data: memeTaggingData } = useMemeTaggingData();
   const { data: allCategories = [] } = useFetchAllUgcTags({
     select: (data) => data.categories.seeds,
@@ -172,8 +170,6 @@ const CategorySection = ({ categoryId }: Props) => {
   };
 
   const onPressCross = () => {
-    categorySnapshot.current =
-      memeTaggingData?.currentMeme.categories.get(categoryId);
     queryClient.setQueryData<MemeTaggingData>(
       QueryKeyGenerator.MemeTaggingData(),
       (previous: MemeTaggingData) => {
@@ -193,56 +189,12 @@ const CategorySection = ({ categoryId }: Props) => {
         };
       }
     );
-    Toast.show({
-      visibilityTime: 5000,
-      type: 'undoToast',
-      position: 'bottom',
-      onHide: () => {
-        if (
-          memeTaggingData?.currentMeme.categories.size === 1 &&
-          navigation.canGoBack() &&
-          memeTaggingData?.currentMeme.categories.has(
-            categorySnapshot.current?.id as number
-          )
-        ) {
-          navigation.goBack();
-        }
-      },
-      props: {
-        text: 'This category is removed',
-        extraStyles: {
-          borderRadius: 10,
-          width: Dimensions.get('screen').width - 2 * 20,
-        },
-        onPressUndo: () => {
-          queryClient.setQueryData<MemeTaggingData>(
-            QueryKeyGenerator.MemeTaggingData(),
-            (previous: MemeTaggingData) => {
-              if (!categorySnapshot.current) return previous;
-              const mapCopy = new Map(previous.currentMeme.categories);
-              mapCopy.set(
-                categorySnapshot.current.id,
-                categorySnapshot.current
-              );
-              const updatedCurrentMeme: TagMemeItemData = {
-                ...previous.currentMeme,
-                categories: mapCopy,
-              };
-              return {
-                ...previous,
-                currentMeme: updatedCurrentMeme,
-                ugcMemes: previous.ugcMemes.set(
-                  updatedCurrentMeme.identifier,
-                  updatedCurrentMeme
-                ),
-              };
-            }
-          );
-          categorySnapshot.current = undefined;
-          Toast.hide();
-        },
-      },
-    });
+    if (
+      navigation.canGoBack() &&
+      memeTaggingData?.currentMeme.categories.size === 1
+    ) {
+      navigation.goBack();
+    }
   };
 
   const onPressAddChip = (type: SearchType) => {
