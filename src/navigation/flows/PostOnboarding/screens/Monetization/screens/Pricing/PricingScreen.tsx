@@ -135,7 +135,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         textButton: '★ Premium users get 2x memes daily',
       },
     ];
-    if (!data) return [];
+    if (!data) return list;
     if (
       (referralData?.progressBarDetails.invitedCount ?? 0) >=
       (referralData?.progressBarDetails.maxCount ?? 0)

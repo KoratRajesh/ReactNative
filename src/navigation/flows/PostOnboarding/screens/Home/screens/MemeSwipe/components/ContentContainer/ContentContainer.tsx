@@ -272,6 +272,7 @@ const ContentContainer = ({
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
+    videoPlaybackTime?: number;
   }) => {
     registerAdEventForMemeSwipe();
     closeOptionsBottomSheet();
@@ -294,8 +295,9 @@ const ContentContainer = ({
         isPromoItem: args.data.isPromo,
         memeId: args.data.id,
         meta: args.data.meta,
-        screenTime: timeInSec,
+        screenTime: args.videoPlaybackTime ?? timeInSec,
         tags: args.data.tags,
+        playbackDuration: args.data.playbackDuration,
       });
       if (args.data.bucket === 'two_x_memes_activated') {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);

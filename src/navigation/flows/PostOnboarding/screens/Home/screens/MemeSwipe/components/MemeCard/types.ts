@@ -14,6 +14,8 @@ export interface Props {
     | 'bucket'
     | 'shareUrl'
     | 'hasAudio'
+    | 'autoplayVideo'
+    | 'thumbnailUrl'
   >;
   isFirst: boolean;
   swipeCutoffX: number;
@@ -21,4 +23,5 @@ export interface Props {
   onSharePress: () => void;
   hideButtons?: boolean;
   onLongPress?: () => void;
+  setTotalPlayBackTime: (time: number) => void;
 }

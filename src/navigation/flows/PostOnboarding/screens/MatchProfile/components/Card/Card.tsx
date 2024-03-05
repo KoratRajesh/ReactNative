@@ -58,7 +58,7 @@ const CardContent = ({ userData }: Props) => {
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
-    Languages: otherUserProfile.languages?.join(', '),
+    'Languages I know': otherUserProfile.languages?.join(', '),
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
@@ -90,7 +90,7 @@ const CardContent = ({ userData }: Props) => {
         >
           {/* give dummy values later */}
           <BasicUserDetails
-            age={getAge(new Date(otherUserProfile.dob))}
+            age={getAge(new Date(otherUserProfile.dob)) ?? 0}
             isVerified={otherUserProfile.isProfileVerified}
             name={otherUserProfile.firstName}
             pronouns={otherUserProfile.pronouns}
@@ -123,7 +123,7 @@ const CardContent = ({ userData }: Props) => {
           >
             {/* give dummy values later */}
             <BasicUserDetails
-              age={getAge(new Date(otherUserProfile.dob))}
+              age={getAge(new Date(otherUserProfile.dob)) ?? 0}
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}
@@ -149,7 +149,9 @@ const CardContent = ({ userData }: Props) => {
 
         <Show
           when={
-            !!profession.Work || !!profession.College || !!profession.Languages
+            !!profession.Work ||
+            !!profession.College ||
+            !!profession['Languages I know']
           }
         >
           <PaddedWrapper>

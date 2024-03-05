@@ -5,30 +5,56 @@ import styles from './styles';
 // import RnVideo from 'react-native-video';
 import type { Props } from './types';
 import { useVideoPlayQuery } from '@hooks';
-import { forwardRef, useState } from 'react';
+import { forwardRef, useRef, useState } from 'react';
 import { Show, VideoContent } from '@components';
 import AnimatedLottieView from 'lottie-react-native';
-import { ResizeMode, Video } from 'expo-av';
+import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
 import convertToProxy from 'react-native-video-cache';
 
 const CardContent = forwardRef<Video, Props>(
-  ({ blurhash, contentUrl, isMuted, isVideo, shouldPlayVideo }, videoRef) => {
+  (
+    {
+      blurhash,
+      contentUrl,
+      isMuted,
+      isVideo,
+      shouldPlayVideo,
+      setTotalPlayBackTime,
+    },
+    videoRef
+  ) => {
     const { data: playVideo } = useVideoPlayQuery({
       select: (data) => data.playVideo,
       notifyOnChangeProps: ['data'],
     });
     const [loading, setLoading] = useState(false);
+
+    const pd = useRef(0);
+    const onPlaybackStatusUpdate = (status: AVPlaybackStatus) => {
+      if (status.isLoaded && status.isPlaying) {
+        pd.current = pd.current + 100;
+
+        setTotalPlayBackTime(pd.current / 1000);
+        // setTotalPlayBackTime(
+        //   pd.current + secondsPlayed - (pd.current % secondsPlayed)
+        // );
+        // pd.current =
+        //   pd.current + secondsPlayed - (pd.current % secondsPlayed);
+      }
+    };
     const shouldPlay = shouldPlayVideo && playVideo;
     const renderedContent = isVideo ? (
       <VideoContent
         ref={videoRef}
         isLooping
         isMuted={isMuted}
+        progressUpdateIntervalMillis={100}
         resizeMode={ResizeMode.CONTAIN}
         shouldPlay={shouldPlay}
         source={{ uri: convertToProxy(contentUrl) }}
         onLoad={() => setLoading(false)}
         onLoadStart={() => setLoading(true)}
+        onPlaybackStatusUpdate={onPlaybackStatusUpdate}
       />
     ) : (
       <FastImage

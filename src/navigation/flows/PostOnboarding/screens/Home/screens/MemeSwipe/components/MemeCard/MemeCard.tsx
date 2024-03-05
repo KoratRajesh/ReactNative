@@ -48,6 +48,7 @@ const MemeCard = ({
   onSharePress,
   hideButtons,
   onLongPress,
+  setTotalPlayBackTime,
 }: Props) => {
   const isVideo = data.type === 'video';
   const videoRef = useRef<Video>(null);
@@ -84,15 +85,20 @@ const MemeCard = ({
     shareAndBookmark: !hideButtons,
     replay: data.type === 'video' && !hideButtons,
   };
-
+  const [autoPlayDisabled, setAutoPlayDisabled] = useState(false);
   const onPressMeme = useCallback(() => {
     if (data.type == 'video') {
+      if (autoPlayDisabled) {
+        setAutoPlayDisabled(false);
+        return;
+      }
       queryClient.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
         (prev: VideoPlayQueryData) => {
           return { ...prev, isMuted: !isMuted };
         }
       );
+
       setTimeout(() => {
         Animated.timing(opacityAnimation, {
           toValue: 1,
@@ -109,7 +115,7 @@ const MemeCard = ({
         });
       }, 0);
     }
-  }, [data.type, isMuted, opacityAnimation, queryClient]);
+  }, [data.type, isMuted, opacityAnimation, queryClient, autoPlayDisabled]);
 
   const client = useQueryClient();
 
@@ -133,6 +139,16 @@ const MemeCard = ({
       setBookmarkId(meme.bookmarkId ?? -1);
     }
   }, [meme]);
+
+  useEffect(() => {
+    if (
+      data.autoplayVideo != null &&
+      data.autoplayVideo != undefined &&
+      !data.autoplayVideo
+    ) {
+      setAutoPlayDisabled(true);
+    }
+  }, [data.autoplayVideo]);
 
   const updateBookmarkState = useCallback(
     (postId, newBookmarkId, isBookmarked) => {
@@ -210,14 +226,24 @@ const MemeCard = ({
           swipeCutoffY={swipeCutoffY}
         >
           {/* TODO: Replace hardcoded blurhash value with actual value. */}
-          <CardContent
-            ref={videoRef}
-            blurhash={data.blurhash}
-            contentUrl={data.contentUrl}
-            isMuted={isMuted}
-            isVideo={isVideo}
-            shouldPlayVideo={isFirst}
-          />
+
+          {!isVideo || (isVideo && !autoPlayDisabled) ? (
+            <CardContent
+              ref={videoRef}
+              blurhash={data.blurhash}
+              contentUrl={data.contentUrl}
+              isMuted={isMuted}
+              isVideo={isVideo}
+              setTotalPlayBackTime={setTotalPlayBackTime}
+              shouldPlayVideo={isFirst ? !autoPlayDisabled : false}
+            />
+          ) : (
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: data.thumbnailUrl }}
+              style={{ flex: 1 }}
+            />
+          )}
           <Show when={!!data.handleName}>
             <View style={styles.topGradient}>
               <View style={styles.IGhandle}>
@@ -243,6 +269,25 @@ const MemeCard = ({
               onSharePress={onSharePress}
             />
           </ReAnimated.View>
+          <Show when={autoPlayDisabled ? isVideo : false}>
+            <View
+              style={[
+                styles.pressablePlay,
+                {
+                  top: cardHeight / 2 - dimensions[11] / 2,
+                  backgroundColor: colors.transparent,
+                },
+              ]}
+            >
+              <FastImage
+                source={require('@images/invite-flow/play-large.webp')}
+                style={{
+                  height: 60,
+                  width: 60,
+                }}
+              />
+            </View>
+          </Show>
           <Animated.View
             style={[
               styles.pressablePlay,
