@@ -285,7 +285,28 @@ const MessageList = ({
    * TODO: Evaluate estimated item size. Current value is from list with 2
    * messages
    */
-  if (!data || messagesList.length === 0) return <View />;
+  if (!data) {
+    return (
+      <View
+        style={{
+          flex: 1,
+        }}
+      >
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 20,
+            left: '48%',
+          }}
+        >
+          <ActivityIndicator
+            color={colors.vampireBlack}
+            style={styles.spinnerWrapper}
+          />
+        </View>
+      </View>
+    );
+  }
   const isclosetobottom = ({
     layoutmeasurement,
     contentoffset,
@@ -298,6 +319,7 @@ const MessageList = ({
       contentsize.height - paddingtobottom
     );
   };
+
   return (
     <>
       <Show fallback={<View style={{ flex: 1 }} />} when={!!data}>

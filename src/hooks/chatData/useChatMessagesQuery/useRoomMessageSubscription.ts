@@ -46,45 +46,54 @@ const useRoomMessageSubscription = (
         }
 
         let updatedPages = currentQueryData.pages;
-        console.log('snapshot count', snapshot.docChanges().length);
-        for (const changedSnapshot of snapshot.docChanges()) {
-          console.log(changedSnapshot.type);
-          const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
+        if (snapshot)
+          for (const changedSnapshot of snapshot.docChanges()) {
+            console.log(changedSnapshot.type);
+            const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
 
-          const messageUpdate = transformRawMessage({
-            rawMessage: messageUpdateRaw,
-          });
+            const messageUpdate = transformRawMessage({
+              rawMessage: messageUpdateRaw,
+            });
 
-          if (messageUpdate) {
-            const latestMessage = updatedPages[0][0];
+            if (messageUpdate) {
+              const latestMessage = updatedPages[0][0];
 
-            // Delete message if update (`messageUpdate`) has `isDeleted` flag as true.
-            if (messageUpdate.isDeleted || changedSnapshot.type === 'removed') {
-              const { pages: updatedPagesList } = deleteMessageFromPages(
-                messageUpdate.messageId,
-                updatedPages
-              );
+              // Delete message if update (`messageUpdate`) has `isDeleted` flag as true.
+              if (
+                messageUpdate.isDeleted ||
+                changedSnapshot.type === 'removed'
+              ) {
+                const { pages: updatedPagesList } = deleteMessageFromPages(
+                  messageUpdate.messageId,
+                  updatedPages
+                );
 
-              updatedPages = updatedPagesList;
+                updatedPages = updatedPagesList;
+              }
+
+              // Add to page if message is new.
+              else if (
+                latestMessage.type !== 'dateStamp' &&
+                changedSnapshot.type === 'added'
+              ) {
+                updatedPages = updateMessageInPages(
+                  messageUpdate,
+                  updatedPages
+                );
+              }
+              // Otherwise, update the message in query cache.
+              else {
+                updatedPages = updateMessageInPages(
+                  messageUpdate,
+                  updatedPages
+                );
+              }
+              // Otherwise, update the message in query cache.
+              // else {
+              //   updatedPages = updateMessageInPages(messageUpdate, updatedPages);
+              // }
             }
-
-            // Add to page if message is new.
-            else if (
-              latestMessage.type !== 'dateStamp' &&
-              changedSnapshot.type === 'added'
-            ) {
-              updatedPages = updateMessageInPages(messageUpdate, updatedPages);
-            }
-            // Otherwise, update the message in query cache.
-            else {
-              updatedPages = updateMessageInPages(messageUpdate, updatedPages);
-            }
-            // Otherwise, update the message in query cache.
-            // else {
-            //   updatedPages = updateMessageInPages(messageUpdate, updatedPages);
-            // }
           }
-        }
 
         queryClient.setQueryData(queryKey, {
           ...currentQueryData,

@@ -1,5 +1,10 @@
 import { ReactNode, useEffect, useRef } from 'react';
-import { Animated as RNAnimated, Pressable, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Animated as RNAnimated,
+  Pressable,
+  View,
+} from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useNavigation } from '@react-navigation/native';
@@ -316,7 +321,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         }
       >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
-          <Show when={isDataAvailable}>
+          <Show fallback={<ActivityIndicator />} when={isDataAvailable}>
             <>
               <View>{renderedList}</View>
               <Show when={hasMoreThan10Rooms}>

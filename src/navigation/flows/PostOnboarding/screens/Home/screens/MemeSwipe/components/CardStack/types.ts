@@ -17,6 +17,7 @@ interface SwipeHandlerArgs {
   action: MemeSwipeAction;
   data: MemeSwipeableItem | PromoSwipeableItem;
   shownAt: Date;
+  videoPlaybackTime?: number;
 }
 
 export type CardItemProps = {
