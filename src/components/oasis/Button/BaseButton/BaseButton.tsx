@@ -7,7 +7,7 @@ import Animated, {
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Show, StyledText } from '@components';
-import { innerShadows, colors as systemColors } from '@foundation';
+import { colors as systemColors } from '@foundation';
 import { AnimatedIconColorProvider } from '@providers';
 
 import { useBouncyButtonAnimation, useDisabledAnimation } from '../shared';
@@ -35,8 +35,6 @@ const BaseButton = ({
 
   const disabledAnimation = useDisabledAnimation(isDisabled);
 
-  const shadow = innerShadows[size === 'lg' ? 'md' : 'sm'];
-
   const textVariant =
     variant === 'outlined'
       ? 'b2-m'
@@ -58,12 +56,9 @@ const BaseButton = ({
           borderRadius: 20,
           borderWidth: 1.2,
         }
-      : {};
+      : null;
     return {
-      transform: [
-        { translateX: bounceFactor * shadow.x },
-        { translateY: bounceFactor * shadow.y },
-      ],
+      transform: [{ translateX: bounceFactor }, { translateY: bounceFactor }],
       ...buttonWrapper,
     };
   });
@@ -111,12 +106,7 @@ const BaseButton = ({
             styles.row,
             contentWrapperStyle,
             {
-              paddingHorizontal:
-                variant === 'outlined'
-                  ? 12
-                  : size == 'sm' || size === 'xs'
-                  ? 12
-                  : 20,
+              paddingHorizontal: variant === 'outlined' ? 12 : 20,
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
             },
           ]}
