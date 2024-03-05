@@ -177,7 +177,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     percentComplete,
   ]);
 
-  const handleAppState = (status) => {
+  const handleAppState = useCallback((status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
       appState.current = status;
       trackingTime.current = new Date();
@@ -197,7 +197,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       residualTime.current +=
         new Date().getTime() - trackingTime.current.getTime();
     }
-  };
+  }, []);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', handleAppState);
@@ -205,7 +205,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     return () => {
       subscription.remove();
     };
-  }, []);
+  }, [handleAppState]);
 
   const { data: user } = useUserDetailsQuery();
 
@@ -247,7 +247,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
   const { data, isFetching, refetch } = useSwipeableContent();
-  const dataList = data?.list ?? [];
+  const dataList = useMemo(() => {
+    if (!data) return [];
+    return data.list;
+  }, [data]);
 
   const { data: matchEquationData } = useMatchEquationQuery();
 
@@ -262,13 +265,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
+      const isEquationSatisfied = getCanFetchMoreMatches(
+        MemeSwipeCountManager.swipeCount + 1,
+        matchEquationData?.equation ?? [10, 10]
+      );
 
-      if (
-        getCanFetchMoreMatches(
-          MemeSwipeCountManager.swipeCount + 1,
-          matchEquationData?.equation ?? [10, 10]
-        )
-      ) {
+      if (isEquationSatisfied) {
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
