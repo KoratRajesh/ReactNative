@@ -1,2 +1,2 @@
 export * from './getSelectedSeeds';
-export { default as useToggleUgcSections } from './useToggleSections';
+export { default as useToggleUgcSections } from './useToggleUgcSections';
