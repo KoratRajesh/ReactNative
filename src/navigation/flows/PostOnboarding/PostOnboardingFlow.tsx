@@ -719,344 +719,348 @@ const PostOnboardingFlow = () => {
       .where('is_consumed', '==', false)
       .where('is_deleted', '==', false);
     const unsubscribe = query.onSnapshot(async (querySnapshot) => {
-      for (const docChange of querySnapshot.docChanges()) {
-        if (docChange.type === 'added' || docChange.type === 'modified') {
-          const interventionData = docChange.doc.data() as Intervention;
+      if (querySnapshot)
+        for (const docChange of querySnapshot.docChanges()) {
+          if (docChange.type === 'added' || docChange.type === 'modified') {
+            const interventionData = docChange.doc.data() as Intervention;
 
-          if (
-            interventionData.type === 'INVITE' &&
-            interventionData.subtype === 'SUGGESTION_CREATED'
-          ) {
-            console.log('reseet');
-            client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
-          }
-          if (interventionData.type === 'RESET') {
-            client.setQueryData(
-              QueryKeyGenerator.SelfUser(),
-              (prev: UserProfile) => {
-                return {
-                  ...prev,
-                  isResetOperationPending: false,
-                };
-              }
-            );
-            navigation.reset({
-              index: 0,
-              routes: [
-                {
-                  name: 'Home',
-                },
-              ],
-            });
-            setTimeout(() => {
-              setShowResetModal(true);
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.FreshStartPopUp,
-                eventName: 'Appeared',
-              });
-            }, 1000);
-          }
-          if (interventionData.type === 'PROFILE_COMPLETION') {
-            const { api_type, fetch_api } = interventionData.api_fetch_meta;
-            fetchApiFromIntervention({ api_type, fetch_api });
-            setPaymentSuccessData({
-              body: interventionData.modal_meta.body_1,
-              item_type: interventionData.subtype as ItemType,
-              showModal: interventionData.modal_meta.show_modal,
-              title: interventionData.modal_meta.title,
-              body2: interventionData.modal_meta.body_2 ?? undefined,
-            });
-          } else if (interventionData.type === 'REFERRAL') {
-            const { api_type, fetch_api } = interventionData.api_fetch_meta;
-            switch (interventionData.subtype) {
-              case 'REFERRER_USERS_JOINED':
-                fetchApiFromIntervention({ api_type, fetch_api });
-                setIsReferralModalVisible((prev) => ({
-                  ...prev,
-                  body: interventionData.modal_meta.body_1,
-                  showModal: chatroomCreatedData.showModal
-                    ? false
-                    : interventionData.modal_meta.show_modal,
-                  title: interventionData.modal_meta.title,
-                }));
-                if (chatroomCreatedData.showModal) {
-                  setOpenReferralAfterTimeout(true);
+            if (
+              interventionData.type === 'INVITE' &&
+              interventionData.subtype === 'SUGGESTION_CREATED'
+            ) {
+              console.log('reseet');
+              client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
+            }
+            if (interventionData.type === 'RESET') {
+              client.setQueryData(
+                QueryKeyGenerator.SelfUser(),
+                (prev: UserProfile) => {
+                  return {
+                    ...prev,
+                    isResetOperationPending: false,
+                  };
                 }
+              );
+              navigation.reset({
+                index: 0,
+                routes: [
+                  {
+                    name: 'Home',
+                  },
+                ],
+              });
+              setTimeout(() => {
+                setShowResetModal(true);
                 AnalyticsManager.logEvent({
-                  eventType: EventEnum.InviteFriendsPopup,
+                  eventType: EventEnum.FreshStartPopUp,
                   eventName: 'Appeared',
-                  properties: {
-                    event: 'Friends Joined',
+                });
+              }, 1000);
+            }
+            if (interventionData.type === 'PROFILE_COMPLETION') {
+              const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              fetchApiFromIntervention({ api_type, fetch_api });
+              setPaymentSuccessData({
+                body: interventionData.modal_meta.body_1,
+                item_type: interventionData.subtype as ItemType,
+                showModal: interventionData.modal_meta.show_modal,
+                title: interventionData.modal_meta.title,
+                body2: interventionData.modal_meta.body_2 ?? undefined,
+              });
+            } else if (interventionData.type === 'REFERRAL') {
+              const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              switch (interventionData.subtype) {
+                case 'REFERRER_USERS_JOINED':
+                  fetchApiFromIntervention({ api_type, fetch_api });
+                  setIsReferralModalVisible((prev) => ({
+                    ...prev,
+                    body: interventionData.modal_meta.body_1,
+                    showModal: chatroomCreatedData.showModal
+                      ? false
+                      : interventionData.modal_meta.show_modal,
+                    title: interventionData.modal_meta.title,
+                  }));
+                  if (chatroomCreatedData.showModal) {
+                    setOpenReferralAfterTimeout(true);
+                  }
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.InviteFriendsPopup,
+                    eventName: 'Appeared',
+                    properties: {
+                      event: 'Friends Joined',
+                    },
+                  });
+                  break;
+                case 'SUPERLIKE':
+                case 'COMPLIMENT':
+                case 'TWO_X_MEMES':
+                case 'SUBSCRIPTION':
+                  fetchApiFromIntervention({ api_type, fetch_api });
+                  setPaymentSuccessData({
+                    body: interventionData.modal_meta.body_1,
+                    item_type: interventionData.subtype as ItemType,
+                    showModal: interventionData.modal_meta.show_modal,
+                    title: interventionData.modal_meta.title,
+                    body2: interventionData.modal_meta.body_2 ?? undefined,
+                  });
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.InviteFriendsPopup,
+                    eventName: 'Appeared',
+                    properties: {
+                      event: 'Reward Granted',
+                      identifier: interventionData.identifier,
+                    },
+                  });
+                  break;
+                default:
+                  break;
+              }
+              if (!interventionData.is_consumed) {
+                const currentTimeStamp = Date.now();
+                await docChange.doc.ref.update({
+                  is_consumed: true,
+                  consumed_at: currentTimeStamp,
+                });
+              }
+              break;
+            } else if (interventionData.type === 'CHATROOM_CREATED') {
+              if (interventionData.subtype === 'BFF') {
+                const snapshot = await firestore()
+                  .collection('chatrooms_v2')
+                  .doc(interventionData.modal_meta.other_meta?.chatroom_id)
+                  .get();
+
+                if (!snapshot) {
+                  throw new Error('No chatroom found');
+                }
+
+                const chatroom = snapshot.data() as ChatRoomRaw;
+                const chatroomData = transformRawChatRoom(chatroom, 'FRIEND');
+                const selfUser = chatroomData
+                  ? chatroomData.userList.filter(
+                      (user) => user.userId === userId
+                    )[0]
+                  : undefined;
+
+                if (
+                  (!selfUser ||
+                    !selfUser.lastReadTime ||
+                    selfUser.lastReadTime === 0) &&
+                  !(
+                    chatroomData?.isClosed ||
+                    chatroomData?.invisibleToUserIds?.includes(userId)
+                  )
+                ) {
+                  if (!isMultipleChatrooms.current) {
+                    chatroomsIntervention.current.push(
+                      interventionData.modal_meta.other_meta?.chatroom_id ?? ''
+                    );
+                    setChatroomCreatedData({
+                      body1: interventionData.modal_meta.body_1,
+                      body2: interventionData.modal_meta.body_2,
+                      otherMeta: {
+                        chatroomId:
+                          interventionData.modal_meta.other_meta?.chatroom_id,
+                        otherUserId:
+                          interventionData.modal_meta.other_meta?.other_user_id,
+                        otherUserName:
+                          interventionData.modal_meta.other_meta
+                            ?.other_user_name,
+                        otherUserUrl:
+                          interventionData.modal_meta.other_meta
+                            ?.other_user_pic_url,
+                      },
+                      friendsCount: 1,
+                      matchCount: 0,
+                      showModal: false,
+                      isMultiple: false,
+                      title: interventionData.modal_meta.title,
+                      isMatch: true,
+                    });
+                    isMultipleChatrooms.current = true;
+                  } else if (
+                    !chatroomsIntervention.current.includes(
+                      interventionData.modal_meta.other_meta?.chatroom_id ?? ''
+                    )
+                  ) {
+                    chatroomsIntervention.current.push(
+                      interventionData.modal_meta.other_meta?.chatroom_id ?? ''
+                    );
+                    setChatroomCreatedData((prev) => {
+                      return {
+                        ...prev,
+                        isMultiple: true,
+                        friendsCount: prev.friendsCount + 1,
+                        multiplePhotos: [
+                          prev.otherMeta?.otherUserUrl ?? '',
+                          interventionData.modal_meta.other_meta
+                            ?.other_user_pic_url ?? '',
+                        ],
+                      };
+                    });
+                  }
+                }
+              } else if (interventionData.subtype === 'MATCH') {
+                if (config && config.firstChatroomId === 'NA') {
+                  initMutate({
+                    firstChatroomId:
+                      interventionData.modal_meta.other_meta?.chatroom_id ?? '',
+                  });
+                }
+
+                const snapshot = await firestore()
+                  .collection('chatrooms_v2')
+                  .doc(interventionData.modal_meta.other_meta?.chatroom_id)
+                  .get();
+
+                if (!snapshot) {
+                  throw new Error('No chatroom found');
+                }
+
+                const chatroom = snapshot.data() as ChatRoomRaw;
+                const chatroomData = transformRawChatRoom(chatroom, 'MATCH');
+                const selfUser = chatroomData
+                  ? chatroomData.userList.filter(
+                      (user) => user.userId === userId
+                    )[0]
+                  : undefined;
+
+                if (
+                  (!selfUser ||
+                    !selfUser.lastReadTime ||
+                    selfUser.lastReadTime === 0) &&
+                  !(
+                    chatroomData?.isClosed ||
+                    chatroomData?.invisibleToUserIds?.includes(userId)
+                  )
+                ) {
+                  if (!isMultipleChatrooms.current) {
+                    chatroomsIntervention.current.push(
+                      interventionData.modal_meta.other_meta?.chatroom_id ?? ''
+                    );
+                    setChatroomCreatedData({
+                      body1: interventionData.modal_meta.body_1,
+                      body2: interventionData.modal_meta.body_2,
+                      otherMeta: {
+                        chatroomId:
+                          interventionData.modal_meta.other_meta?.chatroom_id,
+                        otherUserId:
+                          interventionData.modal_meta.other_meta?.other_user_id,
+                        otherUserName:
+                          interventionData.modal_meta.other_meta
+                            ?.other_user_name,
+                        otherUserUrl:
+                          interventionData.modal_meta.other_meta
+                            ?.other_user_pic_url,
+                      },
+
+                      friendsCount: 0,
+                      matchCount: 1,
+                      showModal: false,
+                      isMultiple: false,
+                      title: interventionData.modal_meta.title,
+                      isMatch: true,
+                    });
+                    isMultipleChatrooms.current = true;
+                  } else if (
+                    !chatroomsIntervention.current.includes(
+                      interventionData.modal_meta.other_meta?.chatroom_id ?? ''
+                    )
+                  ) {
+                    chatroomsIntervention.current.push(
+                      interventionData.modal_meta.other_meta?.chatroom_id ?? ''
+                    );
+                    setChatroomCreatedData((prev) => {
+                      return {
+                        ...prev,
+                        isMultiple: true,
+                        matchCount: prev.matchCount + 1,
+                        multiplePhotos: [
+                          prev.otherMeta?.otherUserUrl ?? '',
+                          interventionData.modal_meta.other_meta
+                            ?.other_user_pic_url ?? '',
+                        ],
+                      };
+                    });
+                  }
+                }
+              }
+              if (interventionData.subtype === 'EXTERNAL') {
+                setExternalChatroomData({
+                  modalMeta: {
+                    body: interventionData.modal_meta.body_1,
+                    title: interventionData.modal_meta.title,
+                    chatroomId:
+                      interventionData.modal_meta.other_meta?.chatroom_id ?? '',
+                    photoUrl:
+                      interventionData.modal_meta.other_meta?.logo ?? '',
+                    showModal: true,
                   },
                 });
-                break;
-              case 'SUPERLIKE':
-              case 'COMPLIMENT':
-              case 'TWO_X_MEMES':
-              case 'SUBSCRIPTION':
-                fetchApiFromIntervention({ api_type, fetch_api });
-                setPaymentSuccessData({
-                  body: interventionData.modal_meta.body_1,
-                  item_type: interventionData.subtype as ItemType,
-                  showModal: interventionData.modal_meta.show_modal,
-                  title: interventionData.modal_meta.title,
-                  body2: interventionData.modal_meta.body_2 ?? undefined,
-                });
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.InviteFriendsPopup,
-                  eventName: 'Appeared',
-                  properties: {
-                    event: 'Reward Granted',
-                    identifier: interventionData.identifier,
-                  },
-                });
-                break;
-              default:
-                break;
+              }
+              // if (isMultipleChatrooms.current) {
+              //   setChatroomCreatedData((prev) => {
+              //     return {
+              //       ...prev,
+              //       isMultiple: true,
+              //       isMatch: true,
+              //       multiplePhotos: [
+              //         prev.otherMeta?.otherUserUrl ?? '',
+              //         interventionData.modal_meta.other_meta
+              //           ?.other_user_pic_url ?? '',
+              //       ],
+              //     };
+              //   });
+              // } else {
+              //   isMultipleChatrooms.current = true;
+              //   setChatroomCreatedData({
+              //     body1: interventionData.modal_meta.body_1,
+              //     body2: interventionData.modal_meta.body_2,
+              //     otherMeta: {
+              //       chatroomId:
+              //         interventionData.modal_meta.other_meta?.chatroom_id,
+              //       otherUserId:
+              //         interventionData.modal_meta.other_meta?.other_user_id,
+              //       otherUserName:
+              //         interventionData.modal_meta.other_meta?.other_user_name,
+              //       otherUserUrl:
+              //         interventionData.modal_meta.other_meta?.other_user_pic_url,
+              //     },
+              //     showModal: false,
+              //     isMultiple: false,
+              //     title: interventionData.modal_meta.title,
+              //     isMatch: true,
+              //   });
+              // }
+            } else if (interventionData.type === 'AD_OPTIMISATION') {
+              snapchatMutate({
+                eventName: 'PURCHASE',
+              });
+              facebookMutate({ eventName: interventionData.subtype });
+              AnalyticsManager.registerAdsEvent(interventionData.subtype);
+              AnalyticsManager.registerAppsflyerEventForAttribution(
+                interventionData.subtype
+              );
+            } else if (
+              interventionData.type === 'INVITE_YOUR_CRUSH' &&
+              interventionData.subtype === 'CRUSH_JOINED'
+            ) {
+              setInviteCrushData({
+                body1: interventionData.modal_meta.body_1,
+                body2: interventionData.modal_meta.body_2,
+                showModal: true,
+                title: interventionData.modal_meta.title,
+              });
             }
             if (!interventionData.is_consumed) {
               const currentTimeStamp = Date.now();
-              await docChange.doc.ref.update({
+              docChange.doc.ref.update({
                 is_consumed: true,
                 consumed_at: currentTimeStamp,
               });
             }
-            break;
-          } else if (interventionData.type === 'CHATROOM_CREATED') {
-            if (interventionData.subtype === 'BFF') {
-              const snapshot = await firestore()
-                .collection('chatrooms_v2')
-                .doc(interventionData.modal_meta.other_meta?.chatroom_id)
-                .get();
-
-              if (!snapshot) {
-                throw new Error('No chatroom found');
-              }
-
-              const chatroom = snapshot.data() as ChatRoomRaw;
-              const chatroomData = transformRawChatRoom(chatroom, 'FRIEND');
-              const selfUser = chatroomData
-                ? chatroomData.userList.filter(
-                    (user) => user.userId === userId
-                  )[0]
-                : undefined;
-
-              if (
-                (!selfUser ||
-                  !selfUser.lastReadTime ||
-                  selfUser.lastReadTime === 0) &&
-                !(
-                  chatroomData?.isClosed ||
-                  chatroomData?.invisibleToUserIds?.includes(userId)
-                )
-              ) {
-                if (!isMultipleChatrooms.current) {
-                  chatroomsIntervention.current.push(
-                    interventionData.modal_meta.other_meta?.chatroom_id ?? ''
-                  );
-                  setChatroomCreatedData({
-                    body1: interventionData.modal_meta.body_1,
-                    body2: interventionData.modal_meta.body_2,
-                    otherMeta: {
-                      chatroomId:
-                        interventionData.modal_meta.other_meta?.chatroom_id,
-                      otherUserId:
-                        interventionData.modal_meta.other_meta?.other_user_id,
-                      otherUserName:
-                        interventionData.modal_meta.other_meta?.other_user_name,
-                      otherUserUrl:
-                        interventionData.modal_meta.other_meta
-                          ?.other_user_pic_url,
-                    },
-                    friendsCount: 1,
-                    matchCount: 0,
-                    showModal: false,
-                    isMultiple: false,
-                    title: interventionData.modal_meta.title,
-                    isMatch: true,
-                  });
-                  isMultipleChatrooms.current = true;
-                } else if (
-                  !chatroomsIntervention.current.includes(
-                    interventionData.modal_meta.other_meta?.chatroom_id ?? ''
-                  )
-                ) {
-                  chatroomsIntervention.current.push(
-                    interventionData.modal_meta.other_meta?.chatroom_id ?? ''
-                  );
-                  setChatroomCreatedData((prev) => {
-                    return {
-                      ...prev,
-                      isMultiple: true,
-                      friendsCount: prev.friendsCount + 1,
-                      multiplePhotos: [
-                        prev.otherMeta?.otherUserUrl ?? '',
-                        interventionData.modal_meta.other_meta
-                          ?.other_user_pic_url ?? '',
-                      ],
-                    };
-                  });
-                }
-              }
-            } else if (interventionData.subtype === 'MATCH') {
-              if (config && config.firstChatroomId === 'NA') {
-                initMutate({
-                  firstChatroomId:
-                    interventionData.modal_meta.other_meta?.chatroom_id ?? '',
-                });
-              }
-
-              const snapshot = await firestore()
-                .collection('chatrooms_v2')
-                .doc(interventionData.modal_meta.other_meta?.chatroom_id)
-                .get();
-
-              if (!snapshot) {
-                throw new Error('No chatroom found');
-              }
-
-              const chatroom = snapshot.data() as ChatRoomRaw;
-              const chatroomData = transformRawChatRoom(chatroom, 'MATCH');
-              const selfUser = chatroomData
-                ? chatroomData.userList.filter(
-                    (user) => user.userId === userId
-                  )[0]
-                : undefined;
-
-              if (
-                (!selfUser ||
-                  !selfUser.lastReadTime ||
-                  selfUser.lastReadTime === 0) &&
-                !(
-                  chatroomData?.isClosed ||
-                  chatroomData?.invisibleToUserIds?.includes(userId)
-                )
-              ) {
-                if (!isMultipleChatrooms.current) {
-                  chatroomsIntervention.current.push(
-                    interventionData.modal_meta.other_meta?.chatroom_id ?? ''
-                  );
-                  setChatroomCreatedData({
-                    body1: interventionData.modal_meta.body_1,
-                    body2: interventionData.modal_meta.body_2,
-                    otherMeta: {
-                      chatroomId:
-                        interventionData.modal_meta.other_meta?.chatroom_id,
-                      otherUserId:
-                        interventionData.modal_meta.other_meta?.other_user_id,
-                      otherUserName:
-                        interventionData.modal_meta.other_meta?.other_user_name,
-                      otherUserUrl:
-                        interventionData.modal_meta.other_meta
-                          ?.other_user_pic_url,
-                    },
-
-                    friendsCount: 0,
-                    matchCount: 1,
-                    showModal: false,
-                    isMultiple: false,
-                    title: interventionData.modal_meta.title,
-                    isMatch: true,
-                  });
-                  isMultipleChatrooms.current = true;
-                } else if (
-                  !chatroomsIntervention.current.includes(
-                    interventionData.modal_meta.other_meta?.chatroom_id ?? ''
-                  )
-                ) {
-                  chatroomsIntervention.current.push(
-                    interventionData.modal_meta.other_meta?.chatroom_id ?? ''
-                  );
-                  setChatroomCreatedData((prev) => {
-                    return {
-                      ...prev,
-                      isMultiple: true,
-                      matchCount: prev.matchCount + 1,
-                      multiplePhotos: [
-                        prev.otherMeta?.otherUserUrl ?? '',
-                        interventionData.modal_meta.other_meta
-                          ?.other_user_pic_url ?? '',
-                      ],
-                    };
-                  });
-                }
-              }
-            }
-            if (interventionData.subtype === 'EXTERNAL') {
-              setExternalChatroomData({
-                modalMeta: {
-                  body: interventionData.modal_meta.body_1,
-                  title: interventionData.modal_meta.title,
-                  chatroomId:
-                    interventionData.modal_meta.other_meta?.chatroom_id ?? '',
-                  photoUrl: interventionData.modal_meta.other_meta?.logo ?? '',
-                  showModal: true,
-                },
-              });
-            }
-            // if (isMultipleChatrooms.current) {
-            //   setChatroomCreatedData((prev) => {
-            //     return {
-            //       ...prev,
-            //       isMultiple: true,
-            //       isMatch: true,
-            //       multiplePhotos: [
-            //         prev.otherMeta?.otherUserUrl ?? '',
-            //         interventionData.modal_meta.other_meta
-            //           ?.other_user_pic_url ?? '',
-            //       ],
-            //     };
-            //   });
-            // } else {
-            //   isMultipleChatrooms.current = true;
-            //   setChatroomCreatedData({
-            //     body1: interventionData.modal_meta.body_1,
-            //     body2: interventionData.modal_meta.body_2,
-            //     otherMeta: {
-            //       chatroomId:
-            //         interventionData.modal_meta.other_meta?.chatroom_id,
-            //       otherUserId:
-            //         interventionData.modal_meta.other_meta?.other_user_id,
-            //       otherUserName:
-            //         interventionData.modal_meta.other_meta?.other_user_name,
-            //       otherUserUrl:
-            //         interventionData.modal_meta.other_meta?.other_user_pic_url,
-            //     },
-            //     showModal: false,
-            //     isMultiple: false,
-            //     title: interventionData.modal_meta.title,
-            //     isMatch: true,
-            //   });
-            // }
-          } else if (interventionData.type === 'AD_OPTIMISATION') {
-            snapchatMutate({
-              eventName: 'PURCHASE',
-            });
-            facebookMutate({ eventName: interventionData.subtype });
-            AnalyticsManager.registerAdsEvent(interventionData.subtype);
-            AnalyticsManager.registerAppsflyerEventForAttribution(
-              interventionData.subtype
-            );
-          } else if (
-            interventionData.type === 'INVITE_YOUR_CRUSH' &&
-            interventionData.subtype === 'CRUSH_JOINED'
-          ) {
-            setInviteCrushData({
-              body1: interventionData.modal_meta.body_1,
-              body2: interventionData.modal_meta.body_2,
-              showModal: true,
-              title: interventionData.modal_meta.title,
-            });
-          }
-          if (!interventionData.is_consumed) {
-            const currentTimeStamp = Date.now();
-            docChange.doc.ref.update({
-              is_consumed: true,
-              consumed_at: currentTimeStamp,
-            });
           }
         }
-      }
 
       if (chatroomCreatedData.otherMeta && !chatroomCreatedData.showModal) {
         isMultipleChatrooms.current = false;
