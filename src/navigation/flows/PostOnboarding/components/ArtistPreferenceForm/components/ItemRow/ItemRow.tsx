@@ -36,7 +36,7 @@ const ItemRow = ({ items, maxItemsCount, onRemove, onPress }: ItemRowProps) => {
       >
         <FastImage
           source={require('@assets/images/user-profile-edit-screen/music.webp')}
-          style={{ height: dimensions[4], width: dimensions[4], opacity: 0.8 }}
+          style={{ height: dimensions[8], aspectRatio: 1, opacity: 0.8 }}
         />
       </Pressable>
     );
