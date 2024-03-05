@@ -26,6 +26,7 @@ const BottomSheet = forwardRef<Ref, Props>(
       snapPoints,
       pressBehaviour = 'close',
       paddingBottom = dimensions[8],
+      autoClose = true,
       ...props
     },
     ref
@@ -66,7 +67,7 @@ const BottomSheet = forwardRef<Ref, Props>(
             pressBehaviour={pressBehaviour}
           />
         )}
-        onChange={handleSheetPositionChange}
+        onChange={autoClose ? handleSheetPositionChange : undefined}
         {...props}
         {...animatedProps}
       >

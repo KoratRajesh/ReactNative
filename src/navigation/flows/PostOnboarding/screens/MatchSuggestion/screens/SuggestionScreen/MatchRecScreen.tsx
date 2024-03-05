@@ -184,50 +184,59 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const onReportPress = () => reportOptionsRef.current?.present();
 
-  const reactToMatch = async (
-    type: MatchReaction,
-    flow: 'normal' | 'popular-modal'
-  ) => {
-    if (!!config && !config.firstMatchShown) {
-      initMutation.mutate({
-        firstMatchShown: true,
-      });
-    }
-    if (localMatchData && flow === 'normal' && type === 'schmooze') {
-      if (localMatchData.otherUserProfile.isPopularProfile) {
-        openPopularModal();
-        return;
+  const reactToMatch = useCallback(
+    async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
+      if (!!config && !config.firstMatchShown) {
+        initMutation.mutate({
+          firstMatchShown: true,
+        });
       }
-    }
-
-    setAction(type);
-    if (config && matchProfileData) {
-      primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      if (type !== 'snooze') {
-        const matchRecCount = primitiveStorage.getNumber(
-          MetaInfoStorageKeys.MatchRecCount
-        );
-        if (matchRecCount && matchRecCount > 2) {
-          setTimeout(() => {
-            updateInitData();
-          }, 2500);
+      if (localMatchData && flow === 'normal' && type === 'schmooze') {
+        if (localMatchData.otherUserProfile.isPopularProfile) {
+          openPopularModal();
+          return;
         }
-        schmoozedYouRef.current?.present();
-        primitiveStorage.set(
-          MetaInfoStorageKeys.MatchRecCount,
-          (matchRecCount ?? 0) + 1
-        );
-      } else {
-        updateInitData();
       }
-      mutate({
-        matchId: matchProfileData.otherUserProfile.userId,
-        status: type,
-        userActions: { isSuperliked: type === 'superlike' },
-        type: 'pendingMatch',
-      });
-    }
-  };
+
+      setAction(type);
+      if (config && matchProfileData) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LatestReactionOnMatchRec,
+          type
+        );
+        if (type !== 'snooze') {
+          const matchRecCount =
+            primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ?? 0;
+          if (matchRecCount > 2) {
+            setTimeout(() => {
+              updateInitData();
+            }, 2500);
+          }
+          schmoozedYouRef.current?.present();
+          primitiveStorage.set(
+            MetaInfoStorageKeys.MatchRecCount,
+            (matchRecCount ?? 0) + 1
+          );
+        } else {
+          updateInitData();
+        }
+        mutate({
+          matchId: matchProfileData.otherUserProfile.userId,
+          status: type,
+          userActions: { isSuperliked: type === 'superlike' },
+          type: 'pendingMatch',
+        });
+      }
+    },
+    [
+      config,
+      initMutation,
+      localMatchData,
+      matchProfileData,
+      mutate,
+      updateInitData,
+    ]
+  );
 
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -415,6 +424,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       </BottomSheet>
       <BottomSheet
         ref={schmoozedYouRef}
+        autoClose={false}
         backgroundStyle={{ backgroundColor: colors.tidalGreen }}
         enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}

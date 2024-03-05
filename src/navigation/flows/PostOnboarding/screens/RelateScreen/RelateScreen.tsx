@@ -18,13 +18,16 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const RelateScreen = ({ navigation, route }: Props) => {
   const { memeInfo } = route.params;
+
   const shareSheetRef = useRef<BottomSheetRef>(null);
-  const scaaleRef = useRef(new Animated.Value(0.8));
-  const opacityRef = useRef(new Animated.Value(0));
-  const [isWavesAvailable, setIsWavesAvailable] = useState(false);
   const lottieRef = useRef<AnimatedLottieView>(null);
   const backgroundRef = useRef<AnimatedLottieView>(null);
+
+  const scaaleRef = useRef(new Animated.Value(0.8));
+  const opacityRef = useRef(new Animated.Value(0));
+
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isWavesAvailable, setIsWavesAvailable] = useState(false);
 
   useEffect(() => {
     setTimeout(() => {
@@ -68,16 +71,20 @@ const RelateScreen = ({ navigation, route }: Props) => {
     impactAsync(ImpactFeedbackStyle.Medium);
     shareSheetRef.current?.present();
   };
+
   useEffect(() => {
-    setTimeout(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
       route.params.callbackFn();
-    }, 1500);
+      return;
+    });
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.RelateScreen,
       eventName: 'Relate Screen appeared',
       properties: { memeId: memeInfo.id },
     });
-  }, [memeInfo.id, route.params]);
+    return () => listener();
+  }, [memeInfo.id, navigation, route.params]);
   const onPressClose = () => {
     AnalyticsManager.logEvent({
       eventName: 'Close button',
@@ -87,89 +94,83 @@ const RelateScreen = ({ navigation, route }: Props) => {
     navigation.goBack();
   };
   return (
-    <View style={{ flex: 1 }}>
-      <AnimatedLottieView
-        ref={backgroundRef}
-        loop={false}
-        resizeMode="cover"
-        source={require('@lottie/meme-swipe/Backgroundd.json')}
-        style={styles.backgroundAnimation}
-      />
-      <AnimatedLottieView
-        ref={lottieRef}
-        autoPlay
-        resizeMode="cover"
-        source={require('@lottie/meme-swipe/Wave.json')}
-        style={[
-          styles.waveLottie,
-          { zIndex: 1, opacity: isWavesAvailable ? 0.4 : 0 },
-        ]}
-      />
-      <Show when={isSheetOpen}>
-        <Pressable
-          style={{
-            ...StyleSheet.absoluteFillObject,
-            zIndex: 3,
-            backgroundColor: colors.black,
-            opacity: isSheetOpen ? 0.6 : 0,
+    <BottomSheetProvider>
+      <View style={{ flex: 1 }}>
+        <AnimatedLottieView
+          ref={backgroundRef}
+          loop={false}
+          resizeMode="cover"
+          source={require('@lottie/meme-swipe/Backgroundd.json')}
+          style={styles.backgroundAnimation}
+        />
+        <AnimatedLottieView
+          ref={lottieRef}
+          autoPlay
+          resizeMode="cover"
+          source={require('@lottie/meme-swipe/Wave.json')}
+          style={[
+            styles.waveLottie,
+            { zIndex: 1, opacity: isWavesAvailable ? 0.4 : 0 },
+          ]}
+        />
+        <Show when={isSheetOpen}>
+          <Pressable
+            style={{
+              ...StyleSheet.absoluteFillObject,
+              zIndex: 3,
+              backgroundColor: colors.black,
+              opacity: isSheetOpen ? 0.6 : 0,
+            }}
+            onPress={() => {
+              setIsSheetOpen(false);
+              shareSheetRef.current?.dismiss();
+            }}
+          />
+        </Show>
+        <View style={[styles.overlayView, { zIndex: 2 }]}>
+          <Animated.View
+            style={[
+              styles.innerWrapper,
+              {
+                transform: [{ scale: scaaleRef.current }],
+                opacity: opacityRef.current,
+              },
+            ]}
+          >
+            <RelateCard memeInfo={memeInfo} onSharePress={onPressShare} />
+          </Animated.View>
+        </View>
+        <Animated.View
+          style={[
+            styles.buttonWrapper,
+            { opacity: opacityRef.current, zIndex: 2 },
+          ]}
+        >
+          <BaseButton
+            icon={<CrossIcon color={colors.white} />}
+            label="Close"
+            size="md"
+            onPress={onPressClose}
+          />
+        </Animated.View>
+        <MemeShareSheet
+          ref={shareSheetRef}
+          data={{
+            id: memeInfo.id,
+            screen: 'relate',
+            shareUrl: memeInfo.shareUrl,
+            type: memeInfo.contentType,
+            flow: 'post',
           }}
-          onPress={() => {
+          onSubmit={() => navigation.goBack()}
+          onDismiss={() => {
             setIsSheetOpen(false);
             shareSheetRef.current?.dismiss();
           }}
         />
-      </Show>
-      <View style={[styles.overlayView, { zIndex: 2 }]}>
-        <Animated.View
-          style={[
-            styles.innerWrapper,
-            {
-              transform: [{ scale: scaaleRef.current }],
-              opacity: opacityRef.current,
-            },
-          ]}
-        >
-          <RelateCard memeInfo={memeInfo} onSharePress={onPressShare} />
-        </Animated.View>
       </View>
-      <Animated.View
-        style={[
-          styles.buttonWrapper,
-          { opacity: opacityRef.current, zIndex: 2 },
-        ]}
-      >
-        <BaseButton
-          icon={<CrossIcon color={colors.white} />}
-          label="Close"
-          size="md"
-          onPress={onPressClose}
-        />
-      </Animated.View>
-      <MemeShareSheet
-        ref={shareSheetRef}
-        data={{
-          id: memeInfo.id,
-          screen: 'relate',
-          shareUrl: memeInfo.shareUrl,
-          type: memeInfo.contentType,
-        }}
-        onSubmit={() => navigation.goBack()}
-        onDismiss={() => {
-          setIsSheetOpen(false);
-          shareSheetRef.current?.dismiss();
-        }}
-      />
-    </View>
-  );
-};
-
-const RelateScreenWithContext = ({ ...props }: Props) => {
-  return (
-    <BottomSheetProvider>
-      {/* <MemeShareSheetProvider SheetComponent={MemeShareSheet}> */}
-      <RelateScreen {...props} />
-      {/* </MemeShareSheetProvider> */}
     </BottomSheetProvider>
   );
 };
-export default RelateScreenWithContext;
+
+export default RelateScreen;
