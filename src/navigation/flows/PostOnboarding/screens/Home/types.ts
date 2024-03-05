@@ -25,15 +25,10 @@ type NavProps = CompositeScreenProps<
 >;
 
 type SchmoozedYouMatchesScreenNavigationProp = NavProps['navigation'];
-interface MatchSuggestionListenerProps {
-  onSuggestionReceived: () => void;
-}
-
 export {
   HomeScreenRoute,
   HomeScreenRoutes,
   HomeScreenTabParamList,
-  MatchSuggestionListenerProps,
   Props,
   SchmoozedYouMatchesScreenNavigationProp,
 };

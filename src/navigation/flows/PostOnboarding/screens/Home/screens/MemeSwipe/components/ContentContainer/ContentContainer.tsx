@@ -9,6 +9,7 @@ import {
   useSwipeContentMutation,
   useUserDetailsQuery,
   useInitDataMutation,
+  PendingMatchQueryData,
 } from '@hooks';
 import { MemeSwipeCountManager, AnalyticsManager } from '@managers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -16,7 +17,7 @@ import { primitiveStorage } from '@storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
 import { addScreenshotListener } from 'react-native-detector';
 import { useMemeShareSheet } from '../../providers';
@@ -51,9 +52,16 @@ const ContentContainer = ({
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const navigation = useNavigation<NavigationProp>();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
-  const dataList = data?.list ?? [];
+  const dataList = useMemo(() => {
+    if (!data) return [];
+    return data.list;
+  }, [data]);
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
+
+  const showMatchSuggestionModal = useCallback(() => {
+    navigation.navigate('MatchSuggestion');
+  }, [navigation]);
 
   const {
     data: matchEquationData,
@@ -87,6 +95,12 @@ const ContentContainer = ({
       }
 
       MemeSwipeCountManager.increment();
+      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
+        QueryKeyGenerator.PendingMatches()
+      );
+      if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
+        showMatchSuggestionModal();
+      }
     },
   });
   const isFocused = useIsFocused();

@@ -26,17 +26,12 @@ import {
   useAuth,
   useChatListQuery,
   useInterventionDataQuery,
-  usePendingMatches,
   useUserDetailsQuery,
 } from '@hooks';
 
 import styles from './styles';
 
-import type {
-  HomeScreenTabParamList,
-  MatchSuggestionListenerProps,
-  Props,
-} from './types';
+import type { HomeScreenTabParamList, Props } from './types';
 import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -81,11 +76,6 @@ const HomeScreen = ({ navigation }: Props) => {
     chatListType: 'friends',
     chatRoomType: 'nonEmpty',
   });
-
-  const showMatchSuggestionModal = () => {
-    navigation.navigate('MatchSuggestion');
-  };
-
   const [showPauseModal, setShowPauseModal] = useState(false);
 
   const isFocused = useIsFocused();
@@ -387,9 +377,6 @@ const HomeScreen = ({ navigation }: Props) => {
           />
         </BottomSheet>
       </BottomSheetProvider>
-      <MatchSuggestionListener
-        onSuggestionReceived={showMatchSuggestionModal}
-      />
       <Modal transparent animationType="fade" visible={showPauseModal}>
         <PauseModeModal
           onDismiss={() => {
@@ -422,22 +409,6 @@ const HomeScreen = ({ navigation }: Props) => {
       </Modal>
     </>
   );
-};
-
-const MatchSuggestionListener = ({
-  onSuggestionReceived,
-}: MatchSuggestionListenerProps) => {
-  usePendingMatches({
-    select: (data) => data.pendingMatchList,
-    notifyOnChangeProps: ['data'],
-    onSuccess: (data) => {
-      if (data.length > 0) {
-        onSuggestionReceived();
-      }
-    },
-  });
-
-  return null;
 };
 
 export default HomeScreen;
