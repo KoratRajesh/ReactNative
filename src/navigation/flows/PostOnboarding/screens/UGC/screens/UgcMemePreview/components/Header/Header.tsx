@@ -34,9 +34,10 @@ const Header = ({
     useState(false);
   const { handleToggle } = useToggleUgcSections({ memeId: meme.ugcMemeId });
   const { mutate } = useTogglePublishSectionMutation({
-    onSuccess: () => {
+    onMutate: () => {
       navigateToPreviousScreen();
-
+    },
+    onSuccess: () => {
       setTimeout(() => {
         const updatedState = new Set(privacySettings);
         const prevState = new Set(meme.publishSections);

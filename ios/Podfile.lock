@@ -2222,7 +2222,7 @@ PODS:
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
-  - RNShare (8.2.2):
+  - RNShare (10.0.2):
     - React-Core
   - RNSVG (14.1.0):
     - React-Core
@@ -2869,7 +2869,7 @@ SPEC CHECKSUMS:
   RNReactNativeSharedGroupPreferences: 29092869fc2e40d5baca5e15d82fa5c24a668977
   RNReanimated: 72a18f65f08061d2dcafbf08468811c3c3d22041
   RNScreens: 2b73f5eb2ac5d94fbd61fa4be0bfebd345716825
-  RNShare: d82e10f6b7677f4b0048c23709bd04098d5aee6c
+  RNShare: 859ff710211285676b0bcedd156c12437ea1d564
   RNSVG: ba3e7232f45e34b7b47e74472386cf4e1a676d0a
   RNUxcam: 743e875154707e096111360bfd0fd2d3d41b4783
   SDWebImage: a7f831e1a65eb5e285e3fb046a23fcfbf08e696d
@@ -2881,9 +2881,9 @@ SPEC CHECKSUMS:
   VisionCamera: 7a5c87805b13adaaa557132b44879ed1e1e39786
   WatermelonDB: 842d22ba555425aa9f3ce551239a001200c539bc
   WebEngage: 440e5cd8e5cb5f4d573ef4fd36d74c299e99cae5
-  Yoga: 1b901a6d6eeba4e8a2e8f308f708691cdb5db312
+  Yoga: 64cd2a583ead952b0315d5135bf39e053ae9be70
   ZXingObjC: 8898711ab495761b2dbbdec76d90164a6d7e14c5
 
 PODFILE CHECKSUM: c6fdc3f143d8bd0b0622f467add77db085a08cf3
 
-COCOAPODS: 1.12.1
+COCOAPODS: 1.15.2
