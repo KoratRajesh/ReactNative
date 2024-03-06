@@ -37,10 +37,13 @@ const MatchPreferencesInit = ({ navigation }: Props) => {
     };
   });
   useEffect(() => {
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       setIsLoading(false);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }, 2000);
+    return () => {
+      clearTimeout(timeout);
+    };
   }, []);
 
   useEffect(() => {

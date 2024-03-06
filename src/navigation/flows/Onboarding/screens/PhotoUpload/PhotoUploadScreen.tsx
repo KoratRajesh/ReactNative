@@ -620,13 +620,17 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (route.params.incognitoStatus) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setIsIncognitoModalVisible(true);
       }, 300);
       setShowUserImages(true);
       removeAllPhotos();
     }
+    return () => {
+      clearTimeout(timeout);
+    };
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.params.incognitoStatus]);

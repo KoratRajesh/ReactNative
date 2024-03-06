@@ -103,6 +103,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     const restoreState = async () => {
       try {
         const initialUrl = await Linking.getInitialURL();
@@ -121,7 +122,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             const lastRouteName =
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
-            setTimeout(() => {
+            timeout = setTimeout(() => {
               setIsStepModalVisible(true);
             }, 1000);
             if (
@@ -144,11 +145,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     if (!isReady) {
       restoreState();
     }
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [increaseProgress, isReady, navigation, userData]);
 
   const navEventStateListener = useCallback(
     (e: EventArg<'state'>) => {
-      const data = e.data as any;
+      const data = e.data;
       if (e.data && data?.state.routes.length > 1) {
         const objToSerialize = {};
         if (userData?.userId && e.data) {

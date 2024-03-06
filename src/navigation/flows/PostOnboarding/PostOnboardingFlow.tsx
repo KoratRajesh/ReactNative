@@ -564,12 +564,13 @@ const PostOnboardingFlow = () => {
   }, [handlePendingPurchases]);
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     const yayPressed = primitiveStorage.getBoolean(
       MetaInfoStorageKeys.YayPressedRecently
     );
 
     if (config?.appKilledAfterYay && yayPressed) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         client.setQueryData(
           QueryKeyGenerator.Intervention(),
           (data: InterventionQueryData) => {
@@ -595,6 +596,10 @@ const PostOnboardingFlow = () => {
       primitiveStorage.delete(MetaInfoStorageKeys.YayPressTime);
       primitiveStorage.delete(MetaInfoStorageKeys.YayBackgroundTimestamp);
     }
+
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [client, config?.appKilledAfterYay]);
   const { data: forceUpdate } = useForceUpdateQuery();
 
@@ -709,6 +714,7 @@ const PostOnboardingFlow = () => {
     };
   }, [client, user]);
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     const userId = user?.userId ?? 0;
     if (userId === 0) return;
 
@@ -749,7 +755,7 @@ const PostOnboardingFlow = () => {
                   },
                 ],
               });
-              setTimeout(() => {
+              timeout = setTimeout(() => {
                 setShowResetModal(true);
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.FreshStartPopUp,
@@ -1074,6 +1080,7 @@ const PostOnboardingFlow = () => {
     });
     return () => {
       unsubscribe();
+      clearTimeout(timeout);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [

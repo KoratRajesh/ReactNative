@@ -100,17 +100,21 @@ const MemeVibeScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (route.params.vibeSeed) {
       const scrollToIndex = vibeSeeds.findIndex(
         (vibeSeed) => vibeSeed.serverName === route.params.vibeSeed
       );
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         scrollRef.current?.scrollTo({
           y: VIBE_SEED_HEIGHT * scrollToIndex,
           animated: true,
         });
       }, 600);
     }
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [route.params, vibeSeeds]);
 
   useEffect(() => {

@@ -59,9 +59,10 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
 
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       setAlertOpacity(0);
     }, 3000);
+    return () => clearTimeout(timeout);
   }, []);
 
   useEffect(() => {

@@ -30,17 +30,22 @@ const RelateScreen = ({ navigation, route }: Props) => {
   const [isWavesAvailable, setIsWavesAvailable] = useState(false);
 
   useEffect(() => {
-    setTimeout(() => {
+    const backgroundTimeoutId = setTimeout(() => {
       backgroundRef.current?.play();
       impactAsync(ImpactFeedbackStyle.Medium);
     }, 500);
-    setTimeout(() => {
+    const animateCardTimeoutId = setTimeout(() => {
       animateCard();
     }, 1400);
-    setTimeout(() => {
+    const wavesTimeoutId = setTimeout(() => {
       setIsWavesAvailable(true);
       lottieRef.current?.play();
     }, 1750);
+    return () => {
+      clearTimeout(backgroundTimeoutId);
+      clearTimeout(animateCardTimeoutId);
+      clearTimeout(wavesTimeoutId);
+    };
   }, []);
 
   const animateCard = () => {

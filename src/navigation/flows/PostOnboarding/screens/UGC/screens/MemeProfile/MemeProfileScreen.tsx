@@ -295,11 +295,15 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     [onLongPressMeme, onPressMeme, route.params.firstUpload]
   );
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (route.params.initialTab) {
       setTimeout(() => {
         setTabIndex(route.params.initialTab as number);
       }, 1200);
     }
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [route.params.initialTab]);
   return (
     <BottomSheetProvider>

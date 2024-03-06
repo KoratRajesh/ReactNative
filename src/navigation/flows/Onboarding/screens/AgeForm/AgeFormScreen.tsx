@@ -109,7 +109,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
             onPress: async () => {
               increaseProgress();
               await mutateAsync({ dob, onboardingStatus: 'AGE' });
-              if (age < 18) {
+              if (age && age < 18) {
                 navigation.navigate('AgeBlocker');
               } else {
                 navigation.navigate('Profession');
@@ -129,13 +129,6 @@ const AgeFormScreen = ({ navigation }: Props) => {
         properties: { dob: dob.toString() },
       });
     }
-    // }
-    // } catch (e) {
-    //   console.log(e);
-    // }
-    // setTimeout(() => {
-
-    // }, 200);
   };
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;

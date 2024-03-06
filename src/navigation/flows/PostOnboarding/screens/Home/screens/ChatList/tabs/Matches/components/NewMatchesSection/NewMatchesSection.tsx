@@ -96,6 +96,7 @@ const NewMatchesSection = () => {
   const [, rerender] = useReducer((value) => !value, false);
   useFocusEffect(rerender);
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     setTimeout(() => {
       if (listViewRef.current && isViewLoaded) {
         listViewRef.current.measure((_, __, ___, ____, pageX, pageY) => {
@@ -106,6 +107,9 @@ const NewMatchesSection = () => {
         });
       }
     }, 200);
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [isViewLoaded]);
 
   // To update the displayed timer after every half hour.
@@ -114,6 +118,7 @@ const NewMatchesSection = () => {
     return () => clearInterval(intervalId);
   }, []);
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (
       data &&
       data?.length > 0 &&
@@ -122,11 +127,14 @@ const NewMatchesSection = () => {
       userAppConfig &&
       !userAppConfig?.firstTimeNewMatchModalShown
     ) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setIsModalVisible(true);
         firstTimeRef.current = false;
       }, 1000);
     }
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [data, userAppConfig]);
 
   return (
