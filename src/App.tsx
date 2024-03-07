@@ -32,6 +32,7 @@ if (__DEV__) {
     'Using UNSAFE_componentWillReceiveProps in strict mode is not recommended and may indicate bugs in your code',
     'Using UNSAFE_componentWillMount in strict mode is not recommended and may indicate bugs in your code',
     'Clarity supports android only for now.',
+    '`useBottomSheetDynamicSnapPoints` will be deprecated in the next major release! please use the new introduce prop `enableDynamicSizing`',
   ]);
 }
 

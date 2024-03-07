@@ -485,7 +485,7 @@ const PostOnboardingFlow = () => {
           props: {
             imageSource: require('@images/common/no-internet.webp'),
           },
-          text1: 'Please check your internet connection and try again',
+          text1: 'Please check your internet connection',
         });
       }
     });
