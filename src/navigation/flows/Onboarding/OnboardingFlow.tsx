@@ -52,6 +52,7 @@ import {
 
 import { default as RNToast } from 'react-native-toast-message';
 import { StepOnboardModal } from './components';
+import { preloadImages } from '@utils';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -103,6 +104,17 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   useEffect(() => {
+    preloadImages(
+      [
+        'https://vormir.schmooze.tech/app-assets/gifs/dating-min.gif',
+        'https://vormir.schmooze.tech/app-assets/gifs/meme-vibe-min.gif',
+        'https://vormir.schmooze.tech/app-assets/gifs/onboarding-hi-min.gif',
+      ],
+      'high'
+    );
+  }, []);
+
+  useEffect(() => {
     const restoreState = async () => {
       try {
         const initialUrl = await Linking.getInitialURL();
@@ -148,6 +160,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
   const navEventStateListener = useCallback(
     (e: EventArg<'state'>) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const data = e.data as any;
       if (e.data && data?.state.routes.length > 1) {
         const objToSerialize = {};

@@ -21,8 +21,10 @@ const OnboardingInit = ({ navigation }: Props) => {
             {`Let's set up your Schmooze profile!`}
           </OutlinedText>
           <FastImage
-            source={require('@gif/onboarding-screens/onboarding-hi.gif')}
             style={styles.image}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/gifs/onboarding-hi-min.gif',
+            }}
           />
         </View>
         <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
