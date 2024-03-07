@@ -24,7 +24,7 @@ const toastConfig: ToastConfig = {
           style={{ flex: 1 }}
         />
       </View>
-      <StyledText style={styles.label} variant="b1-m">
+      <StyledText style={[styles.label, { flex: 1 }]} variant="b1-m">
         {text1}
       </StyledText>
     </View>
