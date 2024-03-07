@@ -258,17 +258,6 @@ const MemeCard = ({
             </View>
           </Show>
 
-          <ReAnimated.View style={[{ zIndex: 1 }, buttonOverlayStyles]}>
-            <MemeActionBar
-              showButtons={showButtons}
-              bookmarkFillColor={
-                bookmarkId < 0 ? colors.transparent : colors.steelBlue
-              }
-              onBookmarkPress={onBookmarkPress}
-              onReplayPress={onReplayVideoPress}
-              onSharePress={onSharePress}
-            />
-          </ReAnimated.View>
           <Show when={autoPlayDisabled ? isVideo : false}>
             <View
               style={[
@@ -327,6 +316,17 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
+      <ReAnimated.View style={buttonOverlayStyles}>
+        <MemeActionBar
+          showButtons={showButtons}
+          bookmarkFillColor={
+            bookmarkId < 0 ? colors.transparent : colors.steelBlue
+          }
+          onBookmarkPress={onBookmarkPress}
+          onReplayPress={onReplayVideoPress}
+          onSharePress={onSharePress}
+        />
+      </ReAnimated.View>
     </Pressable>
   );
 };
