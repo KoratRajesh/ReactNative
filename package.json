@@ -54,6 +54,7 @@
     "@react-navigation/bottom-tabs": "^6.5.3",
     "@react-navigation/native": "^6.0.13",
     "@react-navigation/native-stack": "^6.9.1",
+    "@realm/react": "^0.6.2",
     "@shopify/flash-list": "1.6.1",
     "@tanstack/react-query": "^4.16.1",
     "crypto-js": "^3.1.9-1",
@@ -124,6 +125,7 @@
     "react-native-vision-camera": "^3.3.1",
     "react-native-webengage": "^1.5.0",
     "react-native-webview": "13.6.4",
+    "realm": "^12.6.2",
     "rn-fetch-blob": "^0.12.0",
     "zustand": "^4.1.4"
   },
