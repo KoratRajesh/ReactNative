@@ -1946,8 +1946,8 @@ PODS:
     - React-Core
   - react-native-keyboard-controller (1.11.1):
     - React-Core
-  - react-native-mmkv (2.6.1):
-    - MMKV (>= 1.2.13)
+  - react-native-mmkv (2.12.1):
+    - MMKV (>= 1.3.3)
     - React-Core
   - react-native-netinfo (11.1.0):
     - React-Core
@@ -2815,7 +2815,7 @@ SPEC CHECKSUMS:
   react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
   react-native-in-app-review: db8bb167a5f238e7ceca5c242d6b36ce8c4404a4
   react-native-keyboard-controller: fe785bafb89a7e8e467ecd11b06d72020b616533
-  react-native-mmkv: 28af0c2a3dc9495c2cea80f9d41444e096c2a1ef
+  react-native-mmkv: 124b22209aacdcd172b6ac39071b9647080f0411
   react-native-netinfo: 3aa5637c18834966e0c932de8ae1ae56fea20a97
   react-native-otp-verify: b524a7f44b691644bea08376d6a4782a2df57e09
   react-native-pager-view: 33c56e3b547d2f29d224255d82e796942e0918b8
