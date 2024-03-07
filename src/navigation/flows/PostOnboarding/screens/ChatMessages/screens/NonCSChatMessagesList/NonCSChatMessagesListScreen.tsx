@@ -333,23 +333,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   : avatarUrl
               }
               rightButton={
-                <TopNavIconButton
-                  size="md"
-                  icon={
-                    <MenuHorizontalIcon
-                      color={colors.steelBlue}
-                      size={dimensions[4]}
-                    />
-                  }
-                  onPress={() => {
-                    Keyboard.dismiss();
-                    setTimeout(() => {
-                      isDeleted
-                        ? deletedBottomMenuSheetRef.current?.present()
-                        : bottomMenuSheetRef.current?.present();
-                    }, 400);
-                  }}
-                />
+                otherUserData?.userId === 18868 ? null : (
+                  <TopNavIconButton
+                    size="md"
+                    icon={
+                      <MenuHorizontalIcon
+                        color={colors.steelBlue}
+                        size={dimensions[4]}
+                      />
+                    }
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setTimeout(() => {
+                        isDeleted
+                          ? deletedBottomMenuSheetRef.current?.present()
+                          : bottomMenuSheetRef.current?.present();
+                      }, 400);
+                    }}
+                  />
+                )
               }
               onBackPress={navigateToPrevScreen}
               onProfilePress={() => {
