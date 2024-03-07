@@ -1,0 +1,20 @@
+import { CrossIcon, TopNavIconButton } from '@components';
+import { colors, dimensions } from '@foundation';
+
+import { View } from 'react-native';
+
+import { Props } from './types';
+import styles from './styles';
+
+const Header = ({ navigateToPreviousScreen }: Props) => {
+  return (
+    <View style={styles.header}>
+      <TopNavIconButton
+        icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+        onPress={navigateToPreviousScreen}
+      />
+    </View>
+  );
+};
+
+export default Header;

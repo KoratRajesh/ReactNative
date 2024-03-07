@@ -28,6 +28,7 @@ import type {
   ShareUrlAPIPayload,
   ShareUrlAPIRawResponse,
 } from './types';
+import { bookmarkTransformer } from './utils';
 
 const PATH_PREFIX = '/v1/posts';
 
@@ -415,15 +416,7 @@ const fetchBookmarks = async ({
   );
   return {
     success: data.success,
-    bookmarks: data.data.map((bookmark) => {
-      return {
-        bookmarkId: bookmark.bookmark_id,
-        postId: bookmark.post_id,
-        type: bookmark.type,
-        contentUrl: bookmark.content_url,
-        shareUrl: bookmark.share_url,
-      };
-    }),
+    bookmarks: data.data.map((item) => bookmarkTransformer(item)),
   };
 };
 

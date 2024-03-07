@@ -9,7 +9,7 @@ import { AnalyticsManager } from '@managers';
 import { Props } from './types';
 import styles from './styles';
 import { Footer, Header } from './components';
-import { UgcMemePreviewList } from '../../components';
+import { MemePreviewList } from '../../components';
 import { NewUgcMeme } from '@types';
 import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
@@ -86,6 +86,15 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
     setIsLoading(false);
     navigateToPreviousScreen();
   };
+  const memesList = useMemo(() => {
+    if (!ugcMemes) return [];
+    return ugcMemes.map((meme) => ({
+      mediaType: meme.mediaType,
+      contentBlurhash: meme.contentBlurhash,
+      hasAudio: meme.hasAudio,
+      url: meme.url,
+    }));
+  }, [ugcMemes]);
 
   useEffect(() => {
     if (index > 0) {
@@ -113,12 +122,12 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
           />
         </View>
         <View style={styles.innerWrapper}>
-          <UgcMemePreviewList
+          <MemePreviewList
             currentIndex={currentIndex}
             handleLoadMore={handleLoadMore}
             initialIndex={index}
+            memes={memesList}
             setCurrentIndex={setCurrentIndex}
-            ugcMemes={ugcMemes}
           />
         </View>
         <Footer meme={ugcMemes[currentIndex]} onDeletePress={openDeleteModal} />

@@ -8,7 +8,7 @@ import { useFetchOtherUserUgcMemes } from '@hooks';
 import { Props } from './types';
 import styles from './styles';
 import { Footer, Header } from './components';
-import { UgcMemePreviewList } from '../UGC/components';
+import { MemePreviewList } from '../UGC/components';
 import { FooterType } from './components/Footer/types';
 
 const MyMemesPreview = ({ navigation, route }: Props) => {
@@ -33,6 +33,15 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
     if (!memesData) return 0;
     return memesData.pages[0].profileUgcMemes.totalCount;
   }, [memesData]);
+  const memesList = useMemo(() => {
+    if (!ugcMemes) return [];
+    return ugcMemes.map((meme) => ({
+      mediaType: meme.mediaType,
+      contentBlurhash: meme.contentBlurhash,
+      hasAudio: meme.hasAudio,
+      url: meme.url,
+    }));
+  }, [ugcMemes]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -58,12 +67,12 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
         />
       </View>
       <View style={styles.innerWrapper}>
-        <UgcMemePreviewList
+        <MemePreviewList
           currentIndex={currentIndex}
           handleLoadMore={handleLoadMore}
           initialIndex={index}
+          memes={memesList}
           setCurrentIndex={setCurrentIndex}
-          ugcMemes={ugcMemes}
         />
       </View>
       <Footer

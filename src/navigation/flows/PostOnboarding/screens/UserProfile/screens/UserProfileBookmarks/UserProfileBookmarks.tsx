@@ -1,30 +1,31 @@
+import { useCallback, useMemo } from 'react';
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   RefreshControl,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import {
   BackWithShaftIcon,
   BottomSheetProvider,
   OutlinedText,
   ScreenFrame,
-  Show,
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-
-import { styles } from './styles';
-import type { Bookmark, Props } from './types';
-import FastImage from 'react-native-fast-image';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Bookmark } from '@types';
 import { useBookmarkQuery } from '@hooks';
-import { BookmarkFallback } from './components';
+
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useCallback, useMemo } from 'react';
-import { FlatList } from 'react-native';
+
+import { BookmarkFallback, BookmarkMeme } from './components';
+import { styles } from './styles';
+import type { Props } from './types';
 
 const UserProfileBookmarks = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -74,58 +75,27 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
   };
 
   const expandMeme = useCallback(
-    (item: Bookmark) => {
+    (index: number) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Bookmark,
         eventName: 'Expand Post',
       });
-      const meme = {
-        id: item.postId,
-        shareUrl: item.shareUrl,
-        url: item.contentUrl,
-        type: item.type,
-        bookmarkId: item.bookmarkId,
-        bookmark: true,
-        screen: 'BookmarksScreen',
-      };
-      navigation.navigate('Shared', { screen: 'SingleMeme', params: { meme } });
+
+      navigation.navigate('UserProfileBookmarksPreview', { index });
     },
     [navigation]
   );
 
   const renderItem = useCallback(
-    ({ item }) => {
-      let displayUrl = '';
-      if (item.type === 'video') {
-        const lastIndex = item.contentUrl.lastIndexOf('.');
-        const substring = item.contentUrl.substring(0, lastIndex);
-        displayUrl = substring + '.png';
-      } else {
-        displayUrl = item.contentUrl;
-      }
-      if (item.postId == 0) {
-        return (
-          <View
-            style={[
-              styles.mediaStyles,
-              { backgroundColor: colors.transparent },
-            ]}
-          />
-        );
-      }
+    ({ item, index }: { item: Bookmark; index: number }) => {
       return (
-        <Pressable style={styles.mediaStyles} onPress={() => expandMeme(item)}>
-          <FastImage
-            resizeMode="contain"
-            source={{ uri: displayUrl }}
-            style={styles.imageStyle}
+        <Pressable onPress={() => expandMeme(index)}>
+          <BookmarkMeme
+            contentBlurhash={item.contentBlurhash}
+            index={index}
+            mediaType={item.type}
+            url={item.thumbnailUrl}
           />
-          <Show when={item.type === 'video'}>
-            <FastImage
-              source={require('@images/invite-flow/play-large.webp')}
-              style={styles.playButton}
-            />
-          </Show>
         </Pressable>
       );
     },
@@ -157,6 +127,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
               <FlatList
                 ListFooterComponent={renderFooter}
                 data={bookmarks}
+                keyExtractor={(_, index) => index.toString()}
                 numColumns={2}
                 renderItem={renderItem}
                 showsVerticalScrollIndicator={false}

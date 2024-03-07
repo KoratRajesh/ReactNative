@@ -4,6 +4,7 @@ import { PlatformList } from '../../../Home/screens/MemeSwipe/components/MemeSha
 import { useEffect, useState } from 'react';
 import {
   SHAREABLE_PLATFORM_LIST,
+  useBookmarkHelper,
   useBookmarkMemeMutation,
   useDeleteBookmarkMutation,
   useShareMemeMutation,
@@ -36,10 +37,12 @@ const PlatformSection = ({ memeInfo }: Props) => {
     ],
     isInitialized: false,
   });
-
+  const { updateMemesData } = useBookmarkHelper();
   const [bookmarkId, setBookmarkId] = useState(memeInfo.bookmarkId ?? -1);
   const saveBookmarkMutation = useBookmarkMemeMutation({});
-  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({
+    onSuccess: (_, variables) => updateMemesData([variables.bookmarkId]),
+  });
 
   const onBookmarkPress = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

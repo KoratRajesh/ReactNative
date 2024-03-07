@@ -9,6 +9,7 @@ export type UserProfileScreenRoute = typeof UserProfileScreenRoutes[number];
 
 export type UserProfileScreenStackParamList = {
   UserProfileDetails: undefined;
+  UserProfileBookmarksPreview: { index: number };
   UserProfileEdit: {
     incognitoStatus?: boolean;
     openCompletetionModal?: boolean;

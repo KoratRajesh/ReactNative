@@ -11,6 +11,7 @@ import {
 
 import { colors, dimensions } from '@foundation';
 import {
+  useBookmarkHelper,
   useBookmarkMemeMutation,
   useDeleteBookmarkMutation,
   useSwipeableContent,
@@ -49,9 +50,12 @@ const MoreOptionsBottomSheet = ({
   });
 
   const client = useQueryClient();
+  const { updateMemesData } = useBookmarkHelper();
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const saveBookmarkMutation = useBookmarkMemeMutation({});
-  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({
+    onSuccess: (_, variables) => updateMemesData([variables.bookmarkId]),
+  });
 
   const handleMemeReason = () => {
     AnalyticsManager.logEvent({

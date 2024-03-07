@@ -1,6 +1,7 @@
 import { BookmarkIcon, ShareIcon, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  useBookmarkHelper,
   useBookmarkMemeMutation,
   useDeleteBookmarkMutation,
   useSwipeableContent,
@@ -45,8 +46,11 @@ const Footer = ({ meme }: Props) => {
       goBack();
     }
   };
+  const { updateMemesData } = useBookmarkHelper();
   const saveBookmarkMutation = useBookmarkMemeMutation({});
-  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({
+    onSuccess: (_, variables) => updateMemesData([variables.bookmarkId]),
+  });
 
   const client = useQueryClient();
 

@@ -12,6 +12,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  useBookmarkHelper,
   useBookmarkMemeMutation,
   useDeleteBookmarkMutation,
   useSwipeableContent,
@@ -131,8 +132,11 @@ const MemeCard = ({
     notifyOnChangeProps: ['data'],
   });
   const [bookmarkId, setBookmarkId] = useState(meme?.bookmarkId ?? -1);
+  const { updateMemesData } = useBookmarkHelper();
   const { mutateAsync } = useBookmarkMemeMutation({});
-  const deleteBookmarkMutation = useDeleteBookmarkMutation({});
+  const deleteBookmarkMutation = useDeleteBookmarkMutation({
+    onSuccess: (_, variables) => updateMemesData([variables.bookmarkId]),
+  });
 
   useEffect(() => {
     if (meme) {

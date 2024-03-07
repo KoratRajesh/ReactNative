@@ -53,7 +53,10 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [modalProperties, setModalProperties] = useState<ModalProperties>();
 
   const [tabIndex, setTabIndex] = useState(route.params.initialTab ?? 0);
-  const [currentMeme, setCurrentMeme] = useState<NewUgcMeme>();
+  const [currentMeme, setCurrentMeme] = useState<{
+    meme: NewUgcMeme;
+    index: number;
+  }>();
   const [privacySettings, setPrivacySettings] = useState<Set<number>>(
     new Set()
   );
@@ -63,20 +66,20 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
 
   const { handleToggle } = useToggleUgcSections({
-    memeId: currentMeme?.ugcMemeId ?? 0,
+    memeId: currentMeme?.meme.ugcMemeId ?? 0,
   });
   const { mutate } = useTogglePublishSectionMutation({
     onSuccess: () => {
       setTimeout(() => {
         const updatedState = new Set(privacySettings);
-        const prevState = new Set(currentMeme?.publishSections ?? []);
+        const prevState = new Set(currentMeme?.meme.publishSections ?? []);
 
         handleToggle(prevState, updatedState);
       }, 100);
     },
   });
   const { mutate: deleteMutate } = useDeleteMemeMutation({
-    publishSection: currentMeme?.parentSection === 'profile' ? 1 : 2,
+    publishSection: currentMeme?.meme.parentSection === 'profile' ? 1 : 2,
     onMutate: () => setIsLoading(true),
     onSuccess: () => {
       setIsLoading(false);
@@ -89,7 +92,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
   const closeDeleteModal = () => setIsDeleteModalVisible(false);
   const deleteMeme = () => {
-    deleteMutate({ ugc_meme_ids: currentMeme ? [currentMeme.ugcMemeId] : [] });
+    deleteMutate({
+      ugc_meme_ids: currentMeme ? [currentMeme.meme.ugcMemeId] : [],
+    });
   };
 
   const { getMemeFromGallery } = useUploadMemesFromGallery();
@@ -142,9 +147,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDuplicateMeme,
       eventName: 'Appeared',
-      properties: { ugcMemeId: currentMeme?.ugcMemeId },
+      properties: { ugcMemeId: currentMeme?.meme.ugcMemeId },
     });
-  }, [currentMeme?.ugcMemeId]);
+  }, [currentMeme?.meme.ugcMemeId]);
 
   const navigateToMemePreview = useCallback(
     (index: number) => {
@@ -159,7 +164,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const onPressMeme = useCallback(
     (item: NewUgcMeme, index: number) => {
       if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
-        setCurrentMeme(item);
+        setCurrentMeme({ meme: item, index });
         duplicateSheetRef.current?.present();
       } else {
         navigateToMemePreview(index);
@@ -175,31 +180,34 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     },
     [navigateToMemePreview]
   );
-  const onLongPressMeme = useCallback((item: NewUgcMeme) => {
+  const onLongPressMeme = useCallback((item: NewUgcMeme, index: number) => {
     setPrivacySettings(new Set(item.publishSections));
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setCurrentMeme(item);
+    setCurrentMeme({ meme: item, index });
   }, []);
 
   const onSheetDismiss = () => {
     setIsLoading(false);
     if (privacySettings.size === 0) {
       setIsDeleteModalVisible(true);
-      setPrivacySettings(new Set(currentMeme?.publishSections));
+      setPrivacySettings(new Set(currentMeme?.meme.publishSections));
       privacySheetRef.current?.present();
       return;
     }
 
     if (
       arraysContainSameItems(
-        currentMeme?.publishSections ?? [],
+        currentMeme?.meme.publishSections ?? [],
         Array.from(privacySettings)
       )
     ) {
       return;
     }
 
-    if (privacySettings.has(2) && !currentMeme?.publishSections.includes(2)) {
+    if (
+      privacySettings.has(2) &&
+      !currentMeme?.meme.publishSections.includes(2)
+    ) {
       setIsModerationModalVisible(true);
       return;
     }
@@ -210,7 +218,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const fireToggleMutation = () => {
     if (currentMeme) {
       mutate({
-        memeId: currentMeme.ugcMemeId,
+        memeId: currentMeme.meme.ugcMemeId,
         publish_sections: Array.from(privacySettings),
       });
     }
@@ -337,7 +345,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
       <DeleteMemeModal
         deleteMeme={deleteMeme}
-        ids={currentMeme ? [currentMeme.ugcMemeId] : []}
+        ids={currentMeme ? [currentMeme.meme.ugcMemeId] : []}
         isLoading={isLoading}
         isVisible={isDeleteModalVisible ? !isLoading : false}
         textKey={'deselect_both'}
@@ -358,7 +366,13 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       </Modal>
       <BottomSheet ref={duplicateSheetRef}>
         <Show when={!!currentMeme}>
-          <DuplicateMemeSheet meme={currentMeme!} onPress={onPressDuplicate} />
+          <DuplicateMemeSheet
+            meme={currentMeme?.meme}
+            navigateToMemePreview={() =>
+              navigateToMemePreview(currentMeme?.index ?? 0)
+            }
+            onPress={onPressDuplicate}
+          />
         </Show>
       </BottomSheet>
       <BottomSheet ref={editHandleRef}>
@@ -376,7 +390,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       </Modal>
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet
-          id={currentMeme?.ugcMemeId ?? 0}
+          id={currentMeme?.meme.ugcMemeId ?? 0}
           privacySettings={privacySettings}
           scope="meme"
           onChange={onChangePrivacySettings}

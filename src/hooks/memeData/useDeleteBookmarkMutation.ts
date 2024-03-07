@@ -1,19 +1,13 @@
 import { deleteBookMarkInteraction } from '@api';
 import { useAuth } from '@hooks/auth';
-import { Bookmark } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileBookmarks/types';
-import { useQueryClient } from '@providers';
 
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { Logger, QueryKeyGenerator } from '@utils';
+import { Logger } from '@utils';
 
 type MemeBookmarkApi = typeof deleteBookMarkInteraction;
 type ApiParams = Parameters<MemeBookmarkApi>[0];
 type ApiReturnType = ReturnType<MemeBookmarkApi>;
 
-type InfiniteQueryData = {
-  pages: { bookmarks: Bookmark[] }[];
-  pageParams: unknown[];
-};
 type MutationArgs = Omit<ApiParams, 'authToken'>;
 
 type Options = Omit<
@@ -25,26 +19,7 @@ const useBookmarkMemeMutation = ({
   onSuccess,
   ...options
 }: Options) => {
-  const updateMemesData = (memeId: number) => {
-    const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.BookmarkData()
-    );
-    if (!oldData) return;
-    const newData = { ...oldData };
-    queryClient.setQueryData(QueryKeyGenerator.BookmarkData(), () => ({
-      ...newData,
-      pages: oldData.pages.map((page) => {
-        return {
-          ...page,
-          bookmarks: page.bookmarks.filter(
-            (item) => item.bookmarkId !== memeId
-          ),
-        };
-      }),
-    }));
-  };
   const authToken = useAuth((auth) => auth.token);
-  const queryClient = useQueryClient();
   if (!authToken) {
     throw Error('not auth');
   }
@@ -63,7 +38,6 @@ const useBookmarkMemeMutation = ({
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, { bookmarkId }, context) => {
-      updateMemesData(bookmarkId);
       if (onSuccess) {
         onSuccess(data, { bookmarkId }, context);
       }

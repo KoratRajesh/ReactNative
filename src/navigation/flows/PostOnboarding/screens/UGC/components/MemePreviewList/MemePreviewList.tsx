@@ -1,20 +1,18 @@
 import { Dimensions, View } from 'react-native';
-import { Props } from './types';
+import { MemeItem, Props } from './types';
 import { useRef } from 'react';
 import {
   gutter,
   calculateItemWitdh,
 } from '../../screens/UgcMemePreview/gridCalculator';
-import { NewUgcMeme } from '@types';
 import SingleMeme from '../SingleMeme';
 import { Show } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { MatchUgcMemes } from '@api/v3/matches/types';
 const itemWidth = calculateItemWitdh(20, 8);
 const screenWidth = Dimensions.get('screen').width;
 
-const UgcMemePreviewList = ({
-  ugcMemes,
+const MemePreviewList = ({
+  memes,
   currentIndex,
   handleLoadMore,
   setCurrentIndex,
@@ -22,13 +20,7 @@ const UgcMemePreviewList = ({
 }: Props) => {
   const ref = useRef<ICarouselInstance>(null);
 
-  const renderTile = ({
-    item,
-    index,
-  }: {
-    item: NewUgcMeme | MatchUgcMemes;
-    index: number;
-  }) => {
+  const renderTile = ({ item, index }: { item: MemeItem; index: number }) => {
     return (
       <View style={{ alignSelf: 'center' }}>
         <SingleMeme
@@ -44,7 +36,7 @@ const UgcMemePreviewList = ({
     );
   };
   const onSnapToItem = (index: number) => {
-    if (ugcMemes.length - index === 3) {
+    if (memes.length - index === 3) {
       if (handleLoadMore) {
         handleLoadMore();
       }
@@ -52,12 +44,12 @@ const UgcMemePreviewList = ({
     setCurrentIndex(index);
   };
   return (
-    <Show when={ugcMemes.length > 0}>
+    <Show when={memes.length > 0}>
       <View style={{ alignItems: 'center' }}>
         <Carousel
           ref={ref}
           pagingEnabled
-          data={ugcMemes}
+          data={memes}
           defaultIndex={initialIndex}
           loop={false}
           renderItem={renderTile}
@@ -79,4 +71,4 @@ const UgcMemePreviewList = ({
   );
 };
 
-export default UgcMemePreviewList;
+export default MemePreviewList;

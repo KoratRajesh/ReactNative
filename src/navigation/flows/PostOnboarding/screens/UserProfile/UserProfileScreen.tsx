@@ -8,6 +8,7 @@ import {
   UserPurchaseCancelScreen,
   UserPurchaseDetailsScreen,
   UserPurchaseManageScreen,
+  UserBookmarkPreviewScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -38,15 +39,18 @@ const UserProfileScreen = () => {
         options={{ animation: 'slide_from_right' }}
       />
       <UserProfileScreenStack.Screen
+        component={UserBookmarkPreviewScreen}
+        name="UserProfileBookmarksPreview"
+        options={{ animation: 'fade_from_bottom', animationDuration: 100 }}
+      />
+      <UserProfileScreenStack.Screen
         component={IncognitoScreen}
         name="UserProfileIncognito"
       />
       <UserProfileScreenStack.Screen
         component={UserPurchaseDetailsScreen}
         name="UserPurchaseDetails"
-        options={{
-          animation: 'slide_from_right',
-        }}
+        options={{ animation: 'slide_from_right' }}
       />
       <UserProfileScreenStack.Screen
         component={UserPurchaseManageScreen}
