@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import { BottomSheetProvider, ScreenFrame, Show } from '@components';
@@ -18,10 +18,12 @@ import {
   InputBox,
   MessageList,
 } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/CSChatMessagesList/components';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import { useQueryClient } from '@providers';
+import { useIsFocused } from '@react-navigation/native';
+import { PhotoApprovalModal } from '../../components';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -47,7 +49,15 @@ const CSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { data: chatRoomId } = useCSChatRoomIdQuery();
   const { data: userData } = useUserDetailsQuery();
+
+  const isFocused = useIsFocused();
+  const [isModalVisible, setIsModalVisible] = useState(false);
   const client = useQueryClient();
+  const marchForward = useCallback(() => {
+    navigation.navigate('Schmoozer', {
+      profilePic: photo,
+    });
+  }, [navigation, photo]);
   useEffect(() => {
     const snapshot = firestore()
       .collection('user-profiles')
@@ -71,9 +81,7 @@ const CSChatMessagesListScreen = ({ navigation, route }: Props) => {
             };
           }
         );
-        navigation.navigate('Schmoozer', {
-          profilePic: photo,
-        });
+        setIsModalVisible(true);
       }
     });
     return () => {
@@ -116,6 +124,14 @@ const CSChatMessagesListScreen = ({ navigation, route }: Props) => {
           </KeyboardAdjustableFrame>
         </View>
       </BottomSheetProvider>
+
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isFocused ? isModalVisible : false}
+      >
+        <PhotoApprovalModal onSubmit={marchForward} />
+      </Modal>
     </ScreenFrame>
   );
 };
