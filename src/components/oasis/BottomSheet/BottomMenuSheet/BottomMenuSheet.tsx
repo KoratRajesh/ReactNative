@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  ANIMATION_CONFIGS,
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
@@ -12,6 +13,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props, Ref } from './types';
+import { ReduceMotion } from 'react-native-reanimated';
 
 const MENU_SNAP_POINTS = ['CONTENT_HEIGHT'];
 
@@ -38,6 +40,10 @@ const BottomMenuSheet = forwardRef<Ref, Props>(
         handleHeight={animatedHandleHeight}
         snapPoints={animatedSnapPoints}
         style={styles.sheet}
+        animationConfigs={{
+          ...ANIMATION_CONFIGS,
+          reduceMotion: ReduceMotion.Never,
+        }}
         backdropComponent={(props) => (
           <Backdrop {...props} opacity={backdropOpacity} />
         )}

@@ -54,7 +54,7 @@ const CSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
   const client = useQueryClient();
   const marchForward = useCallback(() => {
-    navigation.navigate('Schmoozer', {
+    navigation.replace('Schmoozer', {
       profilePic: photo,
     });
   }, [navigation, photo]);

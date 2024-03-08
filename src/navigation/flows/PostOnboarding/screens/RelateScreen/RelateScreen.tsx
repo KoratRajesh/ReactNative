@@ -25,6 +25,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
 
   const scaaleRef = useRef(new Animated.Value(0.8));
   const opacityRef = useRef(new Animated.Value(0));
+  const firstTimeRef = useRef(true);
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isWavesAvailable, setIsWavesAvailable] = useState(false);
@@ -79,8 +80,11 @@ const RelateScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
-      route.params.callbackFn();
-      return;
+      if (firstTimeRef.current) {
+        route.params.callbackFn();
+        firstTimeRef.current = false;
+        return;
+      }
     });
 
     AnalyticsManager.logEvent({
