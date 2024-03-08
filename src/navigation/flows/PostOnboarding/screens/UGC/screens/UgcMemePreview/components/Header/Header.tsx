@@ -21,6 +21,8 @@ import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
 import ModerationModal from '../ModerationModal';
 import { arraysContainSameItems } from '@utils';
+import { useNavigation } from '@react-navigation/native';
+import { NavigationProp } from '../../types';
 
 const Header = ({
   text,
@@ -29,6 +31,7 @@ const Header = ({
   meme,
   onDeletePress,
 }: Props) => {
+  const navigation = useNavigation<NavigationProp>();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isModerationModalVisible, setIsModerationModalVisible] =
     useState(false);
@@ -118,6 +121,10 @@ const Header = ({
     fireToggleMutation();
   };
 
+  const navigateToGuidelines = useCallback(() => {
+    navigation.navigate('UgcFTUE');
+  }, [navigation]);
+
   const fireToggleMutation = () => {
     mutate({
       memeId: meme.ugcMemeId,
@@ -170,6 +177,7 @@ const Header = ({
         <MemePrivacySheet
           ref={memeSheetRef}
           id={meme.ugcMemeId}
+          navigateToGuidelines={navigateToGuidelines}
           privacySettings={privacySettings}
           scope="meme"
           onChange={onChange}

@@ -279,6 +279,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       privacySheetRef.current?.present();
     }, 10);
   };
+  const navigateToGuidelines = useCallback(() => {
+    navigation.navigate('UgcFTUE');
+  }, [navigation]);
   const renderItem = useCallback(
     ({ item, index }: { item: NewUgcMeme; index: number }) => {
       return (
@@ -377,6 +380,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>
         <MemePrivacySheet
           id={currentMeme?.ugcMemeId ?? 0}
+          navigateToGuidelines={navigateToGuidelines}
           privacySettings={privacySettings}
           scope="meme"
           onChange={onChangePrivacySettings}

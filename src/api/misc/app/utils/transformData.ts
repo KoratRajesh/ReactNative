@@ -150,8 +150,6 @@ const transformInitData = (rawData: Init_Raw) => {
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
       ugcFtueShown: rawData.user_app_config.ugcFtueShown ?? false,
-      ugcPrivateSheetTextAppeared:
-        rawData.user_app_config.ugcPrivateSheetTextAppeared ?? false,
 
       firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
       isDateSafetyModalShown:

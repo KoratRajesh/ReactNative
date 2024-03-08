@@ -2,8 +2,8 @@ import { Fragment, forwardRef, useCallback, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { Divider, InfoIcon, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { ArrowIcon, Divider, Show, StyledText, TextButton } from '@components';
+import { colors } from '@foundation';
 
 import Tile from '../Tile';
 
@@ -13,12 +13,19 @@ import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemePrivacySheet = forwardRef<View, Props>(
-  ({ privacySettings, onChange, scope, toggleEnabled, id }, ref) => {
+  (
+    {
+      privacySettings,
+      onChange,
+      scope,
+      toggleEnabled,
+      id,
+      navigateToGuidelines,
+    },
+    ref
+  ) => {
     const { data: ugcPublishSectionSettings } = useFetchInitData({
       select: (data) => data.allUgcRelatedConfigs.ugcPublishSectionSettings,
-    });
-    const { data: userAppConfig } = useFetchInitData({
-      select: (data) => data.userAppConfig,
     });
     const onPressTag = useCallback(
       (tagId: number) => {
@@ -97,18 +104,13 @@ const MemePrivacySheet = forwardRef<View, Props>(
           </StyledText>
         </View>
         <View style={styles.switchWrapper}>{renderTiles}</View>
-        <Show when={scope === 'global'}>
-          <View style={styles.bottomSheetTipWrapper}>
-            <View style={{ transform: [{ scaleY: -1 }] }}>
-              <InfoIcon color={colors.shadyGreen} size={dimensions[4]} />
-            </View>
-            <StyledText style={styles.tooltipText} variant="b2-m">
-              {userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared
-                ? `You can change these settings later`
-                : `Changes to privacy settings will only affect future uploads`}
-            </StyledText>
-          </View>
-        </Show>
+        <View style={{ alignSelf: 'center' }}>
+          <TextButton
+            icon={<ArrowIcon />}
+            label="See how it works"
+            onPress={navigateToGuidelines}
+          />
+        </View>
       </View>
     );
   }

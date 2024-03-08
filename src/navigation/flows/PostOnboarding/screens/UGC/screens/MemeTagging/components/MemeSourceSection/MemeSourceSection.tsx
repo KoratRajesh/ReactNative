@@ -16,8 +16,6 @@ import {
   useFetchAllUgcTags,
   useMemeTaggingData,
   useFetchUgcProfile,
-  useFetchInitData,
-  useInitDataMutation,
 } from '@hooks';
 import { PublishSectionSeed } from '@api/v3/ugc/types';
 import { QueryKeyGenerator } from '@utils';
@@ -34,10 +32,6 @@ const MemeSourceSection = () => {
   const { data: publishSections } = useFetchAllUgcTags({
     select: (data) => data.publishSections,
   });
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-  const { mutate: initMutate } = useInitDataMutation();
   const { data: currentMeme } = useMemeTaggingData({
     select: (data) => data.currentMeme,
   });
@@ -152,13 +146,9 @@ const MemeSourceSection = () => {
         ref={privacySheetRef}
         enablePanDownToClose={(memePublishSections?.size ?? 0) > 0}
         pressBehaviour={(memePublishSections?.size ?? 0) > 0 ? 'close' : 'none'}
-        onDismiss={() => {
-          if (userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared) {
-            initMutate({ ugcPrivateSheetTextAppeared: true });
-          }
-        }}
       >
         <MemePrivacySheet
+          navigateToGuidelines={navigateToFtue}
           privacySettings={memePublishSections}
           scope="global"
           onChange={(id) => onPressSeed(id, 'bottom-sheet')}

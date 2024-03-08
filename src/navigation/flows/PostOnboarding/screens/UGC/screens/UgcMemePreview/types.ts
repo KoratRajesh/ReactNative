@@ -5,3 +5,5 @@ export type Props = NativeStackScreenProps<
   UGCScreenStackParamList,
   'UgcMemePreview'
 >;
+
+export type NavigationProp = Props['navigation'];

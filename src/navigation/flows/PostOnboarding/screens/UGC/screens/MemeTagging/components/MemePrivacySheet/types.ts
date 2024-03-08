@@ -5,5 +5,6 @@ export type Props = {
   onChange: (id: number) => void;
   scope: 'global' | 'meme';
   toggleEnabled?: boolean;
+  navigateToGuidelines: () => void;
   id?: number;
 };

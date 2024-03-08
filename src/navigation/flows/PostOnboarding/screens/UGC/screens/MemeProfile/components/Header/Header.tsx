@@ -18,6 +18,8 @@ import { useFetchUgcProfile, useUgcProfileMutation } from '@hooks';
 import MemePrivacySheet from '../../../MemeTagging/components/MemePrivacySheet';
 import Toast from 'react-native-toast-message';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useNavigation } from '@react-navigation/native';
+import { MemeProfileNavigationProp } from '../../types';
 
 const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
   const { data: ugcUser } = useFetchUgcProfile({
@@ -25,6 +27,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
   });
 
   const { mutateAsync } = useUgcProfileMutation({});
+  const navigation = useNavigation<MemeProfileNavigationProp>();
 
   const [privacySettings, setPrivacySettings] = useState<Set<number>>(
     new Set()
@@ -122,6 +125,9 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
       payload: { defaultPublishSections: Array.from(privacySettings) },
     });
   };
+  const navigateToGuidelines = useCallback(() => {
+    navigation.navigate('UgcFTUE');
+  }, [navigation]);
 
   useEffect(() => {
     if (ugcUser && ugcUser.defaultPublishSections) {
@@ -172,6 +178,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
         onDismiss={onDismissPrivacySheet}
       >
         <MemePrivacySheet
+          navigateToGuidelines={navigateToGuidelines}
           privacySettings={privacySettings}
           scope="global"
           onChange={onChange}
