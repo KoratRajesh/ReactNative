@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -32,45 +32,51 @@ import { useQueryClient } from '@providers';
 
 import { Props } from './types';
 import styles from './styles';
-import { getSelectedTags, setInitialMemeData } from './utils';
+import {
+  getSelectedTags,
+  setInitialMemeData,
+  useUgcTaggingHelpers,
+} from './utils';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
-  useFetchAllUgcTags,
   type MemeTaggingData,
   TagMemeItemData,
   useMemeTaggingData,
   useFetchUgcProfile,
   useUploadMemeMutation,
-  useUploadMemesFromGallery,
   useUgcProfileMutation,
   useFetchInitData,
   useScrollPercent,
 } from '@hooks';
 import { CommonTags } from '@api/v3/ugc/types';
-import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
-import { getSelectedSeedsV2 } from '../../utils';
-
-const emptyTag = {
-  header: '',
-  sectionType: '',
-  seeds: [],
-  selectMax: 0,
-  selectMin: 0,
-};
 
 const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const queryClient = useQueryClient();
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-  const errorSheetRef = useRef<BottomSheetRef>(null);
+
   const [isLoading, setIsLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  const queryClient = useQueryClient();
+
+  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const errorSheetRef = useRef<BottomSheetRef>(null);
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
-  const { getMemeFromGallery } = useUploadMemesFromGallery();
+
+  const { mutateAsync: profileMutation } = useUgcProfileMutation({});
+  const { mutateAsync } = useUploadMemeMutation({});
+
+  const {
+    isDataPublishable,
+    removeCurrentMeme,
+    addMemeToTaggingFlow,
+    miscTagsToRender,
+    langTagsToRender,
+    invalidateQueries,
+  } = useUgcTaggingHelpers();
   const { data: allUgcRelatedConfigs } = useFetchInitData({
     select: (data) => data.allUgcRelatedConfigs,
   });
@@ -112,29 +118,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     [navigation, route.params, ugcProfile?.defaultPublishSections.length]
   );
 
-  const { mutateAsync: profileMutation } = useUgcProfileMutation({});
-  const { mutateAsync } = useUploadMemeMutation({});
-
-  const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
-
-  const miscTagsToRender: CommonTags = useMemo(() => {
-    if (!tagsData)
-      // TODO: this case should ideally never come but need to handle in a better way
-      return emptyTag;
-    else {
-      return tagsData.miscTags;
-    }
-  }, [tagsData]);
-
-  const langTagsToRender: CommonTags = useMemo(() => {
-    if (!tagsData)
-      // TODO: this case should ideally never come but need to handle in a better way
-      return emptyTag;
-    else {
-      return tagsData.languages;
-    }
-  }, [tagsData]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -160,35 +144,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     );
   }, [queryClient, route.params.images]);
 
-  const removeCurrentMeme = () => {
-    const mapCopy = new Map(memeTaaggingData?.ugcMemes);
-    const memeId = memeTaaggingData?.currentMeme.identifier as number;
-    const keysArray = Array.from(mapCopy.keys());
-    mapCopy.delete(memeId);
-
-    let newCurrentMeme: TagMemeItemData | undefined = undefined;
-
-    if (keysArray.length > 0) {
-      const currentIndex = keysArray.indexOf(memeId);
-      if (currentIndex === 0) {
-        // If the removed item was the first one, set `currentMeme` to the next item
-        newCurrentMeme = mapCopy.get(keysArray[1]);
-      } else if (currentIndex > 0) {
-        // If the removed item was not the first one, set `currentMeme` to the previous item
-        newCurrentMeme = mapCopy.get(keysArray[currentIndex - 1]);
-      }
-    }
-    queryClient.setQueryData<MemeTaggingData>(
-      QueryKeyGenerator.MemeTaggingData(),
-      (previousData: MemeTaggingData) => {
-        return {
-          ...previousData,
-          ugcMemes: mapCopy,
-          currentMeme: newCurrentMeme as TagMemeItemData,
-        };
-      }
-    );
-  };
   const handleMutations = async () => {
     if (!memeTaaggingData) return;
     setUploadModalVisible(true);
@@ -258,46 +213,12 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     }
   };
 
-  const onAddPress = async (action?: 'add' | 'update') => {
-    const isUploadingFirstTime =
-      ugcProfile?.defaultPublishSections.length === 0;
-    const maxAllowed = isUploadingFirstTime ? 1 : 4;
-    const maxToSelect =
-      maxAllowed - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
-    const maxFiles = action === 'update' ? maxAllowed : maxToSelect;
-
-    const images = await getMemeFromGallery({
-      maxFiles,
-      canUploadVideo: ugcProfile?.permissions?.uploads.video,
-    });
-    if (!images) return;
-
-    const mapCopy = new Map(memeTaaggingData?.ugcMemes);
-    if (action === 'update') {
-      mapCopy.delete(memeTaaggingData?.currentMeme.identifier as number);
-    }
-
-    // Find the maximum key in the map
-    const maxKey = Math.max(...Array.from(mapCopy.keys()), -1);
-
-    images.slice(0, maxToSelect).forEach((image, index) => {
-      // Generate the next key by adding 1 to the maximum key
-      const nextKey = maxKey + 1 + index;
-      mapCopy.set(nextKey, setInitialMemeData(image, nextKey));
-    });
-
-    const keysArray = Array.from(mapCopy.keys());
-    queryClient.setQueryData<MemeTaggingData>(
-      QueryKeyGenerator.MemeTaggingData(),
-      (previousData: MemeTaggingData) => {
-        return {
-          ...previousData,
-          ugcMemes: mapCopy,
-          currentMeme: mapCopy.get(keysArray[0]) as TagMemeItemData,
-        };
-      }
-    );
-  };
+  const onAddPress = useCallback(
+    async (action?: 'add' | 'update') => {
+      addMemeToTaggingFlow(action);
+    },
+    [addMemeToTaggingFlow]
+  );
 
   const crossButtonPress = () => {
     if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
@@ -332,53 +253,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       eventName: 'Update this meme Button',
     });
   };
-  const invalidateQueries = useCallback(() => {
-    queryClient.invalidateQueries({
-      exact: true,
-      queryKey: QueryKeyGenerator.MemeTaggingData(),
-    });
-    queryClient.setQueryData(
-      QueryKeyGenerator.AllUgcTags(),
-      (prev: AllUgcTagsData) => {
-        if (!prev) return prev;
-        const updatedSeeds = prev.categories.seeds.map((seed) => ({
-          ...seed,
-          groups: seed.groups.filter((group) => !group.fromSearch),
-        }));
-
-        return {
-          ...prev,
-          categories: {
-            ...prev.categories,
-            seeds: updatedSeeds,
-          },
-        };
-      }
-    );
-  }, [queryClient]);
-  const miscMin = useMemo(() => {
-    return tagsData?.miscTags.selectMin ?? 0;
-  }, [tagsData]);
-  const categoryMin = useMemo(() => {
-    return tagsData?.categories.selectMin ?? 0;
-  }, [tagsData]);
-  const langMin = useMemo(() => {
-    return tagsData?.languages.selectMin ?? 0;
-  }, [tagsData]);
-  const isDataPublishable = useCallback(() => {
-    if (!memeTaaggingData) return false;
-    const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
-      (meme) => {
-        const selectedCategpryLength = getSelectedSeedsV2(meme).length;
-        const isValid =
-          meme.languages.size >= langMin &&
-          meme.miscTags.size >= miscMin &&
-          selectedCategpryLength >= categoryMin;
-        return isValid;
-      }
-    );
-    return !validityArray.includes(false);
-  }, [categoryMin, langMin, memeTaaggingData, miscMin]);
 
   const throwNavAlert = useCallback(() => {
     Alert.alert(
