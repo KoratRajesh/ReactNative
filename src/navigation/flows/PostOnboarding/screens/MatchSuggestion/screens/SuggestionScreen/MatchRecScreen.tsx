@@ -123,7 +123,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       Keyboard.dismiss();
-      otherReportOptionsRef.current?.close();
+      otherReportOptionsRef.current?.dismiss();
       reportOptionsRef.current?.dismiss();
       setHasReported(true);
       const matchId = localMatchData?.otherUserProfile.userId;
@@ -451,7 +451,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
       <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
         <OtherOptionsSheet
-          onPressBack={() => otherReportOptionsRef.current?.close()}
+          onPressBack={() => otherReportOptionsRef.current?.dismiss()}
           onPressSubmit={reportProfile}
         />
       </BottomSheet>

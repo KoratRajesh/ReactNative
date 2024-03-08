@@ -300,7 +300,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const onPressReport = useCallback(() => {
-    memeOptionsSheetRef.current?.close();
+    memeOptionsSheetRef.current?.dismiss();
     setTimeout(() => {
       queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
         return {
