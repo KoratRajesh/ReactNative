@@ -14,11 +14,12 @@ import { dimensions } from '@foundation';
 
 import type { Props, Ref } from './types';
 import { ReduceMotion } from 'react-native-reanimated';
+import { useBottomSheetBackHandler } from '@hooks';
 
 const MENU_SNAP_POINTS = ['CONTENT_HEIGHT'];
 
 const BottomMenuSheet = forwardRef<Ref, Props>(
-  ({ backdropOpacity, children }, ref) => {
+  ({ backdropOpacity, children, autoClose }, ref) => {
     const {
       animatedContentHeight,
       animatedHandleHeight,
@@ -28,6 +29,7 @@ const BottomMenuSheet = forwardRef<Ref, Props>(
 
     const { bottom } = useSafeAreaInsets();
     const bottomGap = Math.max(bottom, dimensions[8]);
+    const { handleSheetPositionChange } = useBottomSheetBackHandler(ref);
 
     return (
       <BottomSheetModal
@@ -47,6 +49,7 @@ const BottomMenuSheet = forwardRef<Ref, Props>(
         backdropComponent={(props) => (
           <Backdrop {...props} opacity={backdropOpacity} />
         )}
+        onChange={autoClose ? handleSheetPositionChange : undefined}
       >
         <BottomSheetView onLayout={handleContentLayout}>
           {children}
