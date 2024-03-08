@@ -2,7 +2,6 @@ import {
   BackWithShaftIcon,
   BaseButton,
   DeleteIcon,
-  ForwardIcon,
   LoadingModal,
   ScreenFrame,
   StyledText,
@@ -14,7 +13,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useIsFocused } from '@react-navigation/native';
 import { useState } from 'react';
-import { Linking, Modal, Platform, Pressable, View } from 'react-native';
+import { Linking, Modal, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showDeleteAlert } from '../utils';
@@ -80,6 +79,9 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         : 'https://apps.apple.com/in/app/schmooze-meme-match-date/id1551217274'
     );
   };
+  const ratingText = `Rate us on ${
+    Platform.OS === 'ios' ? 'App' : 'Play'
+  } store`;
 
   return (
     <ScreenFrame>
@@ -129,35 +131,21 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
               Give us a 5-star rating and help others find their special
               someone!
             </StyledText>
-            <FastImage
-              source={require('@images/delete-screen/rating-illustration.webp')}
-              style={{
-                // width: '100%',
-                width: 152,
-                height: 120,
-              }}
-            />
-            <View>
-              <Pressable
+            <View style={{ alignItems: 'center' }}>
+              <FastImage
+                source={require('@images/delete-screen/rating-illustration.webp')}
                 style={{
-                  flexDirection: 'row',
-                  gap: dimensions[1],
-                  justifyContent: 'center',
-
-                  alignItems: 'center',
+                  // width: '100%',
+                  width: 152,
+                  height: 120,
                 }}
+              />
+              <BaseButton
+                label={ratingText}
+                size="sm"
+                variant="outlined"
                 onPress={onPressRate}
-              >
-                <StyledText
-                  variant="b1-m"
-                  style={{
-                    color: colors.blueTypo,
-                  }}
-                >
-                  Rate us on {Platform.OS === 'ios' ? 'App' : 'Play'} store
-                </StyledText>
-                <ForwardIcon color={colors.blueTypo} size={12} />
-              </Pressable>
+              />
             </View>
           </View>
         </View>
