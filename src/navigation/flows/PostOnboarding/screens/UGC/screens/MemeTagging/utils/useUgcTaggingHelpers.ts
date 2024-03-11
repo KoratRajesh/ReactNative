@@ -40,27 +40,33 @@ const useUgcTaggingHelpers = () => {
    * If a meme is not being published to memeverse, there is no need for tagging.
    * @returns An array of booleans indicating the validity of each meme for publishing.
    */
-  const getPublishableArray = useCallback(() => {
+  const getPublishableMap = useCallback(() => {
     const miscMin = tagsData?.miscTags.selectMin ?? 0;
     const categoryMin = tagsData?.categories.selectMin ?? 0;
     const langMin = tagsData?.languages.selectMin ?? 0;
 
-    if (!memeTaaggingData) return [false];
-    const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
-      (meme) => {
-        // if the meme is not being published to memeverse, there is no need of tagging
-        if (!meme.publishSections.has(2)) return meme.publishSections.size > 0;
+    if (!memeTaaggingData) return {};
 
-        const selectedCategoryLength = getSelectedSeedsV2(meme).length;
-        const isValid =
-          meme.languages.size >= langMin &&
-          meme.miscTags.size >= miscMin &&
-          selectedCategoryLength >= categoryMin &&
-          meme.publishSections.size > 0;
-        return isValid;
+    const validityObject: { [key: number]: boolean } = {};
+
+    memeTaaggingData.ugcMemes.forEach((meme) => {
+      // if the meme is not being published to memeverse, there is no need of tagging
+      if (!meme.publishSections.has(2)) {
+        validityObject[meme.identifier] = meme.publishSections.size > 0;
+        return;
       }
-    );
-    return validityArray;
+
+      const selectedCategoryLength = getSelectedSeedsV2(meme).length;
+      const isValid =
+        meme.languages.size >= langMin &&
+        meme.miscTags.size >= miscMin &&
+        selectedCategoryLength >= categoryMin &&
+        meme.publishSections.size > 0;
+
+      validityObject[meme.identifier] = isValid;
+    });
+
+    return validityObject;
   }, [
     memeTaaggingData,
     tagsData?.categories.selectMin,
@@ -74,9 +80,10 @@ const useUgcTaggingHelpers = () => {
    * @returns {boolean} True if the data is publishable, false otherwise.
    */
   const isDataPublishable = useMemo(() => {
-    const validityArray = getPublishableArray();
+    const validityMap = getPublishableMap();
+    const validityArray = Object.values(validityMap);
     return !validityArray.includes(false);
-  }, [getPublishableArray]);
+  }, [getPublishableMap]);
 
   /**
    * Removes the current meme from the ugcMemes map and updates the currentMeme value.
@@ -242,17 +249,21 @@ const useUgcTaggingHelpers = () => {
    * returns a number between 10 and 100
    */
   const taggingProgress = useMemo(() => {
-    const publishableArray = getPublishableArray();
-    const totalMemes = publishableArray.length;
+    const publishableMap = getPublishableMap();
+    const publishableArray = Object.values(publishableMap);
 
+    const totalMemes = publishableArray.length;
     const publishableMemes = publishableArray.filter((val) => val).length;
+
     if (publishableMemes === 0) return 10;
+
     return (publishableMemes / totalMemes) * 100;
-  }, [getPublishableArray]);
+  }, [getPublishableMap]);
 
   return {
     addMemeToTaggingFlow,
     invalidateQueries,
+    getPublishableMap,
     isDataPublishable,
     langTagsToRender,
     miscTagsToRender,

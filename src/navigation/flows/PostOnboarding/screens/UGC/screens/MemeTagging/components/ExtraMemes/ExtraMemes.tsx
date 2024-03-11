@@ -11,24 +11,19 @@ import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   MemeTaggingData,
-  TagMemeItemData,
-  useFetchAllUgcTags,
   useMemeTaggingData,
   useFetchUgcProfile,
 } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
-import { getSelectedSeedsV2 } from '../../../../utils';
 import { useUgcTaggingHelpers } from '../../utils';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const ExtraMemes = ({ onAddPress, onExtraImagePress }: Props) => {
   const { data } = useMemeTaggingData({});
-  const { totalMemes } = useUgcTaggingHelpers();
-  const { data: allTags } = useFetchAllUgcTags();
-
+  const { totalMemes, getPublishableMap } = useUgcTaggingHelpers();
   const { data: officerData } = useFetchUgcProfile({});
 
   const queryClient = useQueryClient();
@@ -46,16 +41,6 @@ const ExtraMemes = ({ onAddPress, onExtraImagePress }: Props) => {
       onExtraImagePress(image.identifier ?? 0);
     }
   };
-
-  const miscMin = useMemo(() => {
-    return allTags?.miscTags.selectMin ?? 0;
-  }, [allTags]);
-  const categoryMin = useMemo(() => {
-    return allTags?.categories.selectMin ?? 0;
-  }, [allTags]);
-  const langMin = useMemo(() => {
-    return allTags?.languages.selectMin ?? 0;
-  }, [allTags]);
 
   const onAddTilePress = () => {
     AnalyticsManager.logEvent({
@@ -79,11 +64,9 @@ const ExtraMemes = ({ onAddPress, onExtraImagePress }: Props) => {
   }, [data]);
 
   const renderedExtraMemes = selectedMemes.map((image) => {
-    const isValid =
-      image.languages.size >= langMin &&
-      image.miscTags.size >= miscMin &&
-      getSelectedSeedsV2(image as TagMemeItemData).length >= categoryMin &&
-      image.publishSections.size > 0;
+    const publishableMap = getPublishableMap();
+    const isValid = publishableMap[image.identifier];
+
     return (
       <Pressable
         key={image.local.path}
