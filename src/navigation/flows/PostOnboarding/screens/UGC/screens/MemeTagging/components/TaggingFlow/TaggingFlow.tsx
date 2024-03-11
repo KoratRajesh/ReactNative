@@ -15,9 +15,8 @@ import { Props } from './types';
 import { useUgcTaggingHelpers } from '../../utils';
 
 const TaggingFlow = forwardRef<ScrollView, Props>(
-  ({ updateScrollPercent, crossButtonPress }, scrollRef) => {
-    const { miscTagsToRender, langTagsToRender, currentPublishSections } =
-      useUgcTaggingHelpers();
+  ({ updateScrollPercent, crossButtonPress, meme, identifier }, scrollRef) => {
+    const { miscTagsToRender, langTagsToRender } = useUgcTaggingHelpers();
     return (
       <ScrollView
         ref={scrollRef}
@@ -26,18 +25,24 @@ const TaggingFlow = forwardRef<ScrollView, Props>(
         showsVerticalScrollIndicator={false}
         onScroll={updateScrollPercent}
       >
-        <TopMeme crossButtonPress={crossButtonPress} />
+        <TopMeme
+          crossButtonPress={crossButtonPress}
+          identifier={identifier}
+          meme={meme}
+        />
         <View style={styles.tagsWrapper}>
-          <MemeSourceSection />
-          <Show when={currentPublishSections.has(2)}>
+          <MemeSourceSection meme={meme} />
+          <Show when={meme.publishSections.has(2)}>
             <>
               <Divider />
               <SelectableTags
+                meme={meme}
                 tags={miscTagsToRender as CommonTags}
                 type="miscTags"
               />
               <Divider />
               <SelectableTags
+                meme={meme}
                 tags={langTagsToRender as CommonTags}
                 type="languages"
               />

@@ -1,18 +1,14 @@
 import { View } from 'react-native';
-//
 import { Chip, StyledText } from '@components';
-import { useMemeTaggingData } from '@hooks';
 import { Props } from './types';
 import styles from './styles';
 import { useToggleSelectableSeed } from '../../hooks';
 
-const SelectableTags = ({ tags, type }: Props) => {
-  const { data } = useMemeTaggingData();
-
+const SelectableTags = ({ tags, type, meme }: Props) => {
   const { onPressSeed } = useToggleSelectableSeed({ tags, type });
 
   const renderTags = tags.seeds.map((tag) => {
-    const isSelected = data?.currentMeme[type].has(tag.id);
+    const isSelected = meme[type].has(tag.id);
     return (
       <View key={tag.id}>
         <Chip

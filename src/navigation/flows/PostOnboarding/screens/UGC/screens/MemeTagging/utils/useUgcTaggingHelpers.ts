@@ -36,16 +36,16 @@ const useUgcTaggingHelpers = () => {
   const queryClient = useQueryClient();
 
   /**
-   * Determines whether the data is publishable based on the selected tags.
-   *
-   * @returns {boolean} True if the data is publishable, false otherwise.
+   * Returns an array indicating the validity of each meme in the ugcMemes map for publishing.
+   * If a meme is not being published to memeverse, there is no need for tagging.
+   * @returns An array of booleans indicating the validity of each meme for publishing.
    */
-  const isDataPublishable = useMemo(() => {
+  const getPublishableArray = useCallback(() => {
     const miscMin = tagsData?.miscTags.selectMin ?? 0;
     const categoryMin = tagsData?.categories.selectMin ?? 0;
     const langMin = tagsData?.languages.selectMin ?? 0;
 
-    if (!memeTaaggingData) return false;
+    if (!memeTaaggingData) return [false];
     const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
       (meme) => {
         // if the meme is not being published to memeverse, there is no need of tagging
@@ -60,13 +60,23 @@ const useUgcTaggingHelpers = () => {
         return isValid;
       }
     );
-    return !validityArray.includes(false);
+    return validityArray;
   }, [
     memeTaaggingData,
     tagsData?.categories.selectMin,
     tagsData?.languages.selectMin,
     tagsData?.miscTags.selectMin,
   ]);
+
+  /**
+   * Determines whether the data is publishable based on the selected tags.
+   *
+   * @returns {boolean} True if the data is publishable, false otherwise.
+   */
+  const isDataPublishable = useMemo(() => {
+    const validityArray = getPublishableArray();
+    return !validityArray.includes(false);
+  }, [getPublishableArray]);
 
   /**
    * Removes the current meme from the ugcMemes map and updates the currentMeme value.
@@ -217,17 +227,6 @@ const useUgcTaggingHelpers = () => {
   }, [queryClient]);
 
   /**
-   * Retrieves the current publish sections for meme tagging.
-   * Returns a Set of numbers representing the publish sections.
-   *
-   * @returns {Set<number>} The current publish sections.
-   */
-  const currentPublishSections = useMemo(() => {
-    if (!memeTaaggingData) return new Set<number>();
-    return memeTaaggingData.currentMeme.publishSections;
-  }, [memeTaaggingData]);
-
-  /**
    * Retrieves the total memes from the meme tagging data.
    * @returns {Array} The array of total memes.
    */
@@ -236,15 +235,30 @@ const useUgcTaggingHelpers = () => {
     return Array.from(memeTaaggingData.ugcMemes);
   }, [memeTaaggingData]);
 
+  /**
+   * tagging progress
+   * a value that gives the tagging progress and tagging progress is nothing but the number of memes that are publishable out of the total memes
+   * @default 10
+   * returns a number between 10 and 100
+   */
+  const taggingProgress = useMemo(() => {
+    const publishableArray = getPublishableArray();
+    const totalMemes = publishableArray.length;
+
+    const publishableMemes = publishableArray.filter((val) => val).length;
+    if (publishableMemes === 0) return 10;
+    return (publishableMemes / totalMemes) * 100;
+  }, [getPublishableArray]);
+
   return {
-    isDataPublishable,
-    removeCurrentMeme,
     addMemeToTaggingFlow,
-    miscTagsToRender,
-    langTagsToRender,
     invalidateQueries,
-    currentPublishSections,
+    isDataPublishable,
+    langTagsToRender,
+    miscTagsToRender,
+    removeCurrentMeme,
     totalMemes,
+    taggingProgress,
   };
 };
 

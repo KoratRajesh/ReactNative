@@ -20,11 +20,13 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
 import { getSelectedSeedsV2 } from '../../../../utils';
+import { useUgcTaggingHelpers } from '../../utils';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const ExtraMemes = ({ onAddPress }: Props) => {
+const ExtraMemes = ({ onAddPress, onExtraImagePress }: Props) => {
   const { data } = useMemeTaggingData({});
+  const { totalMemes } = useUgcTaggingHelpers();
   const { data: allTags } = useFetchAllUgcTags();
 
   const { data: officerData } = useFetchUgcProfile({});
@@ -40,6 +42,9 @@ const ExtraMemes = ({ onAddPress }: Props) => {
         };
       }
     );
+    if (onExtraImagePress) {
+      onExtraImagePress(image.identifier ?? 0);
+    }
   };
 
   const miscMin = useMemo(() => {
@@ -69,11 +74,8 @@ const ExtraMemes = ({ onAddPress }: Props) => {
   };
 
   const selectedMemes = useMemo(() => {
-    if (data) {
-      return Array.from(data.ugcMemes.values());
-    } else {
-      return [];
-    }
+    if (!data) return [];
+    return Array.from(data.ugcMemes.values());
   }, [data]);
 
   const renderedExtraMemes = selectedMemes.map((image) => {
@@ -133,10 +135,10 @@ const ExtraMemes = ({ onAddPress }: Props) => {
   if (!data) {
     return <View />;
   }
-  const showPlus = data
-    ? data.ugcMemes.size < 4 &&
-      officerData?.ugcUser.state !== 'NO_UGC_MEME_UPLOADED'
-    : false;
+  const showPlus =
+    totalMemes.length < 4 &&
+    officerData?.ugcUser.state !== 'NO_UGC_MEME_UPLOADED';
+
   return (
     <View style={styles.shadowWrapper}>
       <Show when={Platform.OS == 'android'}>

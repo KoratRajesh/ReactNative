@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Modal, View } from 'react-native';
+import { Alert, Dimensions, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
@@ -9,21 +9,16 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
-  Divider,
   ScreenFrame,
   ScrollIndicator,
-  Show,
 } from '@components';
 import {
-  CategoryTags,
   ExtraMemes,
   Footer,
   Header,
   MemeFailBottomSheet,
-  MemeSourceSection,
   MenuSheetContent,
-  SelectableTags,
-  TopMeme,
+  TaggingFlow,
   UploadModal,
 } from './components';
 
@@ -50,7 +45,9 @@ import {
   useFetchInitData,
   useScrollPercent,
 } from '@hooks';
-import { CommonTags } from '@api/v3/ugc/types';
+
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+const screenWidth = Dimensions.get('screen').width;
 
 const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -65,20 +62,20 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const menuSheetRef = useRef<BottomMenuSheetRef>(null);
   const errorSheetRef = useRef<BottomSheetRef>(null);
   const scrollRef = useRef<ScrollView>(null);
+  const carouselRef = useRef<ICarouselInstance>(null);
   const preventBackRef = useRef<boolean>(false);
 
   const { mutateAsync: profileMutation } = useUgcProfileMutation({});
   const { mutateAsync } = useUploadMemeMutation({});
 
   const {
+    addMemeToTaggingFlow,
+    invalidateQueries,
     isDataPublishable,
     removeCurrentMeme,
-    addMemeToTaggingFlow,
-    miscTagsToRender,
-    langTagsToRender,
-    invalidateQueries,
-    currentPublishSections,
+    totalMemes: ugcMemes,
   } = useUgcTaggingHelpers();
+
   const { data: allUgcRelatedConfigs } = useFetchInitData({
     select: (data) => data.allUgcRelatedConfigs,
   });
@@ -222,7 +219,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     [addMemeToTaggingFlow]
   );
 
-  const crossButtonPress = () => {
+  const crossButtonPress = useCallback(() => {
     if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
       removeCurrentMeme();
     } else {
@@ -232,7 +229,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       eventType: EventEnum.UGCMemeTagScreen,
       eventName: 'Meme Cross Button',
     });
-  };
+  }, [memeTaaggingData, removeCurrentMeme]);
 
   const onPressRemoveLastMeme = () => {
     menuSheetRef.current?.dismiss();
@@ -255,6 +252,42 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       eventName: 'Update this meme Button',
     });
   };
+
+  const onProgressChange = useCallback(() => {
+    if (!carouselRef.current) return;
+    const i = carouselRef.current.getCurrentIndex();
+    const currentIdentifier = memeTaaggingData?.currentMeme.identifier ?? 0;
+
+    if (i !== currentIdentifier) {
+      queryClient.setQueryData<MemeTaggingData>(
+        QueryKeyGenerator.MemeTaggingData(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            currentMeme: prev.ugcMemes.get(i) as TagMemeItemData,
+          };
+        }
+      );
+    }
+  }, [memeTaaggingData?.currentMeme.identifier, queryClient]);
+
+  const renderCarouselItem = useCallback(
+    ({ item }: { item: [number, TagMemeItemData] }) => {
+      const [identifier, meme] = item;
+
+      return (
+        <TaggingFlow
+          ref={scrollRef}
+          crossButtonPress={crossButtonPress}
+          identifier={identifier}
+          meme={meme}
+          updateScrollPercent={updateScrollPercent}
+        />
+      );
+    },
+    [crossButtonPress, updateScrollPercent]
+  );
 
   const throwNavAlert = useCallback(() => {
     Alert.alert(
@@ -318,37 +351,38 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         </View>
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
-          <ScrollView
-            ref={scrollRef}
-            bounces={false}
-            contentContainerStyle={{ paddingBottom: 30 }}
-            showsVerticalScrollIndicator={false}
-            onScroll={updateScrollPercent}
-          >
-            <TopMeme crossButtonPress={crossButtonPress} />
-            <View style={styles.tagsWrapper}>
-              <MemeSourceSection />
-              <Show when={currentPublishSections.has(2)}>
-                <>
-                  <Divider />
-                  <SelectableTags
-                    tags={miscTagsToRender as CommonTags}
-                    type="miscTags"
-                  />
-                  <Divider />
-                  <SelectableTags
-                    tags={langTagsToRender as CommonTags}
-                    type="languages"
-                  />
-                  <Divider />
-                  <CategoryTags />
-                </>
-              </Show>
-            </View>
-          </ScrollView>
+          <Carousel
+            ref={carouselRef}
+            pagingEnabled
+            autoPlay={false}
+            data={ugcMemes}
+            loop={false}
+            renderItem={renderCarouselItem}
+            style={styles.carousel}
+            vertical={false}
+            width={screenWidth - 40}
+            onProgressChange={onProgressChange}
+            onSnapToItem={(index) => {
+              queryClient.setQueryData<MemeTaggingData>(
+                QueryKeyGenerator.MemeTaggingData(),
+                (prev) => {
+                  if (!prev) return prev;
+                  return {
+                    ...prev,
+                    currentMeme: prev.ugcMemes.get(index) as TagMemeItemData,
+                  };
+                }
+              );
+            }}
+          />
         </View>
         <View style={styles.footerWrapper}>
-          <ExtraMemes onAddPress={() => onAddPress('add')} />
+          <ExtraMemes
+            onAddPress={() => onAddPress('add')}
+            onExtraImagePress={(index) => {
+              carouselRef.current?.scrollTo({ index: index, animated: true });
+            }}
+          />
           <Footer isLoading={isLoading} onPressUpload={handleMutations} />
         </View>
       </ScreenFrame>

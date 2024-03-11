@@ -14,7 +14,6 @@ import {
   MemeTaggingData,
   TagMemeItemData,
   useFetchAllUgcTags,
-  useMemeTaggingData,
   useFetchUgcProfile,
 } from '@hooks';
 import { PublishSectionSeed } from '@api/v3/ugc/types';
@@ -25,27 +24,24 @@ import { MemeTaggingNavigationProp } from '../../types';
 import MemePrivacySheet from '../MemePrivacySheet';
 import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';
+import { Props } from './types';
 
-const MemeSourceSection = () => {
+const MemeSourceSection = ({ meme }: Props) => {
   const privacySheetRef = useRef<BottomSheetRef>(null);
   const navigation = useNavigation<MemeTaggingNavigationProp>();
   const { data: publishSections } = useFetchAllUgcTags({
     select: (data) => data.publishSections,
   });
-  const { data: currentMeme } = useMemeTaggingData({
-    select: (data) => data.currentMeme,
-  });
-  const memePublishSections = currentMeme
-    ? currentMeme.publishSections
-    : new Set<number>();
+
+  const memePublishSections = meme ? meme.publishSections : new Set<number>();
 
   const { data: ugcProfile } = useFetchUgcProfile({});
 
   const onPressSeed = useCallback(
     (tag: number, calledFrom: 'bottom-sheet' | 'chip') => {
-      if (!currentMeme) return;
+      if (!meme) return;
 
-      const mapCopy = new Set(currentMeme['publishSections']);
+      const mapCopy = new Set(meme['publishSections']);
 
       if (mapCopy.has(tag)) {
         if (mapCopy.size === 1) {
@@ -65,7 +61,7 @@ const MemeSourceSection = () => {
       }
 
       const updatedCurrentMeme: TagMemeItemData = {
-        ...currentMeme,
+        ...meme,
         publishSections: mapCopy,
       };
 
@@ -94,7 +90,7 @@ const MemeSourceSection = () => {
       }
     },
     [
-      currentMeme,
+      meme,
       memePublishSections.size,
       ugcProfile?.ugcUser.defaultPublishSections.length,
     ]
@@ -109,9 +105,9 @@ const MemeSourceSection = () => {
   }, [publishSections]);
 
   const selectedPreferences = useMemo(() => {
-    if (!currentMeme) return new Map<number, PublishSectionSeed>();
-    return currentMeme.publishSections;
-  }, [currentMeme]);
+    if (!meme) return new Map<number, PublishSectionSeed>();
+    return meme.publishSections;
+  }, [meme]);
 
   const renderTags = seeds.map((tag) => {
     const isSelected = selectedPreferences?.has(tag.id);

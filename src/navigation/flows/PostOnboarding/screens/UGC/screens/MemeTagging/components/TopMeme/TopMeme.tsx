@@ -1,5 +1,5 @@
 import { Video } from 'expo-av';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, View, Image } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
@@ -14,25 +14,24 @@ import {
   RNVideo,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useMemeTaggingData } from '@hooks';
 
 import type { CrossButtonProps, Props } from './types';
 import { MemeTaggingNavigationProp } from '../../types';
 import { styles } from './styles';
+import { useUgcTaggingHelpers } from '../../utils';
 
-const TopMeme = ({ crossButtonPress }: Props) => {
+const TopMeme = ({ crossButtonPress, meme, identifier }: Props) => {
   const videoRef = useRef<Video>(null);
   const rnvideoRef = useRef<RNVideoRef>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const { data } = useMemeTaggingData({});
   const navigation = useNavigation<MemeTaggingNavigationProp>();
+  const path = meme.local.path;
+  const mime = meme.local.mime;
+  const currentIndex = identifier;
 
-  const currentIndex = useMemo(() => {
-    if (!data) return 0;
+  const { totalMemes } = useUgcTaggingHelpers();
 
-    return data.currentMeme.identifier;
-  }, [data]);
-  const isVideo = data?.currentMeme.local.mime === 'video/mp4';
+  const isVideo = mime === 'video/mp4';
   const isFocused = useIsFocused();
   const onPressItem = () => {
     if (!isVideo) {
@@ -42,9 +41,9 @@ const TopMeme = ({ crossButtonPress }: Props) => {
       const meme = {
         bookmark: true,
         id: 0,
-        shareUrl: data?.currentMeme.local.path,
+        shareUrl: path,
         type: 'video' as 'image' | 'video',
-        url: data?.currentMeme.local.path,
+        url: path,
         ugcMemeId: 0,
         screen: 'UGC meme tag Screen',
       };
@@ -64,26 +63,22 @@ const TopMeme = ({ crossButtonPress }: Props) => {
       <View style={styles.memeContainer}>
         <Pressable onPress={onPressItem}>
           <Show
-            when={data?.currentMeme.local.mime === 'video/mp4'}
+            when={mime === 'video/mp4'}
             fallback={
               <>
-                <Show when={data?.currentMeme.local.mime !== 'image/gif'}>
+                <Show when={mime !== 'image/gif'}>
                   <Image
                     blurRadius={75}
                     resizeMode="cover"
-                    source={{ uri: data?.currentMeme.local.path }}
+                    source={{ uri: path }}
                     style={[styles.topMeme, { position: 'absolute' }]}
                   />
                 </Show>
 
                 <FastImage
-                  source={{ uri: data?.currentMeme.local.path }}
+                  resizeMode={mime !== 'image/gif' ? 'contain' : 'cover'}
+                  source={{ uri: path }}
                   style={styles.topMeme}
-                  resizeMode={
-                    data?.currentMeme.local.mime !== 'image/gif'
-                      ? 'contain'
-                      : 'cover'
-                  }
                 />
               </>
             }
@@ -97,20 +92,20 @@ const TopMeme = ({ crossButtonPress }: Props) => {
               paused={!isFocused}
               playInBackground={false}
               resizeMode="cover"
-              source={{ uri: data?.currentMeme.local.path }}
+              source={{ uri: path }}
               videoStyles={styles.topMeme}
             />
           </Show>
           <CrossButton onPress={crossButtonPress} />
         </Pressable>
         <StyledText style={styles.metaText} variant="b2-m">
-          Meme {currentIndex + 1} of {data?.ugcMemes.size}
+          Meme {currentIndex + 1} of {totalMemes.length}
         </StyledText>
       </View>
       <Show when={isModalVisible}>
         <AnimatedModal
           showBlur
-          uri={data?.currentMeme.local.path ?? ''}
+          uri={path ?? ''}
           onClose={() => setIsModalVisible(false)}
         />
       </Show>

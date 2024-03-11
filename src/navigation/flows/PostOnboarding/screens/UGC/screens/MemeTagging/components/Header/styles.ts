@@ -2,12 +2,16 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  wrapper: {
+  innerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[4],
     justifyContent: 'flex-start',
-    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[5],
+  },
+  wrapper: {
+    gap: dimensions[4],
+    paddingBottom: dimensions[6],
   },
 });
 
