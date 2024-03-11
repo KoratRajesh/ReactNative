@@ -284,7 +284,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
-        if (isDataPublishable()) {
+        if (isDataPublishable) {
           invalidateQueries();
           return;
         } else if (!preventBackRef.current) {

@@ -35,7 +35,7 @@ const useUgcTaggingHelpers = () => {
 
   const queryClient = useQueryClient();
 
-  const isDataPublishable = useCallback(() => {
+  const isDataPublishable = useMemo(() => {
     const miscMin = tagsData?.miscTags.selectMin ?? 0;
     const categoryMin = tagsData?.categories.selectMin ?? 0;
     const langMin = tagsData?.languages.selectMin ?? 0;
