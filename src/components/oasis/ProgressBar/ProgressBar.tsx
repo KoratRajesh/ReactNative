@@ -13,6 +13,7 @@ const ProgressBar = ({
   color = colors.lilacPurple,
   variant = 'md',
   backgroundColor,
+  borderRadius,
 }: Props) => {
   const progressAnimation = useSharedValue(0);
   useEffect(() => {
@@ -25,6 +26,7 @@ const ProgressBar = ({
     <ProgressBarBase
       backgroundColor={backgroundColor}
       borderColor={borderColor}
+      borderRadius={borderRadius}
       color={color}
       progress={progressAnimation}
       variant={variant}

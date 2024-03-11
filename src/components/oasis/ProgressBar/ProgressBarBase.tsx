@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import styles from './styles';
-import { borderWidths, colors, dimensions } from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 import type { ProgressBarBaseProps } from './types';
 
@@ -16,8 +16,9 @@ const ProgressBarBase = ({
   color = colors.lilacPurple,
   backgroundColor = colors.white,
   variant = 'sm',
+  borderRadius = borderRadii.lg,
 }: ProgressBarBaseProps) => {
-  const emptyBarStyle = { borderColor, backgroundColor };
+  const emptyBarStyle = { borderColor, backgroundColor, borderRadius };
   const progressBarStyle = useAnimatedStyle(() => {
     const percentWidth = interpolate(
       progress.value,
@@ -31,6 +32,7 @@ const ProgressBarBase = ({
       backgroundColor: color,
       opacity: progress.value === 0 ? 0 : 1,
       width: `${percentWidth}%`,
+      borderRadius,
     };
   });
 
@@ -42,7 +44,7 @@ const ProgressBarBase = ({
       : dimensions[2] + 2 * borderWidths.normal;
 
   return (
-    <View style={[styles.wrapper, { height }]}>
+    <View style={[styles.wrapper, { height, borderRadius }]}>
       <View style={[styles.emptyBar, emptyBarStyle]} />
       <Animated.View style={[styles.bar, progressBarStyle]} />
     </View>

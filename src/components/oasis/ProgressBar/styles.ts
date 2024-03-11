@@ -1,9 +1,8 @@
-import { borderRadii, borderWidths, dimensions } from '@foundation';
+import { borderWidths, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bar: {
-    borderRadius: borderRadii.lg,
     borderWidth: borderWidths.normal,
     height: '100%',
     left: 0,
@@ -12,12 +11,10 @@ const styles = StyleSheet.create({
     width: 0,
   },
   emptyBar: {
-    borderRadius: borderRadii.lg,
     borderWidth: borderWidths.normal,
     height: '100%',
   },
   wrapper: {
-    borderRadius: borderRadii.lg,
     height: dimensions[2] + 2 * borderWidths.normal,
     maxHeight: dimensions[2] + 2 * borderWidths.normal,
     overflow: 'hidden',
