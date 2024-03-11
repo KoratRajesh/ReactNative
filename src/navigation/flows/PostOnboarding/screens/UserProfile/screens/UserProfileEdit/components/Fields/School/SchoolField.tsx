@@ -92,7 +92,11 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
         }}
       />
       <BottomSheet ref={bottomSheetRef} name="schoolSheet">
-        <BottomSheetContent initialValue={school} onSave={updateSchool} />
+        <BottomSheetContent
+          initialValue={school}
+          onClose={() => bottomSheetRef.current?.dismiss()}
+          onSave={updateSchool}
+        />
       </BottomSheet>
 
       <BottomMenuSheet ref={menuSheetRef}>

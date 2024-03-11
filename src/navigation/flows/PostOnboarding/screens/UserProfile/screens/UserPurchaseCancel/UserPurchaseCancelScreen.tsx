@@ -140,7 +140,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
           <OtherReasonsSheet
             onPressBack={() => {
               logBottomSheetEvent('Back button');
-              reasonsSheetRef.current?.close();
+              reasonsSheetRef.current?.dismiss();
             }}
             onPressSubmit={(reason) => {
               logBottomSheetEvent('Continue with Cancellation');

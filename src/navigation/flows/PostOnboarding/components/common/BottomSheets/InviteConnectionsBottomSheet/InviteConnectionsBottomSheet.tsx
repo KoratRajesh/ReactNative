@@ -9,6 +9,7 @@ import {
 import Backdrop from '@components/oasis/BottomSheet/Backdrop';
 import { colors, dimensions } from '@foundation';
 import {
+  ANIMATION_CONFIGS,
   BottomSheetModal,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
@@ -35,6 +36,7 @@ import {
 } from './components';
 
 import styles from './styles';
+import { ReduceMotion } from 'react-native-reanimated';
 
 const InviteConnectionsBottomSheet = forwardRef<
   BottomSheetRef,
@@ -148,6 +150,10 @@ const InviteConnectionsBottomSheet = forwardRef<
       enablePanDownToClose
       handleIndicatorStyle={styles.handle}
       snapPoints={animatedSnapPoints}
+      animationConfigs={{
+        ...ANIMATION_CONFIGS,
+        reduceMotion: ReduceMotion.Never,
+      }}
       backgroundStyle={{
         backgroundColor: colors.white,
       }}

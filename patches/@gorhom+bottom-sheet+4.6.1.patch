@@ -88,3 +88,28 @@ index a2193ed..3561e27 100644
    > {
    containerHeight: Animated.SharedValue<number>;
    containerOffset: Animated.SharedValue<Insets>;
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetModal/BottomSheetModal.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetModal/BottomSheetModal.tsx
+index 0e8144d..2615695 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetModal/BottomSheetModal.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetModal/BottomSheetModal.tsx
+@@ -224,6 +224,11 @@ const BottomSheetModalComponent = forwardRef<
+     },
+     [willUnmountSheet, unmount, key, enablePanDownToClose]
+   );
++  const customDismiss = useCallback(() => {
++    setTimeout(() => {
++      handleClose();
++    }, 200);
++  },[])
+   const handleMinimize = useCallback(
+     function handleMinimize() {
+       print({
+@@ -358,7 +363,7 @@ const BottomSheetModalComponent = forwardRef<
+     close: handleClose,
+     forceClose: handleForceClose,
+     // modal methods
+-    dismiss: handleDismiss,
++    dismiss: customDismiss,
+     present: handlePresent,
+     // internal
+     minimize: handleMinimize,

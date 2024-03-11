@@ -121,7 +121,7 @@ const PhotoGallery = (props: Props, ref) => {
         if (!profilePic) {
           return;
         }
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
 
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
@@ -134,7 +134,7 @@ const PhotoGallery = (props: Props, ref) => {
         });
       }
     }
-    bottomSheetRef.current?.close();
+    bottomSheetRef.current?.dismiss();
   };
   const navigation = useNavigation<NavigationProp>();
 
@@ -235,7 +235,7 @@ const PhotoGallery = (props: Props, ref) => {
     if (hasPermission) {
       try {
         const profilePic = await getProfilePicFromCamera();
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
         } else {
@@ -267,7 +267,7 @@ const PhotoGallery = (props: Props, ref) => {
       } else {
         try {
           const profilePic = await getProfilePicFromCamera();
-          bottomSheetRef.current?.close();
+          bottomSheetRef.current?.dismiss();
           if (operation === 'ADD') {
             await saveImageUriAndUpload(profilePic);
           } else {

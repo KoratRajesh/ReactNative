@@ -402,7 +402,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
         crashlytics().recordError(e);
       }
     }
-    bottomSheetRef.current?.close();
+    bottomSheetRef.current?.dismiss();
   }, [
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
@@ -421,7 +421,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     if (hasPermission) {
       try {
         const profilePic = await getProfilePicFromCamera();
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
         } else {
@@ -454,7 +454,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       } else {
         try {
           const profilePic = await getProfilePicFromCamera();
-          bottomSheetRef.current?.close();
+          bottomSheetRef.current?.dismiss();
           if (operation === 'ADD') {
             await saveImageUriAndUpload(profilePic);
           } else {

@@ -111,9 +111,9 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   };
   const marchForward = useCallback(() => {
     if (initData?.isMovieTvMusicEnabledInOnboarding) {
-      navigation.navigate('WatchlistPreferences');
+      navigation.replace('WatchlistPreferences');
     } else {
-      navigation.navigate('Schmoozer', {
+      navigation.replace('Schmoozer', {
         profilePic: profilePics[0],
       });
     }

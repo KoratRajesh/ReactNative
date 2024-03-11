@@ -190,7 +190,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         fromSchmoozedYou: true,
       },
     });
-    successMatchRef.current?.close();
+    successMatchRef.current?.dismiss();
   };
 
   const onDismissReportSheet = () => {
@@ -244,7 +244,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
       <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
         <OtherOptionsSheet
-          onPressBack={() => otherReportOptionsRef.current?.close()}
+          onPressBack={() => otherReportOptionsRef.current?.dismiss()}
           onPressSubmit={reportProfile}
         />
       </BottomSheet>

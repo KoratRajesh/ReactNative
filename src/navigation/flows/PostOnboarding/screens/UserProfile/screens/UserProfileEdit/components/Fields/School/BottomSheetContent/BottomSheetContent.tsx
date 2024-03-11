@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import {
-  useBottomSheetInternal,
-  useBottomSheetModal,
-} from '@gorhom/bottom-sheet';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import { BaseButton, StyledText } from '@components';
 
@@ -13,13 +10,11 @@ import type { Props } from './types';
 import TextArea from '../../../TextArea';
 import { colors } from '@foundation';
 
-const BottomSheetContent = ({ initialValue, onSave }: Props) => {
-  const { dismiss } = useBottomSheetModal();
-
+const BottomSheetContent = ({ initialValue, onSave, onClose }: Props) => {
   const [college, setCollege] = useState<string>('');
   const isCollegeEmpty = college.length === 0;
   const saveCollegeAndCloseSheet = () => {
-    dismiss('schoolSheet');
+    onClose;
     onSave(college);
   };
 
