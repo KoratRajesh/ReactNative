@@ -48,8 +48,8 @@ const useUgcTaggingHelpers = () => {
     if (!memeTaaggingData) return false;
     const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
       (meme) => {
-        // if the meme is being published to profile only, there is no need of tags
-        if (!meme.publishSections.has(2)) return true;
+        // if the meme is not being published to memeverse, there is no need of tagging
+        if (!meme.publishSections.has(2)) return meme.publishSections.size > 0;
 
         const selectedCategoryLength = getSelectedSeedsV2(meme).length;
         const isValid =
@@ -227,6 +227,15 @@ const useUgcTaggingHelpers = () => {
     return memeTaaggingData.currentMeme.publishSections;
   }, [memeTaaggingData]);
 
+  /**
+   * Retrieves the total memes from the meme tagging data.
+   * @returns {Array} The array of total memes.
+   */
+  const totalMemes = useMemo(() => {
+    if (!memeTaaggingData) return [];
+    return Array.from(memeTaaggingData.ugcMemes);
+  }, [memeTaaggingData]);
+
   return {
     isDataPublishable,
     removeCurrentMeme,
@@ -235,6 +244,7 @@ const useUgcTaggingHelpers = () => {
     langTagsToRender,
     invalidateQueries,
     currentPublishSections,
+    totalMemes,
   };
 };
 
