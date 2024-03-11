@@ -1,6 +1,6 @@
 import { ReactNode, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { useBottomSheetModal } from '@gorhom/bottom-sheet';
+
 import * as Haptics from 'expo-haptics';
 import {
   BaseButton,
@@ -85,7 +85,11 @@ const PronounsField = () => {
         onPress={openBottomSheetContent}
       />
       <BottomSheet ref={bottomSheetRef} name="pronounsSheet">
-        <BottomSheetContent selectedValues={pronouns} onSave={updatePronouns} />
+        <BottomSheetContent
+          selectedValues={pronouns}
+          onClose={() => bottomSheetRef.current?.dismiss()}
+          onSave={updatePronouns}
+        />
       </BottomSheet>
     </>
   );
@@ -94,6 +98,7 @@ const PronounsField = () => {
 const BottomSheetContent = ({
   selectedValues,
   onSave,
+  onClose,
 }: BottomSheetContentProps) => {
   const { data: allPronouns } = useFetchInitData({
     select: (data) => data.pronouns,
@@ -104,9 +109,8 @@ const BottomSheetContent = ({
     return { pronouns: selectedPronounsSet };
   });
 
-  const { dismiss } = useBottomSheetModal();
   const savePronounsAndCloseSheet = () => {
-    dismiss('pronounsSheet');
+    onClose();
     onSave(selectedData.pronouns);
   };
 

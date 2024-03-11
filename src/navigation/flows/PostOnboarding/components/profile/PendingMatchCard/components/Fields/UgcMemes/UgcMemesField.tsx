@@ -178,11 +178,11 @@ const UgcMemesField = ({
           <StyledText style={styles.title} variant="h4">
             My memes ({totalCount})
           </StyledText>
-          <Show when={totalCount > 4}>
+          <Show when={totalCount > (flow === 'match' ? 4 : 0)}>
             <TextButton
               colorScheme="blue"
               icon={<ArrowIcon />}
-              label="View all"
+              label={flow == 'match' ? 'View all' : 'Edit'}
               onPress={onPressViewAll}
             />
           </Show>

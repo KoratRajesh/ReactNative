@@ -1,9 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import {
-  useBottomSheetInternal,
-  useBottomSheetModal,
-} from '@gorhom/bottom-sheet';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import {
   BaseButton,
@@ -92,7 +89,11 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     <View collapsable={false}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
-        <BottomSheetContent initialValue={workplace} onSave={updateWork} />
+        <BottomSheetContent
+          initialValue={workplace}
+          onClose={() => bottomSheetRef.current?.dismiss()}
+          onSave={updateWork}
+        />
       </BottomSheet>
 
       <BottomMenuSheet ref={menuSheetRef}>
@@ -122,13 +123,12 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
 const BottomSheetContent = ({
   initialValue,
   onSave,
+  onClose,
 }: BottomSheetContentProps) => {
-  const { dismiss } = useBottomSheetModal();
-
   const [workplace, setWorkplace] = useState<string>('');
   const isWorkplaceEmpty = workplace.length === 0;
   const saveWorkplaceAndCloseSheet = () => {
-    dismiss('workSheet');
+    onClose();
     onSave(workplace);
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileWork,

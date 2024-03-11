@@ -58,7 +58,7 @@ const MemeProfileOptionsModal = ({
         onPress: navigateToFaq,
       },
       {
-        title: 'Upload guidelines',
+        title: 'Content guidelines',
         onPress: navigateToUgcGuidelines,
       },
     ];

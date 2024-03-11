@@ -72,13 +72,16 @@ const MemeOptionsModal = ({
   }, [modalProperties.coordinates.y]);
 
   useEffect(() => {
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       if (!modalProperties.showOptions) {
         mutateAsync({
           ugcFtueShown: true,
         });
       }
     }, 2000);
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [modalProperties.showOptions, mutateAsync]);
 
   return (

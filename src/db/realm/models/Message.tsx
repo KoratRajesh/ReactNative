@@ -12,12 +12,13 @@ export class Message extends Object<Message> {
     name: 'Message',
     properties: {
       chatroomId: { type: 'string' },
-      chatMessage: { type: 'object' },
+      chatMessage: { type: 'string' },
       messageId: { type: 'string', indexed: true },
       status: { type: 'string' },
       createdAt: { type: 'double' },
       updatedAt: { type: 'double' },
       type: { type: 'string' },
     },
+    primaryKey: 'messageId',
   };
 }

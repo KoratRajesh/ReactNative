@@ -15,8 +15,8 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useEffect, useState } from 'react';
-import { Alert, Dimensions, Pressable, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +26,8 @@ import { Props } from './types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
+import { useIsFocused } from '@react-navigation/native';
+import { PhotoApprovalModal } from '../../components';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: initData } = useFetchInitData({
@@ -34,6 +36,8 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
       isMovieTvMusicEnabledInOnboarding: data.isMovieTvMusicEnabledInOnboarding,
     }),
   });
+  const isFocused = useIsFocused();
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -105,6 +109,15 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
       ]
     );
   };
+  const marchForward = useCallback(() => {
+    if (initData?.isMovieTvMusicEnabledInOnboarding) {
+      navigation.replace('WatchlistPreferences');
+    } else {
+      navigation.replace('Schmoozer', {
+        profilePic: profilePics[0],
+      });
+    }
+  }, [initData?.isMovieTvMusicEnabledInOnboarding, navigation, profilePics]);
 
   useEffect(() => {
     const snapshot = firestore()
@@ -128,32 +141,18 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
             };
           }
         );
-        if (initData?.isMovieTvMusicEnabledInOnboarding) {
-          navigation.navigate('WatchlistPreferences');
-        } else {
-          navigation.navigate('Schmoozer', {
-            profilePic: profilePics[0],
-          });
-        }
+        setIsModalVisible(true);
       }
     });
     return () => {
       unsubscribe();
     };
-  }, [
-    initData?.isMovieTvMusicEnabledInOnboarding,
-    navigation,
-    profilePics,
-    queryClient,
-    userData?.humanFaceReviewState,
-    userData?.userId,
-  ]);
+  }, [queryClient, userData?.humanFaceReviewState, userData?.userId]);
 
   const onClickUpload = () => {
     logEvent('Upload your photo');
     navigation.goBack();
   };
-
   return (
     <ScreenFrame>
       <View
@@ -346,6 +345,13 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
           />
         </Show>
       </View>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isFocused ? isModalVisible : false}
+      >
+        <PhotoApprovalModal onSubmit={marchForward} />
+      </Modal>
     </ScreenFrame>
   );
 };

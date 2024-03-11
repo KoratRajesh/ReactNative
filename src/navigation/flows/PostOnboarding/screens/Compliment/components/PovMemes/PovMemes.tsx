@@ -142,6 +142,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   );
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (index > 0) {
       setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
@@ -150,6 +151,10 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         });
       }, 1000);
     }
+
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [index]);
 
   const renderTile = ({ item, index: i }: { item: IPov; index: number }) => {

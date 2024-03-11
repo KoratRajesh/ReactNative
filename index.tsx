@@ -15,6 +15,9 @@ import messaging, {
 } from '@react-native-firebase/messaging';
 
 import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
+import { RealmProvider } from '@realm/react';
+import { Message } from '@db/realm/models/Message';
+import { Test } from '@db/realm/models/Test';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -29,20 +32,25 @@ const AppWithProviders = () => {
   return (
     <QueryProvider>
       <DatabaseProvider>
-        <SafeAreaProvider>
-          <KeyboardProvider statusBarTranslucent>
-            <PortalProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <StrictMode>
-                  <ToastProvider toastComponent={LocalToast}>
-                    <App />
-                    <Toast config={toastConfig} />
-                  </ToastProvider>
-                </StrictMode>
-              </GestureHandlerRootView>
-            </PortalProvider>
-          </KeyboardProvider>
-        </SafeAreaProvider>
+        <RealmProvider
+          deleteRealmIfMigrationNeeded={__DEV__}
+          schema={[Message, Test]}
+        >
+          <SafeAreaProvider>
+            <KeyboardProvider statusBarTranslucent>
+              <PortalProvider>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <StrictMode>
+                    <ToastProvider toastComponent={LocalToast}>
+                      <App />
+                      <Toast config={toastConfig} />
+                    </ToastProvider>
+                  </StrictMode>
+                </GestureHandlerRootView>
+              </PortalProvider>
+            </KeyboardProvider>
+          </SafeAreaProvider>
+        </RealmProvider>
       </DatabaseProvider>
     </QueryProvider>
   );

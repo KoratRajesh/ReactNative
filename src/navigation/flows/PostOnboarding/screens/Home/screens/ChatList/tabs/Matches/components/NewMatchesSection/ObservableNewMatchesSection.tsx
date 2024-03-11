@@ -172,6 +172,7 @@ const ChatListObserver = withObservables(
     }, []);
 
     useEffect(() => {
+      let timeout: NodeJS.Timeout;
       if (
         sortedList &&
         sortedList?.length > 0 &&
@@ -180,11 +181,14 @@ const ChatListObserver = withObservables(
         userAppConfig &&
         !userAppConfig?.firstTimeNewMatchModalShown
       ) {
-        setTimeout(() => {
+        timeout = setTimeout(() => {
           setIsModalVisible(true);
           firstTimeRef.current = false;
         }, 1000);
       }
+      return () => {
+        clearTimeout(timeout);
+      };
     }, [sortedList, userAppConfig]);
 
     return (

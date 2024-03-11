@@ -1,18 +1,11 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  gridSystem,
-} from '@foundation';
+import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   header: {
     backgroundColor: colors.chillGrey1,
     gap: dimensions[5],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingVertical: dimensions[4],
   },
   headerTitle: { color: colors.vampireBlack },

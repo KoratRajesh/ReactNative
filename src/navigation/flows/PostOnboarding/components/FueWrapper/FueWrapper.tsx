@@ -105,6 +105,15 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
             </View>
           )}
           onScroll={onScroll}
+          onScrollToIndexFailed={(info) => {
+            const wait = new Promise((resolve) => setTimeout(resolve, 500));
+            wait.then(() => {
+              flatlistRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+              });
+            });
+          }}
         />
       </View>
       <View style={styles.shadowWrapper}>

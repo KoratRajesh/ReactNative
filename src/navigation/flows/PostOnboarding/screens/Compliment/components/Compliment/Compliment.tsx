@@ -39,9 +39,12 @@ const Compliment = ({ onPressSend }: Props) => {
   }, []);
 
   useEffect(() => {
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       focusInput();
     }, 200);
+    return () => {
+      clearTimeout(timeout);
+    };
   }, []);
 
   return (

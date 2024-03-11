@@ -33,7 +33,7 @@ import {
   StyledText,
 } from '@components';
 
-import { ProfileProgressBar } from '../../components';
+import { PhotoApprovalModal, ProfileProgressBar } from '../../components';
 import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
 
 import { styles } from './styles';
@@ -60,6 +60,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import { getRandomImages } from './utils';
 import FastImage from 'react-native-fast-image';
+import { useIsFocused } from '@react-navigation/native';
 const genderCamelcaseMap = {
   Male: 'male',
   Female: 'female',
@@ -69,6 +70,7 @@ const genderCamelcaseMap = {
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
   const { mutateAsync: userMutation } = useUserDetailsMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
@@ -119,6 +121,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
+  const [isApprovalModalVisible, setIsApprovalModalVisible] = useState(false);
 
   const {
     addPhoto,
@@ -132,6 +135,20 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     removeAllPhotos,
   } = useSelectedGalleryPhotos();
   const isImageUploadLoading = getStatusArray().includes('loading');
+
+  const marchForward = useCallback(() => {
+    if (configData?.isMovieTvMusicEnabledInOnboarding) {
+      navigation.navigate('WatchlistPreferences');
+    } else {
+      navigation.navigate('Schmoozer', {
+        profilePic: getProfilePhoto(),
+      });
+    }
+  }, [
+    configData?.isMovieTvMusicEnabledInOnboarding,
+    getProfilePhoto,
+    navigation,
+  ]);
 
   const [showUserImages, setShowUserImages] = useState(false);
 
@@ -245,22 +262,10 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
             };
           }
         );
-        if (configData?.isMovieTvMusicEnabledInOnboarding) {
-          navigation.navigate('WatchlistPreferences');
-        } else {
-          navigation.navigate('Schmoozer', {
-            profilePic: getProfilePhoto(),
-          });
-        }
+        setIsApprovalModalVisible(true);
       }
     },
-    [
-      configData?.isMovieTvMusicEnabledInOnboarding,
-      getProfilePhoto,
-      navigation,
-      queryClient,
-      userData?.humanFaceReviewState,
-    ]
+    [queryClient, userData?.humanFaceReviewState]
   );
 
   useEffect(() => {
@@ -397,7 +402,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
         crashlytics().recordError(e);
       }
     }
-    bottomSheetRef.current?.close();
+    bottomSheetRef.current?.dismiss();
   }, [
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
@@ -416,7 +421,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     if (hasPermission) {
       try {
         const profilePic = await getProfilePicFromCamera();
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
         } else {
@@ -449,7 +454,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       } else {
         try {
           const profilePic = await getProfilePicFromCamera();
-          bottomSheetRef.current?.close();
+          bottomSheetRef.current?.dismiss();
           if (operation === 'ADD') {
             await saveImageUriAndUpload(profilePic);
           } else {
@@ -620,13 +625,17 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (route.params.incognitoStatus) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setIsIncognitoModalVisible(true);
       }, 300);
       setShowUserImages(true);
       removeAllPhotos();
     }
+    return () => {
+      clearTimeout(timeout);
+    };
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.params.incognitoStatus]);
@@ -779,6 +788,13 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
             onClose={() => setIsIncognitoModalVisible(false)}
             onPressCTA={onPressIncognitoUpload}
           />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isFocused ? isApprovalModalVisible : false}
+        >
+          <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
       </ScreenFrame>
     </BottomSheetProvider>

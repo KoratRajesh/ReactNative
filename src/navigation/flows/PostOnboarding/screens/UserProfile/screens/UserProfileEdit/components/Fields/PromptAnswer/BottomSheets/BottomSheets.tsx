@@ -104,7 +104,7 @@ const BottomSheets = forwardRef<Ref, Props>(
         prompt,
         answer: newAnswer,
       });
-      answerSheetRef.current?.close();
+      answerSheetRef.current?.dismiss();
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfilePrompt,
         eventName: 'Save Button',

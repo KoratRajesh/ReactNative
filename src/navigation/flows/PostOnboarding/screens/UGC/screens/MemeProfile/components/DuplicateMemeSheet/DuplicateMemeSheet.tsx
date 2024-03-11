@@ -7,7 +7,7 @@ import {
   StyledText,
   TextButton,
 } from '@components';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -21,18 +21,22 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Blurhash } from 'react-native-blurhash';
 import { colors } from '@foundation';
 
-const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
+const DuplicateMemeSheet = ({
+  meme,
+  onPress,
+  navigateToMemePreview,
+}: Props) => {
   const memeState =
-    meme.parentSection == 'profile'
+    meme?.parentSection == 'profile'
       ? meme.profilePublishState
-      : meme.memeversePublishState;
+      : meme?.memeversePublishState;
   const isRejected = memeState === 'REJECTED';
 
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
   const { refetch } = useFetchUgcProfile({});
 
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
-    publishSection: meme.parentSection == 'memeverse' ? 2 : 1,
+    publishSection: meme?.parentSection == 'memeverse' ? 2 : 1,
     onSuccess: () => {
       onPress();
       refetch();
@@ -43,10 +47,10 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
       eventType: EventEnum.UGCDuplicateMeme,
       eventName: 'Delete meme',
       properties: {
-        memeId: meme.ugcMemeId,
+        memeId: meme?.ugcMemeId ?? 0,
       },
     });
-    await mutateAsync({ ugc_meme_ids: [meme.ugcMemeId] });
+    await mutateAsync({ ugc_meme_ids: [meme?.ugcMemeId ?? 0] });
   };
   return (
     <View style={styles.wrapper}>
@@ -62,17 +66,21 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
           ⚠️ Rejected Meme
         </StyledText>
       </Show>
-      <View key={meme.ugcMemeId} style={styles.meme}>
+      <Pressable
+        key={meme?.ugcMemeId}
+        style={styles.meme}
+        onPress={navigateToMemePreview}
+      >
         <Blurhash
-          blurhash={meme.contentBlurhash}
+          blurhash={meme?.contentBlurhash ?? ''}
           style={StyleSheet.absoluteFillObject}
         />
         <FastImage
           resizeMode="contain"
-          source={{ uri: meme.thumbnailUrl }}
+          source={{ uri: meme?.thumbnailUrl ?? '' }}
           style={styles.memeImage}
         />
-      </View>
+      </Pressable>
       <Show
         when={!isRejected}
         fallback={
@@ -85,7 +93,7 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
                 Following are the concerns:
               </StyledText>
               <FlatList
-                data={meme.rejectedReasons}
+                data={meme?.rejectedReasons}
                 renderItem={({ item }) => (
                   <View style={{ marginTop: 4 }}>
                     <Chip
@@ -121,7 +129,7 @@ const DuplicateMemeSheet = ({ meme, onPress }: Props) => {
       </View>
       <DeleteMemeModal
         deleteMeme={deleteMeme}
-        ids={[meme.ugcMemeId]}
+        ids={[meme?.ugcMemeId ?? 0]}
         isLoading={isLoading}
         isVisible={isModalOpen}
         textKey="memeverse"

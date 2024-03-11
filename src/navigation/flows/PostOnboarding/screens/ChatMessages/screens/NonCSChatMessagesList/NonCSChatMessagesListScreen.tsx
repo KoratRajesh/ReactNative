@@ -158,7 +158,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       eventName: 'Archive Button',
       properties: { chatRoomId, openedVia: from },
     });
-    bottomMenuSheetRef.current?.close();
+    bottomMenuSheetRef.current?.dismiss();
     archiveMutate({
       chatRoomId: chatRoomId,
       chatRoomType: chatroomType,
@@ -211,8 +211,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
 
     bottomMenuSheetRef.current?.dismiss();
-    unmatchSheetRef.current?.close();
-    deletedBottomMenuSheetRef.current?.close();
+    unmatchSheetRef.current?.dismiss();
+    deletedBottomMenuSheetRef.current?.dismiss();
     Toast.show({
       type: 'successToast',
       text1: isDelete
@@ -276,8 +276,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         reportedFromFlow: 'chat',
       });
 
-      bottomMenuSheetRef.current?.close();
-      reportOptionsRef.current?.close();
+      bottomMenuSheetRef.current?.dismiss();
+      reportOptionsRef.current?.dismiss();
       Toast.show({
         type: 'successToast',
         text1: `You reported ${otherUserData?.firstName ?? ''}`,
@@ -333,23 +333,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   : avatarUrl
               }
               rightButton={
-                <TopNavIconButton
-                  size="md"
-                  icon={
-                    <MenuHorizontalIcon
-                      color={colors.steelBlue}
-                      size={dimensions[4]}
-                    />
-                  }
-                  onPress={() => {
-                    Keyboard.dismiss();
-                    setTimeout(() => {
-                      isDeleted
-                        ? deletedBottomMenuSheetRef.current?.present()
-                        : bottomMenuSheetRef.current?.present();
-                    }, 400);
-                  }}
-                />
+                otherUserData?.userId === 18868 ? null : (
+                  <TopNavIconButton
+                    size="md"
+                    icon={
+                      <MenuHorizontalIcon
+                        color={colors.steelBlue}
+                        size={dimensions[4]}
+                      />
+                    }
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setTimeout(() => {
+                        isDeleted
+                          ? deletedBottomMenuSheetRef.current?.present()
+                          : bottomMenuSheetRef.current?.present();
+                      }, 400);
+                    }}
+                  />
+                )
               }
               onBackPress={navigateToPrevScreen}
               onProfilePress={() => {
@@ -457,7 +459,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         </BottomSheet>
         <BottomSheet ref={otherReportOptionsRef}>
           <OtherOptionsSheet
-            onPressBack={() => otherReportOptionsRef.current?.close()}
+            onPressBack={() => otherReportOptionsRef.current?.dismiss()}
             onPressSubmit={onReportCallback}
           />
         </BottomSheet>
