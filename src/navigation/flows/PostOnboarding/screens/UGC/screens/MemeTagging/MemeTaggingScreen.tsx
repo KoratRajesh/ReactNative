@@ -12,6 +12,7 @@ import {
   Divider,
   ScreenFrame,
   ScrollIndicator,
+  Show,
 } from '@components';
 import {
   CategoryTags,
@@ -76,6 +77,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     miscTagsToRender,
     langTagsToRender,
     invalidateQueries,
+    currentPublishSections,
   } = useUgcTaggingHelpers();
   const { data: allUgcRelatedConfigs } = useFetchInitData({
     select: (data) => data.allUgcRelatedConfigs,
@@ -325,19 +327,23 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           >
             <TopMeme crossButtonPress={crossButtonPress} />
             <View style={styles.tagsWrapper}>
-              <SelectableTags
-                tags={miscTagsToRender as CommonTags}
-                type="miscTags"
-              />
-              <Divider />
-              <SelectableTags
-                tags={langTagsToRender as CommonTags}
-                type="languages"
-              />
-              <Divider />
-              <CategoryTags />
-              <Divider />
               <MemeSourceSection />
+              <Show when={currentPublishSections.has(2)}>
+                <>
+                  <Divider />
+                  <SelectableTags
+                    tags={miscTagsToRender as CommonTags}
+                    type="miscTags"
+                  />
+                  <Divider />
+                  <SelectableTags
+                    tags={langTagsToRender as CommonTags}
+                    type="languages"
+                  />
+                  <Divider />
+                  <CategoryTags />
+                </>
+              </Show>
             </View>
           </ScrollView>
         </View>

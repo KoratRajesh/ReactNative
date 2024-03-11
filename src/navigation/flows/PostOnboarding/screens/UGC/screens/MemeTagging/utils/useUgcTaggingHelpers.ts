@@ -35,6 +35,11 @@ const useUgcTaggingHelpers = () => {
 
   const queryClient = useQueryClient();
 
+  /**
+   * Determines whether the data is publishable based on the selected tags.
+   *
+   * @returns {boolean} True if the data is publishable, false otherwise.
+   */
   const isDataPublishable = useMemo(() => {
     const miscMin = tagsData?.miscTags.selectMin ?? 0;
     const categoryMin = tagsData?.categories.selectMin ?? 0;
@@ -43,11 +48,15 @@ const useUgcTaggingHelpers = () => {
     if (!memeTaaggingData) return false;
     const validityArray = [...memeTaaggingData.ugcMemes.values()].map(
       (meme) => {
-        const selectedCategpryLength = getSelectedSeedsV2(meme).length;
+        // if the meme is being published to profile only, there is no need of tags
+        if (!meme.publishSections.has(2)) return true;
+
+        const selectedCategoryLength = getSelectedSeedsV2(meme).length;
         const isValid =
           meme.languages.size >= langMin &&
           meme.miscTags.size >= miscMin &&
-          selectedCategpryLength >= categoryMin;
+          selectedCategoryLength >= categoryMin &&
+          meme.publishSections.size > 0;
         return isValid;
       }
     );
@@ -59,6 +68,9 @@ const useUgcTaggingHelpers = () => {
     tagsData?.miscTags.selectMin,
   ]);
 
+  /**
+   * Removes the current meme from the ugcMemes map and updates the currentMeme value.
+   */
   const removeCurrentMeme = useCallback(() => {
     const mapCopy = new Map(memeTaaggingData?.ugcMemes);
     const memeId = memeTaaggingData?.currentMeme.identifier as number;
@@ -92,6 +104,13 @@ const useUgcTaggingHelpers = () => {
     memeTaaggingData?.ugcMemes,
     queryClient,
   ]);
+
+  /**
+   * Adds or updates a meme to the tagging flow.
+   *
+   * @param action - Optional action to specify whether to add or update the meme.
+   * @returns A Promise that resolves when the operation is complete.
+   */
   const addMemeToTaggingFlow = useCallback(
     async (action?: 'add' | 'update') => {
       const isUploadingFirstTime =
@@ -142,6 +161,10 @@ const useUgcTaggingHelpers = () => {
     ]
   );
 
+  /**
+   * The miscellaneous tags to render for UGC tagging.
+   * @type {CommonTags}
+   */
   const miscTagsToRender: CommonTags = useMemo(() => {
     if (!tagsData)
       // TODO: this case should ideally never come but need to handle in a better way
@@ -151,6 +174,11 @@ const useUgcTaggingHelpers = () => {
     }
   }, [tagsData]);
 
+  /**
+   * langTagsToRender represents the common tags for languages used in UGC tagging.
+   * It is derived from the tagsData.languages object.
+   * If tagsData is not available, it returns an emptyTag.
+   */
   const langTagsToRender: CommonTags = useMemo(() => {
     if (!tagsData)
       // TODO: this case should ideally never come but need to handle in a better way
@@ -160,6 +188,9 @@ const useUgcTaggingHelpers = () => {
     }
   }, [tagsData]);
 
+  /**
+   * Invalidates the queries related to meme tagging data and updates the query data for all UGC tags.
+   */
   const invalidateQueries = useCallback(() => {
     queryClient.invalidateQueries({
       exact: true,
@@ -185,6 +216,17 @@ const useUgcTaggingHelpers = () => {
     );
   }, [queryClient]);
 
+  /**
+   * Retrieves the current publish sections for meme tagging.
+   * Returns a Set of numbers representing the publish sections.
+   *
+   * @returns {Set<number>} The current publish sections.
+   */
+  const currentPublishSections = useMemo(() => {
+    if (!memeTaaggingData) return new Set<number>();
+    return memeTaaggingData.currentMeme.publishSections;
+  }, [memeTaaggingData]);
+
   return {
     isDataPublishable,
     removeCurrentMeme,
@@ -192,6 +234,7 @@ const useUgcTaggingHelpers = () => {
     miscTagsToRender,
     langTagsToRender,
     invalidateQueries,
+    currentPublishSections,
   };
 };
 
