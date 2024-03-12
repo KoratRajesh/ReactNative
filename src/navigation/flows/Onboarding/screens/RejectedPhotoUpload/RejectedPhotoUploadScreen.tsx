@@ -110,6 +110,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
     );
   };
   const marchForward = useCallback(() => {
+    setIsModalVisible(false);
     if (initData?.isMovieTvMusicEnabledInOnboarding) {
       navigation.replace('WatchlistPreferences');
     } else {

@@ -137,6 +137,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const isImageUploadLoading = getStatusArray().includes('loading');
 
   const marchForward = useCallback(() => {
+    setIsApprovalModalVisible(false);
     if (configData?.isMovieTvMusicEnabledInOnboarding) {
       navigation.navigate('WatchlistPreferences');
     } else {
