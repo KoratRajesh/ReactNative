@@ -57,6 +57,7 @@ const transformRawDataToUserMedia = (
       photoUrl: data.photo_url,
       userMediaId: data.user_media_id,
       humanFaceReviewState: data.human_face_review_state,
+      cloudinaryPublicId: data.cloudinary_public_id,
     };
   });
 };
@@ -157,6 +158,7 @@ const transformUserMediaToRawData = (
       photo_url: media.photoUrl,
       user_media_id: media.userMediaId,
       human_face_review_state: media.humanFaceReviewState,
+      cloudinary_public_id: media.cloudinaryPublicId,
     };
   });
 };

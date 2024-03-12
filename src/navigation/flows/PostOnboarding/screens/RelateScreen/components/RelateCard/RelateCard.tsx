@@ -1,4 +1,4 @@
-import { Animated, Image, Pressable, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import convertToProxy from 'react-native-video-cache';
 
@@ -11,6 +11,7 @@ import AvatarList from '../AvatarList';
 import PlatformSection from '../PlatformSection';
 import { ResizeMode } from 'expo-av';
 import { useState } from 'react';
+import { Blurhash } from 'react-native-blurhash';
 
 const RelateCard = ({ memeInfo, onSharePress }: Props) => {
   const [shouldPlay, setShouldPlay] = useState(false);
@@ -22,11 +23,17 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
         onLayout={(event) => setCardHeight(event.nativeEvent.layout.height)}
         onPress={() => setShouldPlay(!shouldPlay)}
       >
-        <Image
-          blurRadius={25}
-          resizeMode="cover"
-          source={{ uri: memeInfo.uri.replace('.mp4', '.jpeg') }}
-          style={[styles.image, { position: 'absolute' }]}
+        <Blurhash
+          blurhash={memeInfo.blurhash}
+          // blurRadius={25}
+          // resizeMode="cover"
+          // source={{ uri: memeInfo.uri.replace('.mp4', '.jpeg') }}
+          style={[
+            styles.image,
+            {
+              position: 'absolute',
+            },
+          ]}
         />
         <Show
           when={memeInfo.contentType == 'image'}

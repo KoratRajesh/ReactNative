@@ -34,6 +34,7 @@ interface UserMediaRawData {
   photo_url: string;
   human_face_review_state: HumanFaceReviewState;
   user_media_id: number;
+  cloudinary_public_id?: string;
 }
 
 interface ArtistsPayloadData {
