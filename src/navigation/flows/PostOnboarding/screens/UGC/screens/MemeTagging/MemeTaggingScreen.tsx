@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -59,7 +59,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const queryClient = useQueryClient();
 
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const errorSheetRef = useRef<BottomSheetRef>(null);
   const scrollRef = useRef<ScrollView>(null);
   const carouselRef = useRef<ICarouselInstance>(null);
@@ -386,12 +386,12 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           <Footer isLoading={isLoading} onPressUpload={handleMutations} />
         </View>
       </ScreenFrame>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <MenuSheetContent
           onPressRemovePhoto={onPressRemoveLastMeme}
           onPressUpdatePhoto={onPressUpdatePhoto}
         />
-      </BottomMenuSheet>
+      </BottomModal>
       <BottomSheet ref={errorSheetRef}>
         <MemeFailBottomSheet
           onPressRetry={() => {

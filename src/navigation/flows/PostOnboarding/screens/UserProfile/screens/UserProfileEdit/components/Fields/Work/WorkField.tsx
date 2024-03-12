@@ -4,8 +4,8 @@ import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import {
   BaseButton,
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   StyledText,
@@ -45,7 +45,7 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     mutate({ work: newWorkplace });
   };
 
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const openMenuSheet = () => {
     menuSheetRef.current?.present();
   };
@@ -96,7 +96,7 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
         />
       </BottomSheet>
 
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <View style={styles.menu}>
           <Pressable
             style={styles.menuOption}
@@ -115,7 +115,7 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
             </StyledText>
           </Pressable>
         </View>
-      </BottomMenuSheet>
+      </BottomModal>
     </View>
   );
 });

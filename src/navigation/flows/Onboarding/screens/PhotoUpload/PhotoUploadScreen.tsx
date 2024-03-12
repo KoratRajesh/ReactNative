@@ -23,8 +23,8 @@ import {
 } from '@api';
 import {
   BaseButton,
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -116,7 +116,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   }, [isPaused]);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const firstTimeRef = useRef<boolean>(true);
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
@@ -758,12 +758,12 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
             />
           </View>
         </BottomSheet>
-        <BottomMenuSheet ref={menuSheetRef}>
+        <BottomModal ref={menuSheetRef}>
           <MenuSheetContent
             onPressRemovePhoto={onPressRemovePhoto}
             onPressUpdatePhoto={onPressUpdatePhoto}
           />
-        </BottomMenuSheet>
+        </BottomModal>
         <Modal visible={isInstagramScreenVisible}>
           <InstagramPhotosScreen
             isOnboarding

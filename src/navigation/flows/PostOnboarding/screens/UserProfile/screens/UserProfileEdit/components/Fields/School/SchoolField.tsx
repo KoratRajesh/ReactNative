@@ -2,8 +2,8 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   StyledText,
@@ -46,7 +46,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
     });
   };
 
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const openMenuSheet = () => {
     menuSheetRef.current?.present();
     AnalyticsManager.logEvent({
@@ -99,7 +99,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
         />
       </BottomSheet>
 
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <View style={styles.menu}>
           <Pressable
             style={styles.menuOption}
@@ -121,7 +121,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
             </StyledText>
           </Pressable>
         </View>
-      </BottomMenuSheet>
+      </BottomModal>
     </>
   );
 });
