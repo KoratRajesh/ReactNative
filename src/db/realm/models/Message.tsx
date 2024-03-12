@@ -2,6 +2,7 @@ import { Object, ObjectSchema } from 'realm';
 
 export class Message extends Object<Message> {
   chatroomId: string;
+  //chat Message Object stored as a String. need to find a better way if possible
   chatMessage: string;
   messageId: string;
   status: string;
@@ -13,7 +14,7 @@ export class Message extends Object<Message> {
     properties: {
       chatroomId: { type: 'string' },
       chatMessage: { type: 'string' },
-      messageId: { type: 'string', indexed: true },
+      messageId: { type: 'string' },
       status: { type: 'string' },
       createdAt: { type: 'double' },
       updatedAt: { type: 'double' },

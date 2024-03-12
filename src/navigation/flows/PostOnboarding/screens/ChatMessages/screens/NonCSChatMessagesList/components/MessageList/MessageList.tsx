@@ -14,6 +14,8 @@ import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { useRealm } from '@realm/react';
+import { DBMessage } from '@types';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -29,6 +31,14 @@ const MessageList = ({
       chatRoomId,
       mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
     }
+  );
+
+  const realm = useRealm();
+  const messageObject = realm.objects('Message');
+
+  const filteredObjects = messageObject.filtered(
+    'chatroomId == $0',
+    chatRoomId
   );
 
   // const queryClient = useQueryClient();
@@ -114,12 +124,12 @@ const MessageList = ({
 
   // const messageNotSentRef = useRef(false);
   const renderItem = useCallback(
-    ({ item }) => {
+    ({ item }: { item: DBMessage }) => {
       return (
         <Message
           avatarUrl={avatarUrl}
           chatRoomId={chatRoomId}
-          data={item}
+          data={JSON.parse(item.chatMessage)}
           isDeletedChatroom={isDeleted}
           otherUserName={otherUserName ?? ''}
           selfUserId={selfId}
@@ -133,7 +143,7 @@ const MessageList = ({
   );
   const keyExtractor = (item) => {
     if (item.type === 'dateStamp') {
-      return item.time.toString();
+      return item.messageId;
     } else {
       if (item.messageId) {
         return item.messageId;
@@ -328,7 +338,7 @@ const MessageList = ({
             // ref={listRef}
             inverted
             contentContainerStyle={styles.list}
-            data={messagesList}
+            data={filteredObjects}
             // estimatedItemSize={100}
             keyExtractor={keyExtractor}
             keyboardShouldPersistTaps="handled"
