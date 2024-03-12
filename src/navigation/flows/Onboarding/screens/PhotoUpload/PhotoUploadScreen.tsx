@@ -573,13 +573,35 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       return {
         mediaType: 'gallery',
         photoUrl: image.cloudinary,
-        userMediaId: 0,
+        userMediaId: image.id ?? 0,
         publicId: image.publicId ?? '',
         externalId: image.externalId,
         externalSource: image.externalSource,
       };
     }) as UserMedia[];
     const response = await mutateAsync({ userMedia: imageMap });
+    let i = 0;
+    while (i < imageMap.length) {
+      const image = imageMap[i];
+      const imageId = response.data.user_gallery_media.find(
+        (a) => a.cloudinary_public_id === image.publicId
+      )?.user_media_id;
+
+      const originalImage = imagesArray.find(
+        (a) => a.publicId === image.publicId
+      );
+      if (!originalImage) {
+        i++;
+        continue;
+      }
+      const updatedImage = {
+        ...originalImage,
+        id: imageId,
+      };
+
+      updatePhoto(updatedImage);
+      i++;
+    }
     if (
       response.data.human_face_review_state === 'APPROVED' ||
       response.data.human_face_review_state === 'UNDER_REVIEW'
@@ -656,7 +678,8 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
           cloudinary: photo.photoUrl,
           externalId: photo.externalId,
           externalSource: photo.externalSource,
-          publicId: photo.publicId,
+          publicId: photo.cloudinaryPublicId,
+          id: photo.userMediaId ?? 0,
           uuid: Crypto.randomUUID(),
         });
       });
