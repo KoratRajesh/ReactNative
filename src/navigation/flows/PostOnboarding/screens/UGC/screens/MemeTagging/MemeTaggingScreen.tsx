@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -62,12 +62,14 @@ const emptyTag = {
 const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const queryClient = useQueryClient();
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-  const errorSheetRef = useRef<BottomSheetRef>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  const queryClient = useQueryClient();
+
+  const menuSheetRef = useRef<BottomModalRef>(null);
+  const errorSheetRef = useRef<BottomSheetRef>(null);
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
@@ -472,12 +474,12 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
           <Footer isLoading={isLoading} onPressUpload={handleMutations} />
         </View>
       </ScreenFrame>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <MenuSheetContent
           onPressRemovePhoto={onPressRemoveLastMeme}
           onPressUpdatePhoto={onPressUpdatePhoto}
         />
-      </BottomMenuSheet>
+      </BottomModal>
       <BottomSheet ref={errorSheetRef}>
         <MemeFailBottomSheet
           onPressRetry={() => {

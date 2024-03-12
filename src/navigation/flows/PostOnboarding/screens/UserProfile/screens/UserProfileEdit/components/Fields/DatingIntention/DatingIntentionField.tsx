@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModalRef,
+  BottomModal,
   BottomSheet,
   BottomSheetRef,
 } from '@components';
@@ -18,10 +18,12 @@ import {
   saveButtonAnalyticsFn,
   updateButtonAnalyticsFn,
 } from '../utils';
+
 const field = 'Dating Intention';
 const DatingIntentionField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
+
   const { data: datingIntentions = '' } = useUserDetailsQuery({
     select: (data) => data.datingIntentions,
   });
@@ -80,13 +82,13 @@ const DatingIntentionField = () => {
           onPress={onSave}
         />
       </BottomSheet>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field="DatingIntention"
           removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
-      </BottomMenuSheet>
+      </BottomModal>
     </>
   );
 };

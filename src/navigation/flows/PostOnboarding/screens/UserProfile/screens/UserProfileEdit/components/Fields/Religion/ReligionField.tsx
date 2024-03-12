@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
 } from '@components';
@@ -21,7 +21,7 @@ import {
 const field = 'Religious Beliefs';
 const ReligionField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: religiousBelief = '' } = useUserDetailsQuery({
     select: (data) => data.religiousBelief,
   });
@@ -81,13 +81,13 @@ const ReligionField = () => {
           onPress={onSave}
         />
       </BottomSheet>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field="Religion"
           removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
-      </BottomMenuSheet>
+      </BottomModal>
     </>
   );
 };

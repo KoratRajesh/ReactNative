@@ -5,7 +5,7 @@ import { colors, dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
   BaseButton,
-  BottomMenuSheetRef,
+  BottomSheetRef,
   BottomSheet,
   BottomSheetProvider,
   Chip,
@@ -36,7 +36,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
   });
 
   const [selectedChip, setSelectedChip] = useState('');
-  const reasonsSheetRef = useRef<BottomMenuSheetRef>(null);
+  const reasonsSheetRef = useRef<BottomSheetRef>(null);
 
   const logScreenEvent = (
     eventName: string,
