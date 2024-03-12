@@ -29,7 +29,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   const hasData = school.length > 0;
 
   const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
+  const { mutate, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save school. Please try again later.',
@@ -77,6 +77,11 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   useImperativeHandle(ref, () => ({
     onAddField: () => bottomSheetRef.current?.present(),
   }));
+  const onClose = () => {
+    setTimeout(() => {
+      bottomSheetRef.current?.dismiss();
+    }, 200);
+  };
 
   return (
     <>
@@ -94,7 +99,8 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
       <BottomSheet ref={bottomSheetRef} name="schoolSheet">
         <BottomSheetContent
           initialValue={school}
-          onClose={() => bottomSheetRef.current?.dismiss()}
+          isLoading={isLoading}
+          onClose={onClose}
           onSave={updateSchool}
         />
       </BottomSheet>
