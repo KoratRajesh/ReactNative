@@ -116,11 +116,7 @@ const useUgcTaggingHelpers = () => {
         };
       }
     );
-  }, [
-    memeTaaggingData?.currentMeme.identifier,
-    memeTaaggingData?.ugcMemes,
-    queryClient,
-  ]);
+  }, [memeTaaggingData, queryClient]);
 
   /**
    * Adds or updates a meme to the tagging flow.

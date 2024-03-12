@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Keyboard, Pressable, View } from 'react-native';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import {
@@ -33,7 +33,7 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
   const hasData = workplace.length > 0;
 
   const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
+  const { mutate, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save work. Please try again later.',
@@ -42,6 +42,7 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     },
   });
   const updateWork = (newWorkplace: string) => {
+    Keyboard.dismiss();
     mutate({ work: newWorkplace });
   };
 
@@ -85,13 +86,20 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     onAddField: () => bottomSheetRef.current?.present(),
   }));
 
+  const onClose = () => {
+    setTimeout(() => {
+      bottomSheetRef.current?.dismiss();
+    }, 200);
+  };
+
   return (
     <View collapsable={false}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
         <BottomSheetContent
           initialValue={workplace}
-          onClose={() => bottomSheetRef.current?.dismiss()}
+          isLoading={isLoading}
+          onClose={onClose}
           onSave={updateWork}
         />
       </BottomSheet>
@@ -122,6 +130,7 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
 
 const BottomSheetContent = ({
   initialValue,
+  isLoading,
   onSave,
   onClose,
 }: BottomSheetContentProps) => {
@@ -174,7 +183,8 @@ const BottomSheetContent = ({
 
       <View style={styles.bottomSheetFooter}>
         <BaseButton
-          isDisabled={isWorkplaceEmpty}
+          isDisabled={isWorkplaceEmpty || isLoading}
+          isLoading={isLoading}
           label="Save"
           size="sm"
           variant="white"

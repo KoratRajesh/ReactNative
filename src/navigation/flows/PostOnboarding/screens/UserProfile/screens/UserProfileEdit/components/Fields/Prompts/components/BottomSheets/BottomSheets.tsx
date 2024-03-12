@@ -25,8 +25,7 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
     const promptSheetRef = useRef<BottomSheetRef>(null);
     const { mutateAsync, isLoading } = useUserDetailsMutation({
       onSuccess: () => {
-        answerSheetRef.current?.dismiss();
-        promptSheetRef.current?.dismiss();
+        closeAllSheets();
       },
     });
     const { data: bioPromptResponses = [] } = useUserDetailsQuery({
@@ -35,6 +34,13 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
     const closeAnswerAndOpenPromptSheet = () => {
       answerSheetRef.current?.dismiss();
       promptSheetRef.current?.present();
+    };
+
+    const closeAllSheets = () => {
+      answerSheetRef.current?.dismiss();
+      setTimeout(() => {
+        promptSheetRef.current?.dismiss();
+      }, 500);
     };
 
     const closeMenuAndDeleteResponses = () => {

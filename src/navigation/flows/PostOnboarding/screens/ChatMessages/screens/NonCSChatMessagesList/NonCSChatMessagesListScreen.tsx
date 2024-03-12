@@ -159,6 +159,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       properties: { chatRoomId, openedVia: from },
     });
     bottomMenuSheetRef.current?.dismiss();
+    deletedBottomMenuSheetRef.current?.dismiss();
     archiveMutate({
       chatRoomId: chatRoomId,
       chatRoomType: chatroomType,
