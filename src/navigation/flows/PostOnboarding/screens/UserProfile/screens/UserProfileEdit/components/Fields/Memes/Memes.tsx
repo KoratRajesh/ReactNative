@@ -1,12 +1,10 @@
 import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
-import { colors } from '@foundation';
 import {
   useFetchInitData,
   useFetchMemesQuery,
   useFetchUgcProfile,
   useUserDetailsQuery,
 } from '@hooks';
-import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { UgcMemesField } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { useNavigation } from '@react-navigation/native';
 import { NewUgcMeme } from '@types';
@@ -15,6 +13,7 @@ import { View } from 'react-native';
 import { EditProfileNavigationProp } from '../../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { CreateHandleBottomSheet } from '../../../../UserProfileOverview/components';
+import UgcCard from '../../UgcCard';
 
 const Memes = () => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
@@ -59,7 +58,7 @@ const Memes = () => {
       if (ugcUser.handleName) {
         navigateToMemeProfile();
       } else {
-        handleSheetRef.current?.present();
+        navigateToCreateHandle();
       }
     } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
       if (initData && !initData?.ugcTncAccepted) {
@@ -80,22 +79,8 @@ const Memes = () => {
               <View style={{ gap: 20 }}>
                 <View style={{ gap: 4 }}>
                   <StyledText variant="h3">My life in memes</StyledText>
-                  <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
-                    Show off your sense of humor to your matches
-                  </StyledText>
                 </View>
-                <MemeOfficerCard
-                  navigateToCreateHandle={navigateToCreateHandle}
-                  navigateToMemeProfile={navigateToUgc}
-                  parent="user profile"
-                  user={ugcUser}
-                  navigateToAddMemes={(images) => {
-                    navigation.navigate('UGC', {
-                      screen: 'MemeTagging',
-                      params: { images },
-                    });
-                  }}
-                />
+                <UgcCard navigateToUgc={navigateToUgc} />
               </View>
             ) : null}
           </View>
