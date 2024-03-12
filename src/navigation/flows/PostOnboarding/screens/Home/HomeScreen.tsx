@@ -137,7 +137,7 @@ const HomeScreen = ({ navigation }: Props) => {
       shouldDismiss ? 500 : 0
     );
   };
-  notificationInterventionRef.current?.present();
+
   useEffect(() => {
     if (resetOperationPending) {
       navigation.navigate('Delete', {
