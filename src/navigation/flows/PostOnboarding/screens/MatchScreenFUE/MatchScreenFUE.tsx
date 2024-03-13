@@ -13,12 +13,12 @@ import { QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
 
 import { Props } from './types';
-import { FueWrapper } from '../../../../components';
 import { assetMapping } from './assets';
 import { View } from 'react-native';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FueWrapper } from '../../components';
 
 const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
@@ -32,7 +32,7 @@ const MatchScreenFUE = ({ navigation }: Props) => {
   });
 
   const onSubmit = async () => {
-    navigation.navigate('SuggestionScreen');
+    navigation.replace('MatchSuggestion');
 
     mutateAsync({ matchFUEShown: true });
     if (!userConfig) return;

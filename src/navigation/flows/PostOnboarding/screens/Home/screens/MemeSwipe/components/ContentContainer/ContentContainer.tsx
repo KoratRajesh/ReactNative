@@ -54,19 +54,24 @@ const ContentContainer = ({
   }, [data]);
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
-
-  const showMatchSuggestionModal = useCallback(() => {
-    navigation.navigate('MatchSuggestion');
-  }, [navigation]);
-
-  const {
-    data: matchEquationData,
-
-    isFetching: matchEquationFetching,
-  } = useMatchEquationQuery();
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const checkAndNavigateToMatchRec = useCallback(() => {
+    const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
+      QueryKeyGenerator.PendingMatches()
+    );
+    if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
+      if (config?.matchFUEShown) {
+        navigation.navigate('MatchSuggestion');
+      } else {
+        navigation.navigate('MatchFUE');
+      }
+    }
+  }, [config?.matchFUEShown, navigation, queryClient]);
+
+  const { data: matchEquationData, isFetching: matchEquationFetching } =
+    useMatchEquationQuery();
 
   const { data: isRelateAnimationEnabled } = useFetchInitData({
     select: (data) => data.isRelateAnimationEnabled,
@@ -91,12 +96,6 @@ const ContentContainer = ({
       }
 
       MemeSwipeCountManager.increment();
-      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
-        QueryKeyGenerator.PendingMatches()
-      );
-      if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
-        showMatchSuggestionModal();
-      }
     },
   });
   const isFocused = useIsFocused();
@@ -309,6 +308,7 @@ const ContentContainer = ({
         tags: args.data.tags,
         playbackDuration: args.data.playbackDuration,
       });
+
       if (args.data.bucket === 'two_x_memes_activated') {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({
@@ -346,9 +346,10 @@ const ContentContainer = ({
                 blurhash: args.data.blurhash,
                 shareUrl: args.data.shareUrl,
               },
-              callbackFn: fireCommonMutation,
+              callbackFn: checkAndNavigateToMatchRec,
             });
           }, 0);
+          fireCommonMutation();
         } else {
           fireCommonMutation();
         }
@@ -365,6 +366,9 @@ const ContentContainer = ({
           });
         }
         break;
+    }
+    if (args.action === 'SNOOZE' || args.action === 'SCHMOOZE') {
+      checkAndNavigateToMatchRec();
     }
   };
 

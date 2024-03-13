@@ -18,9 +18,9 @@ import {
   FAQScreen,
   HomeScreen,
   InviteYourCrush,
+  MatchFUEScreen,
   MatchProfileScreen,
   MatchSuccessScreen,
-  MatchSuggestionScreen,
   MemePreferencesScreen,
   MyMemesPreviewScreen,
   OtherTGLocationsScreen,
@@ -31,6 +31,7 @@ import {
   SchmoozeGuideScreen,
   SettingsScreen,
   SharedScreen,
+  SuggestionScreen,
   UGCScreen,
   UserProfileScreen,
 } from './screens';
@@ -1433,9 +1434,13 @@ const PostOnboardingFlow = () => {
             component={ChatMatchGuideScreen}
             name="ChatMatchGuide"
           />
+          <PostOnboardingFlowStack.Screen
+            component={MatchFUEScreen}
+            name="MatchFUE"
+          />
 
           <PostOnboardingFlowStack.Screen
-            component={MatchSuggestionScreen}
+            component={SuggestionScreen}
             name="MatchSuggestion"
             options={{
               animation: 'slide_from_bottom',

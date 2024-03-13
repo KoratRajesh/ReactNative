@@ -24,8 +24,6 @@ import {
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors, dimensions } from '@foundation';
 import type { InitData, MatchReaction } from '@types';
-
-import { LoadingMatchCard, PendingMatchCard } from '../../../../components';
 import styles from './styles';
 
 import {
@@ -35,16 +33,18 @@ import {
   VerifiedBottomSheet,
 } from './components';
 import type { Props, MatchWidget } from './types';
-import {
-  ReportOptionsSheetContent,
-  OtherOptionsSheet,
-} from '../../../ChatMessages/screens/NonCSChatMessagesList/components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import FastImage from 'react-native-fast-image';
+import { LoadingMatchCard, PendingMatchCard } from '../../components';
+import {
+  OtherOptionsSheet,
+  ReportOptionsSheetContent,
+} from '../ChatMessages/screens/NonCSChatMessagesList/components';
+import { StackActions } from '@react-navigation/native';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -103,9 +103,13 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const [hasReported, setHasReported] = useState(false);
   const [action, setAction] = useState('');
 
+  const navigateBack = useCallback(() => {
+    navigation.dispatch(StackActions.pop(1));
+  }, [navigation]);
+
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;
-    navigation.navigate('Home', { screen: 'MemeSwipe' });
+    navigateBack();
     queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
       if (!data) {
         return;
@@ -118,7 +122,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         },
       };
     });
-  }, [navigation, queryClient]);
+  }, [navigateBack, queryClient]);
 
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
@@ -257,7 +261,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
       allowBackActionRef.current = true;
-      navigation.navigate('Home', { screen: 'MemeSwipe' });
+      navigateBack();
       queryClient.setQueryData(
         QueryKeyGenerator.InitData(),
         (data: InitData) => {
@@ -282,7 +286,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const navigateToSwipeMemes = () => {
     allowBackActionRef.current = true;
-    navigation.navigate('Home', { screen: 'MemeSwipe' });
+    navigateBack();
     queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
       if (!data) {
         return;
@@ -302,7 +306,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       navigateToPrevScreen();
     }
   };
-
   const navigateToCompliment = () => {
     if (localMatchData) {
       closePopularModal();
