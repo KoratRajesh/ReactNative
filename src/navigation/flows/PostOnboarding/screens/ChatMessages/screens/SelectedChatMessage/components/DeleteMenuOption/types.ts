@@ -4,4 +4,5 @@ export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
   messageId: UserSentMessage['messageId'];
   onDelete: () => void;
+  isNotSent: boolean;
 }

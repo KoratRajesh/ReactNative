@@ -1,14 +1,11 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import {
-  useBottomSheetInternal,
-  useBottomSheetModal,
-} from '@gorhom/bottom-sheet';
+import { Keyboard, Pressable, View } from 'react-native';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import {
   BaseButton,
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   StyledText,
@@ -36,7 +33,7 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
   const hasData = workplace.length > 0;
 
   const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
+  const { mutate, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save work. Please try again later.',
@@ -45,10 +42,11 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     },
   });
   const updateWork = (newWorkplace: string) => {
+    Keyboard.dismiss();
     mutate({ work: newWorkplace });
   };
 
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const openMenuSheet = () => {
     menuSheetRef.current?.present();
   };
@@ -88,14 +86,25 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     onAddField: () => bottomSheetRef.current?.present(),
   }));
 
+  const onClose = () => {
+    setTimeout(() => {
+      bottomSheetRef.current?.dismiss();
+    }, 200);
+  };
+
   return (
     <View collapsable={false}>
       <BasicDetailsTile field="Work" value={workplace} onPress={onclickEdit} />
       <BottomSheet ref={bottomSheetRef} name="workSheet">
-        <BottomSheetContent initialValue={workplace} onSave={updateWork} />
+        <BottomSheetContent
+          initialValue={workplace}
+          isLoading={isLoading}
+          onClose={onClose}
+          onSave={updateWork}
+        />
       </BottomSheet>
 
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <View style={styles.menu}>
           <Pressable
             style={styles.menuOption}
@@ -114,21 +123,21 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
             </StyledText>
           </Pressable>
         </View>
-      </BottomMenuSheet>
+      </BottomModal>
     </View>
   );
 });
 
 const BottomSheetContent = ({
   initialValue,
+  isLoading,
   onSave,
+  onClose,
 }: BottomSheetContentProps) => {
-  const { dismiss } = useBottomSheetModal();
-
   const [workplace, setWorkplace] = useState<string>('');
   const isWorkplaceEmpty = workplace.length === 0;
   const saveWorkplaceAndCloseSheet = () => {
-    dismiss('workSheet');
+    onClose();
     onSave(workplace);
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileWork,
@@ -174,7 +183,8 @@ const BottomSheetContent = ({
 
       <View style={styles.bottomSheetFooter}>
         <BaseButton
-          isDisabled={isWorkplaceEmpty}
+          isDisabled={isWorkplaceEmpty || isLoading}
+          isLoading={isLoading}
           label="Save"
           size="sm"
           variant="white"

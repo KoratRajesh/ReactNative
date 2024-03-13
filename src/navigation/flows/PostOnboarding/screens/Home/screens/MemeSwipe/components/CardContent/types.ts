@@ -4,4 +4,5 @@ export interface Props {
   isMuted?: boolean;
   isVideo: boolean;
   shouldPlayVideo?: boolean;
+  setTotalPlayBackTime: (time: number) => void;
 }

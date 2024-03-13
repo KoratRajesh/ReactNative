@@ -109,6 +109,7 @@ const PendingMatchCard = ({
     }
     onAction('schmooze');
   };
+
   const snoozeMatch = async (floatingButton: boolean) => {
     if (floatingButton) {
       AnalyticsManager.logEvent({

@@ -45,7 +45,7 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
   };
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
-    itemVisiblePercentThreshold: '70%',
+    itemVisiblePercentThreshold: 70,
   }).current;
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {
@@ -61,14 +61,18 @@ const Bingelist = ({ bingeList, reactToMatch }: Props) => {
   }, []);
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (index > 0) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
           animated: true,
           offset: (itemWidth + gap) * index,
         });
       }, 1000);
     }
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [index]);
 
   const renderTile = ({ item }) => (

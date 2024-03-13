@@ -143,7 +143,10 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             colorScheme="white"
             size="md"
             icon={
-              <BackWithShaftIcon color={colors.tfBlue} size={dimensions[4]} />
+              <BackWithShaftIcon
+                color={colors.steelBlue}
+                size={dimensions[4]}
+              />
             }
             onPress={() => {
               navigation.goBack();
@@ -209,8 +212,9 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 gap: dimensions[3],
                 backgroundColor: colors.white,
                 width: '100%',
-                padding: 16,
-                borderRadius: 12,
+                paddingHorizontal: 16,
+                paddingVertical: 20,
+                borderRadius: 20,
               }}
             >
               <StyledText
@@ -258,18 +262,21 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 }}
               />
               <Show when={type === 'OTHERS'}>
-                <BaseButton
-                  isDisabled={feedback.length === 0}
-                  label="Delete my account"
-                  icon={
-                    <DeleteIcon
-                      color={colors.white}
-                      fillColor={colors.transparent}
-                      strokeWidth={2.4}
-                    />
-                  }
-                  onPress={onPressDelete}
-                />
+                <View style={{ marginTop: 12 }}>
+                  <BaseButton
+                    isDisabled={feedback.length === 0}
+                    label="Delete my account"
+                    variant="white"
+                    icon={
+                      <DeleteIcon
+                        color={colors.dGray}
+                        fillColor={colors.transparent}
+                        strokeWidth={2.4}
+                      />
+                    }
+                    onPress={onPressDelete}
+                  />
+                </View>
               </Show>
               <Show when={type !== 'OTHERS'}>
                 <View

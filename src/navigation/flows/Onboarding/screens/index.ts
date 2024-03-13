@@ -13,8 +13,6 @@ export { default as IncognitoScreen } from './Incognito';
 
 export { default as InstagramPhotosScreen } from './InstagramPhotosScreen';
 
-export { default as LocationBlockerScreen } from './LocationBlocker';
-
 export { default as MatchPreferencesInitScreen } from './MatchPreferencesInit';
 export { default as MatchPreferencesScreen } from './MatchPreferences';
 
@@ -42,3 +40,4 @@ export { default as RejectedPhotoUploadScreen } from './RejectedPhotoUpload';
 export { default as SchmoozerScreen } from './Schmoozer';
 
 export { default as WatchlistPreferencesScreen } from './WatchlistPreferences';
+export { default as LocationBlockerScreen } from './LocationBlocker';

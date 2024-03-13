@@ -4,13 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   Divider,
   ScreenFrame,
+  ScrollIndicator,
 } from '@components';
 import {
   CategoryTags,
@@ -18,19 +19,20 @@ import {
   Footer,
   Header,
   MemeFailBottomSheet,
+  MemeSourceSection,
   MenuSheetContent,
   SelectableTags,
   TopMeme,
   UploadModal,
 } from './components';
 
-import { QueryKeyGenerator, getMemeFromGallery } from '@utils';
+import { QueryKeyGenerator } from '@utils';
 import { colors, dimensions } from '@foundation';
 import { useQueryClient } from '@providers';
 
 import { Props } from './types';
 import styles from './styles';
-import { setInitialMemeData } from './utils';
+import { getSelectedTags, setInitialMemeData } from './utils';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -38,13 +40,14 @@ import {
   type MemeTaggingData,
   TagMemeItemData,
   useMemeTaggingData,
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
   useUploadMemeMutation,
-  useFetchUgcMemes,
+  useUploadMemesFromGallery,
+  useUgcProfileMutation,
+  useFetchInitData,
+  useScrollPercent,
 } from '@hooks';
-import { NewUserMeme, SingleUploadTag } from '@api/v2/ugc/types';
 import { CommonTags } from '@api/v3/ugc/types';
-import { uploadImageToCloudinary } from '@api';
 import { AllUgcTagsData } from '@hooks/ugc/useFetchAllUgcTags';
 import { getSelectedSeedsV2 } from '../../utils';
 
@@ -59,45 +62,63 @@ const emptyTag = {
 const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
-  const queryClient = useQueryClient();
-  const { refetch: refetchMemes } = useFetchUgcMemes();
-  const { refetch: refetchUgcData } = useFetchMemeOfficerData({});
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
-  const errorSheetRef = useRef<BottomSheetRef>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  const queryClient = useQueryClient();
+
+  const menuSheetRef = useRef<BottomModalRef>(null);
+  const errorSheetRef = useRef<BottomSheetRef>(null);
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
+  const { getMemeFromGallery } = useUploadMemesFromGallery();
+  const { data: allUgcRelatedConfigs } = useFetchInitData({
+    select: (data) => data.allUgcRelatedConfigs,
+  });
+  const { scrollPercent, updateScrollPercent } = useScrollPercent({});
 
-  const { mutateAsync } = useUploadMemeMutation({
-    onSuccess: () => {
-      setUploadModalVisible(false);
+  const { data: ugcProfile } = useFetchUgcProfile({
+    select: (data) => ({
+      permissions: data.ugcUser.permissions,
+      defaultPublishSections: data.ugcUser.defaultPublishSections,
+    }),
+  });
+
+  const onUploadSuccess = useCallback(
+    (uploadSections: Set<number>) => {
       setTimeout(() => {
         setIsLoading(false);
-        refetchMemes();
-        refetchUgcData();
+        const isUploadingFirstTime =
+          ugcProfile?.defaultPublishSections.length === 0;
+        if (isUploadingFirstTime) {
+          navigation.replace('UGC', { screen: 'Moderation' });
+          return;
+        }
         const routes = navigation.getState().routes.map((route) => route.name);
+        // If we have meme uploaded to only memeverse then we should navigate to memeverse, otherwise profile in all other cases
+        const navigateTo = uploadSections.has(1) ? 0 : 1;
         if (routes.includes('MemeProfile')) {
           navigation.goBack();
+          route.params.initialTabCallback?.(navigateTo);
         } else {
-          navigation.replace('MemeProfile', { canGoBack: false });
+          navigation.replace('MemeProfile', {
+            canGoBack: false,
+            initialTab: navigateTo,
+            firstUpload: isUploadingFirstTime,
+          });
         }
-      }, 1000);
+      }, 0);
+      setUploadModalVisible(false);
     },
-  });
+    [navigation, route.params, ugcProfile?.defaultPublishSections.length]
+  );
+
+  const { mutateAsync: profileMutation } = useUgcProfileMutation({});
+  const { mutateAsync } = useUploadMemeMutation({});
 
   const { data: tagsData } = useFetchAllUgcTags();
   const { data: memeTaaggingData } = useMemeTaggingData();
-  const { data: ugcPermissions } = useFetchMemeOfficerData({
-    select: (data) => data.ugcUser.permissions,
-  });
-
-  useEffect(() => {
-    setTimeout(() => {
-      scrollRef.current?.flashScrollIndicators();
-    }, 1500);
-  }, []);
 
   const miscTagsToRender: CommonTags = useMemo(() => {
     if (!tagsData)
@@ -170,17 +191,88 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }
     );
   };
+  const handleMutations = async () => {
+    if (!memeTaaggingData) return;
+    setUploadModalVisible(true);
+    const startTime = performance.now();
+    setIsLoading(true);
+    try {
+      // todo: improve the flow once keys are changes
+      const { user_memes } = await getSelectedTags(
+        memeTaaggingData,
+        setUploadProgress,
+        allUgcRelatedConfigs?.generateBlurhash ?? false
+      );
+
+      const functionsList = [mutateAsync({ payload: { user_memes } })];
+      const isUploadingFirstTime =
+        ugcProfile?.defaultPublishSections.length === 0;
+      if (isUploadingFirstTime) {
+        functionsList.push(
+          profileMutation({
+            payload: { defaultPublishSections: user_memes[0].publish_sections },
+          })
+        );
+      }
+
+      const promiseResults = await Promise.all(functionsList);
+      const allSuccess = promiseResults.every((result) => result.success);
+
+      // Check if both mutations were successful
+      if (allSuccess) {
+        // Call onSuccess function
+        const uploadSections = new Set<number>();
+        user_memes.forEach((meme) => {
+          meme.publish_sections.forEach((section) =>
+            uploadSections.add(section)
+          );
+        });
+        onUploadSuccess(uploadSections);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.UGCMemeTagScreen,
+          eventName: 'Publish Your memes',
+          properties: {
+            tags: user_memes.map((meme) =>
+              meme.tags.map((tag) => ({ id: tag.id, name: tag.name }))
+            ),
+            profileSections: user_memes.map((meme) => meme.publish_sections),
+            totalMemeCount: user_memes.length,
+          },
+        });
+      } else {
+        // Handle case where one or both mutations failed
+        throw new Error('One or both mutations failed');
+      }
+    } catch (error) {
+      // Handle any errors that occurred during mutations
+      console.log(error);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGCUploadErrorPopup,
+        eventName: 'Error popup appeared',
+      });
+      // Open the bottom sheet or perform error handling
+      setIsLoading(false);
+      errorSheetRef.current?.present();
+    } finally {
+      setUploadModalVisible(false);
+      const endTime = performance.now();
+      console.log('Total time taken (ms):', endTime - startTime);
+    }
+  };
 
   const onAddPress = async (action?: 'add' | 'update') => {
-    const maxFiles =
-      action === 'update'
-        ? 4
-        : 4 - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
+    const isUploadingFirstTime =
+      ugcProfile?.defaultPublishSections.length === 0;
+    const maxAllowed = isUploadingFirstTime ? 1 : 4;
+    const maxToSelect =
+      maxAllowed - (memeTaaggingData ? memeTaaggingData.ugcMemes.size : 0);
+    const maxFiles = action === 'update' ? maxAllowed : maxToSelect;
 
     const images = await getMemeFromGallery({
       maxFiles,
-      canUploadVideo: ugcPermissions?.uploads.video,
+      canUploadVideo: ugcProfile?.permissions?.uploads.video,
     });
+    if (!images) return;
 
     const mapCopy = new Map(memeTaaggingData?.ugcMemes);
     if (action === 'update') {
@@ -190,7 +282,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     // Find the maximum key in the map
     const maxKey = Math.max(...Array.from(mapCopy.keys()), -1);
 
-    images?.forEach((image, index) => {
+    images.slice(0, maxToSelect).forEach((image, index) => {
       // Generate the next key by adding 1 to the maximum key
       const nextKey = maxKey + 1 + index;
       mapCopy.set(nextKey, setInitialMemeData(image, nextKey));
@@ -208,101 +300,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       }
     );
   };
-  const onPressUpload = useCallback(async () => {
-    setUploadModalVisible(true);
-    const startTime = performance.now();
-    setIsLoading(true);
-    if (!memeTaaggingData) return;
-    const ugcMemes = Array.from(memeTaaggingData.ugcMemes.values());
-    try {
-      const user_memes: NewUserMeme[] = await Promise.all(
-        ugcMemes.map(async (meme, index) => {
-          const tags: SingleUploadTag[] = [];
-          const movies: { external_id: number }[] = [];
-          const artists: { external_id: number }[] = [];
-          const tvShows: { external_id: number }[] = [];
-
-          meme.miscTags.forEach((tag) =>
-            tags.push({ id: tag.id, name: tag.name, type: tag.type })
-          );
-          meme.languages.forEach((tag) =>
-            tags.push({ id: tag.id, name: tag.name, type: tag.type })
-          );
-
-          meme.categories.forEach((category) => {
-            tags.push({
-              id: category.id,
-              name: category.name,
-              type: category.type,
-            });
-            category.groups.forEach((seed) => {
-              switch (seed.typeMeta) {
-                case 'artist':
-                  artists.push({ external_id: seed.id });
-                  break;
-                case 'movies':
-                  movies.push({ external_id: seed.id });
-                  break;
-                case 'tv_shows':
-                  tvShows.push({ external_id: seed.id });
-                  break;
-                default:
-                  tags.push({
-                    id: seed.id,
-                    name: seed.name,
-                    type: seed.type,
-                  });
-              }
-            });
-          });
-
-          const data = await uploadImageToCloudinary({
-            type: 'USER_MEME',
-            filePath: meme.local.path,
-          });
-          const cloudinaryUrl = data?.url || '';
-          const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
-
-          setUploadProgress(((index + 1) / ugcMemes.length) * 100);
-          return {
-            external_tags: {
-              movies,
-              tv_shows: tvShows,
-              artists,
-            },
-            tags,
-            url: data?.url,
-            cloudinary_public_id: data?.publicId,
-            type: mediaType,
-          };
-        })
-      );
-      await mutateAsync({ payload: { user_memes } });
-
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UGCMemeTagScreen,
-        eventName: 'Publish Your memes',
-        properties: {
-          tags: user_memes.map((meme) =>
-            meme.tags.map((tag) => ({ id: tag.id, name: tag.name }))
-          ),
-        },
-      });
-    } catch (error) {
-      console.log(error);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.UGCUploadErrorPopup,
-        eventName: 'Error popup appeared',
-      });
-      // Open the bottom sheet or perform error handling
-      setIsLoading(false);
-      errorSheetRef.current?.present();
-    } finally {
-      setUploadModalVisible(false);
-      const endTime = performance.now();
-      console.log('Total time taken (ms):', endTime - startTime);
-    }
-  }, [memeTaaggingData, mutateAsync]);
 
   const crossButtonPress = () => {
     if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
@@ -345,6 +342,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     queryClient.setQueryData(
       QueryKeyGenerator.AllUgcTags(),
       (prev: AllUgcTagsData) => {
+        if (!prev) return prev;
         const updatedSeeds = prev.categories.seeds.map((seed) => ({
           ...seed,
           groups: seed.groups.filter((group) => !group.fromSearch),
@@ -413,7 +411,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
-      console.log(e.data.action);
       if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
         if (isDataPublishable()) {
           invalidateQueries();
@@ -439,13 +436,20 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         colors={[colors.white, colors.white]}
         screenName="UGC Tagging"
       >
+        <View style={styles.scroll}>
+          <ScrollIndicator
+            height={dimensions[20]}
+            scrollPercentProgress={scrollPercent}
+          />
+        </View>
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
           <ScrollView
             ref={scrollRef}
-            showsVerticalScrollIndicator
             bounces={false}
             contentContainerStyle={{ paddingBottom: 30 }}
+            showsVerticalScrollIndicator={false}
+            onScroll={updateScrollPercent}
           >
             <TopMeme crossButtonPress={crossButtonPress} />
             <View style={styles.tagsWrapper}>
@@ -460,25 +464,27 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
               />
               <Divider />
               <CategoryTags />
+              <Divider />
+              <MemeSourceSection />
             </View>
           </ScrollView>
         </View>
         <View style={styles.footerWrapper}>
-          <ExtraMemes onAddPress={() => onAddPress()} />
-          <Footer isLoading={isLoading} onPressUpload={onPressUpload} />
+          <ExtraMemes onAddPress={() => onAddPress('add')} />
+          <Footer isLoading={isLoading} onPressUpload={handleMutations} />
         </View>
       </ScreenFrame>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <MenuSheetContent
           onPressRemovePhoto={onPressRemoveLastMeme}
           onPressUpdatePhoto={onPressUpdatePhoto}
         />
-      </BottomMenuSheet>
+      </BottomModal>
       <BottomSheet ref={errorSheetRef}>
         <MemeFailBottomSheet
           onPressRetry={() => {
             errorSheetRef.current?.dismiss();
-            onPressUpload();
+            handleMutations();
           }}
         />
       </BottomSheet>

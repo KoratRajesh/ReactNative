@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, useRef } from 'react';
 import { Dimensions, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import MemeCard from '../MemeCard';
@@ -40,7 +40,7 @@ const CardStack = ({
 }: Props) => {
   const renderedCards: JSX.Element[] = [];
   const maxRenderedCardsCount = Math.min(list.length, MAX_RENDERED_MEMES);
-
+  const playbackTimeMap = useRef(new Map<number, number>());
   for (let index = 0; index < maxRenderedCardsCount; index++) {
     const isFirstCard = index === 0;
     const itemData = list[index];
@@ -55,7 +55,7 @@ const CardStack = ({
       });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       if (!itemData.isPromo) {
-        onSharePress({ ...itemData, screen: 'Feed Screen' });
+        onSharePress({ ...itemData, screen: 'Feed Screen', flow: 'post' });
       }
     };
 
@@ -63,6 +63,10 @@ const CardStack = ({
       if (onLongPress && !itemData.isPromo) {
         onLongPress(itemData);
       }
+    };
+
+    const setTotalPlayBackTime = (time: number) => {
+      playbackTimeMap.current[itemData.id] = time;
     };
 
     switch (itemData.bucket) {
@@ -88,6 +92,7 @@ const CardStack = ({
             data={itemData as MemeSwipeableItem}
             hideButtons={hideButtons}
             isFirst={isFirstCard}
+            setTotalPlayBackTime={setTotalPlayBackTime}
             swipeCutoffX={X_CUTOFF}
             swipeCutoffY={Y_CUTOFF}
             onLongPress={longPressHandler}
@@ -109,6 +114,7 @@ const CardStack = ({
         action,
         data: itemData,
         shownAt: renderedAt,
+        videoPlaybackTime: playbackTimeMap.current[itemData.id],
       });
     };
 

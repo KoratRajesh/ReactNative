@@ -54,7 +54,7 @@ const useUniversitySearchQuery = ({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch university list', { cause: error }),
+        error: new Error('Failed to fetch university list'),
       });
     },
     ...options,

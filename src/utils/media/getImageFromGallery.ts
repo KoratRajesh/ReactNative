@@ -89,6 +89,8 @@ const getImageFromGallery = async ({
     freeStyleCropEnabled: true,
     mediaType: 'photo',
     path: uncroppedImage.path,
+    height: 1000,
+    width: 1000,
     ...cropperOptions,
   });
 

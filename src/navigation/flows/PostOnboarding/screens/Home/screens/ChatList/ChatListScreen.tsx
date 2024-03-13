@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import firestore from '@react-native-firebase/firestore';
@@ -21,14 +21,9 @@ import styles from './styles';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import {
-  checkIfAnyArchivedChatroomIsUnread,
-  useChatListQuery,
-  useUpdateLastReadTimeMutation,
-} from '@hooks';
+import { useChatListQuery, useUpdateLastReadTimeMutation } from '@hooks';
 import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useDatabase } from '@providers';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 const TABS = ['Matches', 'Friends'] as const;
@@ -39,7 +34,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const { mutate } = useUpdateLastReadTimeMutation();
 
   const [isArchivedUnread, setIsArchivedUnread] = useState(false);
-  const database = useDatabase();
+
   const { data: chatroomid } = useCSChatRoomIdQuery();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -102,13 +97,33 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
   };
 
-  useEffect(() => {
-    checkIfAnyArchivedChatroomIsUnread({ database, userId }).then(
-      (isUnread) => {
-        setIsArchivedUnread(isUnread);
+  const checkIfArchivedChatroomUnread = useCallback(() => {
+    if (!archivedList) return false;
+    for (const chatroom of archivedList) {
+      if (chatroom) {
+        const parsedChatroom = chatroom;
+        const lastMessageDetails = parsedChatroom.lastMessageDetails;
+        const users = parsedChatroom.userList;
+        const user = users.find((user) => user.userId === userId);
+        const lastReadTime = user?.lastReadTime ?? 0;
+
+        if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+          continue;
+
+        if (
+          (!!lastMessageDetails &&
+            lastMessageDetails.createdAt > lastReadTime &&
+            lastMessageDetails.senderId !== userId) ||
+          lastReadTime === 0
+        )
+          return true;
       }
-    );
-  }, [archivedList, database, userId]);
+    }
+    return false;
+  }, [archivedList, userId]);
+  useEffect(() => {
+    setIsArchivedUnread(checkIfArchivedChatroomUnread());
+  }, [checkIfArchivedChatroomUnread]);
 
   useEffect(() => {
     const query = firestore()

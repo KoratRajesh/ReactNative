@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     backgroundColor: colors.white,
     borderRadius: 6,
-    height: dimensions[7],
+    height: dimensions[6],
     justifyContent: 'center',
     padding: dimensions[2],
   },

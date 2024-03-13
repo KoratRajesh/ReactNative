@@ -1,6 +1,6 @@
 import { ReactNode, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { useBottomSheetModal } from '@gorhom/bottom-sheet';
+
 import * as Haptics from 'expo-haptics';
 import {
   BaseButton,
@@ -33,7 +33,7 @@ const PronounsField = () => {
   });
 
   const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
+  const { mutate, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save pronouns. Please try again later.',
@@ -77,6 +77,11 @@ const PronounsField = () => {
   });
   const array = Array.from(pronouns);
   const joinedString = array.join(', ');
+  const onClose = () => {
+    setTimeout(() => {
+      bottomSheetRef.current?.dismiss();
+    }, 200);
+  };
   return (
     <>
       <BasicDetailsTile
@@ -85,7 +90,12 @@ const PronounsField = () => {
         onPress={openBottomSheetContent}
       />
       <BottomSheet ref={bottomSheetRef} name="pronounsSheet">
-        <BottomSheetContent selectedValues={pronouns} onSave={updatePronouns} />
+        <BottomSheetContent
+          isLoading={isLoading}
+          selectedValues={pronouns}
+          onClose={onClose}
+          onSave={updatePronouns}
+        />
       </BottomSheet>
     </>
   );
@@ -94,6 +104,8 @@ const PronounsField = () => {
 const BottomSheetContent = ({
   selectedValues,
   onSave,
+  onClose,
+  isLoading,
 }: BottomSheetContentProps) => {
   const { data: allPronouns } = useFetchInitData({
     select: (data) => data.pronouns,
@@ -104,9 +116,8 @@ const BottomSheetContent = ({
     return { pronouns: selectedPronounsSet };
   });
 
-  const { dismiss } = useBottomSheetModal();
   const savePronounsAndCloseSheet = () => {
-    dismiss('pronounsSheet');
+    onClose();
     onSave(selectedData.pronouns);
   };
 
@@ -147,7 +158,13 @@ const BottomSheetContent = ({
         Select your pronouns
       </StyledText>
       <View style={styles.menuWrapper}>{renderedOptions}</View>
-      <BaseButton label="Save" onPress={savePronounsAndCloseSheet} />
+      <BaseButton
+        isDisabled={isLoading}
+        isLoading={isLoading}
+        label="Save"
+        variant="white"
+        onPress={savePronounsAndCloseSheet}
+      />
     </View>
   );
 };

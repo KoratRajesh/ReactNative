@@ -12,6 +12,7 @@ import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import { ResizeMode } from 'expo-av';
+import convertToProxy from 'react-native-video-cache';
 
 import { MuteIcon, Show, UnMuteIcon, VideoContent } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -26,7 +27,6 @@ import styles from './styles';
 import { ComplimentContext } from '../../ComplimentScreen';
 import { IPov } from '@api/v3/matches/types';
 import { ComplimentPov } from '@types';
-// import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
 
 const { width } = Dimensions.get('window');
 
@@ -46,7 +46,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
-    itemVisiblePercentThreshold: '70%',
+    itemVisiblePercentThreshold: 70,
   }).current;
 
   const toggleMute = useCallback(
@@ -142,6 +142,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
   );
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (index > 0) {
       setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
@@ -150,24 +151,13 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         });
       }, 1000);
     }
+
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [index]);
 
   const renderTile = ({ item, index: i }: { item: IPov; index: number }) => {
-    // const cardType = item.cardType;
-    // if (cardType === 'compatible_tags') {
-    //   return (
-    //     <View style={[styles.item, { overflow: 'hidden' }]}>
-    //       <FastImage
-    //         source={require('@images/match-recommendation-screen/pov-animation-bg.webp')}
-    //         style={StyleSheet.absoluteFillObject}
-    //       />
-    //       <View style={{ flex: 1 }}>
-    //         <CompatibleCategories cardDetails={item.cardDetails} variant="sm" />
-    //       </View>
-    //     </View>
-    //   );
-    // }
-
     const isVideo = item.contentType === 'video';
     const shouldPlay =
       povMemes.length > 0 && visibleItems.length > 0
@@ -224,7 +214,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
               isMuted={isMuted}
               resizeMode={ResizeMode.CONTAIN}
               shouldPlay={shouldPlay}
-              source={{ uri: item.contentUrl }}
+              source={{ uri: convertToProxy(item.contentUrl) }}
               style={styles.imageTile}
             />
           </>
@@ -253,7 +243,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         onViewableItemsChanged={onViewableItemsChanged}
       />
       <View style={styles.compliment}>
-        <Compliment section="watchList" onPressSend={onPressSend} />
+        <Compliment section="povMemes" onPressSend={onPressSend} />
       </View>
     </View>
   );

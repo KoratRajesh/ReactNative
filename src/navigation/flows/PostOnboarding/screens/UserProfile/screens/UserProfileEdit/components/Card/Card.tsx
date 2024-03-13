@@ -13,6 +13,7 @@ import {
   HeightField,
   HometownField,
   LanguagesField,
+  MemesField,
   MusicListField,
   NameField,
   PromptsField,
@@ -425,6 +426,8 @@ const Card = ({
             <MoreOptionsTip scrollTo={scrollTo} section="bingelist,artists" />
           </Show>
           <UnfilledSections pressHandler={onPress} />
+          <View style={styles.sectionDivider} />
+          <MemesField />
         </View>
       </Animated.ScrollView>
       <Modal transparent animationType="fade" visible={isDisclaimerModalOpen}>

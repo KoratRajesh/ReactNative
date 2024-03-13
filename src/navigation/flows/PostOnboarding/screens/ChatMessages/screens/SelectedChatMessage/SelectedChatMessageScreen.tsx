@@ -1,7 +1,7 @@
 import { Dimensions, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { BlurView, Show, StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import {
   DeleteMenuOption,
   ReplyMenuOption,
@@ -23,11 +23,10 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-  const { chatRoomId, message, otherUserName, selfName, coordinates } =
-    route.params;
+  const { chatRoomId, message, otherUserName, coordinates } = route.params;
 
   const isSentBySelf = message.senderId === userId;
-  const senderName = isSentBySelf ? selfName : otherUserName;
+  const senderName = isSentBySelf ? '' : otherUserName;
   const messageWrapperStyle = {
     top: coordinates.pageY,
     left: coordinates.pageX,
@@ -73,117 +72,117 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
 
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
-      <BlurView>
-        <View
-          style={[
-            styles.messageWrapper,
-            isSentBySelf
-              ? styles.selfUserMessageWrapper
-              : styles.otherUserMessageWrapper,
-            messageWrapperStyle,
-          ]}
-        >
-          <Bubble isSentBySelf={isSentBySelf}>
-            <BubbleContent
-              message={message}
-              otherUserName={otherUserName}
-              selfId={userId}
-              selfName={selfName}
-            />
-            <StyledText
-              variant="c1-m"
-              style={{
-                color:
-                  message.senderId !== userId
-                    ? TIME_COLOR
-                    : colors.philippineGray,
-                marginTop: 4,
-                alignSelf:
-                  message.senderId !== userId ? 'flex-start' : 'flex-end',
-              }}
-            >
-              {time}
-            </StyledText>
-            {message.type === 'clickableLink' ? (
+      <View
+        style={[
+          styles.messageWrapper,
+          isSentBySelf
+            ? styles.selfUserMessageWrapper
+            : styles.otherUserMessageWrapper,
+          messageWrapperStyle,
+        ]}
+      >
+        <Bubble isSentBySelf={isSentBySelf}>
+          <BubbleContent
+            message={message}
+            otherUserName={otherUserName}
+            selfId={userId}
+            onGenerateLinkPreview={() => {}}
+          />
+          <StyledText
+            variant="c1-m"
+            style={{
+              color:
+                message.senderId !== userId
+                  ? TIME_COLOR
+                  : colors.philippineGray,
+              marginTop: 4,
+              alignSelf:
+                message.senderId !== userId ? 'flex-start' : 'flex-end',
+            }}
+          >
+            {time}
+          </StyledText>
+          {message.type === 'clickableLink' ? (
+            <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
               <View
-                style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
+                style={{
+                  width: '100%',
+                  height: 1,
+                  marginVertical: 4,
+                  backgroundColor:
+                    userId === message.senderId
+                      ? colors.philippineGray
+                      : colors.darkGreen,
+                }}
+              />
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  gap: dimensions[1],
+                  alignItems: 'center',
+                }}
               >
-                <View
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/chat-screen/linkIcon.webp')}
                   style={{
-                    width: '100%',
-                    height: 1,
-                    marginVertical: 4,
-                    backgroundColor:
-                      userId === message.senderId
-                        ? colors.philippineGray
-                        : colors.darkGreen,
+                    height: dimensions[3],
+                    width: dimensions[3],
                   }}
                 />
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    gap: dimensions[1],
-                    alignItems: 'center',
+                <Pressable
+                  onPress={() => {
+                    navigation.navigate('WebView', {
+                      url: message.meta.linkUrl,
+                      successUrl: message.meta.successUrl,
+                    });
                   }}
                 >
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/chat-screen/linkIcon.webp')}
+                  <StyledText
                     style={{
-                      height: dimensions[3],
-                      width: dimensions[3],
-                    }}
-                  />
-                  <Pressable
-                    onPress={() => {
-                      navigation.navigate('WebView', {
-                        url: message.meta.linkUrl,
-                        successUrl: message.meta.successUrl,
-                      });
+                      color: colors.steelBlue,
                     }}
                   >
-                    <StyledText
-                      style={{
-                        color: colors.tfBlue,
-                      }}
-                    >
-                      {message.meta.linkText}
-                    </StyledText>
-                  </Pressable>
-                </View>
+                    {message.meta.linkText}
+                  </StyledText>
+                </Pressable>
               </View>
-            ) : null}
-          </Bubble>
+            </View>
+          ) : null}
+        </Bubble>
 
-          <Animated.View style={[styles.menu, menuStyle]}>
-            <Show
-              when={isSentBySelf}
-              fallback={
-                <ToggleLikeMenuOption
-                  chatRoomId={chatRoomId}
-                  isLiked={isLikedMessage}
-                  messageId={message.messageId}
-                  reactionId={reactionId}
-                  onToggle={dismissScreen}
-                />
-              }
-            >
-              <DeleteMenuOption
+        <Animated.View style={[styles.menu, menuStyle]}>
+          <Show
+            when={isSentBySelf}
+            fallback={
+              <ToggleLikeMenuOption
                 chatRoomId={chatRoomId}
+                isLiked={isLikedMessage}
                 messageId={message.messageId}
-                onDelete={dismissScreen}
+                reactionId={reactionId}
+                onToggle={dismissScreen}
               />
-            </Show>
-            <View style={styles.divider} />
-            <ReplyMenuOption
-              message={message}
-              messageSenderName={senderName}
-              onReply={dismissScreen}
+            }
+          >
+            <DeleteMenuOption
+              chatRoomId={chatRoomId}
+              messageId={message.messageId}
+              isNotSent={
+                message.sendStatus === 'failed' ||
+                message.sendStatus === 'sending'
+              }
+              onDelete={dismissScreen}
             />
-          </Animated.View>
-        </View>
-      </BlurView>
+          </Show>
+          <View style={styles.divider} />
+          <ReplyMenuOption
+            message={message}
+            messageSenderName={senderName}
+            onReply={dismissScreen}
+          />
+        </Animated.View>
+      </View>
     </Pressable>
   );
 };

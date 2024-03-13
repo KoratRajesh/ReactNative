@@ -50,6 +50,7 @@ const ShareMemeSheetContent = ({
                 primitiveStorage.getString(UserInfoStorageKeys.MemeShareUrl) ??
                 '',
               authToken: token ?? '',
+              flow: 'post',
             });
             Clipboard.setString(shareUrl);
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -76,6 +77,7 @@ const ShareMemeSheetContent = ({
           contentId={data.id}
           contentType={data.type}
           contentUrl={data.shareUrl}
+          flow={data.flow}
           screen={`${data.screen}`}
           onPlatformPress={onSubmit}
         />

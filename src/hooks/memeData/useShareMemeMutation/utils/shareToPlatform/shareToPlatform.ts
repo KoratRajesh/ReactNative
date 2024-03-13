@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import Share from 'react-native-share';
+import Share, { Social } from 'react-native-share';
 import RNFetchBlob from 'rn-fetch-blob';
 import Constants from 'expo-constants';
 import { getContentUriAsync } from 'expo-file-system';
@@ -101,7 +101,7 @@ const shareToFacebookStory = async ({
       encoding: FileSystem.EncodingType.Base64,
     });
     await Share.shareSingle({
-      social: Share.Social.FACEBOOK,
+      social: Share.Social.FACEBOOK as Social.Facebook,
       message: message ?? '',
       forceDialog: true,
       type: type === 'image' ? 'image/png' : 'video/mp4',
@@ -119,7 +119,7 @@ const shareToFacebookStory = async ({
     includeBase64: true,
   });
   await Share.shareSingle({
-    social: Share.Social.FACEBOOK,
+    social: Share.Social.FACEBOOK as Social.Facebook,
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
     url: base64,
@@ -136,7 +136,7 @@ const shareToInstagramDirect = async ({
   if (shareUrl) {
     const shareOptions = {
       message: `${message ?? ''}\n${encodeURI(shareUrl)}`,
-      social: Share.Social.INSTAGRAM,
+      social: Share.Social.INSTAGRAM as Social.Instagram,
       type: 'text/plain',
     };
 
@@ -152,7 +152,7 @@ const shareToInstagramDirect = async ({
       encoding: 'base64',
     });
     await Share.shareSingle({
-      social: Share.Social.INSTAGRAM,
+      social: Share.Social.INSTAGRAM as Social.Instagram,
       forceDialog: true,
       type: type === 'image' ? 'image/png' : 'video/mp4',
 
@@ -170,7 +170,7 @@ const shareToInstagramDirect = async ({
     includeBase64: true,
   });
   await Share.shareSingle({
-    social: Share.Social.INSTAGRAM,
+    social: Share.Social.INSTAGRAM as Social.Instagram,
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
     url: base64,
@@ -187,8 +187,9 @@ const shareToInstagramStory = async ({
   if (shareUrl && message) {
     const shareOptions = {
       message: `${message ?? ''}\n${encodeURI(shareUrl)}`,
-      social: Share.Social.INSTAGRAM,
+      social: Share.Social.INSTAGRAM as Social.Instagram,
       type: 'text/plain',
+      appId: INSTAGRAM_APP_ID,
     };
 
     try {
@@ -200,7 +201,7 @@ const shareToInstagramStory = async ({
   }
   if (isLocal) {
     await Share.shareSingle({
-      social: Share.Social.INSTAGRAM_STORIES,
+      social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
       appId: INSTAGRAM_APP_ID,
       forceDialog: true,
       type: 'image/png',
@@ -216,7 +217,7 @@ const shareToInstagramStory = async ({
     }).fetch('GET', url);
 
     await Share.shareSingle({
-      social: Share.Social.INSTAGRAM_STORIES,
+      social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
       appId: INSTAGRAM_APP_ID,
       forceDialog: true,
       backgroundVideo: 'file://' + cache.path(),
@@ -228,7 +229,7 @@ const shareToInstagramStory = async ({
       includeBase64: true,
     });
     await Share.shareSingle({
-      social: Share.Social.INSTAGRAM_STORIES,
+      social: Share.Social.INSTAGRAM_STORIES as Social.InstagramStories,
       appId: INSTAGRAM_APP_ID,
       forceDialog: true,
       type: 'image/png',
@@ -244,7 +245,7 @@ const shareToSnapchat = Platform.select({
         encoding: FileSystem.EncodingType.Base64,
       });
       await Share.shareSingle({
-        social: Share.Social.SNAPCHAT,
+        social: Share.Social.SNAPCHAT as Social.Snapchat,
         message: message ?? '',
         forceDialog: true,
         type: type === 'image' ? 'image/png' : 'video/mp4',
@@ -263,7 +264,7 @@ const shareToSnapchat = Platform.select({
     });
 
     await Share.shareSingle({
-      social: Share.Social.SNAPCHAT,
+      social: Share.Social.SNAPCHAT as Social.Snapchat,
       forceDialog: true,
       type: type === 'image' ? 'image/png' : 'video/mp4',
       url: base64,
@@ -288,7 +289,7 @@ const shareToTwitter = async ({
 }: ShareMethodArgs) => {
   if (shareUrl) {
     await Share.shareSingle({
-      social: Share.Social.TWITTER,
+      social: Share.Social.TWITTER as Social.Twitter,
       url: shareUrl,
       message: message ?? '',
     });
@@ -300,7 +301,7 @@ const shareToTwitter = async ({
       encoding: FileSystem.EncodingType.Base64,
     });
     await Share.shareSingle({
-      social: Share.Social.TWITTER,
+      social: Share.Social.TWITTER as Social.Twitter,
       forceDialog: true,
       type: type === 'image' ? 'image/png' : 'video/mp4',
       url:
@@ -317,7 +318,7 @@ const shareToTwitter = async ({
     includeBase64: true,
   });
   await Share.shareSingle({
-    social: Share.Social.TWITTER,
+    social: Share.Social.TWITTER as Social.Twitter,
     forceDialog: true,
     type: type === 'image' ? 'image/png' : 'video/mp4',
     url: base64,
@@ -333,7 +334,7 @@ const shareToWhatsapp = async ({
 }: ShareMethodArgs) => {
   if (shareUrl) {
     await Share.shareSingle({
-      social: Share.Social.WHATSAPP,
+      social: Share.Social.WHATSAPP as Social.Whatsapp,
       message: (message ?? '') + '\n',
       url: shareUrl,
     });
@@ -347,7 +348,7 @@ const shareToWhatsapp = async ({
       });
     } else {
       await Share.shareSingle({
-        social: Share.Social.WHATSAPP,
+        social: Share.Social.WHATSAPP as Social.Whatsapp,
         forceDialog: true,
         type: type === 'image' ? 'image/png' : 'video/mp4',
         url: 'file://' + url,
@@ -368,7 +369,7 @@ const shareToWhatsapp = async ({
     });
   } else {
     await Share.shareSingle({
-      social: Share.Social.WHATSAPP,
+      social: Share.Social.WHATSAPP as Social.Whatsapp,
       forceDialog: true,
       type: type === 'image' ? 'image/png' : 'video/mp4',
       url: base64,

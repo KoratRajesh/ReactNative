@@ -91,7 +91,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
       await signOutFromServer();
     } catch (error) {
       Logger.error({
-        error: new Error('Failed to sign out', { cause: error }),
+        error: new Error('Failed to sign out'),
       });
     } finally {
       setLoading(false);

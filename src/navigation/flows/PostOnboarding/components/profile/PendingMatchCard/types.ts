@@ -7,13 +7,16 @@ export type ScrollToComponent =
   | 'photoDump'
   | 'prompts'
   | 'watchList'
-  | 'artists';
+  | 'artists'
+  | 'memes';
+
 export type SectionType =
   | 'POV_MEMES'
   | 'PHOTO_DUMP'
   | 'PROMPTS'
   | 'WATCHLIST'
-  | 'ARTISTS';
+  | 'ARTISTS'
+  | 'UGC_MEMES';
 export interface Props {
   isOnTop?: boolean;
   data: MatchProfile;

@@ -18,7 +18,7 @@ const useBookmarkQuery = () => {
 
   const bookamrkQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.BookmarkData(),
-    queryFn: async ({ pageParam = 1, signal }) => {
+    queryFn: async ({ pageParam = 1 }) => {
       const offset = Math.max(0, (pageParam - 1) * LIMIT); // Always start from the first page,
       if (!authToken) {
         throw new Error('User not authenticated!');
@@ -27,7 +27,6 @@ const useBookmarkQuery = () => {
         authToken,
         limit: LIMIT,
         offset,
-        abortSignal: signal,
       });
       return { bookmarks };
     },

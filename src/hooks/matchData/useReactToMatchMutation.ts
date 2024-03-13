@@ -87,10 +87,10 @@ const useReactToMatchMutation = ({
   const { data: config } = useFetchInitData();
   const { data: user } = useUserDetailsQuery();
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, matchId, status, userActions, type }) => {
+    mutationFn: async ({ matchId, status, userActions, type }) => {
       return await reactToMatch({
         authToken,
-        abortSignal,
+
         matchId,
         status,
         userActions,
@@ -215,8 +215,17 @@ const useReactToMatchMutation = ({
           reaction: payload.status,
         };
       }
+      if (
+        config &&
+        config.userAppConfig.firstChatroomId === 'NA' &&
+        payload.type === 'schmoozedYou'
+      ) {
+        localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
+      }
 
-      initMutation(localUserAppConfig);
+      if (Object.keys(localUserAppConfig).length > 0) {
+        initMutation(localUserAppConfig);
+      }
       if (onSuccess) {
         onSuccess(data, payload, context);
       }

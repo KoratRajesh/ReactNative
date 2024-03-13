@@ -20,12 +20,6 @@ import {
   WatchlistItemRawData,
 } from '../types';
 
-import { CamelCasedPropertiesDeep } from 'type-fest';
-import { SaveUserProfileAPIResponse } from '../types';
-type UserRegionData = CamelCasedPropertiesDeep<
-  Pick<SaveUserProfileAPIResponse, 'user_moves_region'>
->;
-
 function transformRawDataToInterest(interestsList: ArtistRawData[]): Artist[];
 function transformRawDataToInterest(
   interestsList: WatchlistItemRawData[]
@@ -63,6 +57,7 @@ const transformRawDataToUserMedia = (
       photoUrl: data.photo_url,
       userMediaId: data.user_media_id,
       humanFaceReviewState: data.human_face_review_state,
+      cloudinaryPublicId: data.cloudinary_public_id,
     };
   });
 };
@@ -122,7 +117,6 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     shouldForceVerify: data.should_force_verify,
     work: data.work,
     isWhitelistedUser: data.is_whitelisted_user,
-    ugcHandleName: data.ugc_handle_name,
     allowUxCamRecording: data.allow_ux_cam_recording,
     allowClarityRecording: data.allow_clarity_recording,
     isProfileVerified: data.is_profile_verified,
@@ -164,6 +158,7 @@ const transformUserMediaToRawData = (
       photo_url: media.photoUrl,
       user_media_id: media.userMediaId,
       human_face_review_state: media.humanFaceReviewState,
+      cloudinary_public_id: media.cloudinaryPublicId,
     };
   });
 };
@@ -265,7 +260,6 @@ const convertProfileDataToPayload = (
     school: userData.school,
     should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
-    ugc_handle_name: userData.ugcHandleName,
   };
 
   const artists = userData.artists
@@ -371,23 +365,8 @@ const convertResToMatchProfileData = (
   };
 };
 
-const userRegionTransformer = (
-  data: Pick<SaveUserProfileAPIResponse, 'user_moves_region'>
-) => {
-  const transformedData: UserRegionData = {
-    userMovesRegion: {
-      currentCity: data.user_moves_region.current_city,
-      matchCity: data.user_moves_region.match_city,
-      case: data.user_moves_region.case,
-      isInNewCity: data.user_moves_region.is_in_new_city,
-    },
-  };
-  return transformedData;
-};
-
 export {
   convertProfileDataToPayload,
   convertResToMatchProfileData,
   convertResToProfileData,
-  userRegionTransformer,
 };

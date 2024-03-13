@@ -37,6 +37,27 @@ const checkInstalledApps = async () => {
         apps: installedApps,
       },
     });
+    return installedApps;
+  } else {
+    const apps = ['bumble', 'hinge', 'tinder'];
+    const installedApps = [] as string[];
+
+    for (const app of apps) {
+      if (Platform.OS === 'android' && app === 'bumble') {
+        try {
+          await SharedGroupPreferences.isAppInstalledAndroid('com.bumble.app');
+          installedApps.push(app);
+        } catch (err) {
+          console.log('not installed');
+        }
+      } else {
+        const canOpen = await Linking.canOpenURL(app + '://');
+        if (canOpen) {
+          installedApps.push(app);
+        }
+      }
+    }
+    return installedApps;
   }
 };
 

@@ -34,6 +34,7 @@ interface UserMediaRawData {
   photo_url: string;
   human_face_review_state: HumanFaceReviewState;
   user_media_id: number;
+  cloudinary_public_id?: string;
 }
 
 interface ArtistsPayloadData {
@@ -151,7 +152,6 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   state: string;
   is_whitelisted_user?: boolean;
   pause_status: boolean;
-  ugc_handle_name?: string;
   is_instagram_linked: boolean;
   allow_ux_cam_recording: boolean;
   has_approved_gallery_media: boolean;
@@ -219,7 +219,6 @@ type UserProfilePayloadData = Partial<{
   height: string;
   is_whitelisted_user?: boolean;
   user_media_verification: UserMediaRawData[];
-  ugc_handle_name?: string;
   incognito_status: boolean;
   pause_status: boolean;
 }>;
@@ -284,7 +283,6 @@ type SaveUserProfileAPIInputData = Nullable<
       externalSource?: string;
     };
     work: string;
-    ugcHandleName?: string;
     pauseStatus: boolean;
   }>
 >;
@@ -293,25 +291,10 @@ interface SaveUserProfileAPIPayload extends BasePayload {
   userData: SaveUserProfileAPIInputData;
 }
 
-interface UserMoveRegionRaw {
-  current_city: string;
-  match_city: string;
-  case: 'TG_TO_TG' | 'TG_TO_NON_TG' | 'NA' | 'IN_TG' | 'NOT_IN_TG';
-  is_in_new_city: boolean;
-}
-
-interface UserMoveRegion {
-  currentCity: string;
-  matchCity: string;
-  case: 'TG_TO_TG' | 'TG_TO_NON_TG' | 'NA' | 'IN_TG' | 'NOT_IN_TG';
-  isInNewCity: boolean;
-}
-
 interface SaveUserProfileAPIResponse {
   review_state: string;
   is_new_profile_complete: boolean;
   is_profile_verified: boolean;
-  user_moves_region: UserMoveRegionRaw;
   verification_state: string;
 }
 
@@ -319,7 +302,6 @@ type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
   reviewState: ReviewState;
   verificationState: string;
   isProfileVerified: boolean;
-  userMoveRegion: UserMoveRegion;
 }>;
 
 export type {
@@ -336,5 +318,4 @@ export type {
   UserProfilePayloadData,
   WatchlistItemRawData,
   WatchlistPayloadData,
-  UserMoveRegion,
 };

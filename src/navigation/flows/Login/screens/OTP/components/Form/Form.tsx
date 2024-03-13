@@ -79,9 +79,7 @@ const Form = ({ phoneNumber }: Props) => {
         }));
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Logger.error({
-          error: new Error('Failed to sign-in with OTP', {
-            cause: error,
-          }),
+          error: new Error('Failed to sign-in with OTP'),
         });
       } catch (e) {
         setSigningInData((oldData) => ({
@@ -90,9 +88,7 @@ const Form = ({ phoneNumber }: Props) => {
         }));
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Logger.error({
-          error: new Error('Failed to sign-in with OTP', {
-            cause: error,
-          }),
+          error: new Error('Failed to sign-in with OTP'),
         });
       }
     } finally {
@@ -118,7 +114,6 @@ const Form = ({ phoneNumber }: Props) => {
 
   useEffect(() => {
     const unsubscribe = listenToFirebaseAuthState(async (user) => {
-      console.log(user?.providerData);
       if (user && isFocused && !signingInData.isSigningIn) {
         try {
           setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));

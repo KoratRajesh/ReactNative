@@ -35,17 +35,30 @@ const usePendingMatches = <T = QueryData>({
   const queryClient = useQueryClient();
   const pendingMatchQuery = useQuery({
     queryKey: QueryKeyGenerator.PendingMatches(),
-    queryFn: async ({ queryKey, signal }) => {
+    queryFn: async ({ queryKey }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
       const { pendingMatchList, ...data } = await getPendingMatches({
         authToken,
-        abortSignal: signal,
       });
 
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
+      if (data.matchEquation) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.MatchEquation(),
+          (prev: { equation: number[] }) => {
+            if (!prev) return;
+            return {
+              equation: [
+                prev.equation[0],
+                data.matchEquation ? data.matchEquation[1] : prev.equation[1],
+              ],
+            };
+          }
+        );
+      }
 
       const updatedPendingMatchList = [...(oldData?.pendingMatchList ?? [])];
       // There are chances that the matches are already present in the list. So, we need to filter them out. And hence we maintain a set of userIds of the pending matches. If the userId is already present in the set, we don't add it to the list.

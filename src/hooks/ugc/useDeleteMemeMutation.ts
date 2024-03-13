@@ -1,57 +1,47 @@
-// uploadMemes
+// deleteMemes
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { deleteUgcMemes } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-import { useAuth } from '@hooks';
-import { UgcMeme } from '@types';
-import { useQueryClient } from '@providers';
+import { Logger } from '@utils';
+import { useAuth } from '../auth';
+import useDeleteMemes from '@navigation/flows/PostOnboarding/screens/UGC/utils/useDeleteMemes';
 
 type MemeDeleteApi = typeof deleteUgcMemes;
 type ApiParams = Parameters<MemeDeleteApi>[0];
 type ApiReturnType = ReturnType<MemeDeleteApi>;
 
-type InfiniteQueryData = {
-  pages: { memes: UgcMeme[] }[];
-  pageParams: unknown[];
-};
 type MutationArgs = Omit<ApiParams, 'authToken'>;
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
->;
+> & {
+  publishSection: number;
+};
 
-const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
-  const updateMemesData = (memeId: number) => {
-    const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.MyUgcMemesData()
-    ) as InfiniteQueryData;
-    const newData = { ...oldData };
-    queryClient.setQueryData(QueryKeyGenerator.MyUgcMemesData(), () => ({
-      ...newData,
-      pages: oldData.pages.map((page) => {
-        return {
-          ...page,
-          totalCount: page.memes.filter((meme) => meme.ugcMemeId !== memeId)
-            .length,
-          memes: page.memes.filter((meme) => meme.ugcMemeId !== memeId),
-        };
-      }),
-    }));
-  };
-  const queryClient = useQueryClient();
+const useDeleteMemeMutation = ({
+  onError,
+  onSuccess,
+  onMutate,
+  publishSection,
+  ...options
+}: Options) => {
+  const { deleteMultipleMemes } = useDeleteMemes({ publishSection });
 
   const authToken = useAuth((auth) => auth.token);
   if (!authToken) {
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ id, abortSignal }) => {
+    mutationFn: async ({ ugc_meme_ids }) => {
       return await deleteUgcMemes({
         authToken,
-        abortSignal,
-        id,
+        ugc_meme_ids,
       });
+    },
+    onMutate: (data) => {
+      if (onMutate) {
+        onMutate(data);
+      }
     },
     onError(error, variables, context) {
       if (onError) {
@@ -59,10 +49,10 @@ const useDeleteMemeMutation = ({ onError, onSuccess, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    onSuccess: (data, { id }, context) => {
-      updateMemesData(id);
+    onSuccess: (data, { ugc_meme_ids }, context) => {
+      deleteMultipleMemes(ugc_meme_ids);
       if (onSuccess) {
-        onSuccess(data, { id }, context);
+        onSuccess(data, { ugc_meme_ids }, context);
       }
     },
     retry: 2,

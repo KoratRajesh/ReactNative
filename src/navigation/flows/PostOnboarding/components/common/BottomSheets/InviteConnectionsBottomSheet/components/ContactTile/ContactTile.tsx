@@ -75,16 +75,15 @@ const ContactTile = (data: {
         customerID: data ? userId?.toString() : '0000',
       },
       async (link: string) => {
-        console.log(mobileNumber);
         Linking.openURL(
           `whatsapp://send?phone=${mobileNumber}&text=` +
             encodeURIComponent(isResend ? remindText ?? '' : inviteText ?? '') +
             link
         );
       },
-      async (err) => {
+      async () => {
         Logger.error({
-          error: new Error('Failed to share invite link', { cause: err }),
+          error: new Error('Failed to share invite link'),
         });
       }
     );

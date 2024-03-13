@@ -4,14 +4,12 @@ import { convertBase100ToHex } from '@utils';
 
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
-const MENU_COLOR = '#EDF6FD';
-
 const styles = StyleSheet.create({
   gif: {
     ...StyleSheet.absoluteFillObject,
   },
   menuWrapper: {
-    backgroundColor: MENU_COLOR,
+    backgroundColor: colors.blueL5,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[8],
   },

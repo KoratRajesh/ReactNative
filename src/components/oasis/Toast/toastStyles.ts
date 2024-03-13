@@ -9,7 +9,6 @@ const styles = StyleSheet.create({
   },
   infoText: { color: colors.white },
   infoWrapper: {
-    backgroundColor: colors.blueTypo,
     borderRadius: dimensions[1],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
@@ -58,7 +57,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
+    paddingVertical: dimensions[4],
     shadowOffset: {
       height: 0,
       width: 0,

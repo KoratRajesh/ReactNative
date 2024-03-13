@@ -26,17 +26,12 @@ import {
   useAuth,
   useChatListQuery,
   useInterventionDataQuery,
-  usePendingMatches,
   useUserDetailsQuery,
 } from '@hooks';
 
 import styles from './styles';
 
-import type {
-  HomeScreenTabParamList,
-  MatchSuggestionListenerProps,
-  Props,
-} from './types';
+import type { HomeScreenTabParamList, Props } from './types';
 import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -81,11 +76,6 @@ const HomeScreen = ({ navigation }: Props) => {
     chatListType: 'friends',
     chatRoomType: 'nonEmpty',
   });
-
-  const showMatchSuggestionModal = () => {
-    navigation.navigate('MatchSuggestion');
-  };
-
   const [showPauseModal, setShowPauseModal] = useState(false);
 
   const isFocused = useIsFocused();
@@ -134,7 +124,7 @@ const HomeScreen = ({ navigation }: Props) => {
     textReviewRef.current?.present();
   };
 
-  const { userRegion } = useLocation();
+  const { userRegion, locationPromptMeta } = useLocation();
 
   const onPressBack = (shouldDismiss: boolean) => {
     if (shouldDismiss) {
@@ -157,21 +147,18 @@ const HomeScreen = ({ navigation }: Props) => {
   }, [navigation, resetOperationPending]);
 
   const checkWhitelistedRouting = useCallback(() => {
-    if (userRegion) {
-      if (userRegion.case == 'TG_TO_NON_TG' || userRegion.case == 'TG_TO_TG') {
-        navigation.navigate('OtherTGLocations', { userRegion });
-      } else {
-        if (userRegion.case === 'NOT_IN_TG') {
-          navigation.navigate('LocationBlocker');
-        }
-      }
+    if (locationPromptMeta && userRegion && userRegion.case !== 'IN_TG') {
+      navigation.navigate('OtherTGLocations', {
+        userRegion,
+        locationPromptMeta,
+      });
     }
-  }, [navigation, userRegion]);
+  }, [locationPromptMeta, navigation, userRegion]);
 
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
-  //Add this within the App component
+
   const authToken = useAuth((auth) => auth.token);
   const updateFCMToken = useCallback(async () => {
     const status = await NotificationManager.requestPermission();
@@ -390,9 +377,6 @@ const HomeScreen = ({ navigation }: Props) => {
           />
         </BottomSheet>
       </BottomSheetProvider>
-      <MatchSuggestionListener
-        onSuggestionReceived={showMatchSuggestionModal}
-      />
       <Modal transparent animationType="fade" visible={showPauseModal}>
         <PauseModeModal
           onDismiss={() => {
@@ -425,22 +409,6 @@ const HomeScreen = ({ navigation }: Props) => {
       </Modal>
     </>
   );
-};
-
-const MatchSuggestionListener = ({
-  onSuggestionReceived,
-}: MatchSuggestionListenerProps) => {
-  usePendingMatches({
-    select: (data) => data.pendingMatchList,
-    notifyOnChangeProps: ['data'],
-    onSuccess: (data) => {
-      if (data.length > 0) {
-        onSuggestionReceived();
-      }
-    },
-  });
-
-  return null;
 };
 
 export default HomeScreen;

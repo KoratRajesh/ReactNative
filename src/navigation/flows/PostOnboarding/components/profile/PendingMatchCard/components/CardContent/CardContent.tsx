@@ -9,6 +9,7 @@ import {
   PhotoDumpField,
   ProfessionField,
   PromptAnswerField,
+  UgcMemesField,
 } from '../Fields';
 import ProfilePicTile from '../../../ProfilePicTile';
 import BasicUserDetails from '../../../BasicUserDetails';
@@ -25,6 +26,7 @@ import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
+import { MatchUgcMemes } from '@api/v3/matches/types';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -32,7 +34,7 @@ const getHasData = (field?: string | Array<unknown>) => {
 
 const dummyHandlePress = (section, meta) => console.log(section, meta);
 export const ComplimentSectionContext =
-  createContext<(section: SectionType, meta?: { index: number }) => void>(
+  createContext<(section: SectionType, meta?: { index?: number }) => void>(
     dummyHandlePress
   );
 const CardContent = ({
@@ -59,7 +61,7 @@ const CardContent = ({
   const profession = {
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
-    Languages: otherUserProfile.languages?.join(', '),
+    'Languages I know': otherUserProfile.languages?.join(', '),
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
@@ -70,13 +72,18 @@ const CardContent = ({
   };
   const hasValueNotUndefined = (
     obj: Record<string, string | undefined>
-  ): boolean => Object.values(obj).some((value) => value != null);
+  ): boolean => {
+    for (const key in obj) {
+      if (obj[key]) return true;
+    }
+    return false;
+  };
 
   const hasMoreSections = hasValueNotUndefined(moreSections);
   const { compliments, isSuperliked } = matchUserActions;
 
   const handleComplimentPress = useCallback(
-    (section: SectionType, meta?: { index: number }) => {
+    (section: SectionType, meta?: { index: number; meme?: MatchUgcMemes }) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
         eventName: 'Add compliments',
@@ -90,6 +97,7 @@ const CardContent = ({
       navigation.navigate('Compliment', {
         section,
         index: meta ? meta.index : itemIndex,
+        ...(meta && meta.meme ? { meta: { meme: meta.meme } } : null),
       });
     },
     [navigation, indexToCompliment]
@@ -143,7 +151,9 @@ const CardContent = ({
 
         <Show
           when={
-            !!profession.Work || !!profession.College || !!profession.Languages
+            !!profession.Work ||
+            !!profession.College ||
+            !!profession['Languages I know']
           }
         >
           <PaddedWrapper>
@@ -177,6 +187,23 @@ const CardContent = ({
             />
           </PaddedWrapper>
         ) : null}
+
+        <Show
+          when={otherUserProfile.ugcUserData.profileUgcMemes.items.length > 0}
+        >
+          <PaddedWrapper>
+            <UgcMemesField
+              data={otherUserProfile.ugcUserData.profileUgcMemes.items}
+              flow="match"
+              otherUserId={otherUserProfile.userId}
+              ownerName={otherUserProfile.firstName}
+              variant={variant}
+              totalCount={
+                otherUserProfile.ugcUserData.profileUgcMemes.totalCount
+              }
+            />
+          </PaddedWrapper>
+        </Show>
 
         <Show when={getHasData(otherUserProfile.watchlist)}>
           <PaddedWrapper>

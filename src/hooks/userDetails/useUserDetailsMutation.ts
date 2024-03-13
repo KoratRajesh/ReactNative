@@ -7,7 +7,7 @@ import { useAuth } from '../auth';
 import { saveUserProfile } from '@api';
 import { QueryKeyGenerator } from '@utils';
 
-import type { MemeOfficerCard, UserProfile } from '@types';
+import type { UserProfile } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -105,6 +105,7 @@ const useUserDetailsMutation = ({
               prevData.profileCompletionPercentage,
             maxMatchDistance:
               userData.maxMatchDistance ?? prevData.maxMatchDistance,
+            pauseStatus: userData.pauseStatus ?? prevData.pauseStatus,
           };
         }
       );
@@ -133,9 +134,15 @@ const useUserDetailsMutation = ({
         (prevData: UserProfile) => {
           return {
             ...prevData,
-            reviewState: data.reviewState,
-            verificationState: data.verificationState,
-            isProfileVerified: data.isProfileVerified,
+            reviewState: data.reviewState
+              ? data.reviewState
+              : prevData.reviewState,
+            verificationState: data.verificationState
+              ? data.verificationState
+              : prevData.verificationState,
+            isProfileVerified: data.isProfileVerified
+              ? data.isProfileVerified
+              : prevData.isProfileVerified,
           };
         }
       );
@@ -147,22 +154,6 @@ const useUserDetailsMutation = ({
       //     queryKey: QueryKeyGenerator.SelfUser(),
       //   });
       // }
-
-      queryClient.setQueryData(
-        QueryKeyGenerator.UgcMemeOfficer(),
-        (prevData: MemeOfficerCard) => {
-          if (!prevData || !userData.ugcHandleName) {
-            return;
-          }
-          return {
-            ...prevData,
-            ugcUser: {
-              ...prevData.ugcUser,
-              handleName: userData.ugcHandleName,
-            },
-          };
-        }
-      );
 
       if (onSuccess) {
         onSuccess(data, userData, context);

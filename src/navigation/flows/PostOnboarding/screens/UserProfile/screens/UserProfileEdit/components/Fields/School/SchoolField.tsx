@@ -2,8 +2,8 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   StyledText,
@@ -29,7 +29,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   const hasData = school.length > 0;
 
   const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
+  const { mutate, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save school. Please try again later.',
@@ -46,7 +46,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
     });
   };
 
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const openMenuSheet = () => {
     menuSheetRef.current?.present();
     AnalyticsManager.logEvent({
@@ -77,6 +77,11 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   useImperativeHandle(ref, () => ({
     onAddField: () => bottomSheetRef.current?.present(),
   }));
+  const onClose = () => {
+    setTimeout(() => {
+      bottomSheetRef.current?.dismiss();
+    }, 200);
+  };
 
   return (
     <>
@@ -92,10 +97,15 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
         }}
       />
       <BottomSheet ref={bottomSheetRef} name="schoolSheet">
-        <BottomSheetContent initialValue={school} onSave={updateSchool} />
+        <BottomSheetContent
+          initialValue={school}
+          isLoading={isLoading}
+          onClose={onClose}
+          onSave={updateSchool}
+        />
       </BottomSheet>
 
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <View style={styles.menu}>
           <Pressable
             style={styles.menuOption}
@@ -117,7 +127,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
             </StyledText>
           </Pressable>
         </View>
-      </BottomMenuSheet>
+      </BottomModal>
     </>
   );
 });

@@ -4,10 +4,14 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   concerns: { flexDirection: 'column', gap: 12 },
   meme: {
-    alignItems: 'center',
+    alignSelf: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.greenAccent,
     borderRadius: 12,
+    overflow: 'hidden',
+    width: 152,
   },
-  memeImage: { aspectRatio: 1, width: 152 },
+  memeImage: { flex: 1 },
   memeReasonView: { gap: 20 },
   reasonIcon: {
     aspectRatio: 1,
@@ -17,7 +21,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   text: { textAlign: 'center' },
-  wrapper: { gap: 32, paddingHorizontal: 20 },
+  wrapper: { gap: 32, paddingHorizontal: 20, paddingTop: 12 },
 });
 
 export { styles };

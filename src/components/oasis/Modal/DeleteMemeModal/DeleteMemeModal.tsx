@@ -1,31 +1,65 @@
 import { View, Modal, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { BlurView, StyledText, TextButton } from '@components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 import { styles } from './styles';
 import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
+export const textMapping = {
+  profile: {
+    title:
+      'It will be permanently removed. It cannot be restored to your profile later.',
+    secondaryButton: 'Cancel',
+  },
+  memeverse: {
+    title:
+      'It will be permanently removed. It cannot be restored to memeverse later.',
+    secondaryButton: 'Cancel',
+  },
+  profile_memeverse: {
+    title:
+      'It will be permanently removed from both memeverse & profile. It cannot be restored.',
+    secondaryButton: 'Cancel',
+  },
+  deselect_both: {
+    title:
+      'You cannot deselect both options. Please delete the meme if required.',
+    secondaryButton: 'Undo',
+  },
+};
+
+const getDeleteText = (type: string) => {
+  return textMapping[type in textMapping ? type : 'memeverse']['title'] ?? '';
+};
 const DeleteMemeModal = ({
-  id,
+  ids,
   isVisible,
   onClose,
   deleteMeme,
   isLoading,
+  textKey,
+  onCancel,
 }: Props) => {
+  const textKeyToMap = textKey in textMapping ? textKey : 'memeverse';
   const onPressCancel = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDeletePopup,
       eventName: 'Cancel Button',
-      properties: { ugcMemeId: id },
-    }).then(() => onClose());
+      properties: { ugcMemeIds: ids },
+    }).then(() => {
+      if (onCancel) {
+        onCancel();
+      }
+      onClose();
+    });
   };
 
   const onPressDelete = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCDeletePopup,
       eventName: 'Delete Button',
-      properties: { ugcMemeId: id },
+      properties: { ugcMemeIds: ids },
     }).then(() => deleteMeme());
   };
 
@@ -42,21 +76,20 @@ const DeleteMemeModal = ({
         </Pressable>
         <View style={styles.carouselWrapper}>
           <View style={styles.alertWrapper}>
-            <StyledText>Delete meme?</StyledText>
+            <StyledText>Delete this meme?</StyledText>
             <View style={styles.dustbinView}>
               <FastImage
                 source={require('@images/common/dustbin.webp')}
                 style={styles.dustbin}
               />
               <StyledText style={styles.deleteText} variant="b1">
-                It will be permanently removed from the memeverse. You won’t be
-                able to publish it again.
+                {getDeleteText(textKeyToMap ?? 'memeverse')}
               </StyledText>
             </View>
             <View style={styles.buttons}>
               <TextButton
-                colorScheme="black"
-                label="Cancel"
+                colorScheme="blue"
+                label={textMapping[textKeyToMap ?? 'memeverse'].secondaryButton}
                 onPress={onPressCancel}
               />
               <TextButton

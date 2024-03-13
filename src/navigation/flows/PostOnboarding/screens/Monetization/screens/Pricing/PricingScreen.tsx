@@ -33,6 +33,9 @@ import {
   usePurchaseHandler,
   useUserDetailsQuery,
   useFetchReferralCard,
+  useFetchInitData,
+  useInitDataMutation,
+  useSendFacebookEventMutation,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import { getPopularPlanIds, getUniqueSkus } from './utils';
@@ -46,12 +49,25 @@ const PricingScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
+  // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the error animation
   const errorLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the pending animation
   const pendingLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the carousel component
   const carouselRef = useRef<ICarouselInstance>(null);
+
+  // Reference to the invite bottom sheet component
   const inviteBottomSheetRef = useRef<BottomSheetRef>(null);
+
+  // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
@@ -76,10 +92,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const { mutate: initMutate } = useInitDataMutation();
+
+  const { mutate: facebookMutate } = useSendFacebookEventMutation({});
+
   const [showPauseModal, setShowPauseModal] = useState(false);
 
-  const { data: pauseStatus } = useUserDetailsQuery({
-    select: (data) => data.pauseStatus,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({ pauseStatus: data.pauseStatus, gender: data.gender }),
   });
 
   const { data: referralData } = useFetchReferralCard();
@@ -110,7 +134,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         textButton: '★ Premium users get 2x memes daily',
       },
     ];
-    if (!data) return [];
+    if (!data) return list;
     if (
       (referralData?.progressBarDetails.invitedCount ?? 0) >=
       (referralData?.progressBarDetails.maxCount ?? 0)
@@ -122,7 +146,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     let insertData = {} as typeof list[0];
 
     if (freePremiumData['COMPLIMENT']) {
-      console.log('insertingggg');
       insertIndex = 2;
       insertData = {
         title: 'Free Compliments',
@@ -153,7 +176,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const logPurchaseScreenEvents = (
     eventName: string,
-    properties?: Record<string, any>
+    properties?: Record<string, string | number>
   ) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PurchaseOptionsScreen,
@@ -195,11 +218,42 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [index, selectedPlans]
   );
 
+  const sendEvents = useCallback(() => {
+    if ((userAppConfig?.activityDateSet.length ?? 0) <= 2) {
+      if (!userAppConfig?.adEvents['d01_payment_event_sent']) {
+        initMutate({
+          adEvents: {
+            ...userAppConfig?.adEvents,
+            d01_payment_event_sent: true,
+          },
+        });
+        facebookMutate({
+          eventName: 'd01_paid_user',
+        });
+        AnalyticsManager.registerAdsEvent('d01_paid_user');
+        if (userData?.gender != 'Non-Binary') {
+          facebookMutate({
+            eventName: `d01_${userData?.gender}_paid_user`,
+          });
+          AnalyticsManager.registerAdsEvent(
+            `d01_${userData?.gender}_paid_user`.toLowerCase()
+          );
+        }
+      }
+    }
+  }, [
+    facebookMutate,
+    initMutate,
+    userAppConfig?.activityDateSet.length,
+    userAppConfig?.adEvents,
+    userData?.gender,
+  ]);
   const onSuccess = useCallback(() => {
     setLoading(false);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
+    sendEvents();
     AnalyticsManager.logEvent({
       eventType: EventEnum.PaymentSuccessPopup,
       eventName: 'Appeared',
@@ -210,7 +264,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     setSuccessModalVisivle(true);
-  }, [index, selectedPlans]);
+  }, [index, selectedPlans, sendEvents]);
 
   const onSuccessAnimationFinish = () => {
     setSuccessModalVisivle(false);
@@ -314,6 +368,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
+      if (sku.availableOn === 'FREE_PREMIUM') {
+        return;
+      }
       const { validityCount, validityType } = getMetricsFromLabel(label);
       logPurchaseScreenEvents('Option Selected', {
         validityCount,
@@ -337,12 +394,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   );
 
   useEffect(() => {
-    if (pauseStatus) {
+    if (userData?.pauseStatus) {
       setShowPauseModal(true);
     } else {
       setShowPauseModal(false);
     }
-  }, [pauseStatus]);
+  }, [userData?.pauseStatus]);
 
   const onPressPurchase = useCallback(() => {
     const { sku, id } = selectedPlans[index];
@@ -389,7 +446,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const buttonLabel = selectedPlans[index]?.isDisabled
     ? 'Your plan is currently active'
     : selectedPlans[index]?.label ?? '';
-  console.log('index is', index);
   return (
     <ScreenFrame
       colors={[colors.white, colors.white]}

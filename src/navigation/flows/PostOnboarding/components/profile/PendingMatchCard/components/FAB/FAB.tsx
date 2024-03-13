@@ -57,6 +57,7 @@ const FAB = ({
             data={icons}
             height={dimensions[8]}
             scrollAnimationDuration={1000}
+            width={dimensions[15]}
             renderItem={({ item }) => {
               return (
                 <FastImage source={item} style={styles.floatingButtonIcon} />

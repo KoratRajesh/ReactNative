@@ -1,8 +1,16 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  customMarker: {
+    aspectRatio: 1,
+    backgroundColor: colors.chillGrey1,
+    borderColor: colors.deepDarkBlue,
+    borderRadius: borderRadii['full'],
+    borderWidth: 2,
+    height: 24,
+  },
   description: {
     color: colors.onyx,
   },
@@ -16,7 +24,22 @@ const styles = StyleSheet.create({
   distanceText: { color: colors.steelBlue },
   radioTileWrapper: { flexDirection: 'row', flex: 1 },
   rangeText: { color: colors.black },
+  sliderLabel: {
+    backgroundColor: colors.paleBlue,
+    borderRadius: 4,
+    bottom: 0,
+    minWidth: 20,
+    paddingHorizontal: 4,
 
+    position: 'absolute',
+  },
+  sliderLabelText: {
+    alignItems: 'center',
+    color: colors.onyxBlue,
+    fontSize: 12,
+    fontStyle: 'normal',
+    textAlign: 'center',
+  },
   switchView: {
     alignItems: 'flex-start',
     backgroundColor: colors.transparent,

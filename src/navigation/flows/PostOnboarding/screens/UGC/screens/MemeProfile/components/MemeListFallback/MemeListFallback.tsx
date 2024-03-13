@@ -1,40 +1,33 @@
-import { Dimensions, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { BaseButton, StyledText, UploadIcon } from '@components';
+
+import { StyledText } from '@components';
+
+import styles from './styles';
+import { Props } from './types';
 import { colors } from '@foundation';
 
-const MemeListFallback = ({ onAddMemes }) => {
+const MemeListFallback = ({ text }: Props) => {
   return (
-    <View
-      style={{
-        // alignItems: 'center',
-        marginTop: 90,
-        flex: 1,
-        gap: 8,
-      }}
-    >
+    <View style={styles.wrapper}>
       <FastImage
-        source={require('@images/UGCFlow/catBox.webp')}
-        style={{
-          height: 138,
-          width: Dimensions.get('screen').width / 2,
-          left: (Dimensions.get('screen').width - 138) / 2,
-          borderColor: colors.red,
-        }}
+        resizeMode="contain"
+        source={require('@images/UGCFlow/cat-box.webp')}
+        style={styles.catBox}
       />
-      <StyledText
-        style={{ textAlign: 'center', marginBottom: 16 }}
-        variant="b1"
-      >
-        No memes uploaded yet
-      </StyledText>
-      <View style={{ alignSelf: 'center' }}>
-        <BaseButton
-          icon={<UploadIcon />}
-          label="Upload a Meme"
-          size="sm"
-          onPress={onAddMemes}
-        />
+      <View style={{ gap: 12, flex: 1, paddingHorizontal: 20 }}>
+        <StyledText
+          style={[styles.metaText, { color: colors.onyxBlue }]}
+          variant="b1-m"
+        >
+          No memes
+        </StyledText>
+        <StyledText
+          style={[styles.metaText, { color: colors.black }]}
+          variant="b1"
+        >
+          {text}
+        </StyledText>
       </View>
     </View>
   );

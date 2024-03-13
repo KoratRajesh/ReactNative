@@ -63,12 +63,12 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
     queryClient.setQueryData(
       QueryKeyGenerator.SelfUser(),
       (oldData: UserProfile) => {
+        if (!oldData) return oldData;
+        const oldFirstName = oldData.firstName ?? '';
         return {
           ...oldData,
           isNameHidden: isSelected,
-          firstName: isSelected
-            ? oldData.firstName.slice(0, 1)
-            : oldData.firstName,
+          firstName: isSelected ? oldFirstName.slice(0, 1) : oldFirstName,
         };
       }
     );

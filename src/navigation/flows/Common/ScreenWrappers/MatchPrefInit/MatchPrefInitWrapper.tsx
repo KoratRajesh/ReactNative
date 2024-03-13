@@ -69,8 +69,10 @@ const MatchPrefInitWrapper = ({ onProceed }: Props) => {
           <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
             <FastImage
               resizeMode="cover"
-              source={require('@gif/meme-vibe-screen/dating.gif')}
               style={styles.gif}
+              source={{
+                uri: 'https://vormir.schmooze.tech/app-assets/gifs/dating-min.gif',
+              }}
             />
           </Animated.View>
         </View>

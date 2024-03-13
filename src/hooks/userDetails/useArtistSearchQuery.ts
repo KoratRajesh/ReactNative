@@ -49,9 +49,9 @@ export const useSpotifyToken = () => {
 
     // Infinite stale time because this token does not expire.
     staleTime: Infinity,
-    onError: (error) => {
+    onError: () => {
       Logger.error({
-        error: new Error('Failed to fetch Spotify token', { cause: error }),
+        error: new Error('Failed to fetch Spotify token'),
       });
     },
   });
@@ -65,14 +65,14 @@ const useArtistSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
 
   const artistsSearchQuery = useQuery({
     queryKey: QueryKeyGenerator.ArtistSearch(searchTerm),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!spotifyToken) {
         throw new Error('Spotify token not available');
       }
 
       const { artistList } = await searchArtist({
         searchTerm,
-        abortSignal: signal,
+
         authToken: spotifyToken,
       });
 
@@ -92,7 +92,7 @@ const useArtistSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
       }
 
       Logger.error({
-        error: new Error('Failed to search artists', { cause: error }),
+        error: new Error('Failed to search artists'),
       });
     },
     ...options,

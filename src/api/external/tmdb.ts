@@ -45,9 +45,7 @@ const searchMedia: SearchMediaApi = async ({ abortSignal, searchTerm }) => {
   );
 
   if (!response.ok) {
-    throw new Error('Failed to search shows', {
-      cause: response.toString(),
-    });
+    throw new Error('Failed to search shows');
   }
 
   const parsedResponse: SearchMediaApiRawResponse = await response.json();

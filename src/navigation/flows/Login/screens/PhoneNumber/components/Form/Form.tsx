@@ -34,7 +34,6 @@ const Form = ({ onSubmit }: Props) => {
 
   const saveNumber = async (phoneNumber?: string) => {
     const { deviceKey } = await getDeviceKey();
-    console.log(phoneNumber, number);
     mutate({
       phoneNumber: `+${data?.countryCode ?? '+91'}${
         phoneNumber ? phoneNumber : number
@@ -86,10 +85,7 @@ const Form = ({ onSubmit }: Props) => {
             error: new Error(
               `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
                 phoneNumber ? phoneNumber : number
-              }`,
-              {
-                cause: error,
-              }
+              }`
             ),
           });
         } catch (e) {
@@ -101,10 +97,7 @@ const Form = ({ onSubmit }: Props) => {
             error: new Error(
               `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
                 phoneNumber ? phoneNumber : number
-              }`,
-              {
-                cause: error,
-              }
+              }`
             ),
           });
         }
@@ -161,7 +154,7 @@ const Form = ({ onSubmit }: Props) => {
         },
       });
       Logger.error({
-        error: new Error('Failed to sign in with Google', { cause: error }),
+        error: new Error('Failed to sign in with Google'),
       });
     }
   };
@@ -179,7 +172,7 @@ const Form = ({ onSubmit }: Props) => {
         eventName: 'Firebase Auth Failed',
       });
       Logger.error({
-        error: new Error('Failed to sign in with Apple', { cause: error }),
+        error: new Error('Failed to sign in with Apple'),
       });
     }
   };
@@ -191,7 +184,6 @@ const Form = ({ onSubmit }: Props) => {
         break;
       case 'firebase_custom_phone':
       case 'firebase_phone':
-        console.log(data.providerMeta?.substring(3));
         setNumber(data.providerMeta?.substring(3) ?? '');
         saveNumber(data.providerMeta?.substring(3));
 

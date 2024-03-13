@@ -39,12 +39,15 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
     isFetching,
   } = useBookmarkQuery();
   const bookmarks = useMemo(() => {
-    if (data) {
-      const bookmarks = data.pages.flatMap((page) => page.bookmarks);
-      return [...new Set(bookmarks)];
-    } else {
-      return [];
-    }
+    if (!data) return [];
+    const uniqueIds = new Set();
+    const items = data.pages.flatMap((page) => page.bookmarks);
+    const filteredItems = items.filter((item) => {
+      if (uniqueIds.has(item.postId)) return false;
+      uniqueIds.add(item.postId);
+      return true;
+    });
+    return filteredItems;
   }, [data]);
 
   // Function to handle loading more data on reaching the end of the list

@@ -1,9 +1,9 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const DIVIDER_COLOR = '#A7CFEB';
+
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: DIVIDER_COLOR,
+    backgroundColor: colors.dividerColor,
     height: 1.2,
     width: '100%',
   },

@@ -17,7 +17,7 @@ const DateSafetyModal = ({ onClose }: Props) => {
 
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
-    itemVisiblePercentThreshold: '50%',
+    itemVisiblePercentThreshold: 50,
   }).current;
 
   const onViewableItemsChanged = useCallback(({ viewableItems }) => {

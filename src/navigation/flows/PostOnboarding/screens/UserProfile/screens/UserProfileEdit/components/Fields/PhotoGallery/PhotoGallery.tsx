@@ -14,8 +14,8 @@ import {
   uploadInstagramImageToCloudinary,
 } from '@api';
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   LoadingModal,
@@ -78,7 +78,7 @@ const PhotoGallery = (props: Props, ref) => {
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -121,7 +121,7 @@ const PhotoGallery = (props: Props, ref) => {
         if (!profilePic) {
           return;
         }
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
 
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
@@ -130,11 +130,11 @@ const PhotoGallery = (props: Props, ref) => {
         }
       } catch (error) {
         Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: error }),
+          error: new Error('Failed to obtain profile pic'),
         });
       }
     }
-    bottomSheetRef.current?.close();
+    bottomSheetRef.current?.dismiss();
   };
   const navigation = useNavigation<NavigationProp>();
 
@@ -235,7 +235,7 @@ const PhotoGallery = (props: Props, ref) => {
     if (hasPermission) {
       try {
         const profilePic = await getProfilePicFromCamera();
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
         } else {
@@ -243,7 +243,7 @@ const PhotoGallery = (props: Props, ref) => {
         }
       } catch (error) {
         Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: error }),
+          error: new Error('Failed to obtain profile pic'),
         });
       }
     } else {
@@ -267,7 +267,7 @@ const PhotoGallery = (props: Props, ref) => {
       } else {
         try {
           const profilePic = await getProfilePicFromCamera();
-          bottomSheetRef.current?.close();
+          bottomSheetRef.current?.dismiss();
           if (operation === 'ADD') {
             await saveImageUriAndUpload(profilePic);
           } else {
@@ -275,7 +275,7 @@ const PhotoGallery = (props: Props, ref) => {
           }
         } catch (error) {
           Logger.error({
-            error: new Error('Failed to obtain profile pic', { cause: error }),
+            error: new Error('Failed to obtain profile pic'),
           });
         }
       }
@@ -553,13 +553,13 @@ const PhotoGallery = (props: Props, ref) => {
           />
         </View>
       </BottomSheet>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <PhotoMenuSheet
           removeCTA={removePhotoCTA}
           setAsMainPhotoCTA={setAsMainPhotoCTA}
           updateCTA={updatePhotoCTA}
         />
-      </BottomMenuSheet>
+      </BottomModal>
       <Modal
         transparent
         animationType="fade"

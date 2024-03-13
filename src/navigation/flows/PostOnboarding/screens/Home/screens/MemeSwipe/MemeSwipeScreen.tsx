@@ -2,25 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
-import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
-import {
-  Show,
-  OutlinedText,
-  TopNavIconButton,
-  BottomSheetRef,
-  BottomSheet,
-  PlusIcon,
-} from '@components';
+import { BottomSheetRef, BottomSheet } from '@components';
 import {
   ContentContainer,
+  Header,
   MemeReasonBottomSheet,
   MemeShareSheet,
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
-import { HeaderProfileButton } from '../../components';
 
 import { MemeShareSheetProvider } from './providers';
 import { useQueryClient } from '@providers';
@@ -28,7 +20,6 @@ import messaging from '@react-native-firebase/messaging';
 import {
   InterventionQueryData,
   useFetchInitData,
-  useFetchMemeOfficerData,
   useInitDataMutation,
   useMatchEquationQuery,
   usePendingMatches,
@@ -40,18 +31,12 @@ import {
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import styles from './styles';
 import Toast from 'react-native-toast-message';
 
 import type { Props } from './types';
 import type { InitData, MemeSwipeableItem } from '@types';
-import {
-  // ForceVerificationModal,
-  MemeOfficerCard,
-} from '@navigation/flows/PostOnboarding/components';
-
-import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
 
 import { useIsFocused } from '@react-navigation/native';
 
@@ -66,7 +51,6 @@ const MIN_MEMES_COUNT: number =
 // TODO: remove this context provider later
 
 const MemeSwipeScreen = ({ navigation }: Props) => {
-  const createHandleRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
@@ -77,10 +61,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
-  });
-
-  const { data: isUgcEnabled } = useFetchInitData({
-    select: (data) => data.isUgcEnabled,
   });
 
   const residualTime = useRef(0);
@@ -197,7 +177,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     percentComplete,
   ]);
 
-  const handleAppState = (status) => {
+  const handleAppState = useCallback((status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
       appState.current = status;
       trackingTime.current = new Date();
@@ -217,7 +197,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       residualTime.current +=
         new Date().getTime() - trackingTime.current.getTime();
     }
-  };
+  }, []);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', handleAppState);
@@ -225,7 +205,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     return () => {
       subscription.remove();
     };
-  }, []);
+  }, [handleAppState]);
 
   const { data: user } = useUserDetailsQuery();
 
@@ -260,81 +240,17 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     }
   }, [config, user, mutateAsync, navigation]);
 
-  const navigateToProfileScreen = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: { initialCard: 'SUBSCRIPTION' },
-    });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Profile Button',
-      properties: {
-        screen: 'Feed screen',
-      },
-    });
-  };
-
-  const navigateToMemePreferencesScreen = () => {
-    navigation.navigate('MemePreferences', {});
-  };
-
-  const navigateToMemeProfile = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'My Memes',
-    });
-    navigation.navigate('UGC', {
-      screen: 'MemeProfile',
-      params: { canGoBack: true },
-    });
-  };
-
-  const { data: ugcUser } = useFetchMemeOfficerData({
-    select: (data) => data.ugcUser,
-  });
-  const navigateToAddMemes = (images) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UGCPopUp,
-      eventName: 'Upload a meme',
-    });
-    navigation.navigate('UGC', {
-      screen: 'MemeTagging',
-      params: { images },
-    });
-  };
-  const navigateToCreateHandle = () => {
-    createHandleRef.current?.present();
-  };
-
-  const onPressPlusIcon = () => {
-    if (!ugcUser) {
-      return;
-    }
-    if (ugcUser.type === 'UGC_FEATURED_CREATOR') {
-      if (ugcUser.handleName) {
-        navigateToMemeProfile();
-      } else {
-        ugcSheetRef.current?.present();
-      }
-    } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
-      if (!config?.ugcTncAccepted) {
-        navigation.navigate('UGC', { screen: 'TnC' });
-      } else {
-        navigateToMemeProfile();
-      }
-    }
-  };
-
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem | null>();
-
-  const ugcSheetRef = useRef<BottomSheetRef>(null);
 
   const memeOptionsSheetRef = useRef<BottomSheetRef>(null);
 
   const memeReasonSheetRef = useRef<BottomSheetRef>(null);
 
   const { data, isFetching, refetch } = useSwipeableContent();
-  const dataList = data?.list ?? [];
+  const dataList = useMemo(() => {
+    if (!data) return [];
+    return data.list;
+  }, [data]);
 
   const { data: matchEquationData } = useMatchEquationQuery();
 
@@ -349,13 +265,12 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();
       }
+      const isEquationSatisfied = getCanFetchMoreMatches(
+        MemeSwipeCountManager.swipeCount + 1,
+        matchEquationData?.equation ?? [10, 10]
+      );
 
-      if (
-        getCanFetchMoreMatches(
-          MemeSwipeCountManager.swipeCount + 1,
-          matchEquationData?.equation ?? [10, 10]
-        )
-      ) {
+      if (isEquationSatisfied) {
         queryClient.invalidateQueries({
           exact: true,
           queryKey: QueryKeyGenerator.PendingMatches(),
@@ -385,7 +300,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const onPressReport = useCallback(() => {
-    memeOptionsSheetRef.current?.close();
+    memeOptionsSheetRef.current?.dismiss();
     setTimeout(() => {
       queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
         return {
@@ -403,54 +318,18 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
       <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.header}>
-          <HeaderProfileButton onPress={navigateToProfileScreen} />
-          <View style={styles.headerText}>
-            <OutlinedText shadowVariant="sm" variant="h2-pro">
-              SCHMOOZE
-            </OutlinedText>
-          </View>
-          <Show when={!!isUgcEnabled}>
-            <TopNavIconButton
-              icon={<PlusIcon color={colors.steelBlue} size={dimensions[5]} />}
-              onPress={onPressPlusIcon}
-            />
-          </Show>
-
-          <TopNavIconButton
-            icon={
-              <FastImage
-                source={require('@assets/images/meme-swipe-screen/sparkles.webp')}
-                style={styles.headerIcon}
-              />
-            }
-            onPress={navigateToMemePreferencesScreen}
-          />
-        </View>
-
+        <Header />
         <View style={styles.contentWrapper}>
           <ContentContainer
             residualTime={residualTime}
             trackingTime={trackingTime}
+            closeOptionsBottomSheet={() =>
+              memeOptionsSheetRef.current?.dismiss()
+            }
             onLongPress={onLongPressMeme}
           />
         </View>
       </View>
-      <BottomSheet ref={ugcSheetRef}>
-        <MemeOfficerCard
-          navigateToAddMemes={navigateToAddMemes}
-          navigateToCreateHandle={navigateToCreateHandle}
-          navigateToMemeProfile={navigateToMemeProfile}
-          parent="meme swipe"
-          user={ugcUser!}
-        />
-      </BottomSheet>
-      <BottomSheet ref={createHandleRef} snapPoints={['100%']}>
-        <CreateHandleBottomSheet
-          closeBottomSheet={() => createHandleRef.current?.dismiss()}
-          onSuccess={() => createHandleRef.current?.dismiss()}
-        />
-      </BottomSheet>
       <BottomSheet ref={memeOptionsSheetRef}>
         <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
           <MoreOptionsBottomSheet
@@ -518,7 +397,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
-
       <Modal transparent animationType="fade" visible={isModalOpen}>
         <RejectedVerificationModal
           onClickEdit={() => {

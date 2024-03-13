@@ -12,7 +12,7 @@ export interface PermissionManager {
 export interface MixpanelProperties {
   eventType: EventEnum;
   eventName: string;
-  properties?: Record<string, any>;
+  properties?: Record<string, unknown>;
 }
 
 export interface AnalyticsUserProperties {
@@ -41,6 +41,8 @@ export enum EventEnum {
   ChatsScreenFriends = 'Chats Screen : Friends',
 
   ChatsArchivedScreen = 'Chats Archived Screen',
+
+  StepOnboarding = 'Step Onboarding',
 
   // edit profile
   EditProfile = 'Edit Profile',
@@ -88,6 +90,7 @@ export enum EventEnum {
   OnboardingBingelist = 'Onboarding Bingelist',
   OnboardingReUpload = 'Onboarding Pictures Re-upload',
   OnboardingIncognito = 'Onboarding Incognito',
+  OnboardingLocationBlocker = 'Onboarding Location Blocker',
 
   // Incognito prompt
   IncognitoPrompt = 'Incognito Prompt',
@@ -133,6 +136,11 @@ export enum EventEnum {
   UGCMyMemeScreen = 'UGC My Meme Screen',
   FeedScreen = 'Feed Screen',
   UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
+
+  UGCMemeExpanded = 'UGC Meme Expanded',
+  UGCPrivacySheet = 'UGC Privacy Sheet',
+  UGCFaqScreen = 'UGC FAQ Screen',
+  UGCMoreOptions = 'UGC More Options',
 
   // Meme Bottom Sheet
   MemeBottomSheet = 'Meme Bottom Sheet',
@@ -186,6 +194,7 @@ export enum EventEnum {
   LocationBlocker = 'Location Blocker Screen',
   AppInfo = 'App Info',
   DeleteAccountPopUp = 'Delete Account Pop-Up',
+  LocationOtherCityScreen = 'Location Other City Screen',
   DeleteAccountScreen = 'Delete Account Screen',
   DeleteFollowUpScreen = 'Delete Follow Up Screen',
   ResetAccountPopUp = 'Reset Account Pop-Up',

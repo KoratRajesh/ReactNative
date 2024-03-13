@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,12 +10,13 @@ import {
   BottomSheetRef,
   ScreenFrame,
   StyledText,
+  TextButton,
 } from '@components';
 
 import { Logger } from '@utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { LocationPermissionButtonProps, Props } from './types';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
@@ -35,6 +36,14 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
       eventName: 'Appeared',
     });
   }, []);
+
+  const openSheet = () => {
+    bottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LocationBlocker,
+      eventName: 'Location Info Safety',
+    });
+  };
 
   return (
     <BottomSheetProvider>
@@ -64,31 +73,12 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
         </View>
         <View style={styles.buttonWrapper}>
           <LocationPermissionButton onEnable={onLocationEnable} />
-          <Pressable
-            style={{
-              paddingVertical: 20,
-
-              position: 'absolute',
-              bottom: 16,
-              alignSelf: 'center',
-            }}
-            onPress={() => {
-              bottomSheetRef.current?.present();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.LocationBlocker,
-                eventName: 'Location Info Safety',
-              });
-            }}
-          >
-            <StyledText
-              variant="b2-m"
-              style={{
-                color: colors.blueTypo,
-              }}
-            >
-              How do we use location information?
-            </StyledText>
-          </Pressable>
+          <View style={{ alignSelf: 'center' }}>
+            <TextButton
+              label="How do we use location information?"
+              onPress={openSheet}
+            />
+          </View>
         </View>
         <SafetyBottomSheet
           ref={bottomSheetRef}
@@ -128,7 +118,7 @@ const LocationPermissionButton = ({
   return (
     <BaseButton
       isLoading={isLoading}
-      label="Allow Location"
+      label="Continue"
       onPress={enableLocation}
     />
   );

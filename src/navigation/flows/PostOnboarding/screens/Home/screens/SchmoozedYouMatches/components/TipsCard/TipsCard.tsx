@@ -137,10 +137,11 @@ const TipsCard = () => {
   }, [navigateToMemeSwipe, navigateToPremiumScreen, openProfileEdit]);
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     const unsubscribe = navigation.addListener('focus', () => {
       const randonKey = getRandonKeyToRender();
       if (randonKey === 'premium') {
-        setTimeout(() => {
+        timeout = setTimeout(() => {
           premiumRef.current?.play();
         }, 100);
       }
@@ -148,7 +149,10 @@ const TipsCard = () => {
     });
 
     // Return the function to unsubscribe from the event so it gets removed on unmount
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      clearTimeout(timeout);
+    };
   }, [getRandonKeyToRender, navigation]);
 
   return (

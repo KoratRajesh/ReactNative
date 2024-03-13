@@ -42,6 +42,7 @@ export type SaveMemeStatusAPIPayload = {
   screenTime: number;
   tags: Tag[];
   reportReason?: string;
+  playbackDuration?: number;
 };
 
 export type SaveMemeStatusAPIRawResponse = {
@@ -117,6 +118,9 @@ export type PromoRawItem = SwipeableContentAPIItemBase & {
 
 export type MemeRawItem = SwipeableContentAPIItemBase & {
   has_audio: boolean | null;
+  autoplay_video: boolean | undefined;
+  thumbnail_url: string;
+  playback_duration?: number;
   share_with?: Array<{
     chatroom_id: string;
     first_name: string;

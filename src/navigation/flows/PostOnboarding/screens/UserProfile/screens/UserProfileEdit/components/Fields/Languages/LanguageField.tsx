@@ -2,8 +2,8 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
 } from '@components';
@@ -22,7 +22,7 @@ import { FieldRef } from '../types';
 const field = 'Languages';
 const LanguageField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const { data } = useUserDetailsQuery();
   const languages = data?.languages ?? [];
 
@@ -85,13 +85,13 @@ const LanguageField = (props, ref) => {
           onPress={onSave}
         />
       </BottomSheet>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field={field}
           removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
-      </BottomMenuSheet>
+      </BottomModal>
     </>
   );
 };

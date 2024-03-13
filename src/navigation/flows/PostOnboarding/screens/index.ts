@@ -11,12 +11,11 @@ export { default as FAQScreen } from './FAQ';
 
 export { default as HomeScreen } from './Home';
 
-export { default as LocationBlockerScreen } from './LocationBlocker';
-
 export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchSuccessScreen } from './MatchSuccess';
 export { default as MatchSuggestionScreen } from './MatchSuggestion';
 export { default as MemePreferencesScreen } from './MemePreferences';
+export { default as MyMemesPreviewScreen } from './MyMemesPreview';
 
 export { default as OtherTGLocationsScreen } from './OtherTGLocations';
 

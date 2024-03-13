@@ -42,9 +42,9 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
           });
         }
       },
-      async (err) => {
+      async () => {
         Logger.error({
-          error: new Error('Failed to share invite link', { cause: err }),
+          error: new Error('Failed to share invite link'),
         });
       }
     );

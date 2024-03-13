@@ -3,6 +3,7 @@ export type ScrollToComponent =
   | 'photoDump'
   | 'prompts'
   | 'watchList'
+  | 'memes'
   | 'artists';
 export type Props = {
   section: ScrollToComponent;

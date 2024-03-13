@@ -143,9 +143,9 @@ class AnalyticsManager {
       async (link: string) => {
         primitiveStorage.set(UserInfoStorageKeys.MemeShareUrl, link);
       },
-      async (err) => {
+      async () => {
         Logger.error({
-          error: new Error('Failed to share invite link', { cause: err }),
+          error: new Error('Failed to share invite link'),
         });
       }
     );
@@ -154,7 +154,6 @@ class AnalyticsManager {
   static startRecording = () => {
     if (this.startedRecording) return;
     this.startedRecording = true;
-    console.log('UXCam started recording');
     RNUxcam.default.optIntoSchematicRecordings(); // Add this line to enable iOS screen recordings
     const configuration: RNUxcam.UXCamConfiguration = {
       userAppKey: 'p7eufd3xbj3y4cf',

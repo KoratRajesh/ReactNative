@@ -1,7 +1,7 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { cancelSubscription } from '@api';
 import { Logger } from '@utils';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 
 type MemeDeleteApi = typeof cancelSubscription;
 type ApiParams = Parameters<MemeDeleteApi>[0];

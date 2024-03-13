@@ -44,6 +44,7 @@ import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import FastImage from 'react-native-fast-image';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -122,7 +123,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       Keyboard.dismiss();
-      otherReportOptionsRef.current?.close();
+      otherReportOptionsRef.current?.dismiss();
       reportOptionsRef.current?.dismiss();
       setHasReported(true);
       const matchId = localMatchData?.otherUserProfile.userId;
@@ -183,46 +184,59 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const onReportPress = () => reportOptionsRef.current?.present();
 
-  const reactToMatch = async (
-    type: MatchReaction,
-    flow: 'normal' | 'popular-modal'
-  ) => {
-    if (!!config && !config.firstMatchShown) {
-      initMutation.mutate({
-        firstMatchShown: true,
-      });
-    }
-    if (localMatchData && flow === 'normal' && type === 'schmooze') {
-      if (localMatchData.otherUserProfile.isPopularProfile) {
-        openPopularModal();
-        return;
-      }
-    }
-
-    setAction(type);
-    if (config && matchProfileData) {
-      primitiveStorage.set(MetaInfoStorageKeys.LatestReactionOnMatchRec, type);
-      if (type !== 'snooze') {
-        if (config.matchRecCount > 2) {
-          setTimeout(() => {
-            updateInitData();
-          }, 2500);
-        }
-        schmoozedYouRef.current?.present();
-        initMutation.mutateAsync({
-          matchRecCount: (config.matchRecCount ?? 0) + 1,
+  const reactToMatch = useCallback(
+    async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
+      if (!!config && !config.firstMatchShown) {
+        initMutation.mutate({
+          firstMatchShown: true,
         });
-      } else {
-        updateInitData();
       }
-      mutate({
-        matchId: matchProfileData.otherUserProfile.userId,
-        status: type,
-        userActions: { isSuperliked: type === 'superlike' },
-        type: 'pendingMatch',
-      });
-    }
-  };
+      if (localMatchData && flow === 'normal' && type === 'schmooze') {
+        if (localMatchData.otherUserProfile.isPopularProfile) {
+          openPopularModal();
+          return;
+        }
+      }
+
+      setAction(type);
+      if (config && matchProfileData) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LatestReactionOnMatchRec,
+          type
+        );
+        if (type !== 'snooze') {
+          const matchRecCount =
+            primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ?? 0;
+          if (matchRecCount > 2) {
+            setTimeout(() => {
+              updateInitData();
+            }, 2500);
+          }
+          schmoozedYouRef.current?.present();
+          primitiveStorage.set(
+            MetaInfoStorageKeys.MatchRecCount,
+            (matchRecCount ?? 0) + 1
+          );
+        } else {
+          updateInitData();
+        }
+        mutate({
+          matchId: matchProfileData.otherUserProfile.userId,
+          status: type,
+          userActions: { isSuperliked: type === 'superlike' },
+          type: 'pendingMatch',
+        });
+      }
+    },
+    [
+      config,
+      initMutation,
+      localMatchData,
+      matchProfileData,
+      mutate,
+      updateInitData,
+    ]
+  );
 
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
 
@@ -335,8 +349,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   return (
     <BottomSheetProvider>
       <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
-        <View style={[styles.wrapper, wrapperStyles]}>
-          <View style={styles.headerWrapper}>
+        <View style={styles.wrapper}>
+          <View style={[styles.headerWrapper, wrapperStyles]}>
+            <View style={[styles.topHearts, { top: top }]}>
+              <FastImage
+                source={require('@images/match-recommendation-screen/hearts.webp')}
+                style={styles.image}
+              />
+            </View>
             <OutlinedText shadowVariant="sm" variant="h2-pro">
               #profilerec
             </OutlinedText>
@@ -404,6 +424,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       </BottomSheet>
       <BottomSheet
         ref={schmoozedYouRef}
+        autoClose={false}
         backgroundStyle={{ backgroundColor: colors.tidalGreen }}
         enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}
@@ -415,7 +436,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
           userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
           navigateToSwipeMemes={
-            (config?.matchRecCount ?? 0) <= 2 ? navigateToSwipeMemes : undefined
+            (primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0) <= 2
+              ? navigateToSwipeMemes
+              : undefined
           }
           photoUrl={
             localMatchData
@@ -427,7 +451,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
       <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
         <OtherOptionsSheet
-          onPressBack={() => otherReportOptionsRef.current?.close()}
+          onPressBack={() => otherReportOptionsRef.current?.dismiss()}
           onPressSubmit={reportProfile}
         />
       </BottomSheet>

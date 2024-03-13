@@ -23,6 +23,7 @@ import {
 import { useUserDetailsQuery } from './userDetails';
 import { getDeviceKey } from '@utils';
 import { useFetchProducts } from './products';
+import { logMessage } from 'react-native-embrace';
 
 type SelectedPlan = {
   id: string;
@@ -184,12 +185,14 @@ const usePurchaseHandler = (
           },
         });
       } else {
-        await playStoreMutation({
-          payload: {
-            product_details: productDetails,
-            order_details: orderDetails,
-          },
-        });
+        if (orderDetails && orderDetails.order_id) {
+          await playStoreMutation({
+            payload: {
+              product_details: productDetails,
+              order_details: orderDetails,
+            },
+          });
+        }
       }
       if (Platform.OS === 'ios') {
         try {
@@ -314,6 +317,11 @@ const usePurchaseHandler = (
     console.log('reached initiate subscription');
     const { deviceKey } = await getDeviceKey();
     const subscriptions = await getSubscriptions({ skus: [skuId] });
+    if (subscriptions.length === 0) {
+      logMessage('No subscriptions found', 'warning');
+      return;
+    }
+    console.log('subscriptions', subscriptions);
     if (Platform.OS === 'android') {
       const subscription = subscriptions[0] as SubscriptionAndroid;
       const offerToken = subscription.subscriptionOfferDetails.filter(

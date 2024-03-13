@@ -11,7 +11,7 @@ import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
 
-const PurchaseCard = ({ navigateToSubscriptionDetails }) => {
+const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
   const { data } = useFetchAvailableItems();
 
   const hasPremium = data?.hasPremium;
@@ -57,7 +57,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails }) => {
   const navigateToPricing = (groupType) => {
     navigation.navigate('Monetization', {
       screen: 'Pricing',
-      params: { groupType, isSwipeable: true },
+      params: { groupType, isSwipeable: true, onSuccess: onSuccess },
     });
 
     AnalyticsManager.logEvent({

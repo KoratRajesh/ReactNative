@@ -31,6 +31,7 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
+  const clearAuthData = useAuth((auth) => auth.clearAuthData);
 
   const memeSeedsQuery = useQuery({
     queryKey: QueryKeyGenerator.SwipeableMemes(),
@@ -94,9 +95,12 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     retry: REQUEST_RETRY_COUNT,
-    onError: (error) => {
+    onError: (error: Error) => {
+      if (error.message === 'Unauthorized') {
+        clearAuthData();
+      }
       Logger.error({
-        error: new Error('Failed to fetch swipeable memes', { cause: error }),
+        error: new Error('Failed to fetch swipeable memes'),
       });
     },
     ...options,
@@ -106,4 +110,7 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
 };
 
 export default useSwipeableContent;
-export type { QueryData as SwipeableContentQueryData };
+export type {
+  QueryData as SwipeableContentQueryData,
+  SwipeableItem as SwipeableContentItem,
+};

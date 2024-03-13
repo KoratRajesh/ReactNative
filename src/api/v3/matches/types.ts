@@ -17,6 +17,7 @@ export interface GetPendingMatchAPIResponse {
   data: {
     match_widget: MatchWidgetRaw;
     pending_matches: MatchRaw[];
+    match_equation?: number[];
   };
 }
 
@@ -187,13 +188,26 @@ export interface ArtistRaw {
   thumbnail_url: string;
 }
 
+export interface MatchUgcMemesRaw {
+  ugc_meme_id: number;
+  url: string;
+  thumbnail_url: string;
+  media_type: 'image' | 'video';
+  has_audio: boolean;
+  content_blurhash: string;
+  is_pinned: boolean;
+}
+
 export interface UgcUserDataRaw {
   right_swipes: string;
   badge_url: string;
   total_memes: string;
-  rank: number;
   state: string;
   type: 'UGC_FEATURED_CREATOR' | 'UGC_NORMAL_CREATOR';
+  profile_ugc_memes: {
+    total_count: number;
+    items: MatchUgcMemesRaw[];
+  };
 }
 
 export interface UserMediaRaw {
@@ -219,7 +233,9 @@ export type IPov = CamelCasedPropertiesDeep<PovRaw>;
 export type IPovCardDetails = CamelCasedPropertiesDeep<CardDetailsRaw>;
 export type ReactedSchmooze = CamelCasedPropertiesDeep<ReactedSchmoozeRaw>;
 export type ReactedSnooze = CamelCasedPropertiesDeep<ReactedSnoozeRaw>;
+export type MatchUgcMemes = CamelCasedPropertiesDeep<MatchUgcMemesRaw>;
 export type OtherUserMedia = CamelCasedPropertiesDeep<UserMediaRaw>;
+export type UgcUserData = CamelCasedPropertiesDeep<UgcUserDataRaw>;
 export type InviteYourCrushDetails =
   CamelCasedPropertiesDeep<InviteYourCrushDetailsRaw>;
 export type CustomStateDetails =

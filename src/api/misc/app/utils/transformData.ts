@@ -4,6 +4,56 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
+    allUgcRelatedConfigs: {
+      generateBlurhash:
+        rawData.all_ugc_related_configs.generate_blurhash ?? false,
+      ugcPublishSections: rawData.all_ugc_related_configs.ugc_publish_sections,
+      showNewBubbleOnProfileSection:
+        rawData.all_ugc_related_configs.show_new_bubble_on_profile_section,
+      ugcPublishSectionSettings: {
+        meme: {
+          header:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.meme
+              .header,
+
+          publishSections:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.meme.publish_sections.map(
+              (section) => ({
+                description: section.description,
+                iconUrl: section.icon_url,
+                id: section.id,
+                name: section.name,
+                title: section.title,
+              })
+            ),
+          title:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.meme
+              .title,
+        },
+        global: {
+          header:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.global
+              .header,
+          publishSections:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.global.publish_sections.map(
+              (section) => ({
+                description: section.description,
+                iconUrl: section.icon_url,
+                id: section.id,
+                name: section.name,
+                title: section.title,
+              })
+            ),
+          title:
+            rawData.all_ugc_related_configs.ugc_publish_section_settings.global
+              .title,
+        },
+      },
+      maxDelete: rawData.all_ugc_related_configs.max_delete,
+      maxPin: rawData.all_ugc_related_configs.max_pin,
+      faqList: rawData.all_ugc_related_configs.faq_list ?? [],
+    },
+
     photoUploadPlaceholder: {
       images: rawData.photo_upload_placeholder?.images ?? [],
       text: {
@@ -70,6 +120,13 @@ const transformInitData = (rawData: Init_Raw) => {
     gender: rawData.gender,
     matchWithGender: rawData.match_with_gender,
     isMonetizationEnabled: rawData.is_monetization_enabled,
+    ugcModerationGuidelines: rawData.ugc_moderation_guidelines.map(
+      (guideline) => ({
+        text: guideline.text ?? '',
+        icon: guideline.icon ?? '',
+        iconUrl: guideline.icon_url ?? '',
+      })
+    ),
     isUgcEnabled: rawData.is_ugc_enabled ?? true,
     prompt: rawData.prompt,
     pronouns: rawData.pronouns,
@@ -79,8 +136,9 @@ const transformInitData = (rawData: Init_Raw) => {
     sharePlatforms: rawData.share_platforms,
     ugcTermsAndConditions: ugc_terms_and_conditions.map((tnc) => {
       return {
-        iconUrl: tnc.icon_url,
+        iconUrl: tnc.icon_url ?? '',
         text: tnc.text,
+        icon: tnc.icon ?? '',
       };
     }),
     ratingReviewOptions: {
@@ -91,6 +149,10 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      ugcFtueShown: rawData.user_app_config.ugcFtueShown ?? false,
+      ugcPrivateSheetTextAppeared:
+        rawData.user_app_config.ugcPrivateSheetTextAppeared ?? false,
+
       firstChatroomId: rawData.user_app_config.firstChatroomId ?? 'NA',
       isDateSafetyModalShown:
         rawData.user_app_config.isDateSafetyModalShown ?? false,
@@ -105,7 +167,6 @@ const transformInitData = (rawData: Init_Raw) => {
       },
       test: rawData.user_app_config.test ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
-      matchRecCount: rawData.user_app_config.matchRecCount ?? 0,
       rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,
       verificationDisclaimerShown:
         rawData.user_app_config.verificationDisclaimerShown ?? false,
@@ -125,7 +186,6 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.schmoozedYouChatroomId ?? null,
       showSchmoozedYouIntroduction:
         rawData.user_app_config.showSchmoozedYouIntroduction ?? false,
-      memeFUEShown: rawData.user_app_config.memeFUEShown ?? false,
       matchFUEShown: rawData.user_app_config.matchFUEShown ?? false,
       adEvents: rawData.user_app_config.adEvents ?? {},
       schmoozedYouIntroductionShown:
@@ -142,6 +202,7 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.clickedInstagramFollow ?? false,
       hasClosedChatroomSafety:
         rawData.user_app_config.hasClosedChatroomSafety ?? false,
+      activityDateSet: rawData.user_app_config.activityDateSet ?? [],
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: dimensions[4],
   },
+  flashIcon: { height: 16, width: 12 },
   floatingButton: {
     bottom: dimensions[7],
     position: 'absolute',
@@ -23,16 +24,14 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     height: dimensions[8],
   },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[4],
-    marginBottom: dimensions[3],
-    paddingBottom: dimensions[3],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-  },
+  header: { backgroundColor: colors.waterBlue, zIndex: 10 },
   innerWrapper: {
     flex: 1,
+  },
+  loader: {
+    alignSelf: 'center',
+    height: 80,
+    width: 80,
   },
   metrics: { gap: dimensions[2] },
   recentHeader: {

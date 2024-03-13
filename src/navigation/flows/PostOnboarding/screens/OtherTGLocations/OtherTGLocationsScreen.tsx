@@ -1,66 +1,129 @@
+import FastImage from 'react-native-fast-image';
+import { Modal, View } from 'react-native';
+
 import {
+  ArrowIcon,
   BaseButton,
-  LocationIcon,
+  Divider,
+  LoadingModal,
   ScreenFrame,
   Show,
   StyledText,
+  TextButton,
 } from '@components';
-import { colors } from '@foundation';
-import FastImage from 'react-native-fast-image';
-import { View } from 'react-native';
+import { colors, dimensions } from '@foundation';
+
 import styles from './styles';
 import type { Props } from './types';
+import { useMatchLocationMutation } from '@hooks';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { useCallback, useEffect, useState } from 'react';
+import { useIsFocused } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
-const ICON_FILL_COLOR = '#C8E6F9';
 const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const { mutate } = useMatchLocationMutation({
+    onSuccess: () => {
+      setIsLoading(false);
+      onPressSubmit();
+    },
+  });
+  const onPressSubmit = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Get me in',
+      eventType: EventEnum.LocationOtherCityScreen,
+    });
+    navigation.replace('Home', { screen: 'MemeSwipe' });
+  };
+  const onPressLocation = useCallback(() => {
+    setIsLoading(true);
+    const lat = primitiveStorage.getNumber(UserInfoStorageKeys.LocationLat);
+    const lon = primitiveStorage.getNumber(UserInfoStorageKeys.LocationLon);
+    if (!lat || !lon) {
+      return;
+    }
+    mutate({
+      payload: {
+        location_lat: lat,
+        location_lon: lon,
+      },
+    });
+  }, [mutate]);
+
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventName: 'Appeared',
+      eventType: EventEnum.LocationOtherCityScreen,
+    });
+  }, []);
+
   return (
     <ScreenFrame>
-      <View style={styles.header}>
-        <FastImage
-          source={require('@images/location-permission-screen/location.webp')}
-          style={styles.locationIcon}
-        />
-        <StyledText variant="h2">
-          You are in{' '}
-          <StyledText style={styles.cityText} variant="h2">
-            {route.params.userRegion.currentCity}
-          </StyledText>
-        </StyledText>
-        <Show when={route.params.userRegion.case == 'TG_TO_NON_TG'}>
-          <StyledText>Schmooze is not yet live in your city</StyledText>
-        </Show>
-      </View>
-      <View style={{ flex: 1 }}>
-        <FastImage
-          resizeMode="cover"
-          source={require('@images/location-permission-screen/locationblur.webp')}
-          style={styles.locationBlurImage}
-        />
-        <View style={styles.footerCard}>
-          <StyledText variant="h4">
-            {route.params.userRegion.case !== 'TG_TO_NON_TG'
-              ? `We will show you people from your city`
-              : `We will continue showing you people from`}
-          </StyledText>
-          <View style={styles.footerLocationWrapper}>
-            <LocationIcon
-              color={colors.steelBlue}
-              fillColor={ICON_FILL_COLOR}
+      <View style={styles.wrapper}>
+        <View style={styles.innerWrapper}>
+          <View style={styles.section}>
+            <FastImage
+              source={require('@images/location-permission-screen/location.webp')}
+              style={styles.locationIcon}
             />
-            <StyledText style={styles.cityText} variant="h3">
-              {route.params.userRegion.matchCity}
+            <View style={{ alignSelf: 'center' }}>
+              <StyledText variant="h2">
+                You are in{' '}
+                <StyledText style={{ color: colors.steelBlue }} variant="h2">
+                  {route.params.userRegion.currentCity}
+                </StyledText>
+              </StyledText>
+            </View>
+          </View>
+          <Divider color={colors.dividerColor} />
+          <View style={styles.section}>
+            <StyledText style={{ textAlign: 'center' }} variant="h4">
+              {route.params.locationPromptMeta.header.split(' ').map((word) => {
+                const isColoredText =
+                  route.params.locationPromptMeta.highlightWordsHeader.includes(
+                    word
+                  );
+                return (
+                  <StyledText
+                    key={word}
+                    variant="h3"
+                    style={{
+                      color: isColoredText
+                        ? colors.steelBlue
+                        : colors.vampireBlack,
+                    }}
+                  >
+                    {word}{' '}
+                  </StyledText>
+                );
+              })}
             </StyledText>
+            <Show when={route.params.locationPromptMeta.body.length > 0}>
+              <StyledText style={styles.body} variant="b2-m">
+                {route.params.locationPromptMeta.body}
+              </StyledText>
+            </Show>
           </View>
-          <View style={styles.buttonWrapper}>
-            <BaseButton
-              label="Okay, got it"
-              onPress={() =>
-                navigation.navigate('Home', { screen: 'MemeSwipe' })
-              }
+          <BaseButton label="Continue" onPress={onPressSubmit} />
+          <Show when={route.params.locationPromptMeta.canDenyMatchLocation}>
+            <TextButton
+              icon={<ArrowIcon color={colors.blueTypo} size={dimensions[3]} />}
+              label="No, show matches near me"
+              onPress={onPressLocation}
             />
-          </View>
+          </Show>
         </View>
       </View>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isLoading ? isFocused : false}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };

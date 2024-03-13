@@ -9,14 +9,15 @@ import {
   useSwipeContentMutation,
   useUserDetailsQuery,
   useInitDataMutation,
+  PendingMatchQueryData,
 } from '@hooks';
 import { MemeSwipeCountManager, AnalyticsManager } from '@managers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { primitiveStorage } from '@storage';
 import { useQueryClient } from '@tanstack/react-query';
-import { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
 import { addScreenshotListener } from 'react-native-detector';
 import { useMemeShareSheet } from '../../providers';
@@ -30,6 +31,7 @@ import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { Props } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -38,20 +40,24 @@ const ContentContainer = ({
   onLongPress,
   residualTime,
   trackingTime,
-}: {
-  onLongPress: (item: MemeSwipeableItem) => void;
-  residualTime: React.MutableRefObject<number>;
-  trackingTime: React.MutableRefObject<Date>;
-}) => {
+  closeOptionsBottomSheet,
+}: Props) => {
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { showSheet: showMemeShareSheet } = useMemeShareSheet();
   const navigation = useNavigation<NavigationProp>();
   const { data, isError, isFetching, refetch } = useSwipeableContent();
-  const dataList = data?.list ?? [];
+  const dataList = useMemo(() => {
+    if (!data) return [];
+    return data.list;
+  }, [data]);
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
+
+  const showMatchSuggestionModal = useCallback(() => {
+    navigation.navigate('MatchSuggestion');
+  }, [navigation]);
 
   const {
     data: matchEquationData,
@@ -85,12 +91,17 @@ const ContentContainer = ({
       }
 
       MemeSwipeCountManager.increment();
+      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
+        QueryKeyGenerator.PendingMatches()
+      );
+      if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
+        showMatchSuggestionModal();
+      }
     },
   });
   const isFocused = useIsFocused();
   useEffect(() => {
     const userDidScreenshot = () => {
-      console.log('screenshot');
       if (!data?.list || data.list.length == 0 || !isFocused) return;
 
       screenshotMutate({
@@ -103,6 +114,7 @@ const ContentContainer = ({
         shareUrl: meme.shareUrl,
         type: meme.type,
         screen: 'Feed Screen',
+        flow: 'post',
       });
     };
     const unsubscribe = addScreenshotListener(userDidScreenshot);
@@ -270,9 +282,10 @@ const ContentContainer = ({
     action: MemeSwipeAction;
     data: MemeSwipeableItem | PromoSwipeableItem;
     shownAt: Date;
+    videoPlaybackTime?: number;
   }) => {
     registerAdEventForMemeSwipe();
-
+    closeOptionsBottomSheet();
     const time =
       residualTime.current +
       (new Date().getTime() - trackingTime.current.getTime());
@@ -292,8 +305,9 @@ const ContentContainer = ({
         isPromoItem: args.data.isPromo,
         memeId: args.data.id,
         meta: args.data.meta,
-        screenTime: timeInSec,
+        screenTime: args.videoPlaybackTime ?? timeInSec,
         tags: args.data.tags,
+        playbackDuration: args.data.playbackDuration,
       });
       if (args.data.bucket === 'two_x_memes_activated') {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
@@ -347,6 +361,7 @@ const ContentContainer = ({
             shareUrl: args.data.shareUrl,
             type: args.data.type,
             screen: 'Feed Screen',
+            flow: 'post',
           });
         }
         break;

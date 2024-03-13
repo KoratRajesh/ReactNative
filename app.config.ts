@@ -173,6 +173,8 @@ const config: ExpoConfig = {
   // Runtime Config and Config Plugins (Build Plugins for Packages)
   jsEngine: 'hermes',
   plugins: [
+    'expo-font',
+    'expo-secure-store',
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     '@react-native-google-signin/google-signin',
@@ -324,6 +326,7 @@ const config: ExpoConfig = {
     userBingeListMaxCount: 4,
     userMaxAge: 45,
     userMaxMatchDistance: 120,
+    maxSelectableUgcMemes: 8,
     userMemesMaxCount: 4,
     userMemeVibeMinCount: 3,
     userMinAge: 18,

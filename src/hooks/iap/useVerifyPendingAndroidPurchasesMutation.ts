@@ -2,7 +2,7 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { fetchAvailableItems, verifyPendingPurchasesAndroid } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 
 type MemeDeleteApi = typeof verifyPendingPurchasesAndroid;
@@ -29,10 +29,10 @@ const useVerifyPendingAndroidPurchasesMutation = ({
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, pending_purchases }) => {
+    mutationFn: async ({ pending_purchases }) => {
       return await verifyPendingPurchasesAndroid({
         authToken,
-        abortSignal,
+
         pending_purchases,
       });
     },

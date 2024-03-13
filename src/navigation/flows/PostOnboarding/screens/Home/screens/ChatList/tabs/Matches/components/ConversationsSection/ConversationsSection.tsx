@@ -1,5 +1,10 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated as RNAnimated, Pressable, View } from 'react-native';
+import { ReactNode, useEffect, useRef } from 'react';
+import {
+  ActivityIndicator,
+  Animated as RNAnimated,
+  Pressable,
+  View,
+} from 'react-native';
 import Animated, { Layout } from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useNavigation } from '@react-navigation/native';
@@ -31,113 +36,166 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { ChatRoom, UserSentMessage } from '@types';
+import type { Message, MessageRaw, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
-import { Q } from '@nozbe/watermelondb';
-import { useDatabase } from '@providers';
-import { Chatroom } from '@db';
+import { Message as DBMessage } from '@db';
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import { queryClient, useDatabase } from '@providers';
+import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
+import { ERROR, logMessage } from 'react-native-embrace';
+import { getIsOnSameDay, QueryKeyGenerator } from '@utils';
+import { transformRawMessage } from '@hooks/chatData/utils';
+import { InfiniteData } from '@tanstack/react-query';
+import { Q } from '@nozbe/watermelondb';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
+  const database = useDatabase();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
 
   // TODO: Handle cases of archived/deleted chatrooms.
-  const { data, isError, refetch, isRefetching } = useChatListQuery({
+  const { data, isError, refetch } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
 
-  const [isChatAvailable, setIsChatAvailable] = useState(false);
+  const onceCheck = useRef(true);
+
+  const fetchMessages = async (chatroomId, createdOn) => {
+    const firestoreQuery = createSingleReadQuery({
+      chatRoomId: chatroomId,
+      requestedListSize: 20,
+    });
+
+    const snapshot = await firestoreQuery.get();
+    const parsedMessages: Message[] = [];
+    if (snapshot.metadata.fromCache) {
+      logMessage('Firebase Chat hit cache', ERROR, undefined, true);
+      // throw Error('getting from cache');
+    }
+
+    /**
+     * Messages are iterated in descending order since latest messages come first and
+     * old messages come last.
+     */
+    let nextMessageTime = undefined as number | undefined;
+    for (let index = 0; index < snapshot.docs.length; index++) {
+      const doc = snapshot.docs[index];
+      const messageRaw = doc.data() as MessageRaw;
+
+      const currentMessageTime = messageRaw.created_at;
+      const isOnSameDay = nextMessageTime
+        ? getIsOnSameDay(nextMessageTime, currentMessageTime)
+        : false;
+
+      if (
+        nextMessageTime &&
+        (messageRaw.type === 'humor_match_card' ||
+          (index !== 0 && !isOnSameDay))
+      ) {
+        parsedMessages.push({
+          type: 'dateStamp',
+          time: nextMessageTime,
+        });
+      }
+      nextMessageTime = currentMessageTime;
+
+      const parsedMessage = transformRawMessage({
+        rawMessage: messageRaw,
+      });
+      if (parsedMessage) {
+        parsedMessages.push(parsedMessage);
+      }
+      if (
+        messageRaw.type === 'match_compatibility_card' ||
+        messageRaw.type == 'bff_match_card'
+      ) {
+        parsedMessages.push({
+          type: 'dateStamp',
+          time: createdOn,
+        });
+      }
+    }
+    const failedMessages = (await database
+      .get('messages')
+      .query(
+        Q.and(Q.where('status', 'failed'), Q.where('chatroom_id', chatroomId))
+      )
+      .fetch()) as DBMessage[];
+
+    for (const failedMessage of failedMessages) {
+      const messageJson = JSON.parse(failedMessage.chatMessage) as Message;
+      if (messageJson.type === 'dateStamp') continue;
+      const insertIndex = parsedMessages.findIndex((message) =>
+        message.type === 'dateStamp'
+          ? messageJson.createdAt > message.time
+          : messageJson.createdAt > message.createdAt
+      );
+      if (insertIndex === -1) {
+        // If the new message has the latest timestamp, append it to the end of the array
+        parsedMessages.push(messageJson);
+      } else {
+        // Insert the new message at the correct position
+        parsedMessages.splice(insertIndex, 0, messageJson);
+      }
+    }
+
+    queryClient.setQueryData<InfiniteData<Message[]>>(
+      QueryKeyGenerator.ChatMessages(chatroomId),
+      (data) => {
+        if (data) {
+          return data;
+        } else {
+          return {
+            pageParams: [],
+            pages: [[...parsedMessages]],
+          };
+        }
+      }
+    );
+  };
+
+  useEffect(() => {
+    if (onceCheck.current && data) {
+      onceCheck.current = false;
+      const topChatrooms = data.slice(0, Math.min(20, data.length));
+      for (const chatroom of topChatrooms) {
+        const createdOn = chatroom.createdOn;
+        fetchMessages(chatroom.chatRoomId, createdOn);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
 
   const swipeableRef = useRef<Swipeable>(null);
 
   useRefreshOnScreenFocus(refetch);
 
-  const database = useDatabase();
-  const [chatList, setChatList] = useState<Chatroom[]>([]);
-
-  useEffect(() => {
-    database
-      .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
-          Q.where('is_archived', false),
-          Q.where('last_message_details', Q.notEq(null)),
-          Q.where('is_deleted', Q.notEq(true))
-        )
-      )
-      .then((chatrooms) => {
-        const list = chatrooms as Chatroom[];
-        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
-          const first = JSON.parse(firstChatRoom.chatroom);
-          const second = JSON.parse(secondChatRoom.chatroom);
-          const firstRoomTimestamp =
-            first.lastMessageDetails?.updatedAt ?? first.createdOn;
-          const secondRoomTimestamp =
-            second.lastMessageDetails?.updatedAt ?? second.createdOn;
-
-          return secondRoomTimestamp - firstRoomTimestamp;
-        });
-        setChatList(sortedList as Chatroom[]);
-
-        setIsChatAvailable(true);
-      });
-  }, [database, data, isRefetching]);
-
-  const isDataAvailable = isChatAvailable && !isError && !!chatList;
-  const isListEmpty = isDataAvailable && chatList.length === 0;
-  const isErrorWithNoData = isError && !chatList;
-  const hasMoreThan10Rooms = chatList ? chatList.length > 10 : false;
+  const isDataAvailable = !isError && !!data;
+  const isListEmpty = isDataAvailable && data.length === 0;
+  const isErrorWithNoData = isError && !data;
+  const hasMoreThan10Rooms = data ? data.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { mutate } = useArchiveChatRoomMutation({
     onSuccess: () => {
-      refetchChatList();
+      // refetchChatList();
     },
   });
 
-  const refetchChatList = () => {
-    database
-      .get('chatrooms')
-      .query(
-        Q.and(
-          Q.where('type', Q.oneOf(['MATCH', 'OUTREACH'])),
-          Q.where('is_archived', false),
-          Q.where('last_message_details', Q.notEq(null)),
-          Q.where('is_deleted', Q.notEq(true))
-        )
-      )
-      .then((chatrooms) => {
-        const list = chatrooms as Chatroom[];
-        const sortedList = list.sort((firstChatRoom, secondChatRoom) => {
-          const first = JSON.parse(firstChatRoom.chatroom);
-          const second = JSON.parse(secondChatRoom.chatroom);
-          const firstRoomTimestamp =
-            first.lastMessageDetails?.updatedAt ?? first.createdOn;
-          const secondRoomTimestamp =
-            second.lastMessageDetails?.updatedAt ?? second.createdOn;
-
-          return secondRoomTimestamp - firstRoomTimestamp;
-        });
-        setChatList(sortedList as Chatroom[]);
-        setIsChatAvailable(true);
-      });
-  };
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
   const renderedList: ReactNode[] = [];
 
   if (isDataAvailable && userId) {
-    const maxChatrooms = Math.min(maxVisibleCount, chatList.length);
+    const maxChatrooms = Math.min(maxVisibleCount, data.length);
 
     for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = JSON.parse(chatList[index].chatroom) as ChatRoom;
+      const chatRoomDetails = data[index];
 
       const matchUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
@@ -222,8 +280,11 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
                 name={matchUser.firstName}
+                otherUserId={matchUser.userId}
                 isUnread={
-                  (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0)
+                  (selfUser?.lastReadTime ?? 0) <
+                    (lastMessage?.createdAt ?? 0) &&
+                  lastMessage?.senderId != selfUser?.userId
                 }
                 profilePicUrl={
                   isDeleted
@@ -253,13 +314,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         fallback={
           <ErrorFallback
             onRetryPress={() => {
-              refetchChatList();
+              refetch();
+              // refetchChatList();
             }}
           />
         }
       >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
-          <Show when={isDataAvailable}>
+          <Show fallback={<ActivityIndicator />} when={isDataAvailable}>
             <>
               <View>{renderedList}</View>
               <Show when={hasMoreThan10Rooms}>

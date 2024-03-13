@@ -15,10 +15,19 @@ import type {
 import type { ChatRoom } from '@types';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
-import { UserMoveRegion } from '@api/v2/users/profiles/types';
-import { MatchProfile } from '@api/v3/matches/types';
 import { SectionType } from './screens/Compliment/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+
+export type PostOnboardingFlowNavigationProp = Props['navigation'];
+export type PaymentSuccessModalData = {
+  title: string;
+  showModal: boolean;
+  item_type: ItemType;
+  body: string;
+  body2?: string;
+};
 export type PurchaseNotification = {
   body: string;
   campaign_code: string;
@@ -86,7 +95,11 @@ type PostOnboardingFlowStackParamList = {
 
   ChatMatchGuide: undefined;
   ChatMessages: NavigatorScreenParams<ChatMessagesScreenStackParamList>;
-  Compliment: { section: SectionType; index: number };
+  Compliment: {
+    section: SectionType;
+    index: number;
+    meta?: { meme?: MatchUgcMemes }; // ugcTODO:  replace it with data in match payload
+  };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
 
@@ -101,6 +114,7 @@ type PostOnboardingFlowStackParamList = {
   MatchProfile: {
     chatRoomId: ChatRoom['chatRoomId'];
     userId: number;
+    from?: string;
   };
   MatchSuccess: {
     chatRoomId: ChatRoom['chatRoomId'];
@@ -120,7 +134,10 @@ type PostOnboardingFlowStackParamList = {
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;
 
-  OtherTGLocations: { userRegion: UserMoveRegion };
+  OtherTGLocations: {
+    userRegion: UserMoveRegion;
+    locationPromptMeta: LocationPromptMeta;
+  };
 
   PersonalSettings: undefined;
   ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
@@ -140,6 +157,11 @@ type PostOnboardingFlowStackParamList = {
 
   SchmoozeGuide: { guideType: 'meme' | 'match' };
   Settings: undefined;
+  MyMemesPreview: {
+    otherUserId: number;
+    index: number;
+    flow: 'pendingMatch' | 'schmoozedYou';
+  };
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
 

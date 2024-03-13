@@ -31,7 +31,7 @@ import {
 import {
   useFetchAvailableItems,
   useFetchInitData,
-  useFetchMemeOfficerData,
+  useFetchUgcProfile,
   useUserDetailsQuery,
 } from '@hooks';
 import type { Props } from './types';
@@ -75,7 +75,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   });
 
   const { data: availableItems } = useFetchAvailableItems();
-  const { data: user } = useFetchMemeOfficerData({
+  const { data: user } = useFetchUgcProfile({
     select: (data) => data.ugcUser,
     notifyOnChangeProps: ['data'],
   });
@@ -360,6 +360,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             <Show when={purchasedAnyItems}>
               <PurchaseCard
                 navigateToSubscriptionDetails={onPressPremiumCard}
+                onSuccess={onPaymentSuccess}
               />
             </Show>
             <Show when={isWhitelistedUser ?? true ? !purchasedAnyItems : false}>

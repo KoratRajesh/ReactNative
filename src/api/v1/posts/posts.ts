@@ -90,6 +90,10 @@ const getSwipeableContent = async ({
       ...commonAttributes,
       isPromo: false,
       hasAudio: 'has_audio' in item && !!item.has_audio,
+      autoplayVideo: 'autoplay_video' in item && !!item.autoplay_video,
+      thumbnailUrl: 'thumbnail_url' in item ? item.thumbnail_url : '',
+      playbackDuration:
+        'playback_duration' in item ? item.playback_duration : undefined,
     };
 
     if ('share_with' in item && item.share_with && item.share_with.length > 0) {
@@ -145,6 +149,7 @@ const saveMemeStatus = async ({
   meta,
   screenTime,
   tags,
+  playbackDuration,
   reportReason,
 }: SaveMemeStatusAPIPayload) => {
   // Time for which the meme was displayed to the user (in seconds).
@@ -160,6 +165,7 @@ const saveMemeStatus = async ({
         post_bucket: bucket,
         tags: tags,
         report_reason: reportReason,
+        playback_duration: playbackDuration,
       }),
       signal: abortSignal,
     }
@@ -294,6 +300,7 @@ const getInviteSwipeableContent = async ({ abortSignal, authToken }) => {
       shareUrl: item.share_url,
       type: item.type,
       score: item.score,
+
       tags: item.tags.map((item) => {
         return { name: item.name, id: item.id, tag_type_id: item.tag_type_id };
       }),
@@ -317,6 +324,8 @@ const getInviteSwipeableContent = async ({ abortSignal, authToken }) => {
       ...commonAttributes,
       isPromo: false,
       hasAudio: 'has_audio' in item && !!item.has_audio,
+      autoplayVideo: 'autoplay_video' in item && !!item.autoplay_video,
+      thumbnailUrl: 'thumbnail_url' in item ? item.thumbnail_url : '',
     };
 
     if ('share_with' in item && item.share_with && item.share_with.length > 0) {
@@ -431,14 +440,12 @@ const fetchBookmarks = async ({
 const saveBookMarkInteraction = async ({
   authToken,
   postId,
-  abortSignal,
 }: SaveBookmarkPayload) => {
   const data = await fetcher<SaveBookmarkResponse>(
     `${PATH_PREFIX}/interact/${postId}/bookmark`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),
-      signal: abortSignal,
     }
   );
   return {

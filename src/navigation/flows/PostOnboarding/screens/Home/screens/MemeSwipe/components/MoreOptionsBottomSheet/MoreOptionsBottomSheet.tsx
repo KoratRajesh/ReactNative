@@ -22,6 +22,7 @@ import { Pressable, View } from 'react-native';
 import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { logMessage } from 'react-native-embrace';
 
 const MoreOptionsBottomSheet = ({
   item,
@@ -82,11 +83,15 @@ const MoreOptionsBottomSheet = ({
         memeId: item?.id ?? -1,
       },
     });
+    if (!meme?.id) {
+      logMessage('invalid post id', 'warning', { ...meme }, true);
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (meme?.isBookmarked) {
       deleteBookmarkMutation.mutateAsync({ bookmarkId: meme.bookmarkId ?? -1 });
       client.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (oldData: any) => {
           const newData = oldData.list.filter(
             (item: MemeSwipeableItem) => item.id === meme.id
@@ -108,11 +113,13 @@ const MoreOptionsBottomSheet = ({
         }
       );
     } else {
+      if (!meme?.id) return;
       const { bookmarkId } = await saveBookmarkMutation.mutateAsync({
         postId: meme?.id ?? -1,
       });
       client.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (oldData: any) => {
           const newData = oldData.list.filter(
             (item: MemeSwipeableItem) => item.id === meme?.id
@@ -122,14 +129,16 @@ const MoreOptionsBottomSheet = ({
           );
           return {
             ...oldData,
-            list: [
-              {
-                ...newData,
-                bookmarkId,
-                isBookmarked: true,
-              },
-              ...old,
-            ],
+            list: newData
+              ? [
+                  {
+                    ...newData,
+                    bookmarkId,
+                    isBookmarked: true,
+                  },
+                  ...old,
+                ]
+              : [...old],
           };
         }
       );
@@ -174,6 +183,7 @@ const MoreOptionsBottomSheet = ({
               shareUrl: meme?.shareUrl ?? '',
               type: meme?.type ?? 'image',
               screen: 'Feed Screen',
+              flow: 'post',
             });
           }}
         >

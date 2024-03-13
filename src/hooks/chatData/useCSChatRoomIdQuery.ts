@@ -31,14 +31,13 @@ const useCSChatRoomIdQuery = <T = ChatRoomId>({
 
   const userDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.CSChatRoomId(),
-    queryFn: async ({ signal }) => {
+    queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       const chatRoomId = await getCSChatRoomId({
         authToken,
-        abortSignal: signal,
       });
       setTimeout(
         () =>
@@ -61,9 +60,7 @@ const useCSChatRoomIdQuery = <T = ChatRoomId>({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch customer support chat room ID.', {
-          cause: error,
-        }),
+        error: new Error('Failed to fetch customer support chat room ID.'),
       });
     },
     ...options,

@@ -31,6 +31,8 @@ import { useCardOffset } from '../../providers';
 import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import ReAnimated from 'react-native-reanimated';
 import { Video } from 'expo-av';
+import { logMessage } from 'react-native-embrace';
+import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 const ANIMATION_CUTOFF = 10;
 
 /**
@@ -46,6 +48,7 @@ const MemeCard = ({
   onSharePress,
   hideButtons,
   onLongPress,
+  setTotalPlayBackTime,
 }: Props) => {
   const isVideo = data.type === 'video';
   const videoRef = useRef<Video>(null);
@@ -82,15 +85,20 @@ const MemeCard = ({
     shareAndBookmark: !hideButtons,
     replay: data.type === 'video' && !hideButtons,
   };
-
+  const [autoPlayDisabled, setAutoPlayDisabled] = useState(false);
   const onPressMeme = useCallback(() => {
     if (data.type == 'video') {
+      if (autoPlayDisabled) {
+        setAutoPlayDisabled(false);
+        return;
+      }
       queryClient.setQueryData(
         QueryKeyGenerator.MemeVideoPlay(),
         (prev: VideoPlayQueryData) => {
           return { ...prev, isMuted: !isMuted };
         }
       );
+
       setTimeout(() => {
         Animated.timing(opacityAnimation, {
           toValue: 1,
@@ -107,7 +115,7 @@ const MemeCard = ({
         });
       }, 0);
     }
-  }, [data.type, isMuted, opacityAnimation, queryClient]);
+  }, [data.type, isMuted, opacityAnimation, queryClient, autoPlayDisabled]);
 
   const client = useQueryClient();
 
@@ -132,11 +140,21 @@ const MemeCard = ({
     }
   }, [meme]);
 
+  useEffect(() => {
+    if (
+      data.autoplayVideo != null &&
+      data.autoplayVideo != undefined &&
+      !data.autoplayVideo
+    ) {
+      setAutoPlayDisabled(true);
+    }
+  }, [data.autoplayVideo]);
+
   const updateBookmarkState = useCallback(
     (postId, newBookmarkId, isBookmarked) => {
       client.setQueryData(
         QueryKeyGenerator.SwipeableMemes(),
-        (oldData: any) => {
+        (oldData: SwipeableContentQueryData) => {
           const updatedList = oldData.list.map((item) => {
             if (item.id === postId) {
               return {
@@ -158,6 +176,9 @@ const MemeCard = ({
     [client]
   );
   const onBookmarkPress = useCallback(async () => {
+    if (!data.id) {
+      logMessage('Invalid post for bookmark', 'warning', { ...data }, true);
+    }
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
@@ -180,7 +201,7 @@ const MemeCard = ({
     }
   }, [
     bookmarkId,
-    data.id,
+    data,
     deleteBookmarkMutation,
     mutateAsync,
     updateBookmarkState,
@@ -205,14 +226,24 @@ const MemeCard = ({
           swipeCutoffY={swipeCutoffY}
         >
           {/* TODO: Replace hardcoded blurhash value with actual value. */}
-          <CardContent
-            ref={videoRef}
-            blurhash={data.blurhash}
-            contentUrl={data.contentUrl}
-            isMuted={isMuted}
-            isVideo={isVideo}
-            shouldPlayVideo={isFirst}
-          />
+
+          {!isVideo || (isVideo && !autoPlayDisabled) ? (
+            <CardContent
+              ref={videoRef}
+              blurhash={data.blurhash}
+              contentUrl={data.contentUrl}
+              isMuted={isMuted}
+              isVideo={isVideo}
+              setTotalPlayBackTime={setTotalPlayBackTime}
+              shouldPlayVideo={isFirst ? !autoPlayDisabled : false}
+            />
+          ) : (
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: data.thumbnailUrl }}
+              style={{ flex: 1 }}
+            />
+          )}
           <Show when={!!data.handleName}>
             <View style={styles.topGradient}>
               <View style={styles.IGhandle}>
@@ -227,17 +258,25 @@ const MemeCard = ({
             </View>
           </Show>
 
-          <ReAnimated.View style={[{ zIndex: 1 }, buttonOverlayStyles]}>
-            <MemeActionBar
-              showButtons={showButtons}
-              bookmarkFillColor={
-                bookmarkId < 0 ? colors.transparent : colors.steelBlue
-              }
-              onBookmarkPress={onBookmarkPress}
-              onReplayPress={onReplayVideoPress}
-              onSharePress={onSharePress}
-            />
-          </ReAnimated.View>
+          <Show when={autoPlayDisabled ? isVideo : false}>
+            <View
+              style={[
+                styles.pressablePlay,
+                {
+                  top: cardHeight / 2 - dimensions[11] / 2,
+                  backgroundColor: colors.transparent,
+                },
+              ]}
+            >
+              <FastImage
+                source={require('@images/invite-flow/play-large.webp')}
+                style={{
+                  height: 60,
+                  width: 60,
+                }}
+              />
+            </View>
+          </Show>
           <Animated.View
             style={[
               styles.pressablePlay,
@@ -277,6 +316,17 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
+      <ReAnimated.View style={buttonOverlayStyles}>
+        <MemeActionBar
+          showButtons={showButtons}
+          bookmarkFillColor={
+            bookmarkId < 0 ? colors.transparent : colors.steelBlue
+          }
+          onBookmarkPress={onBookmarkPress}
+          onReplayPress={onReplayVideoPress}
+          onSharePress={onSharePress}
+        />
+      </ReAnimated.View>
     </Pressable>
   );
 };

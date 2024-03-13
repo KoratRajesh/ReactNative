@@ -123,9 +123,9 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
       }
       return data.endCursor;
     },
-    onError: (error) => {
+    onError: () => {
       Logger.error({
-        error: new Error(`Failed to fetch album items`, { cause: error }),
+        error: new Error(`Failed to fetch album items`),
       });
     },
   });

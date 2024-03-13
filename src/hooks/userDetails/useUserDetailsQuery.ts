@@ -29,6 +29,7 @@ const useUserDetailsQuery = <T = UserProfile>({
   ...options
 }: Options<T> = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const clearAuthData = useAuth((auth) => auth.clearAuthData);
   const { isSignedIn } = useSignInStatus();
 
   const userDetailsQuery = useQuery({
@@ -49,13 +50,17 @@ const useUserDetailsQuery = <T = UserProfile>({
     retry: REQUEST_RETRY_COUNT,
     staleTime: Infinity,
     placeholderData: getUserDataFromStorage,
-    onError: (error) => {
+    onError: (error: Error) => {
       if (onError) {
         onError(error);
       }
 
+      if (error.message === 'Unauthorized') {
+        clearAuthData();
+      }
+
       Logger.error({
-        error: new Error('Failed to fetch self user data', { cause: error }),
+        error: new Error('Failed to fetch self user data'),
       });
     },
     ...options,

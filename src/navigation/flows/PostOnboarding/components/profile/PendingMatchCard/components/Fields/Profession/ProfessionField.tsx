@@ -1,9 +1,10 @@
 import { Show, StyledText } from '@components';
 import { View } from 'react-native';
 import { styles } from './styles';
-import type { Props, FieldProps, DividerProps } from './types';
+import type { Props, FieldProps, DividerProps, Fields } from './types';
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
+import { Fragment, useMemo } from 'react';
 export const assetMap = {
   Work: {
     blue: require('@images/common/briefcase.webp'),
@@ -18,46 +19,36 @@ export const assetMap = {
     green: require('@images/match-recommendation-screen/language-green.webp'),
   },
 };
+
 const ProfessionField = ({ profession, variant }: Props) => {
   const backgroundStyles = {
     backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
   };
-
-  return (
-    <View style={[styles.wrapper, backgroundStyles]}>
-      <Show when={!!profession.Work}>
-        <>
-          <Field
-            field="Work"
-            value={profession.Work as string}
-            variant={variant}
-          />
-          <Show when={!!profession.College}>
-            <Divider variant={variant} />
-          </Show>
-        </>
-      </Show>
-      <Show when={!!profession.College}>
-        <>
-          <Field
-            field="College"
-            value={profession.College as string}
-            variant={variant}
-          />
-          <Show when={!!profession.Languages}>
-            <Divider variant={variant} />
-          </Show>
-        </>
-      </Show>
-      <Show when={!!profession.Languages}>
+  const keys = useMemo(() => {
+    const items: string[] = [];
+    for (const key in profession) {
+      if (profession[key] && profession[key].length > 0) {
+        items.push(key);
+      }
+    }
+    return items;
+  }, [profession]);
+  const renderFields = keys.map((field, index) => {
+    return (
+      <Fragment key={field}>
         <Field
-          field="Languages I know"
-          value={profession.Languages as string}
-          variant={variant}
+          field={field as Fields}
+          source={assetMap[field] ? assetMap[field][variant] : ''}
+          value={profession[field] as string}
         />
-      </Show>
-    </View>
-  );
+        <Show when={index != keys.length - 1}>
+          <Divider variant={variant} />
+        </Show>
+      </Fragment>
+    );
+  });
+
+  return <View style={[styles.wrapper, backgroundStyles]}>{renderFields}</View>;
 };
 
 export default ProfessionField;
@@ -70,10 +61,10 @@ const Divider = ({ variant }: DividerProps) => {
   return <View style={[styles.divider, dividerStyles]} />;
 };
 
-const Field = ({ variant, field, value }: FieldProps) => {
+const Field = ({ source, field, value }: FieldProps) => {
   return (
     <View style={styles.profession}>
-      <FastImage source={assetMap[field][variant]} style={styles.fieldIcon} />
+      <FastImage source={source} style={styles.fieldIcon} />
       <View style={styles.professionTextWrapper}>
         <StyledText style={styles.professionTitle} variant="b1-m">
           {field}

@@ -1,8 +1,8 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
 } from '@components';
@@ -21,12 +21,11 @@ const PROMPT_SHEET_SNAP_POINTS = ['90%'];
 const BottomSheets = forwardRef<BottomSheetsRef, Props>(
   ({ prompt, setLocalPrompt, index }, ref) => {
     const answerSheetRef = useRef<BottomSheetRef>(null);
-    const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+    const menuSheetRef = useRef<BottomModalRef>(null);
     const promptSheetRef = useRef<BottomSheetRef>(null);
     const { mutateAsync, isLoading } = useUserDetailsMutation({
       onSuccess: () => {
-        answerSheetRef.current?.dismiss();
-        promptSheetRef.current?.dismiss();
+        closeAllSheets();
       },
     });
     const { data: bioPromptResponses = [] } = useUserDetailsQuery({
@@ -35,6 +34,13 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
     const closeAnswerAndOpenPromptSheet = () => {
       answerSheetRef.current?.dismiss();
       promptSheetRef.current?.present();
+    };
+
+    const closeAllSheets = () => {
+      answerSheetRef.current?.dismiss();
+      setTimeout(() => {
+        promptSheetRef.current?.dismiss();
+      }, 500);
     };
 
     const closeMenuAndDeleteResponses = () => {
@@ -121,13 +127,13 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
             onSubmit={saveAnswerAndCloseSheet}
           />
         </BottomSheet>
-        <BottomMenuSheet ref={menuSheetRef}>
+        <BottomModal ref={menuSheetRef}>
           <MenuSheetContent
             onChangePromptPress={closeMenuAndOpenPromptSheet}
             onRemovePress={closeMenuAndDeleteResponses}
             onUpdateAnswerPress={closeMenuAndOpenAnswerSheet}
           />
-        </BottomMenuSheet>
+        </BottomModal>
       </>
     );
   }

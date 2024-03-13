@@ -53,7 +53,7 @@ const useHometownSearchQuery = ({
       }
 
       Logger.error({
-        error: new Error('Failed to fetch hometown list', { cause: error }),
+        error: new Error('Failed to fetch hometown list'),
       });
     },
     ...options,

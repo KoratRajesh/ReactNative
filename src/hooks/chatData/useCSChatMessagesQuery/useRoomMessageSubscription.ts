@@ -46,43 +46,50 @@ const useRoomMessageSubscription = ({
         }
 
         let updatedPages = currentQueryData.pages;
-        snapshot.docChanges().forEach((changedSnapshot) => {
-          const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
-          const messageUpdate = transformRawMessage({
-            rawMessage: messageUpdateRaw,
-          });
-
-          if (messageUpdate) {
-            const latestMessage = updatedPages[0][0];
-
-            // Delete message if update (`messageUpdate`) has `isDeleted` flag as true.
-            if (messageUpdate.isDeleted) {
-              const { pages: updatedPagesList } = deleteMessageFromPages(
-                messageUpdate.messageId,
-                updatedPages
-              );
-
-              updatedPages = updatedPagesList;
-            }
-            // Add to page if message is new.
-            else if (
-              latestMessage.type !== 'dateStamp' &&
-              messageUpdate.createdAt > latestMessage.createdAt &&
-              messageUpdate.messageId !== latestMessage.messageId
-            ) {
-              updatedPages = addNewMessageToPages(messageUpdate, updatedPages);
-            }
-            // Otherwise, update the message in query cache.
-            else {
-              updatedPages = updateMessageInPages(messageUpdate, updatedPages);
-            }
-
-            queryClient.setQueryData(queryKey, {
-              ...currentQueryData,
-              pages: updatedPages,
+        if (snapshot)
+          snapshot.docChanges().forEach((changedSnapshot) => {
+            const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
+            const messageUpdate = transformRawMessage({
+              rawMessage: messageUpdateRaw,
             });
-          }
-        });
+
+            if (messageUpdate) {
+              const latestMessage = updatedPages[0][0];
+
+              // Delete message if update (`messageUpdate`) has `isDeleted` flag as true.
+              if (messageUpdate.isDeleted) {
+                const { pages: updatedPagesList } = deleteMessageFromPages(
+                  messageUpdate.messageId,
+                  updatedPages
+                );
+
+                updatedPages = updatedPagesList;
+              }
+              // Add to page if message is new.
+              else if (
+                latestMessage.type !== 'dateStamp' &&
+                messageUpdate.createdAt > latestMessage.createdAt &&
+                messageUpdate.messageId !== latestMessage.messageId
+              ) {
+                updatedPages = addNewMessageToPages(
+                  messageUpdate,
+                  updatedPages
+                );
+              }
+              // Otherwise, update the message in query cache.
+              else {
+                updatedPages = updateMessageInPages(
+                  messageUpdate,
+                  updatedPages
+                );
+              }
+
+              queryClient.setQueryData(queryKey, {
+                ...currentQueryData,
+                pages: updatedPages,
+              });
+            }
+          });
       });
 
       return unsubscribe;

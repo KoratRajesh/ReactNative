@@ -7,13 +7,16 @@ import {
   TextButton,
   UploadIcon,
 } from '@components';
-import { Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import styles from './styles';
 import FastImage from 'react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
+import { PhotoApprovalModal } from '@navigation/flows/Onboarding/components';
+import { useIsFocused } from '@react-navigation/core';
+import { useState } from 'react';
 
 const RejectedPhotoWrapper = ({
   canChallenge,
@@ -42,6 +45,9 @@ const RejectedPhotoWrapper = ({
     }),
     notifyOnChangeProps: ['data'],
   });
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const isFocused = useIsFocused();
+  console.log('isFocused', isFocused, setIsModalVisible);
 
   return (
     <ScreenFrame>
@@ -169,6 +175,14 @@ const RejectedPhotoWrapper = ({
           />
         </Show>
       </View>
+
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isFocused ? isModalVisible : false}
+      >
+        <PhotoApprovalModal onSubmit={marchForward} />
+      </Modal>
     </ScreenFrame>
   );
 };

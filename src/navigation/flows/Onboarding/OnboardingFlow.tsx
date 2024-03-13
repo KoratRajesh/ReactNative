@@ -8,7 +8,6 @@ import {
   CustomerSupportChat,
   GenderFormScreen,
   IncognitoScreen, //done
-  LocationBlockerScreen,
   MatchPreferencesInitScreen, // done
   MatchPreferencesScreen, //
   MemeLanguageScreen,
@@ -26,6 +25,7 @@ import {
   RejectedPhotoUploadScreen, // done
   SchmoozerScreen,
   WatchlistPreferencesScreen,
+  LocationBlockerScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -42,7 +42,7 @@ import { AnalyticsManager } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { Linking } from 'react-native';
+import { Linking, Modal } from 'react-native';
 import { progressMap } from './hooks/progressMap';
 import {
   CommonActions,
@@ -51,6 +51,8 @@ import {
 } from '@react-navigation/native';
 
 import { default as RNToast } from 'react-native-toast-message';
+import { StepOnboardModal } from './components';
+import { preloadImages } from '@utils';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -58,6 +60,7 @@ const OnboardingFlowStack =
 const OnboardingFlow = ({ onComplete }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isReady, setIsReady] = useState(false);
+  const [isStepModalVisible, setIsStepModalVisible] = useState(false);
   const initializeProgress = useProfileProgress((state) => state.initialize);
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
@@ -83,7 +86,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           props: {
             imageSource: require('@images/common/no-internet.webp'),
           },
-          text1: 'Please check your internet connection and try again',
+          text1: 'Please check your internet connection',
         });
       }
     });
@@ -101,6 +104,18 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   useEffect(() => {
+    preloadImages(
+      [
+        'https://vormir.schmooze.tech/app-assets/gifs/dating-min.gif',
+        'https://vormir.schmooze.tech/app-assets/gifs/meme-vibe-min.gif',
+        'https://vormir.schmooze.tech/app-assets/gifs/onboarding-hi-min.gif',
+      ],
+      'high'
+    );
+  }, []);
+
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
     const restoreState = async () => {
       try {
         const initialUrl = await Linking.getInitialURL();
@@ -119,7 +134,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             const lastRouteName =
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
-
+            timeout = setTimeout(() => {
+              setIsStepModalVisible(true);
+            }, 1000);
             if (
               lastRouteName === 'AlbumPicker' ||
               lastRouteName === 'MediaPicker'
@@ -140,10 +157,14 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     if (!isReady) {
       restoreState();
     }
+    return () => {
+      clearTimeout(timeout);
+    };
   }, [increaseProgress, isReady, navigation, userData]);
 
   const navEventStateListener = useCallback(
     (e: EventArg<'state'>) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const data = e.data as any;
       if (e.data && data?.state.routes.length > 1) {
         const objToSerialize = {};
@@ -161,135 +182,140 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
   // While adding new screens, arrange according to the UX flow
   return (
-    <ToastProvider toastComponent={Toast}>
-      <FinishOnboardingProvider handler={onComplete}>
-        <ReplyProvider>
-          <OnboardingFlowStack.Navigator
-            initialRouteName="OnboardingLocation"
-            screenOptions={navigatorOptions}
-            screenListeners={{
-              state: navEventStateListener,
-            }}
-          >
-            <OnboardingFlowStack.Screen
-              component={OnboardingLocationScreen}
-              name="OnboardingLocation"
-            />
-            <OnboardingFlowStack.Screen
-              component={LocationBlockerScreen}
-              name="LocationBlocker"
-            />
-            <OnboardingFlowStack.Screen
-              component={NewCityLocationScreen}
-              name="NewCityLocation"
-            />
-            <OnboardingFlowStack.Screen
-              component={OnboardingInitScreen}
-              name="OnboardingInit"
-            />
+    <>
+      <ToastProvider toastComponent={Toast}>
+        <FinishOnboardingProvider handler={onComplete}>
+          <ReplyProvider>
+            <OnboardingFlowStack.Navigator
+              initialRouteName="OnboardingLocation"
+              screenOptions={navigatorOptions}
+              screenListeners={{
+                state: navEventStateListener,
+              }}
+            >
+              <OnboardingFlowStack.Screen
+                component={OnboardingLocationScreen}
+                name="OnboardingLocation"
+              />
+              <OnboardingFlowStack.Screen
+                component={NewCityLocationScreen}
+                name="NewCityLocation"
+              />
+              <OnboardingFlowStack.Screen
+                component={OnboardingInitScreen}
+                name="OnboardingInit"
+              />
+              <OnboardingFlowStack.Screen
+                component={LocationBlockerScreen}
+                name="LocationBlocker"
+              />
 
-            <OnboardingFlowStack.Screen
-              component={NameGenderFormScreen}
-              name="NameGenderForm"
-            />
-            <OnboardingFlowStack.Screen
-              component={AgeFormScreen}
-              name="AgeForm"
-            />
-            <OnboardingFlowStack.Screen
-              component={AgeBlockerScreen}
-              name="AgeBlocker"
-              options={{ gestureEnabled: false }}
-            />
-            <OnboardingFlowStack.Screen
-              component={ProfessionScreen}
-              name="Profession"
-              options={{ gestureEnabled: false }}
-            />
-            <OnboardingFlowStack.Screen
-              component={PhotoUploadScreen}
-              name="PhotoUpload"
-            />
-            <OnboardingFlowStack.Screen
-              component={IncognitoScreen}
-              name="Incognito"
-            />
+              <OnboardingFlowStack.Screen
+                component={NameGenderFormScreen}
+                name="NameGenderForm"
+              />
+              <OnboardingFlowStack.Screen
+                component={AgeFormScreen}
+                name="AgeForm"
+              />
+              <OnboardingFlowStack.Screen
+                component={AgeBlockerScreen}
+                name="AgeBlocker"
+                options={{ gestureEnabled: false }}
+              />
+              <OnboardingFlowStack.Screen
+                component={ProfessionScreen}
+                name="Profession"
+                options={{ gestureEnabled: false }}
+              />
+              <OnboardingFlowStack.Screen
+                component={PhotoUploadScreen}
+                name="PhotoUpload"
+              />
+              <OnboardingFlowStack.Screen
+                component={IncognitoScreen}
+                name="Incognito"
+              />
 
-            <OnboardingFlowStack.Screen
-              component={SchmoozerScreen}
-              name="Schmoozer"
-            />
+              <OnboardingFlowStack.Screen
+                component={SchmoozerScreen}
+                name="Schmoozer"
+              />
 
-            <OnboardingFlowStack.Screen
-              component={WatchlistPreferencesScreen}
-              name="WatchlistPreferences"
-            />
+              <OnboardingFlowStack.Screen
+                component={WatchlistPreferencesScreen}
+                name="WatchlistPreferences"
+              />
 
-            <OnboardingFlowStack.Screen
-              component={ArtistPreferencesScreen}
-              name="ArtistPreferences"
-            />
+              <OnboardingFlowStack.Screen
+                component={ArtistPreferencesScreen}
+                name="ArtistPreferences"
+              />
 
-            <OnboardingFlowStack.Screen
-              component={MatchPreferencesInitScreen}
-              name="MatchPreferencesInit"
-              options={{ gestureEnabled: false }}
-            />
-            <OnboardingFlowStack.Screen
-              component={MatchPreferencesScreen}
-              name="MatchPreferences"
-            />
-            <OnboardingFlowStack.Screen
-              component={MemeVibeInitScreen}
-              name="MemeVibeInit"
-              options={{ gestureEnabled: false }}
-            />
-            <OnboardingFlowStack.Screen
-              component={MemeVibeScreen}
-              name="MemeVibe"
-              options={{ gestureEnabled: false }}
-            />
-            <OnboardingFlowStack.Screen
-              component={MemeLanguageScreen}
-              name="MemeLanguage"
-            />
-            <OnboardingFlowStack.Screen
-              component={MemePreferenceResultsScreen}
-              name="MemePreferenceResults"
-            />
-            <OnboardingFlowStack.Screen
-              component={PermissionsScreen}
-              name="Permissions"
-            />
-            <OnboardingFlowStack.Screen
-              component={RejectedPhotoUploadScreen}
-              name="RejectedPhotoUpload"
-            />
-            <OnboardingFlowStack.Screen
-              component={CustomerSupportChat}
-              name="CustomerSupportChat"
-            />
-            <OnboardingFlowStack.Screen
-              component={GenderFormScreen}
-              name="GenderForm"
-            />
-            <OnboardingFlowStack.Screen
-              component={MediaPicker}
-              name="MediaPicker"
-            />
-            <OnboardingFlowStack.Screen
-              component={AlbumPickerScreen}
-              name="AlbumPicker"
-            />
-            <OnboardingFlowStack.Screen
-              component={MemeSwipeFUEScreen}
-              name="MemeSwipeFUE"
-              options={{ gestureEnabled: false }}
-            />
-          </OnboardingFlowStack.Navigator>
-        </ReplyProvider>
-      </FinishOnboardingProvider>
-    </ToastProvider>
+              <OnboardingFlowStack.Screen
+                component={MatchPreferencesInitScreen}
+                name="MatchPreferencesInit"
+                options={{ gestureEnabled: false }}
+              />
+              <OnboardingFlowStack.Screen
+                component={MatchPreferencesScreen}
+                name="MatchPreferences"
+              />
+              <OnboardingFlowStack.Screen
+                component={MemeVibeInitScreen}
+                name="MemeVibeInit"
+                options={{ gestureEnabled: false }}
+              />
+              <OnboardingFlowStack.Screen
+                component={MemeVibeScreen}
+                name="MemeVibe"
+                options={{ gestureEnabled: false }}
+              />
+              <OnboardingFlowStack.Screen
+                component={MemeLanguageScreen}
+                name="MemeLanguage"
+              />
+              <OnboardingFlowStack.Screen
+                component={MemePreferenceResultsScreen}
+                name="MemePreferenceResults"
+              />
+              <OnboardingFlowStack.Screen
+                component={PermissionsScreen}
+                name="Permissions"
+              />
+              <OnboardingFlowStack.Screen
+                component={RejectedPhotoUploadScreen}
+                name="RejectedPhotoUpload"
+              />
+              <OnboardingFlowStack.Screen
+                component={CustomerSupportChat}
+                name="CustomerSupportChat"
+              />
+              <OnboardingFlowStack.Screen
+                component={GenderFormScreen}
+                name="GenderForm"
+              />
+              <OnboardingFlowStack.Screen
+                component={MediaPicker}
+                name="MediaPicker"
+              />
+              <OnboardingFlowStack.Screen
+                component={AlbumPickerScreen}
+                name="AlbumPicker"
+              />
+              <OnboardingFlowStack.Screen
+                component={MemeSwipeFUEScreen}
+                name="MemeSwipeFUE"
+                options={{ gestureEnabled: false }}
+              />
+            </OnboardingFlowStack.Navigator>
+          </ReplyProvider>
+        </FinishOnboardingProvider>
+      </ToastProvider>
+      <Modal transparent animationType="fade" visible={isStepModalVisible}>
+        <StepOnboardModal onClose={() => setIsStepModalVisible(false)} />
+      </Modal>
+    </>
   );
 };
 

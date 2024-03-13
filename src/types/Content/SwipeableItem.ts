@@ -15,6 +15,7 @@ export type SwipeableItemBase = {
   bookmarkId?: number;
   platformUrl?: string;
   handleName?: string;
+  playbackDuration?: number;
 };
 
 export type Tag = {
@@ -42,4 +43,6 @@ export type MemeSwipeableItem = SwipeableItemBase & {
     chatRoomId: ChatRoom['chatRoomId'];
     hasTooltip: boolean;
   };
+  autoplayVideo?: boolean;
+  thumbnailUrl: string;
 };

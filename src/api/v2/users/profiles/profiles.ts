@@ -1,9 +1,5 @@
 import { fetcher, getHeaders } from '../../../utils';
-import {
-  convertProfileDataToPayload,
-  convertResToProfileData,
-  userRegionTransformer,
-} from './utils';
+import { convertProfileDataToPayload, convertResToProfileData } from './utils';
 import { mapValueToReviewState } from '@utils';
 
 import {
@@ -62,9 +58,6 @@ const saveUserProfile: SaveUserProfileAPI = async ({
     reviewState: mapValueToReviewState(data.review_state),
     verificationState: data.verification_state,
     isProfileVerified: data.is_profile_verified,
-    userMoveRegion: userRegionTransformer({
-      user_moves_region: data.user_moves_region,
-    }).userMovesRegion,
   };
 };
 

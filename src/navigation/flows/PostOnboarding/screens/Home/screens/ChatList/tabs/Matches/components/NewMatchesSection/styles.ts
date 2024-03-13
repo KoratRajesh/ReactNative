@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions } from '@foundation';
-
 const styles = StyleSheet.create({
   countBadge: {
     alignItems: 'center',
@@ -19,7 +18,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 16,
     width: '100%',
-    zIndex: 2,
   },
   subHeading: { color: colors.onyx },
   titleWrapper: {
@@ -27,7 +25,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  wrapper: { gap: dimensions[5] },
+  wrapper: { flex: 1, gap: dimensions[5] },
 });
 
 export default styles;

@@ -10,6 +10,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { StackActions } from '@react-navigation/native';
 
 const MatchProfileScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -20,7 +21,12 @@ const MatchProfileScreen = ({ navigation, route }: Props) => {
 
   const matchChatRoomId = route.params.chatRoomId;
   const matchId = route.params.userId;
+  const from = route.params.from;
   const navigateToPrevScreen = () => {
+    if (from == 'schmoozedYou') {
+      navigation.dispatch(StackActions.pop(2));
+      return;
+    }
     if (navigation.canGoBack()) {
       navigation.goBack();
     }

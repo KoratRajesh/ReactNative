@@ -22,7 +22,7 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
   const onScroll = (event) => {
     const totalWidth = event.nativeEvent.layoutMeasurement.width;
     const xPosition = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.round(xPosition / totalWidth);
+    const newIndex = Math.ceil(xPosition / totalWidth);
     if (newIndex + 1 === currentStep) return;
     setCurrentStep(newIndex + 1);
   };
@@ -84,24 +84,6 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
 
   return (
     <>
-      {/* <View style={wrapStyles}>
-        <Show
-          when={screen === 'match'}
-          fallback={
-            <OutlinedText style={styles.welcomeText} variant="h2-pro">
-              How Schmooze works ?
-            </OutlinedText>
-          }
-        >
-          <View style={styles.header}>
-            <TopNavIconButton
-              icon={<CrossIcon size={dimensions[5]} />}
-              onPress={() => onSubmitFtue('cross')}
-            />
-            <OutlinedText variant="h2-pro">Match guide</OutlinedText>
-          </View>
-        </Show>
-      </View> */}
       <View style={{ flex: 1 }}>
         <FlatList
           ref={flatlistRef}
@@ -123,6 +105,15 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
             </View>
           )}
           onScroll={onScroll}
+          onScrollToIndexFailed={(info) => {
+            const wait = new Promise((resolve) => setTimeout(resolve, 500));
+            wait.then(() => {
+              flatlistRef.current?.scrollToIndex({
+                index: info.index,
+                animated: true,
+              });
+            });
+          }}
         />
       </View>
       <View style={styles.shadowWrapper}>

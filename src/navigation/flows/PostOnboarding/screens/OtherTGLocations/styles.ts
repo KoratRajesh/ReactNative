@@ -1,32 +1,22 @@
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  buttonWrapper: { marginTop: 12, width: '100%' },
-  cityText: { color: colors.steelBlue },
-  footerCard: {
-    alignItems: 'center',
-    backgroundColor: colors.white,
-    borderRadius: 12,
-    bottom: 32,
-    flexDirection: 'column',
-    gap: 8,
-    left: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 26,
-    position: 'absolute',
-    right: 16,
+  body: { color: colors.onyx, textAlign: 'center' },
+  innerWrapper: {
+    backgroundColor: colors.paleBlue,
+    borderRadius: dimensions[4],
+    gap: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[5],
   },
-  footerLocationWrapper: { alignItems: 'center', flexDirection: 'row', gap: 4 },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'column',
+  locationIcon: { alignSelf: 'center', aspectRatio: 1, width: 100 },
+  section: { gap: dimensions[4] },
+  wrapper: {
     flex: 1,
-    gap: 16,
-    paddingTop: 140,
+    justifyContent: 'center',
+    paddingHorizontal: dimensions[5],
   },
-  locationBlurImage: { flex: 1, opacity: 0.7 },
-  locationIcon: { aspectRatio: 1, width: 160 },
 });
 
 export default styles;

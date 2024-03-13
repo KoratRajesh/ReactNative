@@ -4,5 +4,5 @@
 #import <WEGWebEngageBridge.h>
 
 @interface AppDelegate : EXAppDelegateWrapper
-@property (nonatomic, strong) WEGWebEngageBridge *bridge;
+@property (nonatomic, strong) WEGWebEngageBridge *webridge;
 @end

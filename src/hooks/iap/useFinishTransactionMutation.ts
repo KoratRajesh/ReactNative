@@ -2,7 +2,7 @@
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { finishTransaction } from '@api';
 import { Logger } from '@utils';
-import { useAuth } from '@hooks';
+import { useAuth } from '../auth';
 
 type MemeDeleteApi = typeof finishTransaction;
 type ApiParams = Parameters<MemeDeleteApi>[0];
@@ -25,10 +25,10 @@ const useFinishTransactionMutation = ({
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, payload }) => {
+    mutationFn: async ({ payload }) => {
       return await finishTransaction({
         authToken,
-        abortSignal,
+
         payload,
       });
     },

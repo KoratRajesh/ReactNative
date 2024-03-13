@@ -1,6 +1,7 @@
-import { UgcMeme } from '@types';
+import { NewUgcMeme } from '@types';
 
 export type Props = {
-  meme: UgcMeme;
+  meme: NewUgcMeme | undefined;
   onPress: () => void;
+  navigateToMemePreview: () => void;
 };

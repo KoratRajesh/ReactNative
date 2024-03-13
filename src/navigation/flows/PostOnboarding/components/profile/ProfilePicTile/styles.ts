@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     paddingBottom: 45,
     paddingRight: 45,
     position: 'absolute',
-    top: 20,
+    top: 12,
     zIndex: 4,
   },
   ugcBadgeImage: {

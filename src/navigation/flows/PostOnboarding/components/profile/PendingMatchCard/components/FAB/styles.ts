@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   floatingButton: {
+    aspectRatio: 1,
     borderRadius: dimensions[3],
     bottom: dimensions[7],
     height: dimensions[15],
