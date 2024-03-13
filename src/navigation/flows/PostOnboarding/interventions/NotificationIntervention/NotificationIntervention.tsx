@@ -1,11 +1,12 @@
 import { BaseButton, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useAuth, useRefreshOnScreenFocus } from '@hooks';
+import { useAuth } from '@hooks';
 import { NotificationManager } from '@managers';
 import { Logger } from '@utils';
 import FastImage from 'react-native-fast-image';
 
-import { Linking, View } from 'react-native';
+import { AppState, Linking, View } from 'react-native';
+import { useCallback, useEffect } from 'react';
 
 const NotificationIntervention = ({ closeSheet }) => {
   const onChange = async () => {
@@ -14,7 +15,7 @@ const NotificationIntervention = ({ closeSheet }) => {
 
   const authToken = useAuth((auth) => auth.token);
 
-  const updateNotificationPreference = async () => {
+  const updateNotificationPreference = useCallback(async () => {
     try {
       if (authToken) {
         const status = await NotificationManager.getPermissionStatus();
@@ -34,9 +35,22 @@ const NotificationIntervention = ({ closeSheet }) => {
     } catch (error) {
       Logger.error({ error });
     }
-  };
+  }, [authToken, closeSheet]);
+  const appStateListener = useCallback(
+    (currentAppState) => {
+      if (currentAppState === 'active') {
+        updateNotificationPreference();
+      }
+    },
+    [updateNotificationPreference]
+  );
 
-  useRefreshOnScreenFocus(updateNotificationPreference);
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', appStateListener);
+    return () => {
+      listener.remove();
+    };
+  }, [appStateListener]);
 
   return (
     <View
