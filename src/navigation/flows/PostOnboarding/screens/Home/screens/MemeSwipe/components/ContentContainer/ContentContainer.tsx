@@ -15,7 +15,7 @@ import { MemeSwipeCountManager, AnalyticsManager } from '@managers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { primitiveStorage } from '@storage';
 import { useQueryClient } from '@tanstack/react-query';
-import { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
@@ -31,6 +31,7 @@ import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { Props } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -40,12 +41,7 @@ const ContentContainer = ({
   residualTime,
   trackingTime,
   closeOptionsBottomSheet,
-}: {
-  onLongPress: (item: MemeSwipeableItem) => void;
-  residualTime: React.MutableRefObject<number>;
-  trackingTime: React.MutableRefObject<Date>;
-  closeOptionsBottomSheet: () => void;
-}) => {
+}: Props) => {
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
