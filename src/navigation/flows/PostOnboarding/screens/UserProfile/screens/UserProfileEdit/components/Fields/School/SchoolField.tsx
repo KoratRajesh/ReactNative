@@ -29,7 +29,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   const hasData = school.length > 0;
 
   const showToast = useToast();
-  const { mutate, isLoading } = useUserDetailsMutation({
+  const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save school. Please try again later.',
@@ -37,13 +37,14 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
       });
     },
   });
-  const updateSchool = (newSchool: string) => {
-    mutate({ school: newSchool });
+  const updateSchool = async (newSchool: string) => {
+    await mutateAsync({ school: newSchool });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileCollege,
       eventName: 'Save Button',
       properties: { school: newSchool },
     });
+    onClose();
   };
 
   const menuSheetRef = useRef<BottomModalRef>(null);
@@ -57,7 +58,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
 
   const closeMenuAndDeleteSchool = () => {
     menuSheetRef.current?.dismiss();
-    mutate({ school: '' });
+    mutateAsync({ school: '' });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileCollege,
       eventName: 'Remove Button',

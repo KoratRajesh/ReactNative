@@ -1,4 +1,4 @@
-import { Linking } from 'react-native';
+import { Alert, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
 
 import { PermissionManager } from './types';
@@ -36,7 +36,25 @@ const LocationManager: LocationPermissionManager = {
      * permissions modal/dialog.
      */
     if (status === Location.PermissionStatus.DENIED && !canAskAgain) {
-      await Linking.openSettings();
+      if (Platform.OS === 'ios') {
+        Alert.alert(
+          'Location permission required',
+          'This is to ensure that you get matches nearby and have a good experience',
+          [
+            {
+              style: 'default',
+              text: 'Open Settings',
+              onPress: () => Linking.openSettings(),
+            },
+            {
+              text: 'Cancel',
+              style: 'destructive',
+            },
+          ]
+        );
+      } else {
+        await Linking.openSettings();
+      }
       return 'PROMPTED';
     }
 

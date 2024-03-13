@@ -242,6 +242,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToMatchProfileScreen = (from: 'Bottom Sheet' | 'Top bar') => {
+    bottomMenuSheetRef.current?.dismiss();
     if (otherUserData) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Chatroom,

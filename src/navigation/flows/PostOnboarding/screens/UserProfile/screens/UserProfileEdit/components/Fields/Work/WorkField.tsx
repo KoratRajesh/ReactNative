@@ -33,7 +33,7 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
   const hasData = workplace.length > 0;
 
   const showToast = useToast();
-  const { mutate, isLoading } = useUserDetailsMutation({
+  const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save work. Please try again later.',
@@ -41,9 +41,10 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
       });
     },
   });
-  const updateWork = (newWorkplace: string) => {
-    Keyboard.dismiss();
-    mutate({ work: newWorkplace });
+  const updateWork = async (newWorkplace: string) => {
+    await mutateAsync({ work: newWorkplace });
+    // Keyboard.dismiss();
+    onClose();
   };
 
   const menuSheetRef = useRef<BottomModalRef>(null);
@@ -51,9 +52,11 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     menuSheetRef.current?.present();
   };
 
-  const closeMenuAndDeleteWork = () => {
+  const closeMenuAndDeleteWork = async () => {
+    await mutateAsync({ work: '' });
+
     menuSheetRef.current?.dismiss();
-    mutate({ work: '' });
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileWork,
       eventName: 'Remove Button',
@@ -87,9 +90,10 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
   }));
 
   const onClose = () => {
+    Keyboard.dismiss();
     setTimeout(() => {
       bottomSheetRef.current?.dismiss();
-    }, 200);
+    }, 0);
   };
 
   return (
@@ -132,12 +136,11 @@ const BottomSheetContent = ({
   initialValue,
   isLoading,
   onSave,
-  onClose,
 }: BottomSheetContentProps) => {
-  const [workplace, setWorkplace] = useState<string>('');
+  const [workplace, setWorkplace] = useState<string>(initialValue ?? '');
   const isWorkplaceEmpty = workplace.length === 0;
   const saveWorkplaceAndCloseSheet = () => {
-    onClose();
+    // onClose();
     onSave(workplace);
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileWork,
