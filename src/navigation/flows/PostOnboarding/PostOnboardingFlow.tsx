@@ -69,6 +69,7 @@ import {
   useSendSnapchatEventMutation,
   useSendFacebookEventMutation,
   useForceUpdateQuery,
+  useSessionStartMutation,
 } from '@hooks';
 import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
 import Monetization from './screens/Monetization';
@@ -633,9 +634,16 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { mutate } = useSessionStartMutation();
+
+  const appState = useRef(AppState.currentState);
+
   useEffect(() => {
     const handleAppStateChange = (nextAppState) => {
-      if (nextAppState === 'active') {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
           const arr = [...(config?.activityDateSet ?? []), today];
@@ -643,7 +651,9 @@ const PostOnboardingFlow = () => {
             activityDateSet: arr,
           });
         }
+        mutate({});
       }
+      appState.current = nextAppState;
     };
     const today = new Date().toISOString().split('T')[0];
     if (config && !config?.activityDateSet.includes(today)) {
@@ -652,12 +662,17 @@ const PostOnboardingFlow = () => {
         activityDateSet: arr,
       });
     }
+
     const listener = AppState.addEventListener('change', handleAppStateChange);
 
     return () => {
       listener.remove();
     };
-  }, [config, config?.activityDateSet, initMutate]);
+  }, [config, config?.activityDateSet, initMutate, mutate]);
+
+  useEffect(() => {
+    mutate({});
+  }, [mutate]);
 
   messaging().setBackgroundMessageHandler(
     async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
