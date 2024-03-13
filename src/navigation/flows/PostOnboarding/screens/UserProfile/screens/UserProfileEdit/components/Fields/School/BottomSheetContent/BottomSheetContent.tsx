@@ -13,13 +13,13 @@ import { colors } from '@foundation';
 const BottomSheetContent = ({
   initialValue,
   onSave,
-  onClose,
+  // onClose,
   isLoading,
 }: Props) => {
-  const [college, setCollege] = useState<string>('');
+  const [college, setCollege] = useState<string>(initialValue ?? '');
   const isCollegeEmpty = college.length === 0;
   const saveCollegeAndCloseSheet = () => {
-    onClose;
+    // onClose();
     onSave(college);
   };
 
