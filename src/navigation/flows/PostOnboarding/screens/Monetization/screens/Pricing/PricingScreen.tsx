@@ -369,6 +369,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
+      if (sku.availableOn === 'FREE_PREMIUM') {
+        return;
+      }
       const { validityCount, validityType } = getMetricsFromLabel(label);
       logPurchaseScreenEvents('Option Selected', {
         validityCount,

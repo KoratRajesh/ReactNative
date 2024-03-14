@@ -33,7 +33,7 @@ const PronounsField = () => {
   });
 
   const showToast = useToast();
-  const { mutate, isLoading } = useUserDetailsMutation({
+  const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save pronouns. Please try again later.',
@@ -41,13 +41,14 @@ const PronounsField = () => {
       });
     },
   });
-  const updatePronouns = (newPronouns: Set<string>) => {
-    mutate({ pronouns: [...newPronouns] });
+  const updatePronouns = async (newPronouns: Set<string>) => {
+    await mutateAsync({ pronouns: [...newPronouns] });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePronouns,
       eventName: 'Save Button',
       properties: { pronouns: Array.from(newPronouns).join(', ') },
     });
+    onClose();
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -104,7 +105,7 @@ const PronounsField = () => {
 const BottomSheetContent = ({
   selectedValues,
   onSave,
-  onClose,
+  // onClose,
   isLoading,
 }: BottomSheetContentProps) => {
   const { data: allPronouns } = useFetchInitData({
@@ -117,7 +118,7 @@ const BottomSheetContent = ({
   });
 
   const savePronounsAndCloseSheet = () => {
-    onClose();
+    // onClose();
     onSave(selectedData.pronouns);
   };
 

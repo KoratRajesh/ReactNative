@@ -153,7 +153,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
             ref={ageRef}
             ageData={ageData}
             handleInvalidInput={handleInvalid}
-            minAge={18}
+            minAge={13}
             setAgeData={setAgeData}
           />
           <View style={styles.buttonContainer}>

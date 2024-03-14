@@ -25,7 +25,6 @@ const RelateScreen = ({ navigation, route }: Props) => {
 
   const scaaleRef = useRef(new Animated.Value(0.8));
   const opacityRef = useRef(new Animated.Value(0));
-  const firstTimeRef = useRef(true);
 
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isWavesAvailable, setIsWavesAvailable] = useState(false);
@@ -79,21 +78,19 @@ const RelateScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', () => {
-      if (firstTimeRef.current) {
-        route.params.callbackFn();
-        firstTimeRef.current = false;
-        return;
-      }
-    });
+    const timeout = setTimeout(() => {
+      route.params.callbackFn();
+    }, 1000);
 
     AnalyticsManager.logEvent({
       eventType: EventEnum.RelateScreen,
       eventName: 'Relate Screen appeared',
       properties: { memeId: memeInfo.id },
     });
-    return () => listener();
-  }, [memeInfo.id, navigation, route.params]);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [memeInfo.id, route.params]);
   const onPressClose = () => {
     AnalyticsManager.logEvent({
       eventName: 'Close button',
