@@ -1041,6 +1041,24 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (interventionData.type === 'UNDERAGE') {
+              if (interventionData.subtype === 'TURNED_18') {
+                navigation.navigate('Underage', {
+                  screen: 'UnderageInit',
+                  params: {
+                    initData: {
+                      body1: interventionData.modal_meta.body_1,
+                      body2: interventionData.modal_meta.body_2,
+                      otherMeta: {
+                        mediaUrl:
+                          interventionData.modal_meta.other_meta?.media_url ??
+                          '',
+                      },
+                      title: interventionData.modal_meta.title,
+                    },
+                  },
+                });
+              }
             } else if (
               interventionData.type === 'INVITE_YOUR_CRUSH' &&
               interventionData.subtype === 'CRUSH_JOINED'
