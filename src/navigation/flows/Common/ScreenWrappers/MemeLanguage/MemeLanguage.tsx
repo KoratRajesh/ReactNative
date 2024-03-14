@@ -14,7 +14,7 @@ import { CategorySection, LanguageSection } from './components';
 import styles from './styles';
 import { Props, SectionRef } from './types';
 
-const MemeLanguage = ({ onMutateSuccess }: Props) => {
+const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
@@ -46,11 +46,14 @@ const MemeLanguage = ({ onMutateSuccess }: Props) => {
     });
 
     if (selectedCategorySeeds || selectedLanguageSeeds) {
-      mutate({
+      const uploadObj = {
         memeCategoryItems: selectedCategorySeeds ?? undefined,
         memeLanguageItems: selectedLanguageSeeds ?? undefined,
-        onboardingStatus: 'MEMELANGUAGE',
-      });
+      };
+      if (flow === 'onboarding') {
+        uploadObj['onboardingStatus'] = 'MEMELANGUAGE';
+      }
+      mutate(uploadObj);
     }
   };
 

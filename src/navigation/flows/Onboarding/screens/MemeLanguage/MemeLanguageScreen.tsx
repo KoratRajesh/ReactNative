@@ -5,7 +5,9 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
   const onMutateSuccess = () => {
     navigation.navigate('MemePreferenceResults');
   };
-  return <MemeLanguageWrapper onMutateSuccess={onMutateSuccess} />;
+  return (
+    <MemeLanguageWrapper flow="onboarding" onMutateSuccess={onMutateSuccess} />
+  );
 };
 
 export default MemeLanguageScreen;

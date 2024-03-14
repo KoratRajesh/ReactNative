@@ -5,7 +5,9 @@ const MemeLanguageScreen = ({ navigation }: Props) => {
   const onMutateSuccess = () => {
     navigation.navigate('ProfileEdit');
   };
-  return <MemeLanguageWrapper onMutateSuccess={onMutateSuccess} />;
+  return (
+    <MemeLanguageWrapper flow="underage" onMutateSuccess={onMutateSuccess} />
+  );
 };
 
 export default MemeLanguageScreen;
