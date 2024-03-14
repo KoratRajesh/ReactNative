@@ -256,7 +256,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const onProgressChange = useCallback(() => {
     if (!carouselRef.current) return;
     const i = carouselRef.current.getCurrentIndex();
-    const currentIdentifier = memeTaaggingData?.currentMeme.identifier ?? 0;
+    const currentIdentifier = memeTaaggingData?.currentMeme?.identifier ?? 0;
 
     if (i !== currentIdentifier) {
       queryClient.setQueryData<MemeTaggingData>(
@@ -270,11 +270,13 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         }
       );
     }
-  }, [memeTaaggingData?.currentMeme.identifier, queryClient]);
+  }, [memeTaaggingData?.currentMeme, queryClient]);
 
   const renderCarouselItem = useCallback(
     ({ item }: { item: [number, TagMemeItemData] }) => {
-      const [identifier, meme] = item;
+      console.log('renderCarouselItem---\n', item);
+      const [identifier, meme] = item ?? [];
+      console.log('renderCarouselItem', identifier, meme);
 
       return (
         <TaggingFlow

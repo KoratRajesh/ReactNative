@@ -72,7 +72,7 @@ const ExtraMemes = ({ onAddPress, onExtraImagePress }: Props) => {
         key={image.local.path}
         style={[
           styles.imageView,
-          data?.currentMeme.identifier === image.identifier
+          data?.currentMeme?.identifier === image.identifier
             ? selectedMemeStyles
             : unselectedMemeStyles,
         ]}

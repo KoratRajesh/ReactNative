@@ -23,6 +23,7 @@ import ModerationModal from '../ModerationModal';
 import { arraysContainSameItems } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProp } from '../../types';
+import { TagPromptModal } from '../../../../components';
 
 const Header = ({
   text,
@@ -33,6 +34,7 @@ const Header = ({
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isTaggingModalVisible, setIsTaggingModalVisible] = useState(false);
   const [isModerationModalVisible, setIsModerationModalVisible] =
     useState(false);
   const { handleToggle } = useToggleUgcSections({ memeId: meme.ugcMemeId });
@@ -89,6 +91,7 @@ const Header = ({
       } else {
         setCopy.add(id);
       }
+
       setPrivacySettings(setCopy);
     },
     [privacySettings]
@@ -183,6 +186,12 @@ const Header = ({
           onChange={onChange}
         />
       </BottomSheet>
+      <Modal transparent animationType="fade" visible={isTaggingModalVisible}>
+        <TagPromptModal
+          onClose={() => setIsTaggingModalVisible(false)}
+          onSubmit={() => setIsTaggingModalVisible(false)}
+        />
+      </Modal>
     </View>
   );
 };
