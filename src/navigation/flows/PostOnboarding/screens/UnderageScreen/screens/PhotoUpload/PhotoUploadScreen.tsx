@@ -29,6 +29,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   return (
     <PhotoUploadWrapper
+      flow="underage"
       incognitoStatus={route.params.incognitoStatus}
       navigateToMediaPicker={navigateToMediaPicker}
       navigateToNextScreen={navigateToNextScreen}

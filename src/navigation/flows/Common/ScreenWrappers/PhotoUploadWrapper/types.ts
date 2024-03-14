@@ -14,6 +14,7 @@ export type Props = {
     profilePics: string[]
   ) => void;
   incognitoStatus: boolean;
+  flow: 'underage' | 'onboarding';
 };
 
 export type TransformedData = {

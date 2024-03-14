@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { ArrowIcon, Divider, Show, StyledText, TextButton } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -236,7 +236,7 @@ const SectionWithCount = React.memo(
     subHeader: string;
   }) => {
     return (
-      <View style={styles.section}>
+      <Pressable style={styles.section} onPress={onPress}>
         <View style={{ gap: 4 }}>
           <StyledText>{header}</StyledText>
           <StyledText style={{ color: colors.onyx }} variant="b2-m">
@@ -251,7 +251,7 @@ const SectionWithCount = React.memo(
             onPress={onPress}
           />
         </View>
-      </View>
+      </Pressable>
     );
   }
 );
@@ -266,7 +266,7 @@ const SectionWithoutCount = React.memo(
     label: string;
   }) => {
     return (
-      <View style={styles.section}>
+      <Pressable style={styles.section} onPress={onPress}>
         <StyledText>{header}</StyledText>
         <TextButton
           icon={<ArrowIcon />}
@@ -274,7 +274,7 @@ const SectionWithoutCount = React.memo(
           label={label}
           onPress={onPress}
         />
-      </View>
+      </Pressable>
     );
   }
 );

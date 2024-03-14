@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
+// import FastImage from 'react-native-fast-image';
 import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { colors, dimensions } from '@foundation';
-import firestore from '@react-native-firebase/firestore';
-import { ScrollView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
+import firestore, {
+  FirebaseFirestoreTypes,
+} from '@react-native-firebase/firestore';
 import {
   Logger,
   QueryKeyGenerator,
@@ -33,10 +33,6 @@ import {
   StyledText,
 } from '@components';
 
-import { MenuSheetContent, PhotoPicker, PhotoRender } from './components';
-
-import { styles } from './styles';
-
 import {
   useUserMediaMutation,
   useFetchInitData,
@@ -45,32 +41,49 @@ import {
   useUserDetailsMutation,
 } from '@hooks';
 
-import { useSelectedGalleryPhotos } from './hooks';
-
+import type { Props } from './types';
 import { InitData, UserMedia, UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
-import { Props, TransformedData } from './types';
-import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
-import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import { ScrollView } from 'react-native-gesture-handler';
+import Toast from 'react-native-toast-message';
 import { getRandomImages } from './utils';
+import FastImage from 'react-native-fast-image';
+import { useIsFocused } from '@react-navigation/native';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
+import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
+import {
+  MenuSheetContent,
+  PhotoPicker,
+  PhotoRender,
+} from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
+import {
+  PhotoApprovalModal,
+  ProfileProgressBar,
+} from '@navigation/flows/Onboarding/components';
+import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 const genderCamelcaseMap = {
   Male: 'male',
   Female: 'female',
   'Non-Binary': 'nonBinary',
 };
+
 const PhotoUploadScreen = ({
   incognitoStatus,
   navigateToMediaPicker,
-  navigateToRejectedPhotoUpload,
   navigateToNextScreen,
+  navigateToRejectedPhotoUpload,
+  flow,
 }: Props) => {
   const queryClient = useQueryClient();
+  const { top } = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
   const { mutateAsync: userMutation } = useUserDetailsMutation({});
-  const { top } = useSafeAreaInsets();
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { data: configData } = useFetchInitData({});
@@ -83,6 +96,20 @@ const PhotoUploadScreen = ({
       gender: data.gender,
     }),
   });
+
+  const metaInfoToRender = useMemo(() => {
+    if (!configData || !userData?.gender)
+      return {
+        images: [],
+        text: '',
+      };
+    return {
+      images: getRandomImages(configData.photoUploadPlaceholder.images, 2),
+      text: configData.photoUploadPlaceholder['text'][
+        genderCamelcaseMap[userData?.gender]
+      ],
+    };
+  }, [configData, userData?.gender]);
 
   useEffect(() => {
     if (isPaused) {
@@ -105,20 +132,7 @@ const PhotoUploadScreen = ({
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
-
-  const metaInfoToRender = useMemo(() => {
-    if (!configData || !userData?.gender)
-      return {
-        images: [],
-        text: '',
-      };
-    return {
-      images: getRandomImages(configData.photoUploadPlaceholder.images, 2),
-      text: configData.photoUploadPlaceholder['text'][
-        genderCamelcaseMap[userData?.gender]
-      ],
-    };
-  }, [configData, userData?.gender]);
+  const [isApprovalModalVisible, setIsApprovalModalVisible] = useState(false);
 
   const {
     addPhoto,
@@ -132,6 +146,11 @@ const PhotoUploadScreen = ({
     removeAllPhotos,
   } = useSelectedGalleryPhotos();
   const isImageUploadLoading = getStatusArray().includes('loading');
+
+  const marchForward = useCallback(() => {
+    setIsApprovalModalVisible(false);
+    navigateToNextScreen(getProfilePhoto());
+  }, [getProfilePhoto, navigateToNextScreen]);
 
   const [showUserImages, setShowUserImages] = useState(false);
 
@@ -225,16 +244,13 @@ const PhotoUploadScreen = ({
     [addPhoto]
   );
 
-  useEffect(() => {
-    const snapshot = firestore()
-      .collection('user-profiles')
-      .doc(`${userData?.userId ?? 0}`);
-    console.log(userData?.userId);
-    const unsubscribe = snapshot.onSnapshot((doc) => {
+  const firebaseListener = useCallback(
+    (
+      doc: FirebaseFirestoreTypes.DocumentSnapshot<FirebaseFirestoreTypes.DocumentData>
+    ) => {
       const data = doc.data();
       if (!data) return;
       const humanFaceReviewState = data['human_face_review_state'];
-      console.log(humanFaceReviewState);
       if (
         humanFaceReviewState === 'APPROVED' &&
         humanFaceReviewState != userData?.humanFaceReviewState
@@ -248,13 +264,19 @@ const PhotoUploadScreen = ({
             };
           }
         );
-        navigateToNextScreen(getProfilePhoto());
+        setIsApprovalModalVisible(true);
       }
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, [getProfilePhoto, navigateToNextScreen, queryClient, userData]);
+    },
+    [queryClient, userData?.humanFaceReviewState]
+  );
+
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+    const unsubscribe = snapshot.onSnapshot(firebaseListener);
+    return unsubscribe;
+  }, [firebaseListener, userData?.userId]);
 
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
@@ -377,12 +399,12 @@ const PhotoUploadScreen = ({
         }
       } catch (e) {
         Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: e }),
+          error: new Error('Failed to obtain profile pic'),
         });
         crashlytics().recordError(e);
       }
     }
-    bottomSheetRef.current?.close();
+    bottomSheetRef.current?.dismiss();
   }, [
     configData?.isCustomMediaPickerEnabled,
     openMediaPicker,
@@ -401,7 +423,7 @@ const PhotoUploadScreen = ({
     if (hasPermission) {
       try {
         const profilePic = await getProfilePicFromCamera();
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
         } else {
@@ -409,7 +431,7 @@ const PhotoUploadScreen = ({
         }
       } catch (error) {
         Logger.error({
-          error: new Error('Failed to obtain profile pic', { cause: error }),
+          error: new Error('Failed to obtain profile pic'),
         });
         crashlytics().recordError(error);
       }
@@ -434,7 +456,7 @@ const PhotoUploadScreen = ({
       } else {
         try {
           const profilePic = await getProfilePicFromCamera();
-          bottomSheetRef.current?.close();
+          bottomSheetRef.current?.dismiss();
           if (operation === 'ADD') {
             await saveImageUriAndUpload(profilePic);
           } else {
@@ -442,7 +464,7 @@ const PhotoUploadScreen = ({
           }
         } catch (error) {
           Logger.error({
-            error: new Error('Failed to obtain profile pic', { cause: error }),
+            error: new Error('Failed to obtain profile pic'),
           });
           crashlytics().recordError(error);
         }
@@ -530,6 +552,10 @@ const PhotoUploadScreen = ({
     [addMultiplePhotos]
   );
 
+  const increaseProgress = useProfileProgress(
+    (state) => state.increaseProgress
+  );
+
   const onPressIncognitoUpload = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingIncognito,
@@ -549,13 +575,35 @@ const PhotoUploadScreen = ({
       return {
         mediaType: 'gallery',
         photoUrl: image.cloudinary,
-        userMediaId: 0,
+        userMediaId: image.id ?? 0,
         publicId: image.publicId ?? '',
         externalId: image.externalId,
         externalSource: image.externalSource,
       };
     }) as UserMedia[];
     const response = await mutateAsync({ userMedia: imageMap });
+    let i = 0;
+    while (i < imageMap.length) {
+      const image = imageMap[i];
+      const imageId = response.data.user_gallery_media.find(
+        (a) => a.cloudinary_public_id === image.publicId
+      )?.user_media_id;
+
+      const originalImage = imagesArray.find(
+        (a) => a.publicId === image.publicId
+      );
+      if (!originalImage) {
+        i++;
+        continue;
+      }
+      const updatedImage = {
+        ...originalImage,
+        id: imageId,
+      };
+
+      updatePhoto(updatedImage);
+      i++;
+    }
     if (
       response.data.human_face_review_state === 'APPROVED' ||
       response.data.human_face_review_state === 'UNDER_REVIEW'
@@ -569,11 +617,14 @@ const PhotoUploadScreen = ({
       });
       const profileImage = getProfilePhoto();
       navigateToNextScreen(profileImage);
-      userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
+      if (flow === 'onboarding') {
+        userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
+      }
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,
         eventName: 'Pictures Continue Button',
       });
+      increaseProgress();
     } else {
       queryClient.setQueryData(
         QueryKeyGenerator.InitData(),
@@ -585,11 +636,6 @@ const PhotoUploadScreen = ({
         }
       );
 
-      //   navigation.navigate('RejectedPhotoUpload', {
-      //     canChallenge:
-      //       response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
-      //     profilePics: imageMap.map((im) => im.photoUrl),
-      //   });
       navigateToRejectedPhotoUpload(
         response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
         imageMap.map((im) => im.photoUrl)
@@ -598,16 +644,20 @@ const PhotoUploadScreen = ({
   };
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout;
     if (incognitoStatus) {
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setIsIncognitoModalVisible(true);
       }, 300);
       setShowUserImages(true);
       removeAllPhotos();
     }
+    return () => {
+      clearTimeout(timeout);
+    };
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [incognitoStatus]);
 
   useEffect(() => {
     if (
@@ -625,7 +675,8 @@ const PhotoUploadScreen = ({
           cloudinary: photo.photoUrl,
           externalId: photo.externalId,
           externalSource: photo.externalSource,
-          publicId: photo.publicId,
+          publicId: photo.cloudinaryPublicId,
+          id: photo.userMediaId ?? 0,
           uuid: Crypto.randomUUID(),
         });
       });
@@ -757,6 +808,13 @@ const PhotoUploadScreen = ({
             onClose={() => setIsIncognitoModalVisible(false)}
             onPressCTA={onPressIncognitoUpload}
           />
+        </Modal>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isFocused ? isApprovalModalVisible : false}
+        >
+          <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
       </ScreenFrame>
     </BottomSheetProvider>
