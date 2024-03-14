@@ -16,7 +16,10 @@ const MemeVibeScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   return (
-    <MemevibeWrapper navigateToLanguageScreen={navigateToLanguageScreen} />
+    <MemevibeWrapper
+      flow="onboarding"
+      navigateToLanguageScreen={navigateToLanguageScreen}
+    />
   );
 };
 

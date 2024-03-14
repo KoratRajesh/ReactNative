@@ -26,7 +26,7 @@ import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
-const Form = ({ onSubmit }: Props) => {
+const Form = ({ onSubmit, flow }: Props) => {
   const showToast = useToast();
   const { bottom } = useSafeAreaInsets();
   const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
@@ -74,10 +74,14 @@ const Form = ({ onSubmit }: Props) => {
       selectedSeeds.forEach((seed) => {
         parsedSelectedSeeds.push(seed);
       });
-      mutate(
-        { memeSeedItems: parsedSelectedSeeds, onboardingStatus: 'MEMEVIBE' },
-        { onSuccess: onSubmit }
-      );
+      const uploadObj = {
+        memeSeedItems: parsedSelectedSeeds,
+      };
+      if (flow === 'underage') {
+        uploadObj['onboardingStatus'] = 'MEMEVIBE';
+      }
+
+      mutate(uploadObj, { onSuccess: onSubmit });
     }
   };
 
