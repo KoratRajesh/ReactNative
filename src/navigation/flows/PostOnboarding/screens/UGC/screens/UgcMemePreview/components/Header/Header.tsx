@@ -74,6 +74,9 @@ const Header = ({
   const onChange = useCallback(
     (id: number) => {
       const setCopy = new Set(privacySettings);
+      if (!privacySettings.has(2)) {
+        setIsTaggingModalVisible(true);
+      }
 
       if (setCopy.has(id)) {
         if (setCopy.size === 1) {

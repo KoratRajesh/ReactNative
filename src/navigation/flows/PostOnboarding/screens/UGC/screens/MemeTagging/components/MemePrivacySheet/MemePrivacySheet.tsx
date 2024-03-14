@@ -104,13 +104,15 @@ const MemePrivacySheet = forwardRef<View, Props>(
           </StyledText>
         </View>
         <View style={styles.switchWrapper}>{renderTiles}</View>
-        <View style={{ alignSelf: 'center' }}>
-          <TextButton
-            icon={<ArrowIcon />}
-            label="See how it works"
-            onPress={navigateToGuidelines}
-          />
-        </View>
+        <Show when={scope === 'global'}>
+          <View style={{ alignSelf: 'center' }}>
+            <TextButton
+              icon={<ArrowIcon />}
+              label="See how it works"
+              onPress={navigateToGuidelines}
+            />
+          </View>
+        </Show>
       </View>
     );
   }

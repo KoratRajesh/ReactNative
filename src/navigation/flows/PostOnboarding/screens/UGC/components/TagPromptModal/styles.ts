@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
-  textWrapper: { flex: 1, gap: 12 },
+  textWrapper: { gap: 12 },
   wrapper: {
     flex: 1,
     justifyContent: 'center',
