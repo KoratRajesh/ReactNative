@@ -21,7 +21,11 @@ import { useUgcTaggingHelpers } from '../../utils';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const ExtraMemes = ({ onAddPress, onExtraImagePress }: Props) => {
+const ExtraMemes = ({
+  onAddPress,
+  onExtraImagePress,
+  showPlusSign = true,
+}: Props) => {
   const { data } = useMemeTaggingData({});
   const { totalMemes, getPublishableMap } = useUgcTaggingHelpers();
   const { data: officerData } = useFetchUgcProfile({});
@@ -47,7 +51,9 @@ const ExtraMemes = ({ onAddPress, onExtraImagePress }: Props) => {
       eventType: EventEnum.UGCMemeTagScreen,
       eventName: 'Add more memes Button',
     });
-    onAddPress();
+    if (onAddPress) {
+      onAddPress();
+    }
   };
   const selectedMemeStyles = {
     borderColor: colors.steelBlue,
@@ -119,6 +125,7 @@ const ExtraMemes = ({ onAddPress, onExtraImagePress }: Props) => {
     return <View />;
   }
   const showPlus =
+    showPlusSign &&
     totalMemes.length < 4 &&
     officerData?.ugcUser.state !== 'NO_UGC_MEME_UPLOADED';
 

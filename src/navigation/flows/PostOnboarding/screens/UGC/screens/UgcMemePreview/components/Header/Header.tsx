@@ -120,7 +120,6 @@ const Header = ({
     }
 
     if (privacySettings.has(2) && !meme.publishSections.includes(2)) {
-      setIsModerationModalVisible(true);
       return;
     }
 
@@ -192,7 +191,22 @@ const Header = ({
       <Modal transparent animationType="fade" visible={isTaggingModalVisible}>
         <TagPromptModal
           onClose={() => setIsTaggingModalVisible(false)}
-          onSubmit={() => setIsTaggingModalVisible(false)}
+          onSubmit={() => {
+            setIsTaggingModalVisible(false);
+            privacySheetRef.current?.dismiss();
+            setTimeout(() => {
+              navigation.navigate('ReTagging', {
+                images: [
+                  {
+                    mime:
+                      meme.mediaType === 'image' ? 'image/png' : 'video/mp4',
+                    path: meme.url,
+                  },
+                ],
+                publishSections: meme.publishSections,
+              });
+            }, 200);
+          }}
         />
       </Modal>
     </View>
