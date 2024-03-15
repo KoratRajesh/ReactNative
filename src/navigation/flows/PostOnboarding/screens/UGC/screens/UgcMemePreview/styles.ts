@@ -4,12 +4,8 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   innerWrapper: { flex: 1, marginBottom: 32, marginTop: 16 },
   wrapper: {
-    backgroundColor: colors.paleBlue,
-    borderRadius: 20,
-    flexDirection: 'row',
+    backgroundColor: colors.black,
     flex: 1,
-    gap: 12,
-    padding: 16,
   },
 });
 
