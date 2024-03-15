@@ -71,7 +71,7 @@ const ImageWithDetailTile = ({
           </StyledText>
         </View>
       </View>
-      <Show when={!isNew}>
+      <Show when={isNew}>
         <View style={{ position: 'absolute', top: -6, right: 16 }}>
           <NewChip />
         </View>
