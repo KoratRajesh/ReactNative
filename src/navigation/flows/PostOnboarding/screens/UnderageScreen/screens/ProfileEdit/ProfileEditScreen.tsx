@@ -28,13 +28,18 @@ const ProfileEdit = ({ navigation }: Props) => {
   };
 
   const onSubmit = () => {
-    navigation.navigate('Home', { screen: 'MemeSwipe' });
+    setTimeout(() => {
+      navigation.navigate('Home', { screen: 'MemeSwipe' });
+    }, 10);
   };
   return (
     <ScreenFrame>
       <View style={styles.wrapper}>
         <View style={[styles.header, wrapperStyles]}>
-          <TopNavIconButton icon={<BackWithShaftIcon size={dimensions[4]} />} />
+          <TopNavIconButton
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
+            onPress={() => navigation.goBack()}
+          />
         </View>
 
         <EditProfileCard navigateToEditProfile={navigateToEditProfile} />

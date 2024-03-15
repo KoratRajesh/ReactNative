@@ -50,11 +50,6 @@ const ImageWithDetailTile = ({
   //TODO content position
   return (
     <>
-      <Show when={isNew}>
-        <View style={{ position: 'absolute', top: -6, right: 16, zIndex: 2 }}>
-          <NewChip />
-        </View>
-      </Show>
       <View style={[styles.wrapper, isSelected ? selectedStyles : null]}>
         <View>
           <FastImage
@@ -76,6 +71,11 @@ const ImageWithDetailTile = ({
           </StyledText>
         </View>
       </View>
+      <Show when={!isNew}>
+        <View style={{ position: 'absolute', top: -6, right: 16 }}>
+          <NewChip />
+        </View>
+      </Show>
     </>
   );
 };

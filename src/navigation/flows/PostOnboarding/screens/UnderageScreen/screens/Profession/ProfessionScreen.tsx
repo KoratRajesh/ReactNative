@@ -58,13 +58,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
   };
 
   useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', (e) => {
-      e.preventDefault();
-    });
-    return listener;
-  }, [navigation]);
-
-  useEffect(() => {
     if (userData?.occupationalStatus) {
       setSelectedProfession(
         capitalizeFirstLetter(userData?.occupationalStatus)

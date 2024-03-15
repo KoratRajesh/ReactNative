@@ -26,11 +26,7 @@ const UnderageScreen = () => {
       initialRouteName="UnderageInit"
       screenOptions={navigatorOptions}
     >
-      <UnderageScreenStack.Screen
-        component={MemevibeScreen}
-        name="Memevibe"
-        options={{ gestureEnabled: false }}
-      />
+      <UnderageScreenStack.Screen component={MemevibeScreen} name="Memevibe" />
       <UnderageScreenStack.Screen
         component={MemeLanguageScreen}
         name="MemeLanguage"
