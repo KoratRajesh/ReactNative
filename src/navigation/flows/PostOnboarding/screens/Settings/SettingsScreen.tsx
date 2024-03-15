@@ -20,11 +20,16 @@ import styles from './styles';
 import type { PreferencePayload, Props } from './types';
 
 import { InviteConnectionsBottomSheet, ReferralCard } from '../../components';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData, useUserDetailsMutation } from '@hooks';
+import {
+  useFetchInitData,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useIsFocused } from '@react-navigation/native';
+import { getAge } from '@utils';
 
 const SettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -32,9 +37,17 @@ const SettingsScreen = ({ navigation }: Props) => {
 
   const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
   const { mutate } = useUserDetailsMutation();
+  const { data: userDob } = useUserDetailsQuery({ select: (data) => data.dob });
   const { data: isIncognitoEnabled } = useFetchInitData({
     select: (data) => data.isIncognitoEnabled,
   });
+
+  const isUnderage = useMemo(() => {
+    if (!userDob) return true;
+    const age = getAge(userDob);
+    if (!age) return true;
+    return age < 18;
+  }, [userDob]);
 
   const referralSheetRef = useRef<BottomSheetRef>(null);
 
@@ -129,9 +142,11 @@ const SettingsScreen = ({ navigation }: Props) => {
           >
             <View style={styles.innerScrollWrapper}>
               {/* Match Preferences Card */}
-              <View style={{ paddingHorizontal: 20 }}>
-                <Form onChangeData={onChangeData} />
-              </View>
+              <Show when={!isUnderage}>
+                <View style={{ paddingHorizontal: 20 }}>
+                  <Form onChangeData={onChangeData} />
+                </View>
+              </Show>
               <Show when={!!isIncognitoEnabled}>
                 <View style={{ paddingHorizontal: 20 }}>
                   <IncognitoTile />

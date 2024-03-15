@@ -1,33 +1,6 @@
-import {
-  BaseButton,
-  ForwardIcon,
-  ScreenFrame,
-  Show,
-  StyledText,
-  TextButton,
-  UploadIcon,
-} from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
-import {
-  useChallengePhotoMutation,
-  useCSChatRoomIdQuery,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
-import firestore from '@react-native-firebase/firestore';
-import FastImage from 'react-native-fast-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useProfileProgress } from '../../hooks';
-import styles from './styles';
+import { useFetchInitData } from '@hooks';
 import { Props } from './types';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { UserProfile } from '@types';
-import { useIsFocused } from '@react-navigation/native';
-import { PhotoApprovalModal } from '../../components';
+import { RejectedPhotoWrapper } from '@navigation/flows/Common';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: initData } = useFetchInitData({
@@ -36,324 +9,36 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
       isMovieTvMusicEnabledInOnboarding: data.isMovieTvMusicEnabledInOnboarding,
     }),
   });
-  const isFocused = useIsFocused();
-  const [isModalVisible, setIsModalVisible] = useState(false);
-
-  const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({
-      userId: data.userId,
-      incognitoStatus: data.incognitoStatus,
-      humanFaceReviewState: data.humanFaceReviewState,
-    }),
-    notifyOnChangeProps: ['data'],
-  });
-  const navigateToCSChatRoom = () => {
-    setIsUnread(false);
-    setIsTooltipVisible(false);
+  const navigateToCSChatRoom = (pic: string) => {
     navigation.navigate('CustomerSupportChat', {
-      profilePic: profilePics[0],
+      profilePic: pic,
     });
-    logEvent('Schmooze boo Button');
   };
-  const { bottom } = useSafeAreaInsets();
-
-  const [isUnread, setIsUnread] = useState(true);
-
-  const [isTooltipVisible, setIsTooltipVisible] = useState(true);
-
   const { profilePics, canChallenge } = route.params;
-
-  const queryClient = useQueryClient();
-
-  const { mutateAsync } = useChallengePhotoMutation({});
-  const increaseProgress = useProfileProgress(
-    (state) => state.increaseProgress
-  );
-
-  const logEvent = (eventName: string) => {
-    AnalyticsManager.logEvent({
-      eventName: eventName,
-      eventType: EventEnum.OnboardingReUpload,
-    });
-  };
-
-  useCSChatRoomIdQuery();
-
-  const onPressIncognito = () => {
-    navigation.navigate('Incognito');
-    logEvent('Do not show click');
-  };
-  const onClickChallenge = () => {
-    logEvent('Challenge Button');
-    Alert.alert(
-      'You are challenging the profile photo',
-      'Our team will review the photo and get back to you soon',
-      [
-        {
-          text: 'Cancel',
-          onPress: () => {
-            logEvent('Challenge Cancel Button');
-          },
-        },
-        {
-          text: 'Confirm',
-          onPress: async () => {
-            await mutateAsync({});
-            logEvent('Challenge Confirm Button');
-            navigation.navigate('Schmoozer', {
-              profilePic: profilePics[0],
-            });
-            increaseProgress();
-          },
-        },
-      ]
-    );
-  };
-  const marchForward = useCallback(() => {
-    setIsModalVisible(false);
+  const navigateToNextScreen = (pic: string) => {
     if (initData?.isMovieTvMusicEnabledInOnboarding) {
       navigation.replace('WatchlistPreferences');
     } else {
       navigation.replace('Schmoozer', {
-        profilePic: profilePics[0],
+        profilePic: pic,
       });
     }
-  }, [initData?.isMovieTvMusicEnabledInOnboarding, navigation, profilePics]);
-
-  useEffect(() => {
-    const snapshot = firestore()
-      .collection('user-profiles')
-      .doc(`${userData?.userId ?? 0}`);
-
-    const unsubscribe = snapshot.onSnapshot((doc) => {
-      const data = doc.data();
-      if (!data) return;
-      const humanFaceReviewState = data['human_face_review_state'];
-      if (
-        humanFaceReviewState === 'APPROVED' &&
-        humanFaceReviewState != userData?.humanFaceReviewState
-      ) {
-        queryClient.setQueryData(
-          QueryKeyGenerator.SelfUser(),
-          (prev: UserProfile) => {
-            return {
-              ...prev,
-              humanFaceReviewState: 'APPROVED',
-            };
-          }
-        );
-        setIsModalVisible(true);
-      }
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, [queryClient, userData?.humanFaceReviewState, userData?.userId]);
-
-  const onClickUpload = () => {
-    logEvent('Upload your photo');
-    navigation.goBack();
+  };
+  const navigateBack = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+  };
+  const navigateToIncognito = () => {
+    navigation.navigate('Incognito');
   };
   return (
-    <ScreenFrame>
-      <View
-        style={{ flex: 1, alignContent: 'center', justifyContent: 'center' }}
-      >
-        <View style={styles.cardWrapper}>
-          <FastImage
-            source={{
-              uri: profilePics[0],
-            }}
-            style={{
-              borderRadius: borderRadii['full'],
-              height: 160,
-              width: 160,
-            }}
-          />
-          <FastImage
-            source={require('@images/profile-verification-screen/warning.webp')}
-            style={{
-              position: 'absolute',
-              height: 32,
-              width: 32,
-              top: 140,
-              left: Dimensions.get('screen').width / 2 + 20,
-            }}
-          />
-          <StyledText
-            variant="h3"
-            style={{
-              textAlign: 'center',
-              marginTop: 16,
-            }}
-          >
-            {userData?.incognitoStatus
-              ? 'Even to browse incognito, you need to add a real photo'
-              : profilePics.length === 1
-              ? 'Schmooze AI detected that your photo is not human!'
-              : 'Schmooze AI detected that your photos are not human!'}
-          </StyledText>
-          <StyledText
-            variant="b1-m"
-            style={{
-              textAlign: 'center',
-              color: colors.onyxBlue,
-            }}
-          >
-            {userData?.incognitoStatus
-              ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
-              : 'Upload a photo with your face to get matches. It is essential to ensure a safe & genuine dating experience :)'}
-          </StyledText>
-          <View
-            style={{
-              width: '100%',
-              marginTop: 16,
-            }}
-          >
-            <BaseButton
-              icon={<UploadIcon />}
-              label="Upload your photo"
-              onPress={onClickUpload}
-            />
-          </View>
-
-          <Show when={canChallenge}>
-            <View
-              style={{
-                height: 1.2,
-                width: '100%',
-                backgroundColor: colors.dividerColor,
-              }}
-            />
-          </Show>
-          <Show when={canChallenge}>
-            <View
-              style={{
-                backgroundColor: colors.blueL5,
-                width: '100%',
-                marginTop: 16,
-                // width: Dimensions.get('screen').width - 40,
-                borderRadius: dimensions[3],
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  gap: dimensions[3],
-                  padding: dimensions[4],
-                }}
-              >
-                <FastImage
-                  source={require('@images/profile-verification-screen/challenge-icon.webp')}
-                  style={{
-                    height: 32,
-                    width: 32,
-                  }}
-                />
-                <StyledText
-                  style={{
-                    flex: 1,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  If you think your face is clearly visible, try challenging our
-                  AI
-                </StyledText>
-              </View>
-              <View
-                style={{
-                  height: 0.8,
-                  width: '100%',
-                  backgroundColor: colors.chillGrey4,
-                }}
-              />
-              <Pressable onPress={onClickChallenge}>
-                <StyledText
-                  variant="b1-m"
-                  style={{
-                    alignSelf: 'center',
-                    paddingVertical: 12,
-                    color: colors.blueTypo,
-                  }}
-                >
-                  Challenge
-                </StyledText>
-              </Pressable>
-            </View>
-          </Show>
-        </View>
-        <Show
-          when={!!initData?.isIncognitoEnabled && !userData?.incognitoStatus}
-        >
-          <View style={styles.incognitoText}>
-            <TextButton
-              colorScheme="blue"
-              icon={<ForwardIcon size={dimensions[2]} />}
-              label="I don’t want everyone to see me"
-              size="lg"
-              onPress={onPressIncognito}
-            />
-          </View>
-        </Show>
-        <Pressable
-          style={{
-            aspectRatio: 1 / 1,
-
-            bottom: dimensions[3] + bottom,
-            elevation: 10,
-
-            height: dimensions[13],
-            position: 'absolute',
-            right: dimensions[3],
-          }}
-          onPress={navigateToCSChatRoom}
-        >
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/Onboarding/boo-bubble-white.webp')}
-            style={{
-              flex: 1,
-              height: dimensions[16],
-            }}
-          />
-          <Show when={isUnread}>
-            <View
-              style={{
-                position: 'absolute',
-                backgroundColor: colors.cinnabarRed,
-                borderWidth: 1.2,
-                borderColor: colors.white,
-                height: dimensions[3],
-                width: dimensions[3],
-                borderRadius: borderRadii['full'],
-                top: dimensions[1.5],
-                right: dimensions[1.5],
-              }}
-            />
-          </Show>
-        </Pressable>
-        <Show when={isTooltipVisible}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/Onboarding/talk-to-us-tooltip.webp')}
-            style={{
-              width: 100,
-              height: 50,
-              position: 'absolute',
-              bottom: dimensions[3] + bottom,
-              right: 68,
-            }}
-          />
-        </Show>
-      </View>
-      <Modal
-        transparent
-        animationType="fade"
-        visible={isFocused ? isModalVisible : false}
-      >
-        <PhotoApprovalModal onSubmit={marchForward} />
-      </Modal>
-    </ScreenFrame>
+    <RejectedPhotoWrapper
+      canChallenge={canChallenge}
+      navigateBack={navigateBack}
+      navigateToCSChat={navigateToCSChatRoom}
+      navigateToIncognito={navigateToIncognito}
+      navigateToNextScreen={navigateToNextScreen}
+      profilePics={profilePics}
+    />
   );
 };
 

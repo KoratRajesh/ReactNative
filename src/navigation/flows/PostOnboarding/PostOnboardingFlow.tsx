@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  createNativeStackNavigator,
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
 import { initialize, setCustomUserId } from 'react-native-clarity';
@@ -33,6 +30,7 @@ import {
   SharedScreen,
   SuggestionScreen,
   UGCScreen,
+  UnderageScreen,
   UserProfileScreen,
 } from './screens';
 
@@ -54,6 +52,7 @@ import type {
   ChatroomInterventionData,
   ItemType,
   PostOnboardingFlowStackParamList,
+  PostOnboardingNavigationProp,
 } from './types';
 import {
   InterventionQueryData,
@@ -121,13 +120,8 @@ import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 
 // import { MatchProfile } from '@api/v3/matches/types';
-
-type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
-
-type NavigationProp = Props['navigation'];
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
-
 const notShowSuccessToast = [
   'SchmoozedYouMatches',
   'ReactToMatch',
@@ -150,7 +144,7 @@ const PostOnboardingFlow = () => {
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
 
-  const navigation = useNavigation<NavigationProp>();
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
 
   const schmoozedYouToastCountRef = useRef(0);
   const showMatchToastRef = useRef(false);
@@ -1063,6 +1057,24 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (interventionData.type === 'UNDERAGE') {
+              if (interventionData.subtype === 'TURNED_18') {
+                navigation.navigate('Underage', {
+                  screen: 'UnderageInit',
+                  params: {
+                    initData: {
+                      body1: interventionData.modal_meta.body_1,
+                      body2: interventionData.modal_meta.body_2,
+                      otherMeta: {
+                        mediaUrl:
+                          interventionData.modal_meta.other_meta?.media_url ??
+                          '',
+                      },
+                      title: interventionData.modal_meta.title,
+                    },
+                  },
+                });
+              }
             } else if (
               interventionData.type === 'INVITE_YOUR_CRUSH' &&
               interventionData.subtype === 'CRUSH_JOINED'
@@ -1538,6 +1550,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={DeleteScreen}
             name="Delete"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={UnderageScreen}
+            name="Underage"
           />
           <PostOnboardingFlowStack.Screen
             component={InviteYourCrush}

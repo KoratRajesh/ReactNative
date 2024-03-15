@@ -1,5 +1,6 @@
 import { RefObject } from 'react';
 import { FieldRef } from '../Fields';
+import { EditProfileSectionEnum } from '../../../../types';
 
 export type RefMap = {
   Memes: RefObject<FieldRef>;
@@ -17,6 +18,7 @@ export type Props = {
   navigateToWatchlistPreferences: () => void;
   routeToRejectedPose: () => void;
   openProfileCompleteModal?: boolean;
+  scrollTo: EditProfileSectionEnum | undefined;
 };
 
 export type FieldData = {

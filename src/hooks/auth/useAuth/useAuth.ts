@@ -55,6 +55,10 @@ const useAuth = create<Auth>((set, get) => ({
     if (!authToken) {
       return;
     }
+    if (!auth().currentUser) {
+      set({ token: null, meta: { isOnboardingComplete: null } });
+      return;
+    }
     let profile: UserProfile;
     let count = 0;
     try {

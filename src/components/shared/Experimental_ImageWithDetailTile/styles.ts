@@ -31,6 +31,11 @@ const styles = StyleSheet.create({
     top: 0,
     width: dimensions[2.5],
   },
+  newChipWrapper: {
+    backgroundColor: colors.cinnabarRed,
+    borderRadius: 12,
+    paddingHorizontal: 2,
+  },
   selectedImage: {
     borderBottomLeftRadius: CARD_RADIUS - SELECTED_CARD_BORDER_WIDTH,
     borderTopLeftRadius: CARD_RADIUS - SELECTED_CARD_BORDER_WIDTH,

@@ -12,7 +12,7 @@ export interface PermissionManager {
 export interface MixpanelProperties {
   eventType: EventEnum;
   eventName: string;
-  properties?: Record<string, any>;
+  properties?: Record<string, unknown>;
 }
 
 export interface AnalyticsUserProperties {

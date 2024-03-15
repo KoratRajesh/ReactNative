@@ -32,6 +32,7 @@ export { default as SharedScreen } from './Shared';
 export { default as SuggestionScreen } from './MatchRec';
 export { default as UGCScreen } from './UGC';
 export { default as UserProfileScreen } from './UserProfile';
+export { default as UnderageScreen } from './UnderageScreen';
 
 export { default as InviteYourCrush } from './InviteYourCrush';
 
@@ -50,4 +51,5 @@ export * from './Settings';
 export * from './Shared';
 export * from './UGC';
 export * from './UserProfile';
+export * from './UnderageScreen';
 export * from './InviteYourCrush';

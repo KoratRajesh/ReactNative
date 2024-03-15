@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { StyledText } from '../../oasis';
+import { Show, StyledText } from '../../oasis';
 
 import styles from './styles';
 import { borderWidths, colors } from '@foundation';
@@ -30,6 +30,7 @@ const ImageWithDetailTile = ({
   title,
   isSelected = false,
   scrolledToSeed,
+  isNew,
 }: Props) => {
   const [selectedStyles, setSelectedStyles] = useState<SelectedStyles>(
     selectedWrapperStyles
@@ -48,28 +49,43 @@ const ImageWithDetailTile = ({
   }, [scrolledToSeed]);
   //TODO content position
   return (
-    <View style={[styles.wrapper, isSelected ? selectedStyles : null]}>
-      <View>
-        <FastImage
-          resizeMode="cover"
-          source={{ uri: imageUrl }}
-          style={[styles.image, isSelected ? styles.selectedImage : {}]}
-        />
-        <LinearGradient
-          colors={isSelected ? SELECTED_GRADIENT_COLOR : GRADIENT_COLOR}
-          end={{ x: 1, y: 0.5 }}
-          start={{ x: 0, y: 0.5 }}
-          style={styles.imageGradient}
-        />
+    <>
+      <View style={[styles.wrapper, isSelected ? selectedStyles : null]}>
+        <View>
+          <FastImage
+            resizeMode="cover"
+            source={{ uri: imageUrl }}
+            style={[styles.image, isSelected ? styles.selectedImage : {}]}
+          />
+          <LinearGradient
+            colors={isSelected ? SELECTED_GRADIENT_COLOR : GRADIENT_COLOR}
+            end={{ x: 1, y: 0.5 }}
+            start={{ x: 0, y: 0.5 }}
+            style={styles.imageGradient}
+          />
+        </View>
+        <View style={styles.contentWrapper}>
+          <StyledText variant="h4">{title}</StyledText>
+          <StyledText style={{ color: colors.onyx }} variant="c1-m">
+            {description}
+          </StyledText>
+        </View>
       </View>
-      <View style={styles.contentWrapper}>
-        <StyledText variant="h4">{title}</StyledText>
-        <StyledText style={{ color: colors.onyx }} variant="c1-m">
-          {description}
-        </StyledText>
-      </View>
+      <Show when={isNew}>
+        <View style={{ position: 'absolute', top: -6, right: 16 }}>
+          <NewChip />
+        </View>
+      </Show>
+    </>
+  );
+};
+const NewChip = () => {
+  return (
+    <View style={styles.newChipWrapper}>
+      <StyledText style={{ color: colors.white }} variant="c1-m">
+        NEW
+      </StyledText>
     </View>
   );
 };
-
 export default ImageWithDetailTile;
