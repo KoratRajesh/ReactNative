@@ -275,9 +275,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const renderCarouselItem = useCallback(
     ({ item }: { item: [number, TagMemeItemData] }) => {
-      console.log('renderCarouselItem---\n', item);
       const [identifier, meme] = item ?? [];
-      console.log('renderCarouselItem', identifier, meme);
 
       return (
         <TaggingFlow
