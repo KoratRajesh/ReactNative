@@ -15,7 +15,7 @@ import {
 import FastImage from 'react-native-fast-image';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import { Props } from './types';
-import { ERROR, logMessage } from 'react-native-embrace';
+import { ERROR, logMessage } from '@embrace-io/react-native';
 
 const PoseCameraVerificationScreen = ({ navigation }: Props) => {
   const ref = useRef<Camera>(null);
@@ -92,7 +92,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
             style={StyleSheet.absoluteFillObject}
             onError={(e) => {
               if (Platform.OS === 'android')
-                logMessage(e.nativeEvent.errorMessage, ERROR, undefined, true);
+                logMessage(e.nativeEvent.errorMessage, ERROR, undefined);
             }}
           />
         </Show>
