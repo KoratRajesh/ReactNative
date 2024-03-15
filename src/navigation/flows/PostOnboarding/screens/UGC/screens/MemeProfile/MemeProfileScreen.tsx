@@ -30,6 +30,7 @@ import {
   DuplicateMemeSheet,
   Header,
   MemeOptionsModal,
+  MemeOptionsSheet,
   NewMemeItem,
   UgcGrid,
 } from './components';
@@ -50,6 +51,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const duplicateSheetRef = useRef<BottomSheetRef>(null);
   const privacySheetRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
+  const optionsSheetRef = useRef<BottomSheetRef>(null);
 
   const [modalProperties, setModalProperties] = useState<ModalProperties>();
   const [isTaggingModalVisible, setIsTaggingModalVisible] = useState(false);
@@ -187,6 +189,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const onLongPressMeme = useCallback((item: NewUgcMeme) => {
     setPrivacySettings(new Set(item.publishSections));
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    optionsSheetRef.current?.present();
     setCurrentMeme(item);
   }, []);
 
@@ -414,8 +417,13 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       <Modal transparent visible={modalProperties?.visible ?? false}>
         <MemeOptionsModal
           modalProperties={modalProperties!}
+          openOptionsSheet={(item) => {
+            closeMemeOptionsModal();
+            setTimeout(() => {
+              onLongPressMeme(item);
+            }, 100);
+          }}
           onClose={closeMemeOptionsModal}
-          onPressPrivacySettings={onPressPrivacySettings}
         />
       </Modal>
 
@@ -432,6 +440,13 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           privacySettings={privacySettings}
           scope="meme"
           onChange={onChangePrivacySettings}
+        />
+      </BottomSheet>
+      <BottomSheet ref={optionsSheetRef}>
+        <MemeOptionsSheet
+          meme={currentMeme}
+          onClose={() => optionsSheetRef.current?.dismiss()}
+          onPressPrivacySettings={onPressPrivacySettings}
         />
       </BottomSheet>
     </BottomSheetProvider>

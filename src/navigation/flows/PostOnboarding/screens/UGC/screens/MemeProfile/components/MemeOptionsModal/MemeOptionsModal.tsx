@@ -3,13 +3,12 @@ import { View, Pressable, Dimensions, Animated } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
 import { NewUgcMeme } from '@types';
-import { Show, StyledText } from '@components';
+import { StyledText } from '@components';
 import { useInitDataMutation } from '@hooks';
 
 import { type Props } from './types';
 import styles from './styles';
 
-import MemeOptions from '../MemeOptions';
 import UgcSingleMeme from '../UgcSingleMeme';
 
 const { height } = Dimensions.get('screen');
@@ -18,12 +17,11 @@ const safeTopOffset = 156;
 const MemeOptionsModal = ({
   modalProperties,
   onClose,
-  onPressPrivacySettings,
+  openOptionsSheet,
 }: Props) => {
   const { mutateAsync } = useInitDataMutation();
   // for the other modal showing lottie animations on how the flow works
   const [optionsHeight, setOptionsHeight] = useState(0);
-  const [showOptions, setShowOptions] = useState(modalProperties.showOptions);
   const [hasOptionsLoaded, setHasOptionsLoaded] = useState(false);
 
   const optionsViewRef = useRef<View>(null);
@@ -109,11 +107,9 @@ const MemeOptionsModal = ({
         ]}
       >
         <Pressable
-          onLongPress={() => {
-            if (!showOptions) {
-              setShowOptions(true);
-            }
-          }}
+          onLongPress={() =>
+            openOptionsSheet(modalProperties.meme as NewUgcMeme)
+          }
         >
           <UgcSingleMeme
             index={modalProperties.index}
@@ -122,13 +118,7 @@ const MemeOptionsModal = ({
         </Pressable>
 
         <View ref={optionsViewRef} onLayout={() => setHasOptionsLoaded(true)}>
-          <Show fallback={<PressAndHoldNudge />} when={showOptions}>
-            <MemeOptions
-              item={modalProperties.meme as NewUgcMeme}
-              onClose={closeAllModals}
-              onPressPrivacySettings={onPressPrivacySettings}
-            />
-          </Show>
+          <PressAndHoldNudge />
         </View>
       </Animated.View>
     </View>

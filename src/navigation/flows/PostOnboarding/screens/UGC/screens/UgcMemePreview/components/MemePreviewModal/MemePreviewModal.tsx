@@ -7,7 +7,7 @@ import { Divider, LoadingModal, Show, StyledText } from '@components';
 import styles from './styles';
 import { Props } from './types';
 
-import { PinSection } from '../../../MemeProfile/components/MemeOptions/components';
+import { PinSection } from '../../../MemeProfile/components/MemeOptionsSheet/components';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const MemePreviewModal = ({

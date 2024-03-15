@@ -1,7 +1,8 @@
+import { NewUgcMeme } from '@types';
 import { ModalProperties } from '../../types';
 
 export type Props = {
   modalProperties: ModalProperties;
   onClose: () => void;
-  onPressPrivacySettings: () => void;
+  openOptionsSheet: (item: NewUgcMeme) => void;
 };
