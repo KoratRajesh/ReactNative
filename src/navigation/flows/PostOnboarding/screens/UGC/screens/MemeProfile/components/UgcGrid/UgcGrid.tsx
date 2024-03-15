@@ -294,7 +294,7 @@ const CollapsibleTabView = ({
         break;
       case 'memeverse':
         renderedData = memeverseMemes;
-        emptyText = 'Upload memes help others match based on your memes';
+        emptyText = 'Upload memes and help others match based on your memes';
         break;
       default:
         break;

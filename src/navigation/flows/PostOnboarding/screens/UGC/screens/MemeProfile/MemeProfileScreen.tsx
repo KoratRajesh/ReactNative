@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,7 @@ import {
   useFetchUgcProfile,
   useTogglePublishSectionMutation,
   useUploadMemesFromGallery,
+  useFetchMemesQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
@@ -58,6 +59,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const [privacySettings, setPrivacySettings] = useState<Set<number>>(
     new Set()
   );
+  const { data: memes } = useFetchMemesQuery({ publishSection: tabIndex + 1 });
   const [isLoading, setIsLoading] = useState(false);
   const [isModerationModalVisible, setIsModerationModalVisible] =
     useState(false);
@@ -111,6 +113,12 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       },
     });
   }, [navigation, route.params.canGoBack, tabIndex]);
+
+  const showFloatingButton = useMemo(() => {
+    if (!memes) return false;
+    const hasItems = memes.pages.some((page) => page.items.length > 0);
+    return hasItems;
+  }, [memes]);
 
   const onAddMemes = useCallback(async () => {
     const isUploadingFirstTime = data?.ugcUser.state === 'NO_UGC_MEME_UPLOADED';
@@ -357,15 +365,16 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               setTabIndex={setTabIndex}
               tabIndex={tabIndex}
             />
-
-            <Animated.View style={styles.floatingButton}>
-              <FloatingButton
-                colorScheme="blue"
-                colorVariant="gradient"
-                icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
-                onPress={onAddMemes}
-              />
-            </Animated.View>
+            <Show when={showFloatingButton}>
+              <Animated.View style={styles.floatingButton}>
+                <FloatingButton
+                  colorScheme="blue"
+                  colorVariant="gradient"
+                  icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
+                  onPress={onAddMemes}
+                />
+              </Animated.View>
+            </Show>
           </View>
         </Show>
       </ScreenFrame>
