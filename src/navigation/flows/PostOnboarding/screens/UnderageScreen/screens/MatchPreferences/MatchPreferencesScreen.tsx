@@ -6,7 +6,9 @@ const MatchPreferencesScreen = ({ navigation }: Props) => {
     navigation.navigate('Memevibe');
   };
 
-  return <MatchPreferencesWrapper submitHandler={submitHandler} />;
+  return (
+    <MatchPreferencesWrapper flow="underage" submitHandler={submitHandler} />
+  );
 };
 
 export default MatchPreferencesScreen;

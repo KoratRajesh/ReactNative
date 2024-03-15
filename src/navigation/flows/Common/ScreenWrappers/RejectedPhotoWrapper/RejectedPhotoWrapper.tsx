@@ -1,4 +1,19 @@
 import {
+  useChallengePhotoMutation,
+  useCSChatRoomIdQuery,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
+import firestore from '@react-native-firebase/firestore';
+import { Props } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
+import { useIsFocused } from '@react-navigation/native';
+import {
   BaseButton,
   ForwardIcon,
   ScreenFrame,
@@ -7,35 +22,30 @@ import {
   TextButton,
   UploadIcon,
 } from '@components';
-import { Modal, Pressable, View } from 'react-native';
 import styles from './styles';
 import FastImage from 'react-native-fast-image';
-import { colors, dimensions } from '@foundation';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Props } from './types';
+import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { PhotoApprovalModal } from '@navigation/flows/Onboarding/components';
-import { useIsFocused } from '@react-navigation/core';
-import { useState } from 'react';
 
-const RejectedPhotoWrapper = ({
+const RejectedPhotoUploadScreen = ({
   canChallenge,
   profilePics,
-  onClickUpload,
-  onClickChallenge,
-  isTooltipVisible,
-  isUnread,
-  navigateToCSChatRoom,
-  onPressIncognito,
+  navigateToCSChat,
+  navigateToIncognito,
+  navigateToNextScreen,
+  navigateBack,
 }: Props) => {
   const { bottom } = useSafeAreaInsets();
-
-  const { data } = useFetchInitData({
+  const { data: initData } = useFetchInitData({
     select: (data) => ({
       isIncognitoEnabled: data.isIncognitoEnabled,
       isMovieTvMusicEnabledInOnboarding: data.isMovieTvMusicEnabledInOnboarding,
     }),
   });
+  const isFocused = useIsFocused();
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -45,37 +55,163 @@ const RejectedPhotoWrapper = ({
     }),
     notifyOnChangeProps: ['data'],
   });
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const isFocused = useIsFocused();
-  console.log('isFocused', isFocused, setIsModalVisible);
+  const navigateToCSChatRoom = () => {
+    setIsUnread(false);
+    setIsTooltipVisible(false);
+    navigateToCSChat(profilePics[0]);
+    logEvent('Schmooze boo Button');
+  };
 
+  const [isUnread, setIsUnread] = useState(true);
+
+  const [isTooltipVisible, setIsTooltipVisible] = useState(true);
+
+  const queryClient = useQueryClient();
+
+  const { mutateAsync } = useChallengePhotoMutation({});
+  const increaseProgress = useProfileProgress(
+    (state) => state.increaseProgress
+  );
+
+  const logEvent = (eventName: string) => {
+    AnalyticsManager.logEvent({
+      eventName: eventName,
+      eventType: EventEnum.OnboardingReUpload,
+    });
+  };
+
+  useCSChatRoomIdQuery();
+
+  const onPressIncognito = () => {
+    navigateToIncognito();
+    logEvent('Do not show click');
+  };
+  const onClickChallenge = () => {
+    logEvent('Challenge Button');
+    Alert.alert(
+      'You are challenging the profile photo',
+      'Our team will review the photo and get back to you soon',
+      [
+        {
+          text: 'Cancel',
+          onPress: () => {
+            logEvent('Challenge Cancel Button');
+          },
+        },
+        {
+          text: 'Confirm',
+          onPress: async () => {
+            await mutateAsync({});
+            logEvent('Challenge Confirm Button');
+            navigateToNextScreen(profilePics[0]);
+            increaseProgress();
+          },
+        },
+      ]
+    );
+  };
+  const marchForward = useCallback(() => {
+    setIsModalVisible(false);
+    navigateToNextScreen(profilePics[0]);
+    // if (initData?.isMovieTvMusicEnabledInOnboarding) {
+    //   navigation.replace('WatchlistPreferences');
+    // } else {
+    //   navigation.replace('Schmoozer', {
+    //     profilePic: profilePics[0],
+    //   });
+    // }
+  }, [navigateToNextScreen, profilePics]);
+
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${userData?.userId ?? 0}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data) return;
+      const humanFaceReviewState = data['human_face_review_state'];
+      if (
+        humanFaceReviewState === 'APPROVED' &&
+        humanFaceReviewState != userData?.humanFaceReviewState
+      ) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.SelfUser(),
+          (prev: UserProfile) => {
+            return {
+              ...prev,
+              humanFaceReviewState: 'APPROVED',
+            };
+          }
+        );
+        setIsModalVisible(true);
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [queryClient, userData?.humanFaceReviewState, userData?.userId]);
+
+  const onClickUpload = () => {
+    logEvent('Upload your photo');
+    navigateBack();
+  };
   return (
     <ScreenFrame>
-      <View style={styles.wrapper}>
+      <View
+        style={{ flex: 1, alignContent: 'center', justifyContent: 'center' }}
+      >
         <View style={styles.cardWrapper}>
           <FastImage
-            style={styles.images}
             source={{
               uri: profilePics[0],
+            }}
+            style={{
+              borderRadius: borderRadii['full'],
+              height: 160,
+              width: 160,
             }}
           />
           <FastImage
             source={require('@images/profile-verification-screen/warning.webp')}
-            style={styles.warning}
+            style={{
+              position: 'absolute',
+              height: 32,
+              width: 32,
+              top: 140,
+              left: Dimensions.get('screen').width / 2 + 20,
+            }}
           />
-          <StyledText style={styles.statusText} variant="h3">
+          <StyledText
+            variant="h3"
+            style={{
+              textAlign: 'center',
+              marginTop: 16,
+            }}
+          >
             {userData?.incognitoStatus
               ? 'Even to browse incognito, you need to add a real photo'
               : profilePics.length === 1
               ? 'Schmooze AI detected that your photo is not human!'
               : 'Schmooze AI detected that your photos are not human!'}
           </StyledText>
-          <StyledText style={styles.incognitoStatus} variant="b1-m">
+          <StyledText
+            variant="b1-m"
+            style={{
+              textAlign: 'center',
+              color: colors.onyxBlue,
+            }}
+          >
             {userData?.incognitoStatus
               ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
               : 'Upload a photo with your face to get matches. It is essential to ensure a safe & genuine dating experience :)'}
           </StyledText>
-          <View style={styles.uploadWrapper}>
+          <View
+            style={{
+              width: '100%',
+              marginTop: 16,
+            }}
+          >
             <BaseButton
               icon={<UploadIcon />}
               label="Upload your photo"
@@ -84,14 +220,37 @@ const RejectedPhotoWrapper = ({
           </View>
 
           <Show when={canChallenge}>
-            <View style={styles.divider} />
+            <View
+              style={{
+                height: 1.2,
+                width: '100%',
+                backgroundColor: colors.dividerColor,
+              }}
+            />
           </Show>
           <Show when={canChallenge}>
-            <View style={styles.challengeWrapper}>
-              <View style={styles.challengeInnerWrapper}>
+            <View
+              style={{
+                backgroundColor: colors.blueL5,
+                width: '100%',
+                marginTop: 16,
+                // width: Dimensions.get('screen').width - 40,
+                borderRadius: dimensions[3],
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: dimensions[3],
+                  padding: dimensions[4],
+                }}
+              >
                 <FastImage
                   source={require('@images/profile-verification-screen/challenge-icon.webp')}
-                  style={styles.challengeIcon}
+                  style={{
+                    height: 32,
+                    width: 32,
+                  }}
                 />
                 <StyledText
                   style={{
@@ -125,7 +284,9 @@ const RejectedPhotoWrapper = ({
             </View>
           </Show>
         </View>
-        <Show when={!!data?.isIncognitoEnabled && !userData?.incognitoStatus}>
+        <Show
+          when={!!initData?.isIncognitoEnabled && !userData?.incognitoStatus}
+        >
           <View style={styles.incognitoText}>
             <TextButton
               colorScheme="blue"
@@ -158,7 +319,19 @@ const RejectedPhotoWrapper = ({
             }}
           />
           <Show when={isUnread}>
-            <View style={styles.unreadWrapper} />
+            <View
+              style={{
+                position: 'absolute',
+                backgroundColor: colors.cinnabarRed,
+                borderWidth: 1.2,
+                borderColor: colors.white,
+                height: dimensions[3],
+                width: dimensions[3],
+                borderRadius: borderRadii['full'],
+                top: dimensions[1.5],
+                right: dimensions[1.5],
+              }}
+            />
           </Show>
         </Pressable>
         <Show when={isTooltipVisible}>
@@ -175,7 +348,6 @@ const RejectedPhotoWrapper = ({
           />
         </Show>
       </View>
-
       <Modal
         transparent
         animationType="fade"
@@ -187,4 +359,4 @@ const RejectedPhotoWrapper = ({
   );
 };
 
-export default RejectedPhotoWrapper;
+export default RejectedPhotoUploadScreen;

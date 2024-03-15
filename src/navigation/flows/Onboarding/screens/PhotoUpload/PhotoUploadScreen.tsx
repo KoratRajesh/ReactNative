@@ -1,7 +1,9 @@
+import { useFetchInitData } from '@hooks';
 import type { Props } from './types';
 import { PhotoUploadWrapper } from '@navigation/flows/Common';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
+  const { data: configData } = useFetchInitData({});
   const navigateToMediaPicker = ({
     maxLimit,
     onSelectPhotos,
@@ -23,8 +25,14 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       profilePics,
     });
   };
-  const navigateToNextScreen = () => {
-    navigation.navigate('Profession');
+  const navigateToNextScreen = (pic: string) => {
+    if (configData?.isMovieTvMusicEnabledInOnboarding) {
+      navigation.navigate('WatchlistPreferences');
+    } else {
+      navigation.navigate('Schmoozer', {
+        profilePic: pic,
+      });
+    }
   };
 
   return (

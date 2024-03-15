@@ -8,7 +8,7 @@ import { Props } from './types';
 import styles from './styles';
 import { Form } from './components';
 
-const MatchPreferencesWrapper = ({ submitHandler }: Props) => {
+const MatchPreferencesWrapper = ({ submitHandler, flow }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data } = useUserDetailsQuery();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
@@ -27,6 +27,7 @@ const MatchPreferencesWrapper = ({ submitHandler }: Props) => {
             </StyledText>
           </View>
           <Form
+            flow={flow}
             initialSelectedGenders={
               data &&
               data.firstName &&

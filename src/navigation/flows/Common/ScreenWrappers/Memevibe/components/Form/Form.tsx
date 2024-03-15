@@ -77,7 +77,7 @@ const Form = ({ onSubmit, flow }: Props) => {
       const uploadObj = {
         memeSeedItems: parsedSelectedSeeds,
       };
-      if (flow === 'underage') {
+      if (flow === 'onboarding') {
         uploadObj['onboardingStatus'] = 'MEMEVIBE';
       }
 

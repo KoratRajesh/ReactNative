@@ -18,12 +18,11 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 
-const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
+const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
   const { data } = useUserDetailsQuery();
 
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
-
     let start = calculatedAge - 2;
     let end = calculatedAge + 2;
     if (start < MIN_AGE) {
@@ -74,17 +73,16 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
   const isButtonDisabled = selectedGenders.size === 0;
   const { mutate, isLoading } = useUserDetailsMutation();
 
-  const submitHandler = () => {
+  const throwAlert = useCallback(() => {
     const genders = [...selectedGenders];
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingDatingPreferences,
-      eventName: 'Dating Preference Continue Button',
-      properties: {
-        genders: JSON.stringify([...selectedGenders]),
-        maxAge: ageRange[1],
-        minAge: ageRange[0],
-      },
-    });
+    const uploadObj = {
+      matchWithGenders: [...selectedGenders],
+      matchWithMaxAge: ageRange[1],
+      matchWithMinAge: ageRange[0],
+    };
+    if (flow === 'onboarding') {
+      uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
+    }
     Alert.alert(
       `You want to match with ${genders.join(', ')} users?`,
       'If not, edit your preferences now',
@@ -93,25 +91,17 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
           text: 'Confirm',
           style: 'default',
           onPress: async () => {
-            mutate(
-              {
-                matchWithGenders: [...selectedGenders],
-                matchWithMaxAge: ageRange[1],
-                matchWithMinAge: ageRange[0],
-                onboardingStatus: 'MATCHPREFERENCES',
+            mutate(uploadObj, {
+              onSuccess: () => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.OnboardingDatingPreferences,
+                  eventName: 'Dating Preference Confirm Button',
+                });
+                if (onSubmit) {
+                  onSubmit();
+                }
               },
-              {
-                onSuccess: () => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.OnboardingDatingPreferences,
-                    eventName: 'Dating Preference Confirm Button',
-                  });
-                  if (onSubmit) {
-                    onSubmit();
-                  }
-                },
-              }
-            );
+            });
           },
         },
         {
@@ -127,6 +117,19 @@ const Form = ({ initialSelectedGenders = [], onSubmit }: Props) => {
         },
       ]
     );
+  }, [ageRange, flow, mutate, onSubmit, selectedGenders]);
+
+  const submitHandler = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingDatingPreferences,
+      eventName: 'Dating Preference Continue Button',
+      properties: {
+        genders: JSON.stringify([...selectedGenders]),
+        maxAge: ageRange[1],
+        minAge: ageRange[0],
+      },
+    });
+    throwAlert();
   };
 
   return (
