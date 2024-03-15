@@ -1,5 +1,5 @@
 import crashlytics from '@react-native-firebase/crashlytics';
-import { addBreadcrumb } from 'react-native-embrace';
+import { addBreadcrumb } from '@embrace-io/react-native';
 type Service = null;
 
 interface ErrorArgs {

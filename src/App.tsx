@@ -15,7 +15,7 @@ import { migrations, schema, Message, Chatroom } from '@db';
 
 import DeepLinking from '@navigation/DeepLinking';
 
-import { endAppStartup } from 'react-native-embrace';
+import { endAppStartup } from '@embrace-io/react-native';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
