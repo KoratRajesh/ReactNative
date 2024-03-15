@@ -23,7 +23,7 @@ import { getDeviceKey, Logger } from '@utils';
 import Toast from 'react-native-toast-message';
 import { queryClient } from '@providers';
 import { UserProfile } from '@types';
-import { logMessage, ERROR } from 'react-native-embrace';
+import { logMessage, ERROR } from '@embrace-io/react-native';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
@@ -81,14 +81,9 @@ const useAuth = create<Auth>((set, get) => ({
       }
       fetched(profile);
     } catch (e) {
-      logMessage(
-        'Fetch profile Failed',
-        ERROR,
-        {
-          error: e.toString(),
-        },
-        true
-      );
+      logMessage('Fetch profile Failed', ERROR, {
+        error: e.toString(),
+      });
       if (e.message === 'Unauthorized' || e.message === 'Blacklisted') {
         await primitiveStorage.clearAll();
         set({ token: null, meta: { isOnboardingComplete: null } });
@@ -455,7 +450,7 @@ const useAuth = create<Auth>((set, get) => ({
           reasonMoreText: moreText,
         });
       } catch (e) {
-        logMessage(e, 'error', undefined, true);
+        logMessage(e, 'error', undefined);
         Toast.show({
           type: 'warningToast',
           text1: 'Something went wrong! Please try again',

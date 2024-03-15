@@ -9,10 +9,10 @@ import styles from './styles';
 import { capitalizeFirstLetter } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import UgcSingleMeme from '../../screens/MemeProfile/components/UgcSingleMeme';
-import { MatchSuggestionScreenNavigationProp } from '../../../MatchSuggestion/screens/SuggestionScreen/types';
 import { useNavigation } from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
+import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 const overAllMargin = 4;
 const AllUgcMemesSheet = ({ title, otherUserId, variant }: Props) => {
   const [imageDimensions, setImageDimensions] = useState({

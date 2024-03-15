@@ -17,7 +17,10 @@ import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 import analytics from '@react-native-firebase/analytics';
 import WebEngage from 'react-native-webengage';
-import { getCurrentSessionId, setUserIdentifier } from 'react-native-embrace';
+import {
+  getCurrentSessionId,
+  setUserIdentifier,
+} from '@embrace-io/react-native';
 const MIXPANEL_TOKEN = '7b414a1e6aa10efb010c33d5dbd01bf3';
 
 const appsFlyerOptions: Record<string, string> =

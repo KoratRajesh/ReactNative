@@ -13,7 +13,7 @@ export { default as HomeScreen } from './Home';
 
 export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchSuccessScreen } from './MatchSuccess';
-export { default as MatchSuggestionScreen } from './MatchSuggestion';
+export { default as MatchFUEScreen } from './MatchScreenFUE';
 export { default as MemePreferencesScreen } from './MemePreferences';
 export { default as MyMemesPreviewScreen } from './MyMemesPreview';
 
@@ -29,7 +29,7 @@ export { default as RelateScreen } from './RelateScreen';
 export { default as SchmoozeGuideScreen } from './SchmoozeGuide';
 export { default as SettingsScreen } from './Settings';
 export { default as SharedScreen } from './Shared';
-
+export { default as SuggestionScreen } from './MatchRec';
 export { default as UGCScreen } from './UGC';
 export { default as UserProfileScreen } from './UserProfile';
 export { default as UnderageScreen } from './UnderageScreen';
@@ -43,7 +43,8 @@ export * from './DeleteFlow';
 export * from './Home';
 export * from './MatchProfile';
 export * from './MatchSuccess';
-export * from './MatchSuggestion';
+export * from './MatchRec';
+export * from './MatchScreenFUE';
 export * from './MemePreferences';
 export * from './ProfileVerification';
 export * from './Settings';

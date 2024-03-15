@@ -23,7 +23,7 @@ import {
   useReactToMatchMutation,
   useFetchInitData,
 } from '@hooks';
-import { SchmoozedYouSheet } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/components';
+
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 import {
@@ -41,6 +41,7 @@ import { Compliment } from '@types';
 import { ComplimentGetter, type Props } from './types';
 
 import styles from './styles';
+import { SchmoozedYouSheet } from '../MatchRec/components';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',

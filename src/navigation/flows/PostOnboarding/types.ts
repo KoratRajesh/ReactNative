@@ -125,6 +125,7 @@ type PostOnboardingFlowStackParamList = {
     action: string;
   };
   MatchSuggestion: undefined;
+  MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;
     onSelectPhotos: (photos: string[]) => void;
