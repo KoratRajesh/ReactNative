@@ -173,19 +173,31 @@ export const fetchUgcMemes = async ({
 };
 
 /**
- * Asynchronous function to toggle meme publish sections.
- *
- * @param {ApiTypes.TogglePublishSectionsPayload} authToken - The authentication token.
- * @param {ApiTypes.TogglePublishSectionsPayload} publish_sections - The sections to publish.
- * @param {ApiTypes.TogglePublishSectionsPayload} memeId - The ID of the meme.
- * @return {Promise<ApiTypes.CommonSuccessResponse>} The response data.
+ * Toggles the publish sections of a meme.
+ * @param authToken - The authentication token.
+ * @param publish_sections - The publish sections to toggle.
+ * @param memeId - The ID of the meme.
+ * @param external_tags - The external tags. [optional]
+ * @param tags - The tags. [optional]
+ * @returns A promise that resolves to the common success response.
  */
 export const toggleMemePublishSections = async ({
   authToken,
   publish_sections,
   memeId,
+  external_tags,
+  tags,
 }: ApiTypes.TogglePublishSectionsPayload) => {
-  const payload = { publish_sections };
+  const payload: Omit<
+    ApiTypes.TogglePublishSectionsPayload,
+    'memeId' | 'authToken'
+  > = { publish_sections };
+  if (external_tags) {
+    payload.external_tags = external_tags;
+  }
+  if (tags) {
+    payload.tags = tags;
+  }
   const data = await fetcher<ApiTypes.CommonSuccessResponse>(
     `${PATH_PREFIX}/user/me/memes/${memeId}`,
     {

@@ -3,6 +3,7 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  LoadingModal,
   ScreenFrame,
   ScrollIndicator,
   Show,
@@ -22,23 +23,37 @@ import {
   Footer,
   ExtraMemes,
   MemeFailBottomSheet,
-  UploadModal,
 } from '../MemeTagging/components';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { queryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { setInitialMemeData } from '../MemeTagging/utils';
+import { setInitialMemeData, usePrepareUploadData } from '../MemeTagging/utils';
 import { Props } from './types';
+import { useToggleUgcSections } from '../../utils';
 
-const ReTaggingScreen = ({ route }: Props) => {
+const ReTaggingScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
+  const { getSelectedTags } = usePrepareUploadData();
 
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const { scrollPercent, updateScrollPercent } = useScrollPercent({});
+  const { handleToggle } = useToggleUgcSections({
+    memeId: route.params.memeId,
+  });
   const { mutate: togglePublishSection, isLoading } =
-    useTogglePublishSectionMutation({});
+    useTogglePublishSectionMutation({
+      onMutate: () => {
+        setUploadModalVisible(true);
+      },
+      onSuccess: () => {
+        setUploadModalVisible(false);
+        navigation.goBack();
+        const { prevState, updatedState } = route.params;
+        handleToggle(prevState, updatedState);
+      },
+    });
   const { data: taggingData } = useMemeTaggingData({
     select: (data) => data.currentMeme,
   });
@@ -49,8 +64,16 @@ const ReTaggingScreen = ({ route }: Props) => {
   const errorSheetRef = useRef<BottomSheetRef>(null);
 
   const handleMutations = () => {
-    setUploadModalVisible(true);
-    togglePublishSection({ memeId: 0, publish_sections: [] });
+    // setUploadModalVisible(true);
+    const meme = taggingData as TagMemeItemData;
+    const { external_tags, publish_sections, tags } = getSelectedTags(meme);
+
+    togglePublishSection({
+      memeId: route.params.memeId,
+      publish_sections,
+      external_tags,
+      tags,
+    });
   };
 
   const crossButtonPress = () => {
@@ -60,7 +83,10 @@ const ReTaggingScreen = ({ route }: Props) => {
   const setInitialTaggingData = useCallback(() => {
     const ugcMemes: Map<number, TagMemeItemData> = new Map();
     route.params.images.forEach((image, index) => {
-      ugcMemes.set(index, setInitialMemeData(image, index));
+      ugcMemes.set(
+        index,
+        setInitialMemeData(image, index, Array.from(route.params.updatedState))
+      );
     });
     const keysArray = Array.from(ugcMemes.keys());
     const currentMeme = ugcMemes.get(keysArray[0]) as TagMemeItemData;
@@ -68,12 +94,12 @@ const ReTaggingScreen = ({ route }: Props) => {
       QueryKeyGenerator.MemeTaggingData(),
       () => {
         return {
-          currentMeme: currentMeme,
+          currentMeme,
           ugcMemes: ugcMemes,
         };
       }
     );
-  }, [route.params.images]);
+  }, [route.params]);
 
   const memeDetails = useMemo(() => {
     if (!taggingData)
@@ -133,7 +159,7 @@ const ReTaggingScreen = ({ route }: Props) => {
         />
       </BottomSheet>
       <Modal transparent visible={uploadModalVisible}>
-        <UploadModal progress={90} />
+        <LoadingModal />
       </Modal>
     </BottomSheetProvider>
   );

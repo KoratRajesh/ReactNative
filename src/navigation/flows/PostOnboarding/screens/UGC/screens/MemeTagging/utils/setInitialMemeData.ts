@@ -15,7 +15,8 @@ import { QueryKeyGenerator } from '@utils';
  */
 export const setInitialMemeData = (
   image: LocalImageData,
-  index: number
+  index: number,
+  initialPublishSections?: number[]
 ): TagMemeItemData => {
   const publishSectionsPrefill = queryClient.getQueryData<UgcProfileQueryData>(
     QueryKeyGenerator.UgcProfile()
@@ -25,6 +26,11 @@ export const setInitialMemeData = (
     const mapCopy = new Set<number>();
     if (publishSectionsPrefill) {
       publishSectionsPrefill.ugcUser.defaultPublishSections.forEach((item) => {
+        mapCopy.add(item);
+      });
+    }
+    if (initialPublishSections) {
+      initialPublishSections.forEach((item) => {
         mapCopy.add(item);
       });
     }

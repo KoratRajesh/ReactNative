@@ -181,6 +181,12 @@ export type TogglePublishSectionsPayload = {
   authToken: string;
   memeId: number;
   publish_sections: number[];
+  external_tags?: {
+    movies: { external_id: number }[];
+    tv_shows: { external_id: number }[];
+    artists: { external_id: number }[];
+  };
+  tags?: SingleUploadTag[];
 };
 
 export type FetchUgcMemesPayload = {

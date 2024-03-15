@@ -137,6 +137,31 @@ const Header = ({
     });
   };
 
+  const onRetaggingContinue = useCallback(() => {
+    setIsTaggingModalVisible(false);
+    privacySheetRef.current?.dismiss();
+    setTimeout(() => {
+      navigation.replace('ReTagging', {
+        images: [
+          {
+            mime: meme.mediaType === 'image' ? 'image/png' : 'video/mp4',
+            path: meme.url,
+          },
+        ],
+        prevState: new Set(meme.publishSections),
+        updatedState: privacySettings,
+        memeId: meme.ugcMemeId,
+      });
+    }, 200);
+  }, [
+    meme.mediaType,
+    meme.publishSections,
+    meme.ugcMemeId,
+    meme.url,
+    navigation,
+    privacySettings,
+  ]);
+
   return (
     <View style={styles.header}>
       <TopNavIconButton
@@ -191,22 +216,7 @@ const Header = ({
       <Modal transparent animationType="fade" visible={isTaggingModalVisible}>
         <TagPromptModal
           onClose={() => setIsTaggingModalVisible(false)}
-          onSubmit={() => {
-            setIsTaggingModalVisible(false);
-            privacySheetRef.current?.dismiss();
-            setTimeout(() => {
-              navigation.navigate('ReTagging', {
-                images: [
-                  {
-                    mime:
-                      meme.mediaType === 'image' ? 'image/png' : 'video/mp4',
-                    path: meme.url,
-                  },
-                ],
-                publishSections: meme.publishSections,
-              });
-            }, 200);
-          }}
+          onSubmit={onRetaggingContinue}
         />
       </Modal>
     </View>

@@ -1,3 +1,3 @@
 export * from './setInitialMemeData';
-export { default as getSelectedTags } from './getSelectedTags';
+export { default as usePrepareUploadData } from './usePrepareUploadData';
 export { default as useUgcTaggingHelpers } from './useUgcTaggingHelpers';

@@ -29,8 +29,8 @@ import { useQueryClient } from '@providers';
 import { Props } from './types';
 import styles from './styles';
 import {
-  getSelectedTags,
   setInitialMemeData,
+  usePrepareUploadData,
   useUgcTaggingHelpers,
 } from './utils';
 
@@ -52,6 +52,8 @@ const screenWidth = Dimensions.get('screen').width;
 const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+
+  const { getDataToUpload } = usePrepareUploadData();
 
   const [isLoading, setIsLoading] = useState(false);
   const [uploadModalVisible, setUploadModalVisible] = useState(false);
@@ -150,8 +152,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
     setIsLoading(true);
     try {
       // todo: improve the flow once keys are changes
-      const { user_memes } = await getSelectedTags(
-        memeTaaggingData,
+      const { user_memes } = await getDataToUpload(
         setUploadProgress,
         allUgcRelatedConfigs?.generateBlurhash ?? false
       );

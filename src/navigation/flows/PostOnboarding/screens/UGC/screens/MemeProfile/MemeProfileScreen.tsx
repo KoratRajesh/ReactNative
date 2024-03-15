@@ -24,7 +24,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { EngagementCard } from '@navigation/flows/PostOnboarding/components';
 import { NewUgcMeme } from '@types';
 import { CreateHandleBottomSheet } from '../../../UserProfile/screens/UserProfileOverview/components';
-import { CreatorInfo } from '../../components';
+import { CreatorInfo, TagPromptModal } from '../../components';
 import {
   DuplicateMemeSheet,
   Header,
@@ -51,6 +51,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const editHandleRef = useRef<BottomSheetRef>(null);
 
   const [modalProperties, setModalProperties] = useState<ModalProperties>();
+  const [isTaggingModalVisible, setIsTaggingModalVisible] = useState(false);
 
   const [tabIndex, setTabIndex] = useState(route.params.initialTab ?? 0);
   const [currentMeme, setCurrentMeme] = useState<NewUgcMeme>();
@@ -219,6 +220,9 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const onChangePrivacySettings = useCallback(
     (id: number) => {
       const setCopy = new Set(privacySettings);
+      if (!privacySettings.has(2)) {
+        setIsTaggingModalVisible(true);
+      }
       if (setCopy.has(id)) {
         if (setCopy.size === 1) {
           Toast.show({
@@ -297,6 +301,33 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     },
     [onLongPressMeme, onPressMeme, route.params.firstUpload]
   );
+
+  const onRetaggingContinue = useCallback(() => {
+    setIsTaggingModalVisible(false);
+    privacySheetRef.current?.dismiss();
+    setTimeout(() => {
+      navigation.navigate('ReTagging', {
+        images: [
+          {
+            mime:
+              currentMeme?.mediaType === 'image' ? 'image/png' : 'video/mp4',
+            path: currentMeme?.url ?? '',
+          },
+        ],
+        prevState: new Set(currentMeme?.publishSections ?? []),
+        updatedState: privacySettings,
+        memeId: currentMeme?.ugcMemeId ?? 0,
+      });
+    }, 200);
+  }, [
+    currentMeme?.mediaType,
+    currentMeme?.publishSections,
+    currentMeme?.ugcMemeId,
+    currentMeme?.url,
+    navigation,
+    privacySettings,
+  ]);
+
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (route.params.initialTab) {
@@ -308,6 +339,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       clearTimeout(timeout);
     };
   }, [route.params.initialTab]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Meme Profile Screen">
@@ -375,6 +407,13 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
           modalProperties={modalProperties!}
           onClose={closeMemeOptionsModal}
           onPressPrivacySettings={onPressPrivacySettings}
+        />
+      </Modal>
+
+      <Modal transparent animationType="fade" visible={isTaggingModalVisible}>
+        <TagPromptModal
+          onClose={() => setIsTaggingModalVisible(false)}
+          onSubmit={onRetaggingContinue}
         />
       </Modal>
       <BottomSheet ref={privacySheetRef} onDismiss={onSheetDismiss}>

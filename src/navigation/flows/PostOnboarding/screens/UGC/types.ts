@@ -28,5 +28,10 @@ export type UGCScreenStackParamList = {
   UgcMemePreview: { index: number; publishSection: number };
   UgcActions: { ugcMemeId: number };
   UgcFaq: undefined;
-  ReTagging: { images: LocalImageData[]; publishSections: number[] };
+  ReTagging: {
+    images: LocalImageData[];
+    prevState: Set<number>;
+    updatedState: Set<number>;
+    memeId: number;
+  };
 };
