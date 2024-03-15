@@ -646,7 +646,7 @@ PODS:
   - BoringSSL-GRPC/Interface (0.0.24)
   - CocoaAsyncSocket (7.6.5)
   - DoubleConversion (1.1.6)
-  - EmbraceIO (5.24.0)
+  - EmbraceIO (5.25.0)
   - EXApplication (5.8.3):
     - ExpoModulesCore
   - EXAV (13.10.5):
@@ -2168,7 +2168,7 @@ PODS:
   - RNDeviceInfo (10.13.1):
     - React-Core
   - RNEmbrace (1.1.1):
-    - EmbraceIO (= 5.24.0)
+    - EmbraceIO (= 5.25.0)
     - React-Core
   - RNFastImage (8.6.3):
     - React-Core
@@ -2374,7 +2374,7 @@ DEPENDENCIES:
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - "RNCMaskedView (from `../node_modules/@react-native-masked-view/masked-view`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
-  - RNEmbrace (from `../node_modules/react-native-embrace`)
+  - "RNEmbrace (from `../node_modules/@embrace-io/react-native`)"
   - RNFastImage (from `../node_modules/react-native-fast-image`)
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
@@ -2666,7 +2666,7 @@ EXTERNAL SOURCES:
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
   RNEmbrace:
-    :path: "../node_modules/react-native-embrace"
+    :path: "../node_modules/@embrace-io/react-native"
   RNFastImage:
     :path: "../node_modules/react-native-fast-image"
   RNFBAnalytics:
@@ -2722,7 +2722,7 @@ SPEC CHECKSUMS:
   BoringSSL-GRPC: 3175b25143e648463a56daeaaa499c6cb86dad33
   CocoaAsyncSocket: 065fd1e645c7abab64f7a6a2007a48038fdc6a99
   DoubleConversion: fea03f2699887d960129cc54bba7e52542b6f953
-  EmbraceIO: dc1b9fb66ef2fcf71542cfe99d17c9c3bacee257
+  EmbraceIO: 7c5fc42a99488534a57eb1988dce6896c1f8215d
   EXApplication: 137189a3f149b4e8e546884629392c3efc94cbd3
   EXAV: 07e50f934907fa8274dd06fbcd20ee4b9478c619
   EXConstants: 988aa430ca0f76b43cd46b66e7fae3287f9cc2fc
@@ -2863,7 +2863,7 @@ SPEC CHECKSUMS:
   RNCClipboard: 60fed4b71560d7bfe40e9d35dea9762b024da86d
   RNCMaskedView: f7c74478c83c4fdfc5cf4df51f80c0dd5cf125c6
   RNDeviceInfo: 4f9c7cfd6b9db1b05eb919620a001cf35b536423
-  RNEmbrace: d022c89a1ecc9f701f93120e2f854cc55f55bc07
+  RNEmbrace: c639acc56f58a66a543a45ead7570043d15f1168
   RNFastImage: 5c9c9fed9c076e521b3f509fe79e790418a544e8
   RNFBAnalytics: 03bc74eaf27ed5d38f51ab9c59cc16feedc60e20
   RNFBApp: 94f7fca150585cb1ad3802a6c6d356e9a8b95b34

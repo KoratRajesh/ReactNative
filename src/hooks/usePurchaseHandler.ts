@@ -23,7 +23,7 @@ import {
 import { useUserDetailsQuery } from './userDetails';
 import { getDeviceKey } from '@utils';
 import { useFetchProducts } from './products';
-import { logMessage } from 'react-native-embrace';
+import { logMessage } from '@embrace-io/react-native';
 
 type SelectedPlan = {
   id: string;
