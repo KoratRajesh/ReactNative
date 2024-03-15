@@ -2,8 +2,8 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
 } from '@components';
@@ -24,7 +24,7 @@ const field = 'Hometown';
 
 const HometownField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: hometown = '' } = useUserDetailsQuery({
     select: (data) => data.hometown,
   });
@@ -78,13 +78,13 @@ const HometownField = (props, ref) => {
       >
         <HometownSheet onPress={onSave} />
       </BottomSheet>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field={field}
           removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
-      </BottomMenuSheet>
+      </BottomModal>
     </>
   );
 };

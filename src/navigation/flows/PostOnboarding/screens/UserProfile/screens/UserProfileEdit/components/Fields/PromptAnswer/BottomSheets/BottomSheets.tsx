@@ -7,8 +7,8 @@ import {
 } from 'react';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
 } from '@components';
@@ -38,7 +38,7 @@ const BottomSheets = forwardRef<Ref, Props>(
     const { answer, prompt } = answerPromptData;
 
     const answerSheetRef = useRef<BottomSheetRef>(null);
-    const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+    const menuSheetRef = useRef<BottomModalRef>(null);
     const promptSheetRef = useRef<BottomSheetRef>(null);
 
     useImperativeHandle(
@@ -114,13 +114,13 @@ const BottomSheets = forwardRef<Ref, Props>(
 
     return (
       <>
-        <BottomMenuSheet ref={menuSheetRef}>
+        <BottomModal ref={menuSheetRef}>
           <MenuSheetContent
             onChangePromptPress={closeMenuAndOpenPromptSheet}
             onRemovePress={closeMenuAndDeleteResponses}
             onUpdateAnswerPress={closeMenuAndOpenAnswerSheet}
           />
-        </BottomMenuSheet>
+        </BottomModal>
 
         <BottomSheet ref={promptSheetRef} snapPoints={PROMPT_SHEET_SNAP_POINTS}>
           <PromptSheetContent

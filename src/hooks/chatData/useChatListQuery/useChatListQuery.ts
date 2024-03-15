@@ -30,7 +30,7 @@ import type {
 import type { ChatRoomRaw, FriendChatRoom } from '@types';
 import { Q } from '@nozbe/watermelondb';
 import { Chatroom } from '@db';
-import { ERROR, logMessage } from 'react-native-embrace';
+import { ERROR, logMessage } from '@embrace-io/react-native';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -80,7 +80,7 @@ function useChatListQuery({
 
       const collectionSnapshot = await query.get();
       if (collectionSnapshot.metadata.fromCache) {
-        logMessage('Firebase Chat list hit cache', ERROR, undefined, true);
+        logMessage('Firebase Chat list hit cache', ERROR, undefined);
         throw Error('getting from cache');
       }
       const chatRoomList = getParsedChatList({

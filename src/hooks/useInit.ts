@@ -28,7 +28,7 @@ import {
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
-import { initialize } from 'react-native-embrace';
+import { initialize } from '@embrace-io/react-native';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;

@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
 } from '@components';
@@ -22,7 +22,7 @@ import {
 const field = 'Height';
 const HeightField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const { data: height = '' } = useUserDetailsQuery({
     select: (data) => data.height,
   });
@@ -76,13 +76,13 @@ const HeightField = () => {
         <HeightSheet isLoading={isLoading} onSave={onSave} />
       </BottomSheet>
 
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <SectionUpdateSheet
           field={field}
           removeCTA={deleteCTA}
           updateCTA={openBottomSheet}
         />
-      </BottomMenuSheet>
+      </BottomModal>
     </>
   );
 };

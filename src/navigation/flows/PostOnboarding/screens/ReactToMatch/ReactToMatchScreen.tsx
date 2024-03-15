@@ -28,11 +28,11 @@ import {
   OtherOptionsSheet,
   ReportOptionsSheetContent,
 } from '../ChatMessages/screens/NonCSChatMessagesList/components';
-import { UgcProfileSheet } from '../MatchSuggestion/screens/SuggestionScreen/components';
 
 import { Header, MatchSuccessModal } from './components';
 import styles from './styles';
 import type { Props } from './types';
+import { UgcProfileSheet } from '../MatchRec/components';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;

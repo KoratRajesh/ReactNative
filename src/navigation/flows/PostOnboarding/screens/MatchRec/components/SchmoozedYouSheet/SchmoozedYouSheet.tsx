@@ -15,10 +15,9 @@ import { useFetchAvailableItems } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
 
-import { AnimatedRings } from '../../../../../MatchSuccess/components';
-
 import styles from './styles';
 import type { Props } from './types';
+import { AnimatedRings } from '../../../MatchSuccess/components';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 

@@ -2,8 +2,8 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   StyledText,
@@ -29,7 +29,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   const hasData = school.length > 0;
 
   const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
+  const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save school. Please try again later.',
@@ -37,16 +37,17 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
       });
     },
   });
-  const updateSchool = (newSchool: string) => {
-    mutate({ school: newSchool });
+  const updateSchool = async (newSchool: string) => {
+    await mutateAsync({ school: newSchool });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileCollege,
       eventName: 'Save Button',
       properties: { school: newSchool },
     });
+    onClose();
   };
 
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const openMenuSheet = () => {
     menuSheetRef.current?.present();
     AnalyticsManager.logEvent({
@@ -57,7 +58,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
 
   const closeMenuAndDeleteSchool = () => {
     menuSheetRef.current?.dismiss();
-    mutate({ school: '' });
+    mutateAsync({ school: '' });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfileCollege,
       eventName: 'Remove Button',
@@ -77,6 +78,11 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
   useImperativeHandle(ref, () => ({
     onAddField: () => bottomSheetRef.current?.present(),
   }));
+  const onClose = () => {
+    setTimeout(() => {
+      bottomSheetRef.current?.dismiss();
+    }, 200);
+  };
 
   return (
     <>
@@ -94,12 +100,13 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
       <BottomSheet ref={bottomSheetRef} name="schoolSheet">
         <BottomSheetContent
           initialValue={school}
-          onClose={() => bottomSheetRef.current?.dismiss()}
+          isLoading={isLoading}
+          onClose={onClose}
           onSave={updateSchool}
         />
       </BottomSheet>
 
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <View style={styles.menu}>
           <Pressable
             style={styles.menuOption}
@@ -121,7 +128,7 @@ const SchoolField = forwardRef<FieldRef, Props>(({ isUnderAge }, ref) => {
             </StyledText>
           </Pressable>
         </View>
-      </BottomMenuSheet>
+      </BottomModal>
     </>
   );
 });

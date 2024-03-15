@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: colors.paleBlue,
     borderRadius: dimensions[5],
+    overflow: 'hidden',
     width: '100%',
   },
 });

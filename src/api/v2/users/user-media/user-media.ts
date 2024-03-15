@@ -33,6 +33,16 @@ const uploadUserMedia = async ({
         | 'VERIFIED'
         | 'REJECTED'
         | 'OLD_PROFILE_PHOTO_REINSTATED';
+      user_gallery_media: [
+        {
+          cloudinary_public_id: string;
+          external_id: string;
+          external_source: string;
+          user_media_id: number;
+          media_type: string;
+          photo_url: string;
+        }
+      ];
     };
   }>(`${BASE_URL}/gallery`, {
     method: 'POST',

@@ -14,8 +14,8 @@ import {
   uploadInstagramImageToCloudinary,
 } from '@api';
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   LoadingModal,
@@ -78,7 +78,7 @@ const PhotoGallery = (props: Props, ref) => {
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -553,13 +553,13 @@ const PhotoGallery = (props: Props, ref) => {
           />
         </View>
       </BottomSheet>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <PhotoMenuSheet
           removeCTA={removePhotoCTA}
           setAsMainPhotoCTA={setAsMainPhotoCTA}
           updateCTA={updatePhotoCTA}
         />
-      </BottomMenuSheet>
+      </BottomModal>
       <Modal
         transparent
         animationType="fade"

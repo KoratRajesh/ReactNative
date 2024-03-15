@@ -10,11 +10,16 @@ import type { Props } from './types';
 import TextArea from '../../../TextArea';
 import { colors } from '@foundation';
 
-const BottomSheetContent = ({ initialValue, onSave, onClose }: Props) => {
-  const [college, setCollege] = useState<string>('');
+const BottomSheetContent = ({
+  initialValue,
+  onSave,
+  // onClose,
+  isLoading,
+}: Props) => {
+  const [college, setCollege] = useState<string>(initialValue ?? '');
   const isCollegeEmpty = college.length === 0;
   const saveCollegeAndCloseSheet = () => {
-    onClose;
+    // onClose();
     onSave(college);
   };
 
@@ -57,7 +62,8 @@ const BottomSheetContent = ({ initialValue, onSave, onClose }: Props) => {
 
       <View style={styles.bottomSheetFooter}>
         <BaseButton
-          isDisabled={isCollegeEmpty}
+          isDisabled={isCollegeEmpty || isLoading}
+          isLoading={isLoading}
           label="Save"
           size="sm"
           variant="white"

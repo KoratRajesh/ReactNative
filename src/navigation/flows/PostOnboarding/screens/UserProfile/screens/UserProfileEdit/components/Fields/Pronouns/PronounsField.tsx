@@ -33,7 +33,7 @@ const PronounsField = () => {
   });
 
   const showToast = useToast();
-  const { mutate } = useUserDetailsMutation({
+  const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
       showToast({
         label: 'Failed to save pronouns. Please try again later.',
@@ -41,13 +41,14 @@ const PronounsField = () => {
       });
     },
   });
-  const updatePronouns = (newPronouns: Set<string>) => {
-    mutate({ pronouns: [...newPronouns] });
+  const updatePronouns = async (newPronouns: Set<string>) => {
+    await mutateAsync({ pronouns: [...newPronouns] });
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePronouns,
       eventName: 'Save Button',
       properties: { pronouns: Array.from(newPronouns).join(', ') },
     });
+    onClose();
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -77,6 +78,11 @@ const PronounsField = () => {
   });
   const array = Array.from(pronouns);
   const joinedString = array.join(', ');
+  const onClose = () => {
+    setTimeout(() => {
+      bottomSheetRef.current?.close();
+    }, 200);
+  };
   return (
     <>
       <BasicDetailsTile
@@ -86,8 +92,9 @@ const PronounsField = () => {
       />
       <BottomSheet ref={bottomSheetRef} name="pronounsSheet">
         <BottomSheetContent
+          isLoading={isLoading}
           selectedValues={pronouns}
-          onClose={() => bottomSheetRef.current?.dismiss()}
+          onClose={onClose}
           onSave={updatePronouns}
         />
       </BottomSheet>
@@ -98,7 +105,8 @@ const PronounsField = () => {
 const BottomSheetContent = ({
   selectedValues,
   onSave,
-  onClose,
+  // onClose,
+  isLoading,
 }: BottomSheetContentProps) => {
   const { data: allPronouns } = useFetchInitData({
     select: (data) => data.pronouns,
@@ -110,7 +118,7 @@ const BottomSheetContent = ({
   });
 
   const savePronounsAndCloseSheet = () => {
-    onClose();
+    // onClose();
     onSave(selectedData.pronouns);
   };
 
@@ -151,7 +159,13 @@ const BottomSheetContent = ({
         Select your pronouns
       </StyledText>
       <View style={styles.menuWrapper}>{renderedOptions}</View>
-      <BaseButton label="Save" onPress={savePronounsAndCloseSheet} />
+      <BaseButton
+        isDisabled={isLoading}
+        isLoading={isLoading}
+        label="Save"
+        variant="white"
+        onPress={savePronounsAndCloseSheet}
+      />
     </View>
   );
 };

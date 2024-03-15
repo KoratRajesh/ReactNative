@@ -15,7 +15,7 @@ import { MemeSwipeCountManager, AnalyticsManager } from '@managers';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { primitiveStorage } from '@storage';
 import { useQueryClient } from '@tanstack/react-query';
-import { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
@@ -31,6 +31,7 @@ import Constants from 'expo-constants';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { Props } from './types';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -40,12 +41,7 @@ const ContentContainer = ({
   residualTime,
   trackingTime,
   closeOptionsBottomSheet,
-}: {
-  onLongPress: (item: MemeSwipeableItem) => void;
-  residualTime: React.MutableRefObject<number>;
-  trackingTime: React.MutableRefObject<Date>;
-  closeOptionsBottomSheet: () => void;
-}) => {
+}: Props) => {
   const { mutate: screenshotMutate } = useScreenshotMemeMutation({});
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
@@ -58,19 +54,24 @@ const ContentContainer = ({
   }, [data]);
   const queryClient = useQueryClient();
   let backgroundTime = new Date();
-
-  const showMatchSuggestionModal = useCallback(() => {
-    navigation.navigate('MatchSuggestion');
-  }, [navigation]);
-
-  const {
-    data: matchEquationData,
-
-    isFetching: matchEquationFetching,
-  } = useMatchEquationQuery();
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const checkAndNavigateToMatchRec = useCallback(() => {
+    const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
+      QueryKeyGenerator.PendingMatches()
+    );
+    if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
+      if (config?.matchFUEShown) {
+        navigation.navigate('MatchSuggestion');
+      } else {
+        navigation.navigate('MatchFUE');
+      }
+    }
+  }, [config?.matchFUEShown, navigation, queryClient]);
+
+  const { data: matchEquationData, isFetching: matchEquationFetching } =
+    useMatchEquationQuery();
 
   const { data: isRelateAnimationEnabled } = useFetchInitData({
     select: (data) => data.isRelateAnimationEnabled,
@@ -95,12 +96,6 @@ const ContentContainer = ({
       }
 
       MemeSwipeCountManager.increment();
-      const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
-        QueryKeyGenerator.PendingMatches()
-      );
-      if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
-        showMatchSuggestionModal();
-      }
     },
   });
   const isFocused = useIsFocused();
@@ -313,6 +308,7 @@ const ContentContainer = ({
         tags: args.data.tags,
         playbackDuration: args.data.playbackDuration,
       });
+
       if (args.data.bucket === 'two_x_memes_activated') {
         queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
         queryClient.invalidateQueries({
@@ -350,9 +346,10 @@ const ContentContainer = ({
                 blurhash: args.data.blurhash,
                 shareUrl: args.data.shareUrl,
               },
-              callbackFn: fireCommonMutation,
+              callbackFn: checkAndNavigateToMatchRec,
             });
           }, 0);
+          fireCommonMutation();
         } else {
           fireCommonMutation();
         }
@@ -369,6 +366,9 @@ const ContentContainer = ({
           });
         }
         break;
+    }
+    if (args.action === 'SNOOZE' || args.action === 'SCHMOOZE') {
+      checkAndNavigateToMatchRec();
     }
   };
 
