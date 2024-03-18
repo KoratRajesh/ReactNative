@@ -70,6 +70,7 @@ import {
   useSendFacebookEventMutation,
   useForceUpdateQuery,
   useSessionStartMutation,
+  TimeTrackerQueryData,
 } from '@hooks';
 import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
 import Monetization from './screens/Monetization';
@@ -80,7 +81,7 @@ import {
   QueryKeyGenerator,
 } from '@utils';
 import { useNavigation } from '@react-navigation/native';
-import { AppState, Modal, Platform } from 'react-native';
+import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
 import { ChatRoomRaw, InitData, Intervention, UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
@@ -143,7 +144,6 @@ const PostOnboardingFlow = () => {
   const database = useDatabase();
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
-
   const navigation = useNavigation<PostOnboardingNavigationProp>();
 
   const schmoozedYouToastCountRef = useRef(0);
@@ -634,7 +634,7 @@ const PostOnboardingFlow = () => {
   const appState = useRef(AppState.currentState);
 
   useEffect(() => {
-    const handleAppStateChange = (nextAppState) => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (
         appState.current.match(/inactive|background/) &&
         nextAppState === 'active'
@@ -647,6 +647,16 @@ const PostOnboardingFlow = () => {
           });
         }
         mutate({});
+      }
+      if (appState.current === 'active' && nextAppState === 'background') {
+        const data = client.getQueryData<TimeTrackerQueryData>(
+          QueryKeyGenerator.TimeTracker()
+        );
+        if (!data) return;
+        const { time_split_map } = data;
+        // get current screen name from navigation
+        const routes = navigation.getState()
+        console.log('routes', JSON.stringify(routes), time_split_map);
       }
       appState.current = nextAppState;
     };
@@ -663,7 +673,7 @@ const PostOnboardingFlow = () => {
     return () => {
       listener.remove();
     };
-  }, [config, config?.activityDateSet, initMutate, mutate]);
+  }, [client, config, config?.activityDateSet, initMutate, mutate, navigation]);
 
   useEffect(() => {
     mutate({});
