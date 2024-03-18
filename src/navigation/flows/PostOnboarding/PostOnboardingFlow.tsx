@@ -1059,6 +1059,10 @@ const PostOnboardingFlow = () => {
               );
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.UnderageFlow,
+                  eventName: 'Turned 18',
+                });
                 navigation.navigate('Underage', {
                   screen: 'UnderageInit',
                   params: {
