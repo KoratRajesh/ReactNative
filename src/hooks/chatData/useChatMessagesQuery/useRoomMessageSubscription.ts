@@ -13,6 +13,8 @@ import {
 import { QueryKeyGenerator } from '@utils';
 
 import type { Message, MessageRaw } from '@types';
+import { addMessageToRealm, deleteMessageFromRealm } from '@db';
+import { useRealm } from '@realm/react';
 
 /**
  * @description
@@ -27,7 +29,7 @@ const useRoomMessageSubscription = (
 ) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
-
+  const realm = useRealm();
   useEffect(() => {
     if (isSignedIn) {
       const query = firestore()
@@ -67,7 +69,10 @@ const useRoomMessageSubscription = (
                   messageUpdate.messageId,
                   updatedPages
                 );
-
+                deleteMessageFromRealm({
+                  realm,
+                  messageId: messageUpdate.messageId,
+                });
                 updatedPages = updatedPagesList;
               }
 
@@ -80,6 +85,16 @@ const useRoomMessageSubscription = (
                   messageUpdate,
                   updatedPages
                 );
+                const dbMessage = {
+                  chatMessage: JSON.stringify(messageUpdate),
+                  chatroomId: chatRoomId,
+                  createdAt: messageUpdate.createdAt,
+                  messageId: messageUpdate.messageId,
+                  status: 'sent',
+                  type: messageUpdate.type,
+                  updatedAt: messageUpdate.updatedAt,
+                };
+                addMessageToRealm({ realm, message: dbMessage });
               }
               // Otherwise, update the message in query cache.
               else {
@@ -87,6 +102,16 @@ const useRoomMessageSubscription = (
                   messageUpdate,
                   updatedPages
                 );
+                const dbMessage = {
+                  chatMessage: JSON.stringify(messageUpdate),
+                  chatroomId: chatRoomId,
+                  createdAt: messageUpdate.createdAt,
+                  messageId: messageUpdate.messageId,
+                  status: 'sent',
+                  type: messageUpdate.type,
+                  updatedAt: messageUpdate.updatedAt,
+                };
+                addMessageToRealm({ realm, message: dbMessage });
               }
               // Otherwise, update the message in query cache.
               // else {
@@ -105,7 +130,7 @@ const useRoomMessageSubscription = (
         unsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient, messagesRef]);
+  }, [chatRoomId, isSignedIn, queryClient, messagesRef, realm]);
 };
 
 export default useRoomMessageSubscription;

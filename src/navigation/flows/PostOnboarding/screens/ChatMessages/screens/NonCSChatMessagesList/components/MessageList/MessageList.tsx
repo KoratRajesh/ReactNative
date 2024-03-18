@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
 
 import { BottomSheetRef, Show } from '@components';
@@ -16,6 +16,7 @@ import { useUpdateLastReadTimeMutation } from '@hooks';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { useRealm } from '@realm/react';
 import { DBMessage } from '@types';
+import { getIsOnSameDay } from '@utils';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -34,19 +35,33 @@ const MessageList = ({
   );
 
   const realm = useRealm();
-  const messageObject = realm.objects('Message');
 
-  const filteredObjects = messageObject.filtered(
-    'chatroomId == $0',
-    chatRoomId
-  );
-
+  const [messages, setMessages] = useState([] as DBMessage[]);
   // const queryClient = useQueryClient();
 
   // const configData = queryClient.getQueryData<InitData>(
   //   QueryKeyGenerator.InitData()
   // );
+  useEffect(() => {
+    const messageObject = realm.objects('Message');
+    const filteredObjects = messageObject.filtered(
+      'chatroomId == $0',
+      chatRoomId
+    );
 
+    setMessages(filteredObjects);
+    filteredObjects.addListener((collection) => {
+      setMessages(collection);
+    });
+
+    // const listener = filteredObjects.addListener((collection, changes) => {
+    //   // Handle changes here
+    //   console.log('Collection changed:', collection);
+    // });
+    // return () => {
+    //   // Clean up the listener when the component unmounts
+    // };
+  }, [chatRoomId, realm]);
   const messagesList = data?.pages.flat(1) ?? [];
 
   // const [isLoadingFromDB, setIsLoadingFromDB] = useState(false);
@@ -124,7 +139,47 @@ const MessageList = ({
 
   // const messageNotSentRef = useRef(false);
   const renderItem = useCallback(
-    ({ item }: { item: DBMessage }) => {
+    ({ item, index }: { item: DBMessage; index: number }) => {
+      const isDateStamp = item.type === 'dateStamp';
+      const isFirstMessage = index === 0;
+
+      // Check if the current message is on a different day than the previous one
+      const isNewDay =
+        index > 0 &&
+        !isDateStamp &&
+        !isFirstMessage &&
+        !getIsOnSameDay(item.createdAt, messages[index - 1]?.createdAt ?? 0);
+      console.log(isNewDay);
+      if (isNewDay) {
+        return (
+          <>
+            <Message
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              isDeletedChatroom={isDeleted}
+              otherUserName={otherUserName ?? ''}
+              selfUserId={selfId}
+              data={{
+                type: 'dateStamp',
+                time: messages[index]?.createdAt ?? 0,
+              }}
+              onClickAppAction={onClickAppAction}
+              onRetry={onRetry}
+              // Additional props for styling or other purposes
+            />
+            <Message
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              data={JSON.parse(item.chatMessage)}
+              isDeletedChatroom={isDeleted}
+              otherUserName={otherUserName ?? ''}
+              selfUserId={selfId}
+              onClickAppAction={onClickAppAction}
+              onRetry={onRetry}
+            />
+          </>
+        );
+      }
       return (
         <Message
           avatarUrl={avatarUrl}
@@ -139,7 +194,7 @@ const MessageList = ({
         />
       );
     },
-    [avatarUrl, chatRoomId, isDeleted, otherUserName, selfId]
+    [avatarUrl, chatRoomId, isDeleted, otherUserName, selfId, messages]
   );
   const keyExtractor = (item) => {
     if (item.type === 'dateStamp') {
@@ -332,13 +387,13 @@ const MessageList = ({
 
   return (
     <>
-      <Show fallback={<View style={{ flex: 1 }} />} when={!!data}>
+      <Show fallback={<View style={{ flex: 1 }} />} when={messages.length > 0}>
         <>
           <FlatList
             // ref={listRef}
             inverted
             contentContainerStyle={styles.list}
-            data={filteredObjects}
+            data={messages}
             // estimatedItemSize={100}
             keyExtractor={keyExtractor}
             keyboardShouldPersistTaps="handled"
