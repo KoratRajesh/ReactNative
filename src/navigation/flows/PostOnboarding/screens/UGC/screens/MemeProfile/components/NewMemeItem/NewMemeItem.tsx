@@ -82,15 +82,15 @@ const NewMemeItem = ({
   }, [index, item, onLongPress]);
 
   useEffect(() => {
-    // if (!config?.ugcFtueShown && firstTimeRef.current) {
-    const timeout = setTimeout(() => {
-      openSingleMemeModal(false);
-      firstTimeRef.current = false;
-    }, 500);
-    return () => {
-      clearTimeout(timeout);
-      // };
-    };
+    if (!config?.ugcFtueShown && firstTimeRef.current) {
+      const timeout = setTimeout(() => {
+        openSingleMemeModal(false);
+        firstTimeRef.current = false;
+      }, 500);
+      return () => {
+        clearTimeout(timeout);
+      };
+    }
   }, [config?.ugcFtueShown, openSingleMemeModal]);
   return (
     <Pressable

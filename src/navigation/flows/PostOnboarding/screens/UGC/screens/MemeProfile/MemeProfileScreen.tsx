@@ -231,7 +231,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const onChangePrivacySettings = useCallback(
     (id: number) => {
       const setCopy = new Set(privacySettings);
-      if (!privacySettings.has(2)) {
+      if (!privacySettings.has(2) && !currentMeme?.isTagged) {
         setIsTaggingModalVisible(true);
       }
       if (setCopy.has(id)) {
@@ -253,7 +253,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       }
       setPrivacySettings(setCopy);
     },
-    [privacySettings]
+    [currentMeme?.isTagged, privacySettings]
   );
 
   const header = (

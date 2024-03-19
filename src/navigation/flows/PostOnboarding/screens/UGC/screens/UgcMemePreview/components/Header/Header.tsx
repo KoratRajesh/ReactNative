@@ -74,7 +74,7 @@ const Header = ({
   const onChange = useCallback(
     (id: number) => {
       const setCopy = new Set(privacySettings);
-      if (!privacySettings.has(2)) {
+      if (!privacySettings.has(2) && !meme.isTagged) {
         setIsTaggingModalVisible(true);
       }
 
@@ -97,7 +97,7 @@ const Header = ({
 
       setPrivacySettings(setCopy);
     },
-    [privacySettings]
+    [meme.isTagged, privacySettings]
   );
   const onPressPrivacySettings = () => {
     setIsModalVisible(false);
@@ -161,6 +161,14 @@ const Header = ({
     navigation,
     privacySettings,
   ]);
+  const onCloseTagPromptModal = useCallback(() => {
+    setIsTaggingModalVisible(false);
+    setPrivacySettings((prev) => {
+      const copy = new Set(prev);
+      copy.delete(2);
+      return copy;
+    });
+  }, []);
 
   return (
     <View style={styles.header}>
@@ -215,7 +223,7 @@ const Header = ({
       </BottomSheet>
       <Modal transparent animationType="fade" visible={isTaggingModalVisible}>
         <TagPromptModal
-          onClose={() => setIsTaggingModalVisible(false)}
+          onClose={onCloseTagPromptModal}
           onSubmit={onRetaggingContinue}
         />
       </Modal>
