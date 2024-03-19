@@ -17,7 +17,6 @@ import messaging, {
 import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
 import { Message } from '@db/realm/models/Message';
-import { Test } from '@db/realm/models/Test';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -33,8 +32,9 @@ const AppWithProviders = () => {
     <QueryProvider>
       <DatabaseProvider>
         <RealmProvider
+          closeOnUnmount={false}
           deleteRealmIfMigrationNeeded={__DEV__}
-          schema={[Message, Test]}
+          schema={[Message]}
         >
           <SafeAreaProvider>
             <KeyboardProvider statusBarTranslucent>

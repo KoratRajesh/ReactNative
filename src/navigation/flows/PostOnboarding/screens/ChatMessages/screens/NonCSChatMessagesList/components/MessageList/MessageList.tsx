@@ -44,14 +44,13 @@ const MessageList = ({
   // );
   useEffect(() => {
     const messageObject = realm.objects('Message');
-    const filteredObjects = messageObject.filtered(
-      'chatroomId == $0',
-      chatRoomId
-    );
+    const filteredObjects = messageObject
+      .filtered('chatroomId == $0', chatRoomId)
+      .sorted('createdAt');
 
     setMessages(filteredObjects);
     filteredObjects.addListener((collection) => {
-      setMessages(collection);
+      setMessages(collection.slice(0, collection.length));
     });
 
     // const listener = filteredObjects.addListener((collection, changes) => {
@@ -149,7 +148,7 @@ const MessageList = ({
         !isDateStamp &&
         !isFirstMessage &&
         !getIsOnSameDay(item.createdAt, messages[index - 1]?.createdAt ?? 0);
-      console.log(isNewDay);
+
       if (isNewDay) {
         return (
           <>

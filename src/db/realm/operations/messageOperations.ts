@@ -8,7 +8,9 @@ const addMessageToRealm = ({
   realm: Realm;
   message: DBMessage;
 }) => {
-  realm.create('Message', message, UpdateMode.Modified);
+  realm.write(() => {
+    realm.create('Message', message, UpdateMode.Modified);
+  });
 };
 
 const deleteMessageFromRealm = ({
@@ -35,7 +37,7 @@ const addMessagesToRealm = ({
 }) => {
   realm.write(() => {
     messages.forEach((obj) => {
-      realm.create('Message', obj, UpdateMode.Modified);
+      realm.create('Message', obj, UpdateMode.Never);
     });
   });
 };
