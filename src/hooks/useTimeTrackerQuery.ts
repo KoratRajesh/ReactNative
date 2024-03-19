@@ -2,12 +2,13 @@ import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 
 import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
-import { AnalyticsManager } from '@managers';
 
 export type QueryData = {
   sessionId: string;
-  total_time: number;
-  time_split_map: Record<string, number>;
+  totalTime: number;
+  timeSplitMap: Record<string, number>;
+  latestScreen: string;
+  startTime?: number;
 };
 interface Options<TData>
   extends Omit<
@@ -19,7 +20,6 @@ interface Options<TData>
 
 const useTimeTrackerQuery = <T = QueryData>(options?: Options<T>) => {
   const queryClient = useQueryClient();
-  const sessionId = AnalyticsManager.sessionId
 
   const timeTrackerQuery = useQuery({
     queryKey: QueryKeyGenerator.TimeTracker(),
@@ -28,14 +28,9 @@ const useTimeTrackerQuery = <T = QueryData>(options?: Options<T>) => {
       if (previousData) {
         return previousData;
       } else {
-        return {
-          sessionId,
-          total_time: 0,
-          time_split_map: {},
-        };
+        return null;
       }
     },
-    enabled: true,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
     onError: () => {

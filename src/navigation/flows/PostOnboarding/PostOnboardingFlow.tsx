@@ -70,7 +70,6 @@ import {
   useSendFacebookEventMutation,
   useForceUpdateQuery,
   useSessionStartMutation,
-  TimeTrackerQueryData,
 } from '@hooks';
 import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
 import Monetization from './screens/Monetization';
@@ -648,16 +647,7 @@ const PostOnboardingFlow = () => {
         }
         mutate({});
       }
-      if (appState.current === 'active' && nextAppState === 'background') {
-        const data = client.getQueryData<TimeTrackerQueryData>(
-          QueryKeyGenerator.TimeTracker()
-        );
-        if (!data) return;
-        const { time_split_map } = data;
-        // get current screen name from navigation
-        const routes = navigation.getState()
-        console.log('routes', JSON.stringify(routes), time_split_map);
-      }
+
       appState.current = nextAppState;
     };
     const today = new Date().toISOString().split('T')[0];
@@ -673,7 +663,7 @@ const PostOnboardingFlow = () => {
     return () => {
       listener.remove();
     };
-  }, [client, config, config?.activityDateSet, initMutate, mutate, navigation]);
+  }, [client, config, initMutate, mutate]);
 
   useEffect(() => {
     mutate({});

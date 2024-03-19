@@ -95,6 +95,9 @@ export enum EventEnum {
   // Incognito prompt
   IncognitoPrompt = 'Incognito Prompt',
 
+  // SessionDetails
+  SessionDetails = 'Session Details',
+
   //pre launch
   PreLaunch = 'Pre-Launch',
 
