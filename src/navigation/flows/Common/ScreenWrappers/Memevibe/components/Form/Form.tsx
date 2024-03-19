@@ -11,7 +11,6 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { ProfileProgressBar } from '../../../../components';
 
 import { useToast } from '@providers';
 import { useMemeSeedsQuery, useUserDetailsMutation } from '@hooks';
@@ -22,11 +21,12 @@ import styles from './styles';
 import type { MemeSeed } from '@types';
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 
 const MIN_MEME_VIBE_SELECTIONS: number =
   Constants.expoConfig?.extra?.userMemeVibeMinCount;
 
-const Form = ({ onSubmit }: Props) => {
+const Form = ({ onSubmit, flow }: Props) => {
   const showToast = useToast();
   const { bottom } = useSafeAreaInsets();
   const bottomMenuStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
@@ -74,10 +74,14 @@ const Form = ({ onSubmit }: Props) => {
       selectedSeeds.forEach((seed) => {
         parsedSelectedSeeds.push(seed);
       });
-      mutate(
-        { memeSeedItems: parsedSelectedSeeds, onboardingStatus: 'MEMEVIBE' },
-        { onSuccess: onSubmit }
-      );
+      const uploadObj = {
+        memeSeedItems: parsedSelectedSeeds,
+      };
+      if (flow === 'onboarding') {
+        uploadObj['onboardingStatus'] = 'MEMEVIBE';
+      }
+
+      mutate(uploadObj, { onSuccess: onSubmit });
     }
   };
 
@@ -119,6 +123,7 @@ const Form = ({ onSubmit }: Props) => {
                 <ExperimentalImageWithDetailTile
                   description={item.description}
                   imageUrl={item.imageUrl}
+                  isNew={item.isNew}
                   isSelected={selectedSeeds.has(item.id)}
                   title={item.name}
                 />

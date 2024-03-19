@@ -244,6 +244,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               <Card
                 openProfileCompleteModal={showProfileCompleteModal}
                 routeToProfileVerification={routeToProfileVerification}
+                scrollTo={route.params.scrollToSection}
                 navigateToEditArtistPreferences={() => {
                   navigation.navigate('EditArtistPreferences');
                 }}

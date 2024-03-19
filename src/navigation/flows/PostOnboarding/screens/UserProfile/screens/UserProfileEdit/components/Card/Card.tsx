@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, View, Pressable } from 'react-native';
 
-import Animated from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { GenericModal, Show, StyledText } from '@components';
 import {
@@ -46,7 +46,18 @@ import { UserProfile } from '@types';
 import FreePremiumCard from '../FreePremiumCard';
 import { ProfileVerificationDisclaimer } from '../ProfileVerificationDisclaimer';
 import { CompleteProfileModal } from '../CompleteProfileModal';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
+import Tip from '@components/oasis/Tooltip/Tip';
+import { EditProfileSectionEnum } from '../../../../types';
+const toolTipTextMap = {
+  verify: 'Verify your photo',
+  profession: 'Fill your basic details here',
+  aboutMe: 'Fill your extra details here',
+  prompts: 'Fill your prompts here',
+  hometown: 'Fill your basic details here',
+  artists: 'Add your interests here',
+  bingelist: 'Add your interests here',
+};
 
 const Card = ({
   routeToProfileVerification,
@@ -54,6 +65,7 @@ const Card = ({
   navigateToWatchlistPreferences,
   routeToRejectedPose,
   openProfileCompleteModal,
+  scrollTo,
 }: Props) => {
   const bingeListFieldRef = useRef<FieldRef>(null);
   const memesFieldRef = useRef<FieldRef>(null);
@@ -67,9 +79,15 @@ const Card = ({
   const promptsFieldRef = useRef<FieldRef>(null);
   const languageFieldRef = useRef<FieldRef>(null);
 
+  const moreSectionViewRef = useRef<View>(null);
+  const promptViewRef = useRef<View>(null);
+
   const [highlightMoreSection, setHighlightMoreSection] = useState(false);
 
-  const [moreSectionsOffset, setMoreSectionsOffset] = useState(0);
+  const [moreSectionsOffset, setMoreSectionsOffset] = useState({
+    hasLoaded: false,
+    y: 0,
+  });
   const [workOffset, setWorkOffset] = useState(0);
 
   const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
@@ -130,6 +148,55 @@ const Card = ({
       );
     }
   }, [queryClient, user]);
+  const firstTimeRef = useRef(true);
+  const scrollToSection = useCallback(() => {
+    switch (scrollTo) {
+      case 'prompts':
+        promptViewRef.current?.measure((_, __, ___, ____, _____, pageY) => {
+          scrollViewRef.current?.scrollTo({
+            y: pageY - 200,
+            animated: true,
+          });
+        });
+        break;
+      case 'artists':
+      case 'bingelist':
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+        break;
+      case 'profession':
+      case 'hometown':
+        scrollViewRef.current?.scrollTo({
+          y: workOffset - 200,
+          animated: true,
+        });
+        break;
+      case 'aboutMe':
+        moreSectionViewRef.current?.measure(
+          (_, __, ___, ____, _____, pageY) => {
+            scrollViewRef.current?.scrollTo({
+              y: pageY - 200,
+              animated: true,
+            });
+          }
+        );
+        scrollViewRef.current?.scrollTo({
+          y: moreSectionsOffset.y - 200,
+          animated: true,
+        });
+        break;
+
+      default:
+        break;
+    }
+  }, [moreSectionsOffset.y, scrollTo, workOffset]);
+  useEffect(() => {
+    if (!firstTimeRef.current) return;
+    if (!moreSectionsOffset.hasLoaded) return;
+    if (scrollTo) {
+      firstTimeRef.current = false;
+      scrollToSection();
+    }
+  }, [moreSectionsOffset.hasLoaded, scrollTo, scrollToSection]);
 
   const refMap = {
     Memes: memesFieldRef,
@@ -212,7 +279,7 @@ const Card = ({
         break;
       case 'More':
         scrollViewRef.current?.scrollTo({
-          y: moreSectionsOffset,
+          y: moreSectionsOffset.y,
           animated: true,
         });
         setTimeout(() => {
@@ -257,11 +324,14 @@ const Card = ({
               user?.humanFaceReviewState ?? 'NA'
             )}
           >
-            <ProfileVerificationTile
-              onPress={() => {
-                onPressVerificationTile();
-              }}
-            />
+            <>
+              <MoreOptionsTip scrollTo={scrollTo} section="verify" />
+              <ProfileVerificationTile
+                onPress={() => {
+                  onPressVerificationTile();
+                }}
+              />
+            </>
           </Show>
           <View style={styles.sectionDivider} />
           <View
@@ -270,6 +340,7 @@ const Card = ({
               setWorkOffset(e.nativeEvent.layout.y);
             }}
           >
+            <MoreOptionsTip scrollTo={scrollTo} section="profession,hometown" />
             <StyledText variant="h4">Basic details</StyledText>
             <View style={styles.primaryDetailsWrapper}>
               <NameField />
@@ -295,10 +366,15 @@ const Card = ({
           <Show when={!isUnderAge}>
             <>
               <View style={styles.sectionDivider} />
+              <MoreOptionsTip scrollTo={scrollTo} section="aboutMe" />
               <View
+                ref={moreSectionViewRef}
                 style={{ gap: 20 }}
                 onLayout={(e) => {
-                  setMoreSectionsOffset(e.nativeEvent.layout.y);
+                  setMoreSectionsOffset({
+                    y: e.nativeEvent.layout.y,
+                    hasLoaded: true,
+                  });
                 }}
               >
                 <StyledText variant="h4">More about me</StyledText>
@@ -323,18 +399,32 @@ const Card = ({
               </View>
             </>
           </Show>
-          <View style={styles.sectionDivider} />
+          <View ref={promptViewRef} style={styles.sectionDivider} />
+          <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
           <PromptsField ref={promptsFieldRef} />
           <View style={styles.sectionDivider} />
+          <Show when={(user?.watchlist?.length ?? 0) > 0}>
+            <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />
+          </Show>
           <BingeListField
             ref={bingeListFieldRef}
             navigateToWatchlistPreferences={navigateToWatchlistPreferences}
           />
+          <Show when={(user?.artists?.length ?? 0) > 0}>
+            <MoreOptionsTip scrollTo={scrollTo} section="artists" />
+          </Show>
           <MusicListField
             ref={musicListFieldRef}
             navigateToEditArtistPreferences={navigateToEditArtistPreferences}
           />
-
+          <Show
+            when={
+              (user?.artists?.length ?? 0) === 0 ||
+              (user?.watchlist?.length ?? 0) === 0
+            }
+          >
+            <MoreOptionsTip scrollTo={scrollTo} section="bingelist,artists" />
+          </Show>
           <UnfilledSections pressHandler={onPress} />
           <View style={styles.sectionDivider} />
           <MemesField />
@@ -387,6 +477,40 @@ const Card = ({
   );
 };
 
-// export { ProfileVerificationDisclaimer };
-
 export default Card;
+
+const MoreOptionsTip = ({
+  scrollTo,
+  section,
+}: {
+  scrollTo?: EditProfileSectionEnum;
+  section: string;
+}) => {
+  const [showTip, setShowTip] = useState(true);
+  useEffect(() => {
+    setTimeout(() => {
+      setShowTip(false);
+    }, 5000);
+  }, []);
+  return (
+    <Show
+      when={scrollTo && section.split(',').includes(scrollTo) ? showTip : false}
+    >
+      <Animated.View
+        entering={FadeIn.duration(500)}
+        exiting={FadeOut.duration(150)}
+        style={styles.tooltipWrapper}
+      >
+        <View style={styles.toolTipTextWrapper}>
+          <StyledText style={{ color: colors.white }}>
+            {scrollTo ? toolTipTextMap[scrollTo] : 'Enter this field'}
+          </StyledText>
+        </View>
+
+        <View style={styles.tipWrapper}>
+          <Tip color={colors.black} size={dimensions[4.5]} />
+        </View>
+      </Animated.View>
+    </Show>
+  );
+};

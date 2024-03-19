@@ -1,22 +1,15 @@
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { BackWithShaftIcon, ScreenFrame, TopNavIconButton } from '@components';
 import { useQueryClient } from '@providers';
-import { dimensions } from '@foundation';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 
-import styles from './styles';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useUserDetailsMutation } from '@hooks';
-import { IncognitoCard } from '@navigation/flows/Onboarding/screens/Incognito/components';
+import { IncognitoWrapper } from '@navigation/flows/Common';
 
 const IncognitoScreen = ({ navigation }: Props) => {
   const { mutateAsync } = useUserDetailsMutation();
   const client = useQueryClient();
-  const { top } = useSafeAreaInsets();
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) navigation.goBack();
     AnalyticsManager.logEvent({
@@ -47,19 +40,10 @@ const IncognitoScreen = ({ navigation }: Props) => {
     navigation.navigate('UserProfileEdit', { incognitoStatus: true });
   };
   return (
-    <ScreenFrame>
-      <View style={styles.wrapper}>
-        <View style={[styles.backIcon, { top: top + 20 }]}>
-          <TopNavIconButton
-            icon={<BackWithShaftIcon size={dimensions[5]} />}
-            onPress={navigateToPrevScreen}
-          />
-        </View>
-        <View>
-          <IncognitoCard onPressIncognito={onPressIncognito} />
-        </View>
-      </View>
-    </ScreenFrame>
+    <IncognitoWrapper
+      navigateToPrevScreen={navigateToPrevScreen}
+      onPressIncognito={onPressIncognito}
+    />
   );
 };
 

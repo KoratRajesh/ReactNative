@@ -13,6 +13,10 @@ interface NotificationPermissionManager extends PermissionManager {
     isNotificationEnabled: boolean;
     authToken: string;
   }) => Promise<{ isUpdated: boolean }>;
+  updateNewTokenToServer: (params: {
+    authToken: string;
+    newToken: string;
+  }) => Promise<{ isUpdated: boolean }>;
 }
 
 const NotificationManager: NotificationPermissionManager = {
@@ -77,6 +81,31 @@ const NotificationManager: NotificationPermissionManager = {
         eventType: EventEnum.CustomEvent,
         properties: {
           error: error.toString(),
+        },
+      });
+      return { isUpdated: false };
+    }
+  },
+  updateNewTokenToServer: async ({ authToken, newToken }) => {
+    const status = await NotificationManager.getPermissionStatus();
+    try {
+      const { isSaved } = await saveNotificationPreferences({
+        authToken,
+        data: {
+          isNotificationEnabled: status === 'GRANTED',
+          fcmToken: newToken,
+          platform: Platform.OS,
+          version:
+            Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+        },
+      });
+      return { isUpdated: isSaved };
+    } catch (e) {
+      AnalyticsManager.logEvent({
+        eventName: 'FCM Failed',
+        eventType: EventEnum.CustomEvent,
+        properties: {
+          error: e.toString(),
         },
       });
       return { isUpdated: false };

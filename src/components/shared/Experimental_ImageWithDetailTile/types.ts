@@ -4,6 +4,7 @@ export interface Props {
   imageUrl: string;
   isSelected?: boolean;
   scrolledToSeed?: boolean;
+  isNew: boolean;
 }
 
 export type SelectedStyles = {

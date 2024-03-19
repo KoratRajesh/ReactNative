@@ -12,7 +12,7 @@ export interface PermissionManager {
 export interface MixpanelProperties {
   eventType: EventEnum;
   eventName: string;
-  properties?: Record<string, any>;
+  properties?: Record<string, unknown>;
 }
 
 export interface AnalyticsUserProperties {
@@ -95,6 +95,9 @@ export enum EventEnum {
   // Incognito prompt
   IncognitoPrompt = 'Incognito Prompt',
 
+  // SessionDetails
+  SessionDetails = 'Session Details',
+
   //pre launch
   PreLaunch = 'Pre-Launch',
 
@@ -136,6 +139,7 @@ export enum EventEnum {
   UGCMyMemeScreen = 'UGC My Meme Screen',
   FeedScreen = 'Feed Screen',
   UGCUploadErrorPopup = 'UGC Uplaod Error Popup',
+  UnderageFlow = 'Underage Flow',
 
   UGCMemeExpanded = 'UGC Meme Expanded',
   UGCPrivacySheet = 'UGC Privacy Sheet',

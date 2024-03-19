@@ -29,6 +29,7 @@ export const getMemeSeedCollection = async ({
         description: item.tag_subtitle,
         imageUrl: item.image_url,
         serverName: item.tag_name,
+        isNew: item.is_new ?? false,
       } satisfies MemeSeed;
     });
   };

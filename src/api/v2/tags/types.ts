@@ -10,6 +10,7 @@ export type SeedRaw = {
   tag_title: string;
   tag_subtitle: string;
   is_followed: boolean;
+  is_new: false;
 };
 
 export type SeedsAPIRawResponseItem = {

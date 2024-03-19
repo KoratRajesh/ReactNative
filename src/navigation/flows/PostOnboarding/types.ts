@@ -8,6 +8,7 @@ import type {
   SharedScreenStackParamList,
   UGCScreenStackParamList,
   UserProfileScreenStackParamList,
+  UnderageScreenStackParamList,
   InviteYourCrushStackParamList,
 } from './screens';
 
@@ -15,11 +16,9 @@ import type { ChatRoom } from '@types';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { SectionType } from './screens/Compliment/types';
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
-
-export type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -39,6 +38,11 @@ export type PurchaseNotification = {
   title: string;
   type: string;
 };
+
+type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
+
+export type PostOnboardingNavigationProp = Props['navigation'];
+
 export type ItemType =
   | ''
   | 'SUBSCRIPTION'
@@ -163,6 +167,7 @@ type PostOnboardingFlowStackParamList = {
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
+  Underage: NavigatorScreenParams<UnderageScreenStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;
 };

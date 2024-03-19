@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  createNativeStackNavigator,
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
 import { initialize, setCustomUserId } from 'react-native-clarity';
@@ -33,6 +30,7 @@ import {
   SharedScreen,
   SuggestionScreen,
   UGCScreen,
+  UnderageScreen,
   UserProfileScreen,
 } from './screens';
 
@@ -54,6 +52,7 @@ import type {
   ChatroomInterventionData,
   ItemType,
   PostOnboardingFlowStackParamList,
+  PostOnboardingNavigationProp,
 } from './types';
 import {
   InterventionQueryData,
@@ -70,8 +69,14 @@ import {
   useSendSnapchatEventMutation,
   useSendFacebookEventMutation,
   useForceUpdateQuery,
+  useSessionStartMutation,
 } from '@hooks';
-import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
+import {
+  AnalyticsManager,
+  ContactsManager,
+  EventEnum,
+  NotificationManager,
+} from '@managers';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import {
@@ -80,7 +85,7 @@ import {
   QueryKeyGenerator,
 } from '@utils';
 import { useNavigation } from '@react-navigation/native';
-import { AppState, Modal, Platform } from 'react-native';
+import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
 import { ChatRoomRaw, InitData, Intervention, UserProfile } from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
@@ -116,17 +121,12 @@ import {
   ResetCompleteIntervention,
 } from './interventions';
 
-import { setUserIdentifier } from 'react-native-embrace';
+import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 
 // import { MatchProfile } from '@api/v3/matches/types';
-
-type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
-
-type NavigationProp = Props['navigation'];
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
-
 const notShowSuccessToast = [
   'SchmoozedYouMatches',
   'ReactToMatch',
@@ -148,8 +148,7 @@ const PostOnboardingFlow = () => {
   const database = useDatabase();
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
-
-  const navigation = useNavigation<NavigationProp>();
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
 
   const schmoozedYouToastCountRef = useRef(0);
   const showMatchToastRef = useRef(false);
@@ -635,8 +634,27 @@ const PostOnboardingFlow = () => {
   }, []);
 
   useEffect(() => {
-    const handleAppStateChange = (nextAppState) => {
-      if (nextAppState === 'active') {
+    const listener = messaging().onTokenRefresh((token) => {
+      if (!authToken) return;
+      NotificationManager.updateNewTokenToServer({
+        authToken,
+        newToken: token,
+      });
+    });
+
+    return listener;
+  }, [authToken]);
+
+  const { mutate } = useSessionStartMutation();
+
+  const appState = useRef(AppState.currentState);
+
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
           const arr = [...(config?.activityDateSet ?? []), today];
@@ -644,7 +662,10 @@ const PostOnboardingFlow = () => {
             activityDateSet: arr,
           });
         }
+        mutate({});
       }
+
+      appState.current = nextAppState;
     };
     const today = new Date().toISOString().split('T')[0];
     if (config && !config?.activityDateSet.includes(today)) {
@@ -653,12 +674,17 @@ const PostOnboardingFlow = () => {
         activityDateSet: arr,
       });
     }
+
     const listener = AppState.addEventListener('change', handleAppStateChange);
 
     return () => {
       listener.remove();
     };
-  }, [config, config?.activityDateSet, initMutate]);
+  }, [client, config, initMutate, mutate]);
+
+  useEffect(() => {
+    mutate({});
+  }, [mutate]);
 
   messaging().setBackgroundMessageHandler(
     async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
@@ -1048,6 +1074,28 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (interventionData.type === 'UNDERAGE') {
+              if (interventionData.subtype === 'TURNED_18') {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.UnderageFlow,
+                  eventName: 'Turned 18',
+                });
+                navigation.navigate('Underage', {
+                  screen: 'UnderageInit',
+                  params: {
+                    initData: {
+                      body1: interventionData.modal_meta.body_1,
+                      body2: interventionData.modal_meta.body_2,
+                      otherMeta: {
+                        mediaUrl:
+                          interventionData.modal_meta.other_meta?.media_url ??
+                          '',
+                      },
+                      title: interventionData.modal_meta.title,
+                    },
+                  },
+                });
+              }
             } else if (
               interventionData.type === 'INVITE_YOUR_CRUSH' &&
               interventionData.subtype === 'CRUSH_JOINED'
@@ -1523,6 +1571,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={DeleteScreen}
             name="Delete"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={UnderageScreen}
+            name="Underage"
           />
           <PostOnboardingFlowStack.Screen
             component={InviteYourCrush}

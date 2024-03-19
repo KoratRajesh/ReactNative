@@ -22,7 +22,7 @@ const uploadImageToCloudinary = async ({
     name: 'file',
     uri: filePath,
     type: `image/${fileType}`,
-  } as any);
+  });
 
   formData.append('upload_preset', mapImageTypeToPreset(type));
   formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
@@ -119,7 +119,7 @@ const uploadToCloudinaryWithProgress = async ({
     name: 'file',
     uri: filePath,
     type: 'image/png',
-  } as any);
+  });
 
   formData.append('upload_preset', mapImageTypeToPreset(type));
   formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
