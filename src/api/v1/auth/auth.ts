@@ -38,6 +38,7 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     body: JSON.stringify(rawPayload),
     method: 'POST',
     signal: abortSignal,
+    headers: getHeaders(),
   });
 
   if (!data) {
@@ -115,6 +116,7 @@ const sendOtp = async ({ phoneNumber, attempt }) => {
     };
   }>(`${PATH_PREFIX}/login/otp/send`, {
     method: 'POST',
+    headers: getHeaders(),
     body: JSON.stringify({
       attempt: attempt,
       contact_no: phoneNumber,
@@ -129,6 +131,7 @@ const verifyOtp = async ({ otp, phoneNumber }) => {
     `${PATH_PREFIX}/login/otp/verify?otp=${otp}&contact_no=%2B91${phoneNumber}`,
     {
       method: 'GET',
+      headers: getHeaders(),
     }
   );
 

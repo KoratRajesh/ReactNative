@@ -6,10 +6,11 @@ import * as Linking from 'expo-linking';
 // import { PostOnboardingFlowRoute } from './flows';
 
 import { useEmbraceNavigationTracker } from '@react-native-embrace/react-navigation';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager } from '@managers';
 import { TimeTrackerQueryData } from '@hooks';
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { logTimeOnMixpanel } from './helpers';
 interface Props {
   children: ReactNode;
 }
@@ -37,7 +38,6 @@ const DeepLinking = ({ children }: Props) => {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigationRef = useRef() as any;
-  const sessionStartTime = useRef(new Date().getTime());
   // Pass the reference to Embrace's Hook
   useEmbraceNavigationTracker(navigationRef);
   const appState = useRef(AppState.currentState);
@@ -56,63 +56,31 @@ const DeepLinking = ({ children }: Props) => {
   const handleAppStateChange = useCallback(
     (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active') {
-        sessionStartTime.current = new Date().getTime();
+        const currentTime = new Date().getTime();
+        primitiveStorage.set(MetaInfoStorageKeys.SessionStartTime, currentTime);
         onReady();
         inValidateQuery();
       }
       if (appState.current === 'active' && nextAppState === 'background') {
-        const prevData =
-          primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ??
-          '{}';
-        const data: TimeTrackerQueryData = JSON.parse(prevData);
-        inValidateQuery();
-        const timeSpent = new Date().getTime() - sessionStartTime.current;
-        if (Object.keys(data).length === 0) {
-          const timeProperties: TimeTrackerQueryData = {
-            latestScreen: routeNameRef.current.name,
-            sessionId: AnalyticsManager.sessionId,
-            timeSplitMap: {
-              [routeNameRef.current.name]: timeSpent,
-            },
-            totalTime: timeSpent,
-          };
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.SessionDetails,
-            eventName: 'Screen vs time map',
-            properties: { timeProperties },
-          });
-        } else {
-          const currentTime = new Date().getTime();
-          const timeOfLastScreenEnter = routeNameRef.current.time;
-          const timeSpentOnLastScreen = currentTime - timeOfLastScreenEnter;
-          const newTimeMap = { ...data.timeSplitMap };
-          newTimeMap[data.latestScreen] = newTimeMap[data.latestScreen]
-            ? newTimeMap[data.latestScreen] + timeSpentOnLastScreen
-            : timeSpentOnLastScreen;
-          const timeProperties: TimeTrackerQueryData = {
-            latestScreen: data.latestScreen,
-            sessionId: data.sessionId,
-            timeSplitMap: newTimeMap,
-            totalTime: timeSpent,
-          };
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.SessionDetails,
-            eventName: 'Screen vs time map',
-            properties: { timeProperties },
-          });
-        }
+        logTimeOnMixpanel({
+          lastScreen: routeNameRef.current.name,
+          timeOfLastScreenEnter: routeNameRef.current.time,
+        });
       }
     },
     [inValidateQuery, onReady]
   );
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
+    primitiveStorage.set(
+      MetaInfoStorageKeys.SessionStartTime,
+      new Date().getTime()
+    );
     return () => {
       inValidateQuery();
       listener.remove();
     };
   }, [handleAppStateChange, inValidateQuery]);
-
   const onStateChange = useCallback(async () => {
     const sessionId = AnalyticsManager.sessionId;
     const previousRouteName = routeNameRef.current?.name;

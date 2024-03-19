@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -35,12 +35,14 @@ import { Logger } from '@utils';
 
 import type { DeleteSheetsRef, Props } from './types';
 import styles from './styles';
+import { logTimeOnMixpanel } from '@navigation/helpers';
 
 const VERSION: string = Application.nativeApplicationVersion ?? '';
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 
 const PersonalSettingsScreen = ({ navigation }: Props) => {
+  const timeRef = useRef<number>(new Date().getTime());
   const { top } = useSafeAreaInsets();
   const { data: userLoginMethod } = useUserDetailsQuery({
     select: (data) => data.userLoginMethod,
@@ -88,6 +90,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     try {
       setLoading(true);
       await resetDatabase();
+      await logTimeOnMixpanel({
+        lastScreen: 'PersonalSettings',
+        timeOfLastScreenEnter: timeRef.current,
+      });
       await signOutFromServer();
     } catch (error) {
       Logger.error({
@@ -147,6 +153,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
       eventName: 'Pressed Privacy policy',
     });
   };
+
+  useEffect(() => {
+    timeRef.current = new Date().getTime();
+  }, []);
 
   return (
     <BottomSheetProvider>

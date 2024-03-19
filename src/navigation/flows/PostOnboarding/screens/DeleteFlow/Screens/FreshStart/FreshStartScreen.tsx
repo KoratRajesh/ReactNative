@@ -19,7 +19,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useIsFocused } from '@react-navigation/native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal, ScrollView } from 'react-native';
 
 import { View } from 'react-native';
@@ -28,10 +28,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
+import { logTimeOnMixpanel } from '@navigation/helpers';
 
 const ICON_COLOR = '#6A8F00';
 
 const FreshStartScreen = ({ navigation }: Props) => {
+  const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
   const { mutateAsync } = useDeleteAccountMutation({});
   const { data: availableItems } = useFetchAvailableItems();
@@ -65,6 +67,10 @@ const FreshStartScreen = ({ navigation }: Props) => {
       },
       onDelete: async () => {
         setIsDeleting(true);
+        await logTimeOnMixpanel({
+          lastScreen: 'FreshStartScreen',
+          timeOfLastScreenEnter: timeRef.current,
+        });
         await deleteAccountFromServer('I want a fresh start');
         setIsDeleting(false);
       },
@@ -111,6 +117,9 @@ const FreshStartScreen = ({ navigation }: Props) => {
     paddingHorizontal: dimensions[5],
     flex: 1,
   };
+  useEffect(() => {
+    timeRef.current = new Date().getTime();
+  }, []);
 
   return (
     <ScreenFrame>

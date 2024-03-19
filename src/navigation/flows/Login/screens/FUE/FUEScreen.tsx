@@ -12,6 +12,7 @@ import Constants from 'expo-constants';
 import type { Props } from './types';
 import { useDatabase, useQueryClient } from '@providers';
 import { useEffect } from 'react';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
@@ -76,6 +77,10 @@ const FUEScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     resetDatabase();
+    primitiveStorage.set(
+      MetaInfoStorageKeys.SessionStartTime,
+      new Date().getTime()
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -15,7 +15,7 @@ import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
 import { TextArea } from '../../Components';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { Bubble } from '../../../ChatMessages/components';
 import {
@@ -27,8 +27,10 @@ import { showDeleteAlert } from '../utils';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useIsFocused } from '@react-navigation/native';
+import { logTimeOnMixpanel } from '@navigation/helpers';
 
 const FeedbackScreen = ({ navigation, route }: Props) => {
+  const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
   const { type, reason } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
@@ -130,11 +132,18 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
       },
       onDelete: async () => {
         setIsDeleting(true);
+        await logTimeOnMixpanel({
+          lastScreen: 'Feedback',
+          timeOfLastScreenEnter: timeRef.current,
+        });
         await deleteAccountFromServer(reason, feedback);
         setIsDeleting(false);
       },
     });
   };
+  useEffect(() => {
+    timeRef.current = new Date().getTime();
+  }, []);
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>

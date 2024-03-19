@@ -13,15 +13,17 @@ import { useAuth, useFetchAvailableItems } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useIsFocused } from '@react-navigation/native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Platform, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
+import { logTimeOnMixpanel } from '@navigation/helpers';
 
 const FoundSomeoneScreen = ({ navigation }: Props) => {
+  const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
 
   const wrapperStyle = {
@@ -63,6 +65,10 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
       },
       onDelete: async () => {
         setIsDeleting(true);
+        await logTimeOnMixpanel({
+          lastScreen: 'Found Someone',
+          timeOfLastScreenEnter: timeRef.current,
+        });
         await deleteAccountFromServer('Found Someone');
         setIsDeleting(false);
       },
@@ -80,6 +86,10 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         : 'https://apps.apple.com/in/app/schmooze-meme-match-date/id1551217274'
     );
   };
+
+  useEffect(() => {
+    timeRef.current = new Date().getTime();
+  }, []);
 
   return (
     <ScreenFrame>
