@@ -42,6 +42,14 @@ const DeepLinking = ({ children }: Props) => {
   useEmbraceNavigationTracker(navigationRef);
   const appState = useRef(AppState.currentState);
 
+  const onReady = useCallback(() => {
+    if (navigationRef.current) {
+      routeNameRef.current = {
+        name: navigationRef.current.getCurrentRoute().name,
+        time: new Date().getTime(),
+      };
+    }
+  }, []);
   const inValidateQuery = useCallback(async () => {
     await primitiveStorage.set(MetaInfoStorageKeys.SessionTimeInfo, '{}');
   }, []);
@@ -49,6 +57,7 @@ const DeepLinking = ({ children }: Props) => {
     (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active') {
         sessionStartTime.current = new Date().getTime();
+        onReady();
         inValidateQuery();
       }
       if (appState.current === 'active' && nextAppState === 'background') {
@@ -56,6 +65,7 @@ const DeepLinking = ({ children }: Props) => {
           primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ??
           '{}';
         const data: TimeTrackerQueryData = JSON.parse(prevData);
+        inValidateQuery();
         const timeSpent = new Date().getTime() - sessionStartTime.current;
         if (Object.keys(data).length === 0) {
           const timeProperties: TimeTrackerQueryData = {
@@ -66,7 +76,6 @@ const DeepLinking = ({ children }: Props) => {
             },
             totalTime: timeSpent,
           };
-          inValidateQuery();
           AnalyticsManager.logEvent({
             eventType: EventEnum.SessionDetails,
             eventName: 'Screen vs time map',
@@ -86,7 +95,6 @@ const DeepLinking = ({ children }: Props) => {
             timeSplitMap: newTimeMap,
             totalTime: timeSpent,
           };
-          inValidateQuery();
           AnalyticsManager.logEvent({
             eventType: EventEnum.SessionDetails,
             eventName: 'Screen vs time map',
@@ -95,14 +103,15 @@ const DeepLinking = ({ children }: Props) => {
         }
       }
     },
-    [inValidateQuery]
+    [inValidateQuery, onReady]
   );
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);
     return () => {
+      inValidateQuery();
       listener.remove();
     };
-  }, [handleAppStateChange]);
+  }, [handleAppStateChange, inValidateQuery]);
 
   const onStateChange = useCallback(async () => {
     const sessionId = AnalyticsManager.sessionId;
@@ -136,12 +145,6 @@ const DeepLinking = ({ children }: Props) => {
     }
     routeNameRef.current = {
       name: currentRouteName,
-      time: new Date().getTime(),
-    };
-  }, []);
-  const onReady = useCallback(() => {
-    routeNameRef.current = {
-      name: navigationRef.current.getCurrentRoute().name,
       time: new Date().getTime(),
     };
   }, []);
