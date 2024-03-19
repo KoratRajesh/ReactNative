@@ -10,7 +10,7 @@ import FastImage from 'react-native-fast-image';
 import { Wave } from '@components/oasis/WavyTopContainer/components';
 import Constants from 'expo-constants';
 import type { Props } from './types';
-import { useDatabase, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import { useEffect } from 'react';
 
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
@@ -49,29 +49,29 @@ const FUEScreen = ({ navigation }: Props) => {
     navigation.navigate('PhoneNumber');
   };
   const client = useQueryClient();
-  const database = useDatabase();
+
   const resetDatabase = async () => {
     client.removeQueries();
 
-    const collection = database.get('messages');
-    await database.write(async () => {
-      const allRecords = await collection.query().fetch();
+    // const collection = database.get('messages');
+    // await database.write(async () => {
+    //   const allRecords = await collection.query().fetch();
 
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      await database.batch(deleted);
-    });
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   await database.batch(deleted);
+    // });
 
-    const chatCollection = database.get('chatrooms');
-    await database.write(async () => {
-      const allRecords = await chatCollection.query().fetch();
+    // const chatCollection = database.get('chatrooms');
+    // await database.write(async () => {
+    //   const allRecords = await chatCollection.query().fetch();
 
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      await database.batch(deleted);
-    });
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   await database.batch(deleted);
+    // });
   };
 
   useEffect(() => {

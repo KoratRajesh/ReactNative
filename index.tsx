@@ -14,7 +14,7 @@ import messaging, {
   FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
 
-import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
+import { QueryProvider, ToastProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
 import { Message } from '@db/realm/models/Message';
 
@@ -30,28 +30,26 @@ messaging().setBackgroundMessageHandler(
 const AppWithProviders = () => {
   return (
     <QueryProvider>
-      <DatabaseProvider>
-        <RealmProvider
-          closeOnUnmount={false}
-          deleteRealmIfMigrationNeeded={__DEV__}
-          schema={[Message]}
-        >
-          <SafeAreaProvider>
-            <KeyboardProvider statusBarTranslucent>
-              <PortalProvider>
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                  <StrictMode>
-                    <ToastProvider toastComponent={LocalToast}>
-                      <App />
-                      <Toast config={toastConfig} />
-                    </ToastProvider>
-                  </StrictMode>
-                </GestureHandlerRootView>
-              </PortalProvider>
-            </KeyboardProvider>
-          </SafeAreaProvider>
-        </RealmProvider>
-      </DatabaseProvider>
+      <RealmProvider
+        closeOnUnmount={false}
+        deleteRealmIfMigrationNeeded={__DEV__}
+        schema={[Message]}
+      >
+        <SafeAreaProvider>
+          <KeyboardProvider statusBarTranslucent>
+            <PortalProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <StrictMode>
+                  <ToastProvider toastComponent={LocalToast}>
+                    <App />
+                    <Toast config={toastConfig} />
+                  </ToastProvider>
+                </StrictMode>
+              </GestureHandlerRootView>
+            </PortalProvider>
+          </KeyboardProvider>
+        </SafeAreaProvider>
+      </RealmProvider>
     </QueryProvider>
   );
 };

@@ -46,11 +46,12 @@ const MessageList = ({
     const messageObject = realm.objects('Message');
     const filteredObjects = messageObject
       .filtered('chatroomId == $0', chatRoomId)
-      .sorted('createdAt');
+      .sorted('createdAt', true);
 
     setMessages(filteredObjects);
     filteredObjects.addListener((collection) => {
-      setMessages(collection.slice(0, collection.length));
+      console.log('setting');
+      setMessages(collection);
     });
 
     // const listener = filteredObjects.addListener((collection, changes) => {
@@ -144,10 +145,14 @@ const MessageList = ({
 
       // Check if the current message is on a different day than the previous one
       const isNewDay =
-        index > 0 &&
-        !isDateStamp &&
-        !isFirstMessage &&
-        !getIsOnSameDay(item.createdAt, messages[index - 1]?.createdAt ?? 0);
+        (index > 0 &&
+          !isDateStamp &&
+          !isFirstMessage &&
+          !getIsOnSameDay(
+            item.createdAt,
+            messages[index - 1]?.createdAt ?? 0
+          )) ||
+        item.type === 'matchCompatibility';
 
       if (isNewDay) {
         return (
@@ -160,7 +165,7 @@ const MessageList = ({
               selfUserId={selfId}
               data={{
                 type: 'dateStamp',
-                time: messages[index]?.createdAt ?? 0,
+                time: item?.createdAt ?? 0,
               }}
               onClickAppAction={onClickAppAction}
               onRetry={onRetry}
@@ -349,6 +354,7 @@ const MessageList = ({
    * TODO: Evaluate estimated item size. Current value is from list with 2
    * messages
    */
+  console.log('isFetching', isFetching);
   if (!data) {
     return (
       <View
@@ -393,9 +399,9 @@ const MessageList = ({
             inverted
             contentContainerStyle={styles.list}
             data={messages}
-            // estimatedItemSize={100}
             keyExtractor={keyExtractor}
             keyboardShouldPersistTaps="handled"
+            maxToRenderPerBatch={30}
             renderItem={renderItem}
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}

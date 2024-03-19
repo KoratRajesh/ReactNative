@@ -13,7 +13,7 @@ import {
 import { QueryKeyGenerator } from '@utils';
 
 import type { Message, MessageRaw } from '@types';
-import { addMessageToRealm, deleteMessageFromRealm } from '@db';
+import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
 import { useRealm } from '@realm/react';
 
 /**
@@ -94,7 +94,7 @@ const useRoomMessageSubscription = (
                   type: messageUpdate.type,
                   updatedAt: messageUpdate.updatedAt,
                 };
-                addMessageToRealm({ realm, message: dbMessage });
+                addOrUpdateMessageToRealm({ realm, message: dbMessage });
               }
               // Otherwise, update the message in query cache.
               else {
@@ -111,7 +111,7 @@ const useRoomMessageSubscription = (
                   type: messageUpdate.type,
                   updatedAt: messageUpdate.updatedAt,
                 };
-                addMessageToRealm({ realm, message: dbMessage });
+                addOrUpdateMessageToRealm({ realm, message: dbMessage });
               }
               // Otherwise, update the message in query cache.
               // else {

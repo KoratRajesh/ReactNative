@@ -1,7 +1,7 @@
 import { DBMessage } from '@types';
 import { Realm, UpdateMode } from 'realm';
 
-const addMessageToRealm = ({
+const addOrUpdateMessageToRealm = ({
   realm,
   message,
 }: {
@@ -10,6 +10,18 @@ const addMessageToRealm = ({
 }) => {
   realm.write(() => {
     realm.create('Message', message, UpdateMode.Modified);
+  });
+};
+
+const addMessageToRealm = ({
+  realm,
+  message,
+}: {
+  realm: Realm;
+  message: DBMessage;
+}) => {
+  realm.write(() => {
+    realm.create('Message', message, UpdateMode.Never);
   });
 };
 
@@ -37,7 +49,7 @@ const addMessagesToRealm = ({
 }) => {
   realm.write(() => {
     messages.forEach((obj) => {
-      realm.create('Message', obj, UpdateMode.Never);
+      realm.create('Message', obj, UpdateMode.Modified);
     });
   });
 };
@@ -64,4 +76,5 @@ export {
   addMessagesToRealm,
   deleteMessageFromRealm,
   deleteMessagesFromRealm,
+  addOrUpdateMessageToRealm,
 };

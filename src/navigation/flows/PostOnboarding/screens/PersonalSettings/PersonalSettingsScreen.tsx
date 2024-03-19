@@ -29,8 +29,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 import { useAuth, useUserDetailsQuery } from '@hooks';
 
-import { useDatabase } from '@providers';
-
 import { Logger } from '@utils';
 
 import type { DeleteSheetsRef, Props } from './types';
@@ -50,7 +48,6 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
 
   const deleteSheetsRef = useRef<DeleteSheetsRef>(null);
   const signOutFromServer = useAuth((auth) => auth.signOut);
-  const database = useDatabase();
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -59,25 +56,22 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const resetDatabase = async () => {
-    const collection = database.get('messages');
-    await database.write(async () => {
-      const allRecords = await collection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      await database.batch(deleted);
-    });
-
-    const chatCollection = database.get('chatrooms');
-    await database.write(async () => {
-      const allRecords = await chatCollection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      await database.batch(deleted);
-    });
+    // const collection = database.get('messages');
+    // await database.write(async () => {
+    //   const allRecords = await collection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   await database.batch(deleted);
+    // });
+    // const chatCollection = database.get('chatrooms');
+    // await database.write(async () => {
+    //   const allRecords = await chatCollection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   await database.batch(deleted);
+    // });
   };
 
   const onPressSignout = async () => {

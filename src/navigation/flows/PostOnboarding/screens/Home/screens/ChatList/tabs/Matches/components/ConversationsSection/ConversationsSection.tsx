@@ -38,20 +38,18 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import type { Message, MessageRaw, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
-import { Message as DBMessage } from '@db';
+
 import { useUpdateLastReadTimeMutation } from '@hooks';
-import { queryClient, useDatabase } from '@providers';
+import { queryClient } from '@providers';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
 import { ERROR, logMessage } from '@embrace-io/react-native';
 import { getIsOnSameDay, QueryKeyGenerator } from '@utils';
 import { transformRawMessage } from '@hooks/chatData/utils';
 import { InfiniteData } from '@tanstack/react-query';
-import { Q } from '@nozbe/watermelondb';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
-  const database = useDatabase();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -118,29 +116,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
           type: 'dateStamp',
           time: createdOn,
         });
-      }
-    }
-    const failedMessages = (await database
-      .get('messages')
-      .query(
-        Q.and(Q.where('status', 'failed'), Q.where('chatroom_id', chatroomId))
-      )
-      .fetch()) as DBMessage[];
-
-    for (const failedMessage of failedMessages) {
-      const messageJson = JSON.parse(failedMessage.chatMessage) as Message;
-      if (messageJson.type === 'dateStamp') continue;
-      const insertIndex = parsedMessages.findIndex((message) =>
-        message.type === 'dateStamp'
-          ? messageJson.createdAt > message.time
-          : messageJson.createdAt > message.createdAt
-      );
-      if (insertIndex === -1) {
-        // If the new message has the latest timestamp, append it to the end of the array
-        parsedMessages.push(messageJson);
-      } else {
-        // Insert the new message at the correct position
-        parsedMessages.splice(insertIndex, 0, messageJson);
       }
     }
 
