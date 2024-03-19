@@ -71,7 +71,12 @@ import {
   useForceUpdateQuery,
   useSessionStartMutation,
 } from '@hooks';
-import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
+import {
+  AnalyticsManager,
+  ContactsManager,
+  EventEnum,
+  NotificationManager,
+} from '@managers';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import {
@@ -627,6 +632,18 @@ const PostOnboardingFlow = () => {
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const listener = messaging().onTokenRefresh((token) => {
+      if (!authToken) return;
+      NotificationManager.updateNewTokenToServer({
+        authToken,
+        newToken: token,
+      });
+    });
+
+    return listener;
+  }, [authToken]);
 
   const { mutate } = useSessionStartMutation();
 
