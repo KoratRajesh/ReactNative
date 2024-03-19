@@ -33,9 +33,10 @@ export type TimeRef = {
   name: string;
 };
 const DeepLinking = ({ children }: Props) => {
-  // const navigationRef = useRef() as any;
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
-  const navigationRef = useRef();
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const navigationRef = useRef() as any;
   const sessionStartTime = useRef(new Date().getTime());
   // Pass the reference to Embrace's Hook
   useEmbraceNavigationTracker(navigationRef);
