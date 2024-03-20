@@ -114,6 +114,7 @@ const ContentContainer = ({
         type: meme.type,
         screen: 'Feed Screen',
         flow: 'post',
+        shareThumbnailUrl: meme.shareThumbnailUrl,
       });
     };
     const unsubscribe = addScreenshotListener(userDidScreenshot);
@@ -363,6 +364,7 @@ const ContentContainer = ({
             type: args.data.type,
             screen: 'Feed Screen',
             flow: 'post',
+            shareThumbnailUrl: args.data.shareThumbnailUrl,
           });
         }
         break;

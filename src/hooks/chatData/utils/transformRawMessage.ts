@@ -286,6 +286,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         mediaId: data.media_id,
         type: data.type,
         url: data.url,
+        thumbnailUrl: data.thumbnail_url ?? getVideoThumbnailUrl(data.url),
       } satisfies Media<'gif'>;
     } else if (data.type === 'image') {
       return {
@@ -293,6 +294,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         type: data.type,
         url: data.url,
         cloudinaryPublicId: data.cloudinary_public_id,
+        thumbnailUrl: data.thumbnail_url ?? getVideoThumbnailUrl(data.url),
         previewUrl: mediaPreviewWidth
           ? getScaledImage({
               imageUrl: data.url,
@@ -302,17 +304,18 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
       } satisfies Media<'image'>;
     } else {
       const originalThumbnailUrl = getVideoThumbnailUrl(data.url);
+      const secondaryThumbnailUrl = mediaPreviewWidth
+        ? getScaledImage({
+            imageUrl: originalThumbnailUrl,
+            width: mediaPreviewWidth,
+          })
+        : originalThumbnailUrl;
 
       return {
         caption: data.caption,
         isDeleted: data.is_deleted,
         mediaId: data.media_id,
-        thumbnailUrl: mediaPreviewWidth
-          ? getScaledImage({
-              imageUrl: originalThumbnailUrl,
-              width: mediaPreviewWidth,
-            })
-          : originalThumbnailUrl,
+        thumbnailUrl: data.thumbnail_url ?? secondaryThumbnailUrl,
         type: 'video',
         url: data.url,
       } satisfies Media<'video'>;

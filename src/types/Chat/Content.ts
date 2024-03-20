@@ -5,6 +5,7 @@ interface ImageRaw {
   type: 'image';
   url: string;
   cloudinary_public_id: string;
+  thumbnail_url: string;
 }
 
 interface GifRaw {
@@ -12,6 +13,7 @@ interface GifRaw {
   media_id: string;
   type: 'gif';
   url: string;
+  thumbnail_url: string;
 }
 
 interface VideoRaw {
@@ -20,6 +22,7 @@ interface VideoRaw {
   media_id: string;
   type: 'video';
   url: string;
+  thumbnail_url: string;
 }
 
 type MediaRaw = ImageRaw | GifRaw | VideoRaw;

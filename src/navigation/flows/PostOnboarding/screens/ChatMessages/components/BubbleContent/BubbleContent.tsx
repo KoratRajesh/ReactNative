@@ -286,7 +286,7 @@ const BubbleContent = ({
                 resizeMode="cover"
                 style={styles.media}
                 source={{
-                  uri: messageContent.url,
+                  uri: messageContent.thumbnailUrl,
                   cache: 'immutable',
                   priority: 'high',
                 }}

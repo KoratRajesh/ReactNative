@@ -64,10 +64,12 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
         </ScrollView>
       </View>
       <ImageListModal
-        imageList={interestList.map((interest) => interest.contentUrl)}
         isVisible={isModalOpen}
         title={modalTitle}
         visibleTileIndex={initialVisibleIndex}
+        imageList={interestList.map((interest) => ({
+          uri: interest.contentUrl,
+        }))}
         onClose={closeModal}
       />
       <Show when={variant == 'green'}>

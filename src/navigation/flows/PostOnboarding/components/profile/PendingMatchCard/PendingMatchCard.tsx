@@ -25,8 +25,8 @@ import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../monetization';
 
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 
 const PendingMatchCard = ({
   data,

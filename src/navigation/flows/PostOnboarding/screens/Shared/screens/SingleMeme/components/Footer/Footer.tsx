@@ -143,6 +143,7 @@ const Footer = ({ meme }: Props) => {
         type,
         screen,
         flow: 'post',
+        shareThumbnailUrl: meme?.shareThumbnailUrl ?? shareUrl, // will be corrected in the next build where all bookmark changes are done
       });
     }
   };

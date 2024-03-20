@@ -1,3 +1,11 @@
+/**
+ * Represents a horizontally scrollable carousel component with bullet pagination.
+ * Supports the display of both videos and images.
+ * A mandatory requirement is that each content item must include a BlurHash representation
+ * for efficient placeholder rendering.
+ * In case blurhash is not available and the media is an image, you can use ImageListModal instead.
+ */
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
@@ -6,7 +14,6 @@ import {
   Modal,
   Pressable,
   View,
-  Image,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
@@ -31,12 +38,14 @@ import { useQueryClient } from '@providers';
 import type { Props } from './types';
 import styles from './styles';
 import { Pagination } from './components';
+import { Blurhash } from 'react-native-blurhash';
+import { StyleSheet } from 'react-native';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const bg_white = 'rgba(255, 255, 255, 0.8)';
 
-const ImageListTempModal = ({
+const MediaListModal = ({
   imageList,
   isVisible,
   visibleTileIndex = 0,
@@ -83,7 +92,7 @@ const ImageListTempModal = ({
               showsHorizontalScrollIndicator={false}
               renderItem={({ item, index }) => (
                 <RenderItem
-                  contentUrl={item}
+                  item={item}
                   playVideo={index === currentIndex}
                   type={type as string}
                 />
@@ -130,14 +139,14 @@ const ImageListTempModal = ({
   );
 };
 
-export default ImageListTempModal;
+export default MediaListModal;
 
 const RenderItem = ({
-  contentUrl,
+  item,
   type,
   playVideo: shouldPlay,
 }: {
-  contentUrl: string;
+  item: { uri: string; contentBlurhash?: string };
   type: string;
   playVideo: boolean;
 }) => {
@@ -147,7 +156,7 @@ const RenderItem = ({
 
   const videoRef = useRef<Video>(null);
   const queryClient = useQueryClient();
-  const contentType = contentUrl.slice(-4) === '.mp4' ? 'video' : 'image';
+  const contentType = item.uri.slice(-4) === '.mp4' ? 'video' : 'image';
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
@@ -213,11 +222,9 @@ const RenderItem = ({
         </View>
       </Show>
       <Show when={type !== 'image/gif'}>
-        <Image
-          blurRadius={75}
-          resizeMode="cover"
-          source={{ uri: contentUrl.replace('mp4', 'webp') }}
-          style={styles.tileCover}
+        <Blurhash
+          blurhash={item.contentBlurhash as string}
+          style={StyleSheet.absoluteFillObject}
         />
       </Show>
       <Show
@@ -225,7 +232,7 @@ const RenderItem = ({
         fallback={
           <FastImage
             resizeMode="contain"
-            source={{ uri: contentUrl }}
+            source={{ uri: item.uri }}
             style={styles.tileImage}
           />
         }
@@ -237,7 +244,7 @@ const RenderItem = ({
             isMuted={isMuted}
             resizeMode={ResizeMode.CONTAIN}
             shouldPlay={shouldPlay}
-            source={{ uri: convertToProxy(contentUrl) }}
+            source={{ uri: convertToProxy(item.uri) }}
             onLoad={() => setLoading(false)}
             onLoadStart={() => setLoading(true)}
           />

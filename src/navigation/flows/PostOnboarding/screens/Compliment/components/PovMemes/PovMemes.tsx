@@ -6,7 +6,6 @@ import {
   Pressable,
   View,
   StyleSheet,
-  Image,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
@@ -27,6 +26,7 @@ import styles from './styles';
 import { ComplimentContext } from '../../ComplimentScreen';
 import { IPov } from '@api/v3/matches/types';
 import { ComplimentPov } from '@types';
+import { Blurhash } from 'react-native-blurhash';
 
 const { width } = Dimensions.get('window');
 
@@ -165,11 +165,9 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         : false;
     return (
       <Pressable style={styles.item} onPress={() => toggleMute(isVideo)}>
-        <Image
-          blurRadius={75}
-          resizeMode="cover"
-          source={{ uri: item.contentUrl.replace('.mp4', '.webp') }}
-          style={{ ...StyleSheet.absoluteFillObject, ...styles.item }}
+        <Blurhash
+          blurhash={item.contentBlurhash}
+          style={StyleSheet.absoluteFillObject}
         />
         <Show
           when={isVideo}

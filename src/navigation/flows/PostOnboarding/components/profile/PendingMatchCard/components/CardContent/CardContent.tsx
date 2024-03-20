@@ -25,8 +25,8 @@ import { SectionType } from '../../types';
 import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { dimensions } from '@foundation';
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 import { MatchUgcMemes } from '@api/v3/matches/types';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 
 const getHasData = (field?: string | Array<unknown>) => {
   return !!field && field.length > 0;
@@ -164,10 +164,13 @@ const CardContent = ({
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PaddedWrapper>
             <PhotoDumpField
-              data={otherUserProfile.userMedia.slice(1)}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               variant={variant}
+              data={otherUserProfile.userMedia.slice(1).map((media) => ({
+                contentBlurhash: media.contentBlurhash,
+                photoUrl: media.photoUrl,
+              }))}
               onSnapToIndex={(i) => setIndexToCompliment(i + 1)}
             />
           </PaddedWrapper>

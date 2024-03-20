@@ -5,6 +5,7 @@ export interface Props {
     shareUrl: string;
     screen: string;
     flow: 'ugc' | 'post';
+    shareThumbnailUrl: string;
   };
   onContactsOpen: () => void;
   onSubmit: () => void;

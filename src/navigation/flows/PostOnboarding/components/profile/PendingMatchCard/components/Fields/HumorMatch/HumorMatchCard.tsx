@@ -15,7 +15,7 @@ import {
   PovMemeCard,
 } from './components';
 import type { Props } from './types';
-import { ImageListTempModal } from '../../../../ImageListModal';
+import { MediaListModal } from '../../../../ImageListModal';
 import { styles } from './styles';
 
 const HumorMatchCard = ({
@@ -190,14 +190,17 @@ const HumorMatchCard = ({
           </View>
         </Show>
       </View>
-      <ImageListTempModal
+      <MediaListModal
         changeIndex={changeIndex}
         isVisible={isModalOpen}
         title={''}
         visibleTileIndex={initialVisibleIndex}
         imageList={listToRender
           .filter((p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType))
-          .map((p) => p.contentUrl)}
+          .map((p) => ({
+            uri: p.contentUrl,
+            contentBlurhash: p.contentBlurhash,
+          }))}
         onClose={closeModal}
       />
     </>

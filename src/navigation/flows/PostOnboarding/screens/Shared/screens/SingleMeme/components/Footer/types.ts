@@ -8,5 +8,6 @@ export type Props = {
     isFromFeed?: boolean;
     bookmarkId?: number;
     screen: string;
+    shareThumbnailUrl: string;
   };
 };
