@@ -19,6 +19,7 @@ import { colors } from '@foundation';
 import type { Props } from './types';
 import { useState } from 'react';
 import { Blurhash } from 'react-native-blurhash';
+import FastImage from 'react-native-fast-image';
 
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 
@@ -106,6 +107,11 @@ const RenderItem = ({
           />
         </Show>
       </Show>
+      <FastImage
+        resizeMode="contain"
+        source={{ uri: item.uri }}
+        style={styles.tileImage}
+      />
     </Pressable>
   );
 };

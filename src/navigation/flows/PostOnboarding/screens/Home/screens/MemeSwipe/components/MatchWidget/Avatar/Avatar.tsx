@@ -12,7 +12,7 @@ const Avatar = ({ imageUrl, isBlurred = false }: Props) => {
   return (
     <View style={styles.avatarWrapper}>
       <Image
-        blurRadius={isBlurred ? (imageUrl ? 50 : 15) : 0}
+        blurRadius={isBlurred ? (imageUrl ? 30 : 15) : 0}
         resizeMode="cover"
         source={{ uri: imageUrl ?? DUMMY_PROFILE_URL }}
         style={styles.avatar}
