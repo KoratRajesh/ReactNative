@@ -1,11 +1,8 @@
-import { ResizeMode } from 'expo-av';
 import { LinearGradient } from 'expo-linear-gradient';
-import AnimatedLottieView from 'lottie-react-native';
-import { ReactNode, useCallback, useState } from 'react';
+import { ReactNode, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
 import FastImage from 'react-native-fast-image';
-import convertToProxy from 'react-native-video-cache';
 
 import type { IPovCardDetails } from '@api/v3/matches/types';
 import {
@@ -14,10 +11,9 @@ import {
   IconButton,
   Show,
   StyledText,
-  VideoContent,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
@@ -35,10 +31,6 @@ const MemeCard = ({
   povItem,
 }: Props) => {
   const isVideo = povItem.contentType === 'video';
-  const [loading, setLoading] = useState(false);
-  const { data: isMuted } = useVideoPlayQuery({
-    select: (data) => data.isMuted,
-  });
 
   const toggleMute = useCallback(() => {
     if (!isVideo) return;
@@ -87,54 +79,21 @@ const MemeCard = ({
             onPress={showModal}
           />
         </View>
-        <Show when={loading}>
-          <View style={styles.loaderWrapper}>
-            <AnimatedLottieView
-              autoPlay
-              loop
-              source={require('@lottie/common/loader.json')}
-              style={styles.lottie}
-            />
-          </View>
-        </Show>
         <Blurhash
           blurhash={povItem.contentBlurhash}
           style={StyleSheet.absoluteFillObject}
         />
+        <FastImage
+          resizeMode="contain"
+          source={{ uri: povItem.thumbnailUrl }}
+          style={styles.povMeme}
+        />
         {/* Add video here */}
-        <Show
-          when={isVideo}
-          fallback={
-            <FastImage
-              resizeMode="contain"
-              source={{ uri: povItem.contentUrl }}
-              style={styles.povMeme}
-            />
-          }
-        >
-          <>
-            <FastImage
-              source={require('@images/UGCFlow/MemePreview.webp')}
-              style={{
-                height: 40,
-                width: 40,
-                position: 'absolute',
-                left: '45%',
-                top: '45%',
-                zIndex: 1,
-              }}
-            />
-            <VideoContent
-              isLooping
-              isMuted={isMuted}
-              resizeMode={ResizeMode.CONTAIN}
-              shouldPlay={false}
-              source={{ uri: convertToProxy(povItem.contentUrl) }}
-              style={styles.povMeme}
-              onLoad={() => setLoading(false)}
-              onLoadStart={() => setLoading(true)}
-            />
-          </>
+        <Show when={isVideo}>
+          <FastImage
+            source={require('@images/UGCFlow/MemePreview.webp')}
+            style={styles.previewIcon}
+          />
         </Show>
         <LinearGradient
           end={[0, 1]}

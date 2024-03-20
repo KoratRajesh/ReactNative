@@ -8,6 +8,7 @@ export type SwipeableItemBase = {
   isLastItem: false;
   meta: string;
   shareUrl: string;
+  shareThumbnailUrl: string;
   score: number;
   type: 'image' | 'video';
   tags: Tag[];

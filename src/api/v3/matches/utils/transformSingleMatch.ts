@@ -33,6 +33,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
         contentUrl: raw.content_url,
         postId: raw.post_id,
         prompt: raw.prompt,
+        thumbnailUrl: raw.thumbnail_url ?? '',
       })),
       version: match.match_compatibility.version ?? 0,
       showCard: match.match_compatibility.show_card ?? true,

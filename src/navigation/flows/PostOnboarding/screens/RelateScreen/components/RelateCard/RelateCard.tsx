@@ -25,9 +25,6 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
       >
         <Blurhash
           blurhash={memeInfo.blurhash}
-          // blurRadius={25}
-          // resizeMode="cover"
-          // source={{ uri: memeInfo.uri.replace('.mp4', '.jpeg') }}
           style={[
             styles.image,
             {

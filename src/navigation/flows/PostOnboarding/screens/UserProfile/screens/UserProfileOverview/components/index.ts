@@ -1,5 +1,4 @@
 export { default as Header } from './Header';
-export { default as ComingSoonModal } from './ComingSoonModal';
 export { default as CreateHandleBottomSheet } from './CreateHandleBottomSheet';
 export { default as EarlyUserCard } from './EarlyUserCard';
 export { default as MonetizationCard } from './MonetizationCard';

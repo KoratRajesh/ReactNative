@@ -97,6 +97,15 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
 
+  previewIcon: {
+    height: 40,
+    left: '45%',
+    position: 'absolute',
+    top: '45%',
+    width: 40,
+    zIndex: 1,
+  },
+
   previousButton: {
     left: 0,
   },

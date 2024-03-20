@@ -137,6 +137,7 @@ interface PovRaw {
   content_type: 'image' | 'video';
   card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
   card_details: CardDetailsRaw;
+  thumbnail_url: string;
 }
 
 export interface MatchDetailsRaw {
