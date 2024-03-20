@@ -93,6 +93,7 @@ const RenderItem = ({
 }: {
   contentUrl: string;
   type: string;
+  // eslint-disable-next-line react/boolean-prop-naming
   playVideo: boolean;
 }) => {
   const [loading, setLoading] = useState(false);
