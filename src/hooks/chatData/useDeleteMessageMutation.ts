@@ -13,6 +13,8 @@ import { deleteMessageFromPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message } from '@types';
+import { addMessageToRealm, deleteMessageFromRealm } from '@db';
+import { useRealm } from '@realm/react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -35,7 +37,7 @@ const useDeleteMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  const realm = useRealm();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, messageId, checkMessageExists }) => {
       if (!authToken) {
@@ -52,6 +54,8 @@ const useDeleteMessageMutation = ({
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
     onMutate: async ({ chatRoomId, messageId }) => {
+      deleteMessageFromRealm({ realm, messageId });
+
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       let deletedMessages: Message[] = [];
 
@@ -97,6 +101,23 @@ const useDeleteMessageMutation = ({
         });
         return;
       }
+      if (
+        deletedMessages &&
+        (deletedMessages?.length ?? 0) > 0 &&
+        deletedMessages[0].type != 'dateStamp'
+      )
+        addMessageToRealm({
+          realm,
+          message: {
+            chatMessage: JSON.stringify(deleteMessage[0]),
+            chatroomId: chatRoomId,
+            createdAt: deletedMessages[0].createdAt,
+            messageId: deletedMessages[0].messageId,
+            status: 'sent',
+            type: deletedMessages[0].type,
+            updatedAt: deletedMessages[0].updatedAt,
+          },
+        });
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
 
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {

@@ -13,6 +13,20 @@ const addOrUpdateMessageToRealm = ({
   });
 };
 
+const getRealmMessageById = ({
+  realm,
+  messageId,
+}: {
+  realm: Realm;
+  messageId: string;
+}) => {
+  const items = realm.objects('Message');
+  const item = items.filtered('messageId == $0', messageId);
+  if (item.length > 0) {
+    return item[0];
+  }
+};
+
 const addMessageToRealm = ({
   realm,
   message,
@@ -74,6 +88,7 @@ const deleteMessagesFromRealm = ({
 export {
   addMessageToRealm,
   addMessagesToRealm,
+  getRealmMessageById,
   deleteMessageFromRealm,
   deleteMessagesFromRealm,
   addOrUpdateMessageToRealm,

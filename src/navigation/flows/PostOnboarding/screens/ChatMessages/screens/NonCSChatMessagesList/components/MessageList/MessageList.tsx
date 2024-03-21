@@ -145,18 +145,28 @@ const MessageList = ({
 
       // Check if the current message is on a different day than the previous one
       const isNewDay =
-        (index > 0 &&
+        (index < messages.length &&
           !isDateStamp &&
           !isFirstMessage &&
           !getIsOnSameDay(
             item.createdAt,
-            messages[index - 1]?.createdAt ?? 0
+            messages[index + 1]?.createdAt ?? 0
           )) ||
         item.type === 'matchCompatibility';
 
       if (isNewDay) {
         return (
           <>
+            <Message
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              data={JSON.parse(item.chatMessage)}
+              isDeletedChatroom={isDeleted}
+              otherUserName={otherUserName ?? ''}
+              selfUserId={selfId}
+              onClickAppAction={onClickAppAction}
+              onRetry={onRetry}
+            />
             <Message
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
@@ -170,16 +180,6 @@ const MessageList = ({
               onClickAppAction={onClickAppAction}
               onRetry={onRetry}
               // Additional props for styling or other purposes
-            />
-            <Message
-              avatarUrl={avatarUrl}
-              chatRoomId={chatRoomId}
-              data={JSON.parse(item.chatMessage)}
-              isDeletedChatroom={isDeleted}
-              otherUserName={otherUserName ?? ''}
-              selfUserId={selfId}
-              onClickAppAction={onClickAppAction}
-              onRetry={onRetry}
             />
           </>
         );
