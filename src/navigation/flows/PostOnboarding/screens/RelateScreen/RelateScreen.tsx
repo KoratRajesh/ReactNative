@@ -167,6 +167,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
             shareUrl: memeInfo.shareUrl,
             type: memeInfo.contentType,
             flow: 'post',
+            shareThumbnailUrl: memeInfo.shareThumbnailUrl,
           }}
           onSubmit={() => navigation.goBack()}
           onDismiss={() => {

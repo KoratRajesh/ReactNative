@@ -152,6 +152,7 @@ type PostOnboardingFlowStackParamList = {
       bookmarkId: number;
       blurhash: string;
       shareUrl: string;
+      shareThumbnailUrl: string;
     };
     callbackFn: () => void;
   };

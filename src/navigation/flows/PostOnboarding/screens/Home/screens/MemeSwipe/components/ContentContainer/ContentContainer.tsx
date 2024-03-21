@@ -346,6 +346,7 @@ const ContentContainer = ({
                 bookmarkId: args.data.bookmarkId ?? -1,
                 blurhash: args.data.blurhash,
                 shareUrl: args.data.shareUrl,
+                shareThumbnailUrl: args.data.shareThumbnailUrl,
               },
               callbackFn: checkAndNavigateToMatchRec,
             });

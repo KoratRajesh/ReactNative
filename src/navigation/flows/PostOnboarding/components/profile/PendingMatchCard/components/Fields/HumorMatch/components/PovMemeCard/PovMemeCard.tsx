@@ -17,6 +17,8 @@ import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
+import { getVideoThumbnailUrl } from '@utils';
+import { Image } from 'react-native';
 
 // POV Meme Card
 const wordsToHighlightInPov = ['bookmarked', 'related', 'liked', 'shared'];
@@ -59,6 +61,8 @@ const MemeCard = ({
       footer = <GenericFooter prompt={povItem.prompt ?? ''} />;
       break;
   }
+  const thumbnailUrl =
+    povItem.thumbnailUrl ?? getVideoThumbnailUrl(povItem.contentUrl);
 
   return (
     <Pressable style={{ flex: 1 }} onPress={toggleMute}>
@@ -79,13 +83,25 @@ const MemeCard = ({
             onPress={showModal}
           />
         </View>
-        <Blurhash
-          blurhash={povItem.contentBlurhash}
-          style={StyleSheet.absoluteFillObject}
-        />
+        <Show
+          when={!!povItem.contentBlurhash}
+          fallback={
+            <Image
+              blurRadius={75}
+              resizeMode="cover"
+              source={{ uri: thumbnailUrl }}
+              style={StyleSheet.absoluteFillObject}
+            />
+          }
+        >
+          <Blurhash
+            blurhash={povItem.contentBlurhash}
+            style={StyleSheet.absoluteFillObject}
+          />
+        </Show>
         <FastImage
           resizeMode="contain"
-          source={{ uri: povItem.thumbnailUrl }}
+          source={{ uri: thumbnailUrl }}
           style={styles.povMeme}
         />
         {/* Add video here */}
