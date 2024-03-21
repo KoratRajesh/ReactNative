@@ -227,6 +227,7 @@ const transformInitData = (rawData: Init_Raw) => {
     },
     showRatingCard: rawData.show_rating_card ?? false,
     showDistanceSlider: rawData.show_distance_slider,
+    bypassLocationVersion: rawData.bypass_location_version,
   };
   return transformedData;
 };

@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-no-leaked-render */
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import {
@@ -15,6 +15,7 @@ import { useFetchInitData, useLocationDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum, LocationManager } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows/Common';
 import { colors } from '@foundation';
+import * as Application from 'expo-application';
 import { Logger, truncateDecimal } from '@utils';
 
 import type { Props } from './types';
@@ -109,11 +110,19 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const onPressAllow = async () => {
+    if (
+      Platform.OS === 'ios' &&
+      data?.bypassLocationVersion === Application.nativeApplicationVersion
+    ) {
+      navigation.navigate('OnboardingInit');
+      return;
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.PreLoginLocationScreen,
       eventName: 'Allow Location Button',
     });
     setLoading(true);
+
     try {
       await LocationManager.requestPermission();
       const { latitude, longitude } = await LocationManager.getCoordinates();

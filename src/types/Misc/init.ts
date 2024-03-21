@@ -108,6 +108,7 @@ interface Init_Raw {
       body: string; // The body will be an HTML string and we will parse it accordingly
     }[];
   };
+  bypass_location_version: string;
 }
 
 interface UgcPublishSection {
