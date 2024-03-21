@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useCallback } from 'react';
+import { ReactNode, useCallback, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
 import FastImage from 'react-native-fast-image';
@@ -61,8 +61,13 @@ const MemeCard = ({
       footer = <GenericFooter prompt={povItem.prompt ?? ''} />;
       break;
   }
-  const thumbnailUrl =
-    povItem.thumbnailUrl ?? getVideoThumbnailUrl(povItem.contentUrl);
+  const thumbnailUrl = useMemo(() => {
+    if (povItem.thumbnailUrl && povItem.thumbnailUrl.length > 0) {
+      return thumbnailUrl;
+    } else {
+      return getVideoThumbnailUrl(povItem.contentUrl);
+    }
+  }, [povItem.contentUrl, povItem.thumbnailUrl]);
 
   return (
     <Pressable style={{ flex: 1 }} onPress={toggleMute}>
@@ -87,7 +92,7 @@ const MemeCard = ({
           when={!!povItem.contentBlurhash}
           fallback={
             <Image
-              blurRadius={75}
+              blurRadius={50}
               resizeMode="cover"
               source={{ uri: thumbnailUrl }}
               style={StyleSheet.absoluteFillObject}
