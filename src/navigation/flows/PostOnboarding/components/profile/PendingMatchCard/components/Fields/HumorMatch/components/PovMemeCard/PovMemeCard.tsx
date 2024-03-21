@@ -63,7 +63,7 @@ const MemeCard = ({
   }
   const thumbnailUrl = useMemo(() => {
     if (povItem.thumbnailUrl && povItem.thumbnailUrl.length > 0) {
-      return thumbnailUrl;
+      return povItem.thumbnailUrl;
     } else {
       return getVideoThumbnailUrl(povItem.contentUrl);
     }
