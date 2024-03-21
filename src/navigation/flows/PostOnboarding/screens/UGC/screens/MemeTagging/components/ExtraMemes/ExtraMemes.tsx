@@ -31,7 +31,7 @@ const ExtraMemes = ({
   const { data: officerData } = useFetchUgcProfile({});
 
   const queryClient = useQueryClient();
-  const setCurrentMeme = (image) => {
+  const setCurrentMeme = (image, index) => {
     queryClient.setQueryData<MemeTaggingData>(
       QueryKeyGenerator.MemeTaggingData(),
       (previous: MemeTaggingData) => {
@@ -42,7 +42,7 @@ const ExtraMemes = ({
       }
     );
     if (onExtraImagePress) {
-      onExtraImagePress(image.identifier ?? 0);
+      onExtraImagePress(index);
     }
   };
 
@@ -69,7 +69,7 @@ const ExtraMemes = ({
     return Array.from(data.ugcMemes.values());
   }, [data]);
 
-  const renderedExtraMemes = selectedMemes.map((image) => {
+  const renderedExtraMemes = selectedMemes.map((image, index) => {
     const publishableMap = getPublishableMap();
     const isValid = publishableMap[image.identifier];
 
@@ -82,7 +82,7 @@ const ExtraMemes = ({
             ? selectedMemeStyles
             : unselectedMemeStyles,
         ]}
-        onPress={() => setCurrentMeme(image)}
+        onPress={() => setCurrentMeme(image, index)}
       >
         <Show
           when={image.local.mime === 'video/mp4'}

@@ -25,7 +25,11 @@ export type UGCScreenStackParamList = {
   Moderation: undefined;
   UgcGuidelines: undefined;
   UgcFTUE: undefined;
-  UgcMemePreview: { index: number; publishSection: number };
+  UgcMemePreview: {
+    index: number;
+    publishSection: number;
+    showControls?: boolean;
+  };
   UgcActions: { ugcMemeId: number };
   UgcFaq: undefined;
   ReTagging: {

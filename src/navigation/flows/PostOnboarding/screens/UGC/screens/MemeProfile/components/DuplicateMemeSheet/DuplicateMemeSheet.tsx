@@ -1,16 +1,7 @@
-import {
-  BaseButton,
-  Chip,
-  DeleteIcon,
-  DeleteMemeModal,
-  Show,
-  StyledText,
-  TextButton,
-} from '@components';
+import { DeleteMemeModal, Show, StyledText } from '@components';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
 import { styles } from './styles';
 import {
   useDeleteMemeMutation,
@@ -19,20 +10,83 @@ import {
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Blurhash } from 'react-native-blurhash';
-import { colors } from '@foundation';
+import {
+  RejectionInfo,
+  DeleteFooter,
+  DeleteWithPrivacyFooter,
+  InfoFooter,
+  InfoWithDeleteFooter,
+} from './components';
+import { useMemo } from 'react';
 
 const DuplicateMemeSheet = ({
   meme,
   onPress,
   navigateToMemePreview,
+  onPressPrivacySettings,
+  fireAutomaticToggleMutation,
 }: Props) => {
+  const profilePublishState = meme?.profilePublishState;
+  const memeversePublishState = meme?.memeversePublishState;
   const memeState =
     meme?.parentSection == 'profile'
-      ? meme.profilePublishState
-      : meme?.memeversePublishState;
+      ? profilePublishState
+      : memeversePublishState;
   const isRejected = memeState === 'REJECTED';
 
   const { closeModal, isModalOpen, openModal } = useModalDisclosure();
+
+  const renderFooter = useMemo(() => {
+    const isUploadedToBoth = meme?.publishSections.length === 2;
+
+    const isRejectedInProfile = profilePublishState === 'REJECTED';
+    const isRejectedInMemeverse = memeversePublishState === 'REJECTED';
+
+    const isRejectedInBoth = isRejectedInProfile && isRejectedInMemeverse;
+
+    if (isUploadedToBoth) {
+      if (isRejectedInBoth) {
+        return <DeleteFooter onPressDelete={openModal} />;
+      } else {
+        let text = '';
+        const sections: number[] = [];
+        if (memeversePublishState === 'REJECTED') {
+          text = 'This meme will be removed from your uploads to Memeverse';
+          sections.push(1);
+        } else if (profilePublishState === 'REJECTED') {
+          text = 'This meme will be removed from your uploads to Profile';
+          sections.push(2);
+        }
+        return (
+          <InfoFooter
+            text={text}
+            onPress={() => fireAutomaticToggleMutation(sections)}
+          />
+        );
+      }
+    } else {
+      if (isRejectedInProfile) {
+        <InfoWithDeleteFooter
+          text="This meme will be removed from uploads to Profile"
+          onPressDelete={openModal}
+        />;
+      } else if (isRejectedInMemeverse) {
+        <DeleteWithPrivacyFooter
+          onPressDelete={openModal}
+          onPressPrivacySettings={onPressPrivacySettings}
+        />;
+      }
+    }
+    return null;
+  }, [
+    fireAutomaticToggleMutation,
+    meme?.publishSections.length,
+    memeversePublishState,
+    onPressPrivacySettings,
+    openModal,
+    profilePublishState,
+  ]);
+
   const { refetch } = useFetchUgcProfile({});
 
   const { mutateAsync, isLoading } = useDeleteMemeMutation({
@@ -54,68 +108,46 @@ const DuplicateMemeSheet = ({
   };
   return (
     <View style={styles.wrapper}>
-      <Show
-        when={isRejected}
-        fallback={
-          <StyledText style={styles.text} variant="h3">
-            Duplicate Meme
-          </StyledText>
-        }
-      >
-        <StyledText style={styles.text} variant="h3">
-          ⚠️ Rejected Meme
-        </StyledText>
-      </Show>
-      <Pressable
-        key={meme?.ugcMemeId}
-        style={styles.meme}
-        onPress={navigateToMemePreview}
-      >
-        <Blurhash
-          blurhash={meme?.contentBlurhash ?? ''}
-          style={StyleSheet.absoluteFillObject}
-        />
-        <FastImage
-          resizeMode="contain"
-          source={{ uri: meme?.thumbnailUrl ?? '' }}
-          style={styles.memeImage}
-        />
-      </Pressable>
-      <Show
-        when={!isRejected}
-        fallback={
-          <View style={styles.memeReasonView}>
-            <StyledText style={styles.text} variant="b1-m">
-              This meme is not in line with our community guidelines
+      <View style={styles.infoWrapper}>
+        <Show
+          when={isRejected}
+          fallback={
+            <StyledText style={styles.text} variant="h3">
+              Duplicate Meme
             </StyledText>
-            <View style={styles.concerns}>
-              <StyledText variant="b2-m">
-                Following are the concerns:
-              </StyledText>
-              <FlatList
-                data={meme?.rejectedReasons}
-                renderItem={({ item }) => (
-                  <View style={{ marginTop: 4 }}>
-                    <Chip
-                      isSelected
-                      colorScheme="orange"
-                      icon={<View style={styles.reasonIcon} />}
-                      iconPosition="left"
-                      label={item}
-                      size="sm"
-                    />
-                  </View>
-                )}
-              />
-            </View>
-          </View>
-        }
-      >
-        <StyledText style={styles.text}>
-          This meme is already on schmooze and won’t be shown to users again!
-        </StyledText>
-      </Show>
-      <View style={{ gap: 16 }}>
+          }
+        >
+          <StyledText style={styles.text} variant="h3">
+            ⚠️ Rejected Meme
+          </StyledText>
+        </Show>
+        <Pressable
+          key={meme?.ugcMemeId}
+          style={styles.meme}
+          onPress={navigateToMemePreview}
+        >
+          <Blurhash
+            blurhash={meme?.contentBlurhash ?? ''}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <FastImage
+            resizeMode="contain"
+            source={{ uri: meme?.thumbnailUrl ?? '' }}
+            style={styles.memeImage}
+          />
+        </Pressable>
+        <Show
+          when={!isRejected}
+          fallback={
+            <RejectionInfo rejectedReasons={meme?.rejectedReasons ?? []} />
+          }
+        >
+          <StyledText style={styles.text}>
+            This meme is already on schmooze and won’t be shown to users again!
+          </StyledText>
+        </Show>
+      </View>
+      {/* <View style={{ gap: 16 }}>
         <BaseButton label="Ok, got it" onPress={onPress} />
         <View style={{ alignSelf: 'center' }}>
           <TextButton
@@ -126,7 +158,8 @@ const DuplicateMemeSheet = ({
             onPress={openModal}
           />
         </View>
-      </View>
+      </View> */}
+      {renderFooter}
       <DeleteMemeModal
         deleteMeme={deleteMeme}
         ids={[meme?.ugcMemeId ?? 0]}

@@ -11,6 +11,7 @@ import {
   BottomSheetRef,
   ScreenFrame,
   ScrollIndicator,
+  Show,
 } from '@components';
 import {
   ExtraMemes,
@@ -222,6 +223,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   const crossButtonPress = useCallback(() => {
     if (memeTaaggingData && memeTaaggingData.ugcMemes.size > 1) {
+      carouselRef.current?.scrollTo({ animated: true, count: -1 });
       removeCurrentMeme();
     } else {
       menuSheetRef.current?.present();
@@ -253,25 +255,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       eventName: 'Update this meme Button',
     });
   };
-
-  const onProgressChange = useCallback(() => {
-    if (!carouselRef.current) return;
-    const i = carouselRef.current.getCurrentIndex();
-    const currentIdentifier = memeTaaggingData?.currentMeme?.identifier ?? 0;
-
-    if (i !== currentIdentifier) {
-      queryClient.setQueryData<MemeTaggingData>(
-        QueryKeyGenerator.MemeTaggingData(),
-        (prev) => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            currentMeme: prev.ugcMemes.get(i) as TagMemeItemData,
-          };
-        }
-      );
-    }
-  }, [memeTaaggingData?.currentMeme, queryClient]);
 
   const renderCarouselItem = useCallback(
     ({ item }: { item: [number, TagMemeItemData] }) => {
@@ -344,12 +327,16 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
         colors={[colors.white, colors.white]}
         screenName="UGC Tagging"
       >
-        <View style={styles.scroll}>
-          <ScrollIndicator
-            height={dimensions[20]}
-            scrollPercentProgress={scrollPercent}
-          />
-        </View>
+        <Show
+          when={memeTaaggingData?.currentMeme?.publishSections.has(2) ?? false}
+        >
+          <View style={styles.scroll}>
+            <ScrollIndicator
+              height={dimensions[20]}
+              scrollPercentProgress={scrollPercent}
+            />
+          </View>
+        </Show>
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header />
           <Carousel
@@ -362,7 +349,6 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
             style={styles.carousel}
             vertical={false}
             width={screenWidth - 40}
-            onProgressChange={onProgressChange}
             onSnapToItem={(index) => {
               queryClient.setQueryData<MemeTaggingData>(
                 QueryKeyGenerator.MemeTaggingData(),

@@ -43,6 +43,7 @@ const Header = () => {
         borderRadius={0}
         color={colors.steelBlue}
         progress={taggingProgress}
+        variant="sm"
       />
     </View>
   );

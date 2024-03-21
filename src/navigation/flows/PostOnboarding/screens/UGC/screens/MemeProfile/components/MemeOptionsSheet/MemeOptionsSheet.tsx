@@ -63,6 +63,7 @@ const MemeOptionsSheet = ({ meme, onClose, onPressPrivacySettings }: Props) => {
     setIsDeleteModalVisible(true);
   };
   const onPinPress = () => {
+    onClose();
     AnalyticsManager.logEvent({
       eventName: `Long press-${isPinned ? 'Unpin' : 'Pin'}`,
       eventType: EventEnum.UGCMyMemeScreen,

@@ -171,6 +171,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     (item: NewUgcMeme, index: number) => {
       if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
         setCurrentMeme(item);
+        setPrivacySettings(new Set(item.publishSections));
         duplicateSheetRef.current?.present();
       } else {
         navigateToMemePreview(index);
@@ -189,11 +190,18 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
   const onLongPressMeme = useCallback((item: NewUgcMeme) => {
     setPrivacySettings(new Set(item.publishSections));
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    optionsSheetRef.current?.present();
+    if (item.state === 'DUPLICATE' || item.state === 'REJECTED') {
+      duplicateSheetRef.current?.present();
+    } else {
+      optionsSheetRef.current?.present();
+    }
     setCurrentMeme(item);
   }, []);
 
   const onSheetDismiss = () => {
+    setTimeout(() => {
+      optionsSheetRef.current?.dismiss();
+    }, 300);
     setIsLoading(false);
     if (privacySettings.size === 0) {
       setIsDeleteModalVisible(true);
@@ -212,8 +220,11 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     }
 
     if (privacySettings.has(2) && !currentMeme?.publishSections.includes(2)) {
-      setIsModerationModalVisible(true);
-      return;
+      if (currentMeme?.isTagged) {
+        setIsModerationModalVisible(true);
+      } else {
+        return;
+      }
     }
 
     fireToggleMutation();
@@ -224,6 +235,22 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       mutate({
         memeId: currentMeme.ugcMemeId,
         publish_sections: Array.from(privacySettings),
+      });
+    }
+  };
+
+  const fireAutomaticToggleMutation = (
+    publish_sections: number[],
+    flow: string
+  ) => {
+    if (flow === 'delete') {
+      startLoaderAndCloseDeleteSheet();
+      setPrivacySettings(new Set(publish_sections));
+    }
+    if (currentMeme) {
+      mutate({
+        memeId: currentMeme.ugcMemeId,
+        publish_sections,
       });
     }
   };
@@ -289,10 +316,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     });
   };
   const onPressPrivacySettings = () => {
-    closeMemeOptionsModal();
-    setTimeout(() => {
-      privacySheetRef.current?.present();
-    }, 10);
+    privacySheetRef.current?.present();
   };
   const navigateToGuidelines = useCallback(() => {
     navigation.navigate('UgcFTUE');
@@ -312,6 +336,18 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     },
     [onLongPressMeme, onPressMeme, route.params.firstUpload]
   );
+  const onCloseTagPromptModal = useCallback(() => {
+    setIsTaggingModalVisible(false);
+    setPrivacySettings((prev) => {
+      const copy = new Set(prev);
+      copy.delete(2);
+      return copy;
+    });
+  }, []);
+
+  const startLoaderAndCloseDeleteSheet = useCallback(() => {
+    duplicateSheetRef.current?.dismiss();
+  }, []);
 
   const onRetaggingContinue = useCallback(() => {
     setIsTaggingModalVisible(false);
@@ -405,7 +441,19 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
       </Modal>
       <BottomSheet ref={duplicateSheetRef}>
         <Show when={!!currentMeme}>
-          <DuplicateMemeSheet meme={currentMeme!} onPress={onPressDuplicate} />
+          <DuplicateMemeSheet
+            meme={currentMeme!}
+            fireAutomaticToggleMutation={(sections) =>
+              fireAutomaticToggleMutation(sections, 'delete')
+            }
+            onPress={onPressDuplicate}
+            onPressPrivacySettings={() => {
+              duplicateSheetRef.current?.dismiss();
+              setTimeout(() => {
+                onPressPrivacySettings();
+              }, 500);
+            }}
+          />
         </Show>
       </BottomSheet>
       <BottomSheet ref={editHandleRef}>
@@ -429,7 +477,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
 
       <Modal transparent animationType="fade" visible={isTaggingModalVisible}>
         <TagPromptModal
-          onClose={() => setIsTaggingModalVisible(false)}
+          onClose={onCloseTagPromptModal}
           onSubmit={onRetaggingContinue}
         />
       </Modal>

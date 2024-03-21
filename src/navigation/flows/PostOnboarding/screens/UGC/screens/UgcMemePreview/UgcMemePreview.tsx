@@ -13,13 +13,14 @@ import { UgcMemePreviewList } from '../../components';
 import { NewUgcMeme } from '@types';
 import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/providers';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
-import { DeleteMemeModal, LoadingModal } from '@components';
+import { DeleteMemeModal, LoadingModal, Show } from '@components';
 import { queryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 
 const UgcMemePreview = ({ navigation, route }: Props) => {
+  const showControls = route.params.showControls ?? true;
   const flatlistRef = useRef<ICarouselInstance>(null);
   const { top } = useSafeAreaInsets();
   const [currentIndex, setCurrentIndex] = useState(route.params.index);
@@ -105,9 +106,9 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
       <View style={styles.wrapper}>
         <View style={wrapperStyles}>
           <Header
-            showMenu
             meme={ugcMemes[currentIndex]}
             navigateToPreviousScreen={navigateToPreviousScreen}
+            showMenu={showControls}
             text={`${currentIndex + 1} of ${totalCount} Memes`}
             onDeletePress={openDeleteModal}
           />
@@ -121,7 +122,12 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
             ugcMemes={ugcMemes}
           />
         </View>
-        <Footer meme={ugcMemes[currentIndex]} onDeletePress={openDeleteModal} />
+        <Show when={showControls}>
+          <Footer
+            meme={ugcMemes[currentIndex]}
+            onDeletePress={openDeleteModal}
+          />
+        </Show>
       </View>
       <DeleteMemeModal
         deleteMeme={deleteMeme}

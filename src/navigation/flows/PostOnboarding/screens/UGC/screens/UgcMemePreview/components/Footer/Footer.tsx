@@ -9,8 +9,10 @@ import styles from './styles';
 import { Props } from './types';
 import { useMemeShareSheet } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/providers';
 import useDeleteMemes from '../../../../utils/useDeleteMemes';
+import FastImage from 'react-native-fast-image';
 
 const Footer = ({ meme, onDeletePress }: Props) => {
+  const isRejected = meme.state === 'REJECTED' || meme.state === 'DUPLICATE';
   const { showSheet } = useMemeShareSheet();
 
   const { determineTextKey } = useDeleteMemes({
@@ -44,28 +46,45 @@ const Footer = ({ meme, onDeletePress }: Props) => {
 
   return (
     <View style={styles.footerWrapper}>
-      <Divider color={colors.onyx} />
-      <View style={styles.footerButtonWrapper}>
-        <Show when={meme.isShareable}>
-          <Pressable style={styles.footerButton} onPress={onSharePress}>
-            <ShareIcon color={colors.white} size={dimensions[6]} />
-            <StyledText style={{ color: colors.white }}>Share</StyledText>
-          </Pressable>
-        </Show>
-        <Show when={meme.isShareable ? meme.isDeletable : false}>
-          <View style={styles.footerDivider} />
-        </Show>
-        <Show when={meme.isDeletable}>
-          <Pressable style={styles.footerButton} onPress={onDelete}>
-            <DeleteIcon
-              color={colors.white}
-              fillColor={colors.transparent}
-              size={dimensions[6]}
+      <Show
+        when={!isRejected}
+        fallback={
+          <View style={styles.rejectionWrapper}>
+            <FastImage
+              source={require('@images/UGCFlow/Report.webp')}
+              style={styles.icon}
             />
-            <StyledText style={{ color: colors.white }}>Delete</StyledText>
-          </Pressable>
-        </Show>
-      </View>
+            <StyledText style={{ color: colors.red }}>
+              This meme is rejected
+            </StyledText>
+          </View>
+        }
+      >
+        <>
+          <Divider color={colors.onyx} />
+          <View style={styles.footerButtonWrapper}>
+            <Show when={meme.isShareable}>
+              <Pressable style={styles.footerButton} onPress={onSharePress}>
+                <ShareIcon color={colors.white} size={dimensions[6]} />
+                <StyledText style={{ color: colors.white }}>Share</StyledText>
+              </Pressable>
+            </Show>
+            <Show when={meme.isShareable ? meme.isDeletable : false}>
+              <View style={styles.footerDivider} />
+            </Show>
+            <Show when={meme.isDeletable}>
+              <Pressable style={styles.footerButton} onPress={onDelete}>
+                <DeleteIcon
+                  color={colors.white}
+                  fillColor={colors.transparent}
+                  size={dimensions[6]}
+                />
+                <StyledText style={{ color: colors.white }}>Delete</StyledText>
+              </Pressable>
+            </Show>
+          </View>
+        </>
+      </Show>
     </View>
   );
 };

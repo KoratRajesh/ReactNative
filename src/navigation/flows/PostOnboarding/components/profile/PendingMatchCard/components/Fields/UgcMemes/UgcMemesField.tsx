@@ -76,7 +76,11 @@ const UgcMemesField = ({
       } else {
         navigation.navigate('UGC', {
           screen: 'UgcMemePreview',
-          params: { index, publishSection: 1 },
+          params: {
+            index,
+            publishSection: 1,
+            showControls: flow === 'profile',
+          },
         });
       }
     },
@@ -102,13 +106,13 @@ const UgcMemesField = ({
   const presentAllMemesSheet = () => allMemesSheet.current?.present();
 
   const onPressViewAll = () => {
-    if (flow === 'match') {
-      presentAllMemesSheet();
-    } else {
+    if (flow === 'profile') {
       navigation.navigate('UGC', {
         screen: 'MemeProfile',
         params: { canGoBack: true },
       });
+    } else {
+      presentAllMemesSheet();
     }
   };
 
@@ -182,7 +186,7 @@ const UgcMemesField = ({
             <TextButton
               colorScheme="blue"
               icon={<ArrowIcon />}
-              label={flow == 'match' ? 'View all' : 'Edit'}
+              label={flow === 'profile' ? 'Edit' : 'View all'}
               onPress={onPressViewAll}
             />
           </Show>
@@ -214,6 +218,7 @@ const UgcMemesField = ({
       </Show>
       <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
         <AllUgcMemesSheet
+          flow={flow}
           otherUserId={otherUserId}
           title={sheetTitle}
           variant={variant}

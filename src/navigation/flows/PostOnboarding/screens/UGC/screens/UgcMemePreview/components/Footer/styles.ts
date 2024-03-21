@@ -18,6 +18,13 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
   },
+  icon: { aspectRatio: 1, height: 12 },
+  rejectionWrapper: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
 });
 
 export default styles;

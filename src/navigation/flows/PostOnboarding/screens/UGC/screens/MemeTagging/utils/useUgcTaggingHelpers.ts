@@ -251,7 +251,7 @@ const useUgcTaggingHelpers = () => {
     const totalMemes = publishableArray.length;
     const publishableMemes = publishableArray.filter((val) => val).length;
 
-    if (publishableMemes === 0) return 10;
+    if (publishableMemes === 0) return 5;
 
     return (publishableMemes / totalMemes) * 100;
   }, [getPublishableMap]);

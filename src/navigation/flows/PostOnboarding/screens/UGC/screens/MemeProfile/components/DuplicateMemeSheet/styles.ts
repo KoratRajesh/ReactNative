@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   concerns: { flexDirection: 'column', gap: 12 },
+  infoWrapper: { gap: 32 },
   meme: {
     alignSelf: 'center',
     aspectRatio: 1,
@@ -21,7 +22,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   text: { textAlign: 'center' },
-  wrapper: { gap: 32, paddingHorizontal: 20, paddingTop: 12 },
+  wrapper: { gap: 24, paddingHorizontal: 20, paddingTop: 12 },
 });
 
 export { styles };

@@ -120,7 +120,12 @@ const Header = ({
     }
 
     if (privacySettings.has(2) && !meme.publishSections.includes(2)) {
-      return;
+      if (meme.isTagged) {
+        setIsModerationModalVisible(true);
+        return;
+      } else {
+        return;
+      }
     }
 
     fireToggleMutation();
