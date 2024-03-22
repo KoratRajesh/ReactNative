@@ -22,15 +22,43 @@ import styles from './styles';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import { FlatList } from 'react-native-gesture-handler';
 import MatchTimerModal from '../MatchTimerModal';
+import { DBChatroom } from '@types';
+import { useRealm } from '@realm/react';
 
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useInitDataMutation();
-  const { data } = useChatListQuery({
+  useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
   const isFocused = useIsFocused();
+
+  const realm = useRealm();
+  const [chatrooms, setChatrooms] = useState([] as DBChatroom[]);
+
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0 AND lastMessageDetails == $1 AND isArchived != true',
+      ['OUTREACH', 'EXTERNAL', 'MATCH'],
+      null
+    );
+
+    setChatrooms(filteredObjects);
+    filteredObjects.addListener((collection) => {
+      setChatrooms(collection);
+    });
+
+    // const listener = filteredObjects.addListener((collection, changes) => {
+    //   // Handle changes here
+    //   console.log('Collection changed:', collection);
+    // });
+    // return () => {
+    //   // Clean up the listener when the component unmounts
+    // };
+  }, [realm]);
+
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isViewLoaded, setIsViewLoaded] = useState(false);
   const [listCoordinates, setListCoordinates] = useState({
@@ -52,11 +80,11 @@ const NewMatchesSection = () => {
     notifyOnChangeProps: ['data'],
   });
 
-  const isEmpty = data ? data.length === 0 : true;
+  const isEmpty = chatrooms ? chatrooms.length === 0 : true;
   const dataToRender = useMemo(() => {
-    if (!data || !selfUserId) return [1, 2, 3]; // To show 3 empty tiles
-    return data;
-  }, [data, selfUserId]);
+    if (!chatrooms || !selfUserId) return [1, 2, 3]; // To show 3 empty tiles
+    return chatrooms;
+  }, [chatrooms, selfUserId]);
 
   const renderItem = ({ item }) => {
     if (isEmpty) {
@@ -120,9 +148,9 @@ const NewMatchesSection = () => {
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (
-      data &&
-      data?.length > 0 &&
-      data.filter((c) => c.type === 'OUTREACH').length === 0 &&
+      chatrooms &&
+      chatrooms?.length > 0 &&
+      chatrooms.filter((c) => c.type === 'OUTREACH').length === 0 &&
       firstTimeRef.current &&
       userAppConfig &&
       !userAppConfig?.firstTimeNewMatchModalShown
@@ -135,16 +163,17 @@ const NewMatchesSection = () => {
     return () => {
       clearTimeout(timeout);
     };
-  }, [data, userAppConfig]);
+  }, [chatrooms, userAppConfig]);
 
   return (
     <>
-      <Show when={(data?.length ?? 0) > 0}>
+      <Show when={(chatrooms?.length ?? 0) > 0}>
         <View style={styles.wrapper}>
           <View style={styles.headingWrapper}>
             <View style={styles.titleWrapper}>
               <StyledText style={styles.heading} variant="h4">
-                {`New Matches ` + (data ? `(` + data?.length + `)` : '')}
+                {`New Matches ` +
+                  (chatrooms ? `(` + chatrooms?.length + `)` : '')}
               </StyledText>
             </View>
             <StyledText style={styles.subHeading} variant="b2-m">

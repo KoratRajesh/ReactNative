@@ -186,18 +186,33 @@ const useSendMessageMutation = ({
       //   chatroomId: chatRoomId,
       //   messagesRef: null,
       // });
-      addMessageToRealm({
-        realm,
-        message: {
-          chatMessage: JSON.stringify(message),
-          chatroomId: chatRoomId,
-          createdAt: message.createdAt,
-          messageId: message.messageId,
-          status: 'sending',
-          type: message.type,
-          updatedAt: message.updatedAt,
-        },
-      });
+      if (!isRetry) {
+        addMessageToRealm({
+          realm,
+          message: {
+            chatMessage: JSON.stringify(message),
+            chatroomId: chatRoomId,
+            createdAt: message.createdAt,
+            messageId: message.messageId,
+            status: 'sending',
+            type: message.type,
+            updatedAt: message.updatedAt,
+          },
+        });
+      } else {
+        addOrUpdateMessageToRealm({
+          realm,
+          message: {
+            chatMessage: JSON.stringify(message),
+            chatroomId: chatRoomId,
+            createdAt: message.createdAt,
+            messageId: message.messageId,
+            status: 'sending',
+            type: message.type,
+            updatedAt: message.updatedAt,
+          },
+        });
+      }
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
@@ -228,7 +243,7 @@ const useSendMessageMutation = ({
           addOrUpdateMessageToRealm({
             realm,
             message: {
-              chatMessage: JSON.stringify(message),
+              chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
               chatroomId: chatRoomId,
               createdAt: message.createdAt,
               messageId: message.messageId,
@@ -315,7 +330,7 @@ const useSendMessageMutation = ({
       addOrUpdateMessageToRealm({
         realm,
         message: {
-          chatMessage: JSON.stringify(message),
+          chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
           chatroomId: chatRoomId,
           createdAt: message.createdAt,
           messageId: message.messageId,
