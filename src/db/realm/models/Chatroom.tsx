@@ -5,7 +5,7 @@ export class Chatroom extends Object<Chatroom> {
   chatroom: string;
   lastMessageTime: number;
   type: string;
-  isArchived: string;
+  isArchived: boolean;
   lastMessageDetails: string;
   isDeleted: boolean;
   static schema: ObjectSchema = {

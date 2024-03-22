@@ -29,6 +29,8 @@ import type {
 import type { ChatRoomRaw, FriendChatRoom } from '@types';
 
 import { ERROR, logMessage } from '@embrace-io/react-native';
+// import { addChatroomsToRealm } from '@db';
+// import { useRealm } from '@realm/react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -52,6 +54,8 @@ function useChatListQuery({
     select: (userDetails) => userDetails.userId,
     notifyOnChangeProps: ['data'],
   });
+
+  // const realm = useRealm();
 
   const chatRoomTypeValue = chatRoomType ?? 'both';
 
@@ -88,7 +92,32 @@ function useChatListQuery({
           room.invisible_to_user_ids?.includes(userId) ?? false,
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
-
+      // addChatroomsToRealm({
+      //   realm,
+      //   chatrooms: sortedChatRoomList.map((ch) => {
+      //     const isUserInvisible =
+      //       (ch.isDeleted ?? false) ||
+      //       ((ch.invisibleToUserIds ?? []) &&
+      //         Array.isArray(ch.invisibleToUserIds) &&
+      //         (ch.invisibleToUserIds.length ?? 0) > 0 &&
+      //         ch.invisibleToUserIds.includes(userId));
+      //     const isUserInArchived =
+      //       ch && ch.archived && (ch.archived.length ?? 0) > 0
+      //         ? ch.archived.includes(userId)
+      //         : false;
+      //     return {
+      //       chatroom: JSON.stringify(ch),
+      //       chatroomId: ch.chatRoomId,
+      //       isArchived: isUserInArchived,
+      //       lastMessageTime: ch.lastMessageDetails?.createdAt,
+      //       type: ch.type,
+      //       lastMessageDetails: ch.lastMessageDetails
+      //         ? JSON.stringify(ch.lastMessageDetails)
+      //         : undefined,
+      //       isDeleted: isUserInvisible,
+      //     };
+      //   }),
+      // });
       return sortedChatRoomList;
     },
     // initialData: getInitialDataFromDB(
