@@ -22,7 +22,11 @@ import type { Message } from '@types';
 import * as Haptics from 'expo-haptics';
 import Toast from 'react-native-toast-message';
 
-import { addMessageToRealm, addOrUpdateMessageToRealm } from '@db';
+import {
+  addMessageToRealm,
+  addOrUpdateMessageToRealm,
+  deleteMessageFromRealm,
+} from '@db';
 import { useRealm } from '@realm/react';
 // import { forceAddMessageToDB } from './useChatListQuery';
 
@@ -296,6 +300,8 @@ const useSendMessageMutation = ({
               message.messageId,
               updatedPages
             );
+            deleteMessageFromRealm({ realm, messageId: parentMessageId });
+            deleteMessageFromRealm({ realm, messageId: message.messageId });
             Toast.show({
               type: 'warningToast',
               text1:
