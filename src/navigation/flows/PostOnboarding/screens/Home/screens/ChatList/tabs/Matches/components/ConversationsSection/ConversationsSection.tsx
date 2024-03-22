@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated as RNAnimated,
@@ -36,7 +36,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { Message, MessageRaw, UserSentMessage } from '@types';
+import type { DBChatroom, Message, MessageRaw, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 
 import { useUpdateLastReadTimeMutation } from '@hooks';
@@ -58,10 +58,35 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   });
   const realm = useRealm();
   // TODO: Handle cases of archived/deleted chatrooms.
-  const { data, isError, refetch } = useChatListQuery({
+  const { isError, refetch } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
+
+  const [chatrooms, setChatrooms] = useState([] as DBChatroom[]);
+
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0 AND lastMessageDetails != $1 AND isArchived != true',
+      ['OUTREACH', 'EXTERNAL', 'MATCH'],
+      null
+    );
+
+    setChatrooms(filteredObjects);
+    filteredObjects.addListener((collection) => {
+      console.log('setting');
+      setChatrooms(collection);
+    });
+
+    // const listener = filteredObjects.addListener((collection, changes) => {
+    //   // Handle changes here
+    //   console.log('Collection changed:', collection);
+    // });
+    // return () => {
+    //   // Clean up the listener when the component unmounts
+    // };
+  }, [realm]);
 
   const onceCheck = useRef(true);
 
@@ -128,24 +153,24 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   };
 
   useEffect(() => {
-    if (onceCheck.current && data) {
+    if (onceCheck.current && chatrooms) {
       onceCheck.current = false;
-      const topChatrooms = data.slice(0, Math.min(20, data.length));
+      const topChatrooms = chatrooms.slice(0, Math.min(20, chatrooms.length));
       for (const chatroom of topChatrooms) {
-        fetchMessages(chatroom.chatRoomId);
+        fetchMessages(chatroom.chatroomId);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [chatrooms]);
 
   const swipeableRef = useRef<Swipeable>(null);
 
   useRefreshOnScreenFocus(refetch);
 
-  const isDataAvailable = !isError && !!data;
-  const isListEmpty = isDataAvailable && data.length === 0;
-  const isErrorWithNoData = isError && !data;
-  const hasMoreThan10Rooms = data ? data.length > 10 : false;
+  const isDataAvailable = !isError && !!chatrooms;
+  const isListEmpty = isDataAvailable && chatrooms.length === 0;
+  const isErrorWithNoData = isError && !chatrooms;
+  const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
@@ -159,10 +184,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const renderedList: ReactNode[] = [];
 
   if (isDataAvailable && userId) {
-    const maxChatrooms = Math.min(maxVisibleCount, data.length);
+    const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
 
     for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = data[index];
+      const chatRoomDetails = JSON.parse(chatrooms[index].chatroom);
 
       const matchUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
