@@ -229,17 +229,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
       if (matchUser) {
         renderedList.push(
-          <AnimatedSwipeable
-            key={matchUser.userId}
-            ref={swipeableRef}
-            friction={2}
-            layout={Layout}
-            overshootFriction={3}
-            renderRightActions={renderArchiveButton}
-          >
-            <Pressable
-              style={styles.tileWrapper}
-              onPress={navigateToChatScreen}
+          <Pressable style={styles.tileWrapper} onPress={navigateToChatScreen}>
+            <AnimatedSwipeable
+              key={matchUser.userId}
+              ref={swipeableRef}
+              friction={2}
+              layout={Layout}
+              overshootFriction={3}
+              renderRightActions={renderArchiveButton}
             >
               <ChatRoomTile
                 createdAtTimestamp={chatRoomDetails.createdOn}
@@ -259,8 +256,8 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                     : matchUser.profilePicUrl
                 }
               />
-            </Pressable>
-          </AnimatedSwipeable>
+            </AnimatedSwipeable>
+          </Pressable>
         );
 
         if (hasDivider) {
