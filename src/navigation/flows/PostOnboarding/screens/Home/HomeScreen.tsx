@@ -47,7 +47,11 @@ import { QueryKeyGenerator } from '@utils';
 import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { ForceVerificationModal, ReferredModal } from '../../components';
+import {
+  ForceVerificationModal,
+  ReferredModal,
+  SecureEmailSheet,
+} from '../../components';
 import { PauseModeModal } from '@navigation/flows/Common';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
@@ -98,6 +102,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
   const textReviewRef = useRef<BottomSheetRef>(null);
+  const secureEmailSheetRef = useRef<BottomSheetRef>(null);
 
   const [reason, setReason] = useState('');
 
@@ -270,6 +275,12 @@ const HomeScreen = ({ navigation }: Props) => {
     }
   }, [client, interventionData, isFocused]);
 
+  useEffect(() => {
+    setTimeout(() => {
+      secureEmailSheetRef.current?.present();
+    }, 100);
+  }, []);
+
   return (
     <>
       <BottomSheetProvider>
@@ -375,6 +386,9 @@ const HomeScreen = ({ navigation }: Props) => {
             reason={reason}
             onPressBack={onPressBack}
           />
+        </BottomSheet>
+        <BottomSheet ref={secureEmailSheetRef}>
+          <SecureEmailSheet />
         </BottomSheet>
       </BottomSheetProvider>
       <Modal transparent animationType="fade" visible={showPauseModal}>
