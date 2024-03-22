@@ -45,6 +45,7 @@ import {
   ReportOptionsSheetContent,
 } from '../ChatMessages/screens/NonCSChatMessagesList/components';
 import { StackActions } from '@react-navigation/native';
+import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
@@ -80,6 +81,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const reportOptionsRef = useRef<BottomSheetRef>(null);
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
   const queryClient = useQueryClient();
+  const pengingMatchRef = useRef<PendingMatchRef>(null);
 
   const allowBackActionRef = useRef<boolean>(false);
 
@@ -244,7 +246,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
 
-  const openUgcSheet = () => {
+  const openUgcSheet = useCallback(() => {
     if (localMatchData) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
@@ -256,9 +258,9 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       });
     }
     ugcRef.current?.present();
-  };
+  }, [localMatchData]);
 
-  const navigateToPrevScreen = () => {
+  const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       allowBackActionRef.current = true;
       navigateBack();
@@ -278,13 +280,13 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         }
       );
     }
-  };
+  }, [navigateBack, navigation, queryClient]);
 
   const openVerifiedSheet = () => {
     verifiedRef.current?.present();
   };
 
-  const navigateToSwipeMemes = () => {
+  const navigateToSwipeMemes = useCallback(() => {
     allowBackActionRef.current = true;
     navigateBack();
     queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
@@ -299,21 +301,18 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         },
       };
     });
-  };
+  }, [navigateBack, queryClient]);
 
   const onDismissReportSheet = () => {
     if (hasReported) {
       navigateToPrevScreen();
     }
   };
-  const navigateToCompliment = () => {
+  const navigateToSupervibe = () => {
     if (localMatchData) {
       closePopularModal();
       setTimeout(() => {
-        navigation.navigate('Compliment', {
-          index: 0,
-          section: 'PHOTO_DUMP',
-        });
+        pengingMatchRef.current?.supervibeMatch();
       }, 100);
     }
   };
@@ -367,6 +366,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           <Show fallback={<LoadingMatchCard isPending />} when={!isLoading}>
             <Show when={!!matchProfileData}>
               <PendingMatchCard
+                ref={pengingMatchRef}
                 isOnTop
                 data={matchProfileData!}
                 openUgcSheet={openUgcSheet}
@@ -391,7 +391,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
             name={localMatchData?.otherUserProfile.firstName ?? ''}
             uri={localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''}
             onClose={closePopularModal}
-            onPressCompliment={navigateToCompliment}
+            onPressSupervibe={navigateToSupervibe}
             onPressSchmooze={() => {
               closePopularModal();
               setTimeout(() => {

@@ -1,5 +1,5 @@
 export type Props = {
-  onPressCompliment: () => void;
+  onPressSupervibe: () => void;
   onPressSchmooze: () => void;
   onClose: () => void;
   uri: string;

@@ -12,16 +12,16 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const PopularProfileModal = ({
   name,
   onClose,
-  onPressCompliment,
+  onPressSupervibe,
   onPressSchmooze,
   uri,
 }: Props) => {
   const complimentPress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
-      eventName: 'Compliment',
+      eventName: 'Supervibe',
     });
-    onPressCompliment();
+    onPressSupervibe();
   };
 
   const schmoozePress = () => {
@@ -38,21 +38,21 @@ const PopularProfileModal = ({
         <ProfileImage uri={uri} />
         <View style={styles.section}>
           <StyledText style={styles.text} variant="h2">
-            {name} is popular on Schmooze!
+            {name} is popular
           </StyledText>
           <StyledText style={[styles.text, { color: colors.onyx }]}>
-            To increase your chances of getting Schmoozed by {name}, try sending
-            Compliments{' '}
+            To increase your chances of matching with {name} by sending a
+            Supervibe
           </StyledText>
         </View>
         <View style={[styles.section, { alignItems: 'center' }]}>
           <BaseButton
-            label="Send a Compliment"
+            label="Send a Supervibe"
             size="md"
             variant="greenText"
             icon={
               <FastImage
-                source={require('@images/common/Thunder3D.webp')}
+                source={require('@images/common/YellowStar.webp')}
                 style={styles.flashIcon}
               />
             }
