@@ -329,6 +329,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     if (
+      userAppConfig &&
       !userAppConfig?.isDateSafetyModalShown &&
       otherUserData?.userId &&
       otherUserData?.userId !== 18868
@@ -337,7 +338,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         setIsDateSafetyModalVisible(true);
       }, 50);
     }
-  }, [otherUserData?.userId, userAppConfig?.isDateSafetyModalShown]);
+  }, [
+    otherUserData?.userId,
+    userAppConfig,
+    userAppConfig?.isDateSafetyModalShown,
+  ]);
 
   return (
     <BottomSheetProvider>
