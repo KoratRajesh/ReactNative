@@ -43,9 +43,11 @@ import { useUpdateLastReadTimeMutation } from '@hooks';
 import { queryClient } from '@providers';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
 import { ERROR, logMessage } from '@embrace-io/react-native';
-import { getIsOnSameDay, QueryKeyGenerator } from '@utils';
+import { QueryKeyGenerator } from '@utils';
 import { transformRawMessage } from '@hooks/chatData/utils';
 import { InfiniteData } from '@tanstack/react-query';
+import { addMessagesToRealm } from '@db';
+import { useRealm } from '@realm/react';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -54,7 +56,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-
+  const realm = useRealm();
   // TODO: Handle cases of archived/deleted chatrooms.
   const { data, isError, refetch } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
@@ -63,7 +65,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
   const onceCheck = useRef(true);
 
-  const fetchMessages = async (chatroomId, createdOn) => {
+  const fetchMessages = async (chatroomId) => {
     const firestoreQuery = createSingleReadQuery({
       chatRoomId: chatroomId,
       requestedListSize: 20,
@@ -80,27 +82,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
      * Messages are iterated in descending order since latest messages come first and
      * old messages come last.
      */
-    let nextMessageTime = undefined as number | undefined;
+
     for (let index = 0; index < snapshot.docs.length; index++) {
       const doc = snapshot.docs[index];
       const messageRaw = doc.data() as MessageRaw;
-
-      const currentMessageTime = messageRaw.created_at;
-      const isOnSameDay = nextMessageTime
-        ? getIsOnSameDay(nextMessageTime, currentMessageTime)
-        : false;
-
-      if (
-        nextMessageTime &&
-        (messageRaw.type === 'humor_match_card' ||
-          (index !== 0 && !isOnSameDay))
-      ) {
-        parsedMessages.push({
-          type: 'dateStamp',
-          time: nextMessageTime,
-        });
-      }
-      nextMessageTime = currentMessageTime;
 
       const parsedMessage = transformRawMessage({
         rawMessage: messageRaw,
@@ -108,16 +93,24 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       if (parsedMessage) {
         parsedMessages.push(parsedMessage);
       }
-      if (
-        messageRaw.type === 'match_compatibility_card' ||
-        messageRaw.type == 'bff_match_card'
-      ) {
-        parsedMessages.push({
-          type: 'dateStamp',
-          time: createdOn,
-        });
-      }
     }
+
+    addMessagesToRealm({
+      realm,
+      messages: parsedMessages
+        .filter((m) => m.type !== 'dateStamp')
+        .map((m) => {
+          return {
+            chatMessage: JSON.stringify(m),
+            chatroomId: chatroomId,
+            createdAt: m.createdAt,
+            messageId: m.messageId,
+            status: 'sent',
+            type: m.type,
+            updatedAt: m.updatedAt,
+          };
+        }),
+    });
 
     queryClient.setQueryData<InfiniteData<Message[]>>(
       QueryKeyGenerator.ChatMessages(chatroomId),
@@ -139,8 +132,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       onceCheck.current = false;
       const topChatrooms = data.slice(0, Math.min(20, data.length));
       for (const chatroom of topChatrooms) {
-        const createdOn = chatroom.createdOn;
-        fetchMessages(chatroom.chatRoomId, createdOn);
+        fetchMessages(chatroom.chatRoomId);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
