@@ -93,7 +93,7 @@ type PostOnboardingFlowStackParamList = {
   AllChats: { type: 'matches' | 'friends' };
   ArchivedChats: undefined;
 
-  ChatMatchGuide: undefined;
+  ChatMatchGuide: { screen: 'chat' | 'global' };
   ChatMessages: NavigatorScreenParams<ChatMessagesScreenStackParamList>;
   Compliment: {
     section: SectionType;
@@ -157,7 +157,7 @@ type PostOnboardingFlowStackParamList = {
     callbackFn: () => void;
   };
 
-  SchmoozeGuide: { guideType: 'meme' | 'match' };
+  SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
   Settings: undefined;
   MyMemesPreview: {
     otherUserId: number;

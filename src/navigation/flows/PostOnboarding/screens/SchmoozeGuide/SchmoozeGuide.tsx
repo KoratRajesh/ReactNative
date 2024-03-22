@@ -16,20 +16,20 @@ import { View } from 'react-native';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { schmoozeAssets } from './schmoozeAssets';
 
 const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
 const SchmoozeGuideScreen = ({ navigation, route }: Props) => {
-  //   const queryClient = useQueryClient();
   const { top } = useSafeAreaInsets();
 
   const assetMapping = useMemo(() => {
-    if (route.params.guideType === 'match') {
-      return matchAssets;
-    } else {
-      return memeAssets;
-    }
-  }, [route.params.guideType]);
+    return {
+      meme: memeAssets,
+      match: matchAssets,
+      schmooze: schmoozeAssets,
+    };
+  }, []);
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -50,7 +50,7 @@ const SchmoozeGuideScreen = ({ navigation, route }: Props) => {
           </OutlinedText>
         </View>
         <FueWrapper
-          assets={assetMapping}
+          assets={assetMapping[route.params.guideType]}
           isLoading={false}
           screen="guide"
           onSubmit={navigateToPreviousScreen}
