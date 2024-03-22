@@ -20,7 +20,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { useCallback, useEffect, useState } from 'react';
-import { useDatabase } from '@providers';
+
 import { Show } from '@components';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -30,7 +30,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
 
   const [isUnread, setIsUnread] = useState(false);
-  const database = useDatabase();
+
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -103,7 +103,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     return () => {
       unsubscribe();
     };
-  }, [csChatroomId, database, userId, checkIfAnyChatroomIsUnread]);
+  }, [csChatroomId, userId, checkIfAnyChatroomIsUnread]);
 
   const shapeProps = useAnimatedProps(
     () => {

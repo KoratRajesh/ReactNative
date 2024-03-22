@@ -34,7 +34,7 @@ import {
   UserProfileScreen,
 } from './screens';
 
-import { ToastProvider, useDatabase, useQueryClient } from '@providers';
+import { ToastProvider, useQueryClient } from '@providers';
 import {
   finishTransaction,
   getPendingPurchasesIOS,
@@ -145,7 +145,7 @@ const PostOnboardingFlow = () => {
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
-  const database = useDatabase();
+
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
   const navigation = useNavigation<PostOnboardingNavigationProp>();
@@ -1134,7 +1134,7 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     chatroomCreatedData,
-    database,
+
     fetchApiFromIntervention,
     isReferralFlowEnabled,
     user?.userId,
@@ -1167,16 +1167,15 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
   const resetMessagesDB = useCallback(async () => {
-    const collection = database.get('messages');
-    await database.write(async () => {
-      const allRecords = await collection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      database.batch(deleted);
-    });
-  }, [database]);
+    // const collection = database.get('messages');
+    // await database.write(async () => {
+    //   const allRecords = await collection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   database.batch(deleted);
+    // });
+  }, []);
 
   const onErrorModalClose = (groupType) => {
     navigation.navigate('UserProfile', {

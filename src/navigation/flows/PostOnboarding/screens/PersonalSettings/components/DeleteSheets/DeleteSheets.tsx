@@ -6,7 +6,7 @@ import {
   useState,
 } from 'react';
 import { DeleteSheetsRef } from '../../types';
-import { useDatabase } from '@providers';
+// import { useDatabase } from '@providers';
 import { BottomSheet, BottomSheetRef } from '@components';
 import { useAuth } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -20,7 +20,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   const timeRef = useRef<number>(new Date().getTime());
   const selectedDeleteReasonRef = useRef<string | null>(null);
   const [deleteReason, setDeleteReason] = useState('');
-  const database = useDatabase();
+  // const database = useDatabase();
   const deleteReasonsSheetRef = useRef<BottomSheetRef>(null);
   useImperativeHandle(
     ref,
@@ -62,25 +62,22 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   };
 
   const resetDatabase = async () => {
-    const collection = database.get('messages');
-    await database.write(async () => {
-      const allRecords = await collection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      await database.batch(deleted);
-    });
-
-    const chatCollection = database.get('chatrooms');
-    await database.write(async () => {
-      const allRecords = await chatCollection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      await database.batch(deleted);
-    });
+    // const collection = database.get('messages');
+    // await database.write(async () => {
+    //   const allRecords = await collection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   await database.batch(deleted);
+    // });
+    // const chatCollection = database.get('chatrooms');
+    // await database.write(async () => {
+    //   const allRecords = await chatCollection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   await database.batch(deleted);
+    // });
   };
 
   const submitFeedbackAndDeleteAccount = async (feedbackText: string) => {

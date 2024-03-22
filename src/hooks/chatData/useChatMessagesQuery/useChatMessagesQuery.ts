@@ -1,4 +1,4 @@
-import { InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
 import { useSignInStatus } from '../../auth';
@@ -6,19 +6,18 @@ import useRoomMessageSubscription from './useRoomMessageSubscription';
 
 import { createSingleReadQuery } from './utils';
 import { transformRawMessage } from '../utils';
-import { getIsOnSameDay, Logger, QueryKeyGenerator } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Args } from './types';
-import type { Message, MessageRaw, UserSentMessage } from '@types';
+import type { Message, MessageRaw, UserSentMessage, DBMessage } from '@types';
 
-import { Message as DBMessage } from '@db';
-
+import { addMessagesToRealm } from '@db';
+// import * as Crypto from 'expo-crypto';
 import { useRef } from 'react';
-import { addMessagesToDB } from '../useChatListQuery';
-import { useDatabase, useQueryClient } from '@providers';
-import { Q } from '@nozbe/watermelondb';
+
 import { logMessage, ERROR } from '@embrace-io/react-native';
-import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
+// import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
+import { useRealm } from '@realm/react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -27,11 +26,10 @@ const MESSAGES_BATCH_SIZE: number =
 
 const useChatMessagesQuery = ({ chatRoomId }: Args) => {
   const messagesRef = useRef<Set<string>>(new Set<string>());
-
+  const realm = useRealm();
   const { isSignedIn } = useSignInStatus();
-  const database = useDatabase();
-  const queryClient = useQueryClient();
-  const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
+
+  // const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
   // TODO: Update stale time and cache time to minimum when storage layer is added.
   const chatMessagesQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.ChatMessages(chatRoomId),
@@ -53,15 +51,15 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
        * Messages are iterated in descending order since latest messages come first and
        * old messages come last.
        */
-      let nextMessageTime = beforeMessage ? beforeMessage.createdAt : null;
+      // let nextMessageTime = beforeMessage ? beforeMessage.createdAt : null;
       for (let index = 0; index < snapshot.docs.length; index++) {
         const doc = snapshot.docs[index];
         const messageRaw = doc.data() as MessageRaw;
 
-        const currentMessageTime = messageRaw.created_at;
-        const isOnSameDay = nextMessageTime
-          ? getIsOnSameDay(nextMessageTime, currentMessageTime)
-          : false;
+        // const currentMessageTime = messageRaw.created_at;
+        // const isOnSameDay = nextMessageTime
+        //   ? getIsOnSameDay(nextMessageTime, currentMessageTime)
+        //   : false;
 
         /**
          * This block appends an extra object representing day breaks in messages if the
@@ -76,17 +74,18 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
          * is not last in the chatroom and the current and next message are sent on
          * different days.
          */
-        if (
-          nextMessageTime &&
-          (messageRaw.type === 'humor_match_card' ||
-            (index !== 0 && !isOnSameDay))
-        ) {
-          parsedMessages.push({
-            type: 'dateStamp',
-            time: nextMessageTime,
-          });
-        }
-        nextMessageTime = currentMessageTime;
+        // if (
+        //   nextMessageTime &&
+        //   (messageRaw.type === 'humor_match_card' ||
+        //     (index !== 0 && !isOnSameDay))
+        // ) {
+        //   parsedMessages.push({
+        //     type: 'dateStamp',
+        //     time: nextMessageTime,
+        //     messageId: Crypto.randomUUID(),
+        //   });
+        // }
+        // nextMessageTime = currentMessageTime;
 
         const parsedMessage = transformRawMessage({
           rawMessage: messageRaw,
@@ -95,52 +94,30 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
           parsedMessages.push(parsedMessage);
           messagesRef.current.add(parsedMessage.messageId);
         }
-        if (
-          messageRaw.type === 'match_compatibility_card' ||
-          messageRaw.type == 'bff_match_card'
-        ) {
-          parsedMessages.push({
-            type: 'dateStamp',
-            time: data?.createdOn ?? 0,
-          });
-        }
+        // if (
+        //   messageRaw.type === 'match_compatibility_card' ||
+        //   messageRaw.type == 'bff_match_card'
+        // ) {
+        //   parsedMessages.push({
+        //     type: 'dateStamp',
+        //     time: data?.createdOn ?? 0,
+        //     messageId: Crypto.randomUUID(),
+        //   });
+        // }
       }
-
-      if (!pageParam)
-        addMessagesToDB({
-          database,
-          messages: parsedMessages,
+      const dbMessages = parsedMessages.map((m) => {
+        return {
+          chatMessage: JSON.stringify(m),
           chatroomId: chatRoomId,
-          messagesRef: messagesRef,
-        });
-      if (!pageParam) {
-        const failedMessages = (await database
-          .get('messages')
-          .query(
-            Q.and(
-              Q.where('status', 'failed'),
-              Q.where('chatroom_id', chatRoomId)
-            )
-          )
-          .fetch()) as DBMessage[];
+          createdAt: m.type === 'dateStamp' ? m.time : m.createdAt,
+          messageId: m.type === 'dateStamp' ? m.time.toString() : m.messageId,
+          status: 'sent',
+          type: m.type,
+          updatedAt: m.type === 'dateStamp' ? m.time : m.updatedAt,
+        } as DBMessage;
+      });
+      addMessagesToRealm({ realm, messages: dbMessages });
 
-        for (const failedMessage of failedMessages) {
-          const messageJson = JSON.parse(failedMessage.chatMessage) as Message;
-          if (messageJson.type === 'dateStamp') continue;
-          const insertIndex = parsedMessages.findIndex((message) =>
-            message.type === 'dateStamp'
-              ? messageJson.createdAt > message.time
-              : messageJson.createdAt > message.createdAt
-          );
-          if (insertIndex === -1) {
-            // If the new message has the latest timestamp, append it to the end of the array
-            parsedMessages.push(messageJson);
-          } else {
-            // Insert the new message at the correct position
-            parsedMessages.splice(insertIndex, 0, messageJson);
-          }
-        }
-      }
       return parsedMessages;
     },
     staleTime: 0,
@@ -208,33 +185,33 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
           `Failed to fetch chat room messages for ${chatRoomId}`
         ),
       });
-      const data = queryClient.getQueryData<InfiniteData<Message[]>>(
-        QueryKeyGenerator.ChatMessages(chatRoomId)
-      );
-      if (!data) {
-        database
-          .get('messages')
-          .query(
-            Q.where('chatroom_id', Q.eq(chatRoomId)),
-            Q.sortBy('created_at', Q.desc),
-            Q.take(50)
-          )
-          .then((messages) => {
-            const dbMessages = messages as DBMessage[];
-            const messagesJson = dbMessages.map((m) =>
-              JSON.parse(m.chatMessage)
-            );
-            queryClient.setQueryData<InfiniteData<Message[]>>(
-              QueryKeyGenerator.ChatMessages(chatRoomId),
-              () => {
-                return {
-                  pageParams: [],
-                  pages: [[...messagesJson]],
-                };
-              }
-            );
-          });
-      }
+      // const data = queryClient.getQueryData<InfiniteData<Message[]>>(
+      //   QueryKeyGenerator.ChatMessages(chatRoomId)
+      // );
+      // if (!data) {
+      //   database
+      //     .get('messages')
+      //     .query(
+      //       Q.where('chatroom_id', Q.eq(chatRoomId)),
+      //       Q.sortBy('created_at', Q.desc),
+      //       Q.take(50)
+      //     )
+      //     .then((messages) => {
+      //       const dbMessages = messages as DBMessage[];
+      //       const messagesJson = dbMessages.map((m) =>
+      //         JSON.parse(m.chatMessage)
+      //       );
+      //       queryClient.setQueryData<InfiniteData<Message[]>>(
+      //         QueryKeyGenerator.ChatMessages(chatRoomId),
+      //         () => {
+      //           return {
+      //             pageParams: [],
+      //             pages: [[...messagesJson]],
+      //           };
+      //         }
+      //       );
+      //     });
+      // }
     },
   });
 
