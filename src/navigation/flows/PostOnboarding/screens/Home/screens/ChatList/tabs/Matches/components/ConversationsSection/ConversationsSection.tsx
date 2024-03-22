@@ -24,6 +24,7 @@ import {
 } from '../../../../../../../../components';
 
 import {
+  sortChatRoomList,
   useArchiveChatRoomMutation,
   useChatListQuery,
   useRefreshOnScreenFocus,
@@ -36,7 +37,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { DBChatroom, Message, MessageRaw, UserSentMessage } from '@types';
+import type { ChatRoom, Message, MessageRaw, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 
 import { useUpdateLastReadTimeMutation } from '@hooks';
@@ -63,7 +64,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     chatRoomType: 'nonEmpty',
   });
 
-  const [chatrooms, setChatrooms] = useState([] as DBChatroom[]);
+  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -73,10 +74,18 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       null
     );
 
-    setChatrooms(filteredObjects);
+    setChatrooms(
+      sortChatRoomList(
+        filteredObjects.map((m) => JSON.parse(m.chatroom)) as ChatRoom[]
+      )
+    );
     filteredObjects.addListener((collection) => {
       console.log('setting');
-      setChatrooms(collection);
+      setChatrooms(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom)) as ChatRoom[]
+        )
+      );
     });
 
     // const listener = filteredObjects.addListener((collection, changes) => {
@@ -157,7 +166,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       onceCheck.current = false;
       const topChatrooms = chatrooms.slice(0, Math.min(20, chatrooms.length));
       for (const chatroom of topChatrooms) {
-        fetchMessages(chatroom.chatroomId);
+        fetchMessages(chatroom.chatRoomId);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -187,7 +196,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
 
     for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = JSON.parse(chatrooms[index].chatroom);
+      const chatRoomDetails = chatrooms[index];
 
       const matchUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;

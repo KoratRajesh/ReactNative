@@ -16,6 +16,7 @@ import {
 import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 
 import {
+  sortChatRoomList,
   useArchiveChatRoomMutation,
   useChatListQuery,
   useUserDetailsQuery,
@@ -33,7 +34,6 @@ import type {
 } from './types';
 import type {
   ChatRoom,
-  DBChatroom,
   DateStampMessage,
   Message,
   UserSentMessage,
@@ -53,7 +53,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     chatListType: 'archived',
     chatRoomType: 'both',
   });
-  const [chatrooms, setChatrooms] = useState([] as DBChatroom[]);
+  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -62,10 +62,20 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
       ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND']
     );
 
-    setChatrooms(filteredObjects);
+    setChatrooms(
+      sortChatRoomList(
+        filteredObjects.map((m) =>
+          JSON.parse(m.chatroom as string)
+        ) as ChatRoom[]
+      )
+    );
     filteredObjects.addListener((collection) => {
       console.log('setting');
-      setChatrooms(collection);
+      setChatrooms(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        )
+      );
     });
 
     // const listener = filteredObjects.addListener((collection, changes) => {
@@ -117,7 +127,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
           when={chatrooms ? chatrooms.length > 0 : false}
         >
           <NonEmptyChatsCard
-            list={chatrooms.map((c) => JSON.parse(c.chatroom)) ?? []}
+            list={chatrooms}
             onTilePress={navigateToChatScreen}
             onRestoreSuccess={() => {
               console.log('restored');

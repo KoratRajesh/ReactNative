@@ -18,6 +18,7 @@ import {
 } from '../../../../../../../../components';
 
 import {
+  sortChatRoomList,
   useArchiveChatRoomMutation,
   useChatListQuery,
   useUserDetailsQuery,
@@ -29,7 +30,7 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { DBChatroom, UserSentMessage } from '@types';
+import type { ChatRoom, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useRealm } from '@realm/react';
@@ -53,7 +54,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     chatRoomType: 'both',
   });
 
-  const [chatrooms, setChatrooms] = useState([] as DBChatroom[]);
+  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const realm = useRealm();
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -62,10 +63,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       ['FRIEND']
     );
 
-    setChatrooms(filteredObjects);
+    setChatrooms(
+      sortChatRoomList(
+        filteredObjects.map((m) => JSON.parse(m.chatroom)) as ChatRoom[]
+      )
+    );
     filteredObjects.addListener((collection) => {
       console.log('setting');
-      setChatrooms(collection);
+      setChatrooms(collection.map((m) => JSON.parse(m.chatroom)) as ChatRoom[]);
     });
 
     // const listener = filteredObjects.addListener((collection, changes) => {
@@ -97,7 +102,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
 
     for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = JSON.parse(chatrooms[index].chatroom);
+      const chatRoomDetails = chatrooms[index];
       const friendUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
       });

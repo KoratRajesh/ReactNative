@@ -355,7 +355,7 @@ const MessageList = ({
    * messages
    */
   console.log('isFetching', isFetching);
-  if (!data) {
+  if (!messages) {
     return (
       <View
         style={{

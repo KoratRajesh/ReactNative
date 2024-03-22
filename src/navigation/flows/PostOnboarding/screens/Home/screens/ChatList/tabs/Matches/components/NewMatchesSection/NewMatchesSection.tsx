@@ -11,6 +11,7 @@ import EmptyNewMatchTile from '../EmptyNewMatchTile';
 import NewMatchTile from '../NewMatchTile';
 
 import {
+  sortChatRoomList,
   useChatListQuery,
   useFetchInitData,
   useInitDataMutation,
@@ -22,7 +23,7 @@ import styles from './styles';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import { FlatList } from 'react-native-gesture-handler';
 import MatchTimerModal from '../MatchTimerModal';
-import { DBChatroom } from '@types';
+import { ChatRoom } from '@types';
 import { useRealm } from '@realm/react';
 
 const NewMatchesSection = () => {
@@ -35,7 +36,7 @@ const NewMatchesSection = () => {
   const isFocused = useIsFocused();
 
   const realm = useRealm();
-  const [chatrooms, setChatrooms] = useState([] as DBChatroom[]);
+  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
@@ -45,9 +46,15 @@ const NewMatchesSection = () => {
       null
     );
 
-    setChatrooms(filteredObjects);
+    setChatrooms(
+      sortChatRoomList(
+        filteredObjects.map((m) => JSON.parse(m.chatroom)) as ChatRoom[]
+      )
+    );
     filteredObjects.addListener((collection) => {
-      setChatrooms(collection);
+      sortChatRoomList(
+        collection.map((m) => JSON.parse(m.chatroom)) as ChatRoom[]
+      );
     });
 
     // const listener = filteredObjects.addListener((collection, changes) => {
