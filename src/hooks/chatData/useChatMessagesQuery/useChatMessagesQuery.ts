@@ -17,7 +17,7 @@ import { useRef } from 'react';
 import { addMessagesToDB } from '../useChatListQuery';
 import { useDatabase, useQueryClient } from '@providers';
 import { Q } from '@nozbe/watermelondb';
-import { logMessage, ERROR } from '@embrace-io/react-native';
+
 import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
 
 const REQUEST_RETRY_COUNT: number =
@@ -46,7 +46,6 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
       const snapshot = await firestoreQuery.get();
       const parsedMessages: Message[] = [];
       if (snapshot.metadata.fromCache) {
-        logMessage('Firebase Chat hit cache', ERROR, undefined);
         throw Error('getting from cache');
       }
       /**
