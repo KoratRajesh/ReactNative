@@ -215,9 +215,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     case 'PROMPTS':
       componentToRender = (
         <Prompt
-          answer={localMatch.otherUserProfile.bio}
-          prompt={localMatch.otherUserProfile.prompt}
+          index={index}
+          prompt={localMatch.otherUserProfile.bioPromptResponses[index].prompt}
           reactToMatch={reactToMatch}
+          answer={
+            localMatch.otherUserProfile.bioPromptResponses[index].response
+          }
         />
       );
       break;
