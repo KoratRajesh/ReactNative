@@ -1,11 +1,13 @@
+import { useRef } from 'react';
 import { View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
-import { useRef } from 'react';
-import styles from './styles';
+
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 
-const EmailSuccessSheet = () => {
+import styles from './styles';
+import { Props } from './types';
+const EmailSuccessSheet = ({ onSuccess }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   return (
     <View style={styles.wrapper}>
@@ -25,7 +27,7 @@ const EmailSuccessSheet = () => {
         </StyledText>
       </View>
       <View style={styles.btnWrapper}>
-        <BaseButton label="Okay, got it" />
+        <BaseButton label="Okay, got it" onPress={onSuccess} />
       </View>
     </View>
   );

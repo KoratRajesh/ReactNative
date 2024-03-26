@@ -12,12 +12,14 @@ export type ComplimentPovRaw = {
     id: number;
     url?: string;
     prompt: string;
+    // add thumbnail url here
   };
   schmooze_predicts?: {
     id: number;
     url?: string;
     prompt: string;
     prompt_header: string;
+    // add thumbnail url here
   };
 };
 
@@ -31,6 +33,7 @@ export interface ComplimentRaw {
     photo_dump?: {
       id?: number;
       url: string;
+      // add thumbnail url here
     };
     prompts?: {
       prompt: string;
@@ -47,6 +50,7 @@ export interface ComplimentRaw {
     ugc_memes?: {
       id?: number;
       url: string;
+      // add thumbnail url here
     };
   };
 }

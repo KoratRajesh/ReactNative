@@ -48,9 +48,11 @@ import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import {
+  EmailSuccessSheet,
   ForceVerificationModal,
   ReferredModal,
   SecureEmailSheet,
+  MailNotificationPromptSheet,
 } from '../../components';
 import { PauseModeModal } from '@navigation/flows/Common';
 
@@ -85,8 +87,11 @@ const HomeScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
 
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
-  const { data: resetOperationPending } = useUserDetailsQuery({
-    select: (data) => data.isResetOperationPending,
+  const { data: userDetails } = useUserDetailsQuery({
+    select: (data) => ({
+      isResetOperationPending: data.isResetOperationPending,
+      userLoginMethod: data.userLoginMethod,
+    }),
   });
 
   const { data: user } = useUserDetailsQuery();
@@ -103,6 +108,8 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const textReviewRef = useRef<BottomSheetRef>(null);
   const secureEmailSheetRef = useRef<BottomSheetRef>(null);
+  const successSheetRef = useRef<BottomSheetRef>(null);
+  const mailPromptSheetRef = useRef<BottomSheetRef>(null);
 
   const [reason, setReason] = useState('');
 
@@ -144,12 +151,12 @@ const HomeScreen = ({ navigation }: Props) => {
   };
 
   useEffect(() => {
-    if (resetOperationPending) {
+    if (userDetails?.isResetOperationPending) {
       navigation.navigate('Delete', {
         screen: 'FreshStartLoader',
       });
     }
-  }, [navigation, resetOperationPending]);
+  }, [navigation, userDetails?.isResetOperationPending]);
 
   const checkWhitelistedRouting = useCallback(() => {
     if (locationPromptMeta && userRegion && userRegion.case !== 'IN_TG') {
@@ -211,13 +218,28 @@ const HomeScreen = ({ navigation }: Props) => {
     } else if (interventionData?.showNotificationIntervention) {
       messaging()
         .hasPermission()
-        .then((status) => {
+        .then(async (status) => {
           if (status === messaging.AuthorizationStatus.DENIED) {
             AnalyticsManager.logEvent({
               eventType: EventEnum.NotificationInterventionPrompt,
               eventName: 'Appeared',
             });
-            notificationInterventionRef.current?.present();
+            // If notification is allowed, show email intervention
+            const status = await NotificationManager.getPermissionStatus();
+            const isPermissionGranted = status === 'GRANTED';
+            const re =
+              /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+            const isLoggedInThroughEmail = re.test(
+              userDetails?.userLoginMethod || ''
+            );
+
+            if (isPermissionGranted) {
+              if (!isLoggedInThroughEmail) {
+                secureEmailSheetRef.current?.present();
+              }
+            } else {
+              notificationInterventionRef.current?.present();
+            }
             client.setQueryData(
               QueryKeyGenerator.Intervention(),
               (data: InterventionQueryData) => {
@@ -273,7 +295,22 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     }
-  }, [client, interventionData, isFocused]);
+  }, [client, interventionData, isFocused, userDetails?.userLoginMethod]);
+  const closeNotificationIntervention = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.NotificationInterventionPrompt,
+      eventName: 'Switched On',
+    });
+    notificationInterventionRef.current?.dismiss();
+  }, []);
+
+  const onNotificationInterventionDismiss = useCallback(async () => {
+    const status = await NotificationManager.getPermissionStatus();
+    const isPermissionGranted = status === 'GRANTED';
+    if (!isPermissionGranted) {
+      mailPromptSheetRef.current?.present();
+    }
+  }, []);
 
   return (
     <>
@@ -299,14 +336,26 @@ const HomeScreen = ({ navigation }: Props) => {
             <HomeScreenTabs.Screen component={ChatListScreen} name="ChatList" />
           </HomeScreenTabs.Navigator>
         </ScreenFrame>
-        <BottomSheet ref={notificationInterventionRef}>
+        <BottomSheet
+          ref={notificationInterventionRef}
+          onDismiss={onNotificationInterventionDismiss}
+        >
           <NotificationIntervention
-            closeSheet={() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.NotificationInterventionPrompt,
-                eventName: 'Switched On',
-              });
-              notificationInterventionRef.current?.dismiss();
+            onPermissionGranted={() => {
+              setTimeout(() => {
+                closeNotificationIntervention();
+                setTimeout(() => {
+                  secureEmailSheetRef.current?.present();
+                }, 500);
+              }, 500);
+            }}
+            onPermissionSkip={() => {
+              setTimeout(() => {
+                closeNotificationIntervention();
+                setTimeout(() => {
+                  mailPromptSheetRef.current?.present();
+                }, 500);
+              }, 500);
             }}
           />
         </BottomSheet>
@@ -381,9 +430,35 @@ const HomeScreen = ({ navigation }: Props) => {
             onPressBack={onPressBack}
           />
         </BottomSheet>
+        {/* Email security bottom sheets start */}
+
         <BottomSheet ref={secureEmailSheetRef}>
-          <SecureEmailSheet />
+          <SecureEmailSheet
+            onSuccess={() => {
+              secureEmailSheetRef.current?.dismiss();
+              setTimeout(() => {
+                successSheetRef.current?.present();
+              }, 500);
+            }}
+          />
         </BottomSheet>
+        <BottomSheet ref={mailPromptSheetRef}>
+          <MailNotificationPromptSheet
+            onSuccess={() => {
+              mailPromptSheetRef.current?.dismiss();
+              setTimeout(() => {
+                successSheetRef.current?.present();
+              }, 500);
+            }}
+          />
+        </BottomSheet>
+        <BottomSheet ref={successSheetRef}>
+          <EmailSuccessSheet
+            onSuccess={() => successSheetRef.current?.dismiss()}
+          />
+        </BottomSheet>
+
+        {/* Email security bottom sheets end */}
       </BottomSheetProvider>
       <Modal transparent animationType="fade" visible={showPauseModal}>
         <PauseModeModal

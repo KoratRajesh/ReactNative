@@ -1,45 +1,94 @@
-import { BaseButton, StyledText } from '@components';
-import { GoogleSignin, User } from '@react-native-google-signin/google-signin';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import styles from './styles';
+import {
+  GoogleSignin,
+  statusCodes,
+} from '@react-native-google-signin/google-signin';
 
-const MailNotificationPromptSheet = () => {
-  const onGooglePress = () => {
-    console.log('Google Pressed');
-    GoogleSignin.signIn()
-      .then((user: User) => {
-        console.log(user.user);
-        setTimeout(() => {
-          GoogleSignin.signOut();
-        }, 1000);
-      })
-      .catch((err) => console.log({ err }));
+import { BaseButton, LoadingModal, StyledText } from '@components';
+import { useQueryClient } from '@providers';
+import { useSaveAltEmailMutation } from '@hooks';
+import { UserProfile } from '@types';
+import { QueryKeyGenerator } from '@utils';
+
+import styles from './styles';
+import { Props } from './types';
+import Toast from 'react-native-toast-message';
+
+const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
+  const throwError = () => {
+    Toast.show({
+      type: 'customToast',
+      props: {
+        imageSource: require('@images/profile-verification-screen/warning.webp'),
+      },
+      text1: 'Failed to verify your gmail address, try again later',
+    });
+  };
+  const client = useQueryClient();
+  const { mutate, isLoading } = useSaveAltEmailMutation({
+    onError: () => {
+      GoogleSignin.signOut();
+      throwError();
+    },
+    onSuccess: (_, { alt_email }) => {
+      GoogleSignin.signOut();
+      client.setQueryData<UserProfile>(
+        QueryKeyGenerator.SelfUser(),
+        (prev: UserProfile) => {
+          return {
+            ...prev,
+            altEmail: alt_email,
+          };
+        }
+      );
+      onSuccess();
+    },
+  });
+
+  const onGooglePress = async () => {
+    try {
+      await GoogleSignin.hasPlayServices();
+      const userInfo = await GoogleSignin.signIn();
+      mutate({ alt_email: userInfo.user.email });
+    } catch (error) {
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        console.log('User cancelled the email flow');
+        return;
+      }
+      throwError();
+      return;
+    }
   };
   return (
-    <View style={styles.wrapper}>
-      <StyledText style={styles.text} variant="h3">
-        Get match and chat notifications on your email instead?
-      </StyledText>
-      <FastImage
-        resizeMode="contain"
-        source={require('@images/email-security/mail-prompt.webp')}
-        style={styles.image}
-      />
-      <StyledText style={styles.text}>
-        Don’t keep ‘em waiting, be prompt and flaunt your green flags 😍
-      </StyledText>
-      <BaseButton
-        label="Continue with Google"
-        icon={
-          <FastImage
-            source={require('@images/common/google.webp')}
-            style={styles.google}
-          />
-        }
-        onPress={onGooglePress}
-      />
-    </View>
+    <>
+      <View style={styles.wrapper}>
+        <StyledText style={styles.text} variant="h3">
+          Get match and chat notifications on your email instead?
+        </StyledText>
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/email-security/mail-prompt.webp')}
+          style={styles.image}
+        />
+        <StyledText style={styles.text}>
+          Don’t keep ‘em waiting, be prompt and flaunt your green flags 😍
+        </StyledText>
+        <BaseButton
+          label="Continue with Google"
+          icon={
+            <FastImage
+              source={require('@images/common/google.webp')}
+              style={styles.google}
+            />
+          }
+          onPress={onGooglePress}
+        />
+      </View>
+      <Modal transparent animationType="fade" visible={isLoading}>
+        <LoadingModal />
+      </Modal>
+    </>
   );
 };
 

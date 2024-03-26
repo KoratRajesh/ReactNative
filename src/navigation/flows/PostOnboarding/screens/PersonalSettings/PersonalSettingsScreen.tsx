@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -154,6 +154,12 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     });
   };
 
+  const isLoggedInThroughEmail = useMemo(() => {
+    const re =
+      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+    return re.test(userLoginMethod ?? '');
+  }, [userLoginMethod]);
+
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
@@ -180,7 +186,9 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   {userLoginMethod}
                 </StyledText>
               </View>
-              <EmailField />
+              <Show when={!isLoggedInThroughEmail}>
+                <EmailField />
+              </Show>
               <Divider color={colors.divider2} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Help</StyledText>

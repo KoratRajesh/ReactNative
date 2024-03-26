@@ -18,16 +18,40 @@ import {
 } from '@react-native-google-signin/google-signin';
 import { useRef } from 'react';
 import { EmailSuccessSheet } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
+import Toast from 'react-native-toast-message';
 
 const EmailField = () => {
+  const throwError = () => {
+    Toast.show({
+      type: 'customToast',
+      props: {
+        imageSource: require('@images/profile-verification-screen/warning.webp'),
+      },
+      text1: 'Failed to verify your gmail address, try again later',
+    });
+  };
   const successSheetRef = useRef<BottomSheetRef>(null);
+  const client = useQueryClient();
   const { mutate, isLoading } = useSaveAltEmailMutation({
     onError: () => {
       GoogleSignin.signOut();
+      throwError();
     },
-    onSuccess: () => {
+    onSuccess: (_, { alt_email }) => {
       GoogleSignin.signOut();
       successSheetRef.current?.present();
+      client.setQueryData<UserProfile>(
+        QueryKeyGenerator.SelfUser(),
+        (prev: UserProfile) => {
+          return {
+            ...prev,
+            altEmail: alt_email,
+          };
+        }
+      );
     },
   });
 
@@ -41,6 +65,8 @@ const EmailField = () => {
         console.log('User cancelled the email flow');
         return;
       }
+      throwError();
+      return;
     }
   };
   const { data: altEmail = '' } = useUserDetailsQuery({
@@ -62,6 +88,7 @@ const EmailField = () => {
                 <TextButton
                   icon={<ArrowIcon color={colors.steelBlue} />}
                   label="Edit"
+                  onPress={onGooglePress}
                 />
               </View>
             </>
@@ -88,7 +115,9 @@ const EmailField = () => {
         </Modal>
       </View>
       <BottomSheet ref={successSheetRef}>
-        <EmailSuccessSheet />
+        <EmailSuccessSheet
+          onSuccess={() => successSheetRef.current?.dismiss()}
+        />
       </BottomSheet>
     </>
   );

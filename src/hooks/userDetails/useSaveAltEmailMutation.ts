@@ -13,7 +13,12 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useSaveAltEmailMutation = ({ onError, ...options }: Options) => {
+const useSaveAltEmailMutation = ({
+  onError,
+  onSuccess,
+  onMutate,
+  ...options
+}: Options) => {
   const authToken = useAuth((auth) => auth.token);
 
   if (!authToken) {
@@ -26,6 +31,16 @@ const useSaveAltEmailMutation = ({ onError, ...options }: Options) => {
         authToken,
         alt_email,
       });
+    },
+    onMutate: (data) => {
+      if (onMutate) {
+        onMutate(data);
+      }
+    },
+    onSuccess: (data, variables, context) => {
+      if (onSuccess) {
+        onSuccess(data, variables, context);
+      }
     },
     onError(error: Error, variables, context) {
       if (onError) {

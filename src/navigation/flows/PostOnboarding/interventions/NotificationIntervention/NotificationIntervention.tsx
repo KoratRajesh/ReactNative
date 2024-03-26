@@ -8,7 +8,12 @@ import FastImage from 'react-native-fast-image';
 import { AppState, Linking, View } from 'react-native';
 import { useCallback, useEffect } from 'react';
 
-const NotificationIntervention = ({ closeSheet }) => {
+import { Props } from './types';
+
+const NotificationIntervention = ({
+  onPermissionGranted,
+  onPermissionSkip,
+}: Props) => {
   const onChange = async () => {
     await Linking.openSettings();
   };
@@ -16,15 +21,17 @@ const NotificationIntervention = ({ closeSheet }) => {
   const authToken = useAuth((auth) => auth.token);
 
   const updateNotificationPreference = useCallback(async () => {
+    console.log('updateNotificationPreference');
     try {
       if (authToken) {
         const status = await NotificationManager.getPermissionStatus();
         const isPermissionGranted = status === 'GRANTED';
+        console.log('isPermissionGranted', isPermissionGranted);
 
         if (isPermissionGranted) {
-          setTimeout(() => {
-            closeSheet();
-          }, 1000);
+          onPermissionGranted();
+        } else {
+          onPermissionSkip();
         }
 
         await NotificationManager.updatePreferencesOnServer({
@@ -35,7 +42,7 @@ const NotificationIntervention = ({ closeSheet }) => {
     } catch (error) {
       Logger.error({ error });
     }
-  }, [authToken, closeSheet]);
+  }, [authToken, onPermissionGranted, onPermissionSkip]);
   const appStateListener = useCallback(
     (currentAppState) => {
       if (currentAppState === 'active') {
