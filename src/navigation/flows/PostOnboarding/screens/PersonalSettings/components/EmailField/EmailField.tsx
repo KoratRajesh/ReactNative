@@ -1,7 +1,6 @@
+import * as Haptics from 'expo-haptics';
 import {
   ArrowIcon,
-  BottomSheet,
-  BottomSheetRef,
   LoadingModal,
   Show,
   StyledText,
@@ -16,8 +15,6 @@ import {
   GoogleSignin,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
-import { useRef } from 'react';
-import { EmailSuccessSheet } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
@@ -30,19 +27,25 @@ const EmailField = () => {
       props: {
         imageSource: require('@images/profile-verification-screen/warning.webp'),
       },
-      text1: 'Failed to verify your gmail address, try again later',
+      text1: 'Failed to verify your gmail address. Please try again',
     });
   };
-  const successSheetRef = useRef<BottomSheetRef>(null);
+  const showSuccess = () => {
+    Toast.show({
+      type: 'successToast',
+      text1: 'Your email is successfully connected!',
+    });
+  };
   const client = useQueryClient();
   const { mutate, isLoading } = useSaveAltEmailMutation({
     onError: () => {
       GoogleSignin.signOut();
       throwError();
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
     onSuccess: (_, { alt_email }) => {
       GoogleSignin.signOut();
-      successSheetRef.current?.present();
+      showSuccess();
       client.setQueryData<UserProfile>(
         QueryKeyGenerator.SelfUser(),
         (prev: UserProfile) => {
@@ -74,27 +77,25 @@ const EmailField = () => {
   });
 
   const hasEmail = !altEmail;
+  const emailFallback = (
+    <View style={{ gap: 4 }}>
+      <StyledText style={styles.altEmail}>Connected Email</StyledText>
+      <View style={styles.existingEmailWrapper}>
+        <StyledText>{altEmail}</StyledText>
+        <TextButton
+          icon={<ArrowIcon color={colors.steelBlue} />}
+          label="Edit"
+          onPress={onGooglePress}
+        />
+      </View>
+    </View>
+  );
 
   return (
     <>
       <View style={styles.wrapper}>
-        <Show
-          when={!!hasEmail}
-          fallback={
-            <>
-              <StyledText style={styles.altEmail}>Connected Email</StyledText>
-              <View style={styles.existingEmailWrapper}>
-                <StyledText>{altEmail}</StyledText>
-                <TextButton
-                  icon={<ArrowIcon color={colors.steelBlue} />}
-                  label="Edit"
-                  onPress={onGooglePress}
-                />
-              </View>
-            </>
-          }
-        >
-          <>
+        <Show fallback={emailFallback} when={!!hasEmail}>
+          <View style={{ gap: 12 }}>
             <StyledText style={styles.altEmail} variant="b1-m">
               Alternate login method
             </StyledText>
@@ -103,22 +104,20 @@ const EmailField = () => {
                 source={require('@images/common/mail.webp')}
                 style={styles.mail}
               />
-              <StyledText style={{ flex: 1 }}>
+              <StyledText
+                style={{ flex: 1, color: colors.onyxBlue }}
+                variant="b2-m"
+              >
                 Connect your gmail account
               </StyledText>
               <ArrowIcon color={colors.steelBlue} />
             </Pressable>
-          </>
+          </View>
         </Show>
-        <Modal transparent animationType="fade" visible={isLoading}>
-          <LoadingModal />
-        </Modal>
       </View>
-      <BottomSheet ref={successSheetRef}>
-        <EmailSuccessSheet
-          onSuccess={() => successSheetRef.current?.dismiss()}
-        />
-      </BottomSheet>
+      <Modal transparent animationType="fade" visible={isLoading}>
+        <LoadingModal />
+      </Modal>
     </>
   );
 };

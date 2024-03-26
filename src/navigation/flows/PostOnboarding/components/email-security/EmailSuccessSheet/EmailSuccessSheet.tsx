@@ -2,12 +2,12 @@ import { useRef } from 'react';
 import { View } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 
-import { BaseButton, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
-const EmailSuccessSheet = ({ onSuccess }: Props) => {
+const EmailSuccessSheet = ({ onSuccess, successEmailText }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   return (
     <View style={styles.wrapper}>
@@ -19,12 +19,16 @@ const EmailSuccessSheet = ({ onSuccess }: Props) => {
         style={styles.lottie}
       />
       <View style={styles.textWrapper}>
-        <StyledText style={styles.text} variant="h3">
-          Your account is secured
-        </StyledText>
-        <StyledText style={[styles.text, { color: colors.onyx }]}>
-          You can now use your gmail address for account recovery.
-        </StyledText>
+        <Show when={successEmailText.header.length > 0}>
+          <StyledText style={styles.text} variant="h3">
+            {successEmailText.header}
+          </StyledText>
+        </Show>
+        <Show when={successEmailText.body.length > 0}>
+          <StyledText style={[styles.text, { color: colors.onyx }]}>
+            {successEmailText.body}
+          </StyledText>
+        </Show>
       </View>
       <View style={styles.btnWrapper}>
         <BaseButton label="Okay, got it" onPress={onSuccess} />

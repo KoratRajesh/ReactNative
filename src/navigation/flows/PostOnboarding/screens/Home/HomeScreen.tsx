@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BottomTabNavigationOptions,
   createBottomTabNavigator,
@@ -33,7 +34,6 @@ import styles from './styles';
 
 import type { HomeScreenTabParamList, Props } from './types';
 import { useIsFocused } from '@react-navigation/native';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChatInterventionContent,
   EditProfileIntervention,
@@ -112,6 +112,10 @@ const HomeScreen = ({ navigation }: Props) => {
   const mailPromptSheetRef = useRef<BottomSheetRef>(null);
 
   const [reason, setReason] = useState('');
+  const [successEmailText, setSuccessEmailText] = useState({
+    header: '',
+    body: '',
+  });
 
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
@@ -437,6 +441,10 @@ const HomeScreen = ({ navigation }: Props) => {
             onSuccess={() => {
               secureEmailSheetRef.current?.dismiss();
               setTimeout(() => {
+                setSuccessEmailText({
+                  header: 'Your account is secured',
+                  body: 'You can now use your gmail address for account recovery.',
+                });
                 successSheetRef.current?.present();
               }, 500);
             }}
@@ -447,6 +455,11 @@ const HomeScreen = ({ navigation }: Props) => {
             onSuccess={() => {
               mailPromptSheetRef.current?.dismiss();
               setTimeout(() => {
+                // Match & chat notifications will be sent on email
+                setSuccessEmailText({
+                  header: 'Match & chat notifications will be sent on email',
+                  body: '',
+                });
                 successSheetRef.current?.present();
               }, 500);
             }}
@@ -454,6 +467,7 @@ const HomeScreen = ({ navigation }: Props) => {
         </BottomSheet>
         <BottomSheet ref={successSheetRef}>
           <EmailSuccessSheet
+            successEmailText={successEmailText}
             onSuccess={() => successSheetRef.current?.dismiss()}
           />
         </BottomSheet>

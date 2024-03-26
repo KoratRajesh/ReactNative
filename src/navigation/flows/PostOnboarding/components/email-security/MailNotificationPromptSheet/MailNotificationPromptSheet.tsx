@@ -4,6 +4,7 @@ import {
   GoogleSignin,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
+import * as Haptics from 'expo-haptics';
 
 import { BaseButton, LoadingModal, StyledText } from '@components';
 import { useQueryClient } from '@providers';
@@ -22,7 +23,7 @@ const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
       props: {
         imageSource: require('@images/profile-verification-screen/warning.webp'),
       },
-      text1: 'Failed to verify your gmail address, try again later',
+      text1: 'Failed to verify your gmail address. Please try again',
     });
   };
   const client = useQueryClient();
@@ -30,6 +31,7 @@ const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
     onError: () => {
       GoogleSignin.signOut();
       throwError();
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
     onSuccess: (_, { alt_email }) => {
       GoogleSignin.signOut();
@@ -63,7 +65,7 @@ const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
   return (
     <>
       <View style={styles.wrapper}>
-        <StyledText style={styles.text} variant="h3">
+        <StyledText style={styles.header} variant="h3">
           Get match and chat notifications on your email instead?
         </StyledText>
         <FastImage

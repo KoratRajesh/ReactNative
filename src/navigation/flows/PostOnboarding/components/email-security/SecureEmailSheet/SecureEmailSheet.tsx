@@ -6,6 +6,7 @@ import {
 } from '@react-native-google-signin/google-signin';
 import { BaseButton, LoadingModal, StyledText } from '@components';
 
+import * as Haptics from 'expo-haptics';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useSaveAltEmailMutation } from '@hooks';
@@ -21,7 +22,7 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
       props: {
         imageSource: require('@images/profile-verification-screen/warning.webp'),
       },
-      text1: 'Failed to verify your gmail address, try again later',
+      text1: 'Failed to verify your gmail address. Please try again',
     });
   };
   const client = useQueryClient();
@@ -29,6 +30,7 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
     onError: () => {
       GoogleSignin.signOut();
       throwError();
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
     onSuccess: (_, { alt_email }) => {
       GoogleSignin.signOut();

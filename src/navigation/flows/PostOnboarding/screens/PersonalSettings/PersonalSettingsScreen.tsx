@@ -182,7 +182,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 <StyledText style={styles.sectionTitle} variant="b1-m">
                   Login Method
                 </StyledText>
-                <StyledText style={{ color: colors.onyx }} variant="b1-m">
+                <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
                   {userLoginMethod}
                 </StyledText>
               </View>
