@@ -8,9 +8,14 @@ import styles from './styles';
 const SecureEmailSheet = () => {
   const onGooglePress = () => {
     console.log('Google Pressed');
-    GoogleSignin.signIn().then((user: User) => {
-      console.log(user.user);
-    });
+    GoogleSignin.signIn()
+      .then((user: User) => {
+        console.log(user.user);
+        setTimeout(() => {
+          GoogleSignin.signOut();
+        }, 1000);
+      })
+      .catch((err) => console.log({ err }));
   };
   return (
     <View style={styles.wrapper}>
@@ -24,7 +29,7 @@ const SecureEmailSheet = () => {
         </StyledText>
         <StyledText style={styles.description}>
           Connect your email address to recover and access your Schmooze account
-          if you have trouble logging in using your phone number.
+          if you get locked out.
         </StyledText>
       </View>
       <BaseButton

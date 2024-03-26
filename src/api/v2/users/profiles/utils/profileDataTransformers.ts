@@ -69,6 +69,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
   const userMedia = transformRawDataToUserMedia(data.user_media ?? []);
 
   return {
+    altEmail: data.alt_email ?? '',
     artists,
     watchlist,
     reviewState,

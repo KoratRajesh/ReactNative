@@ -275,12 +275,6 @@ const HomeScreen = ({ navigation }: Props) => {
     }
   }, [client, interventionData, isFocused]);
 
-  useEffect(() => {
-    setTimeout(() => {
-      secureEmailSheetRef.current?.present();
-    }, 100);
-  }, []);
-
   return (
     <>
       <BottomSheetProvider>

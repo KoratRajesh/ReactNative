@@ -21,7 +21,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { DeleteSheets } from './components';
+import { DeleteSheets, EmailField } from './components';
 
 import { colors, dimensions } from '@foundation';
 
@@ -180,6 +180,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   {userLoginMethod}
                 </StyledText>
               </View>
+              <EmailField />
               <Divider color={colors.divider2} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Help</StyledText>

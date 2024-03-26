@@ -76,6 +76,7 @@ const useUserDetailsQuery = <T = UserProfile>({
  */
 const getUserDataFromStorage = () => {
   const userData: UserProfile = {
+    altEmail: '',
     activeChatroomCount: 0,
     bioPromptResponses: [],
     receivedProfileCompletionReward: false,

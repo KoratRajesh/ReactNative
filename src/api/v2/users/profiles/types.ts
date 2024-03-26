@@ -120,6 +120,7 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
 }
 
 interface UserProfileRawData extends BaseUserProfileRawData {
+  alt_email: string;
   active_chatroom_count: number;
   profile_completion_percentage: number;
   incognito_status: boolean;
@@ -303,6 +304,14 @@ type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
   verificationState: string;
   isProfileVerified: boolean;
 }>;
+
+export interface SaveAltEmailApiPayload extends BasePayload {
+  alt_email: string;
+}
+
+export interface SaveAltEmailApiResponse {
+  success: boolean;
+}
 
 export type {
   ArtistRawData,

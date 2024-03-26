@@ -5,6 +5,7 @@ import { mapValueToReviewState } from '@utils';
 import {
   GetOtherUserProfileAPI,
   GetUserProfileAPI,
+  SaveAltEmailApiPayload,
   SaveUserProfileAPI,
   SaveUserProfileAPIResponse,
   UserProfileRawData,
@@ -61,4 +62,20 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   };
 };
 
-export { getOtherUserProfile, getUserProfile, saveUserProfile };
+const saveAltEmail = async ({
+  authToken,
+  alt_email,
+}: SaveAltEmailApiPayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/alt-email`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({ alt_email }),
+    }
+  );
+
+  return success;
+};
+
+export { getOtherUserProfile, getUserProfile, saveUserProfile, saveAltEmail };
