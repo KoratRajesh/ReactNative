@@ -6,7 +6,8 @@ import { Props } from './types';
 import { Image } from 'react-native';
 import { Show } from '@components';
 
-const CommonCompliment = ({ assetAspectRatio, url }: Props) => {
+const CommonCompliment = ({ assetAspectRatio, url, isVideo }: Props) => {
+  console.log(isVideo);
   return (
     <>
       <Image
@@ -25,7 +26,7 @@ const CommonCompliment = ({ assetAspectRatio, url }: Props) => {
           uri: url,
         }}
       />
-      <Show when={url.endsWith('.mp4')}>
+      <Show when={isVideo}>
         <FastImage
           source={require('@images/UGCFlow/MemePreview.webp')}
           style={styles.playIcon}

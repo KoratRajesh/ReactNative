@@ -17,6 +17,8 @@ const transformData = (data: ReactToMatchData) => {
             prompt: compliment.meta?.povMemes?.commonInsights?.prompt ?? '',
             thumbnail_url:
               compliment.meta?.povMemes?.commonInsights?.thumbnailUrl ?? '',
+            content_type:
+              compliment.meta?.povMemes?.commonInsights?.contentType ?? '',
             url: compliment.meta?.povMemes?.commonInsights?.url ?? '',
           };
         }
@@ -34,6 +36,8 @@ const transformData = (data: ReactToMatchData) => {
             url: compliment.meta?.povMemes?.schmoozePredicts?.url ?? '',
             thumbnail_url:
               compliment.meta?.povMemes?.schmoozePredicts?.thumbnailUrl ?? '',
+            content_type:
+              compliment.meta?.povMemes?.schmoozePredicts?.contentType ?? '',
           };
         }
 
@@ -42,6 +46,7 @@ const transformData = (data: ReactToMatchData) => {
             id: compliment.complimentedOnAsset.id,
             url: compliment.complimentedOnAsset.url ?? '',
             thumbnail_url: compliment.complimentedOnAsset.thumbnailUrl,
+            content_type: compliment.complimentedOnAsset.contentType,
             meta: {
               bio: compliment.complimentedOnAsset.meta?.bio ?? '',
               prompt: compliment.complimentedOnAsset.meta?.prompt ?? '',
@@ -71,6 +76,7 @@ const transformData = (data: ReactToMatchData) => {
                     id: compliment.meta?.ugcMemes?.id ?? 0,
                     thumbnail_url:
                       compliment.meta?.ugcMemes?.thumbnailUrl ?? '',
+                    content_type: compliment.meta?.ugcMemes?.contentType ?? '',
                   }
                 : undefined,
           },

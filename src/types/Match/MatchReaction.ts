@@ -13,6 +13,7 @@ export type ComplimentPovRaw = {
     url?: string;
     thumbnail_url?: string;
     prompt: string;
+    content_type?: string;
   };
   schmooze_predicts?: {
     id: number;
@@ -20,6 +21,7 @@ export type ComplimentPovRaw = {
     thumbnail_url?: string;
     prompt: string;
     prompt_header: string;
+    content_type?: string;
   };
 };
 
@@ -51,6 +53,7 @@ export interface ComplimentRaw {
       id?: number;
       url: string;
       thumbnail_url?: string;
+      content_type?: string;
     };
   };
 }
@@ -68,6 +71,7 @@ export interface ComplimentedOnAsset {
   id: number;
   url?: string;
   thumbnail_url?: string;
+  content_type?: string;
   meta?: {
     prompt: string;
     bio: string;

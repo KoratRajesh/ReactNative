@@ -357,6 +357,7 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
         url: compliment.meta?.ugc_memes?.url ?? '',
         id: compliment.meta?.ugc_memes?.id ?? 0,
         thumbnailUrl: compliment.meta?.ugc_memes?.thumbnail_url ?? '',
+        contentType: compliment.meta?.ugc_memes?.content_type ?? 'image',
       },
       povMemes: {
         cardType: compliment.meta?.pov_memes?.card_type ?? 'schmooze_predicts',
@@ -366,6 +367,9 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
           thumbnailUrl:
             compliment.meta?.pov_memes?.common_insights?.thumbnail_url ?? '',
           url: compliment.meta?.pov_memes?.common_insights?.url ?? '',
+          contentType:
+            compliment.meta?.pov_memes?.common_insights?.content_type ??
+            'image',
         },
         compatibleTags: compliment.meta?.pov_memes?.compatible_tags,
         schmoozePredicts: {
@@ -376,6 +380,9 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
           url: compliment.meta?.pov_memes?.schmooze_predicts?.url,
           thumbnailUrl:
             compliment.meta?.pov_memes?.schmooze_predicts?.thumbnail_url ?? '',
+          contentType:
+            compliment.meta?.pov_memes?.schmooze_predicts?.content_type ??
+            'image',
         },
       },
     },

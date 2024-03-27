@@ -25,6 +25,7 @@ const MemesField = ({ meme, reactToMatch }: Props) => {
           id: meme?.ugcMemeId ?? 0,
           url: meme?.url ?? '',
           thumbnailUrl: meme?.thumbnailUrl ?? '',
+          contentType: meme?.mediaType ?? '',
         },
       },
     });

@@ -99,6 +99,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         cardType,
         prompt,
         thumbnailUrl,
+        contentType,
       } = visibleItems[0];
 
       const povCompliment: ComplimentPov = {
@@ -112,6 +113,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
             url: contentUrl,
             prompt: cardDetails?.commonInsights?.prompt ?? '',
             thumbnailUrl: thumbnailUrl ?? '',
+            contentType: contentType ?? '',
           };
           break;
         case 'compatible_tags':
@@ -127,6 +129,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
             promptHeader: cardDetails?.schmoozePredicts?.promptHeader ?? '',
             url: contentUrl,
             thumbnailUrl: thumbnailUrl ?? '',
+            contentType: contentType ?? '',
           };
           break;
         default:
