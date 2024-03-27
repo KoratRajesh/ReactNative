@@ -3,6 +3,7 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    canAskForAltEmail: rawData.can_ask_for_alt_email,
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
     allUgcRelatedConfigs: {
       generateBlurhash:

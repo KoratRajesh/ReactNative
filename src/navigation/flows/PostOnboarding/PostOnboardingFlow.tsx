@@ -1288,6 +1288,18 @@ const PostOnboardingFlow = () => {
               }
             );
             break;
+          case 'EMAIL_NOTIFICATION':
+            console.log('email');
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEmailSecurityIntervention: true,
+                };
+              }
+            );
+            break;
           case 'PROFILE_EDIT':
             client.setQueryData(
               QueryKeyGenerator.Intervention(),

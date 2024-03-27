@@ -67,7 +67,7 @@ const saveAltEmail = async ({
   alt_email,
 }: SaveAltEmailApiPayload) => {
   const { success } = await fetcher<{ success: boolean }>(
-    `${PATH_PREFIX}/alt-email`,
+    `${PATH_PREFIX}/email-notifications`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),

@@ -28,6 +28,7 @@ import {
   useChatListQuery,
   useInterventionDataQuery,
   useUserDetailsQuery,
+  useFetchInitData,
 } from '@hooks';
 
 import styles from './styles';
@@ -87,10 +88,12 @@ const HomeScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
 
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
+  const { data: canAskForAltEmail = false } = useFetchInitData({
+    select: (data) => data.canAskForAltEmail,
+  });
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
       isResetOperationPending: data.isResetOperationPending,
-      userLoginMethod: data.userLoginMethod,
     }),
   });
 
@@ -204,6 +207,17 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (interventionData?.showEmailSecurityIntervention) {
+      secureEmailSheetRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEmailSecurityIntervention: false,
+          };
+        }
+      );
     } else if (interventionData?.showEditProfileIntervention) {
       setEditProfileModal(true);
       client.setQueryData(
@@ -231,14 +245,9 @@ const HomeScreen = ({ navigation }: Props) => {
             // If notification is allowed, show email intervention
             const status = await NotificationManager.getPermissionStatus();
             const isPermissionGranted = status === 'GRANTED';
-            const re =
-              /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-            const isLoggedInThroughEmail = re.test(
-              userDetails?.userLoginMethod || ''
-            );
 
             if (isPermissionGranted) {
-              if (!isLoggedInThroughEmail) {
+              if (canAskForAltEmail) {
                 secureEmailSheetRef.current?.present();
               }
             } else {
@@ -299,7 +308,7 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     }
-  }, [client, interventionData, isFocused, userDetails?.userLoginMethod]);
+  }, [canAskForAltEmail, client, interventionData, isFocused]);
   const closeNotificationIntervention = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.NotificationInterventionPrompt,
