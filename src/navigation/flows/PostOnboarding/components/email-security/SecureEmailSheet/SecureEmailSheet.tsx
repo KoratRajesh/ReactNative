@@ -9,30 +9,21 @@ import { BaseButton, LoadingModal, StyledText } from '@components';
 import * as Haptics from 'expo-haptics';
 import styles from './styles';
 import { useQueryClient } from '@providers';
-import { useSaveAltEmailMutation } from '@hooks';
+import { useSaveAltEmailMutation, useUserDetailsQuery } from '@hooks';
 import { UserProfile } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
 import Toast from 'react-native-toast-message';
+import { useCallback } from 'react';
 
 const SecureEmailSheet = ({ onSuccess }: Props) => {
-  const throwError = () => {
-    Toast.show({
-      type: 'customToast',
-      props: {
-        imageSource: require('@images/profile-verification-screen/warning.webp'),
-      },
-      text1: 'Failed to verify your gmail address. Please try again',
-    });
-  };
+  const { data: altEmail = '' } = useUserDetailsQuery({
+    select: (data) => data.altEmail,
+  });
   const client = useQueryClient();
-  const { mutate, isLoading } = useSaveAltEmailMutation({
-    onError: () => {
-      GoogleSignin.signOut();
-      throwError();
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    },
-    onSuccess: (_, { alt_email }) => {
+
+  const onMutationSuccess = useCallback(
+    ({ alt_email }: { alt_email: string }) => {
       GoogleSignin.signOut();
       client.setQueryData<UserProfile>(
         QueryKeyGenerator.SelfUser(),
@@ -45,12 +36,36 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
       );
       onSuccess();
     },
+    [client, onSuccess]
+  );
+  const throwError = () => {
+    Toast.show({
+      type: 'customToast',
+      props: {
+        imageSource: require('@images/profile-verification-screen/warning.webp'),
+      },
+      text1: 'Failed to verify your gmail address. Please try again',
+    });
+  };
+  const { mutate, isLoading } = useSaveAltEmailMutation({
+    onError: () => {
+      GoogleSignin.signOut();
+      throwError();
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    },
+    onSuccess: (_, { alt_email }) => {
+      onMutationSuccess({ alt_email });
+    },
   });
 
   const onGooglePress = async () => {
     try {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
+      if (altEmail === userInfo.user.email) {
+        onMutationSuccess({ alt_email: userInfo.user.email });
+        return;
+      }
       mutate({ alt_email: userInfo.user.email });
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {

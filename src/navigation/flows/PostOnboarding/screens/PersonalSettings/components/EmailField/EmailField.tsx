@@ -19,8 +19,32 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Toast from 'react-native-toast-message';
+import { useCallback } from 'react';
 
 const EmailField = () => {
+  const { data: altEmail = '' } = useUserDetailsQuery({
+    select: (data) => data.altEmail,
+  });
+
+  const client = useQueryClient();
+
+  const onMutationSuccess = useCallback(
+    ({ alt_email }: { alt_email: string }) => {
+      GoogleSignin.signOut();
+      showSuccess();
+      client.setQueryData<UserProfile>(
+        QueryKeyGenerator.SelfUser(),
+        (prev: UserProfile) => {
+          return {
+            ...prev,
+            altEmail: alt_email,
+          };
+        }
+      );
+    },
+    [client]
+  );
+
   const throwError = () => {
     Toast.show({
       type: 'customToast',
@@ -36,7 +60,6 @@ const EmailField = () => {
       text1: 'Your email is successfully connected!',
     });
   };
-  const client = useQueryClient();
   const { mutate, isLoading } = useSaveAltEmailMutation({
     onError: () => {
       GoogleSignin.signOut();
@@ -44,17 +67,7 @@ const EmailField = () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
     onSuccess: (_, { alt_email }) => {
-      GoogleSignin.signOut();
-      showSuccess();
-      client.setQueryData<UserProfile>(
-        QueryKeyGenerator.SelfUser(),
-        (prev: UserProfile) => {
-          return {
-            ...prev,
-            altEmail: alt_email,
-          };
-        }
-      );
+      onMutationSuccess({ alt_email });
     },
   });
 
@@ -62,6 +75,10 @@ const EmailField = () => {
     try {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
+      if (altEmail === userInfo.user.email) {
+        onMutationSuccess({ alt_email: userInfo.user.email });
+        return;
+      }
       mutate({ alt_email: userInfo.user.email });
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
@@ -72,9 +89,6 @@ const EmailField = () => {
       return;
     }
   };
-  const { data: altEmail = '' } = useUserDetailsQuery({
-    select: (data) => data.altEmail,
-  });
 
   const hasEmail = !altEmail;
   const emailFallback = (
