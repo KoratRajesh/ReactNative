@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import {
@@ -152,6 +152,7 @@ const UserSentMessageWithGesture = ({
   const queryClient = useQueryClient();
 
   const longPressHandler = useCallback(() => {
+    Keyboard.dismiss();
     setTimeout(() => {
       if (messageBubbleRef.current) {
         messageBubbleRef.current.measure((_, __, ___, ____, pageX, pageY) => {
@@ -166,7 +167,7 @@ const UserSentMessageWithGesture = ({
           });
         });
       }
-    }, 0);
+    }, 300);
   }, [chatRoomId, message, navigation, otherUserName]);
 
   const onGenerateLinkPreview = useCallback(

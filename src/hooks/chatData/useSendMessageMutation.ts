@@ -66,6 +66,7 @@ const useSendMessageMutation = ({
       }
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
+
         const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
           QueryKeyGenerator.ChatMessages(chatRoomId)
         );

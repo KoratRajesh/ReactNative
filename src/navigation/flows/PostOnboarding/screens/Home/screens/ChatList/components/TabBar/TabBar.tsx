@@ -7,8 +7,7 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useChatListQuery, useUserDetailsQuery } from '@hooks';
-import { ChatRoom } from '@types';
+import { useChatUnreadQuery } from '@hooks';
 
 const TabBar = <T extends string>({
   options,
@@ -19,74 +18,7 @@ const TabBar = <T extends string>({
     initialValue ?? options[0]
   );
 
-  const [isFriendsUnread, setIsFriendsUnread] = useState(false);
-
-  const [isMatchUnread, setIsMatchUnread] = useState(false);
-
-  const { data: friends } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'nonEmpty',
-  });
-
-  const { data: friendsEmpty } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'empty',
-  });
-  const { data: matches } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'nonEmpty',
-  });
-  const { data: matchesEmpty } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'empty',
-  });
-
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
-    notifyOnChangeProps: ['data'],
-  });
-
-  const isMatchChatroomUnread = (matchList: ChatRoom[]) => {
-    if (!matchList) return false;
-    for (const chatroom of matchList) {
-      if (chatroom) {
-        const parsedChatroom = chatroom;
-        const lastMessageDetails = parsedChatroom.lastMessageDetails;
-        const users = parsedChatroom.userList;
-        const user = users.find((user) => user.userId === userId);
-        const lastReadTime = user?.lastReadTime ?? 0;
-        const archived = parsedChatroom.archived;
-
-        if (
-          parsedChatroom.isDeleted ||
-          lastMessageDetails?.type === 'memeDrop' ||
-          archived?.includes(userId ?? 0)
-        )
-          continue;
-
-        if (
-          (!!lastMessageDetails &&
-            lastMessageDetails.createdAt > lastReadTime &&
-            lastMessageDetails.senderId !== userId) ||
-          lastReadTime === 0
-        )
-          return true;
-      }
-    }
-    return false;
-  };
-
-  useEffect(() => {
-    setIsMatchUnread(
-      isMatchChatroomUnread(matches ?? []) ||
-        isMatchChatroomUnread(matchesEmpty ?? [])
-    );
-    setIsFriendsUnread(
-      isMatchChatroomUnread(friends ?? []) ||
-        isMatchChatroomUnread(friendsEmpty ?? [])
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, matches, friends, matchesEmpty, friendsEmpty]);
+  const { data: unreadData } = useChatUnreadQuery();
 
   useEffect(() => {
     setSelectedOption(initialValue ?? ('Matches' as T));
@@ -120,7 +52,9 @@ const TabBar = <T extends string>({
           >
             {option}
           </StyledText>
-          <Show when={isFriendsUnread ? option === 'Friends' : false}>
+          <Show
+            when={unreadData?.isFriendUnread ? option === 'Friends' : false}
+          >
             <View
               style={{
                 backgroundColor: colors.cinnabarRed,
@@ -131,7 +65,7 @@ const TabBar = <T extends string>({
               }}
             />
           </Show>
-          <Show when={isMatchUnread ? option === 'Matches' : false}>
+          <Show when={unreadData?.isMatchUnread ? option === 'Matches' : false}>
             <View
               style={{
                 backgroundColor: colors.cinnabarRed,

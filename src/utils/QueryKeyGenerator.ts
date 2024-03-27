@@ -20,6 +20,8 @@ const QueryKeyGenerator = {
     chatRoomId,
   ],
 
+  ChatUnreadData: () => ['chat', 'unread'],
+
   // User data
   AllUsers: () => ['users'],
   MatchUsers: () => ['users', 'match'],

@@ -15,11 +15,11 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import type { TabBarIconProps } from '../types';
 import {
-  useChatListQuery,
+  useChatUnreadQuery,
   useCSChatRoomIdQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Show } from '@components';
 
@@ -29,6 +29,8 @@ const AnimatedRect = Animated.createAnimatedComponent(Rect);
 const ChatIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
 
+  const { data: unreadData } = useChatUnreadQuery();
+
   const [isUnread, setIsUnread] = useState(false);
 
   const { data: userId } = useUserDetailsQuery({
@@ -36,44 +38,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { data: matches } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'both',
-  });
-
-  const { data: friends } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'both',
-  });
-
   const { data: csChatroomId } = useCSChatRoomIdQuery();
-
-  const checkIfAnyChatroomIsUnread = useCallback(() => {
-    if (!matches || !friends) return false;
-    const combinedList = [...matches, ...friends];
-
-    for (const chatroom of combinedList) {
-      if (chatroom) {
-        const parsedChatroom = chatroom;
-        const lastMessageDetails = parsedChatroom.lastMessageDetails;
-        const users = parsedChatroom.userList;
-        const user = users.find((user) => user.userId === userId);
-        const lastReadTime = user?.lastReadTime ?? 0;
-
-        if (parsedChatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
-          continue;
-
-        if (
-          (!!lastMessageDetails &&
-            lastMessageDetails.createdAt > lastReadTime &&
-            lastMessageDetails.senderId !== userId) ||
-          lastReadTime === 0
-        )
-          return true;
-      }
-    }
-    return false;
-  }, [friends, matches, userId]);
 
   useEffect(() => {
     const query = firestore()
@@ -96,14 +61,17 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         ) {
           setIsUnread(true);
         } else {
-          setIsUnread(checkIfAnyChatroomIsUnread());
+          if (unreadData)
+            setIsUnread(
+              unreadData?.isFriendUnread || unreadData?.isMatchUnread
+            );
         }
       }
     });
     return () => {
       unsubscribe();
     };
-  }, [csChatroomId, userId, checkIfAnyChatroomIsUnread]);
+  }, [csChatroomId, userId, unreadData]);
 
   const shapeProps = useAnimatedProps(
     () => {
