@@ -50,7 +50,10 @@ interface MatchProfile extends BaseProfile {
 }
 
 interface UserProfile extends BaseProfile {
-  altEmail: string;
+  emailNotificationMeta: {
+    isNotificationOn: boolean;
+    altEmail: string;
+  };
   activeChatroomCount: number;
   incognitoStatus: boolean;
   activeMatchesCount: number;

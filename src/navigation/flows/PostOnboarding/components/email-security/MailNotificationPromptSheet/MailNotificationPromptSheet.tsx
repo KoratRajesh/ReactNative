@@ -19,8 +19,8 @@ import { useCallback } from 'react';
 
 const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
   const client = useQueryClient();
-  const { data: altEmail = '' } = useUserDetailsQuery({
-    select: (data) => data.altEmail,
+  const { data: emailNotificationMeta } = useUserDetailsQuery({
+    select: (data) => data.emailNotificationMeta,
   });
 
   const onMutationSuccess = useCallback(
@@ -63,7 +63,7 @@ const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
     try {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
-      if (altEmail === userInfo.user.email) {
+      if (emailNotificationMeta?.altEmail === userInfo.user.email) {
         onMutationSuccess({ alt_email: userInfo.user.email });
         return;
       }

@@ -120,7 +120,10 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
 }
 
 interface UserProfileRawData extends BaseUserProfileRawData {
-  alt_email: string;
+  email_notification_meta: {
+    is_notification_on: boolean;
+    alt_email: string;
+  };
   active_chatroom_count: number;
   profile_completion_percentage: number;
   incognito_status: boolean;

@@ -22,9 +22,10 @@ import Toast from 'react-native-toast-message';
 import { useCallback } from 'react';
 
 const EmailField = () => {
-  const { data: altEmail = '' } = useUserDetailsQuery({
-    select: (data) => data.altEmail,
+  const { data: emailNotificationMeta } = useUserDetailsQuery({
+    select: (data) => data.emailNotificationMeta,
   });
+  const altEmail = emailNotificationMeta?.altEmail ?? '';
 
   const client = useQueryClient();
 
