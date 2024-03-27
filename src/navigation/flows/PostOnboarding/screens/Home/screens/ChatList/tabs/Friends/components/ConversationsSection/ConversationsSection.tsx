@@ -59,7 +59,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
-      'type IN $0 AND isArchived != true',
+      'type IN $0 AND isArchived != true AND isDeleted != true',
       ['FRIEND']
     );
 
@@ -71,7 +71,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       )
     );
     filteredObjects.addListener((collection) => {
-      console.log('setting');
       setChatrooms(
         collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
       );

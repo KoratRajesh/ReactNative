@@ -100,7 +100,7 @@ function useChatListQuery({
         realm,
         chatrooms: sortedChatRoomList.map((ch) => {
           const isUserInvisible =
-            (ch.isDeleted ?? false) ||
+            (ch.isClosed ?? false) ||
             ((ch.invisibleToUserIds ?? []) &&
               Array.isArray(ch.invisibleToUserIds) &&
               (ch.invisibleToUserIds.length ?? 0) > 0 &&
@@ -178,7 +178,7 @@ function useChatListQuery({
             const updatedRoomRaw = changedSnapshot.doc.data() as ChatRoomRaw;
             const isArchiveRoom =
               updatedRoomRaw.archived?.includes(userId) ?? false;
-            if (updatedRoomRaw.is_deleted) {
+            if (updatedRoomRaw.is_closed) {
               deleteChatroomFromRealm({
                 realm: realm,
                 chatroomId: updatedRoomRaw.chatroom_id,
@@ -224,8 +224,8 @@ function useChatListQuery({
                         ? transformedChatroom.archived.includes(userId)
                         : false,
                     isDeleted:
-                      (transformedChatroom.isDeleted ?? false) ||
-                      ((updatedRoomRaw.invisible_to_user_ids ?? []) &&
+                      (transformedChatroom.isClosed ?? false) ||
+                      ((transformedChatroom.invisibleToUserIds ?? []) &&
                         Array.isArray(transformedChatroom.invisibleToUserIds) &&
                         (transformedChatroom.invisibleToUserIds.length ?? 0) >
                           0 &&

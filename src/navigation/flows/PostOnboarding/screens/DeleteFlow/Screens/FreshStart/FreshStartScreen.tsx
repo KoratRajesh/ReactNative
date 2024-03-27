@@ -29,6 +29,7 @@ import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useRealm } from '@realm/react';
 
 const ICON_COLOR = '#6A8F00';
 
@@ -60,6 +61,8 @@ const FreshStartScreen = ({ navigation }: Props) => {
     }
   };
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+
+  const realm = useRealm();
   const openDeleteModal = () => {
     showDeleteAlert({
       onCancel: () => {
@@ -71,7 +74,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
           lastScreen: 'FreshStartScreen',
           timeOfLastScreenEnter: timeRef.current,
         });
-        await deleteAccountFromServer('I want a fresh start');
+        await deleteAccountFromServer('I want a fresh start', realm);
         setIsDeleting(false);
       },
     });

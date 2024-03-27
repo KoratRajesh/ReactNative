@@ -15,6 +15,7 @@ import styles from './styles';
 import FeedbackBottomSheetContent from '../FeedbackBottomSheetContent';
 import ReasonsBottomSheetContent from '../ReasonsBottomSheetContent';
 import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useRealm } from '@realm/react';
 
 const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -43,7 +44,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   };
 
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
-
+  const realm = useRealm();
   const deleteAccount = async (reason) => {
     setDeleteReason(reason);
 
@@ -58,7 +59,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
       lastScreen: `Delete-${reason}`,
       timeOfLastScreenEnter: timeRef.current,
     });
-    await deleteAccountFromServer(reason);
+    await deleteAccountFromServer(reason, realm);
   };
 
   const resetDatabase = async () => {
@@ -88,6 +89,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
     });
     await deleteAccountFromServer(
       selectedDeleteReasonRef.current!,
+      realm,
       feedbackText
     );
   };

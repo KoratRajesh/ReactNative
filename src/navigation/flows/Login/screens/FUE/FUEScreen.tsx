@@ -13,6 +13,7 @@ import type { Props } from './types';
 import { useQueryClient } from '@providers';
 import { useEffect } from 'react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useRealm } from '@realm/react';
 
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
@@ -50,9 +51,13 @@ const FUEScreen = ({ navigation }: Props) => {
     navigation.navigate('PhoneNumber');
   };
   const client = useQueryClient();
+  const realm = useRealm();
 
   const resetDatabase = async () => {
     client.removeQueries();
+    realm.write(() => {
+      realm.deleteAll();
+    });
 
     // const collection = database.get('messages');
     // await database.write(async () => {
