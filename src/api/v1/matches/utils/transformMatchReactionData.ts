@@ -12,7 +12,13 @@ const transformData = (data: ReactToMatchData) => {
         };
 
         if (compliment.meta?.povMemes?.commonInsights) {
-          povMemes.common_insights = compliment.meta?.povMemes?.commonInsights;
+          povMemes.common_insights = {
+            id: compliment.meta?.povMemes?.commonInsights?.id ?? 0,
+            prompt: compliment.meta?.povMemes?.commonInsights?.prompt ?? '',
+            thumbnail_url:
+              compliment.meta?.povMemes?.commonInsights?.thumbnailUrl ?? '',
+            url: compliment.meta?.povMemes?.commonInsights?.url ?? '',
+          };
         }
 
         if (compliment.meta?.povMemes?.compatibleTags) {
@@ -26,11 +32,21 @@ const transformData = (data: ReactToMatchData) => {
             prompt_header:
               compliment.meta?.povMemes?.schmoozePredicts?.promptHeader ?? '',
             url: compliment.meta?.povMemes?.schmoozePredicts?.url ?? '',
+            thumbnail_url:
+              compliment.meta?.povMemes?.schmoozePredicts?.thumbnailUrl ?? '',
           };
         }
 
         return {
-          complimented_on_asset: compliment.complimentedOnAsset,
+          complimented_on_asset: {
+            id: compliment.complimentedOnAsset.id,
+            url: compliment.complimentedOnAsset.url ?? '',
+            thumbnail_url: compliment.complimentedOnAsset.thumbnailUrl,
+            meta: {
+              bio: compliment.complimentedOnAsset.meta?.bio ?? '',
+              prompt: compliment.complimentedOnAsset.meta?.prompt ?? '',
+            },
+          },
           message: compliment.message,
           version: compliment.version,
           meta: {
