@@ -92,8 +92,14 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     (message: string): void => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-      const { contentUrl, postId, cardDetails, cardType, prompt } =
-        visibleItems[0];
+      const {
+        contentUrl,
+        postId,
+        cardDetails,
+        cardType,
+        prompt,
+        thumbnailUrl,
+      } = visibleItems[0];
 
       const povCompliment: ComplimentPov = {
         cardType,
@@ -105,6 +111,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
             id: postId ?? 0,
             url: contentUrl,
             prompt: cardDetails?.commonInsights?.prompt ?? '',
+            thumbnailUrl: thumbnailUrl ?? '',
           };
           break;
         case 'compatible_tags':
@@ -119,6 +126,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
             prompt: prompt ?? '',
             promptHeader: cardDetails?.schmoozePredicts?.promptHeader ?? '',
             url: contentUrl,
+            thumbnailUrl: thumbnailUrl ?? '',
           };
           break;
         default:
@@ -129,6 +137,7 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         complimentedOnAsset: {
           id: postId ?? 0,
           url: contentUrl,
+          thumbnailUrl: thumbnailUrl ?? '',
         },
         message,
         section: 'POV_MEMES',

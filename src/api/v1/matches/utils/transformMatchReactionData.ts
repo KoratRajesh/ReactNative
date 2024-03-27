@@ -35,11 +35,28 @@ const transformData = (data: ReactToMatchData) => {
           version: compliment.version,
           meta: {
             artists: compliment.meta?.artists,
-            photo_dump: compliment.meta?.photoDump,
+            photo_dump:
+              compliment.section === 'PHOTO_DUMP'
+                ? {
+                    url: compliment.meta?.photoDump?.url ?? '',
+                    id: compliment.meta?.photoDump?.id ?? 0,
+                    thumbnail_url:
+                      compliment.meta?.photoDump?.thumbnailUrl ?? '',
+                  }
+                : undefined,
             prompts: compliment.meta?.prompts,
             watchlist: compliment.meta?.watchlist,
-            pov_memes: povMemes,
-            ugc_memes: compliment.meta?.ugcMemes,
+            pov_memes:
+              compliment.section === 'POV_MEMES' ? povMemes : undefined,
+            ugc_memes:
+              compliment.section === 'UGC_MEMES'
+                ? {
+                    url: compliment.meta?.ugcMemes?.url ?? '',
+                    id: compliment.meta?.ugcMemes?.id ?? 0,
+                    thumbnail_url:
+                      compliment.meta?.ugcMemes?.thumbnailUrl ?? '',
+                  }
+                : undefined,
           },
           section: compliment.section,
         };

@@ -45,7 +45,7 @@ const getComplimentUrl = (
       case 'PHOTO_DUMP':
         return compliment.meta?.photoDump?.url ?? '';
       case 'UGC_MEMES':
-        return compliment.meta?.ugcMemes?.url ?? '';
+        return compliment.meta?.ugcMemes?.thumbnailUrl ?? '';
       default:
         return '';
     }
@@ -374,7 +374,8 @@ const BubbleContent = ({
                 url =
                   compliment.version === 0
                     ? compliment.complimentedOnAsset.url ?? ''
-                    : compliment.meta?.povMemes?.commonInsights?.url ?? '';
+                    : compliment.meta?.povMemes?.commonInsights?.thumbnailUrl ??
+                      '';
                 renderedFooter = (
                   <CommonInsightsFooter
                     matchProfilePhoto={matchProfilePhoto ?? ''}
@@ -389,7 +390,8 @@ const BubbleContent = ({
                 url =
                   compliment.version === 0
                     ? compliment.complimentedOnAsset.url ?? ''
-                    : compliment.meta?.povMemes?.schmoozePredicts?.url ?? '';
+                    : compliment.meta?.povMemes?.schmoozePredicts
+                        ?.thumbnailUrl ?? '';
                 renderedFooter = (
                   <GenericFooter
                     prompt={

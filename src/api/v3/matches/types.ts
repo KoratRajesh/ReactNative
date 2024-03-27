@@ -216,6 +216,7 @@ export interface UserMediaRaw {
   user_media_id: number;
   media_type: string;
   content_blurhash: string;
+  thumbnail_url: string;
 }
 
 export interface WatchlistRaw {

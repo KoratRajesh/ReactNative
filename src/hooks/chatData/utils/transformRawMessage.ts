@@ -346,13 +346,27 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
     version: compliment.version,
     meta: {
       artists: compliment.meta?.artists,
-      photoDump: compliment.meta?.photo_dump,
+      photoDump: {
+        url: compliment.meta?.photo_dump?.url ?? '',
+        id: compliment.meta?.photo_dump?.id ?? 0,
+        thumbnailUrl: compliment.meta?.photo_dump?.thumbnail_url ?? '',
+      },
       prompts: compliment.meta?.prompts,
       watchlist: compliment.meta?.watchlist,
-      ugcMemes: compliment.meta?.ugc_memes,
+      ugcMemes: {
+        url: compliment.meta?.ugc_memes?.url ?? '',
+        id: compliment.meta?.ugc_memes?.id ?? 0,
+        thumbnailUrl: compliment.meta?.ugc_memes?.thumbnail_url ?? '',
+      },
       povMemes: {
         cardType: compliment.meta?.pov_memes?.card_type ?? 'schmooze_predicts',
-        commonInsights: compliment.meta?.pov_memes?.common_insights,
+        commonInsights: {
+          id: compliment.meta?.pov_memes?.common_insights?.id ?? 0,
+          prompt: compliment.meta?.pov_memes?.common_insights?.prompt ?? '',
+          thumbnailUrl:
+            compliment.meta?.pov_memes?.common_insights?.thumbnail_url ?? '',
+          url: compliment.meta?.pov_memes?.common_insights?.url ?? '',
+        },
         compatibleTags: compliment.meta?.pov_memes?.compatible_tags,
         schmoozePredicts: {
           id: compliment.meta?.pov_memes?.schmooze_predicts?.id ?? 0,
@@ -360,6 +374,8 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
           promptHeader:
             compliment.meta?.pov_memes?.schmooze_predicts?.prompt_header ?? '',
           url: compliment.meta?.pov_memes?.schmooze_predicts?.url,
+          thumbnailUrl:
+            compliment.meta?.pov_memes?.schmooze_predicts?.thumbnail_url ?? '',
         },
       },
     },

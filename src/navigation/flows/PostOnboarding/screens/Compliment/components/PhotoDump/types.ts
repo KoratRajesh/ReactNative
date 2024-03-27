@@ -1,12 +1,8 @@
+import { OtherUserMedia } from '@api/v3/matches/types';
 import { Compliment } from '@types';
 
-export type Photo = {
-  photoUrl: string;
-  userMediaId: number;
-  mediaType: string;
-};
 export type Props = {
-  photos: Photo[];
+  photos: OtherUserMedia[];
   reactToMatch: (compliment: Compliment) => void;
   index: number;
 };

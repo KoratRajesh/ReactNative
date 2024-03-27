@@ -246,9 +246,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               keyboardShouldPersistTaps={'always'}
               style={{ flex: 1 }}
               contentContainerStyle={{
-                // justifyContent: 'flex-end',
                 flex: 1,
-                // marginBottom: 12
               }}
             >
               {componentToRender}

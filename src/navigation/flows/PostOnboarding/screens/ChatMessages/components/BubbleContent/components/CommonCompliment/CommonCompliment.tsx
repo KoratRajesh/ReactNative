@@ -12,12 +12,7 @@ const CommonCompliment = ({ assetAspectRatio, url }: Props) => {
       <Image
         blurRadius={50}
         resizeMode="cover"
-        source={{
-          uri: url?.replace(
-            '.mp4',
-            '.webp' //* confitm the format with backend once
-          ),
-        }}
+        source={{ uri: url }}
         style={[
           styles.complimentAsset,
           { aspectRatio: assetAspectRatio, position: 'absolute' },
@@ -27,10 +22,7 @@ const CommonCompliment = ({ assetAspectRatio, url }: Props) => {
         resizeMode="contain"
         style={[styles.complimentAsset, { aspectRatio: assetAspectRatio }]}
         source={{
-          uri: url?.replace(
-            '.mp4',
-            '.webp' //* confitm the format with backend once
-          ),
+          uri: url,
         }}
       />
       <Show when={url.endsWith('.mp4')}>

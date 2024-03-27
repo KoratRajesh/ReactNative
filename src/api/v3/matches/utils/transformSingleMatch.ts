@@ -98,6 +98,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
           photoUrl: media.photo_url,
           userMediaId: media.user_media_id,
           contentBlurhash: media.content_blurhash,
+          thumbnailUrl: media.thumbnail_url ?? '',
         };
       }),
       watchlist: other_user_profile.watchlist?.map((watchlistRaw) => {
