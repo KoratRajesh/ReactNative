@@ -82,7 +82,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       )
     );
     filteredObjects.addListener((collection) => {
-      console.log('setting', collection.length);
       setChatrooms(
         sortChatRoomList(
           collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]

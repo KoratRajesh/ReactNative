@@ -50,7 +50,6 @@ const MessageList = ({
 
     setMessages(filteredObjects);
     filteredObjects.addListener((collection) => {
-      console.log('setting');
       setMessages(collection);
     });
 
@@ -354,7 +353,7 @@ const MessageList = ({
    * TODO: Evaluate estimated item size. Current value is from list with 2
    * messages
    */
-  console.log('isFetching', isFetching);
+
   if (!messages) {
     return (
       <View

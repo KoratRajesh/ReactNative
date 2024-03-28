@@ -31,7 +31,6 @@ const MatchesList = ({ onTilePress }: Props) => {
       )
     );
     filteredObjects.addListener((collection) => {
-      console.log('setting');
       setChatrooms(
         sortChatRoomList(
           collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]

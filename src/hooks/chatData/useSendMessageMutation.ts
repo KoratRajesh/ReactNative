@@ -17,7 +17,7 @@ import {
 } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import type { Message } from '@types';
+import type { DBMessage, Message } from '@types';
 
 import * as Haptics from 'expo-haptics';
 import Toast from 'react-native-toast-message';
@@ -26,6 +26,7 @@ import {
   addMessageToRealm,
   addOrUpdateMessageToRealm,
   deleteMessageFromRealm,
+  getRealmMessageById,
 } from '@db';
 import { useRealm } from '@realm/react';
 // import { forceAddMessageToDB } from './useChatListQuery';
@@ -288,32 +289,58 @@ const useSendMessageMutation = ({
       if (data) {
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
           if (message.type === 'mediaReply' || message.type === 'textReply') {
+            console.log('message retring');
             const parentMessageId = message.reply.messageId;
+            const parentMessage = getRealmMessageById({
+              realm,
+              messageId: parentMessageId,
+            }) as DBMessage;
 
-            const data =
-              queryClient.getQueryData<InfiniteData<Message[]>>(query);
-            if (!data) return;
-            const { pages: updatedPages } = deleteMessageFromPages(
-              parentMessageId,
-              data.pages
-            );
-            const { pages: updatedMsgPages } = deleteMessageFromPages(
-              message.messageId,
-              updatedPages
-            );
-            deleteMessageFromRealm({ realm, messageId: parentMessageId });
-            deleteMessageFromRealm({ realm, messageId: message.messageId });
-            Toast.show({
-              type: 'warningToast',
-              text1:
-                'You cannot reply to this message as it was already deleted!',
-            });
-            queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
-              if (!data) {
-                return;
-              }
-              return { ...data, pages: updatedMsgPages };
-            });
+            if (parentMessage && authToken) {
+              const messagePayload = JSON.parse(
+                parentMessage.chatMessage as string
+              ) as Message;
+              await sendMessage({
+                authToken,
+                chatRoomId: chatRoomId,
+                message: messagePayload,
+              });
+              await sendMessage({
+                authToken,
+                chatRoomId: chatRoomId,
+                message: message,
+              });
+              return;
+            } else {
+              deleteMessageFromRealm({ realm, messageId: parentMessageId });
+              deleteMessageFromRealm({ realm, messageId: message.messageId });
+              const data =
+                queryClient.getQueryData<InfiniteData<Message[]>>(query);
+              if (!data) return;
+              const { pages: updatedPages } = deleteMessageFromPages(
+                parentMessageId,
+                data.pages
+              );
+              const { pages: updatedMsgPages } = deleteMessageFromPages(
+                message.messageId,
+                updatedPages
+              );
+
+              Toast.show({
+                type: 'warningToast',
+                text1:
+                  'You cannot reply to this message as it was already deleted!',
+              });
+              queryClient.setQueryData<InfiniteData<Message[]>>(
+                query,
+                (data) => {
+                  if (!data) {
+                    return;
+                  }
+                  return { ...data, pages: updatedMsgPages };
+                }
+              );
+            }
           }
         }
       }
