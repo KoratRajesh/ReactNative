@@ -3,7 +3,7 @@ import { MsUploadSources } from '../Profile';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface Init_Raw {
-  can_ask_for_alt_email: boolean;
+  has_signed_up_via_email: boolean;
   ask_a_question_prompts: string[];
   cancel_subscription: string[];
   is_invite_your_crush_flow_enabled: boolean;
@@ -151,11 +151,12 @@ interface UserAppConfig {
   verificationDisclaimerShown: boolean;
   earlyUserModalShown: boolean;
   appsflyerPostbackSent: boolean;
-  notificationInterventionShownAt: number;
+
+  notificationPromptShownAt: number;
   chatInterventionShownAt: number;
   editProfileInterventionShownAt: number;
-  firstMatchShown: boolean;
-  firstSchmoozedYouShown: boolean;
+  firstMatchRecShown: boolean;
+  firstSchmoozedYouMatchShown: boolean;
   schmoozedYouChatroomId: string;
   adEvents: {
     [key: string]: boolean;

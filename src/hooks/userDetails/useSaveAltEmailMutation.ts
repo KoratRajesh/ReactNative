@@ -26,10 +26,10 @@ const useSaveAltEmailMutation = ({
   }
 
   const mutation = useMutation({
-    mutationFn: async ({ alt_email }) => {
+    mutationFn: async ({ payload }) => {
       return await saveAltEmail({
         authToken,
-        alt_email,
+        payload,
       });
     },
     onMutate: (data) => {

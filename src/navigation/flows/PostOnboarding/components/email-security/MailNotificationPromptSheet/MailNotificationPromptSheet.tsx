@@ -13,25 +13,28 @@ import { UserProfile } from '@types';
 import { QueryKeyGenerator } from '@utils';
 
 import styles from './styles';
-import { Props } from './types';
+import { MutationSuccessCallbackProps, Props } from './types';
 import Toast from 'react-native-toast-message';
 import { useCallback } from 'react';
 
-const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
+const MailNotificationPromptSheet = ({ mailPromptData, onSuccess }: Props) => {
   const client = useQueryClient();
   const { data: emailNotificationMeta } = useUserDetailsQuery({
     select: (data) => data.emailNotificationMeta,
   });
 
   const onMutationSuccess = useCallback(
-    ({ alt_email }: { alt_email: string }) => {
+    ({ alt_email, is_notification_on }: MutationSuccessCallbackProps) => {
       GoogleSignin.signOut();
       client.setQueryData<UserProfile>(
         QueryKeyGenerator.SelfUser(),
         (prev: UserProfile) => {
           return {
             ...prev,
-            altEmail: alt_email,
+            emailNotificationMeta: {
+              altEmail: alt_email,
+              isNotificationOn: is_notification_on,
+            },
           };
         }
       );
@@ -54,8 +57,8 @@ const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
       throwError();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
-    onSuccess: (_, { alt_email }) => {
-      onMutationSuccess({ alt_email });
+    onSuccess: (_, { payload: { alt_email, is_notification_on } }) => {
+      onMutationSuccess({ alt_email, is_notification_on });
     },
   });
 
@@ -64,10 +67,19 @@ const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
       if (emailNotificationMeta?.altEmail === userInfo.user.email) {
-        onMutationSuccess({ alt_email: userInfo.user.email });
+        onMutationSuccess({
+          alt_email: userInfo.user.email,
+          is_notification_on: true,
+        });
         return;
       }
-      mutate({ alt_email: userInfo.user.email });
+      mutate({
+        payload: {
+          alt_email: userInfo.user.email,
+          flow: 'EMAIL_NOTIFICATION',
+          is_notification_on: true,
+        },
+      });
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
         console.log('User cancelled the email flow');
@@ -77,6 +89,14 @@ const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
       return;
     }
   };
+
+  const icon =
+    mailPromptData.icon === 'google' ? (
+      <FastImage
+        source={require('@images/common/google.webp')}
+        style={styles.google}
+      />
+    ) : undefined;
   return (
     <>
       <View style={styles.wrapper}>
@@ -92,13 +112,8 @@ const MailNotificationPromptSheet = ({ onSuccess }: Props) => {
           Don’t keep ‘em waiting, be prompt and flaunt your green flags 😍
         </StyledText>
         <BaseButton
-          label="Continue with Google"
-          icon={
-            <FastImage
-              source={require('@images/common/google.webp')}
-              style={styles.google}
-            />
-          }
+          icon={icon}
+          label={mailPromptData.label}
           onPress={onGooglePress}
         />
       </View>

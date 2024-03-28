@@ -1,7 +1,7 @@
 import { BaseButton, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useAuth } from '@hooks';
-import { NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { Logger } from '@utils';
 import FastImage from 'react-native-fast-image';
 
@@ -53,6 +53,10 @@ const NotificationIntervention = ({
   );
 
   useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.NotificationInterventionPrompt,
+      eventName: 'Appeared',
+    });
     const listener = AppState.addEventListener('change', appStateListener);
     return () => {
       listener.remove();

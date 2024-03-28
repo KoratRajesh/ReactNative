@@ -45,7 +45,6 @@ import {
 import { Modal } from 'react-native';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import {
@@ -88,12 +87,13 @@ const HomeScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
 
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
-  const { data: canAskForAltEmail = false } = useFetchInitData({
-    select: (data) => data.canAskForAltEmail,
+  const { data: hasSignedUpViaEmail = false } = useFetchInitData({
+    select: (data) => data.hasSignedUpViaEmail,
   });
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
       isResetOperationPending: data.isResetOperationPending,
+      emailNotificationMeta: data.emailNotificationMeta,
     }),
   });
 
@@ -118,6 +118,10 @@ const HomeScreen = ({ navigation }: Props) => {
   const [successEmailText, setSuccessEmailText] = useState({
     header: '',
     body: '',
+  });
+  const [mailPromptData, setMailPromptData] = useState({
+    icon: '',
+    label: '',
   });
 
   const [showChatIntervention, setShowChatIntervention] = useState(false);
@@ -174,6 +178,57 @@ const HomeScreen = ({ navigation }: Props) => {
     }
   }, [locationPromptMeta, navigation, userRegion]);
 
+  const openMailPromptSheet = useCallback(() => {
+    if (
+      userDetails &&
+      userDetails?.emailNotificationMeta.altEmail.length <= 0
+    ) {
+      if (hasSignedUpViaEmail) {
+        setMailPromptData({
+          icon: '',
+          label: 'Allow Notification',
+        });
+      } else {
+        setMailPromptData({
+          icon: 'google',
+          label: 'Continue with google',
+        });
+      }
+      mailPromptSheetRef.current?.present();
+    }
+  }, [hasSignedUpViaEmail, userDetails]);
+  const closeNotificationIntervention = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.NotificationInterventionPrompt,
+      eventName: 'Switched On',
+    });
+    notificationInterventionRef.current?.dismiss();
+  }, []);
+
+  const onNotificationDenial = useCallback(() => {
+    setTimeout(() => {
+      closeNotificationIntervention();
+      setTimeout(() => {
+        openMailPromptSheet();
+      }, 500);
+    }, 500);
+  }, [closeNotificationIntervention, openMailPromptSheet]);
+  const onNotificationApproval = useCallback(() => {
+    setTimeout(() => {
+      closeNotificationIntervention();
+      setTimeout(() => {
+        if (!hasSignedUpViaEmail) {
+          if (
+            userDetails &&
+            userDetails?.emailNotificationMeta.altEmail.length <= 0
+          ) {
+            secureEmailSheetRef.current?.present();
+          }
+        }
+      }, 500);
+    }, 500);
+  }, [closeNotificationIntervention, hasSignedUpViaEmail, userDetails]);
+
   useEffect(() => {
     checkWhitelistedRouting();
   }, [checkWhitelistedRouting]);
@@ -218,6 +273,17 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (interventionData?.showEmailNotificationPrompt) {
+      openMailPromptSheet();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEmailNotificationPrompt: false,
+          };
+        }
+      );
     } else if (interventionData?.showEditProfileIntervention) {
       setEditProfileModal(true);
       client.setQueryData(
@@ -234,36 +300,16 @@ const HomeScreen = ({ navigation }: Props) => {
         eventName: 'Appeared',
       });
     } else if (interventionData?.showNotificationIntervention) {
-      messaging()
-        .hasPermission()
-        .then(async (status) => {
-          if (status === messaging.AuthorizationStatus.DENIED) {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.NotificationInterventionPrompt,
-              eventName: 'Appeared',
-            });
-            // If notification is allowed, show email intervention
-            const status = await NotificationManager.getPermissionStatus();
-            const isPermissionGranted = status === 'GRANTED';
-
-            if (isPermissionGranted) {
-              if (canAskForAltEmail) {
-                secureEmailSheetRef.current?.present();
-              }
-            } else {
-              notificationInterventionRef.current?.present();
-            }
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showNotificationIntervention: false,
-                };
-              }
-            );
-          }
-        });
+      notificationInterventionRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNotificationIntervention: false,
+          };
+        }
+      );
     } else if (interventionData?.showRatingReviewIntervention && isFocused) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AppReview,
@@ -308,22 +354,21 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     }
-  }, [canAskForAltEmail, client, interventionData, isFocused]);
-  const closeNotificationIntervention = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.NotificationInterventionPrompt,
-      eventName: 'Switched On',
-    });
-    notificationInterventionRef.current?.dismiss();
-  }, []);
+  }, [
+    hasSignedUpViaEmail,
+    client,
+    interventionData,
+    isFocused,
+    openMailPromptSheet,
+  ]);
 
   const onNotificationInterventionDismiss = useCallback(async () => {
     const status = await NotificationManager.getPermissionStatus();
     const isPermissionGranted = status === 'GRANTED';
     if (!isPermissionGranted) {
-      mailPromptSheetRef.current?.present();
+      openMailPromptSheet();
     }
-  }, []);
+  }, [openMailPromptSheet]);
 
   return (
     <>
@@ -354,22 +399,8 @@ const HomeScreen = ({ navigation }: Props) => {
           onDismiss={onNotificationInterventionDismiss}
         >
           <NotificationIntervention
-            onPermissionGranted={() => {
-              setTimeout(() => {
-                closeNotificationIntervention();
-                setTimeout(() => {
-                  secureEmailSheetRef.current?.present();
-                }, 500);
-              }, 500);
-            }}
-            onPermissionSkip={() => {
-              setTimeout(() => {
-                closeNotificationIntervention();
-                setTimeout(() => {
-                  mailPromptSheetRef.current?.present();
-                }, 500);
-              }, 500);
-            }}
+            onPermissionGranted={onNotificationApproval}
+            onPermissionSkip={onNotificationDenial}
           />
         </BottomSheet>
 
@@ -461,6 +492,7 @@ const HomeScreen = ({ navigation }: Props) => {
         </BottomSheet>
         <BottomSheet ref={mailPromptSheetRef}>
           <MailNotificationPromptSheet
+            mailPromptData={mailPromptData}
             onSuccess={() => {
               mailPromptSheetRef.current?.dismiss();
               setTimeout(() => {

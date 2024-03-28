@@ -6,6 +6,7 @@ import type { MatchReason } from '../Match';
 import UserMedia from './UserMedia';
 import Badge from './Badge';
 import { Prompt } from './Prompt';
+import { VerificationState } from '@api/v2/users/profiles/types';
 
 interface BaseProfile {
   artists?: Artist[];
@@ -71,16 +72,7 @@ interface UserProfile extends BaseProfile {
   watchlist?: WatchlistItem[];
   isWhitelistedUser?: boolean;
   allowUxCamRecording: boolean;
-  verificationState:
-    | 'NA'
-    | 'UNDER_REVIEW'
-    | 'UNDER_REVIEW__FACE_NOT_MATCH'
-    | 'UNDER_REVIEW__POSE_NOT_MATCH'
-    | 'REJECTED__FACE_NOT_MATCH'
-    | 'REJECTED__POSE_NOT_MATCH'
-    | 'VERIFIED'
-    | 'REJECTED'
-    | 'OLD_PROFILE_PHOTO_REINSTATED';
+  verificationState: VerificationState;
   poseChallengeState: string;
   showVerificationModal?: boolean;
   showBadPhotoBlocker?: boolean;

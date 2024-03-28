@@ -129,11 +129,15 @@ const useUserDetailsMutation = ({
       return oldData;
     },
     onSuccess: (data, userData, context) => {
+      console.log('data', data);
+      console.log('userData', userData);
+      console.log('context', context);
       queryClient.setQueryData(
         QueryKeyGenerator.SelfUser(),
         (prevData: UserProfile) => {
           return {
             ...prevData,
+            profileCompletionPercentage: data.profileCompletionPercentage,
             reviewState: data.reviewState
               ? data.reviewState
               : prevData.reviewState,

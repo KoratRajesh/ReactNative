@@ -77,9 +77,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const { mutate } = useReactToMatchMutation({
     onMutate: () => {
-      if (!!config && !config?.userAppConfig.firstSchmoozedYouShown) {
+      if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
         initMutate({
-          firstSchmoozedYouShown: true,
+          firstSchmoozedYouMatchShown: true,
         });
       }
       if (actionRef.current === 'snooze') {

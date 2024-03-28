@@ -59,19 +59,17 @@ const saveUserProfile: SaveUserProfileAPI = async ({
     reviewState: mapValueToReviewState(data.review_state),
     verificationState: data.verification_state,
     isProfileVerified: data.is_profile_verified,
+    profileCompletionPercentage: data.profile_completion_percentage,
   };
 };
 
-const saveAltEmail = async ({
-  authToken,
-  alt_email,
-}: SaveAltEmailApiPayload) => {
+const saveAltEmail = async ({ authToken, payload }: SaveAltEmailApiPayload) => {
   const { success } = await fetcher<{ success: boolean }>(
     `${PATH_PREFIX}/email-notifications`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),
-      body: JSON.stringify({ alt_email }),
+      body: JSON.stringify(payload),
     }
   );
 

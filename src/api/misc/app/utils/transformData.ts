@@ -3,7 +3,7 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
-    canAskForAltEmail: rawData.can_ask_for_alt_email,
+    hasSignedUpViaEmail: rawData.has_signed_up_via_email,
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
     allUgcRelatedConfigs: {
       generateBlurhash:
@@ -178,11 +178,11 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.chatInterventionShownAt ?? null,
       editProfileInterventionShownAt:
         rawData.user_app_config.editProfileInterventionShownAt ?? null,
-      notificationInterventionShownAt:
-        rawData.user_app_config.notificationInterventionShownAt ?? null,
-      firstMatchShown: rawData.user_app_config.firstMatchShown ?? false,
-      firstSchmoozedYouShown:
-        rawData.user_app_config.firstSchmoozedYouShown ?? false,
+      notificationPromptShownAt:
+        rawData.user_app_config.notificationPromptShownAt ?? null,
+      firstMatchRecShown: rawData.user_app_config.firstMatchRecShown ?? false,
+      firstSchmoozedYouMatchShown:
+        rawData.user_app_config.firstSchmoozedYouMatchShown ?? false,
       schmoozedYouChatroomId:
         rawData.user_app_config.schmoozedYouChatroomId ?? null,
       showSchmoozedYouIntroduction:

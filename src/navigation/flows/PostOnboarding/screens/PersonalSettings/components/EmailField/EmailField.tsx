@@ -38,7 +38,10 @@ const EmailField = () => {
         (prev: UserProfile) => {
           return {
             ...prev,
-            altEmail: alt_email,
+            emailNotificationMeta: {
+              ...prev.emailNotificationMeta,
+              altEmail: alt_email,
+            },
           };
         }
       );
@@ -67,7 +70,7 @@ const EmailField = () => {
       throwError();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
-    onSuccess: (_, { alt_email }) => {
+    onSuccess: (_, { payload: { alt_email } }) => {
       onMutationSuccess({ alt_email });
     },
   });
@@ -80,7 +83,13 @@ const EmailField = () => {
         onMutationSuccess({ alt_email: userInfo.user.email });
         return;
       }
-      mutate({ alt_email: userInfo.user.email });
+      mutate({
+        payload: {
+          alt_email: userInfo.user.email,
+          flow: 'SECURE_ACCOUNT',
+          is_notification_on: emailNotificationMeta?.isNotificationOn ?? false,
+        },
+      });
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
         console.log('User cancelled the email flow');

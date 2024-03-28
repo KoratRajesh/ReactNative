@@ -30,7 +30,10 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
         (prev: UserProfile) => {
           return {
             ...prev,
-            altEmail: alt_email,
+            emailNotificationMeta: {
+              ...prev.emailNotificationMeta,
+              altEmail: alt_email,
+            },
           };
         }
       );
@@ -53,7 +56,7 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
       throwError();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
-    onSuccess: (_, { alt_email }) => {
+    onSuccess: (_, { payload: { alt_email } }) => {
       onMutationSuccess({ alt_email });
     },
   });
@@ -66,7 +69,13 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
         onMutationSuccess({ alt_email: userInfo.user.email });
         return;
       }
-      mutate({ alt_email: userInfo.user.email });
+      mutate({
+        payload: {
+          alt_email: userInfo.user.email,
+          is_notification_on: emailNotificationMeta?.isNotificationOn ?? false,
+          flow: 'SECURE_ACCOUNT',
+        },
+      });
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
         console.log('User cancelled the email flow');
