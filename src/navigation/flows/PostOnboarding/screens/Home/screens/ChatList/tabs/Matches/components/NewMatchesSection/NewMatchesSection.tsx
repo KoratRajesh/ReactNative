@@ -54,8 +54,10 @@ const NewMatchesSection = () => {
       )
     );
     filteredObjects.addListener((collection) => {
-      sortChatRoomList(
-        collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+      setChatrooms(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        )
       );
     });
 
