@@ -41,8 +41,7 @@ const PopularProfileModal = ({
             {name} is popular
           </StyledText>
           <StyledText style={[styles.text, { color: colors.onyx }]}>
-            To increase your chances of matching with {name} by sending a
-            Supervibe
+            Increase your chances of matching with {name} by sending a Supervibe
           </StyledText>
         </View>
         <View style={[styles.section, { alignItems: 'center' }]}>
