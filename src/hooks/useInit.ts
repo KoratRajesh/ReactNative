@@ -6,6 +6,8 @@ import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
+import remoteConfig from '@react-native-firebase/remote-config';
+
 import { Audio } from 'expo-av';
 // import { initialize } from 'react-native-embrace';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
@@ -28,7 +30,7 @@ import {
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
-import { initialize } from '@embrace-io/react-native';
+import { initialize, logMessage } from '@embrace-io/react-native';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -84,23 +86,80 @@ const useInit = () => {
         'BonaNova-Bold': require('@assets/fonts/BonaNova-Bold.ttf'),
       });
 
-      // Read the saved value of "Auth Token" from storage and load it in memory/store.
-      await restoreData(async (profile) => {
-        client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
-          return profile;
-        });
-        if (!authToken) return;
-        try {
-          const data = await getInitData({ authToken: authToken });
-          client.setQueryData(QueryKeyGenerator.InitData(), data);
-        } catch (e) {
-          return;
+      remoteConfig().onConfigUpdated((event, error) => {
+        if (error !== undefined) {
+          logMessage(error.message, 'error', error);
+        } else {
+          // Updated keys are keys that are added, removed, or changed value, metadata, or source
+          // Note: A key is considered updated if it is different then the activated config.
+          //       If the new config is never activated, the same keys will remain in the set of
+          //       of updated keys passed to the callback on every config update
+
+          // If you use realtime updates, the SDK fetches the new config for you.
+          // However, you must activate the new config so it is in effect
+          remoteConfig().activate();
         }
       });
 
-      await fontLoadingPromise;
-      console.log('complete init');
-      completeCriticalInit();
+      // unsubscribe the listener when no longer needed - remote config will close the network socket if there
+      // are no active listeners, potentially minimizing application user data and battery usage.
+
+      remoteConfig()
+        .setConfigSettings({
+          minimumFetchIntervalMillis: 100,
+        })
+        .then(() => {
+          remoteConfig()
+            .setDefaults({
+              baseUrl: 'https://drogon.schmooze.tech',
+            })
+            .then(() => remoteConfig().fetchAndActivate())
+            .then(async () => {
+              await restoreData(async (profile) => {
+                client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
+                  return profile;
+                });
+                if (!authToken) return;
+                try {
+                  const data = await getInitData({ authToken: authToken });
+                  client.setQueryData(QueryKeyGenerator.InitData(), data);
+                } catch (e) {
+                  return;
+                }
+              });
+
+              await fontLoadingPromise;
+              console.log('complete init');
+              completeCriticalInit();
+            });
+        })
+        .catch(() => {
+          remoteConfig()
+            .setDefaults({
+              baseUrl: 'https://drogon.schmooze.tech',
+            })
+            .then(() => remoteConfig().fetchAndActivate())
+            .then(async () => {
+              await restoreData(async (profile) => {
+                client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
+                  return profile;
+                });
+                if (!authToken) return;
+                try {
+                  const data = await getInitData({ authToken: authToken });
+                  client.setQueryData(QueryKeyGenerator.InitData(), data);
+                } catch (e) {
+                  return;
+                }
+              });
+
+              await fontLoadingPromise;
+              console.log('complete init');
+              completeCriticalInit();
+            });
+        });
+
+      // Read the saved value of "Auth Token" from storage and load it in memory/store.
     };
 
     loadCriticalContent();

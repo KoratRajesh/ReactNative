@@ -2486,6 +2486,11 @@
   resolved "https://registry.yarnpkg.com/@react-native-firebase/messaging/-/messaging-19.0.1.tgz#97f0473e68d2886db27ceeb64ca3ff055615c946"
   integrity sha512-aoSDHghthkUYFzGMlrwuRh/mIhJcNTPyMUNGdAW04lOY2gGeHYEyPGMXLAUDa9N7wC5wyVKNZl+1072l/VHjKA==
 
+"@react-native-firebase/remote-config@^19.1.1":
+  version "19.1.1"
+  resolved "https://registry.yarnpkg.com/@react-native-firebase/remote-config/-/remote-config-19.1.1.tgz#baff0bf03f2189edbb36e1d19ac84b3f78c99ccd"
+  integrity sha512-DBtYYyQXmUu+gbh9egQJs3eWG1fWrVfaJcC3YIgrCXDPfBWj9KkzJKpMATNRyVDZj/7mTlDKXy7EEREUV5Mmqg==
+
 "@react-native-google-signin/google-signin@^8.2.1":
   version "8.2.2"
   resolved "https://registry.yarnpkg.com/@react-native-google-signin/google-signin/-/google-signin-8.2.2.tgz#c8420fea36f05dfb067eb1fc301d42f442440a65"
