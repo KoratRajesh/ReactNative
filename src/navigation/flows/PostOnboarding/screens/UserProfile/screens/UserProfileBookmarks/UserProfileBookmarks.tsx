@@ -125,7 +125,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
               <OutlinedText variant="h2-pro">Bookmarks</OutlinedText>
             </View>
             <Show
-              when={bookmarks.length < 0}
+              when={bookmarks.length > 0}
               fallback={
                 <View style={styles.fallbackWrapper}>
                   <BookmarkFallback
