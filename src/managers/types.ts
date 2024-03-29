@@ -44,6 +44,8 @@ export enum EventEnum {
 
   StepOnboarding = 'Step Onboarding',
 
+  EmailSecurity = 'Email Security',
+
   // edit profile
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',

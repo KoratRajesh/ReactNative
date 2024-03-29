@@ -7,18 +7,26 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     height: 36,
   },
+  icon: {
+    alignSelf: 'flex-end',
+  },
   subText: { color: colors.onyx },
   textView: {
     gap: 4,
+  },
+  title: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
   },
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.blueL5,
     borderRadius: 12,
     flexDirection: 'row',
-    gap: 12,
+    justifyContent: 'space-between',
     overflow: 'hidden',
-    padding: 12,
+    padding: 8,
   },
 });
 

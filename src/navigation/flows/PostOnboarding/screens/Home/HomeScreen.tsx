@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BottomTabNavigationOptions,
   createBottomTabNavigator,
@@ -27,13 +28,14 @@ import {
   useChatListQuery,
   useInterventionDataQuery,
   useUserDetailsQuery,
+  useFetchInitData,
+  useInitDataMutation,
 } from '@hooks';
 
 import styles from './styles';
 
 import type { HomeScreenTabParamList, Props } from './types';
 import { useIsFocused } from '@react-navigation/native';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChatInterventionContent,
   EditProfileIntervention,
@@ -44,10 +46,15 @@ import {
 import { Modal } from 'react-native';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import messaging from '@react-native-firebase/messaging';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
-import { ForceVerificationModal, ReferredModal } from '../../components';
+import {
+  EmailSuccessSheet,
+  ForceVerificationModal,
+  ReferredModal,
+  SecureEmailSheet,
+  MailNotificationPromptSheet,
+} from '../../components';
 import { PauseModeModal } from '@navigation/flows/Common';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
@@ -81,11 +88,18 @@ const HomeScreen = ({ navigation }: Props) => {
   const isFocused = useIsFocused();
 
   const notificationInterventionRef = useRef<BottomSheetRef>(null);
-  const { data: resetOperationPending } = useUserDetailsQuery({
-    select: (data) => data.isResetOperationPending,
+  const { data: hasSignedUpViaEmail = false } = useFetchInitData({
+    select: (data) => data.hasSignedUpViaEmail,
+  });
+  const { data: userDetails } = useUserDetailsQuery({
+    select: (data) => ({
+      isResetOperationPending: data.isResetOperationPending,
+      emailNotificationMeta: data.emailNotificationMeta,
+    }),
   });
 
   const { data: user } = useUserDetailsQuery();
+  const { mutateAsync } = useInitDataMutation({});
 
   useEffect(() => {
     if (user?.shouldForceVerify) {
@@ -98,8 +112,19 @@ const HomeScreen = ({ navigation }: Props) => {
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
   const textReviewRef = useRef<BottomSheetRef>(null);
+  const secureEmailSheetRef = useRef<BottomSheetRef>(null);
+  const successSheetRef = useRef<BottomSheetRef>(null);
+  const mailPromptSheetRef = useRef<BottomSheetRef>(null);
 
   const [reason, setReason] = useState('');
+  const [successEmailText, setSuccessEmailText] = useState({
+    header: '',
+    body: '',
+  });
+  const [mailPromptData, setMailPromptData] = useState({
+    icon: '',
+    label: '',
+  });
 
   const [showChatIntervention, setShowChatIntervention] = useState(false);
 
@@ -139,12 +164,12 @@ const HomeScreen = ({ navigation }: Props) => {
   };
 
   useEffect(() => {
-    if (resetOperationPending) {
+    if (userDetails?.isResetOperationPending) {
       navigation.navigate('Delete', {
         screen: 'FreshStartLoader',
       });
     }
-  }, [navigation, resetOperationPending]);
+  }, [navigation, userDetails?.isResetOperationPending]);
 
   const checkWhitelistedRouting = useCallback(() => {
     if (locationPromptMeta && userRegion && userRegion.case !== 'IN_TG') {
@@ -154,6 +179,57 @@ const HomeScreen = ({ navigation }: Props) => {
       });
     }
   }, [locationPromptMeta, navigation, userRegion]);
+
+  const openMailPromptSheet = useCallback(() => {
+    if (
+      userDetails &&
+      userDetails?.emailNotificationMeta.altEmail.length <= 0
+    ) {
+      if (hasSignedUpViaEmail) {
+        setMailPromptData({
+          icon: '',
+          label: 'Allow Notification',
+        });
+      } else {
+        setMailPromptData({
+          icon: 'google',
+          label: 'Continue with google',
+        });
+      }
+      mailPromptSheetRef.current?.present();
+    }
+  }, [hasSignedUpViaEmail, userDetails]);
+  const closeNotificationIntervention = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.NotificationInterventionPrompt,
+      eventName: 'Switched On',
+    });
+    notificationInterventionRef.current?.dismiss();
+  }, []);
+
+  const onNotificationDenial = useCallback(() => {
+    setTimeout(() => {
+      closeNotificationIntervention();
+      setTimeout(() => {
+        openMailPromptSheet();
+      }, 500);
+    }, 500);
+  }, [closeNotificationIntervention, openMailPromptSheet]);
+  const onNotificationApproval = useCallback(() => {
+    setTimeout(() => {
+      closeNotificationIntervention();
+      setTimeout(() => {
+        if (!hasSignedUpViaEmail) {
+          if (
+            userDetails &&
+            userDetails?.emailNotificationMeta.altEmail.length <= 0
+          ) {
+            secureEmailSheetRef.current?.present();
+          }
+        }
+      }, 500);
+    }, 500);
+  }, [closeNotificationIntervention, hasSignedUpViaEmail, userDetails]);
 
   useEffect(() => {
     checkWhitelistedRouting();
@@ -188,6 +264,28 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
+    } else if (interventionData?.showEmailSecurityIntervention) {
+      secureEmailSheetRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEmailSecurityIntervention: false,
+          };
+        }
+      );
+    } else if (interventionData?.showEmailNotificationPrompt) {
+      openMailPromptSheet();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showEmailNotificationPrompt: false,
+          };
+        }
+      );
     } else if (interventionData?.showEditProfileIntervention) {
       setEditProfileModal(true);
       client.setQueryData(
@@ -204,26 +302,16 @@ const HomeScreen = ({ navigation }: Props) => {
         eventName: 'Appeared',
       });
     } else if (interventionData?.showNotificationIntervention) {
-      messaging()
-        .hasPermission()
-        .then((status) => {
-          if (status === messaging.AuthorizationStatus.DENIED) {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.NotificationInterventionPrompt,
-              eventName: 'Appeared',
-            });
-            notificationInterventionRef.current?.present();
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showNotificationIntervention: false,
-                };
-              }
-            );
-          }
-        });
+      notificationInterventionRef.current?.present();
+      client.setQueryData(
+        QueryKeyGenerator.Intervention(),
+        (data: InterventionQueryData) => {
+          return {
+            ...data,
+            showNotificationIntervention: false,
+          };
+        }
+      );
     } else if (interventionData?.showRatingReviewIntervention && isFocused) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.AppReview,
@@ -268,7 +356,21 @@ const HomeScreen = ({ navigation }: Props) => {
         }
       );
     }
-  }, [client, interventionData, isFocused]);
+  }, [
+    hasSignedUpViaEmail,
+    client,
+    interventionData,
+    isFocused,
+    openMailPromptSheet,
+  ]);
+
+  const onNotificationInterventionDismiss = useCallback(async () => {
+    const status = await NotificationManager.getPermissionStatus();
+    const isPermissionGranted = status === 'GRANTED';
+    if (!isPermissionGranted) {
+      openMailPromptSheet();
+    }
+  }, [openMailPromptSheet]);
 
   return (
     <>
@@ -294,15 +396,13 @@ const HomeScreen = ({ navigation }: Props) => {
             <HomeScreenTabs.Screen component={ChatListScreen} name="ChatList" />
           </HomeScreenTabs.Navigator>
         </ScreenFrame>
-        <BottomSheet ref={notificationInterventionRef}>
+        <BottomSheet
+          ref={notificationInterventionRef}
+          onDismiss={onNotificationInterventionDismiss}
+        >
           <NotificationIntervention
-            closeSheet={() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.NotificationInterventionPrompt,
-                eventName: 'Switched On',
-              });
-              notificationInterventionRef.current?.dismiss();
-            }}
+            onPermissionGranted={onNotificationApproval}
+            onPermissionSkip={onNotificationDenial}
           />
         </BottomSheet>
 
@@ -344,6 +444,9 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
+              mutateAsync({
+                editProfileInterventionShownAt: new Date().getTime(),
+              });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.EditProfileInterventionPrompt,
                 eventName: 'Dismissed',
@@ -376,6 +479,57 @@ const HomeScreen = ({ navigation }: Props) => {
             onPressBack={onPressBack}
           />
         </BottomSheet>
+        {/* Email security bottom sheets start */}
+
+        <BottomSheet ref={secureEmailSheetRef}>
+          <SecureEmailSheet
+            onSuccess={() => {
+              setTimeout(() => {
+                secureEmailSheetRef.current?.dismiss();
+              }, 200);
+              setTimeout(() => {
+                setSuccessEmailText({
+                  header: 'Your account is secured',
+                  body: 'You can now use your gmail address for account recovery.',
+                });
+                successSheetRef.current?.present();
+              }, 500);
+            }}
+          />
+        </BottomSheet>
+        <BottomSheet
+          ref={mailPromptSheetRef}
+          onDismiss={() => {
+            mutateAsync({
+              notificationPromptShownAt: new Date().getTime(),
+            });
+          }}
+        >
+          <MailNotificationPromptSheet
+            mailPromptData={mailPromptData}
+            onSuccess={() => {
+              setTimeout(() => {
+                mailPromptSheetRef.current?.dismiss();
+              }, 200);
+              setTimeout(() => {
+                // Match & chat notifications will be sent on email
+                setSuccessEmailText({
+                  header: 'Match & chat notifications will be sent on email',
+                  body: '',
+                });
+                successSheetRef.current?.present();
+              }, 500);
+            }}
+          />
+        </BottomSheet>
+        <BottomSheet ref={successSheetRef}>
+          <EmailSuccessSheet
+            successEmailText={successEmailText}
+            onSuccess={() => successSheetRef.current?.dismiss()}
+          />
+        </BottomSheet>
+
+        {/* Email security bottom sheets end */}
       </BottomSheetProvider>
       <Modal transparent animationType="fade" visible={showPauseModal}>
         <PauseModeModal
