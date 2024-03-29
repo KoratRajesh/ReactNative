@@ -13,6 +13,7 @@ import {
   BottomSheetProvider,
   OutlinedText,
   ScreenFrame,
+  Show,
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -123,29 +124,35 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
               />
               <OutlinedText variant="h2-pro">Bookmarks</OutlinedText>
             </View>
-            <View style={styles.innerWrapper}>
-              <FlatList
-                ListFooterComponent={renderFooter}
-                data={bookmarks}
-                keyExtractor={(_, index) => index.toString()}
-                numColumns={2}
-                renderItem={renderItem}
-                showsVerticalScrollIndicator={false}
-                ListEmptyComponent={
+            <Show
+              when={bookmarks.length < 0}
+              fallback={
+                <View style={styles.fallbackWrapper}>
                   <BookmarkFallback
                     navigateToHomeScreen={navigateToHomeScreen}
                   />
-                }
-                refreshControl={
-                  <RefreshControl
-                    refreshing={isFetching || isFetchingNextPage}
-                    onRefresh={refetch}
-                  />
-                }
-                onEndReached={handleLoadMore}
-                onEndReachedThreshold={0.3}
-              />
-            </View>
+                </View>
+              }
+            >
+              <View style={styles.innerWrapper}>
+                <FlatList
+                  ListFooterComponent={renderFooter}
+                  data={bookmarks}
+                  keyExtractor={(_, index) => index.toString()}
+                  numColumns={2}
+                  renderItem={renderItem}
+                  showsVerticalScrollIndicator={false}
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={isFetching || isFetchingNextPage}
+                      onRefresh={refetch}
+                    />
+                  }
+                  onEndReached={handleLoadMore}
+                  onEndReachedThreshold={0.3}
+                />
+              </View>
+            </Show>
           </View>
         </ScreenFrame>
       </MemeShareSheetProvider>
