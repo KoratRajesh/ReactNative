@@ -1,41 +1,38 @@
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   button: {
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
-  image: {
-    borderRadius: 12,
-    height: '100%',
-    width: '100%',
-    // aspectRatio:1/1,
-  },
+  image: { height: 355, left: -10, top: -45, width: 232 },
   imageContainer: {
     height: '65%',
-    left: '20%',
     position: 'relative',
+    right: '20%',
+    top: -20,
   },
   innerWrapper: {
     gap: dimensions[8],
   },
   lottie: {
-    // backgroundColor: colors.red,
-    flex: 1,
-    height: 200,
+    aspectRatio: 1,
+    left: 45,
     position: 'absolute',
-    right: '37%',
-    top: '68%',
+    top: '57%',
     width: 200,
   },
   text: {
+    paddingHorizontal: 20,
     textAlign: 'center',
   },
   wrapper: {
-    aspectRatio: 0.63,
-    paddingHorizontal: 20,
-    paddingTop: 52,
-    width: '100%',
+    backgroundColor: colors.blueL5,
+    borderRadius: 20,
+    gap: 16,
+    marginHorizontal: 20,
+    overflow: 'hidden',
+    paddingBottom: 20,
   },
 });
 
