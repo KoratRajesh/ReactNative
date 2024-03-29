@@ -50,24 +50,7 @@ const AvatarRow = ({
       </ShimmerPlaceholder>
     );
   });
-  return (
-    <View style={styles.circleWrapper}>
-      {renderPhotos}
-      {/* <Show when={showPlusSignAfterPhotos}>
-        <ShimmerPlaceholder
-          isInteraction={false}
-          location={SHIMMER_LOCATION}
-          shimmerColors={SHIMMER_COLORS}
-          style={[styles.circle, getNthCircleStyle(2)]}
-          visible={!hasPlaceholder}
-        >
-          <View style={[styles.innerCircle, styles.plusSignWrapper]}>
-            <StyledText>+{profilePicList.length}</StyledText>
-          </View>
-        </ShimmerPlaceholder>
-      </Show> */}
-    </View>
-  );
+  return <View style={styles.circleWrapper}>{renderPhotos}</View>;
 };
 
 export default AvatarRow;

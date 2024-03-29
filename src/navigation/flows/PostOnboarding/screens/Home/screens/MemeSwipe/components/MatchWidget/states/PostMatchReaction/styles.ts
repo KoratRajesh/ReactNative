@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   title: { flex: 1 },
+  wrapper: { alignItems: 'center', flexDirection: 'row' },
 });
 
 export default styles;
