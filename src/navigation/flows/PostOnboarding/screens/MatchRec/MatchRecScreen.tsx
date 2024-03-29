@@ -390,6 +390,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           <PopularProfileModal
             name={localMatchData?.otherUserProfile.firstName ?? ''}
             uri={localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''}
+            userId={localMatchData?.otherUserProfile.userId ?? 0}
             onClose={closePopularModal}
             onPressSupervibe={navigateToSupervibe}
             onPressSchmooze={() => {

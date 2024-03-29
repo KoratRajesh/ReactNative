@@ -20,6 +20,7 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Toast from 'react-native-toast-message';
 import { useCallback } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const EmailField = () => {
   const { data: emailNotificationMeta } = useUserDetailsQuery({
@@ -71,11 +72,15 @@ const EmailField = () => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
     onSuccess: (_, { payload: { alt_email } }) => {
-      onMutationSuccess({ alt_email });
+      onMutationSuccess({ alt_email: alt_email ?? '' });
     },
   });
 
-  const onGooglePress = async () => {
+  const onGooglePress = async (flow: 'edit' | 'connect') => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SettingsScreen,
+      eventName: flow === 'connect' ? 'Connect your Gmail' : 'Edit Email',
+    });
     try {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
@@ -109,7 +114,7 @@ const EmailField = () => {
         <TextButton
           icon={<ArrowIcon color={colors.steelBlue} />}
           label="Edit"
-          onPress={onGooglePress}
+          onPress={() => onGooglePress('edit')}
         />
       </View>
     </View>
@@ -121,9 +126,12 @@ const EmailField = () => {
         <Show fallback={emailFallback} when={!!hasEmail}>
           <View style={{ gap: 12 }}>
             <StyledText style={styles.altEmail} variant="b1-m">
-              Alternate login method
+              Secure your account
             </StyledText>
-            <Pressable style={styles.emailWrapper} onPress={onGooglePress}>
+            <Pressable
+              style={styles.emailWrapper}
+              onPress={() => onGooglePress('connect')}
+            >
               <FastImage
                 source={require('@images/common/mail.webp')}
                 style={styles.mail}

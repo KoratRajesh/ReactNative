@@ -8,19 +8,28 @@ import * as Haptics from 'expo-haptics';
 
 import { BaseButton, LoadingModal, StyledText } from '@components';
 import { useQueryClient } from '@providers';
-import { useSaveAltEmailMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useSaveAltEmailMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { UserProfile } from '@types';
 import { QueryKeyGenerator } from '@utils';
 
 import styles from './styles';
 import { MutationSuccessCallbackProps, Props } from './types';
 import Toast from 'react-native-toast-message';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MailNotificationPromptSheet = ({ mailPromptData, onSuccess }: Props) => {
   const client = useQueryClient();
   const { data: emailNotificationMeta } = useUserDetailsQuery({
     select: (data) => data.emailNotificationMeta,
+  });
+
+  const { data: hasSignedUpViaEmail = false } = useFetchInitData({
+    select: (data) => data.hasSignedUpViaEmail,
   });
 
   const onMutationSuccess = useCallback(
@@ -58,11 +67,15 @@ const MailNotificationPromptSheet = ({ mailPromptData, onSuccess }: Props) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
     onSuccess: (_, { payload: { alt_email, is_notification_on } }) => {
-      onMutationSuccess({ alt_email, is_notification_on });
+      onMutationSuccess({ alt_email: alt_email ?? '', is_notification_on });
     },
   });
 
-  const onGooglePress = async () => {
+  const onGooglePress = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EmailSecurity,
+      eventName: 'Email notif-Continue with google',
+    });
     try {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
@@ -88,6 +101,19 @@ const MailNotificationPromptSheet = ({ mailPromptData, onSuccess }: Props) => {
       throwError();
       return;
     }
+  }, [emailNotificationMeta?.altEmail, mutate, onMutationSuccess]);
+
+  const onAllowNotification = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EmailSecurity,
+      eventName: 'Email notif-Allow notification',
+    });
+    mutate({
+      payload: {
+        flow: 'EMAIL_NOTIFICATION',
+        is_notification_on: true,
+      },
+    });
   };
 
   const icon =
@@ -97,6 +123,13 @@ const MailNotificationPromptSheet = ({ mailPromptData, onSuccess }: Props) => {
         style={styles.google}
       />
     ) : undefined;
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EmailSecurity,
+      eventName: 'Email notif-Appeared',
+    });
+  }, []);
   return (
     <>
       <View style={styles.wrapper}>
@@ -114,7 +147,7 @@ const MailNotificationPromptSheet = ({ mailPromptData, onSuccess }: Props) => {
         <BaseButton
           icon={icon}
           label={mailPromptData.label}
-          onPress={onGooglePress}
+          onPress={!hasSignedUpViaEmail ? onGooglePress : onAllowNotification}
         />
       </View>
       <Modal transparent animationType="fade" visible={isLoading}>

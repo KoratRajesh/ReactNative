@@ -50,6 +50,7 @@ const useInitDataMutation = ({
       return updateInitData({
         authToken,
         payload: payloadObj,
+        updated_data: payload,
       });
     },
     onSuccess: (data, userData, context) => {

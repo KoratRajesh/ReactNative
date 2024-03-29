@@ -18,11 +18,15 @@ const getInitData = async ({ authToken }: GetInitPayload) => {
   return transformData(data);
 };
 
-const updateInitData = async ({ authToken, payload }: UpdateInitPayload) => {
+const updateInitData = async ({
+  authToken,
+  payload,
+  updated_data,
+}: UpdateInitPayload) => {
   const data = await fetcher<PostInitResponse>(`${PATH_PREFIX}/config`, {
     method: 'POST',
     headers: getHeaders({ authToken }),
-    body: JSON.stringify({ user_app_config: payload }),
+    body: JSON.stringify({ user_app_config: payload, updated_data }),
   });
   return data;
 };

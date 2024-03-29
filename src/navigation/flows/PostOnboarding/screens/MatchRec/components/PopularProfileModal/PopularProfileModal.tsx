@@ -15,11 +15,13 @@ const PopularProfileModal = ({
   onPressSupervibe,
   onPressSchmooze,
   uri,
+  userId,
 }: Props) => {
   const complimentPress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
       eventName: 'Supervibe',
+      properties: { userId },
     });
     onPressSupervibe();
   };
@@ -28,6 +30,7 @@ const PopularProfileModal = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
       eventName: 'Schmooze',
+      properties: { userId },
     });
     onPressSchmooze();
   };

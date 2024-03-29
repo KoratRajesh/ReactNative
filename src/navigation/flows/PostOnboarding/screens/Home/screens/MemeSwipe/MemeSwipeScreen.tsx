@@ -98,7 +98,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
    */
   const handleInterventions = useCallback(async () => {
     if (!config) return;
-    console.log(config.firstMatchRecShown, config.firstSchmoozedYouMatchShown);
     if (config.firstMatchRecShown || config.firstSchmoozedYouMatchShown) {
       const status = await NotificationManager.getPermissionStatus();
       const isPermissionGranted = status === 'GRANTED';
@@ -126,9 +125,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             );
           }
         }
-        mutateAsync({
-          notificationPromptShownAt: new Date().getTime(),
-        });
+        return;
       }
       if (percentComplete < 70) {
         if (!config.editProfileInterventionShownAt) {
@@ -141,13 +138,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
               };
             }
           );
-          mutateAsync({
-            editProfileInterventionShownAt: new Date().getTime(),
-          });
+          return;
         }
       }
     }
-  }, [client, config, hasSignedUpViaEmail, mutateAsync, percentComplete]);
+  }, [client, config, hasSignedUpViaEmail, percentComplete]);
 
   useEffect(() => {
     handleInterventions();

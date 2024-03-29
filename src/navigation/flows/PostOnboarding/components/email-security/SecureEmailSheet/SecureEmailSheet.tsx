@@ -14,7 +14,8 @@ import { UserProfile } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import { Props } from './types';
 import Toast from 'react-native-toast-message';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const SecureEmailSheet = ({ onSuccess }: Props) => {
   const { data: emailNotificationMeta } = useUserDetailsQuery({
@@ -57,11 +58,15 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     },
     onSuccess: (_, { payload: { alt_email } }) => {
-      onMutationSuccess({ alt_email });
+      onMutationSuccess({ alt_email: alt_email ?? '' });
     },
   });
 
   const onGooglePress = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EmailSecurity,
+      eventName: 'Secure Account-Continue with google',
+    });
     try {
       await GoogleSignin.hasPlayServices();
       const userInfo = await GoogleSignin.signIn();
@@ -85,6 +90,13 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
       return;
     }
   };
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EmailSecurity,
+      eventName: 'Secure Account-Appeared',
+    });
+  }, []);
   return (
     <View style={styles.wrapper}>
       <FastImage

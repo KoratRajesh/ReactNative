@@ -29,6 +29,7 @@ import {
   useInterventionDataQuery,
   useUserDetailsQuery,
   useFetchInitData,
+  useInitDataMutation,
 } from '@hooks';
 
 import styles from './styles';
@@ -98,6 +99,7 @@ const HomeScreen = ({ navigation }: Props) => {
   });
 
   const { data: user } = useUserDetailsQuery();
+  const { mutateAsync } = useInitDataMutation({});
 
   useEffect(() => {
     if (user?.shouldForceVerify) {
@@ -442,6 +444,9 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
+              mutateAsync({
+                editProfileInterventionShownAt: new Date().getTime(),
+              });
               AnalyticsManager.logEvent({
                 eventType: EventEnum.EditProfileInterventionPrompt,
                 eventName: 'Dismissed',
@@ -479,7 +484,9 @@ const HomeScreen = ({ navigation }: Props) => {
         <BottomSheet ref={secureEmailSheetRef}>
           <SecureEmailSheet
             onSuccess={() => {
-              secureEmailSheetRef.current?.dismiss();
+              setTimeout(() => {
+                secureEmailSheetRef.current?.dismiss();
+              }, 200);
               setTimeout(() => {
                 setSuccessEmailText({
                   header: 'Your account is secured',
@@ -490,11 +497,20 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
           />
         </BottomSheet>
-        <BottomSheet ref={mailPromptSheetRef}>
+        <BottomSheet
+          ref={mailPromptSheetRef}
+          onDismiss={() => {
+            mutateAsync({
+              notificationPromptShownAt: new Date().getTime(),
+            });
+          }}
+        >
           <MailNotificationPromptSheet
             mailPromptData={mailPromptData}
             onSuccess={() => {
-              mailPromptSheetRef.current?.dismiss();
+              setTimeout(() => {
+                mailPromptSheetRef.current?.dismiss();
+              }, 200);
               setTimeout(() => {
                 // Match & chat notifications will be sent on email
                 setSuccessEmailText({

@@ -323,7 +323,7 @@ type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
 
 export interface SaveAltEmailApiPayload extends BasePayload {
   payload: {
-    alt_email: string;
+    alt_email?: string;
     is_notification_on: boolean;
     flow: 'SECURE_ACCOUNT' | 'EMAIL_NOTIFICATION';
   };
