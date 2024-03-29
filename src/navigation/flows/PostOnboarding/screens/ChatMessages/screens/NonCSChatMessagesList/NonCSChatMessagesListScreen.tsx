@@ -39,7 +39,7 @@ import {
   useChatRoomDetailsQuery,
   useIgnoreCatfishMutation,
   useUpdateLastReadTimeMutation,
-  useFetchInitData,
+  // useFetchInitData,
   useInitDataMutation,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
@@ -74,9 +74,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
 
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
+  // const { data: userAppConfig } = useFetchInitData({
+  //   select: (data) => data.userAppConfig,
+  // });
 
   const { mutate: initDataMutate } = useInitDataMutation();
 
@@ -327,22 +327,22 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId]);
 
-  useEffect(() => {
-    if (
-      userAppConfig &&
-      !userAppConfig?.isDateSafetyModalShown &&
-      otherUserData?.userId &&
-      otherUserData?.userId !== 18868
-    ) {
-      setTimeout(() => {
-        setIsDateSafetyModalVisible(true);
-      }, 50);
-    }
-  }, [
-    otherUserData?.userId,
-    userAppConfig,
-    userAppConfig?.isDateSafetyModalShown,
-  ]);
+  // useEffect(() => {
+  //   if (
+  //     userAppConfig &&
+  //     !userAppConfig?.isDateSafetyModalShown &&
+  //     otherUserData?.userId &&
+  //     otherUserData?.userId !== 18868
+  //   ) {
+  //     setTimeout(() => {
+  //       setIsDateSafetyModalVisible(true);
+  //     }, 50);
+  //   }
+  // }, [
+  //   otherUserData?.userId,
+  //   userAppConfig,
+  //   userAppConfig?.isDateSafetyModalShown,
+  // ]);
 
   return (
     <BottomSheetProvider>
