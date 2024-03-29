@@ -14,7 +14,6 @@ const styles = StyleSheet.create({
   circleWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    height: '100%',
     justifyContent: 'center',
   },
   innerCircle: {
@@ -22,11 +21,6 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['full'],
     overflow: 'hidden',
     width: '100%',
-  },
-  plusSignWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.white,
-    justifyContent: 'center',
   },
 });
 

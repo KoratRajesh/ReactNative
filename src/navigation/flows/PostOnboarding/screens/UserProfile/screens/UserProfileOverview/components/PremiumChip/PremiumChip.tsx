@@ -12,7 +12,7 @@ const PremiumChip = ({ onPress }) => {
         colors={['#0A575C', '#032022']}
         style={{
           borderRadius: 20,
-          padding: 5,
+          padding: 6,
           gap: 4,
           flexDirection: 'row',
           alignContent: 'center',

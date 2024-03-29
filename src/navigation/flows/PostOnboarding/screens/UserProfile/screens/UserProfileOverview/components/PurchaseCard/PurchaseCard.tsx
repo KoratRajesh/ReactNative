@@ -156,10 +156,8 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         backgroundColor: colors.paleBlue,
         width: Dimensions.get('screen').width - 40,
         marginTop: 12,
-        marginBottom: 12,
         borderRadius: 12,
         flex: 1,
-        // justifyContent: 'center',
       }}
     >
       {!hasPremium ? (

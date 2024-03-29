@@ -2,7 +2,7 @@ import AvatarRow from '../../AvatarRow';
 import { StyledText } from '@components';
 
 import styles from './styles';
-
+import { View } from 'react-native';
 import type { Props } from './types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
@@ -18,7 +18,7 @@ const PostMatchReactionState = ({
     'snooze';
   const shouldBlur = isBlurred || shouldBlurPics;
   return (
-    <>
+    <View style={styles.wrapper}>
       <StyledText style={styles.title} variant="b2-m">
         {title}
       </StyledText>
@@ -27,7 +27,7 @@ const PostMatchReactionState = ({
         profilePicList={profilePicList}
         showPlusSignAfterPhotos={showPlusSignAfterPhotos}
       />
-    </>
+    </View>
   );
 };
 
