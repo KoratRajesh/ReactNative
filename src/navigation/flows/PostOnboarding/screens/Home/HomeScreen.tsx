@@ -493,7 +493,7 @@ const HomeScreen = ({ navigation }: Props) => {
                   body: 'You can now use your gmail address for account recovery.',
                 });
                 successSheetRef.current?.present();
-              }, 500);
+              }, 700);
             }}
           />
         </BottomSheet>
@@ -518,7 +518,7 @@ const HomeScreen = ({ navigation }: Props) => {
                   body: '',
                 });
                 successSheetRef.current?.present();
-              }, 500);
+              }, 700);
             }}
           />
         </BottomSheet>
