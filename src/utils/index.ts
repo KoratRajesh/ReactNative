@@ -19,7 +19,6 @@ export { default as capitalizeFirstLetter } from './capitalizeFirstLetter';
 export { default as generateUniqueList } from './generateUniqueList';
 export { default as getMediaPermissionStatus } from './getMediaPermissionStatus';
 export { default as checkInstalledApps } from './checkInstalledApps';
-export { default as rearrangeArrayItems } from './rearrangeArrayItems';
 export { default as getCoordinateDistance } from './getCoordinateDistance';
 export * from './notifications';
 export * from './cloudinary';

@@ -1,8 +1,10 @@
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { Positions } from '../Chrome/Config';
 
 export type Props = {
   selectedPhotos: Map<string, TransformedData>;
   onPressPlusBotton: () => void;
+  onShuffleImages: (positions: Positions) => void;
   updatePhoto: (transformData: TransformedData) => void;
   isLoading: boolean;
 };

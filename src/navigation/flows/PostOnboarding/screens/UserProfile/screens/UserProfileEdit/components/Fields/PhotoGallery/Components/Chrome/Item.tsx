@@ -8,6 +8,7 @@ import Animated, {
   withTiming,
   useSharedValue,
   runOnJS,
+  SharedValue,
 } from 'react-native-reanimated';
 import {
   PanGestureHandler,
@@ -26,12 +27,12 @@ import {
 
 interface ItemProps {
   children: ReactNode;
-  positions: Animated.SharedValue<Positions>;
+  positions: SharedValue<Positions>;
   id: string;
   isEditingEnabled: boolean;
   onDragEnd: (diffs: Positions) => void;
   scrollView: RefObject<Animated.ScrollView>;
-  scrollY: Animated.SharedValue<number>;
+  scrollY: SharedValue<number>;
 }
 
 const Item = ({
@@ -90,7 +91,6 @@ const Item = ({
 
         // 2. We swap the positions
         const oldOlder = positions.value[id];
-        console.log(oldOlder, newOrder);
         if (newOrder !== oldOlder) {
           const idToSwap = Object.keys(positions.value).find(
             (key) => positions.value[key] === newOrder

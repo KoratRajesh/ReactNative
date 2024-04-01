@@ -19,8 +19,7 @@ import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUp
 import SortableList from '../Chrome/SortableList';
 import { useSharedValue } from 'react-native-reanimated';
 import { Positions } from '../Chrome/Config';
-import { useEffect, useMemo } from 'react';
-// import Chrome from '../Chrome';
+import { useCallback, useEffect } from 'react';
 
 const PLACEHOLDER_IMAGE =
   'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';
@@ -30,8 +29,9 @@ const PhotoTile = ({
   onPressPlusBotton,
   updatePhoto,
   isLoading,
+  onShuffleImages,
 }: Props) => {
-  const dataToRender = useMemo(() => {
+  const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
     if (selectedPhotosArray.length < 5) {
       const transformedDataItem: TransformedData = {
@@ -49,9 +49,7 @@ const PhotoTile = ({
     return selectedPhotosArray;
   }, [selectedPhotos]);
 
-  const finalSetOfImages = useMemo(() => {
-    return dataToRender.map((photo) => photo[1]);
-  }, [dataToRender]);
+  const finalSetOfImages = dataToRender().map((photo) => photo[1]);
   const positions = useSharedValue<Positions>(
     Object.assign(
       {},
@@ -59,7 +57,7 @@ const PhotoTile = ({
     )
   );
 
-  const renderCards = dataToRender.map((photo) => {
+  const renderCards = dataToRender().map((photo) => {
     const photoData = photo[1];
     return (
       <RenderCard
@@ -76,20 +74,22 @@ const PhotoTile = ({
   });
 
   useEffect(() => {
-    positions.value = Object.assign(
-      {},
-      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
-    );
-  }, [finalSetOfImages, positions]);
+    console.log('positions');
+    if (!isLoading) {
+      positions.value = Object.assign(
+        {},
+        ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finalSetOfImages]);
 
   return (
     <View>
       <SortableList
         isEditingEnabled={!isLoading}
         positions={positions}
-        onDragEnd={(positions) =>
-          console.log(JSON.stringify(positions, null, 2))
-        }
+        onDragEnd={onShuffleImages}
       >
         {renderCards}
       </SortableList>

@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -36,7 +37,6 @@ import {
   getProfilePicFromGallery,
   Logger,
   QueryKeyGenerator,
-  rearrangeArrayItems,
 } from '@utils';
 
 import { InitData, UserMedia, UserProfile } from '@types';
@@ -56,6 +56,7 @@ import { FieldRef } from '../types';
 import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
+import { Positions } from './components/Chrome/Config';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -68,7 +69,7 @@ const PhotoGallery = (props: Props, ref) => {
   const [invalidPhotoModalVisible, setInvalidPhotoModalVisible] =
     useState(false);
 
-  const { data: userMedia = [], refetch } = useUserDetailsQuery({
+  const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
@@ -411,36 +412,38 @@ const PhotoGallery = (props: Props, ref) => {
       }
     }, 0);
   };
-  const postUpdateTask = async (res) => {
-    await refetch();
-    const humanFaceReviewState = res.data.human_face_review_state;
-    setTimeout(() => {
-      if (
-        humanFaceReviewState === 'NO_HUMAN_FACE' ||
-        humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
-        humanFaceReviewState === 'REJECTED'
-      ) {
-        client.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (initData: InitData) => {
-            return {
-              ...initData,
-              isIncognitoEnabled: res.data.is_incognito_enabled,
-            };
-          }
-        );
-        client.setQueryData(
-          QueryKeyGenerator.SelfUser(),
-          (profile: UserProfile) => {
-            return {
-              ...profile,
-              showBadPhotoBlocker: true,
-            };
-          }
-        );
-      }
-    }, 500);
-  };
+  const postUpdateTask = useCallback(
+    async (res) => {
+      const humanFaceReviewState = res.data.human_face_review_state;
+      setTimeout(() => {
+        if (
+          humanFaceReviewState === 'NO_HUMAN_FACE' ||
+          humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
+          humanFaceReviewState === 'REJECTED'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.InitData(),
+            (initData: InitData) => {
+              return {
+                ...initData,
+                isIncognitoEnabled: res.data.is_incognito_enabled,
+              };
+            }
+          );
+          client.setQueryData(
+            QueryKeyGenerator.SelfUser(),
+            (profile: UserProfile) => {
+              return {
+                ...profile,
+                showBadPhotoBlocker: true,
+              };
+            }
+          );
+        }
+      }, 500);
+    },
+    [client]
+  );
 
   const onSubmit = async ({ isUpdate, originalID }: SubmitProps) => {
     const imagesArray = getEditSelectedPhotosArray();
@@ -494,35 +497,27 @@ const PhotoGallery = (props: Props, ref) => {
       onSubmit({ isUpdate: false });
     }, 1000);
   };
-  const setAsMainPhotoCTA = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Set as Main Button',
-    });
-    menuSheetRef.current?.dismiss();
-    const photos = [...userMedia];
-    const fromIndex = photos.findIndex(
-      (item) => item.photoUrl === selectedPhoto?.cloudinary
-    );
-    const humanFaceReviewState = photos[fromIndex].humanFaceReviewState;
-    const approveSwap = ['APPROVED', 'UNDER_REVIEW', 'PARTIAL_HUMAN_FACE'];
-    if (!approveSwap.includes(humanFaceReviewState)) {
-      setInvalidPhotoModalVisible(true);
-      return;
-    }
-    setIsRearranging(true);
-    const toIndex = 0;
-    const rearrangedArray = rearrangeArrayItems(photos, fromIndex, toIndex);
-    const res = await mutateAsync({ userMedia: rearrangedArray });
-    if (res.data.old_order_state == 'REINSTATED') {
+
+  const shuffleImages = useCallback(
+    async (positions: Positions) => {
+      setIsRearranging(true);
+      const updatedUserMedia: UserMedia[] = [];
+      for (const key in positions) {
+        const newIndex = positions[key];
+        const photo = userMedia.find(
+          (item) => item.userMediaId === parseInt(key)
+        );
+        if (photo) {
+          updatedUserMedia[newIndex] = photo;
+        }
+      }
+      const res = await mutateAsync({ userMedia: updatedUserMedia });
+      console.log('res', res);
       setIsRearranging(false);
-      setTimeout(() => {
-        setInvalidPhotoModalVisible(true);
-      }, 100);
-    }
-    await postUpdateTask(res);
-    setIsRearranging(false);
-  };
+      postUpdateTask(res);
+    },
+    [mutateAsync, postUpdateTask, userMedia]
+  );
 
   return (
     <View>
@@ -536,6 +531,7 @@ const PhotoGallery = (props: Props, ref) => {
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
           onPressPlusBotton={onPressPlusButton}
+          onShuffleImages={shuffleImages}
         />
       </View>
       <BottomSheet ref={bottomSheetRef}>
@@ -552,11 +548,7 @@ const PhotoGallery = (props: Props, ref) => {
         </View>
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
-        <PhotoMenuSheet
-          removeCTA={removePhotoCTA}
-          setAsMainPhotoCTA={setAsMainPhotoCTA}
-          updateCTA={updatePhotoCTA}
-        />
+        <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
       </BottomModal>
       <Modal
         transparent
