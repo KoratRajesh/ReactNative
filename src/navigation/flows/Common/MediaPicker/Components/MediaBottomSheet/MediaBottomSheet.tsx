@@ -233,7 +233,7 @@ const MediaBottomSheet = ({
       enablePanDownToClose={false}
       handleComponent={null}
       handleHeight={0}
-      index={0}
+      index={index}
       snapPoints={snapPoints}
       animationConfigs={{
         ...ANIMATION_CONFIGS,
