@@ -19,7 +19,8 @@ import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUp
 import SortableList from '../Chrome/SortableList';
 import { useSharedValue } from 'react-native-reanimated';
 import { Positions } from '../Chrome/Config';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { areObjectsEqual } from '@utils';
 
 const PLACEHOLDER_IMAGE =
   'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';
@@ -56,6 +57,18 @@ const PhotoTile = ({
       ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
     )
   );
+  const initialPositionRef = useRef<Positions>(positions.value);
+
+  const shuffleImages = (newPositions: Positions) => {
+    const positionsRemainedSame = areObjectsEqual(
+      newPositions,
+      initialPositionRef.current
+    );
+    if (!positionsRemainedSame) {
+      onShuffleImages(newPositions);
+      initialPositionRef.current = newPositions;
+    }
+  };
 
   const renderCards = dataToRender().map((photo) => {
     const photoData = photo[1];
@@ -89,7 +102,7 @@ const PhotoTile = ({
       <SortableList
         isEditingEnabled={!isLoading}
         positions={positions}
-        onDragEnd={onShuffleImages}
+        onDragEnd={shuffleImages}
       >
         {renderCards}
       </SortableList>

@@ -33,6 +33,7 @@ import {
   useUserMediaMutation,
 } from '@hooks';
 import {
+  debounce,
   getProfilePicFromCamera,
   getProfilePicFromGallery,
   Logger,
@@ -512,13 +513,13 @@ const PhotoGallery = (props: Props, ref) => {
         }
       }
       const res = await mutateAsync({ userMedia: updatedUserMedia });
-      console.log('res', res);
       setIsRearranging(false);
       postUpdateTask(res);
     },
     [mutateAsync, postUpdateTask, userMedia]
   );
 
+  const debouncedShuffle = debounce('rearrange-media', shuffleImages, 1500);
   return (
     <View>
       <View style={styles.contentWrapper}>
@@ -531,7 +532,9 @@ const PhotoGallery = (props: Props, ref) => {
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
           onPressPlusBotton={onPressPlusButton}
-          onShuffleImages={shuffleImages}
+          onShuffleImages={(positions) => {
+            debouncedShuffle(positions);
+          }}
         />
       </View>
       <BottomSheet ref={bottomSheetRef}>
