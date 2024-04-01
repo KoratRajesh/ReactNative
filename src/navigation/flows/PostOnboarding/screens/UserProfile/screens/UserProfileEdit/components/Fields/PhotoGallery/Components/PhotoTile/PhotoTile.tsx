@@ -75,7 +75,12 @@ const PhotoTile = ({
     );
   });
 
-  useEffect(() => {}, [finalSetOfImages]);
+  useEffect(() => {
+    positions.value = Object.assign(
+      {},
+      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+    );
+  }, [finalSetOfImages, positions]);
 
   return (
     <View>
