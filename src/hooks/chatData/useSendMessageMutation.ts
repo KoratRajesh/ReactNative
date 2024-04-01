@@ -5,7 +5,7 @@ import {
 } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useDatabase, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
 import { sendMessage, uploadImageToCloudinary } from '@api';
@@ -17,11 +17,18 @@ import {
 } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import type { Message } from '@types';
+import type { DBMessage, Message } from '@types';
 
 import * as Haptics from 'expo-haptics';
 import Toast from 'react-native-toast-message';
-import { forceAddMessageToDB } from './useChatListQuery';
+
+import {
+  addMessageToRealm,
+  addOrUpdateMessageToRealm,
+  deleteMessageFromRealm,
+  getRealmMessageById,
+} from '@db';
+import { useRealm } from '@realm/react';
 // import { forceAddMessageToDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
@@ -51,7 +58,8 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-  const database = useDatabase();
+
+  const realm = useRealm();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, isRetry }) => {
       if (!authToken) {
@@ -59,6 +67,7 @@ const useSendMessageMutation = ({
       }
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
+
         const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
           QueryKeyGenerator.ChatMessages(chatRoomId)
         );
@@ -183,7 +192,33 @@ const useSendMessageMutation = ({
       //   chatroomId: chatRoomId,
       //   messagesRef: null,
       // });
-
+      if (!isRetry) {
+        addMessageToRealm({
+          realm,
+          message: {
+            chatMessage: JSON.stringify(message),
+            chatroomId: chatRoomId,
+            createdAt: message.createdAt,
+            messageId: message.messageId,
+            status: 'sending',
+            type: message.type,
+            updatedAt: message.updatedAt,
+          },
+        });
+      } else {
+        addOrUpdateMessageToRealm({
+          realm,
+          message: {
+            chatMessage: JSON.stringify(message),
+            chatroomId: chatRoomId,
+            createdAt: message.createdAt,
+            messageId: message.messageId,
+            status: 'sending',
+            type: message.type,
+            updatedAt: message.updatedAt,
+          },
+        });
+      }
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {
           return;
@@ -205,12 +240,23 @@ const useSendMessageMutation = ({
         const pageMessage = data.pages[pageIndex][messageIndex];
         if (pageMessage.type === 'dateStamp') return;
         if (pageMessage.sendStatus === 'sending') {
-          const newMessage = { ...message, sendStatus: 'failed' };
-          forceAddMessageToDB({
-            message: newMessage,
-            chatroomId: chatRoomId,
-            database: database,
-            messagesRef: undefined,
+          // forceAddMessageToDB({
+          //   message: newMessage,
+          //   chatroomId: chatRoomId,
+          //   database: database,
+          //   messagesRef: undefined,
+          // });
+          addOrUpdateMessageToRealm({
+            realm,
+            message: {
+              chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
+              chatroomId: chatRoomId,
+              createdAt: message.createdAt,
+              messageId: message.messageId,
+              status: 'failed',
+              type: message.type,
+              updatedAt: message.updatedAt,
+            },
           });
           queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
             if (!data) {
@@ -243,40 +289,68 @@ const useSendMessageMutation = ({
       if (data) {
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
           if (message.type === 'mediaReply' || message.type === 'textReply') {
+            console.log('message retring');
             const parentMessageId = message.reply.messageId;
+            const parentMessage = getRealmMessageById({
+              realm,
+              messageId: parentMessageId,
+            }) as DBMessage;
 
-            const data =
-              queryClient.getQueryData<InfiniteData<Message[]>>(query);
-            if (!data) return;
-            const { pages: updatedPages } = deleteMessageFromPages(
-              parentMessageId,
-              data.pages
-            );
-            const { pages: updatedMsgPages } = deleteMessageFromPages(
-              message.messageId,
-              updatedPages
-            );
-            Toast.show({
-              type: 'warningToast',
-              text1:
-                'You cannot reply to this message as it was already deleted!',
-            });
-            queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
-              if (!data) {
-                return;
-              }
-              return { ...data, pages: updatedMsgPages };
-            });
+            if (parentMessage && authToken) {
+              const messagePayload = JSON.parse(
+                parentMessage.chatMessage as string
+              ) as Message;
+              await sendMessage({
+                authToken,
+                chatRoomId: chatRoomId,
+                message: messagePayload,
+              });
+              await sendMessage({
+                authToken,
+                chatRoomId: chatRoomId,
+                message: message,
+              });
+              return;
+            } else {
+              deleteMessageFromRealm({ realm, messageId: parentMessageId });
+              deleteMessageFromRealm({ realm, messageId: message.messageId });
+              const data =
+                queryClient.getQueryData<InfiniteData<Message[]>>(query);
+              if (!data) return;
+              const { pages: updatedPages } = deleteMessageFromPages(
+                parentMessageId,
+                data.pages
+              );
+              const { pages: updatedMsgPages } = deleteMessageFromPages(
+                message.messageId,
+                updatedPages
+              );
+
+              Toast.show({
+                type: 'warningToast',
+                text1:
+                  'You cannot reply to this message as it was already deleted!',
+              });
+              queryClient.setQueryData<InfiniteData<Message[]>>(
+                query,
+                (data) => {
+                  if (!data) {
+                    return;
+                  }
+                  return { ...data, pages: updatedMsgPages };
+                }
+              );
+            }
           }
         }
       }
-      const newMessage = { ...message, sendStatus: 'sent' };
-      forceAddMessageToDB({
-        message: newMessage,
-        chatroomId: chatRoomId,
-        database: database,
-        messagesRef: undefined,
-      });
+      // const newMessage = { ...message, sendStatus: 'sent' };
+      // forceAddMessageToDB({
+      //   message: newMessage,
+      //   chatroomId: chatRoomId,
+      //   database: database,
+      //   messagesRef: undefined,
+      // });
     },
     onError: async (error, { chatRoomId, message }, context) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
@@ -287,15 +361,17 @@ const useSendMessageMutation = ({
       //   database,
       //   messageId: message.messageId,
       // });
-      const failedMessage = {
-        ...message,
-        sendStatus: 'failed',
-      } as Message;
-      forceAddMessageToDB({
-        chatroomId: chatRoomId,
-        database: database,
-        message: failedMessage,
-        messagesRef: undefined,
+      addOrUpdateMessageToRealm({
+        realm,
+        message: {
+          chatMessage: JSON.stringify({ ...message, sendStatus: 'failed' }),
+          chatroomId: chatRoomId,
+          createdAt: message.createdAt,
+          messageId: message.messageId,
+          status: 'failed',
+          type: message.type,
+          updatedAt: message.updatedAt,
+        },
       });
       queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
         if (!data) {

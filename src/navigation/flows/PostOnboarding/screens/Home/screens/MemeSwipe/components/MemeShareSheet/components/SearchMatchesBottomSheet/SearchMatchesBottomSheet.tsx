@@ -21,7 +21,6 @@ import { dimensions } from '@foundation';
 import type { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { useDatabase } from '@providers';
 import { ChatRoom } from '@types';
 
 import Toast from 'react-native-toast-message';
@@ -63,7 +62,6 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   const focusHandler = () => {
     shouldHandleKeyboardEvents.value = true;
   };
-  const database = useDatabase();
 
   useEffect(() => {
     const filteredMatches =
@@ -93,7 +91,7 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
       return secondRoomTimestamp - firstRoomTimestamp;
     });
     setChatList(sortedList);
-  }, [database, data, matches, friends, userId]);
+  }, [data, matches, friends, userId]);
   const debouncedSetSearchTerm = debounce(
     'setContactsSearchTerm',
     setSearchTerm

@@ -34,7 +34,7 @@ import {
   UserProfileScreen,
 } from './screens';
 
-import { ToastProvider, useDatabase, useQueryClient } from '@providers';
+import { ToastProvider, useQueryClient } from '@providers';
 import {
   finishTransaction,
   getPendingPurchasesIOS,
@@ -86,7 +86,13 @@ import {
 } from '@utils';
 import { useNavigation } from '@react-navigation/native';
 import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
-import { ChatRoomRaw, InitData, Intervention, UserProfile } from '@types';
+import {
+  ChatRoom,
+  ChatRoomRaw,
+  InitData,
+  Intervention,
+  UserProfile,
+} from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
 import {
@@ -123,6 +129,7 @@ import {
 
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
+import { useRealm } from '@realm/react';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -145,7 +152,7 @@ const PostOnboardingFlow = () => {
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
-  const database = useDatabase();
+
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
   const navigation = useNavigation<PostOnboardingNavigationProp>();
@@ -472,6 +479,97 @@ const PostOnboardingFlow = () => {
       schmoozedYouMatchList,
     ]
   );
+
+  const realm = useRealm();
+
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const chatrooms = messageObject.map(
+      (m) => JSON.parse(m.chatroom as string) as ChatRoom
+    );
+
+    let isMatchUnread = false;
+    let isFriendUnread = false;
+    let isArchiveUnread = false;
+
+    for (const chatroom of chatrooms) {
+      const lastMessageDetails = chatroom.lastMessageDetails;
+      const users = chatroom.userList;
+      const archivedList = chatroom.archived;
+      const chatroomUser = users.find(
+        (chatroomUser) => chatroomUser.userId === user?.userId
+      );
+      const lastReadTime = chatroomUser?.lastReadTime ?? 0;
+
+      if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+        continue;
+
+      if (
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== user?.userId) ||
+        lastReadTime === 0
+      ) {
+        if (archivedList?.includes(user?.userId ?? 0)) {
+          isArchiveUnread = true;
+        } else if (chatroom.type === 'FRIEND') {
+          isFriendUnread = true;
+        } else {
+          isMatchUnread = true;
+        }
+      }
+    }
+    client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
+      return {
+        isArchiveUnread,
+        isFriendUnread,
+        isMatchUnread,
+      };
+    });
+    messageObject.addListener((collection) => {
+      const chatrooms = collection.map(
+        (m) => JSON.parse(m.chatroom as string) as ChatRoom
+      );
+      let isMatchUnread = false;
+      let isFriendUnread = false;
+      let isArchiveUnread = false;
+
+      for (const chatroom of chatrooms) {
+        const lastMessageDetails = chatroom.lastMessageDetails;
+        const users = chatroom.userList;
+        const archivedList = chatroom.archived;
+        const chatroomUser = users.find(
+          (chatroomUser) => chatroomUser.userId === user?.userId
+        );
+        const lastReadTime = chatroomUser?.lastReadTime ?? 0;
+
+        if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+          continue;
+
+        if (
+          (!!lastMessageDetails &&
+            lastMessageDetails.createdAt > lastReadTime &&
+            lastMessageDetails.senderId !== user?.userId) ||
+          lastReadTime === 0
+        ) {
+          if (archivedList?.includes(user?.userId ?? 0)) {
+            isArchiveUnread = true;
+          } else if (chatroom.type === 'FRIEND') {
+            isFriendUnread = true;
+          } else {
+            isMatchUnread = true;
+          }
+        }
+      }
+      client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
+        return {
+          isArchiveUnread,
+          isFriendUnread,
+          isMatchUnread,
+        };
+      });
+    });
+  }, [client, realm, user?.userId]);
 
   useEffect(() => {
     NetInfo.addEventListener((event) => {
@@ -1134,7 +1232,7 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     chatroomCreatedData,
-    database,
+
     fetchApiFromIntervention,
     isReferralFlowEnabled,
     user?.userId,
@@ -1167,16 +1265,15 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
   const resetMessagesDB = useCallback(async () => {
-    const collection = database.get('messages');
-    await database.write(async () => {
-      const allRecords = await collection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      database.batch(deleted);
-    });
-  }, [database]);
+    // const collection = database.get('messages');
+    // await database.write(async () => {
+    //   const allRecords = await collection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   database.batch(deleted);
+    // });
+  }, []);
 
   const onErrorModalClose = (groupType) => {
     navigation.navigate('UserProfile', {

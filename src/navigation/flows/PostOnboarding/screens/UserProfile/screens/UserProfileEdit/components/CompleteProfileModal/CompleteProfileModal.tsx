@@ -160,6 +160,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
 export default CompleteProfileModal;
 
+// eslint-disable-next-line react/boolean-prop-naming
 const Header = ({ showButton }: { showButton: boolean }) => {
   return (
     <View style={styles.headerWrapper}>

@@ -14,7 +14,10 @@ import messaging, {
   FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
 
-import { DatabaseProvider, QueryProvider, ToastProvider } from '@providers';
+import { QueryProvider, ToastProvider } from '@providers';
+import { RealmProvider } from '@realm/react';
+import { Message } from '@db/realm/models/Message';
+import { Chatroom } from '@db/realm';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -28,7 +31,11 @@ messaging().setBackgroundMessageHandler(
 const AppWithProviders = () => {
   return (
     <QueryProvider>
-      <DatabaseProvider>
+      <RealmProvider
+        closeOnUnmount={false}
+        deleteRealmIfMigrationNeeded={__DEV__}
+        schema={[Message, Chatroom]}
+      >
         <SafeAreaProvider>
           <KeyboardProvider statusBarTranslucent>
             <PortalProvider>
@@ -43,7 +50,7 @@ const AppWithProviders = () => {
             </PortalProvider>
           </KeyboardProvider>
         </SafeAreaProvider>
-      </DatabaseProvider>
+      </RealmProvider>
     </QueryProvider>
   );
 };

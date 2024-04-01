@@ -30,6 +30,7 @@ import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useRealm } from '@realm/react';
 
 const NeedABreakScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -71,6 +72,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
   };
   const client = useQueryClient();
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const realm = useRealm();
   const openDeleteModal = () => {
     showDeleteAlert({
       onCancel: () => {
@@ -82,7 +84,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           lastScreen: 'NeedABreakScreen',
           timeOfLastScreenEnter: timeRef.current,
         });
-        await deleteAccountFromServer('Need a break');
+        await deleteAccountFromServer('Need a break', realm);
         setIsDeleting(false);
       },
     });

@@ -2,6 +2,7 @@ export { default as useArchiveChatRoomMutation } from './useArchiveChatRoomMutat
 export { default as useCSChatMessagesQuery } from './useCSChatMessagesQuery';
 export { default as useCSChatRoomIdQuery } from './useCSChatRoomIdQuery';
 export { default as useChatListQuery } from './useChatListQuery';
+export { default as useChatUnreadQuery } from './useChatUnreadQuery';
 export { default as useChatMessagesQuery } from './useChatMessagesQuery';
 export { default as useChatRoomDetailsQuery } from './useChatRoomDetailsQuery';
 export { default as useDeleteMessageMutation } from './useDeleteMessageMutation';
@@ -23,3 +24,4 @@ export * from './useReactToMessageMutation';
 export * from './useSendCSMessageMutation';
 export * from './useSendMessageMutation';
 export * from './useUnreactToMessageMutation';
+export * from './useChatUnreadQuery';
