@@ -1385,6 +1385,28 @@ const PostOnboardingFlow = () => {
               }
             );
             break;
+          case 'SECURE_ACCOUNT_EMAIL':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEmailSecurityIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'EMAIL_NOTIFICATION':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEmailNotificationPrompt: true,
+                };
+              }
+            );
+            break;
           case 'PROFILE_EDIT':
             client.setQueryData(
               QueryKeyGenerator.Intervention(),

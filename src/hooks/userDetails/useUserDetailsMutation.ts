@@ -134,6 +134,7 @@ const useUserDetailsMutation = ({
         (prevData: UserProfile) => {
           return {
             ...prevData,
+            profileCompletionPercentage: data.profileCompletionPercentage,
             reviewState: data.reviewState
               ? data.reviewState
               : prevData.reviewState,

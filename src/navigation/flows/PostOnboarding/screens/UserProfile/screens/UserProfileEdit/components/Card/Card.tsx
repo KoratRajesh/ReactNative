@@ -307,13 +307,7 @@ const Card = ({
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.formWrapper}>
-          <Show
-            when={
-              (user?.profileCompletionPercentage ?? 0) < 100 &&
-              !user?.receivedProfileCompletionReward &&
-              (config?.showCompleteProfileCard ?? false)
-            }
-          >
+          <Show when={(user?.profileCompletionPercentage ?? 0) < 100}>
             <Pressable onPress={onPressFreeCompliments}>
               <FreePremiumCard />
             </Pressable>

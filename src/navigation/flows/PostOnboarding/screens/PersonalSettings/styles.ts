@@ -5,6 +5,7 @@ const styles = StyleSheet.create({
   accountActions: {
     gap: dimensions[5],
   },
+  altEmail: { color: colors.onyx },
   bottomContainer: {
     alignItems: 'center',
     paddingVertical: dimensions[12],
@@ -14,6 +15,17 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     gap: dimensions[5],
     padding: dimensions[4],
+  },
+  emailWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.blueL5,
+    borderColor: colors.blueL3,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between',
+    padding: 12,
   },
   headerRow: {
     alignItems: 'center',

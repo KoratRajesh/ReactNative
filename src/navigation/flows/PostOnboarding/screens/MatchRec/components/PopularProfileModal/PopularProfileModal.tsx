@@ -15,11 +15,13 @@ const PopularProfileModal = ({
   onPressSupervibe,
   onPressSchmooze,
   uri,
+  userId,
 }: Props) => {
   const complimentPress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
       eventName: 'Supervibe',
+      properties: { userId },
     });
     onPressSupervibe();
   };
@@ -28,6 +30,7 @@ const PopularProfileModal = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
       eventName: 'Schmooze',
+      properties: { userId },
     });
     onPressSchmooze();
   };
@@ -41,8 +44,7 @@ const PopularProfileModal = ({
             {name} is popular
           </StyledText>
           <StyledText style={[styles.text, { color: colors.onyx }]}>
-            To increase your chances of matching with {name} by sending a
-            Supervibe
+            Increase your chances of matching with {name} by sending a Supervibe
           </StyledText>
         </View>
         <View style={[styles.section, { alignItems: 'center' }]}>

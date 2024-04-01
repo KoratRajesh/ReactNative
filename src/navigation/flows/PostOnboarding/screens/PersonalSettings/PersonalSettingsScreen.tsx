@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -21,7 +21,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { DeleteSheets } from './components';
+import { DeleteSheets, EmailField } from './components';
 
 import { colors, dimensions } from '@foundation';
 
@@ -148,6 +148,12 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
     });
   };
 
+  const isLoggedInThroughEmail = useMemo(() => {
+    const re =
+      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+    return re.test(userLoginMethod ?? '');
+  }, [userLoginMethod]);
+
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
@@ -170,10 +176,13 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 <StyledText style={styles.sectionTitle} variant="b1-m">
                   Login Method
                 </StyledText>
-                <StyledText style={{ color: colors.onyx }} variant="b1-m">
+                <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
                   {userLoginMethod}
                 </StyledText>
               </View>
+              <Show when={!isLoggedInThroughEmail}>
+                <EmailField />
+              </Show>
               <Divider color={colors.divider2} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Help</StyledText>

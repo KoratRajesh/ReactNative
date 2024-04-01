@@ -16,15 +16,21 @@ const TnCScreen = ({ navigation }: Props) => {
   const { getMemeFromGallery } = useUploadMemesFromGallery();
 
   const onProceed = async () => {
-    const maxFiles = isUploadingFirstTime ? 1 : 4;
-    await mutateAsync({ ugcTncAccepted: true });
-    const images = await getMemeFromGallery({
-      maxFiles,
-      canUploadVideo: user?.ugcUser.permissions.uploads.video,
-    });
-    if (!images) return;
+    try {
+      const maxFiles = isUploadingFirstTime ? 1 : 4;
+      await mutateAsync({ ugcTncAccepted: true });
+      const images = await getMemeFromGallery({
+        maxFiles,
+        canUploadVideo: user?.ugcUser.permissions.uploads.video,
+      });
+      if (!images) return;
 
-    navigation.replace('MemeTagging', { images: images?.slice(0, maxFiles) });
+      navigation.replace('MemeTagging', { images: images?.slice(0, maxFiles) });
+    } catch (error) {
+      if (error.message === 'User cancelled image selection') {
+        navigation.goBack();
+      }
+    }
   };
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -45,3 +51,4 @@ const TnCScreen = ({ navigation }: Props) => {
 };
 
 export default TnCScreen;
+//

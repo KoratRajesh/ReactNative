@@ -49,7 +49,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>exp+schmooze</string>
-			</array>
+				</array>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>

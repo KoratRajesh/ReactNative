@@ -2,6 +2,10 @@ import { colors, dimensions, gridSystem } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  fallbackWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+  },
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

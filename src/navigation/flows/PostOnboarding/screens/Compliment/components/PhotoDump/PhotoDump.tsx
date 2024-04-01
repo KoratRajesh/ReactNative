@@ -1,12 +1,13 @@
 import { Animated, Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
-import { Photo, Props } from './types';
+import { Props } from './types';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
 import { ComplimentContext } from '../../ComplimentScreen';
+import { OtherUserMedia } from '@api/v3/matches/types';
 
 const { width } = Dimensions.get('window');
 
@@ -18,11 +19,11 @@ const gap = gutter;
 const PhotoDump = ({ photos, reactToMatch }: Props) => {
   const { index } = useContext(ComplimentContext);
   const flatlistRef = useRef<FlatList>(null);
-  const [visibleItems, setVisibleItems] = useState<Photo[]>([]);
+  const [visibleItems, setVisibleItems] = useState<OtherUserMedia[]>([]);
 
   const onPressSend = (message: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const { photoUrl, userMediaId } = visibleItems[0];
+    const { photoUrl, userMediaId, thumbnailUrl } = visibleItems[0];
     reactToMatch({
       complimentedOnAsset: {
         id: userMediaId ?? 0,
@@ -35,6 +36,7 @@ const PhotoDump = ({ photos, reactToMatch }: Props) => {
         photoDump: {
           id: userMediaId ?? 0,
           url: photoUrl ?? '',
+          thumbnailUrl: thumbnailUrl ?? '',
         },
       },
     });

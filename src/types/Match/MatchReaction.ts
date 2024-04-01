@@ -11,13 +11,17 @@ export type ComplimentPovRaw = {
   common_insights?: {
     id: number;
     url?: string;
+    thumbnail_url?: string;
     prompt: string;
+    content_type?: string;
   };
   schmooze_predicts?: {
     id: number;
     url?: string;
+    thumbnail_url?: string;
     prompt: string;
     prompt_header: string;
+    content_type?: string;
   };
 };
 
@@ -31,6 +35,7 @@ export interface ComplimentRaw {
     photo_dump?: {
       id?: number;
       url: string;
+      thumbnail_url?: string;
     };
     prompts?: {
       prompt: string;
@@ -47,6 +52,8 @@ export interface ComplimentRaw {
     ugc_memes?: {
       id?: number;
       url: string;
+      thumbnail_url?: string;
+      content_type?: string;
     };
   };
 }
@@ -63,6 +70,8 @@ export type ComplimentSections =
 export interface ComplimentedOnAsset {
   id: number;
   url?: string;
+  thumbnail_url?: string;
+  content_type?: string;
   meta?: {
     prompt: string;
     bio: string;

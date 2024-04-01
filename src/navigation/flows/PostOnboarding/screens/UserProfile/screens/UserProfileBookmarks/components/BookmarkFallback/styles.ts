@@ -1,41 +1,31 @@
-import { dimensions, gridSystem } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { colors, gridSystem } from '@foundation';
+import { StyleSheet, Dimensions } from 'react-native';
 
+console.log(Dimensions.get('window').width);
+const screenWidth = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   button: {
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
-  image: {
-    borderRadius: 12,
-    height: '100%',
-    width: '100%',
-    // aspectRatio:1/1,
-  },
-  imageContainer: {
-    height: '65%',
-    left: '20%',
-    position: 'relative',
-  },
-  innerWrapper: {
-    gap: dimensions[8],
-  },
+  image: { aspectRatio: 0.653, left: -10, top: -45, width: screenWidth * 0.6 },
   lottie: {
-    // backgroundColor: colors.red,
-    flex: 1,
-    height: 200,
+    aspectRatio: 1,
+    left: '15%',
     position: 'absolute',
-    right: '37%',
-    top: '68%',
+    top: '57%',
     width: 200,
   },
   text: {
+    paddingHorizontal: 20,
     textAlign: 'center',
   },
   wrapper: {
-    aspectRatio: 0.63,
-    paddingHorizontal: 20,
-    paddingTop: 52,
-    width: '100%',
+    backgroundColor: colors.blueL5,
+    borderRadius: 20,
+    gap: 16,
+    marginHorizontal: 20,
+    overflow: 'hidden',
+    paddingBottom: 20,
   },
 });
 
