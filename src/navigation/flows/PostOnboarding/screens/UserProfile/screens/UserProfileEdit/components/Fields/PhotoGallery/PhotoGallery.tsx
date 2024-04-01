@@ -531,14 +531,12 @@ const PhotoGallery = (props: Props, ref) => {
           heading="Add Photos"
           subHeading={'Add at least 1 photo or more'}
         />
-        <View style={styles.innerWrapper}>
-          <PhotoTile
-            isLoading={isLoading || isRearranging}
-            selectedPhotos={selectedPhotos}
-            updatePhoto={onPressEditButton}
-            onPressPlusBotton={onPressPlusButton}
-          />
-        </View>
+        <PhotoTile
+          isLoading={isLoading || isRearranging}
+          selectedPhotos={selectedPhotos}
+          updatePhoto={onPressEditButton}
+          onPressPlusBotton={onPressPlusButton}
+        />
       </View>
       <BottomSheet ref={bottomSheetRef}>
         <View style={styles.bottomSheet}>

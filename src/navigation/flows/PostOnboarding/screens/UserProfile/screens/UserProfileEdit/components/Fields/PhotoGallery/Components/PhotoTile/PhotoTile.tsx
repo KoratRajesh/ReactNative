@@ -13,9 +13,10 @@ import type {
   Props,
   RenderCardProps,
 } from './types';
-import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+// import Chrome from '../Chrome';
 
 const PLACEHOLDER_IMAGE =
   'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';

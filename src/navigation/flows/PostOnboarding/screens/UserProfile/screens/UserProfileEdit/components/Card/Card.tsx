@@ -306,6 +306,7 @@ const Card = ({
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
       >
+        {/* <PhotoGallery ref={galleryFieldRef} /> */}
         <View style={styles.formWrapper}>
           <Show when={(user?.profileCompletionPercentage ?? 0) < 100}>
             <Pressable onPress={onPressFreeCompliments}>
