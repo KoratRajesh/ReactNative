@@ -16,7 +16,6 @@ import expo.modules.ApplicationLifecycleDispatcher;
 import expo.modules.ReactNativeHostWrapper;
 
 import java.util.List;
-import com.nozbe.watermelondb.WatermelonDBPackage;
 import io.embrace.android.embracesdk.Embrace;
 import com.webengage.sdk.android.WebEngageConfig;
 import com.webengage.WebengageBridge;
