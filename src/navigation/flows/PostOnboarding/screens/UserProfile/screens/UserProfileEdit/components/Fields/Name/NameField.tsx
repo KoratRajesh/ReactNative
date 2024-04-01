@@ -64,7 +64,7 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
       QueryKeyGenerator.SelfUser(),
       (oldData: UserProfile) => {
         if (!oldData) return oldData;
-        const oldFirstName = oldData.firstName ?? '';
+        const oldFirstName = oldData.fullFirstName ?? '';
         return {
           ...oldData,
           isNameHidden: isSelected,
