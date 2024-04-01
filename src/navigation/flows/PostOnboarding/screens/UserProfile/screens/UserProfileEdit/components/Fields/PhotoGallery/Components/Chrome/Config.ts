@@ -26,10 +26,10 @@ export const getPosition = (position: number) => {
 
 export const getOrder = (tx: number, ty: number, max: number) => {
   'worklet';
-
   const x = Math.round(tx / SIZE) * SIZE;
   const y = Math.round(ty / SIZE) * SIZE;
   const row = Math.max(y, 0) / SIZE;
   const col = Math.max(x, 0) / SIZE;
-  return Math.min(row * COL + col, max);
+  const newIndex = Math.min(row * COL + col, max);
+  return newIndex;
 };

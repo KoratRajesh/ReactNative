@@ -1,4 +1,4 @@
-import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 
 export type Props = {
   selectedPhotos: Map<string, TransformedData>;
@@ -25,4 +25,5 @@ export type RenderCardProps = {
   editPhoto: (transformData: TransformedData) => void;
   onPressPlusBotton: () => void;
   isLoading: boolean;
+  id?: string;
 };

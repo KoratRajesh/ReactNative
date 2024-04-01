@@ -1,5 +1,6 @@
 import { ReactElement } from 'react';
 import Animated, {
+  SharedValue,
   useAnimatedRef,
   useAnimatedScrollHandler,
   useSharedValue,
@@ -12,17 +13,18 @@ interface ListProps {
   children: ReactElement<{ id: string }>[];
   isEditingEnabled: boolean;
   onDragEnd: (diff: Positions) => void;
+  positions: SharedValue<Positions>;
 }
 
-const List = ({ children, isEditingEnabled, onDragEnd }: ListProps) => {
+const List = ({
+  children,
+  isEditingEnabled,
+  onDragEnd,
+  positions,
+}: ListProps) => {
   const scrollY = useSharedValue(0);
   const scrollView = useAnimatedRef<Animated.ScrollView>();
-  const positions = useSharedValue<Positions>(
-    Object.assign(
-      {},
-      ...children.map((child, index) => ({ [child.props.id]: index }))
-    )
-  );
+
   const onScroll = useAnimatedScrollHandler({
     onScroll: ({ contentOffset: { y } }) => {
       scrollY.value = y;

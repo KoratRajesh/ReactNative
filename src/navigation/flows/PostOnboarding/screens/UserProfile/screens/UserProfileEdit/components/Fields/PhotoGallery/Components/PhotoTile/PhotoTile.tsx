@@ -16,6 +16,10 @@ import type {
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import SortableList from '../Chrome/SortableList';
+import { useSharedValue } from 'react-native-reanimated';
+import { Positions } from '../Chrome/Config';
+import { useEffect, useMemo } from 'react';
 // import Chrome from '../Chrome';
 
 const PLACEHOLDER_IMAGE =
@@ -27,7 +31,7 @@ const PhotoTile = ({
   updatePhoto,
   isLoading,
 }: Props) => {
-  const formatData = () => {
+  const dataToRender = useMemo(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
     if (selectedPhotosArray.length < 5) {
       const transformedDataItem: TransformedData = {
@@ -43,12 +47,24 @@ const PhotoTile = ({
       selectedPhotosArray.push(addImageItem);
     }
     return selectedPhotosArray;
-  };
-  const renderCards = formatData().map((photo) => {
+  }, [selectedPhotos]);
+
+  const finalSetOfImages = useMemo(() => {
+    return dataToRender.map((photo) => photo[1]);
+  }, [dataToRender]);
+  const positions = useSharedValue<Positions>(
+    Object.assign(
+      {},
+      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+    )
+  );
+
+  const renderCards = dataToRender.map((photo) => {
     const photoData = photo[1];
     return (
       <RenderCard
         key={photoData.uuid}
+        id={photoData.uuid}
         isLoading={isLoading}
         photoData={photoData}
         editPhoto={() => {
@@ -58,11 +74,22 @@ const PhotoTile = ({
       />
     );
   });
-  if (formatData().length % 2) {
-    renderCards.push(<View key="empty-tile" style={styles.card} />);
-  }
 
-  return <View style={styles.photoPickerCards}>{renderCards}</View>;
+  useEffect(() => {}, [finalSetOfImages]);
+
+  return (
+    <View>
+      <SortableList
+        isEditingEnabled={!isLoading}
+        positions={positions}
+        onDragEnd={(positions) =>
+          console.log(JSON.stringify(positions, null, 2))
+        }
+      >
+        {renderCards}
+      </SortableList>
+    </View>
+  );
 };
 
 const RenderCard = ({

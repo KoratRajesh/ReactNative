@@ -4,7 +4,6 @@ import Animated, {
   useAnimatedGestureHandler,
   useAnimatedStyle,
   useAnimatedReaction,
-  withSpring,
   scrollTo,
   withTiming,
   useSharedValue,
@@ -71,7 +70,7 @@ const Item = ({
   >({
     onStart: (_, ctx) => {
       // dont allow drag start if we're done editing
-      if (isEditingEnabled) {
+      if (isEditingEnabled && id.length > 0) {
         ctx.x = translateX.value;
         ctx.y = translateY.value;
         isGestureActive.value = true;
@@ -79,7 +78,7 @@ const Item = ({
     },
     onActive: ({ translationX, translationY }, ctx) => {
       // dont allow drag if we're done editing
-      if (isEditingEnabled) {
+      if (isEditingEnabled && id.length > 0) {
         translateX.value = ctx.x + translationX;
         translateY.value = ctx.y + translationY;
         // 1. We calculate where the tile should be
@@ -91,6 +90,7 @@ const Item = ({
 
         // 2. We swap the positions
         const oldOlder = positions.value[id];
+        console.log(oldOlder, newOrder);
         if (newOrder !== oldOlder) {
           const idToSwap = Object.keys(positions.value).find(
             (key) => positions.value[key] === newOrder
@@ -142,7 +142,6 @@ const Item = ({
     const yValue = Number.isFinite(translateY.value) ? translateY.value : 0;
     const xValue = Number.isFinite(translateX.value) ? translateX.value : 0;
     const zIndex = isGestureActive.value ? 100 : 0;
-    const scale = withSpring(isGestureActive.value ? 1.05 : 1);
     return {
       position: 'absolute',
       top: 0,
@@ -150,7 +149,7 @@ const Item = ({
       width: SIZE,
       height: SIZE,
       zIndex,
-      transform: [{ translateX: xValue }, { translateY: yValue }, { scale }],
+      transform: [{ translateX: xValue }, { translateY: yValue }],
     };
   });
   return (

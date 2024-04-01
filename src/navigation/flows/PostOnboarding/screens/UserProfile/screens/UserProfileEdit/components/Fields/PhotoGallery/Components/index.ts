@@ -1,4 +1,3 @@
 export { default as PhotoTile } from './PhotoTile';
 export { default as PhotoMenuSheet } from './PhotoMenuSheet';
 export { default as InvalidPhotoModal } from './InvalidPhotoModal';
-export { default as Chrome } from './Chrome';
