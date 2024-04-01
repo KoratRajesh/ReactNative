@@ -140,13 +140,11 @@ const MessageList = ({
   const renderItem = useCallback(
     ({ item, index }: { item: DBMessage; index: number }) => {
       const isDateStamp = item.type === 'dateStamp';
-      const isFirstMessage = index === 0;
 
       // Check if the current message is on a different day than the previous one
       const isNewDay =
         (index < messages.length &&
           !isDateStamp &&
-          !isFirstMessage &&
           !getIsOnSameDay(
             item.createdAt,
             messages[index + 1]?.createdAt ?? 0

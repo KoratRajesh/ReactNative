@@ -2455,7 +2455,6 @@ PODS:
   - SDWebImageWebPCoder (0.8.5):
     - libwebp (~> 1.0)
     - SDWebImage/Core (~> 5.10)
-  - simdjson (3.1.0-wmelon1)
   - SocketRocket (0.6.1)
   - TOCropViewController (2.6.1)
   - UXCam (3.6.11)
@@ -2463,9 +2462,6 @@ PODS:
     - React
     - React-callinvoker
     - React-Core
-  - WatermelonDB (0.27.1):
-    - React
-    - simdjson
   - WebEngage (6.6.1)
   - Yoga (1.14.0)
   - ZXingObjC/Core (3.6.9)
@@ -2604,9 +2600,7 @@ DEPENDENCIES:
   - RNShare (from `../node_modules/react-native-share`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - RNUxcam (from `../node_modules/react-native-ux-cam`)
-  - "simdjson (from `../node_modules/@nozbe/simdjson`)"
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
-  - "WatermelonDB (from `../node_modules/@nozbe/watermelondb`)"
   - WebEngage
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
@@ -2917,12 +2911,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-svg"
   RNUxcam:
     :path: "../node_modules/react-native-ux-cam"
-  simdjson:
-    :path: "../node_modules/@nozbe/simdjson"
   VisionCamera:
     :path: "../node_modules/react-native-vision-camera"
-  WatermelonDB:
-    :path: "../node_modules/@nozbe/watermelondb"
   Yoga:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
@@ -3098,16 +3088,14 @@ SPEC CHECKSUMS:
   RNUxcam: 687f2f8194a945977a77203f31d462e826e92799
   SDWebImage: a7f831e1a65eb5e285e3fb046a23fcfbf08e696d
   SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
-  simdjson: e6bfae9ce4bcdc80452d388d593816f1ca2106f3
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   TOCropViewController: edfd4f25713d56905ad1e0b9f5be3fbe0f59c863
   UXCam: 73a2718c84c547012c5bd47959179d900b1948c2
   VisionCamera: 52f98e7628f9deea3e311c3b6d4870bb44445e05
-  WatermelonDB: 842d22ba555425aa9f3ce551239a001200c539bc
   WebEngage: 440e5cd8e5cb5f4d573ef4fd36d74c299e99cae5
   Yoga: 1b901a6d6eeba4e8a2e8f308f708691cdb5db312
   ZXingObjC: 8898711ab495761b2dbbdec76d90164a6d7e14c5
 
-PODFILE CHECKSUM: c6fdc3f143d8bd0b0622f467add77db085a08cf3
+PODFILE CHECKSUM: 85fce61845c317e87ced5226c1510c322e31a9c4
 
 COCOAPODS: 1.12.1

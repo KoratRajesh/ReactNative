@@ -27,8 +27,6 @@ import type {
 import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import { CommonCompliment } from './components';
 
-// import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
-
 const getComplimentUrl = (
   version: number,
   compliment: Compliment,
@@ -125,7 +123,8 @@ const BubbleContent = ({
     } else {
       setLinkPreviewData(undefined);
     }
-  }, [message, onGenerateLinkPreview]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onGenerateLinkPreview]);
 
   if (message.type === 'clickableLink') {
     renderedMessage = (

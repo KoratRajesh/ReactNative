@@ -29,6 +29,8 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { InfiniteData } from '@tanstack/react-query';
 import { updateMessageInPages } from '@hooks/chatData/utils';
+import { addOrUpdateMessageToRealm } from '@db';
+import { useRealm } from '@realm/react';
 
 const Message = ({
   data,
@@ -150,7 +152,7 @@ const UserSentMessageWithGesture = ({
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
   const queryClient = useQueryClient();
-
+  const realm = useRealm();
   const longPressHandler = useCallback(() => {
     Keyboard.dismiss();
     setTimeout(() => {
@@ -182,8 +184,21 @@ const UserSentMessageWithGesture = ({
           return { ...data, pages: updatedPages };
         }
       );
+
+      addOrUpdateMessageToRealm({
+        realm,
+        message: {
+          chatMessage: JSON.stringify(message),
+          chatroomId: chatRoomId,
+          createdAt: message.createdAt,
+          messageId: message.messageId,
+          status: 'sent',
+          type: message.type,
+          updatedAt: message.updatedAt,
+        },
+      });
     },
-    [chatRoomId, queryClient]
+    [chatRoomId, queryClient, realm]
   );
 
   const isSentBySelf = message.senderId === selfUserId;
