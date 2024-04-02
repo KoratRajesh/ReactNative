@@ -24,7 +24,7 @@ export const getPosition = (position: number) => {
   };
 };
 
-export const getOrder = (tx: number, ty: number, max: number) => {
+export const getNewIndex = (tx: number, ty: number, max: number) => {
   'worklet';
   const x = Math.round(tx / SIZE) * SIZE;
   const y = Math.round(ty / SIZE) * SIZE;

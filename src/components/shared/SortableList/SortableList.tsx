@@ -1,27 +1,20 @@
-import { ReactElement } from 'react';
 import Animated, {
-  SharedValue,
   useAnimatedRef,
   useAnimatedScrollHandler,
   useSharedValue,
 } from 'react-native-reanimated';
 
-import Item from './Item';
-import { COL, Positions, SIZE } from './Config';
-
-interface ListProps {
-  children: ReactElement<{ id: string }>[];
-  isEditingEnabled: boolean;
-  onDragEnd: (diff: Positions) => void;
-  positions: SharedValue<Positions>;
-}
+import { DraggableItem } from './components';
+import { COL, SIZE } from './config';
+import { Props } from './types';
 
 const List = ({
   children,
   isEditingEnabled,
   onDragEnd,
   positions,
-}: ListProps) => {
+  onActivated,
+}: Props) => {
   const scrollY = useSharedValue(0);
   const scrollView = useAnimatedRef<Animated.ScrollView>();
 
@@ -44,17 +37,18 @@ const List = ({
     >
       {children.map((child) => {
         return (
-          <Item
+          <DraggableItem
             key={child.props.id}
             id={child.props.id}
             isEditingEnabled={isEditingEnabled}
             positions={positions}
             scrollView={scrollView}
             scrollY={scrollY}
+            onActivated={onActivated}
             onDragEnd={onDragEnd}
           >
             {child}
-          </Item>
+          </DraggableItem>
         );
       })}
     </Animated.ScrollView>

@@ -1,5 +1,5 @@
+import { Positions } from '@components/shared/SortableList/config';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { Positions } from '../Chrome/Config';
 
 export type Props = {
   selectedPhotos: Map<string, TransformedData>;
@@ -28,4 +28,6 @@ export type RenderCardProps = {
   onPressPlusBotton: () => void;
   isLoading: boolean;
   id?: string;
+  index: number;
+  isMainTagVisible: boolean;
 };

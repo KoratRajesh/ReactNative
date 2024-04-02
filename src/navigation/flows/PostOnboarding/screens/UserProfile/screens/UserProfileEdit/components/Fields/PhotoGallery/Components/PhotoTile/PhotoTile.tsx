@@ -1,9 +1,26 @@
+import { useCallback, useEffect, useRef } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import AnimatedLottieView from 'lottie-react-native';
+// import * as Haptics from 'expo-haptics';
 
 import { dimensions } from '@foundation';
 
-import { EditIcon, IconButton, PlusIcon, Show } from '@components';
+import {
+  EditIcon,
+  IconButton,
+  PlusIcon,
+  Show,
+  SortableList,
+} from '@components';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { useSharedValue } from 'react-native-reanimated';
+
+import { areObjectsEqual } from '@utils';
+
+import MainTag from '../MainTag';
 
 import { styles } from './styles';
 
@@ -13,14 +30,7 @@ import type {
   Props,
   RenderCardProps,
 } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import AnimatedLottieView from 'lottie-react-native';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import SortableList from '../Chrome/SortableList';
-import { useSharedValue } from 'react-native-reanimated';
-import { Positions } from '../Chrome/Config';
-import { useCallback, useEffect, useRef } from 'react';
-import { areObjectsEqual } from '@utils';
+import { Positions } from '@components/shared/SortableList/config';
 
 const PLACEHOLDER_IMAGE =
   'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';
@@ -70,13 +80,15 @@ const PhotoTile = ({
     }
   };
 
-  const renderCards = dataToRender().map((photo) => {
+  const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
     return (
       <RenderCard
         key={photoData.uuid}
         id={photoData.uuid}
+        index={index}
         isLoading={isLoading}
+        isMainTagVisible={index === 0}
         photoData={photoData}
         editPhoto={() => {
           updatePhoto(photoData);
@@ -87,7 +99,6 @@ const PhotoTile = ({
   });
 
   useEffect(() => {
-    console.log('positions');
     if (!isLoading) {
       positions.value = Object.assign(
         {},
@@ -115,6 +126,8 @@ const RenderCard = ({
   onPressPlusBotton,
   editPhoto,
   isLoading,
+  index,
+  isMainTagVisible,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
 
@@ -152,6 +165,11 @@ const RenderCard = ({
       </Show>
       <Show when={photoData?.status !== 'success'}>
         <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
+      </Show>
+      <Show when={index === 0 && !isLoading && isMainTagVisible}>
+        <View style={styles.mainTag}>
+          <MainTag />
+        </View>
       </Show>
     </Pressable>
   );

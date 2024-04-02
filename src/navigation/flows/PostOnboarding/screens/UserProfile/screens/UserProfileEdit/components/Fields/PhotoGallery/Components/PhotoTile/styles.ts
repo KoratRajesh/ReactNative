@@ -1,6 +1,6 @@
+import { MARGIN } from '@components/shared/SortableList/config';
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-import { MARGIN } from '../Chrome/Config';
 
 const styles = StyleSheet.create({
   card: {
@@ -18,6 +18,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   loader: { aspectRatio: 1, height: dimensions[10] },
+  mainTag: { bottom: 8, left: 8, position: 'absolute' },
   photoPickerCards: {
     columnGap: dimensions[3],
     flexDirection: 'row',

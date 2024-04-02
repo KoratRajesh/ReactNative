@@ -57,7 +57,7 @@ import { FieldRef } from '../types';
 import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
-import { Positions } from './components/Chrome/Config';
+import { Positions } from '@components/shared/SortableList/config';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -525,7 +525,7 @@ const PhotoGallery = (props: Props, ref) => {
       <View style={styles.contentWrapper}>
         <SectionHeader
           heading="Add Photos"
-          subHeading={'Add at least 1 photo or more'}
+          subHeading={'Hold and drag to reorder your photos'}
         />
         <PhotoTile
           isLoading={isLoading || isRearranging}

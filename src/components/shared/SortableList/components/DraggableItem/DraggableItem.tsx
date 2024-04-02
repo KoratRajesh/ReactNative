@@ -1,4 +1,3 @@
-import { ReactNode, RefObject } from 'react';
 import { Dimensions, StyleSheet } from 'react-native';
 import Animated, {
   useAnimatedGestureHandler,
@@ -8,7 +7,6 @@ import Animated, {
   withTiming,
   useSharedValue,
   runOnJS,
-  SharedValue,
 } from 'react-native-reanimated';
 import {
   PanGestureHandler,
@@ -19,22 +17,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   animationConfig,
   COL,
-  getOrder,
+  getNewIndex,
   getPosition,
-  Positions,
   SIZE,
-} from './Config';
+} from '../../config';
+import { Props } from './types';
 
-interface ItemProps {
-  children: ReactNode;
-  positions: SharedValue<Positions>;
-  id: string;
-  isEditingEnabled: boolean;
-  onDragEnd: (diffs: Positions) => void;
-  scrollView: RefObject<Animated.ScrollView>;
-  scrollY: SharedValue<number>;
-}
-
+/**
+ * For purpose of each prop, please refer to the props definition
+ */
 const Item = ({
   children,
   positions,
@@ -43,7 +34,8 @@ const Item = ({
   scrollView,
   scrollY,
   isEditingEnabled,
-}: ItemProps) => {
+  onActivated,
+}: Props) => {
   const inset = useSafeAreaInsets();
   const containerHeight =
     Dimensions.get('window').height - inset.top - inset.bottom;
@@ -56,9 +48,9 @@ const Item = ({
 
   useAnimatedReaction(
     () => positions.value[id]!,
-    (newOrder) => {
+    (newIndex) => {
       if (!isGestureActive.value) {
-        const pos = getPosition(newOrder);
+        const pos = getPosition(newIndex);
         translateX.value = withTiming(pos.x, animationConfig);
         translateY.value = withTiming(pos.y, animationConfig);
       }
@@ -70,6 +62,7 @@ const Item = ({
     { x: number; y: number }
   >({
     onStart: (_, ctx) => {
+      // id is the item that is being dragged
       // dont allow drag start if we're done editing
       if (isEditingEnabled && id.length > 0) {
         ctx.x = translateX.value;
@@ -83,7 +76,7 @@ const Item = ({
         translateX.value = ctx.x + translationX;
         translateY.value = ctx.y + translationY;
         // 1. We calculate where the tile should be
-        const newOrder = getOrder(
+        const newIndex = getNewIndex(
           translateX.value,
           translateY.value,
           Object.keys(positions.value).length - 1
@@ -91,15 +84,16 @@ const Item = ({
 
         // 2. We swap the positions
         const oldOlder = positions.value[id];
-        if (newOrder !== oldOlder) {
+
+        if (newIndex !== oldOlder) {
           const idToSwap = Object.keys(positions.value).find(
-            (key) => positions.value[key] === newOrder
+            (key) => positions.value[key] === newIndex
           );
           if (idToSwap) {
             // Spread operator is not supported in worklets
             // And Object.assign doesn't seem to be working on alpha.6
             const newPositions = JSON.parse(JSON.stringify(positions.value));
-            newPositions[id] = newOrder;
+            newPositions[id] = newIndex;
             newPositions[idToSwap] = oldOlder;
             positions.value = newPositions;
           }
@@ -147,7 +141,7 @@ const Item = ({
       top: 0,
       left: 0,
       width: SIZE,
-      height: SIZE,
+      aspectRatio: 1,
       zIndex,
       transform: [{ translateX: xValue }, { translateY: yValue }],
     };
@@ -155,7 +149,9 @@ const Item = ({
   return (
     <Animated.View style={style}>
       <PanGestureHandler
+        activateAfterLongPress={500}
         enabled={isEditingEnabled}
+        onActivated={onActivated}
         onGestureEvent={onGestureEvent}
       >
         <Animated.View style={StyleSheet.absoluteFill}>
