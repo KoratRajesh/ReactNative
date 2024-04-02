@@ -6,7 +6,7 @@ const MainTag = () => {
   return (
     <View style={styles.wrapper}>
       <StyledText style={styles.text} variant="c1-m">
-        Main photo
+        Main
       </StyledText>
     </View>
   );

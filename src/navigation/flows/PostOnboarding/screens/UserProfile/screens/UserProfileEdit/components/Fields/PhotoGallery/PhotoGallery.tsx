@@ -43,7 +43,12 @@ import {
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { Props, SubmitProps } from './types';
-import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './components';
+import {
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  PhotoTile,
+} from './components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -81,6 +86,7 @@ const PhotoGallery = (props: Props, ref) => {
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
+  const unclearPhotoRef = useRef<BottomModalRef>(null);
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -584,6 +590,9 @@ const PhotoGallery = (props: Props, ref) => {
           }}
         />
       </Modal>
+      <BottomModal ref={unclearPhotoRef}>
+        <ClearPhotoSheet />
+      </BottomModal>
     </View>
   );
 };
