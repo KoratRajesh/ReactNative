@@ -1,5 +1,6 @@
 import { fetcher, getHeaders } from '@api/utils';
 import { PhotoPoseArgs } from './types';
+import { VerificationState } from '../profiles/types';
 
 const URL = '/v2/users/pose-challenge';
 const getPoseChallengeImage = async ({ authToken }) => {
@@ -30,16 +31,7 @@ const postPoseChallengePhoto = async ({
         url: string;
         pose_challenge_state: 'REJECTED' | 'NA' | 'UNDER_REVIEW' | 'VERIFIED';
       };
-      profile_verification_state:
-        | 'NA'
-        | 'UNDER_REVIEW'
-        | 'UNDER_REVIEW__FACE_NOT_MATCH'
-        | 'UNDER_REVIEW__POSE_NOT_MATCH'
-        | 'REJECTED__FACE_NOT_MATCH'
-        | 'REJECTED__POSE_NOT_MATCH'
-        | 'VERIFIED'
-        | 'REJECTED'
-        | 'OLD_PROFILE_PHOTO_REINSTATED';
+      profile_verification_state: VerificationState;
     };
   }>(uploadToMsServer ? MS_API : URL, {
     method: 'POST',

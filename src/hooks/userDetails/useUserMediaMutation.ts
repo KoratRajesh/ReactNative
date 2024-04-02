@@ -54,6 +54,17 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
             },
             verificationState: data.verification_state,
             humanFaceReviewState: data.human_face_review_state,
+            userMedia: data.user_gallery_media.map((media) => {
+              return {
+                mediaType: media.media_type,
+                photoUrl: media.photo_url,
+                cloudinaryPublicId: media.cloudinary_public_id,
+                externalSource: media.external_source,
+                externalId: media.external_id,
+                userMediaId: media.user_media_id,
+                humanFaceReviewState: media.human_face_review_state,
+              };
+            }),
           };
         }
       );
