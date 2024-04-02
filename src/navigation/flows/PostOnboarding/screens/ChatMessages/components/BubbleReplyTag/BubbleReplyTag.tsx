@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Constants from 'expo-constants';
 import {
@@ -21,7 +21,12 @@ const REPLY_CHAR_LIMIT: number =
 
 //TODO Recycling
 
-const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
+const BubbleReplyTag = ({
+  isSentBySelf,
+  message,
+  senderName,
+  onPressReply,
+}: Props) => {
   let renderedMessage: ReactNode | null = null;
   let contentUrl: string | null = null;
   let isGif = false;
@@ -29,13 +34,10 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
 
   // TODO: Handle replies on icebreaker, meme drop, and ask a question.
   if (message.type === 'text') {
-    const text =
-      message.content.length > REPLY_CHAR_LIMIT
-        ? `${message.content.substring(0, REPLY_CHAR_LIMIT)}...`
-        : message.content;
+    const text = message.content;
 
     renderedMessage = (
-      <StyledText style={styles.text} variant="b2-m">
+      <StyledText numberOfLines={3} style={styles.text} variant="b2-m">
         {text}
       </StyledText>
     );
@@ -83,11 +85,12 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
   }
 
   return (
-    <View
+    <Pressable
       style={[
         styles.wrapper,
         isSentBySelf ? styles.selfBubbleWrapper : styles.otherUserBubbleWrapper,
       ]}
+      onPress={onPressReply}
     >
       <View style={styles.textContentWrapper}>
         <StyledText style={styles.name} variant="b2-m">
@@ -121,7 +124,7 @@ const BubbleReplyTag = ({ isSentBySelf, message, senderName }: Props) => {
           />
         </Show>
       </Show>
-    </View>
+    </Pressable>
   );
 };
 

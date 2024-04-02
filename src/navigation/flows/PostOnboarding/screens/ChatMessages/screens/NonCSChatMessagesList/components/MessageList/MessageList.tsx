@@ -15,7 +15,7 @@ import { useUpdateLastReadTimeMutation } from '@hooks';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { useRealm } from '@realm/react';
-import { DBMessage } from '@types';
+import { DBMessage, Message as ChatMessage } from '@types';
 import { getIsOnSameDay } from '@utils';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
@@ -132,15 +132,43 @@ const MessageList = ({
     (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
     false;
 
+  const listRef = useRef<FlatList>(null);
+
   const onRetry = async () => {
     console.log('retry');
   };
 
+  const onPressReply = useCallback(
+    (parentMessageId: string) => {
+      if (parentMessageId != '') {
+        const scrollIndex = messages.findIndex(
+          (val) => val.type != 'dateStamp' && val.messageId == parentMessageId
+        );
+        if (scrollIndex != -1) {
+          listRef.current?.scrollToIndex({
+            index: scrollIndex,
+            animated: true,
+          });
+        }
+      }
+    },
+    [messages]
+  );
+
   // const messageNotSentRef = useRef(false);
   const renderItem = useCallback(
     ({ item, index }: { item: DBMessage; index: number }) => {
-      const isDateStamp = item.type === 'dateStamp';
+      const pressReply = () => {
+        onPressReply(parentMessageId);
+      };
 
+      const isDateStamp = item.type === 'dateStamp';
+      const messagePayload = JSON.parse(item.chatMessage) as ChatMessage;
+      const parentMessageId =
+        messagePayload.type === 'mediaReply' ||
+        messagePayload.type === 'textReply'
+          ? messagePayload.reply.messageId
+          : '';
       // Check if the current message is on a different day than the previous one
       const isNewDay =
         (index < messages.length &&
@@ -157,11 +185,12 @@ const MessageList = ({
             <Message
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
-              data={JSON.parse(item.chatMessage)}
+              data={messagePayload}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
               onClickAppAction={onClickAppAction}
+              onPressReply={pressReply}
               onRetry={onRetry}
             />
             <Message
@@ -175,8 +204,8 @@ const MessageList = ({
                 time: item?.createdAt ?? 0,
               }}
               onClickAppAction={onClickAppAction}
+              onPressReply={pressReply}
               onRetry={onRetry}
-              // Additional props for styling or other purposes
             />
           </>
         );
@@ -185,17 +214,26 @@ const MessageList = ({
         <Message
           avatarUrl={avatarUrl}
           chatRoomId={chatRoomId}
-          data={JSON.parse(item.chatMessage)}
+          data={messagePayload}
           isDeletedChatroom={isDeleted}
           otherUserName={otherUserName ?? ''}
           selfUserId={selfId}
           onClickAppAction={onClickAppAction}
+          onPressReply={pressReply}
           // eslint-disable-next-line @typescript-eslint/no-empty-function
           onRetry={onRetry}
         />
       );
     },
-    [avatarUrl, chatRoomId, isDeleted, otherUserName, selfId, messages]
+    [
+      messages,
+      avatarUrl,
+      chatRoomId,
+      isDeleted,
+      otherUserName,
+      selfId,
+      onPressReply,
+    ]
   );
   const keyExtractor = (item) => {
     if (item.type === 'dateStamp') {
@@ -392,7 +430,7 @@ const MessageList = ({
       <Show fallback={<View style={{ flex: 1 }} />} when={messages.length > 0}>
         <>
           <FlatList
-            // ref={listRef}
+            ref={listRef}
             inverted
             contentContainerStyle={styles.list}
             data={messages}
@@ -416,17 +454,21 @@ const MessageList = ({
                 }
               }
             }}
-            // estimatedListSize={{
-            //   height: Dimensions.get('screen').height - 200,
-            //   width: Dimensions.get('screen').width,
-            // }}
-            // onEndReached={() => {
-            //   console.log('end reached called');
-
-            //   if (!isFetching && hasNextPage) {
-            //     fetchNextPage();
-            //   }
-            // }}
+            onScrollToIndexFailed={(info) => {
+              console.log(info);
+              listRef.current?.scrollToOffset({
+                offset: info.averageItemLength * info.index,
+                animated: true,
+              });
+              setTimeout(() => {
+                if (messages.length !== 0 && listRef !== null) {
+                  listRef.current?.scrollToIndex({
+                    index: info.index,
+                    animated: true,
+                  });
+                }
+              }, 100);
+            }}
           />
           <Show when={isFetching}>
             <View

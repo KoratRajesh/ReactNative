@@ -38,6 +38,7 @@ const Message = ({
   avatarUrl,
   selfUserId,
   isDeletedChatroom,
+  onPressReply,
   ...props
 }: Props) => {
   // TODO: Handle other type cases.
@@ -56,6 +57,7 @@ const Message = ({
           {...props}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
+          onPressReply={onPressReply}
           onGenerateLinkPreview={() => {
             console.log('link');
           }}
@@ -146,6 +148,7 @@ const UserSentMessageWithGesture = ({
   selfUserId,
   isDeletedChatroom,
   onClickAppAction,
+  onPressReply,
   matchProfilePhoto,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
@@ -247,6 +250,7 @@ const UserSentMessageWithGesture = ({
         selfUserId={selfUserId}
         onClickAppAction={onClickAppAction}
         onGenerateLinkPreview={onGenerateLinkPreview}
+        onPressReply={onPressReply}
         onRetry={onRetry}
       />
     </ChatGestureDetector>

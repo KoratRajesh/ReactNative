@@ -63,6 +63,7 @@ const BubbleContent = ({
   selfId,
   onGenerateLinkPreview,
   matchProfilePhoto,
+  onPressReply,
 }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
@@ -132,6 +133,52 @@ const BubbleContent = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onGenerateLinkPreview]);
 
+  // Function to split and highlight text
+  const highlightText = (text: string) => {
+    // Regular expressions for email and phone number
+
+    const phoneRegex = /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g;
+    const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
+    // Find all matches
+
+    const phoneMatches = text.match(phoneRegex) || [];
+    const emailMatches = text.match(emailRegex) || [];
+    // Combine matches and sort by index
+    const allMatches = [...emailMatches, ...phoneMatches].sort(
+      (a, b) => text.indexOf(a) - text.indexOf(b)
+    );
+
+    // Split text into segments
+    let lastIndex = 0;
+    const segments = [] as React.JSX.Element[];
+
+    allMatches.forEach((match) => {
+      const offset = text.indexOf(match, lastIndex);
+      segments.push(
+        <StyledText variant="b2-m">{text.slice(lastIndex, offset)}</StyledText>
+      );
+      segments.push(
+        <Pressable
+          onPress={() => {
+            console.log(match);
+            if (match.match(phoneRegex)) {
+              Linking.openURL(`tel:${match}`);
+            }
+          }}
+        >
+          <StyledText key={offset} style={styles.highlighted} variant="b2-m">
+            {match}
+          </StyledText>
+        </Pressable>
+      );
+      lastIndex = offset + match.length;
+    });
+
+    segments.push(
+      <StyledText variant="b2-m">{text.slice(lastIndex)}</StyledText>
+    );
+    return segments;
+  };
   if (message.type === 'clickableLink') {
     renderedMessage = (
       <View
@@ -269,7 +316,7 @@ const BubbleContent = ({
                   },
                 ]}
               >
-                {message.content}
+                {highlightText(message.content)}
               </StyledText>
             </Hyperlink>
           </>
@@ -477,6 +524,7 @@ const BubbleContent = ({
           isSentBySelf={isSentBySelf}
           message={(message as ReplyMediaMessage | ReplyTextMessage).reply}
           senderName={repliedToMessageSenderName}
+          onPressReply={onPressReply}
         />
       </Show>
       {renderedMessage}

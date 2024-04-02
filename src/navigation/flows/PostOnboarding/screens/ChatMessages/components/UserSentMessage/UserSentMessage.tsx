@@ -24,6 +24,7 @@ const UserSentMessage = forwardRef<View, Props>(
       onClickAppAction,
       onGenerateLinkPreview,
       matchProfilePhoto,
+      onPressReply,
     },
     ref
   ) => {
@@ -98,6 +99,7 @@ const UserSentMessage = forwardRef<View, Props>(
             otherUserName={otherUserName}
             selfId={selfUserId}
             onGenerateLinkPreview={onGenerateLinkPreview}
+            onPressReply={onPressReply!}
           />
           <StyledText
             variant="c1-m"

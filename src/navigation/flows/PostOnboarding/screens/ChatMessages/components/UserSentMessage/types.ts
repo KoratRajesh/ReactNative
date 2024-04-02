@@ -13,6 +13,7 @@ export interface Props {
   onClickAppAction: (action: string) => void;
   onGenerateLinkPreview: (message: UserSentMessage) => void;
   matchProfilePhoto?: string;
+  onPressReply?: () => void;
 }
 
 export type NavigationProp = CompositeScreenProps<
