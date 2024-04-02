@@ -22,6 +22,7 @@ const styles = StyleSheet.create({
   photoPickerCards: {
     columnGap: dimensions[3],
     flexDirection: 'row',
+    flex: 1,
     flexWrap: 'wrap',
     rowGap: dimensions[4],
   },

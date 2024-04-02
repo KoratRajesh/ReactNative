@@ -93,6 +93,7 @@ const PhotoGallery = (props: Props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const unclearPhotoRef = useRef<BottomModalRef>(null);
+  const [unclearPhotoUri, setUnclearPhotoUri] = useState('');
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -207,7 +208,6 @@ const PhotoGallery = (props: Props, ref) => {
                 local: item,
                 status: 'loading',
                 cloudinary: '',
-
                 uuid,
               };
             })
@@ -511,21 +511,32 @@ const PhotoGallery = (props: Props, ref) => {
     }, 1000);
   };
 
+  const presentUnclearPhotoSheet = useCallback((uri: string) => {
+    setUnclearPhotoUri(uri);
+    unclearPhotoRef.current?.present();
+  }, []);
+  const dismissUnclearPhotoSheet = useCallback(() => {
+    unclearPhotoRef.current?.dismiss();
+  }, []);
+
   const shuffleImages = useCallback(
-    async (positions: Positions) => {
+    async (newPositions: Positions) => {
       setIsRearranging(true);
       if (!userAppConfig?.hasRearrangedPhotos) {
         initMutation({ hasRearrangedPhotos: true });
       }
+      const updatedUserMediaIds: Set<string> = new Set();
+
       const updatedUserMedia: UserMedia[] = [];
-      for (const key in positions) {
-        const newIndex = positions[key];
+      for (const key in newPositions) {
+        const newIndex = newPositions[key];
         const photo = userMedia.find(
           (item) => item.userMediaId === parseInt(key)
         );
-        if (photo) {
+        if (photo && !updatedUserMediaIds.has(photo.userMediaId.toString())) {
           updatedUserMedia[newIndex] = photo;
         }
+        updatedUserMediaIds.add(key);
       }
       const res = await mutateAsync({ userMedia: updatedUserMedia });
       setIsRearranging(false);
@@ -550,6 +561,7 @@ const PhotoGallery = (props: Props, ref) => {
         />
         <PhotoTile
           isLoading={isLoading || isRearranging}
+          presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
           onPressPlusBotton={onPressPlusButton}
@@ -603,8 +615,14 @@ const PhotoGallery = (props: Props, ref) => {
           }}
         />
       </Modal>
-      <BottomModal ref={unclearPhotoRef}>
-        <ClearPhotoSheet />
+      <BottomModal
+        ref={unclearPhotoRef}
+        onDismiss={() => setUnclearPhotoUri('')}
+      >
+        <ClearPhotoSheet
+          dismissUnclearPhotoSheet={dismissUnclearPhotoSheet}
+          unclearPhotoUri={unclearPhotoUri}
+        />
       </BottomModal>
     </View>
   );

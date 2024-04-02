@@ -6,6 +6,8 @@ import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { dimensions } from '@foundation';
+import { UserMedia } from '@types';
+import { useUserDetailsQuery } from '@hooks';
 
 import {
   EditIcon,
@@ -40,7 +42,11 @@ const PhotoTile = ({
   updatePhoto,
   isLoading,
   onShuffleImages,
+  presentUnclearPhotoSheet,
 }: Props) => {
+  const { data: userMedia = [] } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+  });
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
     if (selectedPhotosArray.length < 5) {
@@ -68,17 +74,37 @@ const PhotoTile = ({
   );
   const initialPositionRef = useRef<Positions>(positions.value);
 
-  const shuffleImages = (newPositions: Positions) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const positionsRemainedSame = areObjectsEqual(
-      newPositions,
-      initialPositionRef.current
-    );
-    if (!positionsRemainedSame) {
-      onShuffleImages(newPositions);
-      initialPositionRef.current = newPositions;
-    }
-  };
+  const shuffleImages = useCallback(
+    (newPositions: Positions) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      const firstImageId = Object.keys(newPositions).find(
+        (key) => newPositions[key] === 0
+      ) as string;
+      const firstImage = userMedia.find(
+        (item) => item.userMediaId === parseInt(firstImageId)
+      ) as UserMedia;
+      if (
+        firstImage?.humanFaceReviewState === 'NO_HUMAN_FACE' ||
+        firstImage?.humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
+        firstImage?.humanFaceReviewState === 'REJECTED'
+      ) {
+        positions.value = initialPositionRef.current;
+        presentUnclearPhotoSheet(firstImage.photoUrl);
+
+        return;
+      }
+
+      const positionsRemainedSame = areObjectsEqual(
+        newPositions,
+        initialPositionRef.current
+      );
+      if (!positionsRemainedSame) {
+        onShuffleImages(newPositions, initialPositionRef.current);
+        initialPositionRef.current = newPositions;
+      }
+    },
+    [onShuffleImages, positions, presentUnclearPhotoSheet, userMedia]
+  );
 
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];

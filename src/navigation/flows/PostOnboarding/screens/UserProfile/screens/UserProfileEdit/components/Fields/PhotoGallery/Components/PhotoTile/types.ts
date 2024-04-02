@@ -4,9 +4,10 @@ import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUp
 export type Props = {
   selectedPhotos: Map<string, TransformedData>;
   onPressPlusBotton: () => void;
-  onShuffleImages: (positions: Positions) => void;
+  onShuffleImages: (newPositions: Positions, oldPositions: Positions) => void;
   updatePhoto: (transformData: TransformedData) => void;
   isLoading: boolean;
+  presentUnclearPhotoSheet: (uri: string) => void;
 };
 
 export type CrossButtonProps = {

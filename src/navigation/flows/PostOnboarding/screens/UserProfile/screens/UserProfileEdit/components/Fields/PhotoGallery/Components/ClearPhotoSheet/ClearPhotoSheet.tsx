@@ -5,18 +5,19 @@ import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
 
 import styles from './styles';
+import { Props } from './types';
 
-const ClearPhotoSheet = () => {
+const ClearPhotoSheet = ({
+  dismissUnclearPhotoSheet,
+  unclearPhotoUri,
+}: Props) => {
   return (
     <View style={styles.wrapper}>
       <StyledText style={styles.text} variant="h3">
         Failed to update main photo
       </StyledText>
       <View>
-        <FastImage
-          source={{ uri: 'https://picsum.photos/536/354' }}
-          style={styles.image}
-        />
+        <FastImage source={{ uri: unclearPhotoUri }} style={styles.image} />
         <FastImage
           source={require('@images/profile-verification-screen/warning.webp')}
           style={styles.warning}
@@ -26,7 +27,7 @@ const ClearPhotoSheet = () => {
         Your main photo needs to show your face clearly. So the previous photo
         has been made main photo again.
       </StyledText>
-      <BaseButton label="Ok, got it!" />
+      <BaseButton label="Ok, got it!" onPress={dismissUnclearPhotoSheet} />
     </View>
   );
 };

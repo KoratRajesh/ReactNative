@@ -75,18 +75,23 @@ const Item = ({
       if (isEditingEnabled && id.length > 0) {
         translateX.value = ctx.x + translationX;
         translateY.value = ctx.y + translationY;
+        const swappablePositions = Object.keys(positions.value).filter(
+          (item) => item.length > 0
+        );
+        const totalPositions = swappablePositions.length;
+        // console.log({ totalPositions });
         // 1. We calculate where the tile should be
         const newIndex = getNewIndex(
           translateX.value,
           translateY.value,
-          Object.keys(positions.value).length - 1
+          totalPositions
         );
 
         // 2. We swap the positions
         const oldOlder = positions.value[id];
 
         if (newIndex !== oldOlder) {
-          const idToSwap = Object.keys(positions.value).find(
+          const idToSwap = swappablePositions.find(
             (key) => positions.value[key] === newIndex
           );
           if (idToSwap) {
