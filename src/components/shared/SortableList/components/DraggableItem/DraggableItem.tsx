@@ -149,7 +149,7 @@ const Item = ({
   return (
     <Animated.View style={style}>
       <PanGestureHandler
-        // activateAfterLongPress={500}
+        activateAfterLongPress={300}
         enabled={isEditingEnabled}
         onActivated={onActivated}
         onGestureEvent={onGestureEvent}

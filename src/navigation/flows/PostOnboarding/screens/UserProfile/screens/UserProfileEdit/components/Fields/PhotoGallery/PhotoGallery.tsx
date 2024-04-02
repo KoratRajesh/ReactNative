@@ -28,6 +28,7 @@ import { Image as PickerImage } from 'react-native-image-crop-picker';
 import {
   InstagramMediaItem,
   useFetchInitData,
+  useInitDataMutation,
   useInstagramTokenQuery,
   useUserDetailsQuery,
   useUserMediaMutation,
@@ -69,6 +70,11 @@ type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 type NavigationProp = NavProps['navigation'];
 const PhotoGallery = (props: Props, ref) => {
   const { mutateAsync } = useUserMediaMutation({});
+  const { mutateAsync: initMutation } = useInitDataMutation({});
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
   const [isRearranging, setIsRearranging] = useState(false);
@@ -508,6 +514,9 @@ const PhotoGallery = (props: Props, ref) => {
   const shuffleImages = useCallback(
     async (positions: Positions) => {
       setIsRearranging(true);
+      if (!userAppConfig?.hasRearrangedPhotos) {
+        initMutation({ hasRearrangedPhotos: true });
+      }
       const updatedUserMedia: UserMedia[] = [];
       for (const key in positions) {
         const newIndex = positions[key];
@@ -522,7 +531,13 @@ const PhotoGallery = (props: Props, ref) => {
       setIsRearranging(false);
       postUpdateTask(res);
     },
-    [mutateAsync, postUpdateTask, userMedia]
+    [
+      initMutation,
+      mutateAsync,
+      postUpdateTask,
+      userAppConfig?.hasRearrangedPhotos,
+      userMedia,
+    ]
   );
 
   const debouncedShuffle = debounce('rearrange-media', shuffleImages, 1500);
@@ -538,9 +553,7 @@ const PhotoGallery = (props: Props, ref) => {
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
           onPressPlusBotton={onPressPlusButton}
-          onShuffleImages={(positions) => {
-            debouncedShuffle(positions);
-          }}
+          onShuffleImages={debouncedShuffle}
         />
       </View>
       <BottomSheet ref={bottomSheetRef}>

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
-// import * as Haptics from 'expo-haptics';
+import * as Haptics from 'expo-haptics';
+import { useSharedValue } from 'react-native-reanimated';
 
 import { dimensions } from '@foundation';
 
@@ -13,10 +14,8 @@ import {
   Show,
   SortableList,
 } from '@components';
-
 import { AnalyticsManager, EventEnum } from '@managers';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { useSharedValue } from 'react-native-reanimated';
 
 import { areObjectsEqual } from '@utils';
 
@@ -70,6 +69,7 @@ const PhotoTile = ({
   const initialPositionRef = useRef<Positions>(positions.value);
 
   const shuffleImages = (newPositions: Positions) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const positionsRemainedSame = areObjectsEqual(
       newPositions,
       initialPositionRef.current
@@ -114,6 +114,9 @@ const PhotoTile = ({
         isEditingEnabled={!isLoading}
         positions={positions}
         onDragEnd={shuffleImages}
+        onActivated={() =>
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+        }
       >
         {renderCards}
       </SortableList>
