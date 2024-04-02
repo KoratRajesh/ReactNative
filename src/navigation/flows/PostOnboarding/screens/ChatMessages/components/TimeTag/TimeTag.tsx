@@ -15,14 +15,14 @@ const TimeTag = ({ timestamp }: Props) => {
   // });
 
   const date = new Date(timestamp);
-  const options = {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  };
+
   let dateLabel = '';
   try {
-    dateLabel = new Intl.DateTimeFormat('default', options).format(date);
+    dateLabel = new Intl.DateTimeFormat('default', {
+      month: 'short',
+      weekday: 'short',
+      day: 'numeric',
+    }).format(date);
   } catch (e) {
     logMessage(e, 'error');
   }
