@@ -118,7 +118,7 @@ import {
   primitiveStorage,
   StorageKeys,
 } from '@storage';
-import { AlbumPickerScreen, MediaPicker } from '../Common';
+import { AlbumPickerScreen, MediaPicker, NotMetSheet } from '../Common';
 import {
   ChatroomCreatedModal,
   ExternalModal,
@@ -481,7 +481,9 @@ const PostOnboardingFlow = () => {
   );
 
   const realm = useRealm();
+  const weMetRef = useRef<BottomSheetRef>(null);
 
+  weMetRef.current?.present();
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const chatrooms = messageObject.map(
@@ -1842,6 +1844,12 @@ const PostOnboardingFlow = () => {
         <ForceUpdateIntervention
           header={forceUpdate?.header ?? ''}
           moreText={forceUpdate?.moreText ?? ''}
+        />
+      </BottomSheet>
+      <BottomSheet ref={weMetRef}>
+        <NotMetSheet
+          profilePic={user?.userMedia[0].photoUrl}
+          onPressDismiss={() => {}}
         />
       </BottomSheet>
     </BottomSheetProvider>

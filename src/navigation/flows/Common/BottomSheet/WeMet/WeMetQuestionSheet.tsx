@@ -14,6 +14,8 @@ const WeMetQuestionSheet = ({
     <View
       style={{
         gap: 12,
+        paddingHorizontal: 20,
+        alignItems: 'center',
       }}
     >
       <FastImage
@@ -37,7 +39,13 @@ const WeMetQuestionSheet = ({
           {`Have you met ${name}?`}
         </StyledText>
       ) : (
-        <StyledText variant="h3">
+        <StyledText
+          variant="h3"
+          style={{
+            textAlign: 'center',
+            marginTop: 12,
+          }}
+        >
           {`Is `}
           <StyledText
             variant="h3"
@@ -62,21 +70,59 @@ const WeMetQuestionSheet = ({
       <View
         style={{
           flexDirection: 'row',
+          gap: 20,
+          marginTop: 12,
         }}
       >
         <Pressable
+          style={{
+            height: 36,
+
+            flex: 1,
+            borderRadius: 20,
+            borderWidth: 1.2,
+            alignContent: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: colors.blueL5,
+            borderColor: colors.steelBlue,
+          }}
           onPress={() => {
             onPressFeedback('yes');
           }}
         >
-          <StyledText>Yes</StyledText>
+          <StyledText
+            style={{
+              color: colors.blueTypo,
+            }}
+          >
+            Yes
+          </StyledText>
         </Pressable>
         <Pressable
+          style={{
+            height: 36,
+
+            flex: 1,
+            borderRadius: 20,
+            borderWidth: 1.2,
+            alignContent: 'center',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: colors.blueL5,
+            borderColor: colors.steelBlue,
+          }}
           onPress={() => {
             onPressFeedback('no');
           }}
         >
-          <StyledText>No</StyledText>
+          <StyledText
+            style={{
+              color: colors.blueTypo,
+            }}
+          >
+            No
+          </StyledText>
         </Pressable>
       </View>
     </View>

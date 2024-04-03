@@ -6,12 +6,14 @@ const MetFeedbackSheet = ({ onDismiss }) => {
     <View
       style={{
         gap: 12,
+        paddingHorizontal: 12,
       }}
     >
       <StyledText
         variant="h3"
         style={{
           textAlign: 'center',
+          marginTop: 12,
         }}
       >
         {`We're sorry to hear that`}
@@ -20,6 +22,7 @@ const MetFeedbackSheet = ({ onDismiss }) => {
         variant="b1-m"
         style={{
           textAlign: 'center',
+          marginBottom: 12,
         }}
       >
         We will use your feedback to improve your matching experience. Your
