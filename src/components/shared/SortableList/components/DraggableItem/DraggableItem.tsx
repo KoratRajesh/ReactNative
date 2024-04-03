@@ -22,6 +22,7 @@ import {
   SIZE,
 } from '../../config';
 import { Props } from './types';
+import { useMemo } from 'react';
 
 /**
  * For purpose of each prop, please refer to the props definition
@@ -42,20 +43,19 @@ const Item = ({
   const contentHeight = (Object.keys(positions.value).length / COL) * SIZE;
   const isGestureActive = useSharedValue(false);
 
-  const position = getPosition(positions.value[id]!);
+  const position = useMemo(() => {
+    return getPosition(positions.value[id]!);
+  }, [id, positions.value]);
   const translateX = useSharedValue(position.x);
   const translateY = useSharedValue(position.y);
 
   useAnimatedReaction(
     () => positions.value[id]!,
     (newIndex) => {
-      if (!isGestureActive.value) {
-        const pos = getPosition(newIndex);
-        translateX.value = withTiming(pos.x, animationConfig);
-        translateY.value = withTiming(pos.y, animationConfig);
-      }
-    },
-    []
+      const pos = getPosition(newIndex);
+      translateX.value = withTiming(pos.x, animationConfig);
+      translateY.value = withTiming(pos.y, animationConfig);
+    }
   );
 
   const onGestureEvent = useAnimatedGestureHandler<
@@ -89,9 +89,9 @@ const Item = ({
         );
 
         // 2. We swap the positions
-        const oldOlder = positions.value[id];
+        const oldIndex = positions.value[id];
 
-        if (newIndex !== oldOlder) {
+        if (newIndex !== oldIndex) {
           const idToSwap = swappablePositions.find(
             (key) => positions.value[key] === newIndex
           );
@@ -100,7 +100,7 @@ const Item = ({
             // And Object.assign doesn't seem to be working on alpha.6
             const newPositions = JSON.parse(JSON.stringify(positions.value));
             newPositions[id] = newIndex;
-            newPositions[idToSwap] = oldOlder;
+            newPositions[idToSwap] = oldIndex;
             positions.value = newPositions;
           }
         }
@@ -131,10 +131,9 @@ const Item = ({
     },
     onEnd: () => {
       const newPosition = getPosition(positions.value[id]!);
-      translateX.value = withTiming(newPosition.x, animationConfig, () => {
-        isGestureActive.value = false;
-        runOnJS(onDragEnd)(positions.value);
-      });
+      runOnJS(onDragEnd)(positions.value);
+      isGestureActive.value = false;
+      translateX.value = withTiming(newPosition.x, animationConfig);
       translateY.value = withTiming(newPosition.y, animationConfig);
     },
   });
