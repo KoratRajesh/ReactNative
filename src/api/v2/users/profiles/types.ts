@@ -11,6 +11,17 @@ import type {
   UserProfile,
 } from '@types';
 
+export type VerificationState =
+  | 'NA'
+  | 'UNDER_REVIEW'
+  | 'UNDER_REVIEW__FACE_NOT_MATCH'
+  | 'UNDER_REVIEW__POSE_NOT_MATCH'
+  | 'REJECTED__FACE_NOT_MATCH'
+  | 'REJECTED__POSE_NOT_MATCH'
+  | 'VERIFIED'
+  | 'REJECTED'
+  | 'OLD_PROFILE_PHOTO_REINSTATED';
+
 interface BasePayload {
   authToken: string;
   abortSignal?: AbortSignal;
@@ -34,6 +45,7 @@ interface UserMediaRawData {
   photo_url: string;
   human_face_review_state: HumanFaceReviewState;
   user_media_id: number;
+  cloudinary_public_id?: string;
 }
 
 interface ArtistsPayloadData {
@@ -119,6 +131,10 @@ interface OtherUserProfileRawData extends BaseUserProfileRawData {
 }
 
 interface UserProfileRawData extends BaseUserProfileRawData {
+  email_notification_meta: {
+    is_notification_on: boolean;
+    alt_email: string;
+  };
   active_chatroom_count: number;
   profile_completion_percentage: number;
   incognito_status: boolean;
@@ -294,14 +310,28 @@ interface SaveUserProfileAPIResponse {
   review_state: string;
   is_new_profile_complete: boolean;
   is_profile_verified: boolean;
-  verification_state: string;
+  verification_state: VerificationState;
+  profile_completion_percentage: number;
 }
 
 type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
   reviewState: ReviewState;
-  verificationState: string;
+  verificationState: VerificationState;
   isProfileVerified: boolean;
+  profileCompletionPercentage: number;
 }>;
+
+export interface SaveAltEmailApiPayload extends BasePayload {
+  payload: {
+    alt_email?: string;
+    is_notification_on: boolean;
+    flow: 'SECURE_ACCOUNT' | 'EMAIL_NOTIFICATION';
+  };
+}
+
+export interface SaveAltEmailApiResponse {
+  success: boolean;
+}
 
 export type {
   ArtistRawData,

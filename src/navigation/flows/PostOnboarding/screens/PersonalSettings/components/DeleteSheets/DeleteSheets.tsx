@@ -1,6 +1,12 @@
-import { forwardRef, useImperativeHandle, useRef } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { DeleteSheetsRef } from '../../types';
-import { useDatabase } from '@providers';
+// import { useDatabase } from '@providers';
 import { BottomSheet, BottomSheetRef } from '@components';
 import { useAuth } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -8,10 +14,14 @@ import { View } from 'react-native';
 import styles from './styles';
 import FeedbackBottomSheetContent from '../FeedbackBottomSheetContent';
 import ReasonsBottomSheetContent from '../ReasonsBottomSheetContent';
+import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useRealm } from '@realm/react';
 
 const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
+  const timeRef = useRef<number>(new Date().getTime());
   const selectedDeleteReasonRef = useRef<string | null>(null);
-  const database = useDatabase();
+  const [deleteReason, setDeleteReason] = useState('');
+  // const database = useDatabase();
   const deleteReasonsSheetRef = useRef<BottomSheetRef>(null);
   useImperativeHandle(
     ref,
@@ -34,8 +44,10 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   };
 
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
-
+  const realm = useRealm();
   const deleteAccount = async (reason) => {
+    setDeleteReason(reason);
+
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
       eventName: 'Delete Account',
@@ -43,38 +55,48 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
         reason,
       },
     });
-    await deleteAccountFromServer(reason);
+    await logTimeOnMixpanel({
+      lastScreen: `Delete-${reason}`,
+      timeOfLastScreenEnter: timeRef.current,
+    });
+    await deleteAccountFromServer(reason, realm);
   };
 
   const resetDatabase = async () => {
-    const collection = database.get('messages');
-    await database.write(async () => {
-      const allRecords = await collection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      await database.batch(deleted);
-    });
-
-    const chatCollection = database.get('chatrooms');
-    await database.write(async () => {
-      const allRecords = await chatCollection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      await database.batch(deleted);
-    });
+    // const collection = database.get('messages');
+    // await database.write(async () => {
+    //   const allRecords = await collection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   await database.batch(deleted);
+    // });
+    // const chatCollection = database.get('chatrooms');
+    // await database.write(async () => {
+    //   const allRecords = await chatCollection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   await database.batch(deleted);
+    // });
   };
 
   const submitFeedbackAndDeleteAccount = async (feedbackText: string) => {
     await resetDatabase();
+    await logTimeOnMixpanel({
+      lastScreen: `Delete-${deleteReason}`,
+      timeOfLastScreenEnter: timeRef.current,
+    });
     await deleteAccountFromServer(
       selectedDeleteReasonRef.current!,
+      realm,
       feedbackText
     );
   };
+
+  useEffect(() => {
+    timeRef.current = new Date().getTime();
+  }, []);
 
   return (
     <>

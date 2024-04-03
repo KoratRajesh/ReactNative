@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Modal, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
@@ -16,7 +24,7 @@ import { useFetchAvailableItems, useScrollPercent } from '@hooks';
 import styles from './styles';
 import { colors } from '@foundation';
 
-import type { Props } from './types';
+import type { PendingMatchRef, Props } from './types';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
@@ -25,246 +33,270 @@ import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../monetization';
 
-import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchSuggestion/screens/SuggestionScreen/types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 
-const PendingMatchCard = ({
-  data,
-  variant,
-  onAction,
-  openUgcSheet,
-  openVerifiedSheet,
-  onReportPress,
-  switchToCustomState,
-}: Props) => {
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  // const [showGuide, setShowGuide] = useState(false);
-
-  const [type, setType] = useState<
-    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
-  >('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
-
-  const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
-
-  const commonMixPanelProperties = useMemo(
-    () => ({
-      otherUserId: data.otherUserProfile.userId,
-      screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-    }),
-    [data.otherUserProfile.userId, variant]
-  );
-
-  const onPaymentSuccess = (
-    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
-    label: string
-  ) => {
-    setType(type);
-    setInvoiceTitle(label);
-  };
-
-  const { data: purchasedItemsDetails } = useFetchAvailableItems();
-
-  const floatingButtonOpacity = useSharedValue(1);
-  const { scrollPercent, updateScrollPercent } = useScrollPercent({
-    onUpdate: (percent) => {
-      const isVisible = percent < 85;
-      floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
-        duration: 100,
-      });
+const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
+  (
+    {
+      data,
+      variant,
+      onAction,
+      openUgcSheet,
+      openVerifiedSheet,
+      onReportPress,
+      switchToCustomState,
     },
-  });
+    ref
+  ) => {
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+    // const [showGuide, setShowGuide] = useState(false);
 
-  const schmoozeMatch = (floatingButton: boolean) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (floatingButton) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Reaction Floating Action Button',
-        properties: {
-          otherUserId: data.otherUserProfile.userId,
-          button: 'schmooze',
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        },
-      });
-    } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Schmooze Button',
-        properties: {
-          otherUserId: data.otherUserProfile.userId,
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        },
-      });
-    }
-    setIsModalVisible(false);
-    if (switchToCustomState) {
-      primitiveStorage.set(
-        MetaInfoStorageKeys.TempMatchCountSnapshot,
-        MemeSwipeCountManager.swipeCount
-      );
-    }
-    onAction('schmooze');
-  };
+    const [type, setType] = useState<
+      'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
+    >('');
+    const [invoiceTitle, setInvoiceTitle] = useState('');
 
-  const snoozeMatch = async (floatingButton: boolean) => {
-    if (floatingButton) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Reaction Floating Action Button',
-        properties: {
-          ...commonMixPanelProperties,
-          button: 'snooze',
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        },
-      });
-    } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Snooze Button',
-        properties: commonMixPanelProperties,
-      });
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
-    setIsModalVisible(false);
-    onAction('snooze');
-  };
+    const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
-  const superVibeMatch = async (floatingButton: boolean) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (floatingButton) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Reaction Floating Action Button',
-        properties: {
-          ...commonMixPanelProperties,
-          button: 'superlike',
-        },
-      });
-    } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Superlike Button',
-        properties: commonMixPanelProperties,
-      });
-    }
-    if (
-      purchasedItemsDetails &&
-      purchasedItemsDetails?.itemsAvailable.superlike > 0
-    ) {
-      onAction('superlike');
-    } else {
-      navigate('Monetization', {
-        screen: 'Pricing',
-        params: {
-          groupType: 'SUPERLIKE',
-          isSwipeable: false,
-          onSuccess: onPaymentSuccess,
-        },
-      });
-    }
-  };
+    const commonMixPanelProperties = useMemo(
+      () => ({
+        otherUserId: data.otherUserProfile.userId,
+        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      }),
+      [data.otherUserProfile.userId, variant]
+    );
 
-  const scrollRef = useRef<ScrollView>(null);
-
-  const gradientColors =
-    variant === 'blue'
-      ? ['#CDE7F9', '#9FD2F4']
-      : [colors.transparent, colors.transparent];
-
-  const floatingButtonStyle = useAnimatedStyle(() => {
-    return {
-      display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
-      opacity: floatingButtonOpacity.value,
+    const onPaymentSuccess = (
+      type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+      label: string
+    ) => {
+      setType(type);
+      setInvoiceTitle(label);
     };
-  });
 
-  const onCloseActionModal = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Close Reaction Options Button',
-      properties: commonMixPanelProperties,
+    const { data: purchasedItemsDetails } = useFetchAvailableItems();
+
+    const floatingButtonOpacity = useSharedValue(1);
+    const { scrollPercent, updateScrollPercent } = useScrollPercent({
+      onUpdate: (percent) => {
+        const isVisible = percent < 85;
+        floatingButtonOpacity.value = withTiming(isVisible ? 1 : 0, {
+          duration: 100,
+        });
+      },
     });
-    setIsModalVisible(false);
-  };
 
-  // const onPressGuideModal = () => {
-  //   setShowGuide(false);
-  // };
+    const schmoozeMatch = (floatingButton: boolean) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      if (floatingButton) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: 'Reaction Floating Action Button',
+          properties: {
+            otherUserId: data.otherUserProfile.userId,
+            button: 'schmooze',
+            screen:
+              variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+          },
+        });
+      } else {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: 'Schmooze Button',
+          properties: {
+            otherUserId: data.otherUserProfile.userId,
+            screen:
+              variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+          },
+        });
+      }
+      setIsModalVisible(false);
+      if (switchToCustomState) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.TempMatchCountSnapshot,
+          MemeSwipeCountManager.swipeCount
+        );
+      }
+      onAction('schmooze');
+    };
 
-  useEffect(() => {
-    if (!!type && !!invoiceTitle) {
-      setIsInvoiceModalVisible(true);
-    }
-  }, [invoiceTitle, type]);
+    const snoozeMatch = async (floatingButton: boolean) => {
+      if (floatingButton) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: 'Reaction Floating Action Button',
+          properties: {
+            ...commonMixPanelProperties,
+            button: 'snooze',
+            screen:
+              variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+          },
+        });
+      } else {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: 'Snooze Button',
+          properties: commonMixPanelProperties,
+        });
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }
+      setIsModalVisible(false);
+      onAction('snooze');
+    };
 
-  return (
-    <Reanimated.View style={styles.wrapper}>
-      <LinearGradient colors={gradientColors}>
-        <ScrollView
-          ref={scrollRef}
-          bounces={false}
-          scrollEventThrottle={8}
-          showsVerticalScrollIndicator={false}
-          onScroll={updateScrollPercent}
-        >
-          <CardContent
-            data={data}
-            openUgcSheet={openUgcSheet}
-            openVerifiedSheet={openVerifiedSheet}
-            schmoozeMatch={() => schmoozeMatch(false)}
-            snoozeMatch={() => snoozeMatch(false)}
-            superVibeMatch={() => superVibeMatch(false)}
-            variant={variant}
-            onReportPress={onReportPress}
-          />
-        </ScrollView>
-        <View style={styles.scrollIndicatorWrapper}>
-          <ScrollIndicator scrollPercentProgress={scrollPercent} />
-        </View>
-        <Show
-          when={variant == 'blue'}
-          fallback={
-            <Fab
-              floatingButtonOpacity={floatingButtonOpacity}
-              isModalVisible={isModalVisible}
-              onModalPress={() => setIsModalVisible(true)}
+    const superVibeMatch = useCallback(
+      async (floatingButton: boolean) => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        if (floatingButton) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MatchRecCard,
+            eventName: 'Reaction Floating Action Button',
+            properties: {
+              ...commonMixPanelProperties,
+              button: 'superlike',
+            },
+          });
+        } else {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MatchRecCard,
+            eventName: 'Superlike Button',
+            properties: commonMixPanelProperties,
+          });
+        }
+        if (
+          purchasedItemsDetails &&
+          purchasedItemsDetails?.itemsAvailable.superlike > 0
+        ) {
+          onAction('superlike');
+        } else {
+          navigate('Monetization', {
+            screen: 'Pricing',
+            params: {
+              groupType: 'SUPERLIKE',
+              isSwipeable: false,
+              onSuccess: onPaymentSuccess,
+            },
+          });
+        }
+      },
+      [commonMixPanelProperties, navigate, onAction, purchasedItemsDetails]
+    );
+
+    const scrollRef = useRef<ScrollView>(null);
+
+    const gradientColors =
+      variant === 'blue'
+        ? ['#CDE7F9', '#9FD2F4']
+        : [colors.transparent, colors.transparent];
+
+    const floatingButtonStyle = useAnimatedStyle(() => {
+      return {
+        display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
+        opacity: floatingButtonOpacity.value,
+      };
+    });
+
+    const onCloseActionModal = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Close Reaction Options Button',
+        properties: commonMixPanelProperties,
+      });
+      setIsModalVisible(false);
+    };
+
+    // const onPressGuideModal = () => {
+    //   setShowGuide(false);
+    // };
+
+    useEffect(() => {
+      if (!!type && !!invoiceTitle) {
+        setIsInvoiceModalVisible(true);
+      }
+    }, [invoiceTitle, type]);
+
+    useImperativeHandle(
+      ref,
+      () => {
+        return {
+          supervibeMatch: () => superVibeMatch(true),
+        };
+      },
+      [superVibeMatch]
+    );
+
+    return (
+      <Reanimated.View style={styles.wrapper}>
+        <LinearGradient colors={gradientColors}>
+          <ScrollView
+            ref={scrollRef}
+            bounces={false}
+            scrollEventThrottle={8}
+            showsVerticalScrollIndicator={false}
+            onScroll={updateScrollPercent}
+          >
+            <CardContent
+              data={data}
+              openUgcSheet={openUgcSheet}
+              openVerifiedSheet={openVerifiedSheet}
+              schmoozeMatch={() => schmoozeMatch(false)}
+              snoozeMatch={() => snoozeMatch(false)}
+              superVibeMatch={() => superVibeMatch(false)}
+              variant={variant}
+              onReportPress={onReportPress}
             />
-          }
-        >
-          <Reanimated.View style={[styles.floatingButton, floatingButtonStyle]}>
-            <FloatingButton
-              icon={
-                <FastImage
-                  source={require('@images/common/SchmoozeNew.webp')}
-                  style={styles.floatingButtonIcon}
-                />
-              }
-              onPress={() => schmoozeMatch(true)}
-            />
-          </Reanimated.View>
-        </Show>
-        <ActionModal
-          isModalVisible={isModalVisible}
-          onClose={onCloseActionModal}
-          onSchmoozePress={() => schmoozeMatch(true)}
-          onSnoozePress={() => snoozeMatch(true)}
-          onSupervibePress={() => superVibeMatch(true)}
-        />
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
+          </ScrollView>
+          <View style={styles.scrollIndicatorWrapper}>
+            <ScrollIndicator scrollPercentProgress={scrollPercent} />
+          </View>
+          <Show
+            when={variant == 'blue'}
+            fallback={
+              <Fab
+                floatingButtonOpacity={floatingButtonOpacity}
+                isModalVisible={isModalVisible}
+                onModalPress={() => setIsModalVisible(true)}
+              />
+            }
+          >
+            <Reanimated.View
+              style={[styles.floatingButton, floatingButtonStyle]}
+            >
+              <FloatingButton
+                icon={
+                  <FastImage
+                    source={require('@images/common/SchmoozeNew.webp')}
+                    style={styles.floatingButtonIcon}
+                  />
+                }
+                onPress={() => schmoozeMatch(true)}
+              />
+            </Reanimated.View>
+          </Show>
+          <ActionModal
+            isModalVisible={isModalVisible}
+            onClose={onCloseActionModal}
+            onSchmoozePress={() => schmoozeMatch(true)}
+            onSnoozePress={() => snoozeMatch(true)}
+            onSupervibePress={() => superVibeMatch(true)}
           />
-        </Modal>
-      </LinearGradient>
-    </Reanimated.View>
-  );
-};
+          <Modal
+            transparent
+            animationType="fade"
+            visible={isInvoiceModalVisible}
+          >
+            <PaymentInvoiceModal
+              title={invoiceTitle}
+              type={type}
+              onClose={() => setIsInvoiceModalVisible(false)}
+            />
+          </Modal>
+        </LinearGradient>
+      </Reanimated.View>
+    );
+  }
+);
 
 export default PendingMatchCard;

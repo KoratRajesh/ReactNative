@@ -30,7 +30,7 @@ const ShareMemeSheetContent = ({
     <View style={styles.wrapper}>
       <View style={styles.headerTitleWrapper}>
         <FastImage
-          source={{ uri: data.shareUrl.replace('.mp4', '.jpeg') }}
+          source={{ uri: data.shareThumbnailUrl }}
           style={styles.image}
         />
         <StyledText style={styles.headerTitle} variant="h4">

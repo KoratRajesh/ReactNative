@@ -21,7 +21,7 @@ import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useQueryClient } from '@providers';
 import { useIsFocused } from '@react-navigation/native';
 import { QueryKeyGenerator } from '@utils';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dimensions, Modal, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -29,8 +29,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showDeleteAlert } from '../utils';
 import styles from './styles';
 import { Props } from './types';
+import { logTimeOnMixpanel } from '@navigation/helpers';
+import { useRealm } from '@realm/react';
 
 const NeedABreakScreen = ({ navigation }: Props) => {
+  const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const wrapperStyle = {
@@ -69,6 +72,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
   };
   const client = useQueryClient();
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const realm = useRealm();
   const openDeleteModal = () => {
     showDeleteAlert({
       onCancel: () => {
@@ -76,7 +80,11 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       },
       onDelete: async () => {
         setIsDeleting(true);
-        await deleteAccountFromServer('Need a break');
+        await logTimeOnMixpanel({
+          lastScreen: 'NeedABreakScreen',
+          timeOfLastScreenEnter: timeRef.current,
+        });
+        await deleteAccountFromServer('Need a break', realm);
         setIsDeleting(false);
       },
     });
@@ -119,6 +127,9 @@ const NeedABreakScreen = ({ navigation }: Props) => {
       }, 2200);
     }
   };
+  useEffect(() => {
+    timeRef.current = new Date().getTime();
+  }, []);
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>

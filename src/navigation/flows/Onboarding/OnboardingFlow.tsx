@@ -7,9 +7,9 @@ import {
   ArtistPreferencesScreen,
   CustomerSupportChat,
   GenderFormScreen,
-  IncognitoScreen,
-  MatchPreferencesInitScreen,
-  MatchPreferencesScreen,
+  IncognitoScreen, //done
+  MatchPreferencesInitScreen, // done
+  MatchPreferencesScreen, //
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
   MemeSwipeFUEScreen,
@@ -20,9 +20,9 @@ import {
   OnboardingInitScreen,
   OnboardingLocationScreen,
   PermissionsScreen,
-  PhotoUploadScreen,
+  PhotoUploadScreen, //
   ProfessionScreen,
-  RejectedPhotoUploadScreen,
+  RejectedPhotoUploadScreen, // done
   SchmoozerScreen,
   WatchlistPreferencesScreen,
   LocationBlockerScreen,
@@ -52,6 +52,7 @@ import {
 
 import { default as RNToast } from 'react-native-toast-message';
 import { StepOnboardModal } from './components';
+import { preloadImages } from '@utils';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -103,6 +104,17 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   useEffect(() => {
+    preloadImages(
+      [
+        'https://vormir.schmooze.tech/app-assets/gifs/dating-min.gif',
+        'https://vormir.schmooze.tech/app-assets/gifs/meme-vibe-min.gif',
+        'https://vormir.schmooze.tech/app-assets/gifs/onboarding-hi-min.gif',
+      ],
+      'high'
+    );
+  }, []);
+
+  useEffect(() => {
     let timeout: NodeJS.Timeout;
     const restoreState = async () => {
       try {
@@ -152,7 +164,8 @@ const OnboardingFlow = ({ onComplete }: Props) => {
 
   const navEventStateListener = useCallback(
     (e: EventArg<'state'>) => {
-      const data = e.data;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const data = e.data as any;
       if (e.data && data?.state.routes.length > 1) {
         const objToSerialize = {};
         if (userData?.userId && e.data) {

@@ -16,19 +16,21 @@ import {
 
 import { MemeShareSheetProvider } from './providers';
 import { useQueryClient } from '@providers';
-import messaging from '@react-native-firebase/messaging';
 import {
   InterventionQueryData,
   useFetchInitData,
   useInitDataMutation,
   useMatchEquationQuery,
-  usePendingMatches,
-  useSchmoozedYouMatches,
   useSwipeableContent,
   useSwipeContentMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import {
+  AnalyticsManager,
+  EventEnum,
+  MemeSwipeCountManager,
+  NotificationManager,
+} from '@managers';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 
 import { dimensions } from '@foundation';
@@ -36,7 +38,7 @@ import styles from './styles';
 import Toast from 'react-native-toast-message';
 
 import type { Props } from './types';
-import type { InitData, MemeSwipeableItem } from '@types';
+import type { MemeSwipeableItem } from '@types';
 
 import { useIsFocused } from '@react-navigation/native';
 
@@ -62,6 +64,9 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+  const { data: hasSignedUpViaEmail = false } = useFetchInitData({
+    select: (data) => data.hasSignedUpViaEmail,
+  });
 
   const residualTime = useRef(0);
   const trackingTime = useRef(new Date());
@@ -84,98 +89,64 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const client = useQueryClient();
 
-  // TODO: change it with usePendingMatches and useSchmoozedYouMatches
-  const { data: pendingMatches } = usePendingMatches({
-    select: (data) => data.pendingMatchList,
-  });
-
-  const { data: schmoozedYouMatches } = useSchmoozedYouMatches();
-
-  const matchList = useMemo(() => {
-    if (!schmoozedYouMatches) return [];
-    return schmoozedYouMatches.pages.flatMap(
-      (page) => page.schmoozedYouMatches
-    );
-  }, [schmoozedYouMatches]);
+  /**
+   * Handle interventions
+   * 1. Notification prompt
+   *     If user has granted permission, show email security prompt intervention only if user has not signed up via email.
+   *     If user has not granted permission, show notification prompt intervention.
+   * 2. Edit profile prompt
+   */
+  const handleInterventions = useCallback(async () => {
+    if (!config) return;
+    if (config.firstMatchRecShown || config.firstSchmoozedYouMatchShown) {
+      const status = await NotificationManager.getPermissionStatus();
+      const isPermissionGranted = status === 'GRANTED';
+      if (!config.notificationPromptShownAt) {
+        if (!isPermissionGranted) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showNotificationIntervention: true,
+              };
+            }
+          );
+        } else {
+          if (!hasSignedUpViaEmail) {
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEmailSecurityIntervention: true,
+                };
+              }
+            );
+          }
+        }
+        return;
+      }
+      if (percentComplete < 70) {
+        if (!config.editProfileInterventionShownAt) {
+          client.setQueryData(
+            QueryKeyGenerator.Intervention(),
+            (data: InterventionQueryData) => {
+              return {
+                ...data,
+                showEditProfileIntervention: true,
+              };
+            }
+          );
+          return;
+        }
+      }
+    }
+  }, [client, config, hasSignedUpViaEmail, percentComplete]);
 
   useEffect(() => {
-    if (config?.firstMatchShown || config?.firstSchmoozedYouShown) {
-      if (!config) return;
-      messaging()
-        .hasPermission()
-        .then((status) => {
-          if (status === messaging.AuthorizationStatus.DENIED) {
-            if (!config.notificationInterventionShownAt) {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showNotificationIntervention: true,
-                  };
-                }
-              );
-              mutateAsync({
-                notificationInterventionShownAt: new Date().getTime(),
-              });
-              client.setQueryData(
-                QueryKeyGenerator.InitData(),
-                (data: InitData) => {
-                  if (!data) {
-                    return;
-                  }
-                  return {
-                    ...data,
-                    userAppConfig: {
-                      ...data.userAppConfig,
-                      notificationInterventionShownAt: new Date().getTime(),
-                    },
-                  };
-                }
-              );
-            }
-          } else if (percentComplete < 70) {
-            if (!config.editProfileInterventionShownAt) {
-              client.setQueryData(
-                QueryKeyGenerator.Intervention(),
-                (data: InterventionQueryData) => {
-                  return {
-                    ...data,
-                    showEditProfileIntervention: true,
-                  };
-                }
-              );
-              mutateAsync({
-                editProfileInterventionShownAt: new Date().getTime(),
-              });
-              client.setQueryData(
-                QueryKeyGenerator.InitData(),
-                (data: InitData) => {
-                  if (!data) {
-                    return;
-                  }
-                  return {
-                    ...data,
-                    userAppConfig: {
-                      ...data.userAppConfig,
-                      editProfileInterventionShownAt: new Date().getTime(),
-                    },
-                  };
-                }
-              );
-            }
-          }
-        });
-    }
-  }, [
-    client,
-    config,
-    isFocused,
-    pendingMatches?.length,
-    matchList.length,
-    mutateAsync,
-    percentComplete,
-  ]);
+    handleInterventions();
+  }, [handleInterventions]);
 
   const handleAppState = useCallback((status) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
@@ -200,6 +171,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   }, []);
 
   useEffect(() => {
+    AnalyticsManager.registerScreen('Feed Screen');
+
     const subscription = AppState.addEventListener('change', handleAppState);
 
     return () => {
@@ -300,7 +273,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   };
 
   const onPressReport = useCallback(() => {
-    memeOptionsSheetRef.current?.close();
+    memeOptionsSheetRef.current?.dismiss();
     setTimeout(() => {
       queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
         return {
@@ -310,10 +283,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       reportOptionsSheetRef.current?.present();
     }, 600);
   }, [queryClient]);
-
-  useEffect(() => {
-    AnalyticsManager.registerScreen('Feed Screen');
-  }, []);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>

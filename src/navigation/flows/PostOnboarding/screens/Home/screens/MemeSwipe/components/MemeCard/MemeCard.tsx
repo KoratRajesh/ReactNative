@@ -32,7 +32,7 @@ import { useCardOffset } from '../../providers';
 import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import ReAnimated from 'react-native-reanimated';
 import { Video } from 'expo-av';
-import { logMessage } from 'react-native-embrace';
+import { logMessage } from '@embrace-io/react-native';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
 const ANIMATION_CUTOFF = 10;
 
@@ -181,7 +181,7 @@ const MemeCard = ({
   );
   const onBookmarkPress = useCallback(async () => {
     if (!data.id) {
-      logMessage('Invalid post for bookmark', 'warning', { ...data }, true);
+      logMessage('Invalid post for bookmark', 'warning', { ...data });
     }
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -262,17 +262,6 @@ const MemeCard = ({
             </View>
           </Show>
 
-          <ReAnimated.View style={[{ zIndex: 1 }, buttonOverlayStyles]}>
-            <MemeActionBar
-              showButtons={showButtons}
-              bookmarkFillColor={
-                bookmarkId < 0 ? colors.transparent : colors.steelBlue
-              }
-              onBookmarkPress={onBookmarkPress}
-              onReplayPress={onReplayVideoPress}
-              onSharePress={onSharePress}
-            />
-          </ReAnimated.View>
           <Show when={autoPlayDisabled ? isVideo : false}>
             <View
               style={[
@@ -331,6 +320,17 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
+      <ReAnimated.View style={buttonOverlayStyles}>
+        <MemeActionBar
+          showButtons={showButtons}
+          bookmarkFillColor={
+            bookmarkId < 0 ? colors.transparent : colors.steelBlue
+          }
+          onBookmarkPress={onBookmarkPress}
+          onReplayPress={onReplayVideoPress}
+          onSharePress={onSharePress}
+        />
+      </ReAnimated.View>
     </Pressable>
   );
 };

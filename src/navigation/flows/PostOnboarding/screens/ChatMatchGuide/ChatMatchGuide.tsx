@@ -14,37 +14,58 @@ import {
 import { dimensions } from '@foundation';
 
 import styles from './styles';
-import type { Props } from './types';
-
-const assetsMap = [
-  {
-    title: 'See compatible profiles',
-    description: 'based on your meme-taste, after every few meme swipes.',
-    image: require('@images/chat-screen/chat_match_guide-1.webp'),
-  },
-  {
-    title: 'React on the profile',
-    description: 'Schmooze or Snooze the profile to continue swiping',
-    image: require('@images/chat-screen/chat_match_guide-2.webp'),
-  },
-];
+import type { IAsset, Props } from './types';
+import { useMemo } from 'react';
 
 const gradientColors = ['#DAEEFC', '#FEFFFF'];
 
-const ChatMatchGuide = ({ navigation }: Props) => {
+const ChatMatchGuide = ({ navigation, route }: Props) => {
+  const assetsMap: IAsset[] = useMemo(() => {
+    const { screen } = route.params;
+    return [
+      {
+        title:
+          screen === 'chat' ? 'See compatible profiles' : 'Memes Interaction',
+        description:
+          screen === 'chat'
+            ? 'based on your meme-taste, after every few meme swipes.'
+            : 'Learn how to interact with memes',
+        image: require('@images/chat-screen/chat_match_guide-1.webp'),
+        key: 'meme',
+      },
+      {
+        title:
+          screen === 'chat' ? 'React on the profile' : 'Match recommendation',
+        description:
+          screen === 'chat'
+            ? 'Schmooze or Snooze the profile to continue swiping'
+            : 'Learn how you match on schmooze',
+        image: require('@images/chat-screen/chat_match_guide-2.webp'),
+        key: 'match',
+      },
+      {
+        title: 'It’s a match if you both Schmooze',
+        description: 'And then you can slide into their DMs',
+        image: require('@images/chat-screen/chat_match_guide-3.webp'),
+        key: 'schmooze',
+      },
+    ];
+  }, [route.params]);
+
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, 48) };
+
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
-  const onPressItem = (index: number) => {
-    if (index === 0) {
-      navigation.navigate('SchmoozeGuide', { guideType: 'meme' });
-    } else {
-      navigation.navigate('SchmoozeGuide', { guideType: 'match' });
-    }
+
+  const pageTitle =
+    route.params.screen === 'chat' ? 'How do you match?' : 'Schmooze Guide';
+
+  const onPressItem = (key: 'schmooze' | 'match' | 'meme') => {
+    navigation.navigate('SchmoozeGuide', { guideType: key });
   };
   return (
     <ScreenFrame>
@@ -54,7 +75,7 @@ const ChatMatchGuide = ({ navigation }: Props) => {
             icon={<BackWithShaftIcon size={dimensions[4.5]} />}
             onPress={navigateToPreviousScreen}
           />
-          <OutlinedText>How do you match?</OutlinedText>
+          <OutlinedText>{pageTitle}</OutlinedText>
         </View>
         <View>
           <FlatList
@@ -62,11 +83,11 @@ const ChatMatchGuide = ({ navigation }: Props) => {
             data={assetsMap}
             keyExtractor={(_, index) => index.toString()}
             showsVerticalScrollIndicator={false}
-            renderItem={({ item, index }) => {
+            renderItem={({ item }) => {
               return (
                 <Pressable
                   style={styles.itemWrapper}
-                  onPress={() => onPressItem(index)}
+                  onPress={() => onPressItem(item.key)}
                 >
                   <LinearGradient
                     colors={gradientColors}

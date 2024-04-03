@@ -18,8 +18,8 @@ const PhotoDumpField = ({
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
   const photos = data.map((pic) => ({
-    url: pic.photoUrl,
-    blurhash: pic.contentBlurhash,
+    uri: pic.photoUrl,
+    contentBlurhash: pic.contentBlurhash,
   }));
 
   const analyticsFn = (index: number, showModalFn = false) => {

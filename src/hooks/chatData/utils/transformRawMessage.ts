@@ -286,6 +286,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         mediaId: data.media_id,
         type: data.type,
         url: data.url,
+        thumbnailUrl: data.thumbnail_url ?? getVideoThumbnailUrl(data.url),
       } satisfies Media<'gif'>;
     } else if (data.type === 'image') {
       return {
@@ -293,6 +294,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         type: data.type,
         url: data.url,
         cloudinaryPublicId: data.cloudinary_public_id,
+        thumbnailUrl: data.thumbnail_url ?? getVideoThumbnailUrl(data.url),
         previewUrl: mediaPreviewWidth
           ? getScaledImage({
               imageUrl: data.url,
@@ -302,17 +304,18 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
       } satisfies Media<'image'>;
     } else {
       const originalThumbnailUrl = getVideoThumbnailUrl(data.url);
+      const secondaryThumbnailUrl = mediaPreviewWidth
+        ? getScaledImage({
+            imageUrl: originalThumbnailUrl,
+            width: mediaPreviewWidth,
+          })
+        : originalThumbnailUrl;
 
       return {
         caption: data.caption,
         isDeleted: data.is_deleted,
         mediaId: data.media_id,
-        thumbnailUrl: mediaPreviewWidth
-          ? getScaledImage({
-              imageUrl: originalThumbnailUrl,
-              width: mediaPreviewWidth,
-            })
-          : originalThumbnailUrl,
+        thumbnailUrl: data.thumbnail_url ?? secondaryThumbnailUrl,
         type: 'video',
         url: data.url,
       } satisfies Media<'video'>;
@@ -343,13 +346,31 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
     version: compliment.version,
     meta: {
       artists: compliment.meta?.artists,
-      photoDump: compliment.meta?.photo_dump,
+      photoDump: {
+        url: compliment.meta?.photo_dump?.url ?? '',
+        id: compliment.meta?.photo_dump?.id ?? 0,
+        thumbnailUrl: compliment.meta?.photo_dump?.thumbnail_url ?? '',
+      },
       prompts: compliment.meta?.prompts,
       watchlist: compliment.meta?.watchlist,
-      ugcMemes: compliment.meta?.ugc_memes,
+      ugcMemes: {
+        url: compliment.meta?.ugc_memes?.url ?? '',
+        id: compliment.meta?.ugc_memes?.id ?? 0,
+        thumbnailUrl: compliment.meta?.ugc_memes?.thumbnail_url ?? '',
+        contentType: compliment.meta?.ugc_memes?.content_type ?? 'image',
+      },
       povMemes: {
         cardType: compliment.meta?.pov_memes?.card_type ?? 'schmooze_predicts',
-        commonInsights: compliment.meta?.pov_memes?.common_insights,
+        commonInsights: {
+          id: compliment.meta?.pov_memes?.common_insights?.id ?? 0,
+          prompt: compliment.meta?.pov_memes?.common_insights?.prompt ?? '',
+          thumbnailUrl:
+            compliment.meta?.pov_memes?.common_insights?.thumbnail_url ?? '',
+          url: compliment.meta?.pov_memes?.common_insights?.url ?? '',
+          contentType:
+            compliment.meta?.pov_memes?.common_insights?.content_type ??
+            'image',
+        },
         compatibleTags: compliment.meta?.pov_memes?.compatible_tags,
         schmoozePredicts: {
           id: compliment.meta?.pov_memes?.schmooze_predicts?.id ?? 0,
@@ -357,6 +378,11 @@ const complimentTransformer = (compliment: ComplimentRaw) => {
           promptHeader:
             compliment.meta?.pov_memes?.schmooze_predicts?.prompt_header ?? '',
           url: compliment.meta?.pov_memes?.schmooze_predicts?.url,
+          thumbnailUrl:
+            compliment.meta?.pov_memes?.schmooze_predicts?.thumbnail_url ?? '',
+          contentType:
+            compliment.meta?.pov_memes?.schmooze_predicts?.content_type ??
+            'image',
         },
       },
     },

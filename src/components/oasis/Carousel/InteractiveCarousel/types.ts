@@ -4,8 +4,8 @@ export type Props = {
   imageWidth: number;
   loop?: boolean;
   data: {
-    url: string;
-    blurhash: string;
+    uri: string;
+    contentBlurhash: string;
   }[];
   modalTitle?: string;
   variant?: 'shadow' | 'normal';

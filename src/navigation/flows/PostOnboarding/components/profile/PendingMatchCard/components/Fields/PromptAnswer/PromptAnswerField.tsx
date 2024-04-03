@@ -10,7 +10,7 @@ import type { Props } from './types';
 import { colors } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 // yo
-const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
+const PromptAnswerField = ({ answer, prompt, variant, index }: Props) => {
   const backgroundStyles = {
     backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
   };
@@ -49,6 +49,7 @@ const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
       <Show when={variant == 'green'}>
         <ComplimentSection
           borderRadius={16}
+          meta={{ index }}
           section="PROMPTS"
           variant={variant}
         />

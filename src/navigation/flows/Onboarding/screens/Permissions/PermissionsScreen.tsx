@@ -7,6 +7,7 @@ import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
 import { colors } from '@foundation';
+import { NotificationManager } from '@managers';
 
 const PermissionsScreen = ({ navigation }: Props) => {
   const { refetch } = useUserDetailsQuery();
@@ -16,6 +17,7 @@ const PermissionsScreen = ({ navigation }: Props) => {
   }, [refetch]);
 
   const onPressSchmooze = async () => {
+    await NotificationManager.requestPermission();
     navigation.navigate('MemeSwipeFUE');
   };
 

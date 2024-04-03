@@ -35,3 +35,4 @@
 # @generated end expo-build-properties
 
 -dontwarn kotlinx.parcelize.Parcelize
+-keep class io.realm.react.**

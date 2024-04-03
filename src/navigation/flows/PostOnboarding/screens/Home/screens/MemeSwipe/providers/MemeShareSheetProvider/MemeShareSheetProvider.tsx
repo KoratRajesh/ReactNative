@@ -13,6 +13,7 @@ type ShareableItem = {
   shareUrl: string;
   screen: string;
   flow: 'ugc' | 'post';
+  shareThumbnailUrl: string;
 };
 
 const MemeSheetPresenterContext = createContext<

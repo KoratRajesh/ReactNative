@@ -80,7 +80,7 @@ const InteractiveCarousel = ({
           };
 
           return (
-            <View key={item.url} style={styles.renderItemContainer}>
+            <View key={item.uri} style={styles.renderItemContainer}>
               <Show
                 when={variant === 'normal'}
                 fallback={
@@ -90,12 +90,12 @@ const InteractiveCarousel = ({
                       resizeMode="cover"
                       style={[containerStyles, styles.coverImage]}
                       source={{
-                        uri: item.url,
+                        uri: item.uri,
                       }}
                     />
                     <ImageWithSkeleton
                       resizeMode="contain"
-                      source={{ uri: item.url }}
+                      source={{ uri: item.uri }}
                       style={containerStyles}
                     />
                   </>
@@ -103,14 +103,14 @@ const InteractiveCarousel = ({
               >
                 <View style={[containerStyles, { overflow: 'hidden' }]}>
                   <Blurhash
-                    blurhash={item.blurhash}
+                    blurhash={item.contentBlurhash}
                     style={StyleSheet.absoluteFillObject}
                   />
                   <FastImage
                     resizeMode="cover"
                     style={containerStyles}
                     source={{
-                      uri: item.url ?? '',
+                      uri: item.uri ?? '',
                     }}
                   />
                 </View>
@@ -160,7 +160,7 @@ const InteractiveCarousel = ({
           {data.map((img, index) => {
             return (
               <Pagination
-                key={img.url}
+                key={img.uri}
                 animValue={progressValue}
                 index={index}
                 length={data.length}
@@ -170,10 +170,13 @@ const InteractiveCarousel = ({
         </View>
       </Show>
       <ImageListModal
-        imageList={data.map((img) => img.url)}
         isVisible={isModalOpen}
         title={modalTitle ?? ''}
         visibleTileIndex={initialVisibleIndex}
+        imageList={data.map((img) => ({
+          uri: img.uri,
+          contentBlurhash: img.contentBlurhash,
+        }))}
         onClose={closeModal}
       />
     </View>

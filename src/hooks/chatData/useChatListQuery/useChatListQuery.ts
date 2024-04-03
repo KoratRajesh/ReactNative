@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 
 import { useSignInStatus } from '../../auth';
 import { useUserDetailsQuery } from '../../userDetails';
-import { useDatabase, useQueryClient } from '@providers';
+import { useQueryClient } from '@providers';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import {
@@ -12,7 +12,6 @@ import {
   getParsedChatList,
   parseMnOChatRoom,
   sortChatRoomList,
-  writeChatroomsToDb,
 } from './utils';
 import { reorderChatRoom, transformRawChatRoom } from '../utils';
 
@@ -27,10 +26,15 @@ import type {
   MnOQueryArgs,
   MnOQueryResult,
 } from './types';
-import type { ChatRoomRaw, FriendChatRoom } from '@types';
-import { Q } from '@nozbe/watermelondb';
-import { Chatroom } from '@db';
-import { ERROR, logMessage } from 'react-native-embrace';
+import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
+
+import { ERROR, logMessage } from '@embrace-io/react-native';
+import {
+  addChatroomToRealm,
+  addChatroomsToRealm,
+  deleteChatroomFromRealm,
+} from '@db';
+import { useRealm } from '@realm/react';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -55,7 +59,7 @@ function useChatListQuery({
     notifyOnChangeProps: ['data'],
   });
 
-  const database = useDatabase();
+  const realm = useRealm();
 
   const chatRoomTypeValue = chatRoomType ?? 'both';
 
@@ -80,7 +84,7 @@ function useChatListQuery({
 
       const collectionSnapshot = await query.get();
       if (collectionSnapshot.metadata.fromCache) {
-        logMessage('Firebase Chat list hit cache', ERROR, undefined, true);
+        logMessage('Firebase Chat list hit cache', ERROR, undefined);
         throw Error('getting from cache');
       }
       const chatRoomList = getParsedChatList({
@@ -92,15 +96,31 @@ function useChatListQuery({
           room.invisible_to_user_ids?.includes(userId) ?? false,
       });
       const sortedChatRoomList = sortChatRoomList(chatRoomList);
-      writeChatroomsToDb({
-        database,
-        chatListType,
-        chatrooms: sortedChatRoomList.slice(
-          0,
-          Math.min(20, sortChatRoomList.length)
-        ),
-        queryType: chatRoomTypeValue,
-        userId: userId,
+      addChatroomsToRealm({
+        realm,
+        chatrooms: sortedChatRoomList.map((ch) => {
+          const isUserInvisible =
+            (ch.isClosed ?? false) ||
+            ((ch.invisibleToUserIds ?? []) &&
+              Array.isArray(ch.invisibleToUserIds) &&
+              (ch.invisibleToUserIds.length ?? 0) > 0 &&
+              ch.invisibleToUserIds.includes(userId));
+          const isUserInArchived =
+            ch && ch.archived && (ch.archived.length ?? 0) > 0
+              ? ch.archived.includes(userId)
+              : false;
+          return {
+            chatroom: JSON.stringify(ch),
+            chatroomId: ch.chatRoomId,
+            isArchived: isUserInArchived,
+            lastMessageTime: ch.lastMessageDetails?.createdAt,
+            type: ch.type,
+            lastMessageDetails: ch.lastMessageDetails
+              ? JSON.stringify(ch.lastMessageDetails)
+              : undefined,
+            isDeleted: isUserInvisible,
+          };
+        }),
       });
       return sortedChatRoomList;
     },
@@ -116,48 +136,7 @@ function useChatListQuery({
       if (onError) {
         onError(error);
       }
-      const data = queryClient.getQueryData(
-        QueryKeyGenerator.ChatRoomList(chatListType, chatRoomTypeValue)
-      );
-      const typeArray =
-        chatListType === 'matchesAndOutreach'
-          ? ['MATCH', 'OUTREACH']
-          : ['FRIEND'];
 
-      const andQuery = [] as Q.Where[];
-
-      if (chatListType != 'archived') {
-        andQuery.push(Q.where('type', Q.oneOf(typeArray)));
-      }
-
-      andQuery.push(
-        Q.where('is_archived', chatListType === 'archived' ? true : false)
-      );
-      if (chatRoomType != 'both')
-        andQuery.push(
-          Q.where(
-            'last_message_details',
-            chatRoomType === 'empty' ? Q.eq(null) : Q.notEq(null)
-          )
-        );
-
-      andQuery.push(Q.where('is_deleted', Q.notEq(true)));
-
-      if (!data) {
-        database
-          .get('chatrooms')
-          .query(Q.and(andQuery))
-          .then((dbchatrooms: Chatroom[]) => {
-            const chatrooms = dbchatrooms.map((a) => JSON.parse(a.chatroom));
-
-            queryClient.setQueryData(
-              QueryKeyGenerator.ChatRoomList(chatListType, chatRoomTypeValue),
-              () => {
-                return chatrooms;
-              }
-            );
-          });
-      }
       Logger.error({
         error: new Error('Failed to fetch chatrooms list'),
       });
@@ -199,6 +178,70 @@ function useChatListQuery({
             const updatedRoomRaw = changedSnapshot.doc.data() as ChatRoomRaw;
             const isArchiveRoom =
               updatedRoomRaw.archived?.includes(userId) ?? false;
+            if (updatedRoomRaw.is_closed) {
+              deleteChatroomFromRealm({
+                realm: realm,
+                chatroomId: updatedRoomRaw.chatroom_id,
+              });
+            } else {
+              let transformedChatroom: ChatRoom | null = null;
+              switch (updatedRoomRaw.doc_type) {
+                case 'BFF_MATCH':
+                  transformedChatroom = transformRawChatRoom(
+                    updatedRoomRaw,
+                    'FRIEND'
+                  );
+                  break;
+                case 'EXTERNAL':
+                  transformedChatroom = transformRawChatRoom(
+                    updatedRoomRaw,
+                    'EXTERNAL'
+                  );
+                  break;
+                case 'MATCH':
+                  transformedChatroom = transformRawChatRoom(
+                    updatedRoomRaw,
+                    'MATCH'
+                  );
+                  break;
+                case 'OUTREACH':
+                  transformedChatroom = transformRawChatRoom(
+                    updatedRoomRaw,
+                    'OUTREACH'
+                  );
+                  break;
+              }
+              if (transformedChatroom)
+                addChatroomToRealm({
+                  realm,
+                  chatroom: {
+                    chatroom: JSON.stringify(transformedChatroom),
+                    chatroomId: updatedRoomRaw.chatroom_id,
+                    isArchived:
+                      transformedChatroom &&
+                      transformedChatroom.archived &&
+                      (transformedChatroom.archived.length ?? 0) > 0
+                        ? transformedChatroom.archived.includes(userId)
+                        : false,
+                    isDeleted:
+                      (transformedChatroom.isClosed ?? false) ||
+                      ((transformedChatroom.invisibleToUserIds ?? []) &&
+                        Array.isArray(transformedChatroom.invisibleToUserIds) &&
+                        (transformedChatroom.invisibleToUserIds.length ?? 0) >
+                          0 &&
+                        transformedChatroom.invisibleToUserIds.includes(
+                          userId
+                        )),
+                    lastMessageDetails: transformedChatroom.lastMessageDetails
+                      ? JSON.stringify(transformedChatroom.lastMessageDetails)
+                      : undefined,
+                    type: transformedChatroom.type,
+                    lastMessageTime: transformedChatroom.lastMessageDetails
+                      ? transformedChatroom.lastMessageDetails.createdAt
+                      : undefined,
+                  },
+                });
+            }
 
             if (changedSnapshot.type === 'removed') {
               queryClient.setQueryData<Array<FriendChatRoom | MnOChatRoom>>(
@@ -305,7 +348,7 @@ function useChatListQuery({
 
       return unsubscribe;
     }
-  }, [chatListType, chatRoomTypeValue, isSignedIn, queryClient, userId]);
+  }, [chatListType, chatRoomTypeValue, isSignedIn, queryClient, realm, userId]);
 
   return chatListQuery;
 }

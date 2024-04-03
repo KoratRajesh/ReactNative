@@ -10,6 +10,7 @@ import { colors } from '@foundation';
 const assetMapping = {
   Gender: require('@assets/images/common/gender.webp'),
   Pronouns: require('@assets/images/common/pronouns.webp'),
+  School: require('@assets/images/common/school.webp'),
   College: require('@assets/images/common/school.webp'),
   Work: require('@assets/images/common/briefcase.webp'),
   Name: require('@images/user-profile-edit-screen/name.png'),

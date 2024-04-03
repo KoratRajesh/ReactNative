@@ -28,3 +28,7 @@ export interface Props {
   openVerifiedSheet: () => void;
   onReportPress?: () => void;
 }
+
+export type PendingMatchRef = {
+  supervibeMatch: () => void;
+};

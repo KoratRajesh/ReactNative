@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Modal, View } from 'react-native';
+import {
+  Dimensions,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
@@ -43,6 +50,7 @@ import { getPopularPlanIds, getUniqueSkus } from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { convertBase100ToHex } from '@utils';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -85,6 +93,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [isCarouselSwipeable, setIsCarouselSwipeable] = useState(
     route.params.isSwipeable
   );
+
+  const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [bulletYOffset, setBulletYOffset] = useState(0);
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
@@ -369,6 +380,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
+      if (sku.availableOn === 'FREE_PREMIUM') {
+        return;
+      }
       const { validityCount, validityType } = getMetricsFromLabel(label);
       logPurchaseScreenEvents('Option Selected', {
         validityCount,
@@ -390,7 +404,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
     },
     [index, selectedPlans]
   );
-
+  const label = selectedPlans[index]
+    ? selectedPlans[index].sku.baseplans[0].label === 'Days'
+      ? `Days of 2x Memes`
+      : selectedPlans[index].sku.baseplans[0].label
+    : '';
   useEffect(() => {
     if (userData?.pauseStatus) {
       setShowPauseModal(true);
@@ -513,6 +531,26 @@ const PricingScreen = ({ navigation, route }: Props) => {
       </View>
       <View style={styles.buttonWrapper}>
         <Show
+          fallback={
+            selectedPlans[index] && Platform.OS === 'android' ? (
+              <Pressable
+                onPress={() => {
+                  setTermsOfUseVisible(true);
+                }}
+              >
+                <StyledText
+                  variant="b2-m"
+                  style={{
+                    color: colors.onyx,
+                    textAlign: 'center',
+                    textDecorationLine: 'underline',
+                  }}
+                >
+                  Terms of use
+                </StyledText>
+              </Pressable>
+            ) : null
+          }
           when={
             selectedPlans[index]
               ? selectedPlans[index].sku.type != 'CONSUMABLE'
@@ -643,6 +681,55 @@ const PricingScreen = ({ navigation, route }: Props) => {
           console.log('');
         }}
       />
+
+      {selectedPlans[index] ? (
+        <Modal transparent visible={termsOfUseVisible}>
+          <Pressable
+            style={{
+              backgroundColor: colors.black + convertBase100ToHex(40),
+              height: '100%',
+            }}
+            onPress={() => setTermsOfUseVisible(false)}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              backgroundColor: colors.red,
+              top: Dimensions.get('window').height * 0.2,
+              left: 20,
+            }}
+          >
+            <View
+              style={{
+                justifyContent: 'center',
+                alignItems: 'center',
+
+                height: Dimensions.get('window').height * 0.6, // Set the height to 50% of the screen
+                paddingHorizontal: 20, // Add 20 horizontal padding
+                borderRadius: 8,
+                overflow: 'hidden',
+                width: Dimensions.get('screen').width - 40,
+
+                backgroundColor: colors.white,
+                paddingVertical: 12,
+              }}
+            >
+              <ScrollView
+                style={{}}
+                contentContainerStyle={{
+                  width: '100%',
+                }}
+              >
+                <StyledText style={{}}>
+                  {selectedPlans[index].label.includes('Lifetime')
+                    ? `By completing this payment, you authorise Schmooze Private Limited to charge your Google Wallet Rs ${selectedPlans[index].sku.baseplans[0].price} for 1 ${label} virtual items (Services such as Compliments/Supervibes/ 2X Memes are collectively known as 'Virtual Items') for use on Schmooze sites and accept the terms for 1 ${label} virtual items outlined below. By completing this payment you are expressly consenting to immediate performance of the contract and you acknowledge that your cancellation rights will be lost once you have received your 1 ${label} virtual items from Schmooze. Terms for ${label} virtual items: 1. When you purchase or receive ${label} virtual items, you do not own the 1 ${label} virtual items. Rather, you receive a limited right to use such virtual items for services on Schmooze such as Compliments/ Supervibes/ 2X Memes virtual items etc. 2. Purchases of 1 ${label} virtual items are non-refundable. 3. We may change the purchase price for ${label} virtual items at any time as well as the ways that you can use ${label} virtual items. We also reserve the right to stop issuing 1 ${label} virtual items. 4. 1 ${label} virtual items are not redeemable for any sum of money or monetary value from us unless we agree otherwise in writing. 5. If you delete your account or if your account is terminated by Schmooze due to breach of the general Schmooze terms and conditions, you will lose any accumulated ${label} virtual items. 6. If you receive free or promotional ${label} virtual items, we may expire them at any time. 7. ${label} virtual items can be used on all Schmooze platforms, regardless of the Schmooze platform they were purchased on. Your next payment on Schmooze will be offered with the same pre-authorised Google Wallet account you originally used to get this service. You can make changes to your pre-authorised payment method any time in your payment settings. By continuing with this purchase you accept and agree to Schmooze's terms & conditions. US Payments are processed by Ranga Media Inc. Non-US Payments are processed by Schmooze Private Limited.`
+                    : `By completing this payment, you authorise Schmooze Private Limited to charge your Google Wallet Rs ${selectedPlans[index].sku.baseplans[0].price} for ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items (Services such as Compliments/Supervibes/ 2X Memes are collectively known as 'Virtual Items') for use on Schmooze sites and accept the terms for ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items outlined below. By completing this payment you are expressly consenting to immediate performance of the contract and you acknowledge that your cancellation rights will be lost once you have received your ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items from Schmooze. Terms for ${label} virtual items: 1. When you purchase or receive ${label} virtual items, you do not own the ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items. Rather, you receive a limited right to use such virtual items for services on Schmooze such as Compliments/ Supervibes/ 2X Memes virtual items etc. 2. Purchases of ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items are non-refundable. 3. We may change the purchase price for ${label} virtual items at any time as well as the ways that you can use ${label} virtual items. We also reserve the right to stop issuing ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items. 4. ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items are not redeemable for any sum of money or monetary value from us unless we agree otherwise in writing. 5. If you delete your account or if your account is terminated by Schmooze due to breach of the general Schmooze terms and conditions, you will lose any accumulated ${label} virtual items. 6. Unused ${label} virtual items will expire after 6 months. 7. If you receive free or promotional ${label} virtual items, we may expire them at any time. 8. ${label} virtual items can be used on all Schmooze platforms, regardless of the Schmooze platform they were purchased on. Your next payment on Schmooze will be offered with the same pre-authorised Google Wallet account you originally used to get this service. You can make changes to your pre-authorised payment method any time in your payment settings. By continuing with this purchase you accept and agree to Schmooze's terms & conditions. US Payments are processed by Ranga Media Inc. Non-US Payments are processed by Schmooze Private Limited.`}
+                </StyledText>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+      ) : null}
     </ScreenFrame>
   );
 };

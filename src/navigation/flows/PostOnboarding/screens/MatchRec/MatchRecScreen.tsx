@@ -1,0 +1,472 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dimensions, Keyboard, Modal, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  OutlinedText,
+  ScreenFrame,
+  Show,
+} from '@components';
+
+import {
+  PendingMatchQueryData,
+  useBlockUserMutation,
+  useFetchInitData,
+  useInitDataMutation,
+  usePendingMatches,
+  useReactToMatchMutation,
+} from '@hooks';
+
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { colors, dimensions } from '@foundation';
+import type { InitData, MatchReaction } from '@types';
+import styles from './styles';
+
+import {
+  PopularProfileModal,
+  SchmoozedYouSheet,
+  UgcProfileSheet,
+  VerifiedBottomSheet,
+} from './components';
+import type { Props, MatchWidget } from './types';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MatchProfile } from '@api/v3/matches/types';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import FastImage from 'react-native-fast-image';
+import { LoadingMatchCard, PendingMatchCard } from '../../components';
+import {
+  OtherOptionsSheet,
+  ReportOptionsSheetContent,
+} from '../ChatMessages/screens/NonCSChatMessagesList/components';
+import { StackActions } from '@react-navigation/native';
+import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+
+const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
+
+const MatchSuggestionsScreen = ({ navigation }: Props) => {
+  const { top } = useSafeAreaInsets();
+  const { width, height } = Dimensions.get('screen');
+  const snapPercent = ((width + 44 + 65) * 100) / height;
+
+  const { data, isLoading } = usePendingMatches({
+    select: (data) => ({
+      matchList: data.pendingMatchList,
+      matchWidget: data.matchWidget,
+    }),
+    notifyOnChangeProps: ['data'],
+  });
+  const matchList = useMemo(() => data?.matchList ?? [], [data]);
+  const widgetState: MatchWidget | undefined = useMemo(
+    () => data?.matchWidget,
+    [data]
+  );
+
+  const { data: config } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
+  const initMutation = useInitDataMutation();
+
+  const matchProfileData = matchList.length > 0 ? matchList[0] : null;
+
+  const ugcRef = useRef<BottomSheetRef>(null);
+  const schmoozedYouRef = useRef<BottomSheetRef>(null);
+  const verifiedRef = useRef<BottomSheetRef>(null);
+  const reportOptionsRef = useRef<BottomSheetRef>(null);
+  const otherReportOptionsRef = useRef<BottomSheetRef>(null);
+  const queryClient = useQueryClient();
+  const pengingMatchRef = useRef<PendingMatchRef>(null);
+
+  const allowBackActionRef = useRef<boolean>(false);
+
+  const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
+  const [isPopularProfileModalVisible, setIsPopularProfileModalVisible] =
+    useState(false);
+  const openPopularModal = () => setIsPopularProfileModalVisible(true);
+  const closePopularModal = () => setIsPopularProfileModalVisible(false);
+  const { mutate } = useReactToMatchMutation({
+    onSuccess: () => {
+      const matchData =
+        action === 'schmooze' || action === 'superlike'
+          ? widgetState?.widgetDetails.reactedSchmooze
+          : widgetState?.widgetDetails.reactedSnooze;
+
+      queryClient.setQueryData(QueryKeyGenerator.WidgetData(), () => {
+        return { ...matchData };
+      });
+    },
+  });
+  const [hasReported, setHasReported] = useState(false);
+  const [action, setAction] = useState('');
+
+  const navigateBack = useCallback(() => {
+    navigation.dispatch(StackActions.pop(1));
+  }, [navigation]);
+
+  const updateInitData = useCallback(() => {
+    allowBackActionRef.current = true;
+    navigateBack();
+    queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      if (!data) {
+        return;
+      }
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          showSchmoozedYouIntervention: true,
+        },
+      };
+    });
+  }, [navigateBack, queryClient]);
+
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation({
+    onMutate: () => {
+      Keyboard.dismiss();
+      otherReportOptionsRef.current?.dismiss();
+      reportOptionsRef.current?.dismiss();
+      setHasReported(true);
+      const matchId = localMatchData?.otherUserProfile.userId;
+      queryClient.setQueryData<PendingMatchQueryData>(
+        QueryKeyGenerator.PendingMatches(),
+        (data) => {
+          if (data) {
+            const updatedPendingMatchList = data.pendingMatchList.filter(
+              (matchData) => {
+                return matchData.otherUserProfile.userId !== matchId;
+              }
+            );
+
+            if (
+              updatedPendingMatchList.length !== data.pendingMatchList.length
+            ) {
+              return {
+                ...data,
+                pendingMatchList: updatedPendingMatchList,
+              };
+            }
+          }
+        }
+      );
+      return true;
+    },
+    onSuccess: () => {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Profile reported',
+        text2: 'We will take appropriate actions',
+      });
+    },
+  });
+
+  const reportProfile = (reason: string) => {
+    if (reason == 'Other') {
+      otherReportOptionsRef.current?.present();
+    } else {
+      if (matchProfileData) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: 'Report Profile',
+          properties: {
+            otherUserId: matchProfileData.otherUserProfile.userId,
+            reason,
+          },
+        });
+      }
+      unmatchMutate({
+        userId: localMatchData?.otherUserProfile.userId ?? -1,
+        isReport: true,
+        reportReason: reason,
+        reportedFromFlow: 'match',
+      });
+    }
+  };
+
+  const onReportPress = () => reportOptionsRef.current?.present();
+
+  const reactToMatch = useCallback(
+    async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
+      if (!!config && !config.firstMatchRecShown) {
+        initMutation.mutate({
+          firstMatchRecShown: true,
+        });
+      }
+      if (localMatchData && flow === 'normal' && type === 'schmooze') {
+        if (localMatchData.otherUserProfile.isPopularProfile) {
+          openPopularModal();
+          return;
+        }
+      }
+
+      setAction(type);
+      if (config && matchProfileData) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LatestReactionOnMatchRec,
+          type
+        );
+        if (type !== 'snooze') {
+          const matchRecCount =
+            primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ?? 0;
+          if (matchRecCount > 2) {
+            setTimeout(() => {
+              updateInitData();
+            }, 2500);
+          }
+          schmoozedYouRef.current?.present();
+          primitiveStorage.set(
+            MetaInfoStorageKeys.MatchRecCount,
+            (matchRecCount ?? 0) + 1
+          );
+        } else {
+          updateInitData();
+        }
+        mutate({
+          matchId: matchProfileData.otherUserProfile.userId,
+          status: type,
+          userActions: { isSuperliked: type === 'superlike' },
+          type: 'pendingMatch',
+        });
+      }
+    },
+    [
+      config,
+      initMutation,
+      localMatchData,
+      matchProfileData,
+      mutate,
+      updateInitData,
+    ]
+  );
+
+  const wrapperStyles = { paddingTop: Math.max(top, dimensions[14]) };
+
+  const openUgcSheet = useCallback(() => {
+    if (localMatchData) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Creator button',
+        properties: {
+          otherUserId: localMatchData.otherUserProfile.userId,
+          screen: 'MatchRec Screen',
+        },
+      });
+    }
+    ugcRef.current?.present();
+  }, [localMatchData]);
+
+  const navigateToPrevScreen = useCallback(() => {
+    if (navigation.canGoBack()) {
+      allowBackActionRef.current = true;
+      navigateBack();
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (data: InitData) => {
+          if (!data) {
+            return;
+          }
+          return {
+            ...data,
+            userAppConfig: {
+              ...data.userAppConfig,
+              showSchmoozedYouIntervention: true,
+            },
+          };
+        }
+      );
+    }
+  }, [navigateBack, navigation, queryClient]);
+
+  const openVerifiedSheet = () => {
+    verifiedRef.current?.present();
+  };
+
+  const navigateToSwipeMemes = useCallback(() => {
+    allowBackActionRef.current = true;
+    navigateBack();
+    queryClient.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
+      if (!data) {
+        return;
+      }
+      return {
+        ...data,
+        userAppConfig: {
+          ...data.userAppConfig,
+          showSchmoozedYouIntervention: true,
+        },
+      };
+    });
+  }, [navigateBack, queryClient]);
+
+  const onDismissReportSheet = () => {
+    if (hasReported) {
+      navigateToPrevScreen();
+    }
+  };
+  const navigateToSupervibe = () => {
+    if (localMatchData) {
+      closePopularModal();
+      setTimeout(() => {
+        pengingMatchRef.current?.supervibeMatch();
+      }, 100);
+    }
+  };
+
+  useEffect(() => {
+    if (matchProfileData) {
+      setLocalMatchData(matchProfileData);
+    }
+  }, [matchProfileData]);
+
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      // Prevent default behavior of leaving the screen
+      if (
+        e.data.action.type === 'GO_BACK' &&
+        matchList.length > 0 &&
+        !allowBackActionRef.current
+      ) {
+        e.preventDefault();
+      }
+      queryClient.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prevData: VideoPlayQueryData) => {
+          return {
+            ...prevData,
+            playVideo: true,
+          };
+        }
+      );
+
+      // Prompt the user before leaving the screen
+    });
+    return listener;
+  }, [navigation, matchList, queryClient]);
+
+  return (
+    <BottomSheetProvider>
+      <ScreenFrame colors={BACKGROUND} screenName="Match Suggestion screen">
+        <View style={styles.wrapper}>
+          <View style={[styles.headerWrapper, wrapperStyles]}>
+            <View style={[styles.topHearts, { top: top }]}>
+              <FastImage
+                source={require('@images/match-recommendation-screen/hearts.webp')}
+                style={styles.image}
+              />
+            </View>
+            <OutlinedText shadowVariant="sm" variant="h2-pro">
+              #profilerec
+            </OutlinedText>
+          </View>
+          <Show fallback={<LoadingMatchCard isPending />} when={!isLoading}>
+            <Show when={!!matchProfileData}>
+              <PendingMatchCard
+                ref={pengingMatchRef}
+                isOnTop
+                data={matchProfileData!}
+                openUgcSheet={openUgcSheet}
+                openVerifiedSheet={openVerifiedSheet}
+                variant="green"
+                switchToCustomState={
+                  widgetState?.widgetDetails.reactedSchmooze
+                    ?.switchToCustomState
+                }
+                onAction={(type) => reactToMatch(type, 'normal')}
+                onReportPress={onReportPress}
+              />
+            </Show>
+          </Show>
+        </View>
+        <Modal
+          transparent
+          animationType="fade"
+          visible={isPopularProfileModalVisible}
+        >
+          <PopularProfileModal
+            name={localMatchData?.otherUserProfile.firstName ?? ''}
+            uri={localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''}
+            userId={localMatchData?.otherUserProfile.userId ?? 0}
+            onClose={closePopularModal}
+            onPressSupervibe={navigateToSupervibe}
+            onPressSchmooze={() => {
+              closePopularModal();
+              setTimeout(() => {
+                reactToMatch('schmooze', 'popular-modal');
+              }, 100);
+            }}
+          />
+        </Modal>
+      </ScreenFrame>
+      <BottomSheet
+        ref={ugcRef}
+        snapPoints={[`${snapPercent}%`]}
+        backgroundComponent={({ ...props }) => (
+          <UgcProfileSheet
+            imageSource={matchList[0].otherUserProfile.userMedia[0].photoUrl}
+            matchName={matchList[0].otherUserProfile.firstName}
+            ugcData={matchList[0].otherUserProfile.ugcUserData}
+            {...props}
+          />
+        )}
+      >
+        {/* TODO: change it later. We do not want anything here and our bottom sheet should be able to handle it */}
+        <View />
+      </BottomSheet>
+      <BottomSheet ref={verifiedRef}>
+        <VerifiedBottomSheet
+          onPressVerify={() => {
+            navigation.navigate('ProfileVerification', {
+              screen: 'PoseVerificationInstructions',
+            });
+          }}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={schmoozedYouRef}
+        autoClose={false}
+        backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+      >
+        <SchmoozedYouSheet
+          action={action}
+          metaText={`It's their turn now!`}
+          name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
+          userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
+          navigateToSwipeMemes={
+            (primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0) <= 2
+              ? navigateToSwipeMemes
+              : undefined
+          }
+          photoUrl={
+            localMatchData
+              ? localMatchData.otherUserProfile.userMedia[0].photoUrl
+              : ''
+          }
+        />
+      </BottomSheet>
+
+      <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
+        <OtherOptionsSheet
+          onPressBack={() => otherReportOptionsRef.current?.dismiss()}
+          onPressSubmit={reportProfile}
+        />
+      </BottomSheet>
+      <BottomSheet ref={reportOptionsRef} onDismiss={onDismissReportSheet}>
+        <ReportOptionsSheetContent
+          reportedFromFlow="match"
+          onReport={reportProfile}
+        />
+      </BottomSheet>
+    </BottomSheetProvider>
+  );
+};
+
+export default MatchSuggestionsScreen;

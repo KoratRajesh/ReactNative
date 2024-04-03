@@ -9,6 +9,7 @@ import { QueryKeyGenerator } from '@utils';
 
 import type { InitData } from '@types';
 import { useAuth } from './auth';
+import Constants from 'expo-constants';
 
 type SaveUserProfileAPI = typeof updateInitData;
 type ApiParams = Parameters<SaveUserProfileAPI>[0];
@@ -24,7 +25,8 @@ type Options = Omit<
   >,
   'mutationFn'
 >;
-
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
 const useInitDataMutation = ({
   onError,
   onSuccess,
@@ -40,6 +42,7 @@ const useInitDataMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+      console.log('updated init data', payload);
       const payloadObj = {
         ...prevData?.userAppConfig,
         ...payload,
@@ -47,6 +50,7 @@ const useInitDataMutation = ({
       return updateInitData({
         authToken,
         payload: payloadObj,
+        updated_data: payload,
       });
     },
     onSuccess: (data, userData, context) => {
@@ -71,8 +75,8 @@ const useInitDataMutation = ({
         onError(error, variables, oldUserData);
       }
     },
-    // retry: REQUEST_RETRY_COUNT,
-    // retryDelay: (attempt) => attempt * 1000,
+    retry: REQUEST_RETRY_COUNT,
+    retryDelay: (attempt) => attempt * 1000,
     ...options,
   });
 

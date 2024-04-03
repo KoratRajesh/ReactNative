@@ -163,10 +163,13 @@ const CardContent = ({ userData }: Props) => {
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PaddedWrapper>
             <PhotoDumpField
-              data={otherUserProfile.userMedia.slice(1)}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               variant="blue"
+              data={otherUserProfile.userMedia.slice(1).map((item) => ({
+                contentBlurhash: item.contentBlurhash,
+                photoUrl: item.photoUrl,
+              }))}
             />
           </PaddedWrapper>
         </Show>

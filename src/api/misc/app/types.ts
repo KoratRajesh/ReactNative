@@ -7,6 +7,7 @@ interface GetInitPayload {
 interface UpdateInitPayload {
   authToken: string;
   payload: Nullable<Partial<UserAppConfig>>;
+  updated_data: Nullable<Partial<UserAppConfig>>;
 }
 
 interface InitResponse {

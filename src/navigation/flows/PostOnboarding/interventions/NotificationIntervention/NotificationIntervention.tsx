@@ -1,32 +1,37 @@
-import { StyledText, Switch } from '@components';
+import { BaseButton, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useAuth, useRefreshOnScreenFocus } from '@hooks';
-import { NotificationManager } from '@managers';
+import { useAuth } from '@hooks';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { Logger } from '@utils';
 import FastImage from 'react-native-fast-image';
-import { useState } from 'react';
-import { Linking, View } from 'react-native';
 
-const NotificationIntervention = ({ closeSheet }) => {
-  const onChange = async (isEnabled: boolean) => {
-    setIsEnabled(isEnabled);
+import { AppState, Linking, View } from 'react-native';
+import { useCallback, useEffect } from 'react';
+
+import { Props } from './types';
+
+const NotificationIntervention = ({
+  onPermissionGranted,
+  onPermissionSkip,
+}: Props) => {
+  const onChange = async () => {
     await Linking.openSettings();
   };
 
   const authToken = useAuth((auth) => auth.token);
 
-  const [isEnabled, setIsEnabled] = useState(false);
-
-  const updateNotificationPreference = async () => {
+  const updateNotificationPreference = useCallback(async () => {
+    console.log('updateNotificationPreference');
     try {
       if (authToken) {
         const status = await NotificationManager.getPermissionStatus();
         const isPermissionGranted = status === 'GRANTED';
-        setIsEnabled(isPermissionGranted);
+        console.log('isPermissionGranted', isPermissionGranted);
+
         if (isPermissionGranted) {
-          setTimeout(() => {
-            closeSheet();
-          }, 1000);
+          onPermissionGranted();
+        } else {
+          onPermissionSkip();
         }
 
         await NotificationManager.updatePreferencesOnServer({
@@ -37,9 +42,26 @@ const NotificationIntervention = ({ closeSheet }) => {
     } catch (error) {
       Logger.error({ error });
     }
-  };
+  }, [authToken, onPermissionGranted, onPermissionSkip]);
+  const appStateListener = useCallback(
+    (currentAppState) => {
+      if (currentAppState === 'active') {
+        updateNotificationPreference();
+      }
+    },
+    [updateNotificationPreference]
+  );
 
-  useRefreshOnScreenFocus(updateNotificationPreference);
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.NotificationInterventionPrompt,
+      eventName: 'Appeared',
+    });
+    const listener = AppState.addEventListener('change', appStateListener);
+    return () => {
+      listener.remove();
+    };
+  }, [appStateListener]);
 
   return (
     <View
@@ -52,7 +74,14 @@ const NotificationIntervention = ({ closeSheet }) => {
         alignItems: 'center',
       }}
     >
-      <StyledText variant="h3">Turn Notifications On</StyledText>
+      <StyledText
+        variant="h3"
+        style={{
+          textAlign: 'center',
+        }}
+      >
+        You are gonna miss out on matches and messages!
+      </StyledText>
       <FastImage
         resizeMode="contain"
         source={require('@images/interventions/notification.webp')}
@@ -64,27 +93,18 @@ const NotificationIntervention = ({ closeSheet }) => {
       <StyledText
         style={{
           textAlign: 'center',
+          color: colors.onyxBlue,
+          marginVertical: 12,
         }}
       >
-        So that you know when you get new matches, and messages 😍
+        Don’t keep ‘em waiting, be prompt and flaunt your green flags 😍
       </StyledText>
       <View
         style={{
-          backgroundColor: colors.blueL3,
-          flexDirection: 'row',
-          alignItems: 'center',
           width: '100%',
-          justifyContent: 'space-between',
-          padding: dimensions[4],
-          borderRadius: dimensions[4],
         }}
       >
-        <StyledText variant="b1-m">Notifications are off</StyledText>
-        <Switch
-          isSelected={isEnabled}
-          variant="experimental"
-          onChange={onChange}
-        />
+        <BaseButton label="Allow Notifications" size="lg" onPress={onChange} />
       </View>
     </View>
   );

@@ -78,18 +78,19 @@ const RelateScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
-    const listener = navigation.addListener('beforeRemove', () => {
+    const timeout = setTimeout(() => {
       route.params.callbackFn();
-      return;
-    });
+    }, 1000);
 
     AnalyticsManager.logEvent({
       eventType: EventEnum.RelateScreen,
       eventName: 'Relate Screen appeared',
       properties: { memeId: memeInfo.id },
     });
-    return () => listener();
-  }, [memeInfo.id, navigation, route.params]);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [memeInfo.id, route.params]);
   const onPressClose = () => {
     AnalyticsManager.logEvent({
       eventName: 'Close button',
@@ -166,6 +167,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
             shareUrl: memeInfo.shareUrl,
             type: memeInfo.contentType,
             flow: 'post',
+            shareThumbnailUrl: memeInfo.shareThumbnailUrl,
           }}
           onSubmit={() => navigation.goBack()}
           onDismiss={() => {

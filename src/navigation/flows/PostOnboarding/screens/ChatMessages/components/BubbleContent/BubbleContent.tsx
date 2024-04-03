@@ -27,27 +27,31 @@ import type {
 import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import { CommonCompliment } from './components';
 
-// import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
-
 const getComplimentUrl = (
   version: number,
   compliment: Compliment,
   section: ComplimentSections
 ) => {
   if (version == 0) {
-    return compliment.complimentedOnAsset.url ?? '';
+    return {
+      url: compliment.complimentedOnAsset.url ?? '',
+      isVideo: compliment.complimentedOnAsset.contentType === 'video',
+    };
   } else {
     switch (section) {
       case 'ARTISTS':
-        return compliment.meta?.artists?.url ?? '';
+        return { url: compliment.meta?.artists?.url ?? '', isVideo: false };
       case 'WATCHLIST':
-        return compliment.meta?.watchlist?.url ?? '';
+        return { url: compliment.meta?.watchlist?.url ?? '', isVideo: false };
       case 'PHOTO_DUMP':
-        return compliment.meta?.photoDump?.url ?? '';
+        return { url: compliment.meta?.photoDump?.url ?? '', isVideo: false };
       case 'UGC_MEMES':
-        return compliment.meta?.ugcMemes?.url ?? '';
+        return {
+          url: compliment.meta?.ugcMemes?.thumbnailUrl ?? '',
+          isVideo: compliment.meta?.ugcMemes?.contentType === 'video',
+        };
       default:
-        return '';
+        return { url: '', isVideo: false };
     }
   }
 };
@@ -125,7 +129,8 @@ const BubbleContent = ({
     } else {
       setLinkPreviewData(undefined);
     }
-  }, [message, onGenerateLinkPreview]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onGenerateLinkPreview]);
 
   if (message.type === 'clickableLink') {
     renderedMessage = (
@@ -286,7 +291,7 @@ const BubbleContent = ({
                 resizeMode="cover"
                 style={styles.media}
                 source={{
-                  uri: messageContent.url,
+                  uri: messageContent.thumbnailUrl,
                   cache: 'immutable',
                   priority: 'high',
                 }}
@@ -327,6 +332,11 @@ const BubbleContent = ({
         };
         let renderedMedia: ReactNode = null;
         let renderedFooter: ReactNode = null;
+        const { url, isVideo } = getComplimentUrl(
+          compliment.version ?? 0,
+          compliment,
+          compliment.section
+        );
 
         switch (compliment.section) {
           case 'ARTISTS':
@@ -336,11 +346,8 @@ const BubbleContent = ({
             renderedMedia = (
               <CommonCompliment
                 assetAspectRatio={aspectRatios[compliment.section]}
-                url={getComplimentUrl(
-                  compliment.version ?? 0,
-                  compliment,
-                  compliment.section
-                )}
+                isVideo={isVideo}
+                url={url}
               />
             );
             break;
@@ -369,12 +376,19 @@ const BubbleContent = ({
             break;
           case 'POV_MEMES': {
             let url = '';
+            let isVideo = false;
             switch (compliment.meta?.povMemes?.cardType) {
               case 'common_insights':
                 url =
                   compliment.version === 0
                     ? compliment.complimentedOnAsset.url ?? ''
-                    : compliment.meta?.povMemes?.commonInsights?.url ?? '';
+                    : compliment.meta?.povMemes?.commonInsights?.thumbnailUrl ??
+                      '';
+                isVideo =
+                  compliment.version === 0
+                    ? compliment.complimentedOnAsset.contentType === 'video'
+                    : compliment.meta?.povMemes?.commonInsights?.contentType ===
+                      'video';
                 renderedFooter = (
                   <CommonInsightsFooter
                     matchProfilePhoto={matchProfilePhoto ?? ''}
@@ -389,7 +403,14 @@ const BubbleContent = ({
                 url =
                   compliment.version === 0
                     ? compliment.complimentedOnAsset.url ?? ''
-                    : compliment.meta?.povMemes?.schmoozePredicts?.url ?? '';
+                    : compliment.meta?.povMemes?.schmoozePredicts
+                        ?.thumbnailUrl ?? '';
+                isVideo =
+                  compliment.version === 0
+                    ? compliment.meta?.povMemes?.schmoozePredicts
+                        ?.contentType === 'video'
+                    : false;
+
                 renderedFooter = (
                   <GenericFooter
                     prompt={
@@ -408,6 +429,7 @@ const BubbleContent = ({
                 <>
                   <CommonCompliment
                     assetAspectRatio={aspectRatios[compliment.section]}
+                    isVideo={isVideo ?? false}
                     url={url ?? ''}
                   />
                   {compliment.version !== 0 ? renderedFooter : null}

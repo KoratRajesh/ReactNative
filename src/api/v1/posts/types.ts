@@ -82,6 +82,7 @@ export type SwipeableContentAPIItemBase = {
   is_last_post: false;
   meta: string;
   share_url: string;
+  share_thumbnail_url: string;
   type: 'image' | 'video';
   tags: Tag[];
   score: number;

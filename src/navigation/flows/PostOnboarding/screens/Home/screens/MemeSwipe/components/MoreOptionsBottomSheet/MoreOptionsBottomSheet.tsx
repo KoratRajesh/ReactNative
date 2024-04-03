@@ -23,7 +23,7 @@ import { Pressable, View } from 'react-native';
 import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { logMessage } from 'react-native-embrace';
+import { logMessage } from '@embrace-io/react-native';
 
 const MoreOptionsBottomSheet = ({
   item,
@@ -88,7 +88,7 @@ const MoreOptionsBottomSheet = ({
       },
     });
     if (!meme?.id) {
-      logMessage('invalid post id', 'warning', { ...meme }, true);
+      logMessage('invalid post id', 'warning', { ...meme });
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (meme?.isBookmarked) {
@@ -188,6 +188,7 @@ const MoreOptionsBottomSheet = ({
               type: meme?.type ?? 'image',
               screen: 'Feed Screen',
               flow: 'post',
+              shareThumbnailUrl: meme?.shareThumbnailUrl ?? '',
             });
           }}
         >

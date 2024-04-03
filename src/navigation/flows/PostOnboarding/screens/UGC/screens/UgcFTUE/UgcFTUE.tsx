@@ -25,7 +25,9 @@ const assetMapping = [
         are visible to your matches
       </StyledText>
     ),
-    lottie: require('@lottie/ugc/publish-to-my-profile.json'),
+    lottie: {
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/publish-to-my-profile.json',
+    },
     title: (
       <StyledText style={styles.text} variant="h3">
         Show on my profile
@@ -38,7 +40,9 @@ const assetMapping = [
         and help others match based on your memes
       </StyledText>
     ),
-    lottie: require('@lottie/ugc/publish-on-memeverse.json'),
+    lottie: {
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/publish-on-memeverse.json',
+    },
     title: (
       <StyledText style={styles.text} variant="h3">
         Post anonymously to Schmooze memeverse

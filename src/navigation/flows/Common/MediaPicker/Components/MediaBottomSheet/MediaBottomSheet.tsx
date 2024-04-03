@@ -1,6 +1,6 @@
 import { Image } from 'react-native';
 import { View, StyleSheet, Dimensions, Pressable } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ANIMATION_CONFIGS, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowIcon, BottomSheetRef, Show, StyledText } from '@components';
 import { colors, gridSystem } from '@foundation';
@@ -12,6 +12,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import FastImage from 'react-native-fast-image';
 import { convertBase100ToHex } from '@utils';
+import { ReduceMotion } from 'react-native-reanimated';
 
 type Props = {
   data: GalleryMediaItem[];
@@ -232,8 +233,12 @@ const MediaBottomSheet = ({
       enablePanDownToClose={false}
       handleComponent={null}
       handleHeight={0}
-      index={0}
+      index={index}
       snapPoints={snapPoints}
+      animationConfigs={{
+        ...ANIMATION_CONFIGS,
+        reduceMotion: ReduceMotion.Never,
+      }}
       backgroundStyle={{
         backgroundColor: colors.black,
       }}

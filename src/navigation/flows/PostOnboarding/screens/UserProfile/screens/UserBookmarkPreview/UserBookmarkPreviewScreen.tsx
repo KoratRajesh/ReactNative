@@ -21,7 +21,7 @@ import {
 } from '../../../Home/screens/MemeSwipe/providers';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { logMessage } from 'react-native-embrace';
+import { logMessage } from '@embrace-io/react-native';
 
 const MyMemesPreview = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -48,7 +48,6 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
     isFetchingNextPage,
     data: memesData,
   } = useBookmarkQuery();
-
   const memes = useMemo(() => {
     if (!memesData) return [];
     return memesData.pages.flatMap((page) => page.bookmarks);
@@ -99,12 +98,9 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     const isUnbookmarked = bookmarkIds.has(memePostId);
     if (!memePostId) {
-      logMessage(
-        'Invalid post for bookmark',
-        'warning',
-        { ...memes[currentIndex] },
-        true
-      );
+      logMessage('Invalid post for bookmark', 'warning', {
+        ...memes[currentIndex],
+      });
       return;
     }
     try {
@@ -155,6 +151,7 @@ const MyMemesPreview = ({ navigation, route }: Props) => {
       type: meme.type,
       screen: 'bookmark',
       flow: 'post',
+      shareThumbnailUrl: meme.thumbnailUrl,
     });
   };
 

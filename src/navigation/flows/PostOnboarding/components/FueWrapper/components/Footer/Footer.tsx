@@ -4,6 +4,7 @@ import {
   ArrowIcon,
   IconButton,
   ProgressBar,
+  Show,
   StyledText,
   TickIcon,
 } from '@components';
@@ -28,20 +29,22 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
         }
         onPress={() => changeStep('decrease')}
       />
-      <View style={styles.progressBarWrapper}>
-        <View style={{ flex: 1 }}>
-          <ProgressBar
-            backgroundColor={colors.paleBlue}
-            borderColor={colors.transparent}
-            color={colors.steelBlue}
-            progress={(currentStep * 100) / totalSteps}
-            variant="sm"
-          />
+      <Show when={totalSteps > 1}>
+        <View style={styles.progressBarWrapper}>
+          <View style={{ flex: 1 }}>
+            <ProgressBar
+              backgroundColor={colors.paleBlue}
+              borderColor={colors.transparent}
+              color={colors.steelBlue}
+              progress={(currentStep * 100) / totalSteps}
+              variant="sm"
+            />
+          </View>
+          <StyledText>
+            {currentStep}/{totalSteps}
+          </StyledText>
         </View>
-        <StyledText>
-          {currentStep}/{totalSteps}
-        </StyledText>
-      </View>
+      </Show>
       <IconButton
         colorScheme="whiteBg"
         isLoading={isLoading}

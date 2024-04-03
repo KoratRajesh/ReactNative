@@ -14,8 +14,8 @@ import {
   uploadInstagramImageToCloudinary,
 } from '@api';
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetRef,
   LoadingModal,
@@ -31,9 +31,6 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import { PhotoPicker } from '@navigation/flows/Onboarding/screens/PhotoUpload/components';
-import { useSelectedGalleryPhotos } from '@navigation/flows/Onboarding/screens/PhotoUpload/hooks';
-import { TransformedData } from '@navigation/flows/Onboarding/screens/PhotoUpload/types';
 import {
   getProfilePicFromCamera,
   getProfilePicFromGallery,
@@ -56,6 +53,9 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { FieldRef } from '../types';
+import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
+import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -78,7 +78,7 @@ const PhotoGallery = (props: Props, ref) => {
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const menuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const menuSheetRef = useRef<BottomModalRef>(null);
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -121,7 +121,7 @@ const PhotoGallery = (props: Props, ref) => {
         if (!profilePic) {
           return;
         }
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
 
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
@@ -134,7 +134,7 @@ const PhotoGallery = (props: Props, ref) => {
         });
       }
     }
-    bottomSheetRef.current?.close();
+    bottomSheetRef.current?.dismiss();
   };
   const navigation = useNavigation<NavigationProp>();
 
@@ -235,7 +235,7 @@ const PhotoGallery = (props: Props, ref) => {
     if (hasPermission) {
       try {
         const profilePic = await getProfilePicFromCamera();
-        bottomSheetRef.current?.close();
+        bottomSheetRef.current?.dismiss();
         if (operation === 'ADD') {
           await saveImageUriAndUpload(profilePic);
         } else {
@@ -267,7 +267,7 @@ const PhotoGallery = (props: Props, ref) => {
       } else {
         try {
           const profilePic = await getProfilePicFromCamera();
-          bottomSheetRef.current?.close();
+          bottomSheetRef.current?.dismiss();
           if (operation === 'ADD') {
             await saveImageUriAndUpload(profilePic);
           } else {
@@ -553,13 +553,13 @@ const PhotoGallery = (props: Props, ref) => {
           />
         </View>
       </BottomSheet>
-      <BottomMenuSheet ref={menuSheetRef}>
+      <BottomModal ref={menuSheetRef}>
         <PhotoMenuSheet
           removeCTA={removePhotoCTA}
           setAsMainPhotoCTA={setAsMainPhotoCTA}
           updateCTA={updatePhotoCTA}
         />
-      </BottomMenuSheet>
+      </BottomModal>
       <Modal
         transparent
         animationType="fade"

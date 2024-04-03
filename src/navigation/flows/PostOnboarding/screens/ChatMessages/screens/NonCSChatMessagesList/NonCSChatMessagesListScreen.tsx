@@ -2,8 +2,8 @@ import { Keyboard, Modal, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
-  BottomMenuSheet,
-  BottomMenuSheetRef,
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -39,6 +39,7 @@ import {
   useChatRoomDetailsQuery,
   useIgnoreCatfishMutation,
   useUpdateLastReadTimeMutation,
+  // useFetchInitData,
   useInitDataMutation,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
@@ -63,8 +64,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
 
-  const bottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
-  const deletedBottomMenuSheetRef = useRef<BottomMenuSheetRef>(null);
+  const bottomMenuSheetRef = useRef<BottomModalRef>(null);
+  const deletedBottomMenuSheetRef = useRef<BottomModalRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
   const reportOptionsRef = useRef<BottomSheetRef>(null);
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
@@ -72,6 +73,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutateAsync: unmatchMutate } = useBlockUserMutation();
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
+
+  // const { data: userAppConfig } = useFetchInitData({
+  //   select: (data) => data.userAppConfig,
+  // });
 
   const { mutate: initDataMutate } = useInitDataMutation();
 
@@ -158,7 +163,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       eventName: 'Archive Button',
       properties: { chatRoomId, openedVia: from },
     });
-    bottomMenuSheetRef.current?.close();
+    bottomMenuSheetRef.current?.dismiss();
+    deletedBottomMenuSheetRef.current?.dismiss();
     archiveMutate({
       chatRoomId: chatRoomId,
       chatRoomType: chatroomType,
@@ -211,8 +217,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
 
     bottomMenuSheetRef.current?.dismiss();
-    unmatchSheetRef.current?.close();
-    deletedBottomMenuSheetRef.current?.close();
+    unmatchSheetRef.current?.dismiss();
+    deletedBottomMenuSheetRef.current?.dismiss();
     Toast.show({
       type: 'successToast',
       text1: isDelete
@@ -241,6 +247,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const navigateToMatchProfileScreen = (from: 'Bottom Sheet' | 'Top bar') => {
+    bottomMenuSheetRef.current?.dismiss();
     if (otherUserData) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Chatroom,
@@ -276,8 +283,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         reportedFromFlow: 'chat',
       });
 
-      bottomMenuSheetRef.current?.close();
-      reportOptionsRef.current?.close();
+      bottomMenuSheetRef.current?.dismiss();
+      reportOptionsRef.current?.dismiss();
       Toast.show({
         type: 'successToast',
         text1: `You reported ${otherUserData?.firstName ?? ''}`,
@@ -320,6 +327,23 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId]);
 
+  // useEffect(() => {
+  //   if (
+  //     userAppConfig &&
+  //     !userAppConfig?.isDateSafetyModalShown &&
+  //     otherUserData?.userId &&
+  //     otherUserData?.userId !== 18868
+  //   ) {
+  //     setTimeout(() => {
+  //       setIsDateSafetyModalVisible(true);
+  //     }, 50);
+  //   }
+  // }, [
+  //   otherUserData?.userId,
+  //   userAppConfig,
+  //   userAppConfig?.isDateSafetyModalShown,
+  // ]);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Chatroom screen" shouldCloseKeyboard={false}>
@@ -333,23 +357,25 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   : avatarUrl
               }
               rightButton={
-                <TopNavIconButton
-                  size="md"
-                  icon={
-                    <MenuHorizontalIcon
-                      color={colors.steelBlue}
-                      size={dimensions[4]}
-                    />
-                  }
-                  onPress={() => {
-                    Keyboard.dismiss();
-                    setTimeout(() => {
-                      isDeleted
-                        ? deletedBottomMenuSheetRef.current?.present()
-                        : bottomMenuSheetRef.current?.present();
-                    }, 400);
-                  }}
-                />
+                otherUserData?.userId === 18868 ? null : (
+                  <TopNavIconButton
+                    size="md"
+                    icon={
+                      <MenuHorizontalIcon
+                        color={colors.steelBlue}
+                        size={dimensions[4]}
+                      />
+                    }
+                    onPress={() => {
+                      Keyboard.dismiss();
+                      setTimeout(() => {
+                        isDeleted
+                          ? deletedBottomMenuSheetRef.current?.present()
+                          : bottomMenuSheetRef.current?.present();
+                      }, 300);
+                    }}
+                  />
+                )
               }
               onBackPress={navigateToPrevScreen}
               onProfilePress={() => {
@@ -426,7 +452,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             </Show>
           </KeyboardAdjustableFrame>
         </View>
-        <BottomMenuSheet ref={bottomMenuSheetRef}>
+        <BottomModal ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
             onPressArchive={() => onPressArchive('Bottom Sheet')}
@@ -436,8 +462,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               navigateToMatchProfileScreen('Bottom Sheet')
             }
           />
-        </BottomMenuSheet>
-        <BottomMenuSheet ref={deletedBottomMenuSheetRef}>
+        </BottomModal>
+        <BottomModal ref={deletedBottomMenuSheetRef}>
           <DeletedBottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
             onPressArchive={() => {
@@ -447,7 +473,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               onUnmatch({ isDelete: true });
             }}
           />
-        </BottomMenuSheet>
+        </BottomModal>
         <BottomSheet ref={unmatchSheetRef}>
           <UnmatchBottomSheetContent
             onUnmatch={() => {
@@ -457,7 +483,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         </BottomSheet>
         <BottomSheet ref={otherReportOptionsRef}>
           <OtherOptionsSheet
-            onPressBack={() => otherReportOptionsRef.current?.close()}
+            onPressBack={() => otherReportOptionsRef.current?.dismiss()}
             onPressSubmit={onReportCallback}
           />
         </BottomSheet>

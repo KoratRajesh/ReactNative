@@ -1,2 +1,2 @@
 export { default } from './ImageListModal';
-export { default as ImageListTempModal } from './ImageListTempModal';
+export { default as MediaListModal } from './MediaListModal';

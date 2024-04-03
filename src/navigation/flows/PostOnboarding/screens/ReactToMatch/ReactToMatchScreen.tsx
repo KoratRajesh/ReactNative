@@ -28,11 +28,11 @@ import {
   OtherOptionsSheet,
   ReportOptionsSheetContent,
 } from '../ChatMessages/screens/NonCSChatMessagesList/components';
-import { UgcProfileSheet } from '../MatchSuggestion/screens/SuggestionScreen/components';
 
 import { Header, MatchSuccessModal } from './components';
 import styles from './styles';
 import type { Props } from './types';
+import { UgcProfileSheet } from '../MatchRec/components';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -77,9 +77,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const { mutate } = useReactToMatchMutation({
     onMutate: () => {
-      if (!!config && !config?.userAppConfig.firstSchmoozedYouShown) {
+      if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
         initMutate({
-          firstSchmoozedYouShown: true,
+          firstSchmoozedYouMatchShown: true,
         });
       }
       if (actionRef.current === 'snooze') {
@@ -190,7 +190,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         fromSchmoozedYou: true,
       },
     });
-    successMatchRef.current?.close();
+    successMatchRef.current?.dismiss();
   };
 
   const onDismissReportSheet = () => {
@@ -244,7 +244,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
       <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
         <OtherOptionsSheet
-          onPressBack={() => otherReportOptionsRef.current?.close()}
+          onPressBack={() => otherReportOptionsRef.current?.dismiss()}
           onPressSubmit={reportProfile}
         />
       </BottomSheet>

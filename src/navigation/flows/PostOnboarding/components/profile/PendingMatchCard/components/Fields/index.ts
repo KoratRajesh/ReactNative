@@ -4,7 +4,6 @@ export { default as HumorMatchCard } from './HumorMatch';
 
 export { default as LocationField } from './Location';
 
-export { default as MemesField } from './Memes';
 export { default as MoreSectionsField } from './MoreSections';
 export { default as MusicListField } from './MusicList';
 

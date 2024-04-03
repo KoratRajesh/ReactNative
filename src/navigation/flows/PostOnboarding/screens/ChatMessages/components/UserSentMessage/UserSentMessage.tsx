@@ -54,10 +54,8 @@ const UserSentMessage = forwardRef<View, Props>(
           media: {
             isDeleted: message.isDeleted,
             thumbnailUrl:
-              message.meta.matchUserActions.compliments[0].complimentedOnAsset.url?.replace(
-                '.mp4',
-                '.jpeg'
-              ) as string,
+              message.meta.matchUserActions.compliments[0].complimentedOnAsset
+                .thumbnailUrl ?? '',
             mediaId: message.messageId,
             type: 'video',
             url: message.meta.matchUserActions.compliments[0]

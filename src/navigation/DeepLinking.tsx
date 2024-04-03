@@ -1,4 +1,4 @@
-import { ReactNode, useRef } from 'react';
+import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import * as Linking from 'expo-linking';
 // import Constants from 'expo-constants';
@@ -6,6 +6,11 @@ import * as Linking from 'expo-linking';
 // import { PostOnboardingFlowRoute } from './flows';
 
 import { useEmbraceNavigationTracker } from '@react-native-embrace/react-navigation';
+import { AnalyticsManager } from '@managers';
+import { TimeTrackerQueryData } from '@hooks';
+import { AppState, AppStateStatus } from 'react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { logTimeOnMixpanel } from './helpers';
 interface Props {
   children: ReactNode;
 }
@@ -24,13 +29,100 @@ const linking = {
   // config: { screens },
   prefixes: ['schmooze://', prefix],
 };
-
+export type TimeRef = {
+  time: number;
+  name: string;
+};
 const DeepLinking = ({ children }: Props) => {
+  const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigationRef = useRef() as any;
   // Pass the reference to Embrace's Hook
   useEmbraceNavigationTracker(navigationRef);
+  const appState = useRef(AppState.currentState);
+
+  const onReady = useCallback(() => {
+    if (navigationRef.current && navigationRef.current.getCurrentRoute()) {
+      routeNameRef.current = {
+        name: navigationRef.current.getCurrentRoute().name,
+        time: new Date().getTime(),
+      };
+    }
+  }, []);
+  const inValidateQuery = useCallback(async () => {
+    await primitiveStorage.set(MetaInfoStorageKeys.SessionTimeInfo, '{}');
+  }, []);
+  const handleAppStateChange = useCallback(
+    (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active') {
+        const currentTime = new Date().getTime();
+        primitiveStorage.set(MetaInfoStorageKeys.SessionStartTime, currentTime);
+        onReady();
+        inValidateQuery();
+      }
+      if (appState.current === 'active' && nextAppState === 'background') {
+        logTimeOnMixpanel({
+          lastScreen: routeNameRef.current.name,
+          timeOfLastScreenEnter: routeNameRef.current.time,
+        });
+      }
+    },
+    [inValidateQuery, onReady]
+  );
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', handleAppStateChange);
+    primitiveStorage.set(
+      MetaInfoStorageKeys.SessionStartTime,
+      new Date().getTime()
+    );
+    return () => {
+      inValidateQuery();
+      listener.remove();
+    };
+  }, [handleAppStateChange, inValidateQuery]);
+  const onStateChange = useCallback(async () => {
+    const sessionId = AnalyticsManager.sessionId;
+    const previousRouteName = routeNameRef.current?.name;
+    const currentRouteName = navigationRef.current.getCurrentRoute()?.name;
+
+    if (previousRouteName !== currentRouteName) {
+      const timeOnLastScreen =
+        new Date().getTime() - routeNameRef.current?.time;
+      const prevData =
+        primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
+      const prevDataObj: TimeTrackerQueryData = JSON.parse(prevData);
+      const prevMap = prevDataObj?.timeSplitMap ?? {};
+      const prevTime = prevMap[previousRouteName];
+      const newTime = prevTime ? prevTime + timeOnLastScreen : timeOnLastScreen;
+      const newData = {
+        sessionId,
+        totalTime: prevDataObj?.totalTime
+          ? prevDataObj.totalTime + timeOnLastScreen
+          : timeOnLastScreen,
+        timeSplitMap: {
+          ...prevMap,
+          [previousRouteName]: newTime,
+        },
+        latestScreen: currentRouteName,
+      };
+      primitiveStorage.set(
+        MetaInfoStorageKeys.SessionTimeInfo,
+        JSON.stringify(newData)
+      );
+    }
+    routeNameRef.current = {
+      name: currentRouteName,
+      time: new Date().getTime(),
+    };
+  }, []);
   return (
-    <NavigationContainer ref={navigationRef} linking={linking}>
+    <NavigationContainer
+      ref={navigationRef}
+      linking={linking}
+      onReady={onReady}
+      onStateChange={onStateChange}
+    >
       {children}
     </NavigationContainer>
   );

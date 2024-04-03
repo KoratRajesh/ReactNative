@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  createNativeStackNavigator,
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import Toast from 'react-native-toast-message';
 import { initialize, setCustomUserId } from 'react-native-clarity';
@@ -18,9 +15,9 @@ import {
   FAQScreen,
   HomeScreen,
   InviteYourCrush,
+  MatchFUEScreen,
   MatchProfileScreen,
   MatchSuccessScreen,
-  MatchSuggestionScreen,
   MemePreferencesScreen,
   MyMemesPreviewScreen,
   OtherTGLocationsScreen,
@@ -31,11 +28,13 @@ import {
   SchmoozeGuideScreen,
   SettingsScreen,
   SharedScreen,
+  SuggestionScreen,
   UGCScreen,
+  UnderageScreen,
   UserProfileScreen,
 } from './screens';
 
-import { ToastProvider, useDatabase, useQueryClient } from '@providers';
+import { ToastProvider, useQueryClient } from '@providers';
 import {
   finishTransaction,
   getPendingPurchasesIOS,
@@ -53,6 +52,7 @@ import type {
   ChatroomInterventionData,
   ItemType,
   PostOnboardingFlowStackParamList,
+  PostOnboardingNavigationProp,
 } from './types';
 import {
   InterventionQueryData,
@@ -69,8 +69,14 @@ import {
   useSendSnapchatEventMutation,
   useSendFacebookEventMutation,
   useForceUpdateQuery,
+  useSessionStartMutation,
 } from '@hooks';
-import { AnalyticsManager, ContactsManager, EventEnum } from '@managers';
+import {
+  AnalyticsManager,
+  ContactsManager,
+  EventEnum,
+  NotificationManager,
+} from '@managers';
 import Monetization from './screens/Monetization';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import {
@@ -79,8 +85,14 @@ import {
   QueryKeyGenerator,
 } from '@utils';
 import { useNavigation } from '@react-navigation/native';
-import { AppState, Modal, Platform } from 'react-native';
-import { ChatRoomRaw, InitData, Intervention, UserProfile } from '@types';
+import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
+import {
+  ChatRoom,
+  ChatRoomRaw,
+  InitData,
+  Intervention,
+  UserProfile,
+} from '@types';
 
 import NetInfo from '@react-native-community/netinfo';
 import {
@@ -115,17 +127,13 @@ import {
   ResetCompleteIntervention,
 } from './interventions';
 
-import { setUserIdentifier } from 'react-native-embrace';
+import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
+import { useRealm } from '@realm/react';
 
 // import { MatchProfile } from '@api/v3/matches/types';
-
-type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
-
-type NavigationProp = Props['navigation'];
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
-
 const notShowSuccessToast = [
   'SchmoozedYouMatches',
   'ReactToMatch',
@@ -144,11 +152,10 @@ const PostOnboardingFlow = () => {
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
-  const database = useDatabase();
+
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
-
-  const navigation = useNavigation<NavigationProp>();
+  const navigation = useNavigation<PostOnboardingNavigationProp>();
 
   const schmoozedYouToastCountRef = useRef(0);
   const showMatchToastRef = useRef(false);
@@ -473,6 +480,97 @@ const PostOnboardingFlow = () => {
     ]
   );
 
+  const realm = useRealm();
+
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const chatrooms = messageObject.map(
+      (m) => JSON.parse(m.chatroom as string) as ChatRoom
+    );
+
+    let isMatchUnread = false;
+    let isFriendUnread = false;
+    let isArchiveUnread = false;
+
+    for (const chatroom of chatrooms) {
+      const lastMessageDetails = chatroom.lastMessageDetails;
+      const users = chatroom.userList;
+      const archivedList = chatroom.archived;
+      const chatroomUser = users.find(
+        (chatroomUser) => chatroomUser.userId === user?.userId
+      );
+      const lastReadTime = chatroomUser?.lastReadTime ?? 0;
+
+      if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+        continue;
+
+      if (
+        (!!lastMessageDetails &&
+          lastMessageDetails.createdAt > lastReadTime &&
+          lastMessageDetails.senderId !== user?.userId) ||
+        lastReadTime === 0
+      ) {
+        if (archivedList?.includes(user?.userId ?? 0)) {
+          isArchiveUnread = true;
+        } else if (chatroom.type === 'FRIEND') {
+          isFriendUnread = true;
+        } else {
+          isMatchUnread = true;
+        }
+      }
+    }
+    client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
+      return {
+        isArchiveUnread,
+        isFriendUnread,
+        isMatchUnread,
+      };
+    });
+    messageObject.addListener((collection) => {
+      const chatrooms = collection.map(
+        (m) => JSON.parse(m.chatroom as string) as ChatRoom
+      );
+      let isMatchUnread = false;
+      let isFriendUnread = false;
+      let isArchiveUnread = false;
+
+      for (const chatroom of chatrooms) {
+        const lastMessageDetails = chatroom.lastMessageDetails;
+        const users = chatroom.userList;
+        const archivedList = chatroom.archived;
+        const chatroomUser = users.find(
+          (chatroomUser) => chatroomUser.userId === user?.userId
+        );
+        const lastReadTime = chatroomUser?.lastReadTime ?? 0;
+
+        if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+          continue;
+
+        if (
+          (!!lastMessageDetails &&
+            lastMessageDetails.createdAt > lastReadTime &&
+            lastMessageDetails.senderId !== user?.userId) ||
+          lastReadTime === 0
+        ) {
+          if (archivedList?.includes(user?.userId ?? 0)) {
+            isArchiveUnread = true;
+          } else if (chatroom.type === 'FRIEND') {
+            isFriendUnread = true;
+          } else {
+            isMatchUnread = true;
+          }
+        }
+      }
+      client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
+        return {
+          isArchiveUnread,
+          isFriendUnread,
+          isMatchUnread,
+        };
+      });
+    });
+  }, [client, realm, user?.userId]);
+
   useEffect(() => {
     NetInfo.addEventListener((event) => {
       const isInternetReachable = event.isInternetReachable;
@@ -634,8 +732,27 @@ const PostOnboardingFlow = () => {
   }, []);
 
   useEffect(() => {
-    const handleAppStateChange = (nextAppState) => {
-      if (nextAppState === 'active') {
+    const listener = messaging().onTokenRefresh((token) => {
+      if (!authToken) return;
+      NotificationManager.updateNewTokenToServer({
+        authToken,
+        newToken: token,
+      });
+    });
+
+    return listener;
+  }, [authToken]);
+
+  const { mutate } = useSessionStartMutation();
+
+  const appState = useRef(AppState.currentState);
+
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
         const today = new Date().toISOString().split('T')[0];
         if (config && !config?.activityDateSet.includes(today)) {
           const arr = [...(config?.activityDateSet ?? []), today];
@@ -643,7 +760,10 @@ const PostOnboardingFlow = () => {
             activityDateSet: arr,
           });
         }
+        mutate({});
       }
+
+      appState.current = nextAppState;
     };
     const today = new Date().toISOString().split('T')[0];
     if (config && !config?.activityDateSet.includes(today)) {
@@ -652,12 +772,17 @@ const PostOnboardingFlow = () => {
         activityDateSet: arr,
       });
     }
+
     const listener = AppState.addEventListener('change', handleAppStateChange);
 
     return () => {
       listener.remove();
     };
-  }, [config, config?.activityDateSet, initMutate]);
+  }, [client, config, initMutate, mutate]);
+
+  useEffect(() => {
+    mutate({});
+  }, [mutate]);
 
   messaging().setBackgroundMessageHandler(
     async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
@@ -1047,6 +1172,28 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (interventionData.type === 'UNDERAGE') {
+              if (interventionData.subtype === 'TURNED_18') {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.UnderageFlow,
+                  eventName: 'Turned 18',
+                });
+                navigation.navigate('Underage', {
+                  screen: 'UnderageInit',
+                  params: {
+                    initData: {
+                      body1: interventionData.modal_meta.body_1,
+                      body2: interventionData.modal_meta.body_2,
+                      otherMeta: {
+                        mediaUrl:
+                          interventionData.modal_meta.other_meta?.media_url ??
+                          '',
+                      },
+                      title: interventionData.modal_meta.title,
+                    },
+                  },
+                });
+              }
             } else if (
               interventionData.type === 'INVITE_YOUR_CRUSH' &&
               interventionData.subtype === 'CRUSH_JOINED'
@@ -1085,7 +1232,7 @@ const PostOnboardingFlow = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     chatroomCreatedData,
-    database,
+
     fetchApiFromIntervention,
     isReferralFlowEnabled,
     user?.userId,
@@ -1118,16 +1265,15 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
   const resetMessagesDB = useCallback(async () => {
-    const collection = database.get('messages');
-    await database.write(async () => {
-      const allRecords = await collection.query().fetch();
-
-      const deleted = allRecords.map((message) =>
-        message.prepareDestroyPermanently()
-      );
-      database.batch(deleted);
-    });
-  }, [database]);
+    // const collection = database.get('messages');
+    // await database.write(async () => {
+    //   const allRecords = await collection.query().fetch();
+    //   const deleted = allRecords.map((message) =>
+    //     message.prepareDestroyPermanently()
+    //   );
+    //   database.batch(deleted);
+    // });
+  }, []);
 
   const onErrorModalClose = (groupType) => {
     navigation.navigate('UserProfile', {
@@ -1235,6 +1381,28 @@ const PostOnboardingFlow = () => {
                 return {
                   ...data,
                   showNotificationIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'SECURE_ACCOUNT_EMAIL':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEmailSecurityIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'EMAIL_NOTIFICATION':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEmailNotificationPrompt: true,
                 };
               }
             );
@@ -1433,9 +1601,13 @@ const PostOnboardingFlow = () => {
             component={ChatMatchGuideScreen}
             name="ChatMatchGuide"
           />
+          <PostOnboardingFlowStack.Screen
+            component={MatchFUEScreen}
+            name="MatchFUE"
+          />
 
           <PostOnboardingFlowStack.Screen
-            component={MatchSuggestionScreen}
+            component={SuggestionScreen}
             name="MatchSuggestion"
             options={{
               animation: 'slide_from_bottom',
@@ -1518,6 +1690,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={DeleteScreen}
             name="Delete"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={UnderageScreen}
+            name="Underage"
           />
           <PostOnboardingFlowStack.Screen
             component={InviteYourCrush}

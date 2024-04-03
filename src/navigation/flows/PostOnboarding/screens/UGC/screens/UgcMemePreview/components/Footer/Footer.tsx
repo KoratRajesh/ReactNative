@@ -29,6 +29,7 @@ const Footer = ({ meme, onDeletePress }: Props) => {
       type: meme.mediaType,
       screen: 'ugc',
       flow: 'ugc',
+      shareThumbnailUrl: meme.shareThumbnailUrl,
     });
   };
   const onDelete = () => {

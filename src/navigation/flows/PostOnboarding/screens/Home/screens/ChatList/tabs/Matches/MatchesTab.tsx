@@ -48,7 +48,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       eventType: EventEnum.ChatsScreen,
       eventName: 'Match Guide',
     });
-    navigation.navigate('ChatMatchGuide');
+    navigation.navigate('ChatMatchGuide', { screen: 'chat' });
   };
 
   const navigateToSchmoozedYou = () => {

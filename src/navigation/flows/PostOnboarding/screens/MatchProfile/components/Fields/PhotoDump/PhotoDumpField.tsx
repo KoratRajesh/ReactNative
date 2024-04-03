@@ -10,7 +10,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
-  const photos = data.map((pic) => pic.photoUrl);
   const analyticsFn = (index: number) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
@@ -27,7 +26,7 @@ const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
         loop
         paginationEnabled
         analyticsFn={analyticsFn}
-        data={photos}
+        data={data}
         imageHeight={400}
         imageWidth={imageWidth}
         modalTitle={modalTitle}

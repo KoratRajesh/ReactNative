@@ -18,8 +18,11 @@ export { default as VideoContent } from './VideoContent';
 export { default as RNVideo } from './RNVideo';
 export { default as GradientText } from './GradientText';
 export { default as DashedLine } from './DashedLine';
+export { default as BottomModal } from './BottomModal';
+
 // Named exports
 export * from './BlurView';
+export * from './BottomModal';
 export * from './BottomSheet';
 export * from './Button';
 export * from './Carousel';

@@ -87,8 +87,10 @@ const MemeVibeInit = ({ navigation }: Props) => {
           <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
             <FastImage
               resizeMode="cover"
-              source={require('@gif/meme-vibe-screen/meme-vibe.gif')}
               style={styles.gif}
+              source={{
+                uri: 'https://vormir.schmooze.tech/app-assets/gifs/meme-vibe-min.gif',
+              }}
             />
           </Animated.View>
         </View>
