@@ -118,7 +118,12 @@ import {
   primitiveStorage,
   StorageKeys,
 } from '@storage';
-import { AlbumPickerScreen, MediaPicker, NotMetSheet } from '../Common';
+import {
+  AlbumPickerScreen,
+  MediaPicker,
+  // NotMetSheet,
+  WeMetGuideSheet,
+} from '../Common';
 import {
   ChatroomCreatedModal,
   ExternalModal,
@@ -1847,10 +1852,7 @@ const PostOnboardingFlow = () => {
         />
       </BottomSheet>
       <BottomSheet ref={weMetRef}>
-        <NotMetSheet
-          profilePic={user?.userMedia[0].photoUrl}
-          onPressDismiss={() => {}}
-        />
+        <WeMetGuideSheet />
       </BottomSheet>
     </BottomSheetProvider>
   );
