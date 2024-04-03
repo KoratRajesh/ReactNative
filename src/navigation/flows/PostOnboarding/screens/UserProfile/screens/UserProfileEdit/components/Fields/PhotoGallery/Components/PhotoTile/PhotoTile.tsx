@@ -131,8 +131,7 @@ const PhotoTile = ({
         ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finalSetOfImages]);
+  }, [finalSetOfImages, isLoading, positions]);
 
   return (
     <View>
