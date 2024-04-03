@@ -1,7 +1,7 @@
-import { Bookmark } from '@types';
+import { ColorValue } from 'react-native';
 
 export type Props = {
-  meme: Bookmark;
-  bookmarkIds: Set<number>;
-  setBookmarkIds: React.Dispatch<React.SetStateAction<Set<number>>>;
+  bookmarkFillColor: ColorValue;
+  onSharePress: () => void;
+  onBookmarkPress: () => void;
 };
