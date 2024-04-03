@@ -54,7 +54,8 @@ const Item = ({
         translateX.value = withTiming(pos.x, animationConfig);
         translateY.value = withTiming(pos.y, animationConfig);
       }
-    }
+    },
+    []
   );
 
   const onGestureEvent = useAnimatedGestureHandler<
