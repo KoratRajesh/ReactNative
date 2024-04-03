@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import AnimatedLottieView from 'lottie-react-native';
@@ -124,14 +124,14 @@ const PhotoTile = ({
     );
   });
 
-  useEffect(() => {
-    if (!isLoading) {
-      positions.value = Object.assign(
-        {},
-        ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
-      );
-    }
-  }, [finalSetOfImages, isLoading, positions]);
+  // useEffect(() => {
+  //   if (!isLoading) {
+  //     positions.value = Object.assign(
+  //       {},
+  //       ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+  //     );
+  //   }
+  // }, [finalSetOfImages, isLoading, positions]);
 
   return (
     <View>
