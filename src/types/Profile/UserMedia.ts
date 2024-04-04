@@ -1,3 +1,5 @@
+import { VerificationState } from '@api/v2/users/profiles/types';
+
 export type HumanFaceReviewState =
   | 'APPROVED'
   | 'UNDER_REVIEW'
@@ -18,5 +20,7 @@ type UserMedia = {
   externalId?: string;
   userMediaId: number; // change it to id
   humanFaceReviewState: HumanFaceReviewState;
+  isVerified: boolean;
+  verificationState: VerificationState;
 };
 export default UserMedia;

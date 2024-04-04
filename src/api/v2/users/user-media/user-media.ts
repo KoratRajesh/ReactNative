@@ -29,6 +29,8 @@ const uploadUserMedia = async ({
           media_type: string;
           photo_url: string;
           human_face_review_state: HumanFaceReviewState;
+          is_verified: boolean;
+          verification_state: VerificationState;
         }
       ];
     };

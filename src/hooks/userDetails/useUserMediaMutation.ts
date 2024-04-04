@@ -63,6 +63,8 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
                 externalId: media.external_id,
                 userMediaId: media.user_media_id,
                 humanFaceReviewState: media.human_face_review_state,
+                isVerified: media.is_verified,
+                verificationState: media.verification_state,
               };
             }),
           };

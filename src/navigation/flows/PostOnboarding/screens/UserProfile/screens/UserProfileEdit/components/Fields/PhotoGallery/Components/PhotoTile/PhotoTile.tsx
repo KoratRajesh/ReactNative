@@ -83,6 +83,7 @@ const PhotoTile = ({
       const firstImage = userMedia.find(
         (item) => item.userMediaId === parseInt(firstImageId)
       ) as UserMedia;
+      console.log('firstImage', userMedia);
       if (
         firstImage?.humanFaceReviewState === 'NO_HUMAN_FACE' ||
         firstImage?.humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
@@ -90,7 +91,16 @@ const PhotoTile = ({
       ) {
         positions.value = initialPositionRef.current;
         presentUnclearPhotoSheet(firstImage.photoUrl);
+        return;
+      }
 
+      if (
+        firstImage.isVerified &&
+        (firstImage.verificationState === 'REJECTED' ||
+          firstImage.verificationState === 'REJECTED__FACE_NOT_MATCH')
+      ) {
+        positions.value = initialPositionRef.current;
+        presentUnclearPhotoSheet(firstImage.photoUrl);
         return;
       }
 

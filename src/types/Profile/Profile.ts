@@ -10,34 +10,34 @@ import { VerificationState } from '@api/v2/users/profiles/types';
 
 interface BaseProfile {
   artists?: Artist[];
+  badges: Badge[];
   bio?: string;
+  bioPromptResponses: Prompt[];
+  datingIntentions?: string;
   dob: Date;
+  drinkingHabit?: string;
   firstName: string;
-  isNameHidden: boolean;
   gallery?: string[];
   gender: Gender;
+  height?: string;
+  hometown?: string;
+  isNameHidden: boolean;
+  isProfileVerified: boolean;
+  languages?: string[];
   location?: string;
   memes?: string[];
   occupationalStatus: string;
+  onboardingStatus?: string;
   profilePhotoUrl: string;
   prompt?: string;
   pronouns?: string[];
-  school?: string;
-  height?: string;
-  userId: number;
-  userUuid: string;
-  smokingHabit?: string;
-  drinkingHabit?: string;
-  bioPromptResponses: Prompt[];
-  datingIntentions?: string;
-  onboardingStatus?: string;
   religiousBelief?: string;
-  badges: Badge[];
+  school?: string;
+  smokingHabit?: string;
+  userId: number;
   userMedia: UserMedia[];
+  userUuid: string;
   work?: string;
-  hometown?: string;
-  languages?: string[];
-  isProfileVerified: boolean;
 }
 
 interface MatchProfile extends BaseProfile {
@@ -51,42 +51,20 @@ interface MatchProfile extends BaseProfile {
 }
 
 interface UserProfile extends BaseProfile {
+  activeChatroomCount: number;
+  activeMatchesCount: number;
+  allowClarityRecording: boolean;
+  allowUxCamRecording: boolean;
+  city: string;
   emailNotificationMeta: {
     isNotificationOn: boolean;
     altEmail: string;
   };
-  activeChatroomCount: number;
-  incognitoStatus: boolean;
-  activeMatchesCount: number;
   fullFirstName: string;
+  hasAnySuccessfulProfileVerification: boolean;
+  hasApprovedGalleryMedia: boolean;
   hasExpandedMatchesBracket: boolean;
   hasMatchesSlightlyAway: boolean;
-  isDeleted: boolean;
-  isOnboardingComplete: boolean;
-  matchWithGenders: Gender[];
-  matchWithMaxAge: number;
-  profileCompletionPercentage?: number;
-  matchWithMinAge: number;
-  maxMatchDistance: number;
-  reviewState: ReviewState;
-  watchlist?: WatchlistItem[];
-  isWhitelistedUser?: boolean;
-  allowUxCamRecording: boolean;
-  verificationState: VerificationState;
-  poseChallengeState: string;
-  showVerificationModal?: boolean;
-  showBadPhotoBlocker?: boolean;
-  shouldForceVerify: boolean;
-  hasApprovedGalleryMedia: boolean;
-  hasAnySuccessfulProfileVerification: boolean;
-  city: string;
-  state: string;
-  receivedProfileCompletionReward: boolean;
-  poseChallengeLog: {
-    url: string;
-    poseChallengeState: 'REJECTED' | 'NA' | 'UNDER_REVIEW' | 'VERIFIED';
-  };
-  isInstagramLinked: boolean;
   humanFaceReviewState:
     | 'APPROVED'
     | 'UNDER_REVIEW'
@@ -95,11 +73,33 @@ interface UserProfile extends BaseProfile {
     | 'PARTIAL_HUMAN_FACE'
     | 'NO_HUMAN_FACE'
     | 'REJECTED';
-  userLoginMethod: string;
-  pauseStatus: boolean;
+  incognitoStatus: boolean;
+  isDeleted: boolean;
+  isInstagramLinked: boolean;
+  isOnboardingComplete: boolean;
   isResetOperationPending: boolean;
+  isWhitelistedUser?: boolean;
+  matchWithGenders: Gender[];
+  matchWithMaxAge: number;
+  matchWithMinAge: number;
+  maxMatchDistance: number;
+  pauseStatus: boolean;
+  poseChallengeLog: {
+    url: string;
+    poseChallengeState: 'REJECTED' | 'NA' | 'UNDER_REVIEW' | 'VERIFIED';
+  };
+  poseChallengeState: string;
+  profileCompletionPercentage?: number;
+  receivedProfileCompletionReward: boolean;
+  reviewState: ReviewState;
+  shouldForceVerify: boolean;
+  showBadPhotoBlocker?: boolean;
   showRatingCard: boolean;
-  allowClarityRecording: boolean;
+  showVerificationModal?: boolean;
+  state: string;
+  userLoginMethod: string;
+  verificationState: VerificationState;
+  watchlist?: WatchlistItem[];
 }
 
 export type { MatchProfile, UserProfile };
