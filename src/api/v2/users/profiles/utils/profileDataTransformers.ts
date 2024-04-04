@@ -71,11 +71,16 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
   const userMedia = transformRawDataToUserMedia(data.user_media ?? []);
 
   return {
-    emailNotificationMeta: {
-      altEmail: data.email_notification_meta.alt_email ?? '',
-      isNotificationOn:
-        data.email_notification_meta.is_notification_on ?? false,
-    },
+    emailNotificationMeta: data.email_notification_meta
+      ? {
+          altEmail: data.email_notification_meta.alt_email ?? '',
+          isNotificationOn:
+            data.email_notification_meta.is_notification_on ?? false,
+        }
+      : {
+          altEmail: '',
+          isNotificationOn: false,
+        },
     artists,
     watchlist,
     reviewState,

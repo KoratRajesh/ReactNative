@@ -420,6 +420,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onPressPurchase = useCallback(() => {
     const { sku, id } = selectedPlans[index];
     if (sku.availableOn === 'FREE_PREMIUM') {
+      logPurchaseScreenEvents('Invite Friends');
       inviteBottomSheetRef.current?.present();
       return;
     }
