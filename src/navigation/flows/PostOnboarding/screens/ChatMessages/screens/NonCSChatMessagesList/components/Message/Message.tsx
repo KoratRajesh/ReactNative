@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import {
@@ -29,6 +29,8 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { InfiniteData } from '@tanstack/react-query';
 import { updateMessageInPages } from '@hooks/chatData/utils';
+import { addOrUpdateMessageToRealm } from '@db';
+import { useRealm } from '@realm/react';
 
 const Message = ({
   data,
@@ -150,8 +152,9 @@ const UserSentMessageWithGesture = ({
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
   const queryClient = useQueryClient();
-
+  const realm = useRealm();
   const longPressHandler = useCallback(() => {
+    Keyboard.dismiss();
     setTimeout(() => {
       if (messageBubbleRef.current) {
         messageBubbleRef.current.measure((_, __, ___, ____, pageX, pageY) => {
@@ -166,7 +169,7 @@ const UserSentMessageWithGesture = ({
           });
         });
       }
-    }, 0);
+    }, 300);
   }, [chatRoomId, message, navigation, otherUserName]);
 
   const onGenerateLinkPreview = useCallback(
@@ -181,8 +184,21 @@ const UserSentMessageWithGesture = ({
           return { ...data, pages: updatedPages };
         }
       );
+
+      addOrUpdateMessageToRealm({
+        realm,
+        message: {
+          chatMessage: JSON.stringify(message),
+          chatroomId: chatRoomId,
+          createdAt: message.createdAt,
+          messageId: message.messageId,
+          status: 'sent',
+          type: message.type,
+          updatedAt: message.updatedAt,
+        },
+      });
     },
-    [chatRoomId, queryClient]
+    [chatRoomId, queryClient, realm]
   );
 
   const isSentBySelf = message.senderId === selfUserId;

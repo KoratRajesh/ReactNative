@@ -12,3 +12,5 @@ export {
   MatchUserActionMessage,
   LinkActionMessage,
 } from './UserSentMessage';
+
+export * from './DBMessage';

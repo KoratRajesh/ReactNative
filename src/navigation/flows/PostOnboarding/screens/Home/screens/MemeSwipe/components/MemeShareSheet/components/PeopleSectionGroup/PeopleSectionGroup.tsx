@@ -73,7 +73,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         second.lastMessageDetails?.updatedAt ?? second.createdOn;
       return secondRoomTimestamp - firstRoomTimestamp;
     });
-    console.log('setting chat list', sortedList.length);
+
     setChatList(sortedList as ChatRoom[]);
   }, [friends, matches, profile?.userId]);
 

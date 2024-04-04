@@ -56,6 +56,7 @@ import {
   MailNotificationPromptSheet,
 } from '../../components';
 import { PauseModeModal } from '@navigation/flows/Common';
+import { InitData } from '@types';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -372,6 +373,22 @@ const HomeScreen = ({ navigation }: Props) => {
     }
   }, [openMailPromptSheet]);
 
+  const updateNotificationTimeStamp = useCallback(async () => {
+    const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
+    if (!data?.userAppConfig.notificationPromptShownAt) {
+      await mutateAsync({ notificationPromptShownAt: new Date().getTime() });
+    }
+  }, [client, mutateAsync]);
+
+  const updateProfileInterventionTimeStamp = useCallback(async () => {
+    const data = client.getQueryData<InitData>(QueryKeyGenerator.InitData());
+    if (!data?.userAppConfig.editProfileInterventionShownAt) {
+      await mutateAsync({
+        editProfileInterventionShownAt: new Date().getTime(),
+      });
+    }
+  }, [client, mutateAsync]);
+
   return (
     <>
       <BottomSheetProvider>
@@ -444,9 +461,7 @@ const HomeScreen = ({ navigation }: Props) => {
               });
             }}
             onClose={() => {
-              mutateAsync({
-                editProfileInterventionShownAt: new Date().getTime(),
-              });
+              updateProfileInterventionTimeStamp();
               AnalyticsManager.logEvent({
                 eventType: EventEnum.EditProfileInterventionPrompt,
                 eventName: 'Dismissed',
@@ -481,7 +496,12 @@ const HomeScreen = ({ navigation }: Props) => {
         </BottomSheet>
         {/* Email security bottom sheets start */}
 
-        <BottomSheet ref={secureEmailSheetRef}>
+        <BottomSheet
+          ref={secureEmailSheetRef}
+          onDismiss={() => {
+            updateNotificationTimeStamp();
+          }}
+        >
           <SecureEmailSheet
             onSuccess={() => {
               setTimeout(() => {
@@ -500,9 +520,7 @@ const HomeScreen = ({ navigation }: Props) => {
         <BottomSheet
           ref={mailPromptSheetRef}
           onDismiss={() => {
-            mutateAsync({
-              notificationPromptShownAt: new Date().getTime(),
-            });
+            updateNotificationTimeStamp();
           }}
         >
           <MailNotificationPromptSheet

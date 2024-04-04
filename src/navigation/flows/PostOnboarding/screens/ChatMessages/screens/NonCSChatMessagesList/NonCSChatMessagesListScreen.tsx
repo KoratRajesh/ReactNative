@@ -368,9 +368,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     }
                     onPress={() => {
                       Keyboard.dismiss();
-                      isDeleted
-                        ? deletedBottomMenuSheetRef.current?.present()
-                        : bottomMenuSheetRef.current?.present();
+                      setTimeout(() => {
+                        isDeleted
+                          ? deletedBottomMenuSheetRef.current?.present()
+                          : bottomMenuSheetRef.current?.present();
+                      }, 300);
                     }}
                   />
                 )
