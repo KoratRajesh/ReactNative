@@ -78,6 +78,9 @@ const PhotoGallery = (props: Props, ref) => {
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
   const [isRearranging, setIsRearranging] = useState(false);
+  const [unclearPhotoFlow, setUnclearPhotoFlow] = useState<
+    'non-human' | 'verification'
+  >('non-human');
   const [invalidPhotoModalVisible, setInvalidPhotoModalVisible] =
     useState(false);
 
@@ -511,10 +514,14 @@ const PhotoGallery = (props: Props, ref) => {
     }, 1000);
   };
 
-  const presentUnclearPhotoSheet = useCallback((uri: string) => {
-    setUnclearPhotoUri(uri);
-    unclearPhotoRef.current?.present();
-  }, []);
+  const presentUnclearPhotoSheet = useCallback(
+    (uri: string, flow: 'verification' | 'non-human') => {
+      setUnclearPhotoUri(uri);
+      setUnclearPhotoFlow(flow);
+      unclearPhotoRef.current?.present();
+    },
+    []
+  );
   const dismissUnclearPhotoSheet = useCallback(() => {
     unclearPhotoRef.current?.dismiss();
   }, []);
@@ -617,10 +624,14 @@ const PhotoGallery = (props: Props, ref) => {
       </Modal>
       <BottomModal
         ref={unclearPhotoRef}
-        onDismiss={() => setUnclearPhotoUri('')}
+        onDismiss={() => {
+          setUnclearPhotoUri('');
+          setUnclearPhotoFlow('non-human');
+        }}
       >
         <ClearPhotoSheet
           dismissUnclearPhotoSheet={dismissUnclearPhotoSheet}
+          flow={unclearPhotoFlow}
           unclearPhotoUri={unclearPhotoUri}
         />
       </BottomModal>

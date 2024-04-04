@@ -44,8 +44,11 @@ const PhotoTile = ({
   onShuffleImages,
   presentUnclearPhotoSheet,
 }: Props) => {
-  const { data: userMedia = [] } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      userMedia: data.userMedia,
+      isProfileVerified: data.isProfileVerified,
+    }),
   });
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
@@ -80,27 +83,26 @@ const PhotoTile = ({
       const firstImageId = Object.keys(newPositions).find(
         (key) => newPositions[key] === 0
       ) as string;
-      const firstImage = userMedia.find(
+      const firstImage = userData?.userMedia.find(
         (item) => item.userMediaId === parseInt(firstImageId)
       ) as UserMedia;
-      console.log('firstImage', userMedia);
       if (
         firstImage?.humanFaceReviewState === 'NO_HUMAN_FACE' ||
         firstImage?.humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
         firstImage?.humanFaceReviewState === 'REJECTED'
       ) {
         positions.value = initialPositionRef.current;
-        presentUnclearPhotoSheet(firstImage.photoUrl);
+        presentUnclearPhotoSheet(firstImage.photoUrl, 'non-human');
         return;
       }
 
       if (
-        firstImage.isVerified &&
+        userData?.isProfileVerified &&
         (firstImage.verificationState === 'REJECTED' ||
           firstImage.verificationState === 'REJECTED__FACE_NOT_MATCH')
       ) {
         positions.value = initialPositionRef.current;
-        presentUnclearPhotoSheet(firstImage.photoUrl);
+        presentUnclearPhotoSheet(firstImage.photoUrl, 'verification');
         return;
       }
 
@@ -113,7 +115,13 @@ const PhotoTile = ({
         initialPositionRef.current = newPositions;
       }
     },
-    [onShuffleImages, positions, presentUnclearPhotoSheet, userMedia]
+    [
+      onShuffleImages,
+      positions,
+      presentUnclearPhotoSheet,
+      userData?.isProfileVerified,
+      userData?.userMedia,
+    ]
   );
 
   const renderCards = dataToRender().map((photo, index) => {

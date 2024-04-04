@@ -7,7 +7,10 @@ export type Props = {
   onShuffleImages: (newPositions: Positions, oldPositions: Positions) => void;
   updatePhoto: (transformData: TransformedData) => void;
   isLoading: boolean;
-  presentUnclearPhotoSheet: (uri: string) => void;
+  presentUnclearPhotoSheet: (
+    uri: string,
+    flow: 'verification' | 'non-human'
+  ) => void;
 };
 
 export type CrossButtonProps = {

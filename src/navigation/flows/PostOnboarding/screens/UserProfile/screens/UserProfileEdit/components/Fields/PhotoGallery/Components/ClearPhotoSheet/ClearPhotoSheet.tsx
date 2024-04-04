@@ -10,7 +10,12 @@ import { Props } from './types';
 const ClearPhotoSheet = ({
   dismissUnclearPhotoSheet,
   unclearPhotoUri,
+  flow,
 }: Props) => {
+  const text =
+    flow === 'verification'
+      ? 'Your main photo needs to show the person in your verification photo. So the previous photo has been made main photo again.'
+      : 'Your main photo needs to show your face clearly. So the previous photo has been made main photo again.';
   return (
     <View style={styles.wrapper}>
       <StyledText style={styles.text} variant="h3">
@@ -24,8 +29,7 @@ const ClearPhotoSheet = ({
         />
       </View>
       <StyledText style={[styles.text, { color: colors.onyxBlue }]}>
-        Your main photo needs to show your face clearly. So the previous photo
-        has been made main photo again.
+        {text}
       </StyledText>
       <BaseButton label="Ok, got it!" onPress={dismissUnclearPhotoSheet} />
     </View>
