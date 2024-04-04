@@ -158,7 +158,9 @@ type PostOnboardingFlowStackParamList = {
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
-  Settings: undefined;
+  Settings: {
+    scrollToPauseAccount?: boolean;
+  };
   MyMemesPreview: {
     otherUserId: number;
     index: number;

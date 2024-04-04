@@ -88,7 +88,7 @@ const WeMetQuestionSheet = ({
             borderColor: colors.steelBlue,
           }}
           onPress={() => {
-            onPressFeedback('yes');
+            onPressFeedback('YES');
           }}
         >
           <StyledText
@@ -113,7 +113,7 @@ const WeMetQuestionSheet = ({
             borderColor: colors.steelBlue,
           }}
           onPress={() => {
-            onPressFeedback('no');
+            onPressFeedback('NO');
           }}
         >
           <StyledText

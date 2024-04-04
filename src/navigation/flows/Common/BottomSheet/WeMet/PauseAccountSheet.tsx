@@ -80,7 +80,7 @@ const PauseAccountSheet = ({ onPressPreferences, onPressDismiss }) => {
           width: '100%',
         }}
       >
-        <BaseButton label="Ok,got it" onPress={onPressDismiss} />
+        <BaseButton label="Ok, got it" onPress={onPressDismiss} />
       </View>
       <View
         style={{

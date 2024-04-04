@@ -8,3 +8,4 @@ export { default as OtherOptionsSheet } from './OtherOptionsSheet';
 export { default as ReportOptionsSheetContent } from './ReportOptionssheetContent';
 export { default as SchmoozeSafetyBox } from './SchmoozeSafetyBox';
 export { default as UnmatchBottomSheetContent } from './UnmatchBottomSheetContent';
+export { default as WeMetGuide } from './WeMetGuide';

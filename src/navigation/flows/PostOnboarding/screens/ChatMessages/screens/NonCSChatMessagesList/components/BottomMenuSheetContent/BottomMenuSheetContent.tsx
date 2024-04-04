@@ -1,4 +1,4 @@
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
 import { Pressable, View } from 'react-native';
@@ -10,7 +10,10 @@ const BottomMenuSheetContent = ({
   onPressArchive,
   onPressUnmatch,
   onPressReport,
+  onPressWeMet,
   isArchived,
+  showWeMet,
+  showWeMetNewBadge,
 }: Props) => {
   return (
     <View
@@ -22,6 +25,33 @@ const BottomMenuSheetContent = ({
       <Pressable style={styles.buttonWrapper} onPress={onPressViewProfile}>
         <StyledText variant="b1-m">View Profile</StyledText>
       </Pressable>
+      <View style={styles.divider} />
+      <Show when={showWeMet}>
+        <Pressable style={styles.buttonWrapper} onPress={onPressWeMet}>
+          <StyledText variant="b1-m">We met</StyledText>
+          <Show when={showWeMetNewBadge}>
+            <View
+              style={{
+                height: 12,
+                width: 26,
+                borderRadius: 20,
+                backgroundColor: colors.cinnabarRed,
+                alignContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <StyledText
+                variant="c2-m"
+                style={{
+                  color: colors.white,
+                }}
+              >
+                NEW
+              </StyledText>
+            </View>
+          </Show>
+        </Pressable>
+      </Show>
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressArchive}>
         <StyledText variant="b1-m">

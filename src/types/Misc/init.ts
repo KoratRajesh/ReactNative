@@ -110,6 +110,7 @@ interface Init_Raw {
     }[];
   };
   bypass_location_version: string;
+  show_pause_account: string;
 }
 
 interface UgcPublishSection {
@@ -188,6 +189,9 @@ interface UserAppConfig {
   clickedInstagramFollow: boolean;
   hasClosedChatroomSafety: boolean;
   activityDateSet: string[];
+  showWeMetTooltip: boolean;
+  showWeMetNewBadge: boolean;
+  showWeMetChatroomOptionSheet: boolean;
 }
 
 interface Chat {

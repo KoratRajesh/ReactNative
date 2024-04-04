@@ -2,7 +2,7 @@ type WeMetQuestionSheetProps = {
   variant: 'normal' | 'metFeedback';
   profilePic: string;
   name: string;
-  onPressFeedback: (answer: 'yes' | 'no') => void;
+  onPressFeedback: (answer: 'YES' | 'NO') => void;
 };
 
 type NotMetSheetProps = {

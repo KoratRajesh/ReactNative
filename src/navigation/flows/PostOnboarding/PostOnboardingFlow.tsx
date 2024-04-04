@@ -70,6 +70,7 @@ import {
   useSendFacebookEventMutation,
   useForceUpdateQuery,
   useSessionStartMutation,
+  useWeMetMutation,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -121,8 +122,12 @@ import {
 import {
   AlbumPickerScreen,
   MediaPicker,
-  // NotMetSheet,
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
   WeMetGuideSheet,
+  WeMetQuestionSheet,
+  // NotMetSheet,
 } from '../Common';
 import {
   ChatroomCreatedModal,
@@ -182,6 +187,8 @@ const PostOnboardingFlow = () => {
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
+
+  const { mutate: weMetMutate } = useWeMetMutation();
   const { data: schmoozedYouList } = useSchmoozedYouMatches();
   const schmoozedYouMatchList = useMemo(() => {
     if (!schmoozedYouList) return null;
@@ -193,6 +200,99 @@ const PostOnboardingFlow = () => {
   const { refetch, data: user } = useUserDetailsQuery();
   const [openReferralAfterTimeout, setOpenReferralAfterTimeout] =
     useState(false);
+  const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
+  const notMetSheetRef = useRef<BottomSheetRef>(null);
+  const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
+  const weMetGuideSheetRef = useRef<BottomSheetRef>(null);
+  const [weMetChatroomData, setWeMetChatroomData] = useState<{
+    chatroomId: string;
+    avatarUrl: string;
+    name: string;
+  } | null>();
+
+  const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
+    'normal'
+  );
+
+  const onDismissQuestionSheet = () => {
+    if (weMetVariant === 'normal') {
+      weMetMutate({
+        action: 'CANCELLED',
+        chatroomId: weMetChatroomData?.chatroomId ?? '',
+        source: 'NOT_IN_CR',
+      });
+      if (config && config.showWeMetChatroomOptionSheet) {
+        weMetGuideSheetRef.current?.present();
+        initMutate({
+          showWeMetChatroomOptionSheet: false,
+        });
+      }
+    } else {
+      weMetMutate({
+        wouldLikeToSeeAgain: 'CANCELLED',
+        chatroomId: weMetChatroomData?.chatroomId ?? '',
+        source: 'NOT_IN_CR',
+      });
+    }
+  };
+
+  const onPressMetFeedback = (answer: 'YES' | 'NO') => {
+    weMetQuestionSheetRef.current?.dismiss();
+
+    if (answer === 'NO') {
+      setTimeout(() => {
+        metFeedbackSheetRef.current?.present();
+      }, 1000);
+      return;
+    }
+    if (weMetVariant === 'metFeedback') {
+      setTimeout(() => {
+        weMetMutate({
+          wouldLikeToSeeAgain: answer,
+          chatroomId: weMetChatroomData?.chatroomId ?? '',
+          source: 'IN_CR',
+        });
+        setWeMetVariant('normal');
+        setTimeout(() => {
+          if (answer === 'YES') pauseAccountSheetRef.current?.present();
+        }, 300);
+      }, 1000);
+    } else {
+      weMetMutate({
+        action: answer,
+        chatroomId: weMetChatroomData?.chatroomId ?? '',
+        source: 'IN_CR',
+      });
+      setTimeout(() => {
+        setWeMetVariant('metFeedback');
+      }, 300);
+      setTimeout(() => {
+        weMetQuestionSheetRef.current?.present();
+      }, 1000);
+    }
+  };
+
+  const onDismissNotMet = () => {
+    notMetSheetRef.current?.dismiss();
+  };
+
+  const onDismissMetFeedback = () => {
+    metFeedbackSheetRef.current?.dismiss();
+  };
+
+  const onDismissPause = () => {
+    pauseAccountSheetRef.current?.present();
+  };
+
+  const onPressPreferences = () => {
+    pauseAccountSheetRef.current?.dismiss();
+    navigation.navigate('Settings', { scrollToPauseAccount: true });
+  };
+
+  const onDismissWeMetGuideSheet = () => {
+    weMetGuideSheetRef.current?.dismiss();
+  };
 
   const [isReferralModalVisible, setIsReferralModalVisible] = useState({
     title: '',
@@ -486,9 +586,7 @@ const PostOnboardingFlow = () => {
   );
 
   const realm = useRealm();
-  const weMetRef = useRef<BottomSheetRef>(null);
 
-  weMetRef.current?.present();
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const chatrooms = messageObject.map(
@@ -1368,6 +1466,7 @@ const PostOnboardingFlow = () => {
       if (message.data && message.data['is_profile_verification_complete']) {
         refetch();
       }
+
       if (message.data['is_intervention']) {
         switch (message.data['intervention_type']) {
           case 'CHAT':
@@ -1448,6 +1547,14 @@ const PostOnboardingFlow = () => {
             break;
           case 'database-reset-messages':
             resetMessagesDB();
+            break;
+          case 'we-met-nudge':
+            setWeMetChatroomData({
+              avatarUrl: message.data['other_user_profile_photo'],
+              chatroomId: message.data['chatroom_id'],
+              name: message.data['other_user_name'],
+            });
+            weMetQuestionSheetRef.current?.present();
             break;
         }
       }
@@ -1851,8 +1958,34 @@ const PostOnboardingFlow = () => {
           moreText={forceUpdate?.moreText ?? ''}
         />
       </BottomSheet>
-      <BottomSheet ref={weMetRef}>
-        <WeMetGuideSheet />
+      <BottomSheet
+        ref={weMetQuestionSheetRef}
+        onDismiss={onDismissQuestionSheet}
+      >
+        <WeMetQuestionSheet
+          name={weMetChatroomData?.name ?? ''}
+          profilePic={weMetChatroomData?.avatarUrl ?? ''}
+          variant={weMetVariant}
+          onPressFeedback={onPressMetFeedback}
+        />
+      </BottomSheet>
+      <BottomSheet ref={notMetSheetRef}>
+        <NotMetSheet
+          profilePic={weMetChatroomData?.avatarUrl}
+          onDismiss={onDismissNotMet}
+        />
+      </BottomSheet>
+      <BottomSheet ref={metFeedbackSheetRef}>
+        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+      </BottomSheet>
+      <BottomSheet ref={pauseAccountSheetRef}>
+        <PauseAccountSheet
+          onPressDismiss={onDismissPause}
+          onPressPreferences={onPressPreferences}
+        />
+      </BottomSheet>
+      <BottomSheet ref={weMetGuideSheetRef}>
+        <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
       </BottomSheet>
     </BottomSheetProvider>
   );

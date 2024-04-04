@@ -22,6 +22,7 @@ import {
   ReportOptionsSheetContent,
   SchmoozeSafetyBox,
   UnmatchBottomSheetContent,
+  WeMetGuide,
 } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
@@ -41,12 +42,20 @@ import {
   useUpdateLastReadTimeMutation,
   // useFetchInitData,
   useInitDataMutation,
+  useWeMetMutation,
+  useFetchInitData,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
 import { useRef, useEffect, useState } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import { StackActions } from '@react-navigation/native';
+import {
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  WeMetQuestionSheet,
+} from '@navigation/flows/Common';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -81,6 +90,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: initDataMutate } = useInitDataMutation();
 
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
+
+  const { mutate: weMetMutate } = useWeMetMutation();
+
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
 
   const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
 
@@ -229,6 +244,106 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+  };
+
+  const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
+  const notMetSheetRef = useRef<BottomSheetRef>(null);
+  const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
+
+  const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
+    'normal'
+  );
+
+  const [weMetGuideVisible, setWeMetGuideVisible] = useState(false);
+
+  useEffect(() => {
+    if (selfUserData) {
+      if (
+        selfUserData[0] &&
+        (selfUserData[0].weMetState === 'ELIGIBLE' ||
+          selfUserData[0].weMetState === 'RESPONDED_NOT_IN_CR_CANCELLED')
+      ) {
+        weMetQuestionSheetRef.current?.present();
+      }
+    }
+  }, [selfUserData]);
+
+  const onDismissQuestionSheet = () => {
+    if (weMetVariant === 'normal') {
+      weMetMutate({
+        action: 'CANCELLED',
+        chatroomId: chatRoomId,
+        source: 'IN_CR',
+      });
+    } else {
+      weMetMutate({
+        wouldLikeToSeeAgain: 'CANCELLED',
+        chatroomId: chatRoomId,
+        source: 'IN_CR',
+      });
+    }
+    if (userAppConfig?.showWeMetTooltip) {
+      setWeMetGuideVisible(true);
+      initDataMutate({
+        showWeMetTooltip: false,
+      });
+    }
+  };
+
+  const onPressMetFeedback = (answer: 'YES' | 'NO') => {
+    weMetQuestionSheetRef.current?.dismiss();
+    if (answer === 'NO') {
+      setTimeout(() => {
+        metFeedbackSheetRef.current?.present();
+      }, 1000);
+      return;
+    }
+    if (weMetVariant === 'metFeedback') {
+      weMetMutate({
+        wouldLikeToSeeAgain: answer,
+        chatroomId: chatRoomId,
+        source: 'IN_CR',
+      });
+
+      setTimeout(() => {
+        if (answer === 'YES') pauseAccountSheetRef.current?.present();
+      }, 1000);
+      setWeMetVariant('normal');
+    } else {
+      weMetMutate({ action: answer, chatroomId: chatRoomId, source: 'IN_CR' });
+      setWeMetVariant('metFeedback');
+      setTimeout(() => {
+        weMetQuestionSheetRef.current?.present();
+      }, 1000);
+    }
+  };
+
+  const onPressWeMet = () => {
+    initDataMutate({
+      showWeMetNewBadge: false,
+    });
+    bottomMenuSheetRef.current?.dismiss();
+    setTimeout(() => {
+      weMetQuestionSheetRef.current?.present();
+    }, 300);
+  };
+
+  const onDismissNotMet = () => {
+    notMetSheetRef.current?.dismiss();
+  };
+
+  const onDismissMetFeedback = () => {
+    metFeedbackSheetRef.current?.dismiss();
+  };
+
+  const onDismissPause = () => {
+    pauseAccountSheetRef.current?.dismiss();
+  };
+
+  const onPressPreferences = () => {
+    pauseAccountSheetRef.current?.dismiss();
+    navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
 
   const onReportCatfish = async () => {
@@ -455,9 +570,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <BottomModal ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
+            showWeMetNewBadge={userAppConfig?.showWeMetNewBadge ?? false}
+            showWeMet={
+              selfUserData
+                ? !!selfUserData[0].weMetState &&
+                  selfUserData[0].weMetState != 'not_eligible'
+                : false
+            }
             onPressArchive={() => onPressArchive('Bottom Sheet')}
             onPressReport={onPressReport}
             onPressUnmatch={onPressUnmatch}
+            onPressWeMet={onPressWeMet}
             onPressViewProfile={() =>
               navigateToMatchProfileScreen('Bottom Sheet')
             }
@@ -500,6 +623,38 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         visible={isDateSafetyModalVisible}
       >
         <DateSafetyModal onClose={onCloseDateSafetyModal} />
+      </Modal>
+      <BottomSheet
+        ref={weMetQuestionSheetRef}
+        onDismiss={onDismissQuestionSheet}
+      >
+        <WeMetQuestionSheet
+          name={name}
+          profilePic={avatarUrl}
+          variant={weMetVariant}
+          onPressFeedback={onPressMetFeedback}
+        />
+      </BottomSheet>
+      <BottomSheet ref={notMetSheetRef}>
+        <NotMetSheet profilePic={avatarUrl} onDismiss={onDismissNotMet} />
+      </BottomSheet>
+      <BottomSheet ref={metFeedbackSheetRef}>
+        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+      </BottomSheet>
+      <BottomSheet ref={pauseAccountSheetRef}>
+        <PauseAccountSheet
+          onPressDismiss={onDismissPause}
+          onPressPreferences={onPressPreferences}
+        />
+      </BottomSheet>
+      <Modal transparent animationType="fade" visible={weMetGuideVisible}>
+        <WeMetGuide
+          onDismiss={() => setWeMetGuideVisible(false)}
+          onPressButton={() => {
+            bottomMenuSheetRef.current?.present();
+            setWeMetGuideVisible(false);
+          }}
+        />
       </Modal>
     </BottomSheetProvider>
   );
