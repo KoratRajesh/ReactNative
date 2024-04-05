@@ -1,8 +1,6 @@
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
-const BG_COLOR = '#FFFC00';
-
 const styles = StyleSheet.create({
   card: {
     borderRadius: borderRadii['lg'],
@@ -37,12 +35,15 @@ const styles = StyleSheet.create({
   cardHeaderText: { marginTop: dimensions[0.5] },
   chipWrapper: {
     alignSelf: 'center',
-    backgroundColor: BG_COLOR,
-    borderRadius: 14,
+    backgroundColor: colors.white,
+    borderColor: colors.dividerColor,
+    borderRadius: 9,
+    borderWidth: 1,
     bottom: -10,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
     position: 'absolute',
+    right: 24,
   },
   editIconWrapper: {
     position: 'absolute',
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
   },
   memesImage: {
     aspectRatio: 1 / 1,
-    height: 102,
+    height: 60,
   },
 
   tipsLogo: { aspectRatio: 1, height: 20 },

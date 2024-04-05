@@ -95,7 +95,8 @@ const TipsCard = () => {
       keysToInclude.push('premium');
     }
 
-    return keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
+    // return keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
+    return 'profile';
   }, [hasPremium, isProfileComplete]);
   const tipsMapping = useMemo(() => {
     const viewsToBeRendered = {
@@ -112,7 +113,7 @@ const TipsCard = () => {
           />
         ),
         cardLabel:
-          'Get Schmooze Premium and increase your chances of getting a match by up to 5x!',
+          'Get Schmooze Premium and increase your chances of getting a match by up to 10x!',
         onPress: navigateToPremiumScreen,
       },
       profile: {
@@ -158,20 +159,17 @@ const TipsCard = () => {
   return (
     <>
       <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <FastImage
-            source={require('@images/schmoozed-you-matches-screen/Tips.webp')}
-            style={styles.tipsLogo}
-          />
-          <StyledText style={styles.cardHeaderText} variant="b2-m">
-            Tips & tricks
-          </StyledText>
-        </View>
         <Pressable
           style={styles.cardContentWrapper}
           onPress={tipsMapping[randomKeyToRender].onPress}
         >
           <View style={styles.cardContent}>
+            <View>
+              <StyledText variant="h4">Get the most out of Schmooze</StyledText>
+              <View>
+                <StyledText>s</StyledText>
+              </View>
+            </View>
             {tipsMapping[randomKeyToRender].component()}
             <StyledText style={styles.cardDescription} variant="b2-m">
               {tipsMapping[randomKeyToRender].cardLabel}
@@ -241,7 +239,7 @@ const EditProfileTip = () => {
         </View>
       </Animated.View>
       <View style={styles.chipWrapper}>
-        <StyledText variant="b2-m">{`Update Profile (${userData?.profileCompletionPercentage}%)`}</StyledText>
+        <StyledText variant="b2-m">{`${userData?.profileCompletionPercentage}%`}</StyledText>
       </View>
     </View>
   );
