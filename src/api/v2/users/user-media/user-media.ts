@@ -1,4 +1,7 @@
 import { fetcher, getHeaders } from '@api/utils';
+import { UploadMediaPayload } from './types';
+import { VerificationState } from '../profiles/types';
+import { HumanFaceReviewState } from '@types';
 
 const BASE_URL = '/v2/users/user-media';
 
@@ -8,14 +11,7 @@ const uploadUserMedia = async ({
 }: UploadMediaPayload) => {
   const response = await fetcher<{
     data: {
-      human_face_review_state:
-        | 'APPROVED'
-        | 'UNDER_REVIEW'
-        | 'CHALLENGED'
-        | 'NA'
-        | 'PARTIAL_HUMAN_FACE'
-        | 'NO_HUMAN_FACE'
-        | 'REJECTED';
+      human_face_review_state: HumanFaceReviewState;
       is_profile_verified: boolean;
       is_incognito_enabled: boolean;
       pose_challenge_log: {
@@ -23,16 +19,7 @@ const uploadUserMedia = async ({
         url: string;
       };
       old_order_state: 'REINSTATED' | 'DEFAULT';
-      verification_state:
-        | 'NA'
-        | 'UNDER_REVIEW'
-        | 'UNDER_REVIEW__FACE_NOT_MATCH'
-        | 'UNDER_REVIEW__POSE_NOT_MATCH'
-        | 'REJECTED__FACE_NOT_MATCH'
-        | 'REJECTED__POSE_NOT_MATCH'
-        | 'VERIFIED'
-        | 'REJECTED'
-        | 'OLD_PROFILE_PHOTO_REINSTATED';
+      verification_state: VerificationState;
       user_gallery_media: [
         {
           cloudinary_public_id: string;
@@ -41,6 +28,9 @@ const uploadUserMedia = async ({
           user_media_id: number;
           media_type: string;
           photo_url: string;
+          human_face_review_state: HumanFaceReviewState;
+          is_verified: boolean;
+          verification_state: VerificationState;
         }
       ];
     };
@@ -76,15 +66,3 @@ const challengeProfilePhoto = async ({ authToken }) => {
 };
 
 export { uploadUserMedia, challengeProfilePhoto };
-
-interface UploadMediaPayload {
-  authToken: string;
-  userMedia: {
-    mediaType: string;
-    photoUrl: string;
-    userMediaId: number;
-    publicId?: string;
-    externalSource?: string;
-    externalId?: string;
-  }[];
-}

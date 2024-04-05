@@ -8,13 +8,6 @@ import styles from './styles';
 const PhotoMenuSheet = ({ removeCTA, updateCTA }: Props) => {
   return (
     <View>
-      {/* <Pressable style={styles.optionWrapper} onPress={setAsMainPhotoCTA}>
-        <StyledText style={styles.option} variant="b1-m">
-          Set as main photo
-        </StyledText>
-      </Pressable>
-
-      <View style={styles.divider} /> */}
       <Pressable style={styles.optionWrapper} onPress={updateCTA}>
         <StyledText style={styles.option} variant="b1-m">
           Update photo
