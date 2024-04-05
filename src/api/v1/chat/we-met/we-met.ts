@@ -7,6 +7,7 @@ const sendWeMetState = async ({
   wouldLikeToSeeAgain,
   chatroomId,
   authToken,
+  source,
 }: {
   action?: string;
   wouldLikeToSeeAgain?: string;
@@ -18,6 +19,7 @@ const sendWeMetState = async ({
     body: JSON.stringify({
       action,
       would_like_to_see_again: wouldLikeToSeeAgain,
+      source,
     }),
     headers: getHeaders({ authToken }),
     method: 'POST',
