@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -15,9 +15,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.blueL3,
     gap: dimensions[8],
-    paddingBottom: dimensions[9],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    paddingTop: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[4],
   },
   cardDescription: {
     color: colors.onyxBlue,

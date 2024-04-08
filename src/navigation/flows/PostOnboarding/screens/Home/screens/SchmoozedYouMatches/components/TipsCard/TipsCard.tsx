@@ -18,6 +18,7 @@ import { dimensions } from '@foundation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { CardHeader } from './components';
 
 const TipsCard = () => {
   const [type, setType] = useState<
@@ -164,16 +165,11 @@ const TipsCard = () => {
           onPress={tipsMapping[randomKeyToRender].onPress}
         >
           <View style={styles.cardContent}>
-            <View>
-              <StyledText variant="h4">Get the most out of Schmooze</StyledText>
-              <View>
-                <StyledText>s</StyledText>
-              </View>
-            </View>
-            {tipsMapping[randomKeyToRender].component()}
-            <StyledText style={styles.cardDescription} variant="b2-m">
+            <CardHeader />
+            {/* {tipsMapping[randomKeyToRender].component()} */}
+            {/* <StyledText style={styles.cardDescription} variant="b2-m">
               {tipsMapping[randomKeyToRender].cardLabel}
-            </StyledText>
+            </StyledText> */}
           </View>
         </Pressable>
       </View>
