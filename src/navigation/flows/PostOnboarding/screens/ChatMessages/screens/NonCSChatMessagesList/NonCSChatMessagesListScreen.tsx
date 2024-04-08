@@ -287,12 +287,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       }
     }, 500);
     respondedToWeMet.current = false;
-    if (userAppConfig?.showWeMetTooltip) {
-      setWeMetGuideVisible(true);
-      initDataMutate({
-        showWeMetTooltip: false,
-      });
-    }
+    setTimeout(() => {
+      if (userAppConfig && userAppConfig?.showWeMetTooltip) {
+        setWeMetGuideVisible(true);
+        initDataMutate({
+          showWeMetTooltip: false,
+        });
+      }
+    }, 500);
   };
 
   const onPressMetFeedback = (answer: 'YES' | 'NO') => {

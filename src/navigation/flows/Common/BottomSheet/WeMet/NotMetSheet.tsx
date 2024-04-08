@@ -1,4 +1,5 @@
 import { BaseButton, StyledText } from '@components';
+import { colors } from '@foundation';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -28,6 +29,7 @@ const NotMetSheet = ({ profilePic, onDismiss }) => {
       <StyledText
         style={{
           textAlign: 'center',
+          color: colors.onyx,
         }}
       >
         Your feedback helps us learn and improve your matching experience. Your

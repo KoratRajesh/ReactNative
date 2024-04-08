@@ -1,4 +1,5 @@
 import { BaseButton, StyledText } from '@components';
+import { colors } from '@foundation';
 import { View } from 'react-native';
 
 const MetFeedbackSheet = ({ onDismiss }) => {
@@ -23,6 +24,7 @@ const MetFeedbackSheet = ({ onDismiss }) => {
         style={{
           textAlign: 'center',
           marginBottom: 12,
+          color: colors.onyx,
         }}
       >
         We will use your feedback to improve your matching experience. Your
