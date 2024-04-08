@@ -205,6 +205,7 @@ const PostOnboardingFlow = () => {
   const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
   const weMetGuideSheetRef = useRef<BottomSheetRef>(null);
+  const respondedToWeMet = useRef(false);
   const [weMetChatroomData, setWeMetChatroomData] = useState<{
     chatroomId: string;
     avatarUrl: string;
@@ -216,60 +217,77 @@ const PostOnboardingFlow = () => {
   );
 
   const onDismissQuestionSheet = () => {
-    if (weMetVariant === 'normal') {
-      weMetMutate({
-        action: 'CANCELLED',
-        chatroomId: weMetChatroomData?.chatroomId ?? '',
-        source: 'NOT_IN_CR',
-      });
-      if (config && config.showWeMetChatroomOptionSheet) {
-        weMetGuideSheetRef.current?.present();
-        initMutate({
-          showWeMetChatroomOptionSheet: false,
-        });
+    console.log(respondedToWeMet.current);
+    const responded = respondedToWeMet.current;
+    setTimeout(() => {
+      if (weMetVariant === 'normal') {
+        if (!responded)
+          weMetMutate({
+            action: 'CANCELLED',
+            chatroomId: weMetChatroomData?.chatroomId ?? '',
+            source: 'NOT_IN_CR',
+          });
+        if (config && config.showWeMetChatroomOptionSheet && !responded) {
+          weMetGuideSheetRef.current?.present();
+          initMutate({
+            showWeMetChatroomOptionSheet: false,
+          });
+        }
+      } else {
+        if (!responded)
+          weMetMutate({
+            wouldLikeToSeeAgain: 'CANCELLED',
+            chatroomId: weMetChatroomData?.chatroomId ?? '',
+            source: 'NOT_IN_CR',
+          });
       }
-    } else {
-      weMetMutate({
-        wouldLikeToSeeAgain: 'CANCELLED',
-        chatroomId: weMetChatroomData?.chatroomId ?? '',
-        source: 'NOT_IN_CR',
-      });
-    }
+    }, 500);
+    respondedToWeMet.current = false;
   };
 
   const onPressMetFeedback = (answer: 'YES' | 'NO') => {
-    weMetQuestionSheetRef.current?.dismiss();
+    respondedToWeMet.current = true;
+    weMetQuestionSheetRef.current?.close();
+
+    const chatroomId = weMetChatroomData?.chatroomId ?? '';
+
+    const mutateData = {
+      chatroomId,
+
+      ...(weMetVariant === 'metFeedback'
+        ? { wouldLikeToSeeAgain: answer }
+        : { action: answer }),
+    };
+
+    const presentSheet = (sheetRef, delay = 1000) => {
+      setTimeout(() => {
+        sheetRef.current?.present();
+      }, delay);
+    };
 
     if (answer === 'NO') {
+      if (weMetVariant === 'normal') {
+        presentSheet(notMetSheetRef, 500);
+      } else presentSheet(metFeedbackSheetRef, 500);
       setTimeout(() => {
-        metFeedbackSheetRef.current?.present();
-      }, 1000);
+        weMetMutate({ ...mutateData, source: 'NOT_IN_CR' });
+      }, 2000);
       return;
     }
+    setTimeout(() => {
+      weMetMutate({ ...mutateData, source: 'NOT_IN_CR' });
+    }, 2000);
+
     if (weMetVariant === 'metFeedback') {
       setTimeout(() => {
-        weMetMutate({
-          wouldLikeToSeeAgain: answer,
-          chatroomId: weMetChatroomData?.chatroomId ?? '',
-          source: 'IN_CR',
-        });
         setWeMetVariant('normal');
-        setTimeout(() => {
-          if (answer === 'YES') pauseAccountSheetRef.current?.present();
-        }, 300);
-      }, 1000);
+      }, 500);
+      presentSheet(pauseAccountSheetRef);
     } else {
-      weMetMutate({
-        action: answer,
-        chatroomId: weMetChatroomData?.chatroomId ?? '',
-        source: 'IN_CR',
-      });
       setTimeout(() => {
         setWeMetVariant('metFeedback');
-      }, 300);
-      setTimeout(() => {
-        weMetQuestionSheetRef.current?.present();
-      }, 1000);
+      }, 500);
+      presentSheet(weMetQuestionSheetRef);
     }
   };
 
@@ -282,7 +300,7 @@ const PostOnboardingFlow = () => {
   };
 
   const onDismissPause = () => {
-    pauseAccountSheetRef.current?.present();
+    pauseAccountSheetRef.current?.dismiss();
   };
 
   const onPressPreferences = () => {
@@ -1700,7 +1718,7 @@ const PostOnboardingFlow = () => {
             options={{
               animation: 'slide_from_bottom',
               animationDuration: 300,
-              presentation: 'transparentModal',
+              // presentation: 'transparentModal',
             }}
           />
           <PostOnboardingFlowStack.Screen

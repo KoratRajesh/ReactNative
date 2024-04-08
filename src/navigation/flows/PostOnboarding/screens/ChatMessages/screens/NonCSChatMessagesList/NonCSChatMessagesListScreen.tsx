@@ -250,7 +250,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const notMetSheetRef = useRef<BottomSheetRef>(null);
   const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
-
+  const respondedToWeMet = useRef(false);
   const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
     'normal'
   );
@@ -270,19 +270,23 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   }, [selfUserData]);
 
   const onDismissQuestionSheet = () => {
-    if (weMetVariant === 'normal') {
-      weMetMutate({
-        action: 'CANCELLED',
-        chatroomId: chatRoomId,
-        source: 'IN_CR',
-      });
-    } else {
-      weMetMutate({
-        wouldLikeToSeeAgain: 'CANCELLED',
-        chatroomId: chatRoomId,
-        source: 'IN_CR',
-      });
-    }
+    const responded = respondedToWeMet.current;
+    setTimeout(() => {
+      if (weMetVariant === 'normal' && !responded) {
+        weMetMutate({
+          action: 'CANCELLED',
+          chatroomId: chatRoomId,
+          source: 'IN_CR',
+        });
+      } else if (!responded) {
+        weMetMutate({
+          wouldLikeToSeeAgain: 'CANCELLED',
+          chatroomId: chatRoomId,
+          source: 'IN_CR',
+        });
+      }
+    }, 500);
+    respondedToWeMet.current = false;
     if (userAppConfig?.showWeMetTooltip) {
       setWeMetGuideVisible(true);
       initDataMutate({
@@ -292,30 +296,48 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressMetFeedback = (answer: 'YES' | 'NO') => {
-    weMetQuestionSheetRef.current?.dismiss();
-    if (answer === 'NO') {
+    respondedToWeMet.current = true;
+    weMetQuestionSheetRef.current?.close();
+
+    const chatroomId = chatRoomId;
+
+    const mutateData = {
+      chatroomId,
+
+      ...(weMetVariant === 'metFeedback'
+        ? { wouldLikeToSeeAgain: answer }
+        : { action: answer }),
+    };
+
+    const presentSheet = (sheetRef, delay = 1000) => {
       setTimeout(() => {
-        metFeedbackSheetRef.current?.present();
-      }, 1000);
+        sheetRef.current?.present();
+      }, delay);
+    };
+
+    if (answer === 'NO') {
+      if (weMetVariant === 'normal') {
+        presentSheet(notMetSheetRef, 500);
+      } else presentSheet(metFeedbackSheetRef, 500);
+      setTimeout(() => {
+        weMetMutate({ ...mutateData, source: 'IN_CR' });
+      }, 2000);
       return;
     }
-    if (weMetVariant === 'metFeedback') {
-      weMetMutate({
-        wouldLikeToSeeAgain: answer,
-        chatroomId: chatRoomId,
-        source: 'IN_CR',
-      });
+    setTimeout(() => {
+      weMetMutate({ ...mutateData, source: 'IN_CR' });
+    }, 2000);
 
+    if (weMetVariant === 'metFeedback') {
       setTimeout(() => {
-        if (answer === 'YES') pauseAccountSheetRef.current?.present();
-      }, 1000);
-      setWeMetVariant('normal');
+        setWeMetVariant('normal');
+      }, 500);
+      presentSheet(pauseAccountSheetRef);
     } else {
-      weMetMutate({ action: answer, chatroomId: chatRoomId, source: 'IN_CR' });
-      setWeMetVariant('metFeedback');
       setTimeout(() => {
-        weMetQuestionSheetRef.current?.present();
-      }, 1000);
+        setWeMetVariant('metFeedback');
+      }, 500);
+      presentSheet(weMetQuestionSheetRef);
     }
   };
 
@@ -574,7 +596,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             showWeMet={
               selfUserData
                 ? !!selfUserData[0].weMetState &&
-                  selfUserData[0].weMetState != 'not_eligible'
+                  ![
+                    'NOT_ELIGIBLE',
+                    'RESPONDED_IN_CR_YES',
+                    'RESPONDED_NOT_IN_CR_YES',
+                  ].includes(selfUserData[0].weMetState)
                 : false
             }
             onPressArchive={() => onPressArchive('Bottom Sheet')}
