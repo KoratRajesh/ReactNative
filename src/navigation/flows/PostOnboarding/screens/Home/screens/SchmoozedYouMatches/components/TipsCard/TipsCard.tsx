@@ -1,24 +1,28 @@
-import { Modal, Pressable, View } from 'react-native';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import { Dimensions, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import Animated, {
+  Easing,
   interpolate,
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
 
 import { StyledText } from '@components';
-import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import styles from './styles';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
-import { dimensions } from '@foundation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { CardHeader } from './components';
+import Carousel from 'react-native-reanimated-carousel';
+import { FlatList } from 'react-native-gesture-handler';
 
 const TipsCard = () => {
   const [type, setType] = useState<
@@ -27,17 +31,7 @@ const TipsCard = () => {
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
 
-  const [randomKeyToRender, setRandomKeyToRender] = useState('memeSwipe');
   const premiumRef = useRef<AnimatedLottieView>(null);
-  const { data: hasPremium } = useFetchAvailableItems({
-    select: (data) => data.hasPremium,
-  });
-  const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({
-      profileCompletionPercentage: data.profileCompletionPercentage,
-      userMedia: data.userMedia,
-    }),
-  });
 
   const onPaymentSuccess = (
     type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
@@ -60,14 +54,6 @@ const TipsCard = () => {
     });
   }, [navigation]);
 
-  const navigateToMemeSwipe = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Swipe Memes',
-    });
-    navigation.navigate('MemeSwipe');
-  }, [navigation]);
-
   const navigateToPremiumScreen = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
@@ -83,22 +69,6 @@ const TipsCard = () => {
     });
   }, [navigation]);
 
-  const isProfileComplete = userData?.profileCompletionPercentage === 100;
-
-  const getRandonKeyToRender = useCallback(() => {
-    const keysToInclude = ['memeSwipe'];
-
-    if (!isProfileComplete) {
-      keysToInclude.push('profile');
-    }
-
-    if (!hasPremium) {
-      keysToInclude.push('premium');
-    }
-
-    // return keysToInclude[Math.floor(Math.random() * keysToInclude.length)];
-    return 'profile';
-  }, [hasPremium, isProfileComplete]);
   const tipsMapping = useMemo(() => {
     const viewsToBeRendered = {
       premium: {
@@ -123,53 +93,67 @@ const TipsCard = () => {
           'Completed & verified profiles get up to 2x more likes. Don’t miss out!',
         onPress: openProfileEdit,
       },
-      memeSwipe: {
-        component: () => (
-          <FastImage
-            source={require('@images/schmoozed-you-matches-screen/memesFrog.webp')}
-            style={styles.memesImage}
-          />
-        ),
-        cardLabel:
-          'Swipe memes regularly and increase your chances of getting likes & matches!',
-        onPress: navigateToMemeSwipe,
-      },
     };
     return viewsToBeRendered;
-  }, [navigateToMemeSwipe, navigateToPremiumScreen, openProfileEdit]);
-
-  useEffect(() => {
-    let timeout: NodeJS.Timeout;
-    const unsubscribe = navigation.addListener('focus', () => {
-      const randonKey = getRandonKeyToRender();
-      if (randonKey === 'premium') {
-        timeout = setTimeout(() => {
-          premiumRef.current?.play();
-        }, 100);
-      }
-      setRandomKeyToRender(getRandonKeyToRender());
-    });
-
-    // Return the function to unsubscribe from the event so it gets removed on unmount
-    return () => {
-      unsubscribe();
-      clearTimeout(timeout);
-    };
-  }, [getRandonKeyToRender, navigation]);
+  }, [navigateToPremiumScreen, openProfileEdit]);
+  const renderItem = () => {
+    return (
+      <View style={styles.carouselWrapper}>
+        <EditProfileTip />
+        <StyledText style={styles.cardDescription} variant="b2-m">
+          Complete your profile to 💯%, and get up to 5x more likes.
+        </StyledText>
+      </View>
+    );
+  };
 
   return (
     <>
       <View style={styles.card}>
         <Pressable
           style={styles.cardContentWrapper}
-          onPress={tipsMapping[randomKeyToRender].onPress}
+          // onPress={tipsMapping[randomKeyToRender].onPress}
         >
           <View style={styles.cardContent}>
             <CardHeader />
-            {/* {tipsMapping[randomKeyToRender].component()} */}
-            {/* <StyledText style={styles.cardDescription} variant="b2-m">
-              {tipsMapping[randomKeyToRender].cardLabel}
-            </StyledText> */}
+            <View style={{}}>
+              <Carousel
+                data={[0, 1, 2]}
+                renderItem={renderItem}
+                vertical={false}
+                width={300}
+                withAnimation={{
+                  type: 'spring',
+                  config: {
+                    damping: 10,
+                    mass: 1,
+                    stiffness: 100,
+                  },
+                }}
+              />
+            </View>
+            {/* <View style={styles.carouselWrapper}>
+              <EditProfileTip />
+              <StyledText style={styles.cardDescription} variant="b2-m">
+                Complete your profile to 💯%, and get up to 5x more likes.
+              </StyledText>
+            </View> */}
+            {/* <Carousel
+              data={[0, 1]}
+              style={styles.carouselWrapper}
+              vertical={false}
+              width={300}
+              renderItem={({ item, index }) => {
+                return (
+                  <View style={styles.carouselItemWrapper}>
+                  <EditProfileTip />
+                  <StyledText style={styles.cardDescription} variant="b2-m">
+                    Complete your profile to 💯%, and get up to 5x more likes.
+                  </StyledText>
+                  </View>
+                );
+              }}
+            /> */}
           </View>
         </Pressable>
       </View>

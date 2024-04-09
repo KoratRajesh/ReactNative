@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   cardContentWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL3,
+    backgroundColor: colors.paleBlue,
     gap: dimensions[8],
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[4],
@@ -22,7 +22,6 @@ const styles = StyleSheet.create({
     color: colors.onyxBlue,
     textAlign: 'center',
   },
-
   cardHeader: {
     alignItems: 'center',
     backgroundColor: colors.paleBlue,
@@ -32,6 +31,13 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   cardHeaderText: { marginTop: dimensions[0.5] },
+  carouselWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.blueL3,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+  },
   chipWrapper: {
     alignSelf: 'center',
     backgroundColor: colors.white,
