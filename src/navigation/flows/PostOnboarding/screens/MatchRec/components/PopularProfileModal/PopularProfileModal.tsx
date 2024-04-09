@@ -36,7 +36,7 @@ const PopularProfileModal = ({
   const onActionButtonPress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
-      eventName: 'Supervibe',
+      eventName: flow,
       properties: { userId },
     });
     onPressSupervibe();
