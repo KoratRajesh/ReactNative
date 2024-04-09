@@ -46,6 +46,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       openVerifiedSheet,
       onReportPress,
       switchToCustomState,
+      profileNudgePrompted = false,
     },
     ref
   ) => {
@@ -241,6 +242,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               data={data}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
+              profileNudgePrompted={profileNudgePrompted}
               schmoozeMatch={() => schmoozeMatch(false)}
               snoozeMatch={() => snoozeMatch(false)}
               superVibeMatch={() => superVibeMatch(false)}

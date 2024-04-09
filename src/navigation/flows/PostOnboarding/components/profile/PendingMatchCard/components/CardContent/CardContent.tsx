@@ -46,6 +46,7 @@ const CardContent = ({
   superVibeMatch,
   openVerifiedSheet,
   onReportPress,
+  profileNudgePrompted = false,
 }: Props) => {
   const {
     matchDetails,
@@ -97,10 +98,12 @@ const CardContent = ({
       navigation.navigate('Compliment', {
         section,
         index: meta ? meta.index : itemIndex,
+        nudgePrompted: profileNudgePrompted,
+        flow: 'normal',
         ...(meta && meta.meme ? { meta: { meme: meta.meme } } : null),
       });
     },
-    [navigation, indexToCompliment]
+    [indexToCompliment, navigation, profileNudgePrompted]
   );
 
   return (
@@ -201,6 +204,7 @@ const CardContent = ({
               flow="match"
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
+              profileNudgePrompted={profileNudgePrompted}
               variant={variant}
               totalCount={
                 otherUserProfile.ugcUserData.profileUgcMemes.totalCount
