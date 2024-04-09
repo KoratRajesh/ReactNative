@@ -219,6 +219,20 @@ const PostOnboardingFlow = () => {
   const onDismissQuestionSheet = () => {
     console.log(respondedToWeMet.current);
     const responded = respondedToWeMet.current;
+
+    if (!responded) {
+      AnalyticsManager.logEvent({
+        eventType:
+          weMetVariant === 'normal'
+            ? EventEnum.WeMetPrompt
+            : EventEnum.WeMetLikeToSeeAgain,
+        eventName: `Dismissed Prompt`,
+        properties: {
+          chatroomId: weMetChatroomData?.chatroomId,
+        },
+      });
+    }
+
     setTimeout(() => {
       if (weMetVariant === 'normal') {
         if (!responded)
@@ -248,6 +262,17 @@ const PostOnboardingFlow = () => {
   const onPressMetFeedback = (answer: 'YES' | 'NO') => {
     respondedToWeMet.current = true;
     weMetQuestionSheetRef.current?.close();
+
+    AnalyticsManager.logEvent({
+      eventType:
+        weMetVariant === 'normal'
+          ? EventEnum.WeMetPrompt
+          : EventEnum.WeMetLikeToSeeAgain,
+      eventName: `${answer} Button`,
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
 
     const chatroomId = weMetChatroomData?.chatroomId ?? '';
 
@@ -291,7 +316,24 @@ const PostOnboardingFlow = () => {
     }
   };
 
+  const onNotMetDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
+  };
+
   const onDismissNotMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Ok,got it Button',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
     notMetSheetRef.current?.dismiss();
   };
 
@@ -300,10 +342,34 @@ const PostOnboardingFlow = () => {
   };
 
   const onDismissPause = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Ok,got it button',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
     pauseAccountSheetRef.current?.dismiss();
   };
 
+  const onPauseDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
+  };
+
   const onPressPreferences = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Preferences Button',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
     pauseAccountSheetRef.current?.dismiss();
     navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
@@ -1572,6 +1638,13 @@ const PostOnboardingFlow = () => {
               chatroomId: message.data['chatroom_id'],
               name: message.data['other_user_name'],
             });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.WeMetPrompt,
+              eventName: 'appeared',
+              properties: {
+                chatroomId: message.data['chatroom_id'],
+              },
+            });
             weMetQuestionSheetRef.current?.present();
             break;
         }
@@ -1987,7 +2060,7 @@ const PostOnboardingFlow = () => {
           onPressFeedback={onPressMetFeedback}
         />
       </BottomSheet>
-      <BottomSheet ref={notMetSheetRef}>
+      <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
         <NotMetSheet
           profilePic={weMetChatroomData?.avatarUrl}
           onDismiss={onDismissNotMet}
@@ -1996,7 +2069,7 @@ const PostOnboardingFlow = () => {
       <BottomSheet ref={metFeedbackSheetRef}>
         <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
       </BottomSheet>
-      <BottomSheet ref={pauseAccountSheetRef}>
+      <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
         <PauseAccountSheet
           onPressDismiss={onDismissPause}
           onPressPreferences={onPressPreferences}

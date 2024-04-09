@@ -264,13 +264,32 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         (selfUserData[0].weMetState === 'ELIGIBLE' ||
           selfUserData[0].weMetState === 'RESPONDED_NOT_IN_CR_CANCELLED')
       ) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.WeMetPrompt,
+          eventName: 'appeared',
+          properties: {
+            chatroomId: chatRoomId,
+          },
+        });
         weMetQuestionSheetRef.current?.present();
       }
     }
-  }, [selfUserData]);
+  }, [selfUserData, chatRoomId]);
 
   const onDismissQuestionSheet = () => {
     const responded = respondedToWeMet.current;
+    if (!responded) {
+      AnalyticsManager.logEvent({
+        eventType:
+          weMetVariant === 'normal'
+            ? EventEnum.WeMetPrompt
+            : EventEnum.WeMetLikeToSeeAgain,
+        eventName: `Dismissed Prompt`,
+        properties: {
+          chatroomId: chatRoomId,
+        },
+      });
+    }
     setTimeout(() => {
       if (weMetVariant === 'normal' && !responded) {
         weMetMutate({
@@ -288,7 +307,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }, 500);
     respondedToWeMet.current = false;
     setTimeout(() => {
-      if (userAppConfig && userAppConfig?.showWeMetTooltip) {
+      if (userAppConfig && userAppConfig?.showWeMetTooltip && !responded) {
         setWeMetGuideVisible(true);
         initDataMutate({
           showWeMetTooltip: false,
@@ -302,7 +321,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     weMetQuestionSheetRef.current?.close();
 
     const chatroomId = chatRoomId;
-
+    AnalyticsManager.logEvent({
+      eventType:
+        weMetVariant === 'normal'
+          ? EventEnum.WeMetPrompt
+          : EventEnum.WeMetLikeToSeeAgain,
+      eventName: `${answer} Button`,
+      properties: {
+        chatroomId: chatroomId,
+      },
+    });
     const mutateData = {
       chatroomId,
 
@@ -339,7 +367,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       setTimeout(() => {
         setWeMetVariant('metFeedback');
       }, 500);
-      presentSheet(weMetQuestionSheetRef);
+      presentSheet(weMetQuestionSheetRef, 2000);
     }
   };
 
@@ -353,7 +381,24 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }, 300);
   };
 
+  const onNotMetDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
   const onDismissNotMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Ok,got it Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
     notMetSheetRef.current?.dismiss();
   };
 
@@ -362,10 +407,33 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onDismissPause = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Ok,got it button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
     pauseAccountSheetRef.current?.dismiss();
+  };
+  const onPauseDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
   };
 
   const onPressPreferences = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Preferences Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
     pauseAccountSheetRef.current?.dismiss();
     navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
@@ -663,13 +731,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           onPressFeedback={onPressMetFeedback}
         />
       </BottomSheet>
-      <BottomSheet ref={notMetSheetRef}>
+      <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
         <NotMetSheet profilePic={avatarUrl} onDismiss={onDismissNotMet} />
       </BottomSheet>
       <BottomSheet ref={metFeedbackSheetRef}>
         <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
       </BottomSheet>
-      <BottomSheet ref={pauseAccountSheetRef}>
+      <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
         <PauseAccountSheet
           onPressDismiss={onDismissPause}
           onPressPreferences={onPressPreferences}
