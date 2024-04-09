@@ -39,7 +39,7 @@ const EditProfileTip = () => {
 
   return (
     <>
-      <View style={{ marginBottom: 10 }}>
+      <View>
         <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
           <ProfileProgressRing />
           <FastImage

@@ -8,8 +8,9 @@ import styles from './styles';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import AnimatedLottieView from 'lottie-react-native';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { CardCarousel, CardHeader } from './components';
+import { TipsCarousel, CardHeader } from './components';
 import EditProfileTip from './components/EditProfileTip';
+import { colors } from '@foundation';
 
 const TipsCard = () => {
   const [type, setType] = useState<
@@ -95,7 +96,9 @@ const TipsCard = () => {
         >
           <View style={styles.cardContent}>
             <CardHeader onPaymentSuccess={onPaymentSuccess} />
-            <CardCarousel />
+            <View style={{ flex: 1, backgroundColor: colors.blueL3 }}>
+              <TipsCarousel />
+            </View>
           </View>
         </Pressable>
       </View>

@@ -1,2 +1,2 @@
 export { default as CardHeader } from './Header';
-export { default as CardCarousel } from './Carousel';
+export { default as TipsCarousel } from './TipsCarousel';

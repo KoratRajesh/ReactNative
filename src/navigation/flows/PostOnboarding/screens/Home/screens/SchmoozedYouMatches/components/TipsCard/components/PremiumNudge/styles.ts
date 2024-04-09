@@ -6,11 +6,10 @@ const styles = StyleSheet.create({
     color: colors.onyxBlue,
     textAlign: 'center',
   },
-  carouselWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.blueL3,
-    paddingHorizontal: 12,
-    paddingVertical: 16,
+  memesImage: {
+    alignSelf: 'center',
+    aspectRatio: 1 / 1,
+    height: 60,
   },
   wrapper: {
     flex: 1,

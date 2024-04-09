@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   cardDescription: {
     color: colors.onyxBlue,
+    marginTop: 8,
     textAlign: 'center',
   },
   chipWrapper: {
@@ -16,16 +17,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     position: 'absolute',
-    right: 24,
+    right: 8,
   },
   editFab: {
     aspectRatio: 1,
-    height: dimensions[5],
+    height: dimensions[3],
   },
   editIconWrapper: {
     position: 'absolute',
-    right: 0,
-    top: 8,
+    right: -5,
+    top: 0,
   },
   image: {
     aspectRatio: 1 / 1,
@@ -35,7 +36,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     backgroundColor: colors.white,
     borderRadius: borderRadii.full,
-    height: 92,
+    height: 60,
   },
 });
 
