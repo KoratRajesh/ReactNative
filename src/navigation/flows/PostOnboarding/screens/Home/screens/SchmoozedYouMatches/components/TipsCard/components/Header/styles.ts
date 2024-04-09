@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   headerDivider: {
+    backgroundColor: colors.paleBlue,
     bottom: '50%',
     left: '10%',
     maxWidth: 180,

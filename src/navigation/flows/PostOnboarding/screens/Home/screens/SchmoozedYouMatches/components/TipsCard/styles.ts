@@ -31,10 +31,10 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   cardHeaderText: { marginTop: dimensions[0.5] },
+  carouselItem: {},
   carouselWrapper: {
     alignItems: 'center',
     backgroundColor: colors.blueL3,
-    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 16,
   },
