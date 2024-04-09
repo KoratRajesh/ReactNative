@@ -261,7 +261,7 @@ const PostOnboardingFlow = () => {
 
   const onPressMetFeedback = (answer: 'YES' | 'NO') => {
     respondedToWeMet.current = true;
-    weMetQuestionSheetRef.current?.close();
+    weMetQuestionSheetRef.current?.dismiss();
 
     AnalyticsManager.logEvent({
       eventType:
@@ -301,18 +301,18 @@ const PostOnboardingFlow = () => {
     }
     setTimeout(() => {
       weMetMutate({ ...mutateData, source: 'NOT_IN_CR' });
-    }, 2000);
+    }, 1000);
 
     if (weMetVariant === 'metFeedback') {
       setTimeout(() => {
         setWeMetVariant('normal');
-      }, 500);
-      presentSheet(pauseAccountSheetRef);
+      }, 1500);
+      presentSheet(pauseAccountSheetRef, 2000);
     } else {
       setTimeout(() => {
         setWeMetVariant('metFeedback');
-      }, 500);
-      presentSheet(weMetQuestionSheetRef);
+      }, 1500);
+      presentSheet(weMetQuestionSheetRef, 2000);
     }
   };
 

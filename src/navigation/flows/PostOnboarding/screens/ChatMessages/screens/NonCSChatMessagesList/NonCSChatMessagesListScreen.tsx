@@ -318,7 +318,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const onPressMetFeedback = (answer: 'YES' | 'NO') => {
     respondedToWeMet.current = true;
-    weMetQuestionSheetRef.current?.close();
+    weMetQuestionSheetRef.current?.dismiss();
 
     const chatroomId = chatRoomId;
     AnalyticsManager.logEvent({
@@ -356,17 +356,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
     setTimeout(() => {
       weMetMutate({ ...mutateData, source: 'IN_CR' });
-    }, 2000);
+    }, 1000);
 
     if (weMetVariant === 'metFeedback') {
       setTimeout(() => {
         setWeMetVariant('normal');
-      }, 500);
-      presentSheet(pauseAccountSheetRef);
+      }, 1500);
+      presentSheet(pauseAccountSheetRef, 2000);
     } else {
       setTimeout(() => {
         setWeMetVariant('metFeedback');
-      }, 500);
+      }, 1500);
       presentSheet(weMetQuestionSheetRef, 2000);
     }
   };
@@ -722,6 +722,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       </Modal>
       <BottomSheet
         ref={weMetQuestionSheetRef}
+        name="weMet"
         onDismiss={onDismissQuestionSheet}
       >
         <WeMetQuestionSheet
@@ -731,13 +732,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           onPressFeedback={onPressMetFeedback}
         />
       </BottomSheet>
-      <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
+      <BottomSheet
+        ref={notMetSheetRef}
+        name="notMet"
+        onDismiss={onNotMetDismissed}
+      >
         <NotMetSheet profilePic={avatarUrl} onDismiss={onDismissNotMet} />
       </BottomSheet>
-      <BottomSheet ref={metFeedbackSheetRef}>
+      <BottomSheet ref={metFeedbackSheetRef} name="metFeedback">
         <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
       </BottomSheet>
-      <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
+      <BottomSheet
+        ref={pauseAccountSheetRef}
+        name="pauseAccount"
+        onDismiss={onPauseDismissed}
+      >
         <PauseAccountSheet
           onPressDismiss={onDismissPause}
           onPressPreferences={onPressPreferences}
