@@ -60,7 +60,20 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
       }),
       bio: other_user_profile.bio,
       dob: other_user_profile.dob,
-      isPopularProfile: other_user_profile.is_popular_profile ?? false,
+      popularProfileMeta: other_user_profile.popular_profile_meta
+        ? {
+            body: other_user_profile.popular_profile_meta.body ?? '',
+            isPopularProfile:
+              other_user_profile.popular_profile_meta.is_popular_profile ??
+              false,
+            nudgeFor:
+              other_user_profile.popular_profile_meta.nudge_for ?? 'COMPLIMENT',
+          }
+        : {
+            body: '',
+            isPopularProfile: false,
+            nudgeFor: 'SUPERLIKE',
+          },
       firstName: other_user_profile.first_name,
       bioPromptResponses: other_user_profile.bio_prompt_responses ?? [],
       datingIntentions: other_user_profile.dating_intentions,

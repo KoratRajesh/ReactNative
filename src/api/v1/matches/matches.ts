@@ -34,24 +34,17 @@ const getMatchEquation = async ({
 
 const reactToMatch = async ({
   authToken,
-  abortSignal,
   matchId,
-  status,
-  userActions,
-  screenType,
+  payload,
 }: ReactToMatchAPIPayload) => {
-  const payload: ReactToMatchAPIRawPayload = transformMatchReactionData({
-    status: status,
-    userActions: userActions,
-    screenType: screenType,
-  });
+  const apiPayload: ReactToMatchAPIRawPayload =
+    transformMatchReactionData(payload);
   const { success, data } = await fetcher<ReactToMatchAPIResponse>(
     `${PATH_PREFIX}/${matchId}/action`,
     {
-      body: JSON.stringify(payload),
+      body: JSON.stringify(apiPayload),
       headers: getHeaders({ authToken }),
       method: 'POST',
-      signal: abortSignal,
     }
   );
 

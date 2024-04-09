@@ -24,8 +24,8 @@ const InviteRewardCard = () => {
           color: colors.onyxBlue,
         }}
       >
-        You get your reward once 2 friends complete the profile by 100% and
-        start swiping memes.
+        You get your reward once 2 friends complete the profile 100% and start
+        swiping memes.
       </StyledText>
     </View>
   );

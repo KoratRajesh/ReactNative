@@ -46,6 +46,7 @@ const UgcMemesField = ({
   flow,
   totalCount,
   otherUserId,
+  profileNudgePrompted = false,
 }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -72,6 +73,7 @@ const UgcMemesField = ({
           otherUserId: otherUserId,
           index,
           flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
+          profileNudgePrompted,
         });
       } else {
         navigation.navigate('UGC', {
@@ -80,7 +82,7 @@ const UgcMemesField = ({
         });
       }
     },
-    [flow, navigation, otherUserId, variant]
+    [flow, navigation, otherUserId, profileNudgePrompted, variant]
   );
 
   const allMemesSheet = useRef<BottomSheetRef>(null);
@@ -215,6 +217,7 @@ const UgcMemesField = ({
       <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
         <AllUgcMemesSheet
           otherUserId={otherUserId}
+          profileNudgePrompted={profileNudgePrompted}
           title={sheetTitle}
           variant={variant}
         />
