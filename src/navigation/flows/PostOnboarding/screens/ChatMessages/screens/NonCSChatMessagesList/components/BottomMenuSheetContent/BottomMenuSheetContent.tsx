@@ -25,7 +25,9 @@ const BottomMenuSheetContent = ({
       <Pressable style={styles.buttonWrapper} onPress={onPressViewProfile}>
         <StyledText variant="b1-m">View Profile</StyledText>
       </Pressable>
-      <View style={styles.divider} />
+      <Show when={showWeMet}>
+        <View style={styles.divider} />
+      </Show>
       <Show when={showWeMet}>
         <Pressable style={styles.buttonWrapper} onPress={onPressWeMet}>
           <StyledText variant="b1-m">We met</StyledText>
