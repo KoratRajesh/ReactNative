@@ -22,6 +22,8 @@ import {
   ReportOptionsSheetContent,
   SchmoozeSafetyBox,
   UnmatchBottomSheetContent,
+  ReadReceiptContainer,
+  UnavailableReadReceiptInfo,
 } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
@@ -44,7 +46,7 @@ import {
   useActivateChatroomReadReceiptMutation,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, useMemo } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import { StackActions } from '@react-navigation/native';
@@ -70,7 +72,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
   const reportOptionsRef = useRef<BottomSheetRef>(null);
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
-
+  const [showReadReceiptUnavailableModal, setShowReadReceiptUnavailableModal] =
+    useState(false);
   const { mutateAsync: unmatchMutate } = useBlockUserMutation();
 
   const { mutateAsync: activateReadReceipts } =
@@ -109,6 +112,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
 
   console.log(canBuyReadReceipt);
+
   const isReadReceiptEnabled =
     data &&
     data.activatedReadReceipts &&
@@ -136,6 +140,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const data = doc.data();
       if (!data) return;
+      console.log(data);
       if ('has_enabled_read_receipts' in data) {
         setCanBuyReadReceipt(data['has_enabled_read_receipts']);
       }
@@ -346,9 +351,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressActivateReadReceipt = () => {
-    bottomMenuSheetRef.current?.dismiss();
-    activateReadReceipts({ chatroomId: chatRoomId });
+    if (canBuyReadReceipt) {
+      bottomMenuSheetRef.current?.dismiss();
+      activateReadReceipts({ chatroomId: chatRoomId });
+    } else {
+      setShowReadReceiptUnavailableModal(true);
+    }
   };
+
+  const onDismissReadReceiptUnavailableModal = () => {
+    setShowReadReceiptUnavailableModal(false);
+  };
+
+  const onPressReadReceiptCross = () => {};
 
   useEffect(() => {
     AnalyticsManager.logEvent({
@@ -359,6 +374,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
   }, [chatRoomId]);
+
+  const readReceiptState = useMemo(() => {
+    if (isReadReceiptEnabled) return 'activated';
+    if (!canBuyReadReceipt) return 'disabled';
+    if (!isReadReceiptEnabled && canBuyReadReceipt) return 'enabled';
+
+    return 'disabled';
+  }, [canBuyReadReceipt, isReadReceiptEnabled]);
 
   // useEffect(() => {
   //   if (
@@ -478,6 +501,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     backgroundColor: INPUTBOX_BG_COLOR,
                   }}
                 >
+                  <ReadReceiptContainer
+                    onPressCrossIcon={onPressReadReceiptCross}
+                  />
                   <SchmoozeSafetyBox
                     navigateToCsChatroom={navigateToCsChatroom}
                   />
@@ -490,6 +516,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <BottomModal ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
+            readReceiptState={readReceiptState}
             onPressActivateReadReceipt={onPressActivateReadReceipt}
             onPressArchive={() => onPressArchive('Bottom Sheet')}
             onPressReport={onPressReport}
@@ -536,6 +563,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         visible={isDateSafetyModalVisible}
       >
         <DateSafetyModal onClose={onCloseDateSafetyModal} />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={showReadReceiptUnavailableModal}
+      >
+        <UnavailableReadReceiptInfo
+          onDismiss={onDismissReadReceiptUnavailableModal}
+        />
       </Modal>
     </BottomSheetProvider>
   );

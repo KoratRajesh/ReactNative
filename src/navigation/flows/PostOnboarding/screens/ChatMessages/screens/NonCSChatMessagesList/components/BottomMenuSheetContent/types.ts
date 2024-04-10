@@ -5,4 +5,5 @@ export type Props = {
   onPressReport: () => void;
   onPressActivateReadReceipt: () => void;
   isArchived: boolean;
+  readReceiptState: 'enabled' | 'disabled' | 'activated';
 };
