@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Dimensions, View } from 'react-native';
+import { Dimensions, Pressable, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 
 import styles from './styles';
@@ -10,10 +10,11 @@ import { colors } from '@foundation';
 import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
 import { Show } from '@components';
 import ConsumablesNudge from '../ConsumablesNudge';
+import { Props } from './types';
 
 const screenWidth = Dimensions.get('screen').width;
 const carouselData = ['premium', 'editProfile'];
-const TipsCarousel = () => {
+const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
   const [index, setIndex] = useState(0);
   const { data: profileCompletionPercentage = 0 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
@@ -26,12 +27,25 @@ const TipsCarousel = () => {
   const carouselRef = useRef<ICarouselInstance>(null);
   const componentMap = useMemo(() => {
     return {
-      premium: hasPremium ? <ConsumablesNudge /> : <PremiumNudge />,
-      editProfile: <EditProfileTip />,
+      premium: {
+        component: hasPremium ? <ConsumablesNudge /> : <PremiumNudge />,
+        onPress: navigateToPremiumScreen,
+      },
+      editProfile: {
+        component: <EditProfileTip />,
+        onPress: openProfileEdit,
+      },
     };
-  }, [hasPremium]);
+  }, [hasPremium, navigateToPremiumScreen, openProfileEdit]);
   const renderItem = ({ item }) => {
-    return <View style={styles.carouselWrapper}>{componentMap[item]}</View>;
+    return (
+      <Pressable
+        style={styles.carouselWrapper}
+        onPress={componentMap[item].onPress}
+      >
+        {componentMap[item].component}
+      </Pressable>
+    );
   };
 
   return (

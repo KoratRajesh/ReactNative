@@ -5,11 +5,9 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 import { SchmoozedYouMatchesScreenNavigationProp } from '../../types';
 import styles from './styles';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useState } from 'react';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { TipsCarousel, CardHeader } from './components';
-import EditProfileTip from './components/EditProfileTip';
 import { colors } from '@foundation';
 
 const TipsCard = () => {
@@ -18,8 +16,6 @@ const TipsCard = () => {
   >('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-
-  const premiumRef = useRef<AnimatedLottieView>(null);
 
   const onPaymentSuccess = (
     type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
@@ -38,7 +34,7 @@ const TipsCard = () => {
     });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
-      params: { incognitoStatus: false },
+      params: { incognitoStatus: false, openCompletetionModal: true },
     });
   }, [navigation]);
 
@@ -57,36 +53,6 @@ const TipsCard = () => {
     });
   }, [navigation]);
 
-  const tipsMapping = useMemo(() => {
-    const viewsToBeRendered = {
-      premium: {
-        component: () => (
-          <AnimatedLottieView
-            ref={premiumRef}
-            autoPlay
-            loop={false}
-            style={styles.memesImage}
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/lotties/premium.json',
-            }}
-          />
-        ),
-        cardLabel:
-          'Get Schmooze Premium and increase your chances of getting a match by up to 10x!',
-        onPress: navigateToPremiumScreen,
-      },
-      profile: {
-        component: () => <EditProfileTip />,
-        cardLabel:
-          'Completed & verified profiles get up to 2x more likes. Don’t miss out!',
-        onPress: openProfileEdit,
-      },
-    };
-    return viewsToBeRendered;
-  }, [navigateToPremiumScreen, openProfileEdit]);
-
-  console.log('tipsMapping', tipsMapping);
-
   return (
     <>
       <View style={styles.card}>
@@ -97,7 +63,10 @@ const TipsCard = () => {
           <View style={styles.cardContent}>
             <CardHeader onPaymentSuccess={onPaymentSuccess} />
             <View style={{ flex: 1, backgroundColor: colors.blueL3 }}>
-              <TipsCarousel />
+              <TipsCarousel
+                navigateToPremiumScreen={navigateToPremiumScreen}
+                openProfileEdit={openProfileEdit}
+              />
             </View>
           </View>
         </Pressable>

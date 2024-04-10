@@ -51,6 +51,17 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[0.5],
     top: 20,
   },
+  unread: {
+    backgroundColor: colors.cinnabarRed,
+    borderColor: colors.white,
+    borderRadius: borderRadii['full'],
+    borderWidth: 1.6,
+    height: dimensions[3],
+    position: 'absolute',
+    right: 2,
+    top: -1,
+    width: dimensions[3],
+  },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'row',
