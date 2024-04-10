@@ -50,8 +50,8 @@ const DeepLinking = ({ children }: Props) => {
       };
     }
   }, []);
-  const inValidateQuery = useCallback(async () => {
-    await primitiveStorage.set(MetaInfoStorageKeys.SessionTimeInfo, '{}');
+  const inValidateQuery = useCallback(() => {
+    primitiveStorage.delete(MetaInfoStorageKeys.SessionTimeInfo);
   }, []);
   const handleAppStateChange = useCallback(
     (nextAppState: AppStateStatus) => {

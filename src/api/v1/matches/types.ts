@@ -42,15 +42,21 @@ interface BaseAPIResponse {
 interface ReactToMatchData {
   status: MatchReaction;
   screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
+  matchReaction: MatchReaction;
+  popularProfileNudgeMeta?: {
+    nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA'; // The action for which the user was nudged
+    userAction: 'SKIPPED' | 'REACTED' | 'NA'; // If reacted through nudge, send action accordingly, otherwise send SKIPPED
+    nudgePrompted: boolean; // If the user has been prompted for nudge
+  };
   userActions?: {
     compliments?: Compliment[];
     isSuperliked?: boolean;
   };
 }
 
-interface ReactToMatchAPIPayload extends BaseAPIPayload, ReactToMatchData {
+interface ReactToMatchAPIPayload extends BaseAPIPayload {
   matchId: number;
-  screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
+  payload: ReactToMatchData;
 }
 
 interface ReactToMatchAPIRawPayload {
@@ -60,6 +66,15 @@ interface ReactToMatchAPIRawPayload {
     is_superliked?: boolean;
   };
   screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
+  match_reaction: MatchReaction;
+  /*
+   Only required in pending match reactions and not is schmoozed you reactions
+   */
+  popular_profile_nudge_meta?: {
+    nudged_for: 'COMPLIMENT' | 'SUPERLIKE' | 'NA'; // The action for which the user was nudged
+    user_action: 'SKIPPED' | 'REACTED' | 'NA'; // If reacted through nudge, send action accordingly, otherwise send SKIPPED
+    nudge_prompted: boolean; // If the user has been prompted for nudge
+  };
 }
 
 type ReactToMatchAPIResponse = {

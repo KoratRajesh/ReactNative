@@ -58,6 +58,8 @@ const transformRawDataToUserMedia = (
       userMediaId: data.user_media_id,
       humanFaceReviewState: data.human_face_review_state,
       cloudinaryPublicId: data.cloudinary_public_id,
+      isVerified: data.is_verified ?? false,
+      verificationState: data.verification_state ?? 'NA',
     };
   });
 };
@@ -69,11 +71,16 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
   const userMedia = transformRawDataToUserMedia(data.user_media ?? []);
 
   return {
-    emailNotificationMeta: {
-      altEmail: data.email_notification_meta.alt_email ?? '',
-      isNotificationOn:
-        data.email_notification_meta.is_notification_on ?? false,
-    },
+    emailNotificationMeta: data.email_notification_meta
+      ? {
+          altEmail: data.email_notification_meta.alt_email ?? '',
+          isNotificationOn:
+            data.email_notification_meta.is_notification_on ?? false,
+        }
+      : {
+          altEmail: '',
+          isNotificationOn: false,
+        },
     artists,
     watchlist,
     reviewState,
@@ -164,6 +171,8 @@ const transformUserMediaToRawData = (
       user_media_id: media.userMediaId,
       human_face_review_state: media.humanFaceReviewState,
       cloudinary_public_id: media.cloudinaryPublicId,
+      is_verified: media.isVerified,
+      verification_state: media.verificationState,
     };
   });
 };

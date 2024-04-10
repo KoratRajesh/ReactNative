@@ -18,7 +18,6 @@ const styles = StyleSheet.create({
   formWrapper: {
     gap: dimensions[7],
     paddingBottom: dimensions[10],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingTop: dimensions[5],
   },
   modalWrapper: {

@@ -150,6 +150,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      hasRearrangedPhotos: rawData.user_app_config.hasRearrangedPhotos ?? false,
       ugcFtueShown: rawData.user_app_config.ugcFtueShown ?? false,
       ugcPrivateSheetTextAppeared:
         rawData.user_app_config.ugcPrivateSheetTextAppeared ?? false,

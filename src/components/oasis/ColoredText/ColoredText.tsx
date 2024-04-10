@@ -9,6 +9,7 @@ const ColoredText = ({
   highLightWords,
   highLightColor = colors.tidalGreen,
   normalColor = colors.white,
+  variant = 'b2-m',
 }: Props) => {
   const words = text.split(' ');
   return (
@@ -16,7 +17,7 @@ const ColoredText = ({
       {words.map((word, index) => (
         <StyledText
           key={index}
-          variant="b2-m"
+          variant={variant}
           style={{
             color: highLightWords.includes(word) ? highLightColor : normalColor,
             textAlign: 'center',

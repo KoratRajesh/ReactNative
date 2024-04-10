@@ -143,6 +143,7 @@ interface ReportProfile {
 }
 
 interface UserAppConfig {
+  hasRearrangedPhotos: boolean;
   ugcFtueShown: boolean;
   ugcPrivateSheetTextAppeared: boolean;
   isDateSafetyModalShown: boolean;
