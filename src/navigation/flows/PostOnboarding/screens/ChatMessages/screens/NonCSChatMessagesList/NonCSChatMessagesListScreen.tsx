@@ -347,11 +347,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
     if (answer === 'NO') {
       if (weMetVariant === 'normal') {
-        presentSheet(notMetSheetRef, 500);
-      } else presentSheet(metFeedbackSheetRef, 500);
+        presentSheet(notMetSheetRef, 2000);
+      } else presentSheet(metFeedbackSheetRef, 2000);
       setTimeout(() => {
         weMetMutate({ ...mutateData, source: 'IN_CR' });
-      }, 2000);
+      }, 1000);
       return;
     }
     setTimeout(() => {
@@ -399,7 +399,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         chatroomId: chatRoomId,
       },
     });
-    notMetSheetRef.current?.dismiss();
+    setTimeout(() => {
+      notMetSheetRef.current?.dismiss();
+    }, 200);
   };
 
   const onDismissMetFeedback = () => {
