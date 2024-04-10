@@ -7,8 +7,9 @@ import EditProfileTip from '../EditProfileTip';
 import PremiumNudge from '../PremiumNudge';
 import Pagination from './Pagination';
 import { colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
 import { Show } from '@components';
+import ConsumablesNudge from '../ConsumablesNudge';
 
 const screenWidth = Dimensions.get('screen').width;
 const carouselData = ['premium', 'editProfile'];
@@ -17,15 +18,18 @@ const TipsCarousel = () => {
   const { data: profileCompletionPercentage = 0 } = useUserDetailsQuery({
     select: (data) => data.profileCompletionPercentage,
   });
+  const { data: hasPremium } = useFetchAvailableItems({
+    select: (data) => data.hasPremium,
+  });
   const isProfileComplete = profileCompletionPercentage > 70;
 
   const carouselRef = useRef<ICarouselInstance>(null);
   const componentMap = useMemo(() => {
     return {
-      premium: <PremiumNudge />,
+      premium: hasPremium ? <ConsumablesNudge /> : <PremiumNudge />,
       editProfile: <EditProfileTip />,
     };
-  }, []);
+  }, [hasPremium]);
   const renderItem = ({ item }) => {
     return <View style={styles.carouselWrapper}>{componentMap[item]}</View>;
   };
