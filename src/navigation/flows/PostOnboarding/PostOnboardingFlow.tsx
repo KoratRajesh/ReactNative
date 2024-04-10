@@ -70,6 +70,7 @@ import {
   useSendFacebookEventMutation,
   useForceUpdateQuery,
   useSessionStartMutation,
+  useWeMetMutation,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -118,7 +119,16 @@ import {
   primitiveStorage,
   StorageKeys,
 } from '@storage';
-import { AlbumPickerScreen, MediaPicker } from '../Common';
+import {
+  AlbumPickerScreen,
+  MediaPicker,
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  WeMetGuideSheet,
+  WeMetQuestionSheet,
+  // NotMetSheet,
+} from '../Common';
 import {
   ChatroomCreatedModal,
   ExternalModal,
@@ -177,6 +187,8 @@ const PostOnboardingFlow = () => {
   const { data: pendingMatchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
   });
+
+  const { mutate: weMetMutate } = useWeMetMutation();
   const { data: schmoozedYouList } = useSchmoozedYouMatches();
   const schmoozedYouMatchList = useMemo(() => {
     if (!schmoozedYouList) return null;
@@ -188,6 +200,183 @@ const PostOnboardingFlow = () => {
   const { refetch, data: user } = useUserDetailsQuery();
   const [openReferralAfterTimeout, setOpenReferralAfterTimeout] =
     useState(false);
+  const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
+  const notMetSheetRef = useRef<BottomSheetRef>(null);
+  const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
+  const weMetGuideSheetRef = useRef<BottomSheetRef>(null);
+  const respondedToWeMet = useRef(false);
+  const [weMetChatroomData, setWeMetChatroomData] = useState<{
+    chatroomId: string;
+    avatarUrl: string;
+    name: string;
+  } | null>();
+
+  const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
+    'normal'
+  );
+
+  const onDismissQuestionSheet = () => {
+    console.log(respondedToWeMet.current);
+    const responded = respondedToWeMet.current;
+
+    if (!responded) {
+      AnalyticsManager.logEvent({
+        eventType:
+          weMetVariant === 'normal'
+            ? EventEnum.WeMetPrompt
+            : EventEnum.WeMetLikeToSeeAgain,
+        eventName: `Dismissed Prompt`,
+        properties: {
+          chatroomId: weMetChatroomData?.chatroomId,
+        },
+      });
+    }
+
+    setTimeout(() => {
+      if (weMetVariant === 'normal') {
+        if (!responded)
+          weMetMutate({
+            action: 'CANCELLED',
+            chatroomId: weMetChatroomData?.chatroomId ?? '',
+            source: 'NOT_IN_CR',
+          });
+        if (config && config.showWeMetChatroomOptionSheet && !responded) {
+          weMetGuideSheetRef.current?.present();
+          initMutate({
+            showWeMetChatroomOptionSheet: false,
+          });
+        }
+      } else {
+        if (!responded)
+          weMetMutate({
+            wouldLikeToSeeAgain: 'CANCELLED',
+            chatroomId: weMetChatroomData?.chatroomId ?? '',
+            source: 'NOT_IN_CR',
+          });
+      }
+    }, 500);
+    respondedToWeMet.current = false;
+  };
+
+  const onPressMetFeedback = (answer: 'YES' | 'NO') => {
+    respondedToWeMet.current = true;
+    weMetQuestionSheetRef.current?.dismiss();
+
+    AnalyticsManager.logEvent({
+      eventType:
+        weMetVariant === 'normal'
+          ? EventEnum.WeMetPrompt
+          : EventEnum.WeMetLikeToSeeAgain,
+      eventName: `${answer} Button`,
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
+
+    const chatroomId = weMetChatroomData?.chatroomId ?? '';
+
+    const mutateData = {
+      chatroomId,
+
+      ...(weMetVariant === 'metFeedback'
+        ? { wouldLikeToSeeAgain: answer }
+        : { action: answer }),
+    };
+
+    const presentSheet = (sheetRef, delay = 1000) => {
+      setTimeout(() => {
+        sheetRef.current?.present();
+      }, delay);
+    };
+
+    if (answer === 'NO') {
+      if (weMetVariant === 'normal') {
+        presentSheet(notMetSheetRef, 2000);
+      } else presentSheet(metFeedbackSheetRef, 2000);
+      setTimeout(() => {
+        weMetMutate({ ...mutateData, source: 'NOT_IN_CR' });
+      }, 2000);
+      return;
+    }
+    setTimeout(() => {
+      weMetMutate({ ...mutateData, source: 'NOT_IN_CR' });
+    }, 1000);
+
+    if (weMetVariant === 'metFeedback') {
+      setTimeout(() => {
+        setWeMetVariant('normal');
+      }, 1500);
+      presentSheet(pauseAccountSheetRef, 2000);
+    } else {
+      setTimeout(() => {
+        setWeMetVariant('metFeedback');
+      }, 1500);
+      presentSheet(weMetQuestionSheetRef, 2000);
+    }
+  };
+
+  const onNotMetDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
+  };
+
+  const onDismissNotMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Ok,got it Button',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
+    notMetSheetRef.current?.dismiss();
+  };
+
+  const onDismissMetFeedback = () => {
+    metFeedbackSheetRef.current?.dismiss();
+  };
+
+  const onDismissPause = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Ok,got it button',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
+    pauseAccountSheetRef.current?.dismiss();
+  };
+
+  const onPauseDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
+  };
+
+  const onPressPreferences = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Preferences Button',
+      properties: {
+        chatroomId: weMetChatroomData?.chatroomId,
+      },
+    });
+    pauseAccountSheetRef.current?.dismiss();
+    navigation.navigate('Settings', { scrollToPauseAccount: true });
+  };
+
+  const onDismissWeMetGuideSheet = () => {
+    weMetGuideSheetRef.current?.dismiss();
+  };
 
   const [isReferralModalVisible, setIsReferralModalVisible] = useState({
     title: '',
@@ -1361,6 +1550,7 @@ const PostOnboardingFlow = () => {
       if (message.data && message.data['is_profile_verification_complete']) {
         refetch();
       }
+
       if (message.data['is_intervention']) {
         switch (message.data['intervention_type']) {
           case 'CHAT':
@@ -1441,6 +1631,21 @@ const PostOnboardingFlow = () => {
             break;
           case 'database-reset-messages':
             resetMessagesDB();
+            break;
+          case 'we-met-nudge':
+            setWeMetChatroomData({
+              avatarUrl: message.data['other_user_profile_photo'],
+              chatroomId: message.data['chatroom_id'],
+              name: message.data['other_user_name'],
+            });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.WeMetPrompt,
+              eventName: 'appeared',
+              properties: {
+                chatroomId: message.data['chatroom_id'],
+              },
+            });
+            weMetQuestionSheetRef.current?.present();
             break;
         }
       }
@@ -1586,7 +1791,7 @@ const PostOnboardingFlow = () => {
             options={{
               animation: 'slide_from_bottom',
               animationDuration: 300,
-              presentation: 'transparentModal',
+              // presentation: 'transparentModal',
             }}
           />
           <PostOnboardingFlowStack.Screen
@@ -1843,6 +2048,35 @@ const PostOnboardingFlow = () => {
           header={forceUpdate?.header ?? ''}
           moreText={forceUpdate?.moreText ?? ''}
         />
+      </BottomSheet>
+      <BottomSheet
+        ref={weMetQuestionSheetRef}
+        onDismiss={onDismissQuestionSheet}
+      >
+        <WeMetQuestionSheet
+          name={weMetChatroomData?.name ?? ''}
+          profilePic={weMetChatroomData?.avatarUrl ?? ''}
+          variant={weMetVariant}
+          onPressFeedback={onPressMetFeedback}
+        />
+      </BottomSheet>
+      <BottomSheet ref={notMetSheetRef} onDismiss={onNotMetDismissed}>
+        <NotMetSheet
+          profilePic={weMetChatroomData?.avatarUrl}
+          onDismiss={onDismissNotMet}
+        />
+      </BottomSheet>
+      <BottomSheet ref={metFeedbackSheetRef}>
+        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+      </BottomSheet>
+      <BottomSheet ref={pauseAccountSheetRef} onDismiss={onPauseDismissed}>
+        <PauseAccountSheet
+          onPressDismiss={onDismissPause}
+          onPressPreferences={onPressPreferences}
+        />
+      </BottomSheet>
+      <BottomSheet ref={weMetGuideSheetRef}>
+        <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
       </BottomSheet>
     </BottomSheetProvider>
   );

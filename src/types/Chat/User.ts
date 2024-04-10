@@ -5,7 +5,7 @@ interface ChatRoomUserRaw {
   last_read_time?: number;
   profile_pic_data: string;
   user_id: number;
-
+  we_met_state?: string;
   /**
    * @description Indicates that user is a "Catfish user"
    *

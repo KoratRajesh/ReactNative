@@ -1,0 +1,22 @@
+import { borderRadii, colors, dimensions } from '@foundation';
+import { View } from 'react-native';
+
+import { PauseAccountTile } from './components';
+
+const MiscSettingsCard = () => {
+  return (
+    <View
+      style={{
+        backgroundColor: colors.white,
+        borderRadius: borderRadii.lg,
+        gap: dimensions[5],
+        paddingHorizontal: dimensions[4],
+        paddingVertical: dimensions[6],
+      }}
+    >
+      <PauseAccountTile />
+    </View>
+  );
+};
+
+export default MiscSettingsCard;
