@@ -14,7 +14,12 @@ import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 const overAllMargin = 4;
-const AllUgcMemesSheet = ({ title, otherUserId, variant }: Props) => {
+const AllUgcMemesSheet = ({
+  title,
+  otherUserId,
+  variant,
+  profileNudgePrompted = false,
+}: Props) => {
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
     width: 0,
@@ -39,9 +44,10 @@ const AllUgcMemesSheet = ({ title, otherUserId, variant }: Props) => {
         otherUserId,
         index,
         flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
+        profileNudgePrompted,
       });
     },
-    [navigation, otherUserId, variant]
+    [navigation, otherUserId, profileNudgePrompted, variant]
   );
 
   const handleLoadMore = useCallback(() => {

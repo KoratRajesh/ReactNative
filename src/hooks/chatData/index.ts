@@ -14,6 +14,7 @@ export { default as useUpdateLastReadTimeMutation } from './useUpdateLastReadTim
 export { default as useBlockUserMutation } from './useBlockUserMutation';
 export { default as useIgnoreCatfishMutation } from './useIgnoreCatfishMutation';
 export { default as useActivateChatroomReadReceiptMutation } from './useActivateChatroomReadReceiptMutation';
+export { default as useWeMetMutation } from './useWeMetMutation';
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';
 export * from './useCSChatRoomIdQuery';

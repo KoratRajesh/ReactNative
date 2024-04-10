@@ -5,6 +5,7 @@ export type Props = {
   footerType: FooterType;
   currentIndex: number;
   meme?: NewUgcMeme | MatchUgcMemes;
+  profileNudgePrompted?: boolean; // not related to ugc
 };
 export type IComplimentFooter = {
   onPressCompliment: () => void;

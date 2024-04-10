@@ -141,6 +141,7 @@ const transformUserList = (rawList: ChatRoomUserRaw[]) => {
       userId: userData.user_id,
       lastReadTime: userData.last_read_time,
       showSuspiciousActivityPrompt: userData.show_suspicious_activity_prompt,
+      weMetState: userData.we_met_state,
     };
   });
 

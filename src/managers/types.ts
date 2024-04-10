@@ -209,4 +209,9 @@ export enum EventEnum {
   PausePurchaseBlockerPopUp = 'Pause Purchase Blocker Pop-Up',
   InstagramFollowWidget = 'Instagram Follow Widget',
   ProfileInstagramWidget = 'Profile Instagram Widget',
+
+  WeMetPrompt = 'We Met Prompt',
+  WeMetLikeToSeeAgain = 'We Met = Like to see again Prompt',
+  WeMetPauseAccount = 'We Met - Pause Account Prompt',
+  WemetIfYouMeet = 'We Met - If you meet Prompt',
 }

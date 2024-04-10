@@ -42,6 +42,7 @@ import { ComplimentGetter, type Props } from './types';
 
 import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
+import { ReactToMatchData } from '@api/v1/matches/types';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -146,18 +147,33 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [index, localMatch?.otherUserProfile.firstName, section]);
 
   const onDismissSuccessModal = () => {
+    const nudgePrompted = route.params.nudgePrompted ?? false;
+    const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
     logEvents('Complement sent', {
       userId: localMatch?.otherUserProfile.userId,
       section,
       availableItems: availableItems?.itemsAvailable.compliment,
     });
-    mutate({
-      matchId: localMatch?.otherUserProfile.userId ?? 0,
+    const complimentPayload: ReactToMatchData = {
       status: 'compliment',
-      type: 'pendingMatch',
+      matchReaction: 'compliment',
+      screenType: 'PENDING_MATCH',
+      popularProfileNudgeMeta: {
+        nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
+        userAction: nudgePrompted
+          ? complimentedFromPopularNudge
+            ? 'REACTED'
+            : 'SKIPPED'
+          : 'NA',
+        nudgePrompted,
+      },
       userActions: {
         compliments,
       },
+    };
+    mutate({
+      matchId: localMatch?.otherUserProfile.userId ?? 0,
+      payload: complimentPayload,
     });
   };
 

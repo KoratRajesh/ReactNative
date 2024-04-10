@@ -1,32 +1,48 @@
-import { View, Pressable, Image, StyleSheet } from 'react-native';
+import { View, Image, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 
-import { BaseButton, StyledText, TextButton, UptrendIcon } from '@components';
+import {
+  BaseButton,
+  ColoredText,
+  StyledText,
+  TextButton,
+  UptrendIcon,
+} from '@components';
 import { colors } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+const assetMap = {
+  COMPLIMENT: {
+    label: 'Send a Compliment',
+    icon: require('@images/common/Thunder3D.webp'),
+  },
+  SUPERLIKE: {
+    label: 'Send a Supervibe',
+    icon: require('@images/common/YellowStar.webp'),
+  },
+};
 
 const PopularProfileModal = ({
-  name,
-  onClose,
   onPressSupervibe,
   onPressSchmooze,
   uri,
   userId,
+  flow,
+  metaText: { header, body },
 }: Props) => {
-  const complimentPress = () => {
+  const onActionButtonPress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
-      eventName: 'Supervibe',
+      eventName: flow,
       properties: { userId },
     });
     onPressSupervibe();
   };
 
-  const schmoozePress = () => {
+  const onSchmoozePress = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
       eventName: 'Schmooze',
@@ -34,39 +50,43 @@ const PopularProfileModal = ({
     });
     onPressSchmooze();
   };
+
   return (
-    <View style={styles.wrapper}>
-      <Pressable style={styles.bgWrapper} onPress={onClose} />
-      <View style={styles.innerWrapper}>
-        <ProfileImage uri={uri} />
-        <View style={styles.section}>
-          <StyledText style={styles.text} variant="h2">
-            {name} is popular
-          </StyledText>
-          <StyledText style={[styles.text, { color: colors.onyx }]}>
-            Increase your chances of matching with {name} by sending a Supervibe
-          </StyledText>
-        </View>
-        <View style={[styles.section, { alignItems: 'center' }]}>
-          <BaseButton
-            label="Send a Supervibe"
-            size="md"
-            variant="greenText"
-            icon={
-              <FastImage
-                source={require('@images/common/YellowStar.webp')}
-                style={styles.flashIcon}
-              />
-            }
-            onPress={complimentPress}
+    <View style={styles.innerWrapper}>
+      <ProfileImage uri={uri} />
+      <View style={styles.section}>
+        <StyledText style={styles.text} variant="h2">
+          {header}
+        </StyledText>
+        <View style={{ marginBottom: 8 }}>
+          <ColoredText
+            highLightColor={colors.blueTypo}
+            highLightWords={body.match(/\d+\+/g) ?? []}
+            normalColor={colors.onyx}
+            text={body}
+            variant="b1-m"
           />
-          <View style={styles.textButton}>
-            <TextButton
-              colorScheme="emeraldGreen"
-              label="Send Schmooze anyway"
-              onPress={schmoozePress}
+        </View>
+      </View>
+      <View style={[styles.section, { alignItems: 'center' }]}>
+        <BaseButton
+          label={assetMap[flow]['label']}
+          size="md"
+          variant="greenText"
+          icon={
+            <FastImage
+              source={assetMap[flow]['icon']}
+              style={styles.flashIcon}
             />
-          </View>
+          }
+          onPress={onActionButtonPress}
+        />
+        <View style={styles.textButton}>
+          <TextButton
+            colorScheme="emeraldGreen"
+            label="Send Schmooze anyway"
+            onPress={onSchmoozePress}
+          />
         </View>
       </View>
     </View>
@@ -79,7 +99,10 @@ const ProfileImage = ({ uri }: { uri: string }) => (
   <View style={styles.image}>
     <View style={styles.iconWrapper}>
       <LinearGradient colors={['#459B6C', '#2B6345']} style={styles.gradient}>
-        <UptrendIcon color={colors.white} size={17} strokeWidth={2} />
+        <UptrendIcon color={colors.white} size={16} strokeWidth={2} />
+        <StyledText style={{ color: colors.cardGreenColor }} variant="b2-m">
+          Popular
+        </StyledText>
       </LinearGradient>
     </View>
     <View style={[styles.image, { flex: 1, overflow: 'hidden' }]}>

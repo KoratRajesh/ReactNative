@@ -19,6 +19,7 @@ export type SectionType =
   | 'UGC_MEMES';
 export interface Props {
   isOnTop?: boolean;
+  profileNudgePrompted?: boolean;
   data: MatchProfile;
   switchToCustomState?: boolean;
   onAction: (type: MatchReaction) => Promise<void>;

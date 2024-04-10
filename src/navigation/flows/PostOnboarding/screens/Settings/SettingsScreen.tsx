@@ -12,7 +12,12 @@ import {
   BottomSheetRef,
   Show,
 } from '@components';
-import { Form, IncognitoTile, PermissionsCard } from './components';
+import {
+  Form,
+  IncognitoTile,
+  MiscSettingsCard,
+  PermissionsCard,
+} from './components';
 
 import { dimensions } from '@foundation';
 import styles from './styles';
@@ -31,9 +36,10 @@ import {
 import { useIsFocused } from '@react-navigation/native';
 import { getAge } from '@utils';
 
-const SettingsScreen = ({ navigation }: Props) => {
+const SettingsScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
+  const scrollRef = useRef<ScrollView>(null);
 
   const [preferenceData, setPreferenceData] = useState<PreferencePayload>();
   const { mutate } = useUserDetailsMutation();
@@ -49,6 +55,8 @@ const SettingsScreen = ({ navigation }: Props) => {
     return age < 18;
   }, [userDob]);
 
+  const params = route.params;
+
   const referralSheetRef = useRef<BottomSheetRef>(null);
 
   const navigateToPreviousScreen = () => {
@@ -56,6 +64,11 @@ const SettingsScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+  if (params && params.scrollToPauseAccount) {
+    setTimeout(() => {
+      scrollRef.current?.scrollToEnd();
+    }, 500);
+  }
 
   const isFocused = useIsFocused();
 
@@ -136,6 +149,7 @@ const SettingsScreen = ({ navigation }: Props) => {
             ) : null} */}
           </View>
           <ScrollView
+            ref={scrollRef}
             bounces={false}
             contentContainerStyle={[styles.scrollWrapper]}
             showsVerticalScrollIndicator={false}
@@ -155,6 +169,9 @@ const SettingsScreen = ({ navigation }: Props) => {
               {/* Permissions Card */}
               <View style={{ paddingHorizontal: 20 }}>
                 <PermissionsCard />
+              </View>
+              <View style={{ paddingHorizontal: 20 }}>
+                <MiscSettingsCard />
               </View>
               <View style={{ paddingHorizontal: 20, marginBottom: 36 }}>
                 <ReferralCard variant="white" onPressInvite={presentRefSheet} />

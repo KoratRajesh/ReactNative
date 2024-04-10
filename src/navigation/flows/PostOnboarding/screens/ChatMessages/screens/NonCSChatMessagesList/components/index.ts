@@ -10,3 +10,4 @@ export { default as SchmoozeSafetyBox } from './SchmoozeSafetyBox';
 export { default as UnmatchBottomSheetContent } from './UnmatchBottomSheetContent';
 export { default as ReadReceiptContainer } from './ReadReceiptContainer';
 export { default as UnavailableReadReceiptInfo } from './UnavailableReadReceiptInfo';
+export { default as WeMetGuide } from './WeMetGuide';

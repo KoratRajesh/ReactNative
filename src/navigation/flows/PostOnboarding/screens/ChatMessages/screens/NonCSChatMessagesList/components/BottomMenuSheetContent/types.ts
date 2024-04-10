@@ -4,6 +4,10 @@ export type Props = {
   onPressUnmatch: () => void;
   onPressReport: () => void;
   onPressActivateReadReceipt: () => void;
-  isArchived: boolean;
+
   readReceiptState: 'enabled' | 'disabled' | 'activated';
+  onPressWeMet: () => void;
+  isArchived: boolean;
+  showWeMet: boolean;
+  showWeMetNewBadge: boolean;
 };
