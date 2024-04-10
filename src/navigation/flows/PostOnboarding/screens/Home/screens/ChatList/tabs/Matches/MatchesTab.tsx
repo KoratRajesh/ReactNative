@@ -1,4 +1,4 @@
-import { Show, StyledText, BaseButton } from '@components';
+import { Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useChatListQuery } from '@hooks';
 import { useCallback, useMemo, useState } from 'react';
@@ -13,11 +13,12 @@ import {
 import styles from './styles';
 
 import type { Props } from './types';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { useNavigation } from '@react-navigation/native';
 import { ChatListScreenNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import ComplimentPrompt from './components/ComplimentPrompt';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -35,13 +36,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     setInvoiceTitle(label);
     setIsInvoiceModalVisible(true);
   };
-  const navigateToMemesTab = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ChatsScreen,
-      eventName: 'Swipe Memes',
-    });
-    navigation.navigate('MemeSwipe');
-  };
 
   const navigateToMatchGuide = () => {
     AnalyticsManager.logEvent({
@@ -57,17 +51,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       eventName: 'Schmoozed You',
     });
     navigation.navigate('Home', { screen: 'SchmoozedYouMatches' });
-  };
-
-  const navigateToProfileEdit = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ChatsScreen,
-      eventName: 'Profile Edit',
-    });
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-      params: { incognitoStatus: false },
-    });
   };
 
   const navigateToCompliments = () => {
@@ -127,56 +110,36 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     >
       <Show when={isOnlyOutreach}>
         <MatchGuideTip
-          navigateToCompliments={navigateToCompliments}
           navigateToMatchGuide={navigateToMatchGuide}
-          navigateToProfileEdit={navigateToProfileEdit}
           navigateToSchmoozedYou={navigateToSchmoozedYou}
         />
       </Show>
       <Show
         when={!(nonEmpty?.length === 0 && empty?.length === 0)}
         fallback={
-          <View
-            style={{
-              alignContent: 'center',
-              gap: dimensions[3],
-            }}
-          >
-            <StyledText variant="b2-b">Conversations</StyledText>
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/chat-list-screen/loading.webp')}
-              style={{
-                height: 130,
-                marginTop: dimensions[2],
-                width: '100%',
-              }}
-            />
-            <StyledText
-              variant="b2-m"
-              style={{
-                textAlign: 'center',
-                color: colors.mediumGray,
-                marginTop: dimensions[1],
-              }}
-            >
-              Swipe memes to see compatible profiles. It’s a match if you both
-              Schmooze!
-            </StyledText>
-            <View style={{ alignSelf: 'center', marginTop: dimensions[2] }}>
-              <BaseButton
-                label="Swipe memes"
-                size="sm"
-                variant="outlined"
-                onPress={navigateToMemesTab}
+          <>
+            <View style={styles.fallbackWrapper}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/chat-list-screen/chat-new.webp')}
+                style={styles.image}
               />
+              <StyledText style={styles.noMatchesText} variant="b2-m">
+                No matches right now 😞
+              </StyledText>
             </View>
-          </View>
+            <View style={{ marginTop: dimensions[2] }}>
+              <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
+            </View>
+          </>
         }
       >
         <>
           <NewMatchesSection />
-          <ConversationsSection maxVisibleCount={maxVisibleConversations} />
+          <ConversationsSection
+            maxVisibleCount={maxVisibleConversations}
+            navigateToCompliments={navigateToCompliments}
+          />
         </>
       </Show>
 
