@@ -10,6 +10,7 @@ const BottomMenuSheetContent = ({
   onPressArchive,
   onPressUnmatch,
   onPressReport,
+  onPressActivateReadReceipt,
   isArchived,
 }: Props) => {
   return (
@@ -27,6 +28,13 @@ const BottomMenuSheetContent = ({
         <StyledText variant="b1-m">
           {isArchived ? 'Restore' : 'Archive'}
         </StyledText>
+      </Pressable>
+      <View style={styles.divider} />
+      <Pressable
+        style={styles.buttonWrapper}
+        onPress={onPressActivateReadReceipt}
+      >
+        <StyledText variant="b1-m">Activate Read Receipts</StyledText>
       </Pressable>
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressUnmatch}>

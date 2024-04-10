@@ -63,6 +63,10 @@ export { default as RefreshIcon } from './Refresh';
 
 export { default as ClockIcon } from './ClockIcon';
 
+export { default as ReadIcon } from './ReadIcon';
+
+export { default as DeliveredIcon } from './DeliveredIcon';
+
 export type { Props as IconProps } from './types';
 
 export * from './Send';

@@ -3,5 +3,6 @@ export type Props = {
   onPressArchive: () => void;
   onPressUnmatch: () => void;
   onPressReport: () => void;
+  onPressActivateReadReceipt: () => void;
   isArchived: boolean;
 };

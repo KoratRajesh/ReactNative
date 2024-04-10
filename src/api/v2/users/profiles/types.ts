@@ -189,6 +189,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   is_reset_operation_pending: boolean;
   show_rating_card: boolean;
   allow_clarity_recording: boolean;
+  has_enabled_read_receipts: boolean;
 }
 
 interface SeedRaw {

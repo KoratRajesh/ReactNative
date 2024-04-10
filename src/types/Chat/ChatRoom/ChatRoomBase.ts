@@ -30,6 +30,7 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
   isDeleted?: boolean;
   invisibleToUserIds?: number[];
   isClosed: boolean;
+  activatedReadReceipts?: Map<string, boolean>;
 }
 
 export type { ChatRoomBase };
