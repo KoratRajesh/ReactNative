@@ -292,8 +292,8 @@ const PostOnboardingFlow = () => {
 
     if (answer === 'NO') {
       if (weMetVariant === 'normal') {
-        presentSheet(notMetSheetRef, 500);
-      } else presentSheet(metFeedbackSheetRef, 500);
+        presentSheet(notMetSheetRef, 2000);
+      } else presentSheet(metFeedbackSheetRef, 2000);
       setTimeout(() => {
         weMetMutate({ ...mutateData, source: 'NOT_IN_CR' });
       }, 2000);

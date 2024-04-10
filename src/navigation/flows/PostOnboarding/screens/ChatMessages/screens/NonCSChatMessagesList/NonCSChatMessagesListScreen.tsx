@@ -172,6 +172,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
+  const shownWeMet = useRef(false);
+
   const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
@@ -262,8 +264,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       if (
         selfUserData[0] &&
         (selfUserData[0].weMetState === 'ELIGIBLE' ||
-          selfUserData[0].weMetState === 'RESPONDED_NOT_IN_CR_CANCELLED')
+          selfUserData[0].weMetState === 'RESPONDED_NOT_IN_CR_CANCELLED') &&
+        !shownWeMet.current
       ) {
+        shownWeMet.current = true;
         AnalyticsManager.logEvent({
           eventType: EventEnum.WeMetPrompt,
           eventName: 'appeared',
