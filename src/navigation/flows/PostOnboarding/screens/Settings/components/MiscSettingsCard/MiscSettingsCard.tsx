@@ -1,7 +1,8 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { View } from 'react-native';
 
-import { PauseAccountTile } from './components';
+import { PauseAccountTile, ReadReceiptsTile } from './components';
+import { Divider } from '@components';
 
 const MiscSettingsCard = () => {
   return (
@@ -15,6 +16,8 @@ const MiscSettingsCard = () => {
       }}
     >
       <PauseAccountTile />
+      <Divider />
+      <ReadReceiptsTile />
     </View>
   );
 };

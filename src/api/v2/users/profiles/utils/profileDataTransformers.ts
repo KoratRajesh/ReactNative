@@ -275,6 +275,7 @@ const convertProfileDataToPayload = (
     school: userData.school,
     should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
+    has_enabled_read_receipts: userData.hasEnabledReadReceipts,
   };
 
   const artists = userData.artists

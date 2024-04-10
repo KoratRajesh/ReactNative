@@ -239,6 +239,7 @@ type UserProfilePayloadData = Partial<{
   user_media_verification: UserMediaRawData[];
   incognito_status: boolean;
   pause_status: boolean;
+  has_enabled_read_receipts: boolean;
 }>;
 
 type GetUserProfileAPI = (payload: BasePayload) => Promise<UserProfile>;
@@ -302,6 +303,7 @@ type SaveUserProfileAPIInputData = Nullable<
     };
     work: string;
     pauseStatus: boolean;
+    hasEnabledReadReceipts: boolean;
   }>
 >;
 

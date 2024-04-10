@@ -67,7 +67,7 @@ export { default as ReadIcon } from './ReadIcon';
 
 export { default as DeliveredIcon } from './DeliveredIcon';
 export { default as PauseAccountIcon } from './PauseAccountIcon';
-
+export { default as ReadReceiptIcon } from './ReadReceiptIcon';
 export type { Props as IconProps } from './types';
 
 export * from './Send';
