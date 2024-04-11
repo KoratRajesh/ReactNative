@@ -92,8 +92,8 @@ const MediaListModal = ({
               showsHorizontalScrollIndicator={false}
               renderItem={({ item, index }) => (
                 <RenderItem
+                  isPlayingVideo={index === currentIndex}
                   item={item}
-                  playVideo={index === currentIndex}
                   type={type as string}
                 />
               )}
@@ -144,11 +144,11 @@ export default MediaListModal;
 const RenderItem = ({
   item,
   type,
-  playVideo: shouldPlay,
+  isPlayingVideo: shouldPlay,
 }: {
   item: { uri: string; contentBlurhash?: string };
   type: string;
-  playVideo: boolean;
+  isPlayingVideo: boolean;
 }) => {
   const [loading, setLoading] = useState(false);
 
