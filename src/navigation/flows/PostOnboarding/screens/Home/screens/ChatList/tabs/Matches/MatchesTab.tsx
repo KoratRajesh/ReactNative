@@ -114,7 +114,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         />
       </Show>
       <Show
-        when={!!(nonEmpty?.length === 0 && empty?.length === 0)}
+        when={!(nonEmpty?.length === 0 && empty?.length === 0)}
         fallback={
           <View style={styles.emptyWrapper}>
             <View style={styles.fallbackWrapper}>
