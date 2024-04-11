@@ -211,6 +211,8 @@ const transformInitData = (rawData: Init_Raw) => {
       showWeMetTooltip: rawData.user_app_config.showWeMetTooltip ?? true,
       showWeMetChatroomOptionSheet:
         rawData.user_app_config.showWeMetChatroomOptionSheet ?? true,
+      showReadReceiptGuide:
+        rawData.user_app_config.showReadReceiptGuide ?? true,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

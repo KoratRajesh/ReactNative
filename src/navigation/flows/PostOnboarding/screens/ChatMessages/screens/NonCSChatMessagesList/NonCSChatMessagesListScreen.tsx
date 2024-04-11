@@ -25,6 +25,7 @@ import {
   ReadReceiptContainer,
   UnavailableReadReceiptInfo,
   WeMetGuide,
+  ReadReceiptGuide,
 } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
@@ -291,6 +292,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   );
 
   const [weMetGuideVisible, setWeMetGuideVisible] = useState(false);
+  const [readReceiptGuideVisible, setReadReceiptGuideVisible] = useState(false);
 
   useEffect(() => {
     if (selfUserData) {
@@ -576,7 +578,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setShowReadReceiptUnavailableModal(false);
   };
 
-  const onPressReadReceiptCross = () => {};
+  const onPressReadReceiptCross = () => {
+    initDataMutate({
+      showReadReceiptContainer: false,
+    });
+    if (userAppConfig && !userAppConfig.showReadReceiptGuide) {
+      setReadReceiptGuideVisible(false);
+      initDataMutate({
+        showReadReceiptGuide: false,
+      });
+    }
+  };
 
   useEffect(() => {
     AnalyticsManager.logEvent({
@@ -836,6 +848,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           onPressButton={() => {
             bottomMenuSheetRef.current?.present();
             setWeMetGuideVisible(false);
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={readReceiptGuideVisible}>
+        <ReadReceiptGuide
+          onDismiss={() => setReadReceiptGuideVisible(false)}
+          onPressButton={() => {
+            bottomMenuSheetRef.current?.present();
+            setReadReceiptGuideVisible(false);
           }}
         />
       </Modal>

@@ -194,6 +194,7 @@ interface UserAppConfig {
   showWeMetTooltip: boolean;
   showWeMetNewBadge: boolean;
   showWeMetChatroomOptionSheet: boolean;
+  showReadReceiptGuide: boolean;
 }
 
 interface Chat {

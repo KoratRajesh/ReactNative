@@ -11,3 +11,4 @@ export { default as UnmatchBottomSheetContent } from './UnmatchBottomSheetConten
 export { default as ReadReceiptContainer } from './ReadReceiptContainer';
 export { default as UnavailableReadReceiptInfo } from './UnavailableReadReceiptInfo';
 export { default as WeMetGuide } from './WeMetGuide';
+export { default as ReadReceiptGuide } from './ReadReceiptGuide';
