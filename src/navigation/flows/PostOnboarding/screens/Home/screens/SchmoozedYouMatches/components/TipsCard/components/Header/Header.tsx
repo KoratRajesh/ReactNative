@@ -131,12 +131,13 @@ const Header = ({ onPaymentSuccess }: Props) => {
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h4">Get the most out of Schmooze</StyledText>
-      <DashedLine
-        axis="horizontal"
-        dashColor={colors.dividerColor}
-        dashThickness={2}
-        style={styles.headerDivider}
-      />
+      <View style={styles.headerDivider}>
+        <DashedLine
+          axis="horizontal"
+          dashColor={colors.dividerColor}
+          dashThickness={2}
+        />
+      </View>
       <View>
         <View style={styles.iconRow}>
           {iconsMap.map((icon) => (
