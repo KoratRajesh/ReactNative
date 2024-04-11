@@ -5,7 +5,7 @@ import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { Props } from '../PriceTile/types';
 import { getPurchaseButtonLabel } from '../../utils';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 /**
  "plan": {
@@ -45,11 +45,16 @@ const PriceCard = ({ isSelected, plan, setButtonLabel, type }: Props) => {
   const onCardPress = useCallback(() => {
     setButtonLabel(plan, label);
   }, [label, plan, setButtonLabel]);
+  const validityCountToRender = useMemo(() => {
+    if (validityCount == 'inf') {
+      return '\u221E';
+    } else return validityCount;
+  }, [validityCount]);
 
   return (
     <Pressable style={[styles.wrapper, borderStyles]} onPress={onCardPress}>
-      <View style={{ backgroundColor: colors.red }}>
-        <StyledText variant="h2">{validityCount}</StyledText>
+      <View style={{ backgroundColor: colors.red, alignItems: 'center' }}>
+        <StyledText variant="h2">{validityCountToRender}</StyledText>
         <PopularChip />
       </View>
     </Pressable>
