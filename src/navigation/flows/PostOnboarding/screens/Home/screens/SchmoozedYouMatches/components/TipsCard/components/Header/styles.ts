@@ -5,8 +5,8 @@ const styles = StyleSheet.create({
   headerDivider: {
     bottom: '50%',
     left: '10%',
-    maxWidth: 180,
     position: 'absolute',
+    width: 180,
   },
   icon: {
     aspectRatio: 1,
