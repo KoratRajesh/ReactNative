@@ -13,7 +13,6 @@ import {
 import styles from './styles';
 
 import type { Props } from './types';
-import { dimensions } from '@foundation';
 import { useNavigation } from '@react-navigation/native';
 import { ChatListScreenNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -115,9 +114,9 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         />
       </Show>
       <Show
-        when={!(nonEmpty?.length === 0 && empty?.length === 0)}
+        when={!!(nonEmpty?.length === 0 && empty?.length === 0)}
         fallback={
-          <>
+          <View style={styles.emptyWrapper}>
             <View style={styles.fallbackWrapper}>
               <FastImage
                 resizeMode="contain"
@@ -128,10 +127,8 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
                 No matches right now 😞
               </StyledText>
             </View>
-            <View style={{ marginTop: dimensions[2] }}>
-              <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
-            </View>
-          </>
+            <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
+          </View>
         }
       >
         <>

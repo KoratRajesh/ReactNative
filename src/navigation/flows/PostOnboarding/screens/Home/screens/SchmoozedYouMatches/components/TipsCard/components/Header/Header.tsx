@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import * as Haptics from 'expo-haptics';
 
 import { DashedLine, StyledText } from '@components';
 import { colors } from '@foundation';
@@ -21,6 +22,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
     select: (data) => data.hasPremium,
   });
   const showInfoToast = (text: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     Toast.show({
       bottomOffset: 60,
       type: 'infoToast',
@@ -79,7 +81,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
       userProfile.profileCompletionPercentage || 0;
     const onPressVerify = () => onPressVerifyProfile(isProfileVerified);
     const onPressComplete = () =>
-      onPressCompleteProfile(profileCompletionPercentage > 70);
+      onPressCompleteProfile(profileCompletionPercentage == 100);
 
     if (isProfileVerified) {
       map.push({
@@ -94,7 +96,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
         onPress: onPressVerify,
       });
     }
-    if (profileCompletionPercentage > 70) {
+    if (profileCompletionPercentage == 100) {
       map.push({
         icon: require('@images/schmoozed-you-matches-screen/hundred-filled.webp'),
         label: 'Complete\nProfile',

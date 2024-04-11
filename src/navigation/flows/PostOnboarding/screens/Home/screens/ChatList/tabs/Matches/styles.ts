@@ -1,13 +1,17 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { colors, dimensions } from '@foundation';
+const screenHeight = Dimensions.get('screen').height;
 
 const styles = StyleSheet.create({
+  emptyWrapper: {
+    gap: 16,
+    height: screenHeight / 2,
+    justifyContent: 'center',
+  },
   fallbackWrapper: {
     alignItems: 'center',
-    flex: 1,
     gap: dimensions[3],
-    justifyContent: 'center',
   },
   image: {
     aspectRatio: 1,

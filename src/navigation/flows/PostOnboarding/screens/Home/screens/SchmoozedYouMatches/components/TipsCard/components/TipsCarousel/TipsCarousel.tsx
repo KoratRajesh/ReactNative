@@ -23,14 +23,14 @@ const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
   const { data: hasPremium } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
   });
-  const isProfileComplete = profileCompletionPercentage > 70;
+  const isProfileComplete = profileCompletionPercentage == 100;
 
   const carouselRef = useRef<FlatList>(null);
   const componentMap = useMemo(() => {
     return {
       premium: {
         component: hasPremium ? <ConsumablesNudge /> : <PremiumNudge />,
-        onPress: navigateToPremiumScreen,
+        onPress: !hasPremium ? navigateToPremiumScreen : null,
       },
       editProfile: {
         component: <EditProfileTip />,
@@ -73,6 +73,7 @@ const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
         decelerationRate={Platform.OS === 'ios' ? 0 : 'normal'}
         keyboardShouldPersistTaps="handled"
         renderItem={renderItem}
+        scrollEnabled={!isProfileComplete}
         showsHorizontalScrollIndicator={false}
         snapToInterval={itemWidth}
         onScroll={onScroll}
