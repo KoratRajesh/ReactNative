@@ -27,6 +27,8 @@ export interface BaseplanRaw {
   validity_type: string;
   validity_count?: number;
   price: number;
+  price_per_unit: number;
+  price_per_unit_before_discount: number;
   price_before_discount: number;
   discount_percentage?: number;
   is_popular: boolean;
