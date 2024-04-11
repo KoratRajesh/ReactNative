@@ -7,16 +7,12 @@ import { colors } from '@foundation';
 import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
 
 import styles from './styles';
-import { IconMap } from './types';
-import { SchmoozedYouMatchesScreenNavigationProp } from '../../../../types';
+import type { IconMap, Props } from './types';
+import type { SchmoozedYouMatchesScreenNavigationProp } from '../../../../types';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 
-const Header = ({
-  onPaymentSuccess,
-}: {
-  onPaymentSuccess: (type: string, label: string) => void;
-}) => {
+const Header = ({ onPaymentSuccess }: Props) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
 
   const { data: userProfile } = useUserDetailsQuery();

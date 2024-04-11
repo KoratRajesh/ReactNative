@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   headerDivider: {
-    backgroundColor: colors.paleBlue,
     bottom: '50%',
     left: '10%',
     maxWidth: 180,
@@ -30,6 +29,7 @@ const styles = StyleSheet.create({
   },
   text: { color: colors.onyxBlue, textAlign: 'center' },
   wrapper: {
+    alignSelf: 'center',
     gap: dimensions[3],
   },
 });

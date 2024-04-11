@@ -6,3 +6,7 @@ export type IconMap = {
   label: string;
   onPress: () => void;
 }[];
+
+export type Props = {
+  onPaymentSuccess: (type: string, label: string) => void;
+};
