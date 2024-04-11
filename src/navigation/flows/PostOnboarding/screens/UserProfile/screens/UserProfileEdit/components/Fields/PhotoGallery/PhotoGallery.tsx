@@ -563,6 +563,7 @@ const PhotoGallery = (props: Props, ref) => {
     <View>
       <View style={styles.contentWrapper}>
         <SectionHeader
+          field="photo-gallery"
           heading="Add Photos"
           subHeading={'Hold and drag to reorder your photos'}
         />
