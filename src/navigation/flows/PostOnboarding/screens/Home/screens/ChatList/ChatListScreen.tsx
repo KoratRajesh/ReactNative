@@ -101,7 +101,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       if (chatroom) {
         const lastMessageDetails = chatroom.last_message_details;
         const users = chatroom.users;
-        const user = users.find((user) => user.user_id === userId);
+        const user = users?.find((user) => user.user_id === userId);
         const lastReadTime = user?.last_read_time ?? 0;
 
         if (
