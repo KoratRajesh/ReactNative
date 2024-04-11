@@ -14,10 +14,8 @@ const styles = StyleSheet.create({
   },
   paginationWrapper: {
     alignSelf: 'center',
-    bottom: 6,
     flexDirection: 'row',
     gap: 6,
-    position: 'absolute',
   },
   wrapper: {
     backgroundColor: colors.blueL3,

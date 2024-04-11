@@ -38,37 +38,35 @@ const EditProfileTip = () => {
   });
 
   return (
-    <>
-      <View>
-        <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
-          <ProfileProgressRing />
+    <View style={{ gap: 12 }}>
+      <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
+        <ProfileProgressRing />
+        <FastImage
+          style={styles.image}
+          source={{
+            uri:
+              (userData && userData.userMedia.length > 0
+                ? userData.userMedia[0].photoUrl
+                : '') ?? '',
+          }}
+        />
+        <View style={styles.editIconWrapper}>
           <FastImage
-            style={styles.image}
-            source={{
-              uri:
-                (userData && userData.userMedia.length > 0
-                  ? userData.userMedia[0].photoUrl
-                  : '') ?? '',
+            source={require('@images/user-profile-edit-screen/edit-fab.webp')}
+            style={{
+              height: dimensions[5],
+              aspectRatio: 1,
             }}
           />
-          <View style={styles.editIconWrapper}>
-            <FastImage
-              source={require('@images/user-profile-edit-screen/edit-fab.webp')}
-              style={{
-                height: dimensions[5],
-                aspectRatio: 1,
-              }}
-            />
-          </View>
-        </Animated.View>
+        </View>
         <View style={styles.chipWrapper}>
           <StyledText variant="b2-m">{`${userData?.profileCompletionPercentage}%`}</StyledText>
         </View>
-      </View>
+      </Animated.View>
       <StyledText style={styles.cardDescription} variant="b2-m">
         Complete your profile to 💯%, and get up to 5x more likes.
       </StyledText>
-    </>
+    </View>
   );
 };
 

@@ -1,6 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { Dimensions, Pressable, View } from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Dimensions, Platform, Pressable, View } from 'react-native';
 
 import styles from './styles';
 import EditProfileTip from '../EditProfileTip';
@@ -11,8 +10,10 @@ import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
 import { Show } from '@components';
 import ConsumablesNudge from '../ConsumablesNudge';
 import { Props } from './types';
+import { FlatList } from 'react-native-gesture-handler';
 
 const screenWidth = Dimensions.get('screen').width;
+const itemWidth = screenWidth - 72 - 24;
 const carouselData = ['premium', 'editProfile'];
 const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
   const [index, setIndex] = useState(0);
@@ -24,7 +25,7 @@ const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
   });
   const isProfileComplete = profileCompletionPercentage > 70;
 
-  const carouselRef = useRef<ICarouselInstance>(null);
+  const carouselRef = useRef<FlatList>(null);
   const componentMap = useMemo(() => {
     return {
       premium: {
@@ -37,10 +38,22 @@ const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
       },
     };
   }, [hasPremium, navigateToPremiumScreen, openProfileEdit]);
+
+  const onScroll = useCallback(
+    (event) => {
+      const totalWidth = event.nativeEvent.layoutMeasurement.width;
+      const xPosition = event.nativeEvent.contentOffset.x;
+      const newIndex = Math.round(xPosition / totalWidth);
+      if (newIndex !== index) {
+        setIndex(newIndex);
+      }
+    },
+    [index]
+  );
   const renderItem = ({ item }) => {
     return (
       <Pressable
-        style={styles.carouselWrapper}
+        style={{ width: itemWidth }}
         onPress={componentMap[item].onPress}
       >
         {componentMap[item].component}
@@ -49,25 +62,22 @@ const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
   };
 
   return (
-    <View>
-      <Carousel
+    <View style={{ gap: 12 }}>
+      <FlatList
         ref={carouselRef}
+        disableIntervalMomentum
+        horizontal
+        pagingEnabled
+        bounces={false}
         data={carouselData}
-        enabled={!isProfileComplete}
-        loop={false}
+        decelerationRate={Platform.OS === 'ios' ? 0 : 'normal'}
+        keyboardShouldPersistTaps="handled"
         renderItem={renderItem}
-        vertical={false}
-        width={screenWidth - 40 - 32}
-        onProgressChange={(_, absoluteProgress: number) => {
-          if (
-            carouselRef.current &&
-            (absoluteProgress > 0.5 ||
-              carouselRef.current?.getCurrentIndex() === 0)
-          ) {
-            setIndex(carouselRef.current.getCurrentIndex());
-          }
-        }}
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={itemWidth}
+        onScroll={onScroll}
       />
+
       <Show when={!isProfileComplete}>
         <View style={styles.paginationWrapper}>
           {carouselData.map((item, i) => (

@@ -8,7 +8,6 @@ import styles from './styles';
 import { useCallback, useState } from 'react';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { TipsCarousel, CardHeader } from './components';
-import { colors } from '@foundation';
 
 const TipsCard = () => {
   const [type, setType] = useState<
@@ -56,13 +55,10 @@ const TipsCard = () => {
   return (
     <>
       <View style={styles.card}>
-        <Pressable
-          style={styles.cardContentWrapper}
-          // onPress={tipsMapping[randomKeyToRender].onPress}
-        >
+        <Pressable style={styles.cardContentWrapper}>
           <View style={styles.cardContent}>
             <CardHeader onPaymentSuccess={onPaymentSuccess} />
-            <View style={{ flex: 1, backgroundColor: colors.blueL3 }}>
+            <View style={styles.carouselWrapper}>
               <TipsCarousel
                 navigateToPremiumScreen={navigateToPremiumScreen}
                 openProfileEdit={openProfileEdit}

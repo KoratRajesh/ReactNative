@@ -33,6 +33,8 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
   },
   imageWrapper: {
+    alignSelf: 'center',
+
     aspectRatio: 1 / 1,
     backgroundColor: colors.white,
     borderRadius: borderRadii.full,
