@@ -33,12 +33,12 @@ const Header = ({ onPaymentSuccess }: Props) => {
 
   const onPressVerifyProfile = useCallback(
     (isVerified: boolean) => {
-      if (isVerified) {
-        showInfoToast('Your profile is verified');
-      } else {
+      if (!isVerified) {
         navigation.navigate('ProfileVerification', {
           screen: 'PoseVerificationInstructions',
         });
+      } else {
+        showInfoToast('Your profile is verified');
       }
     },
     [navigation]
