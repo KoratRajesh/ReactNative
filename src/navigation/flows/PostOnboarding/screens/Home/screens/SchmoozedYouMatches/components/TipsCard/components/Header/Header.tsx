@@ -33,6 +33,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
 
   const onPressVerifyProfile = useCallback(
     (isVerified: boolean) => {
+      console.log({ isVerified });
       if (!isVerified) {
         navigation.navigate('ProfileVerification', {
           screen: 'PoseVerificationInstructions',
@@ -87,7 +88,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
       map.push({
         icon: require('@images/profile-verification-screen/verified-icon.webp'),
         label: 'Verify\nProfile',
-        onPress: () => onPressVerify,
+        onPress: onPressVerify,
       });
     } else {
       map.push({
