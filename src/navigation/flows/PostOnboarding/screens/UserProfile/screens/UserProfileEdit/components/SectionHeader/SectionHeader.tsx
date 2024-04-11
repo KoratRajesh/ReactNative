@@ -8,7 +8,7 @@ import { colors } from '@foundation';
 import { useFetchInitData } from '@hooks';
 import { useMemo } from 'react';
 
-const SectionHeader = ({ heading, subHeading }: Props) => {
+const SectionHeader = ({ heading, subHeading, field }: Props) => {
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -25,7 +25,7 @@ const SectionHeader = ({ heading, subHeading }: Props) => {
         <StyledText style={styles.subHeading} variant="b2-m">
           {subHeading}
         </StyledText>
-        <Show when={!hasRearrangedPhotos}>
+        <Show when={!hasRearrangedPhotos && field === 'photo-gallery'}>
           <NewChip />
         </Show>
       </View>
