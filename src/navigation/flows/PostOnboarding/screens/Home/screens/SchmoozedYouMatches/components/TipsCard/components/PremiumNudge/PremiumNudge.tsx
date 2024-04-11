@@ -4,10 +4,9 @@ import AnimatedLottieView from 'lottie-react-native';
 import { StyledText } from '@components';
 
 import styles from './styles';
-
 const PremiumNudge = () => {
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 12, paddingHorizontal: 4 }}>
       <AnimatedLottieView
         autoPlay
         loop

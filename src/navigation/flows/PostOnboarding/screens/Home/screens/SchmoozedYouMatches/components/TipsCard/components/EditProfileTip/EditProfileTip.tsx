@@ -38,7 +38,7 @@ const EditProfileTip = () => {
   });
 
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: 12, paddingHorizontal: 4 }}>
       <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
         <ProfileProgressRing />
         <FastImage
@@ -53,10 +53,7 @@ const EditProfileTip = () => {
         <View style={styles.editIconWrapper}>
           <FastImage
             source={require('@images/user-profile-edit-screen/edit-fab.webp')}
-            style={{
-              height: dimensions[5],
-              aspectRatio: 1,
-            }}
+            style={styles.editFab}
           />
         </View>
         <View style={styles.chipWrapper}>

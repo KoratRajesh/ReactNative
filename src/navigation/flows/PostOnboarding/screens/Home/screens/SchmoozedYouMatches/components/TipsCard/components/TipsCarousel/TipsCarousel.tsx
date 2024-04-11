@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Dimensions, Platform, Pressable, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
 
 import styles from './styles';
 import EditProfileTip from '../EditProfileTip';
@@ -10,7 +11,6 @@ import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
 import { Show } from '@components';
 import ConsumablesNudge from '../ConsumablesNudge';
 import { Props } from './types';
-import { FlatList } from 'react-native-gesture-handler';
 
 const screenWidth = Dimensions.get('screen').width;
 const itemWidth = screenWidth - 72 - 24;
