@@ -8,7 +8,7 @@ import Animated, {
 
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { StyledText } from '@components';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 
@@ -38,7 +38,9 @@ const EditProfileTip = () => {
   });
 
   return (
-    <View style={{ gap: 12, paddingHorizontal: 4 }}>
+    <View
+      style={{ gap: 12, backgroundColor: colors.red, marginHorizontal: 12 }}
+    >
       <Animated.View style={[styles.imageWrapper, imageWrapperStyle]}>
         <ProfileProgressRing />
         <FastImage

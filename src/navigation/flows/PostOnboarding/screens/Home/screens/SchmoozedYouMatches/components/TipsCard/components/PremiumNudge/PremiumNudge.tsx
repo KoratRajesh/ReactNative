@@ -6,7 +6,7 @@ import { StyledText } from '@components';
 import styles from './styles';
 const PremiumNudge = () => {
   return (
-    <View style={{ gap: 12, paddingHorizontal: 4 }}>
+    <View style={styles.wrapper}>
       <AnimatedLottieView
         autoPlay
         loop

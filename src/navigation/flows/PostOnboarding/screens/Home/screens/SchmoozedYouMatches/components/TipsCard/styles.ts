@@ -19,7 +19,6 @@ const styles = StyleSheet.create({
   carouselWrapper: {
     backgroundColor: colors.blueL3,
     borderRadius: dimensions[3],
-    paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[4],
   },
 });
