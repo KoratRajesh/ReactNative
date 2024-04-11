@@ -19,6 +19,7 @@ export interface SKURaw {
   baseplans: BaseplanRaw[];
   card_meta?: {
     text: string;
+    icon_url: string;
   };
 }
 

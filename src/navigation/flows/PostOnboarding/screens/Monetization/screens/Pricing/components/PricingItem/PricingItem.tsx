@@ -3,8 +3,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-
-import PriceTile from '../PriceTile';
 import PremiumCard from '../PremiumCard';
 import styles from './styles';
 
@@ -13,6 +11,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import ConsumableCard from '../ConsumableCard';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import PriceCard from '../PriceCard';
 
 const selectionText = {
   SUBSCRIPTION: 'Select a subscription',
@@ -48,7 +47,7 @@ const PricingItem = ({
     const isItemSelected = selectedState.some((plan) => plan.id === item.id);
 
     return (
-      <PriceTile
+      <PriceCard
         key={item.id}
         isSelected={isItemSelected}
         plan={item}
@@ -82,6 +81,7 @@ const PricingItem = ({
       </LinearGradient>
       <ScrollView
         bounces
+        horizontal
         contentContainerStyle={styles.pricingWrapper}
         showsVerticalScrollIndicator={false}
       >

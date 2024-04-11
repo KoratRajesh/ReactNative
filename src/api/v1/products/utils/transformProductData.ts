@@ -48,9 +48,13 @@ const skuTransformer = (sku: SKURaw[]) => {
     baseplans: baseplanTransformer(item.baseplans),
     cardMeta: item.card_meta
       ? {
+          iconUrl: item.card_meta?.icon_url,
           text: item.card_meta?.text,
         }
-      : undefined,
+      : {
+          iconUrl: '',
+          text: '',
+        },
   }));
   return transformedData;
 };

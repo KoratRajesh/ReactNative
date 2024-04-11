@@ -10,6 +10,31 @@ import { getPurchaseButtonLabel } from '../../utils';
 
 const BG_COLOR = '#F1F1F1';
 
+/**
+ "plan": {
+    "discountPercentage": 60,
+    "pricePerUnit": 14.14,
+    "pricePerUnitBeforeDiscount": 35.57,
+    "id": "bp-con-9",
+    "isPopular": true,
+    "price": 99,
+    "priceBeforeDiscount": 249,
+    "validityCount": 7,
+    "validityType": "DAILY",
+    "items": [
+      {
+        "name": "TWO_X_MEMES",
+        "itemLimit": 7,
+        "itemLimitType": "DAILY"
+      }
+    ],
+    "skuId": "ps_2x_memes_5",
+    "label": "Days",
+    "isDisabled": false
+  },
+
+ */
+
 const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
   const isConsumable = type === 'CONSUMABLE';
 
@@ -28,7 +53,7 @@ const PriceTile = ({ plan, type, setButtonLabel, isSelected }: Props) => {
         setButtonLabel(plan, label);
       }}
     >
-      <Show when={plan.isPopular ? plan.price != 0 : null}>
+      <Show when={plan.isPopular ? plan.price != 0 : false}>
         <View style={styles.popularWrapper}>
           <PopularChip />
         </View>

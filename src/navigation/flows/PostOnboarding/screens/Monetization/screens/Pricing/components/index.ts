@@ -7,5 +7,6 @@ export { default as PaymentPendingModal } from './PaymentPendingModal';
 export { default as Pagination } from './Pagination';
 export { default as PremiumCard } from './PremiumCard';
 export { default as PriceTile } from './PriceTile';
+export { default as PriceCard } from './PriceCard';
 export { default as PricingItem } from './PricingItem';
 export { default as TermsOfUseModal } from './TermsOfUseModal';
