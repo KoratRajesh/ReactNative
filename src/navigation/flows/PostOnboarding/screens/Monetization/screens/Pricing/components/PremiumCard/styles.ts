@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: dimensions[4],
     flexDirection: 'column',
-    gap: dimensions[2],
+    gap: dimensions[3],
     padding: dimensions[3],
   },
   cardTitle: {
@@ -27,6 +27,9 @@ const styles = StyleSheet.create({
   },
   consumablesView: {
     flexDirection: 'row',
+    gap: dimensions[2],
+  },
+  consumablesWrapper: {
     gap: dimensions[2],
   },
   extraMemes: {

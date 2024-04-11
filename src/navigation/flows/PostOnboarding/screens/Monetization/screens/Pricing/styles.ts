@@ -23,12 +23,19 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
-
+  metaText: {
+    color: colors.onyxBlue,
+    textAlign: 'center',
+  },
   paginationContainer: {
     flexDirection: 'row',
     gap: 8,
   },
-
+  termsText: {
+    color: colors.onyx,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
+  },
   wrapper: {
     flex: 1,
   },

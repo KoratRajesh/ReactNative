@@ -39,10 +39,7 @@ const ConsumableCard = ({ groupType, isFree }: Props) => {
             ? `Get FREE ${labelMapping[groupType]}`
             : cardData[groupType].title}
         </StyledText>
-        <StyledText
-          style={[styles.text, { color: colors.onyxBlue }]}
-          variant="b1-m"
-        >
+        <StyledText style={[styles.text, { color: colors.onyxBlue }]}>
           {cardData[groupType].metaText}
         </StyledText>
       </View>

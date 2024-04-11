@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 20,
     paddingHorizontal: 12,
-    paddingVertical: 24,
+    paddingVertical: 16,
   },
 });
 

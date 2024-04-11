@@ -81,14 +81,29 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
 
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
+  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+  const closeSuccessModal = useCallback(
+    () => setSuccessModalVisivle(false),
+    []
+  );
+
   const [isCarouselSwipeable, setIsCarouselSwipeable] = useState(
     route.params.isSwipeable
   );
 
   const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
+  const openTermsOfUseModal = useCallback(() => setTermsOfUseVisible(true), []);
+  const closeTermsOfUseModal = useCallback(
+    () => setTermsOfUseVisible(false),
+    []
+  );
 
   const [loading, setLoading] = useState(false);
+  const startLoading = useCallback(() => setLoading(true), []);
+  const stopLoading = useCallback(() => setLoading(false), []);
+
   const [bulletYOffset, setBulletYOffset] = useState(0);
+
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
@@ -191,7 +206,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        setLoading(false);
+        stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
           logErrorEvents('Payment pending', {
@@ -218,7 +233,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [index, selectedPlans]
+    [index, selectedPlans, stopLoading]
   );
 
   const sendEvents = useCallback(() => {
@@ -252,7 +267,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     userData?.gender,
   ]);
   const onSuccess = useCallback(() => {
-    setLoading(false);
+    stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -266,11 +281,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
         groupType: selectedPlans[index].sku.groupType,
       },
     });
-    setSuccessModalVisivle(true);
-  }, [index, selectedPlans, sendEvents]);
+    openSuccessModal();
+  }, [index, openSuccessModal, selectedPlans, sendEvents, stopLoading]);
 
   const onSuccessAnimationFinish = () => {
-    setSuccessModalVisivle(false);
+    closeSuccessModal();
     setTimeout(() => {
       navigateToPrevScreen();
     }, 200);
@@ -427,14 +442,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
       product_sku_id: sku.skuId,
       base_pkan_identifier: id,
     });
-    setLoading(true);
+    startLoading();
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
       initiateSubscription(currentPlan.sku.skuId, currentPlan.id);
     } else {
       initiatePurchase(currentPlan.sku.skuId);
     }
-  }, [index, initiatePurchase, initiateSubscription, selectedPlans]);
+  }, [
+    index,
+    initiatePurchase,
+    initiateSubscription,
+    selectedPlans,
+    startLoading,
+  ]);
 
   const getMetricsFromLabel = (label: string) => {
     const metrics = label.split(' ');
@@ -525,19 +546,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
         <Show
           fallback={
             selectedPlans[index] && Platform.OS === 'android' ? (
-              <Pressable
-                onPress={() => {
-                  setTermsOfUseVisible(true);
-                }}
-              >
-                <StyledText
-                  variant="b2-m"
-                  style={{
-                    color: colors.onyx,
-                    textAlign: 'center',
-                    textDecorationLine: 'underline',
-                  }}
-                >
+              <Pressable onPress={openTermsOfUseModal}>
+                <StyledText style={styles.termsText} variant="b2-m">
                   Terms of use
                 </StyledText>
               </Pressable>
@@ -549,13 +559,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               : false
           }
         >
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.onyxBlue,
-              textAlign: 'center',
-            }}
-          >
+          <StyledText style={styles.metaText} variant="b2-m">
             This is a recurring subscription that you can cancel anytime
           </StyledText>
         </Show>
@@ -679,7 +683,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           <TermsOfUseModal
             currentPlan={selectedPlans[index]}
             label={label}
-            onClose={() => setTermsOfUseVisible(false)}
+            onClose={closeTermsOfUseModal}
           />
         </Modal>
       ) : null}

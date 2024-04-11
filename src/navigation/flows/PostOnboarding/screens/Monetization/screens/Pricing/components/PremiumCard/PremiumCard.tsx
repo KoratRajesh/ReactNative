@@ -8,41 +8,42 @@ const PremiumCard = () => {
   return (
     <LinearGradient colors={['#0A575C', '#032022']} style={styles.card}>
       <StyledText style={styles.cardTitle} variant="b1-m">
-        Get the best out of Schmooze with some exclusive features
+        Best exclusive features
       </StyledText>
-      <View style={styles.consumablesView}>
-        <View style={styles.consumable}>
+      <View style={styles.consumablesWrapper}>
+        <View style={styles.consumablesView}>
+          <View style={styles.consumable}>
+            <FastImage
+              source={require('@images/common/YellowStar.webp')}
+              style={styles.icon}
+            />
+            <StyledText style={styles.consumableTitle} variant="b2-m">
+              5 Supervibes per week
+            </StyledText>
+          </View>
+          <View style={styles.consumable}>
+            <FastImage
+              source={require('@images/common/Thunder3D.webp')}
+              style={styles.icon}
+            />
+            <StyledText style={styles.consumableTitle} variant="b2-m">
+              5 Compliments per week
+            </StyledText>
+          </View>
+        </View>
+        <LinearGradient
+          colors={['#1D5558', 'rgba(29, 85, 88, 0.22)']}
+          style={styles.extraMemes}
+        >
           <FastImage
-            source={require('@images/common/YellowStar.webp')}
+            source={require('@images/user-profile/2xMeme.webp')}
             style={styles.icon}
           />
           <StyledText style={styles.consumableTitle} variant="b2-m">
-            5 Supervibes per week
+            2x Memes everyday
           </StyledText>
-        </View>
-        <View style={styles.consumable}>
-          <FastImage
-            source={require('@images/common/Thunder3D.webp')}
-            style={styles.icon}
-          />
-          <StyledText style={styles.consumableTitle} variant="b2-m">
-            5 Compliments per week
-          </StyledText>
-        </View>
+        </LinearGradient>
       </View>
-      <LinearGradient
-        colors={['#1D5558', 'rgba(29, 85, 88, 0.22)']}
-        style={styles.extraMemes}
-      >
-        <FastImage
-          source={require('@images/user-profile/2xMeme.webp')}
-          style={styles.icon}
-        />
-        <StyledText style={styles.consumableTitle} variant="b2-m">
-          2x Memes everyday
-        </StyledText>
-        {/* Your content here */}
-      </LinearGradient>
     </LinearGradient>
   );
 };
