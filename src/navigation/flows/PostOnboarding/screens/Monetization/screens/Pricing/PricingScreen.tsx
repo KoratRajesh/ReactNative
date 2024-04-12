@@ -469,7 +469,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               (num, i) => (
                 <Pagination
                   key={num}
-                  backgroundColor={colors.greenAccent}
+                  backgroundColor={colors.steelBlue}
                   currentIndex={index}
                   index={i}
                 />
