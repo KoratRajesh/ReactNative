@@ -7,14 +7,15 @@ const styles = StyleSheet.create({
     borderColor: colors.transparent,
     borderWidth: borderWidths['normal'],
   },
-  addChipText: { color: colors.vampireBlack },
+  addChipText: { color: colors.blueTypo },
+  addIcon: { aspectRatio: 1, width: dimensions[5] },
   chip: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.white,
     borderRadius: borderRadii['xs'],
     flexDirection: 'row',
     gap: dimensions[2],
-    height: dimensions[10],
+    height: dimensions[12],
     padding: dimensions[2],
   },
   chipsWrapper: {

@@ -8,12 +8,17 @@ import styles from './styles';
 import type { Props, NavigationProp } from './types';
 import { useNavigation } from '@react-navigation/native';
 import { useFetchInitData } from '@hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
-
+const showCTAButton = [
+  'exhaustion_prompt_for_purchase',
+  'user_per_day_exhaustion',
+  'meme_exhaustion_with_enough_profiles',
+  'meme_exhaustion_without_profiles',
+];
 const MEMEDATA = {
   user_per_day_exhaustion: {
     title: "You're out of memes for today!",
@@ -47,6 +52,7 @@ const LastMemeCard = ({ variant }: Props) => {
   const queryClient = useQueryClient();
   const { imageSrc, metaText, title, gradientColors } = MEMEDATA[variant];
   const navigation = useNavigation<NavigationProp>();
+  const firstTimeRef = useRef(false);
 
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<
@@ -74,6 +80,7 @@ const LastMemeCard = ({ variant }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
         eventName: 'Get 2x memes',
+        properties: { variant },
       });
       navigation.navigate('Monetization', {
         screen: 'Pricing',
@@ -87,10 +94,18 @@ const LastMemeCard = ({ variant }: Props) => {
   };
 
   useEffect(() => {
+    if (!firstTimeRef.current) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.FeedScreen,
+        eventName: 'Exhaustion Popup',
+        properties: { variant },
+      });
+      firstTimeRef.current = true;
+    }
     if (!!type && !!invoiceTitle) {
       setIsInvoiceModalVisible(true);
     }
-  }, [invoiceTitle, type]);
+  }, [invoiceTitle, type, variant]);
   return (
     <>
       <CardFrame extraStyles={{ borderWidth: 0 }}>
@@ -98,11 +113,7 @@ const LastMemeCard = ({ variant }: Props) => {
           colors={gradientColors}
           style={{
             flex: 1,
-            paddingTop:
-              variant === 'exhaustion_prompt_for_purchase' ||
-              variant === 'user_per_day_exhaustion'
-                ? 0
-                : 32,
+            paddingTop: showCTAButton.includes(variant) ? 0 : 32,
           }}
         >
           <View style={styles.contentWrapper}>
@@ -117,16 +128,15 @@ const LastMemeCard = ({ variant }: Props) => {
               {metaText}
             </StyledText>
           </View>
-          <Show
-            when={
-              variant === 'exhaustion_prompt_for_purchase' ||
-              variant === 'user_per_day_exhaustion'
-            }
-          >
+          <Show when={showCTAButton.includes(variant)}>
             <View style={styles.button}>
               <BaseButton
-                label="Get 2x Memes"
                 variant="offWhite"
+                label={
+                  variant === 'meme_exhaustion_with_enough_profiles'
+                    ? 'See more profiles today'
+                    : 'Get 2x Memes'
+                }
                 onPress={onPressHandler}
               />
             </View>

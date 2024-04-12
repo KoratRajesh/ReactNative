@@ -562,11 +562,14 @@ const PhotoGallery = (props: Props, ref) => {
   return (
     <View>
       <View style={styles.contentWrapper}>
-        <SectionHeader
-          field="photo-gallery"
-          heading="Add Photos"
-          subHeading={'Hold and drag to reorder your photos'}
-        />
+        <View style={{ paddingHorizontal: 20 }}>
+          <SectionHeader
+            field="photo-gallery"
+            heading="Add Photos"
+            subHeading={'Hold and drag to reorder your photos'}
+          />
+        </View>
+
         <PhotoTile
           isLoading={isLoading || isRearranging}
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}

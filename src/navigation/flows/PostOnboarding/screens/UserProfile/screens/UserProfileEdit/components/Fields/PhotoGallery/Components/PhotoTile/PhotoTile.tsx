@@ -152,13 +152,13 @@ const PhotoTile = ({
   }, [finalSetOfImages, isLoading, positions]);
 
   return (
-    <View>
+    <View style={{ marginLeft: 7 }}>
       <SortableList
         isEditingEnabled={!isLoading}
         positions={positions}
         onDragEnd={shuffleImages}
         onActivated={() =>
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
         }
       >
         {renderCards}

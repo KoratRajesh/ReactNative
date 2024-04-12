@@ -15,9 +15,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import PromoteReferralCard from '../PromoteReferralCard';
 
-const memeExhaustBucketList = [
+const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
-  // 'two_x_memes_activated',
+  'meme_exhaustion_with_enough_profiles',
+  'meme_exhaustion_without_profiles',
   'two_x_memes_exhausted',
   'user_per_day_exhaustion',
 ];
