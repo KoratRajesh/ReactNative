@@ -24,7 +24,7 @@ const getFCMToken = async () => {
   }
 };
 
-export const NotificationHandler = async ({
+export const NotificationHandler = ({
   onMessage,
   onNotificationOpenedApp,
   getInitialNotification,
@@ -39,7 +39,7 @@ export const NotificationHandler = async ({
 }) => {
   // Assume a message-notification contains a "type" property in the data payload of the screen to open
   getFCMToken();
-  messaging().onNotificationOpenedApp((remoteMessage) => {
+  const unsubscribe = messaging().onNotificationOpenedApp((remoteMessage) => {
     // console.log(
     //   'Notification caused app to open from background state:',
     //   remoteMessage
@@ -61,8 +61,14 @@ export const NotificationHandler = async ({
       }
     });
 
-  messaging().onMessage(async (remoteMessage) => {
+  const unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
     onMessage(remoteMessage);
     console.log('foreground', remoteMessage);
   });
+
+  return {
+    unsubscribe,
+
+    unsubscribeOnMessage,
+  };
 };
