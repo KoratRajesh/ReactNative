@@ -18,8 +18,9 @@ const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
   const transformedPlans: Baseplan[] = baseplans.map((baseplan) => {
     return {
       discountPercentage: baseplan.discount_percentage,
-      pricePerUnit: baseplan.price_per_unit,
-      pricePerUnitBeforeDiscount: baseplan.price_per_unit_before_discount,
+      pricePerUnit: baseplan.price_per_unit ?? 'NA',
+      pricePerUnitBeforeDiscount:
+        baseplan.price_per_unit_before_discount ?? 'NA',
       id: baseplan.id,
       isPopular: baseplan.is_popular,
       price: baseplan.price,

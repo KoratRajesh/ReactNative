@@ -11,12 +11,12 @@ const PriceCard = ({ isSelected, plan, setButtonLabel, type }: Props) => {
   const isConsumable = type === 'CONSUMABLE';
 
   const { label, validityCount } = getPurchaseButtonLabel(plan, isConsumable);
-
   const topBorderStyles: ViewStyle = {
     backgroundColor: isSelected ? colors.tidalGreen : colors.flashWhite,
     borderColor: isSelected ? colors.darkGreen : colors.transparent,
     borderWidth: isSelected ? 1.2 : 0,
   };
+
   const onCardPress = useCallback(() => {
     setButtonLabel(plan, label);
   }, [label, plan, setButtonLabel]);
@@ -30,48 +30,53 @@ const PriceCard = ({ isSelected, plan, setButtonLabel, type }: Props) => {
   }, [plan.discountPercentage]);
 
   return (
-    <Pressable style={[styles.wrapper, topBorderStyles]} onPress={onCardPress}>
-      <View style={styles.topWrapper}>
-        <View style={styles.textWrapper}>
-          <StyledText variant="h2">{validityCountToRender}</StyledText>
-          <StyledText style={styles.labelText} variant="b2-m">
-            {plan.label}
-          </StyledText>
-        </View>
-        <View style={styles.textWrapper}>
-          <StyledText style={styles.priceText} variant="h2">
-            {'₹' + plan.price}
-          </StyledText>
-          <StyledText style={styles.originalPrice} variant="b2">
-            {plan.priceBeforeDiscount !== plan.price
-              ? '₹' + plan.priceBeforeDiscount
-              : ''}
-          </StyledText>
-        </View>
-      </View>
-      <View
-        style={[
-          styles.discountWrapper,
-          {
-            backgroundColor: isSelected
-              ? colors.black
-              : colors.flashWhiteExtraLight,
-          },
-        ]}
-      >
-        <StyledText
-          style={{ color: isSelected ? colors.white : colors.black }}
-          variant="c1-m"
-        >
-          {discountToRender}
-        </StyledText>
-      </View>
+    <View>
       <Show when={plan.isPopular}>
-        <View style={{ position: 'absolute', top: -6 }}>
+        <View style={{ position: 'absolute', top: -6, alignSelf: 'center' }}>
           <PopularChip />
         </View>
       </Show>
-    </Pressable>
+      <Pressable
+        style={[styles.wrapper, topBorderStyles]}
+        onPress={onCardPress}
+      >
+        <View style={styles.topWrapper}>
+          <View style={styles.textWrapper}>
+            <StyledText variant="h2">{validityCountToRender}</StyledText>
+            <StyledText style={styles.labelText} variant="b2-m">
+              {plan.label}
+            </StyledText>
+          </View>
+          <View style={styles.textWrapper}>
+            <StyledText style={styles.priceText} variant="h2">
+              {'₹' + (plan.pricePerUnit ?? plan.price)}
+            </StyledText>
+            <StyledText style={styles.originalPrice} variant="b2">
+              {plan.priceBeforeDiscount !== plan.price
+                ? '₹' + plan.priceBeforeDiscount
+                : ''}
+            </StyledText>
+          </View>
+        </View>
+        <View
+          style={[
+            styles.discountWrapper,
+            {
+              backgroundColor: isSelected
+                ? colors.black
+                : colors.flashWhiteExtraLight,
+            },
+          ]}
+        >
+          <StyledText
+            style={{ color: isSelected ? colors.white : colors.black }}
+            variant="c1-m"
+          >
+            {discountToRender}
+          </StyledText>
+        </View>
+      </Pressable>
+    </View>
   );
 };
 

@@ -1,6 +1,7 @@
 import { colors, dimensions } from '@foundation';
+import { DesignSystem } from '@utils';
 import { StyleSheet } from 'react-native';
-
+const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
   discountWrapper: {
     alignItems: 'center',
@@ -20,6 +21,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     paddingHorizontal: 4,
     paddingVertical: 2,
+    zIndex: 2,
   },
   priceText: { color: colors.blueTypo },
   textWrapper: { alignItems: 'center' },
@@ -32,6 +34,7 @@ const styles = StyleSheet.create({
   wrapper: {
     borderRadius: dimensions[2],
     paddingTop: dimensions[5],
+    width: designSystem.calculateWidthByColumns(20, 3),
   },
 });
 
