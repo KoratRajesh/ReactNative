@@ -8,6 +8,7 @@ export interface Props {
   superVibeMatch: () => void;
   openUgcSheet: () => void;
   openVerifiedSheet: () => void;
+  profileNudgePrompted?: boolean;
   onReportPress?: () => void;
 }
 export type ViewOffsets = {

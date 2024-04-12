@@ -9,7 +9,6 @@ export const logTimeOnMixpanel = async ({
   lastScreen,
   timeOfLastScreenEnter,
 }: Props) => {
-  console.log({ timeOfLastScreenEnter });
   const prevData =
     primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
   const data: TimeTrackerQueryData = JSON.parse(prevData);

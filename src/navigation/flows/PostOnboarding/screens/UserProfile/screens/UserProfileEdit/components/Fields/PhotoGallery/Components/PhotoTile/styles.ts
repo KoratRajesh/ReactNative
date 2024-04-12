@@ -1,14 +1,12 @@
+import { MARGIN } from '@components/shared/SortableList/config';
 import { colors, dimensions } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   card: {
-    aspectRatio: 1,
     borderRadius: dimensions[3],
     flex: 1,
-    height: Dimensions.get('window').width / 2,
-    justifyContent: 'center',
-    minWidth: '33%',
+    margin: MARGIN,
   },
   crossButton: {
     position: 'absolute',
@@ -18,18 +16,20 @@ const styles = StyleSheet.create({
   image: {
     borderRadius: dimensions[3],
     flex: 1,
-    padding: 1,
   },
   loader: { aspectRatio: 1, height: dimensions[10] },
+  mainTag: { bottom: 8, left: 8, position: 'absolute' },
   photoPickerCards: {
     columnGap: dimensions[3],
     flexDirection: 'row',
+    flex: 1,
     flexWrap: 'wrap',
     rowGap: dimensions[4],
   },
   plusButton: {
     alignSelf: 'center',
     position: 'absolute',
+    top: '40%',
   },
   scrim: {
     backgroundColor: colors.black,

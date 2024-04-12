@@ -146,13 +146,22 @@ const UserSentMessage = forwardRef<View, Props>(
                 />
                 <Pressable
                   onPress={() => {
-                    if (message.meta.linkUrl.includes('inviteFriends')) {
-                      onClickAppAction('openReferral');
-                    } else {
-                      navigation.navigate('WebView', {
-                        url: message.meta.linkUrl,
-                        successUrl: message.meta.successUrl,
-                      });
+                    const { linkUrl } = message.meta;
+                    switch (linkUrl) {
+                      case 'inviteFriends://':
+                        onClickAppAction('openReferral');
+                        break;
+                      case 'completeProfile://':
+                        onClickAppAction('completeProfile');
+                        break;
+                      case 'verifyProfile://':
+                        onClickAppAction('verifyProfile');
+                        break;
+                      default:
+                        navigation.navigate('WebView', {
+                          url: message.meta.linkUrl,
+                          successUrl: message.meta.successUrl,
+                        });
                     }
                   }}
                 >

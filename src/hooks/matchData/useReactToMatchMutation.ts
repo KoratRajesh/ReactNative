@@ -23,9 +23,7 @@ type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];
 type ApiReturnType = ReturnType<ReactToMatchApi>;
 
-type MutationArgs = Omit<ApiParams, 'authToken' | 'screenType'> & {
-  type: 'schmoozedYou' | 'pendingMatch';
-};
+type MutationArgs = Omit<ApiParams, 'authToken'>;
 type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
@@ -87,14 +85,11 @@ const useReactToMatchMutation = ({
   const { data: config } = useFetchInitData();
   const { data: user } = useUserDetailsQuery();
   const mutation = useMutation({
-    mutationFn: async ({ matchId, status, userActions, type }) => {
+    mutationFn: async ({ matchId, payload }) => {
       return await reactToMatch({
         authToken,
-
         matchId,
-        status,
-        userActions,
-        screenType: type === 'schmoozedYou' ? 'SCHMOOZED_YOU' : 'PENDING_MATCH',
+        payload,
       });
     },
 
@@ -103,14 +98,17 @@ const useReactToMatchMutation = ({
         onMutate(variables);
       }
 
-      if (variables.type === 'pendingMatch') {
+      if (variables.payload.screenType === 'PENDING_MATCH') {
         queryClient.setQueryData(
           QueryKeyGenerator.ReactedMatchesCache(),
           (prev: ReactedMatchesCacheQueryData) => {
             if (!prev) {
               return {
                 pendingMatches: new Set([
-                  { matchId: variables.matchId, reaction: variables.status },
+                  {
+                    matchId: variables.matchId,
+                    reaction: variables.payload.status,
+                  },
                 ]),
               };
             }
@@ -119,28 +117,37 @@ const useReactToMatchMutation = ({
                 ...prev,
                 pendingMatches: new Set([
                   ...prev.pendingMatches,
-                  { matchId: variables.matchId, reaction: variables.status },
+                  {
+                    matchId: variables.matchId,
+                    reaction: variables.payload.status,
+                  },
                 ]),
               };
             } else {
               return {
                 ...prev,
                 pendingMatches: new Set([
-                  { matchId: variables.matchId, reaction: variables.status },
+                  {
+                    matchId: variables.matchId,
+                    reaction: variables.payload.status,
+                  },
                 ]),
               };
             }
           }
         );
         updatePendingMatches(variables.matchId);
-      } else if (variables.type === 'schmoozedYou') {
+      } else if (variables.payload.screenType === 'SCHMOOZED_YOU') {
         queryClient.setQueryData(
           QueryKeyGenerator.ReactedMatchesCache(),
           (prev: ReactedMatchesCacheQueryData) => {
             if (!prev) {
               return {
                 schmoozedYouMatches: new Set([
-                  { matchId: variables.matchId, reaction: variables.status },
+                  {
+                    matchId: variables.matchId,
+                    reaction: variables.payload.status,
+                  },
                 ]),
               };
             }
@@ -149,14 +156,20 @@ const useReactToMatchMutation = ({
                 ...prev,
                 schmoozedYouMatches: new Set([
                   ...prev.schmoozedYouMatches,
-                  { matchId: variables.matchId, reaction: variables.status },
+                  {
+                    matchId: variables.matchId,
+                    reaction: variables.payload.status,
+                  },
                 ]),
               };
             } else {
               return {
                 ...prev,
                 schmoozedYouMatches: new Set([
-                  { matchId: variables.matchId, reaction: variables.status },
+                  {
+                    matchId: variables.matchId,
+                    reaction: variables.payload.status,
+                  },
                 ]),
               };
             }
@@ -169,7 +182,7 @@ const useReactToMatchMutation = ({
         // Store the first schmoozed you match id in the user config
         if (
           !userConfig?.firstSchmoozedYou.matchId &&
-          variables.type === 'schmoozedYou'
+          variables.payload.screenType === 'SCHMOOZED_YOU'
         ) {
           queryClient.setQueryData(
             QueryKeyGenerator.InitData(),
@@ -180,7 +193,7 @@ const useReactToMatchMutation = ({
                   ...prevData.userAppConfig,
                   firstSchmoozedYou: {
                     matchId: variables.matchId,
-                    reaction: variables.status,
+                    reaction: variables.payload.status,
                   },
                 },
               };
@@ -208,17 +221,17 @@ const useReactToMatchMutation = ({
       const localUserAppConfig: Nullable<Nullable<Partial<UserAppConfig>>> = {};
       if (
         !userConfig?.firstSchmoozedYou.matchId &&
-        payload.type === 'schmoozedYou'
+        payload.payload.screenType === 'SCHMOOZED_YOU'
       ) {
         localUserAppConfig['firstSchmoozedYou'] = {
           matchId: payload.matchId,
-          reaction: payload.status,
+          reaction: payload.payload.status,
         };
       }
       if (
         config &&
         config.userAppConfig.firstChatroomId === 'NA' &&
-        payload.type === 'schmoozedYou'
+        payload.payload.screenType === 'SCHMOOZED_YOU'
       ) {
         localUserAppConfig['firstChatroomId'] = payload.matchId.toString();
       }

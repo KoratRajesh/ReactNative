@@ -11,12 +11,19 @@ import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
 
 const showDivider = ['pendingMatch_compliment'];
 
-const Footer = ({ footerType, currentIndex, meme }: Props) => {
+const Footer = ({
+  footerType,
+  currentIndex,
+  meme,
+  profileNudgePrompted = false,
+}: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const onPressCompliment = () => {
     navigation.navigate('Compliment', {
       section: 'UGC_MEMES',
       index: currentIndex,
+      nudgePrompted: profileNudgePrompted,
+      flow: 'normal',
       meta: {
         meme,
       },

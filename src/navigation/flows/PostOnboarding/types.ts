@@ -99,6 +99,8 @@ type PostOnboardingFlowStackParamList = {
     section: SectionType;
     index: number;
     meta?: { meme?: MatchUgcMemes }; // ugcTODO:  replace it with data in match payload
+    flow: 'popular-nudge' | 'normal';
+    nudgePrompted: boolean;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -158,11 +160,14 @@ type PostOnboardingFlowStackParamList = {
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
-  Settings: undefined;
+  Settings: {
+    scrollToPauseAccount?: boolean;
+  };
   MyMemesPreview: {
     otherUserId: number;
     index: number;
     flow: 'pendingMatch' | 'schmoozedYou';
+    profileNudgePrompted: boolean;
   };
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };

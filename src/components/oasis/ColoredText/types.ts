@@ -1,3 +1,4 @@
+import { textVariants } from '@foundation';
 import { ColorValue } from 'react-native';
 
 export type Props = {
@@ -5,4 +6,5 @@ export type Props = {
   highLightWords: string[];
   normalColor?: ColorValue;
   highLightColor?: ColorValue;
+  variant?: keyof typeof textVariants;
 };

@@ -22,6 +22,7 @@ import {
   ReportOptionsSheetContent,
   SchmoozeSafetyBox,
   UnmatchBottomSheetContent,
+  WeMetGuide,
 } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
@@ -41,12 +42,20 @@ import {
   useUpdateLastReadTimeMutation,
   // useFetchInitData,
   useInitDataMutation,
+  useWeMetMutation,
+  useFetchInitData,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
 import { useRef, useEffect, useState } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import { StackActions } from '@react-navigation/native';
+import {
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  WeMetQuestionSheet,
+} from '@navigation/flows/Common';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -81,6 +90,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: initDataMutate } = useInitDataMutation();
 
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
+
+  const { mutate: weMetMutate } = useWeMetMutation();
+
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
 
   const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
 
@@ -157,6 +172,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
+  const shownWeMet = useRef(false);
+
   const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
@@ -229,6 +246,202 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+  };
+
+  const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
+  const notMetSheetRef = useRef<BottomSheetRef>(null);
+  const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
+  const respondedToWeMet = useRef(false);
+  const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
+    'normal'
+  );
+
+  const [weMetGuideVisible, setWeMetGuideVisible] = useState(false);
+
+  useEffect(() => {
+    if (selfUserData) {
+      if (
+        selfUserData[0] &&
+        (selfUserData[0].weMetState === 'ELIGIBLE' ||
+          selfUserData[0].weMetState === 'RESPONDED_NOT_IN_CR_CANCELLED') &&
+        !shownWeMet.current
+      ) {
+        shownWeMet.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.WeMetPrompt,
+          eventName: 'appeared',
+          properties: {
+            chatroomId: chatRoomId,
+          },
+        });
+        weMetQuestionSheetRef.current?.present();
+      }
+    }
+  }, [selfUserData, chatRoomId]);
+
+  const onDismissQuestionSheet = () => {
+    const responded = respondedToWeMet.current;
+    if (!responded) {
+      AnalyticsManager.logEvent({
+        eventType:
+          weMetVariant === 'normal'
+            ? EventEnum.WeMetPrompt
+            : EventEnum.WeMetLikeToSeeAgain,
+        eventName: `Dismissed Prompt`,
+        properties: {
+          chatroomId: chatRoomId,
+        },
+      });
+    }
+    setTimeout(() => {
+      if (weMetVariant === 'normal' && !responded) {
+        weMetMutate({
+          action: 'CANCELLED',
+          chatroomId: chatRoomId,
+          source: 'IN_CR',
+        });
+      } else if (!responded) {
+        weMetMutate({
+          wouldLikeToSeeAgain: 'CANCELLED',
+          chatroomId: chatRoomId,
+          source: 'IN_CR',
+        });
+      }
+    }, 500);
+    respondedToWeMet.current = false;
+    setTimeout(() => {
+      if (userAppConfig && userAppConfig?.showWeMetTooltip && !responded) {
+        setWeMetGuideVisible(true);
+        initDataMutate({
+          showWeMetTooltip: false,
+        });
+      }
+    }, 500);
+  };
+
+  const onPressMetFeedback = (answer: 'YES' | 'NO') => {
+    respondedToWeMet.current = true;
+    weMetQuestionSheetRef.current?.dismiss();
+
+    const chatroomId = chatRoomId;
+    AnalyticsManager.logEvent({
+      eventType:
+        weMetVariant === 'normal'
+          ? EventEnum.WeMetPrompt
+          : EventEnum.WeMetLikeToSeeAgain,
+      eventName: `${answer} Button`,
+      properties: {
+        chatroomId: chatroomId,
+      },
+    });
+    const mutateData = {
+      chatroomId,
+
+      ...(weMetVariant === 'metFeedback'
+        ? { wouldLikeToSeeAgain: answer }
+        : { action: answer }),
+    };
+
+    const presentSheet = (sheetRef, delay = 1000) => {
+      setTimeout(() => {
+        sheetRef.current?.present();
+      }, delay);
+    };
+
+    if (answer === 'NO') {
+      if (weMetVariant === 'normal') {
+        presentSheet(notMetSheetRef, 2000);
+      } else presentSheet(metFeedbackSheetRef, 2000);
+      setTimeout(() => {
+        weMetMutate({ ...mutateData, source: 'IN_CR' });
+      }, 1000);
+      return;
+    }
+    setTimeout(() => {
+      weMetMutate({ ...mutateData, source: 'IN_CR' });
+    }, 1000);
+
+    if (weMetVariant === 'metFeedback') {
+      setTimeout(() => {
+        setWeMetVariant('normal');
+      }, 1500);
+      presentSheet(pauseAccountSheetRef, 2000);
+    } else {
+      setTimeout(() => {
+        setWeMetVariant('metFeedback');
+      }, 1500);
+      presentSheet(weMetQuestionSheetRef, 2000);
+    }
+  };
+
+  const onPressWeMet = () => {
+    initDataMutate({
+      showWeMetNewBadge: false,
+    });
+    bottomMenuSheetRef.current?.dismiss();
+    setTimeout(() => {
+      weMetQuestionSheetRef.current?.present();
+    }, 300);
+  };
+
+  const onNotMetDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
+  const onDismissNotMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Ok,got it Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    setTimeout(() => {
+      notMetSheetRef.current?.dismiss();
+    }, 200);
+  };
+
+  const onDismissMetFeedback = () => {
+    metFeedbackSheetRef.current?.dismiss();
+  };
+
+  const onDismissPause = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Ok,got it button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    pauseAccountSheetRef.current?.dismiss();
+  };
+  const onPauseDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
+  const onPressPreferences = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Preferences Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    pauseAccountSheetRef.current?.dismiss();
+    navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
 
   const onReportCatfish = async () => {
@@ -455,9 +668,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <BottomModal ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
+            showWeMetNewBadge={userAppConfig?.showWeMetNewBadge ?? false}
+            showWeMet={
+              selfUserData
+                ? !!selfUserData[0].weMetState &&
+                  ![
+                    'NOT_ELIGIBLE',
+                    'RESPONDED_IN_CR_YES',
+                    'RESPONDED_NOT_IN_CR_YES',
+                  ].includes(selfUserData[0].weMetState)
+                : false
+            }
             onPressArchive={() => onPressArchive('Bottom Sheet')}
             onPressReport={onPressReport}
             onPressUnmatch={onPressUnmatch}
+            onPressWeMet={onPressWeMet}
             onPressViewProfile={() =>
               navigateToMatchProfileScreen('Bottom Sheet')
             }
@@ -500,6 +725,47 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         visible={isDateSafetyModalVisible}
       >
         <DateSafetyModal onClose={onCloseDateSafetyModal} />
+      </Modal>
+      <BottomSheet
+        ref={weMetQuestionSheetRef}
+        name="weMet"
+        onDismiss={onDismissQuestionSheet}
+      >
+        <WeMetQuestionSheet
+          name={name}
+          profilePic={avatarUrl}
+          variant={weMetVariant}
+          onPressFeedback={onPressMetFeedback}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={notMetSheetRef}
+        name="notMet"
+        onDismiss={onNotMetDismissed}
+      >
+        <NotMetSheet profilePic={avatarUrl} onDismiss={onDismissNotMet} />
+      </BottomSheet>
+      <BottomSheet ref={metFeedbackSheetRef} name="metFeedback">
+        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+      </BottomSheet>
+      <BottomSheet
+        ref={pauseAccountSheetRef}
+        name="pauseAccount"
+        onDismiss={onPauseDismissed}
+      >
+        <PauseAccountSheet
+          onPressDismiss={onDismissPause}
+          onPressPreferences={onPressPreferences}
+        />
+      </BottomSheet>
+      <Modal transparent animationType="fade" visible={weMetGuideVisible}>
+        <WeMetGuide
+          onDismiss={() => setWeMetGuideVisible(false)}
+          onPressButton={() => {
+            bottomMenuSheetRef.current?.present();
+            setWeMetGuideVisible(false);
+          }}
+        />
       </Modal>
     </BottomSheetProvider>
   );

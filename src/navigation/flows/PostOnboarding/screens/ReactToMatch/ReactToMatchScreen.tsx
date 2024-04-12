@@ -152,9 +152,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
     mutate({
       matchId: localMatchData.otherUserProfile.userId,
-      status: type,
-      userActions: { isSuperliked: type === 'superlike' },
-      type: 'schmoozedYou',
+      payload: {
+        matchReaction: type,
+        screenType: 'SCHMOOZED_YOU',
+        status: type,
+        userActions: { isSuperliked: type === 'superlike' },
+      },
     });
   };
 

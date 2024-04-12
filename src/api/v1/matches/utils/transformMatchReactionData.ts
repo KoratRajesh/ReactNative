@@ -4,6 +4,14 @@ import { ReactToMatchAPIRawPayload, ReactToMatchData } from '../types';
 const transformData = (data: ReactToMatchData) => {
   const transformedData: ReactToMatchAPIRawPayload = {
     status: data.status === 'snooze' ? false : true,
+    match_reaction: data.matchReaction,
+    popular_profile_nudge_meta: data.popularProfileNudgeMeta
+      ? {
+          nudge_prompted: data.popularProfileNudgeMeta.nudgePrompted,
+          nudged_for: data.popularProfileNudgeMeta.nudgedFor,
+          user_action: data.popularProfileNudgeMeta.userAction,
+        }
+      : undefined,
     screen_type: data.screenType,
     user_actions: {
       compliments: data.userActions?.compliments?.map((compliment) => {

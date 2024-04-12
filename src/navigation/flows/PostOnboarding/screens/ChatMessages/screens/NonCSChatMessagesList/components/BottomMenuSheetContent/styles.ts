@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[1],
     justifyContent: 'center',
     paddingVertical: dimensions[4],
   },

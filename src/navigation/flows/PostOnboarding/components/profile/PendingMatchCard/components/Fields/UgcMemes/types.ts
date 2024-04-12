@@ -8,4 +8,5 @@ export interface Props {
   totalCount: number;
   onSnapToIndex?: (index: number) => void;
   otherUserId: number;
+  profileNudgePrompted?: boolean; // not related to ugc
 }
