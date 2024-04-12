@@ -79,18 +79,20 @@ const PricingItem = ({
           <PremiumCard />
         </Show>
       </LinearGradient>
-      <ScrollView
-        bounces
-        horizontal
-        contentContainerStyle={styles.pricingWrapper}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={styles.innerWrapper}>
         <StyledText variant="h4">
           {baseplans.filter((item) => item.price === 0).length > 0
             ? 'Win premium perks'
             : selectionText[groupType]}
         </StyledText>
-        {renderedPlans}
+        <ScrollView
+          bounces
+          horizontal
+          contentContainerStyle={styles.pricingWrapper}
+          showsHorizontalScrollIndicator={false}
+        >
+          {renderedPlans}
+        </ScrollView>
         {baseplans.filter((item) => item.price === 0).length > 0 ? (
           <View style={styles.inviteWrapper}>
             <FastImage
@@ -112,7 +114,7 @@ const PricingItem = ({
             </StyledText>
           </View>
         ) : null}
-      </ScrollView>
+      </View>
     </>
   );
 };
