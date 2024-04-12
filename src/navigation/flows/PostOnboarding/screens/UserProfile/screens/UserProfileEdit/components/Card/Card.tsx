@@ -170,6 +170,12 @@ const Card = ({
           animated: true,
         });
         break;
+      case 'verify':
+        scrollViewRef.current?.scrollTo({
+          y: workOffset + 200,
+          animated: true,
+        });
+        break;
       case 'aboutMe':
         moreSectionViewRef.current?.measure(
           (_, __, ___, ____, _____, pageY) => {
