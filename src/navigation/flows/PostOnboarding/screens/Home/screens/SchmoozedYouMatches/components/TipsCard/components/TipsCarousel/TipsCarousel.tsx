@@ -53,7 +53,7 @@ const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
   const renderItem = ({ item }) => {
     return (
       <Pressable
-        style={{ width: itemWidth }}
+        style={{ width: itemWidth + 12 }}
         onPress={componentMap[item].onPress}
       >
         {componentMap[item].component}
