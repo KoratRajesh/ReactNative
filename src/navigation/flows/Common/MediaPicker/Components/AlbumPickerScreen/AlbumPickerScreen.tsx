@@ -32,6 +32,7 @@ const AlbumPickerScreen = () => {
   const getAlbums = async () => {
     const { assets, totalCount } = await MediaLibrary.getAssetsAsync({
       sortBy: 'creationTime',
+      first: 2,
     });
     const getAssetUri = await MediaLibrary.getAssetInfoAsync(assets[0]);
     setAlbums((prev) => {
