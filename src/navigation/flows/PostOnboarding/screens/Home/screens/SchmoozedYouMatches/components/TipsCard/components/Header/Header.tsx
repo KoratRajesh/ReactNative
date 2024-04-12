@@ -35,8 +35,13 @@ const Header = ({ onPaymentSuccess }: Props) => {
     (isVerified: boolean) => {
       console.log({ isVerified });
       if (!isVerified) {
-        navigation.navigate('ProfileVerification', {
-          screen: 'PoseVerificationInstructions',
+        navigation.navigate('UserProfile', {
+          screen: 'UserProfileEdit',
+          params: {
+            incognitoStatus: false,
+            openCompletetionModal: false,
+            scrollToSection: 'verify',
+          },
         });
       } else {
         showInfoToast('Your profile is verified');
