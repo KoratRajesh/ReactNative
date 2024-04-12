@@ -33,6 +33,19 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
     }
   };
 
+  const navigateToEditProfile = () => {
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { openCompletetionModal: true },
+    });
+  };
+
+  const navigateToVerifyProfile = () => {
+    navigation.navigate('ProfileVerification', {
+      screen: 'PoseVerificationInstructions',
+    });
+  };
+
   const { data: chatRoomId } = useCSChatRoomIdQuery();
 
   return (
@@ -64,7 +77,11 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
             fallback={<View style={styles.listFallback} />}
             when={!!chatRoomId}
           >
-            <MessageList chatRoomId={chatRoomId!} />
+            <MessageList
+              chatRoomId={chatRoomId!}
+              navigateToEditProfile={navigateToEditProfile}
+              navigateToVerifyProfile={navigateToVerifyProfile}
+            />
           </Show>
           <InputBox chatRoomId={chatRoomId} />
         </KeyboardAdjustableFrame>
