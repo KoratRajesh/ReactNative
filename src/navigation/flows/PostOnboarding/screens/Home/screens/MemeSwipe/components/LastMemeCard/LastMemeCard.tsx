@@ -44,6 +44,18 @@ const MEMEDATA = {
     imageSrc: require('@images/meme-swipe-screen/emptyMemes.webp'),
     gradientColors: ['#000000', '#102E41', '#246996'],
   },
+  exhaustion_without_profiles: {
+    title: "You're out of memes for today!",
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply and see 2x memes from today!`,
+    imageSrc: require('@images/user-profile/2xMeme.webp'),
+    gradientColors: ['#010302', '#0B2D2A', '#1E7B72'],
+  },
+  exhaustion_with_enough_profiles: {
+    title: 'You can swipe memes and see more profiles after 12 AM ⏰ again',
+    metaText: `You have finished swiping your supply of memes for the day`,
+    imageSrc: require('@images/user-profile/2xMeme.webp'),
+    gradientColors: ['#010302', '#0B2D2A', '#1E7B72'],
+  },
 };
 const LastMemeCard = ({ variant }: Props) => {
   const { data: isMonetizationEnabled } = useFetchInitData({

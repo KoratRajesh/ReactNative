@@ -75,6 +75,8 @@ const CardStack = ({
       case 'two_x_memes_activated':
       case 'two_x_memes_exhausted':
       case 'user_per_day_exhaustion':
+      case 'exhaustion_with_enough_profiles':
+      case 'exhaustion_without_profiles':
         renderedCard = (
           <LastMemeCard key={itemData.id} variant={itemData.bucket} />
         );
