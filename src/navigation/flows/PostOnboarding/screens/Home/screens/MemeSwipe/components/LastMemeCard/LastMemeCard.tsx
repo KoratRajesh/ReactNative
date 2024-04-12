@@ -16,8 +16,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const showCTAButton = [
   'exhaustion_prompt_for_purchase',
   'user_per_day_exhaustion',
-  'meme_exhaustion_with_enough_profiles',
-  'meme_exhaustion_without_profiles',
+  'exhaustion_with_enough_profiles',
+  'exhaustion_without_profiles',
 ];
 const MEMEDATA = {
   user_per_day_exhaustion: {
@@ -133,7 +133,7 @@ const LastMemeCard = ({ variant }: Props) => {
               <BaseButton
                 variant="offWhite"
                 label={
-                  variant === 'meme_exhaustion_with_enough_profiles'
+                  variant === 'exhaustion_with_enough_profiles'
                     ? 'See more profiles today'
                     : 'Get 2x Memes'
                 }

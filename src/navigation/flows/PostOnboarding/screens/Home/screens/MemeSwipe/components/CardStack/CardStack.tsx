@@ -17,8 +17,8 @@ import PromoteReferralCard from '../PromoteReferralCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
-  'meme_exhaustion_with_enough_profiles',
-  'meme_exhaustion_without_profiles',
+  'exhaustion_with_enough_profiles',
+  'exhaustion_without_profiles',
   'two_x_memes_exhausted',
   'user_per_day_exhaustion',
 ];
