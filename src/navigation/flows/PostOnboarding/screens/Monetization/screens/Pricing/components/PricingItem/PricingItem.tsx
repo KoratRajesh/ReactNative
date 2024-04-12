@@ -26,6 +26,7 @@ const PricingItem = ({
   selectedState,
 }: Props) => {
   const baseplans = sku.flatMap((item) => item.baseplans);
+  //   const { data: referralData } = useFetchReferralCard();
 
   const isFree =
     sku.filter((item) => item.availableOn === 'FREE_PREMIUM').length > 0;

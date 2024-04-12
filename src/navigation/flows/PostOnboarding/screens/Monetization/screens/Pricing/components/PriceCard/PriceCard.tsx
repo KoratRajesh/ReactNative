@@ -1,7 +1,7 @@
-import { Show, StyledText } from '@components';
+import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { View, Pressable, ViewStyle } from 'react-native';
-import FastImage from 'react-native-fast-image';
+// import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { Props } from '../PriceTile/types';
 import { getPurchaseButtonLabel } from '../../utils';
@@ -29,69 +29,75 @@ const PriceCard = ({ isSelected, plan, setButtonLabel, type }: Props) => {
     return plan.discountPercentage ? `SAVE ${plan.discountPercentage}%` : '...';
   }, [plan.discountPercentage]);
 
+  const priceToRender = useMemo(() => {
+    if (!plan.pricePerUnit) return `₹ ${plan.price}`;
+    return plan.pricePerUnit >= 0 ? plan.pricePerUnit : plan.price;
+  }, [plan.price, plan.pricePerUnit]);
+  const suffixToRender = useMemo(() => {
+    return plan.pricePerUnitSuffix ? '/' + plan.pricePerUnitSuffix : '';
+  }, [plan.pricePerUnitSuffix]);
+
   return (
-    <View>
-      <Show when={plan.isPopular}>
-        <View style={{ position: 'absolute', top: -6, alignSelf: 'center' }}>
-          <PopularChip />
-        </View>
-      </Show>
-      <Pressable
-        style={[styles.wrapper, topBorderStyles]}
-        onPress={onCardPress}
-      >
-        <View style={styles.topWrapper}>
-          <View style={styles.textWrapper}>
-            <StyledText variant="h2">{validityCountToRender}</StyledText>
-            <StyledText style={styles.labelText} variant="b2-m">
-              {plan.label}
-            </StyledText>
-          </View>
-          <View style={styles.textWrapper}>
-            <StyledText style={styles.priceText} variant="h2">
-              {'₹' + (plan.pricePerUnit ?? plan.price)}
-            </StyledText>
-            <StyledText style={styles.originalPrice} variant="b2">
-              {plan.priceBeforeDiscount !== plan.price
-                ? '₹' + plan.priceBeforeDiscount
-                : ''}
-            </StyledText>
-          </View>
-        </View>
-        <View
-          style={[
-            styles.discountWrapper,
-            {
-              backgroundColor: isSelected
-                ? colors.black
-                : colors.flashWhiteExtraLight,
-            },
-          ]}
-        >
-          <StyledText
-            style={{ color: isSelected ? colors.white : colors.black }}
-            variant="c1-m"
-          >
-            {discountToRender}
+    <Pressable style={[styles.wrapper, topBorderStyles]} onPress={onCardPress}>
+      <View style={styles.topWrapper}>
+        <View style={styles.textWrapper}>
+          <StyledText variant="h2">{validityCountToRender}</StyledText>
+          <StyledText style={styles.labelText} variant="b2-m">
+            {plan.label}
           </StyledText>
         </View>
-      </Pressable>
-    </View>
+        <View style={styles.textWrapper}>
+          <View style={{ flexDirection: 'row' }}>
+            <StyledText style={styles.priceText} variant="h2">
+              {'₹' + priceToRender}
+            </StyledText>
+            <StyledText
+              style={[styles.priceText, { alignSelf: 'flex-end' }]}
+              variant="b1-m"
+            >
+              {suffixToRender}
+            </StyledText>
+          </View>
+          <StyledText style={styles.originalPrice} variant="b2">
+            {plan.priceBeforeDiscount !== plan.price
+              ? '₹' + plan.priceBeforeDiscount
+              : ''}
+          </StyledText>
+        </View>
+      </View>
+      <View
+        style={[
+          styles.discountWrapper,
+          {
+            backgroundColor: isSelected
+              ? colors.black
+              : colors.flashWhiteExtraLight,
+          },
+        ]}
+      >
+        <StyledText
+          style={{ color: isSelected ? colors.white : colors.black }}
+          variant="c1-m"
+        >
+          {discountToRender}
+        </StyledText>
+      </View>
+    </Pressable>
   );
 };
 
 export default PriceCard;
 
-const PopularChip = () => {
-  return (
-    <View style={styles.popularChip}>
-      <FastImage
-        source={require('@images/user-profile/GoldenStar.webp')}
-        style={styles.goldenStar}
-      />
-      <StyledText style={{ color: colors.white }} variant="c1-m">
-        Popular
-      </StyledText>
-    </View>
-  );
-};
+// const PopularChip = () => {
+//   return (
+//     <View style={styles.popularChip}>
+//       <FastImage
+//         source={require('@images/user-profile/GoldenStar.webp')}
+//         style={styles.goldenStar}
+//       />
+//       <StyledText style={{ color: colors.white }} variant="c1-m">
+//         Popular
+//       </StyledText>
+//     </View>
+//   );
+// };

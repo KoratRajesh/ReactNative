@@ -34,7 +34,6 @@ import {
   useFetchProducts,
   usePurchaseHandler,
   useUserDetailsQuery,
-  useFetchReferralCard,
   useFetchInitData,
   useInitDataMutation,
   useSendFacebookEventMutation,
@@ -124,8 +123,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     select: (data) => ({ pauseStatus: data.pauseStatus, gender: data.gender }),
   });
 
-  const { data: referralData } = useFetchReferralCard();
-
   const logErrorEvents = (
     eventName: string,
     properties?: Record<string, string>
@@ -153,44 +150,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     ];
     if (!data) return list;
-    if (
-      (referralData?.progressBarDetails.invitedCount ?? 0) >=
-      (referralData?.progressBarDetails.maxCount ?? 0)
-    ) {
-      return list;
-    }
-    const freePremiumData = data.freePremiumData;
-    let insertIndex = -1;
-    let insertData = {} as typeof list[0];
 
-    if (freePremiumData['COMPLIMENT']) {
-      insertIndex = 2;
-      insertData = {
-        title: 'Free Compliments',
-        textButton: '★ Premium users get 5 compliments per week',
-      };
-    } else if (freePremiumData['SUPERLIKE']) {
-      insertIndex = 1;
-      insertData = {
-        title: 'Free Supervibes',
-        textButton: '★ Premium users get 5 supervibes per week',
-      };
-    } else if (freePremiumData['TWO_X_MEMES']) {
-      insertIndex = 3;
-      insertData = {
-        title: 'Free 2x memes',
-        textButton: '★ Premium users get 2x memes daily',
-      };
-    }
-    if (insertIndex != -1) {
-      list.splice(insertIndex, 0, insertData);
-    }
     return list;
-  }, [
-    data,
-    referralData?.progressBarDetails.invitedCount,
-    referralData?.progressBarDetails.maxCount,
-  ]);
+  }, [data]);
 
   const logPurchaseScreenEvents = (
     eventName: string,
@@ -323,34 +285,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
       data.data['COMPLIMENT'],
       data.data['TWO_X_MEMES'],
     ];
-    if (
-      (referralData?.progressBarDetails.invitedCount ?? 0) >=
-      (referralData?.progressBarDetails.maxCount ?? 0)
-    ) {
-      return list;
-    }
-    let insertIndex = -1;
-    const freePremiumData = data.freePremiumData;
-    let insertData = {} as typeof data.data['COMPLIMENT'];
-    if (freePremiumData['COMPLIMENT']) {
-      insertIndex = 2;
-      insertData = freePremiumData['COMPLIMENT'];
-    } else if (freePremiumData['SUPERLIKE']) {
-      insertIndex = 1;
-      insertData = freePremiumData['SUPERLIKE'];
-    } else if (freePremiumData['TWO_X_MEMES']) {
-      insertIndex = 3;
-      insertData = freePremiumData['TWO_X_MEMES'];
-    }
-    if (insertIndex !== -1) {
-      list.splice(insertIndex, 0, insertData);
-    }
     return list;
-  }, [
-    data,
-    referralData?.progressBarDetails.invitedCount,
-    referralData?.progressBarDetails.maxCount,
-  ]);
+  }, [data]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
