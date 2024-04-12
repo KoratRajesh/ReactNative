@@ -31,7 +31,7 @@ const NoSchmoozedYouMatchesLayer = () => {
     <View style={styles.noMatchesWrapper}>
       <View style={styles.topSection}>
         <FastImage
-          source={require('@images/schmoozed-you-matches-screen/likes-you.webp')}
+          source={require('@images/schmoozed-you-matches-screen/blue-heart.webp')}
           style={styles.likesYouImage}
         />
         <View style={styles.topSectionContent}>

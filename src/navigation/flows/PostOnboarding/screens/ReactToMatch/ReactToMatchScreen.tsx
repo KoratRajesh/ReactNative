@@ -259,6 +259,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       </BottomSheet>
       <BottomSheet
         ref={successMatchRef}
+        autoClose={false}
         backgroundStyle={{ backgroundColor: blue_bg }}
         enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}

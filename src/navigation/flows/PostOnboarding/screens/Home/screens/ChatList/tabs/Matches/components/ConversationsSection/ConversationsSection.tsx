@@ -49,10 +49,14 @@ import { transformRawMessage } from '@hooks/chatData/utils';
 import { InfiniteData } from '@tanstack/react-query';
 import { addMessagesToRealm } from '@db';
 import { useRealm } from '@realm/react';
+import ComplimentPrompt from '../ComplimentPrompt';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
-const ConversationsSection = ({ maxVisibleCount }: Props) => {
+const ConversationsSection = ({
+  maxVisibleCount,
+  navigateToCompliments,
+}: Props) => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -304,9 +308,11 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.heading} variant="b2-b">
-        Conversations
-      </StyledText>
+      <Show when={!isListEmpty}>
+        <StyledText style={styles.heading} variant="b2-b">
+          Conversations
+        </StyledText>
+      </Show>
       {/* TODO: Add loading state. */}
       <Show
         when={!isErrorWithNoData}
@@ -323,6 +329,15 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
           <Show fallback={<ActivityIndicator />} when={isDataAvailable}>
             <>
               <View>{renderedList}</View>
+              <Show
+                when={
+                  chatrooms.length === 1 && chatrooms[0].type === 'OUTREACH'
+                }
+              >
+                <ComplimentPrompt
+                  navigateToCompliments={navigateToCompliments}
+                />
+              </Show>
               <Show when={hasMoreThan10Rooms}>
                 <SeeMoreButton />
               </Show>
