@@ -205,6 +205,10 @@ const transformInitData = (rawData: Init_Raw) => {
       hasClosedChatroomSafety:
         rawData.user_app_config.hasClosedChatroomSafety ?? false,
       activityDateSet: rawData.user_app_config.activityDateSet ?? [],
+      showWeMetNewBadge: rawData.user_app_config.showWeMetNewBadge ?? true,
+      showWeMetTooltip: rawData.user_app_config.showWeMetTooltip ?? true,
+      showWeMetChatroomOptionSheet:
+        rawData.user_app_config.showWeMetChatroomOptionSheet ?? true,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -230,6 +234,7 @@ const transformInitData = (rawData: Init_Raw) => {
     showRatingCard: rawData.show_rating_card ?? false,
     showDistanceSlider: rawData.show_distance_slider,
     bypassLocationVersion: rawData.bypass_location_version,
+    showPauseAccount: rawData.show_pause_account ?? false,
   };
   return transformedData;
 };

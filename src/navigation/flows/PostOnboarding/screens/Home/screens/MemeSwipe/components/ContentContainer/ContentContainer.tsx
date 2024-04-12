@@ -124,6 +124,8 @@ const ContentContainer = ({
   }, [data, screenshotMutate, isFocused, showMemeShareSheet]);
 
   const registerAdEventForMemeSwipe = async () => {
+    const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
+
     if (config && !config.adEvents['First Meme Swipe']) {
       AnalyticsManager.registerAppsflyerEventForAttribution('First Meme Swipe');
       AnalyticsManager.registerAdsEvent('first_meme_swipe');
@@ -153,32 +155,10 @@ const ContentContainer = ({
           'Female First Meme Swipe'
         );
         AnalyticsManager.registerAdsEvent('female_first_meme_swipe');
-        mutateAsync({
-          adEvents: {
-            ...config.adEvents,
-            'Female First Meme Swipe': true,
-          },
-        });
-        queryClient.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (prev: InitData) => {
-            return {
-              ...prev,
-              userAppConfig: {
-                ...prev.userAppConfig,
-                adEvents: {
-                  ...prev.userAppConfig.adEvents,
-                  'Female First Meme Swipe': true,
-                },
-              },
-            };
-          }
-        );
       }
     }
 
     if (config && !config.adEvents['10 Meme Swipes']) {
-      const swipeCount = primitiveStorage.getNumber('swipeCount') ?? 0;
       if (swipeCount == 10) {
         AnalyticsManager.registerAppsflyerEventForAttribution('10 Meme Swipes');
         AnalyticsManager.registerAdsEvent('10_meme_swipes');
@@ -220,32 +200,10 @@ const ContentContainer = ({
           facebookMutate({
             eventName: 'female_ten_meme_swipes',
           });
-          mutateAsync({
-            adEvents: {
-              ...config.adEvents,
-              'Female 10 Meme Swipes': true,
-            },
-          });
-          queryClient.setQueryData(
-            QueryKeyGenerator.InitData(),
-            (prev: InitData) => {
-              return {
-                ...prev,
-                userAppConfig: {
-                  ...prev.userAppConfig,
-                  adEvents: {
-                    ...prev.userAppConfig.adEvents,
-                    'Female 10 Meme Swipes': true,
-                  },
-                },
-              };
-            }
-          );
         }
-      } else {
-        primitiveStorage.set('swipeCount', swipeCount + 1);
       }
     }
+    primitiveStorage.set('swipeCount', swipeCount + 1);
   };
 
   const appState = useRef(AppState.currentState);

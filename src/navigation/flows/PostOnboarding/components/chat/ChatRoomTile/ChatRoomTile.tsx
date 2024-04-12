@@ -71,7 +71,7 @@ const ChatRoomTile = ({
     tagLabel = 'Reply';
   }
 
-  if (isDeleted || otherUserId == 18868) {
+  if (isDeleted || otherUserId === 18868) {
     isTagVisible = false;
   }
 

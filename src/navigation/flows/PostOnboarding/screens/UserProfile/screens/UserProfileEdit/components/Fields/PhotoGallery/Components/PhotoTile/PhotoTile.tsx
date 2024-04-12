@@ -98,8 +98,8 @@ const PhotoTile = ({
 
       if (
         userData?.isProfileVerified &&
-        (firstImage.verificationState === 'REJECTED' ||
-          firstImage.verificationState === 'REJECTED__FACE_NOT_MATCH')
+        (firstImage?.verificationState === 'REJECTED' ||
+          firstImage?.verificationState === 'REJECTED__FACE_NOT_MATCH')
       ) {
         positions.value = initialPositionRef.current;
         presentUnclearPhotoSheet(firstImage.photoUrl, 'verification');
