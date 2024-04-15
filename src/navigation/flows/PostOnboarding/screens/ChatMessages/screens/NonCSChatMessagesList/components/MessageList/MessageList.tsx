@@ -460,13 +460,7 @@ const MessageList = ({
           </Show>
         </>
       </Show>
-      <InviteConnectionsBottomSheet
-        ref={bottomSheetRef}
-        showRewardCard
-        onDismiss={() => {
-          console.log('');
-        }}
-      />
+      <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
     </>
   );
 };

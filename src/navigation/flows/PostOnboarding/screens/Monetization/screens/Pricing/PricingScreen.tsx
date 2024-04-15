@@ -7,6 +7,7 @@ import { getProducts } from 'react-native-iap';
 
 import {
   BaseButton,
+  BottomSheet,
   BottomSheetRef,
   ForwardIcon,
   ScreenFrame,
@@ -27,6 +28,7 @@ import {
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
+  ReadReceiptsInfoSheet,
   TermsOfUseModal,
 } from './components';
 import {
@@ -67,6 +69,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Reference to the invite bottom sheet component
   const inviteBottomSheetRef = useRef<BottomSheetRef>(null);
+
+  // Reference to readReceipts bottom sheet component
+  const readReceiptsBottomSheetRef = useRef<BottomSheetRef>(null);
 
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
@@ -123,16 +128,28 @@ const PricingScreen = ({ navigation, route }: Props) => {
     select: (data) => ({ pauseStatus: data.pauseStatus, gender: data.gender }),
   });
 
-  const logErrorEvents = (
-    eventName: string,
-    properties?: Record<string, string>
-  ) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PaymentFailedPopup,
-      eventName,
-      properties: properties ?? undefined,
-    });
-  };
+  const logErrorEvents = useCallback(
+    (eventName: string, properties?: Record<string, string>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PaymentFailedPopup,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
+
+  const logPurchaseScreenEvents = useCallback(
+    (eventName: string, properties?: Record<string, string | number>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOptionsScreen,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
+
   const metaMap = useMemo(() => {
     const list = [
       { title: 'Schmooze Premium', textButton: '' },
@@ -148,22 +165,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
         title: '2x memes',
         textButton: '★ Premium users get 2x memes daily',
       },
+      {
+        title: 'Read receipts',
+        textButton: '★ Premium users get 2x memes daily',
+      },
     ];
     if (!data) return list;
 
     return list;
   }, [data]);
-
-  const logPurchaseScreenEvents = (
-    eventName: string,
-    properties?: Record<string, string | number>
-  ) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PurchaseOptionsScreen,
-      eventName,
-      properties: properties ?? undefined,
-    });
-  };
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
@@ -195,8 +205,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [index, selectedPlans, stopLoading]
+    [index, logErrorEvents, selectedPlans, stopLoading]
   );
+
+  const getMetricsFromLabel = useCallback((label: string) => {
+    const metrics = label.split(' ');
+    if (metrics[1] == 'Lifetime') {
+      return { validityCount: 10000, validityType: 'Lifetime' };
+    } else {
+      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
+    }
+  }, []);
 
   const sendEvents = useCallback(() => {
     if ((userAppConfig?.activityDateSet.length ?? 0) <= 2) {
@@ -244,7 +263,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
     });
     openSuccessModal();
-  }, [index, openSuccessModal, selectedPlans, sendEvents, stopLoading]);
+  }, [
+    getMetricsFromLabel,
+    index,
+    openSuccessModal,
+    selectedPlans,
+    sendEvents,
+    stopLoading,
+  ]);
 
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
@@ -284,6 +310,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       data.data['SUPERLIKE'],
       data.data['COMPLIMENT'],
       data.data['TWO_X_MEMES'],
+      data.data['READ_RECEIPT'],
     ];
     return list;
   }, [data]);
@@ -322,9 +349,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
-      if (sku.availableOn === 'FREE_PREMIUM') {
-        return;
-      }
       const { validityCount, validityType } = getMetricsFromLabel(label);
       logPurchaseScreenEvents('Option Selected', {
         validityCount,
@@ -344,13 +368,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
         return newData;
       });
     },
-    [index, selectedPlans]
+    [getMetricsFromLabel, index, logPurchaseScreenEvents, selectedPlans]
   );
-  const label = selectedPlans[index]
-    ? selectedPlans[index].sku.baseplans[0].label === 'Days'
-      ? `Days of 2x Memes`
-      : selectedPlans[index].sku.baseplans[0].label
-    : '';
+
+  const presentInviteSheet = useCallback(() => {
+    logPurchaseScreenEvents('Invite Friends');
+    inviteBottomSheetRef.current?.present();
+  }, [logPurchaseScreenEvents]);
+
+  const label = useMemo(() => {
+    return selectedPlans[index]
+      ? selectedPlans[index].sku.baseplans[0].label === 'Days'
+        ? `Days of 2x Memes`
+        : selectedPlans[index].sku.baseplans[0].label
+      : '';
+  }, [index, selectedPlans]);
+
   useEffect(() => {
     if (userData?.pauseStatus) {
       setShowPauseModal(true);
@@ -361,11 +394,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onPressPurchase = useCallback(() => {
     const { sku, id } = selectedPlans[index];
-    if (sku.availableOn === 'FREE_PREMIUM') {
-      logPurchaseScreenEvents('Invite Friends');
-      inviteBottomSheetRef.current?.present();
-      return;
-    }
     setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
@@ -386,27 +414,21 @@ const PricingScreen = ({ navigation, route }: Props) => {
       initiatePurchase(currentPlan.sku.skuId);
     }
   }, [
+    getMetricsFromLabel,
     index,
     initiatePurchase,
     initiateSubscription,
+    logPurchaseScreenEvents,
     selectedPlans,
     startLoading,
   ]);
 
-  const getMetricsFromLabel = (label: string) => {
-    const metrics = label.split(' ');
-    if (metrics[1] == 'Lifetime') {
-      return { validityCount: 10000, validityType: 'Lifetime' };
-    } else {
-      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
-    }
-  };
   useEffect(() => {
     if (selectedPlans[index])
       logPurchaseScreenEvents('Scroll through Options', {
         groupType: selectedPlans[index].sku.groupType,
       });
-  }, [index, selectedPlans]);
+  }, [index, logPurchaseScreenEvents, selectedPlans]);
 
   const buttonLabel = selectedPlans[index]?.isDisabled
     ? 'Your plan is currently active'
@@ -430,6 +452,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
           renderItem={({ item }) => (
             <PricingItem
+              presentInviteSheet={presentInviteSheet}
               selectedState={selectedPlans}
               setButtonLabel={onSelectPlan}
               setHeight={setHeight}
@@ -481,13 +504,38 @@ const PricingScreen = ({ navigation, route }: Props) => {
       <View style={styles.buttonWrapper}>
         <Show
           fallback={
-            selectedPlans[index] && Platform.OS === 'android' ? (
-              <Pressable onPress={openTermsOfUseModal}>
-                <StyledText style={styles.termsText} variant="b2-m">
-                  Terms of use
-                </StyledText>
-              </Pressable>
-            ) : null
+            <Show
+              fallback={
+                <View>
+                  {selectedPlans[index] && Platform.OS === 'android' ? (
+                    <Pressable onPress={openTermsOfUseModal}>
+                      <StyledText style={styles.termsText} variant="b2-m">
+                        Terms of use
+                      </StyledText>
+                    </Pressable>
+                  ) : null}
+                </View>
+              }
+              when={
+                selectedPlans[index]
+                  ? selectedPlans[index].sku.groupType === 'READ_RECEIPT'
+                  : false
+              }
+            >
+              <View>
+                {selectedPlans[index] ? (
+                  <Pressable
+                    onPress={() => {
+                      readReceiptsBottomSheetRef.current?.present();
+                    }}
+                  >
+                    <StyledText style={styles.readRecieptsText} variant="b2-m">
+                      How do Read Receipts work?
+                    </StyledText>
+                  </Pressable>
+                ) : null}
+              </View>
+            </Show>
           }
           when={
             selectedPlans[index]
@@ -606,13 +654,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Modal>
-      <InviteConnectionsBottomSheet
-        ref={inviteBottomSheetRef}
-        showRewardCard
-        onDismiss={() => {
-          console.log('');
-        }}
-      />
+      <InviteConnectionsBottomSheet ref={inviteBottomSheetRef} showRewardCard />
 
       {selectedPlans[index] ? (
         <Modal transparent visible={termsOfUseVisible}>
@@ -623,6 +665,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
           />
         </Modal>
       ) : null}
+      <BottomSheet ref={readReceiptsBottomSheetRef}>
+        <ReadReceiptsInfoSheet />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

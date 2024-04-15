@@ -2,6 +2,10 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  freeCardWrapper: {
+    gap: dimensions[6],
+    marginTop: dimensions[2],
+  },
   header: {
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],

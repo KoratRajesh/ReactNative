@@ -5,14 +5,9 @@ import {
   ProductsRaw,
   SKURaw,
   SKU,
+  PurchasableGroupTypes,
 } from '@types';
 import { Platform } from 'react-native';
-
-type ItemGroupType =
-  | 'COMPLIMENT'
-  | 'SUBSCRIPTION'
-  | 'SUPERLIKE'
-  | 'TWO_X_MEMES';
 
 const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
   const transformedPlans: Baseplan[] = baseplans.map((baseplan) => {
@@ -98,10 +93,9 @@ const transformProductData = (product: ProductsRaw) => {
   );
 
   return {
-    platformData: groupedData as Record<ItemGroupType, SKU[]>,
-    freePremiumData: freePremium as Record<ItemGroupType, SKU[]>,
+    platformData: groupedData as Record<PurchasableGroupTypes, SKU[]>,
+    freePremiumData: freePremium as Record<PurchasableGroupTypes, SKU[]>,
   };
-  // return groupedData as Record<ItemGroupType, SKU[]>;
 };
 
 export default transformProductData;

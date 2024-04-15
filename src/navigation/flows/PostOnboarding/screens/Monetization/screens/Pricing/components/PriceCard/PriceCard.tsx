@@ -3,14 +3,24 @@ import { colors } from '@foundation';
 import { View, Pressable, ViewStyle } from 'react-native';
 // import FastImage from 'react-native-fast-image';
 import styles from './styles';
-import { Props } from '../PriceTile/types';
 import { getPurchaseButtonLabel } from '../../utils';
 import { useCallback, useMemo } from 'react';
+import { Props } from './types';
 
-const PriceCard = ({ isSelected, plan, setButtonLabel, type }: Props) => {
+const PriceCard = ({
+  isSelected,
+  plan,
+  setButtonLabel,
+  type,
+  groupType,
+}: Props) => {
   const isConsumable = type === 'CONSUMABLE';
 
-  const { label, validityCount } = getPurchaseButtonLabel(plan, isConsumable);
+  const { label, validityCount } = getPurchaseButtonLabel(
+    plan,
+    isConsumable,
+    groupType
+  );
   const topBorderStyles: ViewStyle = {
     backgroundColor: isSelected ? colors.tidalGreen : colors.flashWhite,
     borderColor: isSelected ? colors.darkGreen : colors.transparent,

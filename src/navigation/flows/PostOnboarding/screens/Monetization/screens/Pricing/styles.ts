@@ -31,6 +31,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
+  readRecieptsText: {
+    color: colors.blueTypo,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
+  },
   termsText: {
     color: colors.onyx,
     textAlign: 'center',

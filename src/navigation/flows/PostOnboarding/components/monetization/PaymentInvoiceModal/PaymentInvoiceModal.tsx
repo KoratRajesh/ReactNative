@@ -27,6 +27,10 @@ const metaData = {
     source: require('@images/user-profile/PremiumCrown.webp'),
     metaText: `You’ve successfully upgraded to Schmooze premium plan! Enjoy🎉`,
   },
+  READ_RECEIPT: {
+    source: require('@images/common/read-receipt-icon.webp'),
+    metaText: `Know when your messages have been read with Read Receipts.`,
+  },
 };
 const PaymentInvoiceModal = ({ onClose, type, title, body, body2 }: Props) => {
   return (

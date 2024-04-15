@@ -101,13 +101,7 @@ const MessageList = ({
         }}
         onEndReached={fetchNextPage}
       />
-      <InviteConnectionsBottomSheet
-        ref={bottomSheetRef}
-        showRewardCard
-        onDismiss={() => {
-          console.log('');
-        }}
-      />
+      <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
     </>
   );
 };

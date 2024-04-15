@@ -37,7 +37,7 @@ import {
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
-import { Compliment } from '@types';
+import { Compliment, PurchasableGroupTypes } from '@types';
 import { ComplimentGetter, type Props } from './types';
 
 import styles from './styles';
@@ -77,9 +77,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const [type, setType] = useState<
-    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
-  >('');
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -98,7 +96,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   );
 
   const onPaymentSuccess = (
-    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    type: PurchasableGroupTypes | '',
     label: string
   ) => {
     setType(type);

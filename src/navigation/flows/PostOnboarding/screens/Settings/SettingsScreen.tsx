@@ -180,13 +180,7 @@ const SettingsScreen = ({ navigation, route }: Props) => {
           </ScrollView>
         </View>
       </ScreenFrame>
-      <InviteConnectionsBottomSheet
-        ref={referralSheetRef}
-        showRewardCard
-        onDismiss={() => {
-          console.log('');
-        }}
-      />
+      <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
     </BottomSheetProvider>
   );
 };

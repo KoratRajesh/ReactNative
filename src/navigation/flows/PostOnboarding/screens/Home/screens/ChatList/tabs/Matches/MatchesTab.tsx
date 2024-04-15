@@ -18,17 +18,16 @@ import { ChatListScreenNavigationProp } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import ComplimentPrompt from './components/ComplimentPrompt';
+import { PurchasableGroupTypes } from '@types';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<
-    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
-  >('');
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const onPaymentSuccess = (
-    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    type: PurchasableGroupTypes | '',
     label: string
   ) => {
     setType(type);

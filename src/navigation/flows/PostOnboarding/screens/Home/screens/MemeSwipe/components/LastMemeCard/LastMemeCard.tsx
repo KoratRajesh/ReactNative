@@ -13,6 +13,7 @@ import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { PurchasableGroupTypes } from '@types';
 const showCTAButton = [
   'exhaustion_prompt_for_purchase',
   'user_per_day_exhaustion',
@@ -67,13 +68,11 @@ const LastMemeCard = ({ variant }: Props) => {
   const firstTimeRef = useRef(false);
 
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<
-    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
-  >('');
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
 
   const onPaymentSuccess = (
-    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    type: PurchasableGroupTypes | '',
     label: string
   ) => {
     setType(type);

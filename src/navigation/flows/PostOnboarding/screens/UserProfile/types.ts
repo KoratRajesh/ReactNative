@@ -1,3 +1,5 @@
+import { PurchasableGroupTypes } from '@types';
+
 export const UserProfileScreenRoutes = [
   'UserProfileDetails',
   'UserProfileEdit',
@@ -25,7 +27,7 @@ export type UserProfileScreenStackParamList = {
     scrollToSection?: EditProfileSectionEnum;
   };
   UserProfileOverview: {
-    initialCard?: 'SUBSCRIPTION' | 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES';
+    initialCard?: PurchasableGroupTypes;
   };
   UserProfileBookmarks: undefined;
   CreateHandle: undefined;
