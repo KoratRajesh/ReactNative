@@ -376,6 +376,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressWeMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'We Met Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
     initDataMutate({
       showWeMetNewBadge: false,
     });
