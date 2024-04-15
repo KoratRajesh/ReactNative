@@ -6,4 +6,6 @@ export interface Props {
   otherUserName?: string;
   selfId: number;
   avatarUrl: string;
+  lastReadTime: number;
+  isReadReceiptEnabled: boolean;
 }

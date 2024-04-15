@@ -86,6 +86,8 @@ interface ChatRoomRaw {
 
   invisible_to_user_ids?: number[];
 
+  activated_read_receipts?: Map<string, boolean>;
+
   is_closed: boolean;
 }
 

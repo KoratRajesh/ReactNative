@@ -175,40 +175,7 @@ const UserSentMessage = forwardRef<View, Props>(
             </View>
           ) : null}
         </Bubble>
-        <Show
-          when={
-            message.showSeen ?? false ? message.sendStatus === 'sent' : false
-          }
-        >
-          <View
-            style={{
-              gap: 4,
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
 
-              top: 4,
-            }}
-          >
-            <FastImage
-              source={require('@images/chat-screen/seen-icon.webp')}
-              style={{
-                height: 12,
-                width: 12,
-
-                top: 1,
-              }}
-            />
-            <StyledText
-              variant="c1-m"
-              style={{
-                alignSelf: 'flex-end',
-                color: colors.onyxBlue,
-              }}
-            >
-              Seen
-            </StyledText>
-          </View>
-        </Show>
         <Show when={hasReaction}>
           <View
             style={[

@@ -158,6 +158,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     pauseStatus: data.pause_status,
     isResetOperationPending: data.is_reset_operation_pending,
     showRatingCard: data.show_rating_card,
+    hasEnabledReadReceipts: data.has_enabled_read_receipts,
   };
 };
 
@@ -274,6 +275,7 @@ const convertProfileDataToPayload = (
     school: userData.school,
     should_expand_match_age_bracket: userData.hasExpandedMatchesBracket,
     work: userData.work,
+    has_enabled_read_receipts: userData.hasEnabledReadReceipts,
   };
 
   const artists = userData.artists

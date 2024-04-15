@@ -190,9 +190,11 @@ interface UserAppConfig {
   clickedInstagramFollow: boolean;
   hasClosedChatroomSafety: boolean;
   activityDateSet: string[];
+  showReadReceiptContainer: boolean;
   showWeMetTooltip: boolean;
   showWeMetNewBadge: boolean;
   showWeMetChatroomOptionSheet: boolean;
+  showReadReceiptGuide: boolean;
 }
 
 interface Chat {
