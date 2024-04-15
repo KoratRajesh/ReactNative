@@ -483,7 +483,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
                 position: 'absolute',
                 left:
                   Dimensions.get('window').width / 2 -
-                  orderedList.length * ((orderedList.length - 1) * 2.5),
+                  orderedList.length * ((orderedList.length - 1) * 1.5),
                 top: bulletYOffset - 25,
               },
             ]}
