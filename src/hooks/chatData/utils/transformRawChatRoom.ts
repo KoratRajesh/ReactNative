@@ -1,6 +1,7 @@
 import transformRawMessage from './transformRawMessage';
 
 import type {
+  ChatRoom,
   ChatRoomBase,
   ChatRoomRaw,
   ChatRoomUser,
@@ -42,7 +43,7 @@ function transformRawChatRoom(
 function transformRawChatRoom(
   rawChatRoom: ChatRoomRaw,
   type: ChatRoomBase['type']
-): unknown {
+): ChatRoom {
   const parsedCommonData = {
     chatRoomId: rawChatRoom.chatroom_id,
     createdOn: rawChatRoom.created_on,
@@ -53,6 +54,7 @@ function transformRawChatRoom(
     invisibleToUserIds: rawChatRoom.invisible_to_user_ids ?? [],
     isDeleted: rawChatRoom.is_deleted ?? false,
     isClosed: rawChatRoom.is_closed,
+    activatedReadReceipts: rawChatRoom.activated_read_receipts,
   } satisfies Omit<ChatRoomBase, 'type'>;
 
   const parsedLastMessage = rawChatRoom.last_message_details

@@ -10,11 +10,20 @@ const BottomMenuSheetContent = ({
   onPressArchive,
   onPressUnmatch,
   onPressReport,
-  onPressWeMet,
+  onPressActivateReadReceipt,
   isArchived,
+  readReceiptState,
+  onPressWeMet,
+
   showWeMet,
   showWeMetNewBadge,
 }: Props) => {
+  const readReceiptText =
+    readReceiptState === 'enabled'
+      ? 'Get read receipts'
+      : readReceiptState === 'activated'
+      ? 'Read Receipt activated'
+      : 'Read Receipts unavailable';
   return (
     <View
       style={{
@@ -25,9 +34,23 @@ const BottomMenuSheetContent = ({
       <Pressable style={styles.buttonWrapper} onPress={onPressViewProfile}>
         <StyledText variant="b1-m">View Profile</StyledText>
       </Pressable>
-      <Show when={showWeMet}>
-        <View style={styles.divider} />
-      </Show>
+      <View style={styles.divider} />
+      <Pressable
+        style={styles.buttonWrapper}
+        onPress={onPressActivateReadReceipt}
+      >
+        <StyledText
+          variant="b1-m"
+          style={{
+            color:
+              readReceiptState === 'enabled'
+                ? colors.vampireBlack
+                : colors.silverStoneGray,
+          }}
+        >
+          {readReceiptText}
+        </StyledText>
+      </Pressable>
       <Show when={showWeMet}>
         <Pressable style={styles.buttonWrapper} onPress={onPressWeMet}>
           <StyledText variant="b1-m">We met</StyledText>
@@ -60,6 +83,7 @@ const BottomMenuSheetContent = ({
           {isArchived ? 'Restore' : 'Archive'}
         </StyledText>
       </Pressable>
+
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressUnmatch}>
         <StyledText variant="b1-m">Unmatch</StyledText>

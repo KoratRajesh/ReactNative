@@ -100,6 +100,7 @@ interface UserProfile extends BaseProfile {
   userLoginMethod: string;
   verificationState: VerificationState;
   watchlist?: WatchlistItem[];
+  hasEnabledReadReceipts: boolean;
 }
 
 export type { MatchProfile, UserProfile };
