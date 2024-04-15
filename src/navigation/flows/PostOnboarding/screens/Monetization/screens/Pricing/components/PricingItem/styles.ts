@@ -5,14 +5,14 @@ const styles = StyleSheet.create({
   freeCardWrapper: {
     gap: dimensions[6],
     marginTop: dimensions[2],
+    paddingHorizontal: dimensions[5],
   },
   header: {
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
   innerWrapper: {
-    gap: dimensions[4],
-    paddingHorizontal: dimensions[5],
+    gap: dimensions[3],
     paddingTop: dimensions[6],
   },
   inviteWrapper: {
@@ -24,9 +24,17 @@ const styles = StyleSheet.create({
     padding: 16,
     width: '100%',
   },
+
+  plansWrapper: {
+    flexDirection: 'row',
+    gap: 16,
+    marginLeft: 20,
+    marginRight: 20,
+  },
+  popularWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
   pricingWrapper: {
-    backgroundColor: colors.white,
     gap: dimensions[4],
+    paddingTop: dimensions[3],
   },
   titleView: {
     alignItems: 'center',

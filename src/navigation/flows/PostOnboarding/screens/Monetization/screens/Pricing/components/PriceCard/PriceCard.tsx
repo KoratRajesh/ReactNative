@@ -1,7 +1,6 @@
 import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { View, Pressable, ViewStyle } from 'react-native';
-// import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { getPurchaseButtonLabel } from '../../utils';
 import { useCallback, useMemo } from 'react';
@@ -21,10 +20,17 @@ const PriceCard = ({
     isConsumable,
     groupType
   );
-  const topBorderStyles: ViewStyle = {
-    backgroundColor: isSelected ? colors.tidalGreen : colors.flashWhite,
-    borderColor: isSelected ? colors.darkGreen : colors.transparent,
+  const bottomBorderStyles: ViewStyle = {
+    backgroundColor: isSelected ? colors.black : colors.flashWhiteExtraLight,
+    borderColor: isSelected ? colors.black : colors.transparent,
     borderWidth: isSelected ? 1.2 : 0,
+  };
+  const topBorderStyles: ViewStyle = {
+    borderColor: isSelected ? colors.fernGreen : colors.transparent,
+    borderWidth: isSelected ? 1.2 : 0,
+  };
+  const topBgStyles: ViewStyle = {
+    backgroundColor: isSelected ? colors.tidalGreen : colors.flashWhite,
   };
 
   const onCardPress = useCallback(() => {
@@ -48,8 +54,8 @@ const PriceCard = ({
   }, [plan.pricePerUnitSuffix]);
 
   return (
-    <Pressable style={[styles.wrapper, topBorderStyles]} onPress={onCardPress}>
-      <View style={styles.topWrapper}>
+    <Pressable style={[styles.wrapper, topBgStyles]} onPress={onCardPress}>
+      <View style={[styles.topWrapper, topBorderStyles]}>
         <View style={styles.textWrapper}>
           <StyledText variant="h2">{validityCountToRender}</StyledText>
           <StyledText style={styles.labelText} variant="b2-m">
@@ -75,16 +81,7 @@ const PriceCard = ({
           </StyledText>
         </View>
       </View>
-      <View
-        style={[
-          styles.discountWrapper,
-          {
-            backgroundColor: isSelected
-              ? colors.black
-              : colors.flashWhiteExtraLight,
-          },
-        ]}
-      >
+      <View style={[styles.discountWrapper, bottomBorderStyles]}>
         <StyledText
           style={{ color: isSelected ? colors.white : colors.black }}
           variant="c1-m"
@@ -97,17 +94,3 @@ const PriceCard = ({
 };
 
 export default PriceCard;
-
-// const PopularChip = () => {
-//   return (
-//     <View style={styles.popularChip}>
-//       <FastImage
-//         source={require('@images/user-profile/GoldenStar.webp')}
-//         style={styles.goldenStar}
-//       />
-//       <StyledText style={{ color: colors.white }} variant="c1-m">
-//         Popular
-//       </StyledText>
-//     </View>
-//   );
-// };

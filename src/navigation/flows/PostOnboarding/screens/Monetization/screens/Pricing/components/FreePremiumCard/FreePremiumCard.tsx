@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { ArrowIcon, StyledText } from '@components';
@@ -8,12 +8,28 @@ import styles from './styles';
 import type { Props } from './types';
 
 const FreePremiumCard = ({ uri, text, onPress }: Props) => {
+  const words = text.split(' ');
+  const i = words.indexOf('FREE');
+  const indexToHighlight = [i - 1, i, i + 1];
+
   return (
     <Pressable style={styles.wrapper} onPress={onPress}>
       <FastImage resizeMode="contain" source={{ uri }} style={styles.image} />
-      <StyledText style={styles.text} variant="b2-m">
-        {text}
-      </StyledText>
+      <View style={{ flexDirection: 'row', flex: 1, flexWrap: 'wrap' }}>
+        {words.map((word, index) => (
+          <StyledText
+            key={word}
+            variant={indexToHighlight.includes(index) ? 'b2-b' : 'b2-m'}
+            style={{
+              color: indexToHighlight.includes(index)
+                ? colors.blueTypo
+                : colors.onyx,
+            }}
+          >
+            {word + ' '}
+          </StyledText>
+        ))}
+      </View>
       <ArrowIcon color={colors.steelBlue} />
     </Pressable>
   );

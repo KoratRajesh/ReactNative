@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     width: 44,
   },
   text: {
+    color: colors.onyx,
     flex: 1,
   },
   wrapper: {

@@ -549,7 +549,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
         <BaseButton
           isLoading={loading}
-          label={buttonLabel ?? ''}
+          label={buttonLabel.split(' ').slice(0, -2).join(' ') ?? ''}
           variant="white"
           icon={
             selectedPlans[index] ? (

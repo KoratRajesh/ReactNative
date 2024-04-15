@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView } from 'react-native-gesture-handler';
 
 import { Divider, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -7,13 +9,12 @@ import PremiumCard from '../PremiumCard';
 import styles from './styles';
 
 import type { Props } from './types';
-import { ScrollView } from 'react-native-gesture-handler';
 import ConsumableCard from '../ConsumableCard';
 import { View } from 'react-native';
 import PriceCard from '../PriceCard';
 import { useFetchProducts, useFetchReferralCard } from '@hooks';
-import { useMemo } from 'react';
 import FreePremiumCard from '../FreePremiumCard';
+import PopularChip from '../PopularChip';
 
 const selectionText = {
   SUBSCRIPTION: 'Select a subscription',
@@ -62,20 +63,26 @@ const PricingItem = ({
     const isItemSelected = selectedState.some((plan) => plan.id === item.id);
 
     return (
-      <PriceCard
-        key={item.id}
-        groupType={groupType}
-        isSelected={isItemSelected}
-        plan={item}
-        type={type}
-        setButtonLabel={(plan, label) => {
-          setButtonLabel(
-            plan,
-            label,
-            sku.filter((item) => item.skuId === plan.skuId)[0]
-          );
-        }}
-      />
+      <View key={item.id}>
+        <PriceCard
+          groupType={groupType}
+          isSelected={isItemSelected}
+          plan={item}
+          type={type}
+          setButtonLabel={(plan, label) => {
+            setButtonLabel(
+              plan,
+              label,
+              sku.filter((item) => item.skuId === plan.skuId)[0]
+            );
+          }}
+        />
+        <Show when={item.isPopular}>
+          <View style={styles.popularWrapper}>
+            <PopularChip />
+          </View>
+        </Show>
+      </View>
     );
   });
 
@@ -96,18 +103,16 @@ const PricingItem = ({
         </Show>
       </LinearGradient>
       <View style={styles.innerWrapper}>
-        <StyledText variant="h4">
-          {baseplans.filter((item) => item.price === 0).length > 0
-            ? 'Win premium perks'
-            : selectionText[groupType]}
-        </StyledText>
+        <View style={{ paddingHorizontal: 20 }}>
+          <StyledText variant="h4">{selectionText[groupType]}</StyledText>
+        </View>
         <ScrollView
           bounces
           horizontal
           contentContainerStyle={styles.pricingWrapper}
           showsHorizontalScrollIndicator={false}
         >
-          {renderedPlans}
+          <View style={styles.plansWrapper}>{renderedPlans}</View>
         </ScrollView>
         <Show when={cardMetas.length > 0 && !maxReferralReached}>
           <View style={styles.freeCardWrapper}>

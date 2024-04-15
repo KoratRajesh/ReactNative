@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     backgroundColor: colors.white,
     elevation: 4,
-    gap: 8,
+    gap: 12,
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[2],
