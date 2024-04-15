@@ -24,7 +24,6 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   media: {
-    aspectRatio: 1 / 1,
     borderRadius: CARD_RADIUS - CARD_PADDING,
     overflow: 'hidden',
     width: '100%',

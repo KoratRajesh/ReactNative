@@ -1,11 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Image, Linking, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import {
-  GiphyMediaView,
-  GiphyRendition,
-  ResizeMode,
-} from '@giphy/react-native-sdk';
+import { GiphyMediaView } from '@giphy/react-native-sdk';
 
 import Hyperlink from 'react-native-hyperlink';
 
@@ -15,7 +11,7 @@ import { PlayIcon, Show, StyledText } from '@components';
 import { getGifId } from '@utils';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { getLinkPreview } from 'link-preview-js';
 import type { GifProps, Props } from './types';
 import type {
@@ -75,6 +71,12 @@ const BubbleContent = ({
     linkImg: string;
     linkFavicon: string | undefined;
   }>();
+
+  const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
+    { height: 0, width: 0 }
+  );
+
+  const [aspectRatio, setAspectRatio] = useState(0);
 
   useEffect(() => {
     if (message.type === 'text') {
@@ -223,6 +225,12 @@ const BubbleContent = ({
       </View>
     );
   }
+  if (linkPreviewData?.linkImg) {
+    Image.getSize(linkPreviewData.linkImg, (width, height) => {
+      setImageSize({ width, height });
+      setAspectRatio(width / height);
+    });
+  }
   if (message.content && message.content.length >= 0) {
     switch (message.type) {
       case 'text':
@@ -239,12 +247,28 @@ const BubbleContent = ({
                     if (linkPreviewData) Linking.openURL(linkPreviewData?.url);
                   }}
                 >
-                  {linkPreviewData?.linkImg ? (
+                  {linkPreviewData?.linkImg &&
+                  imageSize.height > 0 &&
+                  aspectRatio != 0 ? (
                     <FastImage
-                      resizeMode="contain"
-                      style={styles.media}
+                      resizeMode="cover"
                       source={{
-                        uri: linkPreviewData?.linkImg ?? '',
+                        uri: linkPreviewData?.linkImg,
+                        cache: 'immutable',
+                        priority: 'high',
+                      }}
+                      style={{
+                        backgroundColor: colors.red,
+                        width:
+                          imageSize.height > imageSize.width
+                            ? gridSystem.nestedGrid.getWidthByColumns(5)
+                            : gridSystem.nestedGrid.getWidthByColumns(5),
+                        height:
+                          (imageSize.height > imageSize.width
+                            ? gridSystem.nestedGrid.getWidthByColumns(5)
+                            : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                          (1 / aspectRatio),
+                        borderRadius: 12,
                       }}
                     />
                   ) : null}
@@ -333,35 +357,71 @@ const BubbleContent = ({
             break;
           }
           case 'image': {
-            renderedMessage = (
-              <FastImage
-                resizeMode="cover"
-                style={styles.media}
-                source={{
-                  uri: messageContent.thumbnailUrl,
-                  cache: 'immutable',
-                  priority: 'high',
-                }}
-              />
-            );
-            break;
-          }
-          case 'video': {
-            renderedMessage = (
-              <>
+            if (imageSize.width === 0) {
+              Image.getSize(messageContent.previewUrl, (width, height) => {
+                setImageSize({ height, width });
+                setAspectRatio(width / height);
+              });
+            }
+            renderedMessage =
+              imageSize.height > 0 && aspectRatio != 0 ? (
                 <FastImage
-                  resizeMode="cover"
-                  style={styles.media}
+                  resizeMode="contain"
                   source={{
                     uri: messageContent.thumbnailUrl,
                     cache: 'immutable',
+                    priority: 'high',
+                  }}
+                  style={{
+                    width:
+                      imageSize.height > imageSize.width
+                        ? gridSystem.nestedGrid.getWidthByColumns(5)
+                        : gridSystem.nestedGrid.getWidthByColumns(5),
+                    height:
+                      (imageSize.height > imageSize.width
+                        ? gridSystem.nestedGrid.getWidthByColumns(5)
+                        : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                      (1 / aspectRatio),
+                    borderRadius: 12,
                   }}
                 />
-                <View style={[styles.media, styles.videoOverlay]}>
-                  <PlayIcon color={colors.white} size={dimensions[13]} />
-                </View>
-              </>
-            );
+              ) : null;
+            break;
+          }
+          case 'video': {
+            Image.getSize(messageContent.thumbnailUrl, (width, height) => {
+              setImageSize({ height, width });
+              setAspectRatio(width / height);
+            });
+            renderedMessage =
+              imageSize.height > 0 && aspectRatio != 0 ? (
+                <>
+                  <FastImage
+                    resizeMode="cover"
+                    source={{
+                      uri: messageContent.thumbnailUrl,
+                      cache: 'immutable',
+                    }}
+                    style={[
+                      styles.media,
+                      {
+                        width:
+                          imageSize.height > imageSize.width
+                            ? gridSystem.nestedGrid.getWidthByColumns(5)
+                            : gridSystem.nestedGrid.getWidthByColumns(5),
+                        height:
+                          (imageSize.height > imageSize.width
+                            ? gridSystem.nestedGrid.getWidthByColumns(5)
+                            : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                          (1 / aspectRatio),
+                      },
+                    ]}
+                  />
+                  <View style={[styles.media, styles.videoOverlay]}>
+                    <PlayIcon color={colors.white} size={dimensions[13]} />
+                  </View>
+                </>
+              ) : null;
             break;
           }
         }
@@ -548,16 +608,42 @@ const Gif = ({ id }: GifProps) => {
       playTimeoutRef.current = null;
     }, 10000);
   };
+  const gifURL = `https://media.giphy.com/media/${id}/giphy.gif`;
+  const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
+    { height: 0, width: 0 }
+  );
 
+  const [aspectRatio, setAspectRatio] = useState(0);
+  useEffect(() => {
+    Image.getSize(gifURL, (width, height) => {
+      setImageSize({ height, width });
+      setAspectRatio(width / height);
+    });
+  }, [gifURL]);
+
+  console.log(id, imageSize.width, imageSize.height);
+  if (aspectRatio === 0) {
+    return null;
+  }
   return (
     <Pressable style={styles.media} onPress={playGif}>
-      <GiphyMediaView
-        ref={giphyViewRef}
-        autoPlay
-        media={{ id }}
-        renditionType={GiphyRendition.FixedWidth}
-        resizeMode={ResizeMode.Contain}
-        style={styles.gif}
+      <FastImage
+        resizeMode="contain"
+        source={{
+          uri: gifURL,
+          cache: 'immutable',
+          priority: 'high',
+        }}
+        style={{
+          width:
+            imageSize.height > imageSize.width
+              ? gridSystem.nestedGrid.getWidthByColumns(5)
+              : gridSystem.nestedGrid.getWidthByColumns(5),
+          height:
+            gridSystem.nestedGrid.getWidthByColumns(5) * (1 / aspectRatio),
+          borderRadius: 14,
+          overflow: 'hidden',
+        }}
       />
       <View style={styles.gifCover} />
     </Pressable>

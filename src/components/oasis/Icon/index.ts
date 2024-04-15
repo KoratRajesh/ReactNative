@@ -64,7 +64,7 @@ export { default as RefreshIcon } from './Refresh';
 export { default as ClockIcon } from './ClockIcon';
 
 export { default as PauseAccountIcon } from './PauseAccountIcon';
-
+export { default as PauseIcon } from './Pause';
 export type { Props as IconProps } from './types';
 
 export * from './Send';

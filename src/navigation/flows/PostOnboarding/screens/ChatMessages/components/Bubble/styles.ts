@@ -30,9 +30,7 @@ const styles = StyleSheet.create({
     borderColor: colors.philippineGray,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER,
-    maxWidth:
-      gridSystem.screenGrid.getWidthByColumns(6) -
-      gridSystem.screenGrid.getWidthByColumns(2),
+    maxWidth: gridSystem.screenGrid.getWidthByColumns(5),
     minWidth: 64,
     paddingBottom: 8,
     paddingHorizontal: CARD_PADDING,
