@@ -86,6 +86,7 @@ const PhotoTile = ({
       const firstImage = userData?.userMedia.find(
         (item) => item.userMediaId === parseInt(firstImageId)
       ) as UserMedia;
+      if (!firstImage) return;
       if (
         firstImage?.humanFaceReviewState === 'NO_HUMAN_FACE' ||
         firstImage?.humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
