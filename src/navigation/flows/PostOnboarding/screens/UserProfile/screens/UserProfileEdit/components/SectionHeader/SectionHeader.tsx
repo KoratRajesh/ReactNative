@@ -18,7 +18,7 @@ const SectionHeader = ({ heading, subHeading, field }: Props) => {
   }, [userAppConfig]);
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.heading} variant="h4">
+      <StyledText style={styles.heading} variant="h3">
         {heading}
       </StyledText>
       <View style={{ flexDirection: 'row', gap: 8 }}>

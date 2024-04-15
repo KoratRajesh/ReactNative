@@ -15,9 +15,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import PromoteReferralCard from '../PromoteReferralCard';
 
-const memeExhaustBucketList = [
+const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
-  // 'two_x_memes_activated',
+  'exhaustion_with_enough_profiles',
+  'exhaustion_without_profiles',
   'two_x_memes_exhausted',
   'user_per_day_exhaustion',
 ];
@@ -74,6 +75,8 @@ const CardStack = ({
       case 'two_x_memes_activated':
       case 'two_x_memes_exhausted':
       case 'user_per_day_exhaustion':
+      case 'exhaustion_with_enough_profiles':
+      case 'exhaustion_without_profiles':
         renderedCard = (
           <LastMemeCard key={itemData.id} variant={itemData.bucket} />
         );

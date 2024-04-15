@@ -7,6 +7,7 @@ import Animated, {
   withTiming,
   useSharedValue,
   runOnJS,
+  withSpring,
 } from 'react-native-reanimated';
 import {
   PanGestureHandler,
@@ -42,6 +43,7 @@ const Item = ({
     Dimensions.get('window').height - inset.top - inset.bottom;
   const contentHeight = (Object.keys(positions.value).length / COL) * SIZE;
   const isGestureActive = useSharedValue(false);
+  const isScaleActive = useSharedValue(false);
 
   const position = useMemo(() => {
     return getPosition(positions.value[id]!);
@@ -74,13 +76,13 @@ const Item = ({
     onActive: ({ translationX, translationY }, ctx) => {
       // dont allow drag if we're done editing
       if (isEditingEnabled && id.length > 0) {
+        isScaleActive.value = true;
         translateX.value = ctx.x + translationX;
         translateY.value = ctx.y + translationY;
         const swappablePositions = Object.keys(positions.value).filter(
           (item) => item.length > 0
         );
         const totalPositions = swappablePositions.length;
-        // console.log({ totalPositions });
         // 1. We calculate where the tile should be
         const newIndex = getNewIndex(
           translateX.value,
@@ -133,6 +135,7 @@ const Item = ({
       const newPosition = getPosition(positions.value[id]!);
       runOnJS(onDragEnd)(positions.value);
       isGestureActive.value = false;
+      isScaleActive.value = false;
       translateX.value = withTiming(newPosition.x, animationConfig);
       translateY.value = withTiming(newPosition.y, animationConfig);
     },
@@ -141,6 +144,7 @@ const Item = ({
     const yValue = Number.isFinite(translateY.value) ? translateY.value : 0;
     const xValue = Number.isFinite(translateX.value) ? translateX.value : 0;
     const zIndex = isGestureActive.value ? 100 : 0;
+    const scale = withSpring(isScaleActive.value ? 1.1 : 1);
     return {
       position: 'absolute',
       top: 0,
@@ -148,7 +152,7 @@ const Item = ({
       width: SIZE,
       aspectRatio: 1,
       zIndex,
-      transform: [{ translateX: xValue }, { translateY: yValue }],
+      transform: [{ translateX: xValue }, { translateY: yValue }, { scale }],
     };
   });
   return (
