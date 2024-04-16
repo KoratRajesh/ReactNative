@@ -5,8 +5,31 @@ import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
 
 import styles from './styles';
+import { useFetchProducts } from '@hooks';
+import { useMemo } from 'react';
 
 const PremiumCard = () => {
+  const { data: subscriptionData } = useFetchProducts({
+    select: (data) => data.data.SUBSCRIPTION,
+  });
+
+  const premiumOfferings = useMemo(() => {
+    if (!subscriptionData) return { COMPLIMENT: 0, SUPERVIBE: 0 };
+
+    const weeklyOfferings = subscriptionData[0]?.baseplans.find(
+      (item) => item.validityType === 'WEEKLY'
+    );
+
+    if (!weeklyOfferings) return { COMPLIMENT: 0, SUPERVIBE: 0 };
+
+    const offerings = weeklyOfferings.items.reduce((acc, item) => {
+      acc[item.name as string] = item.itemLimit;
+      return acc;
+    }, {} as Record<string, number>);
+
+    return offerings;
+  }, [subscriptionData]);
+
   return (
     <LinearGradient colors={['#0A575C', '#032022']} style={styles.card}>
       <View style={styles.consumablesWrapper}>
@@ -17,7 +40,7 @@ const PremiumCard = () => {
               style={styles.icon}
             />
             <StyledText style={styles.consumableTitle} variant="b2-m">
-              5 Supervibes per week
+              {premiumOfferings.SUPERVIBE} Supervibes per week
             </StyledText>
           </View>
           <View style={styles.consumable}>
@@ -26,7 +49,7 @@ const PremiumCard = () => {
               style={styles.icon}
             />
             <StyledText style={styles.consumableTitle} variant="b2-m">
-              5 Compliments per week
+              {premiumOfferings.COMPLIMENT} Compliments per week
             </StyledText>
           </View>
         </View>
