@@ -19,6 +19,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
   const navigation = useNavigation<NavigationProp>();
   const chipsData = useMemo(() => {
     if (data) {
+      console.log('data', data.itemsAvailable);
       const twoXMemes =
         data.itemsAllocated.twoXMemes == 99999
           ? 'Everyday'
@@ -47,6 +48,13 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
           label: twoXMemes,
           source: require('@images/user-profile/2xMeme.webp'),
           isVisible: data.itemsAvailable.twoXMemes > 0,
+        },
+        {
+          id: 3,
+          groupType: 'READ_RECEIPT',
+          label: twoXMemes,
+          source: require('@images/common/read-receipt-icon.webp'),
+          isVisible: data.itemsAvailable.readReceipt > 0,
         },
       ];
       return chips;
