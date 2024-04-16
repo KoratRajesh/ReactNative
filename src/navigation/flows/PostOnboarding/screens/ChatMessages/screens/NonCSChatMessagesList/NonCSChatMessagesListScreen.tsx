@@ -584,6 +584,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressActivateReadReceipt = async () => {
+    setShowPaymentModal(false);
     if (isReadReceiptEnabled) return;
     if (canBuyReadReceipt) {
       bottomMenuSheetRef.current?.dismiss();
@@ -902,7 +903,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           title={paymentLabel}
           type={'READ_RECEIPT'}
           onButtonPress={onPressActivateReadReceipt}
-          onClose={() => {}}
+          onClose={() => {
+            setShowPaymentModal(false);
+          }}
         />
       </Modal>
     </BottomSheetProvider>
