@@ -7,28 +7,28 @@ import { StyledText } from '@components';
 import styles from './styles';
 import { useFetchProducts } from '@hooks';
 import { useMemo } from 'react';
+import { Props } from './types';
 
-const PremiumCard = () => {
+const PremiumCard = ({ planId }: Props) => {
   const { data: subscriptionData } = useFetchProducts({
     select: (data) => data.data.SUBSCRIPTION,
   });
 
   const premiumOfferings = useMemo(() => {
     if (!subscriptionData) return { COMPLIMENT: 0, SUPERVIBE: 0 };
+    const plan = subscriptionData
+      .flatMap((item) => item.baseplans)
+      .find((item) => item.id === planId);
 
-    const weeklyOfferings = subscriptionData[0]?.baseplans.find(
-      (item) => item.validityType === 'WEEKLY'
-    );
+    if (!plan) return { COMPLIMENT: 0, SUPERVIBE: 0 };
 
-    if (!weeklyOfferings) return { COMPLIMENT: 0, SUPERVIBE: 0 };
-
-    const offerings = weeklyOfferings.items.reduce((acc, item) => {
+    const offerings = plan.items.reduce((acc, item) => {
       acc[item.name as string] = item.itemLimit;
       return acc;
     }, {} as Record<string, number>);
 
     return offerings;
-  }, [subscriptionData]);
+  }, [planId, subscriptionData]);
 
   return (
     <LinearGradient colors={['#0A575C', '#032022']} style={styles.card}>

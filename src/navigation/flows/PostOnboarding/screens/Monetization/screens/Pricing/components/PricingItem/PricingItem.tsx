@@ -105,7 +105,7 @@ const PricingItem = ({
           fallback={<ConsumableCard groupType={groupType} />}
           when={groupType === 'SUBSCRIPTION'}
         >
-          <PremiumCard />
+          <PremiumCard planId={selectedState[0].id} />
         </Show>
       </LinearGradient>
       <ScrollView>

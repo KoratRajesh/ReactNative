@@ -18,7 +18,8 @@ const FreePremiumCard = ({ uri, text, onPress }: Props) => {
       <View style={{ flexDirection: 'row', flex: 1, flexWrap: 'wrap' }}>
         {words.map((word, index) => (
           <StyledText
-            key={word}
+            // eslint-disable-next-line react/no-array-index-key
+            key={index}
             variant={indexToHighlight.includes(index) ? 'b2-b' : 'b2-m'}
             style={{
               color: indexToHighlight.includes(index)
