@@ -55,9 +55,15 @@ const PricingItem = ({
     paddingBottom: 40,
   };
 
-  const maxReferralReached =
-    (referralData?.progressBarDetails.invitedCount ?? 0) >=
-    (referralData?.progressBarDetails.maxCount ?? 0);
+  const maxReferralReached = useMemo(() => {
+    return (
+      (referralData?.progressBarDetails.invitedCount ?? 0) >=
+      (referralData?.progressBarDetails.maxCount ?? 0)
+    );
+  }, [
+    referralData?.progressBarDetails.invitedCount,
+    referralData?.progressBarDetails.maxCount,
+  ]);
 
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected = selectedState.some((plan) => plan.id === item.id);
@@ -102,32 +108,34 @@ const PricingItem = ({
           <PremiumCard />
         </Show>
       </LinearGradient>
-      <View style={styles.innerWrapper}>
-        <View style={{ paddingHorizontal: 20 }}>
-          <StyledText variant="h4">{selectionText[groupType]}</StyledText>
-        </View>
-        <ScrollView
-          bounces
-          horizontal
-          contentContainerStyle={styles.pricingWrapper}
-          showsHorizontalScrollIndicator={false}
-        >
-          <View style={styles.plansWrapper}>{renderedPlans}</View>
-        </ScrollView>
-        <Show when={cardMetas.length > 0 && !maxReferralReached}>
-          <View style={styles.freeCardWrapper}>
-            <Divider color={colors.dividerBlue} />
-            {cardMetas.map((meta) => (
-              <FreePremiumCard
-                key={meta?.text}
-                text={meta?.text ?? ''}
-                uri={meta?.iconUrl ?? ''}
-                onPress={presentInviteSheet}
-              />
-            ))}
+      <ScrollView>
+        <View style={styles.innerWrapper}>
+          <View style={{ paddingHorizontal: 20 }}>
+            <StyledText variant="h4">{selectionText[groupType]}</StyledText>
           </View>
-        </Show>
-      </View>
+          <ScrollView
+            bounces
+            horizontal
+            contentContainerStyle={styles.pricingWrapper}
+            showsHorizontalScrollIndicator={false}
+          >
+            <View style={styles.plansWrapper}>{renderedPlans}</View>
+          </ScrollView>
+          <Show when={cardMetas.length > 0 && !maxReferralReached}>
+            <View style={styles.freeCardWrapper}>
+              <Divider color={colors.dividerBlue} />
+              {cardMetas.map((meta) => (
+                <FreePremiumCard
+                  key={meta?.text}
+                  text={meta?.text ?? ''}
+                  uri={meta?.iconUrl ?? ''}
+                  onPress={presentInviteSheet}
+                />
+              ))}
+            </View>
+          </Show>
+        </View>
+      </ScrollView>
     </>
   );
 };

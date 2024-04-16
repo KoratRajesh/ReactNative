@@ -18,8 +18,7 @@ const cardData = {
   },
   TWO_X_MEMES: {
     title: 'Swipe 2x memes from today',
-    metaText:
-      'Swipe double the memes everyday till midnight 12AM ⏰ and see more profiles',
+    metaText: 'Swipe twice the memes everyday till 12AM & see more profiles',
     source: require('@images/user-profile/2xMeme.webp'),
   },
   READ_RECEIPT: {

@@ -310,10 +310,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
       data.data['SUPERLIKE'],
       data.data['COMPLIMENT'],
       data.data['TWO_X_MEMES'],
-      data.data['READ_RECEIPT'],
     ];
+    if (route.params.groupType === 'READ_RECEIPT') {
+      list.push(data.data['READ_RECEIPT']);
+    }
     return list;
-  }, [data]);
+  }, [data, route.params.groupType]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
