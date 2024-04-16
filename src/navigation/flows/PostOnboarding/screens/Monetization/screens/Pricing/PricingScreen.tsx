@@ -311,11 +311,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
       data.data['COMPLIMENT'],
       data.data['TWO_X_MEMES'],
     ];
-    if (route.params.groupType === 'READ_RECEIPT') {
+    if (userAppConfig && userAppConfig.firstChatroomId !== 'NA') {
       list.push(data.data['READ_RECEIPT']);
     }
     return list;
-  }, [data, route.params.groupType]);
+  }, [data, userAppConfig]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0

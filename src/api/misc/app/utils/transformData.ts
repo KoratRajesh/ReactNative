@@ -163,10 +163,6 @@ const transformInitData = (rawData: Init_Raw) => {
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
       firstTimeNewMatchModalShown:
         rawData.user_app_config.firstTimeNewMatchModalShown ?? false,
-      matchReactions: rawData.user_app_config.matchReactions ?? {
-        schmoozedYouMatches: [],
-        pendingMatches: [],
-      },
       test: rawData.user_app_config.test ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
       rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,

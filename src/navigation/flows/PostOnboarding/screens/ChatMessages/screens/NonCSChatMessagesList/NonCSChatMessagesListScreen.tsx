@@ -593,7 +593,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         Toast.show({
           type: 'successToast',
           text1: `Activated read receipts for this chatroom. ${
-            purchasedItems?.itemsAvailable.readReceipt - 1
+            (purchasedItems?.itemsAvailable.readReceipt ?? 0) - 1
           } left`,
         });
       } else {

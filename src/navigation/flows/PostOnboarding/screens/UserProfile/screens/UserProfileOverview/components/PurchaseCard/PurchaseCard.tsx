@@ -52,7 +52,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         {
           id: 3,
           groupType: 'READ_RECEIPT',
-          label: twoXMemes,
+          label: `${data.itemsAvailable.readReceipt} left`,
           source: require('@images/common/read-receipt-icon.webp'),
           isVisible: data.itemsAvailable.readReceipt > 0,
         },

@@ -9,6 +9,7 @@ import FastImage from 'react-native-fast-image';
 import styles from './styles';
 
 const SchmoozeSafetyBox = ({ navigateToCsChatroom }) => {
+  const { mutate: initMutate } = useInitDataMutation();
   const onPressSafetyInfoClose = () => {
     initMutate({
       hasClosedChatroomSafety: true,
@@ -24,10 +25,15 @@ const SchmoozeSafetyBox = ({ navigateToCsChatroom }) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { mutate: initMutate } = useInitDataMutation();
+  const onPressSafetyBox = () => {
+    initMutate({
+      hasClosedChatroomSafety: true,
+    });
+    navigateToCsChatroom();
+  };
   return (
     <Show when={!hasClosedChatroomSafety}>
-      <Pressable style={styles.wrapper} onPress={navigateToCsChatroom}>
+      <Pressable style={styles.wrapper} onPress={onPressSafetyBox}>
         <FastImage
           resizeMode="contain"
           source={require('@images/common/safety-badge.webp')}
