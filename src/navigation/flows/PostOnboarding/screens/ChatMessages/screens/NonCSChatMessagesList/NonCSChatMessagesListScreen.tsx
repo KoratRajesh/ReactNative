@@ -48,6 +48,7 @@ import {
   useActivateChatroomReadReceiptMutation,
   useWeMetMutation,
   useFetchInitData,
+  useFetchAvailableItems,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
 import { useRef, useEffect, useState, useMemo } from 'react';
@@ -60,6 +61,7 @@ import {
   PauseAccountSheet,
   WeMetQuestionSheet,
 } from '@navigation/flows/Common';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -72,11 +74,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(dimensions[14], top),
   };
 
+  const { data: purchasedItems } = useFetchAvailableItems();
+
   const { mutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
-
+  const [paymentLabel, setPaymentLabel] = useState('');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
   const bottomMenuSheetRef = useRef<BottomModalRef>(null);
   const deletedBottomMenuSheetRef = useRef<BottomModalRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
@@ -565,10 +570,41 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     initDataMutate({ isDateSafetyModalShown: true });
   };
 
-  const onPressActivateReadReceipt = () => {
+  const onPaymentSuccess = async (type, label) => {
+    // await activateReadReceipts({ chatroomId: chatRoomId });
+    setPaymentLabel(label);
+    setShowPaymentModal(true);
+    // console.log(type);
+    // Toast.show({
+    //   type: 'successToast',
+    //   text1: `Activated read receipts for this chatroom. ${
+    //     purchasedItems?.itemsAvailable.readReceipt - 1
+    //   } left`,
+    // });
+  };
+
+  const onPressActivateReadReceipt = async () => {
+    if (isReadReceiptEnabled) return;
     if (canBuyReadReceipt) {
       bottomMenuSheetRef.current?.dismiss();
-      activateReadReceipts({ chatroomId: chatRoomId });
+      if ((purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0) {
+        await activateReadReceipts({ chatroomId: chatRoomId });
+        Toast.show({
+          type: 'successToast',
+          text1: `Activated read receipts for this chatroom. ${
+            purchasedItems?.itemsAvailable.readReceipt - 1
+          } left`,
+        });
+      } else {
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'READ_RECEIPT',
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+          },
+        });
+      }
     } else {
       setShowReadReceiptUnavailableModal(true);
     }
@@ -858,6 +894,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             bottomMenuSheetRef.current?.present();
             setReadReceiptGuideVisible(false);
           }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showPaymentModal}>
+        <PaymentInvoiceModal
+          buttonText="Get read receipt"
+          title={paymentLabel}
+          type={'READ_RECEIPT'}
+          onButtonPress={onPressActivateReadReceipt}
+          onClose={() => {}}
         />
       </Modal>
     </BottomSheetProvider>

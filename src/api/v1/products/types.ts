@@ -14,11 +14,13 @@ export type AvailableItemRaw = {
     compliment: number;
     superlike: number;
     two_x_memes: number;
+    read_receipt: number;
   };
   items_available: {
     superlike: number;
     compliment: number;
     two_x_memes: number;
+    read_receipt: number;
   };
   premium_details: {
     validity_type: string;
@@ -37,11 +39,13 @@ export type AvailableItems = {
     compliment: number;
     superlike: number;
     twoXMemes: number;
+    readReceipt: number;
   };
   itemsAvailable: {
     superlike: number;
     compliment: number;
     twoXMemes: number;
+    readReceipt: number;
   };
   premiumDetails: {
     validityType: string;

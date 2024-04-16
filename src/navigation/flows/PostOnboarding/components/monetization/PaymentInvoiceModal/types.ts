@@ -6,4 +6,6 @@ export type Props = {
   type: PurchasableGroupTypes | '';
   body?: string;
   body2?: string;
+  onButtonPress?: () => void;
+  buttonText?: string;
 };

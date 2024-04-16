@@ -3,9 +3,11 @@ import Constants from 'expo-constants';
 
 import { useAuth } from '../auth';
 
-import { activateReadReceipt } from '@api';
+import { activateReadReceipt, ActivateReadReceiptRawResponse } from '@api';
 
-import { Logger } from '@utils';
+import { Logger, QueryKeyGenerator } from '@utils';
+import { useQueryClient } from '@providers';
+import { AvailableItemsQueryData } from '@hooks';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -24,31 +26,44 @@ type Options = Omit<
 const useActivateChatroomReadReceiptMutation = ({
   onError,
 
-  onSuccess,
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const client = useQueryClient();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatroomId }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
-      return await activateReadReceipt({
+      const response = await activateReadReceipt({
         chatroomId,
         authToken,
       });
+      return response;
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
     onMutate: async () => {
       return true;
     },
-    onSuccess: (data, variables, context) => {
-      if (onSuccess) {
-        onSuccess(data, variables, context);
-      }
+    onSuccess: (data: ActivateReadReceiptRawResponse) => {
+      console.log(data);
+      const readReceiptAvailable =
+        data.data.updated_purchase_details.items_available.read_receipt;
+
+      client.setQueryData(
+        QueryKeyGenerator.AvailableItems(),
+        (data: AvailableItemsQueryData) => {
+          return {
+            ...data,
+            itemsAvailable: {
+              ...data.itemsAvailable,
+              readReceipt: readReceiptAvailable,
+            },
+          };
+        }
+      );
     },
     onError: (error, data, deletedMessages) => {
       Logger.error({ error: error as Error });
