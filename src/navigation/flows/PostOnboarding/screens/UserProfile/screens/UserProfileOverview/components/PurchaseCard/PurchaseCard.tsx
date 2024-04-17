@@ -19,7 +19,6 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
   const navigation = useNavigation<NavigationProp>();
   const chipsData = useMemo(() => {
     if (data) {
-      console.log('data', data.itemsAvailable);
       const twoXMemes =
         data.itemsAllocated.twoXMemes == 99999
           ? 'Everyday'
@@ -101,15 +100,6 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         alignContent: 'center',
       }}
     >
-      {/* <StyledText
-        variant="c1-m"
-        style={{
-          textAlign: 'center',
-          color: colors.blueTypo,
-        }}
-      >
-        You are a premium user
-      </StyledText> */}
       <View
         style={{
           alignSelf: 'center',
@@ -132,16 +122,16 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
           onPress={navigateToSubscriptionDetails}
         />
       </View>
-      <View
-        style={{
-          flexDirection: 'row',
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
           gap: 8,
-          justifyContent: 'center',
-          alignContent: 'center',
+          alignItems: 'center',
         }}
       >
         {renderProductChips}
-      </View>
+      </ScrollView>
     </View>
   ) : (
     <ScrollView
