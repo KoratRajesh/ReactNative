@@ -88,6 +88,8 @@ interface ChatRoomRaw {
 
   activated_read_receipts?: Map<string, boolean>;
 
+  shown_read_receipt_prompt?: number[];
+
   is_closed: boolean;
 }
 

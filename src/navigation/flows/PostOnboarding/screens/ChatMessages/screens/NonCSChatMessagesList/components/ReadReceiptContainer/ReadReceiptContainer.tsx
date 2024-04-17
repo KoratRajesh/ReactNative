@@ -3,20 +3,8 @@ import { colors, dimensions } from '@foundation';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
-import { useFetchInitData } from '@hooks';
 
-const ReadReceiptContainer = ({ onPressCrossIcon }) => {
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-
-  if (
-    !userAppConfig ||
-    (userAppConfig && !userAppConfig.showReadReceiptContainer)
-  ) {
-    return null;
-  }
-
+const ReadReceiptContainer = ({ onPressCrossIcon, onPressGetReadReceipt }) => {
   return (
     <View style={styles.wrapper}>
       <View style={styles.innerWrapper}>
@@ -41,6 +29,7 @@ const ReadReceiptContainer = ({ onPressCrossIcon }) => {
         <TextButton
           icon={<ArrowIcon color={colors.blueTypo} size={dimensions[3]} />}
           label="Get read receipts"
+          onPress={onPressGetReadReceipt}
         />
       </View>
     </View>
