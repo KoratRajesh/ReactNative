@@ -530,6 +530,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
                 {selectedPlans[index] ? (
                   <Pressable
                     onPress={() => {
+                      logPurchaseScreenEvents('Read Receipts Info');
                       readReceiptsBottomSheetRef.current?.present();
                     }}
                   >
