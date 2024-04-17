@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { Divider, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import PremiumCard from '../PremiumCard';
 import styles from './styles';
 
 import type { Props } from './types';
@@ -15,6 +14,7 @@ import PriceCard from '../PriceCard';
 import { useFetchProducts, useFetchReferralCard } from '@hooks';
 import FreePremiumCard from '../FreePremiumCard';
 import PopularChip from '../PopularChip';
+import FastImage from 'react-native-fast-image';
 
 const selectionText = {
   SUBSCRIPTION: 'Select a subscription',
@@ -33,6 +33,7 @@ const PricingItem = ({
   const baseplans = sku.flatMap((item) => item.baseplans);
   const { data: products } = useFetchProducts();
   const { data: referralData } = useFetchReferralCard();
+  const [premiumHeight, setPremiumHeight] = useState(190);
 
   const type = sku[0].type;
   const groupType = sku[0].groupType;
@@ -102,13 +103,28 @@ const PricingItem = ({
         }}
       >
         <Show
-          fallback={<ConsumableCard groupType={groupType} />}
           when={groupType === 'SUBSCRIPTION'}
+          fallback={
+            <View
+              onLayout={(e) => setPremiumHeight(e.nativeEvent.layout.height)}
+            >
+              <ConsumableCard groupType={groupType} />
+            </View>
+          }
         >
-          <PremiumCard planId={selectedState[0].id} />
+          <View style={[styles.premiumImage, { height: premiumHeight + 6 }]}>
+            <FastImage
+              resizeMode="contain"
+              style={{ flex: 1, borderRadius: 12 }}
+              source={{
+                uri: products?.subscriptionCardMeta.itemDescUrl ?? '',
+                cache: 'immutable',
+              }}
+            />
+          </View>
         </Show>
       </LinearGradient>
-      <ScrollView>
+      <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
         <View style={styles.innerWrapper}>
           <View style={{ paddingHorizontal: 20 }}>
             <StyledText variant="h4">{selectionText[groupType]}</StyledText>

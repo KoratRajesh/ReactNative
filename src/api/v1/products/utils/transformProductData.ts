@@ -79,6 +79,9 @@ const transformProductData = (product: ProductsRaw) => {
       consumable: skuTransformer(product.free_premium.consumable),
       subscription: skuTransformer(product.free_premium.subscription ?? []),
     },
+    subscriptionCardMeta: {
+      itemDescUrl: product.subscription_card_meta.item_desc_url ?? '',
+    },
   };
   const groupedData = groupBy(
     Object.values(
@@ -95,6 +98,7 @@ const transformProductData = (product: ProductsRaw) => {
   return {
     platformData: groupedData as Record<PurchasableGroupTypes, SKU[]>,
     freePremiumData: freePremium as Record<PurchasableGroupTypes, SKU[]>,
+    subscriptionCardMeta: transformedData.subscriptionCardMeta,
   };
 };
 

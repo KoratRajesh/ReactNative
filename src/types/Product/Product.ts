@@ -9,6 +9,9 @@ export interface ProductsRaw {
   google_playstore: StoreRaw;
   apple_appstore: StoreRaw;
   free_premium: StoreRaw;
+  subscription_card_meta: {
+    item_desc_url: string;
+  };
 }
 
 export interface StoreRaw {
