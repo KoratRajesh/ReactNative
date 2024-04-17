@@ -6,8 +6,8 @@
  * In case blurhash is not available and the media is an image, you can use ImageListModal instead.
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Modal, Pressable, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import { StyledText } from '@components';
 
@@ -16,9 +16,12 @@ import { colors } from '@foundation';
 import type { Props } from './types';
 import styles from './styles';
 import { ModalItem, Pagination } from './components';
+import { DesignSystem } from '@utils';
 
 const bg_white = 'rgba(255, 255, 255, 0.8)';
 
+const designSystem = new DesignSystem();
+const screenWidth = designSystem.screenWidth;
 const MediaListModal = ({
   imageList,
   isVisible,
@@ -29,8 +32,35 @@ const MediaListModal = ({
   title,
 }: Props) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const screenWidth = Dimensions.get('screen').width;
   const listRef = useRef<FlatList>(null);
+
+  const onScroll = useCallback((e) => {
+    const index = Math.ceil(e.nativeEvent.contentOffset.x / screenWidth);
+    setCurrentIndex(index);
+  }, []);
+
+  const onScrollFail = useCallback((info) => {
+    const wait = new Promise((resolve) => setTimeout(resolve, 500));
+    wait.then(() => {
+      listRef.current?.scrollToIndex({
+        index: info.index,
+        animated: true,
+      });
+    });
+  }, []);
+
+  const renderItem = useCallback(
+    ({ item, index }) => {
+      return (
+        <ModalItem
+          isPlayingVideo={index === currentIndex}
+          item={item}
+          type={type as string}
+        />
+      );
+    },
+    [currentIndex, type]
+  );
 
   useEffect(() => {
     setCurrentIndex(visibleTileIndex);
@@ -62,30 +92,11 @@ const MediaListModal = ({
               horizontal
               pagingEnabled
               data={imageList}
+              renderItem={renderItem}
               scrollEventThrottle={16}
               showsHorizontalScrollIndicator={false}
-              renderItem={({ item, index }) => (
-                <ModalItem
-                  isPlayingVideo={index === currentIndex}
-                  item={item}
-                  type={type as string}
-                />
-              )}
-              onScroll={(e) => {
-                const index = Math.ceil(
-                  e.nativeEvent.contentOffset.x / screenWidth
-                );
-                setCurrentIndex(index);
-              }}
-              onScrollToIndexFailed={(info) => {
-                const wait = new Promise((resolve) => setTimeout(resolve, 500));
-                wait.then(() => {
-                  listRef.current?.scrollToIndex({
-                    index: info.index,
-                    animated: true,
-                  });
-                });
-              }}
+              onScroll={onScroll}
+              onScrollToIndexFailed={onScrollFail}
             />
             <View style={styles.paginationContainer}>
               {Array.from({ length: imageList.length }, (_, k) => k).map(
