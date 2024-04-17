@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import {
+  ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  FlatList,
+  View,
+} from 'react-native';
 
 import {
   BottomSheetRef,
@@ -394,13 +400,26 @@ const MessageList = ({
     }
   };
 
-  useEffect(() => {
-    mutate({
-      chatRoomId: chatRoomId,
-      isCustomerSupport: false,
-    });
-  }, [chatRoomId, data, mutate]);
+  const [appState, setAppState] = useState(AppState.currentState);
 
+  useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      setAppState(nextAppState);
+    };
+    const listener = AppState.addEventListener('change', handleAppStateChange);
+
+    return () => {
+      listener.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (appState === 'active')
+      mutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: false,
+      });
+  }, [appState, chatRoomId, data, mutate]);
   // const processMessages = useCallback(
   //   async (messages: DBMessage[]) => {
   //     const idSet = new Set<string>();

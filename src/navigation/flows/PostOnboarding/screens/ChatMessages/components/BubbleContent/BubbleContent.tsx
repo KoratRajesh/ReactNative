@@ -26,6 +26,7 @@ import type {
 } from '@types';
 import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import { CommonCompliment } from './components';
+import { useAuth } from '@hooks';
 
 const getComplimentUrl = (
   version: number,
@@ -74,6 +75,8 @@ const BubbleContent = ({
     linkImg: string;
     linkFavicon: string | undefined;
   }>();
+
+  const authToken = useAuth((auth) => auth.token);
 
   useEffect(() => {
     if (message.type === 'text') {
@@ -292,8 +295,10 @@ const BubbleContent = ({
                 style={styles.media}
                 source={{
                   uri: messageContent.thumbnailUrl,
-                  cache: 'immutable',
-                  priority: 'high',
+
+                  headers: {
+                    Authorization: authToken ?? '',
+                  },
                 }}
               />
             );

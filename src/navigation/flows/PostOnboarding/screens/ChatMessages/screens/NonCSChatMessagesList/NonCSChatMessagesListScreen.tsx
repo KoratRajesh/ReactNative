@@ -79,7 +79,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { data: purchasedItems } = useFetchAvailableItems();
 
-  const { mutate } = useUpdateLastReadTimeMutation();
+  const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
@@ -161,7 +161,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     !isReadReceiptEnabled;
 
   const navigateToPrevScreen = () => {
-    mutate({
+    lastReadMutate({
       chatRoomId: chatRoomId,
       isCustomerSupport: false,
     });
@@ -628,6 +628,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         });
       }
     } else {
+      bottomMenuSheetRef.current?.dismiss();
       setShowReadReceiptUnavailableModal(true);
     }
   };
@@ -642,7 +643,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const onPressReadReceiptCross = () => {
     hideReadReceiptContainer();
-    if (userAppConfig && !userAppConfig.showReadReceiptGuide) {
+    if (userAppConfig && userAppConfig.showReadReceiptGuide) {
       setReadReceiptGuideVisible(true);
       initDataMutate({
         showReadReceiptGuide: false,

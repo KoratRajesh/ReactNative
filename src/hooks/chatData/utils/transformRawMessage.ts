@@ -295,7 +295,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         url: data.url,
         cloudinaryPublicId: data.cloudinary_public_id,
         awsPublicId: data.aws_public_id,
-        thumbnailUrl: data.thumbnail_url ?? data.url,
+        thumbnailUrl: data.url,
         previewUrl: mediaPreviewWidth
           ? getScaledImage({
               imageUrl: data.url,
