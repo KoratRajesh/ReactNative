@@ -76,6 +76,7 @@ interface Init_Raw {
       non_binary: string;
     };
   };
+  aws_upload_sources: Record<string, boolean>;
   delete_profile_with_urls: { text: string; url: string }[];
   schmooze_insta_follower_count: string;
   live_in_cities_count: number;

@@ -51,9 +51,10 @@ const uploadImageToS3 = async ({
     try {
       const result = await upload.done();
       console.log('Upload successful:', result);
-      return result;
+      return { url: result['Location'], awsId: result['Key'] };
     } catch (error) {
       console.error('Upload failed:', error);
+      throw new Error('image upload failed');
     }
   } catch (e) {
     console.log(e);
