@@ -1,6 +1,7 @@
+import { SKU } from '@types';
 import { getPurchaseButtonLabel } from '.';
 
-const getPopularPlanIds = (list) => {
+const getPopularPlanIds = (list: SKU[][]) => {
   const basePlansMap = new Map();
   list.forEach((itemGroup) => {
     itemGroup.forEach((item) => {
