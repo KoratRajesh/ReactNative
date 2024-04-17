@@ -31,6 +31,7 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
   invisibleToUserIds?: number[];
   isClosed: boolean;
   activatedReadReceipts?: Map<string, boolean>;
+  shownReadReceiptPrompt?: number[];
 }
 
 export type { ChatRoomBase };

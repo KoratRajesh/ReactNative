@@ -35,7 +35,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { ChatRoomUser } from '@types';
+import { ChatRoomUser, UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useArchiveChatRoomMutation,
@@ -49,6 +49,7 @@ import {
   useWeMetMutation,
   useFetchInitData,
   useFetchAvailableItems,
+  useHideReadReceiptContainerMutation,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
 import { useRef, useEffect, useState, useMemo } from 'react';
@@ -62,6 +63,8 @@ import {
   WeMetQuestionSheet,
 } from '@navigation/flows/Common';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -105,6 +108,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
 
   const { mutate: weMetMutate } = useWeMetMutation();
+  const { mutate: hideReadReceiptContainerMutate } =
+    useHideReadReceiptContainerMutation();
 
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -131,14 +136,30 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
   const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
+  const queryClient = useQueryClient();
 
-  console.log(canBuyReadReceipt);
+  const queryData = queryClient.getQueryData<UserProfile>(
+    QueryKeyGenerator.SelfUser()
+  );
+
+  const gender = queryData?.gender;
 
   const isReadReceiptEnabled =
     data &&
     data.activatedReadReceipts &&
     selfUserId in data.activatedReadReceipts &&
     data.activatedReadReceipts[selfUserId] === true;
+
+  const isSupportedGenderForReadReceipt =
+    gender === 'Male' || gender == 'Non-Binary';
+  const showReadReceiptContainer =
+    !!data &&
+    canBuyReadReceipt &&
+    !data?.shownReadReceiptPrompt?.includes(selfUserId) &&
+    isSupportedGenderForReadReceipt &&
+    !!data?.lastMessageDetails &&
+    !isReadReceiptEnabled;
+
   const navigateToPrevScreen = () => {
     mutate({
       chatRoomId: chatRoomId,
@@ -615,16 +636,24 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setShowReadReceiptUnavailableModal(false);
   };
 
+  const hideReadReceiptContainer = () => {
+    hideReadReceiptContainerMutate({ chatRoomId: chatRoomId });
+  };
+
   const onPressReadReceiptCross = () => {
-    initDataMutate({
-      showReadReceiptContainer: false,
-    });
+    hideReadReceiptContainer();
     if (userAppConfig && !userAppConfig.showReadReceiptGuide) {
-      setReadReceiptGuideVisible(false);
+      setReadReceiptGuideVisible(true);
       initDataMutate({
         showReadReceiptGuide: false,
       });
     }
+  };
+
+  const onPressGetReadReceipt = () => {
+    console.log('on Press');
+    hideReadReceiptContainer();
+    onPressActivateReadReceipt();
   };
 
   useEffect(() => {
@@ -763,12 +792,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     backgroundColor: INPUTBOX_BG_COLOR,
                   }}
                 >
-                  <ReadReceiptContainer
-                    onPressCrossIcon={onPressReadReceiptCross}
-                  />
-                  <SchmoozeSafetyBox
-                    navigateToCsChatroom={navigateToCsChatroom}
-                  />
+                  <Show when={showReadReceiptContainer}>
+                    <ReadReceiptContainer
+                      onPressCrossIcon={onPressReadReceiptCross}
+                      onPressGetReadReceipt={onPressGetReadReceipt}
+                    />
+                  </Show>
+                  <Show when={!showReadReceiptContainer}>
+                    <SchmoozeSafetyBox
+                      navigateToCsChatroom={navigateToCsChatroom}
+                    />
+                  </Show>
                   <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
                 </View>
               </Show>

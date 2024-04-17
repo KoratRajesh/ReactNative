@@ -51,31 +51,35 @@ const BottomMenuSheetContent = ({
           {readReceiptText}
         </StyledText>
       </Pressable>
+
       <Show when={showWeMet}>
-        <Pressable style={styles.buttonWrapper} onPress={onPressWeMet}>
-          <StyledText variant="b1-m">We met</StyledText>
-          <Show when={showWeMetNewBadge}>
-            <View
-              style={{
-                height: 12,
-                width: 26,
-                borderRadius: 20,
-                backgroundColor: colors.cinnabarRed,
-                alignContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <StyledText
-                variant="c2-m"
+        <>
+          <View style={styles.divider} />
+          <Pressable style={styles.buttonWrapper} onPress={onPressWeMet}>
+            <StyledText variant="b1-m">We met</StyledText>
+            <Show when={showWeMetNewBadge}>
+              <View
                 style={{
-                  color: colors.white,
+                  height: 12,
+                  width: 26,
+                  borderRadius: 20,
+                  backgroundColor: colors.cinnabarRed,
+                  alignContent: 'center',
+                  alignItems: 'center',
                 }}
               >
-                NEW
-              </StyledText>
-            </View>
-          </Show>
-        </Pressable>
+                <StyledText
+                  variant="c2-m"
+                  style={{
+                    color: colors.white,
+                  }}
+                >
+                  NEW
+                </StyledText>
+              </View>
+            </Show>
+          </Pressable>
+        </>
       </Show>
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressArchive}>
