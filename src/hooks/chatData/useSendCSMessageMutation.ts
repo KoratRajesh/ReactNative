@@ -9,9 +9,10 @@ import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 import { CSChatRoomMessage } from './useCSChatMessagesQuery';
 
-import { sendCSMessage, uploadImageToCloudinary } from '@api';
+import { sendCSMessage, uploadImageToCloudinary, uploadImageToS3 } from '@api';
 import { addNewMessageToPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { useFetchInitData } from '@hooks';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -39,7 +40,10 @@ const useSendCSMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  const { data: uploadSources } = useFetchInitData({
+    select: (data) => data.awsUploadSources,
+  });
+  const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, sentFrom }) => {
       if (!authToken) {
@@ -49,11 +53,17 @@ const useSendCSMessageMutation = ({
       if (message.type === 'media' && message.content[0].type === 'image') {
         const localPath = message.content[0].url;
 
-        const data = await uploadImageToCloudinary({
-          type: 'CHAT_IMAGE',
-          base64: '',
-          filePath: localPath,
-        });
+        const data = awsUploadEnabled
+          ? await uploadImageToS3({
+              type: 'CHAT_IMAGE',
+              base64: '',
+              filePath: localPath,
+            })
+          : await uploadImageToCloudinary({
+              type: 'CHAT_IMAGE',
+              base64: '',
+              filePath: localPath,
+            });
 
         /**
          * At the time of writing, sending only a single image was supported. For that
@@ -67,11 +77,17 @@ const useSendCSMessageMutation = ({
           message: {
             ...message,
             content: [
-              {
-                ...message.content[0],
-                url: data?.url,
-                cloudinaryPublicId: data?.publicId,
-              },
+              awsUploadEnabled
+                ? {
+                    ...message.content[0],
+                    url: data?.url ?? '',
+                    awsPublicId: data?.awsId,
+                  }
+                : {
+                    ...message.content[0],
+                    url: data?.url ?? '',
+                    cloudinaryPublicId: data?.cloudinaryPublicId,
+                  },
             ],
           },
         });
