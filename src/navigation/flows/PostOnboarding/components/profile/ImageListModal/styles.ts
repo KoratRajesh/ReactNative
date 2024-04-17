@@ -13,6 +13,12 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 5,
     width: '100%',
   },
+  paginationContainer: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 24,
+  },
   tileCover: { ...StyleSheet.absoluteFillObject },
 
   wrapper: {

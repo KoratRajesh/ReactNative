@@ -87,14 +87,7 @@ const MediaListModal = ({
                 });
               }}
             />
-            <View
-              style={{
-                flexDirection: 'row',
-                marginTop: 24,
-                alignSelf: 'center',
-                gap: 8,
-              }}
-            >
+            <View style={styles.paginationContainer}>
               {Array.from({ length: imageList.length }, (_, k) => k).map(
                 (num, i) => (
                   <Pagination

@@ -171,9 +171,9 @@ export enum EventEnum {
   SubscriptionCancelReasonScreen = 'Subscription Cancel Reason Screen',
   SubscriptionDetailsScreen = 'Subscription Details Screen',
   PremiumScreen = 'Premium Screen',
-  PaymentFailedPopup = 'Payment Failed Popup',
-  PaymentSuccessPopup = 'Payment Success Popup',
-  PurchaseOptionsScreen = 'Purchase Options Screen',
+  PaymentFailedPopup = 'Payment Failed Popup V2',
+  PaymentSuccessPopup = 'Payment Success Popup V2',
+  PurchaseOptionsScreen = 'Purchase Options Screen V2',
 
   // Rizz center
   RizzCenter = 'Rizz Center',

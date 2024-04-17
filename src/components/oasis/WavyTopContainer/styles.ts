@@ -2,8 +2,6 @@ import { StyleSheet } from 'react-native';
 
 import { borderWidths } from '@foundation';
 
-const WAVE_HEIGHT = 15;
-
 const styles = StyleSheet.create({
   gapFill: {
     bottom: -1 * borderWidths.thin,
@@ -14,7 +12,6 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   wave: {
-    height: WAVE_HEIGHT,
     position: 'relative',
     width: '100%',
     zIndex: 1,

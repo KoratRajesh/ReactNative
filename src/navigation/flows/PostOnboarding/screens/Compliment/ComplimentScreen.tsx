@@ -106,7 +106,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const reactToMatch = (compliment: Compliment) => {
     if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-      logEvents('Rizz Purchase Screen Appeared');
+      logEvents('Rizz Purchase Screen Appeared V2');
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {

@@ -567,7 +567,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }
           onPress={onPressPurchase}
         />
-        <Show when={!isCarouselSwipeable && !hasPremium}>
+        <Show
+          when={
+            (!isCarouselSwipeable && !hasPremium) ||
+            route.params.groupType !== 'READ_RECEIPT'
+          }
+        >
           <View style={{ alignSelf: 'center' }}>
             {/* Notes: 1. Show the button, only when premium not Bought */}
             <TextButton
