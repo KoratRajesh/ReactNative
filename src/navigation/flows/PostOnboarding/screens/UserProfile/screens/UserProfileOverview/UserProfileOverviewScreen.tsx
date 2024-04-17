@@ -90,11 +90,15 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }),
   });
 
-  const purchasedAnyItems =
-    availableItems?.hasPremium ||
-    (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
-    (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
-    (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
+  const purchasedAnyItems = useMemo(() => {
+    return (
+      availableItems?.hasPremium ||
+      (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.readReceipt ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0
+    );
+  }, [availableItems]);
 
   const paymentCardsRef = useRef<ScrollView>(null);
 

@@ -12,7 +12,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   labelText: { color: colors.onyxBlue },
-  originalPrice: { textDecorationLine: 'line-through' },
+  originalPrice: {
+    color: colors.mediumGray,
+    textDecorationLine: 'line-through',
+  },
   popularWrapper: {
     position: 'absolute',
   },

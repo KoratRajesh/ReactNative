@@ -9,12 +9,10 @@ import {
   BaseButton,
   BottomSheet,
   BottomSheetRef,
-  ForwardIcon,
   ScreenFrame,
   ShareIcon,
   Show,
   StyledText,
-  TextButton,
 } from '@components';
 
 import { colors, dimensions } from '@foundation';
@@ -32,7 +30,6 @@ import {
   TermsOfUseModal,
 } from './components';
 import {
-  useFetchAvailableItems,
   useFetchProducts,
   usePurchaseHandler,
   useUserDetailsQuery,
@@ -77,9 +74,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
-  const { data: hasPremium } = useFetchAvailableItems({
-    select: (data) => data.hasPremium,
-  });
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -91,10 +85,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const [isCarouselSwipeable, setIsCarouselSwipeable] = useState(
-    route.params.isSwipeable
-  );
-
+  const isCarouselSwipeable = useRef<boolean>(route.params.isSwipeable).current;
   const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
   const openTermsOfUseModal = useCallback(() => setTermsOfUseVisible(true), []);
   const closeTermsOfUseModal = useCallback(
@@ -567,29 +558,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }
           onPress={onPressPurchase}
         />
-        <Show
-          when={
-            (!isCarouselSwipeable && !hasPremium) ||
-            route.params.groupType !== 'READ_RECEIPT'
-          }
-        >
-          <View style={{ alignSelf: 'center' }}>
-            {/* Notes: 1. Show the button, only when premium not Bought */}
-            <TextButton
-              colorScheme="blue"
-              icon={index > 0 ? <ForwardIcon /> : null}
-              label={metaMap[index].textButton}
-              size="md"
-              onPress={() => {
-                logPurchaseScreenEvents('Open Premium Purchase Screen', {
-                  via: selectedPlans[index].sku.groupType,
-                });
-                setIsCarouselSwipeable(true);
-                carouselRef.current?.scrollTo({ index: 0 });
-              }}
-            />
-          </View>
-        </Show>
       </View>
 
       {/* pending modal */}

@@ -13,25 +13,35 @@ const PriceCard = ({
   type,
   groupType,
 }: Props) => {
-  const isConsumable = type === 'CONSUMABLE';
+  const isConsumable = useMemo(() => {
+    return type === 'CONSUMABLE';
+  }, [type]);
 
   const { label, validityCount } = getPurchaseButtonLabel(
     plan,
     isConsumable,
     groupType
   );
-  const bottomBorderStyles: ViewStyle = {
-    backgroundColor: isSelected ? colors.black : colors.flashWhiteExtraLight,
-    borderColor: isSelected ? colors.black : colors.transparent,
-    borderWidth: isSelected ? 1.2 : 0,
-  };
-  const topBorderStyles: ViewStyle = {
-    borderColor: isSelected ? colors.fernGreen : colors.transparent,
-    borderWidth: isSelected ? 1.2 : 0,
-  };
-  const topBgStyles: ViewStyle = {
-    backgroundColor: isSelected ? colors.tidalGreen : colors.flashWhite,
-  };
+  const bottomBorderStyles: ViewStyle = useMemo(() => {
+    return {
+      backgroundColor: isSelected ? colors.black : colors.flashWhiteExtraLight,
+      borderColor: isSelected ? colors.black : colors.transparent,
+      borderWidth: isSelected ? 1.2 : 0,
+    };
+  }, [isSelected]);
+  const topBorderStyles: ViewStyle = useMemo(() => {
+    return {
+      borderColor: isSelected ? colors.fernGreen : colors.flashWhiteExtraLight,
+      borderTopWidth: 1.2,
+      borderRightWidth: 1.2,
+      borderLeftWidth: 1.2,
+    };
+  }, [isSelected]);
+  const topBgStyles: ViewStyle = useMemo(() => {
+    return {
+      backgroundColor: isSelected ? colors.tidalGreen : colors.chillGrey1,
+    };
+  }, [isSelected]);
 
   const onCardPress = useCallback(() => {
     setButtonLabel(plan, label);

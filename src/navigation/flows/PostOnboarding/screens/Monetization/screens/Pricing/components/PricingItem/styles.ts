@@ -6,7 +6,7 @@ const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
   freeCardWrapper: {
     gap: dimensions[6],
-    marginTop: dimensions[2],
+    marginTop: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
   header: {
