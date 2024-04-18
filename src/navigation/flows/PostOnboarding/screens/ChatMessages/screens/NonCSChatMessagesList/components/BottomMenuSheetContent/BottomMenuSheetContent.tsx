@@ -49,7 +49,7 @@ const BottomMenuSheetContent = ({
           variant="b1-m"
           style={{
             color:
-              readReceiptState === 'enabled'
+              readReceiptState === 'enabled' || readReceiptState === 'purchased'
                 ? colors.vampireBlack
                 : colors.silverStoneGray,
           }}
