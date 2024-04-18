@@ -47,6 +47,8 @@ const MessageList = ({
       mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
     }
   );
+  const [appState, setAppState] = useState(AppState.currentState);
+  const { mutate } = useUpdateLastReadTimeMutation();
 
   const realm = useRealm();
 
@@ -63,16 +65,24 @@ const MessageList = ({
       .sorted('createdAt', true);
     markedSeenRef.current = false;
     hasOtherUserSentMessage.current = false;
+    if (appState === 'active')
+      mutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: false,
+      });
     setMessages(filteredObjects as unknown as DBMessage[]);
     filteredObjects.addListener((collection) => {
       markedSeenRef.current = false;
       hasOtherUserSentMessage.current = false;
       setMessages(collection as unknown as DBMessage[]);
+      if (appState === 'active')
+        mutate({
+          chatRoomId: chatRoomId,
+          isCustomerSupport: false,
+        });
     });
-  }, [chatRoomId, realm]);
+  }, [appState, chatRoomId, mutate, realm]);
   const messagesList = data?.pages.flat(1) ?? [];
-
-  const { mutate } = useUpdateLastReadTimeMutation();
 
   const listRef = useRef<FlatList<ChatMessage> | null>(null);
 
@@ -399,8 +409,6 @@ const MessageList = ({
       }
     }
   };
-
-  const [appState, setAppState] = useState(AppState.currentState);
 
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
