@@ -18,12 +18,18 @@ const BottomMenuSheetContent = ({
   showWeMet,
   showWeMetNewBadge,
 }: Props) => {
-  const readReceiptText =
-    readReceiptState === 'enabled'
-      ? 'Get read receipts'
-      : readReceiptState === 'activated'
-      ? 'Read Receipt activated'
-      : 'Read Receipts unavailable';
+  const readReceiptText = (() => {
+    switch (readReceiptState) {
+      case 'purchased':
+        return 'Activate Read Receipt';
+      case 'enabled':
+        return 'Get read receipts';
+      case 'activated':
+        return 'Read Receipt activated';
+      default:
+        return 'Read Receipts unavailable';
+    }
+  })();
   return (
     <View
       style={{
