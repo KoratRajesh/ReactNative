@@ -82,6 +82,7 @@ const useSendCSMessageMutation = ({
                     ...message.content[0],
                     url: data?.url ?? '',
                     awsPublicId: data?.awsId,
+                    thumbnailUrl: data?.url ?? '',
                   }
                 : {
                     ...message.content[0],

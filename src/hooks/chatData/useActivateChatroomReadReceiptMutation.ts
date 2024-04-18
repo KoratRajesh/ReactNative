@@ -48,7 +48,6 @@ const useActivateChatroomReadReceiptMutation = ({
       return true;
     },
     onSuccess: (data: ActivateReadReceiptRawResponse) => {
-      console.log(data);
       const readReceiptAvailable =
         data.data.updated_purchase_details.items_available.read_receipt;
 
