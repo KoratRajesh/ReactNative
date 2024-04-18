@@ -353,9 +353,6 @@ const ContentContainer = ({
       <InviteConnectionsBottomSheet
         ref={referralBottomSheetRef}
         showRewardCard
-        onDismiss={() => {
-          console.log('');
-        }}
       />
     </>
   );

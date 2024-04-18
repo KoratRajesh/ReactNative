@@ -20,6 +20,7 @@ export { default as generateUniqueList } from './generateUniqueList';
 export { default as getMediaPermissionStatus } from './getMediaPermissionStatus';
 export { default as checkInstalledApps } from './checkInstalledApps';
 export { default as getCoordinateDistance } from './getCoordinateDistance';
+export { default as DesignSystem } from './DesignSystem';
 export * from './notifications';
 export * from './cloudinary';
 export * from './matchAlgo';

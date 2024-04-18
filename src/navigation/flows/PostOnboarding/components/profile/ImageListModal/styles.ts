@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
 import { colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
-
+import { convertBase100ToHex, DesignSystem } from '@utils';
+const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
   background: {
     backgroundColor: colors.black + convertBase100ToHex(80),
@@ -13,7 +13,19 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 5,
     width: '100%',
   },
+  paginationContainer: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 24,
+  },
   tileCover: { ...StyleSheet.absoluteFillObject },
+  tileImage: { flex: 1 },
+  tileWrapper: {
+    flex: 1,
+    overflow: 'hidden',
+    width: designSystem.screenWidth,
+  },
 
   wrapper: {
     flex: 1,

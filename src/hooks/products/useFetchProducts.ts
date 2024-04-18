@@ -13,6 +13,7 @@ type APIResponse = Awaited<ReturnType<typeof fetchAllProducts>>;
 type QueryData = {
   data: APIResponse['data'];
   freePremiumData: APIResponse['data'];
+  subscriptionCardMeta: APIResponse['subscriptionCardMeta'];
 };
 interface Options<TData>
   extends Omit<
@@ -36,10 +37,11 @@ const useFetchProductsQuery = <T = QueryData>({
         throw new Error('User not authenticated!');
       }
 
-      const { data, freePremiumData } = await fetchAllProducts({
-        authToken,
-      });
-      return { data, freePremiumData };
+      const { data, freePremiumData, subscriptionCardMeta } =
+        await fetchAllProducts({
+          authToken,
+        });
+      return { data, freePremiumData, subscriptionCardMeta };
     },
     enabled: isSignedIn,
     refetchOnReconnect: false,

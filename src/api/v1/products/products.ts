@@ -29,6 +29,7 @@ const fetchAllProducts = async ({
     success: data.success,
     data: productsData.platformData,
     freePremiumData: productsData.freePremiumData,
+    subscriptionCardMeta: productsData.subscriptionCardMeta,
   };
 };
 

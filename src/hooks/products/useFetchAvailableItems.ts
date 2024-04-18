@@ -11,7 +11,7 @@ const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 type APIResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
-type QueryData = APIResponse['data'];
+export type QueryData = APIResponse['data'];
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,

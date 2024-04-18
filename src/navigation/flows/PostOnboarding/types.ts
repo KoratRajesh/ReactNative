@@ -12,7 +12,7 @@ import type {
   InviteYourCrushStackParamList,
 } from './screens';
 
-import type { ChatRoom } from '@types';
+import type { ChatRoom, PurchasableGroupTypes } from '@types';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { SectionType } from './screens/Compliment/types';
@@ -43,12 +43,7 @@ type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 export type PostOnboardingNavigationProp = Props['navigation'];
 
-export type ItemType =
-  | ''
-  | 'SUBSCRIPTION'
-  | 'COMPLIMENT'
-  | 'SUPERLIKE'
-  | 'TWO_X_MEMES';
+export type ItemType = PurchasableGroupTypes | '';
 const PostOnboardingFlowRoutes = [
   'AllChats',
   'ArchivedChats',

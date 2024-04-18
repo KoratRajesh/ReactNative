@@ -2,7 +2,7 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  image: { aspectRatio: 1, height: 100 },
+  image: { aspectRatio: 1, height: 80 },
   text: { textAlign: 'center' },
   textView: { flexDirection: 'column', gap: 8 },
   wrapper: {
@@ -10,9 +10,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: dimensions[4],
     flexDirection: 'column',
-    gap: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 24,
+    gap: dimensions[4],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[4],
   },
 });
 

@@ -50,6 +50,7 @@ import {
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
 } from '@navigation/flows/PostOnboarding/interventions';
+import { PurchasableGroupTypes } from '@types';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -89,18 +90,20 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     }),
   });
 
-  const purchasedAnyItems =
-    availableItems?.hasPremium ||
-    (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
-    (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
-    (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0;
+  const purchasedAnyItems = useMemo(() => {
+    return (
+      availableItems?.hasPremium ||
+      (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.readReceipt ?? 0) > 0 ||
+      (availableItems?.itemsAvailable.twoXMemes ?? 0) > 0
+    );
+  }, [availableItems]);
 
   const paymentCardsRef = useRef<ScrollView>(null);
 
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [type, setType] = useState<
-    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
-  >('');
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const scrollOffset = useSharedValue(0);
 
@@ -143,21 +146,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   };
 
   const onPaymentSuccess = (
-    groupType: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    groupType: PurchasableGroupTypes | '',
     label: string
   ) => {
     setType(groupType);
     setInvoiceTitle(label);
     setIsInvoiceModalVisible(true);
   };
-  const navigateToPricing = (
-    groupType:
-      | 'ALL'
-      | 'COMPLIMENT'
-      | 'SUPERLIKE'
-      | 'TWO_X_MEMES'
-      | 'SUBSCRIPTION'
-  ) => {
+  const navigateToPricing = (groupType: PurchasableGroupTypes | 'ALL') => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: groupType.toLowerCase(),
@@ -411,13 +407,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
         {/* <BottomSheet ref={referralSheetRef} paddingBottom={0}>
           <ReferralBottomSheet />
         </BottomSheet> */}
-        <InviteConnectionsBottomSheet
-          ref={referralSheetRef}
-          showRewardCard
-          onDismiss={() => {
-            console.log('');
-          }}
-        />
+        <InviteConnectionsBottomSheet ref={referralSheetRef} showRewardCard />
 
         <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
           <PaymentInvoiceModal

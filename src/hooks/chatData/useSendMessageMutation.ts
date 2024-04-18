@@ -8,7 +8,7 @@ import Constants from 'expo-constants';
 import { useQueryClient } from '@providers';
 import { useAuth } from '../auth';
 
-import { sendMessage, uploadImageToCloudinary } from '@api';
+import { sendMessage, uploadImageToCloudinary, uploadImageToS3 } from '@api';
 import {
   addNewMessageToPages,
   deleteMessageFromPages,
@@ -29,6 +29,7 @@ import {
   getRealmMessageById,
 } from '@db';
 import { useRealm } from '@realm/react';
+import { useFetchInitData } from '@hooks';
 // import { forceAddMessageToDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
@@ -58,7 +59,10 @@ const useSendMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  const { data: uploadSources } = useFetchInitData({
+    select: (data) => data.awsUploadSources,
+  });
+  const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
   const realm = useRealm();
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, isRetry }) => {
@@ -100,11 +104,17 @@ const useSendMessageMutation = ({
           ) {
             const localPath = message.content[0].url;
 
-            const data = await uploadImageToCloudinary({
-              type: 'CHAT_IMAGE',
-              base64: '',
-              filePath: localPath,
-            });
+            const data = awsUploadEnabled
+              ? await uploadImageToS3({
+                  type: 'CHAT_IMAGE',
+                  base64: '',
+                  filePath: localPath,
+                })
+              : await uploadImageToCloudinary({
+                  type: 'CHAT_IMAGE',
+                  base64: '',
+                  filePath: localPath,
+                });
 
             //       /**
             //        * At the time of writing, sending only a single image was supported. For that
@@ -117,11 +127,18 @@ const useSendMessageMutation = ({
               message: {
                 ...message,
                 content: [
-                  {
-                    ...message.content[0],
-                    url: data?.url,
-                    cloudinaryPublicId: data?.publicId,
-                  },
+                  awsUploadEnabled
+                    ? {
+                        ...message.content[0],
+                        url: data?.url ?? '',
+                        awsPublicId: data?.awsId,
+                        thumbnailUrl: data?.url ?? '',
+                      }
+                    : {
+                        ...message.content[0],
+                        url: data?.url ?? '',
+                        cloudinaryPublicId: data?.cloudinaryPublicId,
+                      },
                 ],
               },
               isRetry: isRetry,
@@ -141,11 +158,17 @@ const useSendMessageMutation = ({
       ) {
         const localPath = message.content[0].url;
 
-        const data = await uploadImageToCloudinary({
-          type: 'CHAT_IMAGE',
-          base64: '',
-          filePath: localPath,
-        });
+        const data = awsUploadEnabled
+          ? await uploadImageToS3({
+              type: 'CHAT_IMAGE',
+              base64: '',
+              filePath: localPath,
+            })
+          : await uploadImageToCloudinary({
+              type: 'CHAT_IMAGE',
+              base64: '',
+              filePath: localPath,
+            });
 
         /**
          * At the time of writing, sending only a single image was supported. For that
@@ -158,11 +181,18 @@ const useSendMessageMutation = ({
           message: {
             ...message,
             content: [
-              {
-                ...message.content[0],
-                url: data?.url,
-                cloudinaryPublicId: data?.publicId,
-              },
+              awsUploadEnabled
+                ? {
+                    ...message.content[0],
+                    url: data?.url ?? '',
+                    awsPublicId: data?.awsId,
+                    thumbnailUrl: data?.url ?? '',
+                  }
+                : {
+                    ...message.content[0],
+                    url: data?.url ?? '',
+                    cloudinaryPublicId: data?.cloudinaryPublicId,
+                  },
             ],
           },
           isRetry: isRetry,

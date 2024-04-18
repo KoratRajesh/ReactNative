@@ -45,9 +45,6 @@ const MiniInviteCard = () => {
       <InviteConnectionsBottomSheet
         ref={referralSheetRef}
         showRewardCard={false}
-        onDismiss={() => {
-          console.log('');
-        }}
       />
     </Pressable>
   );
