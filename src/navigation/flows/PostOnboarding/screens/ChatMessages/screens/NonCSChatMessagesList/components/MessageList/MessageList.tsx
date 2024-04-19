@@ -173,20 +173,18 @@ const MessageList = ({
           return 'Seen now';
         } else if (differenceInSeconds < 3600) {
           // 60 minutes
-          return `Seen ${diffMinutes} m ago`;
+          return `Seen ${diffMinutes}m ago`;
         } else if (differenceInSeconds < 86400) {
           // 24 hours
-          return `Seen ${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;
+          return `Seen ${diffHours}${diffHours > 1 ? `hrs` : 'hr'} ago`;
         } else if (differenceInSeconds < 2592000) {
           // 30 days
-          return `Seen ${diffDays} ${diffDays > 1 ? `days` : 'day'} ago`;
+          return `Seen ${diffDays}${diffDays > 1 ? `days` : 'day'} ago`;
         } else if (differenceInSeconds < 31536000) {
           // 12 months
-          return `Seen ${diffMonths} ${
-            diffMonths > 1 ? 'months' : 'month'
-          } ago`;
+          return `Seen ${diffMonths}${diffMonths > 1 ? 'months' : 'month'} ago`;
         } else {
-          return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
+          return `Seen ${diffYears}${diffYears > 1 ? 'years' : 'year'} ago`;
         }
       };
       // Check if the current message is on a different day than the previous one
