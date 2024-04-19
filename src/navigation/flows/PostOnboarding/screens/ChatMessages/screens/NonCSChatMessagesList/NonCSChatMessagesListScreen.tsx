@@ -22,16 +22,20 @@ import {
   ReportOptionsSheetContent,
   SchmoozeSafetyBox,
   UnmatchBottomSheetContent,
+  ReadReceiptContainer,
+  UnavailableReadReceiptInfo,
+  WeMetGuide,
+  ReadReceiptGuide,
 } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
 import { useBothUserDetails } from './hooks';
-
+import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { ChatRoomUser } from '@types';
+import { ChatRoomUser, UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useArchiveChatRoomMutation,
@@ -39,14 +43,28 @@ import {
   useChatRoomDetailsQuery,
   useIgnoreCatfishMutation,
   useUpdateLastReadTimeMutation,
-  useFetchInitData,
+  // useFetchInitData,
   useInitDataMutation,
+  useActivateChatroomReadReceiptMutation,
+  useWeMetMutation,
+  useFetchInitData,
+  useFetchAvailableItems,
+  useHideReadReceiptContainerMutation,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, useMemo } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
 import { StackActions } from '@react-navigation/native';
+import {
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  WeMetQuestionSheet,
+} from '@navigation/flows/Common';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -59,28 +77,43 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(dimensions[14], top),
   };
 
-  const { mutate } = useUpdateLastReadTimeMutation();
+  const { data: purchasedItems } = useFetchAvailableItems();
+
+  const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
   const lastMessage = route.params.lastMessage;
-
+  const [paymentLabel, setPaymentLabel] = useState('');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
   const bottomMenuSheetRef = useRef<BottomModalRef>(null);
   const deletedBottomMenuSheetRef = useRef<BottomModalRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
   const reportOptionsRef = useRef<BottomSheetRef>(null);
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
-
+  const [showReadReceiptUnavailableModal, setShowReadReceiptUnavailableModal] =
+    useState(false);
   const { mutateAsync: unmatchMutate } = useBlockUserMutation();
+
+  const { mutateAsync: activateReadReceipts } =
+    useActivateChatroomReadReceiptMutation({});
 
   const { mutate: archiveMutate } = useArchiveChatRoomMutation();
 
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
+  // const { data: userAppConfig } = useFetchInitData({
+  //   select: (data) => data.userAppConfig,
+  // });
 
   const { mutate: initDataMutate } = useInitDataMutation();
 
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
+
+  const { mutate: weMetMutate } = useWeMetMutation();
+  const { mutate: hideReadReceiptContainerMutate } =
+    useHideReadReceiptContainerMutation();
+
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
 
   const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
 
@@ -102,9 +135,33 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
+  const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
+  const queryClient = useQueryClient();
+
+  const queryData = queryClient.getQueryData<UserProfile>(
+    QueryKeyGenerator.SelfUser()
+  );
+
+  const gender = queryData?.gender;
+
+  const isReadReceiptEnabled =
+    data &&
+    data.activatedReadReceipts &&
+    selfUserId in data.activatedReadReceipts &&
+    data.activatedReadReceipts[selfUserId] === true;
+
+  const isSupportedGenderForReadReceipt =
+    gender === 'Male' || gender == 'Non-Binary';
+  const showReadReceiptContainer =
+    !!data &&
+    canBuyReadReceipt &&
+    !data?.shownReadReceiptPrompt?.includes(selfUserId) &&
+    isSupportedGenderForReadReceipt &&
+    !!data?.lastMessageDetails &&
+    !isReadReceiptEnabled;
 
   const navigateToPrevScreen = () => {
-    mutate({
+    lastReadMutate({
       chatRoomId: chatRoomId,
       isCustomerSupport: false,
     });
@@ -116,6 +173,34 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       }
     }
   };
+
+  const logChatroomEvents = ({ eventName }) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName,
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${otherUserData?.userId}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data) return;
+      console.log(data);
+      if ('has_enabled_read_receipts' in data) {
+        setCanBuyReadReceipt(data['has_enabled_read_receipts']);
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [otherUserData?.userId]);
   const checkRef = useRef(true);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
@@ -156,6 +241,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     (data?.invisibleToUserIds?.length ?? 0) > 0 || data?.isClosed;
 
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
+
+  const shownWeMet = useRef(false);
 
   const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
     AnalyticsManager.logEvent({
@@ -229,6 +316,210 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
+  };
+
+  const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
+  const notMetSheetRef = useRef<BottomSheetRef>(null);
+  const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
+  const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
+  const respondedToWeMet = useRef(false);
+  const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
+    'normal'
+  );
+
+  const [weMetGuideVisible, setWeMetGuideVisible] = useState(false);
+  const [readReceiptGuideVisible, setReadReceiptGuideVisible] = useState(false);
+
+  useEffect(() => {
+    if (selfUserData) {
+      if (
+        selfUserData[0] &&
+        (selfUserData[0].weMetState === 'ELIGIBLE' ||
+          selfUserData[0].weMetState === 'RESPONDED_NOT_IN_CR_CANCELLED') &&
+        !shownWeMet.current
+      ) {
+        shownWeMet.current = true;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.WeMetPrompt,
+          eventName: 'appeared',
+          properties: {
+            chatroomId: chatRoomId,
+          },
+        });
+        weMetQuestionSheetRef.current?.present();
+      }
+    }
+  }, [selfUserData, chatRoomId]);
+
+  const onDismissQuestionSheet = () => {
+    const responded = respondedToWeMet.current;
+    if (!responded) {
+      AnalyticsManager.logEvent({
+        eventType:
+          weMetVariant === 'normal'
+            ? EventEnum.WeMetPrompt
+            : EventEnum.WeMetLikeToSeeAgain,
+        eventName: `Dismissed Prompt`,
+        properties: {
+          chatroomId: chatRoomId,
+        },
+      });
+    }
+    setTimeout(() => {
+      if (weMetVariant === 'normal' && !responded) {
+        weMetMutate({
+          action: 'CANCELLED',
+          chatroomId: chatRoomId,
+          source: 'IN_CR',
+        });
+      } else if (!responded) {
+        weMetMutate({
+          wouldLikeToSeeAgain: 'CANCELLED',
+          chatroomId: chatRoomId,
+          source: 'IN_CR',
+        });
+      }
+    }, 500);
+    respondedToWeMet.current = false;
+    setTimeout(() => {
+      if (userAppConfig && userAppConfig?.showWeMetTooltip && !responded) {
+        setWeMetGuideVisible(true);
+        initDataMutate({
+          showWeMetTooltip: false,
+        });
+      }
+    }, 500);
+  };
+
+  const onPressMetFeedback = (answer: 'YES' | 'NO') => {
+    respondedToWeMet.current = true;
+    weMetQuestionSheetRef.current?.dismiss();
+
+    const chatroomId = chatRoomId;
+    AnalyticsManager.logEvent({
+      eventType:
+        weMetVariant === 'normal'
+          ? EventEnum.WeMetPrompt
+          : EventEnum.WeMetLikeToSeeAgain,
+      eventName: `${answer} Button`,
+      properties: {
+        chatroomId: chatroomId,
+      },
+    });
+    const mutateData = {
+      chatroomId,
+
+      ...(weMetVariant === 'metFeedback'
+        ? { wouldLikeToSeeAgain: answer }
+        : { action: answer }),
+    };
+
+    const presentSheet = (sheetRef, delay = 1000) => {
+      setTimeout(() => {
+        sheetRef.current?.present();
+      }, delay);
+    };
+
+    if (answer === 'NO') {
+      if (weMetVariant === 'normal') {
+        presentSheet(notMetSheetRef, 2000);
+      } else presentSheet(metFeedbackSheetRef, 2000);
+      setTimeout(() => {
+        weMetMutate({ ...mutateData, source: 'IN_CR' });
+      }, 1000);
+      return;
+    }
+    setTimeout(() => {
+      weMetMutate({ ...mutateData, source: 'IN_CR' });
+    }, 1000);
+
+    if (weMetVariant === 'metFeedback') {
+      setTimeout(() => {
+        setWeMetVariant('normal');
+      }, 1500);
+      presentSheet(pauseAccountSheetRef, 2000);
+    } else {
+      setTimeout(() => {
+        setWeMetVariant('metFeedback');
+      }, 1500);
+      presentSheet(weMetQuestionSheetRef, 2000);
+    }
+  };
+
+  const onPressWeMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'We Met Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    initDataMutate({
+      showWeMetNewBadge: false,
+    });
+    bottomMenuSheetRef.current?.dismiss();
+    setTimeout(() => {
+      weMetQuestionSheetRef.current?.present();
+    }, 300);
+  };
+
+  const onNotMetDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
+  const onDismissNotMet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WemetIfYouMeet,
+      eventName: 'Ok,got it Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    setTimeout(() => {
+      notMetSheetRef.current?.dismiss();
+    }, 200);
+  };
+
+  const onDismissMetFeedback = () => {
+    metFeedbackSheetRef.current?.dismiss();
+  };
+
+  const onDismissPause = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Ok,got it button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    pauseAccountSheetRef.current?.dismiss();
+  };
+  const onPauseDismissed = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Dismissed Prompt',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
+  const onPressPreferences = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.WeMetPauseAccount,
+      eventName: 'Preferences Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+    pauseAccountSheetRef.current?.dismiss();
+    navigation.navigate('Settings', { scrollToPauseAccount: true });
   };
 
   const onReportCatfish = async () => {
@@ -317,6 +608,88 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     initDataMutate({ isDateSafetyModalShown: true });
   };
 
+  const onPaymentSuccess = async (type, label) => {
+    // await activateReadReceipts({ chatroomId: chatRoomId });
+    setPaymentLabel(label);
+    setShowPaymentModal(true);
+    // console.log(type);
+    // Toast.show({
+    //   type: 'successToast',
+    //   text1: `Activated read receipts for this chatroom. ${
+    //     purchasedItems?.itemsAvailable.readReceipt - 1
+    //   } left`,
+    // });
+  };
+
+  const onPressActivateReadReceipt = async () => {
+    setShowPaymentModal(false);
+    if (isReadReceiptEnabled) return;
+    if (canBuyReadReceipt) {
+      bottomMenuSheetRef.current?.dismiss();
+      if ((purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0) {
+        logChatroomEvents({
+          eventName: 'Activate Read Receipt',
+        });
+        await activateReadReceipts({ chatroomId: chatRoomId });
+        Toast.show({
+          type: 'successToast',
+          text1: `Activated read receipts for this chatroom. ${
+            (purchasedItems?.itemsAvailable.readReceipt ?? 0) - 1
+          } left`,
+        });
+      } else {
+        logChatroomEvents({
+          eventName: 'Get Read Receipts',
+        });
+
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'READ_RECEIPT',
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+          },
+        });
+      }
+    } else {
+      bottomMenuSheetRef.current?.dismiss();
+      logChatroomEvents({
+        eventName: 'Read Receipt Unavailable',
+      });
+      setShowReadReceiptUnavailableModal(true);
+    }
+  };
+
+  const onDismissReadReceiptUnavailableModal = () => {
+    setShowReadReceiptUnavailableModal(false);
+  };
+
+  const hideReadReceiptContainer = () => {
+    hideReadReceiptContainerMutate({ chatRoomId: chatRoomId });
+  };
+
+  const onPressReadReceiptCross = () => {
+    logChatroomEvents({
+      eventName: 'Dismiss Read Receipts',
+    });
+    hideReadReceiptContainer();
+    if (userAppConfig && userAppConfig.showReadReceiptGuide) {
+      setReadReceiptGuideVisible(true);
+      initDataMutate({
+        showReadReceiptGuide: false,
+      });
+    }
+  };
+
+  const onPressGetReadReceipt = () => {
+    logChatroomEvents({
+      eventName: 'Get Read Receipts - Floating',
+    });
+
+    hideReadReceiptContainer();
+    onPressActivateReadReceipt();
+  };
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsScreen,
@@ -327,22 +700,40 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId]);
 
-  useEffect(() => {
+  const readReceiptState = useMemo(() => {
     if (
-      userAppConfig &&
-      !userAppConfig?.isDateSafetyModalShown &&
-      otherUserData?.userId &&
-      otherUserData?.userId !== 18868
-    ) {
-      setTimeout(() => {
-        setIsDateSafetyModalVisible(true);
-      }, 50);
-    }
+      (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
+      canBuyReadReceipt &&
+      !isReadReceiptEnabled
+    )
+      return 'purchased';
+    if (isReadReceiptEnabled) return 'activated';
+    if (!canBuyReadReceipt) return 'disabled';
+    if (!isReadReceiptEnabled && canBuyReadReceipt) return 'enabled';
+
+    return 'disabled';
   }, [
-    otherUserData?.userId,
-    userAppConfig,
-    userAppConfig?.isDateSafetyModalShown,
+    canBuyReadReceipt,
+    isReadReceiptEnabled,
+    purchasedItems?.itemsAvailable.readReceipt,
   ]);
+
+  // useEffect(() => {
+  //   if (
+  //     userAppConfig &&
+  //     !userAppConfig?.isDateSafetyModalShown &&
+  //     otherUserData?.userId &&
+  //     otherUserData?.userId !== 18868
+  //   ) {
+  //     setTimeout(() => {
+  //       setIsDateSafetyModalVisible(true);
+  //     }, 50);
+  //   }
+  // }, [
+  //   otherUserData?.userId,
+  //   userAppConfig,
+  //   userAppConfig?.isDateSafetyModalShown,
+  // ]);
 
   return (
     <BottomSheetProvider>
@@ -368,9 +759,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     }
                     onPress={() => {
                       Keyboard.dismiss();
-                      isDeleted
-                        ? deletedBottomMenuSheetRef.current?.present()
-                        : bottomMenuSheetRef.current?.present();
+                      setTimeout(() => {
+                        isDeleted
+                          ? deletedBottomMenuSheetRef.current?.present()
+                          : bottomMenuSheetRef.current?.present();
+                      }, 300);
                     }}
                   />
                 )
@@ -399,7 +792,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             <MessageList
               avatarUrl={otherUserData?.profilePicUrl ?? ''}
               chatRoomId={chatRoomId}
+              isReadReceiptEnabled={isReadReceiptEnabled ?? false}
               lastMessage={lastMessage}
+              lastReadTime={otherUserData?.lastReadTime ?? 0}
               otherUserName={otherUserData?.firstName ?? ''}
               selfId={selfUserId}
             />
@@ -441,9 +836,17 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     backgroundColor: INPUTBOX_BG_COLOR,
                   }}
                 >
-                  <SchmoozeSafetyBox
-                    navigateToCsChatroom={navigateToCsChatroom}
-                  />
+                  <Show when={showReadReceiptContainer}>
+                    <ReadReceiptContainer
+                      onPressCrossIcon={onPressReadReceiptCross}
+                      onPressGetReadReceipt={onPressGetReadReceipt}
+                    />
+                  </Show>
+                  <Show when={!showReadReceiptContainer}>
+                    <SchmoozeSafetyBox
+                      navigateToCsChatroom={navigateToCsChatroom}
+                    />
+                  </Show>
                   <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
                 </View>
               </Show>
@@ -453,9 +856,23 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <BottomModal ref={bottomMenuSheetRef}>
           <BottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
+            readReceiptState={readReceiptState}
+            showWeMetNewBadge={userAppConfig?.showWeMetNewBadge ?? false}
+            showWeMet={
+              selfUserData
+                ? !!selfUserData[0].weMetState &&
+                  ![
+                    'NOT_ELIGIBLE',
+                    'RESPONDED_IN_CR_YES',
+                    'RESPONDED_NOT_IN_CR_YES',
+                  ].includes(selfUserData[0].weMetState)
+                : false
+            }
+            onPressActivateReadReceipt={onPressActivateReadReceipt}
             onPressArchive={() => onPressArchive('Bottom Sheet')}
             onPressReport={onPressReport}
             onPressUnmatch={onPressUnmatch}
+            onPressWeMet={onPressWeMet}
             onPressViewProfile={() =>
               navigateToMatchProfileScreen('Bottom Sheet')
             }
@@ -498,6 +915,81 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         visible={isDateSafetyModalVisible}
       >
         <DateSafetyModal onClose={onCloseDateSafetyModal} />
+      </Modal>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={showReadReceiptUnavailableModal}
+      >
+        <UnavailableReadReceiptInfo
+          onDismiss={onDismissReadReceiptUnavailableModal}
+        />
+      </Modal>
+      <BottomSheet
+        ref={weMetQuestionSheetRef}
+        name="weMet"
+        onDismiss={onDismissQuestionSheet}
+      >
+        <WeMetQuestionSheet
+          name={name}
+          profilePic={avatarUrl}
+          variant={weMetVariant}
+          onPressFeedback={onPressMetFeedback}
+        />
+      </BottomSheet>
+      <BottomSheet
+        ref={notMetSheetRef}
+        name="notMet"
+        onDismiss={onNotMetDismissed}
+      >
+        <NotMetSheet profilePic={avatarUrl} onDismiss={onDismissNotMet} />
+      </BottomSheet>
+      <BottomSheet ref={metFeedbackSheetRef} name="metFeedback">
+        <MetFeedbackSheet onDismiss={onDismissMetFeedback} />
+      </BottomSheet>
+      <BottomSheet
+        ref={pauseAccountSheetRef}
+        name="pauseAccount"
+        onDismiss={onPauseDismissed}
+      >
+        <PauseAccountSheet
+          onPressDismiss={onDismissPause}
+          onPressPreferences={onPressPreferences}
+        />
+      </BottomSheet>
+      <Modal transparent animationType="fade" visible={weMetGuideVisible}>
+        <WeMetGuide
+          onDismiss={() => setWeMetGuideVisible(false)}
+          onPressButton={() => {
+            bottomMenuSheetRef.current?.present();
+            setWeMetGuideVisible(false);
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={readReceiptGuideVisible}>
+        <ReadReceiptGuide
+          onDismiss={() => setReadReceiptGuideVisible(false)}
+          onPressButton={() => {
+            bottomMenuSheetRef.current?.present();
+            setReadReceiptGuideVisible(false);
+          }}
+        />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showPaymentModal}>
+        <PaymentInvoiceModal
+          buttonText="Activate read receipt"
+          title={paymentLabel}
+          type={'READ_RECEIPT'}
+          onButtonPress={() => {
+            onPressActivateReadReceipt();
+            logChatroomEvents({
+              eventName: 'Activate Read Receipt - Pop Up',
+            });
+          }}
+          onClose={() => {
+            setShowPaymentModal(false);
+          }}
+        />
       </Modal>
     </BottomSheetProvider>
   );

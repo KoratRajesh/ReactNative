@@ -1,6 +1,7 @@
+import { SKU } from '@types';
 import { getPurchaseButtonLabel } from '.';
 
-const getPopularPlanIds = (list) => {
+const getPopularPlanIds = (list: SKU[][]) => {
   const basePlansMap = new Map();
   list.forEach((itemGroup) => {
     itemGroup.forEach((item) => {
@@ -12,8 +13,11 @@ const getPopularPlanIds = (list) => {
         if (plan.isPopular) {
           basePlansMap.set(plan.id, {
             id: plan.id,
-            label: getPurchaseButtonLabel(plan, item.type === 'CONSUMABLE')
-              .label,
+            label: getPurchaseButtonLabel(
+              plan,
+              item.type === 'CONSUMABLE',
+              item.groupType
+            ).label,
             sku: item,
             isDisabled,
           });

@@ -1,9 +1,17 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
-type GroupTypes = 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES' | 'SUBSCRIPTION';
+export type PurchasableGroupTypes =
+  | 'COMPLIMENT'
+  | 'SUPERLIKE'
+  | 'TWO_X_MEMES'
+  | 'SUBSCRIPTION'
+  | 'READ_RECEIPT';
 export interface ProductsRaw {
   google_playstore: StoreRaw;
   apple_appstore: StoreRaw;
   free_premium: StoreRaw;
+  subscription_card_meta: {
+    item_desc_url: string;
+  };
 }
 
 export interface StoreRaw {
@@ -15,10 +23,11 @@ export interface SKURaw {
   sku_id: string;
   type: 'CONSUMABLE' | 'NON_CONSUMABLE' | 'SUBSCRIPTION';
   available_on: string;
-  group_type: 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES' | 'SUBSCRIPTION';
+  group_type: PurchasableGroupTypes;
   baseplans: BaseplanRaw[];
   card_meta?: {
     text: string;
+    icon_url: string;
   };
 }
 
@@ -27,6 +36,8 @@ export interface BaseplanRaw {
   validity_type: string;
   validity_count?: number;
   price: number;
+  price_per_unit?: number;
+  price_per_unit_before_discount?: number;
   price_before_discount: number;
   discount_percentage?: number;
   is_popular: boolean;
@@ -34,12 +45,13 @@ export interface BaseplanRaw {
   sku_id: string;
   label: string;
   is_disabled: boolean;
+  price_per_unit_suffix?: string;
 }
 
 export interface ItemRaw {
   item_limit_type: string;
   item_limit: number;
-  name: 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES';
+  name: Omit<PurchasableGroupTypes, 'SUBSCRIPTION'>;
 }
 
 export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
@@ -47,5 +59,5 @@ export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;
 
 export type SKUGrouped = {
-  [key in GroupTypes]: SKU[];
+  [key in PurchasableGroupTypes]: SKU[];
 };

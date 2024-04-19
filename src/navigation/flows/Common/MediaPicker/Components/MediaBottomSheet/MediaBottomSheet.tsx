@@ -210,7 +210,8 @@ const MediaBottomSheet = ({
         selectedIndex={selectedItems.map((i) => i.id).indexOf(item.id)}
         onSelect={() => {
           onSelectItem(item);
-          bottomSheetModalRef.current?.snapToIndex(0);
+          setIndex(0);
+          // bottomSheetModalRef.current?.snapToIndex(0);
         }}
       />
     ),
@@ -233,7 +234,7 @@ const MediaBottomSheet = ({
       enablePanDownToClose={false}
       handleComponent={null}
       handleHeight={0}
-      index={0}
+      index={index}
       snapPoints={snapPoints}
       animationConfigs={{
         ...ANIMATION_CONFIGS,

@@ -1,6 +1,7 @@
 import transformRawMessage from './transformRawMessage';
 
 import type {
+  ChatRoom,
   ChatRoomBase,
   ChatRoomRaw,
   ChatRoomUser,
@@ -42,7 +43,7 @@ function transformRawChatRoom(
 function transformRawChatRoom(
   rawChatRoom: ChatRoomRaw,
   type: ChatRoomBase['type']
-): any {
+): ChatRoom {
   const parsedCommonData = {
     chatRoomId: rawChatRoom.chatroom_id,
     createdOn: rawChatRoom.created_on,
@@ -53,6 +54,8 @@ function transformRawChatRoom(
     invisibleToUserIds: rawChatRoom.invisible_to_user_ids ?? [],
     isDeleted: rawChatRoom.is_deleted ?? false,
     isClosed: rawChatRoom.is_closed,
+    activatedReadReceipts: rawChatRoom.activated_read_receipts,
+    shownReadReceiptPrompt: rawChatRoom.shown_read_receipt_prompt,
   } satisfies Omit<ChatRoomBase, 'type'>;
 
   const parsedLastMessage = rawChatRoom.last_message_details
@@ -139,6 +142,7 @@ const transformUserList = (rawList: ChatRoomUserRaw[]) => {
       userId: userData.user_id,
       lastReadTime: userData.last_read_time,
       showSuspiciousActivityPrompt: userData.show_suspicious_activity_prompt,
+      weMetState: userData.we_met_state,
     };
   });
 

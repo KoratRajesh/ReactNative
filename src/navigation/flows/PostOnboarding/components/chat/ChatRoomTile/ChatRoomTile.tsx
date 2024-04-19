@@ -8,7 +8,7 @@ import { Show, StyledText, Tag } from '@components';
 import styles from './styles';
 
 import type { MessageIconsRowProps, Props } from './types';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 const ChatRoomTile = ({
   // createdAtTimestamp,
@@ -71,7 +71,7 @@ const ChatRoomTile = ({
     tagLabel = 'Reply';
   }
 
-  if (isDeleted) {
+  if (isDeleted || otherUserId === 18868) {
     isTagVisible = false;
   }
 
@@ -87,19 +87,7 @@ const ChatRoomTile = ({
           }}
         />
         <Show when={isUnread}>
-          <View
-            style={{
-              position: 'absolute',
-              backgroundColor: colors.cinnabarRed,
-              borderColor: colors.white,
-              borderWidth: 1.6,
-              height: dimensions[3],
-              width: dimensions[3],
-              borderRadius: borderRadii['full'],
-              top: -1,
-              right: 2,
-            }}
-          />
+          <View style={styles.unread} />
         </Show>
       </View>
       <View style={styles.detailsWrapper}>

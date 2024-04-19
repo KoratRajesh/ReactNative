@@ -5,19 +5,17 @@ import {
   ProductsRaw,
   SKURaw,
   SKU,
+  PurchasableGroupTypes,
 } from '@types';
 import { Platform } from 'react-native';
-
-type ItemGroupType =
-  | 'COMPLIMENT'
-  | 'SUBSCRIPTION'
-  | 'SUPERLIKE'
-  | 'TWO_X_MEMES';
 
 const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
   const transformedPlans: Baseplan[] = baseplans.map((baseplan) => {
     return {
       discountPercentage: baseplan.discount_percentage,
+      pricePerUnit: baseplan.price_per_unit ?? -1,
+      pricePerUnitBeforeDiscount: baseplan.price_per_unit_before_discount ?? -1,
+      pricePerUnitSuffix: baseplan.price_per_unit_suffix ?? '',
       id: baseplan.id,
       isPopular: baseplan.is_popular,
       price: baseplan.price,
@@ -46,9 +44,13 @@ const skuTransformer = (sku: SKURaw[]) => {
     baseplans: baseplanTransformer(item.baseplans),
     cardMeta: item.card_meta
       ? {
+          iconUrl: item.card_meta?.icon_url,
           text: item.card_meta?.text,
         }
-      : undefined,
+      : {
+          iconUrl: '',
+          text: '',
+        },
   }));
   return transformedData;
 };
@@ -77,6 +79,9 @@ const transformProductData = (product: ProductsRaw) => {
       consumable: skuTransformer(product.free_premium.consumable),
       subscription: skuTransformer(product.free_premium.subscription ?? []),
     },
+    subscriptionCardMeta: {
+      itemDescUrl: product.subscription_card_meta.item_desc_url ?? '',
+    },
   };
   const groupedData = groupBy(
     Object.values(
@@ -91,10 +96,10 @@ const transformProductData = (product: ProductsRaw) => {
   );
 
   return {
-    platformData: groupedData as Record<ItemGroupType, SKU[]>,
-    freePremiumData: freePremium as Record<ItemGroupType, SKU[]>,
+    platformData: groupedData as Record<PurchasableGroupTypes, SKU[]>,
+    freePremiumData: freePremium as Record<PurchasableGroupTypes, SKU[]>,
+    subscriptionCardMeta: transformedData.subscriptionCardMeta,
   };
-  // return groupedData as Record<ItemGroupType, SKU[]>;
 };
 
 export default transformProductData;

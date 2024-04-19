@@ -13,6 +13,8 @@ import { findMessageInPages, updateMessageInPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Message, Reaction } from '@types';
+import { useRealm } from '@realm/react';
+import { addOrUpdateMessageToRealm } from '@db';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -40,7 +42,7 @@ const useUnreactToMessageMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
-
+  const realm = useRealm();
   const unreactToMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, messageId, reactionId }) => {
       if (!authToken) {
@@ -96,8 +98,19 @@ const useUnreactToMessageMutation = ({
               data.pages
             );
 
-            messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
-
+            // messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
+            addOrUpdateMessageToRealm({
+              realm,
+              message: {
+                chatMessage: JSON.stringify(messageToUpdate),
+                chatroomId: chatRoomId,
+                createdAt: messageToUpdate.createdAt,
+                messageId: messageToUpdate.messageId,
+                status: 'sent',
+                type: messageToUpdate.type,
+                updatedAt: messageToUpdate.updatedAt,
+              },
+            });
             return { ...data, pages: [...updatedPages] };
           }
         }

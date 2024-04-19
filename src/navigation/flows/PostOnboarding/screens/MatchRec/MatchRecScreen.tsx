@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Keyboard, Modal, View } from 'react-native';
+import { Dimensions, Keyboard, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
 import {
+  BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -86,10 +88,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const allowBackActionRef = useRef<boolean>(false);
 
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
-  const [isPopularProfileModalVisible, setIsPopularProfileModalVisible] =
-    useState(false);
-  const openPopularModal = () => setIsPopularProfileModalVisible(true);
-  const closePopularModal = () => setIsPopularProfileModalVisible(false);
+  const [nudgePrompted, setNudgePrompted] = useState(false);
+
+  const popularModalRef = useRef<BottomModalRef>(null);
+  const openPopularModal = () => popularModalRef.current?.present();
+  const closePopularModal = () => popularModalRef.current?.dismiss();
+
   const { mutate } = useReactToMatchMutation({
     onSuccess: () => {
       const matchData =
@@ -192,13 +196,17 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
-      if (!!config && !config.firstMatchShown) {
+      if (!config) return;
+      if (!config.firstMatchRecShown) {
         initMutation.mutate({
-          firstMatchShown: true,
+          firstMatchRecShown: true,
         });
       }
       if (localMatchData && flow === 'normal' && type === 'schmooze') {
-        if (localMatchData.otherUserProfile.isPopularProfile) {
+        if (
+          localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
+        ) {
+          setNudgePrompted(true);
           openPopularModal();
           return;
         }
@@ -228,9 +236,26 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         }
         mutate({
           matchId: matchProfileData.otherUserProfile.userId,
-          status: type,
-          userActions: { isSuperliked: type === 'superlike' },
-          type: 'pendingMatch',
+          payload: {
+            matchReaction: type,
+            screenType: 'PENDING_MATCH',
+            status: type,
+            userActions: { isSuperliked: type === 'superlike' },
+            popularProfileNudgeMeta: localMatchData?.otherUserProfile
+              .popularProfileMeta.isPopularProfile
+              ? {
+                  nudgedFor:
+                    localMatchData?.otherUserProfile.popularProfileMeta
+                      .nudgeFor,
+                  nudgePrompted,
+                  userAction: nudgePrompted
+                    ? flow === 'popular-modal'
+                      ? 'REACTED'
+                      : 'SKIPPED'
+                    : 'NA',
+                }
+              : undefined,
+          },
         });
       }
     },
@@ -240,6 +265,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       localMatchData,
       matchProfileData,
       mutate,
+      nudgePrompted,
       updateInitData,
     ]
   );
@@ -309,10 +335,23 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     }
   };
   const navigateToSupervibe = () => {
+    if (!config) return;
     if (localMatchData) {
       closePopularModal();
       setTimeout(() => {
-        pengingMatchRef.current?.supervibeMatch();
+        if (
+          localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ===
+          'COMPLIMENT'
+        ) {
+          navigation.navigate('Compliment', {
+            index: 0,
+            section: 'PHOTO_DUMP',
+            flow: 'popular-nudge',
+            nudgePrompted,
+          });
+        } else {
+          pengingMatchRef.current?.supervibeMatch();
+        }
       }, 100);
     }
   };
@@ -371,6 +410,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                 data={matchProfileData!}
                 openUgcSheet={openUgcSheet}
                 openVerifiedSheet={openVerifiedSheet}
+                profileNudgePrompted={nudgePrompted}
                 variant="green"
                 switchToCustomState={
                   widgetState?.widgetDetails.reactedSchmooze
@@ -382,15 +422,23 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
             </Show>
           </Show>
         </View>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={isPopularProfileModalVisible}
-        >
+        <BottomModal ref={popularModalRef}>
           <PopularProfileModal
-            name={localMatchData?.otherUserProfile.firstName ?? ''}
             uri={localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''}
-            onClose={closePopularModal}
+            userId={localMatchData?.otherUserProfile.userId ?? 0}
+            flow={
+              localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ??
+              'COMPLIMENT'
+            }
+            metaText={{
+              body:
+                localMatchData?.otherUserProfile.popularProfileMeta.body ?? '',
+              header:
+                localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ===
+                'COMPLIMENT'
+                  ? 'Compliment and stand out'
+                  : 'Supervibe and stand out',
+            }}
             onPressSupervibe={navigateToSupervibe}
             onPressSchmooze={() => {
               closePopularModal();
@@ -399,7 +447,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               }, 100);
             }}
           />
-        </Modal>
+        </BottomModal>
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}

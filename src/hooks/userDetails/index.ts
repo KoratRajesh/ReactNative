@@ -16,6 +16,7 @@ export { default as useUniversitySearchQuery } from './useUniversitySearchQuery'
 export { default as useHometownSearchQuery } from './useHometownSearchQuery';
 export { default as useLanguageSearchQuery } from './useLanguageSearchQuery';
 export { default as useUpdateUserOnboardedStatus } from './useUpdateUserOnboardedStatus';
+export { default as useSaveAltEmailMutation } from './useSaveAltEmailMutation';
 export {
   default as useUserDetailsMutation,
   UserDetailsMutationDataParam,

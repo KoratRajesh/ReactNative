@@ -26,8 +26,7 @@ import type {
 } from '@types';
 import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import { CommonCompliment } from './components';
-
-// import CompatibleCategories from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields/HumorMatch/components/CompatibleCategories';
+import { useAuth } from '@hooks';
 
 const getComplimentUrl = (
   version: number,
@@ -76,6 +75,8 @@ const BubbleContent = ({
     linkImg: string;
     linkFavicon: string | undefined;
   }>();
+
+  const authToken = useAuth((auth) => auth.token);
 
   useEffect(() => {
     if (message.type === 'text') {
@@ -131,7 +132,8 @@ const BubbleContent = ({
     } else {
       setLinkPreviewData(undefined);
     }
-  }, [message, onGenerateLinkPreview]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onGenerateLinkPreview]);
 
   if (message.type === 'clickableLink') {
     renderedMessage = (
@@ -293,8 +295,10 @@ const BubbleContent = ({
                 style={styles.media}
                 source={{
                   uri: messageContent.thumbnailUrl,
-                  cache: 'immutable',
-                  priority: 'high',
+
+                  headers: {
+                    Authorization: authToken ?? '',
+                  },
                 }}
               />
             );

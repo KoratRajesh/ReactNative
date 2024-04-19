@@ -1,7 +1,11 @@
+import { PurchasableGroupTypes } from '@types';
+
 export type Props = {
   onClose: () => void;
   title: string;
-  type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '';
+  type: PurchasableGroupTypes | '';
   body?: string;
   body2?: string;
+  onButtonPress?: () => void;
+  buttonText?: string;
 };

@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -27,22 +28,28 @@ import { Image as PickerImage } from 'react-native-image-crop-picker';
 import {
   InstagramMediaItem,
   useFetchInitData,
+  useInitDataMutation,
   useInstagramTokenQuery,
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
 import {
+  debounce,
   getProfilePicFromCamera,
   getProfilePicFromGallery,
   Logger,
   QueryKeyGenerator,
-  rearrangeArrayItems,
 } from '@utils';
 
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
 import { Props, SubmitProps } from './types';
-import { InvalidPhotoModal, PhotoMenuSheet, PhotoTile } from './components';
+import {
+  ClearPhotoSheet,
+  InvalidPhotoModal,
+  PhotoMenuSheet,
+  PhotoTile,
+} from './components';
 import SectionHeader from '../../SectionHeader';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -56,19 +63,28 @@ import { FieldRef } from '../types';
 import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
+import { Positions } from '@components/shared/SortableList/config';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
 const PhotoGallery = (props: Props, ref) => {
   const { mutateAsync } = useUserMediaMutation({});
+  const { mutateAsync: initMutation } = useInitDataMutation({});
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+
   useInstagramTokenQuery({});
   const [isLoading, setIsLoading] = useState(false);
   const [isRearranging, setIsRearranging] = useState(false);
+  const [unclearPhotoFlow, setUnclearPhotoFlow] = useState<
+    'non-human' | 'verification'
+  >('non-human');
   const [invalidPhotoModalVisible, setInvalidPhotoModalVisible] =
     useState(false);
 
-  const { data: userMedia = [], refetch } = useUserDetailsQuery({
+  const { data: userMedia = [] } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
   });
@@ -79,6 +95,8 @@ const PhotoGallery = (props: Props, ref) => {
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
+  const unclearPhotoRef = useRef<BottomModalRef>(null);
+  const [unclearPhotoUri, setUnclearPhotoUri] = useState('');
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -193,7 +211,6 @@ const PhotoGallery = (props: Props, ref) => {
                 local: item,
                 status: 'loading',
                 cloudinary: '',
-
                 uuid,
               };
             })
@@ -411,36 +428,38 @@ const PhotoGallery = (props: Props, ref) => {
       }
     }, 0);
   };
-  const postUpdateTask = async (res) => {
-    await refetch();
-    const humanFaceReviewState = res.data.human_face_review_state;
-    setTimeout(() => {
-      if (
-        humanFaceReviewState === 'NO_HUMAN_FACE' ||
-        humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
-        humanFaceReviewState === 'REJECTED'
-      ) {
-        client.setQueryData(
-          QueryKeyGenerator.InitData(),
-          (initData: InitData) => {
-            return {
-              ...initData,
-              isIncognitoEnabled: res.data.is_incognito_enabled,
-            };
-          }
-        );
-        client.setQueryData(
-          QueryKeyGenerator.SelfUser(),
-          (profile: UserProfile) => {
-            return {
-              ...profile,
-              showBadPhotoBlocker: true,
-            };
-          }
-        );
-      }
-    }, 500);
-  };
+  const postUpdateTask = useCallback(
+    async (res) => {
+      const humanFaceReviewState = res.data.human_face_review_state;
+      setTimeout(() => {
+        if (
+          humanFaceReviewState === 'NO_HUMAN_FACE' ||
+          humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
+          humanFaceReviewState === 'REJECTED'
+        ) {
+          client.setQueryData(
+            QueryKeyGenerator.InitData(),
+            (initData: InitData) => {
+              return {
+                ...initData,
+                isIncognitoEnabled: res.data.is_incognito_enabled,
+              };
+            }
+          );
+          client.setQueryData(
+            QueryKeyGenerator.SelfUser(),
+            (profile: UserProfile) => {
+              return {
+                ...profile,
+                showBadPhotoBlocker: true,
+              };
+            }
+          );
+        }
+      }, 500);
+    },
+    [client]
+  );
 
   const onSubmit = async ({ isUpdate, originalID }: SubmitProps) => {
     const imagesArray = getEditSelectedPhotosArray();
@@ -494,51 +513,71 @@ const PhotoGallery = (props: Props, ref) => {
       onSubmit({ isUpdate: false });
     }, 1000);
   };
-  const setAsMainPhotoCTA = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Set as Main Button',
-    });
-    menuSheetRef.current?.dismiss();
-    const photos = [...userMedia];
-    const fromIndex = photos.findIndex(
-      (item) => item.photoUrl === selectedPhoto?.cloudinary
-    );
-    const humanFaceReviewState = photos[fromIndex].humanFaceReviewState;
-    const approveSwap = ['APPROVED', 'UNDER_REVIEW', 'PARTIAL_HUMAN_FACE'];
-    if (!approveSwap.includes(humanFaceReviewState)) {
-      setInvalidPhotoModalVisible(true);
-      return;
-    }
-    setIsRearranging(true);
-    const toIndex = 0;
-    const rearrangedArray = rearrangeArrayItems(photos, fromIndex, toIndex);
-    const res = await mutateAsync({ userMedia: rearrangedArray });
-    if (res.data.old_order_state == 'REINSTATED') {
-      setIsRearranging(false);
-      setTimeout(() => {
-        setInvalidPhotoModalVisible(true);
-      }, 100);
-    }
-    await postUpdateTask(res);
-    setIsRearranging(false);
-  };
 
+  const presentUnclearPhotoSheet = useCallback(
+    (uri: string, flow: 'verification' | 'non-human') => {
+      setUnclearPhotoUri(uri);
+      setUnclearPhotoFlow(flow);
+      unclearPhotoRef.current?.present();
+    },
+    []
+  );
+  const dismissUnclearPhotoSheet = useCallback(() => {
+    unclearPhotoRef.current?.dismiss();
+  }, []);
+
+  const shuffleImages = useCallback(
+    async (newPositions: Positions) => {
+      setIsRearranging(true);
+      if (!userAppConfig?.hasRearrangedPhotos) {
+        initMutation({ hasRearrangedPhotos: true });
+      }
+      const updatedUserMediaIds: Set<string> = new Set();
+
+      const updatedUserMedia: UserMedia[] = [];
+      for (const key in newPositions) {
+        const newIndex = newPositions[key];
+        const photo = userMedia.find(
+          (item) => item.userMediaId === parseInt(key)
+        );
+        if (photo && !updatedUserMediaIds.has(photo.userMediaId.toString())) {
+          updatedUserMedia[newIndex] = photo;
+        }
+        updatedUserMediaIds.add(key);
+      }
+      const res = await mutateAsync({ userMedia: updatedUserMedia });
+      setIsRearranging(false);
+      postUpdateTask(res);
+    },
+    [
+      initMutation,
+      mutateAsync,
+      postUpdateTask,
+      userAppConfig?.hasRearrangedPhotos,
+      userMedia,
+    ]
+  );
+
+  const debouncedShuffle = debounce('rearrange-media', shuffleImages, 1500);
   return (
     <View>
       <View style={styles.contentWrapper}>
-        <SectionHeader
-          heading="Add Photos"
-          subHeading={'Add at least 1 photo or more'}
-        />
-        <View style={styles.innerWrapper}>
-          <PhotoTile
-            isLoading={isLoading || isRearranging}
-            selectedPhotos={selectedPhotos}
-            updatePhoto={onPressEditButton}
-            onPressPlusBotton={onPressPlusButton}
+        <View style={{ paddingHorizontal: 20 }}>
+          <SectionHeader
+            field="photo-gallery"
+            heading="Add Photos"
+            subHeading={'Hold and drag to reorder your photos'}
           />
         </View>
+
+        <PhotoTile
+          isLoading={isLoading || isRearranging}
+          presentUnclearPhotoSheet={presentUnclearPhotoSheet}
+          selectedPhotos={selectedPhotos}
+          updatePhoto={onPressEditButton}
+          onPressPlusBotton={onPressPlusButton}
+          onShuffleImages={debouncedShuffle}
+        />
       </View>
       <BottomSheet ref={bottomSheetRef}>
         <View style={styles.bottomSheet}>
@@ -554,11 +593,7 @@ const PhotoGallery = (props: Props, ref) => {
         </View>
       </BottomSheet>
       <BottomModal ref={menuSheetRef}>
-        <PhotoMenuSheet
-          removeCTA={removePhotoCTA}
-          setAsMainPhotoCTA={setAsMainPhotoCTA}
-          updateCTA={updatePhotoCTA}
-        />
+        <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
       </BottomModal>
       <Modal
         transparent
@@ -591,6 +626,19 @@ const PhotoGallery = (props: Props, ref) => {
           }}
         />
       </Modal>
+      <BottomModal
+        ref={unclearPhotoRef}
+        onDismiss={() => {
+          setUnclearPhotoUri('');
+          setUnclearPhotoFlow('non-human');
+        }}
+      >
+        <ClearPhotoSheet
+          dismissUnclearPhotoSheet={dismissUnclearPhotoSheet}
+          flow={unclearPhotoFlow}
+          unclearPhotoUri={unclearPhotoUri}
+        />
+      </BottomModal>
     </View>
   );
 };

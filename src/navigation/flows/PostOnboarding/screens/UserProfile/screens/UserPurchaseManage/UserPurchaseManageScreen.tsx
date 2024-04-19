@@ -25,6 +25,10 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SubscriptionDetailsScreen,
       eventName,
+      properties: {
+        entitlement_id: data?.premiumDetails.entitlementId ?? -1,
+        sku_id: data?.premiumDetails.skuId ?? '',
+      },
     });
   };
 

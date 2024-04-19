@@ -3,6 +3,11 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  chatNewImage: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    height: 40,
+  },
   contentWrapper: {
     alignItems: 'center',
     gap: dimensions[5],

@@ -157,7 +157,6 @@ export interface OtherUserProfileRaw {
   pronouns: string[];
   user_media: UserMediaRaw[];
   dob: Date;
-  is_popular_profile: boolean;
   user_id: number;
   bio: string;
   first_name: string;
@@ -178,6 +177,11 @@ export interface OtherUserProfileRaw {
   smoking_habit: string;
   languages: string[];
   bio_prompt_responses: Prompt[];
+  popular_profile_meta: {
+    is_popular_profile: boolean;
+    body: string;
+    nudge_for: 'COMPLIMENT' | 'SUPERLIKE';
+  };
 }
 
 export interface ArtistRaw {

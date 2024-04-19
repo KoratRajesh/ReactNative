@@ -44,6 +44,8 @@ export enum EventEnum {
 
   StepOnboarding = 'Step Onboarding',
 
+  EmailSecurity = 'Email Security',
+
   // edit profile
   EditProfile = 'Edit Profile',
   EditProfileGender = 'Edit Profile - Gender',
@@ -96,7 +98,7 @@ export enum EventEnum {
   IncognitoPrompt = 'Incognito Prompt',
 
   // SessionDetails
-  SessionDetails = 'Session Details',
+  SessionDetails = 'Session Details v2',
 
   //pre launch
   PreLaunch = 'Pre-Launch',
@@ -169,9 +171,9 @@ export enum EventEnum {
   SubscriptionCancelReasonScreen = 'Subscription Cancel Reason Screen',
   SubscriptionDetailsScreen = 'Subscription Details Screen',
   PremiumScreen = 'Premium Screen',
-  PaymentFailedPopup = 'Payment Failed Popup',
-  PaymentSuccessPopup = 'Payment Success Popup',
-  PurchaseOptionsScreen = 'Purchase Options Screen',
+  PaymentFailedPopup = 'Payment Failed Popup V2',
+  PaymentSuccessPopup = 'Payment Success Popup V2',
+  PurchaseOptionsScreen = 'Purchase Options Screen V2',
 
   // Rizz center
   RizzCenter = 'Rizz Center',
@@ -207,4 +209,9 @@ export enum EventEnum {
   PausePurchaseBlockerPopUp = 'Pause Purchase Blocker Pop-Up',
   InstagramFollowWidget = 'Instagram Follow Widget',
   ProfileInstagramWidget = 'Profile Instagram Widget',
+
+  WeMetPrompt = 'We Met Prompt',
+  WeMetLikeToSeeAgain = 'We Met = Like to see again Prompt',
+  WeMetPauseAccount = 'We Met - Pause Account Prompt',
+  WemetIfYouMeet = 'We Met - If you meet Prompt',
 }

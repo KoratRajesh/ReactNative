@@ -286,7 +286,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         mediaId: data.media_id,
         type: data.type,
         url: data.url,
-        thumbnailUrl: data.thumbnail_url ?? getVideoThumbnailUrl(data.url),
+        thumbnailUrl: data.thumbnail_url ?? data.url,
       } satisfies Media<'gif'>;
     } else if (data.type === 'image') {
       return {
@@ -294,7 +294,8 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         type: data.type,
         url: data.url,
         cloudinaryPublicId: data.cloudinary_public_id,
-        thumbnailUrl: data.thumbnail_url ?? getVideoThumbnailUrl(data.url),
+        awsPublicId: data.aws_public_id,
+        thumbnailUrl: data.url,
         previewUrl: mediaPreviewWidth
           ? getScaledImage({
               imageUrl: data.url,

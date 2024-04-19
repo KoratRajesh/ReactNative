@@ -1,0 +1,74 @@
+import 'react-native-get-random-values';
+import 'react-native-url-polyfill/auto';
+import { ReadableStream } from 'web-streams-polyfill';
+globalThis.ReadableStream = ReadableStream;
+import * as Crypto from 'expo-crypto';
+import { S3Client } from '@aws-sdk/client-s3';
+
+import { Upload } from '@aws-sdk/lib-storage';
+import { Buffer } from 'buffer';
+import RNFetchBlob from 'rn-fetch-blob';
+import Constants from 'expo-constants';
+const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
+const client = new S3Client({
+  region: 'ap-south-1',
+  credentials: {
+    accessKeyId: 'AKIAU6GDXBIN5GHOF4UR',
+    secretAccessKey: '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',
+  },
+});
+const uploadImageToS3 = async ({
+  filePath,
+  type,
+}: {
+  type: string;
+  base64: string;
+  filePath: string;
+}) => {
+  const mapping = { CHAT_IMAGE: 'chat' };
+  const folder = mapping[type];
+  const uriParts = filePath.split('.');
+  const fileType = uriParts[uriParts.length - 1];
+
+  const stream = await RNFetchBlob.fs.readFile(
+    filePath.replace('file://', ''),
+    'base64'
+  );
+
+  const buffer = Buffer.from(stream, 'base64');
+  const uuid = Crypto.randomUUID();
+  try {
+    const upload = new Upload({
+      client,
+      params: {
+        Bucket: 'schmooze-media',
+        Key: `${folder}/${uuid}.${fileType}`, // Use the file name as the key
+        Body: buffer, // The file data
+        ContentType: ['jpg', 'jpeg', 'png', 'heic'].includes(fileType)
+          ? `image/${filePath}`
+          : `video/mp4`,
+        StorageClass: 'INTELLIGENT_TIERING',
+      },
+      queueSize: 4, // Number of concurrent uploads
+      partSize: 1024 * 1024 * 5, // Part size, at least 5MB
+    });
+
+    upload.on('httpUploadProgress', (progress) => {
+      console.log('progress', progress);
+    });
+    try {
+      const result = await upload.done();
+
+      return {
+        url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder}_${uuid}.${fileType}`,
+        awsId: result['Key'],
+      };
+    } catch (error) {
+      throw new Error('image upload failed');
+    }
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+export { uploadImageToS3 };

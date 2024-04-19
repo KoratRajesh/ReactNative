@@ -15,6 +15,9 @@ const fetcher = async <TResponse>(
   } catch (e) {
     logMessage('Remote config failed', 'error', { error: e });
   }
+  if (baseUrl === '') {
+    baseUrl = API_ORIGIN;
+  }
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
   const response = await fetch(apiPath, config);
   const parsedResponse = await response.json();

@@ -144,13 +144,22 @@ const UserSentMessage = forwardRef<View, Props>(
                 />
                 <Pressable
                   onPress={() => {
-                    if (message.meta.linkUrl.includes('inviteFriends')) {
-                      onClickAppAction('openReferral');
-                    } else {
-                      navigation.navigate('WebView', {
-                        url: message.meta.linkUrl,
-                        successUrl: message.meta.successUrl,
-                      });
+                    const { linkUrl } = message.meta;
+                    switch (linkUrl) {
+                      case 'inviteFriends://':
+                        onClickAppAction('openReferral');
+                        break;
+                      case 'completeProfile://':
+                        onClickAppAction('completeProfile');
+                        break;
+                      case 'verifyProfile://':
+                        onClickAppAction('verifyProfile');
+                        break;
+                      default:
+                        navigation.navigate('WebView', {
+                          url: message.meta.linkUrl,
+                          successUrl: message.meta.successUrl,
+                        });
                     }
                   }}
                 >
@@ -166,40 +175,7 @@ const UserSentMessage = forwardRef<View, Props>(
             </View>
           ) : null}
         </Bubble>
-        <Show
-          when={
-            message.showSeen ?? false ? message.sendStatus === 'sent' : false
-          }
-        >
-          <View
-            style={{
-              gap: 4,
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
 
-              top: 4,
-            }}
-          >
-            <FastImage
-              source={require('@images/chat-screen/seen-icon.webp')}
-              style={{
-                height: 12,
-                width: 12,
-
-                top: 1,
-              }}
-            />
-            <StyledText
-              variant="c1-m"
-              style={{
-                alignSelf: 'flex-end',
-                color: colors.onyxBlue,
-              }}
-            >
-              Seen
-            </StyledText>
-          </View>
-        </Show>
         <Show when={hasReaction}>
           <View
             style={[

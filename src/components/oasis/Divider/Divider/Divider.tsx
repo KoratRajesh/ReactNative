@@ -1,14 +1,17 @@
-import { View } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 
 import styles from './styles';
 import { colors } from '@foundation';
 import type { Props } from './types';
 
-const Divider = ({ color = colors.chillGrey2 }: Props) => {
-  const backgroundStyles = {
+const Divider = ({ color = colors.chillGrey2, axis = 'horizontal' }: Props) => {
+  const backgroundStyles: ViewStyle = {
     backgroundColor: color,
   };
-  return <View style={[styles.wrapper, backgroundStyles]} />;
+  const axisStyles: ViewStyle = {
+    transform: axis === 'vertical' ? [{ rotateX: '-90deg' }] : undefined,
+  };
+  return <View style={[styles.wrapper, backgroundStyles, axisStyles]} />;
 };
 
 export default Divider;

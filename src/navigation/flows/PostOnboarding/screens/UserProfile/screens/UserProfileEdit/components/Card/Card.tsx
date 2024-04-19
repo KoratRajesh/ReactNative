@@ -170,6 +170,12 @@ const Card = ({
           animated: true,
         });
         break;
+      case 'verify':
+        scrollViewRef.current?.scrollTo({
+          y: workOffset + 200,
+          animated: true,
+        });
+        break;
       case 'aboutMe':
         moreSectionViewRef.current?.measure(
           (_, __, ___, ____, _____, pageY) => {
@@ -254,6 +260,11 @@ const Card = ({
   };
 
   const onPressProfileCompleteField = (field: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfile,
+      eventName: `Complete Profile Card - Add button`,
+      properties: { field },
+    });
     setShowProfileCompleteModal(false);
     switch (field) {
       case 'Gallery':
@@ -307,127 +318,129 @@ const Card = ({
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.formWrapper}>
-          <Show
-            when={
-              (user?.profileCompletionPercentage ?? 0) < 100 &&
-              !user?.receivedProfileCompletionReward &&
-              (config?.showCompleteProfileCard ?? false)
-            }
-          >
-            <Pressable onPress={onPressFreeCompliments}>
+          <Show when={(user?.profileCompletionPercentage ?? 0) < 100}>
+            <Pressable
+              style={{ paddingHorizontal: 20 }}
+              onPress={onPressFreeCompliments}
+            >
               <FreePremiumCard />
             </Pressable>
           </Show>
           <PhotoGallery ref={galleryFieldRef} />
-          <Show
-            when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
-              user?.humanFaceReviewState ?? 'NA'
-            )}
-          >
-            <>
-              <MoreOptionsTip scrollTo={scrollTo} section="verify" />
-              <ProfileVerificationTile
-                onPress={() => {
-                  onPressVerificationTile();
-                }}
+          <View style={{ paddingHorizontal: 20, gap: dimensions[7] }}>
+            <Show
+              when={['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
+                user?.humanFaceReviewState ?? 'NA'
+              )}
+            >
+              <>
+                <MoreOptionsTip scrollTo={scrollTo} section="verify" />
+                <ProfileVerificationTile
+                  onPress={() => {
+                    onPressVerificationTile();
+                  }}
+                />
+              </>
+            </Show>
+            <View style={styles.sectionDivider} />
+            <View
+              style={{ gap: 20 }}
+              onLayout={(e) => {
+                setWorkOffset(e.nativeEvent.layout.y);
+              }}
+            >
+              <MoreOptionsTip
+                scrollTo={scrollTo}
+                section="profession,hometown"
               />
-            </>
-          </Show>
-          <View style={styles.sectionDivider} />
-          <View
-            style={{ gap: 20 }}
-            onLayout={(e) => {
-              setWorkOffset(e.nativeEvent.layout.y);
-            }}
-          >
-            <MoreOptionsTip scrollTo={scrollTo} section="profession,hometown" />
-            <StyledText variant="h4">Basic details</StyledText>
-            <View style={styles.primaryDetailsWrapper}>
-              <NameField />
-              <View style={styles.divider} />
-              <GenderField />
-              <View style={styles.divider} />
-              <PronounsField />
-              <Show when={!isUnderAge}>
-                <>
-                  <View style={styles.divider} />
+              <StyledText variant="h4">Basic details</StyledText>
+              <View style={styles.primaryDetailsWrapper}>
+                <NameField />
+                <View style={styles.divider} />
+                <GenderField />
+                <View style={styles.divider} />
+                <PronounsField />
+                <Show when={!isUnderAge}>
+                  <>
+                    <View style={styles.divider} />
 
-                  <WorkField />
-                </>
-              </Show>
-              <View style={styles.divider} />
-              <SchoolField isUnderAge={isUnderAge} />
-              <View style={styles.divider} />
-              <HometownField ref={hometownFieldRef} />
-              <View style={styles.divider} />
-              <LanguagesField ref={languageFieldRef} />
-            </View>
-          </View>
-          <Show when={!isUnderAge}>
-            <>
-              <View style={styles.sectionDivider} />
-              <MoreOptionsTip scrollTo={scrollTo} section="aboutMe" />
-              <View
-                ref={moreSectionViewRef}
-                style={{ gap: 20 }}
-                onLayout={(e) => {
-                  setMoreSectionsOffset({
-                    y: e.nativeEvent.layout.y,
-                    hasLoaded: true,
-                  });
-                }}
-              >
-                <StyledText variant="h4">More about me</StyledText>
-                <View
-                  style={[
-                    styles.primaryDetailsWrapper,
-                    highlightMoreSection
-                      ? { borderColor: colors.cinnabarRed, borderWidth: 1.2 }
-                      : {},
-                  ]}
-                >
-                  <DatingIntentionField />
-                  <View style={styles.divider} />
-                  <ReligionField />
-                  <View style={styles.divider} />
-                  <HeightField />
-                  <View style={styles.divider} />
-                  <DrinkingField />
-                  <View style={styles.divider} />
-                  <SmokingField />
-                </View>
+                    <WorkField />
+                  </>
+                </Show>
+                <View style={styles.divider} />
+                <SchoolField isUnderAge={isUnderAge} />
+                <View style={styles.divider} />
+                <HometownField ref={hometownFieldRef} />
+                <View style={styles.divider} />
+                <LanguagesField ref={languageFieldRef} />
               </View>
-            </>
-          </Show>
-          <View ref={promptViewRef} style={styles.sectionDivider} />
-          <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
-          <PromptsField ref={promptsFieldRef} />
-          <View style={styles.sectionDivider} />
-          <Show when={(user?.watchlist?.length ?? 0) > 0}>
-            <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />
-          </Show>
-          <BingeListField
-            ref={bingeListFieldRef}
-            navigateToWatchlistPreferences={navigateToWatchlistPreferences}
-          />
-          <Show when={(user?.artists?.length ?? 0) > 0}>
-            <MoreOptionsTip scrollTo={scrollTo} section="artists" />
-          </Show>
-          <MusicListField
-            ref={musicListFieldRef}
-            navigateToEditArtistPreferences={navigateToEditArtistPreferences}
-          />
-          <Show
-            when={
-              (user?.artists?.length ?? 0) === 0 ||
-              (user?.watchlist?.length ?? 0) === 0
-            }
-          >
-            <MoreOptionsTip scrollTo={scrollTo} section="bingelist,artists" />
-          </Show>
-          <UnfilledSections pressHandler={onPress} />
-          <View style={styles.sectionDivider} />
-          <MemesField />
+            </View>
+            <Show when={!isUnderAge}>
+              <>
+                <View style={styles.sectionDivider} />
+                <MoreOptionsTip scrollTo={scrollTo} section="aboutMe" />
+                <View
+                  ref={moreSectionViewRef}
+                  style={{ gap: 20 }}
+                  onLayout={(e) => {
+                    setMoreSectionsOffset({
+                      y: e.nativeEvent.layout.y,
+                      hasLoaded: true,
+                    });
+                  }}
+                >
+                  <StyledText variant="h4">More about me</StyledText>
+                  <View
+                    style={[
+                      styles.primaryDetailsWrapper,
+                      highlightMoreSection
+                        ? { borderColor: colors.cinnabarRed, borderWidth: 1.2 }
+                        : {},
+                    ]}
+                  >
+                    <DatingIntentionField />
+                    <View style={styles.divider} />
+                    <ReligionField />
+                    <View style={styles.divider} />
+                    <HeightField />
+                    <View style={styles.divider} />
+                    <DrinkingField />
+                    <View style={styles.divider} />
+                    <SmokingField />
+                  </View>
+                </View>
+              </>
+            </Show>
+            <View ref={promptViewRef} style={styles.sectionDivider} />
+            <MoreOptionsTip scrollTo={scrollTo} section="prompts" />
+            <PromptsField ref={promptsFieldRef} />
+            <View style={styles.sectionDivider} />
+            <Show when={(user?.watchlist?.length ?? 0) > 0}>
+              <MoreOptionsTip scrollTo={scrollTo} section="bingelist" />
+            </Show>
+            <BingeListField
+              ref={bingeListFieldRef}
+              navigateToWatchlistPreferences={navigateToWatchlistPreferences}
+            />
+            <Show when={(user?.artists?.length ?? 0) > 0}>
+              <MoreOptionsTip scrollTo={scrollTo} section="artists" />
+            </Show>
+            <MusicListField
+              ref={musicListFieldRef}
+              navigateToEditArtistPreferences={navigateToEditArtistPreferences}
+            />
+            <Show
+              when={
+                (user?.artists?.length ?? 0) === 0 ||
+                (user?.watchlist?.length ?? 0) === 0
+              }
+            >
+              <MoreOptionsTip scrollTo={scrollTo} section="bingelist,artists" />
+            </Show>
+            <UnfilledSections pressHandler={onPress} />
+            <View style={styles.sectionDivider} />
+            <MemesField />
+          </View>
         </View>
       </Animated.ScrollView>
       <Modal transparent animationType="fade" visible={isDisclaimerModalOpen}>

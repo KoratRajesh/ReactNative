@@ -16,6 +16,7 @@ import {
 import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 
 import {
+  sortChatRoomList,
   useArchiveChatRoomMutation,
   useChatListQuery,
   useUserDetailsQuery,
@@ -37,21 +38,53 @@ import type {
   Message,
   UserSentMessage,
 } from '@types';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useRealm } from '@realm/react';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-
-  const { data } = useChatListQuery({
+  const realm = useRealm();
+  useChatListQuery({
     chatListType: 'archived',
     chatRoomType: 'both',
   });
+  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0 AND isArchived == true AND isDeleted != true',
+      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND']
+    );
+
+    setChatrooms(
+      sortChatRoomList(
+        filteredObjects.map((m) =>
+          JSON.parse(m.chatroom as string)
+        ) as ChatRoom[]
+      )
+    );
+    filteredObjects.addListener((collection) => {
+      setChatrooms(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        )
+      );
+    });
+
+    // const listener = filteredObjects.addListener((collection, changes) => {
+    //   // Handle changes here
+    //   console.log('Collection changed:', collection);
+    // });
+    // return () => {
+    //   // Clean up the listener when the component unmounts
+    // };
+  }, [realm]);
   const navigateToPrevScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.ChatsArchivedScreen,
@@ -90,10 +123,10 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
         <Show
           fallback={<EmptyChatsCard onButtonPress={navigateToPrevScreen} />}
-          when={data ? data.length > 0 : false}
+          when={chatrooms ? chatrooms.length > 0 : false}
         >
           <NonEmptyChatsCard
-            list={data ?? []}
+            list={chatrooms}
             onTilePress={navigateToChatScreen}
             onRestoreSuccess={() => {
               console.log('restored');

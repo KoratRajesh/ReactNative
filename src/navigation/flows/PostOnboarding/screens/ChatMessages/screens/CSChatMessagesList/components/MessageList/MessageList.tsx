@@ -20,7 +20,11 @@ import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/c
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
-const MessageList = ({ chatRoomId }: Props) => {
+const MessageList = ({
+  chatRoomId,
+  navigateToEditProfile,
+  navigateToVerifyProfile,
+}: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -52,6 +56,12 @@ const MessageList = ({ chatRoomId }: Props) => {
     switch (action) {
       case 'openReferral':
         bottomSheetRef.current?.present();
+        break;
+      case 'completeProfile':
+        navigateToEditProfile();
+        break;
+      case 'verifyProfile':
+        navigateToVerifyProfile();
         break;
     }
   };
@@ -91,13 +101,7 @@ const MessageList = ({ chatRoomId }: Props) => {
         }}
         onEndReached={fetchNextPage}
       />
-      <InviteConnectionsBottomSheet
-        ref={bottomSheetRef}
-        showRewardCard
-        onDismiss={() => {
-          console.log('');
-        }}
-      />
+      <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
     </>
   );
 };

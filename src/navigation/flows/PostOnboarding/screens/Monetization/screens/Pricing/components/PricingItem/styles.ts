@@ -1,10 +1,21 @@
-import { colors, dimensions, gridSystem } from '@foundation';
+import { colors, dimensions } from '@foundation';
+import { DesignSystem } from '@utils';
 import { StyleSheet } from 'react-native';
-
+const bg_color = '#063235';
+const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
+  freeCardWrapper: {
+    gap: dimensions[6],
+    marginTop: dimensions[3],
+    paddingHorizontal: dimensions[5],
+  },
   header: {
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
+  },
+  innerWrapper: {
+    gap: dimensions[3],
+    paddingTop: dimensions[6],
   },
   inviteWrapper: {
     alignContent: 'center',
@@ -15,12 +26,22 @@ const styles = StyleSheet.create({
     padding: 16,
     width: '100%',
   },
+  plansWrapper: {
+    flexDirection: 'row',
+    gap: 16,
+    marginLeft: 20,
+    marginRight: 20,
+  },
+
+  popularWrapper: { alignSelf: 'center', position: 'absolute', top: -6 },
+  premiumImage: {
+    backgroundColor: bg_color,
+    borderRadius: 12,
+    width: designSystem.screenWidth - 40,
+  },
   pricingWrapper: {
-    backgroundColor: colors.white,
-    flexDirection: 'column',
     gap: dimensions[4],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    paddingTop: dimensions[6],
+    paddingTop: dimensions[3],
   },
   titleView: {
     alignItems: 'center',

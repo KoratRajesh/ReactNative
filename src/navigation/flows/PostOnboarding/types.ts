@@ -12,7 +12,7 @@ import type {
   InviteYourCrushStackParamList,
 } from './screens';
 
-import type { ChatRoom } from '@types';
+import type { ChatRoom, PurchasableGroupTypes } from '@types';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { SectionType } from './screens/Compliment/types';
@@ -43,12 +43,7 @@ type Props = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 export type PostOnboardingNavigationProp = Props['navigation'];
 
-export type ItemType =
-  | ''
-  | 'SUBSCRIPTION'
-  | 'COMPLIMENT'
-  | 'SUPERLIKE'
-  | 'TWO_X_MEMES';
+export type ItemType = PurchasableGroupTypes | '';
 const PostOnboardingFlowRoutes = [
   'AllChats',
   'ArchivedChats',
@@ -99,6 +94,8 @@ type PostOnboardingFlowStackParamList = {
     section: SectionType;
     index: number;
     meta?: { meme?: MatchUgcMemes }; // ugcTODO:  replace it with data in match payload
+    flow: 'popular-nudge' | 'normal';
+    nudgePrompted: boolean;
   };
 
   Delete: NavigatorScreenParams<DeleteFlowStackParamList>;
@@ -158,11 +155,14 @@ type PostOnboardingFlowStackParamList = {
   };
 
   SchmoozeGuide: { guideType: 'meme' | 'match' | 'schmooze' };
-  Settings: undefined;
+  Settings: {
+    scrollToPauseAccount?: boolean;
+  };
   MyMemesPreview: {
     otherUserId: number;
     index: number;
     flow: 'pendingMatch' | 'schmoozedYou';
+    profileNudgePrompted: boolean;
   };
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };

@@ -77,9 +77,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const { mutate } = useReactToMatchMutation({
     onMutate: () => {
-      if (!!config && !config?.userAppConfig.firstSchmoozedYouShown) {
+      if (!!config && !config?.userAppConfig.firstSchmoozedYouMatchShown) {
         initMutate({
-          firstSchmoozedYouShown: true,
+          firstSchmoozedYouMatchShown: true,
         });
       }
       if (actionRef.current === 'snooze') {
@@ -152,9 +152,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
     mutate({
       matchId: localMatchData.otherUserProfile.userId,
-      status: type,
-      userActions: { isSuperliked: type === 'superlike' },
-      type: 'schmoozedYou',
+      payload: {
+        matchReaction: type,
+        screenType: 'SCHMOOZED_YOU',
+        status: type,
+        userActions: { isSuperliked: type === 'superlike' },
+      },
     });
   };
 
@@ -256,6 +259,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       </BottomSheet>
       <BottomSheet
         ref={successMatchRef}
+        autoClose={false}
         backgroundStyle={{ backgroundColor: blue_bg }}
         enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}

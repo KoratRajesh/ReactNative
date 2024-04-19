@@ -64,9 +64,6 @@ const InviteFriendsCard = () => {
       <InviteConnectionsBottomSheet
         ref={referralSheetRef}
         showRewardCard={false}
-        onDismiss={() => {
-          console.log('');
-        }}
       />
     </View>
   );

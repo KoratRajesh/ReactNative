@@ -37,11 +37,12 @@ import {
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
-import { Compliment } from '@types';
+import { Compliment, PurchasableGroupTypes } from '@types';
 import { ComplimentGetter, type Props } from './types';
 
 import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
+import { ReactToMatchData } from '@api/v1/matches/types';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -76,9 +77,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     },
   });
 
-  const [type, setType] = useState<
-    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
-  >('');
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -97,7 +96,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   );
 
   const onPaymentSuccess = (
-    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    type: PurchasableGroupTypes | '',
     label: string
   ) => {
     setType(type);
@@ -107,7 +106,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const reactToMatch = (compliment: Compliment) => {
     if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-      logEvents('Rizz Purchase Screen Appeared');
+      logEvents('Rizz Purchase Screen Appeared V2');
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
@@ -146,18 +145,33 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }, [index, localMatch?.otherUserProfile.firstName, section]);
 
   const onDismissSuccessModal = () => {
+    const nudgePrompted = route.params.nudgePrompted ?? false;
+    const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
     logEvents('Complement sent', {
       userId: localMatch?.otherUserProfile.userId,
       section,
       availableItems: availableItems?.itemsAvailable.compliment,
     });
-    mutate({
-      matchId: localMatch?.otherUserProfile.userId ?? 0,
+    const complimentPayload: ReactToMatchData = {
       status: 'compliment',
-      type: 'pendingMatch',
+      matchReaction: 'compliment',
+      screenType: 'PENDING_MATCH',
+      popularProfileNudgeMeta: {
+        nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
+        userAction: nudgePrompted
+          ? complimentedFromPopularNudge
+            ? 'REACTED'
+            : 'SKIPPED'
+          : 'NA',
+        nudgePrompted,
+      },
       userActions: {
         compliments,
       },
+    };
+    mutate({
+      matchId: localMatch?.otherUserProfile.userId ?? 0,
+      payload: complimentPayload,
     });
   };
 

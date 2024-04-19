@@ -3,6 +3,7 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    hasSignedUpViaEmail: rawData.has_signed_up_via_email,
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
     allUgcRelatedConfigs: {
       generateBlurhash:
@@ -67,6 +68,7 @@ const transformInitData = (rawData: Init_Raw) => {
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
+    awsUploadSources: rawData.aws_upload_sources,
     dateSafelyData: rawData.date_safely_data.map((data) => ({
       title: data.title,
       description: data.description,
@@ -149,6 +151,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isLaunched: rawData.is_launched,
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
+      hasRearrangedPhotos: rawData.user_app_config.hasRearrangedPhotos ?? false,
       ugcFtueShown: rawData.user_app_config.ugcFtueShown ?? false,
       ugcPrivateSheetTextAppeared:
         rawData.user_app_config.ugcPrivateSheetTextAppeared ?? false,
@@ -161,10 +164,6 @@ const transformInitData = (rawData: Init_Raw) => {
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
       firstTimeNewMatchModalShown:
         rawData.user_app_config.firstTimeNewMatchModalShown ?? false,
-      matchReactions: rawData.user_app_config.matchReactions ?? {
-        schmoozedYouMatches: [],
-        pendingMatches: [],
-      },
       test: rawData.user_app_config.test ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
       rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,
@@ -177,11 +176,11 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.chatInterventionShownAt ?? null,
       editProfileInterventionShownAt:
         rawData.user_app_config.editProfileInterventionShownAt ?? null,
-      notificationInterventionShownAt:
-        rawData.user_app_config.notificationInterventionShownAt ?? null,
-      firstMatchShown: rawData.user_app_config.firstMatchShown ?? false,
-      firstSchmoozedYouShown:
-        rawData.user_app_config.firstSchmoozedYouShown ?? false,
+      notificationPromptShownAt:
+        rawData.user_app_config.notificationPromptShownAt ?? null,
+      firstMatchRecShown: rawData.user_app_config.firstMatchRecShown ?? false,
+      firstSchmoozedYouMatchShown:
+        rawData.user_app_config.firstSchmoozedYouMatchShown ?? false,
       schmoozedYouChatroomId:
         rawData.user_app_config.schmoozedYouChatroomId ?? null,
       showSchmoozedYouIntroduction:
@@ -203,6 +202,14 @@ const transformInitData = (rawData: Init_Raw) => {
       hasClosedChatroomSafety:
         rawData.user_app_config.hasClosedChatroomSafety ?? false,
       activityDateSet: rawData.user_app_config.activityDateSet ?? [],
+      showReadReceiptContainer:
+        rawData.user_app_config.showReadReceiptContainer ?? true,
+      showWeMetNewBadge: rawData.user_app_config.showWeMetNewBadge ?? true,
+      showWeMetTooltip: rawData.user_app_config.showWeMetTooltip ?? true,
+      showWeMetChatroomOptionSheet:
+        rawData.user_app_config.showWeMetChatroomOptionSheet ?? true,
+      showReadReceiptGuide:
+        rawData.user_app_config.showReadReceiptGuide ?? true,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,
@@ -228,6 +235,7 @@ const transformInitData = (rawData: Init_Raw) => {
     showRatingCard: rawData.show_rating_card ?? false,
     showDistanceSlider: rawData.show_distance_slider,
     bypassLocationVersion: rawData.bypass_location_version,
+    showPauseAccount: rawData.show_pause_account ?? false,
   };
   return transformedData;
 };

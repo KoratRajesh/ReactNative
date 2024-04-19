@@ -1,6 +1,6 @@
-import { ReactNode, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated as RNAnimated, Pressable, View } from 'react-native';
-import Animated, { Layout } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useNavigation } from '@react-navigation/native';
 
@@ -18,6 +18,7 @@ import {
 } from '../../../../../../../../components';
 
 import {
+  sortChatRoomList,
   useArchiveChatRoomMutation,
   useChatListQuery,
   useUserDetailsQuery,
@@ -29,9 +30,10 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import type { UserSentMessage } from '@types';
+import type { ChatRoom, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import { useRealm } from '@realm/react';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -43,7 +45,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
   // TODO: Handle cases of archived/deleted chatrooms.
   const {
-    data,
+    // data,
     isLoading,
     isError,
     refetch: refetchChatList,
@@ -52,12 +54,45 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     chatRoomType: 'both',
   });
 
+  const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
+  const realm = useRealm();
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0 AND isArchived != true AND isDeleted != true',
+      ['FRIEND']
+    );
+
+    setChatrooms(
+      sortChatRoomList(
+        filteredObjects.map((m) =>
+          JSON.parse(m.chatroom as string)
+        ) as ChatRoom[]
+      )
+    );
+    filteredObjects.addListener((collection) => {
+      setChatrooms(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        )
+      );
+    });
+
+    // const listener = filteredObjects.addListener((collection, changes) => {
+    //   // Handle changes here
+    //   console.log('Collection changed:', collection);
+    // });
+    // return () => {
+    //   // Clean up the listener when the component unmounts
+    // };
+  }, [realm]);
+
   const swipeableRef = useRef<Swipeable>(null);
 
-  const isDataAvailable = !isLoading && !isError && !!data;
-  const isListEmpty = isDataAvailable ? data.length === 0 : true;
-  const isErrorWithNoData = isError && !data;
-  const hasMoreThan10Rooms = data ? data.length > 10 : false;
+  const isDataAvailable = !isLoading && !isError && !!chatrooms;
+  const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;
+  const isErrorWithNoData = isError && !chatrooms;
+  const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useArchiveChatRoomMutation({
@@ -69,10 +104,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
   const renderedList: ReactNode[] = [];
   if (isDataAvailable && userId) {
-    const maxChatrooms = Math.min(maxVisibleCount, data.length);
+    const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
 
     for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = data[index];
+      const chatRoomDetails = chatrooms[index];
       const friendUser = chatRoomDetails.userList.find((user) => {
         return user.userId !== userId;
       });
@@ -138,7 +173,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
             key={friendUser.userId}
             ref={swipeableRef}
             friction={2}
-            layout={Layout}
             overshootFriction={3}
             renderRightActions={renderArchiveButton}
           >

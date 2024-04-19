@@ -1,7 +1,5 @@
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-
-const BG_COLOR = '#FFFC00';
 
 const styles = StyleSheet.create({
   card: {
@@ -10,65 +8,19 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardContent: {
-    alignItems: 'center',
     gap: dimensions[5],
   },
   cardContentWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.blueL3,
-    gap: dimensions[8],
-    paddingBottom: dimensions[9],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    paddingTop: dimensions[8],
-  },
-  cardDescription: {
-    color: colors.onyxBlue,
-    textAlign: 'center',
-  },
-
-  cardHeader: {
-    alignItems: 'center',
     backgroundColor: colors.paleBlue,
-    flexDirection: 'row',
-    gap: dimensions[1.5],
-    justifyContent: 'center',
-    paddingVertical: dimensions[3],
+    gap: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingVertical: dimensions[4],
   },
-  cardHeaderText: { marginTop: dimensions[0.5] },
-  chipWrapper: {
-    alignSelf: 'center',
-    backgroundColor: BG_COLOR,
-    borderRadius: 14,
-    bottom: -10,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    position: 'absolute',
+  carouselWrapper: {
+    backgroundColor: colors.blueL3,
+    borderRadius: dimensions[3],
+    paddingVertical: dimensions[4],
   },
-  editIconWrapper: {
-    position: 'absolute',
-    right: 0,
-    top: 8,
-  },
-  editProfileImage: {
-    aspectRatio: 80 / 92,
-    height: dimensions[22],
-  },
-  image: {
-    aspectRatio: 1 / 1,
-    borderRadius: borderRadii.full,
-  },
-  imageWrapper: {
-    aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
-    borderRadius: borderRadii.full,
-    height: 92,
-  },
-  memesImage: {
-    aspectRatio: 1 / 1,
-    height: 102,
-  },
-
-  tipsLogo: { aspectRatio: 1, height: 20 },
 });
 
 export default styles;

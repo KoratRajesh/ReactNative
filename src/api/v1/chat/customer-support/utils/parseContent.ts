@@ -23,6 +23,7 @@ const parseContent = (
                 type: mediaItem.type,
                 url: mediaItem.url,
                 cloudinary_public_id: mediaItem.cloudinaryPublicId,
+                thumbnail_url: mediaItem.thumbnailUrl,
               };
             case 'video':
               return {
