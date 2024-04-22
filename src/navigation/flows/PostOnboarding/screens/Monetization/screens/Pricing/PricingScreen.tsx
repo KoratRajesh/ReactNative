@@ -434,9 +434,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
       });
   }, [index, logPurchaseScreenEvents, selectedPlans]);
 
-  const buttonLabel = selectedPlans[index]?.isDisabled
-    ? 'Your plan is currently active'
-    : selectedPlans[index]?.label ?? '';
+  const buttonLabel = useMemo(() => {
+    if (selectedPlans[index]?.isDisabled) {
+      return 'Your plan is currently active';
+    }
+    return selectedPlans[index]?.label.split(' ').slice(0, -2).join(' ') ?? '';
+  }, [index, selectedPlans]);
+
   return (
     <ScreenFrame
       colors={[colors.white, colors.white]}
@@ -554,7 +558,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
         <BaseButton
           isLoading={loading}
-          label={buttonLabel.split(' ').slice(0, -2).join(' ') ?? ''}
+          label={buttonLabel ?? ''}
           variant="white"
           icon={
             selectedPlans[index] ? (
