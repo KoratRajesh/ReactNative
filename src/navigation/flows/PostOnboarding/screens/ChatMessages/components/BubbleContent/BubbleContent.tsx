@@ -249,9 +249,7 @@ const BubbleContent = ({
                     if (linkPreviewData) Linking.openURL(linkPreviewData?.url);
                   }}
                 >
-                  {linkPreviewData?.linkImg &&
-                  imageSize.height > 0 &&
-                  aspectRatio != 0 ? (
+                  {linkPreviewData?.linkImg ? (
                     <FastImage
                       resizeMode="cover"
                       source={{
@@ -259,19 +257,25 @@ const BubbleContent = ({
                         cache: 'immutable',
                         priority: 'high',
                       }}
-                      style={{
-                        backgroundColor: colors.red,
-                        width:
-                          imageSize.height > imageSize.width
-                            ? gridSystem.nestedGrid.getWidthByColumns(5)
-                            : gridSystem.nestedGrid.getWidthByColumns(5),
-                        height:
-                          (imageSize.height > imageSize.width
-                            ? gridSystem.nestedGrid.getWidthByColumns(5)
-                            : gridSystem.nestedGrid.getWidthByColumns(5)) *
-                          (1 / aspectRatio),
-                        borderRadius: 12,
-                      }}
+                      style={
+                        imageSize.height > 0 && aspectRatio != 0
+                          ? {
+                              backgroundColor: colors.red,
+                              width:
+                                imageSize.height > imageSize.width
+                                  ? gridSystem.nestedGrid.getWidthByColumns(5)
+                                  : gridSystem.nestedGrid.getWidthByColumns(5),
+                              height:
+                                (imageSize.height > imageSize.width
+                                  ? gridSystem.nestedGrid.getWidthByColumns(5)
+                                  : gridSystem.nestedGrid.getWidthByColumns(
+                                      5
+                                    )) *
+                                (1 / aspectRatio),
+                              borderRadius: 12,
+                            }
+                          : styles.media
+                      }
                     />
                   ) : null}
                   <View
@@ -365,52 +369,20 @@ const BubbleContent = ({
                 setAspectRatio(width / height);
               });
             }
-            renderedMessage =
-              imageSize.height > 0 && aspectRatio != 0 ? (
-                <FastImage
-                  resizeMode="cover"
-                  source={{
-                    uri: messageContent.thumbnailUrl,
+            renderedMessage = (
+              <FastImage
+                resizeMode="cover"
+                source={{
+                  uri: messageContent.thumbnailUrl,
 
-                    headers: {
-                      Authorization: authToken ?? '',
-                    },
-                  }}
-                  style={[
-                    styles.media,
-                    {
-                      width:
-                        imageSize.height > imageSize.width
-                          ? gridSystem.nestedGrid.getWidthByColumns(5)
-                          : gridSystem.nestedGrid.getWidthByColumns(5),
-                      height:
-                        (imageSize.height > imageSize.width
-                          ? gridSystem.nestedGrid.getWidthByColumns(5)
-                          : gridSystem.nestedGrid.getWidthByColumns(5)) *
-                        (1 / aspectRatio),
-                    },
-                  ]}
-                />
-              ) : null;
-            break;
-          }
-          case 'video': {
-            Image.getSize(messageContent.thumbnailUrl, (width, height) => {
-              setImageSize({ height, width });
-              setAspectRatio(width / height);
-            });
-            renderedMessage =
-              imageSize.height > 0 && aspectRatio != 0 ? (
-                <>
-                  <FastImage
-                    resizeMode="cover"
-                    source={{
-                      uri: messageContent.thumbnailUrl,
-                      cache: 'immutable',
-                    }}
-                    style={[
-                      styles.media,
-                      {
+                  headers: {
+                    Authorization: authToken ?? '',
+                  },
+                }}
+                style={[
+                  styles.media,
+                  imageSize.height > 0 && aspectRatio != 0
+                    ? {
                         width:
                           imageSize.height > imageSize.width
                             ? gridSystem.nestedGrid.getWidthByColumns(5)
@@ -420,14 +392,48 @@ const BubbleContent = ({
                             ? gridSystem.nestedGrid.getWidthByColumns(5)
                             : gridSystem.nestedGrid.getWidthByColumns(5)) *
                           (1 / aspectRatio),
-                      },
-                    ]}
-                  />
-                  <View style={[styles.media, styles.videoOverlay]}>
-                    <PlayIcon color={colors.white} size={dimensions[13]} />
-                  </View>
-                </>
-              ) : null;
+                      }
+                    : {},
+                ]}
+              />
+            );
+            break;
+          }
+          case 'video': {
+            Image.getSize(messageContent.thumbnailUrl, (width, height) => {
+              setImageSize({ height, width });
+              setAspectRatio(width / height);
+            });
+            renderedMessage = (
+              <>
+                <FastImage
+                  resizeMode="cover"
+                  source={{
+                    uri: messageContent.thumbnailUrl,
+                    cache: 'immutable',
+                  }}
+                  style={[
+                    styles.media,
+                    imageSize.height > 0 && aspectRatio != 0
+                      ? {
+                          width:
+                            imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5),
+                          height:
+                            (imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                            (1 / aspectRatio),
+                        }
+                      : null,
+                  ]}
+                />
+                <View style={[styles.media, styles.videoOverlay]}>
+                  <PlayIcon color={colors.white} size={dimensions[13]} />
+                </View>
+              </>
+            );
             break;
           }
         }
