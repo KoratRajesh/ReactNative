@@ -75,6 +75,7 @@ const useInit = () => {
     logAppEvents();
     // initialize();
     initialize();
+
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
@@ -86,79 +87,74 @@ const useInit = () => {
         'BonaNova-Bold': require('@assets/fonts/BonaNova-Bold.ttf'),
       });
 
-      remoteConfig().onConfigUpdated((event, error) => {
-        if (error !== undefined) {
-          logMessage(error.message, 'error', error);
-        } else {
-          // Updated keys are keys that are added, removed, or changed value, metadata, or source
-          // Note: A key is considered updated if it is different then the activated config.
-          //       If the new config is never activated, the same keys will remain in the set of
-          //       of updated keys passed to the callback on every config update
-
-          // If you use realtime updates, the SDK fetches the new config for you.
-          // However, you must activate the new config so it is in effect
-          remoteConfig().activate();
-        }
-      });
-
-      // unsubscribe the listener when no longer needed - remote config will close the network socket if there
-      // are no active listeners, potentially minimizing application user data and battery usage.
-
-      remoteConfig()
-        .setConfigSettings({
-          minimumFetchIntervalMillis: 100,
-        })
-        .then(() => {
-          remoteConfig()
-            .setDefaults({
-              baseUrl: 'https://drogon.schmooze.tech',
-            })
-            .then(() => remoteConfig().fetchAndActivate())
-            .then(async () => {
-              await restoreData(async (profile) => {
-                client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
-                  return profile;
-                });
-                if (!authToken) return;
-                try {
-                  const data = await getInitData({ authToken: authToken });
-                  client.setQueryData(QueryKeyGenerator.InitData(), data);
-                } catch (e) {
-                  return;
-                }
-              });
-
-              await fontLoadingPromise;
-              console.log('complete init');
-              completeCriticalInit();
-            });
-        })
-        .catch(() => {
-          remoteConfig()
-            .setDefaults({
-              baseUrl: 'https://drogon.schmooze.tech',
-            })
-            .then(() => remoteConfig().fetchAndActivate())
-            .then(async () => {
-              await restoreData(async (profile) => {
-                client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
-                  return profile;
-                });
-                if (!authToken) return;
-                try {
-                  const data = await getInitData({ authToken: authToken });
-                  client.setQueryData(QueryKeyGenerator.InitData(), data);
-                } catch (e) {
-                  return;
-                }
-              });
-
-              await fontLoadingPromise;
-              console.log('complete init');
-              completeCriticalInit();
-            });
+      const processInitData = async () => {
+        await restoreData(async (profile) => {
+          client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
+            return profile;
+          });
+          if (!authToken) return;
+          try {
+            const data = await getInitData({ authToken: authToken });
+            client.setQueryData(QueryKeyGenerator.InitData(), data);
+          } catch (e) {
+            console.error('Error fetching init data:', e);
+          }
         });
 
+        await fontLoadingPromise;
+        console.log('complete init');
+        completeCriticalInit();
+      };
+
+      try {
+        remoteConfig().onConfigUpdated((event, error) => {
+          if (error !== undefined) {
+            logMessage(error.message, 'error', error);
+          } else {
+            // Activate the new config so it is in effect
+            remoteConfig().activate();
+          }
+        });
+      } catch (e) {
+        console.error('Error setting up remote config:', e);
+      }
+
+      // Configure remote config settings and defaults
+      try {
+        remoteConfig()
+          .setConfigSettings({
+            minimumFetchIntervalMillis: 100,
+          })
+          .then(() => {
+            remoteConfig()
+              .setDefaults({
+                baseUrl: 'https://drogon.schmooze.tech',
+              })
+              .then(() => remoteConfig().fetchAndActivate())
+              .then(async () => {
+                await processInitData();
+              })
+              .catch(async () => {
+                await processInitData();
+              });
+          })
+          .catch(() => {
+            remoteConfig()
+              .setDefaults({
+                baseUrl: 'https://drogon.schmooze.tech',
+              })
+              .then(() => remoteConfig().fetchAndActivate())
+              .then(async () => {
+                await processInitData();
+              })
+              .catch(async () => {
+                await processInitData();
+              });
+          });
+      } catch (e) {
+        console.error('Error configuring remote config:', e);
+        await processInitData();
+      }
       // Read the saved value of "Auth Token" from storage and load it in memory/store.
     };
 
