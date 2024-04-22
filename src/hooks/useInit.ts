@@ -6,6 +6,8 @@ import Constants from 'expo-constants';
 import { loadAsync as loadFontsAsync } from 'expo-font';
 import appsFlyer from 'react-native-appsflyer';
 import { GiphySDK } from '@giphy/react-native-sdk';
+import remoteConfig from '@react-native-firebase/remote-config';
+
 import { Audio } from 'expo-av';
 // import { initialize } from 'react-native-embrace';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
@@ -28,7 +30,7 @@ import {
 import { useFetchAvailableItems, useFetchProducts } from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
-import { initialize } from '@embrace-io/react-native';
+import { initialize, logMessage } from '@embrace-io/react-native';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -73,6 +75,7 @@ const useInit = () => {
     logAppEvents();
     // initialize();
     initialize();
+
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
@@ -84,23 +87,75 @@ const useInit = () => {
         'BonaNova-Bold': require('@assets/fonts/BonaNova-Bold.ttf'),
       });
 
-      // Read the saved value of "Auth Token" from storage and load it in memory/store.
-      await restoreData(async (profile) => {
-        client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
-          return profile;
+      const processInitData = async () => {
+        await restoreData(async (profile) => {
+          client.setQueryData(QueryKeyGenerator.SelfUser(), () => {
+            return profile;
+          });
+          if (!authToken) return;
+          try {
+            const data = await getInitData({ authToken: authToken });
+            client.setQueryData(QueryKeyGenerator.InitData(), data);
+          } catch (e) {
+            console.error('Error fetching init data:', e);
+          }
         });
-        if (!authToken) return;
-        try {
-          const data = await getInitData({ authToken: authToken });
-          client.setQueryData(QueryKeyGenerator.InitData(), data);
-        } catch (e) {
-          return;
-        }
-      });
 
-      await fontLoadingPromise;
-      console.log('complete init');
-      completeCriticalInit();
+        await fontLoadingPromise;
+        console.log('complete init');
+        completeCriticalInit();
+      };
+
+      try {
+        remoteConfig().onConfigUpdated((event, error) => {
+          if (error !== undefined) {
+            logMessage(error.message, 'error', error);
+          } else {
+            // Activate the new config so it is in effect
+            remoteConfig().activate();
+          }
+        });
+      } catch (e) {
+        console.error('Error setting up remote config:', e);
+      }
+
+      // Configure remote config settings and defaults
+      try {
+        remoteConfig()
+          .setConfigSettings({
+            minimumFetchIntervalMillis: 100,
+          })
+          .then(() => {
+            remoteConfig()
+              .setDefaults({
+                baseUrl: 'https://drogon.schmooze.tech',
+              })
+              .then(() => remoteConfig().fetchAndActivate())
+              .then(async () => {
+                await processInitData();
+              })
+              .catch(async () => {
+                await processInitData();
+              });
+          })
+          .catch(() => {
+            remoteConfig()
+              .setDefaults({
+                baseUrl: 'https://drogon.schmooze.tech',
+              })
+              .then(() => remoteConfig().fetchAndActivate())
+              .then(async () => {
+                await processInitData();
+              })
+              .catch(async () => {
+                await processInitData();
+              });
+          });
+      } catch (e) {
+        console.error('Error configuring remote config:', e);
+        await processInitData();
+      }
+      // Read the saved value of "Auth Token" from storage and load it in memory/store.
     };
 
     loadCriticalContent();
