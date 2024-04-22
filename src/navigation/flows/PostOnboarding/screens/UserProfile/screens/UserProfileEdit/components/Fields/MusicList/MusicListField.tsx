@@ -182,7 +182,7 @@ const AddArtistChip = ({ onPress }: AddArtistChipProps) => {
     <Pressable style={[styles.chip, styles.addChip]} onPress={onPress}>
       <FastImage
         source={require('@assets/images/common/add-button-icon.webp')}
-        style={{ height: dimensions[4], width: dimensions[4] }}
+        style={styles.addIcon}
       />
 
       <StyledText style={styles.addChipText} variant="b2-m">

@@ -86,6 +86,10 @@ const PhotoTile = ({
       const firstImage = userData?.userMedia.find(
         (item) => item.userMediaId === parseInt(firstImageId)
       ) as UserMedia;
+      if (!firstImage) {
+        positions.value = initialPositionRef.current;
+        return;
+      }
       if (
         firstImage?.humanFaceReviewState === 'NO_HUMAN_FACE' ||
         firstImage?.humanFaceReviewState === 'PARTIAL_HUMAN_FACE' ||
@@ -152,13 +156,13 @@ const PhotoTile = ({
   }, [finalSetOfImages, isLoading, positions]);
 
   return (
-    <View>
+    <View style={{ marginLeft: 7 }}>
       <SortableList
         isEditingEnabled={!isLoading}
         positions={positions}
         onDragEnd={shuffleImages}
         onActivated={() =>
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
         }
       >
         {renderCards}

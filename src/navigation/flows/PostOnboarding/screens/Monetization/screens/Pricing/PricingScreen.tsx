@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Dimensions,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from 'react-native';
+import { Dimensions, Modal, Platform, Pressable, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
@@ -14,19 +7,18 @@ import { getProducts } from 'react-native-iap';
 
 import {
   BaseButton,
+  BottomSheet,
   BottomSheetRef,
-  ForwardIcon,
   ScreenFrame,
   ShareIcon,
   Show,
   StyledText,
-  TextButton,
 } from '@components';
 
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import PricingItem from './components/PricingItem';
-import type { Props } from './types';
+import type { Props, SelectedPlan } from './types';
 import {
   Header,
   LoaderModal,
@@ -34,23 +26,26 @@ import {
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
+  ReadReceiptsInfoSheet,
+  TermsOfUseModal,
 } from './components';
 import {
-  useFetchAvailableItems,
   useFetchProducts,
   usePurchaseHandler,
   useUserDetailsQuery,
-  useFetchReferralCard,
   useFetchInitData,
   useInitDataMutation,
   useSendFacebookEventMutation,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
-import { getPopularPlanIds, getUniqueSkus } from './utils';
+import {
+  getPopularPlanIds,
+  getUniqueSkus,
+  sortPlansByPopularity,
+} from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
-import { convertBase100ToHex } from '@utils';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -76,28 +71,38 @@ const PricingScreen = ({ navigation, route }: Props) => {
   // Reference to the invite bottom sheet component
   const inviteBottomSheetRef = useRef<BottomSheetRef>(null);
 
+  // Reference to readReceipts bottom sheet component
+  const readReceiptsBottomSheetRef = useRef<BottomSheetRef>(null);
+
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
-  const { data: hasPremium } = useFetchAvailableItems({
-    select: (data) => data.hasPremium,
-  });
 
   const [index, setIndex] = useState(0);
-  const [selectedPlans, setSelectedPlans] = useState<
-    { id: string; label: string; sku: SKU; isDisabled: boolean }[]
-  >([]);
+  const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
 
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
-  const [isCarouselSwipeable, setIsCarouselSwipeable] = useState(
-    route.params.isSwipeable
+  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+  const closeSuccessModal = useCallback(
+    () => setSuccessModalVisivle(false),
+    []
   );
 
+  const isCarouselSwipeable = useRef<boolean>(route.params.isSwipeable).current;
   const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
+  const openTermsOfUseModal = useCallback(() => setTermsOfUseVisible(true), []);
+  const closeTermsOfUseModal = useCallback(
+    () => setTermsOfUseVisible(false),
+    []
+  );
 
   const [loading, setLoading] = useState(false);
+  const startLoading = useCallback(() => setLoading(true), []);
+  const stopLoading = useCallback(() => setLoading(false), []);
+
   const [bulletYOffset, setBulletYOffset] = useState(0);
+
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
@@ -118,18 +123,28 @@ const PricingScreen = ({ navigation, route }: Props) => {
     select: (data) => ({ pauseStatus: data.pauseStatus, gender: data.gender }),
   });
 
-  const { data: referralData } = useFetchReferralCard();
+  const logErrorEvents = useCallback(
+    (eventName: string, properties?: Record<string, string>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PaymentFailedPopup,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
 
-  const logErrorEvents = (
-    eventName: string,
-    properties?: Record<string, string>
-  ) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PaymentFailedPopup,
-      eventName,
-      properties: properties ?? undefined,
-    });
-  };
+  const logPurchaseScreenEvents = useCallback(
+    (eventName: string, properties?: Record<string, string | number>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOptionsScreen,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
+
   const metaMap = useMemo(() => {
     const list = [
       { title: 'Schmooze Premium', textButton: '' },
@@ -145,62 +160,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
         title: '2x memes',
         textButton: '★ Premium users get 2x memes daily',
       },
+      {
+        title: 'Read receipts',
+        textButton: '★ Premium users get 2x memes daily',
+      },
     ];
     if (!data) return list;
-    if (
-      (referralData?.progressBarDetails.invitedCount ?? 0) >=
-      (referralData?.progressBarDetails.maxCount ?? 0)
-    ) {
-      return list;
-    }
-    const freePremiumData = data.freePremiumData;
-    let insertIndex = -1;
-    let insertData = {} as typeof list[0];
 
-    if (freePremiumData['COMPLIMENT']) {
-      insertIndex = 2;
-      insertData = {
-        title: 'Free Compliments',
-        textButton: '★ Premium users get 5 compliments per week',
-      };
-    } else if (freePremiumData['SUPERLIKE']) {
-      insertIndex = 1;
-      insertData = {
-        title: 'Free Supervibes',
-        textButton: '★ Premium users get 5 supervibes per week',
-      };
-    } else if (freePremiumData['TWO_X_MEMES']) {
-      insertIndex = 3;
-      insertData = {
-        title: 'Free 2x memes',
-        textButton: '★ Premium users get 2x memes daily',
-      };
-    }
-    if (insertIndex != -1) {
-      list.splice(insertIndex, 0, insertData);
-    }
     return list;
-  }, [
-    data,
-    referralData?.progressBarDetails.invitedCount,
-    referralData?.progressBarDetails.maxCount,
-  ]);
-
-  const logPurchaseScreenEvents = (
-    eventName: string,
-    properties?: Record<string, string | number>
-  ) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PurchaseOptionsScreen,
-      eventName,
-      properties: properties ?? undefined,
-    });
-  };
+  }, [data]);
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       if (error) {
-        setLoading(false);
+        stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
           logErrorEvents('Payment pending', {
@@ -227,8 +200,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
         }
       }
     },
-    [index, selectedPlans]
+    [index, logErrorEvents, selectedPlans, stopLoading]
   );
+
+  const getMetricsFromLabel = useCallback((label: string) => {
+    const metrics = label.split(' ');
+    if (metrics[1] == 'Lifetime') {
+      return { validityCount: 10000, validityType: 'Lifetime' };
+    } else {
+      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
+    }
+  }, []);
 
   const sendEvents = useCallback(() => {
     if ((userAppConfig?.activityDateSet.length ?? 0) <= 2) {
@@ -261,7 +243,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     userData?.gender,
   ]);
   const onSuccess = useCallback(() => {
-    setLoading(false);
+    stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -275,11 +257,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
         groupType: selectedPlans[index].sku.groupType,
       },
     });
-    setSuccessModalVisivle(true);
-  }, [index, selectedPlans, sendEvents]);
+    openSuccessModal();
+  }, [
+    getMetricsFromLabel,
+    index,
+    openSuccessModal,
+    selectedPlans,
+    sendEvents,
+    stopLoading,
+  ]);
 
   const onSuccessAnimationFinish = () => {
-    setSuccessModalVisivle(false);
+    closeSuccessModal();
     setTimeout(() => {
       navigateToPrevScreen();
     }, 200);
@@ -307,44 +296,28 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const orderedList = useMemo(() => {
+  const orderedList: SKU[][] = useMemo(() => {
     if (!data) return [];
-    const list = [
-      data.data['SUBSCRIPTION'].sort(
-        (a, b) => a.baseplans[0].price - b.baseplans[0].price
-      ),
-      data.data['SUPERLIKE'],
-      data.data['COMPLIMENT'],
-      data.data['TWO_X_MEMES'],
-    ];
-    if (
-      (referralData?.progressBarDetails.invitedCount ?? 0) >=
-      (referralData?.progressBarDetails.maxCount ?? 0)
-    ) {
-      return list;
+    const listToReturn: SKU[][] = [];
+
+    listToReturn.push(
+      sortPlansByPopularity(
+        data.data['SUBSCRIPTION'].sort(
+          (a, b) => a.baseplans[0].price - b.baseplans[0].price
+        )
+      )
+    );
+
+    listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
+    listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
+    listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
+
+    if (userAppConfig && userAppConfig.firstChatroomId !== 'NA') {
+      listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
     }
-    let insertIndex = -1;
-    const freePremiumData = data.freePremiumData;
-    let insertData = {} as typeof data.data['COMPLIMENT'];
-    if (freePremiumData['COMPLIMENT']) {
-      insertIndex = 2;
-      insertData = freePremiumData['COMPLIMENT'];
-    } else if (freePremiumData['SUPERLIKE']) {
-      insertIndex = 1;
-      insertData = freePremiumData['SUPERLIKE'];
-    } else if (freePremiumData['TWO_X_MEMES']) {
-      insertIndex = 3;
-      insertData = freePremiumData['TWO_X_MEMES'];
-    }
-    if (insertIndex !== -1) {
-      list.splice(insertIndex, 0, insertData);
-    }
-    return list;
-  }, [
-    data,
-    referralData?.progressBarDetails.invitedCount,
-    referralData?.progressBarDetails.maxCount,
-  ]);
+
+    return listToReturn;
+  }, [data, userAppConfig]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
@@ -380,9 +353,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
-      if (sku.availableOn === 'FREE_PREMIUM') {
-        return;
-      }
       const { validityCount, validityType } = getMetricsFromLabel(label);
       logPurchaseScreenEvents('Option Selected', {
         validityCount,
@@ -402,13 +372,22 @@ const PricingScreen = ({ navigation, route }: Props) => {
         return newData;
       });
     },
-    [index, selectedPlans]
+    [getMetricsFromLabel, index, logPurchaseScreenEvents, selectedPlans]
   );
-  const label = selectedPlans[index]
-    ? selectedPlans[index].sku.baseplans[0].label === 'Days'
-      ? `Days of 2x Memes`
-      : selectedPlans[index].sku.baseplans[0].label
-    : '';
+
+  const presentInviteSheet = useCallback(() => {
+    logPurchaseScreenEvents('Invite Friends');
+    inviteBottomSheetRef.current?.present();
+  }, [logPurchaseScreenEvents]);
+
+  const label = useMemo(() => {
+    return selectedPlans[index]
+      ? selectedPlans[index].sku.baseplans[0].label === 'Days'
+        ? `Days of 2x Memes`
+        : selectedPlans[index].sku.baseplans[0].label
+      : '';
+  }, [index, selectedPlans]);
+
   useEffect(() => {
     if (userData?.pauseStatus) {
       setShowPauseModal(true);
@@ -419,11 +398,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onPressPurchase = useCallback(() => {
     const { sku, id } = selectedPlans[index];
-    if (sku.availableOn === 'FREE_PREMIUM') {
-      logPurchaseScreenEvents('Invite Friends');
-      inviteBottomSheetRef.current?.present();
-      return;
-    }
     setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
@@ -436,29 +410,29 @@ const PricingScreen = ({ navigation, route }: Props) => {
       product_sku_id: sku.skuId,
       base_pkan_identifier: id,
     });
-    setLoading(true);
+    startLoading();
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
       initiateSubscription(currentPlan.sku.skuId, currentPlan.id);
     } else {
       initiatePurchase(currentPlan.sku.skuId);
     }
-  }, [index, initiatePurchase, initiateSubscription, selectedPlans]);
+  }, [
+    getMetricsFromLabel,
+    index,
+    initiatePurchase,
+    initiateSubscription,
+    logPurchaseScreenEvents,
+    selectedPlans,
+    startLoading,
+  ]);
 
-  const getMetricsFromLabel = (label: string) => {
-    const metrics = label.split(' ');
-    if (metrics[1] == 'Lifetime') {
-      return { validityCount: 10000, validityType: 'Lifetime' };
-    } else {
-      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
-    }
-  };
   useEffect(() => {
     if (selectedPlans[index])
       logPurchaseScreenEvents('Scroll through Options', {
         groupType: selectedPlans[index].sku.groupType,
       });
-  }, [index, selectedPlans]);
+  }, [index, logPurchaseScreenEvents, selectedPlans]);
 
   const buttonLabel = selectedPlans[index]?.isDisabled
     ? 'Your plan is currently active'
@@ -482,6 +456,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
           renderItem={({ item }) => (
             <PricingItem
+              presentInviteSheet={presentInviteSheet}
               selectedState={selectedPlans}
               setButtonLabel={onSelectPlan}
               setHeight={setHeight}
@@ -512,7 +487,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
                 position: 'absolute',
                 left:
                   Dimensions.get('window').width / 2 -
-                  orderedList.length * ((orderedList.length - 1) * 2.5),
+                  orderedList.length * ((orderedList.length - 1) * 1.5),
                 top: bulletYOffset - 25,
               },
             ]}
@@ -521,7 +496,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               (num, i) => (
                 <Pagination
                   key={num}
-                  backgroundColor={colors.greenAccent}
+                  backgroundColor={colors.steelBlue}
                   currentIndex={index}
                   index={i}
                 />
@@ -533,24 +508,39 @@ const PricingScreen = ({ navigation, route }: Props) => {
       <View style={styles.buttonWrapper}>
         <Show
           fallback={
-            selectedPlans[index] && Platform.OS === 'android' ? (
-              <Pressable
-                onPress={() => {
-                  setTermsOfUseVisible(true);
-                }}
-              >
-                <StyledText
-                  variant="b2-m"
-                  style={{
-                    color: colors.onyx,
-                    textAlign: 'center',
-                    textDecorationLine: 'underline',
-                  }}
-                >
-                  Terms of use
-                </StyledText>
-              </Pressable>
-            ) : null
+            <Show
+              fallback={
+                <View>
+                  {selectedPlans[index] && Platform.OS === 'android' ? (
+                    <Pressable onPress={openTermsOfUseModal}>
+                      <StyledText style={styles.termsText} variant="b2-m">
+                        Terms of use
+                      </StyledText>
+                    </Pressable>
+                  ) : null}
+                </View>
+              }
+              when={
+                selectedPlans[index]
+                  ? selectedPlans[index].sku.groupType === 'READ_RECEIPT'
+                  : false
+              }
+            >
+              <View>
+                {selectedPlans[index] ? (
+                  <Pressable
+                    onPress={() => {
+                      logPurchaseScreenEvents('Read Receipts Info');
+                      readReceiptsBottomSheetRef.current?.present();
+                    }}
+                  >
+                    <StyledText style={styles.readRecieptsText} variant="b2-m">
+                      How do Read Receipts work?
+                    </StyledText>
+                  </Pressable>
+                ) : null}
+              </View>
+            </Show>
           }
           when={
             selectedPlans[index]
@@ -558,19 +548,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
               : false
           }
         >
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.onyxBlue,
-              textAlign: 'center',
-            }}
-          >
+          <StyledText style={styles.metaText} variant="b2-m">
             This is a recurring subscription that you can cancel anytime
           </StyledText>
         </Show>
         <BaseButton
           isLoading={loading}
-          label={buttonLabel ?? ''}
+          label={buttonLabel.split(' ').slice(0, -2).join(' ') ?? ''}
           variant="white"
           icon={
             selectedPlans[index] ? (
@@ -586,24 +570,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }
           onPress={onPressPurchase}
         />
-        <Show when={!isCarouselSwipeable && !hasPremium}>
-          <View style={{ alignSelf: 'center' }}>
-            {/* Notes: 1. Show the button, only when premium not Bought */}
-            <TextButton
-              colorScheme="blue"
-              icon={index > 0 ? <ForwardIcon /> : null}
-              label={metaMap[index].textButton}
-              size="md"
-              onPress={() => {
-                logPurchaseScreenEvents('Open Premium Purchase Screen', {
-                  via: selectedPlans[index].sku.groupType,
-                });
-                setIsCarouselSwipeable(true);
-                carouselRef.current?.scrollTo({ index: 0 });
-              }}
-            />
-          </View>
-        </Show>
       </View>
 
       {/* pending modal */}
@@ -675,62 +641,20 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Modal>
-      <InviteConnectionsBottomSheet
-        ref={inviteBottomSheetRef}
-        showRewardCard
-        onDismiss={() => {
-          console.log('');
-        }}
-      />
+      <InviteConnectionsBottomSheet ref={inviteBottomSheetRef} showRewardCard />
 
       {selectedPlans[index] ? (
         <Modal transparent visible={termsOfUseVisible}>
-          <Pressable
-            style={{
-              backgroundColor: colors.black + convertBase100ToHex(40),
-              height: '100%',
-            }}
-            onPress={() => setTermsOfUseVisible(false)}
+          <TermsOfUseModal
+            currentPlan={selectedPlans[index]}
+            label={label}
+            onClose={closeTermsOfUseModal}
           />
-          <View
-            style={{
-              position: 'absolute',
-              backgroundColor: colors.red,
-              top: Dimensions.get('window').height * 0.2,
-              left: 20,
-            }}
-          >
-            <View
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-
-                height: Dimensions.get('window').height * 0.6, // Set the height to 50% of the screen
-                paddingHorizontal: 20, // Add 20 horizontal padding
-                borderRadius: 8,
-                overflow: 'hidden',
-                width: Dimensions.get('screen').width - 40,
-
-                backgroundColor: colors.white,
-                paddingVertical: 12,
-              }}
-            >
-              <ScrollView
-                style={{}}
-                contentContainerStyle={{
-                  width: '100%',
-                }}
-              >
-                <StyledText style={{}}>
-                  {selectedPlans[index].label.includes('Lifetime')
-                    ? `By completing this payment, you authorise Schmooze Private Limited to charge your Google Wallet Rs ${selectedPlans[index].sku.baseplans[0].price} for 1 ${label} virtual items (Services such as Compliments/Supervibes/ 2X Memes are collectively known as 'Virtual Items') for use on Schmooze sites and accept the terms for 1 ${label} virtual items outlined below. By completing this payment you are expressly consenting to immediate performance of the contract and you acknowledge that your cancellation rights will be lost once you have received your 1 ${label} virtual items from Schmooze. Terms for ${label} virtual items: 1. When you purchase or receive ${label} virtual items, you do not own the 1 ${label} virtual items. Rather, you receive a limited right to use such virtual items for services on Schmooze such as Compliments/ Supervibes/ 2X Memes virtual items etc. 2. Purchases of 1 ${label} virtual items are non-refundable. 3. We may change the purchase price for ${label} virtual items at any time as well as the ways that you can use ${label} virtual items. We also reserve the right to stop issuing 1 ${label} virtual items. 4. 1 ${label} virtual items are not redeemable for any sum of money or monetary value from us unless we agree otherwise in writing. 5. If you delete your account or if your account is terminated by Schmooze due to breach of the general Schmooze terms and conditions, you will lose any accumulated ${label} virtual items. 6. If you receive free or promotional ${label} virtual items, we may expire them at any time. 7. ${label} virtual items can be used on all Schmooze platforms, regardless of the Schmooze platform they were purchased on. Your next payment on Schmooze will be offered with the same pre-authorised Google Wallet account you originally used to get this service. You can make changes to your pre-authorised payment method any time in your payment settings. By continuing with this purchase you accept and agree to Schmooze's terms & conditions. US Payments are processed by Ranga Media Inc. Non-US Payments are processed by Schmooze Private Limited.`
-                    : `By completing this payment, you authorise Schmooze Private Limited to charge your Google Wallet Rs ${selectedPlans[index].sku.baseplans[0].price} for ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items (Services such as Compliments/Supervibes/ 2X Memes are collectively known as 'Virtual Items') for use on Schmooze sites and accept the terms for ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items outlined below. By completing this payment you are expressly consenting to immediate performance of the contract and you acknowledge that your cancellation rights will be lost once you have received your ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items from Schmooze. Terms for ${label} virtual items: 1. When you purchase or receive ${label} virtual items, you do not own the ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items. Rather, you receive a limited right to use such virtual items for services on Schmooze such as Compliments/ Supervibes/ 2X Memes virtual items etc. 2. Purchases of ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items are non-refundable. 3. We may change the purchase price for ${label} virtual items at any time as well as the ways that you can use ${label} virtual items. We also reserve the right to stop issuing ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items. 4. ${selectedPlans[index].sku.baseplans[0].items[0].itemLimit} ${label} virtual items are not redeemable for any sum of money or monetary value from us unless we agree otherwise in writing. 5. If you delete your account or if your account is terminated by Schmooze due to breach of the general Schmooze terms and conditions, you will lose any accumulated ${label} virtual items. 6. Unused ${label} virtual items will expire after 6 months. 7. If you receive free or promotional ${label} virtual items, we may expire them at any time. 8. ${label} virtual items can be used on all Schmooze platforms, regardless of the Schmooze platform they were purchased on. Your next payment on Schmooze will be offered with the same pre-authorised Google Wallet account you originally used to get this service. You can make changes to your pre-authorised payment method any time in your payment settings. By continuing with this purchase you accept and agree to Schmooze's terms & conditions. US Payments are processed by Ranga Media Inc. Non-US Payments are processed by Schmooze Private Limited.`}
-                </StyledText>
-              </ScrollView>
-            </View>
-          </View>
         </Modal>
       ) : null}
+      <BottomSheet ref={readReceiptsBottomSheetRef}>
+        <ReadReceiptsInfoSheet />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

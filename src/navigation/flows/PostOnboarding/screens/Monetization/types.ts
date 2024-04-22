@@ -1,14 +1,11 @@
+import { PurchasableGroupTypes } from '@types';
+
 const MonetizationFlowRoutes = ['Pricing'] as const;
 
 type MonetizationFlowRoute = typeof MonetizationFlowRoutes[number];
 type MonetizationFlowStackParamList = {
   Pricing: {
-    groupType:
-      | 'COMPLIMENT'
-      | 'SUPERLIKE'
-      | 'TWO_X_MEMES'
-      | 'SUBSCRIPTION'
-      | 'ALL';
+    groupType: PurchasableGroupTypes | 'ALL';
     isSwipeable: boolean;
     onSuccess?: (type: string, label: string) => void;
   };

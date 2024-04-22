@@ -346,7 +346,9 @@ function useChatListQuery({
           });
       });
 
-      return unsubscribe;
+      return () => {
+        unsubscribe();
+      };
     }
   }, [chatListType, chatRoomTypeValue, isSignedIn, queryClient, realm, userId]);
 

@@ -8,16 +8,15 @@ import styles from './styles';
 import { useCallback, useState } from 'react';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { TipsCarousel, CardHeader } from './components';
+import { PurchasableGroupTypes } from '@types';
 
 const TipsCard = () => {
-  const [type, setType] = useState<
-    'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
-  >('');
+  const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
 
   const onPaymentSuccess = (
-    type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+    type: PurchasableGroupTypes | '',
     label: string
   ) => {
     setType(type);

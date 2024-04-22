@@ -12,37 +12,31 @@ const cardData = {
     source: require('@images/user-profile/ThunderCircle.webp'),
   },
   SUPERLIKE: {
-    title: 'Be the top of their likes',
+    title: 'Be at the top of their likes',
     metaText: 'Really like someone? Use Supervibe to catch their eye',
     source: require('@images/user-profile/SuperlikeCircle.webp'),
   },
   TWO_X_MEMES: {
     title: 'Swipe 2x memes from today',
-    metaText:
-      'Swipe double the memes everyday till midnight 12AM ⏰ and see more profiles',
+    metaText: 'Swipe double the memes everyday till 12AM & see more profiles',
     source: require('@images/user-profile/2xMeme.webp'),
+  },
+  READ_RECEIPT: {
+    title: 'Stay up to date',
+    metaText: 'Know when your messages have been read with Read Receipts.',
+    source: require('@images/common/read-receipt-icon.webp'),
   },
 };
 
-const labelMapping = {
-  COMPLIMENT: 'Compliments',
-  SUPERLIKE: 'Superlikes',
-  TWO_X_MEMES: '2x Memes',
-};
-const ConsumableCard = ({ groupType, isFree }: Props) => {
+const ConsumableCard = ({ groupType }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage source={cardData[groupType].source} style={styles.image} />
       <View style={styles.textView}>
         <StyledText style={styles.text} variant="h3">
-          {isFree
-            ? `Get FREE ${labelMapping[groupType]}`
-            : cardData[groupType].title}
+          {cardData[groupType].title}
         </StyledText>
-        <StyledText
-          style={[styles.text, { color: colors.onyxBlue }]}
-          variant="b1-m"
-        >
+        <StyledText style={[styles.text, { color: colors.onyxBlue }]}>
           {cardData[groupType].metaText}
         </StyledText>
       </View>

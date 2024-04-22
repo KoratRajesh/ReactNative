@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[4],
   },
   pickPromptText: {
-    color: colors.steelBlue,
+    color: colors.blueTypo,
     fontFamily: GTMaruFont.Italic,
     fontWeight: '500',
   },

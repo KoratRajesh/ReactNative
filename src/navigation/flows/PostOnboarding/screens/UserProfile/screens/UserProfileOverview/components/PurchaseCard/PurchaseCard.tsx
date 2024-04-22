@@ -48,6 +48,13 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
           source: require('@images/user-profile/2xMeme.webp'),
           isVisible: data.itemsAvailable.twoXMemes > 0,
         },
+        {
+          id: 3,
+          groupType: 'READ_RECEIPT',
+          label: `${data.itemsAvailable.readReceipt} left`,
+          source: require('@images/common/read-receipt-icon.webp'),
+          isVisible: data.itemsAvailable.readReceipt > 0,
+        },
       ];
       return chips;
     } else {
@@ -93,15 +100,6 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         alignContent: 'center',
       }}
     >
-      {/* <StyledText
-        variant="c1-m"
-        style={{
-          textAlign: 'center',
-          color: colors.blueTypo,
-        }}
-      >
-        You are a premium user
-      </StyledText> */}
       <View
         style={{
           alignSelf: 'center',
@@ -124,16 +122,16 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
           onPress={navigateToSubscriptionDetails}
         />
       </View>
-      <View
-        style={{
-          flexDirection: 'row',
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
           gap: 8,
-          justifyContent: 'center',
-          alignContent: 'center',
+          alignItems: 'center',
         }}
       >
         {renderProductChips}
-      </View>
+      </ScrollView>
     </View>
   ) : (
     <ScrollView

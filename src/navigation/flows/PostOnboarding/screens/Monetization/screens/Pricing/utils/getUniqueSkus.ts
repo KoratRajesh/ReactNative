@@ -1,8 +1,7 @@
-import { SKU } from '@types';
-import { ItemGroupType } from '../types';
+import { PurchasableGroupTypes, SKU } from '@types';
 
 const getUniqueSkus = (
-  data: Record<ItemGroupType, SKU[]>
+  data: Record<PurchasableGroupTypes, SKU[]>
 ): Record<string, string[]> => {
   const uniqueSkuIds = {
     CONSUMABLE: new Set(),

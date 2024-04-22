@@ -21,8 +21,11 @@ import type { Props } from './types';
 import { useRef, useState } from 'react';
 import { convertBase100ToHex } from '@utils';
 
+import { useAuth } from '@hooks';
+
 const MessageMediaScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
+  const authToken = useAuth((auth) => auth.token);
   const headerStyle = { top: Math.max(dimensions[14], top) };
   const [isMuted, setIsMuted] = useState(false);
   const { media } = route.params;
@@ -83,8 +86,13 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           fallback={
             <FastImage
               resizeMode="contain"
-              source={{ uri: media.url }}
               style={styles.image}
+              source={{
+                uri: media.url,
+                headers: {
+                  Authorization: authToken ?? '',
+                },
+              }}
             />
           }
         >

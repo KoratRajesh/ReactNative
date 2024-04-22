@@ -38,19 +38,15 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
   const [selectedChip, setSelectedChip] = useState('');
   const reasonsSheetRef = useRef<BottomSheetRef>(null);
 
-  const logScreenEvent = (
-    eventName: string,
-    properties?: Record<string, string>
-  ) => {
+  const navigateToPreviousScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SubscriptionCancelReasonScreen,
-      eventName,
-      properties: properties ?? undefined,
+      eventName: 'Back button',
+      properties: {
+        entitlement_id: data?.entitlementId ?? -1,
+        sku_id: data?.skuId ?? '',
+      },
     });
-  };
-
-  const navigateToPreviousScreen = () => {
-    logScreenEvent('Back button');
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
@@ -84,6 +80,10 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.SubscriptionCancelPopupReason,
       eventName,
+      properties: {
+        entitlement_id: data?.entitlementId ?? -1,
+        sku_id: data?.skuId ?? '',
+      },
     });
   };
 
@@ -124,8 +124,14 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
             isDisabled={!selectedChip}
             label="Continue with Cancellation"
             onPress={() => {
-              logScreenEvent('Continue with Cancellation', {
-                reason: selectedChip,
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SubscriptionCancelReasonScreen,
+                eventName: 'Continue with Cancellation',
+                properties: {
+                  reason: selectedChip,
+                  entitlement_id: data?.entitlementId ?? -1,
+                  sku_id: data?.skuId ?? '',
+                },
               });
               mutateAsync({
                 cancel_reason: selectedChip,

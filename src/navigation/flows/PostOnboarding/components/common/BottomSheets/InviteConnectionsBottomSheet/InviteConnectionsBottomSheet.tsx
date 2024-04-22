@@ -40,7 +40,7 @@ import { ReduceMotion } from 'react-native-reanimated';
 
 const InviteConnectionsBottomSheet = forwardRef<
   BottomSheetRef,
-  { onDismiss: () => void; showRewardCard: boolean }
+  { showRewardCard: boolean }
 >(({ showRewardCard }, ref) => {
   const { data, isFetching, isLoading } = useContactsDiscoveryQuery({});
 

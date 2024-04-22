@@ -22,6 +22,7 @@ import type {
 } from '@types';
 import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import { CommonCompliment } from './components';
+import { useAuth } from '@hooks';
 
 const getComplimentUrl = (
   version: number,
@@ -77,6 +78,7 @@ const BubbleContent = ({
   );
 
   const [aspectRatio, setAspectRatio] = useState(0);
+  const authToken = useAuth((auth) => auth.token);
 
   useEffect(() => {
     if (message.type === 'text') {
@@ -366,24 +368,28 @@ const BubbleContent = ({
             renderedMessage =
               imageSize.height > 0 && aspectRatio != 0 ? (
                 <FastImage
-                  resizeMode="contain"
+                  resizeMode="cover"
                   source={{
                     uri: messageContent.thumbnailUrl,
-                    cache: 'immutable',
-                    priority: 'high',
+
+                    headers: {
+                      Authorization: authToken ?? '',
+                    },
                   }}
-                  style={{
-                    width:
-                      imageSize.height > imageSize.width
-                        ? gridSystem.nestedGrid.getWidthByColumns(5)
-                        : gridSystem.nestedGrid.getWidthByColumns(5),
-                    height:
-                      (imageSize.height > imageSize.width
-                        ? gridSystem.nestedGrid.getWidthByColumns(5)
-                        : gridSystem.nestedGrid.getWidthByColumns(5)) *
-                      (1 / aspectRatio),
-                    borderRadius: 12,
-                  }}
+                  style={[
+                    styles.media,
+                    {
+                      width:
+                        imageSize.height > imageSize.width
+                          ? gridSystem.nestedGrid.getWidthByColumns(5)
+                          : gridSystem.nestedGrid.getWidthByColumns(5),
+                      height:
+                        (imageSize.height > imageSize.width
+                          ? gridSystem.nestedGrid.getWidthByColumns(5)
+                          : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                        (1 / aspectRatio),
+                    },
+                  ]}
                 />
               ) : null;
             break;

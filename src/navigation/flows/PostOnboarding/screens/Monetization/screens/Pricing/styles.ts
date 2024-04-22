@@ -4,18 +4,12 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   buttonWrapper: {
     backgroundColor: colors.white,
-    elevation: 4,
-    gap: 8,
+    borderTopColor: colors.chillGrey2,
+    borderTopWidth: 1.2,
+    gap: 12,
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[3],
-    paddingTop: dimensions[2],
-    shadowColor: colors.black,
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 2,
+    paddingTop: dimensions[3],
   },
   header: {
     flex: 1,
@@ -23,12 +17,26 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
-
+  metaText: {
+    color: colors.onyxBlue,
+    textAlign: 'center',
+  },
   paginationContainer: {
+    alignItems: 'center',
+    alignSelf: 'center',
     flexDirection: 'row',
     gap: 8,
   },
-
+  readRecieptsText: {
+    color: colors.blueTypo,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
+  },
+  termsText: {
+    color: colors.onyx,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
+  },
   wrapper: {
     flex: 1,
   },

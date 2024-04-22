@@ -669,6 +669,320 @@ const PostOnboardingFlow = () => {
     ]
   );
 
+  const handlePurchaseItemsRefetch = useCallback(
+    async (message: FirebaseMessagingTypes.RemoteMessage) => {
+      if (message.data) {
+        if (message.data['purchase_modal_type'] == 'SUCCESS') {
+          setPaymentSuccessData({
+            item_type: message.data['item_type'] as ItemType,
+            title: message.data['title'] as string,
+            showModal: JSON.parse(
+              message.data['show_purchase_modal'] as string
+            ),
+            body: message.data['body'] as string,
+          });
+          refetchAvailableItems();
+        } else if (
+          message.data['purchase_modal_type'] == 'ERROR' ||
+          message.data['purchase_modal_type'] == 'CANCELLED'
+        ) {
+          setPaymentErrorData({
+            title: message.data['title'] as string,
+            showModal: JSON.parse(
+              message.data['show_purchase_modal'] as string
+            ),
+            body: message.data['body'] as string,
+            item_type: message.data['item_type'] as ItemType,
+          });
+        }
+      }
+    },
+    [refetchAvailableItems]
+  );
+  const handleSupportChatRouting = useCallback(() => {
+    navigation.navigate('ChatMessages', {
+      screen: 'CSChatMessagesList',
+    });
+  }, [navigation]);
+
+  const handleChatRouting = useCallback(
+    (data, checkForOpenChatroom) => {
+      const chatRoomId = data['chatroomId'];
+
+      if (checkForOpenChatroom) {
+        const state = navigation.getState();
+        if (!state) {
+          return;
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { name, params } = state.routes[state.routes.length - 1] as any;
+
+        if (
+          name === 'ChatMessages' &&
+          params.screen === 'NonCSChatMessagesList'
+        ) {
+          if (params.params.chatRoomId === chatRoomId) return;
+        }
+        navigation.navigate('ChatMessages', {
+          screen: 'NonCSChatMessagesList',
+          params: {
+            chatRoomId,
+            lastMessage: null,
+          },
+        });
+      } else {
+        navigation.navigate('ChatMessages', {
+          screen: 'NonCSChatMessagesList',
+          params: {
+            chatRoomId,
+            lastMessage: null,
+          },
+        });
+      }
+    },
+    [navigation]
+  );
+  const handleOnMessage = useCallback(
+    async (message: FirebaseMessagingTypes.RemoteMessage) => {
+      if (!message.data) return;
+      if (message.data['campaign_code']) {
+        notificationMutate({
+          campaignCode: message.data['campaign_code'] as string,
+          instanceCode: message.data['instance_code'] as string,
+          openBy: 'foreground',
+        });
+      }
+      if (message.data && message.data['check_whitelist_status']) {
+        await refetch();
+        const data = client.getQueryData<UserProfile>(
+          QueryKeyGenerator.SelfUser()
+        );
+
+        if (
+          data?.isWhitelistedUser === null ||
+          data?.isWhitelistedUser === undefined
+        ) {
+          return;
+        }
+        if (!(data?.isWhitelistedUser ?? true)) {
+          navigation.reset({
+            index: 0,
+            routes: [
+              {
+                name: 'Home',
+              },
+            ],
+          });
+        }
+      }
+      if (message.data && message.data['is_profile_verification_complete']) {
+        refetch();
+      }
+
+      if (message.data['is_intervention']) {
+        switch (message.data['intervention_type']) {
+          case 'CHAT':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showChatIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'NOTIFICATION':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showNotificationIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'SECURE_ACCOUNT_EMAIL':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEmailSecurityIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'EMAIL_NOTIFICATION':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEmailNotificationPrompt: true,
+                };
+              }
+            );
+            break;
+          case 'PROFILE_EDIT':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showEditProfileIntervention: true,
+                };
+              }
+            );
+            break;
+          case 'RATING':
+            client.setQueryData(
+              QueryKeyGenerator.Intervention(),
+              (data: InterventionQueryData) => {
+                return {
+                  ...data,
+                  showRatingReviewIntervention: true,
+                };
+              }
+            );
+        }
+      } else if (message.data['type']) {
+        const type = message.data['type'];
+        switch (type) {
+          case 'purchased-items-refetch':
+            handlePurchaseItemsRefetch(message);
+            break;
+          case 'schmoozed-you-match':
+            showMatchToastRef.current = true;
+            await updateMatchesData();
+            break;
+          case 'database-reset-messages':
+            break;
+          case 'we-met-nudge':
+            setWeMetChatroomData({
+              avatarUrl: message.data['other_user_profile_photo'] as string,
+              chatroomId: message.data['chatroom_id'] as string,
+              name: message.data['other_user_name'] as string,
+            });
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.WeMetPrompt,
+              eventName: 'appeared',
+              properties: {
+                chatroomId: message.data['chatroom_id'],
+              },
+            });
+            weMetQuestionSheetRef.current?.present();
+            break;
+        }
+      }
+    },
+    [
+      client,
+      handlePurchaseItemsRefetch,
+      navigation,
+      notificationMutate,
+      refetch,
+      updateMatchesData,
+    ]
+  );
+
+  const handleGetInitialNotification = useCallback(
+    async (message: FirebaseMessagingTypes.RemoteMessage) => {
+      navigationCheckedforSchmoozedYou.current = true;
+      if (!message.data) return;
+      if (message.data['campaign_code']) {
+        notificationMutate({
+          campaignCode: message.data['campaign_code'] as string,
+          instanceCode: message.data['instance_code'] as string,
+          openBy: 'appClosed',
+        });
+      }
+      if (message.data['type']) {
+        const type = message.data['type'];
+
+        switch (type) {
+          case 'chat':
+            navigationCheckedforSchmoozedYou.current = true;
+            handleChatRouting(message.data, false);
+            break;
+          case 'purchased-items-refetch':
+            if (showPaymentModalFromBackground.current) {
+              handlePurchaseItemsRefetch(message);
+              showPaymentModalFromBackground.current = false;
+            }
+            break;
+          case 'supportChat':
+            navigationCheckedforSchmoozedYou.current = true;
+            handleSupportChatRouting();
+            break;
+          case 'match':
+            navigationCheckedforSchmoozedYou.current = false;
+            break;
+          default:
+            navigationCheckedforSchmoozedYou.current = true;
+        }
+      }
+    },
+    [
+      handleChatRouting,
+      handlePurchaseItemsRefetch,
+      handleSupportChatRouting,
+      notificationMutate,
+    ]
+  );
+
+  const handleOnNotificationOpenedApp = useCallback(
+    async (message: FirebaseMessagingTypes.RemoteMessage) => {
+      navigationCheckedforSchmoozedYou.current = true;
+      if (!message.data) return;
+      if (message.data['campaign_code']) {
+        notificationMutate({
+          campaignCode: (message.data['campaign_code'] as string) ?? '',
+          instanceCode: (message.data['instance_code'] as string) ?? '',
+          openBy: 'appBackground',
+        });
+      }
+      if (message.data && message.data['is_profile_verification_complete']) {
+        refetch();
+      } else if (message.data['type']) {
+        const type = message.data['type'];
+        switch (type) {
+          case 'schmoozed-you-match':
+            showMatchToastRef.current = true;
+            await updateMatchesData();
+            navigationCheckedforSchmoozedYou.current = false;
+            checkForSchmoozedYouMatches();
+            break;
+          case 'purchased-items-refetch':
+            handlePurchaseItemsRefetch(message);
+            navigationCheckedforSchmoozedYou.current = true;
+            break;
+          case 'chat':
+            handleChatRouting(message.data, true);
+            navigationCheckedforSchmoozedYou.current = true;
+            break;
+          case 'supportChat':
+            handleSupportChatRouting();
+            navigationCheckedforSchmoozedYou.current = true;
+            break;
+          case 'match':
+            navigationCheckedforSchmoozedYou.current = false;
+            await updateMatchesData();
+            checkForSchmoozedYouMatches();
+        }
+      }
+    },
+    [
+      checkForSchmoozedYouMatches,
+      handleChatRouting,
+      handlePurchaseItemsRefetch,
+      handleSupportChatRouting,
+      notificationMutate,
+      refetch,
+      updateMatchesData,
+    ]
+  );
   const realm = useRealm();
 
   useEffect(() => {
@@ -905,7 +1219,7 @@ const PostOnboardingFlow = () => {
     }
   }, [forceUpdate, client]);
   useEffect(() => {
-    NotificationHandler({
+    const data = NotificationHandler({
       onMessage: (message) => {
         handleOnMessage(message);
       },
@@ -916,10 +1230,15 @@ const PostOnboardingFlow = () => {
         handleGetInitialNotification(message);
       },
     });
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+    return () => {
+      data.unsubscribe();
+      data.unsubscribeOnMessage();
+    };
+  }, [
+    handleGetInitialNotification,
+    handleOnMessage,
+    handleOnNotificationOpenedApp,
+  ]);
   useEffect(() => {
     const listener = messaging().onTokenRefresh((token) => {
       if (!authToken) return;
@@ -977,8 +1296,9 @@ const PostOnboardingFlow = () => {
     async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
       if (!remoteMessage.data) return;
       if (remoteMessage.data['type']) {
-        if (remoteMessage.data['type'] === 'database-reset-messages')
-          resetMessagesDB();
+        if (remoteMessage.data['type'] === 'database-reset-messages') {
+          console.log('delete');
+        }
       }
     }
   );
@@ -1115,6 +1435,7 @@ const PostOnboardingFlow = () => {
                 case 'COMPLIMENT':
                 case 'TWO_X_MEMES':
                 case 'SUBSCRIPTION':
+                case 'READ_RECEIPT':
                   fetchApiFromIntervention({ api_type, fetch_api });
                   setPaymentSuccessData({
                     body: interventionData.modal_meta.body_1,
@@ -1427,43 +1748,6 @@ const PostOnboardingFlow = () => {
     user?.userId,
   ]);
 
-  const handlePurchaseItemsRefetch = useCallback(
-    async (message: FirebaseMessagingTypes.RemoteMessage) => {
-      if (message.data) {
-        if (message.data['purchase_modal_type'] == 'SUCCESS') {
-          setPaymentSuccessData({
-            item_type: message.data['item_type'] as ItemType,
-            title: message.data['title'],
-            showModal: JSON.parse(message.data['show_purchase_modal']),
-            body: message.data['body'],
-          });
-          refetchAvailableItems();
-        } else if (
-          message.data['purchase_modal_type'] == 'ERROR' ||
-          message.data['purchase_modal_type'] == 'CANCELLED'
-        ) {
-          setPaymentErrorData({
-            title: message.data['title'],
-            showModal: JSON.parse(message.data['show_purchase_modal']),
-            body: message.data['body'],
-            item_type: message.data['item_type'] as ItemType,
-          });
-        }
-      }
-    },
-    [refetchAvailableItems]
-  );
-  const resetMessagesDB = useCallback(async () => {
-    // const collection = database.get('messages');
-    // await database.write(async () => {
-    //   const allRecords = await collection.query().fetch();
-    //   const deleted = allRecords.map((message) =>
-    //     message.prepareDestroyPermanently()
-    //   );
-    //   database.batch(deleted);
-    // });
-  }, []);
-
   const onErrorModalClose = (groupType) => {
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
@@ -1472,275 +1756,6 @@ const PostOnboardingFlow = () => {
       },
     });
     setPaymentErrorData({ ...paymentErrorData, showModal: false });
-  };
-
-  const handleSupportChatRouting = () => {
-    navigation.navigate('ChatMessages', {
-      screen: 'CSChatMessagesList',
-    });
-  };
-
-  const handleChatRouting = (data, checkForOpenChatroom) => {
-    const chatRoomId = data['chatroomId'];
-
-    if (checkForOpenChatroom) {
-      const state = navigation.getState();
-      if (!state) {
-        return;
-      }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { name, params } = state.routes[state.routes.length - 1] as any;
-
-      if (
-        name === 'ChatMessages' &&
-        params.screen === 'NonCSChatMessagesList'
-      ) {
-        if (params.params.chatRoomId === chatRoomId) return;
-      }
-      navigation.navigate('ChatMessages', {
-        screen: 'NonCSChatMessagesList',
-        params: {
-          chatRoomId,
-          lastMessage: null,
-        },
-      });
-    } else {
-      navigation.navigate('ChatMessages', {
-        screen: 'NonCSChatMessagesList',
-        params: {
-          chatRoomId,
-          lastMessage: null,
-        },
-      });
-    }
-  };
-  const handleOnMessage = useCallback(
-    async (message: FirebaseMessagingTypes.RemoteMessage) => {
-      if (!message.data) return;
-      if (message.data['campaign_code']) {
-        notificationMutate({
-          campaignCode: message.data['campaign_code'],
-          instanceCode: message.data['instance_code'],
-          openBy: 'foreground',
-        });
-      }
-      if (message.data && message.data['check_whitelist_status']) {
-        await refetch();
-        const data = client.getQueryData<UserProfile>(
-          QueryKeyGenerator.SelfUser()
-        );
-
-        if (
-          data?.isWhitelistedUser === null ||
-          data?.isWhitelistedUser === undefined
-        ) {
-          return;
-        }
-        if (!(data?.isWhitelistedUser ?? true)) {
-          navigation.reset({
-            index: 0,
-            routes: [
-              {
-                name: 'Home',
-              },
-            ],
-          });
-        }
-      }
-      if (message.data && message.data['is_profile_verification_complete']) {
-        refetch();
-      }
-
-      if (message.data['is_intervention']) {
-        switch (message.data['intervention_type']) {
-          case 'CHAT':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showChatIntervention: true,
-                };
-              }
-            );
-            break;
-          case 'NOTIFICATION':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showNotificationIntervention: true,
-                };
-              }
-            );
-            break;
-          case 'SECURE_ACCOUNT_EMAIL':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEmailSecurityIntervention: true,
-                };
-              }
-            );
-            break;
-          case 'EMAIL_NOTIFICATION':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEmailNotificationPrompt: true,
-                };
-              }
-            );
-            break;
-          case 'PROFILE_EDIT':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showEditProfileIntervention: true,
-                };
-              }
-            );
-            break;
-          case 'RATING':
-            client.setQueryData(
-              QueryKeyGenerator.Intervention(),
-              (data: InterventionQueryData) => {
-                return {
-                  ...data,
-                  showRatingReviewIntervention: true,
-                };
-              }
-            );
-        }
-      } else if (message.data['type']) {
-        const type = message.data['type'];
-        switch (type) {
-          case 'purchased-items-refetch':
-            handlePurchaseItemsRefetch(message);
-            break;
-          case 'schmoozed-you-match':
-            showMatchToastRef.current = true;
-            await updateMatchesData();
-            break;
-          case 'database-reset-messages':
-            resetMessagesDB();
-            break;
-          case 'we-met-nudge':
-            setWeMetChatroomData({
-              avatarUrl: message.data['other_user_profile_photo'],
-              chatroomId: message.data['chatroom_id'],
-              name: message.data['other_user_name'],
-            });
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.WeMetPrompt,
-              eventName: 'appeared',
-              properties: {
-                chatroomId: message.data['chatroom_id'],
-              },
-            });
-            weMetQuestionSheetRef.current?.present();
-            break;
-        }
-      }
-    },
-    [
-      client,
-      handlePurchaseItemsRefetch,
-      navigation,
-      notificationMutate,
-      refetch,
-      resetMessagesDB,
-      updateMatchesData,
-    ]
-  );
-
-  const handleGetInitialNotification = async (
-    message: FirebaseMessagingTypes.RemoteMessage
-  ) => {
-    navigationCheckedforSchmoozedYou.current = true;
-    if (!message.data) return;
-    if (message.data['campaign_code']) {
-      notificationMutate({
-        campaignCode: message.data['campaign_code'],
-        instanceCode: message.data['instance_code'],
-        openBy: 'appClosed',
-      });
-    }
-    if (message.data['type']) {
-      const type = message.data['type'];
-
-      switch (type) {
-        case 'chat':
-          navigationCheckedforSchmoozedYou.current = true;
-          handleChatRouting(message.data, false);
-          break;
-        case 'purchased-items-refetch':
-          if (showPaymentModalFromBackground.current) {
-            handlePurchaseItemsRefetch(message);
-            showPaymentModalFromBackground.current = false;
-          }
-          break;
-        case 'supportChat':
-          navigationCheckedforSchmoozedYou.current = true;
-          handleSupportChatRouting();
-          break;
-        case 'match':
-          navigationCheckedforSchmoozedYou.current = false;
-          break;
-        default:
-          navigationCheckedforSchmoozedYou.current = true;
-      }
-    }
-  };
-
-  const handleOnNotificationOpenedApp = async (
-    message: FirebaseMessagingTypes.RemoteMessage
-  ) => {
-    navigationCheckedforSchmoozedYou.current = true;
-    if (!message.data) return;
-    if (message.data['campaign_code']) {
-      notificationMutate({
-        campaignCode: message.data['campaign_code'] ?? '',
-        instanceCode: message.data['instance_code'] ?? '',
-        openBy: 'appBackground',
-      });
-    }
-    if (message.data && message.data['is_profile_verification_complete']) {
-      refetch();
-    } else if (message.data['type']) {
-      const type = message.data['type'];
-      switch (type) {
-        case 'schmoozed-you-match':
-          showMatchToastRef.current = true;
-          await updateMatchesData();
-          navigationCheckedforSchmoozedYou.current = false;
-          checkForSchmoozedYouMatches();
-          break;
-        case 'purchased-items-refetch':
-          handlePurchaseItemsRefetch(message);
-          navigationCheckedforSchmoozedYou.current = true;
-          break;
-        case 'chat':
-          handleChatRouting(message.data, true);
-          navigationCheckedforSchmoozedYou.current = true;
-          break;
-        case 'supportChat':
-          handleSupportChatRouting();
-          navigationCheckedforSchmoozedYou.current = true;
-          break;
-        case 'match':
-          navigationCheckedforSchmoozedYou.current = false;
-          await updateMatchesData();
-          checkForSchmoozedYouMatches();
-      }
-    }
   };
 
   // post onboarding init

@@ -68,6 +68,7 @@ const transformInitData = (rawData: Init_Raw) => {
     msUploadSources: {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
+    awsUploadSources: rawData.aws_upload_sources,
     dateSafelyData: rawData.date_safely_data.map((data) => ({
       title: data.title,
       description: data.description,
@@ -163,10 +164,6 @@ const transformInitData = (rawData: Init_Raw) => {
       appKilledAfterYay: rawData.user_app_config.appKilledAfterYay ?? false,
       firstTimeNewMatchModalShown:
         rawData.user_app_config.firstTimeNewMatchModalShown ?? false,
-      matchReactions: rawData.user_app_config.matchReactions ?? {
-        schmoozedYouMatches: [],
-        pendingMatches: [],
-      },
       test: rawData.user_app_config.test ?? false,
       ugcTncAccepted: rawData.user_app_config.ugcTncAccepted ?? false,
       rejectedModalShown: rawData.user_app_config.rejectedModalShown ?? false,
@@ -205,10 +202,14 @@ const transformInitData = (rawData: Init_Raw) => {
       hasClosedChatroomSafety:
         rawData.user_app_config.hasClosedChatroomSafety ?? false,
       activityDateSet: rawData.user_app_config.activityDateSet ?? [],
+      showReadReceiptContainer:
+        rawData.user_app_config.showReadReceiptContainer ?? true,
       showWeMetNewBadge: rawData.user_app_config.showWeMetNewBadge ?? true,
       showWeMetTooltip: rawData.user_app_config.showWeMetTooltip ?? true,
       showWeMetChatroomOptionSheet:
         rawData.user_app_config.showWeMetChatroomOptionSheet ?? true,
+      showReadReceiptGuide:
+        rawData.user_app_config.showReadReceiptGuide ?? true,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

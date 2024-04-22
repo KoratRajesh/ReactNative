@@ -1,4 +1,3 @@
-import { MatchReaction } from '../Match';
 import { MsUploadSources } from '../Profile';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
@@ -77,6 +76,7 @@ interface Init_Raw {
       non_binary: string;
     };
   };
+  aws_upload_sources: Record<string, boolean>;
   delete_profile_with_urls: { text: string; url: string }[];
   schmooze_insta_follower_count: string;
   live_in_cities_count: number;
@@ -142,57 +142,46 @@ interface ReportProfile {
   match: Match;
 }
 
+// Keep this interface in ascending order of the keys so that it is readable
 interface UserAppConfig {
-  hasRearrangedPhotos: boolean;
-  ugcFtueShown: boolean;
-  ugcPrivateSheetTextAppeared: boolean;
-  isDateSafetyModalShown: boolean;
-  test: boolean;
-  ugcTncAccepted: boolean;
-  rejectedModalShown: boolean;
-  verificationDisclaimerShown: boolean;
-  earlyUserModalShown: boolean;
-  appsflyerPostbackSent: boolean;
-
-  notificationPromptShownAt: number;
-  chatInterventionShownAt: number;
-  editProfileInterventionShownAt: number;
-  firstMatchRecShown: boolean;
-  firstSchmoozedYouMatchShown: boolean;
-  schmoozedYouChatroomId: string;
-  adEvents: {
-    [key: string]: boolean;
-  };
-  schmoozedYouIntroductionShown: boolean;
-  showSchmoozedYouIntervention: boolean;
+  activityDateSet: string[];
+  adEvents: { [key: string]: boolean };
   appKilledAfterYay: boolean;
-  showSchmoozedYouIntroduction: boolean;
-  matchFUEShown: boolean;
+  appsflyerPostbackSent: boolean;
+  chatInterventionShownAt: number;
   checkedInstalledPlatform: boolean;
+  clickedInstagramFollow: boolean;
+  earlyUserModalShown: boolean;
+  editProfileInterventionShownAt: number;
+  firstChatroomId: string;
+  firstMatchRecShown: boolean;
   firstSchmoozedYou: {
     matchId: number;
     reaction: 'schmooze' | 'snooze' | 'cross' | 'superlike' | 'compliment';
   };
+  firstSchmoozedYouMatchShown: boolean;
   firstTimeComplimentModalShown: boolean;
   firstTimeNewMatchModalShown: boolean;
-
-  firstChatroomId: string;
-  matchReactions: {
-    schmoozedYouMatches: {
-      matchId: number;
-      reaction: MatchReaction;
-    }[];
-    pendingMatches: {
-      matchId: number;
-      reaction: MatchReaction;
-    }[];
-  };
-  clickedInstagramFollow: boolean;
   hasClosedChatroomSafety: boolean;
-  activityDateSet: string[];
-  showWeMetTooltip: boolean;
-  showWeMetNewBadge: boolean;
+  hasRearrangedPhotos: boolean;
+  isDateSafetyModalShown: boolean;
+  matchFUEShown: boolean;
+  notificationPromptShownAt: number;
+  rejectedModalShown: boolean;
+  schmoozedYouChatroomId: string;
+  schmoozedYouIntroductionShown: boolean;
+  showReadReceiptContainer: boolean;
+  showReadReceiptGuide: boolean;
+  showSchmoozedYouIntervention: boolean;
+  showSchmoozedYouIntroduction: boolean;
   showWeMetChatroomOptionSheet: boolean;
+  showWeMetNewBadge: boolean;
+  showWeMetTooltip: boolean;
+  test: boolean;
+  ugcFtueShown: boolean;
+  ugcPrivateSheetTextAppeared: boolean;
+  ugcTncAccepted: boolean;
+  verificationDisclaimerShown: boolean;
 }
 
 interface Chat {

@@ -27,8 +27,20 @@ const metaData = {
     source: require('@images/user-profile/PremiumCrown.webp'),
     metaText: `You’ve successfully upgraded to Schmooze premium plan! Enjoy🎉`,
   },
+  READ_RECEIPT: {
+    source: require('@images/common/read-receipt-icon.webp'),
+    metaText: `Know when your messages have been read with Read Receipts.`,
+  },
 };
-const PaymentInvoiceModal = ({ onClose, type, title, body, body2 }: Props) => {
+const PaymentInvoiceModal = ({
+  onClose,
+  type,
+  title,
+  body,
+  body2,
+  onButtonPress,
+  buttonText,
+}: Props) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
@@ -61,7 +73,15 @@ const PaymentInvoiceModal = ({ onClose, type, title, body, body2 }: Props) => {
           </View>
         </Show>
         <View style={{ width: '100%', marginTop: 8 }}>
-          <BaseButton label="Got it" onPress={onClose} />
+          <BaseButton
+            label={buttonText ?? 'Got it'}
+            onPress={() => {
+              onClose();
+              if (onButtonPress) {
+                onButtonPress();
+              }
+            }}
+          />
         </View>
       </LinearGradient>
     </View>

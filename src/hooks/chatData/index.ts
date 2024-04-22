@@ -13,7 +13,9 @@ export { default as useUnreactToMessageMutation } from './useUnreactToMessageMut
 export { default as useUpdateLastReadTimeMutation } from './useUpdateLastReadTimeMutation';
 export { default as useBlockUserMutation } from './useBlockUserMutation';
 export { default as useIgnoreCatfishMutation } from './useIgnoreCatfishMutation';
+export { default as useActivateChatroomReadReceiptMutation } from './useActivateChatroomReadReceiptMutation';
 export { default as useWeMetMutation } from './useWeMetMutation';
+export { default as useHideReadReceiptContainerMutation } from './useHideReadReceiptContainerMutation';
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';
 export * from './useCSChatRoomIdQuery';

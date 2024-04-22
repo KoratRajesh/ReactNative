@@ -91,8 +91,6 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
     select: (data) => data.isReferralFlowEnabled,
   });
 
-  const chatroomsIntervention = useRef<string[]>([]);
-  console.log(chatroomsIntervention);
   const isMultipleChatrooms = useRef<boolean>(false);
 
   useEffect(() => {
@@ -174,6 +172,7 @@ const InterventionHandler = ({ setPaymentSuccessData }: Props) => {
                 case 'COMPLIMENT':
                 case 'TWO_X_MEMES':
                 case 'SUBSCRIPTION':
+                case 'READ_RECEIPT':
                   fetchApiFromIntervention({ api_type, fetch_api });
                   setPaymentSuccessData({
                     body: interventionData.modal_meta.body_1,

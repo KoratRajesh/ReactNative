@@ -1,4 +1,5 @@
+import { PurchasableGroupTypes } from '@types';
+
 export type Props = {
-  groupType: 'SUBSCRIPTION' | 'COMPLIMENT' | 'SUPERLIKE' | 'TWO_X_MEMES';
-  isFree: boolean;
+  groupType: PurchasableGroupTypes;
 };

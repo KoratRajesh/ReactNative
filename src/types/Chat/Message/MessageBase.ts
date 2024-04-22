@@ -11,6 +11,8 @@ type BaseAttributes = CamelCasedPropertiesDeep<BaseAttributesRaw>;
 interface MessageBase extends BaseAttributes {
   sendStatus: 'sending' | 'sent' | 'failed' | 'autoResending';
   showSeen?: boolean;
+  seenAt?: number;
+  showDelivered?: boolean;
   type:
     | 'askAQuestion'
     | 'dateStamp'

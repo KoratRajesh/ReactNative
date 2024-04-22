@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { dimensions, gridSystem } from '@foundation';
 
-const BUTTON_HEIGHT = dimensions[14];
+const BUTTON_HEIGHT = dimensions[13];
 
 const styles = StyleSheet.create({
   iconButton: {

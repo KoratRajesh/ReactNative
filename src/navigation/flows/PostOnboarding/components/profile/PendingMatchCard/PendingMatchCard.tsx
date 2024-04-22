@@ -35,6 +35,7 @@ import { PaymentInvoiceModal } from '../../monetization';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { PurchasableGroupTypes } from '@types';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -54,9 +55,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
     // const [showGuide, setShowGuide] = useState(false);
 
-    const [type, setType] = useState<
-      'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | ''
-    >('');
+    const [type, setType] = useState<PurchasableGroupTypes | ''>('');
     const [invoiceTitle, setInvoiceTitle] = useState('');
 
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -70,7 +69,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
 
     const onPaymentSuccess = (
-      type: 'SUPERLIKE' | 'COMPLIMENT' | 'TWO_X_MEMES' | 'SUBSCRIPTION' | '',
+      type: PurchasableGroupTypes | '',
       label: string
     ) => {
       setType(type);

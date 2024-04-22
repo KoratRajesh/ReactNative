@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import {
+  ActivityIndicator,
+  AppState,
+  AppStateStatus,
+  FlatList,
+  View,
+} from 'react-native';
 
-import { BottomSheetRef, Show } from '@components';
+import {
+  BottomSheetRef,
+  DeliveredIcon,
+  ReadIcon,
+  Show,
+  StyledText,
+} from '@components';
 import Message from '../Message';
 
 import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
@@ -26,6 +38,8 @@ const MessageList = ({
   otherUserName,
   selfId,
   avatarUrl,
+  lastReadTime,
+  isReadReceiptEnabled,
 }: Props) => {
   const { data, fetchNextPage, isFetching, hasNextPage } = useChatMessagesQuery(
     {
@@ -33,41 +47,44 @@ const MessageList = ({
       mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
     }
   );
+  const [appState, setAppState] = useState(AppState.currentState);
+  const { mutate } = useUpdateLastReadTimeMutation();
 
   const realm = useRealm();
 
-  const [messages, setMessages] = useState([] as DBMessage[]);
-  // const queryClient = useQueryClient();
+  const markedSeenRef = useRef(false);
+  const hasOtherUserSentMessage = useRef(false);
+  const hasMarkedDelivered = useRef(false);
 
-  // const configData = queryClient.getQueryData<InitData>(
-  //   QueryKeyGenerator.InitData()
-  // );
+  const [messages, setMessages] = useState([] as DBMessage[]);
+
   useEffect(() => {
     const messageObject = realm.objects('Message');
     const filteredObjects = messageObject
       .filtered('chatroomId == $0', chatRoomId)
       .sorted('createdAt', true);
-
-    setMessages(filteredObjects);
+    markedSeenRef.current = false;
+    hasOtherUserSentMessage.current = false;
+    if (appState === 'active')
+      mutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: false,
+      });
+    setMessages(filteredObjects as unknown as DBMessage[]);
     filteredObjects.addListener((collection) => {
-      setMessages(collection);
+      markedSeenRef.current = false;
+      hasOtherUserSentMessage.current = false;
+      setMessages(collection as unknown as DBMessage[]);
+      if (appState === 'active')
+        mutate({
+          chatRoomId: chatRoomId,
+          isCustomerSupport: false,
+        });
     });
-
-    // const listener = filteredObjects.addListener((collection, changes) => {
-    //   // Handle changes here
-    //   console.log('Collection changed:', collection);
-    // });
-    // return () => {
-    //   // Clean up the listener when the component unmounts
-    // };
-  }, [chatRoomId, realm]);
+  }, [appState, chatRoomId, mutate, realm]);
   const messagesList = data?.pages.flat(1) ?? [];
 
-  // const [isLoadingFromDB, setIsLoadingFromDB] = useState(false);
-  // const database = useDatabase();
-  const { mutate } = useUpdateLastReadTimeMutation();
-  // const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  // const listRef = useRef<FlashList<ChatMessage> | null>(null);
+  const listRef = useRef<FlatList<ChatMessage> | null>(null);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
@@ -83,23 +100,6 @@ const MessageList = ({
     roomId: chatRoomId,
   });
 
-  // useEffect(() => {
-  //   DeviceEventEmitter.addListener('sentMessage', (message: ChatMessage) => {
-  //     const newMessage = message as ChatMessage;
-  //     if (newMessage.type === 'dateStamp') return;
-  //     console.log('newMessage', newMessage);
-  //     const contains =
-  //       chatMessages.length === 0
-  //         ? false
-  //         : chatMessages[0].type === 'dateStamp'
-  //         ? false
-  //         : chatMessages[0].messageId === newMessage.messageId;
-  //     if (!contains) {
-  //       setChatMessages((prevMessages) => [newMessage, ...prevMessages]);
-  //       console.log('adding');
-  //     }
-  //   });
-  // }, []);
   // const listFooterComponent = () => {
   //   const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
 
@@ -132,12 +132,9 @@ const MessageList = ({
     (chatroom?.isClosed || (chatroom?.invisibleToUserIds?.length ?? 0) > 0) ??
     false;
 
-  const listRef = useRef<FlatList>(null);
-
   const onRetry = async () => {
     console.log('retry');
   };
-
   const onPressReply = useCallback(
     (parentMessageId: string) => {
       if (parentMessageId != '') {
@@ -155,20 +152,65 @@ const MessageList = ({
     [messages]
   );
 
-  // const messageNotSentRef = useRef(false);
   const renderItem = useCallback(
     ({ item, index }: { item: DBMessage; index: number }) => {
+      const isDateStamp = item.type === 'dateStamp';
+      const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
+      if (index === 0) {
+        markedSeenRef.current = false;
+        hasOtherUserSentMessage.current = false;
+        hasMarkedDelivered.current = false;
+      }
       const pressReply = () => {
         onPressReply(parentMessageId);
       };
 
-      const isDateStamp = item.type === 'dateStamp';
-      const messagePayload = JSON.parse(item.chatMessage) as ChatMessage;
       const parentMessageId =
-        messagePayload.type === 'mediaReply' ||
-        messagePayload.type === 'textReply'
-          ? messagePayload.reply.messageId
+        jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply'
+          ? jsonMessage.reply.messageId
           : '';
+
+      if ('senderId' in jsonMessage && 'createdAt' in jsonMessage) {
+        if (
+          jsonMessage.createdAt > lastReadTime &&
+          jsonMessage.senderId === selfId &&
+          !hasMarkedDelivered.current &&
+          isReadReceiptEnabled
+        ) {
+          jsonMessage.showDelivered = true;
+          hasMarkedDelivered.current = true;
+        }
+
+        if (jsonMessage.senderId !== selfId) {
+          hasOtherUserSentMessage.current = true;
+        }
+      }
+      const categorizeTimeDifference = (timestamp) => {
+        const now = Date.now(); // Current time in milliseconds
+        const differenceInSeconds = Math.floor((now - timestamp) / 1000); // Convert timestamp to milliseconds and calculate difference in seconds
+        const diffMinutes = Math.floor(differenceInSeconds / 60);
+        const diffHours = Math.floor(diffMinutes / 60);
+        const diffDays = Math.floor(diffHours / 24);
+        const diffMonths = Math.floor(diffDays / 30.44);
+        const diffYears = Math.floor(diffDays / 365.25);
+        if (differenceInSeconds < 60) {
+          return 'Seen now';
+        } else if (differenceInSeconds < 3600) {
+          // 60 minutes
+          return `Seen ${diffMinutes}m ago`;
+        } else if (differenceInSeconds < 86400) {
+          // 24 hours
+          return `Seen ${diffHours}${diffHours > 1 ? `hrs` : 'hr'} ago`;
+        } else if (differenceInSeconds < 2592000) {
+          // 30 days
+          return `Seen ${diffDays}${diffDays > 1 ? `days` : 'day'} ago`;
+        } else if (differenceInSeconds < 31536000) {
+          // 12 months
+          return `Seen ${diffMonths}${diffMonths > 1 ? 'months' : 'month'} ago`;
+        } else {
+          return `Seen ${diffYears}${diffYears > 1 ? 'years' : 'year'} ago`;
+        }
+      };
       // Check if the current message is on a different day than the previous one
       const isNewDay =
         (index < messages.length &&
@@ -178,14 +220,100 @@ const MessageList = ({
             messages[index + 1]?.createdAt ?? 0
           )) ||
         item.type === 'matchCompatibility';
+      if ('senderId' in jsonMessage) {
+        if (index === 0) {
+          if (
+            lastReadTime > jsonMessage.createdAt &&
+            jsonMessage.senderId === selfId &&
+            !markedSeenRef.current &&
+            !hasOtherUserSentMessage.current &&
+            isReadReceiptEnabled
+          ) {
+            jsonMessage.showSeen = true;
+            jsonMessage.seenAt = lastReadTime;
+            markedSeenRef.current = true;
+          }
+        } else if (index != 0) {
+          if (
+            jsonMessage.senderId === selfId &&
+            !markedSeenRef.current &&
+            !hasOtherUserSentMessage.current
+          ) {
+            const time = jsonMessage.createdAt;
 
+            const hasNotReadNextMessage = lastReadTime > time;
+            if (hasNotReadNextMessage && isReadReceiptEnabled) {
+              jsonMessage.showSeen = true;
+              jsonMessage.seenAt = lastReadTime;
+              markedSeenRef.current = true;
+            }
+          }
+        }
+      }
       if (isNewDay) {
         return (
           <>
+            <Show
+              when={
+                'showDelivered' in jsonMessage &&
+                (jsonMessage.showDelivered ?? false)
+                  ? jsonMessage.sendStatus === 'sent'
+                  : false
+              }
+            >
+              <View
+                style={{
+                  gap: 4,
+                  flexDirection: 'row',
+                  justifyContent: 'flex-end',
+                  top: -4,
+                }}
+              >
+                <DeliveredIcon />
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    alignSelf: 'flex-end',
+                    color: colors.onyxBlue,
+                  }}
+                >
+                  Delivered
+                </StyledText>
+              </View>
+            </Show>
+            <Show
+              when={
+                'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
+                  ? jsonMessage.sendStatus === 'sent'
+                  : false
+              }
+            >
+              <View
+                style={{
+                  gap: 4,
+                  flexDirection: 'row',
+                  justifyContent: 'flex-end',
+                  top: -4,
+                }}
+              >
+                <ReadIcon />
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    alignSelf: 'flex-end',
+                    color: colors.onyxBlue,
+                  }}
+                >
+                  {'seenAt' in jsonMessage
+                    ? categorizeTimeDifference(jsonMessage.seenAt)
+                    : 0}
+                </StyledText>
+              </View>
+            </Show>
             <Message
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
-              data={messagePayload}
+              data={jsonMessage}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
@@ -193,6 +321,7 @@ const MessageList = ({
               onPressReply={pressReply}
               onRetry={onRetry}
             />
+
             <Message
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
@@ -211,18 +340,76 @@ const MessageList = ({
         );
       }
       return (
-        <Message
-          avatarUrl={avatarUrl}
-          chatRoomId={chatRoomId}
-          data={messagePayload}
-          isDeletedChatroom={isDeleted}
-          otherUserName={otherUserName ?? ''}
-          selfUserId={selfId}
-          onClickAppAction={onClickAppAction}
-          onPressReply={pressReply}
-          // eslint-disable-next-line @typescript-eslint/no-empty-function
-          onRetry={onRetry}
-        />
+        <View>
+          <Message
+            avatarUrl={avatarUrl}
+            chatRoomId={chatRoomId}
+            data={jsonMessage}
+            isDeletedChatroom={isDeleted}
+            otherUserName={otherUserName ?? ''}
+            selfUserId={selfId}
+            onClickAppAction={onClickAppAction}
+            onPressReply={pressReply}
+            onRetry={onRetry}
+          />
+          <Show
+            when={
+              'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
+                ? jsonMessage.sendStatus === 'sent'
+                : false
+            }
+          >
+            <View
+              style={{
+                gap: 4,
+                flexDirection: 'row',
+                justifyContent: 'flex-end',
+                top: 4,
+              }}
+            >
+              <ReadIcon />
+              <StyledText
+                variant="c1-m"
+                style={{
+                  alignSelf: 'flex-end',
+                  color: colors.onyxBlue,
+                }}
+              >
+                {'seenAt' in jsonMessage
+                  ? categorizeTimeDifference(jsonMessage.seenAt)
+                  : 0}
+              </StyledText>
+            </View>
+          </Show>
+          <Show
+            when={
+              'showDelivered' in jsonMessage &&
+              (jsonMessage.showDelivered ?? false)
+                ? jsonMessage.sendStatus === 'sent'
+                : false
+            }
+          >
+            <View
+              style={{
+                gap: 4,
+                flexDirection: 'row',
+                justifyContent: 'flex-end',
+                top: 4,
+              }}
+            >
+              <DeliveredIcon />
+              <StyledText
+                variant="c1-m"
+                style={{
+                  alignSelf: 'flex-end',
+                  color: colors.onyxBlue,
+                }}
+              >
+                Delivered
+              </StyledText>
+            </View>
+          </Show>
+        </View>
       );
     },
     [
@@ -233,6 +420,8 @@ const MessageList = ({
       otherUserName,
       selfId,
       onPressReply,
+      lastReadTime,
+      isReadReceiptEnabled,
     ]
   );
   const keyExtractor = (item) => {
@@ -248,12 +437,23 @@ const MessageList = ({
   };
 
   useEffect(() => {
-    mutate({
-      chatRoomId: chatRoomId,
-      isCustomerSupport: false,
-    });
-  }, [chatRoomId, data, mutate]);
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      setAppState(nextAppState);
+    };
+    const listener = AppState.addEventListener('change', handleAppStateChange);
 
+    return () => {
+      listener.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (appState === 'active')
+      mutate({
+        chatRoomId: chatRoomId,
+        isCustomerSupport: false,
+      });
+  }, [appState, chatRoomId, data, mutate]);
   // const processMessages = useCallback(
   //   async (messages: DBMessage[]) => {
   //     const idSet = new Set<string>();
@@ -347,21 +547,6 @@ const MessageList = ({
   //     }
   //     markedSeenRef.current = false;
 
-  //     // if (Platform.OS === 'android') {
-  //     //   if (UIManager.setLayoutAnimationEnabledExperimental) {
-  //     //     UIManager.setLayoutAnimationEnabledExperimental(true);
-  //     //   }
-  //     // }
-  //     // if (parsedMessages.length > 0)
-  //     //   listRef.current?.prepareForLayoutAnimationRender();
-  //     // LayoutAnimation.configureNext({
-  //     //   duration: 200,
-  //     //   create: {
-  //     //     type: LayoutAnimation.Types.easeInEaseOut,
-  //     //     property: 'opacity',
-  //     //   },
-  //     // });
-
   //     setChatMessages(parsedMessages);
   //     setIsLoadingFromDB(false);
   //   },
@@ -373,22 +558,6 @@ const MessageList = ({
   //     chatroom?.createdOn,
   //   ]
   // );
-
-  // const isclosetobottom = ({
-  //   layoutmeasurement,
-  //   contentoffset,
-  //   contentsize,
-  // }) => {
-  //   const paddingtobottom = 180; //distance from the bottom you want it to trigger.
-  //   return (
-  //     layoutmeasurement.height + contentoffset.y >=
-  //     contentsize.height - paddingtobottom
-  //   );
-  // };
-  /**
-   * TODO: Evaluate estimated item size. Current value is from list with 2
-   * messages
-   */
 
   if (!messages) {
     return (
@@ -490,6 +659,7 @@ const MessageList = ({
                   isDeletedChatroom={isDeleted ?? false}
                   otherUserName={otherUserName ?? ''}
                   selfUserId={selfId}
+                  onPressReply={() => {}}
                   onClickAppAction={() => {
                     console.log('on retry');
                   }}
@@ -502,13 +672,7 @@ const MessageList = ({
           </Show>
         </>
       </Show>
-      <InviteConnectionsBottomSheet
-        ref={bottomSheetRef}
-        showRewardCard
-        onDismiss={() => {
-          console.log('');
-        }}
-      />
+      <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
     </>
   );
 };

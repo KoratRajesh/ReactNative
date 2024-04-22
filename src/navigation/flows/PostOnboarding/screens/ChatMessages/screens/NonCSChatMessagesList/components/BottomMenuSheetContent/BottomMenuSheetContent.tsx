@@ -10,11 +10,26 @@ const BottomMenuSheetContent = ({
   onPressArchive,
   onPressUnmatch,
   onPressReport,
-  onPressWeMet,
+  onPressActivateReadReceipt,
   isArchived,
+  readReceiptState,
+  onPressWeMet,
+
   showWeMet,
   showWeMetNewBadge,
 }: Props) => {
+  const readReceiptText = (() => {
+    switch (readReceiptState) {
+      case 'purchased':
+        return 'Activate Read Receipt';
+      case 'enabled':
+        return 'Get read receipts';
+      case 'activated':
+        return 'Read Receipt activated';
+      default:
+        return 'Read Receipts unavailable';
+    }
+  })();
   return (
     <View
       style={{
@@ -25,34 +40,52 @@ const BottomMenuSheetContent = ({
       <Pressable style={styles.buttonWrapper} onPress={onPressViewProfile}>
         <StyledText variant="b1-m">View Profile</StyledText>
       </Pressable>
+      <View style={styles.divider} />
+      <Pressable
+        style={styles.buttonWrapper}
+        onPress={onPressActivateReadReceipt}
+      >
+        <StyledText
+          variant="b1-m"
+          style={{
+            color:
+              readReceiptState === 'enabled' || readReceiptState === 'purchased'
+                ? colors.vampireBlack
+                : colors.silverStoneGray,
+          }}
+        >
+          {readReceiptText}
+        </StyledText>
+      </Pressable>
+
       <Show when={showWeMet}>
-        <View style={styles.divider} />
-      </Show>
-      <Show when={showWeMet}>
-        <Pressable style={styles.buttonWrapper} onPress={onPressWeMet}>
-          <StyledText variant="b1-m">We met</StyledText>
-          <Show when={showWeMetNewBadge}>
-            <View
-              style={{
-                height: 12,
-                width: 26,
-                borderRadius: 20,
-                backgroundColor: colors.cinnabarRed,
-                alignContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <StyledText
-                variant="c2-m"
+        <>
+          <View style={styles.divider} />
+          <Pressable style={styles.buttonWrapper} onPress={onPressWeMet}>
+            <StyledText variant="b1-m">We met</StyledText>
+            <Show when={showWeMetNewBadge}>
+              <View
                 style={{
-                  color: colors.white,
+                  height: 12,
+                  width: 26,
+                  borderRadius: 20,
+                  backgroundColor: colors.cinnabarRed,
+                  alignContent: 'center',
+                  alignItems: 'center',
                 }}
               >
-                NEW
-              </StyledText>
-            </View>
-          </Show>
-        </Pressable>
+                <StyledText
+                  variant="c2-m"
+                  style={{
+                    color: colors.white,
+                  }}
+                >
+                  NEW
+                </StyledText>
+              </View>
+            </Show>
+          </Pressable>
+        </>
       </Show>
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressArchive}>
@@ -60,6 +93,7 @@ const BottomMenuSheetContent = ({
           {isArchived ? 'Restore' : 'Archive'}
         </StyledText>
       </Pressable>
+
       <View style={styles.divider} />
       <Pressable style={styles.buttonWrapper} onPress={onPressUnmatch}>
         <StyledText variant="b1-m">Unmatch</StyledText>
