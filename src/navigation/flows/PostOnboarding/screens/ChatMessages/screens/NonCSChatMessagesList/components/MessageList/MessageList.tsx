@@ -173,7 +173,7 @@ const MessageList = ({
           return 'Seen now';
         } else if (differenceInSeconds < 3600) {
           // 60 minutes
-          return `Seen ${diffMinutes} m ago`;
+          return `Seen ${diffMinutes}m ago`;
         } else if (differenceInSeconds < 86400) {
           // 24 hours
           return `Seen ${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;

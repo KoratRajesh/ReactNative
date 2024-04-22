@@ -7,6 +7,7 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  LoadingModal,
   MenuHorizontalIcon,
   ScreenFrame,
   Show,
@@ -85,6 +86,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const lastMessage = route.params.lastMessage;
   const [paymentLabel, setPaymentLabel] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showLoadingModal, setShowLoadingModal] = useState(false);
   const bottomMenuSheetRef = useRef<BottomModalRef>(null);
   const deletedBottomMenuSheetRef = useRef<BottomModalRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
@@ -630,7 +632,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         logChatroomEvents({
           eventName: 'Activate Read Receipt',
         });
+        setShowLoadingModal(true);
         await activateReadReceipts({ chatroomId: chatRoomId });
+        setShowLoadingModal(false);
         Toast.show({
           type: 'successToast',
           text1: `Activated read receipts for this chatroom. ${
@@ -990,6 +994,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             setShowPaymentModal(false);
           }}
         />
+      </Modal>
+      <Modal transparent animationType="fade" visible={showLoadingModal}>
+        <LoadingModal />
       </Modal>
     </BottomSheetProvider>
   );
