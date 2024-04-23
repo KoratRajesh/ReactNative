@@ -15,6 +15,7 @@ import { useEffect } from 'react';
 import { Linking, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { OnboardingFlowStackParamList } from '../../types';
+import { AnalyticsManager, EventEnum } from '@managers';
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 
 type Props = NativeStackScreenProps<
@@ -27,6 +28,11 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
   const onPressLogoutDelete = async () => {
     deleteAccountFromServer('UNDERAGE', realm);
   };
+
+  AnalyticsManager.logEvent({
+    eventType: EventEnum.OnboardingBasicDetails,
+    eventName: 'Underage blocker appeared',
+  });
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
