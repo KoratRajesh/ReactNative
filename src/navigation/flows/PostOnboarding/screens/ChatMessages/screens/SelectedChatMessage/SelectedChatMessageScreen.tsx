@@ -17,6 +17,7 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import type { Reaction } from '@types';
 import FastImage from 'react-native-fast-image';
+import { convertBase100ToHex } from '@utils';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
@@ -89,20 +90,42 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             onGenerateLinkPreview={() => {}}
             onPressReply={() => {}}
           />
-          <StyledText
-            variant="c1-m"
-            style={{
-              color:
-                message.senderId !== userId
-                  ? TIME_COLOR
-                  : colors.philippineGray,
-              marginTop: 4,
-              alignSelf:
-                message.senderId !== userId ? 'flex-start' : 'flex-end',
-            }}
-          >
-            {time}
-          </StyledText>
+          {message.type === 'media' || message.type === 'mediaReply' ? (
+            <View
+              style={{
+                padding: 4,
+                position: 'absolute',
+                bottom: 12,
+                right: 12,
+                borderRadius: 20,
+                backgroundColor: colors.black + convertBase100ToHex(40),
+              }}
+            >
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.white,
+                }}
+              >
+                {time}
+              </StyledText>
+            </View>
+          ) : null}
+          {message.type !== 'media' && message.type !== 'mediaReply' ? (
+            <StyledText
+              variant="c1-m"
+              style={{
+                color:
+                  message.senderId !== userId
+                    ? TIME_COLOR
+                    : colors.philippineGray,
+                marginTop: 4,
+                alignSelf: 'flex-end',
+              }}
+            >
+              {time}
+            </StyledText>
+          ) : null}
           {message.type === 'clickableLink' ? (
             <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
               <View

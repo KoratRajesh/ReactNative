@@ -23,6 +23,8 @@ import type {
 import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import { CommonCompliment } from './components';
 import { useAuth } from '@hooks';
+import { useRealm } from '@realm/react';
+import { UpdateMode } from 'realm';
 
 const getComplimentUrl = (
   version: number,
@@ -76,6 +78,8 @@ const BubbleContent = ({
   const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
     { height: 0, width: 0 }
   );
+
+  const imageSizeRead = useRef(false);
 
   const [aspectRatio, setAspectRatio] = useState(0);
   const authToken = useAuth((auth) => auth.token);
@@ -183,6 +187,37 @@ const BubbleContent = ({
     );
     return segments;
   };
+
+  const realm = useRealm();
+
+  const messageObject = realm
+    .objects('ChatMessageMedia')
+    .filtered('messageId == $0', message.messageId);
+
+  useEffect(() => {
+    if (messageObject.length > 0 && !imageSizeRead.current) {
+      imageSizeRead.current = true;
+      const object = messageObject[0];
+      const { height, width } = object;
+      setImageSize({ height: object.height, width: object.width });
+      if (height != 0 && width != 0) setAspectRatio(width / height);
+    }
+  }, [messageObject]);
+
+  const saveImageSizeToDb = ({ height, width }) => {
+    realm.write(() => {
+      realm.create(
+        'ChatMessageMedia',
+        {
+          messageId: message.messageId,
+          height,
+          width,
+        },
+        UpdateMode.Never
+      );
+    });
+  };
+
   if (message.type === 'clickableLink') {
     renderedMessage = (
       <View
@@ -192,12 +227,43 @@ const BubbleContent = ({
       >
         {message.images && message.images.length > 0 ? (
           <FastImage
-            resizeMode="cover"
-            style={styles.media}
+            resizeMode="contain"
             source={{
               uri: message.images[0].url,
               cache: 'immutable',
               priority: 'high',
+            }}
+            style={
+              imageSize.height > 0 && aspectRatio != 0
+                ? {
+                    width:
+                      imageSize.height > imageSize.width
+                        ? gridSystem.nestedGrid.getWidthByColumns(5)
+                        : gridSystem.nestedGrid.getWidthByColumns(5),
+                    height:
+                      (imageSize.height > imageSize.width
+                        ? gridSystem.nestedGrid.getWidthByColumns(5)
+                        : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                      (1 / aspectRatio),
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                  }
+                : styles.media
+            }
+            onLoad={(event) => {
+              if (messageObject.length <= 0) {
+                setImageSize({
+                  height: event.nativeEvent.height,
+                  width: event.nativeEvent.width,
+                });
+                setAspectRatio(
+                  event.nativeEvent.width / event.nativeEvent.height
+                );
+                saveImageSizeToDb({
+                  height: event.nativeEvent.height,
+                  width: event.nativeEvent.width,
+                });
+              }
             }}
           />
         ) : null}
@@ -227,12 +293,7 @@ const BubbleContent = ({
       </View>
     );
   }
-  if (linkPreviewData?.linkImg) {
-    Image.getSize(linkPreviewData.linkImg, (width, height) => {
-      setImageSize({ width, height });
-      setAspectRatio(width / height);
-    });
-  }
+
   if (message.content && message.content.length >= 0) {
     switch (message.type) {
       case 'text':
@@ -251,7 +312,7 @@ const BubbleContent = ({
                 >
                   {linkPreviewData?.linkImg ? (
                     <FastImage
-                      resizeMode="cover"
+                      resizeMode="contain"
                       source={{
                         uri: linkPreviewData?.linkImg,
                         cache: 'immutable',
@@ -260,7 +321,6 @@ const BubbleContent = ({
                       style={
                         imageSize.height > 0 && aspectRatio != 0
                           ? {
-                              backgroundColor: colors.red,
                               width:
                                 imageSize.height > imageSize.width
                                   ? gridSystem.nestedGrid.getWidthByColumns(5)
@@ -273,9 +333,26 @@ const BubbleContent = ({
                                     )) *
                                 (1 / aspectRatio),
                               borderRadius: 12,
+                              overflow: 'hidden',
                             }
                           : styles.media
                       }
+                      onLoad={(event) => {
+                        if (messageObject.length <= 0) {
+                          imageSizeRead.current = true;
+                          setImageSize({
+                            height: event.nativeEvent.height,
+                            width: event.nativeEvent.width,
+                          });
+                          setAspectRatio(
+                            event.nativeEvent.width / event.nativeEvent.height
+                          );
+                          saveImageSizeToDb({
+                            height: event.nativeEvent.height,
+                            width: event.nativeEvent.width,
+                          });
+                        }
+                      }}
                     />
                   ) : null}
                   <View
@@ -371,7 +448,7 @@ const BubbleContent = ({
             }
             renderedMessage = (
               <FastImage
-                resizeMode="cover"
+                resizeMode="contain"
                 source={{
                   uri: messageContent.thumbnailUrl,
 
@@ -379,8 +456,7 @@ const BubbleContent = ({
                     Authorization: authToken ?? '',
                   },
                 }}
-                style={[
-                  styles.media,
+                style={
                   imageSize.height > 0 && aspectRatio != 0
                     ? {
                         width:
@@ -392,9 +468,27 @@ const BubbleContent = ({
                             ? gridSystem.nestedGrid.getWidthByColumns(5)
                             : gridSystem.nestedGrid.getWidthByColumns(5)) *
                           (1 / aspectRatio),
+                        overflow: 'hidden',
+                        borderRadius: 12,
                       }
-                    : {},
-                ]}
+                    : styles.media
+                }
+                onLoad={(event) => {
+                  if (messageObject.length <= 0) {
+                    imageSizeRead.current = true;
+                    setImageSize({
+                      height: event.nativeEvent.height,
+                      width: event.nativeEvent.width,
+                    });
+                    setAspectRatio(
+                      event.nativeEvent.width / event.nativeEvent.height
+                    );
+                    saveImageSizeToDb({
+                      height: event.nativeEvent.height,
+                      width: event.nativeEvent.width,
+                    });
+                  }
+                }}
               />
             );
             break;
@@ -412,8 +506,7 @@ const BubbleContent = ({
                     uri: messageContent.thumbnailUrl,
                     cache: 'immutable',
                   }}
-                  style={[
-                    styles.media,
+                  style={
                     imageSize.height > 0 && aspectRatio != 0
                       ? {
                           width:
@@ -425,9 +518,10 @@ const BubbleContent = ({
                               ? gridSystem.nestedGrid.getWidthByColumns(5)
                               : gridSystem.nestedGrid.getWidthByColumns(5)) *
                             (1 / aspectRatio),
+                          borderRadius: 12,
                         }
-                      : null,
-                  ]}
+                      : styles.media
+                  }
                 />
                 <View style={[styles.media, styles.videoOverlay]}>
                   <PlayIcon color={colors.white} size={dimensions[13]} />
@@ -638,7 +732,7 @@ const Gif = ({ id }: GifProps) => {
     return null;
   }
   return (
-    <Pressable style={styles.media} onPress={playGif}>
+    <Pressable onPress={playGif}>
       <FastImage
         resizeMode="contain"
         source={{
