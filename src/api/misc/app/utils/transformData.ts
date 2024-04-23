@@ -236,6 +236,8 @@ const transformInitData = (rawData: Init_Raw) => {
     showDistanceSlider: rawData.show_distance_slider,
     bypassLocationVersion: rawData.bypass_location_version,
     showPauseAccount: rawData.show_pause_account ?? false,
+    isUnderageFlowActive: rawData.is_underage_flow_active ?? false,
+    minAgeAllowedOnApp: rawData.min_age_allowed_on_app ?? 13,
   };
   return transformedData;
 };

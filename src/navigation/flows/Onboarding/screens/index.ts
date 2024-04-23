@@ -41,3 +41,5 @@ export { default as SchmoozerScreen } from './Schmoozer';
 
 export { default as WatchlistPreferencesScreen } from './WatchlistPreferences';
 export { default as LocationBlockerScreen } from './LocationBlocker';
+
+export { default as UnderageBlockerScreen } from './UnderageBlockerScreen';

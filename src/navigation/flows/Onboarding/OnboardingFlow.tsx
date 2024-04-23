@@ -26,6 +26,7 @@ import {
   SchmoozerScreen,
   WatchlistPreferencesScreen,
   LocationBlockerScreen,
+  UnderageBlockerScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -306,6 +307,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               <OnboardingFlowStack.Screen
                 component={MemeSwipeFUEScreen}
                 name="MemeSwipeFUE"
+                options={{ gestureEnabled: false }}
+              />
+              <OnboardingFlowStack.Screen
+                component={UnderageBlockerScreen}
+                name="UnderageBlockerScreen"
                 options={{ gestureEnabled: false }}
               />
             </OnboardingFlowStack.Navigator>
