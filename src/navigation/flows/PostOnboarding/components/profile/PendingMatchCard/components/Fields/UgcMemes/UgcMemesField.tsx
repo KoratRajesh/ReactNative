@@ -104,13 +104,13 @@ const UgcMemesField = ({
   const presentAllMemesSheet = () => allMemesSheet.current?.present();
 
   const onPressViewAll = () => {
-    if (flow === 'match') {
-      presentAllMemesSheet();
-    } else {
+    if (flow === 'edit-profile') {
       navigation.navigate('UGC', {
         screen: 'MemeProfile',
         params: { canGoBack: true },
       });
+    } else {
+      presentAllMemesSheet();
     }
   };
 
@@ -184,7 +184,7 @@ const UgcMemesField = ({
             <TextButton
               colorScheme="blue"
               icon={<ArrowIcon />}
-              label={flow == 'match' ? 'View all' : 'Edit'}
+              label={flow == 'edit-profile' ? 'Edit' : 'View All'}
               onPress={onPressViewAll}
             />
           </Show>
@@ -216,6 +216,7 @@ const UgcMemesField = ({
       </Show>
       <BottomSheet ref={allMemesSheet} snapPoints={['90%']}>
         <AllUgcMemesSheet
+          flow={flow}
           otherUserId={otherUserId}
           profileNudgePrompted={profileNudgePrompted}
           title={sheetTitle}

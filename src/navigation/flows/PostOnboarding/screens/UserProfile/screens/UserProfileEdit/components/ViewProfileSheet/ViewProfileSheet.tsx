@@ -139,7 +139,7 @@ const ViewProfileSheet = () => {
           <PaddedWrapper>
             <UgcMemesField
               data={ugcMemes.slice(0, 4)}
-              flow="profile"
+              flow="self-profile"
               otherUserId={data.userId}
               ownerName={data.firstName}
               totalCount={totalMemes}

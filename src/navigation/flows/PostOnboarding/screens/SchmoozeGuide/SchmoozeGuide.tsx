@@ -46,7 +46,7 @@ const SchmoozeGuideScreen = ({ navigation, route }: Props) => {
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText>
-            {route.params.guideType === 'match' ? `Match Guide` : `Meme Guide`}
+            {route.params.guideType === 'meme' ? `Meme Guide` : `Match Guide`}
           </OutlinedText>
         </View>
         <FueWrapper

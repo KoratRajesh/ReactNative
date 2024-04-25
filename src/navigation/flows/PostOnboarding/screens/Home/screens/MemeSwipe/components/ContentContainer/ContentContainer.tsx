@@ -62,7 +62,7 @@ const ContentContainer = ({
       QueryKeyGenerator.PendingMatches()
     );
     if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
-      if (!config?.matchFUEShown) {
+      if (config?.matchFUEShown) {
         navigation.navigate('MatchSuggestion');
       } else {
         navigation.navigate('MatchFUE');
