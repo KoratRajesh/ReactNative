@@ -448,7 +448,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
     return selectedPlans[index]?.label.split(' ').slice(0, -2).join(' ') ?? '';
   }, [index, selectedPlans]);
-  console.log('hello ji');
 
   return (
     <ScreenFrame
