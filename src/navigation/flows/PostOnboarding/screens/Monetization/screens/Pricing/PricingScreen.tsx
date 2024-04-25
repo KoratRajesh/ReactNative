@@ -212,19 +212,34 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, []);
 
+  const sentEventRef = useRef(false);
+
   const sendEvents = useCallback(() => {
-    if ((userAppConfig?.activityDateSet.length ?? 0) <= 2) {
-      if (!userAppConfig?.adEvents['d01_payment_event_sent']) {
-        initMutate({
-          adEvents: {
-            ...userAppConfig?.adEvents,
-            d01_payment_event_sent: true,
-          },
-        });
+    if (
+      userAppConfig &&
+      !sentEventRef.current &&
+      !userAppConfig.adEvents['payment_event_sent']
+    ) {
+      sentEventRef.current = true;
+      initMutate({
+        adEvents: {
+          ...userAppConfig.adEvents,
+          payment_event_sent: true,
+        },
+      });
+      if (
+        userAppConfig.activityDateSet.length <= 2 &&
+        !userAppConfig.adEvents['d01_payment_event_sent']
+      ) {
         facebookMutate({
           eventName: 'd01_paid_user',
         });
+        facebookMutate({
+          eventName: 'purchased_in_app',
+        });
         AnalyticsManager.registerAdsEvent('d01_paid_user');
+        AnalyticsManager.registerAdsEvent('purchased_in_app');
+
         if (userData?.gender != 'Non-Binary') {
           facebookMutate({
             eventName: `d01_${userData?.gender}_paid_user`,
@@ -232,16 +247,27 @@ const PricingScreen = ({ navigation, route }: Props) => {
           AnalyticsManager.registerAdsEvent(
             `d01_${userData?.gender}_paid_user`.toLowerCase()
           );
+          facebookMutate({
+            eventName: `${userData?.gender}_purchased_in_app`,
+          });
+          AnalyticsManager.registerAdsEvent(
+            `${userData?.gender}_purchased_in_app`.toLowerCase()
+          );
         }
+      } else {
+        facebookMutate({
+          eventName: 'purchased_in_app',
+        });
+        AnalyticsManager.registerAdsEvent('purchased_in_app');
+        facebookMutate({
+          eventName: `${userData?.gender}_purchased_in_app`,
+        });
+        AnalyticsManager.registerAdsEvent(
+          `${userData?.gender}_purchased_in_app`.toLowerCase()
+        );
       }
     }
-  }, [
-    facebookMutate,
-    initMutate,
-    userAppConfig?.activityDateSet.length,
-    userAppConfig?.adEvents,
-    userData?.gender,
-  ]);
+  }, [facebookMutate, initMutate, userAppConfig, userData?.gender]);
   const onSuccess = useCallback(() => {
     stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(
