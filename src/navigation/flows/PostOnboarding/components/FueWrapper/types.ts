@@ -1,4 +1,4 @@
-import { AnimationObject } from 'lottie-react-native/lib/typescript/LottieView.types';
+import { AnimationObject } from 'lottie-react-native';
 
 export type ILottie =
   | string

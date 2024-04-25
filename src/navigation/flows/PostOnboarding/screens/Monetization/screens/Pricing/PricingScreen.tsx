@@ -9,10 +9,12 @@ import {
   BaseButton,
   BottomSheet,
   BottomSheetRef,
+  ForwardIcon,
   ScreenFrame,
   ShareIcon,
   Show,
   StyledText,
+  TextButton,
 } from '@components';
 
 import { colors, dimensions } from '@foundation';
@@ -31,6 +33,7 @@ import {
 } from './components';
 import {
   useFetchProducts,
+  useFetchAvailableItems,
   usePurchaseHandler,
   useUserDetailsQuery,
   useFetchInitData,
@@ -78,6 +81,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const isDataTransformed = useRef(false);
 
   const { data } = useFetchProducts({});
+  const { data: hasPremium } = useFetchAvailableItems({
+    select: (data) => data.hasPremium,
+  });
 
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
@@ -89,7 +95,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const isCarouselSwipeable = useRef<boolean>(route.params.isSwipeable).current;
   const [termsOfUseVisible, setTermsOfUseVisible] = useState(false);
   const openTermsOfUseModal = useCallback(() => setTermsOfUseVisible(true), []);
   const closeTermsOfUseModal = useCallback(
@@ -97,6 +102,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const [isCarouselSwipeable, setIsCarouselSwipeable] = useState(
+    route.params.isSwipeable
+  );
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
@@ -154,7 +162,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
       {
         title: 'Compliments',
-        textButton: '★ Premium users get 5 compliments per week',
+        textButton: '★ Premium users get 2 compliments per week',
       },
       {
         title: '2x memes',
@@ -162,7 +170,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       },
       {
         title: 'Read receipts',
-        textButton: '★ Premium users get 2x memes daily',
+        textButton: '',
       },
     ];
     if (!data) return list;
@@ -212,19 +220,34 @@ const PricingScreen = ({ navigation, route }: Props) => {
     }
   }, []);
 
+  const sentEventRef = useRef(false);
+
   const sendEvents = useCallback(() => {
-    if ((userAppConfig?.activityDateSet.length ?? 0) <= 2) {
-      if (!userAppConfig?.adEvents['d01_payment_event_sent']) {
-        initMutate({
-          adEvents: {
-            ...userAppConfig?.adEvents,
-            d01_payment_event_sent: true,
-          },
-        });
+    if (
+      userAppConfig &&
+      !sentEventRef.current &&
+      !userAppConfig.adEvents['payment_event_sent']
+    ) {
+      sentEventRef.current = true;
+      initMutate({
+        adEvents: {
+          ...userAppConfig.adEvents,
+          payment_event_sent: true,
+        },
+      });
+      if (
+        userAppConfig.activityDateSet.length <= 2 &&
+        !userAppConfig.adEvents['d01_payment_event_sent']
+      ) {
         facebookMutate({
           eventName: 'd01_paid_user',
         });
+        facebookMutate({
+          eventName: 'purchased_in_app',
+        });
         AnalyticsManager.registerAdsEvent('d01_paid_user');
+        AnalyticsManager.registerAdsEvent('purchased_in_app');
+
         if (userData?.gender != 'Non-Binary') {
           facebookMutate({
             eventName: `d01_${userData?.gender}_paid_user`,
@@ -232,16 +255,27 @@ const PricingScreen = ({ navigation, route }: Props) => {
           AnalyticsManager.registerAdsEvent(
             `d01_${userData?.gender}_paid_user`.toLowerCase()
           );
+          facebookMutate({
+            eventName: `${userData?.gender}_purchased_in_app`,
+          });
+          AnalyticsManager.registerAdsEvent(
+            `${userData?.gender}_purchased_in_app`.toLowerCase()
+          );
         }
+      } else {
+        facebookMutate({
+          eventName: 'purchased_in_app',
+        });
+        AnalyticsManager.registerAdsEvent('purchased_in_app');
+        facebookMutate({
+          eventName: `${userData?.gender}_purchased_in_app`,
+        });
+        AnalyticsManager.registerAdsEvent(
+          `${userData?.gender}_purchased_in_app`.toLowerCase()
+        );
       }
     }
-  }, [
-    facebookMutate,
-    initMutate,
-    userAppConfig?.activityDateSet.length,
-    userAppConfig?.adEvents,
-    userData?.gender,
-  ]);
+  }, [facebookMutate, initMutate, userAppConfig, userData?.gender]);
   const onSuccess = useCallback(() => {
     stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(
@@ -574,6 +608,30 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }
           onPress={onPressPurchase}
         />
+        <Show
+          when={
+            !isCarouselSwipeable && !hasPremium && selectedPlans[index]
+              ? selectedPlans[index].sku.groupType !== 'READ_RECEIPT'
+              : false
+          }
+        >
+          <View style={{ alignSelf: 'center' }}>
+            {/* Notes: 1. Show the button, only when premium not Bought */}
+            <TextButton
+              colorScheme="blue"
+              icon={index > 0 ? <ForwardIcon /> : null}
+              label={metaMap[index].textButton}
+              size="md"
+              onPress={() => {
+                logPurchaseScreenEvents('Open Premium Purchase Screen', {
+                  via: selectedPlans[index].sku.groupType,
+                });
+                setIsCarouselSwipeable(true);
+                carouselRef.current?.scrollTo({ index: 0 });
+              }}
+            />
+          </View>
+        </Show>
       </View>
 
       {/* pending modal */}

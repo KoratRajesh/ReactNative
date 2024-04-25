@@ -103,7 +103,7 @@ const Memes = () => {
       >
         <UgcMemesField
           data={ugcMemes.slice(0, 4)}
-          flow="profile"
+          flow="edit-profile"
           otherUserId={data?.userId ?? 0}
           ownerName={data?.firstName ?? ''}
           totalCount={totalMemes}

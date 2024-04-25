@@ -4,7 +4,7 @@ export interface Props {
   data: MatchUgcMemes[];
   ownerName: string;
   variant: 'blue' | 'green';
-  flow: 'match' | 'profile';
+  flow: 'match' | 'edit-profile' | 'self-profile';
   totalCount: number;
   onSnapToIndex?: (index: number) => void;
   otherUserId: number;
