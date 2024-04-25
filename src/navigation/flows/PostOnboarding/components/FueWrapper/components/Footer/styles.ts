@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
+  rightIcon: { marginLeft: 'auto' },
 });
 
 export default styles;

@@ -127,7 +127,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   };
 
   const goToSettingsScreen = () => {
-    navigation.navigate('Settings');
+    navigation.navigate('Settings', { scrollToPauseAccount: false });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',

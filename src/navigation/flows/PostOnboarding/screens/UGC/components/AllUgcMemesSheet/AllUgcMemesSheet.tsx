@@ -19,6 +19,7 @@ const AllUgcMemesSheet = ({
   otherUserId,
   variant,
   profileNudgePrompted = false,
+  flow,
 }: Props) => {
   const [imageDimensions, setImageDimensions] = useState({
     height: 0,
@@ -40,14 +41,21 @@ const AllUgcMemesSheet = ({
 
   const navigateToMemesPreview = useCallback(
     (index: number) => {
-      navigation.navigate('MyMemesPreview', {
-        otherUserId,
-        index,
-        flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
-        profileNudgePrompted,
-      });
+      if (flow === 'self-profile') {
+        navigation.navigate('UGC', {
+          screen: 'UgcMemePreview',
+          params: { index, publishSection: 1 },
+        });
+      } else {
+        navigation.navigate('MyMemesPreview', {
+          otherUserId,
+          index,
+          flow: variant === 'green' ? 'pendingMatch' : 'schmoozedYou',
+          profileNudgePrompted,
+        });
+      }
     },
-    [navigation, otherUserId, profileNudgePrompted, variant]
+    [flow, navigation, otherUserId, profileNudgePrompted, variant]
   );
 
   const handleLoadMore = useCallback(() => {
