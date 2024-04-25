@@ -3,7 +3,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import { useRef, useState } from 'react';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { BlurView, Show } from '@components';
+import { BaseButton, BlurView, Show } from '@components';
 
 import styles from './styles';
 import { Footer, FueItem } from './components';
@@ -123,12 +123,21 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
           </View>
         </Show>
         <View style={styles.bottomWrapper}>
-          <Footer
-            changeStep={changeStep}
-            currentStep={currentStep}
-            isLoading={isLoading}
-            totalSteps={totalSteps}
-          />
+          <Show
+            when={screen !== 'match'}
+            fallback={
+              <View style={{ width: '100%' }}>
+                <BaseButton label="See Profile" onPress={onSubmit} />
+              </View>
+            }
+          >
+            <Footer
+              changeStep={changeStep}
+              currentStep={currentStep}
+              isLoading={isLoading}
+              totalSteps={totalSteps}
+            />
+          </Show>
         </View>
       </View>
     </>
