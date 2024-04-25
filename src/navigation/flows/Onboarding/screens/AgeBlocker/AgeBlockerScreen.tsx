@@ -13,7 +13,7 @@ const AgeBlocker = ({ navigation }: Props) => {
     select: (data) => data.firstName,
   });
   const onPressContinue = () => {
-    navigation.navigate('PhotoUpload', { incognitoStatus: false });
+    navigation.navigate('NotificationPermission');
   };
 
   useEffect(() => {

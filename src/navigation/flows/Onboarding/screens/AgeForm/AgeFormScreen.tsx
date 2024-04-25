@@ -120,7 +120,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
                   navigation.navigate('UnderageBlockerScreen');
                 }
               } else {
-                navigation.navigate('Profession');
+                navigation.navigate('NotificationPermission');
               }
 
               AnalyticsManager.logEvent({

@@ -27,6 +27,7 @@ import {
   WatchlistPreferencesScreen,
   LocationBlockerScreen,
   UnderageBlockerScreen,
+  NotificationPermissionScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -313,6 +314,13 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                 component={UnderageBlockerScreen}
                 name="UnderageBlockerScreen"
                 options={{ gestureEnabled: false }}
+              />
+              <OnboardingFlowStack.Screen
+                component={NotificationPermissionScreen}
+                name="NotificationPermission"
+                options={{
+                  gestureEnabled: false,
+                }}
               />
             </OnboardingFlowStack.Navigator>
           </ReplyProvider>
