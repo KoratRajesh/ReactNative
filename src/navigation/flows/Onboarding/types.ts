@@ -33,6 +33,7 @@ export const OnboardingFlowRoutes = [
   'Permissions',
   'MemeSwipeFUE',
   'UnderageBlockerScreen',
+  'NotificationPermission',
 ] as const;
 export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 
@@ -82,4 +83,5 @@ export type OnboardingFlowStackParamList = {
   Schmoozer: { profilePic: string };
   WatchlistPreferences: undefined;
   UnderageBlockerScreen: undefined;
+  NotificationPermission: undefined;
 };
