@@ -64,6 +64,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
     setButtonLabel(label.split(' ').slice(0, -2).join(' '));
   }, []);
 
+  const onClickPurchase = useCallback(() => {}, []);
+
   return (
     <ScreenFrame colors={['#E1F5A2', '#8DCFA3']}>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -80,6 +82,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
             groupType={route.params.groupType}
             selectedPlan={selectedPlan}
             onClickPlan={onClickPlan}
+            onClickPurchase={onClickPurchase}
           />
         </View>
         <View style={styles.metaText}>

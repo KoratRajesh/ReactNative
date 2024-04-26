@@ -1,17 +1,21 @@
-import { BaseButton, Show, StyledText } from '@components';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ScrollView } from 'react-native-gesture-handler';
-import styles from './styles';
+
+import { BaseButton, Show, StyledText } from '@components';
+
 import { PopularChip, PriceCard } from '../../../Pricing/components';
+
+import styles from './styles';
 import { Props } from './types';
 
 const OfferCard = ({
-  groupType,
   baseplans,
-  onClickPlan,
-  selectedPlan,
   buttonLabel,
+  groupType,
+  onClickPlan,
+  onClickPurchase,
+  selectedPlan,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
 
@@ -58,7 +62,7 @@ const OfferCard = ({
       >
         <View style={styles.plansWrapper}>{renderedPlans}</View>
       </ScrollView>
-      <BaseButton label={buttonLabel} />
+      <BaseButton label={buttonLabel} onPress={onClickPurchase} />
     </View>
   );
 };

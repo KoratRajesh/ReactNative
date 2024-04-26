@@ -5,6 +5,7 @@ export type Props = {
   groupType: PurchasableGroupTypes;
   baseplans: Baseplan[];
   onClickPlan: OnClickPlan;
+  onClickPurchase: () => void;
   selectedPlan: Baseplan | undefined;
   buttonLabel: string;
 };
