@@ -20,13 +20,19 @@ import {
 import { Baseplan } from '@types';
 import { OfferCard } from './components';
 
-const OfferScreen = ({ route }: Props) => {
+const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data } = useFetchProducts({});
 
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
+
+  const navigateToPrevScreen = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  }, [navigation]);
 
   const [selectedPlan, setSelectedPlan] = useState<Baseplan>();
   const [buttonLabel, setButtonLabel] = useState('');
@@ -64,6 +70,7 @@ const OfferScreen = ({ route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+            onPress={navigateToPrevScreen}
           />
         </View>
         <View style={styles.innerWrapper}>
