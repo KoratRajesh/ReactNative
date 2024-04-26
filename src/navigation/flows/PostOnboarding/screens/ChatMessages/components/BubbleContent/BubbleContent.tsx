@@ -740,16 +740,21 @@ const Gif = ({ id }: GifProps) => {
           cache: 'immutable',
           priority: 'high',
         }}
-        style={{
-          width:
-            imageSize.height > imageSize.width
-              ? gridSystem.nestedGrid.getWidthByColumns(5)
-              : gridSystem.nestedGrid.getWidthByColumns(5),
-          height:
-            gridSystem.nestedGrid.getWidthByColumns(5) * (1 / aspectRatio),
-          borderRadius: 14,
-          overflow: 'hidden',
-        }}
+        style={
+          aspectRatio === 0
+            ? styles.media
+            : {
+                width:
+                  imageSize.height > imageSize.width
+                    ? gridSystem.nestedGrid.getWidthByColumns(5)
+                    : gridSystem.nestedGrid.getWidthByColumns(5),
+                height:
+                  gridSystem.nestedGrid.getWidthByColumns(5) *
+                  (1 / aspectRatio),
+                borderRadius: 14,
+                overflow: 'hidden',
+              }
+        }
       />
       <View style={styles.gifCover} />
     </Pressable>
