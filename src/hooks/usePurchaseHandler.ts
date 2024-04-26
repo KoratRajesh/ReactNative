@@ -27,9 +27,9 @@ import { logMessage } from '@embrace-io/react-native';
 
 type SelectedPlan = {
   id: string;
-  label: string;
+  label?: string;
   sku: SKU;
-  isDisabled: boolean;
+  isDisabled?: boolean;
 };
 
 const errorMessages: Record<ErrorCode, string> = {

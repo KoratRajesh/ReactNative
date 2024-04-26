@@ -13,6 +13,18 @@ export interface ProductsRaw {
     item_desc_url: string;
   };
 }
+export interface DiscountedProductsRaw {
+  google_playstore: StoreRaw;
+  apple_appstore: StoreRaw;
+  compliments_card_meta: {
+    item_desc_url: string;
+    footer_text: string;
+  };
+  supervibes_card_meta: {
+    item_desc_url: string;
+    footer_text: string;
+  };
+}
 
 export interface StoreRaw {
   consumable: SKURaw[];
@@ -55,6 +67,8 @@ export interface ItemRaw {
 }
 
 export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
+export type DiscountedProducts =
+  CamelCasedPropertiesDeep<DiscountedProductsRaw>;
 export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;
 

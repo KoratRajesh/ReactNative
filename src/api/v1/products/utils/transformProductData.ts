@@ -35,7 +35,7 @@ const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
   return transformedPlans;
 };
 
-const skuTransformer = (sku: SKURaw[]) => {
+export const skuTransformer = (sku: SKURaw[]) => {
   const transformedData: SKU[] = sku.map((item) => ({
     groupType: item.group_type,
     availableOn: item.available_on,
@@ -55,7 +55,7 @@ const skuTransformer = (sku: SKURaw[]) => {
   return transformedData;
 };
 
-const groupBy = (obj: SKU[]) =>
+export const groupBy = (obj: SKU[]) =>
   obj.reduce((result, current) => {
     const { groupType } = current;
     if (!result[groupType]) {

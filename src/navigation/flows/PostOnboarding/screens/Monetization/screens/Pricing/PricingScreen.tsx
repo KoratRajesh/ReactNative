@@ -178,39 +178,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     return list;
   }, [data]);
 
-  const onError = useCallback(
-    (error: string, pending: boolean, errorCode: string) => {
-      if (error) {
-        stopLoading();
-        if (pending) {
-          setPendingModalVisivle(true);
-          logErrorEvents('Payment pending', {
-            groupType: selectedPlans[index].sku.groupType,
-            reason: error ?? '',
-            errorCode,
-          });
-          return;
-        }
-        setErrorMessage(error);
-        setErrorCode(errorCode);
-        logErrorEvents('Appeared', {
-          groupType: selectedPlans[index].sku.groupType,
-          reason: error ?? '',
-          errorCode,
-        });
-        if (errorCode !== 'E_USER_CANCELLED') {
-          setErrorModalVisivle(true);
-        } else {
-          setIsPlanChanged(false);
-          setErrorModalVisivle(false);
-          setErrorMessage(undefined);
-          setErrorCode(undefined);
-        }
-      }
-    },
-    [index, logErrorEvents, selectedPlans, stopLoading]
-  );
-
   const getMetricsFromLabel = useCallback((label: string) => {
     const metrics = label.split(' ');
     if (metrics[1] == 'Lifetime') {
@@ -276,6 +243,40 @@ const PricingScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [facebookMutate, initMutate, userAppConfig, userData?.gender]);
+
+  const onError = useCallback(
+    (error: string, pending: boolean, errorCode: string) => {
+      if (error) {
+        stopLoading();
+        if (pending) {
+          setPendingModalVisivle(true);
+          logErrorEvents('Payment pending', {
+            groupType: selectedPlans[index].sku.groupType,
+            reason: error ?? '',
+            errorCode,
+          });
+          return;
+        }
+        setErrorMessage(error);
+        setErrorCode(errorCode);
+        logErrorEvents('Appeared', {
+          groupType: selectedPlans[index].sku.groupType,
+          reason: error ?? '',
+          errorCode,
+        });
+        if (errorCode !== 'E_USER_CANCELLED') {
+          setErrorModalVisivle(true);
+        } else {
+          setIsPlanChanged(false);
+          setErrorModalVisivle(false);
+          setErrorMessage(undefined);
+          setErrorCode(undefined);
+        }
+      }
+    },
+    [index, logErrorEvents, selectedPlans, stopLoading]
+  );
+
   const onSuccess = useCallback(() => {
     stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(

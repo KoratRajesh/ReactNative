@@ -8,4 +8,5 @@ export type Props = {
   onClickPurchase: () => void;
   selectedPlan: Baseplan | undefined;
   buttonLabel: string;
+  gifUri: string;
 };

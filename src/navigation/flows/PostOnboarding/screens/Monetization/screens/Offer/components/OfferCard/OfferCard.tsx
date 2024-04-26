@@ -16,6 +16,7 @@ const OfferCard = ({
   onClickPlan,
   onClickPurchase,
   selectedPlan,
+  gifUri,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
 
@@ -45,12 +46,7 @@ const OfferCard = ({
       <StyledText style={styles.text} variant="b-ultra">
         ONLY FOR YOU ❤️
       </StyledText>
-      <FastImage
-        style={styles.gif}
-        source={{
-          uri: 'https://vormir.schmooze.tech/app-assets/gifs/meme-vibe-min.gif',
-        }}
-      />
+      <FastImage source={{ uri: gifUri }} style={styles.gif} />
       <StyledText style={styles.text}>
         Get a premium subscription and get up to 10x more matches*
       </StyledText>
@@ -62,7 +58,10 @@ const OfferCard = ({
       >
         <View style={styles.plansWrapper}>{renderedPlans}</View>
       </ScrollView>
-      <BaseButton label={buttonLabel} onPress={onClickPurchase} />
+      <BaseButton
+        label={buttonLabel.split(' ').slice(0, -2).join(' ')}
+        onPress={onClickPurchase}
+      />
     </View>
   );
 };

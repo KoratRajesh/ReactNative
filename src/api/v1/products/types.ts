@@ -1,4 +1,4 @@
-import { ProductsRaw } from '@types';
+import { DiscountedProductsRaw, ProductsRaw } from '@types';
 
 export type BaseFetchPayload = {
   abortSignal?: AbortSignal;
@@ -8,6 +8,10 @@ export type BaseFetchPayload = {
 export type FetchProductsResponse = {
   success: boolean;
   data: ProductsRaw;
+};
+export type FetchDiscountedProductsResponse = {
+  success: boolean;
+  data: DiscountedProductsRaw;
 };
 export type AvailableItemRaw = {
   items_allocated: {

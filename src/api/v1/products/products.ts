@@ -4,23 +4,24 @@ import {
   CancelSubscriptionPayload,
   CancelSubscriptionResponse,
   FetchAvailableItemsResponse,
+  FetchDiscountedProductsResponse,
   FetchProductsResponse,
 } from './types';
-import { transformAvailableItemsData, transformProductData } from './utils';
+import {
+  transformAvailableItemsData,
+  transformProductData,
+  transformDiscountedProducts,
+} from './utils';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/products';
 
-const fetchAllProducts = async ({
-  authToken,
-  abortSignal,
-}: BaseFetchPayload) => {
+const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
   const data = await fetcher<FetchProductsResponse>(
     `${PATH_PREFIX}/all`,
     {
       method: 'GET',
       headers: getHeaders({ authToken }),
-      signal: abortSignal,
     },
     API_ORIGIN
   );
@@ -30,6 +31,23 @@ const fetchAllProducts = async ({
     data: productsData.platformData,
     freePremiumData: productsData.freePremiumData,
     subscriptionCardMeta: productsData.subscriptionCardMeta,
+  };
+};
+const fetchDiscountedProducts = async ({ authToken }: BaseFetchPayload) => {
+  const data = await fetcher<FetchDiscountedProductsResponse>(
+    `${PATH_PREFIX}/discounts`,
+    {
+      method: 'GET',
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  const productsData = transformDiscountedProducts(data.data);
+  return {
+    success: data.success,
+    data: productsData.platformData,
+    complimentsCardMeta: productsData.complimentsCardMeta,
+    supervibesCardMeta: productsData.supervibesCardMeta,
   };
 };
 
@@ -73,4 +91,9 @@ const cancelSubscription = async ({
   };
 };
 
-export { fetchAllProducts, fetchAvailableItems, cancelSubscription };
+export {
+  fetchAllProducts,
+  fetchAvailableItems,
+  cancelSubscription,
+  fetchDiscountedProducts,
+};

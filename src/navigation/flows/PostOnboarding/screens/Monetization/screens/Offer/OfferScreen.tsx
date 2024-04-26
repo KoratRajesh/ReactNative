@@ -1,4 +1,4 @@
-import { View, ViewStyle } from 'react-native';
+import { Modal, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, dimensions } from '@foundation';
@@ -11,18 +11,28 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { useFetchProducts } from '@hooks';
-import { useCallback, useMemo, useState } from 'react';
+import { useFetchDiscountedProducts, usePurchaseHandler } from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getPurchaseButtonLabel,
+  getUniqueSkus,
   sortPlansByPopularity,
 } from '../Pricing/utils';
-import { Baseplan } from '@types';
+import { Baseplan, SKU } from '@types';
 import { OfferCard } from './components';
+import AnimatedLottieView from 'lottie-react-native';
+import {
+  LoaderModal,
+  PaymentErrorModal,
+  PaymentPendingModal,
+  PaymentSuccessModal,
+} from '../Pricing/components';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { getProducts } from 'react-native-iap';
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { data } = useFetchProducts({});
+  const { data } = useFetchDiscountedProducts({});
 
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(top, dimensions[12]),
@@ -34,8 +44,107 @@ const OfferScreen = ({ navigation, route }: Props) => {
     }
   }, [navigation]);
 
-  const [selectedPlan, setSelectedPlan] = useState<Baseplan>();
+  const assetMeta = useMemo(() => {
+    if (!data)
+      return {
+        text: '',
+        gif: '',
+      };
+    if (route.params.groupType === 'COMPLIMENT') {
+      return {
+        text: data.complimentsCardMeta.footerText,
+        gif: data.complimentsCardMeta.itemDescUrl,
+      };
+    } else {
+      return {
+        text: data.supervibesCardMeta.footerText,
+        gif: data.supervibesCardMeta.itemDescUrl,
+      };
+    }
+  }, [data, route.params.groupType]);
+
+  // Reference to the success animation
+  const successLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the error animation
+  const errorLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the pending animation
+  const pendingLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the loader animation
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+
+  const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
+  const [selectedSKU, setSelectedSKU] = useState<SKU>();
   const [buttonLabel, setButtonLabel] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const startLoading = useCallback(() => setLoading(true), []);
+  const stopLoading = useCallback(() => setLoading(false), []);
+  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
+  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
+  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+  const closeSuccessModal = useCallback(
+    () => setSuccessModalVisivle(false),
+    []
+  );
+
+  const onError = useCallback(
+    (error: string, pending: boolean, errorCode: string) => {
+      if (error) {
+        stopLoading();
+        if (pending) {
+          setPendingModalVisivle(true);
+          return;
+        }
+        setErrorMessage(error);
+        if (errorCode !== 'E_USER_CANCELLED') {
+          setErrorModalVisivle(true);
+        } else {
+          setErrorModalVisivle(false);
+          setErrorMessage(undefined);
+        }
+      }
+    },
+    [stopLoading]
+  );
+
+  const onSuccess = useCallback(() => {
+    stopLoading();
+    openSuccessModal();
+  }, [openSuccessModal, stopLoading]);
+
+  const onSuccessAnimationFinish = () => {
+    closeSuccessModal();
+    setTimeout(() => {
+      setIsInvoiceModalVisible(true);
+    }, 200);
+  };
+
+  const onInvoiceModalDismiss = () => {
+    setTimeout(() => {
+      navigateToPrevScreen();
+    }, 200);
+  };
+
+  useEffect(() => {
+    if (data) {
+      const uniqueSkus = getUniqueSkus(data.data);
+      getProducts({ skus: uniqueSkus.consumable });
+    }
+  }, [data]);
+
+  const { initiatePurchase } = usePurchaseHandler(
+    {
+      id: selectedBasePlan?.id ?? '',
+      sku: selectedSKU as SKU,
+    },
+    onSuccess,
+    onError
+  );
 
   const baseplans: Baseplan[] = useMemo(() => {
     if (!data) return [];
@@ -46,7 +155,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
         baseplans.push(baseplan);
         // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
         if (baseplan.isPopular) {
-          setSelectedPlan(baseplan);
+          setSelectedBasePlan(baseplan);
+          setSelectedSKU(sku);
           const { label } = getPurchaseButtonLabel(
             baseplan,
             true,
@@ -60,11 +170,14 @@ const OfferScreen = ({ navigation, route }: Props) => {
   }, [data, route.params.groupType]);
 
   const onClickPlan: OnClickPlan = useCallback((plan, label) => {
-    setSelectedPlan(plan);
-    setButtonLabel(label.split(' ').slice(0, -2).join(' '));
+    setSelectedBasePlan(plan);
+    setButtonLabel(label);
   }, []);
 
-  const onClickPurchase = useCallback(() => {}, []);
+  const onPressPurchase = useCallback(() => {
+    startLoading();
+    initiatePurchase(selectedSKU?.skuId ?? '');
+  }, [initiatePurchase, selectedSKU?.skuId, startLoading]);
 
   return (
     <ScreenFrame colors={['#E1F5A2', '#8DCFA3']}>
@@ -79,16 +192,74 @@ const OfferScreen = ({ navigation, route }: Props) => {
           <OfferCard
             baseplans={baseplans}
             buttonLabel={buttonLabel}
+            gifUri={assetMeta.gif}
             groupType={route.params.groupType}
-            selectedPlan={selectedPlan}
+            selectedPlan={selectedBasePlan}
             onClickPlan={onClickPlan}
-            onClickPurchase={onClickPurchase}
+            onClickPurchase={onPressPurchase}
           />
         </View>
         <View style={styles.metaText}>
-          <StyledText variant="b2-m">*Top 10% of 500K+ users</StyledText>
+          <StyledText variant="b2-m">*{assetMeta.text}</StyledText>
         </View>
       </View>
+
+      {/* pending modal */}
+      <PaymentPendingModal
+        ref={pendingLottieRef}
+        isModalVisible={pendingModalVisivle}
+        onShow={() => pendingLottieRef.current?.play()}
+        onClose={() => {
+          setPendingModalVisivle(false);
+          setErrorMessage(undefined);
+        }}
+      />
+
+      {/* error modal */}
+      <PaymentErrorModal
+        ref={errorLottieRef}
+        errorMessage={errorMessage as string}
+        isModalVisible={errorModalVisivle}
+        label="Retry"
+        onShow={() => errorLottieRef.current?.play()}
+        onClose={() => {
+          setErrorModalVisivle(false);
+          setErrorMessage(undefined);
+        }}
+      />
+
+      {/* success modal */}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={successModalVisivle}
+        onShow={() => successLottieRef.current?.play()}
+      >
+        <PaymentSuccessModal
+          ref={successLottieRef}
+          onAnimationFinish={onSuccessAnimationFinish}
+        />
+      </Modal>
+      {/* loader modal */}
+
+      <Modal
+        transparent
+        animationType="fade"
+        visible={loading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
+      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+        <PaymentInvoiceModal
+          title={`You bought ${buttonLabel.slice(4)}`}
+          type={route.params.groupType}
+          onClose={() => {
+            setIsInvoiceModalVisible(false);
+            onInvoiceModalDismiss();
+          }}
+        />
+      </Modal>
     </ScreenFrame>
   );
 };
