@@ -9,6 +9,10 @@ type MonetizationFlowStackParamList = {
     isSwipeable: boolean;
     onSuccess?: (type: string, label: string) => void;
   };
+  Offer: {
+    groupType: PurchasableGroupTypes;
+    onSuccess?: (type: string, label: string) => void;
+  };
 };
 
 export { MonetizationFlowRoutes };
