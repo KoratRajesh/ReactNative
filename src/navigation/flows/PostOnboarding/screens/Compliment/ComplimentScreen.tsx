@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
-import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import { BottomSheet, BottomSheetRef, Chip, ScreenFrame } from '@components';
 import { MatchProfile } from '@api/v3/matches/types';
 import {
   useFetchAvailableItems,
@@ -254,16 +254,27 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       >
         <View style={[styles.wrapper, wrapperStyles]}>
           <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 12,
+              marginBottom: 12,
+              marginLeft: 20,
+            }}
+          >
+            <Chip isSelected label="sdsaw" />
+            <Chip isSelected label="sdsaw" />
+            <Chip isSelected label="sdsaw" />
+            <Chip isSelected label="sdsaw" />
+            <Chip isSelected label="sdsaw" />
+          </View>
           <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
             <ScrollView
+              contentContainerStyle={{ flex: 1 }}
               keyboardDismissMode="none"
               keyboardShouldPersistTaps={'always'}
-              style={{ flex: 1 }}
-              contentContainerStyle={{
-                flex: 1,
-              }}
             >
-              {componentToRender}
+              <View style={{ flex: 1 }}>{componentToRender}</View>
             </ScrollView>
           </KeyboardAdjustableFrame>
         </View>
