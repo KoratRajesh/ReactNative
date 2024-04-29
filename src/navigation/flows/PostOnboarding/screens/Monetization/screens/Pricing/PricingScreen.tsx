@@ -34,7 +34,6 @@ import {
 import {
   useFetchProducts,
   useFetchAvailableItems,
-  usePurchaseHandler,
   useUserDetailsQuery,
   useFetchInitData,
   useInitDataMutation,
@@ -49,6 +48,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { usePurchaseHandler } from '../../hooks';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();

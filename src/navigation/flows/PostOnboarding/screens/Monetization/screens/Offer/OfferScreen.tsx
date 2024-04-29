@@ -11,7 +11,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { useFetchDiscountedProducts, usePurchaseHandler } from '@hooks';
+import { useFetchDiscountedProducts } from '@hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getPurchaseButtonLabel,
@@ -29,6 +29,7 @@ import {
 } from '../Pricing/components';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { getProducts } from 'react-native-iap';
+import { usePurchaseHandler } from '../../hooks';
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -77,6 +78,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
   const [selectedSKU, setSelectedSKU] = useState<SKU>();
+  const [selectedDiscount, setSelectedDiscount] = useState(15);
   const [buttonLabel, setButtonLabel] = useState('');
   const [loading, setLoading] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -157,6 +159,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
         if (baseplan.isPopular) {
           setSelectedBasePlan(baseplan);
           setSelectedSKU(sku);
+          setSelectedDiscount(baseplan.discountPercentage ?? 0);
           const { label } = getPurchaseButtonLabel(
             baseplan,
             true,
@@ -172,12 +175,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const onClickPlan: OnClickPlan = useCallback((plan, label) => {
     setSelectedBasePlan(plan);
     setButtonLabel(label);
+    setSelectedDiscount(plan.discountPercentage ?? 0);
   }, []);
 
   const onPressPurchase = useCallback(() => {
     startLoading();
-    initiatePurchase(selectedSKU?.skuId ?? '');
-  }, [initiatePurchase, selectedSKU?.skuId, startLoading]);
+    initiatePurchase(selectedBasePlan?.skuId ?? '');
+  }, [initiatePurchase, selectedBasePlan?.skuId, startLoading]);
 
   return (
     <ScreenFrame colors={['#E1F5A2', '#8DCFA3']}>
@@ -189,6 +193,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
           />
         </View>
         <View style={styles.innerWrapper}>
+          <View style={styles.offerChip}>
+            <StyledText style={{ color: colors.white }}>
+              {selectedDiscount}% OFF
+            </StyledText>
+          </View>
           <OfferCard
             baseplans={baseplans}
             buttonLabel={buttonLabel}

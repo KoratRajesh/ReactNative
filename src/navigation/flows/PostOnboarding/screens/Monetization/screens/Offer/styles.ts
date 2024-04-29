@@ -24,6 +24,16 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
   },
   metaText: { alignItems: 'center' },
+  offerChip: {
+    alignSelf: 'center',
+    backgroundColor: colors.black,
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    position: 'absolute',
+    top: -4,
+    zIndex: 2,
+  },
   plansWrapper: {
     flexDirection: 'row',
     gap: 16,
