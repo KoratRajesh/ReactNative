@@ -2,7 +2,6 @@ import {
   ReactNode,
   createContext,
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -15,8 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
-import { BottomSheet, BottomSheetRef, Chip, ScreenFrame } from '@components';
-import { MatchProfile } from '@api/v3/matches/types';
+import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
   useFetchAvailableItems,
   usePendingMatches,
@@ -38,7 +36,7 @@ import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
 import { Compliment, PurchasableGroupTypes } from '@types';
-import { ComplimentGetter, type Props } from './types';
+import { ComplimentGetter, SectionType, type Props } from './types';
 
 import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
@@ -51,13 +49,12 @@ export const ComplimentContext = createContext<ComplimentGetter>({
 });
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
-  const { index, section } = route.params;
+  const { index, section: selectedSection } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const [localMatch, setLocalMatch] = useState<MatchProfile>();
 
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
     select: (data) => data.excludeComplimentOnPovCardTypes,
@@ -78,11 +75,39 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const [invoiceTitle, setInvoiceTitle] = useState('');
+
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
   });
+  const localMatch = useMemo(() => {
+    if (!matchList) return null;
+    return matchList[0];
+  }, [matchList]);
+  const complimentableSections: SectionType[] = useMemo(() => {
+    if (!localMatch) return [];
+    const sections: SectionType[] = [];
+    if (localMatch.otherUserProfile.watchlist.length > 0)
+      sections.push('WATCHLIST');
+    if (localMatch.otherUserProfile.artists.length > 0)
+      sections.push('ARTISTS');
+    if (route.params.meta?.meme) sections.push('UGC_MEMES');
+    if (
+      localMatch.matchCompatibility.pov.filter(
+        (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
+      ).length > 0
+    )
+      sections.push('POV_MEMES');
+    if (localMatch.otherUserProfile.userMedia.length > 0)
+      sections.push('PHOTO_DUMP');
+    if (localMatch.otherUserProfile.bioPromptResponses.length > 0)
+      sections.push('PROMPTS');
+
+    return sections;
+  }, [excludeComplimentOnPovCardTypes, localMatch, route.params.meta?.meme]);
+  console.log(complimentableSections);
+
+  const [invoiceTitle, setInvoiceTitle] = useState('');
 
   const logEvents = useCallback(
     (eventName: string, properties?: Record<string, unknown>) => {
@@ -140,16 +165,16 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return {
       index,
       name: localMatch?.otherUserProfile.firstName ?? '',
-      section,
+      section: selectedSection,
     };
-  }, [index, localMatch?.otherUserProfile.firstName, section]);
+  }, [index, localMatch?.otherUserProfile.firstName, selectedSection]);
 
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
     logEvents('Complement sent', {
       userId: localMatch?.otherUserProfile.userId,
-      section,
+      section: selectedSection,
       availableItems: availableItems?.itemsAvailable.compliment,
     });
     const complimentPayload: ReactToMatchData = {
@@ -176,18 +201,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   };
 
   const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
-  useEffect(() => {
-    if (matchList) {
-      setLocalMatch(matchList[0]);
-    }
-  }, [matchList]);
 
   if (!localMatch) {
     return <ActivityIndicator />;
   }
 
   let componentToRender: ReactNode = null;
-  switch (section) {
+  switch (selectedSection) {
     case 'WATCHLIST':
       componentToRender = (
         <Bingelist
@@ -254,27 +274,13 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       >
         <View style={[styles.wrapper, wrapperStyles]}>
           <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-          <View
-            style={{
-              flexDirection: 'row',
-              gap: 12,
-              marginBottom: 12,
-              marginLeft: 20,
-            }}
-          >
-            <Chip isSelected label="sdsaw" />
-            <Chip isSelected label="sdsaw" />
-            <Chip isSelected label="sdsaw" />
-            <Chip isSelected label="sdsaw" />
-            <Chip isSelected label="sdsaw" />
-          </View>
           <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
             <ScrollView
               contentContainerStyle={{ flex: 1 }}
               keyboardDismissMode="none"
               keyboardShouldPersistTaps={'always'}
             >
-              <View style={{ flex: 1 }}>{componentToRender}</View>
+              {componentToRender}
             </ScrollView>
           </KeyboardAdjustableFrame>
         </View>
