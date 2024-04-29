@@ -19,10 +19,12 @@ export interface DiscountedProductsRaw {
   compliments_card_meta: {
     item_desc_url: string;
     footer_text: string;
+    title_desc: string;
   };
   supervibes_card_meta: {
     item_desc_url: string;
     footer_text: string;
+    title_desc: string;
   };
 }
 

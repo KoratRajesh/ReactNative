@@ -165,8 +165,8 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         <PremiumChip
           onPress={() => {
             navigation.navigate('Monetization', {
-              screen: 'Offer',
-              params: { groupType: 'SUPERLIKE' },
+              screen: 'Pricing',
+              params: { groupType: 'SUPERLIKE', isSwipeable: true },
             });
           }}
         />

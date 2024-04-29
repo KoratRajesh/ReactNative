@@ -26,10 +26,12 @@ const transformDiscountedProducts = (product: DiscountedProductsRaw) => {
     complimentsCardMeta: {
       footerText: product.compliments_card_meta.footer_text ?? '',
       itemDescUrl: product.compliments_card_meta.item_desc_url ?? '',
+      titleDesc: product.compliments_card_meta.title_desc ?? '',
     },
     supervibesCardMeta: {
       footerText: product.supervibes_card_meta.footer_text ?? '',
       itemDescUrl: product.supervibes_card_meta.item_desc_url ?? '',
+      titleDesc: product.supervibes_card_meta.title_desc ?? '',
     },
   };
   const groupedData = groupBy(

@@ -50,16 +50,19 @@ const OfferScreen = ({ navigation, route }: Props) => {
       return {
         text: '',
         gif: '',
+        titleDesc: '',
       };
     if (route.params.groupType === 'COMPLIMENT') {
       return {
         text: data.complimentsCardMeta.footerText,
         gif: data.complimentsCardMeta.itemDescUrl,
+        titleDesc: data.complimentsCardMeta.titleDesc,
       };
     } else {
       return {
         text: data.supervibesCardMeta.footerText,
         gif: data.supervibesCardMeta.itemDescUrl,
+        titleDesc: data.supervibesCardMeta.titleDesc,
       };
     }
   }, [data, route.params.groupType]);
@@ -204,6 +207,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
             gifUri={assetMeta.gif}
             groupType={route.params.groupType}
             selectedPlan={selectedBasePlan}
+            title={assetMeta.titleDesc}
             onClickPlan={onClickPlan}
             onClickPurchase={onPressPurchase}
           />
