@@ -6,7 +6,7 @@ export const assetMapping = [
   {
     metaText: null,
     lottie: {
-      uri: 'https://vormir.schmooze.tech/app-assets/lotties/match-fue-one.json',
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/schmooze_snooze.json',
     },
     title: (
       <StyledText style={styles.text} variant="h3">
