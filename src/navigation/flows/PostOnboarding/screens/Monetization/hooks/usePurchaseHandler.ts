@@ -16,13 +16,13 @@ import {
 import { SKU } from '@types';
 
 import {
+  useFetchProducts,
   useFinishTransactionMutation,
+  useUserDetailsQuery,
   useVerifyPurchaseAppStoreMutation,
   useVerifyPurchasePlayStoreMutation,
-} from './iap';
-import { useUserDetailsQuery } from './userDetails';
+} from '@hooks';
 import { getDeviceKey } from '@utils';
-import { useFetchProducts } from './products';
 import { logMessage } from '@embrace-io/react-native';
 
 type SelectedPlan = {
@@ -74,6 +74,7 @@ const usePurchaseHandler = (
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch } = useFetchProducts({});
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
+  const transactionIdRef = useRef<string>();
 
   const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
     {
@@ -233,6 +234,9 @@ const usePurchaseHandler = (
         'reached handle payment, txn id -> \n',
         purchase.transactionId
       );
+      if (purchase.transactionId === transactionIdRef.current) return;
+
+      transactionIdRef.current = purchase.transactionId;
       const receipt = purchase.transactionReceipt;
       if (receipt) {
         await verifyPurchase(purchase);
