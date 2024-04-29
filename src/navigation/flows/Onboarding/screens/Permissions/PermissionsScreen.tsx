@@ -1,6 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { BaseButton, Divider, ScreenFrame, StyledText } from '@components';
+import {
+  BaseButton,
+  Divider,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
 import { ContactsTile, NotificationsTile, MediaTile } from './components';
 
 import styles from './styles';
@@ -15,6 +21,18 @@ const PermissionsScreen = ({ navigation }: Props) => {
   useEffect(() => {
     refetch();
   }, [refetch]);
+
+  const [showNotificationTile, setShowNotificationTile] = useState(true);
+
+  useEffect(() => {
+    NotificationManager.getPermissionStatus().then((status) => {
+      if (status === 'GRANTED') {
+        setShowNotificationTile(false);
+      } else {
+        setShowNotificationTile(true);
+      }
+    });
+  }, []);
 
   const onPressSchmooze = async () => {
     await NotificationManager.requestPermission();
@@ -35,8 +53,12 @@ const PermissionsScreen = ({ navigation }: Props) => {
             </StyledText>
           </View>
           <View style={styles.card}>
-            <NotificationsTile />
-            <Divider color={colors.dividerBlue} />
+            <Show when={showNotificationTile}>
+              <NotificationsTile />
+            </Show>
+            <Show when={showNotificationTile}>
+              <Divider color={colors.dividerBlue} />
+            </Show>
             <ContactsTile />
             <Divider color={colors.dividerBlue} />
             <MediaTile />

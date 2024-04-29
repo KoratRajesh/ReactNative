@@ -1,6 +1,6 @@
 import { Show, StyledText } from '@components';
 import { View } from 'react-native';
-import type { Props } from './types';
+import type { MatchActionProps, MatchDataProps, Props } from './types';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { getAge } from '@utils';
@@ -62,12 +62,7 @@ const MatchAction = ({
   isSuperLiked,
   isCrushMatch,
   crushText,
-}: {
-  compliment: string;
-  isSuperLiked: boolean;
-  isCrushMatch: boolean;
-  crushText: string;
-}) => {
+}: MatchActionProps) => {
   const matchActionAsset = isCrushMatch
     ? null
     : isSuperLiked
@@ -80,10 +75,8 @@ const MatchAction = ({
       </Show>
       <StyledText
         numberOfLines={1}
+        style={{ textAlign: 'center', flex: 1 }}
         variant="b2-m"
-        style={{
-          textAlign: 'center',
-        }}
       >
         {isCrushMatch
           ? crushText
@@ -95,7 +88,12 @@ const MatchAction = ({
   );
 };
 
-const MetaData = ({ name, dob, humorMatchPercentage, isVerified }) => {
+const MetaData = ({
+  name,
+  dob,
+  humorMatchPercentage,
+  isVerified,
+}: MatchDataProps) => {
   const age = getAge(new Date(dob));
   return (
     <LinearGradient

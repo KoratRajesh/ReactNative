@@ -129,6 +129,9 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
           gap: 8,
           alignItems: 'center',
         }}
+        style={{
+          alignSelf: 'center',
+        }}
       >
         {renderProductChips}
       </ScrollView>

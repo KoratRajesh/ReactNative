@@ -111,6 +111,8 @@ interface Init_Raw {
   };
   bypass_location_version: string;
   show_pause_account: string;
+  min_age_allowed_on_app: number;
+  is_underage_flow_active: boolean;
 }
 
 interface UgcPublishSection {

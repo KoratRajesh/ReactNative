@@ -14,7 +14,11 @@ import type { AgeRefProps, Props } from './types';
 import { useProfileProgress } from '../../hooks';
 import { getAge } from '@utils';
 import { formatNumber } from './utils';
-import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const AgeFormScreen = ({ navigation }: Props) => {
@@ -22,7 +26,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { isLoading, mutateAsync } = useUserDetailsMutation();
-
+  const { data: config } = useFetchInitData();
   const { data: userData } = useUserDetailsQuery();
 
   const ageRef = useRef<AgeRefProps>(null);
@@ -110,9 +114,13 @@ const AgeFormScreen = ({ navigation }: Props) => {
               increaseProgress();
               await mutateAsync({ dob, onboardingStatus: 'AGE' });
               if (age && age < 18) {
-                navigation.navigate('AgeBlocker');
+                if (config?.isUnderageFlowActive ?? false) {
+                  navigation.navigate('AgeBlocker');
+                } else {
+                  navigation.navigate('UnderageBlockerScreen');
+                }
               } else {
-                navigation.navigate('Profession');
+                navigation.navigate('NotificationPermission');
               }
 
               AnalyticsManager.logEvent({
@@ -153,7 +161,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
             ref={ageRef}
             ageData={ageData}
             handleInvalidInput={handleInvalid}
-            minAge={13}
+            minAge={config?.minAgeAllowedOnApp ?? 13}
             setAgeData={setAgeData}
           />
           <View style={styles.buttonContainer}>
