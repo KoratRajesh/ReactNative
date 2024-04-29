@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
   matchUserActionWrapper: {
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   },
   otherUserWrapper: { alignSelf: 'flex-start' },
   selfWrapper: { alignSelf: 'flex-end' },
-  wrapper: { marginTop: dimensions[3] },
+  wrapper: { marginTop: 0 },
 });
 
 export default styles;

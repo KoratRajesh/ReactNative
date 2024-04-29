@@ -28,7 +28,7 @@ import { useUpdateLastReadTimeMutation } from '@hooks';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { useRealm } from '@realm/react';
 import { DBMessage, Message as ChatMessage } from '@types';
-import { getIsOnSameDay } from '@utils';
+import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -47,6 +47,8 @@ const MessageList = ({
       mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
     }
   );
+
+  const [highlightIndex, setHighlightIndex] = useState(-1);
   const [appState, setAppState] = useState(AppState.currentState);
   const { mutate } = useUpdateLastReadTimeMutation();
 
@@ -141,7 +143,9 @@ const MessageList = ({
         const scrollIndex = messages.findIndex(
           (val) => val.type != 'dateStamp' && val.messageId == parentMessageId
         );
+
         if (scrollIndex != -1) {
+          setHighlightIndex(scrollIndex);
           listRef.current?.scrollToIndex({
             index: scrollIndex,
             animated: true,
@@ -213,6 +217,36 @@ const MessageList = ({
           return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
         }
       };
+
+      const messageWrapperStyle = {
+        width: '100%',
+        backgroundColor:
+          index === highlightIndex
+            ? colors.black + convertBase100ToHex(16)
+            : colors.transparent,
+        paddingLeft: ![
+          'askAQuestion',
+          'matchCompatibility',
+          'dateStamp',
+          'bffMatch',
+        ].includes(jsonMessage.type)
+          ? jsonMessage.senderId != selfId
+            ? 12
+            : 0
+          : 0,
+        paddingRight: ![
+          'askAQuestion',
+          'matchCompatibility',
+          'dateStamp',
+          'bffMatch',
+        ].includes(jsonMessage.type)
+          ? jsonMessage.senderId === selfId
+            ? 12
+            : 0
+          : 0,
+        gap: 8,
+        marginTop: 12,
+      };
       // Check if the current message is on a different day than the previous one
       const isNewDay =
         (index < messages.length &&
@@ -254,7 +288,33 @@ const MessageList = ({
       }
       if (isNewDay) {
         return (
-          <>
+          <View style={messageWrapperStyle}>
+            <Message
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              isDeletedChatroom={isDeleted}
+              otherUserName={otherUserName ?? ''}
+              selfUserId={selfId}
+              data={{
+                type: 'dateStamp',
+                time: item?.createdAt ?? 0,
+              }}
+              onClickAppAction={onClickAppAction}
+              onPressReply={pressReply}
+              onRetry={onRetry}
+            />
+            <Message
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              data={jsonMessage}
+              isDeletedChatroom={isDeleted}
+              otherUserName={otherUserName ?? ''}
+              selfUserId={selfId}
+              onClickAppAction={onClickAppAction}
+              onPressReply={pressReply}
+              onRetry={onRetry}
+            />
+
             <Show
               when={
                 'showDelivered' in jsonMessage &&
@@ -312,37 +372,11 @@ const MessageList = ({
                 </StyledText>
               </View>
             </Show>
-            <Message
-              avatarUrl={avatarUrl}
-              chatRoomId={chatRoomId}
-              data={jsonMessage}
-              isDeletedChatroom={isDeleted}
-              otherUserName={otherUserName ?? ''}
-              selfUserId={selfId}
-              onClickAppAction={onClickAppAction}
-              onPressReply={pressReply}
-              onRetry={onRetry}
-            />
-
-            <Message
-              avatarUrl={avatarUrl}
-              chatRoomId={chatRoomId}
-              isDeletedChatroom={isDeleted}
-              otherUserName={otherUserName ?? ''}
-              selfUserId={selfId}
-              data={{
-                type: 'dateStamp',
-                time: item?.createdAt ?? 0,
-              }}
-              onClickAppAction={onClickAppAction}
-              onPressReply={pressReply}
-              onRetry={onRetry}
-            />
-          </>
+          </View>
         );
       }
       return (
-        <View>
+        <View style={messageWrapperStyle}>
           <Message
             avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
@@ -366,7 +400,6 @@ const MessageList = ({
                 gap: 4,
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
-                top: 4,
               }}
             >
               <ReadIcon />
@@ -396,7 +429,6 @@ const MessageList = ({
                 gap: 4,
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
-                top: 4,
               }}
             >
               <DeliveredIcon />
@@ -416,11 +448,12 @@ const MessageList = ({
     },
     [
       messages,
+      highlightIndex,
+      selfId,
       avatarUrl,
       chatRoomId,
       isDeleted,
       otherUserName,
-      selfId,
       onPressReply,
       lastReadTime,
       isReadReceiptEnabled,
@@ -626,7 +659,6 @@ const MessageList = ({
               }
             }}
             onScrollToIndexFailed={(info) => {
-              console.log(info);
               listRef.current?.scrollToOffset({
                 offset: info.averageItemLength * info.index,
                 animated: true,
@@ -639,6 +671,13 @@ const MessageList = ({
                   });
                 }
               }, 100);
+            }}
+            onViewableItemsChanged={({ viewableItems }) => {
+              if (viewableItems.map((i) => i.index).includes(highlightIndex)) {
+                setTimeout(() => {
+                  setHighlightIndex(-1);
+                }, 500);
+              }
             }}
           />
           <Show when={isFetching}>
