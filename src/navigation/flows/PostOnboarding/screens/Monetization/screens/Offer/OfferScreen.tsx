@@ -12,6 +12,7 @@ import {
   TopNavIconButton,
 } from '@components';
 import { useFetchDiscountedProducts } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getPurchaseButtonLabel,
@@ -35,15 +36,40 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data } = useFetchDiscountedProducts({});
 
+  const logErrorEvents = useCallback(
+    (eventName: string, properties?: Record<string, string>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOfferFailedPopup,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
+
+  const logPurchaseScreenEvents = useCallback(
+    (eventName: string, properties?: Record<string, string | number>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOfferScreen,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
+
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
+      logPurchaseScreenEvents('Back button', {
+        group_type: route.params.groupType,
+      });
       navigation.goBack();
     }
-  }, [navigation]);
+  }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
 
   const assetMeta = useMemo(() => {
     if (!data)
@@ -90,6 +116,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorCode, setErrorCode] = useState<string>();
+
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const closeSuccessModal = useCallback(
@@ -103,18 +131,30 @@ const OfferScreen = ({ navigation, route }: Props) => {
         stopLoading();
         if (pending) {
           setPendingModalVisivle(true);
+          logErrorEvents('Payment pending', {
+            groupType: route.params.groupType,
+            reason: error ?? '',
+            errorCode,
+          });
           return;
         }
         setErrorMessage(error);
+        setErrorCode(errorCode);
+        logErrorEvents('Appeared', {
+          groupType: route.params.groupType,
+          reason: error ?? '',
+          errorCode,
+        });
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
         } else {
           setErrorModalVisivle(false);
           setErrorMessage(undefined);
+          setErrorCode(undefined);
         }
       }
     },
-    [stopLoading]
+    [logErrorEvents, route.params.groupType, stopLoading]
   );
 
   const onSuccess = useCallback(() => {
@@ -139,8 +179,13 @@ const OfferScreen = ({ navigation, route }: Props) => {
     if (data) {
       const uniqueSkus = getUniqueSkus(data.data);
       getProducts({ skus: uniqueSkus.consumable });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOfferScreen,
+        eventName: 'Appeared',
+        properties: { group_type: route.params.groupType },
+      });
     }
-  }, [data]);
+  }, [data, route.params.groupType]);
 
   const { initiatePurchase } = usePurchaseHandler(
     {
@@ -174,17 +219,54 @@ const OfferScreen = ({ navigation, route }: Props) => {
     });
     return baseplans;
   }, [data, route.params.groupType]);
-
-  const onClickPlan: OnClickPlan = useCallback((plan, label) => {
-    setSelectedBasePlan(plan);
-    setButtonLabel(label);
-    setSelectedDiscount(plan.discountPercentage ?? 0);
+  const getMetricsFromLabel = useCallback((label: string) => {
+    const metrics = label.split(' ');
+    if (metrics[1] == 'Lifetime') {
+      return { validityCount: 10000, validityType: 'Lifetime' };
+    } else {
+      return { validityCount: parseInt(metrics[1]), validityType: metrics[2] };
+    }
   }, []);
 
+  const onClickPlan: OnClickPlan = useCallback(
+    (plan, label) => {
+      const { validityCount, validityType } = getMetricsFromLabel(label);
+      setSelectedBasePlan(plan);
+      setButtonLabel(label);
+      setSelectedDiscount(plan.discountPercentage ?? 0);
+      logPurchaseScreenEvents('Option Selected', {
+        validityCount,
+        validityType,
+        groupType: route.params.groupType,
+        product_sku_id: plan.skuId,
+        base_pkan_identifier: plan.id,
+      });
+    },
+    [getMetricsFromLabel, logPurchaseScreenEvents, route.params.groupType]
+  );
+
   const onPressPurchase = useCallback(() => {
+    const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
+
+    logPurchaseScreenEvents('Buy Button', {
+      groupType: route.params.groupType,
+      validityCount,
+      validityType,
+      product_sku_id: selectedBasePlan?.skuId ?? '',
+      base_pkan_identifier: selectedBasePlan?.id ?? '',
+    });
     startLoading();
     initiatePurchase(selectedBasePlan?.skuId ?? '');
-  }, [initiatePurchase, selectedBasePlan?.skuId, startLoading]);
+  }, [
+    buttonLabel,
+    getMetricsFromLabel,
+    initiatePurchase,
+    logPurchaseScreenEvents,
+    route.params.groupType,
+    selectedBasePlan?.id,
+    selectedBasePlan?.skuId,
+    startLoading,
+  ]);
 
   return (
     <ScreenFrame colors={['#E1F5A2', '#8DCFA3']}>
@@ -223,6 +305,9 @@ const OfferScreen = ({ navigation, route }: Props) => {
         isModalVisible={pendingModalVisivle}
         onShow={() => pendingLottieRef.current?.play()}
         onClose={() => {
+          logErrorEvents('Pending, okay button', {
+            groupType: route.params.groupType,
+          });
           setPendingModalVisivle(false);
           setErrorMessage(undefined);
         }}
@@ -236,6 +321,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
         label="Retry"
         onShow={() => errorLottieRef.current?.play()}
         onClose={() => {
+          logErrorEvents('Retry Button', {
+            groupType: route.params.groupType,
+            reason: errorMessage as string,
+            errorCode: errorCode ?? '',
+          });
           setErrorModalVisivle(false);
           setErrorMessage(undefined);
         }}
