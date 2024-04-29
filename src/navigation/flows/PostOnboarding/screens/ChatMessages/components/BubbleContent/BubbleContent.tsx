@@ -436,7 +436,7 @@ const BubbleContent = ({
         switch (messageContent.type) {
           case 'gif': {
             const gifId = getGifId(messageContent.url);
-            renderedMessage = <Gif id={gifId} />;
+            renderedMessage = <Gif id={gifId} messageId={message.messageId} />;
             break;
           }
           case 'image': {
@@ -698,7 +698,7 @@ const BubbleContent = ({
   );
 };
 
-const Gif = ({ id }: GifProps) => {
+const Gif = ({ id, messageId }: GifProps) => {
   const giphyViewRef = useRef<GiphyMediaView>(null);
   const playTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const playGif = () => {
@@ -719,18 +719,46 @@ const Gif = ({ id }: GifProps) => {
     { height: 0, width: 0 }
   );
 
-  const [aspectRatio, setAspectRatio] = useState(0);
-  useEffect(() => {
-    Image.getSize(gifURL, (width, height) => {
-      setImageSize({ height, width });
-      setAspectRatio(width / height);
-    });
-  }, [gifURL]);
+  const realm = useRealm();
+  const imageSizeRead = useRef(false);
 
-  console.log(id, imageSize.width, imageSize.height);
-  if (aspectRatio === 0) {
-    return null;
-  }
+  const [aspectRatio, setAspectRatio] = useState(0);
+
+  const messageObject = realm
+    .objects('ChatMessageMedia')
+    .filtered('messageId == $0', messageId);
+
+  const saveImageSizeToDb = ({ height, width }) => {
+    realm.write(() => {
+      realm.create(
+        'ChatMessageMedia',
+        {
+          messageId: messageId,
+          height,
+          width,
+        },
+        UpdateMode.Never
+      );
+    });
+  };
+
+  useEffect(() => {
+    if (messageObject.length > 0 && !imageSizeRead.current) {
+      imageSizeRead.current = true;
+      const object = messageObject[0];
+      const { height, width } = object;
+      setImageSize({ height: object.height, width: object.width });
+      if (height != 0 && width != 0) setAspectRatio(width / height);
+    }
+  }, [messageObject]);
+
+  // useEffect(() => {
+  //   Image.getSize(gifURL, (width, height) => {
+  //     setImageSize({ height, width });
+  //     setAspectRatio(width / height);
+  //   });
+  // }, [gifURL]);
+
   return (
     <Pressable onPress={playGif}>
       <FastImage
@@ -755,6 +783,20 @@ const Gif = ({ id }: GifProps) => {
                 overflow: 'hidden',
               }
         }
+        onLoad={(event) => {
+          if (messageObject.length <= 0) {
+            imageSizeRead.current = true;
+            setImageSize({
+              height: event.nativeEvent.height,
+              width: event.nativeEvent.width,
+            });
+            setAspectRatio(event.nativeEvent.width / event.nativeEvent.height);
+            saveImageSizeToDb({
+              height: event.nativeEvent.height,
+              width: event.nativeEvent.width,
+            });
+          }
+        }}
       />
       <View style={styles.gifCover} />
     </Pressable>
