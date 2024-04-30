@@ -12,7 +12,7 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 
-const RANDOM_MATCH_COUNT = Math.round(Math.random() * 700 + 1000);
+const RANDOM_MATCH_COUNT = Math.round(Math.random() * 2000 + 4000);
 
 const MemePreferenceResultsScreen = ({ navigation }: Props) => {
   const { bottom } = useSafeAreaInsets();

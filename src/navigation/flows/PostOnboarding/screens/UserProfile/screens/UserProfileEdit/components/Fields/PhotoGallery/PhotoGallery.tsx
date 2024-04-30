@@ -11,6 +11,7 @@ import { Alert, Linking, Modal, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 
 import {
+  uploadImageToCloudinary,
   // uploadImageToCloudinary,
   uploadImageToS3,
   uploadInstagramImageToCloudinary,
@@ -92,6 +93,10 @@ const PhotoGallery = (props: Props, ref) => {
 
   const { data: configData } = useFetchInitData();
 
+  const uploadToAws = configData?.awsUploadSources
+    ? configData.awsUploadSources['user_media']
+    : false;
+
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -172,11 +177,15 @@ const PhotoGallery = (props: Props, ref) => {
 
           // Upload image to cloudinary.
           try {
-            const data = await uploadImageToS3({
-              type: 'USER_PIC',
-
-              filePath: image,
-            });
+            const data = uploadToAws
+              ? await uploadImageToS3({
+                  type: 'USER_PIC',
+                  filePath: image,
+                })
+              : await uploadImageToCloudinary({
+                  filePath: image,
+                  type: 'USER_PIC',
+                });
             if (!data) {
               return;
             }
@@ -184,7 +193,7 @@ const PhotoGallery = (props: Props, ref) => {
               local: image,
               status: 'success',
               cloudinary: data.url,
-              publicId: data.awsId,
+              publicId: uploadToAws ? data.awsId : data.publicId,
               uuid: selectedPhoto ? selectedPhoto.uuid : '',
             });
             onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -218,10 +227,15 @@ const PhotoGallery = (props: Props, ref) => {
           );
 
           const requests = photos.map((item) => {
-            return uploadImageToS3({
-              filePath: item,
-              type: 'USER_PIC',
-            });
+            return uploadToAws
+              ? uploadImageToS3({
+                  filePath: item,
+                  type: 'USER_PIC',
+                })
+              : uploadImageToCloudinary({
+                  filePath: item,
+                  type: 'USER_PIC',
+                });
           });
 
           const results = await Promise.all(requests);
@@ -230,7 +244,7 @@ const PhotoGallery = (props: Props, ref) => {
               local: item?.url,
               status: 'success',
               cloudinary: item?.url,
-              publicId: item?.awsId,
+              publicId: uploadToAws ? item?.awsId : item?.publicId,
               uuid: idMap[item?.filePath ?? ''],
             } as TransformedData;
           });
@@ -309,10 +323,15 @@ const PhotoGallery = (props: Props, ref) => {
 
     // Upload image to cloudinary.
     try {
-      const data = await uploadImageToS3({
-        type: 'USER_PIC',
-        filePath: image.path,
-      });
+      const data = uploadToAws
+        ? await uploadImageToS3({
+            type: 'USER_PIC',
+            filePath: image.path,
+          })
+        : await uploadImageToCloudinary({
+            type: 'USER_PIC',
+            filePath: image.path,
+          });
       if (!data) {
         return;
       }
@@ -320,7 +339,7 @@ const PhotoGallery = (props: Props, ref) => {
         local: image.path,
         status: 'success',
         cloudinary: data.url,
-        publicId: data.awsId,
+        publicId: uploadToAws ? data.awsId : data.publicId,
         uuid: selectedPhoto ? selectedPhoto.uuid : '',
       });
       onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -344,17 +363,22 @@ const PhotoGallery = (props: Props, ref) => {
 
     // Upload image to cloudinary.
     try {
-      const data = await uploadImageToS3({
-        type: 'USER_PIC',
-        filePath: image.path,
-      });
+      const data = uploadToAws
+        ? await uploadImageToS3({
+            type: 'USER_PIC',
+            filePath: image.path,
+          })
+        : await uploadImageToCloudinary({
+            type: 'USER_PIC',
+            filePath: image.path,
+          });
 
       if (!data) return;
       addPhoto({
         local: image.path,
         status: 'success',
         cloudinary: data.url,
-        publicId: data.awsId,
+        publicId: uploadToAws ? data.awsId : data.publicId,
         uuid,
       });
       onSubmit({ isUpdate: false });

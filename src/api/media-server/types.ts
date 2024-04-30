@@ -11,6 +11,7 @@ export type UploadToServerArgs = {
   type: CloudinaryPresets;
   filePath: string;
   uploadToMsServer: boolean;
+  uploadToS3Server: boolean;
 };
 
 export type ImageFetcherResponse = {

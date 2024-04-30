@@ -129,6 +129,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       const data = await uploadMediaMutation({
         filePath: photoPath,
         uploadToMsServer,
+        uploadToS3Server: true,
       });
       const uploadedFromMediaServer = data.uploadedFrom == 'media-server';
       AnalyticsManager.logEvent({
