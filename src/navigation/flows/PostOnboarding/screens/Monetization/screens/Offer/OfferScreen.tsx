@@ -63,14 +63,27 @@ const OfferScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const navigateToPrevScreen = useCallback(() => {
-    if (navigation.canGoBack()) {
-      logPurchaseScreenEvents('Back button', {
-        group_type: route.params.groupType,
-      });
-      navigation.goBack();
-    }
-  }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
+  const navigateToPrevScreen = useCallback(
+    (calledFromBtn?: boolean) => {
+      if (navigation.canGoBack()) {
+        logPurchaseScreenEvents('Back button', {
+          group_type: route.params.groupType,
+        });
+        navigation.goBack();
+        if (calledFromBtn) {
+          saveOfferInteraction({
+            payload: {
+              action: 'DISMISSED',
+              flow: route.params.flow,
+              offer_group_type: route.params.groupType,
+              purchase_status: 'NA',
+            },
+          });
+        }
+      }
+    },
+    [logPurchaseScreenEvents, navigation, route.params, saveOfferInteraction]
+  );
 
   const assetMeta = useMemo(() => {
     if (!data)
@@ -330,7 +343,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
-            onPress={navigateToPrevScreen}
+            onPress={() => navigateToPrevScreen(true)}
           />
         </View>
         <View style={styles.innerWrapper}>

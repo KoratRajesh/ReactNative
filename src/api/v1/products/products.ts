@@ -53,7 +53,7 @@ const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
  */
 const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
   const data = await fetcher<FetchOfferProductsResponse>(
-    `${PATH_PREFIX}/discounts`,
+    `${PATH_PREFIX}/offers`,
     {
       method: 'GET',
       headers: getHeaders({ authToken }),
