@@ -17,6 +17,7 @@ const OfferCard = ({
   onClickPurchase,
   selectedPlan,
   gifUri,
+  title,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
 
@@ -47,9 +48,7 @@ const OfferCard = ({
         ONLY FOR YOU ❤️
       </StyledText>
       <FastImage source={{ uri: gifUri }} style={styles.gif} />
-      <StyledText style={styles.text}>
-        Get a premium subscription and get up to 10x more matches*
-      </StyledText>
+      <StyledText style={styles.text}>{title}</StyledText>
       <ScrollView
         bounces
         horizontal

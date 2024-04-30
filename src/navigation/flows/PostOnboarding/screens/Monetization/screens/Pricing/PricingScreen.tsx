@@ -309,7 +309,11 @@ const PricingScreen = ({ navigation, route }: Props) => {
   };
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
-    selectedPlans[index],
+    {
+      baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
+      skuId: selectedPlans[index] ? selectedPlans[index].sku.skuId : '',
+      skuType: selectedPlans[index] ? selectedPlans[index].sku.type : '',
+    },
     onSuccess,
     onError
   );

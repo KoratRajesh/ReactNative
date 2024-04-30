@@ -22,7 +22,7 @@ import {
   getUniqueSkus,
   sortPlansByPopularity,
 } from '../Pricing/utils';
-import { Baseplan, SKU } from '@types';
+import { Baseplan } from '@types';
 import { OfferCard } from './components';
 import {
   LoaderModal,
@@ -35,7 +35,6 @@ import { usePurchaseHandler } from '../../hooks';
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data } = useFetchOfferProducts({});
-  const { mutate: saveOfferInteraction } = useSaveOfferInteractionMutation({});
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -71,18 +70,18 @@ const OfferScreen = ({ navigation, route }: Props) => {
         });
         navigation.goBack();
         if (calledFromBtn) {
-          saveOfferInteraction({
-            payload: {
-              action: 'DISMISSED',
-              flow: route.params.flow,
-              offer_group_type: route.params.groupType,
-              purchase_status: 'NA',
-            },
-          });
+          // saveOfferInteraction({
+          //   payload: {
+          //     action: 'DISMISSED',
+          //     flow: route.params.flow,
+          //     offer_group_type: route.params.groupType,
+          //     purchase_status: 'NA',
+          //   },
+          // });
         }
       }
     },
-    [logPurchaseScreenEvents, navigation, route.params, saveOfferInteraction]
+    [logPurchaseScreenEvents, navigation, route.params.groupType]
   );
 
   const assetMeta = useMemo(() => {
@@ -120,7 +119,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
   const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
-  const [selectedSKU, setSelectedSKU] = useState<SKU>();
   const [selectedDiscount, setSelectedDiscount] = useState(15);
   const [buttonLabel, setButtonLabel] = useState('');
   const [loading, setLoading] = useState(false);
@@ -137,6 +135,10 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const closeSuccessModal = useCallback(
     () => setSuccessModalVisivle(false),
     []
+  );
+
+  const { mutateAsync: saveOfferInteraction } = useSaveOfferInteractionMutation(
+    {}
   );
 
   const onError = useCallback(
@@ -159,8 +161,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
             purchase_status: 'PENDING',
             product_details: {
               base_plan_identifier: selectedBasePlan?.id ?? '',
-              product_sku_id: selectedSKU?.skuId ?? '',
-              product_type: selectedSKU?.type ?? '',
+              product_sku_id: selectedBasePlan?.skuId ?? '',
+              product_type:
+                route.params.groupType === 'SUBSCRIPTION'
+                  ? 'SUBSCRIPTION'
+                  : 'CONSUMABLE',
             },
           },
         });
@@ -185,8 +190,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
             purchase_status: 'ERROR',
             product_details: {
               base_plan_identifier: selectedBasePlan?.id ?? '',
-              product_sku_id: selectedSKU?.skuId ?? '',
-              product_type: selectedSKU?.type ?? '',
+              product_sku_id: selectedBasePlan?.skuId ?? '',
+              product_type:
+                route.params.groupType === 'SUBSCRIPTION'
+                  ? 'SUBSCRIPTION'
+                  : 'CONSUMABLE',
             },
           },
         });
@@ -198,16 +206,17 @@ const OfferScreen = ({ navigation, route }: Props) => {
     },
     [
       logErrorEvents,
-      route.params,
+      route.params.flow,
+      route.params.groupType,
       saveOfferInteraction,
       selectedBasePlan?.id,
-      selectedSKU,
+      selectedBasePlan?.skuId,
       stopLoading,
     ]
   );
 
-  const onSuccess = useCallback(() => {
-    saveOfferInteraction({
+  const onSuccess = useCallback(async () => {
+    await saveOfferInteraction({
       payload: {
         action: 'PURCHASE_INITIATED',
         flow: route.params.flow,
@@ -215,8 +224,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
         purchase_status: 'SUCCESS',
         product_details: {
           base_plan_identifier: selectedBasePlan?.id ?? '',
-          product_sku_id: selectedSKU?.skuId ?? '',
-          product_type: selectedSKU?.type ?? '',
+          product_sku_id: selectedBasePlan?.skuId ?? '',
+          product_type:
+            route.params.groupType === 'SUBSCRIPTION'
+              ? 'SUBSCRIPTION'
+              : 'CONSUMABLE',
         },
       },
     });
@@ -224,10 +236,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
     openSuccessModal();
   }, [
     openSuccessModal,
-    route.params,
+    route.params.flow,
+    route.params.groupType,
     saveOfferInteraction,
     selectedBasePlan?.id,
-    selectedSKU,
+    selectedBasePlan?.skuId,
     stopLoading,
   ]);
 
@@ -258,14 +271,19 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const { initiatePurchase } = usePurchaseHandler(
     {
-      id: selectedBasePlan?.id ?? '',
-      sku: selectedSKU as SKU,
+      baseplanId: selectedBasePlan?.id ?? '',
+      skuId: selectedBasePlan?.skuId ?? '',
+      skuType:
+        route.params.groupType === 'SUBSCRIPTION'
+          ? 'SUBSCRIPTION'
+          : 'CONSUMABLE',
     },
     onSuccess,
     onError
   );
 
   const baseplans: Baseplan[] = useMemo(() => {
+    console.log('hello ji');
     if (!data) return [];
     const skus = sortPlansByPopularity(data.data[route.params.groupType]);
     const baseplans: Baseplan[] = [];
@@ -275,7 +293,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
         // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
         if (baseplan.isPopular) {
           setSelectedBasePlan(baseplan);
-          setSelectedSKU(sku);
           setSelectedDiscount(baseplan.discountPercentage ?? 0);
           const { label } = getPurchaseButtonLabel(
             baseplan,

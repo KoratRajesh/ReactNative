@@ -13,8 +13,8 @@ import {
   useIAP,
 } from 'react-native-iap';
 
-import { SKU } from '@types';
-
+import { getDeviceKey } from '@utils';
+import { logMessage } from '@embrace-io/react-native';
 import {
   useFetchProducts,
   useFinishTransactionMutation,
@@ -22,14 +22,11 @@ import {
   useVerifyPurchaseAppStoreMutation,
   useVerifyPurchasePlayStoreMutation,
 } from '@hooks';
-import { getDeviceKey } from '@utils';
-import { logMessage } from '@embrace-io/react-native';
 
 type SelectedPlan = {
-  id: string;
-  label?: string;
-  sku: SKU;
-  isDisabled?: boolean;
+  baseplanId: string;
+  skuId: string;
+  skuType: string;
 };
 
 const errorMessages: Record<ErrorCode, string> = {
@@ -160,9 +157,9 @@ const usePurchaseHandler = (
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
       console.log('reached verify purchase', purchase.productId);
       const productDetails = {
-        base_plan_identifier: selectedPlan.id,
-        product_sku_id: selectedPlan.sku.skuId,
-        product_type: selectedPlan.sku.type,
+        base_plan_identifier: selectedPlan.baseplanId,
+        product_sku_id: selectedPlan.skuId,
+        product_type: selectedPlan.skuType,
       };
       const transactionDetails = {
         product_id: purchase.productId,
@@ -199,7 +196,7 @@ const usePurchaseHandler = (
         try {
           await finishTransaction({
             purchase,
-            isConsumable: selectedPlan.sku.type === 'CONSUMABLE',
+            isConsumable: selectedPlan.skuType === 'CONSUMABLE',
           });
           if (onSuccess) {
             onSuccess();

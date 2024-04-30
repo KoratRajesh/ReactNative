@@ -135,7 +135,7 @@ const saveOfferInteraction = async ({
     `${PATH_PREFIX}/offers/interact`,
     {
       method: 'POST',
-      body: JSON.stringify({ payload }),
+      body: JSON.stringify(payload),
       headers: getHeaders({ authToken }),
     },
     API_ORIGIN
