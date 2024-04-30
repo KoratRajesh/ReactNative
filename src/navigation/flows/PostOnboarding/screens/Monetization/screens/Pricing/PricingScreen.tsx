@@ -32,12 +32,12 @@ import {
   TermsOfUseModal,
 } from './components';
 import {
-  useFetchProducts,
   useFetchAvailableItems,
-  useUserDetailsQuery,
   useFetchInitData,
+  useFetchProducts,
   useInitDataMutation,
   useSendFacebookEventMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import {

@@ -166,7 +166,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
           onPress={() => {
             navigation.navigate('Monetization', {
               screen: 'Pricing',
-              params: { groupType: 'SUPERLIKE', isSwipeable: true },
+              params: { groupType: 'SUBSCRIPTION', isSwipeable: true },
             });
           }}
         />

@@ -1,3 +1,4 @@
+import { IOfferFlow } from '@api/v1/products/types';
 import { PurchasableGroupTypes } from '@types';
 
 const MonetizationFlowRoutes = ['Pricing'] as const;
@@ -11,6 +12,7 @@ type MonetizationFlowStackParamList = {
   };
   Offer: {
     groupType: PurchasableGroupTypes;
+    flow: IOfferFlow;
     onSuccess?: (type: string, label: string) => void;
   };
 };

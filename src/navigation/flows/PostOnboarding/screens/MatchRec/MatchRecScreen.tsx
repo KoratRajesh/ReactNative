@@ -344,7 +344,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       if (action === 'superlike' && superLikeCount === 0) {
         navigation.navigate('Monetization', {
           screen: 'Offer',
-          params: { groupType: 'SUPERLIKE' },
+          params: { groupType: 'SUPERLIKE', flow: 'EXHAUSTION' },
         });
       }
     }, 1500);

@@ -1697,6 +1697,7 @@ const PostOnboardingFlow = () => {
                 screen: 'Offer',
                 params: {
                   groupType: interventionData.subtype as PurchasableGroupTypes,
+                  flow: 'INTERVENTION',
                 },
               });
             } else if (interventionData.type === 'UNDERAGE') {

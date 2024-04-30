@@ -76,7 +76,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         if (complimentsLeft === 0) {
           navigation.navigate('Monetization', {
             screen: 'Offer',
-            params: { groupType: 'COMPLIMENT' },
+            params: { groupType: 'COMPLIMENT', flow: 'EXHAUSTION' },
           });
         }
       }, 1500);

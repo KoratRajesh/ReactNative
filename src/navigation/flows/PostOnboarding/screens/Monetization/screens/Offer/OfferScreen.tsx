@@ -1,7 +1,11 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AnimatedLottieView from 'lottie-react-native';
+import { getProducts } from 'react-native-iap';
 
 import { colors, dimensions } from '@foundation';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
 import { OnClickPlan, Props } from './types';
 import styles from './styles';
@@ -11,9 +15,8 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { useFetchOfferProducts } from '@hooks';
+import { useFetchOfferProducts, useSaveOfferInteractionMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getPurchaseButtonLabel,
   getUniqueSkus,
@@ -21,20 +24,18 @@ import {
 } from '../Pricing/utils';
 import { Baseplan, SKU } from '@types';
 import { OfferCard } from './components';
-import AnimatedLottieView from 'lottie-react-native';
 import {
   LoaderModal,
   PaymentErrorModal,
   PaymentPendingModal,
   PaymentSuccessModal,
 } from '../Pricing/components';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { getProducts } from 'react-native-iap';
 import { usePurchaseHandler } from '../../hooks';
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data } = useFetchOfferProducts({});
+  const { mutate: saveOfferInteraction } = useSaveOfferInteractionMutation({});
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -127,40 +128,95 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
-      if (error) {
-        stopLoading();
-        if (pending) {
-          setPendingModalVisivle(true);
-          logErrorEvents('Payment pending', {
-            groupType: route.params.groupType,
-            reason: error ?? '',
-            errorCode,
-          });
-          return;
-        }
-        setErrorMessage(error);
-        setErrorCode(errorCode);
-        logErrorEvents('Appeared', {
+      if (!error) return;
+
+      stopLoading();
+      if (pending) {
+        setPendingModalVisivle(true);
+        logErrorEvents('Payment pending', {
           groupType: route.params.groupType,
           reason: error ?? '',
           errorCode,
         });
-        if (errorCode !== 'E_USER_CANCELLED') {
-          setErrorModalVisivle(true);
-        } else {
-          setErrorModalVisivle(false);
-          setErrorMessage(undefined);
-          setErrorCode(undefined);
-        }
+        saveOfferInteraction({
+          payload: {
+            action: 'PURCHASE_INITIATED',
+            flow: route.params.flow,
+            offer_group_type: route.params.groupType,
+            purchase_status: 'PENDING',
+            product_details: {
+              base_plan_identifier: selectedBasePlan?.id ?? '',
+              product_sku_id: selectedSKU?.skuId ?? '',
+              product_type: selectedSKU?.type ?? '',
+            },
+          },
+        });
+        return;
+      }
+
+      setErrorMessage(error);
+      setErrorCode(errorCode);
+      logErrorEvents('Appeared', {
+        groupType: route.params.groupType,
+        reason: error ?? '',
+        errorCode,
+      });
+
+      if (errorCode !== 'E_USER_CANCELLED') {
+        setErrorModalVisivle(true);
+        saveOfferInteraction({
+          payload: {
+            action: 'PURCHASE_INITIATED',
+            flow: route.params.flow,
+            offer_group_type: route.params.groupType,
+            purchase_status: 'ERROR',
+            product_details: {
+              base_plan_identifier: selectedBasePlan?.id ?? '',
+              product_sku_id: selectedSKU?.skuId ?? '',
+              product_type: selectedSKU?.type ?? '',
+            },
+          },
+        });
+      } else {
+        setErrorModalVisivle(false);
+        setErrorMessage(undefined);
+        setErrorCode(undefined);
       }
     },
-    [logErrorEvents, route.params.groupType, stopLoading]
+    [
+      logErrorEvents,
+      route.params,
+      saveOfferInteraction,
+      selectedBasePlan?.id,
+      selectedSKU,
+      stopLoading,
+    ]
   );
 
   const onSuccess = useCallback(() => {
+    saveOfferInteraction({
+      payload: {
+        action: 'PURCHASE_INITIATED',
+        flow: route.params.flow,
+        offer_group_type: route.params.groupType,
+        purchase_status: 'SUCCESS',
+        product_details: {
+          base_plan_identifier: selectedBasePlan?.id ?? '',
+          product_sku_id: selectedSKU?.skuId ?? '',
+          product_type: selectedSKU?.type ?? '',
+        },
+      },
+    });
     stopLoading();
     openSuccessModal();
-  }, [openSuccessModal, stopLoading]);
+  }, [
+    openSuccessModal,
+    route.params,
+    saveOfferInteraction,
+    selectedBasePlan?.id,
+    selectedSKU,
+    stopLoading,
+  ]);
 
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();

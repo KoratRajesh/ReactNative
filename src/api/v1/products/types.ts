@@ -1,4 +1,4 @@
-import { OfferProductsRaw, ProductsRaw } from '@types';
+import { OfferProductsRaw, ProductsRaw, PurchasableGroupTypes } from '@types';
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION';
 export type BaseFetchPayload = {
   authToken: string;
@@ -78,11 +78,15 @@ export type FetchAvailableItemsResponse = {
 };
 
 export type SaveOfferInteractionPayload = BaseFetchPayload & {
-  flow: IOfferFlow;
-  action: 'DISMISSED' | 'PURCHASE_INITIATED';
-  product_details?: {
-    product_sku_id: string;
-    base_plan_identifier: string;
-    product_type: string;
+  payload: {
+    flow: IOfferFlow;
+    action: 'DISMISSED' | 'PURCHASE_INITIATED';
+    purchase_status: 'ERROR' | 'SUCCESS' | 'PENDING' | 'NA';
+    offer_group_type: PurchasableGroupTypes;
+    product_details?: {
+      product_sku_id: string;
+      base_plan_identifier: string;
+      product_type: string;
+    };
   };
 };

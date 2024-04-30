@@ -128,16 +128,14 @@ const cancelSubscription = async ({
  * @return {Promise<{success: boolean}>} - A promise that resolves to an object indicating the success status of the offer interaction.
  */
 const saveOfferInteraction = async ({
-  action,
-  flow,
-  product_details,
+  payload,
   authToken,
 }: SaveOfferInteractionPayload) => {
   const data = await fetcher<BaseSuccessResponse>(
     `${PATH_PREFIX}/offers/interact`,
     {
       method: 'POST',
-      body: JSON.stringify({ action, flow, product_details }),
+      body: JSON.stringify({ payload }),
       headers: getHeaders({ authToken }),
     },
     API_ORIGIN

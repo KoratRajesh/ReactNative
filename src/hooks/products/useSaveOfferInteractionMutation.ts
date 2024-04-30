@@ -24,12 +24,10 @@ const useSaveOfferInteractionMutation = ({
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ action, flow, product_details }) => {
+    mutationFn: async ({ payload }) => {
       return await saveOfferInteraction({
         authToken,
-        action,
-        flow,
-        product_details,
+        payload,
       });
     },
     onError(error, variables, context) {
