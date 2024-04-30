@@ -1,14 +1,15 @@
-import { Animated, Keyboard, Pressable, TextInput, View } from 'react-native';
+import { Animated, Pressable, TextInput, View } from 'react-native';
 import styles from './styles';
 
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
-import { ComplimentContext } from '../../ComplimentScreen';
 import { debounce } from '@utils';
+import { SelectedSectionValueContext } from '../../providers';
+import { SectionType } from '../../types';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -24,7 +25,17 @@ export const textMap = {
 };
 
 const Compliment = ({ onPressSend }: Props) => {
-  const { name, section } = useContext(ComplimentContext);
+  const complimentableSections = useContext(SelectedSectionValueContext);
+  const selectedSection: SectionType = useMemo(() => {
+    if (!complimentableSections) return 'PHOTO_DUMP';
+
+    complimentableSections.forEach((providerData, providerId) => {
+      if (providerData.isSelected) {
+        return providerId;
+      }
+    });
+    return 'PHOTO_DUMP';
+  }, [complimentableSections]);
   const [complimentText, setComplimentText] = useState('');
   const inputRef = useRef<TextInput>(null);
   const shouldFocusRef = useRef<boolean>(true);
@@ -41,12 +52,10 @@ const Compliment = ({ onPressSend }: Props) => {
     500
   );
   useEffect(() => {
-    const listener = Keyboard.addListener('keyboardWillHide', focusInput);
     const timeout = setTimeout(() => {
       focusInput();
     }, 200);
     return () => {
-      listener.remove();
       clearTimeout(timeout);
     };
   }, []);
@@ -59,7 +68,7 @@ const Compliment = ({ onPressSend }: Props) => {
           style={[styles.image, { width: dimensions[3.5] }]}
         />
         <StyledText style={styles.text} variant="b1-m">
-          {`${name}'s ${textMap[section]}`}
+          {`Manan's ${textMap[selectedSection]}`}
         </StyledText>
         <Show when={complimentText.length >= TEXT_LIMIT - 50}>
           <StyledText>{TEXT_LIMIT - complimentText.length}</StyledText>

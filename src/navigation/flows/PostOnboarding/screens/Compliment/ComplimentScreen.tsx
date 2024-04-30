@@ -1,12 +1,4 @@
-import {
-  ReactNode,
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, useCallback, useMemo, useRef, useState } from 'react';
 import { Keyboard, Modal, View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -20,20 +12,11 @@ import {
   useFetchAvailableItems,
   usePendingMatches,
   useReactToMatchMutation,
-  useFetchInitData,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
-import {
-  Bingelist,
-  ChipSection,
-  Memes,
-  PhotoDump,
-  Playlist,
-  PovMemes,
-  Prompt,
-} from './components';
+import { ChipSection, RenderedCompliment } from './components';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
@@ -44,10 +27,6 @@ import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { SelectedSectionProvider, SelectedSectionTypes } from './providers';
-import {
-  SelectedSectionSetterContext,
-  SelectedSectionValueContext,
-} from './providers';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -63,9 +42,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
 
-  const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
-    select: (data) => data.excludeComplimentOnPovCardTypes,
-  });
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
       const complimentsLeft = data.itemsAvailable.compliment;
@@ -82,9 +58,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
-  const selectedSectionValue = useContext(SelectedSectionValueContext);
-  const setSelectedContext = useContext(SelectedSectionSetterContext);
-  console.log(selectedSectionValue, setSelectedContext);
 
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -102,25 +75,62 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         SelectedSectionTypes.ProviderData
       >();
       if (!localMatch) return sectionsMap;
-      return null;
-      // if (localMatch.otherUserProfile.watchlist.length > 0)
-      //   sections.push('WATCHLIST');
-      // if (localMatch.otherUserProfile.artists.length > 0)
-      //   sections.push('ARTISTS');
-      // if (route.params.meta?.meme) sections.push('UGC_MEMES');
-      // if (
-      //   localMatch.matchCompatibility.pov.filter(
-      //     (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
-      //   ).length > 0
-      // )
-      //   sections.push('POV_MEMES');
-      // if (localMatch.otherUserProfile.userMedia.length > 0)
-      //   sections.push('PHOTO_DUMP');
-      // if (localMatch.otherUserProfile.bioPromptResponses.length > 0)
-      //   sections.push('PROMPTS');
+      const selectedSection = route.params.section;
+      if (localMatch.otherUserProfile.watchlist.length > 0) {
+        sectionsMap.set('WATCHLIST', {
+          complimentDraft: '',
+          id: 'WATCHLIST',
+          isSelected: selectedSection === 'WATCHLIST',
+          title: 'Watchlist',
+        });
+      }
 
-      // return sections;
-    }, [localMatch]);
+      if (localMatch.otherUserProfile.artists.length > 0) {
+        sectionsMap.set('ARTISTS', {
+          complimentDraft: '',
+          id: 'ARTISTS',
+          isSelected: selectedSection === 'ARTISTS',
+          title: 'Artists',
+        });
+      }
+
+      if (localMatch.otherUserProfile.userMedia.length > 0) {
+        sectionsMap.set('PHOTO_DUMP', {
+          complimentDraft: '',
+          id: 'PHOTO_DUMP',
+          isSelected: selectedSection === 'PHOTO_DUMP',
+          title: 'Photo Dump',
+        });
+      }
+
+      if (localMatch.otherUserProfile.bioPromptResponses.length > 0) {
+        sectionsMap.set('PROMPTS', {
+          complimentDraft: '',
+          id: 'PROMPTS',
+          isSelected: selectedSection === 'PROMPTS',
+          title: 'Prompts',
+        });
+      }
+
+      if (localMatch.matchCompatibility.pov.length > 0) {
+        sectionsMap.set('POV_MEMES', {
+          complimentDraft: '',
+          id: 'POV_MEMES',
+          isSelected: selectedSection === 'POV_MEMES',
+          title: 'POV Memes',
+        });
+      }
+
+      if (route.params.meta?.meme) {
+        sectionsMap.set('UGC_MEMES', {
+          complimentDraft: '',
+          id: 'UGC_MEMES',
+          isSelected: selectedSection === 'UGC_MEMES',
+          title: 'UGC Memes',
+        });
+      }
+      return sectionsMap;
+    }, [localMatch, route.params.meta?.meme, route.params.section]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
 
@@ -221,66 +231,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return;
   }
 
-  let componentToRender: ReactNode = null;
-  switch (selectedSection) {
-    case 'WATCHLIST':
-      componentToRender = (
-        <Bingelist
-          bingeList={localMatch.otherUserProfile.watchlist}
-          index={index}
-          reactToMatch={reactToMatch}
-        />
-      );
-      break;
-    case 'ARTISTS':
-      componentToRender = (
-        <Playlist
-          index={index}
-          playlist={localMatch.otherUserProfile.artists}
-          reactToMatch={reactToMatch}
-        />
-      );
-      break;
-    case 'POV_MEMES':
-      componentToRender = (
-        <PovMemes
-          index={index}
-          reactToMatch={reactToMatch}
-          povMemes={localMatch.matchCompatibility.pov.filter(
-            (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
-          )}
-        />
-      );
-      break;
-    case 'PHOTO_DUMP':
-      componentToRender = (
-        <PhotoDump
-          index={index}
-          photos={localMatch.otherUserProfile.userMedia}
-          reactToMatch={reactToMatch}
-        />
-      );
-      break;
-    case 'PROMPTS':
-      componentToRender = (
-        <Prompt
-          index={index}
-          prompt={localMatch.otherUserProfile.bioPromptResponses[index].prompt}
-          reactToMatch={reactToMatch}
-          answer={
-            localMatch.otherUserProfile.bioPromptResponses[index].response
-          }
-        />
-      );
-      break;
-    case 'UGC_MEMES':
-      componentToRender = (
-        <Memes meme={route.params.meta?.meme} reactToMatch={reactToMatch} />
-      );
-      break;
-    default:
-      break;
-  }
   return (
     <SelectedSectionProvider initialValue={complimentableSections}>
       <ComplimentContext.Provider value={contextValue}>
@@ -293,11 +243,17 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
               <ScrollView
                 contentContainerStyle={{ flex: 1 }}
-                keyboardDismissMode="none"
-                keyboardShouldPersistTaps={'always'}
+                keyboardShouldPersistTaps={'handled'}
               >
-                <ChipSection complimentableSections={[]} />
-                {componentToRender}
+                <ChipSection />
+                <RenderedCompliment
+                  reactToMatch={reactToMatch}
+                  initialParams={{
+                    index,
+                    section: selectedSection,
+                    meta: route.params.meta,
+                  }}
+                />
               </ScrollView>
             </KeyboardAdjustableFrame>
           </View>
