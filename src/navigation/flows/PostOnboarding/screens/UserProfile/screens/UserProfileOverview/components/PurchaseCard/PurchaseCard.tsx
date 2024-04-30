@@ -165,8 +165,8 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         <PremiumChip
           onPress={() => {
             navigation.navigate('Monetization', {
-              screen: 'Offer',
-              params: { groupType: 'COMPLIMENT', flow: 'EXHAUSTION' },
+              screen: 'Pricing',
+              params: { groupType: 'SUBSCRIPTION', isSwipeable: true },
             });
           }}
         />

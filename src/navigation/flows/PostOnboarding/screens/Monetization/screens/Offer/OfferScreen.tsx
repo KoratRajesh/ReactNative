@@ -269,7 +269,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     }
   }, [data, route.params.groupType]);
 
-  const { initiatePurchase } = usePurchaseHandler(
+  const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
@@ -296,7 +296,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
           setSelectedDiscount(baseplan.discountPercentage ?? 0);
           const { label } = getPurchaseButtonLabel(
             baseplan,
-            true,
+            route.params.groupType !== 'SUBSCRIPTION',
             route.params.groupType
           );
           setButtonLabel(label);
@@ -342,7 +342,14 @@ const OfferScreen = ({ navigation, route }: Props) => {
       base_pkan_identifier: selectedBasePlan?.id ?? '',
     });
     startLoading();
-    initiatePurchase(selectedBasePlan?.skuId ?? '');
+    if (route.params.groupType === 'SUBSCRIPTION') {
+      initiateSubscription(
+        selectedBasePlan?.skuId ?? '',
+        selectedBasePlan?.id ?? ''
+      );
+    } else {
+      initiatePurchase(selectedBasePlan?.skuId ?? '');
+    }
   }, [
     buttonLabel,
     getMetricsFromLabel,
@@ -351,6 +358,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     route.params.groupType,
     selectedBasePlan?.id,
     selectedBasePlan?.skuId,
+    initiateSubscription,
     startLoading,
   ]);
 
