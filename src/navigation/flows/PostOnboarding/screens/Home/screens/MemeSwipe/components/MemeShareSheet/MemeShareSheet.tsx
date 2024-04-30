@@ -42,7 +42,11 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       chatRoomType: 'both',
     });
     const combinedList = useMemo(() => {
-      return [...new Set([...list, ...friendsList])];
+      const matches = [...new Set([...list, ...friendsList])];
+      const filteredObjects = matches.filter(
+        (a) => !a.isClosed && a.invisibleToUserIds?.length === 0
+      );
+      return filteredObjects;
     }, [list, friendsList]);
 
     return (
