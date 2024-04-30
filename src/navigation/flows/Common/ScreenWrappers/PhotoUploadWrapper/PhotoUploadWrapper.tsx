@@ -197,7 +197,7 @@ const PhotoUploadScreen = ({
           status: 'success',
           cloudinary: data.url,
           uuid: selectedPhoto?.uuid ?? '',
-          publicId: uploadToAws ? data.awsId : data.publicId,
+          publicId: uploadToAws ? null : data.publicId,
         });
       } catch (error) {
         addPhoto({
@@ -245,7 +245,7 @@ const PhotoUploadScreen = ({
           local: image.path,
           status: 'success',
           cloudinary: data.url,
-          publicId: uploadToAws ? data.awsId : data.publicId,
+          publicId: uploadToAws ? null : data.publicId,
           uuid,
         });
       } catch (error) {
@@ -331,7 +331,7 @@ const PhotoUploadScreen = ({
                 status: 'success',
                 cloudinary: data.url,
                 uuid: selectedPhoto?.uuid ?? '',
-                publicId: uploadToAws ? data.awsId : data.publicId,
+                publicId: uploadToAws ? null : data.publicId,
               });
             } catch (error) {
               addPhoto({
@@ -383,7 +383,7 @@ const PhotoUploadScreen = ({
                 local: item?.url,
                 status: 'success',
                 cloudinary: item?.url,
-                publicId: uploadToAws ? item?.awsId : item.publicId,
+                publicId: uploadToAws ? null : item.publicId,
                 uuid: idMap[item?.filePath ?? ''],
               } as TransformedData;
             });

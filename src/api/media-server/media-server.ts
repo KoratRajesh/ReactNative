@@ -55,8 +55,6 @@ export const uploadImageToServer = async ({
       type: 'POSE_VERIFICATION',
     });
     return {
-      upload_id: response?.awsId,
-      uploadedFrom: 'cloudinary',
       url_meta: response?.url,
     };
   }

@@ -193,7 +193,7 @@ const PhotoGallery = (props: Props, ref) => {
               local: image,
               status: 'success',
               cloudinary: data.url,
-              publicId: uploadToAws ? data.awsId : data.publicId,
+              publicId: uploadToAws ? null : data.publicId,
               uuid: selectedPhoto ? selectedPhoto.uuid : '',
             });
             onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -244,7 +244,7 @@ const PhotoGallery = (props: Props, ref) => {
               local: item?.url,
               status: 'success',
               cloudinary: item?.url,
-              publicId: uploadToAws ? item?.awsId : item?.publicId,
+              publicId: uploadToAws ? null : item?.publicId,
               uuid: idMap[item?.filePath ?? ''],
             } as TransformedData;
           });
@@ -339,7 +339,7 @@ const PhotoGallery = (props: Props, ref) => {
         local: image.path,
         status: 'success',
         cloudinary: data.url,
-        publicId: uploadToAws ? data.awsId : data.publicId,
+        publicId: uploadToAws ? null : data.publicId,
         uuid: selectedPhoto ? selectedPhoto.uuid : '',
       });
       onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -378,7 +378,7 @@ const PhotoGallery = (props: Props, ref) => {
         local: image.path,
         status: 'success',
         cloudinary: data.url,
-        publicId: uploadToAws ? data.awsId : data.publicId,
+        publicId: uploadToAws ? null : data.publicId,
         uuid,
       });
       onSubmit({ isUpdate: false });
