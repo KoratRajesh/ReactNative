@@ -1,7 +1,6 @@
 import { OfferProductsRaw, ProductsRaw } from '@types';
-
+export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION';
 export type BaseFetchPayload = {
-  abortSignal?: AbortSignal;
   authToken: string;
 };
 
@@ -69,11 +68,21 @@ export type CancelSubscriptionPayload = BaseFetchPayload & {
   cancel_reason: string;
 };
 
-export type CancelSubscriptionResponse = {
+export type BaseSuccessResponse = {
   success: boolean;
 };
 
 export type FetchAvailableItemsResponse = {
   success: boolean;
   data: AvailableItemRaw;
+};
+
+export type SaveOfferInteractionPayload = BaseFetchPayload & {
+  flow: IOfferFlow;
+  action: 'DISMISSED' | 'PURCHASE_INITIATED';
+  product_details?: {
+    product_sku_id: string;
+    base_plan_identifier: string;
+    product_type: string;
+  };
 };

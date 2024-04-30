@@ -5,3 +5,4 @@ export {
   QueryData as AvailableItemsQueryData,
 } from './useFetchAvailableItems';
 export { default as useCancelSubscriptionMutation } from './useCancelSubscriptionMutation';
+export { default as useSaveOfferInteractionMutation } from './useSaveOfferInteractionMutation';

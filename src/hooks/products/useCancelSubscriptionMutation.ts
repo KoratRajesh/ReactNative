@@ -24,10 +24,9 @@ const useCancelSubscriptionMutation = ({
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ abortSignal, cancel_reason, entitlement_id }) => {
+    mutationFn: async ({ cancel_reason, entitlement_id }) => {
       return await cancelSubscription({
         authToken,
-        abortSignal,
         cancel_reason,
         entitlement_id,
       });
