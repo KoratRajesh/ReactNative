@@ -13,6 +13,8 @@ import {
   useIAP,
 } from 'react-native-iap';
 
+import { SKU } from '@types';
+
 import {
   useFetchProducts,
   useFinishTransactionMutation,
@@ -22,6 +24,13 @@ import {
 } from '@hooks';
 import { getDeviceKey } from '@utils';
 import { logMessage } from '@embrace-io/react-native';
+
+type SelectedPlan = {
+  id: string;
+  label?: string;
+  sku: SKU;
+  isDisabled?: boolean;
+};
 
 const errorMessages: Record<ErrorCode, string> = {
   [ErrorCode.E_UNKNOWN]: 'Oops! Something went wrong. Please try again later.',
@@ -58,18 +67,13 @@ const errorMessages: Record<ErrorCode, string> = {
 };
 
 const usePurchaseHandler = (
-  // selectedPlan: SelectedPlan,
+  selectedPlan: SelectedPlan,
   onSuccess?: () => void,
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
   const { refetch } = useFetchProducts({});
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
-  const [skuDetails, setSkuDetails] = useState({
-    skuId: '',
-    type: '',
-    basePlanId: '',
-  });
   const transactionIdRef = useRef<string>();
 
   const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
@@ -155,11 +159,10 @@ const usePurchaseHandler = (
   const verifyPurchase = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
       console.log('reached verify purchase', purchase.productId);
-
       const productDetails = {
-        base_plan_identifier: skuDetails.basePlanId,
-        product_sku_id: skuDetails.skuId,
-        product_type: skuDetails.type,
+        base_plan_identifier: selectedPlan.id,
+        product_sku_id: selectedPlan.sku.skuId,
+        product_type: selectedPlan.sku.type,
       };
       const transactionDetails = {
         product_id: purchase.productId,
@@ -196,7 +199,7 @@ const usePurchaseHandler = (
         try {
           await finishTransaction({
             purchase,
-            isConsumable: skuDetails.type === 'CONSUMABLE',
+            isConsumable: selectedPlan.sku.type === 'CONSUMABLE',
           });
           if (onSuccess) {
             onSuccess();
@@ -221,7 +224,7 @@ const usePurchaseHandler = (
       onError,
       onSuccess,
       playStoreMutation,
-      skuDetails,
+      selectedPlan,
     ]
   );
 
@@ -295,13 +298,8 @@ const usePurchaseHandler = (
     };
   }, [handlePayment, handlePaymentError]);
 
-  const initiatePurchase = async (
-    skuId: string,
-    basePlanId: string,
-    type: string
-  ) => {
-    console.log('reached initiate purchase', skuId);
-    setSkuDetails({ skuId, basePlanId, type });
+  const initiatePurchase = async (skuId: string) => {
+    console.log('reached initiate purchase', selectedPlan);
     const itemSkus = Platform.OS === 'ios' ? { sku: skuId } : { skus: [skuId] };
     const { deviceKey } = await getDeviceKey();
     if (Platform.OS === 'android') {
@@ -319,13 +317,8 @@ const usePurchaseHandler = (
     }
   };
 
-  const initiateSubscription = async (
-    skuId: string,
-    basePlanId: string,
-    type: string
-  ) => {
+  const initiateSubscription = async (skuId: string, basePlanId: string) => {
     console.log('reached initiate subscription');
-    setSkuDetails({ skuId, basePlanId, type });
     const { deviceKey } = await getDeviceKey();
     const subscriptions = await getSubscriptions({ skus: [skuId] });
     if (subscriptions.length === 0) {

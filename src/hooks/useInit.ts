@@ -30,7 +30,7 @@ import {
 import {
   useFetchAvailableItems,
   useFetchProducts,
-  useFetchDiscountedProducts,
+  useFetchOfferProducts,
 } from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
@@ -60,7 +60,7 @@ const useInit = () => {
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
   useFetchProducts();
-  useFetchDiscountedProducts();
+  useFetchOfferProducts();
   useFetchAvailableItems();
   useWelcomeApiQuery();
 

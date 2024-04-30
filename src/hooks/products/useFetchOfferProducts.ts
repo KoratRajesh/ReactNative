@@ -3,13 +3,13 @@ import Constants from 'expo-constants';
 
 import { useAuth, useSignInStatus } from '../auth';
 
-import { fetchDiscountedProducts } from '@api';
+import { fetchOfferProducts } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type APIResponse = Awaited<ReturnType<typeof fetchDiscountedProducts>>;
+type APIResponse = Awaited<ReturnType<typeof fetchOfferProducts>>;
 type QueryData = {
   data: APIResponse['data'];
   complimentsCardMeta: APIResponse['complimentsCardMeta'];
@@ -38,7 +38,7 @@ const useFetchProductsQuery = <T = QueryData>({
       }
 
       const { data, complimentsCardMeta, supervibesCardMeta } =
-        await fetchDiscountedProducts({
+        await fetchOfferProducts({
           authToken,
         });
       return { data, complimentsCardMeta, supervibesCardMeta };

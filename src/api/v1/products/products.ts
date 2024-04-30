@@ -4,13 +4,13 @@ import {
   CancelSubscriptionPayload,
   CancelSubscriptionResponse,
   FetchAvailableItemsResponse,
-  FetchDiscountedProductsResponse,
+  FetchOfferProductsResponse,
   FetchProductsResponse,
 } from './types';
 import {
   transformAvailableItemsData,
   transformProductData,
-  transformDiscountedProducts,
+  transformOfferProducts,
 } from './utils';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
@@ -33,8 +33,8 @@ const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
     subscriptionCardMeta: productsData.subscriptionCardMeta,
   };
 };
-const fetchDiscountedProducts = async ({ authToken }: BaseFetchPayload) => {
-  const data = await fetcher<FetchDiscountedProductsResponse>(
+const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
+  const data = await fetcher<FetchOfferProductsResponse>(
     `${PATH_PREFIX}/discounts`,
     {
       method: 'GET',
@@ -42,7 +42,7 @@ const fetchDiscountedProducts = async ({ authToken }: BaseFetchPayload) => {
     },
     API_ORIGIN
   );
-  const productsData = transformDiscountedProducts(data.data);
+  const productsData = transformOfferProducts(data.data);
   return {
     success: data.success,
     data: productsData.platformData,
@@ -95,5 +95,5 @@ export {
   fetchAllProducts,
   fetchAvailableItems,
   cancelSubscription,
-  fetchDiscountedProducts,
+  fetchOfferProducts,
 };

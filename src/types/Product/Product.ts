@@ -13,7 +13,7 @@ export interface ProductsRaw {
     item_desc_url: string;
   };
 }
-export interface DiscountedProductsRaw {
+export interface OfferProductsRaw {
   google_playstore: StoreRaw;
   apple_appstore: StoreRaw;
   compliments_card_meta: {
@@ -69,8 +69,7 @@ export interface ItemRaw {
 }
 
 export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
-export type DiscountedProducts =
-  CamelCasedPropertiesDeep<DiscountedProductsRaw>;
+export type OfferProducts = CamelCasedPropertiesDeep<OfferProductsRaw>;
 export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;
 

@@ -11,7 +11,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { useFetchDiscountedProducts } from '@hooks';
+import { useFetchOfferProducts } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -34,7 +34,7 @@ import { usePurchaseHandler } from '../../hooks';
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { data } = useFetchDiscountedProducts({});
+  const { data } = useFetchOfferProducts({});
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -187,7 +187,14 @@ const OfferScreen = ({ navigation, route }: Props) => {
     }
   }, [data, route.params.groupType]);
 
-  const { initiatePurchase } = usePurchaseHandler(onSuccess, onError);
+  const { initiatePurchase } = usePurchaseHandler(
+    {
+      id: selectedBasePlan?.id ?? '',
+      sku: selectedSKU as SKU,
+    },
+    onSuccess,
+    onError
+  );
 
   const baseplans: Baseplan[] = useMemo(() => {
     if (!data) return [];
@@ -249,11 +256,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       base_pkan_identifier: selectedBasePlan?.id ?? '',
     });
     startLoading();
-    initiatePurchase(
-      selectedBasePlan?.skuId ?? '',
-      selectedBasePlan?.id ?? '',
-      selectedSKU?.type ?? ''
-    );
+    initiatePurchase(selectedBasePlan?.skuId ?? '');
   }, [
     buttonLabel,
     getMetricsFromLabel,
@@ -262,7 +265,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
     route.params.groupType,
     selectedBasePlan?.id,
     selectedBasePlan?.skuId,
-    selectedSKU?.type,
     startLoading,
   ]);
 

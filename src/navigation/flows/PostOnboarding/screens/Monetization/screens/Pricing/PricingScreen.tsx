@@ -309,6 +309,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   };
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
+    selectedPlans[index],
     onSuccess,
     onError
   );
@@ -446,17 +447,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
     startLoading();
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
-      initiateSubscription(
-        currentPlan.sku.skuId,
-        currentPlan.id,
-        currentPlan.sku.type
-      );
+      initiateSubscription(currentPlan.sku.skuId, currentPlan.id);
     } else {
-      initiatePurchase(
-        currentPlan.sku.skuId,
-        currentPlan.id,
-        currentPlan.sku.type
-      );
+      initiatePurchase(currentPlan.sku.skuId);
     }
   }, [
     getMetricsFromLabel,

@@ -1,6 +1,6 @@
 import {
-  DiscountedProducts,
-  DiscountedProductsRaw,
+  OfferProductsRaw,
+  OfferProducts,
   PurchasableGroupTypes,
   SKU,
 } from '@types';
@@ -10,11 +10,11 @@ import { Platform } from 'react-native';
 /**
  * Transforms the given raw discounted products data into a structured format.
  *
- * @param {DiscountedProductsRaw} product - The raw discounted products data to transform.
- * @return {DiscountedProducts} The transformed discounted products data.
+ * @param {OfferProductsRaw} product - The raw discounted products data to transform.
+ * @return {OfferProducts} The transformed discounted products data.
  */
-const transformDiscountedProducts = (product: DiscountedProductsRaw) => {
-  const transformedData: DiscountedProducts = {
+const transformOfferProducts = (product: OfferProductsRaw) => {
+  const transformedData: OfferProducts = {
     appleAppstore: {
       consumable: skuTransformer(product.apple_appstore.consumable),
       subscription: skuTransformer(product.apple_appstore.subscription ?? []),
@@ -49,4 +49,4 @@ const transformDiscountedProducts = (product: DiscountedProductsRaw) => {
   };
 };
 
-export default transformDiscountedProducts;
+export default transformOfferProducts;
