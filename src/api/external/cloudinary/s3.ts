@@ -22,7 +22,7 @@ const uploadImageToS3 = async ({
   type,
 }: {
   type: string;
-  base64: string;
+
   filePath: string;
 }) => {
   const mapping = { CHAT_IMAGE: 'chat' };
@@ -62,6 +62,7 @@ const uploadImageToS3 = async ({
       return {
         url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder}_${uuid}.${fileType}`,
         awsId: result['Key'],
+        filePath,
       };
     } catch (error) {
       throw new Error('image upload failed');

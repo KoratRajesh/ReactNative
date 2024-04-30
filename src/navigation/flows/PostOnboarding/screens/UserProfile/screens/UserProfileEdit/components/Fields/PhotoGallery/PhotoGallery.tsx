@@ -11,7 +11,8 @@ import { Alert, Linking, Modal, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 
 import {
-  uploadImageToCloudinary,
+  // uploadImageToCloudinary,
+  uploadImageToS3,
   uploadInstagramImageToCloudinary,
 } from '@api';
 import {
@@ -171,9 +172,9 @@ const PhotoGallery = (props: Props, ref) => {
 
           // Upload image to cloudinary.
           try {
-            const data = await uploadImageToCloudinary({
+            const data = await uploadImageToS3({
               type: 'USER_PIC',
-              base64: ``,
+
               filePath: image,
             });
             if (!data) {
@@ -183,7 +184,7 @@ const PhotoGallery = (props: Props, ref) => {
               local: image,
               status: 'success',
               cloudinary: data.url,
-              publicId: data.publicId,
+              publicId: data.awsId,
               uuid: selectedPhoto ? selectedPhoto.uuid : '',
             });
             onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -217,7 +218,7 @@ const PhotoGallery = (props: Props, ref) => {
           );
 
           const requests = photos.map((item) => {
-            return uploadImageToCloudinary({
+            return uploadImageToS3({
               filePath: item,
               type: 'USER_PIC',
             });
@@ -229,7 +230,7 @@ const PhotoGallery = (props: Props, ref) => {
               local: item?.url,
               status: 'success',
               cloudinary: item?.url,
-              publicId: item?.publicId,
+              publicId: item?.awsId,
               uuid: idMap[item?.filePath ?? ''],
             } as TransformedData;
           });
@@ -308,9 +309,8 @@ const PhotoGallery = (props: Props, ref) => {
 
     // Upload image to cloudinary.
     try {
-      const data = await uploadImageToCloudinary({
+      const data = await uploadImageToS3({
         type: 'USER_PIC',
-        base64: ``,
         filePath: image.path,
       });
       if (!data) {
@@ -320,7 +320,7 @@ const PhotoGallery = (props: Props, ref) => {
         local: image.path,
         status: 'success',
         cloudinary: data.url,
-        publicId: data.publicId,
+        publicId: data.awsId,
         uuid: selectedPhoto ? selectedPhoto.uuid : '',
       });
       onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
@@ -344,9 +344,8 @@ const PhotoGallery = (props: Props, ref) => {
 
     // Upload image to cloudinary.
     try {
-      const data = await uploadImageToCloudinary({
+      const data = await uploadImageToS3({
         type: 'USER_PIC',
-        base64: ``,
         filePath: image.path,
       });
 
@@ -355,7 +354,7 @@ const PhotoGallery = (props: Props, ref) => {
         local: image.path,
         status: 'success',
         cloudinary: data.url,
-        publicId: data.publicId,
+        publicId: data.awsId,
         uuid,
       });
       onSubmit({ isUpdate: false });
