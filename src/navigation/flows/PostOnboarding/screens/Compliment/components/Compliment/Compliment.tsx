@@ -4,11 +4,15 @@ import styles from './styles';
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
 import { debounce } from '@utils';
-import { SelectedSectionValueContext } from '../../providers';
+import {
+  SelectedSectionSetterContext,
+  SelectedSectionTypes,
+  SelectedSectionValueContext,
+} from '../../providers';
 import { SectionType } from '../../types';
 
 const COMPLIMENT_MAX_LENGTH = 180;
@@ -26,39 +30,56 @@ export const textMap = {
 
 const Compliment = ({ onPressSend }: Props) => {
   const complimentableSections = useContext(SelectedSectionValueContext);
-  const selectedSection: SectionType = useMemo(() => {
-    if (!complimentableSections) return 'PHOTO_DUMP';
+  const setComplimentableSections = useContext(SelectedSectionSetterContext);
 
-    complimentableSections.forEach((providerData, providerId) => {
+  const [complimentText, setComplimentText] = useState('');
+
+  const selectedSection: SectionType = useMemo(() => {
+    let section: SectionType = 'PHOTO_DUMP';
+    if (!complimentableSections) {
+      section = 'PHOTO_DUMP';
+    }
+
+    complimentableSections?.forEach((providerData, providerId) => {
       if (providerData.isSelected) {
-        return providerId;
+        section = providerId;
       }
     });
-    return 'PHOTO_DUMP';
-  }, [complimentableSections]);
-  const [complimentText, setComplimentText] = useState('');
-  const inputRef = useRef<TextInput>(null);
-  const shouldFocusRef = useRef<boolean>(true);
+    setComplimentText(
+      complimentableSections?.get(section)?.complimentDraft ?? ''
+    );
 
-  const focusInput = () => {
-    if (shouldFocusRef.current) {
-      inputRef.current?.focus();
-    }
-  };
+    return section;
+  }, [complimentableSections]);
+  const inputRef = useRef<TextInput>(null);
+
+  const complimentTextSetter = useCallback(
+    (text: string) => {
+      if (!complimentableSections || !setComplimentableSections) return;
+      const updatedMap: SelectedSectionTypes.ProviderValue = new Map<
+        SectionType,
+        SelectedSectionTypes.ProviderData
+      >(complimentableSections);
+      const currentData = complimentableSections.get(selectedSection);
+      if (!currentData) return;
+      updatedMap.set(selectedSection, {
+        ...currentData,
+        complimentDraft: text,
+      });
+      setComplimentableSections(updatedMap);
+    },
+    [complimentableSections, selectedSection, setComplimentableSections]
+  );
 
   const debouncedSetCompliment = debounce(
     'compliment-setter',
-    setComplimentText,
+    complimentTextSetter,
     500
   );
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      focusInput();
-    }, 200);
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, []);
+  const onChangeText = (text: string) => {
+    setComplimentText(text);
+    debouncedSetCompliment(text);
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -77,14 +98,18 @@ const Compliment = ({ onPressSend }: Props) => {
       <View style={{ flexDirection: 'row' }}>
         <TextArea
           ref={inputRef}
+          autoFocus
           isTextEmpty={complimentText.length === 0}
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.silverStoneGray}
-          onChangeText={debouncedSetCompliment}
+          value={complimentText}
+          onChangeText={onChangeText}
           onPress={() => {
-            shouldFocusRef.current = false;
-            onPressSend(complimentText);
+            onPressSend(
+              complimentableSections?.get(selectedSection)?.complimentDraft ||
+                ''
+            );
           }}
         />
       </View>

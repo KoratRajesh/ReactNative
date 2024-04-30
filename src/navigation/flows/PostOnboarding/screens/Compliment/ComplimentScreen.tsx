@@ -243,7 +243,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
               <ScrollView
                 contentContainerStyle={{ flex: 1 }}
-                keyboardShouldPersistTaps={'handled'}
+                keyboardShouldPersistTaps={'always'}
               >
                 <ChipSection />
                 <RenderedCompliment

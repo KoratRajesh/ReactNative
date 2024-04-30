@@ -1,6 +1,4 @@
 import { ReactNode, useContext, useMemo } from 'react';
-import { View, Text } from 'react-native';
-
 import Bingelist from '../Bingelist';
 import Playlist from '../Playlist';
 
@@ -11,6 +9,7 @@ import PhotoDump from '../PhotoDump';
 import Prompt from '../Prompt';
 import Memes from '../Memes';
 import { useFetchInitData, usePendingMatches } from '@hooks';
+import { SectionType } from '../../types';
 
 const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
   const complimentableSections = useContext(SelectedSectionValueContext);
@@ -23,19 +22,27 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
     select: (data) => data.pendingMatchList,
     notifyOnChangeProps: ['data'],
   });
+
   const localMatch = useMemo(() => {
     if (!matchList) return null;
     return matchList[0];
   }, [matchList]);
-  const { index } = initialParams;
-  const selectedSection = useMemo(() => {
-    if (!complimentableSections) return initialParams.section;
 
-    complimentableSections.forEach((providerData, providerId) => {
+  const { index } = initialParams;
+
+  const selectedSection = useMemo(() => {
+    let section: SectionType = 'PHOTO_DUMP';
+    if (!complimentableSections) {
+      section = initialParams.section;
+    }
+
+    complimentableSections?.forEach((providerData, providerId) => {
       if (providerData.isSelected) {
-        return providerId;
+        section = providerId;
       }
     });
+
+    return section;
   }, [complimentableSections, initialParams.section]);
 
   if (!localMatch) return null;
@@ -99,11 +106,8 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
     default:
       break;
   }
-  return (
-    <View>
-      <Text>{componentToRender}</Text>
-    </View>
-  );
+
+  return componentToRender;
 };
 
 export default RenderedComponent;
