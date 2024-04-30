@@ -187,14 +187,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     }
   }, [data, route.params.groupType]);
 
-  const { initiatePurchase } = usePurchaseHandler(
-    {
-      id: selectedBasePlan?.id ?? '',
-      sku: selectedSKU as SKU,
-    },
-    onSuccess,
-    onError
-  );
+  const { initiatePurchase } = usePurchaseHandler(onSuccess, onError);
 
   const baseplans: Baseplan[] = useMemo(() => {
     if (!data) return [];
@@ -256,7 +249,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
       base_pkan_identifier: selectedBasePlan?.id ?? '',
     });
     startLoading();
-    initiatePurchase(selectedBasePlan?.skuId ?? '');
+    initiatePurchase(
+      selectedBasePlan?.skuId ?? '',
+      selectedBasePlan?.id ?? '',
+      selectedSKU?.type ?? ''
+    );
   }, [
     buttonLabel,
     getMetricsFromLabel,
@@ -265,6 +262,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
     route.params.groupType,
     selectedBasePlan?.id,
     selectedBasePlan?.skuId,
+    selectedSKU?.type,
     startLoading,
   ]);
 

@@ -88,6 +88,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
 
+  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
+  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const closeSuccessModal = useCallback(
@@ -110,9 +112,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const stopLoading = useCallback(() => setLoading(false), []);
 
   const [bulletYOffset, setBulletYOffset] = useState(0);
-
-  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
-  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
@@ -310,7 +309,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   };
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
-    selectedPlans[index],
     onSuccess,
     onError
   );
@@ -448,9 +446,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
     startLoading();
     const currentPlan = selectedPlans[index];
     if (currentPlan.sku.type === 'SUBSCRIPTION') {
-      initiateSubscription(currentPlan.sku.skuId, currentPlan.id);
+      initiateSubscription(
+        currentPlan.sku.skuId,
+        currentPlan.id,
+        currentPlan.sku.type
+      );
     } else {
-      initiatePurchase(currentPlan.sku.skuId);
+      initiatePurchase(
+        currentPlan.sku.skuId,
+        currentPlan.id,
+        currentPlan.sku.type
+      );
     }
   }, [
     getMetricsFromLabel,

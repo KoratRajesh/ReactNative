@@ -92,6 +92,7 @@ import {
   ChatRoomRaw,
   InitData,
   Intervention,
+  PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -1682,6 +1683,22 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (interventionData.type === 'OFFER_NUDGE') {
+              const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              fetchApiFromIntervention({ api_type, fetch_api });
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.PurchaseOfferScreen,
+                eventName: 'Nudge',
+                properties: {
+                  group_type: interventionData.subtype,
+                },
+              });
+              navigation.navigate('Monetization', {
+                screen: 'Offer',
+                params: {
+                  groupType: interventionData.subtype as PurchasableGroupTypes,
+                },
+              });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
                 AnalyticsManager.logEvent({
