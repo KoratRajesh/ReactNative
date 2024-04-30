@@ -69,13 +69,15 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
         (chatroom) =>
           !chatroom.archived?.includes(userId ?? 0) &&
           chatroom.invisibleToUserIds?.length === 0 &&
-          chatroom.type !== 'OUTREACH'
+          chatroom.type !== 'OUTREACH' &&
+          !chatroom.isClosed
       ) ?? [];
     const filteredFriends =
       friends?.filter(
         (chatroom) =>
           !chatroom.archived?.includes(userId ?? 0) &&
-          chatroom.invisibleToUserIds?.length === 0
+          chatroom.invisibleToUserIds?.length === 0 &&
+          !chatroom.isClosed
       ) ?? [];
 
     const combinedList = [...filteredMatches, ...filteredFriends];
