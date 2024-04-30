@@ -2,11 +2,12 @@ import {
   ReactNode,
   createContext,
   useCallback,
+  useContext,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import { ActivityIndicator, Keyboard, Modal, View } from 'react-native';
+import { Keyboard, Modal, View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
@@ -26,6 +27,7 @@ import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screen
 
 import {
   Bingelist,
+  ChipSection,
   Memes,
   PhotoDump,
   Playlist,
@@ -41,6 +43,11 @@ import { ComplimentGetter, SectionType, type Props } from './types';
 import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import { ReactToMatchData } from '@api/v1/matches/types';
+import { SelectedSectionProvider, SelectedSectionTypes } from './providers';
+import {
+  SelectedSectionSetterContext,
+  SelectedSectionValueContext,
+} from './providers';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -75,6 +82,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const selectedSectionValue = useContext(SelectedSectionValueContext);
+  const setSelectedContext = useContext(SelectedSectionSetterContext);
+  console.log(selectedSectionValue, setSelectedContext);
 
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -84,28 +94,33 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     if (!matchList) return null;
     return matchList[0];
   }, [matchList]);
-  const complimentableSections: SectionType[] = useMemo(() => {
-    if (!localMatch) return [];
-    const sections: SectionType[] = [];
-    if (localMatch.otherUserProfile.watchlist.length > 0)
-      sections.push('WATCHLIST');
-    if (localMatch.otherUserProfile.artists.length > 0)
-      sections.push('ARTISTS');
-    if (route.params.meta?.meme) sections.push('UGC_MEMES');
-    if (
-      localMatch.matchCompatibility.pov.filter(
-        (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
-      ).length > 0
-    )
-      sections.push('POV_MEMES');
-    if (localMatch.otherUserProfile.userMedia.length > 0)
-      sections.push('PHOTO_DUMP');
-    if (localMatch.otherUserProfile.bioPromptResponses.length > 0)
-      sections.push('PROMPTS');
 
-    return sections;
-  }, [excludeComplimentOnPovCardTypes, localMatch, route.params.meta?.meme]);
-  console.log(complimentableSections);
+  const complimentableSections: SelectedSectionTypes.ProviderValue =
+    useMemo(() => {
+      const sectionsMap: SelectedSectionTypes.ProviderValue = new Map<
+        SectionType,
+        SelectedSectionTypes.ProviderData
+      >();
+      if (!localMatch) return sectionsMap;
+      return null;
+      // if (localMatch.otherUserProfile.watchlist.length > 0)
+      //   sections.push('WATCHLIST');
+      // if (localMatch.otherUserProfile.artists.length > 0)
+      //   sections.push('ARTISTS');
+      // if (route.params.meta?.meme) sections.push('UGC_MEMES');
+      // if (
+      //   localMatch.matchCompatibility.pov.filter(
+      //     (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
+      //   ).length > 0
+      // )
+      //   sections.push('POV_MEMES');
+      // if (localMatch.otherUserProfile.userMedia.length > 0)
+      //   sections.push('PHOTO_DUMP');
+      // if (localMatch.otherUserProfile.bioPromptResponses.length > 0)
+      //   sections.push('PROMPTS');
+
+      // return sections;
+    }, [localMatch]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
 
@@ -203,7 +218,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
 
   if (!localMatch) {
-    return <ActivityIndicator />;
+    return;
   }
 
   let componentToRender: ReactNode = null;
@@ -267,51 +282,58 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       break;
   }
   return (
-    <ComplimentContext.Provider value={contextValue}>
-      <ScreenFrame
-        colors={[colors.white, colors.white]}
-        shouldCloseKeyboard={false}
-      >
-        <View style={[styles.wrapper, wrapperStyles]}>
-          <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-          <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
-            <ScrollView
-              contentContainerStyle={{ flex: 1 }}
-              keyboardDismissMode="none"
-              keyboardShouldPersistTaps={'always'}
-            >
-              {componentToRender}
-            </ScrollView>
-          </KeyboardAdjustableFrame>
-        </View>
-        <BottomSheet
-          ref={successSheetRef}
-          backgroundStyle={{ backgroundColor: colors.tidalGreen }}
-          enablePanDownToClose={false}
-          handleIndicatorStyle={{ opacity: 0 }}
-          snapPoints={['100%']}
-          onDismiss={onDismissSuccessModal}
+    <SelectedSectionProvider initialValue={complimentableSections}>
+      <ComplimentContext.Provider value={contextValue}>
+        <ScreenFrame
+          colors={[colors.white, colors.white]}
+          shouldCloseKeyboard={false}
         >
-          <SchmoozedYouSheet
-            metaText={`Compliment sent! It’s their turn now :)`}
-            name={localMatch ? localMatch.otherUserProfile.firstName : ''}
-            userId={localMatch.otherUserProfile.userId}
-            photoUrl={
-              localMatch
-                ? localMatch.otherUserProfile.userMedia[0].photoUrl
-                : ''
-            }
-          />
-        </BottomSheet>
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        </Modal>
-      </ScreenFrame>
-    </ComplimentContext.Provider>
+          <View style={[styles.wrapper, wrapperStyles]}>
+            <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
+            <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
+              <ScrollView
+                contentContainerStyle={{ flex: 1 }}
+                keyboardDismissMode="none"
+                keyboardShouldPersistTaps={'always'}
+              >
+                <ChipSection complimentableSections={[]} />
+                {componentToRender}
+              </ScrollView>
+            </KeyboardAdjustableFrame>
+          </View>
+          <BottomSheet
+            ref={successSheetRef}
+            backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+            enablePanDownToClose={false}
+            handleIndicatorStyle={{ opacity: 0 }}
+            snapPoints={['100%']}
+            onDismiss={onDismissSuccessModal}
+          >
+            <SchmoozedYouSheet
+              metaText={`Compliment sent! It’s their turn now :)`}
+              name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+              userId={localMatch.otherUserProfile.userId}
+              photoUrl={
+                localMatch
+                  ? localMatch.otherUserProfile.userMedia[0].photoUrl
+                  : ''
+              }
+            />
+          </BottomSheet>
+          <Modal
+            transparent
+            animationType="fade"
+            visible={isInvoiceModalVisible}
+          >
+            <PaymentInvoiceModal
+              title={invoiceTitle}
+              type={type}
+              onClose={() => setIsInvoiceModalVisible(false)}
+            />
+          </Modal>
+        </ScreenFrame>
+      </ComplimentContext.Provider>
+    </SelectedSectionProvider>
   );
 };
 

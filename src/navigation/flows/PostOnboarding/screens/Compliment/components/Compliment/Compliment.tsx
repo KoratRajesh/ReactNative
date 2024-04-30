@@ -8,6 +8,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
 import { ComplimentContext } from '../../ComplimentScreen';
+import { debounce } from '@utils';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -34,15 +35,18 @@ const Compliment = ({ onPressSend }: Props) => {
     }
   };
 
+  const debouncedSetCompliment = debounce(
+    'compliment-setter',
+    setComplimentText,
+    500
+  );
   useEffect(() => {
-    Keyboard.addListener('keyboardWillHide', focusInput);
-  }, []);
-
-  useEffect(() => {
+    const listener = Keyboard.addListener('keyboardWillHide', focusInput);
     const timeout = setTimeout(() => {
       focusInput();
     }, 200);
     return () => {
+      listener.remove();
       clearTimeout(timeout);
     };
   }, []);
@@ -68,7 +72,7 @@ const Compliment = ({ onPressSend }: Props) => {
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.silverStoneGray}
-          onChangeText={setComplimentText}
+          onChangeText={debouncedSetCompliment}
           onPress={() => {
             shouldFocusRef.current = false;
             onPressSend(complimentText);
