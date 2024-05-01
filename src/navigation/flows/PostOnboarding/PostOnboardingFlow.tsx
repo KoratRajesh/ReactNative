@@ -71,6 +71,7 @@ import {
   useForceUpdateQuery,
   useSessionStartMutation,
   useWeMetMutation,
+  useFetchOfferProducts,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -161,6 +162,9 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
 
@@ -1690,6 +1694,7 @@ const PostOnboardingFlow = () => {
               );
             } else if (
               isOffersFlowEnabled &&
+              hasOffers &&
               interventionData.type === 'OFFER_NUDGE'
             ) {
               const { api_type, fetch_api } = interventionData.api_fetch_meta;
