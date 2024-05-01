@@ -122,12 +122,9 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const navigateBack = useCallback(() => {
     navigation.dispatch(StackActions.pop(1));
   }, [navigation]);
-  const { data: offerProducts } = useFetchOfferProducts({});
-
-  const hasOffers = useMemo(() => {
-    if (!offerProducts) return false;
-    return offerProducts.hasOffers;
-  }, [offerProducts]);
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
 
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;

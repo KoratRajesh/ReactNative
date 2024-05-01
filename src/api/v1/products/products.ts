@@ -49,6 +49,7 @@ const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
  *   data: PlatformData,
  *   complimentsCardMeta: ComplimentsCardMeta,
  *   supervibesCardMeta: SupervibesCardMeta
+ *   hasOffers: boolean
  * }>} - A promise that resolves to an object containing the success status, platform data, compliments card metadata, and supervibes card metadata.
  */
 const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {

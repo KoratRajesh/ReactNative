@@ -38,11 +38,11 @@ const useFetchProductsQuery = <T = QueryData>({
         throw new Error('User not authenticated!');
       }
 
-      const { data, complimentsCardMeta, supervibesCardMeta } =
+      const { data, complimentsCardMeta, supervibesCardMeta, hasOffers } =
         await fetchOfferProducts({
           authToken,
         });
-      return { data, complimentsCardMeta, supervibesCardMeta };
+      return { data, complimentsCardMeta, supervibesCardMeta, hasOffers };
     },
     enabled: isSignedIn,
     refetchOnReconnect: false,

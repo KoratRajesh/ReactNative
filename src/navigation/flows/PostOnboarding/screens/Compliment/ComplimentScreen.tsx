@@ -67,12 +67,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
   });
-  const { data: offerProducts } = useFetchOfferProducts({});
 
-  const hasOffers = useMemo(() => {
-    if (!offerProducts) return false;
-    return offerProducts.hasOffers;
-  }, [offerProducts]);
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
 
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
