@@ -16,6 +16,7 @@ import {
 import { getDeviceKey } from '@utils';
 import { logMessage } from '@embrace-io/react-native';
 import {
+  useFetchOfferProducts,
   useFetchProducts,
   useFinishTransactionMutation,
   useUserDetailsQuery,
@@ -65,11 +66,13 @@ const errorMessages: Record<ErrorCode, string> = {
 
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
+  flow: 'offer' | 'normal',
   onSuccess?: () => void,
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
-  const { refetch } = useFetchProducts({});
+  const { refetch: refetchProducts } = useFetchProducts({});
+  const { refetch: refetchOfferProducts } = useFetchOfferProducts({});
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
   const transactionIdRef = useRef<string>();
 
@@ -98,7 +101,11 @@ const usePurchaseHandler = (
           default:
             break;
         }
-        refetch();
+        if (flow === 'normal') {
+          refetchProducts();
+        } else {
+          refetchOfferProducts();
+        }
       },
       onError: () => {
         if (onError) {
@@ -135,7 +142,12 @@ const usePurchaseHandler = (
         default:
           break;
       }
-      refetch();
+
+      if (flow === 'normal') {
+        refetchProducts();
+      } else {
+        refetchOfferProducts();
+      }
     },
     onError: () => {
       if (onError) {

@@ -314,6 +314,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       skuId: selectedPlans[index] ? selectedPlans[index].sku.skuId : '',
       skuType: selectedPlans[index] ? selectedPlans[index].sku.type : '',
     },
+    'normal',
     onSuccess,
     onError
   );

@@ -66,6 +66,7 @@ const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
     data: productsData.platformData,
     complimentsCardMeta: productsData.complimentsCardMeta,
     supervibesCardMeta: productsData.supervibesCardMeta,
+    hasOffers: productsData.hasOffers,
   };
 };
 

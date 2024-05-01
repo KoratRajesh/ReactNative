@@ -8,6 +8,30 @@ import { groupBy, skuTransformer } from './transformProductData';
 import { Platform } from 'react-native';
 
 /**
+ * Checks if the given product has offers based on the store type.
+ *
+ * @param {OfferProductsRaw} product - The raw product data to check for offers.
+ * @param {'appleAppstore' | 'googlePlaystore'} store - The store type to check for offers.
+ * @return {boolean} Returns true if the product has offers, false otherwise.
+ */
+const hasOffers = (
+  product: OfferProductsRaw,
+  store: 'appleAppstore' | 'googlePlaystore'
+): boolean => {
+  if (store === 'googlePlaystore') {
+    return (
+      product.google_playstore.consumable.length > 0 ||
+      product.google_playstore.subscription.length > 0
+    );
+  } else {
+    return (
+      product.apple_appstore.consumable.length > 0 ||
+      product.apple_appstore.subscription.length > 0
+    );
+  }
+};
+
+/**
  * Transforms the given raw discounted products data into a structured format.
  *
  * @param {OfferProductsRaw} product - The raw discounted products data to transform.
@@ -33,6 +57,10 @@ const transformOfferProducts = (product: OfferProductsRaw) => {
       itemDescUrl: product.supervibes_card_meta.item_desc_url ?? '',
       titleDesc: product.supervibes_card_meta.title_desc ?? '',
     },
+    hasOffers: hasOffers(
+      product,
+      Platform.OS === 'ios' ? 'appleAppstore' : 'googlePlaystore'
+    ),
   };
   const groupedData = groupBy(
     Object.values(
@@ -46,6 +74,7 @@ const transformOfferProducts = (product: OfferProductsRaw) => {
     platformData: groupedData as Record<PurchasableGroupTypes, SKU[]>,
     complimentsCardMeta: transformedData.complimentsCardMeta,
     supervibesCardMeta: transformedData.supervibesCardMeta,
+    hasOffers: transformedData.hasOffers,
   };
 };
 

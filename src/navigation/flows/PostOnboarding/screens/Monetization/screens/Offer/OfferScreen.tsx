@@ -36,6 +36,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data } = useFetchOfferProducts({});
 
+  const purchasedRef = useRef(false);
+
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
       AnalyticsManager.logEvent({
@@ -62,27 +64,14 @@ const OfferScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const navigateToPrevScreen = useCallback(
-    (calledFromBtn?: boolean) => {
-      if (navigation.canGoBack()) {
-        logPurchaseScreenEvents('Back button', {
-          group_type: route.params.groupType,
-        });
-        navigation.goBack();
-        if (calledFromBtn) {
-          // saveOfferInteraction({
-          //   payload: {
-          //     action: 'DISMISSED',
-          //     flow: route.params.flow,
-          //     offer_group_type: route.params.groupType,
-          //     purchase_status: 'NA',
-          //   },
-          // });
-        }
-      }
-    },
-    [logPurchaseScreenEvents, navigation, route.params.groupType]
-  );
+  const navigateToPrevScreen = useCallback(() => {
+    if (navigation.canGoBack()) {
+      logPurchaseScreenEvents('Back button', {
+        group_type: route.params.groupType,
+      });
+      navigation.goBack();
+    }
+  }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
 
   const assetMeta = useMemo(() => {
     if (!data)
@@ -216,6 +205,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
 
   const onSuccess = useCallback(async () => {
+    purchasedRef.current = true;
     await saveOfferInteraction({
       payload: {
         action: 'PURCHASE_INITIATED',
@@ -269,6 +259,22 @@ const OfferScreen = ({ navigation, route }: Props) => {
     }
   }, [data, route.params.groupType]);
 
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      if (!purchasedRef.current) {
+        saveOfferInteraction({
+          payload: {
+            action: 'DISMISSED',
+            flow: route.params.flow,
+            offer_group_type: route.params.groupType,
+            purchase_status: 'NA',
+          },
+        });
+      }
+    });
+    return listener;
+  }, [navigation, route.params, saveOfferInteraction]);
+
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.id ?? '',
@@ -278,6 +284,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
           ? 'SUBSCRIPTION'
           : 'CONSUMABLE',
     },
+    'offer',
     onSuccess,
     onError
   );
@@ -368,7 +375,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
-            onPress={() => navigateToPrevScreen(true)}
+            onPress={navigateToPrevScreen}
           />
         </View>
         <View style={styles.innerWrapper}>

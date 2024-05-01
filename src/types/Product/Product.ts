@@ -69,7 +69,9 @@ export interface ItemRaw {
 }
 
 export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
-export type OfferProducts = CamelCasedPropertiesDeep<OfferProductsRaw>;
+export type OfferProducts = CamelCasedPropertiesDeep<OfferProductsRaw> & {
+  hasOffers: boolean;
+};
 export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;
 

@@ -22,6 +22,7 @@ import {
   usePendingMatches,
   useReactToMatchMutation,
   useFetchAvailableItems,
+  useFetchOfferProducts,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -78,6 +79,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
 
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
+  });
+
   const initMutation = useInitDataMutation();
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
@@ -117,6 +122,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const navigateBack = useCallback(() => {
     navigation.dispatch(StackActions.pop(1));
   }, [navigation]);
+  const { data: offerProducts } = useFetchOfferProducts({});
+
+  const hasOffers = useMemo(() => {
+    if (!offerProducts) return false;
+    return offerProducts.hasOffers;
+  }, [offerProducts]);
 
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;
@@ -341,14 +352,19 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   };
   const onDismissSchmoozedYouSheet = useCallback(() => {
     setTimeout(() => {
-      if (action === 'superlike' && superLikeCount === 0) {
+      if (
+        isOffersFlowEnabled &&
+        action === 'superlike' &&
+        superLikeCount === 0 &&
+        hasOffers
+      ) {
         navigation.navigate('Monetization', {
           screen: 'Offer',
           params: { groupType: 'SUPERLIKE', flow: 'EXHAUSTION' },
         });
       }
     }, 1500);
-  }, [action, navigation, superLikeCount]);
+  }, [action, hasOffers, isOffersFlowEnabled, navigation, superLikeCount]);
   const navigateToSupervibe = () => {
     if (!config) return;
     if (localMatchData) {

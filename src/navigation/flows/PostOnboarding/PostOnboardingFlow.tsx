@@ -179,6 +179,11 @@ const PostOnboardingFlow = () => {
     notifyOnChangeProps: ['data'],
   });
 
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
+    notifyOnChangeProps: ['data'],
+  });
+
   const { data: isReferralFlowEnabled } = useFetchInitData({
     select: (data) => data.isReferralFlowEnabled,
   });
@@ -1683,7 +1688,10 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
-            } else if (interventionData.type === 'OFFER_NUDGE') {
+            } else if (
+              isOffersFlowEnabled &&
+              interventionData.type === 'OFFER_NUDGE'
+            ) {
               const { api_type, fetch_api } = interventionData.api_fetch_meta;
               fetchApiFromIntervention({ api_type, fetch_api });
               AnalyticsManager.logEvent({
@@ -1693,6 +1701,7 @@ const PostOnboardingFlow = () => {
                   group_type: interventionData.subtype,
                 },
               });
+
               navigation.navigate('Monetization', {
                 screen: 'Offer',
                 params: {

@@ -14,6 +14,7 @@ type QueryData = {
   data: APIResponse['data'];
   complimentsCardMeta: APIResponse['complimentsCardMeta'];
   supervibesCardMeta: APIResponse['supervibesCardMeta'];
+  hasOffers: APIResponse['hasOffers'];
 };
 interface Options<TData>
   extends Omit<
