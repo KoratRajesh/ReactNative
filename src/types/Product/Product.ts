@@ -26,6 +26,11 @@ export interface OfferProductsRaw {
     footer_text: string;
     title_desc: string;
   };
+  subscription_card_meta: {
+    item_desc_url: string;
+    footer_text: string;
+    title_desc: string;
+  };
 }
 
 export interface StoreRaw {

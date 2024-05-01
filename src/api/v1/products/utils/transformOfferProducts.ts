@@ -57,6 +57,11 @@ const transformOfferProducts = (product: OfferProductsRaw) => {
       itemDescUrl: product.supervibes_card_meta.item_desc_url ?? '',
       titleDesc: product.supervibes_card_meta.title_desc ?? '',
     },
+    subscriptionCardMeta: {
+      footerText: product.subscription_card_meta.footer_text ?? '',
+      itemDescUrl: product.subscription_card_meta.item_desc_url ?? '',
+      titleDesc: product.subscription_card_meta.title_desc ?? '',
+    },
     hasOffers: hasOffers(
       product,
       Platform.OS === 'ios' ? 'appleAppstore' : 'googlePlaystore'
@@ -74,6 +79,7 @@ const transformOfferProducts = (product: OfferProductsRaw) => {
     platformData: groupedData as Record<PurchasableGroupTypes, SKU[]>,
     complimentsCardMeta: transformedData.complimentsCardMeta,
     supervibesCardMeta: transformedData.supervibesCardMeta,
+    subscriptionCardMeta: transformedData.subscriptionCardMeta,
     hasOffers: transformedData.hasOffers,
   };
 };

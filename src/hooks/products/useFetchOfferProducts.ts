@@ -14,6 +14,7 @@ type QueryData = {
   data: APIResponse['data'];
   complimentsCardMeta: APIResponse['complimentsCardMeta'];
   supervibesCardMeta: APIResponse['supervibesCardMeta'];
+  subscriptionCardMeta: APIResponse['subscriptionCardMeta'];
   hasOffers: APIResponse['hasOffers'];
 };
 interface Options<TData>
@@ -38,11 +39,10 @@ const useFetchProductsQuery = <T = QueryData>({
         throw new Error('User not authenticated!');
       }
 
-      const { data, complimentsCardMeta, supervibesCardMeta, hasOffers } =
-        await fetchOfferProducts({
-          authToken,
-        });
-      return { data, complimentsCardMeta, supervibesCardMeta, hasOffers };
+      const data = await fetchOfferProducts({
+        authToken,
+      });
+      return data;
     },
     enabled: isSignedIn,
     refetchOnReconnect: false,

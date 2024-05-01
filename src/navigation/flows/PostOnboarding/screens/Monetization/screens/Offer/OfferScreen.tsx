@@ -86,11 +86,17 @@ const OfferScreen = ({ navigation, route }: Props) => {
         gif: data.complimentsCardMeta.itemDescUrl,
         titleDesc: data.complimentsCardMeta.titleDesc,
       };
-    } else {
+    } else if (route.params.groupType === 'SUPERLIKE') {
       return {
         text: data.supervibesCardMeta.footerText,
         gif: data.supervibesCardMeta.itemDescUrl,
         titleDesc: data.supervibesCardMeta.titleDesc,
+      };
+    } else {
+      return {
+        text: data.subscriptionCardMeta.footerText,
+        gif: data.subscriptionCardMeta.itemDescUrl,
+        titleDesc: data.subscriptionCardMeta.titleDesc,
       };
     }
   }, [data, route.params.groupType]);
