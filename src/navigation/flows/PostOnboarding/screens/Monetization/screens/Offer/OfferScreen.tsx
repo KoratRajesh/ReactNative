@@ -148,6 +148,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
           reason: error ?? '',
           errorCode,
         });
+        purchasedRef.current = true;
         saveOfferInteraction({
           payload: {
             action: 'PURCHASE_INITIATED',
@@ -177,6 +178,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
       if (errorCode !== 'E_USER_CANCELLED') {
         setErrorModalVisivle(true);
+        purchasedRef.current = true;
         saveOfferInteraction({
           payload: {
             action: 'PURCHASE_INITIATED',
