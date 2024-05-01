@@ -774,7 +774,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               }
               onBackPress={navigateToPrevScreen}
               onProfilePress={() => {
-                if (!isDeleted) {
+                if (!isDeleted && otherUserData?.userId !== 18868) {
                   navigateToMatchProfileScreen('Top bar');
                 }
               }}
