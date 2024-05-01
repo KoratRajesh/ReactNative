@@ -12,8 +12,10 @@ const ModerationModal = ({ onPressOkay }: Props) => {
       <Pressable style={styles.bgWrapper} onPress={onPressOkay} />
       <View style={styles.innerWrapper}>
         <FastImage
-          source={require('@gif/common/moderation.gif')}
           style={styles.gif}
+          source={{
+            uri: 'https://vormir.schmooze.tech/app-assets/gifs/moderation.gif',
+          }}
         />
         <View style={styles.textWrapper}>
           <StyledText style={styles.text} variant="h3">

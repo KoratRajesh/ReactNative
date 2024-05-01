@@ -53,8 +53,10 @@ const UgcGuidelinesWrapper = ({
                     when={screen === 'tnc'}
                     fallback={
                       <FastImage
-                        source={require('@gif/common/moderation.gif')}
                         style={[styles.image, styles.gif]}
+                        source={{
+                          uri: 'https://vormir.schmooze.tech/app-assets/gifs/moderation.gif',
+                        }}
                       />
                     }
                   >
