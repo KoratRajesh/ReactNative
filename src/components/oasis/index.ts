@@ -19,6 +19,7 @@ export { default as RNVideo } from './RNVideo';
 export { default as GradientText } from './GradientText';
 export { default as DashedLine } from './DashedLine';
 export { default as BottomModal } from './BottomModal';
+export { default as AuthImage } from './AuthImage';
 
 // Named exports
 export * from './BlurView';

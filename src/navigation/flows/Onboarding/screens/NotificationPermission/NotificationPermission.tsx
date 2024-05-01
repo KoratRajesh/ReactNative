@@ -65,7 +65,9 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
         </OutlinedText>
         <FastImage
           resizeMode="contain"
-          source={require('@gif/onboarding-screens/notification.gif')}
+          source={{
+            uri: 'https://vormir.schmooze.tech/app-assets/gifs/notifications.gif',
+          }}
           style={{
             height: 190,
             borderRadius: 20,

@@ -6,6 +6,7 @@ import type {
   UploadImageResponse,
   UploadToServerArgs,
 } from './types';
+import { uploadImageToS3 } from '@api';
 
 // Get the cloud name and domain from Expo config
 const CLOUDINARY_CLOUD_NAME: string =
@@ -30,12 +31,14 @@ export const uploadImageToServer = async ({
   type,
   filePath,
   uploadToMsServer,
+  uploadToS3Server,
 }: UploadToServerArgs): Promise<UploadImageResponse> => {
   const formData = new FormData();
   formData.append('file', {
     name: 'file',
     uri: filePath,
     type: 'image/png',
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } as any);
 
   // Append the upload preset and cloud name to the FormData object
@@ -45,6 +48,16 @@ export const uploadImageToServer = async ({
   // Set the endpoint and server URL based on the uploadToMsServer flag
   const endpoint = uploadToMsServer ? '/upload/pose_verification' : '/upload';
   const serverUrl = uploadToMsServer ? MEDIA_SERVER_URL : CLOUDINARY_DOMAIN;
+
+  if (uploadToS3Server) {
+    const response = await uploadImageToS3({
+      filePath,
+      type: 'POSE_VERIFICATION',
+    });
+    return {
+      url_meta: response?.url,
+    };
+  }
 
   try {
     // Make a POST request to the server using the fetcher function

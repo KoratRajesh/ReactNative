@@ -3,7 +3,7 @@ import type { Presets as CloudinaryPresets } from '../external/cloudinary/utils/
 export type UploadImageResponse = {
   upload_id?: string;
   url_meta?: string;
-  uploadedFrom?: 'media-server' | 'cloudinary';
+  uploadedFrom?: 'media-server' | 'cloudinary' | 'aws';
 };
 
 export type UploadToServerArgs = {
@@ -11,6 +11,7 @@ export type UploadToServerArgs = {
   type: CloudinaryPresets;
   filePath: string;
   uploadToMsServer: boolean;
+  uploadToS3Server: boolean;
 };
 
 export type ImageFetcherResponse = {
