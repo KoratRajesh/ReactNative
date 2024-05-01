@@ -107,7 +107,7 @@ const useSendMessageMutation = ({
             const data = awsUploadEnabled
               ? await uploadImageToS3({
                   type: 'CHAT_IMAGE',
-                  base64: '',
+                  // base64: '',
                   filePath: localPath,
                 })
               : await uploadImageToCloudinary({
@@ -161,7 +161,7 @@ const useSendMessageMutation = ({
         const data = awsUploadEnabled
           ? await uploadImageToS3({
               type: 'CHAT_IMAGE',
-              base64: '',
+              // base64: '',
               filePath: localPath,
             })
           : await uploadImageToCloudinary({

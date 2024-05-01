@@ -36,8 +36,10 @@ const AgeBlocker = ({ navigation }: Props) => {
         </View>
         <View style={styles.cardWrapper}>
           <FastImage
-            source={require('@gif/onboarding-screens/age-blocker.gif')}
             style={styles.gif}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/gifs/age-blocker.gif',
+            }}
           />
           <View style={{ gap: 12 }}>
             <StyledText>Schmooze has funny memes & funnier users</StyledText>

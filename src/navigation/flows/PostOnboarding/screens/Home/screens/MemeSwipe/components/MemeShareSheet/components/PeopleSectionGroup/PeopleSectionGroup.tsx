@@ -52,7 +52,8 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       friends?.filter(
         (chatroom) =>
           chatroom.invisibleToUserIds?.length === 0 &&
-          !chatroom.archived?.includes(profile?.userId ?? 0)
+          !chatroom.archived?.includes(profile?.userId ?? 0) &&
+          !chatroom.isClosed
       ) ?? [];
 
     const filteredMatches =
@@ -60,7 +61,8 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         (chatroom) =>
           chatroom.invisibleToUserIds?.length === 0 &&
           !chatroom.archived?.includes(profile?.userId ?? 0) &&
-          chatroom.type != 'OUTREACH'
+          chatroom.type != 'OUTREACH' &&
+          !chatroom.isClosed
       ) ?? [];
 
     const combinedList = [...filteredFriends, ...filteredMatches];

@@ -70,7 +70,9 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
           }}
         >
           <FastImage
-            source={require('@gif/onboarding-screens/underage-denied.gif')}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/gifs/underage-denied.gif',
+            }}
             style={{
               borderRadius: 20,
               height: 200,

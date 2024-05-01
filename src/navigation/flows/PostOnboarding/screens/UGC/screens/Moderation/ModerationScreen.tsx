@@ -25,8 +25,10 @@ const ModerationScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.innerWrapper}>
           <FastImage
-            source={require('@gif/common/moderation.gif')}
             style={[styles.image, styles.gif]}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/gifs/moderation.gif',
+            }}
           />
           <View style={styles.textWrapper}>
             <StyledText variant="h2">Your meme is in moderation</StyledText>

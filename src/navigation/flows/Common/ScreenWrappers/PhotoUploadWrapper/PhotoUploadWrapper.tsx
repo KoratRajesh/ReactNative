@@ -19,6 +19,7 @@ import {
 
 import {
   uploadImageToCloudinary,
+  uploadImageToS3,
   uploadInstagramImageToCloudinary,
 } from '@api';
 import {
@@ -87,6 +88,10 @@ const PhotoUploadScreen = ({
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
 
   const { data: configData } = useFetchInitData({});
+
+  const uploadToAws = configData
+    ? configData.awsUploadSources['user_media']
+    : false;
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -168,13 +173,15 @@ const PhotoUploadScreen = ({
       setShowUserImages(true);
       // Upload image to cloudinary.
       try {
-        const data = await uploadImageToCloudinary({
-          type: 'USER_PIC',
-          base64: `data:${
-            image.mime.startsWith('image') ? 'image/png' : 'video/mp4'
-          };base64,${image.data}`,
-          filePath: image.path,
-        });
+        const data = uploadToAws
+          ? await uploadImageToS3({
+              type: 'USER_PIC',
+              filePath: image.path,
+            })
+          : await uploadImageToCloudinary({
+              filePath: image.path,
+              type: 'USER_PIC',
+            });
         if (!data) {
           return;
         }
@@ -190,7 +197,7 @@ const PhotoUploadScreen = ({
           status: 'success',
           cloudinary: data.url,
           uuid: selectedPhoto?.uuid ?? '',
-          publicId: data.publicId,
+          publicId: uploadToAws ? null : data.publicId,
         });
       } catch (error) {
         addPhoto({
@@ -201,7 +208,7 @@ const PhotoUploadScreen = ({
         crashlytics().recordError(error);
       }
     },
-    [addPhoto, selectedPhoto?.uuid, updatePhoto]
+    [addPhoto, selectedPhoto?.uuid, updatePhoto, uploadToAws]
   );
 
   const saveImageUriAndUpload = useCallback(
@@ -214,11 +221,16 @@ const PhotoUploadScreen = ({
       });
       setShowUserImages(true);
       try {
-        const data = await uploadImageToCloudinary({
-          type: 'USER_PIC',
-          base64: '',
-          filePath: image.path,
-        });
+        const data = uploadToAws
+          ? await uploadImageToS3({
+              type: 'USER_PIC',
+              // base64: '',
+              filePath: image.path,
+            })
+          : await uploadImageToCloudinary({
+              filePath: image.path,
+              type: 'USER_PIC',
+            });
         if (!data) {
           return;
         }
@@ -233,7 +245,7 @@ const PhotoUploadScreen = ({
           local: image.path,
           status: 'success',
           cloudinary: data.url,
-          publicId: data.publicId,
+          publicId: uploadToAws ? null : data.publicId,
           uuid,
         });
       } catch (error) {
@@ -241,7 +253,7 @@ const PhotoUploadScreen = ({
         addPhoto({ local: '', status: 'failure', uuid });
       }
     },
-    [addPhoto]
+    [addPhoto, uploadToAws]
   );
 
   const firebaseListener = useCallback(
@@ -294,11 +306,16 @@ const PhotoUploadScreen = ({
             setShowUserImages(true);
             // Upload image to cloudinary.
             try {
-              const data = await uploadImageToCloudinary({
-                type: 'USER_PIC',
+              const data = uploadToAws
+                ? await uploadImageToS3({
+                    type: 'USER_PIC',
 
-                filePath: image,
-              });
+                    filePath: image,
+                  })
+                : await uploadImageToCloudinary({
+                    type: 'USER_PIC',
+                    filePath: image,
+                  });
               if (!data) {
                 return;
               }
@@ -314,7 +331,7 @@ const PhotoUploadScreen = ({
                 status: 'success',
                 cloudinary: data.url,
                 uuid: selectedPhoto?.uuid ?? '',
-                publicId: data.publicId,
+                publicId: uploadToAws ? null : data.publicId,
               });
             } catch (error) {
               addPhoto({
@@ -349,10 +366,15 @@ const PhotoUploadScreen = ({
             );
             setShowUserImages(true);
             const requests = photos.map((item) => {
-              return uploadImageToCloudinary({
-                filePath: item,
-                type: 'USER_PIC',
-              });
+              return uploadToAws
+                ? uploadImageToS3({
+                    filePath: item,
+                    type: 'USER_PIC',
+                  })
+                : uploadImageToCloudinary({
+                    filePath: item,
+                    type: 'USER_PIC',
+                  });
             });
 
             const results = await Promise.all(requests);
@@ -361,7 +383,7 @@ const PhotoUploadScreen = ({
                 local: item?.url,
                 status: 'success',
                 cloudinary: item?.url,
-                publicId: item?.publicId,
+                publicId: uploadToAws ? null : item.publicId,
                 uuid: idMap[item?.filePath ?? ''],
               } as TransformedData;
             });
@@ -378,6 +400,7 @@ const PhotoUploadScreen = ({
       navigateToMediaPicker,
       selectedPhoto?.uuid,
       updatePhoto,
+      uploadToAws,
     ]
   );
 
