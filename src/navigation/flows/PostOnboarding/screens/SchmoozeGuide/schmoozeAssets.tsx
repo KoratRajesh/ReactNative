@@ -6,11 +6,11 @@ export const schmoozeAssets = [
   {
     metaText: (
       <StyledText style={[styles.text, { color: colors.onyx }]}>
-        And then you can slide into their DMs
+        And then you can slide into their DMs {`:)`}
       </StyledText>
     ),
     lottie: {
-      uri: 'https://vormir.schmooze.tech/app-assets/lotties/schmooze-fue-one.json',
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/its_a_match.json',
     },
     title: (
       <StyledText style={styles.text} variant="h3">

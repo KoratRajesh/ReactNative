@@ -32,13 +32,12 @@ import {
   TermsOfUseModal,
 } from './components';
 import {
-  useFetchProducts,
   useFetchAvailableItems,
-  usePurchaseHandler,
-  useUserDetailsQuery,
   useFetchInitData,
+  useFetchProducts,
   useInitDataMutation,
   useSendFacebookEventMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
 import {
@@ -49,6 +48,7 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { usePurchaseHandler } from '../../hooks';
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -88,6 +88,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [index, setIndex] = useState(0);
   const [selectedPlans, setSelectedPlans] = useState<SelectedPlan[]>([]);
 
+  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
+  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
   const closeSuccessModal = useCallback(
@@ -110,9 +112,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const stopLoading = useCallback(() => setLoading(false), []);
 
   const [bulletYOffset, setBulletYOffset] = useState(0);
-
-  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
-  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [isPlanChanged, setIsPlanChanged] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
@@ -177,39 +176,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
     return list;
   }, [data]);
-
-  const onError = useCallback(
-    (error: string, pending: boolean, errorCode: string) => {
-      if (error) {
-        stopLoading();
-        if (pending) {
-          setPendingModalVisivle(true);
-          logErrorEvents('Payment pending', {
-            groupType: selectedPlans[index].sku.groupType,
-            reason: error ?? '',
-            errorCode,
-          });
-          return;
-        }
-        setErrorMessage(error);
-        setErrorCode(errorCode);
-        logErrorEvents('Appeared', {
-          groupType: selectedPlans[index].sku.groupType,
-          reason: error ?? '',
-          errorCode,
-        });
-        if (errorCode !== 'E_USER_CANCELLED') {
-          setErrorModalVisivle(true);
-        } else {
-          setIsPlanChanged(false);
-          setErrorModalVisivle(false);
-          setErrorMessage(undefined);
-          setErrorCode(undefined);
-        }
-      }
-    },
-    [index, logErrorEvents, selectedPlans, stopLoading]
-  );
 
   const getMetricsFromLabel = useCallback((label: string) => {
     const metrics = label.split(' ');
@@ -276,6 +242,40 @@ const PricingScreen = ({ navigation, route }: Props) => {
       }
     }
   }, [facebookMutate, initMutate, userAppConfig, userData?.gender]);
+
+  const onError = useCallback(
+    (error: string, pending: boolean, errorCode: string) => {
+      if (error) {
+        stopLoading();
+        if (pending) {
+          setPendingModalVisivle(true);
+          logErrorEvents('Payment pending', {
+            groupType: selectedPlans[index].sku.groupType,
+            reason: error ?? '',
+            errorCode,
+          });
+          return;
+        }
+        setErrorMessage(error);
+        setErrorCode(errorCode);
+        logErrorEvents('Appeared', {
+          groupType: selectedPlans[index].sku.groupType,
+          reason: error ?? '',
+          errorCode,
+        });
+        if (errorCode !== 'E_USER_CANCELLED') {
+          setErrorModalVisivle(true);
+        } else {
+          setIsPlanChanged(false);
+          setErrorModalVisivle(false);
+          setErrorMessage(undefined);
+          setErrorCode(undefined);
+        }
+      }
+    },
+    [index, logErrorEvents, selectedPlans, stopLoading]
+  );
+
   const onSuccess = useCallback(() => {
     stopLoading();
     const { validityCount, validityType } = getMetricsFromLabel(
@@ -309,7 +309,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   };
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
-    selectedPlans[index],
+    {
+      baseplanId: selectedPlans[index] ? selectedPlans[index].id : '',
+      skuId: selectedPlans[index] ? selectedPlans[index].sku.skuId : '',
+      skuType: selectedPlans[index] ? selectedPlans[index].sku.type : '',
+    },
+    'normal',
     onSuccess,
     onError
   );

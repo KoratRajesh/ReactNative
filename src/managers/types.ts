@@ -176,6 +176,9 @@ export enum EventEnum {
   PaymentSuccessPopup = 'Payment Success Popup V2',
   PurchaseOptionsScreen = 'Purchase Options Screen V2',
 
+  PurchaseOfferScreen = 'Purchase Offer Screen',
+  PurchaseOfferFailedPopup = 'Purchase Offer Failed Popup',
+
   // Rizz center
   RizzCenter = 'Rizz Center',
 

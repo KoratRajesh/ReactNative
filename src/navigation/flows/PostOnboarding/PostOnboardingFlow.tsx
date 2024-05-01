@@ -71,6 +71,7 @@ import {
   useForceUpdateQuery,
   useSessionStartMutation,
   useWeMetMutation,
+  useFetchOfferProducts,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -92,6 +93,7 @@ import {
   ChatRoomRaw,
   InitData,
   Intervention,
+  PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -160,6 +162,9 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
 
@@ -175,6 +180,11 @@ const PostOnboardingFlow = () => {
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
     notifyOnChangeProps: ['data'],
   });
 
@@ -1682,6 +1692,28 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (
+              isOffersFlowEnabled &&
+              hasOffers &&
+              interventionData.type === 'OFFER_NUDGE'
+            ) {
+              const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              fetchApiFromIntervention({ api_type, fetch_api });
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.PurchaseOfferScreen,
+                eventName: 'Nudge',
+                properties: {
+                  group_type: interventionData.subtype,
+                },
+              });
+
+              navigation.navigate('Monetization', {
+                screen: 'Offer',
+                params: {
+                  groupType: interventionData.subtype as PurchasableGroupTypes,
+                  flow: 'INTERVENTION',
+                },
+              });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
                 AnalyticsManager.logEvent({

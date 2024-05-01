@@ -10,7 +10,7 @@ export const memeAssets = [
       </StyledText>
     ),
     lottie: {
-      uri: 'https://vormir.schmooze.tech/app-assets/lotties/meme-fue-one.json',
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/meme-fue-one-v1.json',
     },
     title: (
       <StyledText style={styles.text} variant="h3">

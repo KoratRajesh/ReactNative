@@ -62,6 +62,24 @@ const PriceCard = ({
   const suffixToRender = useMemo(() => {
     return plan.pricePerUnitSuffix ? '/' + plan.pricePerUnitSuffix : '';
   }, [plan.pricePerUnitSuffix]);
+  const discountedPriceToRender = useMemo(() => {
+    const arePricesDifferent = plan.priceBeforeDiscount !== plan.price;
+    if (validityCount === 'inf' && arePricesDifferent) {
+      return plan.priceBeforeDiscount;
+    }
+    return arePricesDifferent ? '₹' + plan.pricePerUnitBeforeDiscount : '';
+  }, [
+    plan.price,
+    plan.priceBeforeDiscount,
+    plan.pricePerUnitBeforeDiscount,
+    validityCount,
+  ]);
+  const discountedSuffixToRender = useMemo(() => {
+    if (validityCount === 'inf') {
+      return '';
+    }
+    return plan.priceBeforeDiscount !== plan.price ? suffixToRender : '';
+  }, [plan.price, plan.priceBeforeDiscount, suffixToRender, validityCount]);
 
   return (
     <Pressable style={[styles.wrapper, topBgStyles]} onPress={onCardPress}>
@@ -84,11 +102,17 @@ const PriceCard = ({
               {suffixToRender}
             </StyledText>
           </View>
-          <StyledText style={styles.originalPrice} variant="b2">
-            {plan.priceBeforeDiscount !== plan.price
-              ? '₹' + plan.priceBeforeDiscount
-              : ''}
-          </StyledText>
+          <View style={{ flexDirection: 'row' }}>
+            <StyledText style={styles.originalPrice} variant="b2-m">
+              {discountedPriceToRender}
+            </StyledText>
+            <StyledText
+              style={[styles.originalPrice, { alignSelf: 'flex-end' }]}
+              variant="b2-m"
+            >
+              {discountedSuffixToRender}
+            </StyledText>
+          </View>
         </View>
       </View>
       <View style={[styles.discountWrapper, bottomBorderStyles]}>

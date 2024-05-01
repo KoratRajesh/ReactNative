@@ -27,7 +27,11 @@ import {
   useWelcomeApiQuery,
 } from './metaData';
 
-import { useFetchAvailableItems, useFetchProducts } from './products';
+import {
+  useFetchAvailableItems,
+  useFetchProducts,
+  useFetchOfferProducts,
+} from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
 import { initialize, logMessage } from '@embrace-io/react-native';
@@ -56,6 +60,7 @@ const useInit = () => {
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
   useFetchProducts();
+  useFetchOfferProducts();
   useFetchAvailableItems();
   useWelcomeApiQuery();
 
