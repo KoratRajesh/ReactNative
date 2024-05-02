@@ -2,25 +2,27 @@ import { Chip } from '@components';
 import { View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import styles from './styles';
-import { useCallback, useContext } from 'react';
-import {
-  SelectedSectionSetterContext,
-  SelectedSectionTypes,
-  SelectedSectionValueContext,
-} from '../../providers';
+import { useCallback } from 'react';
 import { SectionType } from '../../types';
+import { useQueryClient } from '@providers';
+import { LocalComplimentData, useLocalComplimentData } from '@hooks';
+import { QueryKeyGenerator } from '@utils';
+import { Props } from './types';
 
-const ChipSection = () => {
-  const complimentableSections = useContext(SelectedSectionValueContext);
-  const setComplimentableSections = useContext(SelectedSectionSetterContext);
+const ChipSection = ({ complimentableSections }: Props) => {
+  const queryClient = useQueryClient();
+  const { data: localComplimentData } = useLocalComplimentData();
+
   const onPressChip = useCallback(
     (id: SectionType) => {
-      if (!complimentableSections || !setComplimentableSections) return;
-      const updatedMap: SelectedSectionTypes.ProviderValue = new Map<
-        SectionType,
-        SelectedSectionTypes.ProviderData
-      >();
-      complimentableSections.forEach((providerData, providerId) => {
+      console.log({ id });
+      if (!localComplimentData) return;
+
+      if (localComplimentData.currentCompliment.id === id) return;
+
+      const mapCopy = new Map(localComplimentData.complimentableSections);
+
+      mapCopy.forEach((providerData, providerId) => {
         // Clone the provider data to avoid mutating the original object
         const updatedProviderData = { ...providerData };
 
@@ -28,15 +30,23 @@ const ChipSection = () => {
         updatedProviderData.isSelected = providerId === id;
 
         // Add the updated provider data to the new map
-        updatedMap.set(providerId, updatedProviderData);
+        mapCopy.set(providerId, updatedProviderData);
       });
-
-      setComplimentableSections(updatedMap);
+      console.log({ mapCopy });
+      queryClient.setQueryData(
+        QueryKeyGenerator.LocalComplimentData(),
+        (prev: LocalComplimentData) => {
+          return {
+            ...prev,
+            complimentableSections: mapCopy,
+            currentCompliment: mapCopy.get(id),
+          };
+        }
+      );
     },
-    [complimentableSections, setComplimentableSections]
+    [localComplimentData, queryClient]
   );
-  if (!complimentableSections || !setComplimentableSections) return null;
-  const sectionArray = Array.from(complimentableSections);
+  const sectionArray = Array.from(complimentableSections ?? []);
 
   return (
     <View style={styles.chipWrapper}>
@@ -48,6 +58,7 @@ const ChipSection = () => {
       >
         {sectionArray.map((section) => {
           const details = section[1];
+          console.log(details.isSelected);
           return (
             <Chip
               key={details.id}

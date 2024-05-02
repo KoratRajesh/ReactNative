@@ -1,22 +1,23 @@
-import { ReactNode, useContext, useMemo } from 'react';
+import { ReactNode, useMemo } from 'react';
 import Bingelist from '../Bingelist';
 import Playlist from '../Playlist';
 
 import type { Props } from './types';
-import { SelectedSectionValueContext } from '../../providers';
 import PovMemes from '../PovMemes';
 import PhotoDump from '../PhotoDump';
 import Prompt from '../Prompt';
 import Memes from '../Memes';
-import { useFetchInitData, usePendingMatches } from '@hooks';
-import { SectionType } from '../../types';
+import {
+  useFetchInitData,
+  useLocalComplimentData,
+  usePendingMatches,
+} from '@hooks';
 
 const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
-  const complimentableSections = useContext(SelectedSectionValueContext);
-
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
     select: (data) => data.excludeComplimentOnPovCardTypes,
   });
+  const { data: localComplimentData } = useLocalComplimentData();
 
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -31,19 +32,10 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
   const { index } = initialParams;
 
   const selectedSection = useMemo(() => {
-    let section: SectionType = 'PHOTO_DUMP';
-    if (!complimentableSections) {
-      section = initialParams.section;
-    }
+    if (!localComplimentData) return 'PHOTO_DUMP';
 
-    complimentableSections?.forEach((providerData, providerId) => {
-      if (providerData.isSelected) {
-        section = providerId;
-      }
-    });
-
-    return section;
-  }, [complimentableSections, initialParams.section]);
+    return localComplimentData.currentCompliment.id;
+  }, [localComplimentData]);
 
   if (!localMatch) return null;
   let componentToRender: ReactNode = null;

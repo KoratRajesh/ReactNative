@@ -4,16 +4,17 @@ import styles from './styles';
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
-import { debounce } from '@utils';
-import {
-  SelectedSectionSetterContext,
-  SelectedSectionTypes,
-  SelectedSectionValueContext,
-} from '../../providers';
+import { debounce, QueryKeyGenerator } from '@utils';
 import { SectionType } from '../../types';
+import {
+  ComplimentItemData,
+  LocalComplimentData,
+  useLocalComplimentData,
+} from '@hooks';
+import { useQueryClient } from '@providers';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -29,46 +30,38 @@ export const textMap = {
 };
 
 const Compliment = ({ onPressSend }: Props) => {
-  const complimentableSections = useContext(SelectedSectionValueContext);
-  const setComplimentableSections = useContext(SelectedSectionSetterContext);
+  const { data: localComplimentData } = useLocalComplimentData();
+  const queryClient = useQueryClient();
 
   const [complimentText, setComplimentText] = useState('');
-
-  const selectedSection: SectionType = useMemo(() => {
-    let section: SectionType = 'PHOTO_DUMP';
-    if (!complimentableSections) {
-      section = 'PHOTO_DUMP';
-    }
-
-    complimentableSections?.forEach((providerData, providerId) => {
-      if (providerData.isSelected) {
-        section = providerId;
-      }
-    });
-    setComplimentText(
-      complimentableSections?.get(section)?.complimentDraft ?? ''
-    );
-
-    return section;
-  }, [complimentableSections]);
   const inputRef = useRef<TextInput>(null);
 
   const complimentTextSetter = useCallback(
     (text: string) => {
-      if (!complimentableSections || !setComplimentableSections) return;
-      const updatedMap: SelectedSectionTypes.ProviderValue = new Map<
-        SectionType,
-        SelectedSectionTypes.ProviderData
-      >(complimentableSections);
-      const currentData = complimentableSections.get(selectedSection);
-      if (!currentData) return;
-      updatedMap.set(selectedSection, {
-        ...currentData,
+      if (!localComplimentData) return;
+      const updatedMap = new Map<SectionType, ComplimentItemData>(
+        localComplimentData.complimentableSections
+      );
+      const currentCompliment = localComplimentData.currentCompliment;
+      const selectedSection = localComplimentData.currentCompliment.id;
+      const updatedCompliment = {
+        ...currentCompliment,
         complimentDraft: text,
-      });
-      setComplimentableSections(updatedMap);
+      };
+      if (!currentCompliment) return;
+      updatedMap.set(selectedSection, updatedCompliment);
+      queryClient.setQueryData(
+        QueryKeyGenerator.LocalComplimentData(),
+        (prev: LocalComplimentData) => {
+          return {
+            ...prev,
+            complimentableSections: updatedMap,
+            currentCompliment: updatedCompliment,
+          };
+        }
+      );
     },
-    [complimentableSections, selectedSection, setComplimentableSections]
+    [localComplimentData, queryClient]
   );
 
   const debouncedSetCompliment = debounce(
@@ -89,7 +82,9 @@ const Compliment = ({ onPressSend }: Props) => {
           style={[styles.image, { width: dimensions[3.5] }]}
         />
         <StyledText style={styles.text} variant="b1-m">
-          {`Manan's ${textMap[selectedSection]}`}
+          {`Manan's ${
+            textMap[localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP']
+          }`}
         </StyledText>
         <Show when={complimentText.length >= TEXT_LIMIT - 50}>
           <StyledText>{TEXT_LIMIT - complimentText.length}</StyledText>
@@ -107,8 +102,7 @@ const Compliment = ({ onPressSend }: Props) => {
           onChangeText={onChangeText}
           onPress={() => {
             onPressSend(
-              complimentableSections?.get(selectedSection)?.complimentDraft ||
-                ''
+              localComplimentData?.currentCompliment.complimentDraft ?? ''
             );
           }}
         />

@@ -9,7 +9,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
 import {
+  ComplimentItemData,
+  LocalComplimentData,
   useFetchAvailableItems,
+  useLocalComplimentData,
   usePendingMatches,
   useReactToMatchMutation,
 } from '@hooks';
@@ -26,7 +29,8 @@ import { ComplimentGetter, SectionType, type Props } from './types';
 import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import { ReactToMatchData } from '@api/v1/matches/types';
-import { SelectedSectionProvider, SelectedSectionTypes } from './providers';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 export const ComplimentContext = createContext<ComplimentGetter>({
   name: '',
@@ -41,6 +45,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const { data: localComplimentData } = useLocalComplimentData();
+  const queryClient = useQueryClient();
 
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
@@ -68,69 +74,81 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return matchList[0];
   }, [matchList]);
 
-  const complimentableSections: SelectedSectionTypes.ProviderValue =
-    useMemo(() => {
-      const sectionsMap: SelectedSectionTypes.ProviderValue = new Map<
-        SectionType,
-        SelectedSectionTypes.ProviderData
-      >();
-      if (!localMatch) return sectionsMap;
-      const selectedSection = route.params.section;
-      if (localMatch.otherUserProfile.watchlist.length > 0) {
-        sectionsMap.set('WATCHLIST', {
-          complimentDraft: '',
-          id: 'WATCHLIST',
-          isSelected: selectedSection === 'WATCHLIST',
-          title: 'Watchlist',
-        });
-      }
+  const complimentableSections = useMemo(() => {
+    const sectionsMap = new Map<SectionType, ComplimentItemData>();
+    if (!localMatch || !localComplimentData) return sectionsMap;
+    const selectedSection = route.params.section;
+    const getCompliment = (section: SectionType) =>
+      localComplimentData.complimentableSections.get(section)
+        ?.complimentDraft ?? '';
+    if (localMatch.otherUserProfile.watchlist.length > 0) {
+      sectionsMap.set('WATCHLIST', {
+        complimentDraft: getCompliment('WATCHLIST'),
+        id: 'WATCHLIST',
+        isSelected: selectedSection === 'WATCHLIST',
+        title: 'Watchlist',
+      });
+    }
 
-      if (localMatch.otherUserProfile.artists.length > 0) {
-        sectionsMap.set('ARTISTS', {
-          complimentDraft: '',
-          id: 'ARTISTS',
-          isSelected: selectedSection === 'ARTISTS',
-          title: 'Artists',
-        });
-      }
+    if (localMatch.otherUserProfile.artists.length > 0) {
+      sectionsMap.set('ARTISTS', {
+        complimentDraft: getCompliment('ARTISTS'),
+        id: 'ARTISTS',
+        isSelected: selectedSection === 'ARTISTS',
+        title: 'Artists',
+      });
+    }
 
-      if (localMatch.otherUserProfile.userMedia.length > 0) {
-        sectionsMap.set('PHOTO_DUMP', {
-          complimentDraft: '',
-          id: 'PHOTO_DUMP',
-          isSelected: selectedSection === 'PHOTO_DUMP',
-          title: 'Photo Dump',
-        });
-      }
+    if (localMatch.otherUserProfile.userMedia.length > 0) {
+      sectionsMap.set('PHOTO_DUMP', {
+        complimentDraft: getCompliment('PHOTO_DUMP'),
+        id: 'PHOTO_DUMP',
+        isSelected: selectedSection === 'PHOTO_DUMP',
+        title: 'Photo Dump',
+      });
+    }
 
-      if (localMatch.otherUserProfile.bioPromptResponses.length > 0) {
-        sectionsMap.set('PROMPTS', {
-          complimentDraft: '',
-          id: 'PROMPTS',
-          isSelected: selectedSection === 'PROMPTS',
-          title: 'Prompts',
-        });
-      }
+    if (localMatch.otherUserProfile.bioPromptResponses.length > 0) {
+      sectionsMap.set('PROMPTS', {
+        complimentDraft: getCompliment('PROMPTS'),
+        id: 'PROMPTS',
+        isSelected: selectedSection === 'PROMPTS',
+        title: 'Prompts',
+      });
+    }
 
-      if (localMatch.matchCompatibility.pov.length > 0) {
-        sectionsMap.set('POV_MEMES', {
-          complimentDraft: '',
-          id: 'POV_MEMES',
-          isSelected: selectedSection === 'POV_MEMES',
-          title: 'POV Memes',
-        });
-      }
+    if (localMatch.matchCompatibility.pov.length > 0) {
+      sectionsMap.set('POV_MEMES', {
+        complimentDraft: getCompliment('POV_MEMES'),
+        id: 'POV_MEMES',
+        isSelected: selectedSection === 'POV_MEMES',
+        title: 'POV Memes',
+      });
+    }
 
-      if (route.params.meta?.meme) {
-        sectionsMap.set('UGC_MEMES', {
-          complimentDraft: '',
-          id: 'UGC_MEMES',
-          isSelected: selectedSection === 'UGC_MEMES',
-          title: 'UGC Memes',
-        });
+    if (route.params.meta?.meme) {
+      sectionsMap.set('UGC_MEMES', {
+        complimentDraft: getCompliment('UGC_MEMES'),
+        id: 'UGC_MEMES',
+        isSelected: selectedSection === 'UGC_MEMES',
+        title: 'UGC Memes',
+      });
+    }
+    queryClient.setQueryData<LocalComplimentData>(
+      QueryKeyGenerator.LocalComplimentData(),
+      () => {
+        return {
+          complimentableSections: sectionsMap,
+          currentCompliment: sectionsMap.get(
+            route.params.section
+          ) as ComplimentItemData,
+        };
       }
-      return sectionsMap;
-    }, [localMatch, route.params.meta?.meme, route.params.section]);
+    );
+
+    return sectionsMap;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localMatch, queryClient, route.params.meta?.meme, route.params.section]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
 
@@ -232,64 +250,58 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }
 
   return (
-    <SelectedSectionProvider initialValue={complimentableSections}>
-      <ComplimentContext.Provider value={contextValue}>
-        <ScreenFrame
-          colors={[colors.white, colors.white]}
-          shouldCloseKeyboard={false}
+    <ComplimentContext.Provider value={contextValue}>
+      <ScreenFrame
+        colors={[colors.white, colors.white]}
+        shouldCloseKeyboard={false}
+      >
+        <View style={[styles.wrapper, wrapperStyles]}>
+          <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
+          <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
+            <ScrollView
+              contentContainerStyle={{ flex: 1 }}
+              keyboardShouldPersistTaps={'always'}
+            >
+              <ChipSection complimentableSections={complimentableSections} />
+              <RenderedCompliment
+                reactToMatch={reactToMatch}
+                initialParams={{
+                  index,
+                  section: selectedSection,
+                  meta: route.params.meta,
+                }}
+              />
+            </ScrollView>
+          </KeyboardAdjustableFrame>
+        </View>
+        <BottomSheet
+          ref={successSheetRef}
+          backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+          enablePanDownToClose={false}
+          handleIndicatorStyle={{ opacity: 0 }}
+          snapPoints={['100%']}
+          onDismiss={onDismissSuccessModal}
         >
-          <View style={[styles.wrapper, wrapperStyles]}>
-            <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-            <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
-              <ScrollView
-                contentContainerStyle={{ flex: 1 }}
-                keyboardShouldPersistTaps={'always'}
-              >
-                <ChipSection />
-                <RenderedCompliment
-                  reactToMatch={reactToMatch}
-                  initialParams={{
-                    index,
-                    section: selectedSection,
-                    meta: route.params.meta,
-                  }}
-                />
-              </ScrollView>
-            </KeyboardAdjustableFrame>
-          </View>
-          <BottomSheet
-            ref={successSheetRef}
-            backgroundStyle={{ backgroundColor: colors.tidalGreen }}
-            enablePanDownToClose={false}
-            handleIndicatorStyle={{ opacity: 0 }}
-            snapPoints={['100%']}
-            onDismiss={onDismissSuccessModal}
-          >
-            <SchmoozedYouSheet
-              metaText={`Compliment sent! It’s their turn now :)`}
-              name={localMatch ? localMatch.otherUserProfile.firstName : ''}
-              userId={localMatch.otherUserProfile.userId}
-              photoUrl={
-                localMatch
-                  ? localMatch.otherUserProfile.userMedia[0].photoUrl
-                  : ''
-              }
-            />
-          </BottomSheet>
-          <Modal
-            transparent
-            animationType="fade"
-            visible={isInvoiceModalVisible}
-          >
-            <PaymentInvoiceModal
-              title={invoiceTitle}
-              type={type}
-              onClose={() => setIsInvoiceModalVisible(false)}
-            />
-          </Modal>
-        </ScreenFrame>
-      </ComplimentContext.Provider>
-    </SelectedSectionProvider>
+          <SchmoozedYouSheet
+            metaText={`Compliment sent! It’s their turn now :)`}
+            name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+            userId={localMatch.otherUserProfile.userId}
+            photoUrl={
+              localMatch
+                ? localMatch.otherUserProfile.userMedia[0].photoUrl
+                : ''
+            }
+          />
+        </BottomSheet>
+        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+          <PaymentInvoiceModal
+            title={invoiceTitle}
+            type={type}
+            onClose={() => setIsInvoiceModalVisible(false)}
+          />
+        </Modal>
+      </ScreenFrame>
+    </ComplimentContext.Provider>
   );
 };
 
