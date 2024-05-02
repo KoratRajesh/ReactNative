@@ -12,9 +12,7 @@ const REQUEST_RETRY_COUNT: number =
 type APIResponse = Awaited<ReturnType<typeof fetchOfferProducts>>;
 type QueryData = {
   data: APIResponse['data'];
-  complimentsCardMeta: APIResponse['complimentsCardMeta'];
-  supervibesCardMeta: APIResponse['supervibesCardMeta'];
-  subscriptionCardMeta: APIResponse['subscriptionCardMeta'];
+  cardMeta: APIResponse['cardMeta'];
   hasOffers: APIResponse['hasOffers'];
 };
 interface Options<TData>

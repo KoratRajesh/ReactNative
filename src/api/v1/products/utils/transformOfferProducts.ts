@@ -3,9 +3,27 @@ import {
   OfferProducts,
   PurchasableGroupTypes,
   SKU,
+  CardMetaItemRaw,
+  CardMetaItem,
 } from '@types';
 import { groupBy, skuTransformer } from './transformProductData';
 import { Platform } from 'react-native';
+
+const cardMetaTransformer = (metaInfo?: CardMetaItemRaw): CardMetaItem => {
+  if (metaInfo) {
+    return {
+      footerText: metaInfo.footer_text,
+      itemDescUrl: metaInfo.item_desc_url,
+      titleDesc: metaInfo.title_desc,
+    };
+  } else {
+    return {
+      footerText: '',
+      itemDescUrl: '',
+      titleDesc: '',
+    };
+  }
+};
 
 /**
  * Checks if the given product has offers based on the store type.
@@ -47,20 +65,12 @@ const transformOfferProducts = (product: OfferProductsRaw) => {
       consumable: skuTransformer(product.google_playstore.consumable),
       subscription: skuTransformer(product.google_playstore.subscription ?? []),
     },
-    complimentsCardMeta: {
-      footerText: product.compliments_card_meta.footer_text ?? '',
-      itemDescUrl: product.compliments_card_meta.item_desc_url ?? '',
-      titleDesc: product.compliments_card_meta.title_desc ?? '',
-    },
-    supervibesCardMeta: {
-      footerText: product.supervibes_card_meta.footer_text ?? '',
-      itemDescUrl: product.supervibes_card_meta.item_desc_url ?? '',
-      titleDesc: product.supervibes_card_meta.title_desc ?? '',
-    },
-    subscriptionCardMeta: {
-      footerText: product.subscription_card_meta.footer_text ?? '',
-      itemDescUrl: product.subscription_card_meta.item_desc_url ?? '',
-      titleDesc: product.subscription_card_meta.title_desc ?? '',
+    cardMeta: {
+      compliment: cardMetaTransformer(product.card_meta.compliment),
+      readReceipt: cardMetaTransformer(product.card_meta.read_receipt),
+      subscription: cardMetaTransformer(product.card_meta.subscription),
+      superlike: cardMetaTransformer(product.card_meta.superlike),
+      twoXMemes: cardMetaTransformer(product.card_meta.two_x_memes),
     },
     hasOffers: hasOffers(
       product,
@@ -77,9 +87,7 @@ const transformOfferProducts = (product: OfferProductsRaw) => {
 
   return {
     platformData: groupedData as Record<PurchasableGroupTypes, SKU[]>,
-    complimentsCardMeta: transformedData.complimentsCardMeta,
-    supervibesCardMeta: transformedData.supervibesCardMeta,
-    subscriptionCardMeta: transformedData.subscriptionCardMeta,
+    cardMeta: transformedData.cardMeta,
     hasOffers: transformedData.hasOffers,
   };
 };

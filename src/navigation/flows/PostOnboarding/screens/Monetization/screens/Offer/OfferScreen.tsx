@@ -22,7 +22,7 @@ import {
   getUniqueSkus,
   sortPlansByPopularity,
 } from '../Pricing/utils';
-import { Baseplan } from '@types';
+import { Baseplan, CardMetaItem } from '@types';
 import { OfferCard } from './components';
 import {
   LoaderModal,
@@ -31,6 +31,14 @@ import {
   PaymentSuccessModal,
 } from '../Pricing/components';
 import { usePurchaseHandler } from '../../hooks';
+
+const purchasableGroupTypesMap = {
+  SUPERLIKE: 'superlike',
+  COMPLIMENT: 'compliment',
+  TWO_X_MEMES: 'twoXMemes',
+  SUBSCRIPTION: 'subscription',
+  READ_RECEIPT: 'readReceipt',
+};
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -73,32 +81,14 @@ const OfferScreen = ({ navigation, route }: Props) => {
     }
   }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
 
-  const assetMeta = useMemo(() => {
+  const assetMeta: CardMetaItem = useMemo(() => {
     if (!data)
       return {
-        text: '',
-        gif: '',
+        footerText: '',
         titleDesc: '',
+        itemDescUrl: '',
       };
-    if (route.params.groupType === 'COMPLIMENT') {
-      return {
-        text: data.complimentsCardMeta.footerText,
-        gif: data.complimentsCardMeta.itemDescUrl,
-        titleDesc: data.complimentsCardMeta.titleDesc,
-      };
-    } else if (route.params.groupType === 'SUPERLIKE') {
-      return {
-        text: data.supervibesCardMeta.footerText,
-        gif: data.supervibesCardMeta.itemDescUrl,
-        titleDesc: data.supervibesCardMeta.titleDesc,
-      };
-    } else {
-      return {
-        text: data.subscriptionCardMeta.footerText,
-        gif: data.subscriptionCardMeta.itemDescUrl,
-        titleDesc: data.subscriptionCardMeta.titleDesc,
-      };
-    }
+    return data.cardMeta[purchasableGroupTypesMap[route.params.groupType]];
   }, [data, route.params.groupType]);
 
   // Reference to the success animation
@@ -394,7 +384,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
           <OfferCard
             baseplans={baseplans}
             buttonLabel={buttonLabel}
-            gifUri={assetMeta.gif}
+            gifUri={assetMeta.itemDescUrl}
             groupType={route.params.groupType}
             selectedPlan={selectedBasePlan}
             title={assetMeta.titleDesc}
@@ -403,7 +393,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
           />
         </View>
         <View style={styles.metaText}>
-          <StyledText variant="b2-m">*{assetMeta.text}</StyledText>
+          <StyledText variant="b2-m">*{assetMeta.footerText}</StyledText>
         </View>
       </View>
 

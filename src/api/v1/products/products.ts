@@ -37,7 +37,7 @@ const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
     success: data.success,
     data: productsData.platformData,
     freePremiumData: productsData.freePremiumData,
-    subscriptionCardMeta: productsData.subscriptionCardMeta,
+    cardMeta: productsData.cardMeta,
   };
 };
 /**
@@ -47,8 +47,7 @@ const fetchAllProducts = async ({ authToken }: BaseFetchPayload) => {
  * @return {Promise<{
  *   success: boolean,
  *   data: PlatformData,
- *   complimentsCardMeta: ComplimentsCardMeta,
- *   supervibesCardMeta: SupervibesCardMeta
+ *   cardMeta: CardMeta,
  *   hasOffers: boolean
  * }>} - A promise that resolves to an object containing the success status, platform data, compliments card metadata, and supervibes card metadata.
  */
@@ -65,9 +64,7 @@ const fetchOfferProducts = async ({ authToken }: BaseFetchPayload) => {
   return {
     success: data.success,
     data: productsData.platformData,
-    complimentsCardMeta: productsData.complimentsCardMeta,
-    supervibesCardMeta: productsData.supervibesCardMeta,
-    subscriptionCardMeta: productsData.subscriptionCardMeta,
+    cardMeta: productsData.cardMeta,
     hasOffers: productsData.hasOffers,
   };
 };

@@ -451,11 +451,13 @@ const PostOnboardingFlow = () => {
     showModal: boolean;
     item_type: ItemType;
     body: string;
+    flow: 'NORMAL' | 'OFFER';
   }>({
     title: '',
     showModal: false,
     item_type: '',
     body: '',
+    flow: 'NORMAL',
   });
 
   const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
@@ -698,6 +700,7 @@ const PostOnboardingFlow = () => {
         ) {
           setPaymentErrorData({
             title: message.data['title'] as string,
+            flow: message.data['purchase_type'] as 'NORMAL' | 'OFFER',
             showModal: JSON.parse(
               message.data['show_purchase_modal'] as string
             ),
@@ -1780,13 +1783,23 @@ const PostOnboardingFlow = () => {
     user?.userId,
   ]);
 
-  const onErrorModalClose = (groupType) => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: {
-        initialCard: groupType,
-      },
-    });
+  const onErrorModalClose = (groupType, flow: 'NORMAL' | 'OFFER') => {
+    if (flow === 'OFFER') {
+      navigation.navigate('Monetization', {
+        screen: 'Offer',
+        params: {
+          groupType,
+          flow: 'INTERVENTION',
+        },
+      });
+    } else {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileOverview',
+        params: {
+          initialCard: groupType,
+        },
+      });
+    }
     setPaymentErrorData({ ...paymentErrorData, showModal: false });
   };
 
@@ -1974,8 +1987,10 @@ const PostOnboardingFlow = () => {
         errorMessage={paymentErrorData.body}
         isModalVisible={paymentErrorData.showModal}
         label="Retry"
-        onClose={() => onErrorModalClose(paymentErrorData.item_type)}
         onShow={() => errorModalRef.current?.play()}
+        onClose={() =>
+          onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
+        }
       />
       <Modal transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
