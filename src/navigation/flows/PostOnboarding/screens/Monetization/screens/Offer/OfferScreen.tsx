@@ -138,9 +138,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
-      if (!error) return;
-
       stopLoading();
+      if (!error) return;
       if (pending) {
         setPendingModalVisivle(true);
         logErrorEvents('Payment pending', {
