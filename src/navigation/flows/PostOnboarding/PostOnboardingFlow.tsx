@@ -2101,6 +2101,7 @@ const PostOnboardingFlow = () => {
       </Modal>
       <BottomSheet
         ref={forceUpdateRef}
+        autoClose={false}
         enableDismissOnClose={false}
         enableHandlePanningGesture={false}
         enablePanDownToClose={false}
