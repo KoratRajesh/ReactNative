@@ -18,7 +18,6 @@ const ChipSection = () => {
 
   const onPressChip = useCallback(
     (id: SectionType) => {
-      console.log({ id });
       if (!localComplimentData) return;
 
       if (localComplimentData.currentCompliment.id === id) return;

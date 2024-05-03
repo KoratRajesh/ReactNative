@@ -37,7 +37,6 @@ const Compliment = ({ onPressSend }: Props) => {
     if (!localComplimentData) return '';
     return localComplimentData.currentCompliment.complimentDraft;
   }, [localComplimentData]);
-  console.log({ initialText });
 
   const [complimentText, setComplimentText] = useState(initialText);
   const inputRef = useRef<TextInput>(null);
