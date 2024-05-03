@@ -21,7 +21,15 @@ type QueryData = {
   complimentableSections: Map<SectionType, ComplimentData>;
   currentCompliment: ComplimentData;
 };
-
+const initialData: QueryData = {
+  complimentableSections: new Map(),
+  currentCompliment: {
+    complimentDraft: '',
+    id: 'PHOTO_DUMP',
+    isSelected: false,
+    title: 'Photo Dump',
+  },
+};
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
@@ -38,7 +46,7 @@ const useLocalComplimentData = <T = QueryData>(options?: Options<T>) => {
     queryKey: QueryKeyGenerator.LocalComplimentData(),
     queryFn: async ({ queryKey }) => {
       const previousData = queryClient.getQueryData<QueryData>(queryKey);
-      return previousData;
+      return previousData ?? initialData;
     },
     enabled: isSignedIn,
     staleTime: Infinity,

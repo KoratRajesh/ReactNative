@@ -4,7 +4,7 @@ import styles from './styles';
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
 import { debounce, QueryKeyGenerator } from '@utils';
@@ -33,7 +33,13 @@ const Compliment = ({ onPressSend }: Props) => {
   const { data: localComplimentData } = useLocalComplimentData();
   const queryClient = useQueryClient();
 
-  const [complimentText, setComplimentText] = useState('');
+  const initialText = useMemo(() => {
+    if (!localComplimentData) return '';
+    return localComplimentData.currentCompliment.complimentDraft;
+  }, [localComplimentData]);
+  console.log({ initialText });
+
+  const [complimentText, setComplimentText] = useState(initialText);
   const inputRef = useRef<TextInput>(null);
 
   const complimentTextSetter = useCallback(

@@ -1,4 +1,11 @@
-import { createContext, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Keyboard, Modal, View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -12,7 +19,6 @@ import {
   ComplimentItemData,
   LocalComplimentData,
   useFetchAvailableItems,
-  useLocalComplimentData,
   usePendingMatches,
   useReactToMatchMutation,
   useFetchInitData,
@@ -47,7 +53,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
-  const { data: localComplimentData } = useLocalComplimentData();
   const queryClient = useQueryClient();
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
@@ -90,13 +95,18 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     return matchList[0];
   }, [matchList]);
 
-  const complimentableSections = useMemo(() => {
+  const setInitialData = useCallback(() => {
     const sectionsMap = new Map<SectionType, ComplimentItemData>();
-    if (!localMatch || !localComplimentData) return sectionsMap;
+    const localData = queryClient.getQueryData<LocalComplimentData>(
+      QueryKeyGenerator.LocalComplimentData()
+    );
+    if (!localMatch || !localData) return sectionsMap;
+    const getCompliment = (section: SectionType) => {
+      const complimentDraft =
+        localData.complimentableSections.get(section)?.complimentDraft ?? '';
+      return complimentDraft;
+    };
     const selectedSection = route.params.section;
-    const getCompliment = (section: SectionType) =>
-      localComplimentData.complimentableSections.get(section)
-        ?.complimentDraft ?? '';
     if (localMatch.otherUserProfile.watchlist.length > 0) {
       sectionsMap.set('WATCHLIST', {
         complimentDraft: getCompliment('WATCHLIST'),
@@ -150,6 +160,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         title: 'UGC Memes',
       });
     }
+
     queryClient.setQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData(),
       () => {
@@ -161,9 +172,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         };
       }
     );
-
-    return sectionsMap;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localMatch, queryClient, route.params.meta?.meme, route.params.section]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
@@ -261,6 +269,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
 
+  useEffect(() => {
+    setInitialData();
+  }, [setInitialData]);
+
   if (!localMatch) {
     return;
   }
@@ -278,7 +290,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               contentContainerStyle={{ flex: 1 }}
               keyboardShouldPersistTaps={'always'}
             >
-              <ChipSection complimentableSections={complimentableSections} />
+              <ChipSection />
               <RenderedCompliment
                 reactToMatch={reactToMatch}
                 initialParams={{

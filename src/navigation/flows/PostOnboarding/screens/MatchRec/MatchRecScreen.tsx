@@ -23,6 +23,7 @@ import {
   useReactToMatchMutation,
   useFetchAvailableItems,
   useFetchOfferProducts,
+  useLocalComplimentData,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -54,6 +55,8 @@ import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
+  // this hook is just called here just to prepare the initial empty compliment data
+  useLocalComplimentData();
   const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;

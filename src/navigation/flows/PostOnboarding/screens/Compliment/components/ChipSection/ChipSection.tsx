@@ -5,11 +5,14 @@ import styles from './styles';
 import { useCallback } from 'react';
 import { SectionType } from '../../types';
 import { useQueryClient } from '@providers';
-import { LocalComplimentData, useLocalComplimentData } from '@hooks';
+import {
+  ComplimentItemData,
+  LocalComplimentData,
+  useLocalComplimentData,
+} from '@hooks';
 import { QueryKeyGenerator } from '@utils';
-import { Props } from './types';
 
-const ChipSection = ({ complimentableSections }: Props) => {
+const ChipSection = () => {
   const queryClient = useQueryClient();
   const { data: localComplimentData } = useLocalComplimentData();
 
@@ -20,19 +23,10 @@ const ChipSection = ({ complimentableSections }: Props) => {
 
       if (localComplimentData.currentCompliment.id === id) return;
 
-      const mapCopy = new Map(localComplimentData.complimentableSections);
-
-      mapCopy.forEach((providerData, providerId) => {
-        // Clone the provider data to avoid mutating the original object
-        const updatedProviderData = { ...providerData };
-
-        // Update isSelected based on the id
-        updatedProviderData.isSelected = providerId === id;
-
-        // Add the updated provider data to the new map
-        mapCopy.set(providerId, updatedProviderData);
+      const mapCopy = new Map<SectionType, ComplimentItemData>();
+      localComplimentData.complimentableSections.forEach((section, key) => {
+        mapCopy.set(key, { ...section, isSelected: id === key });
       });
-      console.log({ mapCopy });
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
         (prev: LocalComplimentData) => {
@@ -46,7 +40,9 @@ const ChipSection = ({ complimentableSections }: Props) => {
     },
     [localComplimentData, queryClient]
   );
-  const sectionArray = Array.from(complimentableSections ?? []);
+  const sectionArray = Array.from(
+    localComplimentData?.complimentableSections ?? []
+  );
 
   return (
     <View style={styles.chipWrapper}>
@@ -58,7 +54,6 @@ const ChipSection = ({ complimentableSections }: Props) => {
       >
         {sectionArray.map((section) => {
           const details = section[1];
-          console.log(details.isSelected);
           return (
             <Chip
               key={details.id}
