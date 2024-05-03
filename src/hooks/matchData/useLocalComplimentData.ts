@@ -17,9 +17,14 @@ type ComplimentData = {
   complimentDraft: string;
 };
 
+type ComplimentMetaData = {
+  showComplimentNudge: boolean;
+};
+
 type QueryData = {
   complimentableSections: Map<SectionType, ComplimentData>;
   currentCompliment: ComplimentData;
+  meta: ComplimentMetaData;
 };
 const initialData: QueryData = {
   complimentableSections: new Map(),
@@ -28,6 +33,9 @@ const initialData: QueryData = {
     id: 'PHOTO_DUMP',
     isSelected: false,
     title: 'Photo Dump',
+  },
+  meta: {
+    showComplimentNudge: false,
   },
 };
 interface Options<TData>

@@ -163,8 +163,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
     queryClient.setQueryData<LocalComplimentData>(
       QueryKeyGenerator.LocalComplimentData(),
-      () => {
+      (prev: LocalComplimentData) => {
         return {
+          ...prev,
           complimentableSections: sectionsMap,
           currentCompliment: sectionsMap.get(
             route.params.section
@@ -187,14 +188,33 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const onPaymentSuccess = (
-    type: PurchasableGroupTypes | '',
-    label: string
-  ) => {
-    setType(type);
-    setInvoiceTitle(label);
-    setIsInvoiceModalVisible(true);
-  };
+  const onPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything?: boolean
+    ) => {
+      if (didBuyAnything) {
+        setType(type);
+        setInvoiceTitle(label);
+        setIsInvoiceModalVisible(true);
+      } else {
+        queryClient.setQueryData<LocalComplimentData>(
+          QueryKeyGenerator.LocalComplimentData(),
+          (prev: LocalComplimentData) => {
+            return {
+              ...prev,
+              meta: {
+                ...prev.meta,
+                showComplimentNudge: true,
+              },
+            };
+          }
+        );
+      }
+    },
+    [queryClient]
+  );
 
   const reactToMatch = (compliment: Compliment) => {
     if (availableItems && availableItems.itemsAvailable.compliment < 1) {

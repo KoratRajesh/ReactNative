@@ -1,4 +1,4 @@
-import type { MatchReaction } from '@types';
+import type { MatchReaction, PurchasableGroupTypes } from '@types';
 
 import { MatchProfile } from '@api/v3/matches/types';
 
@@ -32,4 +32,5 @@ export interface Props {
 
 export type PendingMatchRef = {
   supervibeMatch: () => void;
+  navigateToPricing: (groupType: PurchasableGroupTypes) => void;
 };
