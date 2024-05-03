@@ -13,7 +13,6 @@
       "@components/*": ["./components/*"],
       "@foundation": ["./foundation/index"],
       "@foundation/*": ["./foundation/*"],
-      "@gif/*": ["./assets/gif/*"],
       "@hooks": ["./hooks/index"],
       "@hooks/*": ["./hooks/*"],
       "@db": ["./db/index"],

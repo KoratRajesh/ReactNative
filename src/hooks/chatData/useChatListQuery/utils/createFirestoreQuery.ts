@@ -11,9 +11,9 @@ const createFirestoreQuery = ({ chatListType, chatRoomType, userId }: Args) => {
     .collection('chatrooms_v2')
     .where('user_ids', 'array-contains', userId);
 
-  if (chatListType != 'deleted') {
-    query = query.where('is_closed', '==', false);
-  }
+  // if (chatListType != 'deleted') {
+  //   query = query.where('is_closed', '==', false);
+  // }
 
   switch (chatListType) {
     case 'archived':

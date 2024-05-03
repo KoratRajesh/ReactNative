@@ -21,6 +21,8 @@ import {
   useInitDataMutation,
   usePendingMatches,
   useReactToMatchMutation,
+  useFetchAvailableItems,
+  useFetchOfferProducts,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -56,6 +58,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
 
+  const { data: superLikeCount = -1 } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable.superlike,
+  });
+
   const { data, isLoading } = usePendingMatches({
     select: (data) => ({
       matchList: data.pendingMatchList,
@@ -71,6 +77,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
+  });
+
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
   });
 
   const initMutation = useInitDataMutation();
@@ -107,11 +117,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     },
   });
   const [hasReported, setHasReported] = useState(false);
-  const [action, setAction] = useState('');
+  const [action, setAction] = useState<MatchReaction | ''>('');
 
   const navigateBack = useCallback(() => {
     navigation.dispatch(StackActions.pop(1));
   }, [navigation]);
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
 
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;
@@ -334,6 +347,21 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       navigateToPrevScreen();
     }
   };
+  const onDismissSchmoozedYouSheet = useCallback(() => {
+    setTimeout(() => {
+      if (
+        isOffersFlowEnabled &&
+        action === 'superlike' &&
+        superLikeCount === 0 &&
+        hasOffers
+      ) {
+        navigation.navigate('Monetization', {
+          screen: 'Offer',
+          params: { groupType: 'SUPERLIKE', flow: 'EXHAUSTION' },
+        });
+      }
+    }, 1500);
+  }, [action, hasOffers, isOffersFlowEnabled, navigation, superLikeCount]);
   const navigateToSupervibe = () => {
     if (!config) return;
     if (localMatchData) {
@@ -382,10 +410,11 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         }
       );
 
+      onDismissSchmoozedYouSheet();
       // Prompt the user before leaving the screen
     });
     return listener;
-  }, [navigation, matchList, queryClient]);
+  }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
   return (
     <BottomSheetProvider>

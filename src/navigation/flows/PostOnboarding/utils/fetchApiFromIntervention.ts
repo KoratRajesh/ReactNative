@@ -1,4 +1,8 @@
-import { useFetchAvailableItems, useFetchReferralCard } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchOfferProducts,
+  useFetchReferralCard,
+} from '@hooks';
 
 type InterventionApiParams = {
   api_type: string;
@@ -13,6 +17,9 @@ const useFetchApiFromIntervention = () => {
 
   // Fetch referral card data
   const { refetch: refetchReferralCard } = useFetchReferralCard();
+
+  // Fetch discouts data
+  const { refetch: refetchDiscounts } = useFetchOfferProducts();
 
   /**
    * Fetch API data based on intervention API parameters.
@@ -33,6 +40,9 @@ const useFetchApiFromIntervention = () => {
         break;
       case 'REFERRAL_CARD_ME':
         refetchReferralCard();
+        break;
+      case 'DISCOUNTED_PRODUCTS_API':
+        refetchDiscounts();
         break;
       default:
         break;

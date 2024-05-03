@@ -13,23 +13,21 @@ import {
   useIAP,
 } from 'react-native-iap';
 
-import { SKU } from '@types';
-
+import { getDeviceKey } from '@utils';
+import { logMessage } from '@embrace-io/react-native';
 import {
+  useFetchOfferProducts,
+  useFetchProducts,
   useFinishTransactionMutation,
+  useUserDetailsQuery,
   useVerifyPurchaseAppStoreMutation,
   useVerifyPurchasePlayStoreMutation,
-} from './iap';
-import { useUserDetailsQuery } from './userDetails';
-import { getDeviceKey } from '@utils';
-import { useFetchProducts } from './products';
-import { logMessage } from '@embrace-io/react-native';
+} from '@hooks';
 
 type SelectedPlan = {
-  id: string;
-  label: string;
-  sku: SKU;
-  isDisabled: boolean;
+  baseplanId: string;
+  skuId: string;
+  skuType: string;
 };
 
 const errorMessages: Record<ErrorCode, string> = {
@@ -68,12 +66,15 @@ const errorMessages: Record<ErrorCode, string> = {
 
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
+  flow: 'offer' | 'normal',
   onSuccess?: () => void,
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
   const { finishTransaction, requestPurchase, requestSubscription } = useIAP();
-  const { refetch } = useFetchProducts({});
+  const { refetch: refetchProducts } = useFetchProducts({});
+  const { refetch: refetchOfferProducts } = useFetchOfferProducts({});
   const [isAPendingPayment, setIsAPendingPayment] = useState(false);
+  const transactionIdRef = useRef<string>();
 
   const { mutateAsync: playStoreMutation } = useVerifyPurchasePlayStoreMutation(
     {
@@ -100,7 +101,11 @@ const usePurchaseHandler = (
           default:
             break;
         }
-        refetch();
+        if (flow === 'normal') {
+          refetchProducts();
+        } else {
+          refetchOfferProducts();
+        }
       },
       onError: () => {
         if (onError) {
@@ -137,7 +142,12 @@ const usePurchaseHandler = (
         default:
           break;
       }
-      refetch();
+
+      if (flow === 'normal') {
+        refetchProducts();
+      } else {
+        refetchOfferProducts();
+      }
     },
     onError: () => {
       if (onError) {
@@ -159,9 +169,9 @@ const usePurchaseHandler = (
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
       console.log('reached verify purchase', purchase.productId);
       const productDetails = {
-        base_plan_identifier: selectedPlan.id,
-        product_sku_id: selectedPlan.sku.skuId,
-        product_type: selectedPlan.sku.type,
+        base_plan_identifier: selectedPlan.baseplanId,
+        product_sku_id: selectedPlan.skuId,
+        product_type: selectedPlan.skuType,
       };
       const transactionDetails = {
         product_id: purchase.productId,
@@ -198,7 +208,7 @@ const usePurchaseHandler = (
         try {
           await finishTransaction({
             purchase,
-            isConsumable: selectedPlan.sku.type === 'CONSUMABLE',
+            isConsumable: selectedPlan.skuType === 'CONSUMABLE',
           });
           if (onSuccess) {
             onSuccess();
@@ -233,6 +243,9 @@ const usePurchaseHandler = (
         'reached handle payment, txn id -> \n',
         purchase.transactionId
       );
+      if (purchase.transactionId === transactionIdRef.current) return;
+
+      transactionIdRef.current = purchase.transactionId;
       const receipt = purchase.transactionReceipt;
       if (receipt) {
         await verifyPurchase(purchase);

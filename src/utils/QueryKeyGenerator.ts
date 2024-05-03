@@ -97,6 +97,7 @@ const QueryKeyGenerator = {
 
   // Products
   AllProducts: () => ['products', 'all'],
+  AllDiscountedProducts: () => ['products', 'all', 'discounted'],
   AvailableItems: () => ['products', 'available', 'purchased'],
 
   // Referral

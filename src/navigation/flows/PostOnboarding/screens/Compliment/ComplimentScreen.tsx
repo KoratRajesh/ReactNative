@@ -15,6 +15,8 @@ import {
   useLocalComplimentData,
   usePendingMatches,
   useReactToMatchMutation,
+  useFetchInitData,
+  useFetchOfferProducts,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -48,6 +50,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const { data: localComplimentData } = useLocalComplimentData();
   const queryClient = useQueryClient();
 
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
+  });
+
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
+
   const { mutate } = useReactToMatchMutation({
     onSuccess: (data) => {
       const complimentsLeft = data.itemsAvailable.compliment;
@@ -59,6 +69,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
             text1: `${complimentsLeft} Compliments left`,
           },
         });
+        if (isOffersFlowEnabled && complimentsLeft === 0 && hasOffers) {
+          navigation.navigate('Monetization', {
+            screen: 'Offer',
+            params: { groupType: 'COMPLIMENT', flow: 'EXHAUSTION' },
+          });
+        }
       }, 1500);
     },
   });

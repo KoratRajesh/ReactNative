@@ -2,6 +2,7 @@ import { MsUploadSources } from '../Profile';
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface Init_Raw {
+  is_offers_flow_enabled: boolean;
   has_signed_up_via_email: boolean;
   ask_a_question_prompts: string[];
   cancel_subscription: string[];

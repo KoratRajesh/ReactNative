@@ -60,15 +60,18 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>
-        <OutlinedText variant="h1">
-          No more anxiety,get notified...
+        <OutlinedText shadowVariant="lg" variant="a1">
+          No more anxiety, get notified...
         </OutlinedText>
         <FastImage
-          source={require('@gif/onboarding-screens/notification.gif')}
+          resizeMode="contain"
+          source={{
+            uri: 'https://vormir.schmooze.tech/app-assets/gifs/notification.gif',
+          }}
           style={{
-            height: 200,
+            height: 190,
             borderRadius: 20,
-            top: 12,
+            top: 24,
           }}
         />
         <View style={{ flex: 1 }} />

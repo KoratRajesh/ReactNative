@@ -117,7 +117,7 @@ const PricingItem = ({
               resizeMode="contain"
               style={{ flex: 1, borderRadius: 12 }}
               source={{
-                uri: products?.subscriptionCardMeta.itemDescUrl ?? '',
+                uri: products?.cardMeta.subscription?.itemDescUrl ?? '',
                 cache: 'immutable',
               }}
             />

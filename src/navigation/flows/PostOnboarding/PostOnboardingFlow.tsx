@@ -71,6 +71,7 @@ import {
   useForceUpdateQuery,
   useSessionStartMutation,
   useWeMetMutation,
+  useFetchOfferProducts,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -92,6 +93,7 @@ import {
   ChatRoomRaw,
   InitData,
   Intervention,
+  PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -160,6 +162,9 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
 
@@ -175,6 +180,11 @@ const PostOnboardingFlow = () => {
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
     notifyOnChangeProps: ['data'],
   });
 
@@ -441,11 +451,13 @@ const PostOnboardingFlow = () => {
     showModal: boolean;
     item_type: ItemType;
     body: string;
+    flow: 'NORMAL' | 'OFFER';
   }>({
     title: '',
     showModal: false,
     item_type: '',
     body: '',
+    flow: 'NORMAL',
   });
 
   const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
@@ -688,6 +700,7 @@ const PostOnboardingFlow = () => {
         ) {
           setPaymentErrorData({
             title: message.data['title'] as string,
+            flow: message.data['purchase_type'] as 'NORMAL' | 'OFFER',
             showModal: JSON.parse(
               message.data['show_purchase_modal'] as string
             ),
@@ -1682,6 +1695,28 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (
+              isOffersFlowEnabled &&
+              hasOffers &&
+              interventionData.type === 'OFFER_NUDGE'
+            ) {
+              const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              fetchApiFromIntervention({ api_type, fetch_api });
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.PurchaseOfferScreen,
+                eventName: 'Nudge',
+                properties: {
+                  group_type: interventionData.subtype,
+                },
+              });
+
+              navigation.navigate('Monetization', {
+                screen: 'Offer',
+                params: {
+                  groupType: interventionData.subtype as PurchasableGroupTypes,
+                  flow: 'INTERVENTION',
+                },
+              });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
                 AnalyticsManager.logEvent({
@@ -1748,13 +1783,23 @@ const PostOnboardingFlow = () => {
     user?.userId,
   ]);
 
-  const onErrorModalClose = (groupType) => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: {
-        initialCard: groupType,
-      },
-    });
+  const onErrorModalClose = (groupType, flow: 'NORMAL' | 'OFFER') => {
+    if (flow === 'OFFER') {
+      navigation.navigate('Monetization', {
+        screen: 'Offer',
+        params: {
+          groupType,
+          flow: 'INTERVENTION',
+        },
+      });
+    } else {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileOverview',
+        params: {
+          initialCard: groupType,
+        },
+      });
+    }
     setPaymentErrorData({ ...paymentErrorData, showModal: false });
   };
 
@@ -1942,8 +1987,10 @@ const PostOnboardingFlow = () => {
         errorMessage={paymentErrorData.body}
         isModalVisible={paymentErrorData.showModal}
         label="Retry"
-        onClose={() => onErrorModalClose(paymentErrorData.item_type)}
         onShow={() => errorModalRef.current?.play()}
+        onClose={() =>
+          onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
+        }
       />
       <Modal transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
@@ -2054,6 +2101,7 @@ const PostOnboardingFlow = () => {
       </Modal>
       <BottomSheet
         ref={forceUpdateRef}
+        autoClose={false}
         enableDismissOnClose={false}
         enableHandlePanningGesture={false}
         enablePanDownToClose={false}
