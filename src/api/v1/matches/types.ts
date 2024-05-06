@@ -1,28 +1,7 @@
 import type { Compliment, ComplimentRaw, MatchReaction } from '@types';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { AvailableItemRaw } from '../products/types';
 
-interface PurchasedItemDetailsRaw {
-  items_allocated: {
-    compliment: number;
-    superlike: number;
-    two_x_memes: number;
-  };
-  items_available: {
-    superlike: number;
-    compliment: number;
-    two_x_memes: number;
-  };
-  premium_details: {
-    validity_type: string;
-    subscription_start_date: string;
-    subscription_end_date: string;
-    available_on: string;
-    sku_id: string;
-    entitlement_id: number;
-    auto_renew_enabled: boolean;
-    renewal_date: string;
-  };
-}
 export interface InviteCrushAPIResponse {
   success: boolean;
   data: {
@@ -52,6 +31,9 @@ interface ReactToMatchData {
     compliments?: Compliment[];
     isSuperliked?: boolean;
   };
+  complimentBuyDropOffNudgeMeta?: {
+    nudgeShown: boolean;
+  };
 }
 
 interface ReactToMatchAPIPayload extends BaseAPIPayload {
@@ -75,12 +57,15 @@ interface ReactToMatchAPIRawPayload {
     user_action: 'SKIPPED' | 'REACTED' | 'NA'; // If reacted through nudge, send action accordingly, otherwise send SKIPPED
     nudge_prompted: boolean; // If the user has been prompted for nudge
   };
+  compliment_buy_drop_off_nudge_meta?: {
+    nudge_shown: boolean;
+  };
 }
 
 type ReactToMatchAPIResponse = {
   success: boolean;
   data: {
-    purchased_item_details: PurchasedItemDetailsRaw;
+    purchased_item_details: AvailableItemRaw;
   };
 };
 

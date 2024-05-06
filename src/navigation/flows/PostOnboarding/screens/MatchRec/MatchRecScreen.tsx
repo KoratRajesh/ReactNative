@@ -25,6 +25,7 @@ import {
   useFetchOfferProducts,
   useLocalComplimentData,
   useUserDetailsQuery,
+  LocalComplimentData,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -264,11 +265,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         } else {
           updateInitData();
         }
+        const nudgeShown = localComplimentMeta?.nudgeShown;
+
         mutate({
           matchId: matchProfileData.otherUserProfile.userId,
           payload: {
             matchReaction: type,
             screenType: 'PENDING_MATCH',
+            complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
             status: type,
             userActions: { isSuperliked: type === 'superlike' },
             popularProfileNudgeMeta: localMatchData?.otherUserProfile
@@ -292,6 +296,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     [
       config,
       initMutation,
+      localComplimentMeta?.nudgeShown,
       localMatchData,
       matchProfileData,
       mutate,
@@ -402,10 +407,27 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   };
 
   const handleComplimentNudge = useCallback(() => {
-    if (localComplimentMeta?.showComplimentNudge) {
+    const showComplimentNudge = localComplimentMeta?.showComplimentNudge;
+    const shouldNudge =
+      localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta
+        ?.shouldNudge;
+    const hasId = localComplimentMeta?.nudgeMatchIds.has(
+      localMatchData?.otherUserProfile.userId ?? -1
+    );
+
+    if (showComplimentNudge && shouldNudge && !hasId) {
       complimentNudgeRef.current?.present();
+      queryClient.setQueryData(
+        QueryKeyGenerator.LocalComplimentData(),
+        (prev: LocalComplimentData) => {
+          return {
+            ...prev,
+            meta: { ...prev.meta, nudgeShown: true },
+          };
+        }
+      );
     }
-  }, [localComplimentMeta?.showComplimentNudge]);
+  }, [localComplimentMeta, localMatchData?.otherUserProfile, queryClient]);
 
   const onPressComplimentNudgeCTA = useCallback(() => {
     complimentNudgeRef.current?.dismiss();
@@ -434,6 +456,24 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     );
     return { artists: commonArtists, watchlist: commonWatchlist };
   }, [getCommonItems, localMatchData, userDetails]);
+
+  const onDismissComplimentNudge = useCallback(() => {
+    console.log('popo');
+    queryClient.setQueryData(
+      QueryKeyGenerator.LocalComplimentData(),
+      (prev: LocalComplimentData) => {
+        const idSet = new Set(prev?.meta?.nudgeMatchIds);
+        idSet.add(localMatchData?.otherUserProfile.userId ?? -1);
+        return {
+          ...prev,
+          meta: {
+            ...prev.meta,
+            nudgeMatchIds: idSet,
+          },
+        };
+      }
+    );
+  }, [localMatchData?.otherUserProfile.userId, queryClient]);
 
   useEffect(() => {
     if (matchProfileData) {
@@ -592,7 +632,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           onReport={reportProfile}
         />
       </BottomSheet>
-      <BottomModal ref={complimentNudgeRef}>
+      <BottomModal
+        ref={complimentNudgeRef}
+        onDismiss={onDismissComplimentNudge}
+      >
         <ComplimentNudgeSheet
           commonItems={commonItems}
           selfProfilePhoto={selfProfilePhoto}

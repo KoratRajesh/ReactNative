@@ -5,7 +5,8 @@ import { Props } from './types';
 import styles from './styles';
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
-import { CommonSection } from './components';
+import { CommonSection, PromptSection } from './components';
+import { useLocalComplimentData } from '@hooks';
 
 const ComplimentNudgeSheet = ({
   selfProfilePhoto,
@@ -15,8 +16,13 @@ const ComplimentNudgeSheet = ({
   const coloredText: TextStyle = {
     color: colors.blueTypo,
   };
+  const { data: localMeta } = useLocalComplimentData({
+    select: (data) => data.meta,
+  });
   const hasData =
     commonItems.artists.length > 0 || commonItems.watchlist.length > 0;
+  const hasComplimentedOnPrompt = localMeta?.complimentSection === 'PROMPTS';
+  const showCommonItems = hasData && !hasComplimentedOnPrompt;
   return (
     <View style={styles.wrapper}>
       <FastImage source={{ uri: selfProfilePhoto }} style={styles.image} />
@@ -27,7 +33,8 @@ const ComplimentNudgeSheet = ({
         </StyledText>{' '}
         to get a match!
       </StyledText>
-      {hasData ? <CommonSection commonItems={commonItems} /> : null}
+      {localMeta?.complimentSection === 'PROMPTS' ? <PromptSection /> : null}
+      {showCommonItems ? <CommonSection commonItems={commonItems} /> : null}
       <View style={styles.btnWrapper}>
         <BaseButton
           label="Send a Compliment"

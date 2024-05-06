@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
@@ -8,7 +8,6 @@ import { RegisteredArtist } from '@types';
 import { StyledText } from '@components';
 
 import Compliment from '../Compliment';
-import { ComplimentContext } from '../../ComplimentScreen';
 
 import { Props } from './types';
 import styles from './styles';
@@ -21,8 +20,7 @@ const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
-const Playlist = ({ playlist, reactToMatch }: Props) => {
-  const { index } = useContext(ComplimentContext);
+const Playlist = ({ playlist, reactToMatch, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredArtist[]>([]);
 

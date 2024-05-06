@@ -2,11 +2,10 @@ import { Animated, Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
 import { Props } from './types';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
-import { ComplimentContext } from '../../ComplimentScreen';
 import { OtherUserMedia } from '@api/v3/matches/types';
 
 const { width } = Dimensions.get('window');
@@ -16,8 +15,7 @@ const gutter = 17;
 const itemWidth = 6 * smallW + 5 * gutter;
 const gap = gutter;
 
-const PhotoDump = ({ photos, reactToMatch }: Props) => {
-  const { index } = useContext(ComplimentContext);
+const PhotoDump = ({ photos, reactToMatch, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<OtherUserMedia[]>([]);
 

@@ -87,7 +87,7 @@ const Compliment = ({ onPressSend }: Props) => {
           style={[styles.image, { width: dimensions[3.5] }]}
         />
         <StyledText style={styles.text} variant="b1-m">
-          {`Manan's ${
+          {`${localComplimentData?.meta.firstName ?? ''}'s ${
             textMap[localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP']
           }`}
         </StyledText>

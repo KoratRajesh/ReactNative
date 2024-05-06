@@ -19,6 +19,10 @@ type ComplimentData = {
 
 type ComplimentMetaData = {
   showComplimentNudge: boolean;
+  nudgeMatchIds: Set<number>;
+  complimentSection: SectionType;
+  nudgeShown: boolean;
+  firstName: string;
 };
 
 type QueryData = {
@@ -36,6 +40,10 @@ const initialData: QueryData = {
   },
   meta: {
     showComplimentNudge: false,
+    nudgeMatchIds: new Set(),
+    complimentSection: 'PHOTO_DUMP',
+    nudgeShown: false,
+    firstName: '',
   },
 };
 interface Options<TData>

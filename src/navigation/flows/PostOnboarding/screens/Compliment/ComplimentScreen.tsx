@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard, Modal, View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -32,19 +25,13 @@ import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
 import { Compliment, PurchasableGroupTypes } from '@types';
-import { ComplimentGetter, SectionType, type Props } from './types';
+import { SectionType, type Props } from './types';
 
 import styles from './styles';
 import { SchmoozedYouSheet } from '../MatchRec/components';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-
-export const ComplimentContext = createContext<ComplimentGetter>({
-  name: '',
-  index: 0,
-  section: '',
-});
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
   const { index, section: selectedSection } = route.params;
@@ -107,30 +94,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       return complimentDraft;
     };
     const selectedSection = route.params.section;
-    if (localMatch.otherUserProfile.watchlist.length > 0) {
-      sectionsMap.set('WATCHLIST', {
-        complimentDraft: getCompliment('WATCHLIST'),
-        id: 'WATCHLIST',
-        isSelected: selectedSection === 'WATCHLIST',
-        title: 'Watchlist',
-      });
-    }
-
-    if (localMatch.otherUserProfile.artists.length > 0) {
-      sectionsMap.set('ARTISTS', {
-        complimentDraft: getCompliment('ARTISTS'),
-        id: 'ARTISTS',
-        isSelected: selectedSection === 'ARTISTS',
-        title: 'Artists',
-      });
-    }
-
     if (localMatch.otherUserProfile.userMedia.length > 0) {
       sectionsMap.set('PHOTO_DUMP', {
         complimentDraft: getCompliment('PHOTO_DUMP'),
         id: 'PHOTO_DUMP',
         isSelected: selectedSection === 'PHOTO_DUMP',
-        title: 'Photo Dump',
+        title: 'Photos',
+      });
+    }
+
+    if (localMatch.matchCompatibility.pov.length > 0) {
+      sectionsMap.set('POV_MEMES', {
+        complimentDraft: getCompliment('POV_MEMES'),
+        id: 'POV_MEMES',
+        isSelected: selectedSection === 'POV_MEMES',
+        title: 'Compatibility Memes',
       });
     }
 
@@ -143,21 +121,30 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       });
     }
 
-    if (localMatch.matchCompatibility.pov.length > 0) {
-      sectionsMap.set('POV_MEMES', {
-        complimentDraft: getCompliment('POV_MEMES'),
-        id: 'POV_MEMES',
-        isSelected: selectedSection === 'POV_MEMES',
-        title: 'POV Memes',
-      });
-    }
-
     if (route.params.meta?.meme) {
       sectionsMap.set('UGC_MEMES', {
         complimentDraft: getCompliment('UGC_MEMES'),
         id: 'UGC_MEMES',
         isSelected: selectedSection === 'UGC_MEMES',
-        title: 'UGC Memes',
+        title: 'My Memes',
+      });
+    }
+
+    if (localMatch.otherUserProfile.watchlist.length > 0) {
+      sectionsMap.set('WATCHLIST', {
+        complimentDraft: getCompliment('WATCHLIST'),
+        id: 'WATCHLIST',
+        isSelected: selectedSection === 'WATCHLIST',
+        title: 'Bingelist',
+      });
+    }
+
+    if (localMatch.otherUserProfile.artists.length > 0) {
+      sectionsMap.set('ARTISTS', {
+        complimentDraft: getCompliment('ARTISTS'),
+        id: 'ARTISTS',
+        isSelected: selectedSection === 'ARTISTS',
+        title: 'Playlist',
       });
     }
 
@@ -170,10 +157,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           currentCompliment: sectionsMap.get(
             route.params.section
           ) as ComplimentItemData,
+          meta: {
+            ...prev.meta,
+            firstName: localMatch.otherUserProfile.firstName,
+          },
         };
       }
     );
-  }, [localMatch, queryClient, route.params.meta?.meme, route.params.section]);
+  }, [localMatch, queryClient, route.params]);
 
   const [invoiceTitle, setInvoiceTitle] = useState('');
 
@@ -207,13 +198,14 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               meta: {
                 ...prev.meta,
                 showComplimentNudge: true,
+                complimentSection: route.params.section,
               },
             };
           }
         );
       }
     },
-    [queryClient]
+    [queryClient, route.params.section]
   );
 
   const reactToMatch = (compliment: Compliment) => {
@@ -248,14 +240,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const contextValue = useMemo(() => {
-    return {
-      index,
-      name: localMatch?.otherUserProfile.firstName ?? '',
-      section: selectedSection,
-    };
-  }, [index, localMatch?.otherUserProfile.firstName, selectedSection]);
-
   const onDismissSuccessModal = () => {
     const nudgePrompted = route.params.nudgePrompted ?? false;
     const complimentedFromPopularNudge = route.params.flow === 'popular-nudge';
@@ -264,9 +248,15 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       section: selectedSection,
       availableItems: availableItems?.itemsAvailable.compliment,
     });
+    const nudgeShown = queryClient.getQueryData<LocalComplimentData>(
+      QueryKeyGenerator.LocalComplimentData()
+    )?.meta?.nudgeShown;
+
     const complimentPayload: ReactToMatchData = {
       status: 'compliment',
       matchReaction: 'compliment',
+      complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
+
       screenType: 'PENDING_MATCH',
       popularProfileNudgeMeta: {
         nudgedFor: complimentedFromPopularNudge ? 'COMPLIMENT' : 'NA',
@@ -298,58 +288,54 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   }
 
   return (
-    <ComplimentContext.Provider value={contextValue}>
-      <ScreenFrame
-        colors={[colors.white, colors.white]}
-        shouldCloseKeyboard={false}
+    <ScreenFrame
+      colors={[colors.white, colors.white]}
+      shouldCloseKeyboard={false}
+    >
+      <View style={[styles.wrapper, wrapperStyles]}>
+        <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
+        <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
+          <ScrollView
+            contentContainerStyle={{ flex: 1 }}
+            keyboardShouldPersistTaps={'always'}
+          >
+            <ChipSection />
+            <RenderedCompliment
+              reactToMatch={reactToMatch}
+              initialParams={{
+                index,
+                section: selectedSection,
+                meta: route.params.meta,
+              }}
+            />
+          </ScrollView>
+        </KeyboardAdjustableFrame>
+      </View>
+      <BottomSheet
+        ref={successSheetRef}
+        backgroundStyle={{ backgroundColor: colors.tidalGreen }}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        onDismiss={onDismissSuccessModal}
       >
-        <View style={[styles.wrapper, wrapperStyles]}>
-          <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-          <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
-            <ScrollView
-              contentContainerStyle={{ flex: 1 }}
-              keyboardShouldPersistTaps={'always'}
-            >
-              <ChipSection />
-              <RenderedCompliment
-                reactToMatch={reactToMatch}
-                initialParams={{
-                  index,
-                  section: selectedSection,
-                  meta: route.params.meta,
-                }}
-              />
-            </ScrollView>
-          </KeyboardAdjustableFrame>
-        </View>
-        <BottomSheet
-          ref={successSheetRef}
-          backgroundStyle={{ backgroundColor: colors.tidalGreen }}
-          enablePanDownToClose={false}
-          handleIndicatorStyle={{ opacity: 0 }}
-          snapPoints={['100%']}
-          onDismiss={onDismissSuccessModal}
-        >
-          <SchmoozedYouSheet
-            metaText={`Compliment sent! It’s their turn now :)`}
-            name={localMatch ? localMatch.otherUserProfile.firstName : ''}
-            userId={localMatch.otherUserProfile.userId}
-            photoUrl={
-              localMatch
-                ? localMatch.otherUserProfile.userMedia[0].photoUrl
-                : ''
-            }
-          />
-        </BottomSheet>
-        <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
-          <PaymentInvoiceModal
-            title={invoiceTitle}
-            type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
-          />
-        </Modal>
-      </ScreenFrame>
-    </ComplimentContext.Provider>
+        <SchmoozedYouSheet
+          metaText={`Compliment sent! It’s their turn now :)`}
+          name={localMatch ? localMatch.otherUserProfile.firstName : ''}
+          userId={localMatch.otherUserProfile.userId}
+          photoUrl={
+            localMatch ? localMatch.otherUserProfile.userMedia[0].photoUrl : ''
+          }
+        />
+      </BottomSheet>
+      <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
+        <PaymentInvoiceModal
+          title={invoiceTitle}
+          type={type}
+          onClose={() => setIsInvoiceModalVisible(false)}
+        />
+      </Modal>
+    </ScreenFrame>
   );
 };
 

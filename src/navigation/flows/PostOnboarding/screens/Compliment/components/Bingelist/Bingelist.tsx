@@ -2,12 +2,11 @@ import { Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Compliment from '../Compliment';
 import { Props } from './types';
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { RegisteredWatchlistItem } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
-import { ComplimentContext } from '../../ComplimentScreen';
 import { Animated } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -17,8 +16,7 @@ const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
-const Bingelist = ({ bingeList, reactToMatch }: Props) => {
-  const { index } = useContext(ComplimentContext);
+const Bingelist = ({ bingeList, reactToMatch, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
     []

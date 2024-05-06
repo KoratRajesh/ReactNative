@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -23,7 +23,6 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import Compliment from '../Compliment';
 import { Props } from './types';
 import styles from './styles';
-import { ComplimentContext } from '../../ComplimentScreen';
 import { IPov } from '@api/v3/matches/types';
 import { ComplimentPov } from '@types';
 import { Blurhash } from 'react-native-blurhash';
@@ -35,8 +34,7 @@ const gutter = 17;
 const itemWidth = 6 * smallW + 5 * gutter;
 const gap = gutter;
 
-const Memes = ({ povMemes, reactToMatch }: Props) => {
-  const { index } = useContext(ComplimentContext);
+const Memes = ({ povMemes, reactToMatch, index }: Props) => {
   const [visibleItems, setVisibleItems] = useState<IPov[]>([]);
   const flatlistRef = useRef<FlatList>(null);
   const { data: isMuted } = useVideoPlayQuery({
