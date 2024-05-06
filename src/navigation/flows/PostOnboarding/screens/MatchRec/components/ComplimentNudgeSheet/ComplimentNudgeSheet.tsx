@@ -15,6 +15,8 @@ const ComplimentNudgeSheet = ({
   const coloredText: TextStyle = {
     color: colors.blueTypo,
   };
+  const hasData =
+    commonItems.artists.length > 0 || commonItems.watchlist.length > 0;
   return (
     <View style={styles.wrapper}>
       <FastImage source={{ uri: selfProfilePhoto }} style={styles.image} />
@@ -25,7 +27,7 @@ const ComplimentNudgeSheet = ({
         </StyledText>{' '}
         to get a match!
       </StyledText>
-      <CommonSection commonItems={commonItems} />
+      {hasData ? <CommonSection commonItems={commonItems} /> : null}
       <View style={styles.btnWrapper}>
         <BaseButton
           label="Send a Compliment"

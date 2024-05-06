@@ -402,7 +402,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   };
 
   const handleComplimentNudge = useCallback(() => {
-    if (!localComplimentMeta?.showComplimentNudge) {
+    if (localComplimentMeta?.showComplimentNudge) {
       complimentNudgeRef.current?.present();
     }
   }, [localComplimentMeta?.showComplimentNudge]);
@@ -432,11 +432,8 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       localMatchData.otherUserProfile.artists,
       userDetails.artists ?? []
     );
-
     return { artists: commonArtists, watchlist: commonWatchlist };
   }, [getCommonItems, localMatchData, userDetails]);
-
-  console.log('commonItems', commonItems);
 
   useEffect(() => {
     if (matchProfileData) {
