@@ -24,11 +24,12 @@ import {
   useFetchAvailableItems,
   useFetchOfferProducts,
   useLocalComplimentData,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors, dimensions } from '@foundation';
-import type { InitData, MatchReaction } from '@types';
+import type { InitData, Interest, MatchReaction } from '@types';
 import styles from './styles';
 
 import {
@@ -65,6 +66,8 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { data: superLikeCount = -1 } = useFetchAvailableItems({
     select: (data) => data.itemsAvailable.superlike,
   });
+
+  const { data: userDetails } = useUserDetailsQuery({});
 
   const { data, isLoading } = usePendingMatches({
     select: (data) => ({
@@ -411,6 +414,30 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     }, 200);
   }, []);
 
+  const getCommonItems = useCallback((arr1: Interest[], arr2: Interest[]) => {
+    const smallerList = arr1.length <= arr2.length ? arr1 : arr2;
+    const largerList = smallerList === arr2 ? arr1 : arr2;
+    const idSet = new Set(smallerList.map((item) => item.externalId));
+    const commonItems = largerList.filter((item) => idSet.has(item.externalId));
+    return commonItems;
+  }, []);
+
+  const commonItems = useMemo(() => {
+    if (!localMatchData || !userDetails) return { artists: [], watchlist: [] };
+    const commonWatchlist = getCommonItems(
+      localMatchData.otherUserProfile.watchlist,
+      userDetails.watchlist ?? []
+    );
+    const commonArtists = getCommonItems(
+      localMatchData.otherUserProfile.artists,
+      userDetails.artists ?? []
+    );
+
+    return { artists: commonArtists, watchlist: commonWatchlist };
+  }, [getCommonItems, localMatchData, userDetails]);
+
+  console.log('commonItems', commonItems);
+
   useEffect(() => {
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
@@ -570,6 +597,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       </BottomSheet>
       <BottomModal ref={complimentNudgeRef}>
         <ComplimentNudgeSheet
+          commonItems={commonItems}
           selfProfilePhoto={selfProfilePhoto}
           onPressCompliment={onPressComplimentNudgeCTA}
         />

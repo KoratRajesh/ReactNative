@@ -5,10 +5,12 @@ import { Props } from './types';
 import styles from './styles';
 import { BaseButton, StyledText } from '@components';
 import { colors } from '@foundation';
+import { CommonSection } from './components';
 
 const ComplimentNudgeSheet = ({
   selfProfilePhoto,
   onPressCompliment,
+  commonItems,
 }: Props) => {
   const coloredText: TextStyle = {
     color: colors.blueTypo,
@@ -23,6 +25,7 @@ const ComplimentNudgeSheet = ({
         </StyledText>{' '}
         to get a match!
       </StyledText>
+      <CommonSection commonItems={commonItems} />
       <View style={styles.btnWrapper}>
         <BaseButton
           label="Send a Compliment"
