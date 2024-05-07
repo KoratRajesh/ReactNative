@@ -70,10 +70,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const onPaymentSuccess = (
       type: PurchasableGroupTypes | '',
-      label: string
+      label: string,
+      didBuyAnything: boolean
     ) => {
-      setType(type);
-      setInvoiceTitle(label);
+      if (didBuyAnything) {
+        setType(type);
+        setInvoiceTitle(label);
+      }
     };
 
     const { data: purchasedItemsDetails } = useFetchAvailableItems();

@@ -338,12 +338,17 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [index, route.params, selectedPlans]);
 
   const navigateToPrevScreen = useCallback(() => {
+    console.log('reached nav to prev screen');
     if (navigation.canGoBack()) {
+      console.log('reached can go back');
       if (isPlanChanged) {
+        console.log('reached is plan changed');
         navOnSuccess();
       } else {
+        console.log('reached is plan changed else');
         const { groupType, isSwipeable } = route.params;
         if (groupType === 'COMPLIMENT' && !isSwipeable) {
+          console.log('reached is plan changed else else');
           navOnSuccess();
         }
       }
