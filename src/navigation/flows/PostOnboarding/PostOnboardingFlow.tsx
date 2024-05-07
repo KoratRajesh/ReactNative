@@ -45,7 +45,7 @@ import {
 
 import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
-import InstallerPackageName from 'react-native-installer-package-name';
+// import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 
 import type {
@@ -116,7 +116,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 import {
-  keychainStorage,
+  // keychainStorage,
   MetaInfoStorageKeys,
   primitiveStorage,
   StorageKeys,
@@ -489,23 +489,23 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     checkInstalledApps();
-    InstallerPackageName.getInstallerPackageName(async (response) => {
-      if (Platform.OS === 'android') {
-        const hasChecked = await keychainStorage.getItemAsync(
-          'checkedInstalledPlatform'
-        );
-        if (!hasChecked) {
-          keychainStorage.setItemAsync('checkedInstalledPlatform', 'true');
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.AppInfo,
-            eventName: 'Installer App',
-            properties: {
-              name: response,
-            },
-          });
-        }
-      }
-    });
+    // InstallerPackageName.getInstallerPackageName(async (response) => {
+    //   if (Platform.OS === 'android') {
+    //     const hasChecked = await keychainStorage.getItemAsync(
+    //       'checkedInstalledPlatform'
+    //     );
+    //     if (!hasChecked) {
+    //       keychainStorage.setItemAsync('checkedInstalledPlatform', 'true');
+    //       AnalyticsManager.logEvent({
+    //         eventType: EventEnum.AppInfo,
+    //         eventName: 'Installer App',
+    //         properties: {
+    //           name: response,
+    //         },
+    //       });
+    //     }
+    //   }
+    // });
     ContactsManager.syncContactsIfChanged(authToken ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
@@ -624,10 +624,10 @@ const PostOnboardingFlow = () => {
               !(route.name === 'Home' && route.state?.index == 1) &&
               !notShowSuccessToast.includes(route.name)
             ) {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.SchmoozedYouSnackbar,
-                eventName: 'appeared',
-              });
+              // AnalyticsManager.logEvent({
+              //   eventType: EventEnum.SchmoozedYouSnackbar,
+              //   eventName: 'appeared',
+              // });
               Toast.show({
                 props: {
                   profilePicUrl:
@@ -1221,10 +1221,6 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     if (forceUpdate && forceUpdate.show) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ForceUpdate,
-        eventName: 'Appeared',
-      });
       client.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
         return { playVideo: false, isMuted: true };
       });

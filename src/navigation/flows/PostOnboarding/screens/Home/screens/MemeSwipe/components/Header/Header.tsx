@@ -47,13 +47,13 @@ const Header = () => {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
     });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Profile Button',
-      properties: {
-        screen: 'Feed screen',
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.FeedScreen,
+    //   eventName: 'Profile Button',
+    //   properties: {
+    //     screen: 'Feed screen',
+    //   },
+    // });
   };
   const navigateToMemeProfile = () => {
     AnalyticsManager.logEvent({

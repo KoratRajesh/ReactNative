@@ -3,7 +3,7 @@ import Accordian from '../Accordian';
 import { Divider, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import Constants from 'expo-constants';
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import type { Props } from './types';
 import styles from './styles';
 import { colors } from '@foundation';
@@ -18,10 +18,10 @@ const FaqItem = ({ faq, i, totalItems, screen }: Props) => {
     if (canOpenLink) {
       Linking.openURL(FAQ_URL);
     }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FaqScreen,
-      eventName: 'For more queries',
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.FaqScreen,
+    //   eventName: 'For more queries',
+    // });
   };
 
   return (
