@@ -58,7 +58,7 @@ const Prompt = ({ bioPromptResponses, reactToMatch }: Props) => {
           {item.prompt}
         </StyledText>
         <StyledText numberOfLines={5} variant="h4">
-          {item.answer}
+          {item.response}
         </StyledText>
       </View>
     );
