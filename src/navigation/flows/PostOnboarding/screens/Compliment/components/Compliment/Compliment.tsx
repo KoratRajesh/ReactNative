@@ -98,7 +98,7 @@ const Compliment = ({ onPressSend }: Props) => {
       <View style={{ flexDirection: 'row' }}>
         <TextArea
           ref={inputRef}
-          autoFocus
+          blurOnSubmit
           isTextEmpty={complimentText.length === 0}
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}

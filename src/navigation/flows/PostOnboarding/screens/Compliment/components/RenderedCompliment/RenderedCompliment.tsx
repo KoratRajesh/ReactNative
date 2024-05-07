@@ -81,12 +81,9 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
     case 'PROMPTS':
       componentToRender = (
         <Prompt
+          bioPromptResponses={localMatch.otherUserProfile.bioPromptResponses}
           index={index}
-          prompt={localMatch.otherUserProfile.bioPromptResponses[index].prompt}
           reactToMatch={reactToMatch}
-          answer={
-            localMatch.otherUserProfile.bioPromptResponses[index].response
-          }
         />
       );
       break;

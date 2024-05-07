@@ -296,6 +296,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
         <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
           <ScrollView
+            automaticallyAdjustContentInsets={false}
             contentContainerStyle={{ flex: 1 }}
             keyboardShouldPersistTaps={'always'}
           >
