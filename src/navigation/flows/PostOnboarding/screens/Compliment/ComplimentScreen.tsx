@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
+import ComplimentSs from './components/Compliment';
 import {
   ComplimentItemData,
   LocalComplimentData,
@@ -16,6 +17,7 @@ import {
   useReactToMatchMutation,
   useFetchInitData,
   useFetchOfferProducts,
+  useLocalComplimentData,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -34,6 +36,7 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
 const ComplimentScreen = ({ navigation, route }: Props) => {
+  const scrollRef = useRef<ScrollView>(null);
   const { index, section: selectedSection } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
   const successSheetRef = useRef<BottomSheetRef>(null);
@@ -72,6 +75,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   });
 
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
+  const { data: localComplimentData } = useLocalComplimentData();
 
   const { data: matchList } = usePendingMatches({
     select: (data) => data.pendingMatchList,
@@ -208,31 +212,34 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     [queryClient, route.params.section]
   );
 
-  const reactToMatch = (compliment: Compliment) => {
-    if (availableItems && availableItems.itemsAvailable.compliment < 1) {
-      logEvents('Rizz Purchase Screen Appeared V2');
-      navigation.navigate('Monetization', {
-        screen: 'Pricing',
-        params: {
-          groupType: 'COMPLIMENT',
-          isSwipeable: false,
-          onSuccess: onPaymentSuccess,
-        },
-      });
-    } else {
-      if (compliment.message.length > 0) {
-        const compliments: Compliment[] = [];
+  const reactToMatch = useCallback(
+    (compliment: Compliment) => {
+      if (availableItems && availableItems.itemsAvailable.compliment < 1) {
+        logEvents('Rizz Purchase Screen Appeared V2');
+        navigation.navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType: 'COMPLIMENT',
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+          },
+        });
+      } else {
+        if (compliment.message.length > 0) {
+          const compliments: Compliment[] = [];
 
-        compliments.push(compliment);
-        Keyboard.dismiss();
-        successSheetRef.current?.present();
-        setTimeout(() => {
-          navigation.dispatch(StackActions.popToTop());
-        }, 2500);
-        setCompliments(compliments);
+          compliments.push(compliment);
+          Keyboard.dismiss();
+          successSheetRef.current?.present();
+          setTimeout(() => {
+            navigation.dispatch(StackActions.popToTop());
+          }, 2500);
+          setCompliments(compliments);
+        }
       }
-    }
-  };
+    },
+    [availableItems, logEvents, navigation, onPaymentSuccess]
+  );
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -279,9 +286,31 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
 
+  const onPressCompliment = useCallback(() => {
+    if (
+      !localComplimentData ||
+      !localComplimentData.currentCompliment.complimentData
+    ) {
+      return;
+    }
+    reactToMatch(localComplimentData.currentCompliment.complimentData);
+  }, [localComplimentData, reactToMatch]);
+
   useEffect(() => {
     setInitialData();
   }, [setInitialData]);
+
+  useEffect(() => {
+    const listener = Keyboard.addListener('keyboardDidShow', (event) => {
+      console.log('keyboardDidShow', event);
+      scrollRef.current?.scrollTo({
+        y: event.endCoordinates.height,
+        animated: true,
+      });
+    });
+
+    return () => listener.remove();
+  }, []);
 
   if (!localMatch) {
     return;
@@ -294,10 +323,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     >
       <View style={[styles.wrapper, wrapperStyles]}>
         <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        <KeyboardAdjustableFrame style={{ marginBottom: 12 }}>
+        <KeyboardAdjustableFrame style={{ marginBottom: 4 }}>
           <ScrollView
-            automaticallyAdjustContentInsets={false}
-            contentContainerStyle={{ flex: 1 }}
+            ref={scrollRef}
+            automaticallyAdjustContentInsets
+            bounces={false}
             keyboardShouldPersistTaps={'always'}
           >
             <ChipSection />
@@ -310,6 +340,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               }}
             />
           </ScrollView>
+          <ComplimentSs section="artists" onPressSend={onPressCompliment} />
         </KeyboardAdjustableFrame>
       </View>
       <BottomSheet

@@ -44,7 +44,7 @@ const ChipSection = () => {
   );
 
   return (
-    <View>
+    <View style={{ marginBottom: 12 }}>
       <ScrollView
         horizontal
         contentContainerStyle={styles.chipWrapper}

@@ -13,7 +13,7 @@ import {
   usePendingMatches,
 } from '@hooks';
 
-const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
+const RenderedComponent = ({ initialParams }: Props) => {
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
     select: (data) => data.excludeComplimentOnPovCardTypes,
   });
@@ -45,7 +45,6 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
         <Bingelist
           bingeList={localMatch.otherUserProfile.watchlist}
           index={index}
-          reactToMatch={reactToMatch}
         />
       );
       break;
@@ -54,7 +53,6 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
         <Playlist
           index={index}
           playlist={localMatch.otherUserProfile.artists}
-          reactToMatch={reactToMatch}
         />
       );
       break;
@@ -62,7 +60,6 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
       componentToRender = (
         <PovMemes
           index={index}
-          reactToMatch={reactToMatch}
           povMemes={localMatch.matchCompatibility.pov.filter(
             (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
           )}
@@ -74,7 +71,6 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
         <PhotoDump
           index={index}
           photos={localMatch.otherUserProfile.userMedia}
-          reactToMatch={reactToMatch}
         />
       );
       break;
@@ -83,14 +79,11 @@ const RenderedComponent = ({ initialParams, reactToMatch }: Props) => {
         <Prompt
           bioPromptResponses={localMatch.otherUserProfile.bioPromptResponses}
           index={index}
-          reactToMatch={reactToMatch}
         />
       );
       break;
     case 'UGC_MEMES':
-      componentToRender = (
-        <Memes meme={initialParams.meta?.meme} reactToMatch={reactToMatch} />
-      );
+      componentToRender = <Memes meme={initialParams.meta?.meme} />;
       break;
     default:
       break;

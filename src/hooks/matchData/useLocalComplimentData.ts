@@ -6,6 +6,7 @@ import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { useSignInStatus } from '../auth';
 import { SectionType } from '@navigation/flows/PostOnboarding/screens/Compliment/types';
+import { Compliment } from '@types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -15,6 +16,7 @@ type ComplimentData = {
   isSelected: boolean;
   title: string;
   complimentDraft: string;
+  complimentData?: Compliment;
 };
 
 type ComplimentMetaData = {
@@ -37,6 +39,13 @@ const initialData: QueryData = {
     id: 'PHOTO_DUMP',
     isSelected: false,
     title: 'Photo Dump',
+    complimentData: {
+      complimentedOnAsset: {
+        id: 0,
+      },
+      message: '',
+      section: 'PHOTO_DUMP',
+    },
   },
   meta: {
     showComplimentNudge: false,

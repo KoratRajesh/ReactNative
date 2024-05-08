@@ -1,17 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Animated, Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
 
-import { RegisteredArtist } from '@types';
+import { Compliment, RegisteredArtist } from '@types';
 import { StyledText } from '@components';
-
-import Compliment from '../Compliment';
 
 import { Props } from './types';
 import styles from './styles';
 import { colors } from '@foundation';
+import { useUpdateComplimentData } from '../../hooks';
 
 const { width } = Dimensions.get('window');
 
@@ -20,45 +19,43 @@ const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
-const Playlist = ({ playlist, reactToMatch, index }: Props) => {
+const Playlist = ({ playlist, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
-  const [visibleItems, setVisibleItems] = useState<RegisteredArtist[]>([]);
+  const { updateComplimentData } = useUpdateComplimentData();
 
-  const onPressSend = (message: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const { id, thumbnailUrl } = visibleItems[0];
-    reactToMatch({
-      complimentedOnAsset: {
-        id,
-        url: thumbnailUrl,
-      },
-      message,
-      section: 'ARTISTS',
-      version: 2,
-      meta: {
-        artists: {
-          url: thumbnailUrl,
-          id,
-        },
-      },
-    });
-  };
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
 
-  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setVisibleItems(viewableItems.map(({ item }) => item));
-  }, []);
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      const currentItem = viewableItems[0].item as RegisteredArtist;
+      if (!currentItem) return;
+      const { id, thumbnailUrl } = currentItem;
+      const compliment: Omit<Compliment, 'message'> = {
+        complimentedOnAsset: {
+          id,
+          url: thumbnailUrl,
+        },
+        section: 'ARTISTS',
+        version: 2,
+        meta: {
+          artists: {
+            url: thumbnailUrl,
+            id,
+          },
+        },
+      };
+      updateComplimentData(compliment, 'ARTISTS');
 
-  useEffect(() => {
-    setVisibleItems(playlist.map((artist) => artist));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      return;
+    },
+    [updateComplimentData]
+  );
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
@@ -110,9 +107,6 @@ const Playlist = ({ playlist, reactToMatch, index }: Props) => {
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
       />
-      <View style={styles.compliment}>
-        <Compliment section="artists" onPressSend={onPressSend} />
-      </View>
     </View>
   );
 };

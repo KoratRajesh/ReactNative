@@ -1,13 +1,13 @@
 import { Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import Compliment from '../Compliment';
 import { Props } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import * as Haptics from 'expo-haptics';
-import { RegisteredWatchlistItem } from '@types';
+import { Compliment, RegisteredWatchlistItem } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
 import styles from './styles';
 import { Animated } from 'react-native';
+import { useUpdateComplimentData } from '../../hooks';
 
 const { width } = Dimensions.get('window');
 
@@ -16,47 +16,41 @@ const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
-const Bingelist = ({ bingeList, reactToMatch, index }: Props) => {
+const Bingelist = ({ bingeList, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
-  const [visibleItems, setVisibleItems] = useState<RegisteredWatchlistItem[]>(
-    []
-  );
+  const { updateComplimentData } = useUpdateComplimentData();
 
-  const onPressSend = (message: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const { id, thumbnailUrl } = visibleItems[0];
-    reactToMatch({
-      complimentedOnAsset: {
-        id,
-        url: thumbnailUrl,
-      },
-      message,
-      section: 'WATCHLIST',
-      version: 2,
-      meta: {
-        watchlist: {
-          id,
-          url: thumbnailUrl,
-        },
-      },
-    });
-  };
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
 
-  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setVisibleItems(viewableItems.map(({ item }) => item));
-  }, []);
-
-  useEffect(() => {
-    setVisibleItems(bingeList.map((artist) => artist));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      const currentItem = viewableItems[0].item as RegisteredWatchlistItem;
+      if (!currentItem) return;
+      const { id, thumbnailUrl } = currentItem;
+      const compliment: Omit<Compliment, 'message'> = {
+        complimentedOnAsset: {
+          id,
+          url: thumbnailUrl,
+        },
+        section: 'WATCHLIST',
+        version: 2,
+        meta: {
+          watchlist: {
+            id,
+            url: thumbnailUrl,
+          },
+        },
+      };
+      updateComplimentData(compliment, 'WATCHLIST');
+    },
+    [updateComplimentData]
+  );
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
@@ -105,9 +99,6 @@ const Bingelist = ({ bingeList, reactToMatch, index }: Props) => {
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
       />
-      <View style={styles.compliment}>
-        <Compliment section="watchList" onPressSend={onPressSend} />
-      </View>
     </View>
   );
 };

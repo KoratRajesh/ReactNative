@@ -1,51 +1,31 @@
 import { Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import Compliment from '../Compliment';
-
 import { StyledText } from '@components';
 
 import { IPrompt, Props } from './types';
 import styles from './styles';
 import { Animated } from 'react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { FlatList } from 'react-native-gesture-handler';
 import { DesignSystem } from '@utils';
 import * as Haptics from 'expo-haptics';
+import { Compliment } from '@types';
+import { useUpdateComplimentData } from '../../hooks';
 
 const screenWidth = Dimensions.get('screen').width;
 const designSystem = new DesignSystem();
 const itemWidth = designSystem.calculateWidthByColumns(20, 6, screenWidth);
 const gutter = designSystem.gutter;
 
-const Prompt = ({ bioPromptResponses, reactToMatch }: Props) => {
-  const [visibleItems, setVisibleItems] = useState<IPrompt[]>([]);
+const Prompt = ({ bioPromptResponses }: Props) => {
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
+  const { updateComplimentData } = useUpdateComplimentData();
 
   const flatlistRef = useRef<FlatList>(null);
-  const onPressSend = (message: string) => {
-    const { response, prompt } = visibleItems[0];
-    reactToMatch({
-      complimentedOnAsset: {
-        id: 0,
-        meta: {
-          bio: response,
-          prompt,
-        },
-      },
-      message,
-      section: 'PROMPTS',
-      meta: {
-        prompts: {
-          bio: response,
-          prompt,
-        },
-      },
-    });
-  };
   const renderItem = ({ item }) => {
     return (
       <View style={styles.promptWrapper}>
@@ -64,17 +44,35 @@ const Prompt = ({ bioPromptResponses, reactToMatch }: Props) => {
     );
   };
 
-  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
-  }, []);
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      const currentItem = viewableItems[0].item as IPrompt;
+      if (!currentItem) return;
+      const { prompt, response } = currentItem;
+      const compliment: Omit<Compliment, 'message'> = {
+        complimentedOnAsset: {
+          id: 0,
+          meta: {
+            bio: response,
+            prompt,
+          },
+        },
+        section: 'PROMPTS',
+        meta: {
+          prompts: {
+            bio: response,
+            prompt,
+          },
+        },
+      };
+      updateComplimentData(compliment, 'PROMPTS');
+    },
+    [updateComplimentData]
+  );
 
-  useEffect(() => {
-    setVisibleItems(bioPromptResponses.map((item) => item));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   return (
     <View style={styles.wrapper}>
       <Animated.FlatList
@@ -95,11 +93,6 @@ const Prompt = ({ bioPromptResponses, reactToMatch }: Props) => {
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
       />
-      <View style={styles.bottomWrapper}>
-        <View style={styles.compliment}>
-          <Compliment section="prompts" onPressSend={onPressSend} />
-        </View>
-      </View>
     </View>
   );
 };
