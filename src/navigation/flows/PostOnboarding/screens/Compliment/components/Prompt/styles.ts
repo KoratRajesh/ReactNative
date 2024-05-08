@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     marginRight: 50,
     paddingLeft: 50,
     paddingRight: 50,
-    paddingTop: 8,
+    paddingTop: 10,
   },
   wrapper: {
     flex: 1,

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors, dimensions } from '@foundation';
 import { BottomSheet, BottomSheetRef, ScreenFrame } from '@components';
-import ComplimentSs from './components/Compliment';
+import ComplimentSection from './components/Compliment';
 import {
   ComplimentItemData,
   LocalComplimentData,
@@ -332,7 +332,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
           >
             <ChipSection />
             <RenderedCompliment
-              reactToMatch={reactToMatch}
               initialParams={{
                 index,
                 section: selectedSection,
@@ -340,7 +339,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
               }}
             />
           </ScrollView>
-          <ComplimentSs section="artists" onPressSend={onPressCompliment} />
+
+          <ComplimentSection
+            section="artists"
+            onPressSend={onPressCompliment}
+          />
         </KeyboardAdjustableFrame>
       </View>
       <BottomSheet

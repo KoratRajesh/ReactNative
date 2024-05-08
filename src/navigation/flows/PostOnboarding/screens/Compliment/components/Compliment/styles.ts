@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[2],
     marginHorizontal: dimensions[5],
+    marginTop: 8,
     padding: dimensions[2],
   },
 });
