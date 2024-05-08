@@ -10,6 +10,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
     borderRadius: dimensions[1],
+    maxHeight: dimensions[8],
+    maxWidth: dimensions[8],
     paddingHorizontal: dimensions[1.5],
     paddingVertical: dimensions[1],
   },
