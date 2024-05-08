@@ -356,16 +356,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const onDismissQuestionSheet = () => {
     const responded = respondedToWeMet.current;
     if (!responded) {
-      AnalyticsManager.logEvent({
-        eventType:
-          weMetVariant === 'normal'
-            ? EventEnum.WeMetPrompt
-            : EventEnum.WeMetLikeToSeeAgain,
-        eventName: `Dismissed Prompt`,
-        properties: {
-          chatroomId: chatRoomId,
-        },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType:
+      //     weMetVariant === 'normal'
+      //       ? EventEnum.WeMetPrompt
+      //       : EventEnum.WeMetLikeToSeeAgain,
+      //   eventName: `Dismissed Prompt`,
+      //   properties: {
+      //     chatroomId: chatRoomId,
+      //   },
+      // });
     }
     setTimeout(() => {
       if (weMetVariant === 'normal' && !responded) {
@@ -466,13 +466,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onNotMetDismissed = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.WemetIfYouMeet,
-      eventName: 'Dismissed Prompt',
-      properties: {
-        chatroomId: chatRoomId,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.WemetIfYouMeet,
+    //   eventName: 'Dismissed Prompt',
+    //   properties: {
+    //     chatroomId: chatRoomId,
+    //   },
+    // });
   };
 
   const onDismissNotMet = () => {

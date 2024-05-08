@@ -21,7 +21,7 @@ import {
   getCurrentSessionId,
   setUserIdentifier,
 } from '@embrace-io/react-native';
-const MIXPANEL_TOKEN = '7b414a1e6aa10efb010c33d5dbd01bf3';
+const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;

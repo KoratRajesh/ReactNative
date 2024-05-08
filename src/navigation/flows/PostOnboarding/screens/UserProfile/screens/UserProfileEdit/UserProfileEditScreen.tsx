@@ -65,10 +65,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const viewProfileRef = useRef<BottomSheetRef>(null);
 
   const onPressFloatingButton = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfile,
-      eventName: 'View Profile Button',
-    });
     viewProfileRef.current?.present();
   };
 

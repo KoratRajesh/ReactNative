@@ -231,16 +231,16 @@ const PostOnboardingFlow = () => {
     const responded = respondedToWeMet.current;
 
     if (!responded) {
-      AnalyticsManager.logEvent({
-        eventType:
-          weMetVariant === 'normal'
-            ? EventEnum.WeMetPrompt
-            : EventEnum.WeMetLikeToSeeAgain,
-        eventName: `Dismissed Prompt`,
-        properties: {
-          chatroomId: weMetChatroomData?.chatroomId,
-        },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType:
+      //     weMetVariant === 'normal'
+      //       ? EventEnum.WeMetPrompt
+      //       : EventEnum.WeMetLikeToSeeAgain,
+      //   eventName: `Dismissed Prompt`,
+      //   properties: {
+      //     chatroomId: weMetChatroomData?.chatroomId,
+      //   },
+      // });
     }
 
     setTimeout(() => {
@@ -327,13 +327,13 @@ const PostOnboardingFlow = () => {
   };
 
   const onNotMetDismissed = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.WemetIfYouMeet,
-      eventName: 'Dismissed Prompt',
-      properties: {
-        chatroomId: weMetChatroomData?.chatroomId,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.WemetIfYouMeet,
+    //   eventName: 'Dismissed Prompt',
+    //   properties: {
+    //     chatroomId: weMetChatroomData?.chatroomId,
+    //   },
+    // });
   };
 
   const onDismissNotMet = () => {

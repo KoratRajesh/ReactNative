@@ -47,11 +47,11 @@ const IncognitoTile = () => {
     );
     mutateAsync({ incognitoStatus: isSelected });
     openModal(isSelected);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PreferencesScreen,
-      eventName: 'Incognito toggle button',
-      properties: { toggle_button_output: isSelected ? 'on' : 'off' },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.PreferencesScreen,
+    //   eventName: 'Incognito toggle button',
+    //   properties: { toggle_button_output: isSelected ? 'on' : 'off' },
+    // });
   };
   const closeOnModal = () => setIsOnModalVisible(false);
   return (
