@@ -77,6 +77,9 @@ export enum EventEnum {
   InviteYourCrushScreen = 'Invite Your Crush Screen',
   InviteCrushPopup = 'Invite Crush Popup',
 
+  // Compliment
+  ComplimentMonetizationNudge = 'Compliment Monetization Nudge',
+
   // FTUE
   MatchFtue = 'Match FTUE',
   MemeFtue = 'Meme FTUE',
