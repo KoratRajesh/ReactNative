@@ -78,7 +78,7 @@ const Playlist = ({ playlist, index }: Props) => {
         source={{ uri: item.thumbnailUrl }}
         style={{
           width: itemWidth,
-          aspectRatio: 1,
+          aspectRatio: 1 / 1.5,
           borderRadius: 12,
         }}
       />

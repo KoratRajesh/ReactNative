@@ -13,10 +13,10 @@ const styles = StyleSheet.create({
   },
   compliment: { marginTop: dimensions[2] },
   promptWrapper: {
+    aspectRatio: 1,
     backgroundColor: colors.chillGrey2,
     borderRadius: dimensions[3],
     flexDirection: 'column',
-    height: 156,
 
     justifyContent: 'center',
     paddingHorizontal: dimensions[4],
@@ -37,6 +37,7 @@ const styles = StyleSheet.create({
     marginRight: 50,
     paddingLeft: 50,
     paddingRight: 50,
+    paddingTop: 8,
   },
   wrapper: {
     flex: 1,

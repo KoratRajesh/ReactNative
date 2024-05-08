@@ -81,6 +81,8 @@ const Memes = ({ povMemes, index }: Props) => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
 
+      if (!viewableItems.length) return;
+
       setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
       const currentItem = viewableItems[0].item as IPov;
       if (!currentItem) return;
