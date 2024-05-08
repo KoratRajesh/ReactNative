@@ -49,6 +49,8 @@ const Prompt = ({ bioPromptResponses }: Props) => {
       if (viewableItems.length > 0) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
+      if (!viewableItems.length) return;
+
       const currentItem = viewableItems[0].item as IPrompt;
       if (!currentItem) return;
       const { prompt, response } = currentItem;

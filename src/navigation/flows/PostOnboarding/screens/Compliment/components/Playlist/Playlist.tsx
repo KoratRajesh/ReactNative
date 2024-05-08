@@ -33,6 +33,8 @@ const Playlist = ({ playlist, index }: Props) => {
       if (viewableItems.length > 0) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
+      if (!viewableItems.length) return;
+
       const currentItem = viewableItems[0].item as RegisteredArtist;
       if (!currentItem) return;
       const { id, thumbnailUrl } = currentItem;

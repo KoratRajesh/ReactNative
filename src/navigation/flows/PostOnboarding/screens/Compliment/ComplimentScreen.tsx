@@ -3,6 +3,7 @@ import { Keyboard, Modal, View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -291,8 +292,11 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       !localComplimentData ||
       !localComplimentData.currentCompliment.complimentData
     ) {
+      console.log('no data', localComplimentData?.currentCompliment);
       return;
     }
+    console.log(localComplimentData);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     reactToMatch(localComplimentData.currentCompliment.complimentData);
   }, [localComplimentData, reactToMatch]);
 

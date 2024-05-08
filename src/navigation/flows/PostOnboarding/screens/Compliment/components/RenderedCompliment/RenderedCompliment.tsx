@@ -83,7 +83,11 @@ const RenderedComponent = ({ initialParams }: Props) => {
       );
       break;
     case 'UGC_MEMES':
-      componentToRender = <Memes meme={initialParams.meta?.meme} />;
+      componentToRender = (
+        <Memes
+          memes={initialParams.meta?.meme ? [initialParams.meta?.meme] : []}
+        />
+      );
       break;
     default:
       break;

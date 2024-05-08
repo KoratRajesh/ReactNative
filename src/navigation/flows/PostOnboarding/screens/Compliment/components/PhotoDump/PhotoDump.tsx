@@ -31,6 +31,8 @@ const PhotoDump = ({ photos, index }: Props) => {
       if (viewableItems.length > 0) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
+      if (!viewableItems.length) return;
+
       const currentItem = viewableItems[0].item as OtherUserMedia;
       if (!currentItem) return;
       const { photoUrl, userMediaId, thumbnailUrl } = currentItem;

@@ -1,55 +1,92 @@
-import { StyleSheet, View } from 'react-native';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import * as Haptics from 'expo-haptics';
 
 import { Props } from './types';
 import styles from './styles';
 import { calculateItemWitdh } from '../../../UGC/screens/UgcMemePreview/gridCalculator';
 import { Blurhash } from 'react-native-blurhash';
-import { useEffect } from 'react';
+import { useCallback, useRef } from 'react';
 import { useUpdateComplimentData } from '../../hooks';
 import { Compliment } from '@types';
+import { MatchUgcMemes } from '@api/v3/matches/types';
 const itemWidth = calculateItemWitdh(20, 6);
-const MemesField = ({ meme }: Props) => {
+const MemesField = ({ memes }: Props) => {
+  const viewabilityConfig = useRef({
+    minimumViewTime: 100,
+    itemVisiblePercentThreshold: 70,
+  }).current;
+
   const { updateComplimentData } = useUpdateComplimentData();
-  useEffect(() => {
-    const compliment: Omit<Compliment, 'message'> = {
-      complimentedOnAsset: {
-        id: meme?.ugcMemeId ?? 0,
-        url: meme?.url ?? '',
-      },
-      section: 'UGC_MEMES',
-      version: 2,
-      meta: {
-        ugcMemes: {
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!viewableItems.length) return;
+
+      const currentItem = viewableItems[0].item as MatchUgcMemes;
+      if (!currentItem) return;
+      const meme = currentItem;
+      const compliment: Omit<Compliment, 'message'> = {
+        complimentedOnAsset: {
           id: meme?.ugcMemeId ?? 0,
           url: meme?.url ?? '',
-          thumbnailUrl: meme?.thumbnailUrl ?? '',
-          contentType: meme?.mediaType ?? '',
         },
-      },
-    };
-    updateComplimentData(compliment, 'UGC_MEMES');
-  }, [
-    meme?.mediaType,
-    meme?.thumbnailUrl,
-    meme?.ugcMemeId,
-    meme?.url,
-    updateComplimentData,
-  ]);
+        section: 'UGC_MEMES',
+        version: 2,
+        meta: {
+          ugcMemes: {
+            id: meme?.ugcMemeId ?? 0,
+            url: meme?.url ?? '',
+            thumbnailUrl: meme?.thumbnailUrl ?? '',
+            contentType: meme?.mediaType ?? '',
+          },
+        },
+      };
+      updateComplimentData(compliment, 'UGC_MEMES');
+    },
 
-  return (
-    <View style={{ gap: 12, flex: 1 }}>
+    [updateComplimentData]
+  );
+
+  const renderTile = ({ item }: { item: MatchUgcMemes }) => {
+    return (
       <View style={[styles.item, { width: itemWidth }]}>
         <Blurhash
-          blurhash={meme?.contentBlurhash ?? ''}
+          blurhash={item?.contentBlurhash ?? ''}
           style={StyleSheet.absoluteFillObject}
         />
         <FastImage
           resizeMode="contain"
-          source={{ uri: meme?.thumbnailUrl ?? '' }}
-          style={styles.image}
+          source={{ uri: item?.thumbnailUrl ?? '' }}
+          style={{
+            width: itemWidth,
+            aspectRatio: 1,
+            borderRadius: 12,
+          }}
         />
       </View>
+    );
+  };
+  return (
+    <View style={{ gap: 12, flex: 1 }}>
+      <Animated.FlatList
+        disableIntervalMomentum // to scroll items one by one [VIMP]
+        horizontal
+        pagingEnabled
+        bounces={false}
+        contentContainerStyle={styles.scrollView}
+        data={memes}
+        decelerationRate={Platform.OS === 'ios' ? 0 : 'fast'}
+        keyboardShouldPersistTaps="handled"
+        renderItem={renderTile}
+        scrollEventThrottle={16}
+        showsHorizontalScrollIndicator={false}
+        snapToInterval={itemWidth + 17}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
+      />
     </View>
   );
 };

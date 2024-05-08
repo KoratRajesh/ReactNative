@@ -30,6 +30,7 @@ const Bingelist = ({ bingeList, index }: Props) => {
       if (viewableItems.length > 0) {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
+      if (!viewableItems.length) return;
       const currentItem = viewableItems[0].item as RegisteredWatchlistItem;
       if (!currentItem) return;
       const { id, thumbnailUrl } = currentItem;
