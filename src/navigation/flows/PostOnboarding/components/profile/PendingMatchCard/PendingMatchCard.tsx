@@ -199,11 +199,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     });
 
     const onCloseActionModal = () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Close Reaction Options Button',
-        properties: commonMixPanelProperties,
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MatchRecCard,
+      //   eventName: 'Close Reaction Options Button',
+      //   properties: commonMixPanelProperties,
+      // });
       setIsModalVisible(false);
     };
 

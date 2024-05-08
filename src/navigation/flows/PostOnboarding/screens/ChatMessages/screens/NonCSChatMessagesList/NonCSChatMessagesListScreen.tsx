@@ -539,14 +539,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const navigateToMatchProfileScreen = (from: 'Bottom Sheet' | 'Top bar') => {
+  const navigateToMatchProfileScreen = () => {
     bottomMenuSheetRef.current?.dismiss();
     if (otherUserData) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.Chatroom,
-        eventName: 'Profile Opened',
-        properties: { otherUserId: otherUserData.userId, openedVia: from },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.Chatroom,
+      //   eventName: 'Profile Opened',
+      //   properties: { otherUserId: otherUserData.userId, openedVia: from },
+      // });
       navigation.navigate('MatchProfile', {
         chatRoomId,
         userId: otherUserData.userId,
@@ -673,9 +673,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressReadReceiptCross = () => {
-    logChatroomEvents({
-      eventName: 'Dismiss Read Receipts',
-    });
+    // logChatroomEvents({
+    //   eventName: 'Dismiss Read Receipts',
+    // });
     hideReadReceiptContainer();
     if (userAppConfig && userAppConfig.showReadReceiptGuide) {
       setReadReceiptGuideVisible(true);
@@ -775,7 +775,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               onBackPress={navigateToPrevScreen}
               onProfilePress={() => {
                 if (!isDeleted) {
-                  navigateToMatchProfileScreen('Top bar');
+                  navigateToMatchProfileScreen();
                 }
               }}
             />
@@ -876,10 +876,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             onPressArchive={() => onPressArchive('Bottom Sheet')}
             onPressReport={onPressReport}
             onPressUnmatch={onPressUnmatch}
+            onPressViewProfile={() => navigateToMatchProfileScreen()}
             onPressWeMet={onPressWeMet}
-            onPressViewProfile={() =>
-              navigateToMatchProfileScreen('Bottom Sheet')
-            }
           />
         </BottomModal>
         <BottomModal ref={deletedBottomMenuSheetRef}>

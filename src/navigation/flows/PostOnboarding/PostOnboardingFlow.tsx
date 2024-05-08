@@ -636,10 +636,10 @@ const PostOnboardingFlow = () => {
                   name: schmoozedYouMatchList[0].matchSuggestion
                     .otherUserProfile.firstName,
                   onPressView: () => {
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.SchmoozedYouSnackbar,
-                      eventName: 'clicked view profile',
-                    });
+                    // AnalyticsManager.logEvent({
+                    //   eventType: EventEnum.SchmoozedYouSnackbar,
+                    //   eventName: 'clicked view profile',
+                    // });
                     onPressToastViewProfile();
                   },
                 },
