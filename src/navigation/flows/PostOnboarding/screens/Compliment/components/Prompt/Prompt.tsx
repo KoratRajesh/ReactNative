@@ -95,12 +95,7 @@ const Prompt = ({ bioPromptResponses, reactToMatch }: Props) => {
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
       />
-      <View
-        style={{
-          justifyContent: 'flex-end',
-          flex: 1,
-        }}
-      >
+      <View style={styles.bottomWrapper}>
         <View style={styles.compliment}>
           <Compliment section="prompts" onPressSend={onPressSend} />
         </View>

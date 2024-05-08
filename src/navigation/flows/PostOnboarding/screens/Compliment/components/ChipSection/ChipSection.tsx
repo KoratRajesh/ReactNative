@@ -44,10 +44,10 @@ const ChipSection = () => {
   );
 
   return (
-    <View style={styles.chipWrapper}>
+    <View>
       <ScrollView
         horizontal
-        contentContainerStyle={{ gap: 12 }}
+        contentContainerStyle={styles.chipWrapper}
         keyboardShouldPersistTaps={'handled'}
         showsHorizontalScrollIndicator={false}
       >

@@ -108,7 +108,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         complimentDraft: getCompliment('POV_MEMES'),
         id: 'POV_MEMES',
         isSelected: selectedSection === 'POV_MEMES',
-        title: 'Compatibility Memes',
+        title: 'Compatibility meme',
       });
     }
 
@@ -294,7 +294,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     >
       <View style={[styles.wrapper, wrapperStyles]}>
         <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
+        <KeyboardAdjustableFrame style={{ marginBottom: 12 }}>
           <ScrollView
             automaticallyAdjustContentInsets={false}
             contentContainerStyle={{ flex: 1 }}

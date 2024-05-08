@@ -39,6 +39,7 @@ const ComplimentNudgeSheet = ({
         <BaseButton
           label="Send a Compliment"
           size="md"
+          variant="greenText"
           icon={
             <FastImage
               source={require('@images/common/Thunder3D.webp')}

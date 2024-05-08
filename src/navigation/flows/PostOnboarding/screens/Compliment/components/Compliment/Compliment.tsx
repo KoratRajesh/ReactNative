@@ -86,7 +86,7 @@ const Compliment = ({ onPressSend }: Props) => {
           source={require('@images/common/GreenFlash.webp')}
           style={[styles.image, { width: dimensions[3.5] }]}
         />
-        <StyledText style={styles.text} variant="b1-m">
+        <StyledText style={styles.text} variant="b2-m">
           {`${localComplimentData?.meta.firstName ?? ''}'s ${
             textMap[localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP']
           }`}
@@ -98,7 +98,8 @@ const Compliment = ({ onPressSend }: Props) => {
       <View style={{ flexDirection: 'row' }}>
         <TextArea
           ref={inputRef}
-          blurOnSubmit
+          autoFocus
+          blurOnSubmit={false}
           isTextEmpty={complimentText.length === 0}
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}

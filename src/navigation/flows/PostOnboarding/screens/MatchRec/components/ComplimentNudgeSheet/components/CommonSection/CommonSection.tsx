@@ -27,14 +27,13 @@ const CommonSection = ({ commonItems }: Props) => {
   return (
     <View style={styles.wrapper}>
       <FastImage
-        resizeMode="contain"
         source={{ uri: commonData.data[0].thumbnailUrl }}
         style={[
           { aspectRatio: commonData.key === 'watchlist' ? 1 / 1.5 : 1 },
           styles.image,
         ]}
       />
-      <StyledText style={styles.text} variant="b2-b">
+      <StyledText style={styles.text} variant="b2-m">
         <StyledText
           style={[styles.text, { color: colors.vampireBlack }]}
           variant="b2-b"

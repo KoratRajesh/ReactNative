@@ -7,6 +7,10 @@ const gutter = designSystem.gutter;
 const width = designSystem.calculateWidthByColumns(20, 6, screenWidth);
 const styles = StyleSheet.create({
   answer: { color: colors.onyxBlue },
+  bottomWrapper: {
+    justifyContent: 'flex-end',
+    paddingHorizontal: 20,
+  },
   compliment: { marginTop: dimensions[2] },
   promptWrapper: {
     backgroundColor: colors.chillGrey2,
@@ -37,7 +41,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[3],
-    paddingHorizontal: dimensions[5],
     paddingTop: 20,
   },
 });
