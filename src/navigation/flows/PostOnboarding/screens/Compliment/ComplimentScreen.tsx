@@ -292,10 +292,8 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       !localComplimentData ||
       !localComplimentData.currentCompliment.complimentData
     ) {
-      console.log('no data', localComplimentData?.currentCompliment);
       return;
     }
-    console.log(localComplimentData);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     reactToMatch(localComplimentData.currentCompliment.complimentData);
   }, [localComplimentData, reactToMatch]);
@@ -306,7 +304,6 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const listener = Keyboard.addListener('keyboardDidShow', (event) => {
-      console.log('keyboardDidShow', event);
       scrollRef.current?.scrollTo({
         y: event.endCoordinates.height,
         animated: true,
