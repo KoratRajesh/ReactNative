@@ -47,15 +47,15 @@ const SchmoozedYouSheet = ({
     }
   };
 
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Appeared',
-      properties: {
-        userId,
-      },
-    });
-  }, [userId]);
+  // useEffect(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.SchmoozedYouScreen,
+  //     eventName: 'Appeared',
+  //     properties: {
+  //       userId,
+  //     },
+  //   });
+  // }, [userId]);
 
   useEffect(() => {
     RnAnimated.timing(opacity.current, {

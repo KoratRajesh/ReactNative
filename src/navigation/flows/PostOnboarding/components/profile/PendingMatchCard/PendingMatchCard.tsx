@@ -124,22 +124,22 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const snoozeMatch = async (floatingButton: boolean) => {
       if (floatingButton) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchRecCard,
-          eventName: 'Reaction Floating Action Button',
-          properties: {
-            ...commonMixPanelProperties,
-            button: 'snooze',
-            screen:
-              variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-          },
-        });
+        // AnalyticsManager.logEvent({
+        //   eventType: EventEnum.MatchRecCard,
+        //   eventName: 'Reaction Floating Action Button',
+        //   properties: {
+        //     ...commonMixPanelProperties,
+        //     button: 'snooze',
+        //     screen:
+        //       variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        //   },
+        // });
       } else {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchRecCard,
-          eventName: 'Snooze Button',
-          properties: commonMixPanelProperties,
-        });
+        // AnalyticsManager.logEvent({
+        //   eventType: EventEnum.MatchRecCard,
+        //   eventName: 'Snooze Button',
+        //   properties: commonMixPanelProperties,
+        // });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
       setIsModalVisible(false);
@@ -199,11 +199,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     });
 
     const onCloseActionModal = () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Close Reaction Options Button',
-        properties: commonMixPanelProperties,
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MatchRecCard,
+      //   eventName: 'Close Reaction Options Button',
+      //   properties: commonMixPanelProperties,
+      // });
       setIsModalVisible(false);
     };
 

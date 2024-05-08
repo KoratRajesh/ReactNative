@@ -43,6 +43,7 @@ export enum EventEnum {
   ChatsArchivedScreen = 'Chats Archived Screen',
 
   StepOnboarding = 'Step Onboarding',
+  Onboarding = 'Onboarding',
 
   EmailSecurity = 'Email Security',
 

@@ -12,7 +12,7 @@ import { styles } from './styles';
 import { useProfileProgress } from '../../hooks';
 import { NameField } from './components';
 import { useUserDetailsMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from '@tanstack/react-query';
 import { QueryKeyGenerator } from '@utils';
@@ -75,13 +75,6 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     client.invalidateQueries(QueryKeyGenerator.SelfUser());
     //TODO add conditional onboarding based on invite flow
     navigation.navigate('GenderForm');
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingBasicDetails,
-      eventName: 'Name Continue Button',
-      properties: {
-        name,
-      },
-    });
   };
 
   return (

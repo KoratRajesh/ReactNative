@@ -52,13 +52,13 @@ const MatchSuccessModal = ({
 
   const onPressBack = () => {
     navigateToPrevScreen();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
-      eventName: 'Cross button',
-      properties: {
-        matchId: routeParams.matchId,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MatchSuccessScreen,
+    //   eventName: 'Cross button',
+    //   properties: {
+    //     matchId: routeParams.matchId,
+    //   },
+    // });
   };
 
   const onPressChat = () => {
@@ -82,16 +82,6 @@ const MatchSuccessModal = ({
       clearTimeout(timeout);
     };
   }, []);
-
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
-      eventName: 'Match Success appeared',
-      properties: {
-        matchId: routeParams.matchId,
-      },
-    });
-  }, [routeParams.matchId]);
 
   const { matchId, matchProfilePicUrl, matchName, chatRoomId } = routeParams;
 

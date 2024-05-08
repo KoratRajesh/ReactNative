@@ -1,7 +1,7 @@
 import { Show, StyledText, CrossIcon } from '@components';
 import { colors } from '@foundation';
 import { useFetchInitData, useInitDataMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
@@ -14,10 +14,10 @@ const SchmoozeSafetyBox = ({ navigateToCsChatroom }) => {
     initMutate({
       hasClosedChatroomSafety: true,
     });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Closed safety box',
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.Chatroom,
+    //   eventName: 'Closed safety box',
+    // });
   };
 
   const { data: hasClosedChatroomSafety } = useFetchInitData({

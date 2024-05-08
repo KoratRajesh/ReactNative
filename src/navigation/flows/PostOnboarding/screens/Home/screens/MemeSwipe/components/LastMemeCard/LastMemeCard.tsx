@@ -106,11 +106,11 @@ const LastMemeCard = ({ variant }: Props) => {
 
   useEffect(() => {
     if (!firstTimeRef.current) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.FeedScreen,
-        eventName: 'Exhaustion Popup',
-        properties: { variant },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.FeedScreen,
+      //   eventName: 'Exhaustion Popup',
+      //   properties: { variant },
+      // });
       firstTimeRef.current = true;
     }
     if (!!type && !!invoiceTitle) {

@@ -3,7 +3,7 @@ import styles from './styles';
 import FastImage from 'react-native-fast-image';
 import { Divider, ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { Props } from './types';
 const mediaHandlesList = [
   {
@@ -29,14 +29,14 @@ const mediaHandlesList = [
 ];
 const LocationBlocker = ({ route }: Props) => {
   const onPressIcon = (item) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingLocationBlocker,
-      eventName: 'Follow Social - Bottom',
-      properties: {
-        social_platform: item.name,
-        currentCity: route.params.currentCity,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.OnboardingLocationBlocker,
+    //   eventName: 'Follow Social - Bottom',
+    //   properties: {
+    //     social_platform: item.name,
+    //     currentCity: route.params.currentCity,
+    //   },
+    // });
     Linking.openURL(item.url);
   };
   const renderMediaList = mediaHandlesList.map((item) => {

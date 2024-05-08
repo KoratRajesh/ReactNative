@@ -17,7 +17,7 @@ import {
   useSendFacebookEventMutation,
   useUserDetailsMutation,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { AnalyticsManager } from '@managers';
 import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
@@ -118,13 +118,6 @@ const GenderFormScreen = ({ navigation }: Props) => {
         }
       });
     }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingBasicDetails,
-      eventName: 'Gender Continue Button',
-      properties: {
-        gender,
-      },
-    });
   };
 
   return (

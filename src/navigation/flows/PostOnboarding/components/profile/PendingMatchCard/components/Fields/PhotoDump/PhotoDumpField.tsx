@@ -5,13 +5,13 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { dimensions } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import ComplimentSection from '../../ComplimentSection';
 
 const PhotoDumpField = ({
   data,
   ownerName,
-  otherUserId,
+  // otherUserId,
   variant,
   onSnapToIndex,
 }: Props) => {
@@ -24,27 +24,27 @@ const PhotoDumpField = ({
 
   const analyticsFn = (index: number, showModalFn = false) => {
     if (showModalFn) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Expand Pictures',
-        properties: {
-          otherUserId,
-          index: index + 1,
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MatchRecCard,
+      //   eventName: 'Expand Pictures',
+      //   properties: {
+      //     otherUserId,
+      //     index: index + 1,
+      //     screen:
+      //       variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      //   },
+      // });
     } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Tap on Pictures',
-        properties: {
-          otherUserId,
-          index: index + 1,
-          screen:
-            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-        },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.MatchRecCard,
+      //   eventName: 'Tap on Pictures',
+      //   properties: {
+      //     otherUserId,
+      //     index: index + 1,
+      //     screen:
+      //       variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+      //   },
+      // });
     }
   };
   return (

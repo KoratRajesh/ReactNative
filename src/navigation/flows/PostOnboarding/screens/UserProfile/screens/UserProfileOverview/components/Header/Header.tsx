@@ -81,11 +81,11 @@ const Header = ({ scrollOffset }: Props) => {
   };
 
   const navigateToSettingsScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: 'Preferences screen',
-    });
-    navigation.navigate('Settings');
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MyProfileScreen,
+    //   eventName: 'Preferences screen',
+    // });
+    navigation.navigate('Settings', { scrollToPauseAccount: false });
   };
 
   const navigateToBookmark = () => {

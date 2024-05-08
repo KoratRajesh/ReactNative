@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Dimensions, View } from 'react-native';
 import { ICarouselInstance } from 'react-native-reanimated-carousel';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import { DynamicCarousel, Show } from '@components';
 import { dimensions } from '@foundation';
 import { useFetchInitData, useModalDisclosure } from '@hooks';
@@ -24,7 +24,7 @@ const HumorMatchCard = ({
   matchName,
   matchProfilePhoto,
   povDetails,
-  matchID,
+  // matchID,
   onSnapToItem,
   screen,
   version,
@@ -51,16 +51,16 @@ const HumorMatchCard = ({
 
   const ref = useRef<ICarouselInstance>(null);
 
-  const onPressNext = (index: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Tap on X-Factor',
-      properties: {
-        otherUserId: matchID,
-        index: index + 1,
-        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-      },
-    });
+  const onPressNext = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MatchRecCard,
+    //   eventName: 'Tap on X-Factor',
+    //   properties: {
+    //     otherUserId: matchID,
+    //     index: index + 1,
+    //     screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+    //   },
+    // });
     ref.current?.scrollTo({ count: 1, animated: true });
     setTimeout(() => {
       setShowTapLottie(false);
@@ -78,15 +78,15 @@ const HumorMatchCard = ({
     if (onSnapToItem) onSnapToItem(index);
   };
   const showModal = (index: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Expand X-Factor',
-      properties: {
-        otherUserId: matchID,
-        index: index + 1,
-        screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MatchRecCard,
+    //   eventName: 'Expand X-Factor',
+    //   properties: {
+    //     otherUserId: matchID,
+    //     index: index + 1,
+    //     screen: variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+    //   },
+    // });
     const filteredList = listToRender.filter(
       (p) => !excludeComplimentOnPovCardTypes?.includes(p.cardType)
     );
@@ -108,7 +108,7 @@ const HumorMatchCard = ({
             matchProfilePhoto={matchProfilePhoto}
             showTapLottie={showTapLottie}
             variant={variant}
-            onPressNext={() => onPressNext(index)}
+            onPressNext={() => onPressNext()}
             onPressPrev={onPressPrev}
           />
         ) : (
@@ -118,7 +118,7 @@ const HumorMatchCard = ({
             showModal={() => showModal(index)}
             variant={variant}
             version={version}
-            onPressNext={() => onPressNext(index)}
+            onPressNext={() => onPressNext()}
             onPressPrev={onPressPrev}
           />
         );
@@ -127,7 +127,7 @@ const HumorMatchCard = ({
           <FirstCard
             cardDetails={item.cardDetails}
             version={version}
-            onPressNext={() => onPressNext(index)}
+            onPressNext={() => onPressNext()}
             onPressPrev={onPressPrev}
           />
         ) : (
@@ -137,7 +137,7 @@ const HumorMatchCard = ({
             showModal={() => showModal(index)}
             variant={variant}
             version={version}
-            onPressNext={() => onPressNext(index)}
+            onPressNext={() => onPressNext()}
             onPressPrev={onPressPrev}
           />
         );

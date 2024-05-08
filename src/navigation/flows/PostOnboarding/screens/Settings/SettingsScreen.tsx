@@ -110,10 +110,10 @@ const SettingsScreen = ({ navigation, route }: Props) => {
 
   const navigateToPersonalSettingsScreen = () => {
     navigation.navigate('PersonalSettings');
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PreferencesScreen,
-      eventName: 'Personal Settings screen',
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.PreferencesScreen,
+    //   eventName: 'Personal Settings screen',
+    // });
   };
 
   const presentRefSheet = () => {

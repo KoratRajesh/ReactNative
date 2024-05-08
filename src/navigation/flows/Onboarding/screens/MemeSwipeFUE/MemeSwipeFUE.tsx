@@ -109,12 +109,12 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
     return listener;
   }, [navigation]);
 
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeFtue,
-      eventName: 'Appeared',
-    });
-  }, []);
+  // useEffect(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MemeFtue,
+  //     eventName: 'Appeared',
+  //   });
+  // }, []);
 
   return (
     <ScreenFrame colors={gradientColors}>
