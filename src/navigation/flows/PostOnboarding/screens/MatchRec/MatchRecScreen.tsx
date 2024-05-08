@@ -419,9 +419,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     );
 
     if (showComplimentNudge && shouldNudge && !hasId) {
-      setTimeout(() => {
-        complimentNudgeRef.current?.present();
-      }, 200);
+      complimentNudgeRef.current?.present();
       queryClient.setQueryData(
         QueryKeyGenerator.LocalComplimentData(),
         (prev: LocalComplimentData) => {
@@ -451,9 +449,9 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
                 }
               : undefined,
         });
+      } else {
+        pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
       }
-
-      pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
     }, 500);
   }, [
     complimentCount,
