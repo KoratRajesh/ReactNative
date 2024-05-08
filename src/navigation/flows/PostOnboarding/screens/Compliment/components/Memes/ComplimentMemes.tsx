@@ -44,7 +44,7 @@ const MemesField = ({ memes }: Props) => {
           },
         },
       };
-      updateComplimentData(compliment, 'UGC_MEMES');
+      updateComplimentData(compliment);
     },
 
     [updateComplimentData]

@@ -4,7 +4,7 @@ import styles from './styles';
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
 import { debounce, QueryKeyGenerator } from '@utils';
@@ -35,7 +35,8 @@ const Compliment = ({ onPressSend }: Props) => {
 
   const initialText = useMemo(() => {
     if (!localComplimentData) return '';
-    return localComplimentData.currentCompliment.complimentDraft;
+    const text = localComplimentData.currentCompliment.complimentDraft;
+    return text;
   }, [localComplimentData]);
 
   const [complimentText, setComplimentText] = useState(initialText);
@@ -78,6 +79,10 @@ const Compliment = ({ onPressSend }: Props) => {
     setComplimentText(text);
     debouncedSetCompliment(text);
   };
+
+  useEffect(() => {
+    setComplimentText(initialText);
+  }, [initialText]);
 
   return (
     <View style={styles.wrapper}>

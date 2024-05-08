@@ -51,7 +51,7 @@ const PhotoDump = ({ photos, index }: Props) => {
           },
         },
       };
-      updateComplimentData(compliment, 'PHOTO_DUMP');
+      updateComplimentData(compliment);
     },
     [updateComplimentData]
   );

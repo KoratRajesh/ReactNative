@@ -70,7 +70,7 @@ const Prompt = ({ bioPromptResponses }: Props) => {
           },
         },
       };
-      updateComplimentData(compliment, 'PROMPTS');
+      updateComplimentData(compliment);
     },
     [updateComplimentData]
   );

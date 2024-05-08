@@ -48,7 +48,7 @@ const Bingelist = ({ bingeList, index }: Props) => {
           },
         },
       };
-      updateComplimentData(compliment, 'WATCHLIST');
+      updateComplimentData(compliment);
     },
     [updateComplimentData]
   );

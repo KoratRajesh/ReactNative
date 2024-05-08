@@ -52,7 +52,7 @@ const Playlist = ({ playlist, index }: Props) => {
           },
         },
       };
-      updateComplimentData(compliment, 'ARTISTS');
+      updateComplimentData(compliment);
 
       return;
     },

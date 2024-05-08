@@ -133,7 +133,7 @@ const Memes = ({ povMemes, index }: Props) => {
           povMemes: povCompliment,
         },
       };
-      updateComplimentData(compliment, 'POV_MEMES');
+      updateComplimentData(compliment);
     },
     [updateComplimentData]
   );
