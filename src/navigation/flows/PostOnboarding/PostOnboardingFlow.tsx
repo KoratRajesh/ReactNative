@@ -572,10 +572,10 @@ const PostOnboardingFlow = () => {
                     };
                   }
                 );
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.SchmoozedYouTooltip,
-                  eventName: 'appeared',
-                });
+                // AnalyticsManager.logEvent({
+                //   eventType: EventEnum.SchmoozedYouTooltip,
+                //   eventName: 'appeared',
+                // });
                 const routes = navigation.getState()
                   ? navigation.getState().routes
                   : [];
@@ -2075,10 +2075,10 @@ const PostOnboardingFlow = () => {
         <SchmoozedYouIntroduction
           onClose={() => setShowSchmoozedYouIntroduction(false)}
           onPressSchmoozeTab={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.SchmoozedYouTooltip,
-              eventName: 'Tapped on Heart',
-            });
+            // AnalyticsManager.logEvent({
+            //   eventType: EventEnum.SchmoozedYouTooltip,
+            //   eventName: 'Tapped on Heart',
+            // });
             setShowSchmoozedYouIntroduction(false);
             Toast.hide();
             navigation.navigate('Home', {
