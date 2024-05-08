@@ -13,7 +13,6 @@ import styles from './styles';
 
 import type { AgeProp, Props } from './types';
 import { getAge } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
@@ -93,10 +92,6 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
           onPress: async () => {
             mutate(uploadObj, {
               onSuccess: () => {
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.OnboardingDatingPreferences,
-                  eventName: 'Dating Preference Confirm Button',
-                });
                 if (onSubmit) {
                   onSubmit();
                 }
@@ -108,27 +103,13 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
           text: 'Change',
           style: 'destructive',
 
-          onPress: () => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.OnboardingDatingPreferences,
-              eventName: 'Match Preferences Change Button',
-            });
-          },
+          onPress: () => {},
         },
       ]
     );
   }, [ageRange, flow, mutate, onSubmit, selectedGenders]);
 
   const submitHandler = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingDatingPreferences,
-      eventName: 'Dating Preference Continue Button',
-      properties: {
-        genders: JSON.stringify([...selectedGenders]),
-        maxAge: ageRange[1],
-        minAge: ageRange[0],
-      },
-    });
     throwAlert();
   };
 

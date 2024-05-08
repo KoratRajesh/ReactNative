@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { capitalizeFirstLetter } from '@utils';
 
 import type { Props } from './types';
@@ -57,12 +57,6 @@ const ProfessionScreen = ({ navigation }: Props) => {
 
     navigation.navigate('PhotoUpload', {
       incognitoStatus: !!userData?.incognitoStatus,
-    });
-
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingProfession,
-      eventName: `Work/Study Continue Button`,
-      properties: { basicDetails, selectedProfession },
     });
   };
 

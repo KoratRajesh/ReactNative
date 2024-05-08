@@ -25,7 +25,7 @@ import { QueryKeyGenerator } from '@utils';
 import type { Props, WatchlistItem, WatchlistPreferenceRef } from './types';
 import { SearchArtists, SuggestionContainer } from './components';
 import { SuggestionRef } from './components/SuggestionContainer/types';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { SearchTermSetterContext } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 
 const ITEMS_MAX_COUNT: number =
@@ -58,20 +58,8 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
             selectedFrom: value.selectedFrom,
           });
         });
-        AnalyticsManager.logEvent({
-          eventType:
-            flow == 'onboarding'
-              ? EventEnum.OnboardingBingelist
-              : EventEnum.EditProfileBingelist,
-          eventName:
-            flow == 'onboarding' ? 'Bingelist continue button' : 'Save button',
-          properties: {
-            watchList,
-            shuffleClickCount: suggestionRef.current?.shuffleCount,
-          },
-        });
       }
-    }, [musicItems, onSuccess, flow]);
+    }, [musicItems, onSuccess]);
 
     const { mutate } = useUserDetailsMutation({
       onError: (_, __, oldData) => {

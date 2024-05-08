@@ -405,10 +405,6 @@ const PhotoUploadScreen = ({
   );
 
   const galleryPress = useCallback(async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Gallery Button',
-    });
     if (configData?.isCustomMediaPickerEnabled) {
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
@@ -439,10 +435,6 @@ const PhotoUploadScreen = ({
   const { hasPermission, requestPermission } = useCameraPermission();
 
   const cameraPress = useCallback(async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Camera Button',
-    });
     if (hasPermission) {
       try {
         const profilePic = await getProfilePicFromCamera();
@@ -504,10 +496,6 @@ const PhotoUploadScreen = ({
   const onPressPlusButton = () => {
     bottomSheetRef.current?.present();
     setOperation('ADD');
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Add Picture',
-    });
   };
   const onPressEditButton = (data) => {
     setSelectedPhoto(data);
@@ -518,10 +506,6 @@ const PhotoUploadScreen = ({
     menuSheetRef.current?.dismiss();
     setOperation('UPDATE');
     bottomSheetRef.current?.present();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingPictures,
-      eventName: 'Edit Picture',
-    });
   };
 
   const onPressRemovePhoto = () => {
@@ -580,10 +564,6 @@ const PhotoUploadScreen = ({
   );
 
   const onPressIncognitoUpload = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.OnboardingIncognito,
-      eventName: 'Upload your photo',
-    });
     setIsIncognitoModalVisible(false);
     bottomSheetRef.current?.present();
   };
