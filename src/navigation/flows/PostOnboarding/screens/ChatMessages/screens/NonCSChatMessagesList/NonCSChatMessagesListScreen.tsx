@@ -599,10 +599,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const navigateToCsChatroom = () => {
     navigation.navigate('CSChatMessagesList');
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Opened chatroom through safety box',
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.Chatroom,
+    //   eventName: 'Opened chatroom through safety box',
+    // });
   };
 
   const onCloseDateSafetyModal = () => {

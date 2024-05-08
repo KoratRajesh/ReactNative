@@ -140,15 +140,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         item,
         indexOfMatch: index,
       });
-      // AnalyticsManager.logEvent({
-      //   eventType: EventEnum.MatchesTab,
-      //   eventName: 'Match card',
-      //   properties: {
-      //     index_of_match: index,
-      //     screen: 'SchmoozedYou',
-      //     other_user_id: item.otherUserProfile.userId,
-      //   },
-      // });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchesTab,
+        eventName: 'Match card',
+        properties: {
+          index_of_match: index,
+          screen: 'SchmoozedYou',
+          other_user_id: item.otherUserProfile.userId,
+        },
+      });
     },
     [navigation]
   );
