@@ -30,7 +30,11 @@ const TextArea = forwardRef<TextInput, Props>(
           ]}
           {...props}
         />
-        <Pressable style={styles.iconView} onPress={onPress}>
+        <Pressable
+          disabled={isTextEmpty}
+          style={styles.iconView}
+          onPress={onPress}
+        >
           <Show
             when={!isTextEmpty}
             fallback={

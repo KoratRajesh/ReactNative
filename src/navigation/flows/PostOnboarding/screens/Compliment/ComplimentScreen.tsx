@@ -324,7 +324,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     >
       <View style={[styles.wrapper, wrapperStyles]}>
         <ComplimentHeader navigateToPrevScreen={navigateToPrevScreen} />
-        <KeyboardAdjustableFrame style={{ marginBottom: 4 }}>
+        <KeyboardAdjustableFrame style={{ marginBottom: 20 }}>
           <ScrollView
             ref={scrollRef}
             automaticallyAdjustContentInsets
