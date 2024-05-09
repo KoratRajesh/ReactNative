@@ -410,6 +410,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   };
 
   const handleComplimentNudge = useCallback(() => {
+    if (!localComplimentMeta?.nudgeMatchIds) return;
     const showComplimentNudge = localComplimentMeta?.showComplimentNudge;
     const shouldNudge =
       localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta

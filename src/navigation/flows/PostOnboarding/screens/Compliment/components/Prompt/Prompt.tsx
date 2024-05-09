@@ -37,9 +37,7 @@ const Prompt = ({ bioPromptResponses }: Props) => {
         <StyledText style={styles.answer} variant="b2-m">
           {item.prompt}
         </StyledText>
-        <StyledText numberOfLines={5} variant="h4">
-          {item.response}
-        </StyledText>
+        <StyledText numberOfLines={5}>{item.response}</StyledText>
       </View>
     );
   };
