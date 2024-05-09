@@ -27,7 +27,7 @@ import { colors, dimensions } from '@foundation';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 
-import { useAuth, useUserDetailsQuery } from '@hooks';
+import { useAuth, useSessionDetailMutation, useUserDetailsQuery } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -56,6 +56,8 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+
+  const { mutate } = useSessionDetailMutation({});
 
   const resetDatabase = async () => {
     // const collection = database.get('messages');
@@ -87,6 +89,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
       await logTimeOnMixpanel({
         lastScreen: 'PersonalSettings',
         timeOfLastScreenEnter: timeRef.current,
+        mutate,
       });
       await signOutFromServer();
     } catch (error) {

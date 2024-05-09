@@ -8,7 +8,7 @@ import {
 import { DeleteSheetsRef } from '../../types';
 // import { useDatabase } from '@providers';
 import { BottomSheet, BottomSheetRef } from '@components';
-import { useAuth } from '@hooks';
+import { useAuth, useSessionDetailMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { View } from 'react-native';
 import styles from './styles';
@@ -22,6 +22,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   const selectedDeleteReasonRef = useRef<string | null>(null);
   const [deleteReason, setDeleteReason] = useState('');
   // const database = useDatabase();
+  const { mutate } = useSessionDetailMutation({});
   const deleteReasonsSheetRef = useRef<BottomSheetRef>(null);
   useImperativeHandle(
     ref,
@@ -58,6 +59,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
     await logTimeOnMixpanel({
       lastScreen: `Delete-${reason}`,
       timeOfLastScreenEnter: timeRef.current,
+      mutate,
     });
     await deleteAccountFromServer(reason, realm);
   };
@@ -86,6 +88,7 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
     await logTimeOnMixpanel({
       lastScreen: `Delete-${deleteReason}`,
       timeOfLastScreenEnter: timeRef.current,
+      mutate,
     });
     await deleteAccountFromServer(
       selectedDeleteReasonRef.current!,

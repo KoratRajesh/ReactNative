@@ -22,6 +22,7 @@ import {
   useAuth,
   useDeleteAccountMutation,
   useFetchAvailableItems,
+  useSessionDetailMutation,
 } from '@hooks';
 import { showDeleteAlert } from '../utils';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
@@ -55,7 +56,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
     paddingHorizontal: dimensions[5],
     flex: 1,
   };
-
+  const { mutate } = useSessionDetailMutation({});
   let descText = '';
 
   switch (type) {
@@ -138,6 +139,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         await logTimeOnMixpanel({
           lastScreen: 'Feedback',
           timeOfLastScreenEnter: timeRef.current,
+          mutate,
         });
         await deleteAccountFromServer(reason, realm, feedback);
         setIsDeleting(false);

@@ -13,6 +13,7 @@ import {
   InterventionQueryData,
   useAuth,
   useFetchAvailableItems,
+  useSessionDetailMutation,
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -43,6 +44,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
     flex: 1,
     gap: dimensions[2],
   };
+  const { mutate } = useSessionDetailMutation({});
   const { data: profile } = useUserDetailsQuery();
   const { mutateAsync, isLoading } = useUserDetailsMutation();
   const { data: availableItems } = useFetchAvailableItems();
@@ -83,6 +85,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         await logTimeOnMixpanel({
           lastScreen: 'NeedABreakScreen',
           timeOfLastScreenEnter: timeRef.current,
+          mutate,
         });
         await deleteAccountFromServer('Need a break', realm);
         setIsDeleting(false);

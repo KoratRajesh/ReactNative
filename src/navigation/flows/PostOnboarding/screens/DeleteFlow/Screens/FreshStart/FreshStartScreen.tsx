@@ -15,6 +15,7 @@ import {
   useAuth,
   useDeleteAccountMutation,
   useFetchAvailableItems,
+  useSessionDetailMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
@@ -38,6 +39,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
   const { mutateAsync } = useDeleteAccountMutation({});
   const { data: availableItems } = useFetchAvailableItems();
+  const { mutate } = useSessionDetailMutation({});
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
   const purchasedAnyItems =
     availableItems?.hasPremium ||
@@ -73,6 +75,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
         await logTimeOnMixpanel({
           lastScreen: 'FreshStartScreen',
           timeOfLastScreenEnter: timeRef.current,
+          mutate,
         });
         await deleteAccountFromServer('I want a fresh start', realm);
         setIsDeleting(false);
