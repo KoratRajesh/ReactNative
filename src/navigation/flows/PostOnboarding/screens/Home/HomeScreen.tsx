@@ -298,10 +298,10 @@ const HomeScreen = ({ navigation }: Props) => {
           };
         }
       );
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfileInterventionPrompt,
-        eventName: 'Appeared',
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: EventEnum.EditProfileInterventionPrompt,
+      //   eventName: 'Appeared',
+      // });
     } else if (interventionData?.showNotificationIntervention) {
       notificationInterventionRef.current?.present();
       client.setQueryData(
@@ -451,10 +451,10 @@ const HomeScreen = ({ navigation }: Props) => {
           <EditProfileIntervention
             onClickEdit={() => {
               setEditProfileModal(false);
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Edit Profile',
-              });
+              // AnalyticsManager.logEvent({
+              //   eventType: EventEnum.EditProfileInterventionPrompt,
+              //   eventName: 'Edit Profile',
+              // });
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
                 params: { incognitoStatus: false },
@@ -462,10 +462,10 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
             onClose={() => {
               updateProfileInterventionTimeStamp();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.EditProfileInterventionPrompt,
-                eventName: 'Dismissed',
-              });
+              // AnalyticsManager.logEvent({
+              //   eventType: EventEnum.EditProfileInterventionPrompt,
+              //   eventName: 'Dismissed',
+              // });
               setEditProfileModal(false);
             }}
           />

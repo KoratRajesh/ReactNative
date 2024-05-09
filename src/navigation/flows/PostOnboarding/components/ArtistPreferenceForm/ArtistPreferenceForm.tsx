@@ -40,7 +40,7 @@ import {
 
 import type { ArtistPreferenceRef, Props, ArtistItem } from './types';
 import { SuggestionRef } from './components/SuggestionContainer/types';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { SearchTermSetterContext } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 
 const discovery = {
@@ -124,20 +124,8 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
             selectedFrom: value.selectedFrom,
           });
         });
-        AnalyticsManager.logEvent({
-          eventType:
-            flow == 'onboarding'
-              ? EventEnum.OnboardingPlaylist
-              : EventEnum.EditProfilePlaylist,
-          eventName:
-            flow == 'onboarding' ? 'Artist continue button' : 'Save button',
-          properties: {
-            artistList: artists,
-            shuffleClickCount: suggestionRef.current?.shuffleCount,
-          },
-        });
       }
-    }, [flow, musicItems, onSuccess]);
+    }, [musicItems, onSuccess]);
 
     const { mutate } = useUserDetailsMutation({
       onError: (_, __, oldData) => {

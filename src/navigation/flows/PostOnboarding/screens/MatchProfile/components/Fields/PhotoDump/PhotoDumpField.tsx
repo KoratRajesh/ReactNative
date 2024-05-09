@@ -5,17 +5,17 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { dimensions } from '@foundation';
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 
-const PhotoDumpField = ({ data, ownerName, otherUserId }: Props) => {
+const PhotoDumpField = ({ data, ownerName }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
-  const analyticsFn = (index: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Tap on Pictures',
-      properties: { otherUserId, index: index + 1 },
-    });
+  const analyticsFn = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.Chatroom,
+    //   eventName: 'Tap on Pictures',
+    //   properties: { otherUserId, index: index + 1 },
+    // });
   };
   return (
     <View style={styles.contentWrapper}>

@@ -6,7 +6,7 @@ import {
 } from '@hooks';
 import { createTextMessage } from '@utils';
 import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { FaqWrapper } from '@navigation/flows/PostOnboarding/components';
 
 const FAQScreen = ({ navigation }: Props) => {
@@ -22,12 +22,7 @@ const FAQScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
-  const logEvents = (eventName: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FaqScreen,
-      eventName,
-    });
-  };
+
   const { data: customerSupportDefaultMessages } = useFetchInitData({
     select: (data) => data.customerSupportDefaultMessages,
   });
@@ -48,7 +43,7 @@ const FAQScreen = ({ navigation }: Props) => {
         type: 'text',
       }),
     });
-    logEvents('Chat with us button');
+    // logEvents('Chat with us button');
   };
 
   return (

@@ -51,7 +51,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       authToken: authToken ?? '',
       isNotificationEnabled: status === 'GRANTED',
     });
-    if (data && (getAge(data) ?? 0 < 18)) {
+    if (data && (getAge(data) ?? 0) < 18) {
       navigation.navigate('PhotoUpload', { incognitoStatus: false });
     } else {
       navigation.navigate('Profession');

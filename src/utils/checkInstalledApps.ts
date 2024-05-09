@@ -4,7 +4,7 @@ import { Linking, Platform } from 'react-native';
 import SharedGroupPreferences from 'react-native-shared-group-preferences';
 const checkInstalledApps = async () => {
   const MS_IN_HOUR = 3600000;
-  const MS_IN_ONE_WEEK = 7 * 24 * MS_IN_HOUR;
+  const MS_IN_ONE_WEEK = 30 * 24 * MS_IN_HOUR;
   const lastStorageTime =
     primitiveStorage.getNumber('installedAppsTimestamp') ?? 0;
 

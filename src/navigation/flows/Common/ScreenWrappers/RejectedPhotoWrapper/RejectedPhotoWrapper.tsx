@@ -59,7 +59,7 @@ const RejectedPhotoUploadScreen = ({
     setIsUnread(false);
     setIsTooltipVisible(false);
     navigateToCSChat(profilePics[0]);
-    logEvent('Schmooze boo Button');
+    // logEvent('Schmooze boo Button');
   };
 
   const [isUnread, setIsUnread] = useState(true);
@@ -84,7 +84,7 @@ const RejectedPhotoUploadScreen = ({
 
   const onPressIncognito = () => {
     navigateToIncognito();
-    logEvent('Do not show click');
+    // logEvent('Do not show click');
   };
   const onClickChallenge = () => {
     logEvent('Challenge Button');
@@ -95,7 +95,7 @@ const RejectedPhotoUploadScreen = ({
         {
           text: 'Cancel',
           onPress: () => {
-            logEvent('Challenge Cancel Button');
+            // logEvent('Challenge Cancel Button');
           },
         },
         {

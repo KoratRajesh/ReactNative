@@ -51,7 +51,7 @@ const useInit = () => {
   );
   const client = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
-
+  const sentAppOpenEvent = useRef(false);
   const authToken = useAuth((auth) => auth.token);
 
   const { mutate } = useWelcomeApiMutation({});
@@ -65,6 +65,8 @@ const useInit = () => {
   useWelcomeApiQuery();
 
   const logAppEvents = async () => {
+    if (sentAppOpenEvent.current) return;
+    sentAppOpenEvent.current = true;
     const { isNewUser } = await getDeviceKey();
     if (isNewUser) AnalyticsManager.registerAdsEvent('first_open_install');
     AnalyticsManager.logEvent({

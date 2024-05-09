@@ -82,21 +82,21 @@ const RelateScreen = ({ navigation, route }: Props) => {
       route.params.callbackFn();
     }, 1000);
 
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.RelateScreen,
-      eventName: 'Relate Screen appeared',
-      properties: { memeId: memeInfo.id },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.RelateScreen,
+    //   eventName: 'Relate Screen appeared',
+    //   properties: { memeId: memeInfo.id },
+    // });
     return () => {
       clearTimeout(timeout);
     };
   }, [memeInfo.id, route.params]);
   const onPressClose = () => {
-    AnalyticsManager.logEvent({
-      eventName: 'Close button',
-      eventType: EventEnum.RelateScreen,
-      properties: { memeId: memeInfo.id },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventName: 'Close button',
+    //   eventType: EventEnum.RelateScreen,
+    //   properties: { memeId: memeInfo.id },
+    // });
     navigation.goBack();
   };
   return (

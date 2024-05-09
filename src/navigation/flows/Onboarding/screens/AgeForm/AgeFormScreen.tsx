@@ -19,7 +19,6 @@ import {
   useUserDetailsMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const AgeFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -101,12 +100,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
           {
             text: 'Cancel',
             style: 'cancel',
-            onPress: () => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.OnboardingBasicDetails,
-                eventName: 'Age Pop-Up Cancel Button',
-              });
-            },
+            onPress: () => {},
           },
           {
             text: 'Confirm',
@@ -122,20 +116,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
               } else {
                 navigation.navigate('NotificationPermission');
               }
-
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.OnboardingBasicDetails,
-                eventName: 'Age Pop-Up Confirm Button',
-              });
             },
           },
         ]
       );
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.OnboardingBasicDetails,
-        eventName: 'DOB Next Button',
-        properties: { dob: dob.toString() },
-      });
     }
   };
 

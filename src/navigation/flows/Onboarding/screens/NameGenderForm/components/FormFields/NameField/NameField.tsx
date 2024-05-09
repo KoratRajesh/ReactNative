@@ -19,7 +19,7 @@ import { colors, dimensions } from '@foundation';
 import * as Haptics from 'expo-haptics';
 import auth from '@react-native-firebase/auth';
 import Checkbox from '../../Checkbox';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 interface NameFieldProps extends Props {
   onSubmit?: () => void;
   onChange: (val: string) => void;
@@ -154,11 +154,6 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
             icon={<TickIcon color={colors.white} />}
             isSelected={isCheckboxSelected}
             onPress={() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.OnboardingBasicDetails,
-                eventName: 'Name checkbox click',
-                properties: { isCheckboxSelected },
-              });
               setIsCheckboxSelected(!isCheckboxSelected);
             }}
           />

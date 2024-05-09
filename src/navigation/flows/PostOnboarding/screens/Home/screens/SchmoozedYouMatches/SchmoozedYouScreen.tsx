@@ -117,13 +117,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
     });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.FeedScreen,
-      eventName: 'Profile Button',
-      properties: {
-        screen: 'Schmoozed you',
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.FeedScreen,
+    //   eventName: 'Profile Button',
+    //   properties: {
+    //     screen: 'Schmoozed you',
+    //   },
+    // });
   };
 
   const goToSettingsScreen = () => {

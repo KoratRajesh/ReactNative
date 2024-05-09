@@ -8,7 +8,6 @@ import { BaseButton, BlurView, Show } from '@components';
 import styles from './styles';
 import { Footer, FueItem } from './components';
 import { IAsset, Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -17,7 +16,6 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = assets.length;
-  const [buttonPattern, setButtonPattern] = useState<string[]>([]);
 
   const onScroll = (event) => {
     const totalWidth = event.nativeEvent.layoutMeasurement.width;
@@ -27,15 +25,15 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
     setCurrentStep(newIndex + 1);
   };
 
-  const onSubmitFtue = (action: 'cross' | 'tick') => {
+  const onSubmitFtue = () => {
     if (screen === 'match' || screen === 'meme') {
-      AnalyticsManager.logEvent({
-        eventType: screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
-        eventName: action == 'cross' ? 'cross press' : 'ftue_complete',
-        properties: {
-          stepPattern: buttonPattern,
-        },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType: screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
+      //   eventName: action == 'cross' ? 'cross press' : 'ftue_complete',
+      //   properties: {
+      //     stepPattern: buttonPattern,
+      //   },
+      // });
     }
     onSubmit();
   };
@@ -44,19 +42,18 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
     if (action === 'increase') {
       if (currentStep === totalSteps) {
         if (screen === 'match' || screen === 'meme') {
-          AnalyticsManager.logEvent({
-            eventType:
-              screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
-            eventName: 'ftue_complete',
-            properties: {
-              stepPattern: buttonPattern,
-            },
-          });
+          // AnalyticsManager.logEvent({
+          //   eventType:
+          //     screen == 'match' ? EventEnum.MatchFtue : EventEnum.MemeFtue,
+          //   eventName: 'ftue_complete',
+          //   properties: {
+          //     stepPattern: buttonPattern,
+          //   },
+          // });
         }
-        onSubmitFtue('tick');
+        onSubmitFtue();
         return;
       }
-      setButtonPattern((pattern) => [...pattern, 'f']);
 
       lottieRef.current?.pause();
       flatlistRef.current?.scrollToIndex({
@@ -70,7 +67,7 @@ const FueWrapper = ({ assets, screen, isLoading, onSubmit }: Props) => {
       if (currentStep === 1) {
         return;
       }
-      setButtonPattern((pattern) => [...pattern, 'b']);
+
       lottieRef.current?.pause();
       flatlistRef.current?.scrollToIndex({
         index: currentStep - 2,

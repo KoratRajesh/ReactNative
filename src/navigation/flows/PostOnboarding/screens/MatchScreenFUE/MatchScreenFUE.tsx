@@ -1,6 +1,3 @@
-import { useEffect } from 'react';
-
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   CrossIcon,
   OutlinedText,
@@ -44,13 +41,6 @@ const MatchScreenFUE = ({ navigation }: Props) => {
       })
     );
   };
-
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchFtue,
-      eventName: 'Appeared',
-    });
-  }, []);
 
   return (
     <ScreenFrame colors={gradientColors}>

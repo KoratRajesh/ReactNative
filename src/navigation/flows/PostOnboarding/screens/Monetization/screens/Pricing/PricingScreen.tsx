@@ -483,12 +483,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
     startLoading,
   ]);
 
-  useEffect(() => {
-    if (selectedPlans[index])
-      logPurchaseScreenEvents('Scroll through Options', {
-        groupType: selectedPlans[index].sku.groupType,
-      });
-  }, [index, logPurchaseScreenEvents, selectedPlans]);
+  // useEffect(() => {
+  //   if (selectedPlans[index])
+  //     logPurchaseScreenEvents('Scroll through Options', {
+  //       groupType: selectedPlans[index].sku.groupType,
+  //     });
+  // }, [index, logPurchaseScreenEvents, selectedPlans]);
 
   const buttonLabel = useMemo(() => {
     if (selectedPlans[index]?.isDisabled) {
