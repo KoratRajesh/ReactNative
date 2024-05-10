@@ -1,13 +1,20 @@
-import { Animated, Keyboard, Pressable, TextInput, View } from 'react-native';
+import { Animated, Pressable, TextInput, View } from 'react-native';
 import styles from './styles';
 
 import { Show, StyledText } from '@components';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TextArea from '../TextArea';
 import FastImage from 'react-native-fast-image';
-import { ComplimentContext } from '../../ComplimentScreen';
+import { debounce, QueryKeyGenerator } from '@utils';
+import { SectionType } from '../../types';
+import {
+  ComplimentItemData,
+  LocalComplimentData,
+  useLocalComplimentData,
+} from '@hooks';
+import { useQueryClient } from '@providers';
 
 const COMPLIMENT_MAX_LENGTH = 180;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -23,29 +30,59 @@ export const textMap = {
 };
 
 const Compliment = ({ onPressSend }: Props) => {
-  const { name, section } = useContext(ComplimentContext);
-  const [complimentText, setComplimentText] = useState('');
-  const inputRef = useRef<TextInput>(null);
-  const shouldFocusRef = useRef<boolean>(true);
+  const { data: localComplimentData } = useLocalComplimentData();
+  const queryClient = useQueryClient();
 
-  const focusInput = () => {
-    if (shouldFocusRef.current) {
-      inputRef.current?.focus();
-    }
+  const initialText = useMemo(() => {
+    if (!localComplimentData) return '';
+    const text = localComplimentData.currentCompliment.complimentDraft;
+    return text;
+  }, [localComplimentData]);
+
+  const [complimentText, setComplimentText] = useState(initialText);
+  const inputRef = useRef<TextInput>(null);
+
+  const complimentTextSetter = useCallback(
+    (text: string) => {
+      if (!localComplimentData) return;
+      const updatedMap = new Map<SectionType, ComplimentItemData>(
+        localComplimentData.complimentableSections
+      );
+      const currentCompliment = localComplimentData.currentCompliment;
+      const selectedSection = localComplimentData.currentCompliment.id;
+      const updatedCompliment = {
+        ...currentCompliment,
+        complimentDraft: text,
+      };
+      if (!currentCompliment) return;
+      updatedMap.set(selectedSection, updatedCompliment);
+      queryClient.setQueryData(
+        QueryKeyGenerator.LocalComplimentData(),
+        (prev: LocalComplimentData) => {
+          return {
+            ...prev,
+            complimentableSections: updatedMap,
+            currentCompliment: updatedCompliment,
+          };
+        }
+      );
+    },
+    [localComplimentData, queryClient]
+  );
+
+  const debouncedSetCompliment = debounce(
+    'compliment-setter',
+    complimentTextSetter,
+    500
+  );
+  const onChangeText = (text: string) => {
+    setComplimentText(text);
+    debouncedSetCompliment(text);
   };
 
   useEffect(() => {
-    Keyboard.addListener('keyboardWillHide', focusInput);
-  }, []);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      focusInput();
-    }, 200);
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, []);
+    setComplimentText(initialText);
+  }, [initialText]);
 
   return (
     <View style={styles.wrapper}>
@@ -54,8 +91,10 @@ const Compliment = ({ onPressSend }: Props) => {
           source={require('@images/common/GreenFlash.webp')}
           style={[styles.image, { width: dimensions[3.5] }]}
         />
-        <StyledText style={styles.text} variant="b1-m">
-          {`${name}'s ${textMap[section]}`}
+        <StyledText style={styles.text} variant="b2-m">
+          {`${localComplimentData?.meta.firstName ?? ''}'s ${
+            textMap[localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP']
+          }`}
         </StyledText>
         <Show when={complimentText.length >= TEXT_LIMIT - 50}>
           <StyledText>{TEXT_LIMIT - complimentText.length}</StyledText>
@@ -64,14 +103,18 @@ const Compliment = ({ onPressSend }: Props) => {
       <View style={{ flexDirection: 'row' }}>
         <TextArea
           ref={inputRef}
+          autoFocus
+          blurOnSubmit={false}
           isTextEmpty={complimentText.length === 0}
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}
           placeholderTextColor={colors.silverStoneGray}
-          onChangeText={setComplimentText}
+          value={complimentText}
+          onChangeText={onChangeText}
           onPress={() => {
-            shouldFocusRef.current = false;
-            onPressSend(complimentText);
+            onPressSend(
+              localComplimentData?.currentCompliment.complimentDraft ?? ''
+            );
           }}
         />
       </View>

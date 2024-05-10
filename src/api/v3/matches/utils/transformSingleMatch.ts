@@ -74,6 +74,16 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
             isPopularProfile: false,
             nudgeFor: 'SUPERLIKE',
           },
+      complimentBuyDropOffNudgeMeta:
+        other_user_profile.compliment_buy_drop_off_nudge_meta
+          ? {
+              shouldNudge:
+                other_user_profile.compliment_buy_drop_off_nudge_meta
+                  .should_nudge ?? false,
+            }
+          : {
+              shouldNudge: false,
+            },
       firstName: other_user_profile.first_name,
       bioPromptResponses: other_user_profile.bio_prompt_responses ?? [],
       datingIntentions: other_user_profile.dating_intentions,

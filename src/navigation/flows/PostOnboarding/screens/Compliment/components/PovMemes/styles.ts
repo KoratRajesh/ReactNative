@@ -16,12 +16,12 @@ const styles = StyleSheet.create({
   compliment: { marginTop: 8, paddingHorizontal: dimensions[5] },
   imageTile: {
     aspectRatio: 1,
-    borderRadius: 20,
+    borderRadius: 12,
   },
   item: {
     aspectRatio: 1,
     backgroundColor: colors.transparent,
-    borderRadius: 20,
+    borderRadius: 12,
     marginRight: gap,
     overflow: 'hidden',
     width: itemWidth,

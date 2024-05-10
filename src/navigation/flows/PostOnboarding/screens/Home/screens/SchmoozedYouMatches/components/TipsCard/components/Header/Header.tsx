@@ -33,7 +33,6 @@ const Header = ({ onPaymentSuccess }: Props) => {
 
   const onPressVerifyProfile = useCallback(
     (isVerified: boolean) => {
-      console.log({ isVerified });
       if (!isVerified) {
         navigation.navigate('UserProfile', {
           screen: 'UserProfileEdit',

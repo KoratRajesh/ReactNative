@@ -303,6 +303,11 @@ const useReactToMatchMutation = ({
           }
         );
       }
+      // remove local compliment cache and reset the data
+      queryClient.removeQueries({
+        queryKey: QueryKeyGenerator.LocalComplimentData(),
+        exact: true,
+      });
     },
     retry: 2,
     retryDelay: (attempt) => attempt * 1000,

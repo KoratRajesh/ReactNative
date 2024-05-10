@@ -182,6 +182,9 @@ export interface OtherUserProfileRaw {
     body: string;
     nudge_for: 'COMPLIMENT' | 'SUPERLIKE';
   };
+  compliment_buy_drop_off_nudge_meta?: {
+    should_nudge: boolean;
+  };
 }
 
 export interface ArtistRaw {

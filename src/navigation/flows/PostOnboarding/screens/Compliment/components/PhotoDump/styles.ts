@@ -11,7 +11,7 @@ const itemWidth = 6 * smallW + 5 * gutter;
 const gap = gutter;
 
 const styles = StyleSheet.create({
-  compliment: { marginTop: 8, paddingHorizontal: dimensions[5] },
+  compliment: { paddingHorizontal: dimensions[5] },
   item: {
     aspectRatio: 1,
     backgroundColor: colors.transparent,

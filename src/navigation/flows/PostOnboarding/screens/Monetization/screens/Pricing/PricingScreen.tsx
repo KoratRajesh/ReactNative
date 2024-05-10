@@ -77,6 +77,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   // Reference to readReceipts bottom sheet component
   const readReceiptsBottomSheetRef = useRef<BottomSheetRef>(null);
 
+  // Reference to track if user attempted to buy anything, we could have used the state isPlanChanged, but in case of payment failures, it won't be useful
+  const purchaseTrackerRef = useRef(false);
+
   // Flag to check if data is transformed
   const isDataTransformed = useRef(false);
 
@@ -266,6 +269,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         if (errorCode !== 'E_USER_CANCELLED') {
           setErrorModalVisivle(true);
         } else {
+          purchaseTrackerRef.current = false;
           setIsPlanChanged(false);
           setErrorModalVisivle(false);
           setErrorMessage(undefined);
@@ -323,17 +327,29 @@ const PricingScreen = ({ navigation, route }: Props) => {
     setBulletYOffset(height);
   };
 
-  const navigateToPrevScreen = () => {
+  const navOnSuccess = useCallback(() => {
+    if (route.params.onSuccess) {
+      route.params.onSuccess(
+        selectedPlans[index].sku.groupType,
+        `You bought ${selectedPlans[index].label.slice(4)}`,
+        purchaseTrackerRef.current
+      );
+    }
+  }, [index, route.params, selectedPlans]);
+
+  const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
-      if (route.params.onSuccess && isPlanChanged) {
-        route.params.onSuccess(
-          selectedPlans[index].sku.groupType,
-          `You bought ${selectedPlans[index].label.slice(4)}`
-        );
+      if (isPlanChanged) {
+        navOnSuccess();
+      } else {
+        const { groupType, isSwipeable } = route.params;
+        if (groupType === 'COMPLIMENT' && !isSwipeable) {
+          navOnSuccess();
+        }
       }
       navigation.goBack();
     }
-  };
+  }, [isPlanChanged, navOnSuccess, navigation, route.params]);
 
   const orderedList: SKU[][] = useMemo(() => {
     if (!data) return [];
@@ -437,6 +453,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const onPressPurchase = useCallback(() => {
     const { sku, id } = selectedPlans[index];
+    purchaseTrackerRef.current = true;
     setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label

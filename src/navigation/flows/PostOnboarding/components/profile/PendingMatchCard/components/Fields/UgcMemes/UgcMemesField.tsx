@@ -35,6 +35,7 @@ import type { Props } from './types';
 import { NewUgcMeme } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const GREEN_BORDER = '#A1B565';
@@ -110,6 +111,10 @@ const UgcMemesField = ({
         params: { canGoBack: true },
       });
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UGC,
+        eventName: 'View All press',
+      });
       presentAllMemesSheet();
     }
   };
