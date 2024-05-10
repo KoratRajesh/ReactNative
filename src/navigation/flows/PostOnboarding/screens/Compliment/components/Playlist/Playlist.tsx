@@ -22,20 +22,15 @@ const gap = gutter;
 const Playlist = ({ playlist, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const { updateComplimentData } = useUpdateComplimentData();
+  const firstTimeRef = useRef(true);
 
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }) => {
-      if (viewableItems.length > 0) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-      if (!viewableItems.length) return;
-
-      const currentItem = viewableItems[0].item as RegisteredArtist;
+  const setComplimentData = useCallback(
+    (currentItem: RegisteredArtist) => {
       if (!currentItem) return;
       const { id, thumbnailUrl } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
@@ -53,10 +48,23 @@ const Playlist = ({ playlist, index }: Props) => {
         },
       };
       updateComplimentData(compliment);
-
-      return;
     },
     [updateComplimentData]
+  );
+
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!viewableItems.length) return;
+
+      const currentItem = viewableItems[0].item as RegisteredArtist;
+      if (!currentItem) return;
+
+      setComplimentData(currentItem);
+    },
+    [setComplimentData]
   );
 
   useEffect(() => {
@@ -73,6 +81,13 @@ const Playlist = ({ playlist, index }: Props) => {
       clearTimeout(timeout);
     };
   }, [index]);
+
+  useEffect(() => {
+    if (playlist.length > 0 && firstTimeRef.current) {
+      setComplimentData(playlist[index]);
+      firstTimeRef.current = false;
+    }
+  }, [playlist, index, setComplimentData]);
 
   const renderTile = ({ item }) => (
     <View style={styles.item}>

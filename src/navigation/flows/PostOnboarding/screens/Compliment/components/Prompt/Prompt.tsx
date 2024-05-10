@@ -6,7 +6,7 @@ import { StyledText } from '@components';
 import { IPrompt, Props } from './types';
 import styles from './styles';
 import { Animated } from 'react-native';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { FlatList } from 'react-native-gesture-handler';
 import { DesignSystem } from '@utils';
 import * as Haptics from 'expo-haptics';
@@ -18,12 +18,13 @@ const designSystem = new DesignSystem();
 const itemWidth = designSystem.calculateWidthByColumns(20, 6, screenWidth);
 const gutter = designSystem.gutter;
 
-const Prompt = ({ bioPromptResponses }: Props) => {
+const Prompt = ({ bioPromptResponses, index }: Props) => {
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
   const { updateComplimentData } = useUpdateComplimentData();
+  const firstTimeRef = useRef(true);
 
   const flatlistRef = useRef<FlatList>(null);
   const renderItem = ({ item }) => {
@@ -42,14 +43,8 @@ const Prompt = ({ bioPromptResponses }: Props) => {
     );
   };
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }) => {
-      if (viewableItems.length > 0) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-      if (!viewableItems.length) return;
-
-      const currentItem = viewableItems[0].item as IPrompt;
+  const setComplimentData = useCallback(
+    (currentItem: IPrompt) => {
       if (!currentItem) return;
       const { prompt, response } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
@@ -72,6 +67,27 @@ const Prompt = ({ bioPromptResponses }: Props) => {
     },
     [updateComplimentData]
   );
+
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!viewableItems.length) return;
+      const currentItem = viewableItems[0].item as IPrompt;
+      if (!currentItem) return;
+
+      setComplimentData(currentItem);
+    },
+    [setComplimentData]
+  );
+
+  useEffect(() => {
+    if (bioPromptResponses.length > 0 && firstTimeRef.current) {
+      setComplimentData(bioPromptResponses[index]);
+      firstTimeRef.current = false;
+    }
+  }, [bioPromptResponses, index, setComplimentData]);
 
   return (
     <View style={styles.wrapper}>

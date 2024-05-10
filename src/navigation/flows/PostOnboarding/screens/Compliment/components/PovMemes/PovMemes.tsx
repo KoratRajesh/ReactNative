@@ -40,6 +40,7 @@ const Memes = ({ povMemes, index }: Props) => {
     select: (data) => data.isMuted,
   });
   const queryClient = useQueryClient();
+  const firstTimeRef = useRef(true);
   const { updateComplimentData } = useUpdateComplimentData();
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const viewabilityConfig = useRef({
@@ -75,18 +76,9 @@ const Memes = ({ povMemes, index }: Props) => {
     [opacityAnimation, queryClient]
   );
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }) => {
-      if (viewableItems.length > 0) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-
-      if (!viewableItems.length) return;
-
-      setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
-      const currentItem = viewableItems[0].item as IPov;
+  const setComplimentData = useCallback(
+    (currentItem: IPov) => {
       if (!currentItem) return;
-
       const povCompliment: ComplimentPov = {
         cardType: currentItem.cardType,
       };
@@ -138,6 +130,22 @@ const Memes = ({ povMemes, index }: Props) => {
     [updateComplimentData]
   );
 
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+
+      if (!viewableItems.length) return;
+
+      setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
+      const currentItem = viewableItems[0].item as IPov;
+      if (!currentItem) return;
+      setComplimentData(currentItem);
+    },
+    [setComplimentData]
+  );
+
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (index > 0) {
@@ -158,6 +166,14 @@ const Memes = ({ povMemes, index }: Props) => {
     setVisibleItems(povMemes.map((item) => item));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (povMemes.length > 0 && firstTimeRef.current) {
+      setComplimentData(povMemes[index]);
+      firstTimeRef.current = false;
+    }
+  }, [povMemes, index, setComplimentData]);
+
   const renderTile = ({ item, index: i }: { item: IPov; index: number }) => {
     const isVideo = item.contentType === 'video';
     const shouldPlay =

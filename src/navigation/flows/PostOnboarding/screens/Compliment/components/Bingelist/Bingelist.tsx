@@ -19,19 +19,15 @@ const gap = gutter;
 const Bingelist = ({ bingeList, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const { updateComplimentData } = useUpdateComplimentData();
+  const firstTimeRef = useRef(true);
 
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }) => {
-      if (viewableItems.length > 0) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-      if (!viewableItems.length) return;
-      const currentItem = viewableItems[0].item as RegisteredWatchlistItem;
+  const setComplimentData = useCallback(
+    (currentItem: RegisteredWatchlistItem) => {
       if (!currentItem) return;
       const { id, thumbnailUrl } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
@@ -53,8 +49,23 @@ const Bingelist = ({ bingeList, index }: Props) => {
     [updateComplimentData]
   );
 
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!viewableItems.length) return;
+      const currentItem = viewableItems[0].item as RegisteredWatchlistItem;
+      if (!currentItem) return;
+
+      setComplimentData(currentItem);
+    },
+    [setComplimentData]
+  );
+
   useEffect(() => {
     let timeout: NodeJS.Timeout;
+    console.log({ timeout: 'timeout watchlist' });
     if (index > 0) {
       timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({
@@ -67,6 +78,13 @@ const Bingelist = ({ bingeList, index }: Props) => {
       clearTimeout(timeout);
     };
   }, [index]);
+
+  useEffect(() => {
+    if (bingeList.length > 0 && firstTimeRef.current) {
+      setComplimentData(bingeList[index]);
+      firstTimeRef.current = false;
+    }
+  }, [bingeList, index, setComplimentData]);
 
   const renderTile = ({ item }) => (
     <View style={styles.item}>

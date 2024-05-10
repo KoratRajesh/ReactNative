@@ -287,16 +287,22 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
 
-  const onPressCompliment = useCallback(() => {
-    if (
-      !localComplimentData ||
-      !localComplimentData.currentCompliment.complimentData
-    ) {
-      return;
-    }
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    reactToMatch(localComplimentData.currentCompliment.complimentData);
-  }, [localComplimentData, reactToMatch]);
+  const onPressCompliment = useCallback(
+    (message) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      if (
+        !localComplimentData ||
+        !localComplimentData.currentCompliment.complimentData
+      ) {
+        return;
+      }
+      reactToMatch({
+        ...localComplimentData.currentCompliment.complimentData,
+        message,
+      });
+    },
+    [localComplimentData, reactToMatch]
+  );
 
   useEffect(() => {
     setInitialData();

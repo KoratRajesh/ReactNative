@@ -6,7 +6,7 @@ import { Props } from './types';
 import styles from './styles';
 import { calculateItemWitdh } from '../../../UGC/screens/UgcMemePreview/gridCalculator';
 import { Blurhash } from 'react-native-blurhash';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useUpdateComplimentData } from '../../hooks';
 import { Compliment } from '@types';
 import { MatchUgcMemes } from '@api/v3/matches/types';
@@ -16,18 +16,12 @@ const MemesField = ({ memes }: Props) => {
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
-
+  const firstTimeRef = useRef(true);
   const { updateComplimentData } = useUpdateComplimentData();
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }) => {
-      if (viewableItems.length > 0) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-      if (!viewableItems.length) return;
 
-      const currentItem = viewableItems[0].item as MatchUgcMemes;
-      if (!currentItem) return;
-      const meme = currentItem;
+  const setComplimentData = useCallback(
+    (meme: MatchUgcMemes) => {
+      if (!meme) return;
       const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
           id: meme?.ugcMemeId ?? 0,
@@ -46,9 +40,31 @@ const MemesField = ({ memes }: Props) => {
       };
       updateComplimentData(compliment);
     },
-
     [updateComplimentData]
   );
+
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!viewableItems.length) return;
+
+      const currentItem = viewableItems[0].item as MatchUgcMemes;
+      if (!currentItem) return;
+
+      setComplimentData(currentItem);
+    },
+
+    [setComplimentData]
+  );
+
+  useEffect(() => {
+    if (memes.length > 0 && firstTimeRef.current) {
+      setComplimentData(memes[0]);
+      firstTimeRef.current = false;
+    }
+  }, [memes, setComplimentData]);
 
   const renderTile = ({ item }: { item: MatchUgcMemes }) => {
     return (

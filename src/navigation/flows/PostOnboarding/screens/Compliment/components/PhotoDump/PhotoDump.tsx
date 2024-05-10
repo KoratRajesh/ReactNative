@@ -20,20 +20,15 @@ const gap = gutter;
 const PhotoDump = ({ photos, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
   const { updateComplimentData } = useUpdateComplimentData();
+  const firstTimeRef = useRef(true);
 
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
 
-  const onViewableItemsChanged = useCallback(
-    ({ viewableItems }) => {
-      if (viewableItems.length > 0) {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      }
-      if (!viewableItems.length) return;
-
-      const currentItem = viewableItems[0].item as OtherUserMedia;
+  const setComplimentData = useCallback(
+    (currentItem: OtherUserMedia) => {
       if (!currentItem) return;
       const { photoUrl, userMediaId, thumbnailUrl } = currentItem;
       const compliment: Omit<Compliment, 'message'> = {
@@ -56,6 +51,21 @@ const PhotoDump = ({ photos, index }: Props) => {
     [updateComplimentData]
   );
 
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!viewableItems.length) return;
+
+      const currentItem = viewableItems[0].item as OtherUserMedia;
+      if (!currentItem) return;
+
+      setComplimentData(currentItem);
+    },
+    [setComplimentData]
+  );
+
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     if (index > 0) {
@@ -70,6 +80,13 @@ const PhotoDump = ({ photos, index }: Props) => {
       clearTimeout(timeout);
     };
   }, [index]);
+
+  useEffect(() => {
+    if (photos.length > 0 && firstTimeRef.current) {
+      setComplimentData(photos[index]);
+      firstTimeRef.current = false;
+    }
+  }, [photos, index, setComplimentData]);
 
   const renderTile = ({ item }) => (
     <View style={styles.item}>
