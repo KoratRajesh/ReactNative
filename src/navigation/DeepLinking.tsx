@@ -7,7 +7,11 @@ import * as Linking from 'expo-linking';
 
 import { useEmbraceNavigationTracker } from '@react-native-embrace/react-navigation';
 import { AnalyticsManager } from '@managers';
-import { TimeTrackerQueryData, useSessionDetailMutation } from '@hooks';
+import {
+  TimeTrackerQueryData,
+  useFetchInitData,
+  useSessionDetailMutation,
+} from '@hooks';
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { logTimeOnMixpanel } from './helpers';
@@ -35,7 +39,7 @@ export type TimeRef = {
 };
 const DeepLinking = ({ children }: Props) => {
   const routeNameRef = useRef<TimeRef>({ name: '', time: 0 });
-
+  const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigationRef = useRef() as any;
   // Pass the reference to Embrace's Hook
@@ -66,10 +70,20 @@ const DeepLinking = ({ children }: Props) => {
           lastScreen: routeNameRef.current.name,
           timeOfLastScreenEnter: routeNameRef.current.time,
           mutate,
+          sendEventToBackend:
+            data?.sendSessionTimeTrackingEventToBackend ?? true,
+          sendEventToMixpanel:
+            data?.sendSessionTimeTrackingEventToMixpanel ?? true,
         });
       }
     },
-    [inValidateQuery, mutate, onReady]
+    [
+      data?.sendSessionTimeTrackingEventToBackend,
+      data?.sendSessionTimeTrackingEventToMixpanel,
+      inValidateQuery,
+      mutate,
+      onReady,
+    ]
   );
   useEffect(() => {
     const listener = AppState.addEventListener('change', handleAppStateChange);

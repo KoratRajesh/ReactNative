@@ -22,6 +22,7 @@ import {
   useAuth,
   useDeleteAccountMutation,
   useFetchAvailableItems,
+  useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
 import { showDeleteAlert } from '../utils';
@@ -34,6 +35,7 @@ import { useRealm } from '@realm/react';
 const FeedbackScreen = ({ navigation, route }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
+  const { data } = useFetchInitData();
   const { type, reason } = route.params;
   const { data: availableItems } = useFetchAvailableItems();
   const purchasedAnyItems =
@@ -140,6 +142,10 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
           lastScreen: 'Feedback',
           timeOfLastScreenEnter: timeRef.current,
           mutate,
+          sendEventToBackend:
+            data?.sendSessionTimeTrackingEventToBackend ?? true,
+          sendEventToMixpanel:
+            data?.sendSessionTimeTrackingEventToMixpanel ?? true,
         });
         await deleteAccountFromServer(reason, realm, feedback);
         setIsDeleting(false);

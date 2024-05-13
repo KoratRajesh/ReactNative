@@ -27,7 +27,12 @@ import { colors, dimensions } from '@foundation';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 
-import { useAuth, useSessionDetailMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useAuth,
+  useFetchInitData,
+  useSessionDetailMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -45,6 +50,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   const { data: userLoginMethod } = useUserDetailsQuery({
     select: (data) => data.userLoginMethod,
   });
+  const { data } = useFetchInitData();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
   const [loading, setLoading] = useState(false);
 
@@ -90,6 +96,9 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
         lastScreen: 'PersonalSettings',
         timeOfLastScreenEnter: timeRef.current,
         mutate,
+        sendEventToBackend: data?.sendSessionTimeTrackingEventToBackend ?? true,
+        sendEventToMixpanel:
+          data?.sendSessionTimeTrackingEventToMixpanel ?? true,
       });
       await signOutFromServer();
     } catch (error) {

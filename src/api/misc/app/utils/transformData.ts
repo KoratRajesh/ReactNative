@@ -239,6 +239,10 @@ const transformInitData = (rawData: Init_Raw) => {
     showPauseAccount: rawData.show_pause_account ?? false,
     isUnderageFlowActive: rawData.is_underage_flow_active ?? false,
     minAgeAllowedOnApp: rawData.min_age_allowed_on_app ?? 13,
+    sendSessionTimeTrackingEventToBackend:
+      rawData.send_session_time_tracking_event_to_backend,
+    sendSessionTimeTrackingEventToMixpanel:
+      rawData.send_session_time_tracking_event_to_mixpanel,
   };
   return transformedData;
 };

@@ -21,10 +21,6 @@ const useSessionDetailMutation = ({
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
 
-  if (!authToken) {
-    throw Error('not auth');
-  }
-
   const mutation = useMutation({
     mutationFn: async ({
       sessionId,
@@ -32,6 +28,9 @@ const useSessionDetailMutation = ({
       totalTime,
       latestScreen,
     }) => {
+      if (!authToken) {
+        throw Error('not auth');
+      }
       return await sendSessionDetailMap({
         authToken,
         sessionId,

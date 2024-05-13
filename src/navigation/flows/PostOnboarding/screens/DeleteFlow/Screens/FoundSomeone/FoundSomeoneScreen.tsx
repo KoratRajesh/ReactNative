@@ -12,6 +12,7 @@ import { colors, dimensions } from '@foundation';
 import {
   useAuth,
   useFetchAvailableItems,
+  useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -30,6 +31,7 @@ import { useRealm } from '@realm/react';
 const FoundSomeoneScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
+  const { data } = useFetchInitData();
   const { mutate } = useSessionDetailMutation({});
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
@@ -75,6 +77,10 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
           lastScreen: 'Found Someone',
           timeOfLastScreenEnter: timeRef.current,
           mutate,
+          sendEventToBackend:
+            data?.sendSessionTimeTrackingEventToBackend ?? true,
+          sendEventToMixpanel:
+            data?.sendSessionTimeTrackingEventToMixpanel ?? true,
         });
         await deleteAccountFromServer('Found Someone', realm);
         setIsDeleting(false);
