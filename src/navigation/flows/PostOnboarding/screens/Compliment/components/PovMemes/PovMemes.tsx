@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -19,14 +19,12 @@ import { useVideoPlayQuery } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-
-import Compliment from '../Compliment';
 import { Props } from './types';
 import styles from './styles';
-import { ComplimentContext } from '../../ComplimentScreen';
 import { IPov } from '@api/v3/matches/types';
-import { ComplimentPov } from '@types';
+import { Compliment, ComplimentPov } from '@types';
 import { Blurhash } from 'react-native-blurhash';
+import { useUpdateComplimentData } from '../../hooks';
 
 const { width } = Dimensions.get('window');
 
@@ -35,14 +33,15 @@ const gutter = 17;
 const itemWidth = 6 * smallW + 5 * gutter;
 const gap = gutter;
 
-const Memes = ({ povMemes, reactToMatch }: Props) => {
-  const { index } = useContext(ComplimentContext);
+const Memes = ({ povMemes, index }: Props) => {
   const [visibleItems, setVisibleItems] = useState<IPov[]>([]);
   const flatlistRef = useRef<FlatList>(null);
   const { data: isMuted } = useVideoPlayQuery({
     select: (data) => data.isMuted,
   });
   const queryClient = useQueryClient();
+  const firstTimeRef = useRef(true);
+  const { updateComplimentData } = useUpdateComplimentData();
   const opacityAnimation = useRef(new Animated.Value(0)).current;
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
@@ -77,80 +76,74 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
     [opacityAnimation, queryClient]
   );
 
-  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
-  }, []);
-
-  useEffect(() => {
-    setVisibleItems(povMemes.map((meme) => meme));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const onPressSend = useCallback(
-    (message: string): void => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
-      const {
-        contentUrl,
-        postId,
-        cardDetails,
-        cardType,
-        prompt,
-        thumbnailUrl,
-        contentType,
-      } = visibleItems[0];
-
+  const setComplimentData = useCallback(
+    (currentItem: IPov) => {
+      if (!currentItem) return;
       const povCompliment: ComplimentPov = {
-        cardType,
+        cardType: currentItem.cardType,
       };
 
-      switch (cardType) {
+      switch (currentItem.cardType) {
         case 'common_insights':
           povCompliment['commonInsights'] = {
-            id: postId ?? 0,
-            url: contentUrl,
-            prompt: cardDetails?.commonInsights?.prompt ?? '',
-            thumbnailUrl: thumbnailUrl ?? '',
-            contentType: contentType ?? '',
+            id: currentItem.postId ?? 0,
+            url: currentItem.contentUrl,
+            prompt: currentItem.cardDetails?.commonInsights?.prompt ?? '',
+            thumbnailUrl: currentItem.thumbnailUrl ?? '',
+            contentType: currentItem.contentType ?? '',
           };
           break;
         case 'compatible_tags':
           povCompliment['compatibleTags'] = {
-            header: cardDetails?.compatibleTags?.header ?? '',
-            tags: cardDetails?.compatibleTags?.tags ?? [],
+            header: currentItem.cardDetails?.compatibleTags?.header ?? '',
+            tags: currentItem.cardDetails?.compatibleTags?.tags ?? [],
           };
           break;
         case 'schmooze_predicts':
           povCompliment['schmoozePredicts'] = {
-            id: postId ?? 0,
-            prompt: prompt ?? '',
-            promptHeader: cardDetails?.schmoozePredicts?.promptHeader ?? '',
-            url: contentUrl,
-            thumbnailUrl: thumbnailUrl ?? '',
-            contentType: contentType ?? '',
+            id: currentItem.postId ?? 0,
+            prompt: currentItem.prompt ?? '',
+            promptHeader:
+              currentItem.cardDetails?.schmoozePredicts?.promptHeader ?? '',
+            url: currentItem.contentUrl,
+            thumbnailUrl: currentItem.thumbnailUrl ?? '',
+            contentType: currentItem.contentType ?? '',
           };
           break;
         default:
           break;
       }
-
-      reactToMatch({
+      const compliment: Omit<Compliment, 'message'> = {
         complimentedOnAsset: {
-          id: postId ?? 0,
-          url: contentUrl,
-          thumbnailUrl: thumbnailUrl ?? '',
+          id: currentItem.postId ?? 0,
+          url: currentItem.contentUrl,
+          thumbnailUrl: currentItem.thumbnailUrl ?? '',
         },
-        message,
         section: 'POV_MEMES',
         version: 2,
         meta: {
           povMemes: povCompliment,
         },
-      });
+      };
+      updateComplimentData(compliment);
     },
-    [reactToMatch, visibleItems]
+    [updateComplimentData]
+  );
+
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+
+      if (!viewableItems.length) return;
+
+      setVisibleItems(viewableItems.map(({ item }) => item)); // ideally only the data that is required should be stored in the state and not the whole object
+      const currentItem = viewableItems[0].item as IPov;
+      if (!currentItem) return;
+      setComplimentData(currentItem);
+    },
+    [setComplimentData]
   );
 
   useEffect(() => {
@@ -168,6 +161,18 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
       clearTimeout(timeout);
     };
   }, [index]);
+
+  useEffect(() => {
+    setVisibleItems(povMemes.map((item) => item));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (povMemes.length > 0 && firstTimeRef.current) {
+      setComplimentData(povMemes[index]);
+      firstTimeRef.current = false;
+    }
+  }, [povMemes, index, setComplimentData]);
 
   const renderTile = ({ item, index: i }: { item: IPov; index: number }) => {
     const isVideo = item.contentType === 'video';
@@ -252,9 +257,6 @@ const Memes = ({ povMemes, reactToMatch }: Props) => {
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
       />
-      <View style={styles.compliment}>
-        <Compliment section="povMemes" onPressSend={onPressSend} />
-      </View>
     </View>
   );
 };

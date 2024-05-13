@@ -44,7 +44,7 @@ const Chip = ({
     const { x, y } = outerShadows.none;
     let xOffset = -x;
     let yOffset = -y;
-    let borderWidth: number = borderWidths.thick;
+    let borderWidth: number = borderWidths.normal;
 
     let backgroundColor: ColorValue = colors.chillGrey1;
     let borderColor: ColorValue = colors.chillGrey2;

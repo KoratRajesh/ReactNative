@@ -70,10 +70,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const onPaymentSuccess = (
       type: PurchasableGroupTypes | '',
-      label: string
+      label: string,
+      didBuyAnything: boolean
     ) => {
-      setType(type);
-      setInvoiceTitle(label);
+      if (didBuyAnything) {
+        setType(type);
+        setInvoiceTitle(label);
+      }
     };
 
     const { data: purchasedItemsDetails } = useFetchAvailableItems();
@@ -146,6 +149,20 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       onAction('snooze');
     };
 
+    const navigateToPricing = useCallback(
+      (groupType: PurchasableGroupTypes) => {
+        navigate('Monetization', {
+          screen: 'Pricing',
+          params: {
+            groupType,
+            isSwipeable: false,
+            onSuccess: onPaymentSuccess,
+          },
+        });
+      },
+      [navigate]
+    );
+
     const superVibeMatch = useCallback(
       async (floatingButton: boolean) => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -171,17 +188,15 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         ) {
           onAction('superlike');
         } else {
-          navigate('Monetization', {
-            screen: 'Pricing',
-            params: {
-              groupType: 'SUPERLIKE',
-              isSwipeable: false,
-              onSuccess: onPaymentSuccess,
-            },
-          });
+          navigateToPricing('SUPERLIKE');
         }
       },
-      [commonMixPanelProperties, navigate, onAction, purchasedItemsDetails]
+      [
+        commonMixPanelProperties,
+        navigateToPricing,
+        onAction,
+        purchasedItemsDetails,
+      ]
     );
 
     const scrollRef = useRef<ScrollView>(null);
@@ -222,9 +237,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       () => {
         return {
           supervibeMatch: () => superVibeMatch(true),
+          navigateToPricing,
         };
       },
-      [superVibeMatch]
+      [navigateToPricing, superVibeMatch]
     );
 
     return (

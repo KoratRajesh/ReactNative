@@ -93,6 +93,9 @@ const transformData = (data: ReactToMatchData) => {
       }),
       is_superliked: data.userActions?.isSuperliked,
     },
+    compliment_buy_drop_off_nudge_meta: data.complimentBuyDropOffNudgeMeta
+      ? { nudge_shown: data.complimentBuyDropOffNudgeMeta.nudgeShown }
+      : undefined,
   };
 
   return transformedData;

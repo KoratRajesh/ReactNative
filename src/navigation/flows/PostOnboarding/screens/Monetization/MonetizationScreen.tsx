@@ -19,6 +19,7 @@ const MonetizationFlow = () => {
         options={{
           animation: 'fade_from_bottom',
           animationDuration: 300,
+          gestureEnabled: false,
         }}
       />
       <MonetizationFlowStack.Screen

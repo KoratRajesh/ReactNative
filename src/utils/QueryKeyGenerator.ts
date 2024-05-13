@@ -71,6 +71,7 @@ const QueryKeyGenerator = {
   ForceUpdate: () => ['meta', 'forceUpdate'],
   // Misc
   ContactList: () => ['misc', 'contactList'],
+  LocalComplimentData: () => ['misc', 'compliment', 'local'],
   InitData: () => ['misc', 'init'],
   MemeTaggingData: () => ['misc', 'memeTaggingData'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],

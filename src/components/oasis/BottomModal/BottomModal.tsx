@@ -1,24 +1,27 @@
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import styles from './styles';
 import { BottomModalRef, Props } from './types';
 
 const BottomModal = forwardRef<BottomModalRef, Props>(
-  ({ children, ...props }, ref) => {
+  ({ children, onDismiss, ...props }, ref) => {
     const [isVisible, setIsVisible] = useState(false);
     const present = () => {
       setIsVisible(true);
     };
-    const dismiss = () => {
+    const dismiss = useCallback(() => {
+      if (onDismiss) {
+        onDismiss();
+      }
       setIsVisible(false);
-    };
+    }, [onDismiss]);
     useImperativeHandle(
       ref,
       () => ({
         present,
         dismiss,
       }),
-      []
+      [dismiss]
     );
     const onClose = () => {
       dismiss();
