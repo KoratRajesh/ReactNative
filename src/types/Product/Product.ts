@@ -5,12 +5,36 @@ export type PurchasableGroupTypes =
   | 'TWO_X_MEMES'
   | 'SUBSCRIPTION'
   | 'READ_RECEIPT';
+export interface CardMetaItemRaw {
+  item_desc_url: string;
+  footer_text: string;
+  title_desc: string;
+}
+
 export interface ProductsRaw {
   google_playstore: StoreRaw;
   apple_appstore: StoreRaw;
   free_premium: StoreRaw;
-  subscription_card_meta: {
-    item_desc_url: string;
+  card_meta: {
+    subscription?: ProductCardMetaRaw;
+    superlike?: ProductCardMetaRaw;
+    compliment?: ProductCardMetaRaw;
+    two_x_memes?: ProductCardMetaRaw;
+    read_receipt?: ProductCardMetaRaw;
+  };
+}
+export type ProductCardMetaRaw = {
+  item_desc_url: string;
+};
+export interface OfferProductsRaw {
+  google_playstore: StoreRaw;
+  apple_appstore: StoreRaw;
+  card_meta: {
+    compliment?: CardMetaItemRaw;
+    superlike?: CardMetaItemRaw;
+    subscription?: CardMetaItemRaw;
+    two_x_memes?: CardMetaItemRaw;
+    read_receipt?: CardMetaItemRaw;
   };
 }
 
@@ -55,9 +79,13 @@ export interface ItemRaw {
 }
 
 export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
+export type OfferProducts = CamelCasedPropertiesDeep<OfferProductsRaw> & {
+  hasOffers: boolean;
+};
 export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;
-
+export type CardMetaItem = CamelCasedPropertiesDeep<CardMetaItemRaw>;
+export type ProductCardMeta = CamelCasedPropertiesDeep<ProductCardMetaRaw>;
 export type SKUGrouped = {
   [key in PurchasableGroupTypes]: SKU[];
 };

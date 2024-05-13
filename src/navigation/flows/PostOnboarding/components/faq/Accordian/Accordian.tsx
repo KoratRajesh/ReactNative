@@ -3,7 +3,7 @@ import { GTMaruFont, colors } from '@foundation';
 import { useState } from 'react';
 import { View, Pressable, Platform, Dimensions } from 'react-native';
 import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 import RenderHTML from 'react-native-render-html';
 import styles from './styles';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -11,25 +11,16 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 const systemFont =
   Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
 
-const Accordian = ({ title, body, screen }: Props) => {
+const Accordian = ({ title, body }: Props) => {
   const [expanded, setExpanded] = useState(false);
   const [degrees, setDegrees] = useState(90);
-
-  const logEvents = (eventName: string, properties: Record<string, string>) => {
-    AnalyticsManager.logEvent({
-      eventType:
-        screen === 'ugc' ? EventEnum.UGCFaqScreen : EventEnum.FaqScreen,
-      eventName,
-      properties,
-    });
-  };
 
   const toggleExpand = () => {
     setExpanded(!expanded);
     if (expanded) {
       setDegrees(90);
     } else {
-      logEvents('Expand FAQ', { faq_title: title });
+      // logEvents('Expand FAQ', { faq_title: title });
       setDegrees(-90);
     }
   };

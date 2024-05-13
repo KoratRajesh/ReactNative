@@ -9,18 +9,18 @@ import { colors } from '@foundation';
 
 import type { Props } from './types';
 import type { MatchSuccessNavigationProp } from '../../types';
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 
-const MatchTile = ({ chatRoomId, profilePicUrl, userId, matchId }: Props) => {
+const MatchTile = ({ chatRoomId, profilePicUrl, userId }: Props) => {
   const navigation = useNavigation<MatchSuccessNavigationProp>();
   const navigateToMatchProfileScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
-      eventName: 'Expand profile',
-      properties: {
-        matchId,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MatchSuccessScreen,
+    //   eventName: 'Expand profile',
+    //   properties: {
+    //     matchId,
+    //   },
+    // });
     navigation.navigate('MatchProfile', {
       chatRoomId,
       userId,

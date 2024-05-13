@@ -45,7 +45,7 @@ import {
 
 import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import * as RNUxcam from 'react-native-ux-cam';
-import InstallerPackageName from 'react-native-installer-package-name';
+// import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 
 import type {
@@ -71,6 +71,7 @@ import {
   useForceUpdateQuery,
   useSessionStartMutation,
   useWeMetMutation,
+  useFetchOfferProducts,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -92,6 +93,7 @@ import {
   ChatRoomRaw,
   InitData,
   Intervention,
+  PurchasableGroupTypes,
   UserProfile,
 } from '@types';
 
@@ -114,7 +116,7 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 import {
-  keychainStorage,
+  // keychainStorage,
   MetaInfoStorageKeys,
   primitiveStorage,
   StorageKeys,
@@ -160,6 +162,9 @@ const PostOnboardingFlow = () => {
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
 
@@ -175,6 +180,11 @@ const PostOnboardingFlow = () => {
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
+    notifyOnChangeProps: ['data'],
+  });
+
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
     notifyOnChangeProps: ['data'],
   });
 
@@ -221,16 +231,16 @@ const PostOnboardingFlow = () => {
     const responded = respondedToWeMet.current;
 
     if (!responded) {
-      AnalyticsManager.logEvent({
-        eventType:
-          weMetVariant === 'normal'
-            ? EventEnum.WeMetPrompt
-            : EventEnum.WeMetLikeToSeeAgain,
-        eventName: `Dismissed Prompt`,
-        properties: {
-          chatroomId: weMetChatroomData?.chatroomId,
-        },
-      });
+      // AnalyticsManager.logEvent({
+      //   eventType:
+      //     weMetVariant === 'normal'
+      //       ? EventEnum.WeMetPrompt
+      //       : EventEnum.WeMetLikeToSeeAgain,
+      //   eventName: `Dismissed Prompt`,
+      //   properties: {
+      //     chatroomId: weMetChatroomData?.chatroomId,
+      //   },
+      // });
     }
 
     setTimeout(() => {
@@ -317,13 +327,13 @@ const PostOnboardingFlow = () => {
   };
 
   const onNotMetDismissed = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.WemetIfYouMeet,
-      eventName: 'Dismissed Prompt',
-      properties: {
-        chatroomId: weMetChatroomData?.chatroomId,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.WemetIfYouMeet,
+    //   eventName: 'Dismissed Prompt',
+    //   properties: {
+    //     chatroomId: weMetChatroomData?.chatroomId,
+    //   },
+    // });
   };
 
   const onDismissNotMet = () => {
@@ -441,11 +451,13 @@ const PostOnboardingFlow = () => {
     showModal: boolean;
     item_type: ItemType;
     body: string;
+    flow: 'NORMAL' | 'OFFER';
   }>({
     title: '',
     showModal: false,
     item_type: '',
     body: '',
+    flow: 'NORMAL',
   });
 
   const [showSchmoozedYouIntroduction, setShowSchmoozedYouIntroduction] =
@@ -477,23 +489,23 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     checkInstalledApps();
-    InstallerPackageName.getInstallerPackageName(async (response) => {
-      if (Platform.OS === 'android') {
-        const hasChecked = await keychainStorage.getItemAsync(
-          'checkedInstalledPlatform'
-        );
-        if (!hasChecked) {
-          keychainStorage.setItemAsync('checkedInstalledPlatform', 'true');
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.AppInfo,
-            eventName: 'Installer App',
-            properties: {
-              name: response,
-            },
-          });
-        }
-      }
-    });
+    // InstallerPackageName.getInstallerPackageName(async (response) => {
+    //   if (Platform.OS === 'android') {
+    //     const hasChecked = await keychainStorage.getItemAsync(
+    //       'checkedInstalledPlatform'
+    //     );
+    //     if (!hasChecked) {
+    //       keychainStorage.setItemAsync('checkedInstalledPlatform', 'true');
+    //       AnalyticsManager.logEvent({
+    //         eventType: EventEnum.AppInfo,
+    //         eventName: 'Installer App',
+    //         properties: {
+    //           name: response,
+    //         },
+    //       });
+    //     }
+    //   }
+    // });
     ContactsManager.syncContactsIfChanged(authToken ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
@@ -560,10 +572,10 @@ const PostOnboardingFlow = () => {
                     };
                   }
                 );
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.SchmoozedYouTooltip,
-                  eventName: 'appeared',
-                });
+                // AnalyticsManager.logEvent({
+                //   eventType: EventEnum.SchmoozedYouTooltip,
+                //   eventName: 'appeared',
+                // });
                 const routes = navigation.getState()
                   ? navigation.getState().routes
                   : [];
@@ -612,10 +624,10 @@ const PostOnboardingFlow = () => {
               !(route.name === 'Home' && route.state?.index == 1) &&
               !notShowSuccessToast.includes(route.name)
             ) {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.SchmoozedYouSnackbar,
-                eventName: 'appeared',
-              });
+              // AnalyticsManager.logEvent({
+              //   eventType: EventEnum.SchmoozedYouSnackbar,
+              //   eventName: 'appeared',
+              // });
               Toast.show({
                 props: {
                   profilePicUrl:
@@ -624,10 +636,10 @@ const PostOnboardingFlow = () => {
                   name: schmoozedYouMatchList[0].matchSuggestion
                     .otherUserProfile.firstName,
                   onPressView: () => {
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.SchmoozedYouSnackbar,
-                      eventName: 'clicked view profile',
-                    });
+                    // AnalyticsManager.logEvent({
+                    //   eventType: EventEnum.SchmoozedYouSnackbar,
+                    //   eventName: 'clicked view profile',
+                    // });
                     onPressToastViewProfile();
                   },
                 },
@@ -688,6 +700,7 @@ const PostOnboardingFlow = () => {
         ) {
           setPaymentErrorData({
             title: message.data['title'] as string,
+            flow: message.data['purchase_type'] as 'NORMAL' | 'OFFER',
             showModal: JSON.parse(
               message.data['show_purchase_modal'] as string
             ),
@@ -1208,10 +1221,6 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     if (forceUpdate && forceUpdate.show) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ForceUpdate,
-        eventName: 'Appeared',
-      });
       client.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
         return { playVideo: false, isMuted: true };
       });
@@ -1682,6 +1691,28 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (
+              isOffersFlowEnabled &&
+              hasOffers &&
+              interventionData.type === 'OFFER_NUDGE'
+            ) {
+              const { api_type, fetch_api } = interventionData.api_fetch_meta;
+              fetchApiFromIntervention({ api_type, fetch_api });
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.PurchaseOfferScreen,
+                eventName: 'Nudge',
+                properties: {
+                  group_type: interventionData.subtype,
+                },
+              });
+
+              navigation.navigate('Monetization', {
+                screen: 'Offer',
+                params: {
+                  groupType: interventionData.subtype as PurchasableGroupTypes,
+                  flow: 'INTERVENTION',
+                },
+              });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
                 AnalyticsManager.logEvent({
@@ -1748,13 +1779,23 @@ const PostOnboardingFlow = () => {
     user?.userId,
   ]);
 
-  const onErrorModalClose = (groupType) => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: {
-        initialCard: groupType,
-      },
-    });
+  const onErrorModalClose = (groupType, flow: 'NORMAL' | 'OFFER') => {
+    if (flow === 'OFFER') {
+      navigation.navigate('Monetization', {
+        screen: 'Offer',
+        params: {
+          groupType,
+          flow: 'INTERVENTION',
+        },
+      });
+    } else {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileOverview',
+        params: {
+          initialCard: groupType,
+        },
+      });
+    }
     setPaymentErrorData({ ...paymentErrorData, showModal: false });
   };
 
@@ -1942,8 +1983,10 @@ const PostOnboardingFlow = () => {
         errorMessage={paymentErrorData.body}
         isModalVisible={paymentErrorData.showModal}
         label="Retry"
-        onClose={() => onErrorModalClose(paymentErrorData.item_type)}
         onShow={() => errorModalRef.current?.play()}
+        onClose={() =>
+          onErrorModalClose(paymentErrorData.item_type, paymentErrorData.flow)
+        }
       />
       <Modal transparent visible={isReferralModalVisible.showModal}>
         <ReferredModal
@@ -2032,10 +2075,10 @@ const PostOnboardingFlow = () => {
         <SchmoozedYouIntroduction
           onClose={() => setShowSchmoozedYouIntroduction(false)}
           onPressSchmoozeTab={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.SchmoozedYouTooltip,
-              eventName: 'Tapped on Heart',
-            });
+            // AnalyticsManager.logEvent({
+            //   eventType: EventEnum.SchmoozedYouTooltip,
+            //   eventName: 'Tapped on Heart',
+            // });
             setShowSchmoozedYouIntroduction(false);
             Toast.hide();
             navigation.navigate('Home', {
@@ -2054,6 +2097,7 @@ const PostOnboardingFlow = () => {
       </Modal>
       <BottomSheet
         ref={forceUpdateRef}
+        autoClose={false}
         enableDismissOnClose={false}
         enableHandlePanningGesture={false}
         enablePanDownToClose={false}

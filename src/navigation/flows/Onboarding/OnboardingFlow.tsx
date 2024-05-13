@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import NetInfo from '@react-native-community/netinfo';
 import {
@@ -40,11 +40,11 @@ import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager } from '@managers';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
-import { Linking, Modal } from 'react-native';
+import { AppState, Linking, Modal } from 'react-native';
 import { progressMap } from './hooks/progressMap';
 import {
   CommonActions,
@@ -62,6 +62,8 @@ const OnboardingFlowStack =
 const OnboardingFlow = ({ onComplete }: Props) => {
   const navigation = useNavigation<NavigationProp>();
   const [isReady, setIsReady] = useState(false);
+
+  const sentDropOffEvent = useRef(false);
   const [isStepModalVisible, setIsStepModalVisible] = useState(false);
   const initializeProgress = useProfileProgress((state) => state.initialize);
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
@@ -181,6 +183,30 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     },
     [userData?.userId]
   );
+
+  useEffect(() => {
+    const unsubscribe = AppState.addEventListener('change', (state) => {
+      if (state === 'background') {
+        if (!sentDropOffEvent.current) {
+          sentDropOffEvent.current = true;
+          const state = navigation.getState();
+          if (state)
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.Onboarding,
+              eventName: 'Dropped off step',
+              properties: {
+                screen: state.routes[state.routes.length - 1].name,
+              },
+            });
+        }
+      } else if (state === 'active') {
+        sentDropOffEvent.current = false;
+      }
+    });
+    return () => {
+      unsubscribe.remove();
+    };
+  }, [navigation]);
 
   // While adding new screens, arrange according to the UX flow
   return (

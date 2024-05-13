@@ -6,8 +6,21 @@ import {
   SKURaw,
   SKU,
   PurchasableGroupTypes,
+  ProductCardMetaRaw,
+  ProductCardMeta,
 } from '@types';
 import { Platform } from 'react-native';
+
+const transformCardMeta = (meta?: ProductCardMetaRaw): ProductCardMeta => {
+  if (meta) {
+    return {
+      itemDescUrl: meta.item_desc_url,
+    };
+  } else
+    return {
+      itemDescUrl: '',
+    };
+};
 
 const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
   const transformedPlans: Baseplan[] = baseplans.map((baseplan) => {
@@ -35,7 +48,7 @@ const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
   return transformedPlans;
 };
 
-const skuTransformer = (sku: SKURaw[]) => {
+export const skuTransformer = (sku: SKURaw[]) => {
   const transformedData: SKU[] = sku.map((item) => ({
     groupType: item.group_type,
     availableOn: item.available_on,
@@ -55,7 +68,7 @@ const skuTransformer = (sku: SKURaw[]) => {
   return transformedData;
 };
 
-const groupBy = (obj: SKU[]) =>
+export const groupBy = (obj: SKU[]) =>
   obj.reduce((result, current) => {
     const { groupType } = current;
     if (!result[groupType]) {
@@ -79,8 +92,12 @@ const transformProductData = (product: ProductsRaw) => {
       consumable: skuTransformer(product.free_premium.consumable),
       subscription: skuTransformer(product.free_premium.subscription ?? []),
     },
-    subscriptionCardMeta: {
-      itemDescUrl: product.subscription_card_meta.item_desc_url ?? '',
+    cardMeta: {
+      compliment: transformCardMeta(product.card_meta.compliment),
+      readReceipt: transformCardMeta(product.card_meta.read_receipt),
+      subscription: transformCardMeta(product.card_meta.subscription),
+      superlike: transformCardMeta(product.card_meta.superlike),
+      twoXMemes: transformCardMeta(product.card_meta.two_x_memes),
     },
   };
   const groupedData = groupBy(
@@ -98,7 +115,7 @@ const transformProductData = (product: ProductsRaw) => {
   return {
     platformData: groupedData as Record<PurchasableGroupTypes, SKU[]>,
     freePremiumData: freePremium as Record<PurchasableGroupTypes, SKU[]>,
-    subscriptionCardMeta: transformedData.subscriptionCardMeta,
+    cardMeta: transformedData.cardMeta,
   };
 };
 

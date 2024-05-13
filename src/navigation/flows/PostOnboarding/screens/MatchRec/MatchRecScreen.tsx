@@ -21,14 +21,20 @@ import {
   useInitDataMutation,
   usePendingMatches,
   useReactToMatchMutation,
+  useFetchAvailableItems,
+  useFetchOfferProducts,
+  useLocalComplimentData,
+  useUserDetailsQuery,
+  LocalComplimentData,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { colors, dimensions } from '@foundation';
-import type { InitData, MatchReaction } from '@types';
+import type { InitData, Interest, MatchReaction } from '@types';
 import styles from './styles';
 
 import {
+  ComplimentNudgeSheet,
   PopularProfileModal,
   SchmoozedYouSheet,
   UgcProfileSheet,
@@ -46,15 +52,26 @@ import {
   OtherOptionsSheet,
   ReportOptionsSheetContent,
 } from '../ChatMessages/screens/NonCSChatMessagesList/components';
-import { StackActions } from '@react-navigation/native';
+import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
+  // this hook is just called here just to prepare the initial empty compliment data
+  useLocalComplimentData();
   const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
+
+  const { data: superLikeCount = -1 } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable.superlike,
+  });
+  const { data: complimentCount = -1 } = useFetchAvailableItems({
+    select: (data) => data.itemsAvailable.compliment,
+  });
+
+  const { data: userDetails } = useUserDetailsQuery({});
 
   const { data, isLoading } = usePendingMatches({
     select: (data) => ({
@@ -73,6 +90,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     select: (data) => data.userAppConfig,
   });
 
+  const { data: isOffersFlowEnabled } = useFetchInitData({
+    select: (data) => data.isOffersFlowEnabled,
+  });
+
+  const { data: localComplimentMeta } = useLocalComplimentData({
+    select: (data) => data.meta,
+  });
+
   const initMutation = useInitDataMutation();
 
   const matchProfileData = matchList.length > 0 ? matchList[0] : null;
@@ -84,6 +109,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
   const queryClient = useQueryClient();
   const pengingMatchRef = useRef<PendingMatchRef>(null);
+  const complimentNudgeRef = useRef<BottomModalRef>(null);
 
   const allowBackActionRef = useRef<boolean>(false);
 
@@ -93,6 +119,11 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const popularModalRef = useRef<BottomModalRef>(null);
   const openPopularModal = () => popularModalRef.current?.present();
   const closePopularModal = () => popularModalRef.current?.dismiss();
+
+  const selfProfilePhoto = useMemo(() => {
+    if (!localMatchData) return '';
+    return localMatchData.otherUserProfile.userMedia[0].photoUrl;
+  }, [localMatchData]);
 
   const { mutate } = useReactToMatchMutation({
     onSuccess: () => {
@@ -107,11 +138,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     },
   });
   const [hasReported, setHasReported] = useState(false);
-  const [action, setAction] = useState('');
+  const [action, setAction] = useState<MatchReaction | ''>('');
 
   const navigateBack = useCallback(() => {
     navigation.dispatch(StackActions.pop(1));
   }, [navigation]);
+  const { data: hasOffers } = useFetchOfferProducts({
+    select: (data) => data.hasOffers,
+  });
 
   const updateInitData = useCallback(() => {
     allowBackActionRef.current = true;
@@ -234,11 +268,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         } else {
           updateInitData();
         }
+        const nudgeShown = localComplimentMeta?.nudgeShown;
+
         mutate({
           matchId: matchProfileData.otherUserProfile.userId,
           payload: {
             matchReaction: type,
             screenType: 'PENDING_MATCH',
+            complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
             status: type,
             userActions: { isSuperliked: type === 'superlike' },
             popularProfileNudgeMeta: localMatchData?.otherUserProfile
@@ -262,6 +299,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     [
       config,
       initMutation,
+      localComplimentMeta?.nudgeShown,
       localMatchData,
       matchProfileData,
       mutate,
@@ -334,6 +372,21 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       navigateToPrevScreen();
     }
   };
+  const onDismissSchmoozedYouSheet = useCallback(() => {
+    setTimeout(() => {
+      if (
+        isOffersFlowEnabled &&
+        action === 'superlike' &&
+        superLikeCount === 0 &&
+        hasOffers
+      ) {
+        navigation.navigate('Monetization', {
+          screen: 'Offer',
+          params: { groupType: 'SUPERLIKE', flow: 'EXHAUSTION' },
+        });
+      }
+    }, 1500);
+  }, [action, hasOffers, isOffersFlowEnabled, navigation, superLikeCount]);
   const navigateToSupervibe = () => {
     if (!config) return;
     if (localMatchData) {
@@ -356,11 +409,106 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     }
   };
 
+  const handleComplimentNudge = useCallback(() => {
+    if (!localComplimentMeta?.nudgeMatchIds) return;
+    const showComplimentNudge = localComplimentMeta?.showComplimentNudge;
+    const shouldNudge =
+      localMatchData?.otherUserProfile.complimentBuyDropOffNudgeMeta
+        ?.shouldNudge;
+    const hasId = localComplimentMeta?.nudgeMatchIds.has(
+      localMatchData?.otherUserProfile.userId ?? -1
+    );
+
+    if (showComplimentNudge && shouldNudge && !hasId) {
+      complimentNudgeRef.current?.present();
+      queryClient.setQueryData(
+        QueryKeyGenerator.LocalComplimentData(),
+        (prev: LocalComplimentData) => {
+          return {
+            ...prev,
+            meta: { ...prev.meta, nudgeShown: true },
+          };
+        }
+      );
+    }
+  }, [localComplimentMeta, localMatchData?.otherUserProfile, queryClient]);
+
+  const onPressComplimentNudgeCTA = useCallback(() => {
+    complimentNudgeRef.current?.dismiss();
+    setTimeout(() => {
+      if (complimentCount > 0) {
+        navigation.navigate('Compliment', {
+          flow: 'normal',
+          index: 0,
+          nudgePrompted: false,
+          section: localComplimentMeta?.complimentSection ?? 'PHOTO_DUMP',
+          meta:
+            localComplimentMeta?.complimentSection === 'UGC_MEMES'
+              ? {
+                  meme: localMatchData?.otherUserProfile.ugcUserData
+                    .profileUgcMemes[0],
+                }
+              : undefined,
+        });
+      } else {
+        pengingMatchRef.current?.navigateToPricing('COMPLIMENT');
+      }
+    }, 500);
+  }, [
+    complimentCount,
+    localComplimentMeta?.complimentSection,
+    localMatchData?.otherUserProfile.ugcUserData.profileUgcMemes,
+    navigation,
+  ]);
+
+  const getCommonItems = useCallback((arr1: Interest[], arr2: Interest[]) => {
+    const smallerList = arr1.length <= arr2.length ? arr1 : arr2;
+    const largerList = smallerList === arr2 ? arr1 : arr2;
+    const idSet = new Set(smallerList.map((item) => item.externalId));
+    const commonItems = largerList.filter((item) => idSet.has(item.externalId));
+    return commonItems;
+  }, []);
+
+  const commonItems = useMemo(() => {
+    if (!localMatchData || !userDetails) return { artists: [], watchlist: [] };
+    const commonWatchlist = getCommonItems(
+      localMatchData.otherUserProfile.watchlist,
+      userDetails.watchlist ?? []
+    );
+    const commonArtists = getCommonItems(
+      localMatchData.otherUserProfile.artists,
+      userDetails.artists ?? []
+    );
+    return { artists: commonArtists, watchlist: commonWatchlist };
+  }, [getCommonItems, localMatchData, userDetails]);
+
+  const onDismissComplimentNudge = useCallback(() => {
+    console.log('popo');
+    queryClient.setQueryData(
+      QueryKeyGenerator.LocalComplimentData(),
+      (prev: LocalComplimentData) => {
+        const idSet = new Set(prev?.meta?.nudgeMatchIds);
+        idSet.add(localMatchData?.otherUserProfile.userId ?? -1);
+        return {
+          ...prev,
+          meta: {
+            ...prev.meta,
+            nudgeMatchIds: idSet,
+          },
+        };
+      }
+    );
+  }, [localMatchData?.otherUserProfile.userId, queryClient]);
+
   useEffect(() => {
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
     }
   }, [matchProfileData]);
+
+  useFocusEffect(() => {
+    handleComplimentNudge();
+  });
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
@@ -382,10 +530,11 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         }
       );
 
+      onDismissSchmoozedYouSheet();
       // Prompt the user before leaving the screen
     });
     return listener;
-  }, [navigation, matchList, queryClient]);
+  }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
   return (
     <BottomSheetProvider>
@@ -424,7 +573,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         </View>
         <BottomModal ref={popularModalRef}>
           <PopularProfileModal
-            uri={localMatchData?.otherUserProfile.userMedia[0].photoUrl ?? ''}
+            uri={selfProfilePhoto}
             userId={localMatchData?.otherUserProfile.userId ?? 0}
             flow={
               localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ??
@@ -454,7 +603,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         snapPoints={[`${snapPercent}%`]}
         backgroundComponent={({ ...props }) => (
           <UgcProfileSheet
-            imageSource={matchList[0].otherUserProfile.userMedia[0].photoUrl}
+            imageSource={selfProfilePhoto}
             matchName={matchList[0].otherUserProfile.firstName}
             ugcData={matchList[0].otherUserProfile.ugcUserData}
             {...props}
@@ -485,17 +634,13 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           action={action}
           metaText={`It's their turn now!`}
           name={localMatchData ? localMatchData.otherUserProfile.firstName : ''}
+          photoUrl={selfProfilePhoto}
           userId={localMatchData ? localMatchData.otherUserProfile.userId : -1}
           navigateToSwipeMemes={
             (primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
               0) <= 2
               ? navigateToSwipeMemes
               : undefined
-          }
-          photoUrl={
-            localMatchData
-              ? localMatchData.otherUserProfile.userMedia[0].photoUrl
-              : ''
           }
         />
       </BottomSheet>
@@ -512,6 +657,16 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           onReport={reportProfile}
         />
       </BottomSheet>
+      <BottomModal
+        ref={complimentNudgeRef}
+        onDismiss={onDismissComplimentNudge}
+      >
+        <ComplimentNudgeSheet
+          commonItems={commonItems}
+          selfProfilePhoto={selfProfilePhoto}
+          onPressCompliment={onPressComplimentNudgeCTA}
+        />
+      </BottomModal>
     </BottomSheetProvider>
   );
 };

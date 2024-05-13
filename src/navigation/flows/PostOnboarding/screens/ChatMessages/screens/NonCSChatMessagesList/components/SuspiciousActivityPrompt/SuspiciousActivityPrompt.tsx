@@ -61,7 +61,9 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
           </StyledText>
         </View>
         <FastImage
-          source={require('@gif/chat-list/catfish.gif')}
+          source={{
+            uri: 'https://vormir.schmooze.tech/app-assets/gifs/catfish.gif',
+          }}
           style={{
             height: 74,
             width: 88,

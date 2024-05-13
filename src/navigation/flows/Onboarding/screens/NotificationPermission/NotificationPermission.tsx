@@ -33,7 +33,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       eventType: EventEnum.OnboardingNotification,
       eventName: 'Skip',
     });
-    if (data && (getAge(data) ?? 0 < 18)) {
+    if (data && (getAge(data) ?? 0) < 18) {
       navigation.navigate('PhotoUpload', { incognitoStatus: false });
     } else {
       navigation.navigate('Profession');
@@ -51,7 +51,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       authToken: authToken ?? '',
       isNotificationEnabled: status === 'GRANTED',
     });
-    if (data && (getAge(data) ?? 0 < 18)) {
+    if (data && (getAge(data) ?? 0) < 18) {
       navigation.navigate('PhotoUpload', { incognitoStatus: false });
     } else {
       navigation.navigate('Profession');
@@ -65,7 +65,9 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
         </OutlinedText>
         <FastImage
           resizeMode="contain"
-          source={require('@gif/onboarding-screens/notification.gif')}
+          source={{
+            uri: 'https://vormir.schmooze.tech/app-assets/gifs/notification.gif',
+          }}
           style={{
             height: 190,
             borderRadius: 20,

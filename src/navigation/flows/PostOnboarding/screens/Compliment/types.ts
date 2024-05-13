@@ -14,8 +14,3 @@ export type Props = NativeStackScreenProps<
 >;
 
 export type NavigationProp = Props['navigation'];
-export type ComplimentGetter = {
-  name: string;
-  index: number;
-  section: SectionType | '';
-};

@@ -1,4 +1,5 @@
 import { uploadImageToServer } from '@api/media-server';
+import { useFetchInitData } from '@hooks';
 import { useAuth } from '@hooks/auth';
 
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
@@ -18,16 +19,24 @@ type Options = Omit<
 >;
 const useUploadMediaMutation = ({ onError, ...options }: Options) => {
   const token = useAuth((auth) => auth.token);
+
+  const { data: awsUploadSources } = useFetchInitData({
+    select: (data) => data.awsUploadSources,
+  });
   if (!token) {
     throw Error('not auth');
   }
   const mutation = useMutation({
     mutationFn: async ({ filePath, uploadToMsServer }) => {
+      const uploadToS3Server = awsUploadSources
+        ? awsUploadSources['pose_verification']
+        : false;
       return uploadImageToServer({
         authToken: token,
         filePath,
         type: 'USER_PIC',
         uploadToMsServer,
+        uploadToS3Server,
       });
     },
     onError(error, variables, context) {

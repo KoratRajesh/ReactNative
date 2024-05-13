@@ -1,13 +1,20 @@
 import { TimeTrackerQueryData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { UseMutateFunction } from '@tanstack/react-query';
 export type Props = {
   lastScreen: string;
   timeOfLastScreenEnter: number;
+  mutate: UseMutateFunction<unknown, unknown, unknown, unknown>;
+  sendEventToBackend: boolean;
+  sendEventToMixpanel: boolean;
 };
 export const logTimeOnMixpanel = async ({
   lastScreen,
   timeOfLastScreenEnter,
+  mutate,
+  sendEventToBackend,
+  sendEventToMixpanel,
 }: Props) => {
   const prevData =
     primitiveStorage.getString(MetaInfoStorageKeys.SessionTimeInfo) ?? '{}';
@@ -25,11 +32,21 @@ export const logTimeOnMixpanel = async ({
       },
       totalTime: timeSpent,
     };
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SessionDetails,
-      eventName: 'Screen vs time map',
-      properties: { timeProperties },
-    });
+    if (sendEventToMixpanel)
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SessionDetails,
+        eventName: 'Screen vs time map',
+        properties: { timeProperties },
+      });
+    if (sendEventToBackend)
+      mutate({
+        latestScreen: lastScreen,
+        sessionId: AnalyticsManager.sessionId,
+        timeSplitMap: {
+          [lastScreen]: timeSpent,
+        },
+        totalTime: timeSpent,
+      });
   } else {
     const currentTime = new Date().getTime();
     const timeSpentOnLastScreen = currentTime - timeOfLastScreenEnter;
@@ -43,10 +60,18 @@ export const logTimeOnMixpanel = async ({
       timeSplitMap: newTimeMap,
       totalTime: timeSpent,
     };
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SessionDetails,
-      eventName: 'Screen vs time map',
-      properties: { timeProperties },
-    });
+    if (sendEventToBackend)
+      mutate({
+        latestScreen: data.latestScreen,
+        sessionId: data.sessionId,
+        timeSplitMap: newTimeMap,
+        totalTime: timeSpent,
+      });
+    if (sendEventToMixpanel)
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.SessionDetails,
+        eventName: 'Screen vs time map',
+        properties: { timeProperties },
+      });
   }
 };

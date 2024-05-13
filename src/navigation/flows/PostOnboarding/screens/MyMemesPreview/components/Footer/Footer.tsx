@@ -8,6 +8,7 @@ import type { IComplimentFooter, Props } from './types';
 import { ReactNode } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const showDivider = ['pendingMatch_compliment'];
 
@@ -19,6 +20,10 @@ const Footer = ({
 }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
   const onPressCompliment = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UGC,
+      eventName: 'compliment from view all memes',
+    });
     navigation.navigate('Compliment', {
       section: 'UGC_MEMES',
       index: currentIndex,

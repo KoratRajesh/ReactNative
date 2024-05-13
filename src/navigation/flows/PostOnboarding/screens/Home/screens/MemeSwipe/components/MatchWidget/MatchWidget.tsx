@@ -126,7 +126,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
-import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
+import { MemeSwipeCountManager } from '@managers';
 import { getFetchMatchPercent } from '@utils';
 
 import styles from './styles';
@@ -206,11 +206,11 @@ const MatchWidget = ({ memeSwipeCount }: Props) => {
     <Pressable
       style={styles.wrapper}
       onPress={() => {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchWidget,
-          eventName: 'Match widget click',
-          properties: { widgetToRender },
-        });
+        // AnalyticsManager.logEvent({
+        //   eventType: EventEnum.MatchWidget,
+        //   eventName: 'Match widget click',
+        //   properties: { widgetToRender },
+        // });
       }}
     >
       <Show

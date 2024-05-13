@@ -27,7 +27,11 @@ import {
   useWelcomeApiQuery,
 } from './metaData';
 
-import { useFetchAvailableItems, useFetchProducts } from './products';
+import {
+  useFetchAvailableItems,
+  useFetchProducts,
+  useFetchOfferProducts,
+} from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
 import { initialize, logMessage } from '@embrace-io/react-native';
@@ -47,7 +51,7 @@ const useInit = () => {
   );
   const client = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
-
+  const sentAppOpenEvent = useRef(false);
   const authToken = useAuth((auth) => auth.token);
 
   const { mutate } = useWelcomeApiMutation({});
@@ -56,10 +60,13 @@ const useInit = () => {
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
   useFetchProducts();
+  useFetchOfferProducts();
   useFetchAvailableItems();
   useWelcomeApiQuery();
 
   const logAppEvents = async () => {
+    if (sentAppOpenEvent.current) return;
+    sentAppOpenEvent.current = true;
     const { isNewUser } = await getDeviceKey();
     if (isNewUser) AnalyticsManager.registerAdsEvent('first_open_install');
     AnalyticsManager.logEvent({

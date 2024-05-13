@@ -1,18 +1,16 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Animated, Dimensions, Platform, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import * as Haptics from 'expo-haptics';
 
-import { RegisteredArtist } from '@types';
+import { Compliment, RegisteredArtist } from '@types';
 import { StyledText } from '@components';
-
-import Compliment from '../Compliment';
-import { ComplimentContext } from '../../ComplimentScreen';
 
 import { Props } from './types';
 import styles from './styles';
 import { colors } from '@foundation';
+import { useUpdateComplimentData } from '../../hooks';
 
 const { width } = Dimensions.get('window');
 
@@ -21,46 +19,53 @@ const gutter = 17;
 const itemWidth = 4 * smallW + 3 * gutter;
 const gap = gutter;
 
-const Playlist = ({ playlist, reactToMatch }: Props) => {
-  const { index } = useContext(ComplimentContext);
+const Playlist = ({ playlist, index }: Props) => {
   const flatlistRef = useRef<FlatList>(null);
-  const [visibleItems, setVisibleItems] = useState<RegisteredArtist[]>([]);
+  const { updateComplimentData } = useUpdateComplimentData();
+  const firstTimeRef = useRef(true);
 
-  const onPressSend = (message: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const { id, thumbnailUrl } = visibleItems[0];
-    reactToMatch({
-      complimentedOnAsset: {
-        id,
-        url: thumbnailUrl,
-      },
-      message,
-      section: 'ARTISTS',
-      version: 2,
-      meta: {
-        artists: {
-          url: thumbnailUrl,
-          id,
-        },
-      },
-    });
-  };
   const viewabilityConfig = useRef({
     minimumViewTime: 100,
     itemVisiblePercentThreshold: 70,
   }).current;
 
-  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    setVisibleItems(viewableItems.map(({ item }) => item));
-  }, []);
+  const setComplimentData = useCallback(
+    (currentItem: RegisteredArtist) => {
+      if (!currentItem) return;
+      const { id, thumbnailUrl } = currentItem;
+      const compliment: Omit<Compliment, 'message'> = {
+        complimentedOnAsset: {
+          id,
+          url: thumbnailUrl,
+        },
+        section: 'ARTISTS',
+        version: 2,
+        meta: {
+          artists: {
+            url: thumbnailUrl,
+            id,
+          },
+        },
+      };
+      updateComplimentData(compliment);
+    },
+    [updateComplimentData]
+  );
 
-  useEffect(() => {
-    setVisibleItems(playlist.map((artist) => artist));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onViewableItemsChanged = useCallback(
+    ({ viewableItems }) => {
+      if (viewableItems.length > 0) {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      if (!viewableItems.length) return;
+
+      const currentItem = viewableItems[0].item as RegisteredArtist;
+      if (!currentItem) return;
+
+      setComplimentData(currentItem);
+    },
+    [setComplimentData]
+  );
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
@@ -77,13 +82,20 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
     };
   }, [index]);
 
+  useEffect(() => {
+    if (playlist.length > 0 && firstTimeRef.current) {
+      setComplimentData(playlist[index]);
+      firstTimeRef.current = false;
+    }
+  }, [playlist, index, setComplimentData]);
+
   const renderTile = ({ item }) => (
     <View style={styles.item}>
       <FastImage
         source={{ uri: item.thumbnailUrl }}
         style={{
           width: itemWidth,
-          aspectRatio: 1,
+          aspectRatio: 1 / 1.5,
           borderRadius: 12,
         }}
       />
@@ -112,9 +124,6 @@ const Playlist = ({ playlist, reactToMatch }: Props) => {
         viewabilityConfig={viewabilityConfig}
         onViewableItemsChanged={onViewableItemsChanged}
       />
-      <View style={styles.compliment}>
-        <Compliment section="artists" onPressSend={onPressSend} />
-      </View>
     </View>
   );
 };

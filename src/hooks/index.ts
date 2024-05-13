@@ -21,7 +21,6 @@ export { default as useFetchInitData } from './useFetchInitData';
 export { default as useVideoPlayQuery } from './useVideoPlayQuery';
 export { default as useRefreshByUser } from './useRefreshByUser';
 export { default as useInitDataMutation } from './useInitDataMutation';
-export { default as usePurchaseHandler } from './usePurchaseHandler';
 export { default as useNotificationReadMutation } from './useNotificationReadMutation';
 export {
   default as useInterventionDataQuery,
@@ -41,6 +40,8 @@ export {
 export { default as useInviteContactMutation } from './useInviteContactMutation';
 export { default as useBottomSheetBackHandler } from './useBottomSheetBackHandler';
 export { default as useSessionStartMutation } from './useSessionStartMutation';
+
+export { default as useImageHeaders } from './useImageHeaders';
 
 export {
   default as useTimeTrackerQuery,

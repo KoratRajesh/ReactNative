@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     gap: 16,
-    paddingBottom: 12,
+    paddingBottom: 16,
     paddingHorizontal: 8,
     paddingTop: dimensions[5],
   },

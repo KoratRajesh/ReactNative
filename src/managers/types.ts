@@ -43,6 +43,7 @@ export enum EventEnum {
   ChatsArchivedScreen = 'Chats Archived Screen',
 
   StepOnboarding = 'Step Onboarding',
+  Onboarding = 'Onboarding',
 
   EmailSecurity = 'Email Security',
 
@@ -76,6 +77,9 @@ export enum EventEnum {
   // Invite your Crush Screen
   InviteYourCrushScreen = 'Invite Your Crush Screen',
   InviteCrushPopup = 'Invite Crush Popup',
+
+  // Compliment
+  ComplimentMonetizationNudge = 'Compliment Monetization Nudge',
 
   // FTUE
   MatchFtue = 'Match FTUE',
@@ -175,6 +179,9 @@ export enum EventEnum {
   PaymentFailedPopup = 'Payment Failed Popup V2',
   PaymentSuccessPopup = 'Payment Success Popup V2',
   PurchaseOptionsScreen = 'Purchase Options Screen V2',
+
+  PurchaseOfferScreen = 'Purchase Offer Screen',
+  PurchaseOfferFailedPopup = 'Purchase Offer Failed Popup',
 
   // Rizz center
   RizzCenter = 'Rizz Center',

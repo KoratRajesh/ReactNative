@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
@@ -30,12 +30,12 @@ const LocationPermissionScreen = ({ onLocationEnable }: Props) => {
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.LocationBlocker,
-      eventName: 'Appeared',
-    });
-  }, []);
+  // useEffect(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.LocationBlocker,
+  //     eventName: 'Appeared',
+  //   });
+  // }, []);
 
   const openSheet = () => {
     bottomSheetRef.current?.present();

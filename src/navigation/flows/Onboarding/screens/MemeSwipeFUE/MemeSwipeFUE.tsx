@@ -28,7 +28,7 @@ const assetMapping = [
       </StyledText>
     ),
     lottie: {
-      uri: 'https://vormir.schmooze.tech/app-assets/lotties/meme-fue-one.json',
+      uri: 'https://vormir.schmooze.tech/app-assets/lotties/meme-fue-one-v1.json',
     },
     title: (
       <StyledText style={styles.text} variant="h3">
@@ -109,12 +109,12 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
     return listener;
   }, [navigation]);
 
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MemeFtue,
-      eventName: 'Appeared',
-    });
-  }, []);
+  // useEffect(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MemeFtue,
+  //     eventName: 'Appeared',
+  //   });
+  // }, []);
 
   return (
     <ScreenFrame colors={gradientColors}>

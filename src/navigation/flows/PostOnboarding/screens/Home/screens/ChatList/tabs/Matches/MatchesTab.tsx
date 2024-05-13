@@ -36,10 +36,10 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
   };
 
   const navigateToMatchGuide = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.ChatsScreen,
-      eventName: 'Match Guide',
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.ChatsScreen,
+    //   eventName: 'Match Guide',
+    // });
     navigation.navigate('ChatMatchGuide', { screen: 'chat' });
   };
 

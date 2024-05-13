@@ -25,7 +25,9 @@ const AvatarList = ({ onSharePress }: Props) => {
   const combinedList = useMemo(() => {
     return [...list, ...friendsList].filter(
       (room) =>
-        room.type !== 'OUTREACH' && !(room.invisibleToUserIds?.length ?? 0)
+        room.type !== 'OUTREACH' &&
+        !(room.invisibleToUserIds?.length ?? 0) &&
+        !room.isClosed
     );
   }, [list, friendsList]);
 

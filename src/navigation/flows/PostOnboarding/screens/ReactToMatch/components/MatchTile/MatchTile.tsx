@@ -8,21 +8,21 @@ import { colors } from '@foundation';
 
 import type { Props } from './types';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+// import { AnalyticsManager, EventEnum } from '@managers';
 
 const MatchTile = ({
   profilePicUrl,
-  matchId,
+  // matchId,
   navigateToMatchProfile,
 }: Props) => {
   const navigateToMatchProfileScreen = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
-      eventName: 'Expand profile',
-      properties: {
-        matchId,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MatchSuccessScreen,
+    //   eventName: 'Expand profile',
+    //   properties: {
+    //     matchId,
+    //   },
+    // });
     navigateToMatchProfile();
   };
 

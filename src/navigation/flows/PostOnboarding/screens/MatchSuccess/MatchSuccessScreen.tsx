@@ -15,7 +15,6 @@ import {
   BaseButton,
 } from '@components';
 import { AnimatedRings, TileFrame } from './components';
-
 import { useFetchAvailableItems } from '@hooks';
 
 import styles from './styles';
@@ -23,7 +22,6 @@ import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { useEffect, useState } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -42,14 +40,14 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
   };
   const [alertOpacity, setAlertOpacity] = useState(1);
 
-  const navigateToPrevScreen = (action: 'cross' | 'chat') => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
-      eventName: action ? 'Cross button' : 'Chat sent',
-      properties: {
-        matchId: route.params.matchId,
-      },
-    });
+  const navigateToPrevScreen = () => {
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.MatchSuccessScreen,
+    //   eventName: action ? 'Cross button' : 'Chat sent',
+    //   properties: {
+    //     matchId: route.params.matchId,
+    //   },
+    // });
     if (navigation.canGoBack()) {
       // navigation.goBack();
       navigation.navigate('Home', { screen: 'SchmoozedYouMatches' });
@@ -65,15 +63,15 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
     return () => clearTimeout(timeout);
   }, []);
 
-  useEffect(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchSuccessScreen,
-      eventName: 'Match Success appeared',
-      properties: {
-        matchId: route.params.matchId,
-      },
-    });
-  }, [route.params.matchId]);
+  // useEffect(() => {
+  //   AnalyticsManager.logEvent({
+  //     eventType: EventEnum.MatchSuccessScreen,
+  //     eventName: 'Match Success appeared',
+  //     properties: {
+  //       matchId: route.params.matchId,
+  //     },
+  //   });
+  // }, [route.params.matchId]);
 
   const { chatRoomId, matchId, matchProfilePicUrl, matchName } = route.params;
 
@@ -84,7 +82,7 @@ const MatchSuccessScreen = ({ navigation, route }: Props) => {
           <TopNavIconButton
             icon={<CrossIcon size={dimensions[4]} />}
             size="md"
-            onPress={() => navigateToPrevScreen('cross')}
+            onPress={() => navigateToPrevScreen()}
           />
           <View style={styles.headerTextWrapper}>
             <OutlinedText shadowVariant="sm" variant="h2-pro">

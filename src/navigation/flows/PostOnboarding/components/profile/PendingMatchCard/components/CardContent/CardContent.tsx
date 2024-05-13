@@ -127,7 +127,7 @@ const CardContent = ({
             }
           >
             <BasicUserDetails
-              age={getAge(new Date(otherUserProfile.dob))}
+              age={getAge(new Date(otherUserProfile.dob)) ?? 0}
               isVerified={otherUserProfile.isProfileVerified}
               name={otherUserProfile.firstName}
               pronouns={otherUserProfile.pronouns}

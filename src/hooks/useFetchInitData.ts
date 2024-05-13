@@ -24,12 +24,13 @@ const useFetchInitData = <T = InitData>({
   const authToken = useAuth((auth) => auth.token);
   const clearAuthData = useAuth((auth) => auth.clearAuthData);
   const { isSignedIn } = useSignInStatus();
-  if (!authToken) {
-    throw new Error('User not authenticated');
-  }
+
   const initQuery = useQuery({
     queryKey: QueryKeyGenerator.InitData(),
     queryFn: async () => {
+      if (!authToken) {
+        throw new Error('User not authenticated');
+      }
       const data = await getInitData({ authToken });
       return data;
     },

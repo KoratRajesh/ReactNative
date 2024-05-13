@@ -7,7 +7,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { dimensions } from '@foundation';
 import { UserMedia } from '@types';
-import { useUserDetailsQuery } from '@hooks';
+import { useImageHeaders, useUserDetailsQuery } from '@hooks';
 
 import {
   EditIcon,
@@ -189,12 +189,12 @@ const RenderCard = ({
     onPressPlusBotton();
   };
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
-
+  const headers = useImageHeaders();
   return (
     <Pressable style={styles.card} onPress={onClick}>
       <FastImage
         resizeMode="cover"
-        source={{ uri: PLACEHOLDER_IMAGE }}
+        source={{ uri: PLACEHOLDER_IMAGE, headers }}
         style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
       />
       <FastImage
@@ -205,6 +205,7 @@ const RenderCard = ({
             ? PLACEHOLDER_IMAGE
             : photoData.local ?? photoData.cloudinary,
           cache: 'immutable',
+          headers,
         }}
       />
       <Show when={photoData.status === 'loading'}>

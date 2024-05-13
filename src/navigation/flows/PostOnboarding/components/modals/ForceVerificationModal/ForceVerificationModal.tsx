@@ -38,8 +38,10 @@ const ForceVerificationModal = ({
       >
         <View style={styles.wrapper}>
           <FastImage
-            source={require('@gif/chat-list/catfish.gif')}
             style={styles.catfishImage}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/gifs/catfish.gif',
+            }}
           />
           <StyledText variant="h3">You got reported ⚠️</StyledText>
           <StyledText
