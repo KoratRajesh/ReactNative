@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import {
   ArchiveIcon,
+  DeleteIcon,
   ForwardIcon,
   Show,
   StyledText,
@@ -34,7 +35,7 @@ import {
 import { renderSwipeActionButton } from '../../../../../../../../utils';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { ChatRoom, Message, MessageRaw, UserSentMessage } from '@types';
@@ -250,6 +251,10 @@ const ConversationsSection = ({
         });
       };
 
+      const isDeleted =
+        (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
+        chatRoomDetails.isClosed;
+
       const renderArchiveButton = (
         _,
         dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
@@ -257,14 +262,20 @@ const ConversationsSection = ({
         return renderSwipeActionButton({
           dragAnimatedValue,
           onPress: archiveChatRoom,
-          IconComponent: ArchiveIcon,
-          label: 'Archive',
+          labelColor: isDeleted ? colors.white : colors.vampireBlack,
+          IconComponent: isDeleted
+            ? () => (
+                <DeleteIcon
+                  color={colors.black}
+                  size={dimensions[5]}
+                  strokeWidth={2}
+                />
+              )
+            : ArchiveIcon,
+          label: isDeleted ? 'Delete' : 'Archive',
+          color: isDeleted ? colors.red : colors.coolMint3,
         });
       };
-
-      const isDeleted =
-        (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
-        chatRoomDetails.isClosed;
 
       if (matchUser) {
         renderedList.push(

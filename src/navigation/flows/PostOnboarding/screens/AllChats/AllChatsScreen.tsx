@@ -11,7 +11,7 @@ import {
 import { FriendsList, MatchesList } from './components';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { ChatRoom, DateStampMessage, Message } from '@types';
@@ -42,7 +42,7 @@ const AllChatsScreen = ({ navigation, route }: Props) => {
   };
 
   return (
-    <ScreenFrame>
+    <ScreenFrame colors={[colors.divider2, colors.divider2]}>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.header}>
           <TopNavIconButton

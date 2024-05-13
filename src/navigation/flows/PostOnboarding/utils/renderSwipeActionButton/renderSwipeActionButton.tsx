@@ -1,5 +1,5 @@
 import { ComponentType } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, ColorValue, Pressable, View } from 'react-native';
 
 import { IconProps, StyledText } from '@components';
 
@@ -14,6 +14,7 @@ interface Args {
   IconComponent: ComponentType<IconProps>;
   label: string;
   onPress?: () => void;
+  labelColor?: ColorValue;
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -24,6 +25,7 @@ const renderSwipeActionButton = ({
   label,
   onPress,
   color = colors.coolMint3,
+  labelColor,
 }: Args) => {
   const translate = dragAnimatedValue.interpolate({
     inputRange: [-WRAPPER_WIDTH, 0],
@@ -48,7 +50,12 @@ const renderSwipeActionButton = ({
       >
         <View style={styles.innerWrapper}>
           <IconComponent color={colors.vampireBlack} />
-          <StyledText variant="b2-m">{label}</StyledText>
+          <StyledText
+            style={{ color: labelColor ?? colors.vampireBlack }}
+            variant="b2-m"
+          >
+            {label}
+          </StyledText>
         </View>
       </AnimatedPressable>
     </>

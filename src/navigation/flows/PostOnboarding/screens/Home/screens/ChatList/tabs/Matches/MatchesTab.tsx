@@ -107,27 +107,31 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       }
     >
       <Show when={isOnlyOutreach}>
-        <MatchGuideTip
-          navigateToMatchGuide={navigateToMatchGuide}
-          navigateToSchmoozedYou={navigateToSchmoozedYou}
-        />
+        <PaddedWrapper>
+          <MatchGuideTip
+            navigateToMatchGuide={navigateToMatchGuide}
+            navigateToSchmoozedYou={navigateToSchmoozedYou}
+          />
+        </PaddedWrapper>
       </Show>
       <Show
         when={!(nonEmpty?.length === 0 && empty?.length === 0)}
         fallback={
-          <View style={styles.emptyWrapper}>
-            <View style={styles.fallbackWrapper}>
-              <FastImage
-                resizeMode="contain"
-                source={require('@images/chat-list-screen/chat-new.webp')}
-                style={styles.image}
-              />
-              <StyledText style={styles.noMatchesText} variant="b2-m">
-                No matches right now 😞
-              </StyledText>
+          <PaddedWrapper>
+            <View style={styles.emptyWrapper}>
+              <View style={styles.fallbackWrapper}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/chat-list-screen/chat-new.webp')}
+                  style={styles.image}
+                />
+                <StyledText style={styles.noMatchesText} variant="b2-m">
+                  No matches right now 😞
+                </StyledText>
+              </View>
+              <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
             </View>
-            <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
-          </View>
+          </PaddedWrapper>
         }
       >
         <>
@@ -151,3 +155,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
 };
 
 export default MatchesTab;
+
+const PaddedWrapper = ({ children }: { children: JSX.Element }) => {
+  return <View style={{ paddingHorizontal: 20 }}>{children}</View>;
+};

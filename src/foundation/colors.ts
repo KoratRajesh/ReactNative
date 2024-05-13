@@ -103,6 +103,7 @@ const colors = {
   oliveGreen: '#B7C788',
 
   breezeBlue1: '#97DBF6',
+  newDividerBlue: '#BDD5E5',
   breezeBlue2: '#99E0FF',
   breezeBlue3: '#B2CED9',
   breezeBlue4: '#CAE3EC',

@@ -1,12 +1,9 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
-
-const DIVIDER_COLOR = '#DEEDF7';
-
+import { colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   wrapper: {
-    backgroundColor: DIVIDER_COLOR,
+    backgroundColor: colors.newDividerBlue,
     flex: 1,
     height: 1.2,
     // eslint-disable-next-line react-native/sort-styles

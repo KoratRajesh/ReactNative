@@ -61,7 +61,7 @@ const ChatRoomTile = ({
   }
 
   let isTagVisible = false;
-  let tagColor: 'green' | 'yellow' = 'green';
+  let tagColor: 'green' | 'yellow' | 'red' = 'green';
   let tagLabel = 'New';
   if (!lastMessageDetails) {
     isTagVisible = true;

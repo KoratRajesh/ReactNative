@@ -4,14 +4,12 @@ import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.white,
-
-    borderRadius: borderRadii['lg'],
-
     gap: dimensions[4],
   },
   emptyCard: {
     alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: borderRadii['lg'],
     gap: dimensions[6],
     justifyContent: 'center',
     paddingBottom: dimensions[6],
@@ -22,11 +20,18 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   emptyCardText: { color: colors.onyx },
+  emptyCardWrapper: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingBottom: 40,
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[4],
     justifyContent: 'space-between',
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     width: '100%',
   },
   headingWrapper: {
@@ -43,7 +48,6 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[4],
     paddingBottom: dimensions[5.5],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });
 

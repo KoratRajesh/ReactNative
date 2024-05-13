@@ -18,12 +18,11 @@ const styles = StyleSheet.create({
     height: 40,
   },
   noMatchesText: {
-    color: colors.mediumGray,
+    color: colors.onyx,
     textAlign: 'center',
   },
   wrapper: {
     gap: dimensions[6],
-    paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[1],
   },
 });
