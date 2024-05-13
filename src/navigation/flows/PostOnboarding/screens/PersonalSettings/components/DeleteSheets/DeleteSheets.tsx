@@ -8,7 +8,7 @@ import {
 import { DeleteSheetsRef } from '../../types';
 // import { useDatabase } from '@providers';
 import { BottomSheet, BottomSheetRef } from '@components';
-import { useAuth } from '@hooks';
+import { useAuth, useFetchInitData, useSessionDetailMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { View } from 'react-native';
 import styles from './styles';
@@ -21,7 +21,9 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
   const timeRef = useRef<number>(new Date().getTime());
   const selectedDeleteReasonRef = useRef<string | null>(null);
   const [deleteReason, setDeleteReason] = useState('');
+  const { data } = useFetchInitData();
   // const database = useDatabase();
+  const { mutate } = useSessionDetailMutation({});
   const deleteReasonsSheetRef = useRef<BottomSheetRef>(null);
   useImperativeHandle(
     ref,
@@ -58,6 +60,9 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
     await logTimeOnMixpanel({
       lastScreen: `Delete-${reason}`,
       timeOfLastScreenEnter: timeRef.current,
+      mutate,
+      sendEventToBackend: data?.sendSessionTimeTrackingEventToBackend ?? true,
+      sendEventToMixpanel: data?.sendSessionTimeTrackingEventToMixpanel ?? true,
     });
     await deleteAccountFromServer(reason, realm);
   };
@@ -86,6 +91,9 @@ const DeleteSheets = forwardRef<DeleteSheetsRef>((_, ref) => {
     await logTimeOnMixpanel({
       lastScreen: `Delete-${deleteReason}`,
       timeOfLastScreenEnter: timeRef.current,
+      mutate,
+      sendEventToBackend: data?.sendSessionTimeTrackingEventToBackend ?? true,
+      sendEventToMixpanel: data?.sendSessionTimeTrackingEventToMixpanel ?? true,
     });
     await deleteAccountFromServer(
       selectedDeleteReasonRef.current!,

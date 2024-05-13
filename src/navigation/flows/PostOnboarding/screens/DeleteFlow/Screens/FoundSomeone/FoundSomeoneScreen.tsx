@@ -9,7 +9,12 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useAuth, useFetchAvailableItems } from '@hooks';
+import {
+  useAuth,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useSessionDetailMutation,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PurchaseInfoModal } from '@navigation/flows/Common';
 import { useIsFocused } from '@react-navigation/native';
@@ -26,7 +31,8 @@ import { useRealm } from '@realm/react';
 const FoundSomeoneScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
-
+  const { data } = useFetchInitData();
+  const { mutate } = useSessionDetailMutation({});
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
@@ -70,6 +76,11 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         await logTimeOnMixpanel({
           lastScreen: 'Found Someone',
           timeOfLastScreenEnter: timeRef.current,
+          mutate,
+          sendEventToBackend:
+            data?.sendSessionTimeTrackingEventToBackend ?? true,
+          sendEventToMixpanel:
+            data?.sendSessionTimeTrackingEventToMixpanel ?? true,
         });
         await deleteAccountFromServer('Found Someone', realm);
         setIsDeleting(false);

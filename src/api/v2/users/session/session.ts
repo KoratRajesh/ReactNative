@@ -10,4 +10,24 @@ const startSession = async ({ authToken }: { authToken: string }) => {
   return response;
 };
 
-export { startSession };
+const sendSessionDetailMap = async ({
+  authToken,
+  sessionId,
+  timeSplitMap,
+  totalTime,
+  latestScreen,
+}) => {
+  const response = await fetcher(`${PATH_PREFIX}/tracking-info`, {
+    method: 'POST',
+    headers: getHeaders({ authToken }),
+    body: JSON.stringify({
+      session_id: sessionId,
+      time_split_map: timeSplitMap,
+      total_time: totalTime,
+      latest_screen: latestScreen,
+    }),
+  });
+  return response;
+};
+
+export { startSession, sendSessionDetailMap };
