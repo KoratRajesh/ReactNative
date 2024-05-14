@@ -1109,8 +1109,6 @@ const PostOnboardingFlow = () => {
     checkForSchmoozedYouMatches(true);
   }, [checkForSchmoozedYouMatches]);
 
-  useAuth();
-
   const handlePendingPurchases = useCallback(async () => {
     if (Platform.OS === 'ios') {
       getPendingPurchasesIOS().then(async (purchases) => {

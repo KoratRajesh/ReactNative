@@ -28,6 +28,7 @@
     <package android:name="com.okcupid.okcupid"/>
     <package android:name="com.ftw_and_co.happn"/>
     <package android:name="co.hinge.app"/>
+    <package android:name="com.tinder"/>
     
     <intent>
       <action android:name="android.intent.action.VIEW"/>
