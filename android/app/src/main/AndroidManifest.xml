@@ -17,6 +17,19 @@
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:remove="android:maxSdkVersion"/>
   <queries>
     <package android:name="com.bumble.app"/>
+    <package android:name="com.aisle.app"/>
+    <package android:name="com.arike.app"/>
+    <package android:name="com.neetho.app"/>
+    <package android:name="com.neene.app"/>
+    <package android:name="com.anbe.app"/>
+    <package android:name="com.leh.app"/>
+    <package android:name="enterprises.dating.boo"/>
+    <package android:name="com.trulymadly.android.app"/>
+    <package android:name="com.okcupid.okcupid"/>
+    <package android:name="com.ftw_and_co.happn"/>
+    <package android:name="co.hinge.app"/>
+    <package android:name="com.tinder"/>
+    
     <intent>
       <action android:name="android.intent.action.VIEW"/>
       <category android:name="android.intent.category.BROWSABLE"/>

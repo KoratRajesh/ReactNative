@@ -73,6 +73,16 @@
 		<string>bumble</string>
 		<string>hinge</string>
 		<string>tinder</string>
+		<string>enterprises.dating.boo</string>
+		<string>hppn</string>
+		<string>trulymadly</string>
+		<string>jalebi</string>
+		<string>okcupid</string>
+		<string>aisle</string>
+		<string>arike</string>
+		<string>neetho</string>
+		<string>anbe</string>
+		<string>neene</string>
 	</array>
 	<key>NSAdvertisingAttributionReportEndpoint</key>
 	<string>https://appsflyer-skadnetwork.com/</string>

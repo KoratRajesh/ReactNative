@@ -11,23 +11,71 @@ const checkInstalledApps = async () => {
   if (!lastStorageTime || Date.now() - lastStorageTime > MS_IN_ONE_WEEK) {
     primitiveStorage.set('installedAppsTimestamp', Date.now());
 
-    const apps = ['bumble', 'hinge', 'tinder'];
+    const apps = [
+      'bumble',
+      'hinge',
+      'tinder',
+      'boo',
+      'trulymadly',
+      'jalebi',
+      'okcupid',
+      'aisle',
+      'happn',
+      'arike',
+      'neetho',
+      'anbe',
+      'neene',
+    ];
+    const packageIdMapping = {
+      bumble: 'com.bumble.app',
+      hinge: 'co.hinge.app',
+      tinder: 'com.tinder',
+      boo: 'enterprises.dating.boo',
+      trulymadly: 'com.trulymadly.android.app',
+      jalebi: 'com.leh.app',
+      okcupid: 'com.okcupid.okcupid',
+      aisle: 'com.aisle.app',
+      happn: 'com.ftw_and_co.happn',
+      arike: 'com.arike.app',
+      neetho: 'com.neetho.app',
+      anbe: 'com.anbe.app',
+      neene: 'com.neene.app',
+    };
     const installedApps = [] as string[];
-
-    for (const app of apps) {
-      if (Platform.OS === 'android' && app === 'bumble') {
-        try {
-          await SharedGroupPreferences.isAppInstalledAndroid('com.bumble.app');
-          installedApps.push(app);
-        } catch (err) {
-          console.log('not installed');
-        }
-      } else {
-        const canOpen = await Linking.canOpenURL(app + '://');
-        if (canOpen) {
-          installedApps.push(app);
+    try {
+      for (const app of apps) {
+        if (Platform.OS === 'ios') {
+          if (app === 'happn') {
+            const canOpen = await Linking.canOpenURL('hppn' + '://');
+            if (canOpen) {
+              installedApps.push(app);
+            }
+          } else if (app === 'boo') {
+            const canOpen = await Linking.canOpenURL(
+              'enterprises.dating.boo' + '://'
+            );
+            if (canOpen) {
+              installedApps.push(app);
+            }
+          } else {
+            const canOpen = await Linking.canOpenURL(app + '://');
+            if (canOpen) {
+              installedApps.push(app);
+            }
+          }
+        } else {
+          try {
+            await SharedGroupPreferences.isAppInstalledAndroid(
+              packageIdMapping[app]
+            );
+            installedApps.push(app);
+          } catch (e) {
+            console.log(e);
+          }
         }
       }
+    } catch (e) {
+      console.log(e);
     }
 
     AnalyticsManager.logEvent({
@@ -39,23 +87,71 @@ const checkInstalledApps = async () => {
     });
     return installedApps;
   } else {
-    const apps = ['bumble', 'hinge', 'tinder'];
+    const apps = [
+      'bumble',
+      'hinge',
+      'tinder',
+      'boo',
+      'trulymadly',
+      'jalebi',
+      'okcupid',
+      'aisle',
+      'happn',
+      'arike',
+      'neetho',
+      'anbe',
+      'neene',
+    ];
+    const packageIdMapping = {
+      bumble: 'com.bumble.app',
+      hinge: 'co.hinge.app',
+      tinder: 'com.tinder',
+      boo: 'enterprises.dating.boo',
+      trulymadly: 'com.trulymadly.android.app',
+      jalebi: 'com.leh.app',
+      okcupid: 'com.okcupid.okcupid',
+      aisle: 'com.aisle.app',
+      happn: 'com.ftw_and_co.happn',
+      arike: 'com.arike.app',
+      neetho: 'com.neetho.app',
+      anbe: 'com.anbe.app',
+      neene: 'com.neene.app',
+    };
     const installedApps = [] as string[];
-
-    for (const app of apps) {
-      if (Platform.OS === 'android' && app === 'bumble') {
-        try {
-          await SharedGroupPreferences.isAppInstalledAndroid('com.bumble.app');
-          installedApps.push(app);
-        } catch (err) {
-          console.log('not installed');
-        }
-      } else {
-        const canOpen = await Linking.canOpenURL(app + '://');
-        if (canOpen) {
-          installedApps.push(app);
+    try {
+      for (const app of apps) {
+        if (Platform.OS === 'ios') {
+          if (app === 'happn') {
+            const canOpen = await Linking.canOpenURL('hppn' + '://');
+            if (canOpen) {
+              installedApps.push(app);
+            }
+          } else if (app === 'boo') {
+            const canOpen = await Linking.canOpenURL(
+              'enterprises.dating.boo' + '://'
+            );
+            if (canOpen) {
+              installedApps.push(app);
+            }
+          } else {
+            const canOpen = await Linking.canOpenURL(app + '://');
+            if (canOpen) {
+              installedApps.push(app);
+            }
+          }
+        } else {
+          try {
+            await SharedGroupPreferences.isAppInstalledAndroid(
+              packageIdMapping[app]
+            );
+            installedApps.push(app);
+          } catch (e) {
+            console.log(e);
+          }
         }
       }
+    } catch (e) {
+      console.log(e);
     }
     return installedApps;
   }
