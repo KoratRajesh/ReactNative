@@ -12,12 +12,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+
 const field = 'Drinking';
 const DrinkingField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -43,11 +38,9 @@ const DrinkingField = () => {
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
-    updateButtonAnalyticsFn(field);
   };
   const deleteCTA = () => {
     onSave('');
-    deleteButtonAnalyticsFn(field);
   };
 
   const onPressTile = () => {
@@ -56,14 +49,12 @@ const DrinkingField = () => {
     } else {
       openBottomSheet();
     }
-    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (label: string) => {
     mutateAsync({ drinkingHabit: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
-    saveButtonAnalyticsFn(field, label);
   };
   return (
     <>

@@ -21,7 +21,7 @@ const uploadImageToS3 = async ({
   filePath,
   type,
 }: {
-  type: 'CHAT_IMAGE' | 'USER_PIC' | 'POSE_VERIFICATION';
+  type: 'CHAT_IMAGE' | 'USER_PIC' | 'POSE_VERIFICATION' | 'UGC_MEME';
 
   filePath: string;
 }) => {
@@ -29,6 +29,7 @@ const uploadImageToS3 = async ({
     CHAT_IMAGE: 'chat',
     USER_PIC: 'user-media',
     POSE_VERIFICATION: 'user-verification-media',
+    UGC_MEME: 'schoomzeApp/ugc-memes',
   };
   const folder = mapping[type];
   const uriParts = filePath.split('.');

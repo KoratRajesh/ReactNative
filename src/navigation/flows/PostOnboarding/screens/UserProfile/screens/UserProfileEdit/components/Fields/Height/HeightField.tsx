@@ -13,12 +13,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { HeightSheet } from './components';
 import { centimetersToFeetAndInches } from '../../../utils';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+
 const field = 'Height';
 const HeightField = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -44,13 +39,11 @@ const HeightField = () => {
   };
   const deleteCTA = () => {
     onSave(0);
-    deleteButtonAnalyticsFn(field);
   };
 
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
-    updateButtonAnalyticsFn(field);
   };
 
   const onPressTile = () => {
@@ -59,7 +52,6 @@ const HeightField = () => {
     } else {
       openBottomSheet();
     }
-    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (label: number) => {
     const heightStr = centimetersToFeetAndInches(label);
@@ -67,7 +59,6 @@ const HeightField = () => {
     if (!label) {
       menuSheetRef.current?.dismiss();
     }
-    saveButtonAnalyticsFn(field, heightStr);
   };
   return (
     <>

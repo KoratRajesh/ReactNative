@@ -13,7 +13,6 @@ import { colors } from '@foundation';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 import styles from './styles';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
@@ -55,11 +54,6 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
   const queryClient = useQueryClient();
 
   const toggleSwitch = (isSelected: boolean) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfileName,
-      eventName: 'Name preference changed',
-      properties: { isSelected },
-    });
     queryClient.setQueryData(
       QueryKeyGenerator.SelfUser(),
       (oldData: UserProfile) => {

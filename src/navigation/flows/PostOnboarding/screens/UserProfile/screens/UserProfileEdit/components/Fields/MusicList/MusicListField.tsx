@@ -28,7 +28,7 @@ import { colors, dimensions } from '@foundation';
 import type { AddArtistChipProps, Props } from './types';
 import type { FieldRef } from '../types';
 import type { UnregisteredArtist, UserProfile } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { QueryKeyGenerator } from '@utils';
 
 const ITEMS_MAX_COUNT: number =
@@ -115,10 +115,6 @@ const MusicListField = forwardRef<FieldRef, Props>(
 
     const editPreferences = () => {
       navigateToEditArtistPreferences();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfile,
-        eventName: 'Edit Playlist Button',
-      });
     };
     useImperativeHandle(ref, () => ({ onAddField: editPreferences }));
     const renderedChips: ReactNode[] = [];

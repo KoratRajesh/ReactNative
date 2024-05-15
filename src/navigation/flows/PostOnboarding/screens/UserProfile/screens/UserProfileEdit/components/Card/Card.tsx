@@ -216,20 +216,6 @@ const Card = ({
   const onPress = (label: ExtraProfileSection) => {
     const currentRef = refMap[label];
 
-    switch (label) {
-      case 'MUSIC':
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.EditProfile,
-          eventName: 'Edit Playlist Button',
-        });
-        break;
-      case 'SHOWS':
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.EditProfile,
-          eventName: 'Edit Movies Button',
-        });
-    }
-
     currentRef.current?.onAddField();
   };
   const onPressFreeCompliments = () => {

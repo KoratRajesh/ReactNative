@@ -5,11 +5,11 @@ import SharedGroupPreferences from 'react-native-shared-group-preferences';
 const checkInstalledApps = async () => {
   const MS_IN_HOUR = 3600000;
   const MS_IN_ONE_WEEK = 30 * 24 * MS_IN_HOUR;
-  const lastStorageTime =
-    primitiveStorage.getNumber('installedAppsTimestamp') ?? 0;
+  const storageKey = 'installedAppsTimestampv2';
+  const lastStorageTime = primitiveStorage.getNumber(storageKey) ?? 0;
 
   if (!lastStorageTime || Date.now() - lastStorageTime > MS_IN_ONE_WEEK) {
-    primitiveStorage.set('installedAppsTimestamp', Date.now());
+    primitiveStorage.set(storageKey, Date.now());
 
     const apps = [
       'bumble',

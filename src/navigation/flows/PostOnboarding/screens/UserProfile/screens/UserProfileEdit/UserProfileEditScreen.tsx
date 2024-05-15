@@ -1,4 +1,4 @@
-import { Modal, View } from 'react-native';
+import { AppState, AppStateStatus, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
@@ -24,7 +24,7 @@ import {
   ViewProfileSheet,
 } from './components';
 
-import { ToastProvider, useQueryClient } from '@providers';
+import { ToastProvider, queryClient, useQueryClient } from '@providers';
 
 import styles from './styles';
 import { dimensions, colors } from '@foundation';
@@ -36,7 +36,7 @@ import {
   useInitDataMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Animated from 'react-native-reanimated';
@@ -45,6 +45,7 @@ import { default as RNToast } from 'react-native-toast-message';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
+import { useIsFocused } from '@react-navigation/native';
 
 const BOTTOM_SHEEET_BG = '#CDE7F9';
 
@@ -63,6 +64,77 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const [showPauseModal, setShowPauseModal] = useState(false);
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
+
+  const profileRef = useRef<UserProfile | undefined>();
+
+  useEffect(() => {
+    const profileData = queryClient.getQueryData<UserProfile>(
+      QueryKeyGenerator.SelfUser()
+    );
+    profileRef.current = profileData;
+  }, []);
+
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    if (!isFocused) {
+      const differingFields: Partial<UserProfile> = {};
+      for (const key of Object.keys(profileRef.current ?? {})) {
+        if (
+          data &&
+          profileRef.current &&
+          profileRef.current[key] !== data[key]
+        ) {
+          differingFields[key] = data[key];
+        }
+      }
+      console.log('differing fields', differingFields);
+      profileRef.current = data;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Navigated From Screen',
+        properties: {
+          ...differingFields,
+        },
+      });
+    }
+  }, [data, isFocused]);
+  const appState = useRef(AppState.currentState);
+  const handleAppStateChange = useCallback(
+    (nextAppState: AppStateStatus) => {
+      if (appState.current === 'active' && nextAppState === 'background') {
+        const differingFields: Partial<UserProfile> = {};
+        for (const key of Object.keys(profileRef.current ?? {})) {
+          if (
+            data &&
+            profileRef.current &&
+            profileRef.current[key] !== data[key]
+          ) {
+            differingFields[key] = data[key];
+          }
+        }
+        profileRef.current = data;
+        console.log('differing fields', differingFields);
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfile,
+          eventName: 'Navigated From Screen',
+          properties: {
+            ...differingFields,
+          },
+        });
+      }
+    },
+    [data]
+  );
+  useEffect(() => {
+    const unsubscribe = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      unsubscribe.remove();
+    };
+  }, [handleAppStateChange]);
 
   const onPressFloatingButton = () => {
     viewProfileRef.current?.present();
@@ -88,9 +160,21 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { mutateAsync } = useInitDataMutation();
 
   const navigateToPreviousScreen = () => {
+    const differingFields: Partial<UserProfile> = {};
+    for (const key of Object.keys(profileRef.current ?? {})) {
+      if (data && profileRef.current && profileRef.current[key] !== data[key]) {
+        differingFields[key] = data[key];
+      }
+    }
+    console.log(differingFields);
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
       eventName: 'Cross Button',
+      properties: {
+        changedProfile: {
+          ...differingFields,
+        },
+      },
     });
     if (navigation.canGoBack()) {
       navigation.goBack();

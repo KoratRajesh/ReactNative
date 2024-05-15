@@ -1,4 +1,4 @@
-import { uploadImageToCloudinary } from '@api';
+import { uploadImageToCloudinary, uploadImageToS3 } from '@api';
 import { NewUserMeme, SingleUploadTag } from '@api/v3/ugc/types';
 import { MemeTaggingData } from '@hooks';
 import { Blurhash } from 'react-native-blurhash';
@@ -11,7 +11,8 @@ const getBlurhash = async (image: string): Promise<string> => {
 const getSelectedTags = async (
   memeTaaggingData: MemeTaggingData,
   setUploadProgress: (progress: number) => void,
-  generateBlurhash: boolean
+  generateBlurhash: boolean,
+  uploadToS3: boolean
 ) => {
   const ugcMemes = Array.from(memeTaaggingData.ugcMemes.values());
   try {
@@ -61,10 +62,15 @@ const getSelectedTags = async (
         if (generateBlurhash) {
           blurhash = await getBlurhash(meme.local.path);
         }
-        const data = await uploadImageToCloudinary({
-          type: 'USER_MEME',
-          filePath: meme.local.path,
-        });
+        const data = uploadToS3
+          ? await uploadImageToS3({
+              filePath: meme.local.path,
+              type: 'UGC_MEME',
+            })
+          : await uploadImageToCloudinary({
+              type: 'USER_MEME',
+              filePath: meme.local.path,
+            });
         const cloudinaryUrl = data?.url || '';
         const mediaType = cloudinaryUrl.endsWith('.mp4') ? 'video' : 'image';
 
@@ -78,8 +84,9 @@ const getSelectedTags = async (
           publish_sections: publishSections,
           tags,
           media_type: mediaType,
-          url: cloudinaryUrl,
-          cloudinary_public_id: data?.publicId,
+          url: uploadToS3 ? data?.url : cloudinaryUrl,
+          cloudinary_public_id: uploadToS3 ? null : data?.publicId,
+          s3_upload_id: uploadToS3 ? data?.awsId : null,
         };
 
         if (blurhash.length > 0) {
