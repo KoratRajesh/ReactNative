@@ -6,8 +6,6 @@ const colors = {
   white: '#ffffff',
   pompeiiGrey: '#f6f6f6',
   tidalGreen: '#ebffaf',
-  cyan: '#9be7ff',
-  jordyBlue: '#8ebbff',
   darkOliveGreen: '#414F0A',
   paleBlue: '#D9EEFB',
   darkGreen: '#D7EB9B',
