@@ -1,10 +1,18 @@
 import colors from './colors';
+import newColors from './newColors';
 
 const gradients = {
   offerScreen: ['#E1F5A2', '#8DCFA3'],
-  primaryBlue: [colors.divider2, colors.divider2],
+  primaryBlue: [
+    newColors.background.backgroundArcticBlue,
+    newColors.background.backgroundArcticBlue,
+  ],
   primaryFUE: ['#C8E6FA', '#E7F4FD'],
   primaryWhite: [colors.white, colors.white],
+  userProfileHeader: [
+    newColors.primary.primaryBlueShadesBlue_10,
+    newColors.primary.primaryBlueShadesBlue_7,
+  ],
 };
 
 export default gradients;
