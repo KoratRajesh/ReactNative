@@ -281,8 +281,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             <MemeOfficerCard
               navigateToCreateHandle={navigateToCreateHandle}
               navigateToMemeProfile={navigateToUgc}
-              parent="user profile"
-              user={user!}
               navigateToAddMemes={(images) => {
                 navigation.navigate('UGC', {
                   screen: 'MemeTagging',

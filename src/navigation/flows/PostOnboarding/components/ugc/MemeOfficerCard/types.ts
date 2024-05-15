@@ -1,8 +1,4 @@
-import { UgcUser } from '@types';
-
 export type Props = {
-  parent: 'meme swipe' | 'user profile';
-  user: UgcUser;
   navigateToCreateHandle: () => void;
   navigateToMemeProfile: () => void;
   navigateToAddMemes: (

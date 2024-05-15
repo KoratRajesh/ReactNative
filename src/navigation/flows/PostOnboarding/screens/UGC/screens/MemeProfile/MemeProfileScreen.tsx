@@ -245,7 +245,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
     <View style={styles.card}>
       <EngagementCard
         badgeUrl={data?.ugcUser.badgeUrl ?? ''}
-        parent="user profile"
         rightSwipes={data?.ugcUser.engagementMetrics.rightSwipes ?? ''}
         totalMemes={data?.ugcUser.liveMemes ?? 0}
         type={data?.ugcUser.type ?? 'UGC_NORMAL_CREATOR'}

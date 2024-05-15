@@ -87,8 +87,6 @@ const Memes = () => {
                 <MemeOfficerCard
                   navigateToCreateHandle={navigateToCreateHandle}
                   navigateToMemeProfile={navigateToUgc}
-                  parent="user profile"
-                  user={ugcUser}
                   navigateToAddMemes={(images) => {
                     navigation.navigate('UGC', {
                       screen: 'MemeTagging',

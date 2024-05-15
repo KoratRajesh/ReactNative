@@ -142,8 +142,6 @@ const Header = () => {
           navigateToAddMemes={navigateToAddMemes}
           navigateToCreateHandle={navigateToCreateHandle}
           navigateToMemeProfile={navigateToMemeProfile}
-          parent="meme swipe"
-          user={ugcUser!}
         />
       </BottomSheet>
     </View>
