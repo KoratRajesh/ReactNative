@@ -1,10 +1,11 @@
-import { colors } from '@foundation';
+import { newColors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: newColors.primary.primaryBlueShadesBlue_10,
+    // borderColor: newColors.divider.dividerWhiteDiv,
     borderRadius: 16,
     flexDirection: 'row',
     gap: 6,

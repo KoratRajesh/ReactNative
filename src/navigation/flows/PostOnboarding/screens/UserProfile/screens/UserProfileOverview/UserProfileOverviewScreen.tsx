@@ -354,10 +354,12 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             style={styles.listWrapper}
           >
             <Show when={purchasedAnyItems}>
-              <PurchaseCard
-                navigateToSubscriptionDetails={onPressPremiumCard}
-                onSuccess={onPaymentSuccess}
-              />
+              <View style={{ paddingHorizontal: 20 }}>
+                <PurchaseCard
+                  navigateToSubscriptionDetails={onPressPremiumCard}
+                  onSuccess={onPaymentSuccess}
+                />
+              </View>
             </Show>
             <Show when={isWhitelistedUser ?? true ? !purchasedAnyItems : false}>
               <ScrollView
