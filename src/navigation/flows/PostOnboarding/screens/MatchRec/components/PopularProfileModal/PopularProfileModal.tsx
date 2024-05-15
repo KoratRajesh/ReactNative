@@ -72,7 +72,6 @@ const PopularProfileModal = ({
         <BaseButton
           label={assetMap[flow]['label']}
           size="md"
-          variant="greenText"
           icon={
             <FastImage
               source={assetMap[flow]['icon']}

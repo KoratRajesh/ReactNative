@@ -57,7 +57,6 @@ const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
         isDisabled={!reason || isDeleting}
         isLoading={isDeleting}
         label="Report Profile"
-        variant="white"
         icon={
           <Show fallback={<ActivityIndicator />} when={!isDeleting}>
             <ReportIcon

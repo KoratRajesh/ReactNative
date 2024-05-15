@@ -39,7 +39,6 @@ const Header = ({ onPressSave }: Props) => {
         isDisabled={!currentMeme || getSelectedSeedsV2(currentMeme).length < 1}
         label="Save"
         size="sm"
-        variant="white"
         onPress={onPressSave}
       />
     </View>

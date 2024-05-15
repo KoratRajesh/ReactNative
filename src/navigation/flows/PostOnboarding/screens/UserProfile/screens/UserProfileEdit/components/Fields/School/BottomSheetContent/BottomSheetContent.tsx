@@ -66,7 +66,6 @@ const BottomSheetContent = ({
           isLoading={isLoading}
           label="Save"
           size="sm"
-          variant="white"
           onPress={saveCollegeAndCloseSheet}
         />
       </View>

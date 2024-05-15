@@ -45,7 +45,6 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
       <BaseButton
         isDisabled={!reason}
         label="Cancel Subscription"
-        variant="white"
         onPress={() => onPressSubmit(reason)}
       />
     </View>

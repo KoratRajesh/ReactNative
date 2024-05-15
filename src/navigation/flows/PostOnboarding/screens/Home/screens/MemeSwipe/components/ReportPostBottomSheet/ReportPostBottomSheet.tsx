@@ -108,7 +108,6 @@ const ReportPostBottomSheet = ({
           <BaseButton
             isDisabled={isDisabled}
             label="Report Meme"
-            variant="white"
             icon={
               <Show fallback={<ActivityIndicator />} when={!isDeleting}>
                 <ReportIcon

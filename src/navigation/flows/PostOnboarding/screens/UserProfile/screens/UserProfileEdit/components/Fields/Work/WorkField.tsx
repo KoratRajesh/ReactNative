@@ -190,7 +190,6 @@ const BottomSheetContent = ({
           isLoading={isLoading}
           label="Save"
           size="sm"
-          variant="white"
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>

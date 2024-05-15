@@ -6,6 +6,7 @@ import { Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
+import { colors } from '@foundation';
 
 const PauseModeContent = () => {
   const { mutateAsync, isLoading } = useUserDetailsMutation();
@@ -16,8 +17,12 @@ const PauseModeContent = () => {
     <Show fallback={null} when={isPauseEnabled ?? false}>
       <Pressable style={styles.wrapper}>
         <LinearGradient
-          colors={['#C8E5F9', '#B7DEF7' + convertBase100ToHex(90), '#A4D5F5']}
           style={styles.gradientWrapper}
+          colors={[
+            colors.cardColor,
+            '#B7DEF7' + convertBase100ToHex(90),
+            '#A4D5F5',
+          ]}
         >
           <View
             style={{

@@ -14,7 +14,7 @@ const variants = {
       backgroundColor: colors.white,
       borderColor: colors.black,
       color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
+      placeholderColor: colors.mediumGray,
     },
     disabled: {
       backgroundColor: colors.flashWhiteExtraLight,
@@ -26,13 +26,13 @@ const variants = {
       backgroundColor: colors.titanWhite,
       borderColor: colors.lilacPurple,
       color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
+      placeholderColor: colors.mediumGray,
     },
     invalid: {
       backgroundColor: colors.white,
       borderColor: colors.cinnabarRed,
       color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
+      placeholderColor: colors.mediumGray,
     },
   },
   experimental: {
@@ -40,7 +40,7 @@ const variants = {
       backgroundColor: colors.white,
       borderColor: colors.black,
       color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
+      placeholderColor: colors.mediumGray,
     },
     disabled: {
       backgroundColor: colors.flashWhiteExtraLight,
@@ -50,15 +50,15 @@ const variants = {
     },
     focused: {
       backgroundColor: colors.coolMint4,
-      borderColor: '#1576B8',
+      borderColor: colors.steelBlue,
       color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
+      placeholderColor: colors.mediumGray,
     },
     invalid: {
       backgroundColor: colors.white,
       borderColor: colors.cinnabarRed,
       color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
+      placeholderColor: colors.mediumGray,
     },
   },
 } satisfies Record<string, Record<State, StateColors>>;

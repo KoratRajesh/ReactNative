@@ -146,7 +146,6 @@ const ContactTile = (data: {
           <BaseButton
             label={'Remind'}
             size="xs"
-            variant="outlined"
             onPress={() => {
               onPressInvite(true);
             }}

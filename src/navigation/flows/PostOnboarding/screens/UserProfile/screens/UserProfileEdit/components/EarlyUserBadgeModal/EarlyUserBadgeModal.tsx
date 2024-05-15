@@ -96,7 +96,7 @@ const EarlyUserBadgeModal = ({ onPressClose }: Props) => {
               <StyledText
                 // eslint-disable-next-line react-native/no-color-literals
                 style={{
-                  color: '#F5FFD6',
+                  color: colors.cardGreenColor,
                   flex: 1,
                   flexWrap: 'wrap',
                 }}

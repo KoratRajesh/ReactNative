@@ -1,3 +1,4 @@
+import { colors } from '@foundation';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 const MediaStorage = (props) => {
@@ -15,7 +16,7 @@ const MediaStorage = (props) => {
         d="M1.5 6.797v8.348c0 1.258 1.087 2.277 2.429 2.277H16.07c1.342 0 2.429-1.02 2.429-2.277V9.073c0-1.2-.99-2.184-2.246-2.27l-.183-.006-5.54.002c-3.03 0-4.03-.002-9.031-.002z"
         fill="url(#paint0_linear_947_18952)"
         fillRule="evenodd"
-        stroke="#1576B8"
+        stroke={colors.steelBlue}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
@@ -23,7 +24,7 @@ const MediaStorage = (props) => {
       <Path
         d="M1.5 6.8H11L7.789 3.772a1 1 0 00-.686-.272H3.1a1.6 1.6 0 00-1.6 1.6v1.7z"
         fill="#fff"
-        stroke="#1576B8"
+        stroke={colors.steelBlue}
         strokeWidth={1.2}
       />
       <Defs>

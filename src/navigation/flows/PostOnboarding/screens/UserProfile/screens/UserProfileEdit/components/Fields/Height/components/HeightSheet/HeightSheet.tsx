@@ -45,7 +45,6 @@ const HeightSheet = ({ onSave, isLoading }: Props) => {
             isDisabled={isLoading}
             isLoading={isLoading}
             label="Save"
-            variant="white"
             onPress={() => onSave(localHeight)}
           />
         </View>

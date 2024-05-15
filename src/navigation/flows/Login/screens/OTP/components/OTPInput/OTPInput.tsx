@@ -13,8 +13,6 @@ import { borderWidths, colors } from '@foundation';
 
 import type { DigitBoxProps, Props } from './types';
 
-const FOCUSED_FIELD_BORDER_COLOR = '#1576B8';
-
 const TIMING_CONFIG = {
   duration: 150,
   easing: Easing.inOut(Easing.ease),
@@ -86,9 +84,7 @@ const OTPInput = forwardRef<TextInput, Props>(
 
 const DigitBox = ({ isFocused, isInvalid, value }: DigitBoxProps) => {
   const boxStyle = useAnimatedStyle(() => {
-    let borderColor: string = isFocused
-      ? FOCUSED_FIELD_BORDER_COLOR
-      : colors.black;
+    let borderColor: string = isFocused ? colors.steelBlue : colors.black;
     let borderWidth: number = isFocused
       ? borderWidths['thick']
       : borderWidths['zero'];

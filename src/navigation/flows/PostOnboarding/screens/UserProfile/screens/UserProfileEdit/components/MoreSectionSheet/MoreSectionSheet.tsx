@@ -62,7 +62,6 @@ const MoreSectionSheet = ({
         isDisabled={!selectedItem || isLoading}
         isLoading={isLoading}
         label="Save"
-        variant="white"
         onPress={() => onPress(selectedItem)}
       />
     </View>

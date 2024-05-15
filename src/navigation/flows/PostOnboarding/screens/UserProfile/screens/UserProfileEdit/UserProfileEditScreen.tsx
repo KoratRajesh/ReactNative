@@ -46,8 +46,6 @@ import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
 
-const BOTTOM_SHEEET_BG = '#CDE7F9';
-
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -341,7 +339,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         </Modal>
         <BottomSheet
           ref={viewProfileRef}
-          backgroundStyle={{ backgroundColor: BOTTOM_SHEEET_BG }}
+          backgroundStyle={{ backgroundColor: colors.waterBlue }}
           snapPoints={['90%']}
           handleIndicatorStyle={{
             backgroundColor: colors.white,

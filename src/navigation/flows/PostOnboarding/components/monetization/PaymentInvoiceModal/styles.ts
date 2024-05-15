@@ -1,6 +1,6 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const body_2_bg = '#F5FFD6';
+
 const styles = StyleSheet.create({
   actionView: {
     alignItems: 'center',
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   bg2: {
-    backgroundColor: body_2_bg,
+    backgroundColor: colors.cardGreenColor,
     borderColor: colors.darkGreen,
     borderRadius: 8,
     borderWidth: 1.2,

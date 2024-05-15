@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     height: dimensions[8],
     overflow: 'hidden',
   },
-  name: { color: colors.philippineGray },
+  name: { color: colors.mediumGray },
   textContentWrapper: {
     flex: 1,
     gap: dimensions[1],

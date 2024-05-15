@@ -203,7 +203,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const gradientColors =
       variant === 'blue'
-        ? ['#CDE7F9', '#9FD2F4']
+        ? [colors.waterBlue, '#9FD2F4']
         : [colors.transparent, colors.transparent];
 
     const floatingButtonStyle = useAnimatedStyle(() => {

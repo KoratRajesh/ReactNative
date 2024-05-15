@@ -10,19 +10,19 @@ const colorSchemes = {
   blue: {
     backgroundGradientColor: ['#0D476E', '#042337'] as string[],
     contentColor: colors.flashWhite,
-    disabledContentColor: '#5993BA',
+    disabledContentColor: colors.disabledContentColor,
     disabledBackgroundColor: colors.blueB1,
   },
   emeraldGreen: {
     backgroundGradientColor: ['#2B6345', '#459B6C'] as string[],
     contentColor: colors.flashWhite,
-    disabledContentColor: '#5993BA',
+    disabledContentColor: colors.disabledContentColor,
     disabledBackgroundColor: colors.blueB1,
   },
   green: {
     backgroundGradientColor: [colors.tidalGreen, colors.tidalGreen] as string[],
     contentColor: colors.vampireBlack,
-    disabledContentColor: '#5993BA',
+    disabledContentColor: colors.disabledContentColor,
     disabledBackgroundColor: colors.blueB1,
   },
   white: {

@@ -1,3 +1,4 @@
+import { colors } from '@foundation';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 const PauseAccountIcon = ({ size = 20 }: { size: number }) => {
@@ -14,14 +15,14 @@ const PauseAccountIcon = ({ size = 20 }: { size: number }) => {
       <Rect
         height={18.8}
         rx={9.4}
-        stroke="#1576B8"
+        stroke={colors.steelBlue}
         strokeWidth={1.2}
         width={18.8}
         x={0.6}
         y={0.6}
       />
       <Rect
-        fill="#1576B8"
+        fill={colors.steelBlue}
         height={8.75}
         rx={0.681818}
         width={1.4}
@@ -29,7 +30,7 @@ const PauseAccountIcon = ({ size = 20 }: { size: number }) => {
         y={5.625}
       />
       <Rect
-        fill="#1576B8"
+        fill={colors.steelBlue}
         height={8.75}
         rx={0.681818}
         width={1.4}

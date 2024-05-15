@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
   },
-  dummySearchBarText: { color: colors.philippineGray },
+  dummySearchBarText: { color: colors.mediumGray },
   listWrapper: { gap: dimensions[3], paddingBottom: 12 },
   selectedContactsWrapper: { paddingBottom: dimensions[20] },
   wrapper: {

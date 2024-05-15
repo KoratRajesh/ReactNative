@@ -78,7 +78,6 @@ const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
           isDisabled={isLoading || localLanguages.length === 0}
           isLoading={isLoading}
           label="Save"
-          variant="white"
           onPress={() => onPress(localLanguages)}
         />
       </View>

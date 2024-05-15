@@ -9,7 +9,6 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
   });
-  const BG_COLOR = '#F5FFD6';
   return (
     <Pressable
       style={{
@@ -57,7 +56,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
             borderRadius: 8,
             borderWidth: 1.2,
             borderColor: colors.darkGreen,
-            backgroundColor: BG_COLOR,
+            backgroundColor: colors.cardGreenColor,
             marginVertical: 12,
           }}
         >

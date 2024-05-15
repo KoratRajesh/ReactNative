@@ -1,13 +1,17 @@
 import { Dimensions, StyleSheet } from 'react-native';
 
-import { borderRadii, borderWidths, dimensions, gridSystem } from '@foundation';
-
-const COLOR = '#1576B8';
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  gridSystem,
+} from '@foundation';
 
 const styles = StyleSheet.create({
   wrapper: {
     aspectRatio: 1 / 1,
-    borderColor: COLOR,
+    borderColor: colors.steelBlue,
     borderRadius: borderRadii['xs'],
     borderStyle: 'dashed',
     borderWidth: borderWidths['thicker'],

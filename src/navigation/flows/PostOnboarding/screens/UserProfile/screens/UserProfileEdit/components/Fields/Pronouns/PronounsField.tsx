@@ -163,7 +163,6 @@ const BottomSheetContent = ({
         isDisabled={isLoading}
         isLoading={isLoading}
         label="Save"
-        variant="white"
         onPress={savePronounsAndCloseSheet}
       />
     </View>

@@ -1,6 +1,6 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const BG_COLOR = '#F5FFD6';
+
 const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   infoWrapper: {
     alignItems: 'center',
-    backgroundColor: BG_COLOR,
+    backgroundColor: colors.cardGreenColor,
     borderColor: colors.darkGreen,
     borderRadius: 12,
     borderWidth: 1.2,

@@ -3,7 +3,6 @@ import type { ColorValue } from 'react-native';
 import { convertBase100ToHex } from '@utils';
 
 import { colors } from '@foundation';
-const blue_bg = '#CDE7F9';
 const BLUE_BG_COLOR1 = '#ADD4EC';
 const BLUE_BG_COLOR2 = '#A1CDE8';
 const BLUE_BG_COLOR3 = '#95C2DD';
@@ -18,7 +17,7 @@ const colorSchemes = {
     ringFourColor: colors.darkOliveGreen + convertBase100ToHex(20),
   },
   blue: {
-    backgroundColor: blue_bg,
+    backgroundColor: colors.waterBlue,
     ringOneColor: BLUE_BG_COLOR1,
     ringTwoColor: BLUE_BG_COLOR2,
     ringThreeColor: BLUE_BG_COLOR3,

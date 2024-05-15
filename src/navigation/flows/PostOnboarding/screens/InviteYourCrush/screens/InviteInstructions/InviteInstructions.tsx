@@ -344,7 +344,6 @@ const SubmitButton = ({
     <BaseButton
       isDisabled={isButtonDisabled}
       label={'Submit'}
-      variant="white"
       onPress={onPressSubmit}
     />
   </View>

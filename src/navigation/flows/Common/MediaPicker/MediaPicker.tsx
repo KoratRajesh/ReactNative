@@ -139,7 +139,7 @@ const MediaPicker = () => {
   const memoChild = useMemo(
     () => (
       <CropperComponent
-        gridColor={'#ffffff'}
+        gridColor={colors.white}
         height={HEIGHT}
         initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
         initialX={selectedItem ? selectedItem.translateX : 0}

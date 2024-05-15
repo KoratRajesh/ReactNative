@@ -11,13 +11,7 @@ interface BaseProps extends AccessibilityProps {
   size?: ButtonSize;
   testID?: string;
   onPress?: () => void;
-  variant?:
-    | 'blue'
-    | 'white'
-    | 'steelBlue'
-    | 'offWhite'
-    | 'outlined'
-    | 'greenText';
+  variant?: 'blue' | 'offWhite';
   iconPosition?: 'right' | 'left';
   textColor?: ColorValue;
 }

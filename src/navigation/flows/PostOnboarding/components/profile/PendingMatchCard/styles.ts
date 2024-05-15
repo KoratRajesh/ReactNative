@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     }),
   },
   wrapper: {
-    borderColor: colors.philippineGray,
+    borderColor: colors.mediumGray,
     flex: 1,
   },
 });

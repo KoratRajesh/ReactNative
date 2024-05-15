@@ -146,7 +146,6 @@ const CreateHandleBottomSheet = ({
             isLoading={isLoading}
             label={handle ? 'Update' : 'Create'}
             size="sm"
-            variant="white"
             onPress={createHandle}
           />
         </View>

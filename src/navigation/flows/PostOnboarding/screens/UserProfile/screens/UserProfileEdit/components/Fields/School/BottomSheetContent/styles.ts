@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     aspectRatio: 72 / 40,
     height: dimensions[10],
   },
-  successSchoolMessage: { color: colors.philippineGray },
+  successSchoolMessage: { color: colors.mediumGray },
   successSchoolName: { color: colors.trexPurple },
   successSchoolWrapper: {
     alignItems: 'center',

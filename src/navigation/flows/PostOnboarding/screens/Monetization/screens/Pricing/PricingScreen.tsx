@@ -615,7 +615,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
         <BaseButton
           isLoading={loading}
           label={buttonLabel ?? ''}
-          variant="white"
           icon={
             selectedPlans[index] ? (
               selectedPlans[index].sku.availableOn === 'FREE_PREMIUM' ? (

@@ -40,7 +40,7 @@ const PricingItem = ({
   const gradientColors =
     groupType === 'SUBSCRIPTION'
       ? ['#E1F5A2', '#8DCFA3']
-      : ['#CDE7F9', '#9FD2F4'];
+      : [colors.waterBlue, '#9FD2F4'];
 
   const cardMetas = useMemo(() => {
     if (!products) return [];

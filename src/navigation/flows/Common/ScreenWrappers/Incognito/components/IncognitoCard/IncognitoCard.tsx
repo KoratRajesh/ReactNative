@@ -35,7 +35,7 @@ const IncognitoCard = ({ onPressIncognito }: Props) => {
       <View style={styles.buttonView}>
         <BaseButton label="Turn on incognito mode" onPress={onPressIncognito} />
         <StyledText
-          style={[styles.centeredText, { color: colors.philippineGray }]}
+          style={[styles.centeredText, { color: colors.mediumGray }]}
           variant="b2-m"
         >
           You can change this later

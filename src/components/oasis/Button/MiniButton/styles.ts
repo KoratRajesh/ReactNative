@@ -2,8 +2,6 @@ import { StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions } from '@foundation';
 
-const BUTTON_BACKGROUND_COLOR = '#136AA5';
-
 const styles = StyleSheet.create({
   disabledWrapper: {
     alignItems: 'center',
@@ -18,7 +16,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: BUTTON_BACKGROUND_COLOR,
+    backgroundColor: colors.deepDarkBlue,
     borderRadius: borderRadii['sm'],
     justifyContent: 'center',
     paddingHorizontal: dimensions[2],

@@ -34,7 +34,6 @@ const Header = ({ onPressNext }: Props) => {
         isDisabled={!selectedCategories || selectedCategories.size == 0}
         label="Next"
         size="sm"
-        variant="white"
         onPress={onPressNext}
       />
     </View>

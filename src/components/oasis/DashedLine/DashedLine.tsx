@@ -1,3 +1,4 @@
+import { colors } from '@foundation';
 import { useMemo, useState } from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 
@@ -6,7 +7,7 @@ const DashedLine = ({
   dashGap = 2,
   dashLength = 4,
   dashThickness = 2,
-  dashColor = '#000',
+  dashColor = colors.black,
   dashStyle,
   style,
 }: {

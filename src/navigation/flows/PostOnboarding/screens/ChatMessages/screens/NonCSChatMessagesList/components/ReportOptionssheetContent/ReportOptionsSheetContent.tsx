@@ -69,7 +69,6 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
         <BaseButton
           isDisabled={isDisabled}
           label="Report profile"
-          variant="white"
           icon={
             <Show fallback={<ActivityIndicator />} when={!isDeleting}>
               <ReportIcon

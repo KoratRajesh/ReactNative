@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors.babyBlue,
+    backgroundColor: colors.blueL2,
     gap: 16,
     paddingBottom: 32,
     paddingHorizontal: 20,

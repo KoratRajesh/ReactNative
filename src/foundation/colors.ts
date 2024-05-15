@@ -37,7 +37,6 @@ const colors = {
   vampireBlack: '#050505',
   onyx: '#62666a',
   onyxBlue: '#3F4246',
-  philippineGray: '#8b8b8b',
   dGray: '#969696',
   silverStoneGray: '#b0b0b0',
   trexPurple: '#7657C6',
@@ -86,7 +85,6 @@ const colors = {
   chillGrey5: '#cacbce',
   blurHashPlaceholder: '#8D8B7A',
   deepDarkBlue: '#136AA5',
-  cardBG: '#C8E5F9',
   forestGreen: '#5A750A',
 
   blueL5: '#EDF6FD',
@@ -109,7 +107,6 @@ const colors = {
   breezeBlue4: '#CAE3EC',
   breezeBlue5: '#CEF1FF',
   steelBlue: '#1576B8',
-  babyBlue: '#B6DDF7',
   waterBlue: '#CDE7F9',
   pastelGreen: '#D1E78F',
   mossGreen: '#617C0D',

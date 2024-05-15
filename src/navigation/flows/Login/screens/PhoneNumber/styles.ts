@@ -9,7 +9,6 @@ import {
 } from '@foundation';
 
 const TITLE_COLOR = '#587B92';
-const DIVIDER_LINE_COLOR = '#5993BA';
 
 const styles = StyleSheet.create({
   contentWrapper: {
@@ -19,7 +18,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[8],
   },
   dividerLine: {
-    backgroundColor: DIVIDER_LINE_COLOR,
+    backgroundColor: colors.disabledContentColor,
     borderRadius: borderRadii['sm'],
     flex: 1,
     height: stroke['md'],

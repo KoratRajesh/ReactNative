@@ -242,7 +242,7 @@ const CollapsibleTabView = ({
         style={[styles.header, { transform: [{ translateY: y }] }]}
         onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
       >
-        <LinearGradient colors={['#C8E5F9', '#BFE1F8']}>
+        <LinearGradient colors={[colors.cardColor, '#BFE1F8']}>
           {header}
         </LinearGradient>
       </Animated.View>

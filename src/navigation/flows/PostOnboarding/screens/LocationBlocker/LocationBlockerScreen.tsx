@@ -77,7 +77,7 @@ const LocationBlockerScreen = ({ navigation }: Props) => {
           />
           <View
             style={{
-              backgroundColor: colors.cardBG,
+              backgroundColor: colors.cardColor,
               paddingVertical: 20,
               paddingHorizontal: 16,
               gap: 20,

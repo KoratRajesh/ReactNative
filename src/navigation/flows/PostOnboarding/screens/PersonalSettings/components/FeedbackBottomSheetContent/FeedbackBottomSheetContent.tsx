@@ -75,7 +75,6 @@ const FeedbackBottomSheetContent = ({ onBackPress, onSubmit }: Props) => {
       <BaseButton
         isDisabled={isDisabled}
         label="Delete my account"
-        variant="white"
         icon={
           <Show fallback={<ActivityIndicator />} when={!isDeleting}>
             <DeleteIcon

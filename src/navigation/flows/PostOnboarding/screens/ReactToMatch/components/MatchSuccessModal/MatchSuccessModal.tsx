@@ -182,7 +182,6 @@ const MatchSuccessModal = ({
           <BaseButton
             isDisabled={isDisabled}
             label="Start Chatting"
-            variant="white"
             icon={
               <FastImage
                 source={require('@images/common/chat-icon-white.webp')}

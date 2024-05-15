@@ -68,13 +68,13 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
             title="Subscription type"
             value={data.premiumDetails.validityType}
           />
-          <Divider color={colors.babyBlue} />
+          <Divider color={colors.blueL2} />
           <PurchaseDetail
             source={require('@images/user-profile/DocumentStack.webp')}
             title="Start date"
             value={data.premiumDetails.subscriptionStartDate.split(',')[0]}
           />
-          <Divider color={colors.babyBlue} />
+          <Divider color={colors.blueL2} />
           <PurchaseDetail
             source={require('@images/user-profile/Calendar.webp')}
             title={`${
@@ -86,7 +86,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
                 : data.premiumDetails.renewalDate.split(',')[0]
             }
           />
-          <Divider color={colors.babyBlue} />
+          <Divider color={colors.blueL2} />
           <PurchaseDetail
             source={require('@images/user-profile/Cart.webp')}
             title="Subscription via"

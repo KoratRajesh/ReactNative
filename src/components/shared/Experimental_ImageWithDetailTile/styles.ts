@@ -4,7 +4,6 @@ import { convertBase100ToHex } from '@utils';
 
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
-const CARD_COLOR = '#C8E5F9';
 const CARD_RADIUS = borderRadii['sm'];
 const SELECTED_CARD_BORDER_WIDTH = borderWidths['normal'];
 
@@ -46,7 +45,7 @@ const styles = StyleSheet.create({
     borderWidth: SELECTED_CARD_BORDER_WIDTH,
   },
   wrapper: {
-    backgroundColor: CARD_COLOR,
+    backgroundColor: colors.cardColor,
     borderRadius: CARD_RADIUS,
     elevation: 10,
     flexDirection: 'row',

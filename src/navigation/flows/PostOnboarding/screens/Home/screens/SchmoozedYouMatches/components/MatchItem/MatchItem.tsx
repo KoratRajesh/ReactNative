@@ -22,7 +22,7 @@ const MatchItem = ({ item }: Props) => {
 
   const hasUserAction = isSuperliked || isComplimented || isCrushMatch;
   const gradientColors = isCrushMatch
-    ? ['#62D9B2', '#62D9B2']
+    ? [colors.aquamarineGreen, colors.aquamarineGreen]
     : isSuperliked
     ? ['#EED344', '#F1C633', '#F4B923']
     : [colors.white, colors.white];

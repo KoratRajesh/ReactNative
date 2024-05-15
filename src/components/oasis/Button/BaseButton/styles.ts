@@ -18,6 +18,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[2],
     justifyContent: 'center',
+    paddingHorizontal: 20,
     zIndex: Platform.select({ web: 1 }),
   },
   smWrapper: {

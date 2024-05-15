@@ -4,9 +4,6 @@ import { styles } from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 
-const ICON_COLOR = '#1576B8';
-const ICON_FILL_COLOR = '#C8E6F9';
-
 const ProfessionField = ({ location, variant }: Props) => {
   const backgroundStyles = {
     backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
@@ -15,7 +12,7 @@ const ProfessionField = ({ location, variant }: Props) => {
     <View style={[styles.wrapper, backgroundStyles]}>
       <Show when={!!location}>
         <View style={styles.profession}>
-          <LocationIcon color={ICON_COLOR} fillColor={ICON_FILL_COLOR} />
+          <LocationIcon color={colors.steelBlue} fillColor={colors.blueL3} />
           <View style={styles.professionTextWrapper}>
             <StyledText style={styles.professionTitle} variant="b1-m">
               From

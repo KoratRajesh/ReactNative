@@ -18,8 +18,6 @@ const THUMB_WIDTH = dimensions[5];
 const TRACK_WIDTH = SWITCH_WIDTH - 2 * dimensions[1.5];
 const MAX_THUMB_TRANSLATION = TRACK_WIDTH - THUMB_WIDTH;
 
-const EXPERIMENTAL_SELECTED_COLOR = '#1576B8';
-
 /**
  * @description
  * Meant for creating other switch components by composing this component. Not meant to
@@ -50,7 +48,7 @@ const BaseSwitch = ({
       : colors.flashWhiteExtraLight;
     const selectedColor =
       isExperimentalVariant || blueBGVariant
-        ? EXPERIMENTAL_SELECTED_COLOR
+        ? colors.steelBlue
         : colors.aquamarineGreen;
 
     return {

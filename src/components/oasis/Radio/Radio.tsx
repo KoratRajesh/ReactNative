@@ -13,7 +13,7 @@ const Radio = ({ isSelected = false }: Props) => {
   const color = isSelected
     ? null
     : {
-        borderColor: colors.philippineGray,
+        borderColor: colors.mediumGray,
       };
 
   return (

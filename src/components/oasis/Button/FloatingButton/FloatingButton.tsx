@@ -61,7 +61,7 @@ const FloatingButton = ({
   );
 
   const contentColor = colors.white;
-  const disabledContentColor = '#5993BA';
+  const disabledContentColor = colors.disabledContentColor;
   const disabledAnimation = useDisabledAnimation(isDisabled);
   const animatedContentColor = useDerivedValue(() => {
     return interpolateColor(

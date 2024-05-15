@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     width: dimensions[2.5],
   },
   wrapper: {
-    borderColor: colors.philippineGray,
+    borderColor: colors.mediumGray,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER,
     maxWidth:

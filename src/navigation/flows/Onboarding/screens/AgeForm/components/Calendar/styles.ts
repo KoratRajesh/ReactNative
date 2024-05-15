@@ -2,7 +2,6 @@ import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { Platform, StyleSheet } from 'react-native';
 const headerColor = '#A1D4F5';
-const BG_COLOR = '#C8E6F9';
 const borderColor = '#6ABCF4';
 const chipColor = '#BBE0F8';
 
@@ -17,7 +16,7 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   container: {
-    backgroundColor: BG_COLOR,
+    backgroundColor: colors.blueL3,
     borderRadius: dimensions[3],
     elevation: 5,
     flexDirection: 'column',

@@ -278,7 +278,6 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                   <BaseButton
                     isDisabled={feedback.length === 0}
                     label="Delete my account"
-                    variant="white"
                     icon={
                       <DeleteIcon
                         color={colors.dGray}

@@ -161,9 +161,11 @@ const MoreOptionsBottomSheet = ({
       >
         <Pressable style={styles.moreOptionsButton} onPress={handleBookmark}>
           <BookmarkIcon
-            color={'#1576B8'}
-            fillColor={meme?.isBookmarked ? '#1576B8' : colors.transparent}
+            color={colors.steelBlue}
             size={dimensions[8]}
+            fillColor={
+              meme?.isBookmarked ? colors.steelBlue : colors.transparent
+            }
           />
           <StyledText variant="b2-m">Bookmark</StyledText>
         </Pressable>
@@ -188,7 +190,7 @@ const MoreOptionsBottomSheet = ({
             });
           }}
         >
-          <ShareIcon color={'#1576B8'} size={dimensions[8]} />
+          <ShareIcon color={colors.steelBlue} size={dimensions[8]} />
           <StyledText variant="b2-m">Share</StyledText>
         </Pressable>
       </View>

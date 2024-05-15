@@ -10,7 +10,7 @@ import { borderWidths, colors } from '@foundation';
 import type { Props, SelectedStyles } from './types';
 import { useEffect, useState } from 'react';
 
-const GRADIENT_COLOR = [colors.transparent, '#C8E5F9'];
+const GRADIENT_COLOR = [colors.transparent, colors.cardColor];
 const SELECTED_GRADIENT_COLOR = [colors.transparent, colors.tidalGreen];
 const SELECTED_CARD_BORDER_WIDTH = borderWidths['normal'];
 const selectedWrapperStyles = {
