@@ -16,7 +16,6 @@ const colors = {
   // Primary colors
   comicYellow: '#fff299',
   comicYellowLight: '#fff8c2',
-  comicYellowExtraLight: '#FEFCEB',
   aquamarineGreen: '#62d9b2',
   aquamarineGreenLight: '#8de3c5',
   aquamarineGreenExtraLight: '#DEF7EE',

@@ -81,11 +81,7 @@ const PopularProfileModal = ({
           onPress={onActionButtonPress}
         />
         <View style={styles.textButton}>
-          <TextButton
-            colorScheme="emeraldGreen"
-            label="Send Schmooze anyway"
-            onPress={onSchmoozePress}
-          />
+          <TextButton label="Send Schmooze anyway" onPress={onSchmoozePress} />
         </View>
       </View>
     </View>
