@@ -13,14 +13,6 @@ const colorSchemes = {
     backgroundColor: colors.aquamarineGreenLight,
     textColor: colors.vampireBlack,
   },
-  lightPurple: {
-    backgroundColor: colors.chalkPurple,
-    textColor: colors.vampireBlack,
-  },
-  purple: {
-    backgroundColor: colors.lilacPurple,
-    textColor: colors.white,
-  },
   yellow: {
     backgroundColor: colors.comicYellow,
     textColor: colors.vampireBlack,
