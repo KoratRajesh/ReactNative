@@ -2,6 +2,8 @@ import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboardi
 import { CompositeScreenProps } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { UserProfileScreenStackParamList } from '../../types';
+import { PurchasableGroupTypes } from '@types';
+import { FastImageProps } from 'react-native-fast-image';
 
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<
@@ -12,3 +14,9 @@ export type Props = CompositeScreenProps<
 >;
 
 export type NavigationProp = Props['navigation'];
+
+export type PremiumMap = {
+  title: string;
+  key: PurchasableGroupTypes;
+  icon: FastImageProps['source'];
+}[];

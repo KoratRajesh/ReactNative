@@ -1,9 +1,8 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Dimensions, Modal, View } from 'react-native';
 
 import {
   Header,
   MonetizationCard,
-  PremiumCard,
   InstagramExploreCard,
   AppRatingCard,
   FooterCard,
@@ -34,7 +33,7 @@ import {
   useFetchUgcProfile,
   useUserDetailsQuery,
 } from '@hooks';
-import type { Props } from './types';
+import type { PremiumMap, Props } from './types';
 import { CreateHandleBottomSheet } from './components';
 import React, {
   useCallback,
@@ -60,6 +59,28 @@ const CARDS_MAP = {
   COMPLIMENT: 2,
   TWO_X_MEMES: 0,
 };
+const PREMIUM_MAP: PremiumMap = [
+  {
+    title: 'Premium',
+    icon: require('@images/user-profile/PremiumCrown.webp'),
+    key: 'SUBSCRIPTION',
+  },
+  {
+    title: 'Superlikes',
+    icon: require('@images/user-profile/SuperlikeCircle.webp'),
+    key: 'SUPERLIKE',
+  },
+  {
+    icon: require('@images/user-profile/ThunderCircle.webp'),
+    key: 'COMPLIMENT',
+    title: 'Compliments',
+  },
+  {
+    icon: require('@images/user-profile/2xMeme.webp'),
+    key: 'TWO_X_MEMES',
+    title: '2x memes',
+  },
+];
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
@@ -91,7 +112,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   });
 
   const purchasedAnyItems = useMemo(() => {
-    return (
+    return !(
       availableItems?.hasPremium ||
       (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
       (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||
@@ -365,30 +386,17 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
               <ScrollView
                 ref={paymentCardsRef}
                 horizontal
-                pagingEnabled
                 contentContainerStyle={styles.monetizationWrapper}
-                decelerationRate={0}
                 showsHorizontalScrollIndicator={false}
-                snapToAlignment="center"
-                snapToInterval={CARD_WIDTH + 25}
               >
-                {/* Premium cards start */}
-                <Pressable onPress={onPressPremiumCard}>
-                  <PremiumCard />
-                </Pressable>
-                <MonetizationCard
-                  icon={require('@images/user-profile/SuperlikeCircle.webp')}
-                  metaText="Use Supervibe and be shown at the top of their likes"
-                  title="SUPERVIBE"
-                  onPress={() => navigateToPricing('SUPERLIKE')}
-                />
-                <MonetizationCard
-                  icon={require('@images/user-profile/ThunderCircle.webp')}
-                  metaText="Tell them why you like them before you match"
-                  title="COMPLIMENT"
-                  onPress={() => navigateToPricing('COMPLIMENT')}
-                />
-                {/* Premium cards end */}
+                {PREMIUM_MAP.map((item) => (
+                  <MonetizationCard
+                    key={item.key}
+                    icon={item.icon}
+                    title={item.title}
+                    onPress={() => navigateToPricing(item.key)}
+                  />
+                ))}
               </ScrollView>
             </Show>
             {cardList}
