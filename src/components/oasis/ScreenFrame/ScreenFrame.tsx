@@ -6,9 +6,10 @@ import type { Props } from './types';
 import { Keyboard } from 'react-native';
 import { useEffect } from 'react';
 import { AnalyticsManager } from '@managers';
+import { gradients } from '@foundation';
 
 // TODO: Extract into design tokens after finalizing UI.
-const DEFAULT_BACKGROUND_GRADIENT = ['#CDE7F9', '#9FD2F4'];
+const DEFAULT_BACKGROUND_GRADIENT = gradients.primaryBlue;
 
 const ScreenFrame = ({
   children,
