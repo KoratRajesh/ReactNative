@@ -20,7 +20,7 @@ import {
 import { useFetchAvailableItems } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedRings from '../AnimatedRings';
@@ -38,7 +38,7 @@ const MatchSuccessModal = ({
 
   const background_gradient =
     routeParams.variant === 'blue'
-      ? ['#CDE7F9', '#9FD2F4']
+      ? gradients.primaryBlue
       : [colors.tidalGreen, colors.tidalGreen];
   const title = "IT'S A MATCH";
 

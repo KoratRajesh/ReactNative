@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { dimensions, gradients } from '@foundation';
 import { CategoryList, Header, MemeInfo } from './components';
 import { ScreenFrame } from '@components';
 import { View } from 'react-native';
@@ -30,7 +30,7 @@ const CategoryTagsScreen = ({ navigation, route }: Props) => {
     });
   };
   return (
-    <ScreenFrame colors={[colors.white, colors.white]}>
+    <ScreenFrame colors={gradients.primaryWhite}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <Header onPressNext={onPressNext} />
         <View style={styles.innerWrapper}>

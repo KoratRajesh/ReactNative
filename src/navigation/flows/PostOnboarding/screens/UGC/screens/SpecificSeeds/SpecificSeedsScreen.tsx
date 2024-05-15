@@ -4,7 +4,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { StackActions } from '@react-navigation/native';
 
 import { BottomSheetProvider, ScreenFrame } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions, gradients } from '@foundation';
 import { useMemeTaggingData } from '@hooks';
 
 import { CategorySection, Header, MemeInfo } from './components';
@@ -41,7 +41,7 @@ const SpecificSeedsScreen = ({ navigation, route }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame colors={[colors.white, colors.white]}>
+      <ScreenFrame colors={gradients.primaryWhite}>
         <View style={[styles.wrapper, wrapperStyles]}>
           <Header onPressSave={onPressSave} />
           <ScrollView

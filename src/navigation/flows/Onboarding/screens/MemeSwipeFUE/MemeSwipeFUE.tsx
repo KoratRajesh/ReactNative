@@ -18,8 +18,6 @@ import { useFinishOnboardingHandler } from '../../providers';
 import styles from './styles';
 import type { Props } from './types';
 
-const gradientColors = ['#C8E6FA', '#E7F4FD'];
-
 const assetMapping = [
   {
     metaText: (
@@ -117,7 +115,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
   // }, []);
 
   return (
-    <ScreenFrame colors={gradientColors}>
+    <ScreenFrame>
       <View style={{ flex: 1, paddingTop: Math.max(top, 48) }}>
         <View style={styles.header}>
           <OutlinedText style={styles.welcomeText} variant="h2-pro">

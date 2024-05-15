@@ -57,7 +57,6 @@ import {
 } from '../../components';
 import { PauseModeModal } from '@navigation/flows/Common';
 import { InitData } from '@types';
-import { colors } from '@foundation';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -393,7 +392,7 @@ const HomeScreen = ({ navigation }: Props) => {
   return (
     <>
       <BottomSheetProvider>
-        <ScreenFrame colors={[colors.divider2, colors.divider2]}>
+        <ScreenFrame>
           <HomeScreenTabs.Navigator
             initialRouteName="MemeSwipe"
             sceneContainerStyle={styles.wrapper}

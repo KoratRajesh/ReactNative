@@ -13,12 +13,10 @@ import type { Props } from './types';
 import { memeAssets } from './memeAssets';
 import { matchAssets } from './matchAssets';
 import { View } from 'react-native';
-import { dimensions } from '@foundation';
+import { dimensions, gradients } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { schmoozeAssets } from './schmoozeAssets';
-
-const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
 const SchmoozeGuideScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -38,7 +36,7 @@ const SchmoozeGuideScreen = ({ navigation, route }: Props) => {
   };
 
   return (
-    <ScreenFrame colors={gradientColors}>
+    <ScreenFrame colors={gradients.primaryFUE}>
       <View style={{ flex: 1, paddingTop: Math.max(top, 48) }}>
         <View style={styles.header}>
           <TopNavIconButton

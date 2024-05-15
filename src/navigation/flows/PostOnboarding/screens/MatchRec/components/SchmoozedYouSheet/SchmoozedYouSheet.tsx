@@ -17,8 +17,7 @@ import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
-import { AnimatedRings } from '../../../MatchSuccess/components';
-
+import { AnimatedRings } from '../../../ReactToMatch/components';
 const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
 
 const SchmoozedYouSheet = ({
