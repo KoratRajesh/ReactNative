@@ -1,50 +1,34 @@
-import { colors, dimensions } from '@foundation';
+import { dimensions, newColors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  avatar: {
-    aspectRatio: 1,
-    borderRadius: dimensions[5],
-    borderWidth: 1.5,
-    width: dimensions[5],
-  },
-  buttonContainer: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[3],
-    // justifyContent: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  countContainer: {
+  footer: {
     alignItems: 'center',
     alignSelf: 'center',
     flexDirection: 'row',
-    gap: dimensions[2],
+    gap: dimensions[1],
+    paddingVertical: dimensions[3],
   },
-  logo: { height: dimensions[20], width: dimensions[19] },
-  progressBarWrapper: {
-    alignItems: 'center',
-    borderRadius: dimensions[2],
-    flex: 1,
+  homieImage: {
+    height: 52,
+    width: 60,
+  },
+  icon: {
+    aspectRatio: 1,
+    height: dimensions[4],
+  },
+  innerWrapper: {
     flexDirection: 'row',
-    gap: dimensions[2],
-    padding: dimensions[2],
+    gap: dimensions[3],
+    padding: dimensions[4],
   },
-  title: { color: colors.onyxBlue, flexWrap: 'wrap' },
+  title: { color: newColors.typography.typographyOnyxBlue, flexWrap: 'wrap' },
   titleTextContainer: { flexDirection: 'column', flex: 1, gap: dimensions[1] },
-  topContainer: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[4],
-  },
   wrapper: {
+    backgroundColor: newColors.background.backgroundWhite,
+    borderColor: newColors.divider.dividerBlueDiv,
     borderRadius: dimensions[5],
-    flexDirection: 'column',
-    gap: dimensions[4],
-    paddingBottom: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[4],
+    borderWidth: 1.2,
   },
 });
 

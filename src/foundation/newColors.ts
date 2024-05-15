@@ -10,6 +10,7 @@ const newColors = {
     typographyTDisabled: '#B0B0B0',
     typographyBlueDisabled: '#9CC3DE',
     typographyTypoWhite: '#FFFFFF',
+    typographyOnyxBlue: '#3F4246',
   },
   divider: {
     dividerWhiteDiv: '#E1EDF4',

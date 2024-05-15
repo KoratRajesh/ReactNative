@@ -259,7 +259,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const referralCard = (
       <View style={{ paddingHorizontal: 20 }}>
         <ReferralCard
-          variant="blue"
           onPressInvite={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MyProfileScreen,
