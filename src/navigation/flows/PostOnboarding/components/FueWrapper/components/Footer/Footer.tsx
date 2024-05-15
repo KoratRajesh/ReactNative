@@ -21,7 +21,6 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
     <>
       <Show when={hasMultipleSteps}>
         <IconButton
-          colorScheme="whiteBg"
           isDisabled={currentStep == 1}
           size="lg"
           icon={
@@ -50,7 +49,6 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
       </Show>
       <View style={styles.rightIcon}>
         <IconButton
-          colorScheme="whiteBg"
           isLoading={isLoading}
           size="lg"
           icon={
