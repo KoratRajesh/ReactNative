@@ -1,15 +1,18 @@
-import { Show, StyledText } from '@components';
-import { colors } from '@foundation';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Dimensions, Linking, Pressable, StyleSheet } from 'react-native';
-import { View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
+
+import { Divider, Show, StyledText } from '@components';
+import { newColors } from '@foundation';
+import { useFetchInitData, useInitDataMutation } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+
+import styles from './styles';
 
 const InstagramExploreCard = () => {
   const { data } = useFetchInitData();
   const { mutate } = useInitDataMutation();
+
   const onPressFollow = () => {
     mutate({ clickedInstagramFollow: true });
     AnalyticsManager.logEvent({
@@ -19,129 +22,71 @@ const InstagramExploreCard = () => {
     Linking.openURL('https://www.instagram.com/schmooze.or.snooze');
   };
 
+  const onPressPost = (igLink: string) => {
+    Linking.openURL(igLink);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MyProfileScreen,
+      eventName: 'Instagram Post',
+      properties: {
+        postUrl: igLink,
+      },
+    });
+  };
+
   const renderCarouselItem = ({ item }) => {
-    const onPressPost = () => {
-      Linking.openURL(item.igLink);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MyProfileScreen,
-        eventName: 'Instagram Post',
-        properties: {
-          postUrl: item.igLink,
-        },
-      });
-    };
     return (
-      <Pressable style={styles.imageWrapper} onPress={onPressPost}>
-        <FastImage
-          source={{
-            uri: item.url,
-          }}
-          style={{
-            flex: 1,
-          }}
-        />
+      <Pressable
+        style={styles.imageWrapper}
+        onPress={() => onPressPost(item.igLink)}
+      >
+        <FastImage source={{ uri: item.url }} style={styles.image} />
         <Show when={item.type != 'POST'}>
           <FastImage
+            style={styles.icon}
             source={
               item.type === 'CAROUSEL_ALBUM'
                 ? require('@images/common/carousel-icon.webp')
                 : require('@images/common/reel-icon.webp')
             }
-            style={{
-              height: 24,
-              width: 24,
-              position: 'absolute',
-              right: 4,
-              top: 4,
-            }}
           />
         </Show>
       </Pressable>
     );
   };
-
   return (
-    <View
-      style={{
-        // padding: 16,
-        paddingBottom: 16,
-        width: Dimensions.get('screen').width - 40,
-        backgroundColor: colors.paleBlue,
-        left: 20,
-        borderRadius: 20,
-        gap: 0,
-      }}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          flex: 1,
-          padding: 16,
-          alignItems: 'center',
-          gap: 12,
-        }}
-      >
-        <FastImage
-          source={require('@images/Onboarding/Instagram-square.webp')}
-          style={styles.instagramImageWrapper}
-        />
-        <StyledText variant="h4">Schmooze stories</StyledText>
-        <View
-          style={{
-            flex: 1,
-          }}
-        />
-        <Pressable style={styles.followButton} onPress={onPressFollow}>
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.white,
+    <View style={styles.wrapper}>
+      <View style={styles.postsWrapper}>
+        <View style={styles.storiesWrapper}>
+          <FastImage
+            style={styles.stories}
+            source={{
+              uri: 'https://vormir.schmooze.tech/app-assets/other/Schmooze_stories.png',
             }}
-          >
-            Follow
-          </StyledText>
-          <StyledText style={{ color: BUTTON_TEXT_COLOR }} variant="b2">
-            {data?.schmoozeInstaDetails.followerCount}
-          </StyledText>
-        </Pressable>
+          />
+          <StyledText variant="b2-b">Schmooze{'\n'}Stories</StyledText>
+        </View>
+        <FlatList
+          horizontal
+          data={data?.schmoozeInstaDetails.media}
+          renderItem={renderCarouselItem}
+          showsHorizontalScrollIndicator={false}
+        />
       </View>
-      <FlatList
-        horizontal
-        data={data?.schmoozeInstaDetails.media}
-        renderItem={renderCarouselItem}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingLeft: 16,
-          paddingRight: 8,
-        }}
-      />
+      <Divider color={newColors.divider.dividerWhiteDiv} />
+      <Pressable style={styles.footer} onPress={onPressFollow}>
+        <FastImage
+          source={require('@images/user-profile/insta.webp')}
+          style={styles.instaIcon}
+        />
+        <StyledText
+          style={{ color: newColors.primary.primaryYaleBlue }}
+          variant="b2-m"
+        >
+          Follow {data?.schmoozeInstaDetails.followerCount}
+        </StyledText>
+      </Pressable>
     </View>
   );
 };
-const BUTTON_BG_COLOR = '#0D476E';
-const BUTTON_TEXT_COLOR = '#6FA1C3';
-const styles = StyleSheet.create({
-  followButton: {
-    backgroundColor: BUTTON_BG_COLOR,
-    borderRadius: 8,
-    flexDirection: 'row',
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    position: 'relative',
-  },
-
-  imageWrapper: {
-    borderRadius: 8,
-    height: 120,
-    marginRight: 8,
-    overflow: 'hidden',
-    width: 120,
-  },
-  instagramImageWrapper: {
-    height: 24,
-    width: 24,
-  },
-});
 
 export default InstagramExploreCard;
