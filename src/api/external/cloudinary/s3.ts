@@ -34,7 +34,7 @@ const uploadImageToS3 = async ({
   const folder = mapping[type];
   const uriParts = filePath.split('.');
   const fileType = uriParts[uriParts.length - 1];
-
+  console.log(filePath);
   const stream = await RNFetchBlob.fs.readFile(
     filePath.replace('file://', ''),
     'base64'
@@ -50,7 +50,9 @@ const uploadImageToS3 = async ({
         Bucket: 'schmooze-media',
         Key: `${folder}/${uuid}.${fileType}`, // Use the file name as the key
         Body: buffer, // The file data
-        ContentType: ['jpg', 'jpeg', 'png', 'heic', 'webp'].includes(fileType)
+        ContentType: ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'].includes(
+          fileType
+        )
           ? `image/${fileType}`
           : `video/${fileType}`,
         StorageClass: 'INTELLIGENT_TIERING',
