@@ -1,6 +1,6 @@
 import { Linking, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
+import { ScrollView } from 'react-native-gesture-handler';
 
 import { Divider, Show, StyledText } from '@components';
 import { newColors } from '@foundation';
@@ -33,44 +33,40 @@ const InstagramExploreCard = () => {
     });
   };
 
-  const renderCarouselItem = ({ item }) => {
-    return (
-      <Pressable
-        style={styles.imageWrapper}
-        onPress={() => onPressPost(item.igLink)}
-      >
-        <FastImage source={{ uri: item.url }} style={styles.image} />
-        <Show when={item.type != 'POST'}>
-          <FastImage
-            style={styles.icon}
-            source={
-              item.type === 'CAROUSEL_ALBUM'
-                ? require('@images/common/carousel-icon.webp')
-                : require('@images/common/reel-icon.webp')
-            }
-          />
-        </Show>
-      </Pressable>
-    );
-  };
+  const renderedPosts = data?.schmoozeInstaDetails.media.map((item) => (
+    <Pressable
+      key={item.igLink}
+      style={styles.imageWrapper}
+      onPress={() => onPressPost(item.igLink)}
+    >
+      <FastImage source={{ uri: item.url }} style={styles.image} />
+      <Show when={item.type != 'POST'}>
+        <FastImage
+          style={styles.icon}
+          source={
+            item.type === 'CAROUSEL_ALBUM'
+              ? require('@images/common/carousel-icon.webp')
+              : require('@images/common/reel-icon.webp')
+          }
+        />
+      </Show>
+    </Pressable>
+  ));
   return (
     <View style={styles.wrapper}>
       <View style={styles.postsWrapper}>
-        <View style={styles.storiesWrapper}>
-          <FastImage
-            style={styles.stories}
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/other/Schmooze_stories.png',
-            }}
-          />
-          <StyledText variant="b2-b">Schmooze{'\n'}Stories</StyledText>
-        </View>
-        <FlatList
-          horizontal
-          data={data?.schmoozeInstaDetails.media}
-          renderItem={renderCarouselItem}
-          showsHorizontalScrollIndicator={false}
-        />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={styles.storiesWrapper}>
+            <FastImage
+              style={styles.stories}
+              source={{
+                uri: 'https://vormir.schmooze.tech/app-assets/other/Schmooze_stories.png',
+              }}
+            />
+            <StyledText variant="b2-b">our{'\n'}Stories</StyledText>
+          </View>
+          {renderedPosts}
+        </ScrollView>
       </View>
       <Divider color={newColors.divider.dividerWhiteDiv} />
       <Pressable style={styles.footer} onPress={onPressFollow}>

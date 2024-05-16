@@ -46,22 +46,12 @@ const FooterCard = () => {
         source={require('@images/common/doodle-white.webp')}
         style={styles.footerDoodle}
       />
-      <FastImage
-        source={require('@images/phone-number-screen/doge.webp')}
-        style={styles.doge}
-      />
       <View>
         <StyledText style={styles.title} variant="h-ultra">
           Swipe memes,
         </StyledText>
         <StyledText style={styles.title} variant="h-ultra">
           not people
-        </StyledText>
-        <StyledText
-          style={{ color: colors.silverStoneGray, marginTop: 24 }}
-          variant="b1-m"
-        >
-          Made with sense of humor 🇮🇳
         </StyledText>
       </View>
       <View
@@ -90,6 +80,9 @@ const FooterCard = () => {
           );
         })}
       </View>
+      <StyledText style={{ color: colors.white, marginTop: 24 }} variant="b1-m">
+        Made with sense of humor 🇮🇳
+      </StyledText>
     </LinearGradient>
   );
 };

@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   imageWrapper: {
     aspectRatio: 1,
     borderRadius: 8,
-    height: 120,
+    height: 100,
     marginRight: 8,
     overflow: 'hidden',
   },
@@ -40,8 +40,10 @@ const styles = StyleSheet.create({
     height: 60,
   },
   storiesWrapper: {
+    alignSelf: 'center',
     flexDirection: 'column',
     gap: dimensions[1],
+    marginRight: dimensions[3],
   },
   wrapper: {
     backgroundColor: newColors.background.backgroundWhite,
