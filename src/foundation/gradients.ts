@@ -2,7 +2,7 @@ import colors from './colors';
 import newColors from './newColors';
 
 const gradients = {
-  offerScreen: ['#E1F5A2', '#8DCFA3'],
+  tidalGradient: ['#E1F5A2', '#8DCFA3'],
   primaryBlue: [
     newColors.background.backgroundArcticBlue,
     newColors.background.backgroundArcticBlue,
@@ -13,6 +13,9 @@ const gradients = {
     newColors.primary.primaryBlueShadesBlue_10,
     newColors.primary.primaryBlueShadesBlue_7,
   ],
+  darkBlue: ['#0D3B5C', '#0E5E91'],
+  lightBlue: ['#EDF6FF', '#B5DDF7'],
+  premiumGradient: ['#0C6267', '#05252C'],
 };
 
 export default gradients;

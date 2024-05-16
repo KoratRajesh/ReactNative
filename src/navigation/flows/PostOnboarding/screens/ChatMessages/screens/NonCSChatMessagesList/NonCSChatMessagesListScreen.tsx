@@ -69,7 +69,6 @@ import { QueryKeyGenerator } from '@utils';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const INPUTBOX_BG_COLOR = '#9FD2F4';
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -835,11 +834,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   )
                 }
               >
-                <View
-                  style={{
-                    backgroundColor: INPUTBOX_BG_COLOR,
-                  }}
-                >
+                <View>
                   <Show when={showReadReceiptContainer}>
                     <ReadReceiptContainer
                       onPressCrossIcon={onPressReadReceiptCross}

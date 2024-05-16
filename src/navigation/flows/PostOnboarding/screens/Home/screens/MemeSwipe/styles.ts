@@ -49,23 +49,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[4],
   },
-  inviteProgressWrapper: {
-    alignItems: 'flex-start',
-    backgroundColor: colors.widgetColor,
-    borderRadius: borderRadii['md'],
-    flexDirection: 'column',
-    gap: dimensions[2],
-    minHeight: dimensions[17],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
-    shadowColor: colors.widgetShadowColor,
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 5,
-  },
   logo: {
     aspectRatio: 172 / 48,
     width: dimensions[36],

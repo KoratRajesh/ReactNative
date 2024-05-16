@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
 import { getProducts } from 'react-native-iap';
 
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
 import { OnClickPlan, Props } from './types';
@@ -367,7 +367,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
   ]);
 
   return (
-    <ScreenFrame colors={['#E1F5A2', '#8DCFA3']}>
+    <ScreenFrame colors={gradients.tidalGradient}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.header}>
           <TopNavIconButton

@@ -22,7 +22,7 @@ import { FloatingButton, ScrollIndicator, Show } from '@components';
 import { useFetchAvailableItems, useScrollPercent } from '@hooks';
 
 import styles from './styles';
-import { colors } from '@foundation';
+import { colors, gradients } from '@foundation';
 
 import type { PendingMatchRef, Props } from './types';
 import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
@@ -203,7 +203,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const gradientColors =
       variant === 'blue'
-        ? [colors.waterBlue, '#9FD2F4']
+        ? gradients.primaryBlue
         : [colors.transparent, colors.transparent];
 
     const floatingButtonStyle = useAnimatedStyle(() => {

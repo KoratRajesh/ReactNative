@@ -3,9 +3,9 @@ const colors = {
   black: '#000000',
 
   // Background colors
-  white: '#ffffff',
+  white: '#ffffff', // New color
   pompeiiGrey: '#f6f6f6',
-  tidalGreen: '#ebffaf',
+  tidalGreen: '#ebffaf', // New color
   darkOliveGreen: '#414F0A',
   paleBlue: '#D9EEFB',
   darkGreen: '#D7EB9B',
@@ -64,7 +64,6 @@ const colors = {
   sunYellow: '#ffe169',
   brightYellow: '#ffd52e',
   fluorescentYellow: '#fffc00',
-  periwinklePurple: '#d1c9ff',
   chalkPurple: '#e5e0ff',
   titanPurple: '#f0eeff',
   titanWhite: '#f6f5ff',
@@ -88,7 +87,7 @@ const colors = {
   blueTypo: '#0F5E92',
   handleColor: '#CBE4F5',
   dividerBlue: '#D6E5EF',
-  divider2: '#DEEDF7',
+  divider2: '#DEEDF7', // New colors
   divider1: '#87C0E6',
   disabledContentColor: '#5993BA',
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
@@ -98,15 +97,9 @@ const colors = {
   newDividerBlue: '#BDD5E5',
   breezeBlue2: '#99E0FF',
   breezeBlue3: '#B2CED9',
-  breezeBlue4: '#CAE3EC',
-  breezeBlue5: '#CEF1FF',
   steelBlue: '#1576B8',
   waterBlue: '#CDE7F9',
-  pastelGreen: '#D1E78F',
-  mossGreen: '#617C0D',
-  widgetColor: '#CDE8F9',
-  widgetShadowColor: '#A5CAE4',
   dividerColor: '#A7CFEB',
-} as const;
+};
 
 export default colors;

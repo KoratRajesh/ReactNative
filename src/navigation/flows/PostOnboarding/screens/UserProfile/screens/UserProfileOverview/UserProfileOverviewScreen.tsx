@@ -112,7 +112,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   });
 
   const purchasedAnyItems = useMemo(() => {
-    return !(
+    return (
       availableItems?.hasPremium ||
       (availableItems?.itemsAvailable.compliment ?? 0) > 0 ||
       (availableItems?.itemsAvailable.superlike ?? 0) > 0 ||

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { Divider, Show, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
@@ -39,8 +39,8 @@ const PricingItem = ({
   const groupType = sku[0].groupType;
   const gradientColors =
     groupType === 'SUBSCRIPTION'
-      ? ['#E1F5A2', '#8DCFA3']
-      : [colors.waterBlue, '#9FD2F4'];
+      ? gradients.tidalGradient
+      : gradients.lightBlue;
 
   const cardMetas = useMemo(() => {
     if (!products) return [];

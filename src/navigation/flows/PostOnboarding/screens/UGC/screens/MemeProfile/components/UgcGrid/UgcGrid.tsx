@@ -8,7 +8,6 @@ import {
   RefreshControl,
   Platform,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { TabView, TabBar } from 'react-native-tab-view';
 
@@ -242,9 +241,7 @@ const CollapsibleTabView = ({
         style={[styles.header, { transform: [{ translateY: y }] }]}
         onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
       >
-        <LinearGradient colors={[colors.cardColor, '#BFE1F8']}>
-          {header}
-        </LinearGradient>
+        {header}
       </Animated.View>
     );
   };

@@ -18,7 +18,7 @@ const newColors = {
   },
   greenShades: {
     greenMatchRecCard: '#D7EB9B',
-    greenGreenDull: '#A1B565',
+    greenGreenDull1: '#A1B565',
     greenGShadesGreen_1: '#202901',
     greenGShadesGreen_2: '#2E3D00',
     greenGShadesGreen_3: '#4E6600',
@@ -47,6 +47,7 @@ const newColors = {
     primaryBlueShadesBlue_8: '#C9E6FA',
     primaryBlueShadesBlue_9: '#DBEEFC',
     primaryBlueShadesBlue_10: '#EDF6FF',
+    greenGreenDull_2: '#C7DC84',
   },
   semantics: {
     semanticCinnamonRedCinnamonRed: '#EA3822',

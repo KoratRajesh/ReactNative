@@ -1,5 +1,5 @@
 import { StyledText } from '@components';
-import { colors } from '@foundation';
+import { colors, gradients } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable } from 'react-native';
 
@@ -9,7 +9,7 @@ const PremiumChip = ({ onPress }) => {
   return (
     <Pressable onPress={onPress}>
       <LinearGradient
-        colors={['#0A575C', '#032022']}
+        colors={gradients.premiumGradient}
         style={{
           borderRadius: 20,
           padding: 6,

@@ -3,7 +3,6 @@ import {
   TopNavIconButton,
   BaseButton,
   CrossIcon,
-  GradientText,
   ProfileIcon,
   StyledText,
   TextField,
@@ -12,7 +11,6 @@ import {
 import { colors, dimensions } from '@foundation';
 import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
-import FastImage from 'react-native-fast-image';
 import {
   UgcProfileQueryData,
   useUgcProfileMutation,
@@ -102,19 +100,7 @@ const CreateHandleBottomSheet = ({
       </Show>
       <View style={styles.innerWrapper}>
         <View style={styles.titleView}>
-          <FastImage
-            style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
-            source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
-            }}
-          />
-          <GradientText variant="h3">Featured Creator</GradientText>
-          <FastImage
-            style={styles.leaves}
-            source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
-            }}
-          />
+          <StyledText variant="h3">Featured Creator</StyledText>
         </View>
         <View style={styles.searchSection}>
           <Animated.View

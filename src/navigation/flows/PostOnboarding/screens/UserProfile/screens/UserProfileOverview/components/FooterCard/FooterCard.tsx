@@ -1,5 +1,5 @@
 import { StyledText } from '@components';
-import { colors } from '@foundation';
+import { colors, gradients } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Linking } from 'react-native';
@@ -8,7 +8,6 @@ import FastImage from 'react-native-fast-image';
 import styles from './styles';
 
 const FooterCard = () => {
-  const HEADER_GRADIENT = ['#0D476E', '#042337'];
   const mediaHandlesList = [
     {
       icon: require('@images/user-profile/insta.webp'),
@@ -42,7 +41,7 @@ const FooterCard = () => {
     Linking.openURL(item.url);
   };
   return (
-    <LinearGradient colors={HEADER_GRADIENT} style={styles.footerCard}>
+    <LinearGradient colors={gradients.darkBlue} style={styles.footerCard}>
       <FastImage
         source={require('@images/common/doodle-white.webp')}
         style={styles.footerDoodle}

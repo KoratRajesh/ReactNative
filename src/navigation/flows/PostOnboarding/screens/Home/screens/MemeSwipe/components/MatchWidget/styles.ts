@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],
-    shadowColor: colors.widgetShadowColor,
+    shadowColor: colors.black,
     shadowOffset: {
       width: 0,
       height: 0,

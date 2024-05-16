@@ -14,11 +14,8 @@ import {
   OutlinedText,
 } from '@components';
 
-import * as Haptics from 'expo-haptics';
-
 import {
   Card,
-  EarlyUserBadgeModal,
   ProfileProgressBar,
   VerificationResultModal,
   ViewProfileSheet,
@@ -27,15 +24,11 @@ import {
 import { ToastProvider, useQueryClient } from '@providers';
 
 import styles from './styles';
-import { dimensions, colors } from '@foundation';
+import { dimensions, colors, newColors } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  useFetchInitData,
-  useInitDataMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useEffect, useRef, useState } from 'react';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
@@ -55,7 +48,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
-  const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
   const [showProfileCompleteModal, setShowProfileCompleteModal] =
     useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
@@ -83,8 +75,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const { mutateAsync } = useInitDataMutation();
-
   const navigateToPreviousScreen = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
@@ -95,28 +85,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const { data: config } = useFetchInitData({});
-
   const { data: overallConfig } = useFetchInitData();
-
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
-
-  useEffect(() => {
-    if (config) {
-      if (
-        !!config &&
-        !config.userAppConfig.earlyUserModalShown &&
-        percentComplete == 100 &&
-        config.isEarlyUserFlowEnabled
-      ) {
-        mutateAsync({ earlyUserModalShown: true });
-        setIsEarlyUserModalOpen(true);
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-      }
-    }
-  }, [config, percentComplete, mutateAsync]);
 
   const client = useQueryClient();
   useEffect(() => {
@@ -283,18 +252,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             }}
           />
         </Modal>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={isEarlyUserModalOpen}
-          onRequestClose={() => setIsEarlyUserModalOpen(false)}
-        >
-          <EarlyUserBadgeModal
-            onPressClose={() => {
-              setIsEarlyUserModalOpen(false);
-            }}
-          />
-        </Modal>
         <Modal animationType="fade" visible={isBlockerModalVisible}>
           <RejectedPhotoBlocker
             onClickChallengeDismiss={() => {
@@ -339,8 +296,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         </Modal>
         <BottomSheet
           ref={viewProfileRef}
-          backgroundStyle={{ backgroundColor: colors.waterBlue }}
           snapPoints={['90%']}
+          backgroundStyle={{
+            backgroundColor: newColors.background.backgroundArcticBlue,
+          }}
           handleIndicatorStyle={{
             backgroundColor: colors.white,
             width: 60,
