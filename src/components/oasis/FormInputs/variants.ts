@@ -9,32 +9,6 @@ type StateColors = {
 };
 
 const variants = {
-  v1: {
-    default: {
-      backgroundColor: colors.white,
-      borderColor: colors.black,
-      color: colors.vampireBlack,
-      placeholderColor: colors.mediumGray,
-    },
-    disabled: {
-      backgroundColor: colors.flashWhiteExtraLight,
-      borderColor: colors.dGray,
-      color: colors.dGray,
-      placeholderColor: colors.dGray,
-    },
-    focused: {
-      backgroundColor: colors.titanWhite,
-      borderColor: colors.lilacPurple,
-      color: colors.vampireBlack,
-      placeholderColor: colors.mediumGray,
-    },
-    invalid: {
-      backgroundColor: colors.white,
-      borderColor: colors.cinnabarRed,
-      color: colors.vampireBlack,
-      placeholderColor: colors.mediumGray,
-    },
-  },
   experimental: {
     default: {
       backgroundColor: colors.white,
