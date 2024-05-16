@@ -42,6 +42,7 @@ const uploadImageToS3 = async ({
 
   const buffer = Buffer.from(stream, 'base64');
   const uuid = Crypto.randomUUID();
+
   try {
     const upload = new Upload({
       client,
@@ -49,9 +50,9 @@ const uploadImageToS3 = async ({
         Bucket: 'schmooze-media',
         Key: `${folder}/${uuid}.${fileType}`, // Use the file name as the key
         Body: buffer, // The file data
-        ContentType: ['jpg', 'jpeg', 'png', 'heic'].includes(fileType)
-          ? `image/${filePath}`
-          : `video/mp4`,
+        ContentType: ['jpg', 'jpeg', 'png', 'heic', 'webp'].includes(fileType)
+          ? `image/${fileType}`
+          : `video/${fileType}`,
         StorageClass: 'INTELLIGENT_TIERING',
       },
       queueSize: 4, // Number of concurrent uploads
@@ -65,7 +66,10 @@ const uploadImageToS3 = async ({
       const result = await upload.done();
 
       return {
-        url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder}_${uuid}.${fileType}`,
+        url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder.replaceAll(
+          '/',
+          '_'
+        )}_${uuid}.${fileType}`,
         awsId: result['Key'],
         filePath,
       };
