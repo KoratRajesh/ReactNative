@@ -1021,10 +1021,11 @@ const PostOnboardingFlow = () => {
         continue;
 
       if (
-        (!!lastMessageDetails &&
+        ((!!lastMessageDetails &&
           lastMessageDetails.createdAt > lastReadTime &&
           lastMessageDetails.senderId !== user?.userId) ||
-        lastReadTime === 0
+          lastReadTime === 0) &&
+        !chatroom.isClosed
       ) {
         if (archivedList?.includes(user?.userId ?? 0)) {
           isArchiveUnread = true;
@@ -1063,10 +1064,11 @@ const PostOnboardingFlow = () => {
           continue;
 
         if (
-          (!!lastMessageDetails &&
+          ((!!lastMessageDetails &&
             lastMessageDetails.createdAt > lastReadTime &&
             lastMessageDetails.senderId !== user?.userId) ||
-          lastReadTime === 0
+            lastReadTime === 0) &&
+          !chatroom.isClosed
         ) {
           if (archivedList?.includes(user?.userId ?? 0)) {
             isArchiveUnread = true;
