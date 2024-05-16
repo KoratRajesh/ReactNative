@@ -219,10 +219,6 @@ const Card = ({
     currentRef.current?.onAddField();
   };
   const onPressFreeCompliments = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfile,
-      eventName: 'Complete Profile Card',
-    });
     setShowProfileCompleteModal(true);
   };
 
@@ -246,11 +242,6 @@ const Card = ({
   };
 
   const onPressProfileCompleteField = (field: string) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfile,
-      eventName: `Complete Profile Card - Add button`,
-      properties: { field },
-    });
     setShowProfileCompleteModal(false);
     switch (field) {
       case 'Gallery':
