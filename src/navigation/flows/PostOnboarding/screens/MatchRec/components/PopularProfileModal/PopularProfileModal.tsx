@@ -60,9 +60,9 @@ const PopularProfileModal = ({
         </StyledText>
         <View style={{ marginBottom: 8 }}>
           <ColoredText
-            highLightColor={colors.blueTypo}
+            highLightColor={colors._newColors.primary.yaleBlue}
             highLightWords={body.match(/\d+\+/g) ?? []}
-            normalColor={colors.onyx}
+            normalColor={colors._newColors.typography.onyx}
             text={body}
             variant="b1-m"
           />
@@ -94,7 +94,11 @@ const ProfileImage = ({ uri }: { uri: string }) => (
   <View style={styles.image}>
     <View style={styles.iconWrapper}>
       <LinearGradient colors={['#459B6C', '#2B6345']} style={styles.gradient}>
-        <UptrendIcon color={colors.white} size={16} strokeWidth={2} />
+        <UptrendIcon
+          color={colors._newColors.common.white}
+          size={16}
+          strokeWidth={2}
+        />
         <StyledText style={{ color: colors.cardGreenColor }} variant="b2-m">
           Popular
         </StyledText>

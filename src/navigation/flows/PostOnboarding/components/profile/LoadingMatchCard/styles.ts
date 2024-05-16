@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     width: dimensions[23],
   },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: CARD_RADIUS,
     flex: 1,
     ...Platform.select({

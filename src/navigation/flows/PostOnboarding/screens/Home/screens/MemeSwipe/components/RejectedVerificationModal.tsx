@@ -27,7 +27,7 @@ const RejectedVerificationModal = ({ onClose, onClickVerify, onClickEdit }) => {
     >
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           width: '100%',
           padding: 20,
           position: 'absolute',
@@ -81,7 +81,7 @@ const RejectedVerificationModal = ({ onClose, onClickVerify, onClickEdit }) => {
           variant="b2-m"
           style={{
             textAlign: 'center',
-            color: colors.onyx,
+            color: colors._newColors.typography.onyx,
           }}
         >
           Your face might not be clear during the verification, OR the person in
@@ -110,13 +110,13 @@ const RejectedVerificationModal = ({ onClose, onClickVerify, onClickEdit }) => {
           >
             <StyledText
               style={{
-                color: colors.blueTypo,
+                color: colors._newColors.primary.yaleBlue,
               }}
             >
               Upload new photo
             </StyledText>
           </Pressable>
-          <ArrowIcon color={colors.blueTypo} />
+          <ArrowIcon color={colors._newColors.primary.yaleBlue} />
         </View>
       </View>
     </Pressable>

@@ -83,8 +83,13 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <IconButton
             colorScheme="white"
-            icon={<BackIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
+            icon={
+              <BackIcon
+                color={colors._newColors.primary.yaleBlue}
+                size={dimensions[4]}
+              />
+            }
             onPress={navigateToPreviousScreen}
           />
           <StyledText variant="h2">Steps</StyledText>

@@ -19,7 +19,7 @@ const ReadReceiptPurchaseSuccessModal = ({
     >
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           borderRadius: 20,
           position: 'absolute',
           bottom: 40,

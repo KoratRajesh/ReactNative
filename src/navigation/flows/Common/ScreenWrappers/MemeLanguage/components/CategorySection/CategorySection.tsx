@@ -104,7 +104,10 @@ export default CategorySection;
 const NewChip = () => {
   return (
     <View style={styles.newChipWrapper}>
-      <StyledText style={{ color: colors.white }} variant="c1-m">
+      <StyledText
+        style={{ color: colors._newColors.common.white }}
+        variant="c1-m"
+      >
         NEW
       </StyledText>
     </View>

@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
 
   title: { color: colors.vampireBlack, textAlign: 'left' },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['lg'],
     gap: dimensions[6],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,

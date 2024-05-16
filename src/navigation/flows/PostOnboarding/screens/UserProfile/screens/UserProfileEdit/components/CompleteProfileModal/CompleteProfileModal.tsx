@@ -140,10 +140,15 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                   </View>
                   <View style={{ flex: 1 }} />
                   <View style={styles.iconWrapper}>
-                    <StyledText style={{ color: colors.blueTypo }}>
+                    <StyledText
+                      style={{ color: colors._newColors.primary.yaleBlue }}
+                    >
                       {item.type === 'ADD' ? 'Add' : 'Verify'}
                     </StyledText>
-                    <ArrowIcon color={colors.blueTypo} size={12} />
+                    <ArrowIcon
+                      color={colors._newColors.primary.yaleBlue}
+                      size={12}
+                    />
                   </View>
                 </View>
                 <Show when={index !== profileFields.length - 1}>

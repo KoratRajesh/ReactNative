@@ -7,8 +7,8 @@ import styles from './styles';
 const ColoredText = ({
   text,
   highLightWords,
-  highLightColor = colors.tidalGreen,
-  normalColor = colors.white,
+  highLightColor = colors._newColors.background.tidalGreen,
+  normalColor = colors._newColors.common.white,
   variant = 'b2-m',
 }: Props) => {
   const words = text.split(' ');

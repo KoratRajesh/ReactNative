@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     top: '40%',
   },
   promptsView: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: 8,
     padding: 12,

@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'flex-start',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     bottom: 0,
     gap: dimensions[5],
 

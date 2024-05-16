@@ -153,7 +153,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
           ]}
         >
           <BaseButton
-            icon={<CrossIcon color={colors.white} />}
+            icon={<CrossIcon color={colors._newColors.common.white} />}
             label="Close"
             size="md"
             onPress={onPressClose}

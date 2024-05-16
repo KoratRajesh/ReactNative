@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: BORDER_COLOR,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER_WIDTH,

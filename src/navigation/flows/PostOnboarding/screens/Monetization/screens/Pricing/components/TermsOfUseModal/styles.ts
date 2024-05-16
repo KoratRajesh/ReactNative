@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 8,
     height: Dimensions.get('window').height * 0.6,
     overflow: 'hidden',

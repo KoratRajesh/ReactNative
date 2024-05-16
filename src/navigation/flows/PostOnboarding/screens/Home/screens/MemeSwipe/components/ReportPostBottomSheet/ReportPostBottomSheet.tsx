@@ -86,8 +86,12 @@ const ReportPostBottomSheet = ({
       <Pressable key={reason} style={styles.reasons} onPress={selectReason}>
         <Radio isSelected={isSelected} />
         <StyledText
-          style={{ color: isSelected ? colors.blueTypo : colors.vampireBlack }}
           variant={!isSelected ? 'b1' : 'b1-m'}
+          style={{
+            color: isSelected
+              ? colors._newColors.primary.yaleBlue
+              : colors.vampireBlack,
+          }}
         >
           {reason}
         </StyledText>
@@ -111,9 +115,11 @@ const ReportPostBottomSheet = ({
             icon={
               <Show fallback={<ActivityIndicator />} when={!isDeleting}>
                 <ReportIcon
-                  color={isDisabled ? colors.dGray : colors.white}
                   fillColor={colors.transparent}
                   size={dimensions[4]}
+                  color={
+                    isDisabled ? colors.dGray : colors._newColors.common.white
+                  }
                 />
               </Show>
             }

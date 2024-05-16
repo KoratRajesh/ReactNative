@@ -198,7 +198,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
 
     return (
       <TouchableWithoutFeedback onPress={onScreenPress}>
-        <View style={{ gap: 24 }}>
+        <View style={{ gap: 24, marginTop: 12 }}>
           <View style={styles.headerText}>
             <StyledText variant="h3">🎬 Flaunt your binge list</StyledText>
             <StyledText style={styles.extraMetaText}>

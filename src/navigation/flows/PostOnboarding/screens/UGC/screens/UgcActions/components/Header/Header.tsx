@@ -40,7 +40,7 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
     selectedMemes.size === 0 || selectedMemes.size >= MAX_SELECTABLE_UGC_MEMES;
   const deleteIconColor = isDeleteDisabled
     ? colors.dividerColor
-    : colors.cinnabarRed;
+    : colors._newColors.semantics.cinnamonRed;
   const deleteMeme = () => {
     mutate({ ugc_meme_ids: Array.from(selectedMemes) });
   };
@@ -49,7 +49,12 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
-          icon={<CrossIcon color={colors.steelBlue} size={dimensions[5]} />}
+          icon={
+            <CrossIcon
+              color={colors._newColors.primary.yaleBlue}
+              size={dimensions[5]}
+            />
+          }
           onPress={navigateToPrevScreen}
         />
         <StyledText variant="b-ultra">

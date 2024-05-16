@@ -199,7 +199,7 @@ const RejectedPhotoUploadScreen = ({
             variant="b1-m"
             style={{
               textAlign: 'center',
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
             }}
           >
             {userData?.incognitoStatus
@@ -275,7 +275,7 @@ const RejectedPhotoUploadScreen = ({
                   style={{
                     alignSelf: 'center',
                     paddingVertical: 12,
-                    color: colors.blueTypo,
+                    color: colors._newColors.primary.yaleBlue,
                   }}
                 >
                   Challenge
@@ -289,7 +289,6 @@ const RejectedPhotoUploadScreen = ({
         >
           <View style={styles.incognitoText}>
             <TextButton
-              colorScheme="blue"
               icon={<ForwardIcon size={dimensions[2]} />}
               label="I don’t want everyone to see me"
               size="lg"
@@ -322,9 +321,9 @@ const RejectedPhotoUploadScreen = ({
             <View
               style={{
                 position: 'absolute',
-                backgroundColor: colors.cinnabarRed,
+                backgroundColor: colors._newColors.semantics.cinnamonRed,
                 borderWidth: 1.2,
-                borderColor: colors.white,
+                borderColor: colors._newColors.common.white,
                 height: dimensions[3],
                 width: dimensions[3],
                 borderRadius: borderRadii['full'],

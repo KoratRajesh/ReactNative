@@ -48,7 +48,7 @@ const ForceVerificationModal = ({
             variant="b2-m"
             style={{
               textAlign: 'center',
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
             }}
           >
             Your profile was reported as suspicious of catfishing by others.
@@ -72,7 +72,7 @@ const ForceVerificationModal = ({
                 <StyledText
                   variant="b2-m"
                   style={{
-                    color: colors.onyxBlue,
+                    color: colors._newColors.typography.onyx,
                   }}
                 >
                   Update and verify ({data?.profileCompletionPercentage}%)
@@ -151,7 +151,7 @@ const ForceVerificationModal = ({
             <StyledText
               variant="c1-m"
               style={{
-                color: colors.onyx,
+                color: colors._newColors.typography.onyx,
               }}
             >
               We will notify once after verification
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.full,
 
     height: dimensions[32],
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: 12,
     padding: 16,

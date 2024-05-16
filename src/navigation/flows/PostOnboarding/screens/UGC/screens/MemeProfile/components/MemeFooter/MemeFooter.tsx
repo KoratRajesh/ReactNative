@@ -15,8 +15,8 @@ const MemeFooter = ({ item }: Props) => {
     if (isPinned && item.parentSection === 'profile') {
       return (
         <PinIcon
-          color={colors.white}
-          fillColor={colors.white}
+          color={colors._newColors.common.white}
+          fillColor={colors._newColors.common.white}
           size={dimensions[3]}
         />
       );

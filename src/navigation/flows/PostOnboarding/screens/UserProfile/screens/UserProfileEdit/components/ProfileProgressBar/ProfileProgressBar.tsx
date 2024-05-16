@@ -19,7 +19,10 @@ const ProfileProgressBar = () => {
           flex: 1,
         }}
       >
-        <ProgressBar color={colors.tidalGreen} progress={percentComplete} />
+        <ProgressBar
+          color={colors._newColors.background.tidalGreen}
+          progress={percentComplete}
+        />
       </View>
       <StyledText style={styles.percentText} variant="b2-m">
         {percentComplete}%

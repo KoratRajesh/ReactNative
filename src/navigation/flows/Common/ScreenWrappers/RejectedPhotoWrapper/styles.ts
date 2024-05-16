@@ -12,8 +12,8 @@ const styles = StyleSheet.create({
   cardWrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors.paleBlue,
-    borderRadius: 12,
+    backgroundColor: colors._newColors.common.white,
+    borderRadius: 20,
     gap: dimensions[3],
     justifyContent: 'center',
     padding: dimensions[5],
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     width: 160,
   },
   incognitoStatus: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
   },
   incognitoText: { alignSelf: 'center', marginTop: dimensions[2] },
@@ -65,8 +65,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   unreadWrapper: {
-    backgroundColor: colors.cinnabarRed,
-    borderColor: colors.white,
+    backgroundColor: colors._newColors.semantics.cinnamonRed,
+    borderColor: colors._newColors.common.white,
     borderRadius: borderRadii['full'],
     borderWidth: 1.2,
     height: dimensions[3],

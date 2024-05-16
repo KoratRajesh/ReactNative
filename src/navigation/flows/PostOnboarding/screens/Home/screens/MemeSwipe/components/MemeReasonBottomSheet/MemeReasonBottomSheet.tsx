@@ -22,7 +22,7 @@ const MemeReasonBottomSheet = () => {
           colors.black,
         ]}
       >
-        <StyledText style={{ color: colors.white }}>
+        <StyledText style={{ color: colors._newColors.common.white }}>
           Our algorithm curates memes that you might like based on the type of
           memes you have right swiped in the past, current trends, and what
           others with similar preferences are liking.

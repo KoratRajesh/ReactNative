@@ -34,7 +34,7 @@ const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
 export default ForceUpdateBottomSheetContent;
 
 const styles = StyleSheet.create({
-  bodyText: { color: colors.onyx, textAlign: 'center' },
+  bodyText: { color: colors._newColors.typography.onyx, textAlign: 'center' },
   buttonWrapper: {
     marginTop: dimensions[4],
     width: Dimensions.get('screen').width - 40,

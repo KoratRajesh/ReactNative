@@ -77,7 +77,7 @@ const FriendChatroomModal = ({
           borderRadius: 20,
           gap: 12,
           padding: 16,
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           left: 20,
           bottom: 40,
           position: 'absolute',
@@ -112,7 +112,7 @@ const FriendChatroomModal = ({
                 height: 60,
                 width: 60,
                 right: 32,
-                borderColor: colors.white,
+                borderColor: colors._newColors.common.white,
                 borderWidth: 2.4,
                 alignContent: 'center',
                 justifyContent: 'center',
@@ -122,7 +122,7 @@ const FriendChatroomModal = ({
               <StyledText
                 variant="b-ultra"
                 style={{
-                  color: colors.blueTypo,
+                  color: colors._newColors.primary.yaleBlue,
                   alignSelf: 'center',
                 }}
               >
@@ -148,7 +148,7 @@ const FriendChatroomModal = ({
           <StyledText
             variant="b1-m"
             style={{
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
 
               //  textAlign: 'center',
             }}
@@ -158,7 +158,7 @@ const FriendChatroomModal = ({
           <StyledText
             variant="b1-m"
             style={{
-              color: colors.blueTypo,
+              color: colors._newColors.primary.yaleBlue,
 
               //  textAlign: 'center',
             }}
@@ -169,7 +169,7 @@ const FriendChatroomModal = ({
             numberOfLines={2}
             variant="b1-m"
             style={{
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
 
               //  textAlign: 'center',
             }}

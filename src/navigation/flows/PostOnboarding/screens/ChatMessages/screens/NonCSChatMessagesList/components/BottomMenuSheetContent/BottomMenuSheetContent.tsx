@@ -69,7 +69,7 @@ const BottomMenuSheetContent = ({
                   height: 12,
                   width: 26,
                   borderRadius: 20,
-                  backgroundColor: colors.cinnabarRed,
+                  backgroundColor: colors._newColors.semantics.cinnamonRed,
                   alignContent: 'center',
                   alignItems: 'center',
                 }}
@@ -77,7 +77,7 @@ const BottomMenuSheetContent = ({
                 <StyledText
                   variant="c2-m"
                   style={{
-                    color: colors.white,
+                    color: colors._newColors.common.white,
                   }}
                 >
                   NEW
@@ -103,7 +103,7 @@ const BottomMenuSheetContent = ({
         <StyledText
           variant="b1-m"
           style={{
-            color: colors.cinnabarRed,
+            color: colors._newColors.semantics.cinnamonRed,
           }}
         >
           Report & Unmatch

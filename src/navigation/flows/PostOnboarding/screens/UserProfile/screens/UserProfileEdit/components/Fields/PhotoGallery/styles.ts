@@ -8,7 +8,7 @@ import {
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bottomSheet: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     flexDirection: 'column',
     gap: dimensions[5],
     paddingBottom: dimensions[10],
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[7],
   },
-  deleteOption: { color: colors.cinnabarRed },
+  deleteOption: { color: colors._newColors.semantics.cinnamonRed },
   divider: {
     backgroundColor: colors.chillGrey2,
     height: stroke['md'],
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     width: dimensions[7],
   },
   text: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
   },
   tile: {
     flex: 1,

@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     padding: dimensions[5],
   },
   emptyBar: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.lg,
     borderWidth: borderWidths.zero,
     height: '100%',

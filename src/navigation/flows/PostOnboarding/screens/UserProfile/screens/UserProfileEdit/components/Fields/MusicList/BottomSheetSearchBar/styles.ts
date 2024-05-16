@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   searchMenu: { height: '100%' },
   searchMenuContainer: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['sm'],
     flex: 1,
     shadowColor: colors.black,

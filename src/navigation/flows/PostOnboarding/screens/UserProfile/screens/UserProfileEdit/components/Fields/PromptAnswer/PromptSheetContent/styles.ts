@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   selectedTile: {
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.background.tidalGreen,
     borderColor: colors.fernGreen,
   },
   tile: {

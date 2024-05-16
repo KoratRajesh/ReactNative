@@ -37,7 +37,7 @@ const EditMemeVibeSheet = ({ onPressReportAnyway, onPressEditVibe }: Props) => {
       </View>
       <View style={styles.buttonWrapper}>
         <BaseButton
-          icon={<EditIcon color={colors.white} />}
+          icon={<EditIcon color={colors._newColors.common.white} />}
           label="Edit meme vibe"
           onPress={onPressEditVibe}
         />

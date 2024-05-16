@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: dimensions[4],
   },
-  tileLabel: { color: colors.onyxBlue },
+  tileLabel: { color: colors._newColors.typography.onyx },
   wrapper: {
     backgroundColor: colors.cardColor,
     borderRadius: borderRadii['lg'],

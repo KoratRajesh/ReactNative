@@ -11,7 +11,7 @@ import {
 const styles = StyleSheet.create({
   wrapper: {
     aspectRatio: 1 / 1,
-    borderColor: colors.steelBlue,
+    borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderStyle: 'dashed',
     borderWidth: borderWidths['thicker'],

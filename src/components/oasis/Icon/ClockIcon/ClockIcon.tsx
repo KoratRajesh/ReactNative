@@ -7,14 +7,14 @@ const ClockIcon = () => {
       <Path
         d="M10.5 18.334a8.333 8.333 0 100-16.667 8.333 8.333 0 000 16.667z"
         fill="url(#paint0_linear_5836_12386)"
-        stroke={colors.steelBlue}
+        stroke={colors._newColors.primary.yaleBlue}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.6}
       />
       <Path
         d="M10.5 5.5v5l3.333 1.667"
-        stroke={colors.steelBlue}
+        stroke={colors._newColors.primary.yaleBlue}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.6}

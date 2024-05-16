@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors.flashWhite,
     borderRadius: 16,
     borderWidth: 1.2,

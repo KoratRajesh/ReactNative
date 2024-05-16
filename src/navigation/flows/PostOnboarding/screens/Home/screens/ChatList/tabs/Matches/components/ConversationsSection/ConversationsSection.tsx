@@ -262,7 +262,9 @@ const ConversationsSection = ({
         return renderSwipeActionButton({
           dragAnimatedValue,
           onPress: archiveChatRoom,
-          labelColor: isDeleted ? colors.white : colors.vampireBlack,
+          labelColor: isDeleted
+            ? colors._newColors.common.white
+            : colors.vampireBlack,
           IconComponent: isDeleted
             ? () => (
                 <DeleteIcon

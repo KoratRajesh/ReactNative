@@ -168,7 +168,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 <TopNavIconButton
                   size="md"
                   icon={
-                    <CrossIcon color={colors.blueTypo} size={dimensions[4.5]} />
+                    <CrossIcon
+                      color={colors._newColors.primary.yaleBlue}
+                      size={dimensions[4.5]}
+                    />
                   }
                   onPress={navigateToPreviousScreen}
                 />
@@ -184,7 +187,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 <StyledText
                   variant="c1-m"
                   style={{
-                    color: colors.onyx,
+                    color: colors._newColors.typography.onyx,
                   }}
                 >
                   Complete & verify your profile
@@ -301,7 +304,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             backgroundColor: newColors.background.backgroundArcticBlue,
           }}
           handleIndicatorStyle={{
-            backgroundColor: colors.white,
+            backgroundColor: colors._newColors.common.white,
             width: 60,
             height: 6,
             marginTop: 6,

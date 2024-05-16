@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['lg'],
     gap: dimensions[6],
     justifyContent: 'center',
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     width: '100%',
   },
-  emptyCardText: { color: colors.onyx },
+  emptyCardText: { color: colors._newColors.typography.onyx },
   emptyCardWrapper: {
     flex: 1,
     justifyContent: 'center',

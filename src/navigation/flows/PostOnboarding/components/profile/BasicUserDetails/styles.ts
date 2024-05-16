@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  name: { color: colors.white },
+  name: { color: colors._newColors.common.white },
   namePronounsWrapper: { gap: dimensions[1] },
   nameWrapper: {
     alignItems: 'center',

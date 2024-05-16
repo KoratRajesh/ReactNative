@@ -3,8 +3,8 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   heartIcon: {
-    backgroundColor: colors.cinnabarRed,
-    borderColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.semantics.cinnamonRed,
+    borderColor: colors._newColors.background.tidalGreen,
     borderRadius: borderRadii['full'],
     borderWidth: 1.6,
     height: dimensions[3],

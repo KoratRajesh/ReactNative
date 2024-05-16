@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   cardDescription: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
   },
   carouselWrapper: {

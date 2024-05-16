@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
   },
   mediaStyles: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[3],
     height: dimensions[45],
     margin: dimensions[1],

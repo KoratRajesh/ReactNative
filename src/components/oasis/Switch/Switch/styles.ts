@@ -3,7 +3,9 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  experimentalSelectedThumb: { borderColor: colors.steelBlue },
+  experimentalSelectedThumb: {
+    borderColor: colors._newColors.primary.yaleBlue,
+  },
   experimentalUnselectedThumb: { borderColor: colors.mediumGray },
   thumb: {
     aspectRatio: 1 / 1,

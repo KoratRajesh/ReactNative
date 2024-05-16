@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   verifyIconWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['2xs'],
     height: dimensions[8],
     justifyContent: 'center',

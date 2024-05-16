@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   text: { textAlign: 'center' },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     paddingBottom: dimensions[4],

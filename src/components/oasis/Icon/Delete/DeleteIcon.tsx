@@ -17,7 +17,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const DeleteIcon = ({
   color,
   size = dimensions[4],
-  fillColor = colors.white,
+  fillColor = colors._newColors.common.white,
   strokeWidth = 1.6,
 }: Props) => {
   return (
@@ -56,7 +56,7 @@ const DeleteIcon = ({
 
 const IconPaths = ({
   color = colors.vampireBlack,
-  fillColor = colors.white,
+  fillColor = colors._newColors.common.white,
   strokeWidth = 2.4,
 }: IconPathsProps) => {
   return (
@@ -87,7 +87,7 @@ const IconPaths = ({
 };
 
 const AnimatedIconPaths = ({
-  fillColor = colors.white,
+  fillColor = colors._newColors.common.white,
 }: AnimatedIconPathsProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(

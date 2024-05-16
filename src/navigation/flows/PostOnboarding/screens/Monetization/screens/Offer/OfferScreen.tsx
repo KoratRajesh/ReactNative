@@ -371,13 +371,18 @@ const OfferScreen = ({ navigation, route }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.header}>
           <TopNavIconButton
-            icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+            icon={
+              <CrossIcon
+                color={colors._newColors.primary.yaleBlue}
+                size={dimensions[4]}
+              />
+            }
             onPress={navigateToPrevScreen}
           />
         </View>
         <View style={styles.innerWrapper}>
           <View style={styles.offerChip}>
-            <StyledText style={{ color: colors.white }}>
+            <StyledText style={{ color: colors._newColors.common.white }}>
               {selectedDiscount}% OFF
             </StyledText>
           </View>

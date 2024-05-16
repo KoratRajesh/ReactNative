@@ -44,11 +44,11 @@ const BaseSwitch = ({
     const unselectedColor = isExperimentalVariant
       ? colors.chillGrey3
       : blueBGVariant
-      ? colors.white
+      ? colors._newColors.common.white
       : colors.flashWhiteExtraLight;
     const selectedColor =
       isExperimentalVariant || blueBGVariant
-        ? colors.steelBlue
+        ? colors._newColors.primary.yaleBlue
         : colors.aquamarineGreen;
 
     return {

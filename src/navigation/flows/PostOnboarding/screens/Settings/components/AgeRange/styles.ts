@@ -10,11 +10,11 @@ const styles = StyleSheet.create({
   },
   ageRangeWrapper: { gap: dimensions[2] },
   description: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     flex: 1,
   },
   radioTileWrapper: { flexDirection: 'row' },
-  rangeText: { color: colors.steelBlue },
+  rangeText: { color: colors._newColors.primary.yaleBlue },
   wrapper: { gap: dimensions[5.5] },
 });
 

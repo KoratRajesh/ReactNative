@@ -84,18 +84,22 @@ const OTPInput = forwardRef<TextInput, Props>(
 
 const DigitBox = ({ isFocused, isInvalid, value }: DigitBoxProps) => {
   const boxStyle = useAnimatedStyle(() => {
-    let borderColor: string = isFocused ? colors.steelBlue : colors.black;
-    let borderWidth: number = isFocused
-      ? borderWidths['thick']
-      : borderWidths['zero'];
+    let borderColor: string = isFocused
+      ? colors._newColors.primary.yaleBlue
+      : colors._newColors.divider.dividerBlueDiv;
+    let borderWidth: number = borderWidths['normal'];
+
     if (isInvalid) {
-      borderColor = colors.cinnabarRed;
+      borderColor = colors._newColors.semantics.cinnamonRed;
       borderWidth = borderWidths['thick'];
     }
 
     return {
       borderColor: withTiming(borderColor, TIMING_CONFIG),
       borderWidth: withTiming(borderWidth, TIMING_CONFIG),
+      backgroundColor: !value
+        ? colors._newColors.common.white
+        : colors._newColors.primary.blueShadesBlue_10,
     };
   });
 
@@ -105,7 +109,9 @@ const DigitBox = ({ isFocused, isInvalid, value }: DigitBoxProps) => {
         variant="b1"
         style={{
           ...styles.digitInput,
-          color: isInvalid ? colors.cinnabarRed : colors.black,
+          color: isInvalid
+            ? colors._newColors.semantics.cinnamonRed
+            : colors.black,
         }}
       >
         {value}

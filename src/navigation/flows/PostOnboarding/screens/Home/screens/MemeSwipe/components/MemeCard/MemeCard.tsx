@@ -251,7 +251,10 @@ const MemeCard = ({
                   source={{ uri: data.platformUrl ?? '' }}
                   style={{ aspectRatio: 1, height: 16 }}
                 />
-                <StyledText style={{ color: colors.white }} variant="c1-m">
+                <StyledText
+                  style={{ color: colors._newColors.common.white }}
+                  variant="c1-m"
+                >
                   {data.handleName}
                 </StyledText>
               </View>
@@ -290,8 +293,8 @@ const MemeCard = ({
               when={data.hasAudio}
               fallback={
                 <NoAudioIcon
-                  color={colors.white}
-                  fillColor={colors.white}
+                  color={colors._newColors.common.white}
+                  fillColor={colors._newColors.common.white}
                   size={dimensions[6]}
                 />
               }
@@ -300,15 +303,15 @@ const MemeCard = ({
                 when={!isMuted}
                 fallback={
                   <UnMuteIcon
-                    color={colors.white}
-                    fillColor={colors.white}
+                    color={colors._newColors.common.white}
+                    fillColor={colors._newColors.common.white}
                     size={dimensions[6]}
                   />
                 }
               >
                 <MuteIcon
-                  color={colors.white}
-                  fillColor={colors.white}
+                  color={colors._newColors.common.white}
+                  fillColor={colors._newColors.common.white}
                   size={dimensions[6]}
                 />
               </Show>
@@ -320,7 +323,9 @@ const MemeCard = ({
         <MemeActionBar
           showButtons={showButtons}
           bookmarkFillColor={
-            bookmarkId < 0 ? colors.transparent : colors.steelBlue
+            bookmarkId < 0
+              ? colors.transparent
+              : colors._newColors.primary.yaleBlue
           }
           onBookmarkPress={onBookmarkPress}
           onReplayPress={onReplayVideoPress}

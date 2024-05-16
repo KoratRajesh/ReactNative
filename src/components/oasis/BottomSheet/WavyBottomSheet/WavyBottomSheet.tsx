@@ -38,7 +38,7 @@ const WavyBottomSheet = ({ isVisible = false, children, style }: Props) => {
           .delay(50)}
       >
         <WavyTopContainer
-          backgroundColor={colors.white}
+          backgroundColor={colors._newColors.common.white}
           style={{ ...styles.bottomSheet, ...style }}
         >
           {children}

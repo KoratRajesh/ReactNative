@@ -5,7 +5,6 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   digitBox: {
     alignItems: 'center',
-    backgroundColor: colors.white,
     borderRadius: borderRadii['xs'],
     flex: 1,
     height: dimensions[11],

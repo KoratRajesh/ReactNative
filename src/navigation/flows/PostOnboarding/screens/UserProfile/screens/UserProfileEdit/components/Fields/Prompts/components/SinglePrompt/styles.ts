@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   prompt: { flex: 1 },
   topWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     flexDirection: 'row',

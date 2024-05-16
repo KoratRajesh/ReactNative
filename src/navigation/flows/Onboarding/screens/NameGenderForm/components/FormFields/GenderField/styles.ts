@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  feedbackText: { color: colors.cinnabarRed },
+  feedbackText: { color: colors._newColors.semantics.cinnamonRed },
 
   genderWrapper: {
     flexDirection: 'row',

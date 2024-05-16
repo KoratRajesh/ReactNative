@@ -705,7 +705,10 @@ const PhotoUploadScreen = ({
               <StyledText variant="h3">
                 📷 Add a photo with your face
               </StyledText>
-              <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+              <StyledText
+                style={{ color: colors._newColors.typography.onyx }}
+                variant="b2-m"
+              >
                 Add at least 1 photo to continue. You can change these photos
                 later
               </StyledText>

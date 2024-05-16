@@ -1,12 +1,15 @@
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    bottom: 32,
+    backgroundColor: colors._newColors.common.white,
+    bottom: 0,
     left: 0,
     minHeight: dimensions[13],
+    paddingBottom: dimensions[8],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: dimensions[3],
     position: 'absolute',
     right: 0,
   },
@@ -18,6 +21,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     gap: dimensions[2],
+    marginTop: dimensions[3],
   },
   professionWrapper: {
     flexDirection: 'row',

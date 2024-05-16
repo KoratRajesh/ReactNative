@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   image: {
     aspectRatio: 107 / 114,
-    borderColor: colors.tidalGreen,
+    borderColor: colors._newColors.background.tidalGreen,
     borderRadius: dimensions[6],
     borderWidth: dimensions[2],
     height: 228,

@@ -34,14 +34,7 @@ const BaseButton = ({
 
   const disabledAnimation = useDisabledAnimation(isDisabled);
 
-  const textVariant =
-    size === 'sm'
-      ? 'b1-m'
-      : size === 'xs'
-      ? 'b2-m'
-      : size === 'md'
-      ? 'b1-m'
-      : 'h4';
+  const textVariant = size === 'sm' ? 'b1-m' : size === 'xs' ? 'b2-m' : 'h4';
   const colors = colorSchemes[variant];
 
   const contentWrapperStyle = useAnimatedStyle(() => {
@@ -67,7 +60,9 @@ const BaseButton = ({
   };
   // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
-    <ActivityIndicator color={colors['contentColor']} />
+    <ActivityIndicator
+      color={colors[isDisabled ? 'disabledLoaderColor' : 'loaderColor']}
+    />
   ) : (
     icon
   );
@@ -95,6 +90,8 @@ const BaseButton = ({
             contentWrapperStyle,
             {
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
+              gap: size === 'xs' ? 4 : 8,
+              paddingHorizontal: size === 'xs' ? 8 : 20,
             },
           ]}
         >

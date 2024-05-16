@@ -8,12 +8,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headingText: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     flex: 1,
   },
   icon: { aspectRatio: 1, height: dimensions[5] },
   placeholderText: {
-    color: colors.blueTypo,
+    color: colors._newColors.primary.yaleBlue,
   },
   text: {
     color: colors.vampireBlack,

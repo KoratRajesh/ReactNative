@@ -34,8 +34,8 @@ const styles = StyleSheet.create({
   unreadIndicator: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.cinnabarRed,
-    borderColor: colors.white,
+    backgroundColor: colors._newColors.semantics.cinnamonRed,
+    borderColor: colors._newColors.common.white,
     borderRadius: borderRadii['full'],
     borderWidth: 1.8,
     height: dimensions[3.5] + 3.6,

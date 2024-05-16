@@ -9,7 +9,7 @@ import {
 } from '@foundation';
 
 const styles = StyleSheet.create({
-  deleteOption: { color: colors.cinnabarRed },
+  deleteOption: { color: colors._newColors.semantics.cinnamonRed },
   divider: {
     backgroundColor: colors.divider2,
     height: stroke['md'],
@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[4],
   },
   question: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
   },
   questionWrapper: {

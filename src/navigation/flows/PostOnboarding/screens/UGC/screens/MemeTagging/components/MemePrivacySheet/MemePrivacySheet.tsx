@@ -88,8 +88,11 @@ const MemePrivacySheet = forwardRef<View, Props>(
               : ''}
           </StyledText>
           <StyledText
-            style={{ textAlign: 'center', color: colors.onyxBlue }}
             variant="b1-m"
+            style={{
+              textAlign: 'center',
+              color: colors._newColors.typography.onyx,
+            }}
           >
             {ugcPublishSectionSettings
               ? ugcPublishSectionSettings[scope]['title']

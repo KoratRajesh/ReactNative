@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   },
   newChipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.cinnabarRed,
+    backgroundColor: colors._newColors.semantics.cinnamonRed,
     borderRadius: 20,
     justifyContent: 'center',
     padding: 2,
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: dimensions[4],
   },
-  tileLabel: { color: colors.onyxBlue },
+  tileLabel: { color: colors._newColors.typography.onyx },
   wrapper: {
     backgroundColor: colors.cardColor,
     borderRadius: borderRadii['lg'],

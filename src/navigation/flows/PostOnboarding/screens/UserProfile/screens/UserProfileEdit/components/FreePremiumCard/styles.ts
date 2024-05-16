@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   icon: {
     alignSelf: 'flex-end',
   },
-  subText: { color: colors.onyx },
+  subText: { color: colors._newColors.typography.onyx },
   textView: {
     gap: 4,
   },

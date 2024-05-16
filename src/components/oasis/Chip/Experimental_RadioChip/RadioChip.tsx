@@ -33,7 +33,7 @@ const RadioChip = ({ isSelected = false, label, onChange }: Props) => {
           isSelected ? styles.selectedIconWrapper : null,
         ]}
       >
-        <TickIcon color={colors.white} size={dimensions[3]} />
+        <TickIcon color={colors._newColors.common.white} size={dimensions[3]} />
       </View>
     </Pressable>
   );

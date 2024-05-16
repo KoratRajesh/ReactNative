@@ -137,10 +137,8 @@ const FreshStartScreen = ({ navigation }: Props) => {
       >
         <TopNavIconButton
           colorScheme="white"
+          icon={<BackWithShaftIcon size={dimensions[4]} />}
           size="md"
-          icon={
-            <BackWithShaftIcon color={colors.steelBlue} size={dimensions[4]} />
-          }
           onPress={() => {
             navigation.goBack();
           }}
@@ -168,7 +166,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
           <StyledText
             style={{
               textAlign: 'center',
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
             }}
           >
             Do brush up your profile to match your new vibe, we’ll do the rest
@@ -225,7 +223,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             <InfoIcon color={ICON_COLOR} />
             <StyledText
               style={{
-                color: colors.onyxBlue,
+                color: colors._newColors.typography.onyx,
                 flex: 1,
               }}
             >
@@ -244,8 +242,10 @@ const FreshStartScreen = ({ navigation }: Props) => {
           >
             <TextButton
               colorScheme="red"
-              icon={<ArrowIcon color={colors.cinnabarRed} />}
               label="No, delete my account"
+              icon={
+                <ArrowIcon color={colors._newColors.semantics.cinnamonRed} />
+              }
               onPress={() => {
                 onPressDelete();
               }}

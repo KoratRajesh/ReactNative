@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[3],
   },
   innerCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[4],

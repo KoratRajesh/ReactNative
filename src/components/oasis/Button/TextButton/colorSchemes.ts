@@ -6,11 +6,11 @@ import type { ColorSchemes } from './types';
 const colorSchemes = {
   red: {
     defaultBackgroundColor: colors.transparent,
-    defaultContentColor: colors.cinnabarRed,
+    defaultContentColor: colors._newColors.semantics.cinnamonRed,
     disabledBackgroundColor: colors.transparent,
-    disabledContentColor: colors.cinnabarRed,
+    disabledContentColor: colors._newColors.semantics.cinnamonRed,
     pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
-    pressedContentColor: colors.cinnabarRed,
+    pressedContentColor: colors._newColors.semantics.cinnamonRed,
   },
   black: {
     defaultBackgroundColor: colors.transparent,
@@ -22,7 +22,7 @@ const colorSchemes = {
   },
   blue: {
     defaultBackgroundColor: colors.transparent,
-    defaultContentColor: colors.blueTypo,
+    defaultContentColor: colors._newColors.primary.yaleBlue,
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
     pressedBackgroundColor: colors.transparent,

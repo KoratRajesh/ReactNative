@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: 20,
     paddingHorizontal: 16,
@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   description: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
   },
   innerWrapper: {

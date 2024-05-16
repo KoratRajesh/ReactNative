@@ -129,11 +129,14 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
       <Divider />
       <Show when={item.isDeletable}>
         <Pressable style={styles.optionWrapper} onPress={openDeleteModal}>
-          <StyledText style={{ color: colors.cinnabarRed }} variant="b2-m">
+          <StyledText
+            style={{ color: colors._newColors.semantics.cinnamonRed }}
+            variant="b2-m"
+          >
             Delete
           </StyledText>
           <DeleteIcon
-            color={colors.cinnabarRed}
+            color={colors._newColors.semantics.cinnamonRed}
             size={dimensions[5]}
             strokeWidth={2}
           />

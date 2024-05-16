@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   suggestionBody: {
-    backgroundColor: colors.blueL3,
+    backgroundColor: colors._newColors.common.white,
     borderBottomLeftRadius: dimensions[3],
     borderBottomRightRadius: dimensions[3],
     flexDirection: 'column',
@@ -58,7 +58,9 @@ const styles = StyleSheet.create({
 
   suggestionHeader: { alignSelf: 'center', flex: 1 },
   suggestionTopBar: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.common.white,
+    borderBottomColor: colors._newColors.divider.dividerWhiteDiv,
+    borderBottomWidth: 1.2,
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,
     flexDirection: 'row',

@@ -7,7 +7,7 @@ import { colors } from '@foundation';
 const colorSchemes = {
   transparent: {
     backgroundColor: colors.vampireBlack + convertBase100ToHex(40),
-    textColor: colors.white,
+    textColor: colors._newColors.common.white,
   },
   green: {
     backgroundColor: colors.aquamarineGreenLight,
@@ -18,7 +18,7 @@ const colorSchemes = {
     textColor: colors.vampireBlack,
   },
   white: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     textColor: colors.vampireBlack,
   },
 } satisfies {

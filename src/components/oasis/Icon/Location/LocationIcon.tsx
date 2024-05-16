@@ -49,7 +49,7 @@ const IconPaths = ({
       />
       <Path
         d="M8 8.967a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z"
-        fill={colors.white}
+        fill={colors._newColors.common.white}
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -84,7 +84,7 @@ const AnimatedIconPaths = ({
       <AnimatedPath
         animatedProps={animatedPathProps}
         d="M8 8.967a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z"
-        fill={colors.white}
+        fill={colors._newColors.common.white}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.104}

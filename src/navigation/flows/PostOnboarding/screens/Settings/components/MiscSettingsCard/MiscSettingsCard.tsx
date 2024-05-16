@@ -8,7 +8,7 @@ const MiscSettingsCard = () => {
   return (
     <View
       style={{
-        backgroundColor: colors.white,
+        backgroundColor: colors._newColors.common.white,
         borderRadius: borderRadii.lg,
         gap: dimensions[5],
         paddingHorizontal: dimensions[4],

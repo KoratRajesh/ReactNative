@@ -33,7 +33,7 @@ const MatchTile = ({
         style={styles.iconButton}
         onPress={navigateToMatchProfileScreen}
       >
-        <ExpandIcon color={colors.white} />
+        <ExpandIcon color={colors._newColors.common.white} />
       </Pressable>
     </Pressable>
   );

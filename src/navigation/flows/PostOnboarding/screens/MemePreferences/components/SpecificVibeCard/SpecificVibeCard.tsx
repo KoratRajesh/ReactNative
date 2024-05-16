@@ -25,7 +25,7 @@ const SpecificVibeCard = ({
     let borderColor: ColorValue = colors.transparent;
 
     if (isSelected) {
-      backgroundColor = colors.tidalGreen;
+      backgroundColor = colors._newColors.background.tidalGreen;
       borderColor = colors.fernGreen;
     }
     return {

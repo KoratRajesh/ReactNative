@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   poseImage: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     height: 300,
     width: 225,

@@ -201,7 +201,7 @@ const Form = ({ onSubmit }: Props) => {
             <StyledText
               variant="b2-m"
               style={{
-                color: colors.onyx,
+                color: colors._newColors.typography.onyx,
               }}
             >
               {`Last Logged in using: `}

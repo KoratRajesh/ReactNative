@@ -21,7 +21,7 @@ const ComplimentPrompt = ({ navigateToCompliments }: Props) => {
       <Divider color={colors.dividerBlue} />
       <View style={styles.buttonWrapper}>
         <TextButton
-          icon={<ArrowIcon color={colors.steelBlue} />}
+          icon={<ArrowIcon color={colors._newColors.primary.yaleBlue} />}
           label="Get compliments"
           size="md"
           onPress={navigateToCompliments}

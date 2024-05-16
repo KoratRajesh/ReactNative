@@ -6,7 +6,7 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 
 const PlusIcon = ({
-  color = colors.steelBlue,
+  color = colors._newColors.primary.yaleBlue,
   size = dimensions[4.5],
 }: Props) => {
   return (

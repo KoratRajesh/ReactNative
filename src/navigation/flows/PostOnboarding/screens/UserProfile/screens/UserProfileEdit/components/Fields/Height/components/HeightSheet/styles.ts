@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[2],
   },
   heightValue: {
-    color: colors.blueTypo,
+    color: colors._newColors.primary.yaleBlue,
   },
   innerWrapper: {
     gap: dimensions[9],

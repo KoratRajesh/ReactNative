@@ -394,7 +394,11 @@ const Card = ({
                     style={[
                       styles.primaryDetailsWrapper,
                       highlightMoreSection
-                        ? { borderColor: colors.cinnabarRed, borderWidth: 1.2 }
+                        ? {
+                            borderColor:
+                              colors._newColors.semantics.cinnamonRed,
+                            borderWidth: 1.2,
+                          }
                         : {},
                     ]}
                   >
@@ -515,7 +519,7 @@ const MoreOptionsTip = ({
         style={styles.tooltipWrapper}
       >
         <View style={styles.toolTipTextWrapper}>
-          <StyledText style={{ color: colors.white }}>
+          <StyledText style={{ color: colors._newColors.common.white }}>
             {scrollTo ? toolTipTextMap[scrollTo] : 'Enter this field'}
           </StyledText>
         </View>

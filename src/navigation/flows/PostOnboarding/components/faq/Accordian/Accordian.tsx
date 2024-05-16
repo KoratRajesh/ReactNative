@@ -41,16 +41,19 @@ const Accordian = ({ title, body }: Props) => {
             alignItems: 'flex-end',
           }}
         >
-          <ArrowIcon color={colors.steelBlue} strokeWidth={2} />
+          <ArrowIcon
+            color={colors._newColors.primary.yaleBlue}
+            strokeWidth={2}
+          />
         </View>
       </Pressable>
       <Show when={expanded}>
         <Animated.View
           entering={FadeIn.duration(250)}
-          style={{ backgroundColor: colors.white }}
+          style={{ backgroundColor: colors._newColors.common.white }}
         >
           <RenderHTML
-            baseStyle={{ color: colors.onyx }}
+            baseStyle={{ color: colors._newColors.typography.onyx }}
             contentWidth={Dimensions.get('screen').width}
             systemFonts={systemFont}
             source={{

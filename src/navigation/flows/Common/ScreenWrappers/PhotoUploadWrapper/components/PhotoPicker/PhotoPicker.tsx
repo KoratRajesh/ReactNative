@@ -24,7 +24,10 @@ const PhotoPicker = ({
   const { data } = useFetchInitData();
 
   const extraStyles = {
-    backgroundColor: fromBottomSheet ? colors.chillGrey1 : colors.white,
+    backgroundColor: fromBottomSheet
+      ? colors._newColors.monoVariants.chillGrey_1
+      : colors._newColors.common.white,
+    borderWidth: fromBottomSheet ? 0 : 1.2,
   };
 
   return (

@@ -18,7 +18,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
     >
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           padding: 20,
           width: '100%',
           borderRadius: borderRadii['sm'],
@@ -50,7 +50,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
           <View
             style={{
               padding: 6,
-              backgroundColor: colors.white,
+              backgroundColor: colors._newColors.common.white,
               justifyContent: 'center',
               alignItems: 'center',
               alignContent: 'center',
@@ -94,7 +94,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
             style={{
               height: 40,
               padding: 6,
-              backgroundColor: colors.white,
+              backgroundColor: colors._newColors.common.white,
               justifyContent: 'center',
               alignItems: 'center',
               borderRadius: borderRadii['sm'],
@@ -128,7 +128,10 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
             await Linking.openURL('https://privacy-policy.schmooze.tech');
           }}
         >
-          <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
+          <StyledText
+            style={{ color: colors._newColors.primary.yaleBlue }}
+            variant="b2-m"
+          >
             View Privacy Policy {'>'}
           </StyledText>
         </Pressable>

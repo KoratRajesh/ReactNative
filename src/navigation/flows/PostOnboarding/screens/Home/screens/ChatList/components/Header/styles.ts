@@ -19,8 +19,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[2],
   },
   unreadSign: {
-    backgroundColor: colors.cinnabarRed,
-    borderColor: colors.white,
+    backgroundColor: colors._newColors.semantics.cinnamonRed,
+    borderColor: colors._newColors.common.white,
     borderRadius: borderRadii['full'],
     height: dimensions[2],
     position: 'absolute',

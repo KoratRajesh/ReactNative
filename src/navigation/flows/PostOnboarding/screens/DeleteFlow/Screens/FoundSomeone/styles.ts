@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     gap: dimensions[4],
     marginTop: 12,

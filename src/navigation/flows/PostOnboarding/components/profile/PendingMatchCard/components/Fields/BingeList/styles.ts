@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     marginRight: dimensions[3],
     width: 115,
   },
-  tileName: { color: colors.onyxBlue },
+  tileName: { color: colors._newColors.typography.onyx },
   tileWrapper: {
     flex: 1,
     gap: dimensions[2],

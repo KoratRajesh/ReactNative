@@ -81,7 +81,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
     } = variants[variant][inputState];
 
     const wrapperStyle = useAnimatedStyle(() => {
-      let borderWidth: number = borderWidths['zero'];
+      let borderWidth: number = borderWidths['normal'];
       if (isInvalid || isFocused) {
         borderWidth = borderWidths['thick'];
       }

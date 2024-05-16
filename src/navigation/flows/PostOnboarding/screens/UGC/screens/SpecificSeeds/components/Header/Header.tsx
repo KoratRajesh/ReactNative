@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { View } from 'react-native';
 
 import { BackWithShaftIcon, BaseButton, TopNavIconButton } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { useMemeTaggingData } from '@hooks';
 
 import styles from './styles';
@@ -30,9 +30,7 @@ const Header = ({ onPressSave }: Props) => {
   return (
     <View style={styles.wrapper}>
       <TopNavIconButton
-        icon={
-          <BackWithShaftIcon color={colors.steelBlue} size={dimensions[4]} />
-        }
+        icon={<BackWithShaftIcon size={dimensions[4]} />}
         onPress={navigateToPrevScreen}
       />
       <BaseButton

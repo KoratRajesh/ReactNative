@@ -55,12 +55,12 @@ const FloatingButton = ({
       variant: colorVariant,
     });
   const renderedIcon = isLoading ? (
-    <ActivityIndicator color={colors.white} />
+    <ActivityIndicator color={colors._newColors.common.white} />
   ) : (
     icon
   );
 
-  const contentColor = colors.white;
+  const contentColor = colors._newColors.common.white;
   const disabledContentColor = colors.disabledContentColor;
   const disabledAnimation = useDisabledAnimation(isDisabled);
   const animatedContentColor = useDerivedValue(() => {

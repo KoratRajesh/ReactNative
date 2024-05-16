@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: 24,
     paddingHorizontal: 16,

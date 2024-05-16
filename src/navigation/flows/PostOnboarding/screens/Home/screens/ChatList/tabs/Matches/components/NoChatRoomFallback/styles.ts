@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     height: dimensions[19],
   },
   label: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
   },
   text: {

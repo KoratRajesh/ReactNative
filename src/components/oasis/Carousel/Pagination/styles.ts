@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     ],
   },
   innerWrapper: {
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.background.tidalGreen,
     flex: 1,
     height: 4,
   },

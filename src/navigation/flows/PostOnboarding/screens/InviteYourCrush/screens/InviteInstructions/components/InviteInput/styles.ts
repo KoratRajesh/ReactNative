@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   addContactWrapper: {
     alignItems: 'center',
     backgroundColor: colors.blueL5,
-    borderColor: colors.steelBlue,
+    borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: 8,
     borderStyle: 'dashed',
     borderWidth: 1.6,
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     width: 20,
   },
   inputWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     flex: 1,
     gap: 32,
     paddingHorizontal: 20,
@@ -48,13 +48,13 @@ const styles = StyleSheet.create({
   },
   nameWrapper: {
     alignContent: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors.chillGrey2,
     borderRadius: 8,
     borderWidth: 1.2,
     padding: 12,
   },
-  onyxText: { color: colors.onyx },
+  onyxText: { color: colors._newColors.typography.onyx },
   phoneBook: {
     height: 20,
     width: 20,
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   },
   phoneWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors.chillGrey2,
     borderRadius: 8,
     borderWidth: 1.2,

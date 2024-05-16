@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.full,
 
     height: dimensions[32],
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     width: dimensions[32],
   },
   innerCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     height: cardHeight,
     marginTop: dimensions[17],

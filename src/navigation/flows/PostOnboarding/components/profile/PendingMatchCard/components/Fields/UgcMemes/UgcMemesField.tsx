@@ -150,8 +150,8 @@ const UgcMemesField = ({
           <Show when={item.isPinned}>
             <View style={styles.pin}>
               <PinIcon
-                color={colors.white}
-                fillColor={colors.white}
+                color={colors._newColors.common.white}
+                fillColor={colors._newColors.common.white}
                 size={dimensions[4]}
               />
             </View>

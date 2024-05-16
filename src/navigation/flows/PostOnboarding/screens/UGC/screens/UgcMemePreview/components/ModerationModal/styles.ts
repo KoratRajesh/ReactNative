@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     height: dimensions[63],
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[4],
     flexDirection: 'column',
     gap: dimensions[6],

@@ -11,12 +11,11 @@ const styles = StyleSheet.create({
     width: Dimensions.get('screen').width - 40,
   },
   footer: {
-    backgroundColor: colors.coolMint3,
-    borderTopWidth: 0,
+    backgroundColor: colors._newColors.common.white,
     gap: dimensions[4],
-    paddingBottom: dimensions[9],
+    paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[7],
+    paddingTop: dimensions[5],
   },
   gapFill: {
     bottom: -1 * borderWidths.thin,
@@ -42,9 +41,11 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   wrapper: {
+    alignItems: 'center',
     flex: 1,
     flexDirection: 'column',
     gap: dimensions[11],
+    justifyContent: 'center',
   },
 });
 

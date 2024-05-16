@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[5],
   },
   footerButton: { flexDirection: 'row', gap: 12 },
-  footerText: { color: colors.white },
+  footerText: { color: colors._newColors.common.white },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   },
   pipe: {
     alignSelf: 'center',
-    borderColor: colors.white,
+    borderColor: colors._newColors.common.white,
     borderWidth: 1,
     height: 16,
   },

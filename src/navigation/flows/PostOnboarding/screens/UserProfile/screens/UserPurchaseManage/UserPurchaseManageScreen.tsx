@@ -54,10 +54,8 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.titleWrapper}>
           <TopNavIconButton
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
-            }
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText variant="h2-pro">Subscription details</OutlinedText>
@@ -100,7 +98,12 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
               !data.premiumDetails.availableOn.startsWith('Schmooze')
             }
           >
-            <StyledText style={{ color: colors.onyxBlue, textAlign: 'center' }}>
+            <StyledText
+              style={{
+                color: colors._newColors.typography.onyx,
+                textAlign: 'center',
+              }}
+            >
               You have cancelled the auto-renewal of your subscription
             </StyledText>
           </Show>

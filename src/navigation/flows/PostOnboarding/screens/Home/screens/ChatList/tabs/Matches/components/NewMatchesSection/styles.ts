@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     width: '100%',
   },
-  subHeading: { color: colors.onyx },
+  subHeading: { color: colors._newColors.typography.onyx },
   titleWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

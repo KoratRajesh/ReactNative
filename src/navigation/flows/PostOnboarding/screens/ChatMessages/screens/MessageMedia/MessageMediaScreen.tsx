@@ -90,9 +90,15 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             size="md"
             icon={
               isMuted ? (
-                <UnMuteIcon color={colors.steelBlue} size={dimensions[4.5]} />
+                <UnMuteIcon
+                  color={colors._newColors.primary.yaleBlue}
+                  size={dimensions[4.5]}
+                />
               ) : (
-                <MuteIcon color={colors.steelBlue} size={dimensions[4.5]} />
+                <MuteIcon
+                  color={colors._newColors.primary.yaleBlue}
+                  size={dimensions[4.5]}
+                />
               )
             }
             onPress={() => setIsMuted(!isMuted)}

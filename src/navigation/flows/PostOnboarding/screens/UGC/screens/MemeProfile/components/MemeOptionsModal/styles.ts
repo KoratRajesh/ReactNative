@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   moreOptionsText: {
     alignSelf: 'center',
     bottom: 10,
-    color: colors.white,
+    color: colors._newColors.common.white,
     textAlign: 'center',
   },
 

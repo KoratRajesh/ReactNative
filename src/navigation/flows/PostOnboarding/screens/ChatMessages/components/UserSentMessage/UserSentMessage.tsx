@@ -165,7 +165,7 @@ const UserSentMessage = forwardRef<View, Props>(
                 >
                   <StyledText
                     style={{
-                      color: colors.steelBlue,
+                      color: colors._newColors.primary.yaleBlue,
                     }}
                   >
                     {message.meta.linkText}

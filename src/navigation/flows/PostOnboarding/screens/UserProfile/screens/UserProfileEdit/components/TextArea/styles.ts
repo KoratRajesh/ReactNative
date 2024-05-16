@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.coolMint4,
-    borderColor: colors.steelBlue,
+    borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
     gap: dimensions[4],

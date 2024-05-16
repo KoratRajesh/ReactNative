@@ -12,7 +12,10 @@ const ProfessionField = ({ location, variant }: Props) => {
     <View style={[styles.wrapper, backgroundStyles]}>
       <Show when={!!location}>
         <View style={styles.profession}>
-          <LocationIcon color={colors.steelBlue} fillColor={colors.blueL3} />
+          <LocationIcon
+            color={colors._newColors.primary.yaleBlue}
+            fillColor={colors.blueL3}
+          />
           <View style={styles.professionTextWrapper}>
             <StyledText style={styles.professionTitle} variant="b1-m">
               From

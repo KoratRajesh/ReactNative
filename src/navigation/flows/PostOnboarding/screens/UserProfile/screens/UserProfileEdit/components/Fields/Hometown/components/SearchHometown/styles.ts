@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   searchResults: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     elevation: 3,
     maxHeight: 248,

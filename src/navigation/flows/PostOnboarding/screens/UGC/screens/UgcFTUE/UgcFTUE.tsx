@@ -19,7 +19,7 @@ const assetMapping = [
     metaText: (
       <StyledText style={styles.text}>
         Memes uploaded in
-        <StyledText style={{ color: colors.steelBlue }}>
+        <StyledText style={{ color: colors._newColors.primary.yaleBlue }}>
           {` ‘my profile’ `}
         </StyledText>
         are visible to your matches

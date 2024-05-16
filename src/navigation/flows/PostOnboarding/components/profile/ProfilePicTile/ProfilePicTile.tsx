@@ -196,7 +196,7 @@ const ProfilePicTile = ({
           <StyledText
             variant="b2-m"
             style={{
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
             }}
           >
             If you schmooze them it will be a match

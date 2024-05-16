@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   modalWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: 24,
     paddingHorizontal: 16,

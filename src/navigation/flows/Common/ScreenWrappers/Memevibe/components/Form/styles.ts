@@ -7,7 +7,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   bottomMenu: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   },
   contentWrapper: { flex: 1 },
   header: { gap: dimensions[2] },
-  headerDescription: { color: colors.onyxBlue },
+  headerDescription: { color: colors._newColors.typography.onyx },
   headerWrapper: {
     gap: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

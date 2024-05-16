@@ -28,7 +28,9 @@ const ClearPhotoSheet = ({
           style={styles.warning}
         />
       </View>
-      <StyledText style={[styles.text, { color: colors.onyxBlue }]}>
+      <StyledText
+        style={[styles.text, { color: colors._newColors.typography.onyx }]}
+      >
         {text}
       </StyledText>
       <BaseButton label="Ok, got it!" onPress={dismissUnclearPhotoSheet} />

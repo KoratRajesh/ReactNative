@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     width: '100%',
   },
-  headerSubTitle: { color: colors.onyx },
+  headerSubTitle: { color: colors._newColors.typography.onyx },
   headerWrapper: { gap: dimensions[5] },
   limitMessage: {
     alignItems: 'center',

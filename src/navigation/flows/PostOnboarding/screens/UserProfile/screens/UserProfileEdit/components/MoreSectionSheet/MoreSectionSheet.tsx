@@ -39,7 +39,10 @@ const MoreSectionSheet = ({
         <Radio isSelected={selectedItem == item} />
         <StyledText
           style={{
-            color: selectedItem == item ? colors.blueTypo : colors.onyxBlue,
+            color:
+              selectedItem == item
+                ? colors._newColors.primary.yaleBlue
+                : colors._newColors.typography.onyx,
           }}
         >
           {item}

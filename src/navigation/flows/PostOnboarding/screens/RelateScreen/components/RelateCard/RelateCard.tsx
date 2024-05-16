@@ -71,7 +71,10 @@ const RelateCard = ({ memeInfo, onSharePress }: Props) => {
       </Pressable>
 
       <View style={styles.innerWrapper}>
-        <StyledText style={{ color: colors.blueTypo }} variant="h3">
+        <StyledText
+          style={{ color: colors._newColors.primary.yaleBlue }}
+          variant="h3"
+        >
           Share with others who will relate too
         </StyledText>
         <View style={{ gap: 12 }}>

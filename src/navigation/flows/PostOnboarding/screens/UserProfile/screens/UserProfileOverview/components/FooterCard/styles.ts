@@ -1,7 +1,7 @@
 import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
-const TITLE_COLOR = '#587B92';
+const TITLE_COLOR = '#396B8B';
 
 const styles = StyleSheet.create({
   doge: {

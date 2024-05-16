@@ -58,7 +58,7 @@ const ChatInterventionContent = ({
     >
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           borderRadius: borderRadii['sm'],
           position: 'absolute',
           bottom: 50,
@@ -98,7 +98,7 @@ const ChatInterventionContent = ({
           <StyledText
             variant="b2-m"
             style={{
-              color: colors.blueTypo,
+              color: colors._newColors.primary.yaleBlue,
             }}
           >
             {hoursLeft} hrs left
@@ -111,7 +111,7 @@ const ChatInterventionContent = ({
           variant="b2-m"
           style={{
             textAlign: 'center',
-            color: colors.onyxBlue,
+            color: colors._newColors.typography.onyx,
           }}
         >
           Some of the best conversations don’t wait. Send a message now and let

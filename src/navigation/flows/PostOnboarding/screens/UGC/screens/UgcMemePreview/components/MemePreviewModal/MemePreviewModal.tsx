@@ -100,7 +100,9 @@ const MemePreviewModal = ({
         <Divider />
         <Show when={item.isDeletable}>
           <Pressable style={styles.itemWrapper} onPress={onDelete}>
-            <StyledText style={{ color: colors.cinnabarRed }}>
+            <StyledText
+              style={{ color: colors._newColors.semantics.cinnamonRed }}
+            >
               Delete
             </StyledText>
           </Pressable>

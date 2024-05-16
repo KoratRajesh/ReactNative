@@ -15,8 +15,8 @@ const styles = StyleSheet.create({
   emptyRowItem: {
     alignItems: 'center',
     aspectRatio: 1 / 1.5,
-    backgroundColor: colors.paleBlue,
-    borderColor: colors.blueB1,
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    borderColor: colors._newColors.divider.dividerBlueDiv,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     borderStyle: 'dashed',
     borderWidth: borderWidths.normal,

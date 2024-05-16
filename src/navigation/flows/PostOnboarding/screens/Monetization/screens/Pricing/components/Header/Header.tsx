@@ -8,7 +8,12 @@ const Header = ({ title, navigateToPrevScreen }: Props) => {
   return (
     <View style={styles.titleView}>
       <TopNavIconButton
-        icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+        icon={
+          <CrossIcon
+            color={colors._newColors.primary.yaleBlue}
+            size={dimensions[4]}
+          />
+        }
         onPress={navigateToPrevScreen}
       />
       <OutlinedText shadowVariant="sm" variant="h2-pro">

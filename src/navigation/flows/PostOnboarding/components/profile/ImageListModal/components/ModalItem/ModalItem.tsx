@@ -135,14 +135,14 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
         <Pressable style={styles.muteIcon} onPress={toggleMute}>
           {isMuted ? (
             <UnMuteIcon
-              color={colors.white}
-              fillColor={colors.white}
+              color={colors._newColors.common.white}
+              fillColor={colors._newColors.common.white}
               size={dimensions[5]}
             />
           ) : (
             <MuteIcon
-              color={colors.white}
-              fillColor={colors.white}
+              color={colors._newColors.common.white}
+              fillColor={colors._newColors.common.white}
               size={dimensions[5]}
             />
           )}

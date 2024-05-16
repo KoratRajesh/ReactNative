@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  text: { color: colors.onyxBlue, flex: 1 },
+  text: { color: colors._newColors.typography.onyx, flex: 1 },
   thunderIcon: { aspectRatio: 1, height: 20 },
   wrapper: {
     backgroundColor: colors.blueL2,

@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   actionView: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[3],
     bottom: dimensions[26],
     gap: dimensions[3.5],

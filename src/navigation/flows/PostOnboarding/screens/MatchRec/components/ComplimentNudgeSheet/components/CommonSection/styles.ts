@@ -6,7 +6,11 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[1],
     width: dimensions[11],
   },
-  text: { alignSelf: 'center', color: colors.onyx, flex: 1 },
+  text: {
+    alignSelf: 'center',
+    color: colors._newColors.typography.onyx,
+    flex: 1,
+  },
   wrapper: {
     backgroundColor: colors.blueL5,
     borderRadius: dimensions[2],

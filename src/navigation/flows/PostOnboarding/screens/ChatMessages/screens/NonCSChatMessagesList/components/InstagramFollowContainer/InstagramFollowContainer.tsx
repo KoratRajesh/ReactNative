@@ -42,7 +42,7 @@ const InstagramFollowContainer = () => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors.onyxBlue,
+            color: colors._newColors.typography.onyx,
           }}
         >
           @schmooze.or.snooze
@@ -57,7 +57,7 @@ const InstagramFollowContainer = () => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors.white,
+            color: colors._newColors.common.white,
           }}
         >
           Follow

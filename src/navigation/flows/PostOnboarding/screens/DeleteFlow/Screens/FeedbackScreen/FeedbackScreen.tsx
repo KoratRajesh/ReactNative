@@ -153,13 +153,8 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={() => {
               navigation.goBack();
             }}
@@ -171,7 +166,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             <View
               style={{
                 gap: dimensions[6],
-                backgroundColor: colors.white,
+                backgroundColor: colors._newColors.common.white,
                 width: '100%',
                 padding: 16,
                 marginTop: 12,
@@ -222,7 +217,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             <View
               style={{
                 gap: dimensions[3],
-                backgroundColor: colors.white,
+                backgroundColor: colors._newColors.common.white,
                 width: '100%',
                 paddingHorizontal: 16,
                 paddingVertical: 20,
@@ -316,7 +311,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             label="Delete my account"
             icon={
               <DeleteIcon
-                color={colors.white}
+                color={colors._newColors.common.white}
                 fillColor={colors.transparent}
                 strokeWidth={2.4}
               />
@@ -412,14 +407,18 @@ const InfoContainer = ({ type, onPress }) => {
         {type === 'MEMES' ? (
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors._newColors.primary.yaleBlue,
             }}
           >
             Try now?
           </StyledText>
         ) : null}
       </StyledText>
-      <ArrowIcon color={colors.blueTypo} size={20} strokeWidth={2.4} />
+      <ArrowIcon
+        color={colors._newColors.primary.yaleBlue}
+        size={20}
+        strokeWidth={2.4}
+      />
     </Pressable>
   );
 };

@@ -282,7 +282,12 @@ const InviteInstructions = ({ navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame colors={[colors.white, colors.white]}>
+      <ScreenFrame
+        colors={[
+          colors._newColors.common.white,
+          colors._newColors.common.white,
+        ]}
+      >
         <View style={styles.wrapper}>
           <Header navigateToPrevScreen={onGoBack} />
           <KeyboardAdjustableFrame

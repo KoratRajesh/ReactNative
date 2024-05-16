@@ -8,7 +8,7 @@ import {
   stroke,
 } from '@foundation';
 
-const TITLE_COLOR = '#587B92';
+const TITLE_COLOR = '#396B8B';
 
 const styles = StyleSheet.create({
   contentWrapper: {
@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: stroke['md'],
   },
-  dividerText: { color: colors.onyx },
+  dividerText: { color: colors._newColors.typography.onyx },
   dividerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -41,6 +41,10 @@ const styles = StyleSheet.create({
   headerDoodle: {
     ...StyleSheet.absoluteFillObject,
     opacity: 0.7,
+  },
+  safetyText: {
+    alignSelf: 'center',
+    bottom: dimensions[8],
   },
   socialButtonsWrapper: {
     alignItems: 'center',

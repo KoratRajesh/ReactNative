@@ -19,11 +19,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   indicator: {
-    backgroundColor: colors.steelBlue,
+    backgroundColor: colors._newColors.primary.yaleBlue,
     left: 20,
     width: indicatorWidth,
   },
-  label: { color: colors.blueTypo },
+  label: { color: colors._newColors.primary.yaleBlue },
   labelWrapper: { alignItems: 'center', flexDirection: 'row', gap: 4 },
   loader: {
     alignSelf: 'center',
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     width: 80,
   },
   newLabel: {
-    backgroundColor: colors.cinnabarRed,
+    backgroundColor: colors._newColors.semantics.cinnamonRed,
     borderRadius: 20,
     height: 12,
     paddingHorizontal: 3,

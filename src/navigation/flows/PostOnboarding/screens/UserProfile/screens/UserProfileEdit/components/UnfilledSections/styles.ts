@@ -16,12 +16,12 @@ const styles = StyleSheet.create({
     rowGap: dimensions[4],
   },
   nonEmptyTile: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors.transparent,
 
     borderWidth: borderWidths.normal,
   },
-  subHeading: { color: colors.onyx },
+  subHeading: { color: colors._newColors.typography.onyx },
   tile: {
     alignItems: 'flex-start',
     borderRadius: dimensions[3],

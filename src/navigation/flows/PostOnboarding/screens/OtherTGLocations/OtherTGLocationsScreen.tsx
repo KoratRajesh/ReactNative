@@ -72,7 +72,10 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
             <View style={{ alignSelf: 'center' }}>
               <StyledText variant="h2">
                 You are in{' '}
-                <StyledText style={{ color: colors.steelBlue }} variant="h2">
+                <StyledText
+                  style={{ color: colors._newColors.primary.yaleBlue }}
+                  variant="h2"
+                >
                   {route.params.userRegion.currentCity}
                 </StyledText>
               </StyledText>
@@ -92,7 +95,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
                     variant="h3"
                     style={{
                       color: isColoredText
-                        ? colors.steelBlue
+                        ? colors._newColors.primary.yaleBlue
                         : colors.vampireBlack,
                     }}
                   >
@@ -110,8 +113,13 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
           <BaseButton label="Continue" onPress={onPressSubmit} />
           <Show when={route.params.locationPromptMeta.canDenyMatchLocation}>
             <TextButton
-              icon={<ArrowIcon color={colors.blueTypo} size={dimensions[3]} />}
               label="No, show matches near me"
+              icon={
+                <ArrowIcon
+                  color={colors._newColors.primary.yaleBlue}
+                  size={dimensions[3]}
+                />
+              }
               onPress={onPressLocation}
             />
           </Show>

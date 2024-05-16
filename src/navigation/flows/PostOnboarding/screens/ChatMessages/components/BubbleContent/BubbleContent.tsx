@@ -154,7 +154,10 @@ const BubbleContent = ({
           />
         ) : null}
         {message.content ? (
-          <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+          <Hyperlink
+            linkDefault
+            linkStyle={{ color: colors._newColors.primary.yaleBlue }}
+          >
             <StyledText
               variant="b2-m"
               style={[
@@ -223,7 +226,7 @@ const BubbleContent = ({
                     >
                       <StyledText
                         style={{
-                          color: colors.onyxBlue,
+                          color: colors._newColors.typography.onyx,
                         }}
                       >
                         {linkPreviewData?.siteName}
@@ -239,7 +242,7 @@ const BubbleContent = ({
                         numberOfLines={2}
                         variant="b2"
                         style={{
-                          color: colors.onyxBlue,
+                          color: colors._newColors.typography.onyx,
                         }}
                       >
                         {linkPreviewData?.linkDesc}
@@ -252,14 +255,17 @@ const BubbleContent = ({
                         top: 0,
                         bottom: 0,
                         width: 2,
-                        backgroundColor: colors.steelBlue,
+                        backgroundColor: colors._newColors.primary.yaleBlue,
                       }}
                     />
                   </View>
                 </Pressable>
               </Show>
             ) : null}
-            <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+            <Hyperlink
+              linkDefault
+              linkStyle={{ color: colors._newColors.primary.yaleBlue }}
+            >
               <StyledText
                 variant="b2-m"
                 style={[
@@ -316,7 +322,10 @@ const BubbleContent = ({
                   }}
                 />
                 <View style={[styles.media, styles.videoOverlay]}>
-                  <PlayIcon color={colors.white} size={dimensions[13]} />
+                  <PlayIcon
+                    color={colors._newColors.common.white}
+                    size={dimensions[13]}
+                  />
                 </View>
               </>
             );
@@ -364,8 +373,11 @@ const BubbleContent = ({
                   style={styles.quotes}
                 />
                 <StyledText
-                  style={[styles.text, { color: colors.onyxBlue }]}
                   variant="b2-m"
+                  style={[
+                    styles.text,
+                    { color: colors._newColors.typography.onyx },
+                  ]}
                 >
                   {compliment.version == 0
                     ? compliment.complimentedOnAsset.meta?.prompt

@@ -76,7 +76,7 @@ const CardContentOverlay = ({
       {!hideRelate && (
         <Animated.View style={[styles.overlay, bookmarkOverlayStyle]}>
           <GradientOverlay
-            colors={['#9AA2EE', colors.white]}
+            colors={['#9AA2EE', colors._newColors.common.white]}
             end={1}
             start={0.0132}
           >
@@ -94,7 +94,7 @@ const CardContentOverlay = ({
       {/* Share overlay */}
       {/* <Animated.View style={[styles.overlay, shareOverlayStyle]}>
         <GradientOverlay
-          colors={[colors.neumLimeGreen, colors.white]}
+          colors={[colors.neumLimeGreen, colors._newColors.common.white]}
           end={0.9813}
           start={0.0223}
         >

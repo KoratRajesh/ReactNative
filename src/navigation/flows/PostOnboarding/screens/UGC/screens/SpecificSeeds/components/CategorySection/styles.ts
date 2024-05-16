@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   seedsSection: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderBottomLeftRadius: dimensions[2],
     borderBottomRightRadius: dimensions[2],
     flexDirection: 'row',
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     elevation: 4,
     shadowColor: colors.black,

@@ -3,12 +3,19 @@ import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
+import {
+  IconButton,
+  PlusIcon,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+} from '@components';
 
 import { useMediaSearchQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
 import {
@@ -115,13 +122,14 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
           {name}
         </StyledText>
       </View>
-      <FastImage
-        resizeMode="contain"
-        source={require('@assets/images/common/add-button-icon.webp')}
-        style={{
-          aspectRatio: 1,
-          width: dimensions[6],
-        }}
+      <IconButton
+        size="md"
+        icon={
+          <PlusIcon
+            color={colors._newColors.common.white}
+            size={dimensions[4]}
+          />
+        }
       />
     </Pressable>
   );

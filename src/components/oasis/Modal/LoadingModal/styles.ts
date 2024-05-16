@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     height: 80,
     width: 80,
   },
-  text: { color: colors.white, marginTop: 12 },
+  text: { color: colors._newColors.common.white, marginTop: 12 },
   wrapper: {
     alignContent: 'center',
     alignItems: 'center',

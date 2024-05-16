@@ -29,7 +29,7 @@ const VerificationResultModal = ({ onPressClose }) => {
     >
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           padding: 20,
           width: '100%',
           borderRadius: borderRadii['sm'],

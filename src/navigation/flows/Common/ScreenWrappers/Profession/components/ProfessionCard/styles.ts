@@ -3,7 +3,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   cardWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[3],
     gap: dimensions[3],
     paddingBottom: dimensions[3],

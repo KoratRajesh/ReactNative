@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     padding: dimensions[5],

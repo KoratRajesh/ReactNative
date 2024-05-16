@@ -50,7 +50,7 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
           variant="b2-m"
           style={{
             flex: 0.7,
-            color: colors.onyxBlue,
+            color: colors._newColors.typography.onyx,
           }}
         >
           Share your contacts and see who has more friends on Schmooze!

@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   dodgeText: {
     alignSelf: 'center',
-    color: colors.white,
+    color: colors._newColors.common.white,
     flexWrap: 'wrap',
     flex: 1,
   },
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   footerText: {
-    color: colors.white,
+    color: colors._newColors.common.white,
     flex: 1,
     textAlign: 'center',
   },
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   profilePicture: { borderRadius: 8, height: 32, width: 32 },
   tooltipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.background.tidalGreen,
     borderRadius: 8,
     paddingHorizontal: 6,
     paddingVertical: 4,

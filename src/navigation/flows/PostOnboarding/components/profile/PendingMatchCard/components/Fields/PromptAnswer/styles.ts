@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     padding: dimensions[4],
     position: 'relative',
   },
-  prompt: { color: colors.onyxBlue },
+  prompt: { color: colors._newColors.typography.onyx },
   quoteImage: {
     height: dimensions[6],
     position: 'absolute',

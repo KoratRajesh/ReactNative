@@ -17,7 +17,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
     <View
       style={{
         paddingVertical: dimensions[2],
-        backgroundColor: colors.white,
+        backgroundColor: colors._newColors.common.white,
         borderRadius: 8,
         gap: dimensions[3],
         marginHorizontal: dimensions[5],
@@ -85,16 +85,21 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
         <Pressable onPress={onClickIgnore}>
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors._newColors.primary.yaleBlue,
             }}
           >
             Ignore
           </StyledText>
         </Pressable>
         <BaseButton
-          icon={<ReportIcon color={colors.white} size={dimensions[4]} />}
           label="Report and Block"
           size="sm"
+          icon={
+            <ReportIcon
+              color={colors._newColors.common.white}
+              size={dimensions[4]}
+            />
+          }
           onPress={onClickReport}
         />
       </View>

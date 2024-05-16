@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[2],
   },
   switchWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors.dividerBlue,
     borderRadius: dimensions[5],
     borderWidth: 1.2,

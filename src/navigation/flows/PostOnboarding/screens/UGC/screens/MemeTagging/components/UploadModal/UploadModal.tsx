@@ -42,7 +42,7 @@ const UploadModal = ({ progress }: Props) => {
           <ProgressBar
             backgroundColor={colors.paleBlue}
             borderColor={colors.transparent}
-            color={colors.steelBlue}
+            color={colors._newColors.primary.yaleBlue}
             progress={progress}
             variant="xs"
           />

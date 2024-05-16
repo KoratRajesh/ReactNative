@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     elevation: 5,
     flexDirection: 'row',

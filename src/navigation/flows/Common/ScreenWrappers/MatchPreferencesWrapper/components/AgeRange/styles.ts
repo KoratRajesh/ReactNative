@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     borderColor: colors.darkBlue,
     borderWidth: 2,
   },
-  recommendText: { color: colors.onyxBlue, marginBottom: 12 },
+  recommendText: { color: colors._newColors.typography.onyx, marginBottom: 12 },
   sliderLabel: {
     backgroundColor: colors.paleBlue,
     borderRadius: 4,
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
   },
   sliderLabelText: {
     alignItems: 'center',
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     fontSize: 12,
     fontStyle: 'normal',
     textAlign: 'center',

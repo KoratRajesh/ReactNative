@@ -30,8 +30,11 @@ const AgeRange = ({
         <StyledText style={styles.recommendText} variant="b1-m">
           Between{' '}
           <StyledText
-            style={[styles.recommendText, { color: colors.steelBlue }]}
             variant="b1-m"
+            style={[
+              styles.recommendText,
+              { color: colors._newColors.primary.yaleBlue },
+            ]}
           >
             {`${low} & ${high}`}
           </StyledText>
@@ -105,7 +108,9 @@ const AgeRange = ({
           }}
           trackStyle={{
             height: 8,
-            backgroundColor: onboarding ? colors.white : colors.chillGrey3,
+            backgroundColor: onboarding
+              ? colors._newColors.common.white
+              : colors.chillGrey3,
             borderRadius: borderRadii['lg'],
           }}
           onValuesChangeFinish={(values) => {
@@ -118,7 +123,10 @@ const AgeRange = ({
       {!onboarding && togglePreference ? (
         <View style={styles.switchView}>
           <View style={styles.textContainer}>
-            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+            <StyledText
+              style={{ color: colors._newColors.typography.onyx }}
+              variant="b2-m"
+            >
               See people 2 years either side if i ran out
             </StyledText>
           </View>

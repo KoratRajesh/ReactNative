@@ -252,7 +252,7 @@ const MessageList = ({
                   variant="c1-m"
                   style={{
                     alignSelf: 'flex-end',
-                    color: colors.onyxBlue,
+                    color: colors._newColors.typography.onyx,
                   }}
                 >
                   Delivered
@@ -279,7 +279,7 @@ const MessageList = ({
                   variant="c1-m"
                   style={{
                     alignSelf: 'flex-end',
-                    color: colors.onyxBlue,
+                    color: colors._newColors.typography.onyx,
                   }}
                 >
                   {'seenAt' in jsonMessage
@@ -347,7 +347,7 @@ const MessageList = ({
                 variant="c1-m"
                 style={{
                   alignSelf: 'flex-end',
-                  color: colors.onyxBlue,
+                  color: colors._newColors.typography.onyx,
                 }}
               >
                 {'seenAt' in jsonMessage
@@ -377,7 +377,7 @@ const MessageList = ({
                 variant="c1-m"
                 style={{
                   alignSelf: 'flex-end',
-                  color: colors.onyxBlue,
+                  color: colors._newColors.typography.onyx,
                 }}
               >
                 Delivered

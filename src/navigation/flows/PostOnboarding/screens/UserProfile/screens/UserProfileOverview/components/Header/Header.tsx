@@ -100,10 +100,8 @@ const Header = ({ scrollOffset }: Props) => {
     >
       <View style={styles.row} onLayout={barLayoutHandler}>
         <TopNavIconButton
+          icon={<BackWithShaftIcon size={dimensions[5]} />}
           size="md"
-          icon={
-            <BackWithShaftIcon color={colors.blueTypo} size={dimensions[5]} />
-          }
           onPress={navigateToPreviousScreen}
         />
         <View style={styles.rightIconsWrapper}>
@@ -111,7 +109,7 @@ const Header = ({ scrollOffset }: Props) => {
             size="md"
             icon={
               <BookmarkIcon
-                color={colors.blueTypo}
+                color={colors._newColors.primary.yaleBlue}
                 size={dimensions[4.5]}
                 strokeWidth={2.4}
               />
@@ -121,7 +119,10 @@ const Header = ({ scrollOffset }: Props) => {
           <TopNavIconButton
             size="md"
             icon={
-              <PreferenceIcon color={colors.blueTypo} size={dimensions[3.5]} />
+              <PreferenceIcon
+                color={colors._newColors.primary.yaleBlue}
+                size={dimensions[3.5]}
+              />
             }
             onPress={navigateToSettingsScreen}
           />

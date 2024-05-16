@@ -84,7 +84,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
 const ArchiveIcon = ({
-  color = colors.steelBlue,
+  color = colors._newColors.primary.yaleBlue,
   size = dimensions[4],
 }: Props) => {
   return (

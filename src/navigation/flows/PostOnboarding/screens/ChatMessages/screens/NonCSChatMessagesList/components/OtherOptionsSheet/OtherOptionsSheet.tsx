@@ -39,10 +39,8 @@ const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
     <View style={styles.bottomSheetWrapper}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
+          icon={<BackWithShaftIcon size={dimensions[4]} />}
           size="sm"
-          icon={
-            <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
-          }
           onPress={onPressBack}
         />
         <StyledText variant="h4">Other reason</StyledText>
@@ -60,7 +58,7 @@ const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
         icon={
           <Show fallback={<ActivityIndicator />} when={!isDeleting}>
             <ReportIcon
-              color={!reason ? colors.dGray : colors.white}
+              color={!reason ? colors.dGray : colors._newColors.common.white}
               fillColor={colors.transparent}
               size={dimensions[4]}
             />

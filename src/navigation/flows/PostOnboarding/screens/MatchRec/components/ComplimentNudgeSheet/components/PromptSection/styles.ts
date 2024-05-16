@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   },
   bulbWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[1],
     maxHeight: dimensions[8],
     maxWidth: dimensions[8],

@@ -39,7 +39,10 @@ const MatchSuccessModal = ({
   const background_gradient =
     routeParams.variant === 'blue'
       ? gradients.primaryBlue
-      : [colors.tidalGreen, colors.tidalGreen];
+      : [
+          colors._newColors.background.tidalGreen,
+          colors._newColors.background.tidalGreen,
+        ];
   const title = "IT'S A MATCH";
 
   const { bottom } = useSafeAreaInsets();

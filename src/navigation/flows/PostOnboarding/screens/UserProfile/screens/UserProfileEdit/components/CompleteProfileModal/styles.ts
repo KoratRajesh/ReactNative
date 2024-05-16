@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   infoWrapper: { gap: 4 },
   innerWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: 12,
     paddingHorizontal: 16,
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginVertical: 16,
   },
-  subText: { color: colors.onyx },
+  subText: { color: colors._newColors.typography.onyx },
   textView: {
     gap: 4,
   },

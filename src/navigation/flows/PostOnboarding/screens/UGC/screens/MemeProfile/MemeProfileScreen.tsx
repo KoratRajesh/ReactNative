@@ -326,7 +326,12 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               <FloatingButton
                 colorScheme="blue"
                 colorVariant="gradient"
-                icon={<PlusIcon color={colors.white} size={dimensions[8]} />}
+                icon={
+                  <PlusIcon
+                    color={colors._newColors.common.white}
+                    size={dimensions[8]}
+                  />
+                }
                 onPress={onAddMemes}
               />
             </Animated.View>

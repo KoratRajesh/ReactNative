@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   searchMenuWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[4],
     elevation: 50,
     left: 0,
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   tileLabel: { color: colors.vampireBlack },
-  tileLabelWrapper: { flex: 1 },
+  tileLabelWrapper: { flex: 1, marginRight: 16 },
   tilePoster: {
     aspectRatio: 32 / 40,
     borderRadius: borderRadii['2xs'],

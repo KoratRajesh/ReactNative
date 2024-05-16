@@ -139,16 +139,17 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
-          icon={
-            <BackWithShaftIcon color={colors.steelBlue} size={dimensions[5]} />
-          }
+          icon={<BackWithShaftIcon size={dimensions[5]} />}
           onPress={navigateToPrevScreen}
         />
         <OutlinedText variant="h2-pro">Your Memes</OutlinedText>
       </View>
       <TopNavIconButton
         icon={
-          <MenuHorizontalIcon color={colors.steelBlue} size={dimensions[5]} />
+          <MenuHorizontalIcon
+            color={colors._newColors.primary.yaleBlue}
+            size={dimensions[5]}
+          />
         }
         onPress={onPressMoreOptions}
       />

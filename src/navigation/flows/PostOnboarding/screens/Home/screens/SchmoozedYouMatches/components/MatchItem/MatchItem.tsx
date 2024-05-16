@@ -25,7 +25,7 @@ const MatchItem = ({ item }: Props) => {
     ? [colors.aquamarineGreen, colors.aquamarineGreen]
     : isSuperliked
     ? ['#EED344', '#F1C633', '#F4B923']
-    : [colors.white, colors.white];
+    : [colors._newColors.common.white, colors._newColors.common.white];
 
   return (
     <LinearGradient colors={gradientColors} style={styles.wrapper}>

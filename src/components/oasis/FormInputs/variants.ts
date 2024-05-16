@@ -1,6 +1,6 @@
 import { colors } from '@foundation';
 
-type State = 'default' | 'focused' | 'disabled' | 'invalid';
+type State = 'default' | 'focused' | 'invalid';
 type StateColors = {
   backgroundColor: string;
   borderColor: string;
@@ -11,28 +11,22 @@ type StateColors = {
 const variants = {
   experimental: {
     default: {
-      backgroundColor: colors.white,
-      borderColor: colors.black,
-      color: colors.vampireBlack,
-      placeholderColor: colors.mediumGray,
-    },
-    disabled: {
-      backgroundColor: colors.flashWhiteExtraLight,
-      borderColor: colors.dGray,
-      color: colors.dGray,
-      placeholderColor: colors.dGray,
+      backgroundColor: colors._newColors.common.white,
+      borderColor: colors._newColors.divider.dividerBlueDiv,
+      color: colors._newColors.typography.vampireBlack,
+      placeholderColor: colors._newColors.typography.tDisabled,
     },
     focused: {
-      backgroundColor: colors.coolMint4,
-      borderColor: colors.steelBlue,
-      color: colors.vampireBlack,
-      placeholderColor: colors.mediumGray,
+      backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+      borderColor: colors._newColors.primary.yaleBlue,
+      color: colors._newColors.typography.vampireBlack,
+      placeholderColor: colors._newColors.typography.tDisabled,
     },
     invalid: {
-      backgroundColor: colors.white,
-      borderColor: colors.cinnabarRed,
-      color: colors.vampireBlack,
-      placeholderColor: colors.mediumGray,
+      backgroundColor: colors._newColors.common.white,
+      borderColor: colors._newColors.semantics.cinnamonRed,
+      color: colors._newColors.typography.vampireBlack,
+      placeholderColor: colors._newColors.typography.tDisabled,
     },
   },
 } satisfies Record<string, Record<State, StateColors>>;

@@ -53,8 +53,10 @@ const InviteInput = ({
           <Pressable style={styles.addContactWrapper} onPress={onPressAdd}>
             <Show when={!selectedContact}>
               <IconButton
-                icon={<PlusIcon color={colors.white} size={14} />}
                 size="sm"
+                icon={
+                  <PlusIcon color={colors._newColors.common.white} size={14} />
+                }
               />
             </Show>
             <StyledText style={{ color: colors.disabledContentColor }}>
@@ -189,7 +191,7 @@ const InviteSentCommunication = ({
       <StyledText
         variant="b2-m"
         style={{
-          color: colors.onyx,
+          color: colors._newColors.typography.onyx,
         }}
       >
         How is the invite sent

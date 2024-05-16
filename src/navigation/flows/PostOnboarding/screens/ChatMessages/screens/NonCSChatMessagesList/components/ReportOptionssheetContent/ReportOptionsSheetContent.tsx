@@ -41,7 +41,9 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
   const renderedReasons: ReactNode = reportReasons?.map((reason) => {
     const selectReason = () => handleReasonSelect(reason);
     const isSelected = selectedReason === reason;
-    const color = !isSelected ? colors.onyxBlue : colors.blueTypo;
+    const color = !isSelected
+      ? colors._newColors.typography.onyx
+      : colors._newColors.primary.yaleBlue;
     return (
       <Pressable key={reason} style={styles.reasons} onPress={selectReason}>
         <Radio isSelected={isSelected} />
@@ -72,9 +74,11 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
           icon={
             <Show fallback={<ActivityIndicator />} when={!isDeleting}>
               <ReportIcon
-                color={isDisabled ? colors.dGray : colors.white}
                 fillColor={colors.transparent}
                 size={dimensions[4]}
+                color={
+                  isDisabled ? colors.dGray : colors._newColors.common.white
+                }
               />
             </Show>
           }

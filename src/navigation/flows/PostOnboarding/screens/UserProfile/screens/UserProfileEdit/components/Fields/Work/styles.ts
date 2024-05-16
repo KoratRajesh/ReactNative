@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     width: '100%',
   },
-  deleteOptionText: { color: colors.cinnabarRed },
+  deleteOptionText: { color: colors._newColors.semantics.cinnamonRed },
   divider: {
     backgroundColor: colors.chillGrey2,
     height: stroke['md'],

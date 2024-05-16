@@ -4,7 +4,7 @@ import { Dimensions, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   actionView: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     bottom: dimensions[2],
     gap: dimensions[5],

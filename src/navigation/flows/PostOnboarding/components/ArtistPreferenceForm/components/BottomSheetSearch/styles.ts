@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
 
   searchMenuWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[4],
     elevation: 50,
     left: 0,

@@ -15,14 +15,14 @@ const PauseAccountIcon = ({ size = 20 }: { size: number }) => {
       <Rect
         height={18.8}
         rx={9.4}
-        stroke={colors.steelBlue}
+        stroke={colors._newColors.primary.yaleBlue}
         strokeWidth={1.2}
         width={18.8}
         x={0.6}
         y={0.6}
       />
       <Rect
-        fill={colors.steelBlue}
+        fill={colors._newColors.primary.yaleBlue}
         height={8.75}
         rx={0.681818}
         width={1.4}
@@ -30,7 +30,7 @@ const PauseAccountIcon = ({ size = 20 }: { size: number }) => {
         y={5.625}
       />
       <Rect
-        fill={colors.steelBlue}
+        fill={colors._newColors.primary.yaleBlue}
         height={8.75}
         rx={0.681818}
         width={1.4}

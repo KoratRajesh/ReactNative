@@ -81,7 +81,10 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
               ]}
             />
             <View style={styles.metaDataWrapper}>
-              <StyledText style={{ color: colors.white }} variant="h4">
+              <StyledText
+                style={{ color: colors._newColors.common.white }}
+                variant="h4"
+              >
                 {data.name}
               </StyledText>
               <View style={[styles.chip, { backgroundColor: chipColor }]}>
@@ -104,7 +107,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
           <StyledText
             variant="h4"
             style={{
-              color: colors.white,
+              color: colors._newColors.common.white,
             }}
           >
             {name.length > 18 ? name.slice(0, 18) + '...' : name}

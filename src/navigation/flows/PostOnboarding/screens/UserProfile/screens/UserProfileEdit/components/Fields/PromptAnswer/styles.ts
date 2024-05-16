@@ -18,18 +18,18 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderTopLeftRadius: borderRadii['sm'],
     borderTopRightRadius: borderRadii['sm'],
     flexDirection: 'row',
     padding: dimensions[4],
   },
   headerText: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     flex: 1,
   },
   prompt: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[4],
   },

@@ -22,14 +22,14 @@ const styles = StyleSheet.create({
   },
   modalWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     gap: dimensions[5],
 
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 
   primaryDetailsWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['sm'],
     flex: 1,
     gap: dimensions[0],

@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 8,
   },
-  text: { color: colors.white },
+  text: { color: colors._newColors.common.white },
   verifiedIcon: { aspectRatio: 1, marginLeft: 4, width: 12 },
   wrapper: {
     aspectRatio,

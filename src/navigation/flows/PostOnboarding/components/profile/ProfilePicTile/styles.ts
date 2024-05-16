@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   background: { flex: 1 },
   crushSheet: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     flexDirection: 'column',
     gap: 12,
     padding: 20,
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
   supervibeSheet: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     flexDirection: 'column',
     gap: 20,
     padding: 20,

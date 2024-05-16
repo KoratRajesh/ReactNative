@@ -2,7 +2,10 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  description: { color: colors.onyxBlue, textAlign: 'center' },
+  description: {
+    color: colors._newColors.typography.onyx,
+    textAlign: 'center',
+  },
   google: { aspectRatio: 1, height: 24 },
   image: { alignSelf: 'center', aspectRatio: 1, height: 80 },
   textWrapper: { gap: 8 },

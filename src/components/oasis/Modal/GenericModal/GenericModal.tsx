@@ -88,12 +88,15 @@ const GenericModal = ({
           <Pressable onPress={onPressSecondaryCTA}>
             <StyledText
               style={{
-                color: colors.blueTypo,
+                color: colors._newColors.primary.yaleBlue,
               }}
             >
               {secondaryCTA}
             </StyledText>
-            <ArrowIcon color={colors.blueTypo} size={dimensions[4]} />
+            <ArrowIcon
+              color={colors._newColors.primary.yaleBlue}
+              size={dimensions[4]}
+            />
           </Pressable>
         </Show>
       </View>

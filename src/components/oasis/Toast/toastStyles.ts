@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     width: dimensions[8],
   },
-  infoText: { color: colors.white },
+  infoText: { color: colors._newColors.common.white },
   infoWrapper: {
     borderRadius: dimensions[1],
     paddingHorizontal: dimensions[2],
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     padding: dimensions[2],
   },
   schmoozedYouWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors.blueB1,
     borderRadius: borderRadii.sm,
     borderWidth: 1.2,
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   successWrapper: {
     alignItems: 'center',
 
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.sm,
     elevation: 4,
     flexDirection: 'row',
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   undoText: {
-    color: colors.tidalGreen,
+    color: colors._newColors.background.tidalGreen,
   },
   undoWrapper: {
     alignItems: 'center',
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   warningWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.sm,
     elevation: 5,
     flexDirection: 'row',
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     alignItems: 'center',
 
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[3],

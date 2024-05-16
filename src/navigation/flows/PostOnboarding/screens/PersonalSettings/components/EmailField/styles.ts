@@ -2,7 +2,7 @@ import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  altEmail: { color: colors.onyx },
+  altEmail: { color: colors._newColors.typography.onyx },
   emailWrapper: {
     alignItems: 'center',
     backgroundColor: colors.blueL5,

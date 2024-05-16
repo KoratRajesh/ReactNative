@@ -39,7 +39,7 @@ const AppRatingCard = ({ onPressRate }) => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors.onyxBlue,
+            color: colors._newColors.typography.onyx,
             flexWrap: 'wrap',
           }}
         >

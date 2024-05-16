@@ -80,7 +80,10 @@ const FooterCard = () => {
           );
         })}
       </View>
-      <StyledText style={{ color: colors.white, marginTop: 24 }} variant="b1-m">
+      <StyledText
+        style={{ color: colors._newColors.common.white, marginTop: 24 }}
+        variant="b1-m"
+      >
         Made with sense of humor 🇮🇳
       </StyledText>
     </LinearGradient>

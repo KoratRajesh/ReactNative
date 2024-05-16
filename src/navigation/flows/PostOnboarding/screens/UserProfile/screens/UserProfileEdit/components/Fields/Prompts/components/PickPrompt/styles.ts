@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   emptyPromptWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     gap: dimensions[3],
@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[4],
   },
   pickPromptText: {
-    color: colors.blueTypo,
+    color: colors._newColors.primary.yaleBlue,
     fontFamily: GTMaruFont.Italic,
     fontWeight: '500',
   },

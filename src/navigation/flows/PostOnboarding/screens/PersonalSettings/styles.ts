@@ -5,13 +5,13 @@ const styles = StyleSheet.create({
   accountActions: {
     gap: dimensions[5],
   },
-  altEmail: { color: colors.onyx },
+  altEmail: { color: colors._newColors.typography.onyx },
   bottomContainer: {
     alignItems: 'center',
     paddingVertical: dimensions[12],
   },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[3],
     gap: dimensions[5],
     padding: dimensions[4],
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   providerMeta: {
     gap: 12,
   },
-  sectionTitle: { color: colors.steelBlue },
+  sectionTitle: { color: colors._newColors.primary.yaleBlue },
   signout: {
     flexDirection: 'row',
     gap: 6,

@@ -62,7 +62,10 @@ const SelectablePersonTile = ({
             shadowOffset={TILE_BUTTON_SHADOW}
             style={styles.selectedButton}
           >
-            <TickIcon color={colors.white} size={dimensions[3.5]} />
+            <TickIcon
+              color={colors._newColors.common.white}
+              size={dimensions[3.5]}
+            />
           </InnerShadowView>
         </Show>
       </Show>

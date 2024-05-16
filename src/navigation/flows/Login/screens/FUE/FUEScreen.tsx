@@ -1,13 +1,12 @@
 import { BaseButton, LinkText, ScreenFrame, StyledText } from '@components';
-import { View } from 'react-native';
+import { Dimensions, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 // import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 // import { Pagination } from './components';
 // import { useRef, useState } from 'react';
-import { Wave } from '@components/oasis/WavyTopContainer/components';
 import Constants from 'expo-constants';
 import type { Props } from './types';
 import { useQueryClient } from '@providers';
@@ -17,6 +16,7 @@ import { useRealm } from '@realm/react';
 
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
+const screenWidth = Dimensions.get('screen').width;
 // const fueData = [
 //   {
 //     title: 'Memes are uploaded by\nSchmooze',
@@ -92,13 +92,44 @@ const FUEScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame screenName="Landing Page">
       <View style={[styles.wrapper, wrapperStyles]}>
-        <View style={styles.titleContainer}>
-          <FastImage
-            source={require('@images/fue-screen/logo-new.webp')}
-            style={{ height: 72, width: 220 }}
-          />
-        </View>
-        {/* <FastImage
+        <FastImage
+          resizeMode="contain"
+          source={require('@images/fue-screen/dodge-fue.webp')}
+          style={{
+            width: screenWidth - 2 * 60,
+            aspectRatio: 1,
+          }}
+        />
+      </View>
+      <View style={styles.footer}>
+        <BaseButton label="Get Started" onPress={onContinue} />
+        <StyledText style={{ textAlign: 'center' }} variant="b2-m">
+          By clicking you accept our{' '}
+          <LinkText
+            style={{ textDecorationLine: 'underline' }}
+            url={TNC_URL}
+            variant="b2-m"
+          >
+            Terms
+          </LinkText>
+          {` & `}
+          <LinkText
+            style={{ textDecorationLine: 'underline' }}
+            url={PP_URL}
+            variant="b2-m"
+          >
+            Privacy policy
+          </LinkText>
+        </StyledText>
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default FUEScreen;
+
+/**
+ *          <FastImage
           source={require('@images/fue-screen/BG_CIRCLE.webp')}
           style={styles.backgroundCircles}
         />
@@ -145,49 +176,4 @@ const FUEScreen = ({ navigation }: Props) => {
               )}
             </View>
           </View>
-        </View> */}
-        <FastImage
-          resizeMode="contain"
-          source={{
-            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
-          }}
-          style={{
-            width: '100%',
-            height: '40%',
-            alignSelf: 'center',
-            marginTop: 20,
-            top: '40%',
-            position: 'absolute',
-          }}
-        />
-      </View>
-      <View style={styles.wave}>
-        <Wave color={colors.coolMint3} />
-        <View style={[styles.gapFill, { backgroundColor: colors.coolMint3 }]} />
-      </View>
-      <View style={styles.footer}>
-        <BaseButton label="Get Started" onPress={onContinue} />
-        <StyledText style={{ textAlign: 'center' }} variant="b2-m">
-          By clicking you accept our{' '}
-          <LinkText
-            style={{ textDecorationLine: 'underline' }}
-            url={TNC_URL}
-            variant="b2-m"
-          >
-            Terms
-          </LinkText>
-          {` & `}
-          <LinkText
-            style={{ textDecorationLine: 'underline' }}
-            url={PP_URL}
-            variant="b2-m"
-          >
-            Privacy policy
-          </LinkText>
-        </StyledText>
-      </View>
-    </ScreenFrame>
-  );
-};
-
-export default FUEScreen;
+        </View> */

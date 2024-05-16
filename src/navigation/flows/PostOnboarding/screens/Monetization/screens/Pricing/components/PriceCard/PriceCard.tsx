@@ -39,7 +39,9 @@ const PriceCard = ({
   }, [isSelected]);
   const topBgStyles: ViewStyle = useMemo(() => {
     return {
-      backgroundColor: isSelected ? colors.tidalGreen : colors.chillGrey1,
+      backgroundColor: isSelected
+        ? colors._newColors.background.tidalGreen
+        : colors.chillGrey1,
     };
   }, [isSelected]);
 
@@ -117,8 +119,10 @@ const PriceCard = ({
       </View>
       <View style={[styles.discountWrapper, bottomBorderStyles]}>
         <StyledText
-          style={{ color: isSelected ? colors.white : colors.black }}
           variant="c1-m"
+          style={{
+            color: isSelected ? colors._newColors.common.white : colors.black,
+          }}
         >
           {discountToRender}
         </StyledText>

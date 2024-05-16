@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[6],
   },
   faqWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[3],
     gap: dimensions[4],
     marginTop: dimensions[3],

@@ -32,7 +32,7 @@ const PauseModeModal = ({ onDismiss }) => {
       />
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           borderRadius: 20,
           left: 20,
           width: Dimensions.get('screen').width - 40,
@@ -69,7 +69,7 @@ const PauseModeModal = ({ onDismiss }) => {
               backgroundColor: colors.brightYellow,
               position: 'absolute',
               bottom: 8,
-              borderColor: colors.white,
+              borderColor: colors._newColors.common.white,
               borderWidth: 2.4,
               right: 0,
               padding: 8,

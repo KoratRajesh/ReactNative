@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     marginRight: dimensions[4],
   },
-  description: { color: colors.onyx },
+  description: { color: colors._newColors.typography.onyx },
   iconWrapper: { alignSelf: 'flex-start', marginRight: 8 },
   title: {
     color: colors.vampireBlack,

@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     width: dimensions[4],
   },
-  timerText: { color: colors.blueTypo },
+  timerText: { color: colors._newColors.primary.yaleBlue },
   timerWrapper: {
     alignItems: 'center',
     backgroundColor: TILE_COLOR,

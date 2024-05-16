@@ -26,8 +26,11 @@ const PaymentPendingModal = forwardRef<AnimatedLottieView, Props>(
                 Payment is processing
               </StyledText>
               <StyledText
-                style={[styles.text, { color: colors.onyxBlue }]}
                 variant="b1-m"
+                style={[
+                  styles.text,
+                  { color: colors._newColors.typography.onyx },
+                ]}
               >
                 {`You transaction is currently being processed. We'll notify you about the status soon`}
               </StyledText>

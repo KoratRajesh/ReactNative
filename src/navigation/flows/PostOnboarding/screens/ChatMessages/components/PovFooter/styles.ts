@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   dodgeText: {
     alignSelf: 'center',
-    color: colors.white,
+    color: colors._newColors.common.white,
     flexWrap: 'wrap',
     flex: 1,
   },

@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   premiumValidity: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[3],
   },

@@ -240,7 +240,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           <TopNavIconButton
             size="md"
             icon={
-              <PreferenceIcon color={colors.steelBlue} size={dimensions[4]} />
+              <PreferenceIcon
+                color={colors._newColors.primary.yaleBlue}
+                size={dimensions[4]}
+              />
             }
             onPress={goToSettingsScreen}
           />

@@ -55,7 +55,10 @@ export default ProfessionField;
 
 const Divider = ({ variant }: DividerProps) => {
   const dividerStyles = {
-    backgroundColor: variant === 'blue' ? colors.blueL2 : colors.tidalGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.blueL2
+        : colors._newColors.background.tidalGreen,
   };
 
   return <View style={[styles.divider, dividerStyles]} />;

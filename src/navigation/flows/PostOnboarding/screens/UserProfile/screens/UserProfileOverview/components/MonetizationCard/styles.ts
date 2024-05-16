@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     width: dimensions[10],
   },
   metaText: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     flex: 1,
     flexWrap: 'wrap',
   },

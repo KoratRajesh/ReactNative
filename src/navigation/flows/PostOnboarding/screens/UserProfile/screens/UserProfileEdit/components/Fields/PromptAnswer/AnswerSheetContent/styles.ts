@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     top: -dimensions[2],
     width: dimensions[10],
   },
-  remainingCharacters: { color: colors.onyx },
+  remainingCharacters: { color: colors._newColors.typography.onyx },
   wrapper: {
     gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

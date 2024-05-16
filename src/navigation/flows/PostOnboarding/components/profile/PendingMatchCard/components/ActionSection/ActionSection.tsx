@@ -92,7 +92,9 @@ const ActionSection = ({
             if (onReportPress) onReportPress();
           }}
         >
-          <StyledText style={{ color: colors.onyx }}>Report Profile</StyledText>
+          <StyledText style={{ color: colors._newColors.typography.onyx }}>
+            Report Profile
+          </StyledText>
         </Pressable>
       </Show>
     </View>

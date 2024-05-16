@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   innerView: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 16,
     flexDirection: 'row',
     gap: dimensions[3],

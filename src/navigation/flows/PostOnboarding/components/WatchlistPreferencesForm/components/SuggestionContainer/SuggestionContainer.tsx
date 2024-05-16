@@ -154,7 +154,10 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           </Show>
         </View>
         <View style={styles.suggestionBody}>
-          <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+          <StyledText
+            style={{ color: colors._newColors.typography.onyx }}
+            variant="b2-m"
+          >
             Select your favourite movies & shows
           </StyledText>
           <SuggestionItems
@@ -178,7 +181,7 @@ const MoreOptionsTip = () => {
       style={styles.tooltipWrapper}
     >
       <View style={styles.toolTipTextWrapper}>
-        <StyledText style={{ color: colors.white }}>
+        <StyledText style={{ color: colors._newColors.common.white }}>
           See more options
         </StyledText>
       </View>

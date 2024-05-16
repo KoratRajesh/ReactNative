@@ -50,7 +50,7 @@ const SchmoozeSafetyBox = ({ navigateToCsChatroom }) => {
           <StyledText
             variant="c1-m"
             style={{
-              color: colors.blueTypo,
+              color: colors._newColors.primary.yaleBlue,
             }}
           >{` Contact us `}</StyledText>
           whenever you want to report anything that makes you feel unsafe
@@ -61,7 +61,7 @@ const SchmoozeSafetyBox = ({ navigateToCsChatroom }) => {
           }}
           onPress={onPressSafetyInfoClose}
         >
-          <CrossIcon color={colors.steelBlue} size={20} />
+          <CrossIcon color={colors._newColors.primary.yaleBlue} size={20} />
         </Pressable>
       </Pressable>
     </Show>

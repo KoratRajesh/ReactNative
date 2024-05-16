@@ -100,8 +100,13 @@ const InstagramPhotosScreen = ({
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
-            icon={<CrossIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
+            icon={
+              <CrossIcon
+                color={colors._newColors.primary.yaleBlue}
+                size={dimensions[4]}
+              />
+            }
             onPress={() => {
               onClose();
             }}
@@ -119,7 +124,7 @@ const InstagramPhotosScreen = ({
           />
           <StyledText
             style={{
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
             }}
           >
             Select your photos from Instagram

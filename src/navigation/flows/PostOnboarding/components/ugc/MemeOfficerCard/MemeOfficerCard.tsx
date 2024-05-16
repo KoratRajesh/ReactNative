@@ -163,7 +163,7 @@ const MemeOfficerCard = ({
                   <StyledText
                     variant="b2-m"
                     style={{
-                      color: colors.onyxBlue,
+                      color: colors._newColors.typography.onyx,
                       flex: 1,
                     }}
                   >
@@ -177,7 +177,7 @@ const MemeOfficerCard = ({
                     colorScheme="blue"
                     colorVariant="gradient"
                     hasShadow={false}
-                    icon={<PlusIcon color={colors.white} />}
+                    icon={<PlusIcon color={colors._newColors.common.white} />}
                     size="xs"
                     onPress={onPressUpload}
                   />

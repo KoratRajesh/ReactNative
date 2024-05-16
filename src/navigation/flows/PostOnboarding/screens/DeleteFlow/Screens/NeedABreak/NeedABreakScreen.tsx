@@ -136,13 +136,8 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={() => {
               navigation.goBack();
             }}
@@ -156,7 +151,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
             marginTop: 12,
             marginBottom: 12,
             // alignItems: 'center',
-            backgroundColor: colors.white,
+            backgroundColor: colors._newColors.common.white,
             gap: dimensions[4],
           }}
         >
@@ -177,7 +172,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
               borderRadius: 64,
               position: 'absolute',
               backgroundColor: colors.red,
-              borderColor: colors.white,
+              borderColor: colors._newColors.common.white,
               borderWidth: 4,
               alignSelf: 'center',
               // overflow: 'hidden',
@@ -224,7 +219,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           <StyledText
             style={{
               textAlign: 'center',
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
             }}
           >
             Your profile won’t be shown to others and other profiles won’t be
@@ -252,8 +247,10 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           >
             <TextButton
               colorScheme="red"
-              icon={<ArrowIcon color={colors.cinnabarRed} />}
               label="No, delete my account"
+              icon={
+                <ArrowIcon color={colors._newColors.semantics.cinnamonRed} />
+              }
               onPress={() => {
                 onPressDelete();
               }}

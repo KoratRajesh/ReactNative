@@ -39,7 +39,11 @@ const LocationField = ({ location, variant, hometown }: Props) => {
             </View>
           </View>
           <Divider
-            color={variant === 'blue' ? colors.blueL2 : colors.tidalGreen}
+            color={
+              variant === 'blue'
+                ? colors.blueL2
+                : colors._newColors.background.tidalGreen
+            }
           />
         </>
       </Show>

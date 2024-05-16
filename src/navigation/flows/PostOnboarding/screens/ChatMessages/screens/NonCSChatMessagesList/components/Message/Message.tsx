@@ -79,7 +79,7 @@ const Message = ({
           />
           <StyledText
             style={{
-              color: colors.white,
+              color: colors._newColors.common.white,
               textAlign: 'center',
               top: '25%',
               marginHorizontal: 16,

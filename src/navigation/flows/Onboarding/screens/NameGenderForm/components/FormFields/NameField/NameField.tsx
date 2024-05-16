@@ -142,7 +142,7 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
           <StyledText
             variant="b2-m"
             style={{
-              color: colors.cinnabarRed,
+              color: colors._newColors.semantics.cinnamonRed,
               marginTop: -dimensions[2],
             }}
           >
@@ -151,13 +151,16 @@ const NameField = forwardRef<FormFieldRef<'NAME'>, NameFieldProps>(
         </Show>
         <View style={styles.checkbox}>
           <Checkbox
-            icon={<TickIcon color={colors.white} />}
+            icon={<TickIcon color={colors._newColors.common.white} />}
             isSelected={isCheckboxSelected}
             onPress={() => {
               setIsCheckboxSelected(!isCheckboxSelected);
             }}
           />
-          <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+          <StyledText
+            style={{ color: colors._newColors.typography.onyx }}
+            variant="b2-m"
+          >
             Show only initials to other people
           </StyledText>
         </View>

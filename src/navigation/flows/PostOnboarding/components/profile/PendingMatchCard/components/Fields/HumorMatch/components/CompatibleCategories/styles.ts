@@ -4,7 +4,10 @@ import { StyleSheet } from 'react-native';
 const bg_color = 'rgba(255, 255, 255, 0.04)';
 
 const styles = StyleSheet.create({
-  categoryText: { color: colors.tidalGreen, textAlign: 'center' },
+  categoryText: {
+    color: colors._newColors.background.tidalGreen,
+    textAlign: 'center',
+  },
   divider: { alignSelf: 'center' },
   leaves: {
     height: 41,

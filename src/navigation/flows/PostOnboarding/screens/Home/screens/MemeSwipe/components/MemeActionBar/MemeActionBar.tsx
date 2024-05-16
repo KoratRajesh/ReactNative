@@ -15,21 +15,27 @@ const MemeActionBar = ({
     <View style={styles.actionBar}>
       <Show when={showButtons.replay}>
         <Pressable style={styles.buttonWrapper} onPress={onReplayPress}>
-          <ReplayIcon color={colors.white} size={dimensions[5]} />
+          <ReplayIcon
+            color={colors._newColors.common.white}
+            size={dimensions[5]}
+          />
         </Pressable>
       </Show>
       <View style={styles.actionButtons}>
         <Show when={showButtons.shareAndBookmark}>
           <Pressable style={styles.buttonWrapper} onPress={onBookmarkPress}>
             <BookmarkIcon
-              color={colors.white}
+              color={colors._newColors.common.white}
               fillColor={bookmarkFillColor}
               size={dimensions[5]}
             />
           </Pressable>
         </Show>
         <Pressable style={styles.buttonWrapper} onPress={onSharePress}>
-          <ShareIcon color={colors.white} size={dimensions[5]} />
+          <ShareIcon
+            color={colors._newColors.common.white}
+            size={dimensions[5]}
+          />
         </Pressable>
       </View>
     </View>

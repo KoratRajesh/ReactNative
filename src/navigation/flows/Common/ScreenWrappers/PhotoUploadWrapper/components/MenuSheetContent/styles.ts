@@ -2,7 +2,7 @@ import { colors, dimensions, stroke } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  deleteOption: { color: colors.cinnabarRed },
+  deleteOption: { color: colors._newColors.semantics.cinnamonRed },
   divider: {
     backgroundColor: colors.chillGrey2,
     height: stroke['md'],

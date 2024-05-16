@@ -46,8 +46,13 @@ const FAB = ({
         style={styles.linearGradient}
       >
         <Show
-          fallback={<CrossIcon color={colors.white} size={dimensions[8]} />}
           when={!isModalVisible}
+          fallback={
+            <CrossIcon
+              color={colors._newColors.common.white}
+              size={dimensions[8]}
+            />
+          }
         >
           <Carousel
             ref={carouselRef}

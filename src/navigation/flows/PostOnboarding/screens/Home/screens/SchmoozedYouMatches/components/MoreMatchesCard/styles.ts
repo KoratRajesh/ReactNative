@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.full,
     justifyContent: 'center',
     position: 'absolute',

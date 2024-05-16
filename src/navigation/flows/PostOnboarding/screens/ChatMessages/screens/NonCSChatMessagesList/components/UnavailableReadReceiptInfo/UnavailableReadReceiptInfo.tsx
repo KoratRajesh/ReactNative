@@ -19,7 +19,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
     >
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           borderRadius: 20,
           padding: 20,
           gap: 12,
@@ -59,7 +59,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
         <StyledText
           style={{
             textAlign: 'center',
-            color: colors.onyxBlue,
+            color: colors._newColors.typography.onyx,
           }}
         >
           Read receipts are not available for this conversation. They have

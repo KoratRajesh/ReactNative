@@ -4,7 +4,7 @@ import { Dimensions, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bottomWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     flexDirection: 'row',
     gap: dimensions[8],
     justifyContent: 'space-between',
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   shadowWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     elevation: 25,
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 0 },

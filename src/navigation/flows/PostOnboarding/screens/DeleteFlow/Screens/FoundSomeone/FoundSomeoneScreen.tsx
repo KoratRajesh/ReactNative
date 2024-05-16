@@ -99,13 +99,8 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={() => {
               navigation.goBack();
             }}
@@ -135,7 +130,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             <StyledText
               style={{
                 textAlign: 'center',
-                color: colors.onyxBlue,
+                color: colors._newColors.typography.onyx,
               }}
             >
               Give us a 5-star rating and help others find their special
@@ -163,12 +158,15 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
                 <StyledText
                   variant="b1-m"
                   style={{
-                    color: colors.blueTypo,
+                    color: colors._newColors.primary.yaleBlue,
                   }}
                 >
                   Rate us on {Platform.OS === 'ios' ? 'App' : 'Play'} store
                 </StyledText>
-                <ForwardIcon color={colors.blueTypo} size={12} />
+                <ForwardIcon
+                  color={colors._newColors.primary.yaleBlue}
+                  size={12}
+                />
               </Pressable>
             </View>
           </View>
@@ -182,7 +180,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
           label="Delete my account"
           icon={
             <DeleteIcon
-              color={colors.white}
+              color={colors._newColors.common.white}
               fillColor={colors.transparent}
               strokeWidth={2.4}
             />

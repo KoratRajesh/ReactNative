@@ -2,7 +2,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bulletItem: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     marginTop: dimensions[2],
   },
   header: {

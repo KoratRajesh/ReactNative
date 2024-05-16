@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     width: 32,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     paddingHorizontal: dimensions[4],
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   },
   tickWrapper: {
     aspectRatio: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.full,
     height: dimensions[5],
   },

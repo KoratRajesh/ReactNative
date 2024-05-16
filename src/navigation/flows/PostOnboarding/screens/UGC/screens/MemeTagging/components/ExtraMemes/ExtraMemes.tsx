@@ -60,7 +60,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     onAddPress();
   };
   const selectedMemeStyles = {
-    borderColor: colors.steelBlue,
+    borderColor: colors._newColors.primary.yaleBlue,
     borderWidth: 2,
   };
   const unselectedMemeStyles = {
@@ -148,7 +148,10 @@ const ExtraMemes = ({ onAddPress }: Props) => {
         {renderedExtraMemes}
         <Show when={showPlus}>
           <AnimatedPressable style={styles.addTile} onPress={onAddTilePress}>
-            <PlusIcon color={colors.steelBlue} size={dimensions[6]} />
+            <PlusIcon
+              color={colors._newColors.primary.yaleBlue}
+              size={dimensions[6]}
+            />
           </AnimatedPressable>
         </Show>
       </View>

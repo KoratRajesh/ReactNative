@@ -6,7 +6,7 @@ import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     bottom: 0,
     elevation: 10,
     left: 0,

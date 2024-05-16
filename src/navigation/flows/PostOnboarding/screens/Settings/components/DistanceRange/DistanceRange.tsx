@@ -124,7 +124,10 @@ const DistanceSwitch = ({ onChangeData }) => {
   return (
     <View style={styles.switchView}>
       <View style={styles.textContainer}>
-        <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+        <StyledText
+          style={{ color: colors._newColors.typography.onyx }}
+          variant="b2-m"
+        >
           See people slightly further away if I run out
         </StyledText>
       </View>

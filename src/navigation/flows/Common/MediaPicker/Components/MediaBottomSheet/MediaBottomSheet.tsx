@@ -39,7 +39,7 @@ const Component = ({
       style={
         {
           // borderWidth: isSelected ? 1.6 : 0,
-          // borderColor: isSelected ? colors.tidalGreen : colors.black,
+          // borderColor: isSelected ? colors._newColors.background.tidalGreen : colors.black,
         }
       }
       onPress={onSelect}
@@ -69,7 +69,7 @@ const Component = ({
           style={{
             backgroundColor: !currentlySelected
               ? colors.black
-              : colors.tidalGreen,
+              : colors._newColors.background.tidalGreen,
             width: !currentlySelected ? 0.4 : 2,
             height: Dimensions.get('screen').width / 4,
             position: 'absolute',
@@ -82,7 +82,7 @@ const Component = ({
           style={{
             backgroundColor: !currentlySelected
               ? colors.black
-              : colors.tidalGreen,
+              : colors._newColors.background.tidalGreen,
             width: !currentlySelected ? 0.4 : 2,
             height: '100%',
             position: 'absolute',
@@ -95,7 +95,7 @@ const Component = ({
           style={{
             backgroundColor: !currentlySelected
               ? colors.black
-              : colors.tidalGreen,
+              : colors._newColors.background.tidalGreen,
             height: !currentlySelected ? 0.4 : 2,
             width: '100%',
             position: 'absolute',
@@ -106,7 +106,7 @@ const Component = ({
           style={{
             backgroundColor: !currentlySelected
               ? colors.black
-              : colors.tidalGreen,
+              : colors._newColors.background.tidalGreen,
             height: !currentlySelected ? 0.4 : 2,
             width: '100%',
             position: 'absolute',
@@ -156,7 +156,7 @@ const Component = ({
             width: 20,
             borderRadius: 9999,
             borderWidth: 2,
-            borderColor: colors.white,
+            borderColor: colors._newColors.common.white,
           }}
         />
       </Show>
@@ -265,7 +265,7 @@ const MediaBottomSheet = ({
             <StyledText
               numberOfLines={1}
               style={{
-                color: colors.white,
+                color: colors._newColors.common.white,
               }}
             >
               {albumName}
@@ -275,7 +275,7 @@ const MediaBottomSheet = ({
                 transform: [{ rotate: '90deg' }],
               }}
             >
-              <ArrowIcon color={colors.white} size={12} />
+              <ArrowIcon color={colors._newColors.common.white} size={12} />
             </View>
           </Pressable>
           <View
@@ -286,7 +286,7 @@ const MediaBottomSheet = ({
           >
             <StyledText
               style={{
-                color: colors.white,
+                color: colors._newColors.common.white,
               }}
             >
               {selectedItems.length} of {maxLimit}
@@ -346,7 +346,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   slider: {
-    backgroundColor: colors.tidalGreen + convertBase100ToHex(40),
+    backgroundColor:
+      colors._newColors.background.tidalGreen + convertBase100ToHex(40),
     borderRadius: 14,
     height: 4,
     left: Dimensions.get('screen').width / 2 - 16,

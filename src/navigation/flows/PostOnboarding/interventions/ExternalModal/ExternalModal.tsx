@@ -43,7 +43,7 @@ const ExternalModal = ({
           borderRadius: 20,
           gap: 12,
           padding: 16,
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           left: 20,
           bottom: 40,
           position: 'absolute',
@@ -80,7 +80,7 @@ const ExternalModal = ({
           <StyledText
             variant="b1-m"
             style={{
-              color: colors.onyxBlue,
+              color: colors._newColors.typography.onyx,
 
               //  textAlign: 'center',
             }}

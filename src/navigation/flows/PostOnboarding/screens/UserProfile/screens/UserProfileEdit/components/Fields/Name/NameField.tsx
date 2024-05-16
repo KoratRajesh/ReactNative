@@ -86,7 +86,10 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
       <View style={styles.rowWrapper}>
         <View style={styles.textWrapper}>
           <StyledText variant="h4">Hide my name</StyledText>
-          <StyledText style={{ color: colors.onyx }} variant="b2-m">
+          <StyledText
+            style={{ color: colors._newColors.typography.onyx }}
+            variant="b2-m"
+          >
             Show only initials to other users
           </StyledText>
         </View>

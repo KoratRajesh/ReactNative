@@ -37,7 +37,7 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
             <ProgressBar
               backgroundColor={colors.paleBlue}
               borderColor={colors.transparent}
-              color={colors.steelBlue}
+              color={colors._newColors.primary.yaleBlue}
               progress={(currentStep * 100) / totalSteps}
               variant="sm"
             />

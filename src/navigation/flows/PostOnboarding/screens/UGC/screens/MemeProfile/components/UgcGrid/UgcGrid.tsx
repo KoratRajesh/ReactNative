@@ -253,8 +253,8 @@ const CollapsibleTabView = ({
           style={{
             color:
               routes[tabIndex].key === route.key
-                ? colors.blueTypo
-                : colors.onyxBlue,
+                ? colors._newColors.primary.yaleBlue
+                : colors._newColors.typography.onyx,
           }}
         >
           {route.title}
@@ -266,7 +266,10 @@ const CollapsibleTabView = ({
           }
         >
           <View style={styles.newLabel}>
-            <StyledText style={{ color: colors.white }} variant="c2-m">
+            <StyledText
+              style={{ color: colors._newColors.common.white }}
+              variant="c2-m"
+            >
               NEW
             </StyledText>
           </View>

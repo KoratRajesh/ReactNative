@@ -52,10 +52,8 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.titleWrapper}>
           <TopNavIconButton
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
-            }
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText variant="h2-pro">Schmooze premium</OutlinedText>
@@ -71,8 +69,11 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 Hey {name}!
               </StyledText>
               <StyledText
-                style={[styles.text, { color: colors.onyxBlue }]}
                 variant="b1-m"
+                style={[
+                  styles.text,
+                  { color: colors._newColors.typography.onyx },
+                ]}
               >
                 Here are the details of your Premium subscription
               </StyledText>
@@ -82,7 +83,10 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
           <View style={styles.cardDetails}>
             <View style={[styles.validityWrapper, styles.premiumValidity]}>
               <StyledText variant="h4">Active until:</StyledText>
-              <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
+              <StyledText
+                style={{ color: colors._newColors.typography.onyx }}
+                variant="b1-m"
+              >
                 {data.premiumDetails?.subscriptionEndDate.split(',')[0]}
               </StyledText>
             </View>
@@ -100,8 +104,11 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     Supervibe
                   </StyledText>
                   <StyledText
-                    style={{ color: colors.onyx, flexWrap: 'wrap' }}
                     variant="b2-m"
+                    style={{
+                      color: colors._newColors.typography.onyx,
+                      flexWrap: 'wrap',
+                    }}
                   >
                     {data.itemsAvailable.superlike < 10
                       ? `0${data.itemsAvailable.superlike} left this week`
@@ -122,8 +129,11 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                     Compliment
                   </StyledText>
                   <StyledText
-                    style={{ color: colors.onyx, flexWrap: 'wrap' }}
                     variant="b2-m"
+                    style={{
+                      color: colors._newColors.typography.onyx,
+                      flexWrap: 'wrap',
+                    }}
                   >
                     {data.itemsAvailable.compliment < 10
                       ? `0${data.itemsAvailable.compliment} left this week`

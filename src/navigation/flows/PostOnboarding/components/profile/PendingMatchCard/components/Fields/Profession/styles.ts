@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   professionTitle: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
   },
   wrapper: {
     borderRadius: dimensions[3],

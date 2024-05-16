@@ -3,9 +3,9 @@ import { colors } from '@foundation';
 const disabledBorderColor = '#92CCF3';
 const colorSchemes = {
   white: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     contentColor: colors.vampireBlack,
-    disabledBackgroundColor: colors.white,
+    disabledBackgroundColor: colors._newColors.common.white,
     pressedBackgroundColor: colors.flashWhiteLight,
     disabledBorderColor: disabledBorderColor,
   },

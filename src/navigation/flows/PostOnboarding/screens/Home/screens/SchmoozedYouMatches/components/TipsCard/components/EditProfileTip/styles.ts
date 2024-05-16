@@ -3,13 +3,13 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   cardDescription: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     marginTop: 8,
     textAlign: 'center',
   },
   chipWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors.dividerColor,
     borderRadius: 9,
     borderWidth: 1,
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
 
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.full,
     height: 60,
   },

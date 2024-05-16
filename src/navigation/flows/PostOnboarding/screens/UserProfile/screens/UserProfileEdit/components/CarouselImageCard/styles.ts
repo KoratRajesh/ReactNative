@@ -9,7 +9,7 @@ const CARD_CROSS_BUTTON_OFFSET = dimensions[2];
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
 
     borderRadius: borderRadii['md'],
 

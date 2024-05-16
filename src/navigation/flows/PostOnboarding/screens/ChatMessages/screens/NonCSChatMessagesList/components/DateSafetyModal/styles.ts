@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 16,
     overflow: 'hidden',
     paddingBottom: 20,
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: 273,
   },
-  safelyTitle: { color: colors.blueTypo },
+  safelyTitle: { color: colors._newColors.primary.yaleBlue },
   scrollView: { gap: 12, paddingHorizontal: 16 },
   textWrapper: { gap: 8 },
   topWrapper: {
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 16,
   },
-  whiteText: { color: colors.white },
+  whiteText: { color: colors._newColors.common.white },
   wrapper: {
     flex: 1,
     justifyContent: 'flex-end',

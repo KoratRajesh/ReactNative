@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors.black,
     borderRadius: borderRadii['full'],
     borderWidth: 0.8,

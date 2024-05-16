@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: dimensions[3],
   },
-  buttonWrapperText: { color: colors.onyx },
+  buttonWrapperText: { color: colors._newColors.typography.onyx },
   contentWrapper: {
     alignItems: 'center',
     gap: dimensions[8],
@@ -35,7 +35,7 @@ export const styles = StyleSheet.create({
     width: '100%',
   },
   notifyText: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
   },
   wrapper: {

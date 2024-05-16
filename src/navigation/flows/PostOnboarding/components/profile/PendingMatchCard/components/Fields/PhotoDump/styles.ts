@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     top: 12,
   },
   tile: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     flex: 1,
   },
 });

@@ -198,8 +198,13 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
-            icon={<CrossIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
+            icon={
+              <CrossIcon
+                color={colors._newColors.primary.yaleBlue}
+                size={dimensions[4]}
+              />
+            }
             onPress={navigateToPreviousScreen}
           />
         </View>
@@ -251,7 +256,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               aspectRatio: 0.75,
               borderRadius: 12,
               borderWidth: 2.4,
-              borderColor: colors.tidalGreen,
+              borderColor: colors._newColors.background.tidalGreen,
             }}
           >
             {isRejectedPose ? (
@@ -308,7 +313,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
                   }}
                 />
               ) : (
-                <UploadIcon color={colors.white} />
+                <UploadIcon color={colors._newColors.common.white} />
               )
             }
             label={
@@ -365,7 +370,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           <StyledText
             variant="h3"
             style={{
-              color: colors.white,
+              color: colors._newColors.common.white,
             }}
           >
             Submitting for verification

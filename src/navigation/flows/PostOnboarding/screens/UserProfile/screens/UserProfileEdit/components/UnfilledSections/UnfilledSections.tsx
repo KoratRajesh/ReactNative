@@ -47,7 +47,10 @@ const UnfilledSections = ({ pressHandler }: Props) => {
         <Show when={hasUnfilledSections}>
           <View style={{ gap: dimensions[2] }}>
             <StyledText variant="h3">Flaunt your taste</StyledText>
-            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+            <StyledText
+              style={{ color: colors._newColors.typography.onyx }}
+              variant="b2-m"
+            >
               Favourite music artists, movies, and tv shows
             </StyledText>
           </View>
@@ -81,7 +84,10 @@ const Tile = ({ label, imageSource, onPress }: TileProps) => {
             width: dimensions[5],
           }}
         />
-        <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+        <StyledText
+          style={{ color: colors._newColors.primary.yaleBlue }}
+          variant="b1-m"
+        >
           Add {label}
         </StyledText>
       </View>

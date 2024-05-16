@@ -48,7 +48,7 @@ const Footer = ({
     <>
       <Show when={shouldRenderDivider}>
         <View style={styles.dividerWrapper}>
-          <Divider color={colors.onyx} />
+          <Divider color={colors._newColors.typography.onyx} />
         </View>
       </Show>
       <View style={styles.wrapper}>{renderFooter}</View>
@@ -66,7 +66,9 @@ const ComplimentFooter = ({ onPressCompliment }: IComplimentFooter) => {
         source={require('@images/common/GreenFlash.webp')}
         style={{ aspectRatio: 1, height: 20 }}
       />
-      <StyledText style={{ color: colors.white }}>Compliment Meme</StyledText>
+      <StyledText style={{ color: colors._newColors.common.white }}>
+        Compliment Meme
+      </StyledText>
     </Pressable>
   );
 };

@@ -15,15 +15,15 @@ const styles = StyleSheet.create({
   // TODO: Remove this style after adding the typography style to DS
   label: { alignSelf: 'center', fontSize: 17, lineHeight: 24 },
   selectedIconWrapper: { backgroundColor: colors.deepDarkBlue },
-  selectedLabel: { color: colors.blueTypo },
+  selectedLabel: { color: colors._newColors.primary.yaleBlue },
   selectedWrapper: {
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.background.tidalGreen,
     borderColor: colors.fernGreen,
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
-    borderColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
+    borderColor: colors._newColors.common.white,
     borderRadius: borderRadii['sm'],
     borderWidth: borderWidths['normal'],
     flex: 1,

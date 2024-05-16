@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.background.tidalGreen,
     borderRadius: 12,
     gap: dimensions[2],
     height: 220,
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
 
     bottom: 80,
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   },
   title: {
     alignSelf: 'center',
-    color: colors.steelBlue,
+    color: colors._newColors.primary.yaleBlue,
   },
   tooltip: {
     alignSelf: 'center',

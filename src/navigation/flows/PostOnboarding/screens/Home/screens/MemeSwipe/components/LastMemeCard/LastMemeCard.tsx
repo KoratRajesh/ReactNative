@@ -129,8 +129,11 @@ const LastMemeCard = ({ variant }: Props) => {
         >
           <View style={styles.contentWrapper}>
             <StyledText
-              style={{ color: colors.white, textAlign: 'center' }}
               variant="h3"
+              style={{
+                color: colors._newColors.common.white,
+                textAlign: 'center',
+              }}
             >
               {title}
             </StyledText>

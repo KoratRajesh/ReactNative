@@ -4,7 +4,7 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   label: { color: colors.chillGrey4 },
-  percent: { color: colors.white },
+  percent: { color: colors._newColors.common.white },
   smile: {
     aspectRatio: 1 / 1,
     width: dimensions[4],

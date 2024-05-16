@@ -231,7 +231,7 @@ const CategorySection = ({ categoryId }: Props) => {
           <Chip
             isSelected
             colorScheme="paleBlue"
-            icon={<PlusIcon color={colors.blueTypo} />}
+            icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
             iconPosition="left"
             label="Add Movie/Shows"
             onPress={() => onPressAddChip('movies')}
@@ -239,7 +239,7 @@ const CategorySection = ({ categoryId }: Props) => {
           <Chip
             isSelected
             colorScheme="paleBlue"
-            icon={<PlusIcon color={colors.blueTypo} />}
+            icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
             iconPosition="left"
             label="Add Artist/Band"
             onPress={() => onPressAddChip('artist')}
@@ -252,7 +252,7 @@ const CategorySection = ({ categoryId }: Props) => {
         <Chip
           isSelected
           colorScheme="paleBlue"
-          icon={<PlusIcon color={colors.blueTypo} />}
+          icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
           iconPosition="left"
           label="Add Sports"
           onPress={() => onPressAddChip('sports')}
@@ -264,7 +264,7 @@ const CategorySection = ({ categoryId }: Props) => {
         <Chip
           isSelected
           colorScheme="paleBlue"
-          icon={<PlusIcon color={colors.blueTypo} />}
+          icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
           iconPosition="left"
           label="Add"
           onPress={() => onPressAddChip('backend')}

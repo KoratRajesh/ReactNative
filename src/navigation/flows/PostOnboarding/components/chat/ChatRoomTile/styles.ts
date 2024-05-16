@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  message: { color: colors.onyxBlue },
+  message: { color: colors._newColors.typography.onyx },
   messageTextIcon: {
     aspectRatio: 1 / 1,
     width: dimensions[3],
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     width: dimensions[3],
   },
   time: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
     width: dimensions[12],
   },
@@ -53,8 +53,8 @@ const styles = StyleSheet.create({
     top: 20,
   },
   unread: {
-    backgroundColor: colors.cinnabarRed,
-    borderColor: colors.white,
+    backgroundColor: colors._newColors.semantics.cinnamonRed,
+    borderColor: colors._newColors.common.white,
     borderRadius: borderRadii['full'],
     borderWidth: 1.6,
     height: dimensions[3],

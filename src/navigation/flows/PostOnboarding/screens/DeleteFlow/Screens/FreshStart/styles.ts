@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     gap: dimensions[4],
 
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   listText: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
   },
   outerWrapper: {
     backgroundColor: colors.blueL5,

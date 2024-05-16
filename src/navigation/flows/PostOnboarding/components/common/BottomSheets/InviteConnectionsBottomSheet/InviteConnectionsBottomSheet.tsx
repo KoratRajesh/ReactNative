@@ -155,7 +155,7 @@ const InviteConnectionsBottomSheet = forwardRef<
         reduceMotion: ReduceMotion.Never,
       }}
       backgroundStyle={{
-        backgroundColor: colors.white,
+        backgroundColor: colors._newColors.common.white,
       }}
       {...animatedProps}
       //   onChange={onChangeIndex}
@@ -220,7 +220,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                     <StyledText
                       variant="b2-m"
                       style={{
-                        color: colors.onyxBlue,
+                        color: colors._newColors.typography.onyx,
                         textAlign: 'center',
                       }}
                     >
@@ -280,7 +280,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 <StyledText
                   variant="b2-m"
                   style={{
-                    color: colors.onyxBlue,
+                    color: colors._newColors.typography.onyx,
                     marginTop: 8,
                   }}
                 >
@@ -330,7 +330,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 <StyledText
                   variant="b2"
                   style={{
-                    color: colors.onyxBlue,
+                    color: colors._newColors.typography.onyx,
                   }}
                 >
                   Showing top suggestions
@@ -399,7 +399,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 variant="b2-m"
                 style={{
                   textAlign: 'center',
-                  color: colors.onyxBlue,
+                  color: colors._newColors.typography.onyx,
                 }}
               >
                 We are processing your contacts to show top suggestions. This

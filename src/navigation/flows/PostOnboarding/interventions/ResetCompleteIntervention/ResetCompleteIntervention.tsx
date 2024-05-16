@@ -25,7 +25,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
           borderRadius: 20,
           gap: 12,
           padding: 16,
-          backgroundColor: colors.white,
+          backgroundColor: colors._newColors.common.white,
           left: 20,
           bottom: 40,
           position: 'absolute',
@@ -44,7 +44,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
         <StyledText
           style={{
             textAlign: 'center',
-            color: colors.onyxBlue,
+            color: colors._newColors.typography.onyx,
           }}
         >
           Your compatibility score has been reset. You will be shown profiles

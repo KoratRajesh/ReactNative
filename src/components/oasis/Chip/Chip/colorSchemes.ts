@@ -4,19 +4,19 @@ import type { ColorValues } from './types';
 
 const colorSchemes = {
   green: {
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.background.tidalGreen,
     borderColor: '#CCDC9C',
     contentColor: colors.black,
   },
   paleBlue: {
     backgroundColor: colors.blueL5,
     borderColor: colors.paleBlue,
-    contentColor: colors.blueTypo,
+    contentColor: colors._newColors.primary.yaleBlue,
   },
   steelBlue: {
-    backgroundColor: colors.steelBlue,
-    borderColor: colors.steelBlue,
-    contentColor: colors.white,
+    backgroundColor: colors._newColors.primary.yaleBlue,
+    borderColor: colors._newColors.primary.yaleBlue,
+    contentColor: colors._newColors.common.white,
   },
   orange: {
     backgroundColor: colors.orangeAccent,

@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     borderColor: colors.coolMint2,
     borderWidth: borderWidths['normal'],
   },
-  description: { color: colors.onyx },
+  description: { color: colors._newColors.typography.onyx },
   infoContentWrapper: {
     flex: 1,
     gap: dimensions[2],
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   },
   title: { color: colors.black },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.md,
     gap: dimensions[2],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,

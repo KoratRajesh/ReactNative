@@ -161,10 +161,12 @@ const MoreOptionsBottomSheet = ({
       >
         <Pressable style={styles.moreOptionsButton} onPress={handleBookmark}>
           <BookmarkIcon
-            color={colors.steelBlue}
+            color={colors._newColors.primary.yaleBlue}
             size={dimensions[8]}
             fillColor={
-              meme?.isBookmarked ? colors.steelBlue : colors.transparent
+              meme?.isBookmarked
+                ? colors._newColors.primary.yaleBlue
+                : colors.transparent
             }
           />
           <StyledText variant="b2-m">Bookmark</StyledText>
@@ -190,7 +192,10 @@ const MoreOptionsBottomSheet = ({
             });
           }}
         >
-          <ShareIcon color={colors.steelBlue} size={dimensions[8]} />
+          <ShareIcon
+            color={colors._newColors.primary.yaleBlue}
+            size={dimensions[8]}
+          />
           <StyledText variant="b2-m">Share</StyledText>
         </Pressable>
       </View>
@@ -209,8 +214,11 @@ const MoreOptionsBottomSheet = ({
         style={{ flexDirection: 'row', gap: dimensions[2] }}
         onPress={handleReport}
       >
-        <ReportIcon color={colors.cinnabarRed} size={20} />
-        <StyledText style={{ color: colors.cinnabarRed }} variant="b1-m">
+        <ReportIcon color={colors._newColors.semantics.cinnamonRed} size={20} />
+        <StyledText
+          style={{ color: colors._newColors.semantics.cinnamonRed }}
+          variant="b1-m"
+        >
           Report
         </StyledText>
       </Pressable>

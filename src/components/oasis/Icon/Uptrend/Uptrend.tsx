@@ -34,7 +34,7 @@ const ProfileIcon = ({
 };
 
 const IconPath = ({
-  color = colors.steelBlue,
+  color = colors._newColors.primary.yaleBlue,
   strokeWidth,
 }: {
   color?: ColorValue;

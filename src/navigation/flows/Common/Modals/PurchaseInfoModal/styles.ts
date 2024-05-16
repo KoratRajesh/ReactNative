@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   modalWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: 12,
     justifyContent: 'center',

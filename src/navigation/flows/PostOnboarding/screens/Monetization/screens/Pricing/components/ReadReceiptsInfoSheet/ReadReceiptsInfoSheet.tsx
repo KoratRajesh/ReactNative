@@ -16,7 +16,10 @@ const ReadReceiptsInfoSheet = () => {
         <StyledText style={styles.header} variant="h4">
           How do Read Receipts work?
         </StyledText>
-        <StyledText style={{ color: colors.onyx }} variant="b1-m">
+        <StyledText
+          style={{ color: colors._newColors.typography.onyx }}
+          variant="b1-m"
+        >
           {header}
         </StyledText>
         <View style={styles.infoWrapper}>

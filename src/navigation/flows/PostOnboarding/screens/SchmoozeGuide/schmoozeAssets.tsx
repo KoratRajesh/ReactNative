@@ -5,7 +5,9 @@ import { colors } from '@foundation';
 export const schmoozeAssets = [
   {
     metaText: (
-      <StyledText style={[styles.text, { color: colors.onyx }]}>
+      <StyledText
+        style={[styles.text, { color: colors._newColors.typography.onyx }]}
+      >
         And then you can slide into their DMs {`:)`}
       </StyledText>
     ),

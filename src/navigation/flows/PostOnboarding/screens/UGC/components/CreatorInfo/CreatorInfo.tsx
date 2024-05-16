@@ -28,7 +28,7 @@ Props) => {
       <View style={styles.metrics}>
         <Show when={type === 'UGC_FEATURED_CREATOR'}>
           <Animated.View style={styles.innerWrapper}>
-            <ProfileIcon color={colors.steelBlue} size={12} />
+            <ProfileIcon color={colors._newColors.primary.yaleBlue} size={12} />
             <StyledText variant="b2-m">@{handleName}</StyledText>
             <FastImage
               style={styles.dodge}
@@ -48,7 +48,7 @@ Props) => {
             style={styles.infoIcon}
             onPress={() => infoSheetRef.current?.present()}
           >
-            <InfoIcon color={colors.steelBlue} />
+            <InfoIcon color={colors._newColors.primary.yaleBlue} />
           </Pressable>
         </Animated.View>
       </View>

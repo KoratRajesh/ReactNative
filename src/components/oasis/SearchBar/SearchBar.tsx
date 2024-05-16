@@ -4,7 +4,6 @@ import {
   Pressable,
   TextInput,
   TextInputFocusEventData,
-  View,
 } from 'react-native';
 import Animated, {
   interpolateColor,
@@ -36,9 +35,17 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
         backgroundColor: interpolateColor(
           focusAnimation.value,
           [0, 1],
-          [colors.coolMint4, colors.coolMint4]
+          [colors._newColors.common.white, colors.coolMint4]
         ),
-        borderColor: colors.steelBlue,
+        borderColor: interpolateColor(
+          focusAnimation.value,
+          [0, 1],
+          [
+            colors._newColors.divider.dividerBlueDiv,
+            colors._newColors.primary.yaleBlue,
+          ]
+        ),
+        borderWidth: 1.2,
       };
     });
 
@@ -95,10 +102,14 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
         style={[styles.wrapper, wrapperStyle]}
         onPress={focusInput}
       >
-        <SearchIcon color={colors.onyx} size={dimensions[4]} />
+        <SearchIcon
+          color={colors._newColors.typography.onyx}
+          size={dimensions[4]}
+        />
         <TextInputWithCross
           ref={textInputRef}
           disabled={disabled}
+          focusAnimation={focusAnimation}
           onBlur={blurHandler}
           onChangeText={onChangeText}
           onCrossPress={clearText}
@@ -111,7 +122,10 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
 );
 
 const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
-  ({ value, onChangeText, onCrossPress, disabled, ...props }, ref) => {
+  (
+    { value, onChangeText, onCrossPress, disabled, focusAnimation, ...props },
+    ref
+  ) => {
     const [isNotEmpty, setIsNotEmpty] = useState((value?.length ?? 0) > 0);
     const crossPressHandler = () => {
       if (onCrossPress) {
@@ -156,13 +170,22 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
       const isTextNotEmpty = textValue.length > 0;
       setIsNotEmpty(isTextNotEmpty);
     };
+    const wrapperStyle = useAnimatedStyle(() => {
+      return {
+        backgroundColor: interpolateColor(
+          focusAnimation.value,
+          [0, 1],
+          [colors._newColors.common.white, colors.coolMint4]
+        ),
+      };
+    });
 
     return (
-      <View style={styles.inputWrapper}>
+      <Animated.View style={[styles.inputWrapper, wrapperStyle]}>
         <TextInput
           ref={textInputRef}
           blurOnSubmit
-          cursorColor={colors.steelBlue}
+          cursorColor={colors._newColors.primary.yaleBlue}
           editable={!disabled}
           placeholderTextColor={colors.mediumGray}
           style={styles.input}
@@ -171,7 +194,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
           {...props}
         />
         {renderedCrossIcon}
-      </View>
+      </Animated.View>
     );
   }
 );

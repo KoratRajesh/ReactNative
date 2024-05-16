@@ -63,7 +63,7 @@ const PurchaseInfoModal = ({
         <StyledText
           variant="b1-m"
           style={{
-            color: colors.onyxBlue,
+            color: colors._newColors.typography.onyx,
             textAlign: 'center',
           }}
         >
@@ -76,7 +76,7 @@ const PurchaseInfoModal = ({
         <Show when={hasPremium ? !haslifetime : false}>
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors._newColors.primary.yaleBlue,
             }}
           >{`Active until: ${
             data?.premiumDetails.subscriptionEndDate.split(',')[0]
@@ -109,7 +109,7 @@ const PurchaseInfoModal = ({
                     <StyledText
                       variant="b2-m"
                       style={{
-                        color: colors.onyx,
+                        color: colors._newColors.typography.onyx,
                       }}
                     >{`${data?.itemsAvailable.compliment} left`}</StyledText>
                   </View>
@@ -133,7 +133,7 @@ const PurchaseInfoModal = ({
                     <StyledText
                       variant="b2-m"
                       style={{
-                        color: colors.onyx,
+                        color: colors._newColors.typography.onyx,
                       }}
                     >{`${data?.itemsAvailable.superlike} left`}</StyledText>
                   </View>
@@ -161,7 +161,7 @@ const PurchaseInfoModal = ({
                     <StyledText
                       variant="b2-m"
                       style={{
-                        color: colors.onyx,
+                        color: colors._newColors.typography.onyx,
                       }}
                     >{`${data?.itemsAvailable.twoXMemes} days left`}</StyledText>
                   </View>
@@ -210,7 +210,7 @@ const PurchaseInfoModal = ({
                   <StyledText
                     variant="b2-m"
                     style={{
-                      color: colors.onyx,
+                      color: colors._newColors.typography.onyx,
                     }}
                   >
                     5 per week
@@ -244,7 +244,7 @@ const PurchaseInfoModal = ({
                   <StyledText
                     variant="b2-m"
                     style={{
-                      color: colors.onyx,
+                      color: colors._newColors.typography.onyx,
                     }}
                   >
                     5 per week
@@ -306,7 +306,7 @@ const PurchaseInfoModal = ({
             <InfoIcon
               color={
                 haslifetime || type === 'PAUSE'
-                  ? colors.cinnabarRed
+                  ? colors._newColors.semantics.cinnamonRed
                   : colors.shadyGreen
               }
             />
@@ -315,7 +315,7 @@ const PurchaseInfoModal = ({
                 flex: 1,
                 color:
                   haslifetime || type === 'PAUSE'
-                    ? colors.cinnabarRed
+                    ? colors._newColors.semantics.cinnamonRed
                     : colors.shadyGreen,
               }}
             >
@@ -343,7 +343,7 @@ const PurchaseInfoModal = ({
             }}
           >
             <TextButton
-              icon={<ArrowIcon color={colors.blueTypo} />}
+              icon={<ArrowIcon color={colors._newColors.primary.yaleBlue} />}
               label={`I don't want to pause my account`}
               onPress={onPressText}
             />

@@ -29,7 +29,7 @@ const NotMetSheet = ({ profilePic, onDismiss }) => {
       <StyledText
         style={{
           textAlign: 'center',
-          color: colors.onyx,
+          color: colors._newColors.typography.onyx,
         }}
       >
         Your feedback helps us learn and improve your matching experience. Your

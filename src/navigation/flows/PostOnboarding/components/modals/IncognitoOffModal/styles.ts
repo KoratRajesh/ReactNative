@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   modalView: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     paddingBottom: dimensions[6],

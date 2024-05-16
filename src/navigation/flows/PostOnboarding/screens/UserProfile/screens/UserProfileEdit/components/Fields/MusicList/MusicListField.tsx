@@ -141,7 +141,10 @@ const MusicListField = forwardRef<FieldRef, Props>(
               style={{ marginLeft: dimensions[2] }}
               onPress={removeItem}
             >
-              <CrossIcon color={colors.onyx} size={dimensions[4]} />
+              <CrossIcon
+                color={colors._newColors.typography.onyx}
+                size={dimensions[4]}
+              />
             </Pressable>
           }
         />

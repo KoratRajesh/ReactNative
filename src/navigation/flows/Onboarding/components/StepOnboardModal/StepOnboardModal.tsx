@@ -86,7 +86,10 @@ const StepOnboardModal = ({ onClose }: Props) => {
             ]}
           >
             <Show when={step.isCompleted}>
-              <TickIcon color={colors.white} size={dimensions[3.5]} />
+              <TickIcon
+                color={colors._newColors.common.white}
+                size={dimensions[3.5]}
+              />
             </Show>
           </View>
           <StyledText>{step.name}</StyledText>
@@ -109,11 +112,14 @@ const StepOnboardModal = ({ onClose }: Props) => {
             style={styles.profilePic}
           />
           <StyledText
-            style={[styles.text, { color: colors.onyx }]}
+            style={[styles.text, { color: colors._newColors.typography.onyx }]}
             variant="b2-m"
           >
             Signed in via:{' '}
-            <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
+            <StyledText
+              style={{ color: colors._newColors.primary.yaleBlue }}
+              variant="b2-m"
+            >
               {userLoginMethod}
             </StyledText>
           </StyledText>

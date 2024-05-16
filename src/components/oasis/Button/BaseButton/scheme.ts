@@ -5,19 +5,31 @@ export type ColorSchemeColors = {
   contentColor: string;
   disabledContentColor?: string;
   disabledBackgroundColor: string;
+  loaderColor: string;
+  disabledLoaderColor: string;
 };
 const colorSchemes = {
   blue: {
-    backgroundGradientColor: ['#0D476E', '#042337'] as string[],
-    contentColor: colors.white,
-    disabledContentColor: colors.disabledContentColor,
-    disabledBackgroundColor: colors.blueB1,
+    backgroundGradientColor: [
+      colors._newColors.primary.yaleBlue,
+      colors._newColors.primary.yaleBlue,
+    ] as string[],
+    contentColor: colors._newColors.common.white,
+    disabledContentColor: colors._newColors.typography.blueDisabled,
+    disabledBackgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    loaderColor: colors._newColors.common.white,
+    disabledLoaderColor: colors._newColors.primary.yaleBlue,
   },
   offWhite: {
-    backgroundGradientColor: [colors.white, colors.white] as string[],
-    contentColor: colors.black,
+    backgroundGradientColor: [
+      colors._newColors.common.white,
+      colors._newColors.common.white,
+    ] as string[],
+    contentColor: colors._newColors.common.black,
     disabledContentColor: colors.dGray,
     disabledBackgroundColor: '#D6DCE1',
+    disabledLoaderColor: colors._newColors.primary.yaleBlue,
+    loaderColor: colors._newColors.primary.yaleBlue,
   },
 } as const satisfies Record<string, ColorSchemeColors>;
 

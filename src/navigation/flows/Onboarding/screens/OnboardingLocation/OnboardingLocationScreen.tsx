@@ -202,7 +202,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           >
             <StyledText
               style={{
-                color: colors.blueTypo,
+                color: colors._newColors.primary.yaleBlue,
               }}
             >
               How do we use location information?

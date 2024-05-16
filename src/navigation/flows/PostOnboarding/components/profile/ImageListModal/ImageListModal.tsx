@@ -44,12 +44,14 @@ const ImageListModal = ({
         <Pressable style={styles.backgroundWrapper} onPress={onClose}>
           <BlurView style={styles.background} />
         </Pressable>
-        <StyledText style={{ textAlign: 'center', color: colors.white }}>
+        <StyledText
+          style={{ textAlign: 'center', color: colors._newColors.common.white }}
+        >
           {title}
         </StyledText>
         <View style={styles.carouselWrapper}>
           <PageCarousel
-            bulletColor={colors.white}
+            bulletColor={colors._newColors.common.white}
             bulletCount={imageList.length}
             initialScrollIndex={visibleTileIndex}
             width={carouselWidth}

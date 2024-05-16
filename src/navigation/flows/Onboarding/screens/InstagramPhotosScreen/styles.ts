@@ -6,7 +6,7 @@ const SHADE_COLOR = '#00000080';
 const styles = StyleSheet.create({
   confirmWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     bottom: 0,
     flexDirection: 'row',
     gap: 12,
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
   indexIcon: {
     alignSelf: 'center',
-    color: colors.white,
+    color: colors._newColors.common.white,
     fontSize: 10,
     fontWeight: '600',
     position: 'absolute',
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   },
   selectedIcon: {
     backgroundColor: SELECTED_COLOR,
-    borderColor: colors.white,
+    borderColor: colors._newColors.common.white,
     borderRadius: 8,
     borderWidth: 1,
     bottom: 4,

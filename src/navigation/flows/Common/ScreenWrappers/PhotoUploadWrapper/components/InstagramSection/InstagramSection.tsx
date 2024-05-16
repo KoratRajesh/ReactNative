@@ -23,10 +23,14 @@ const InstagramSection = ({
   onSelectPhoto,
 }: Props) => {
   const extraStyles = {
-    backgroundColor: fromBottomSheet ? colors.chillGrey1 : colors.white,
+    backgroundColor: fromBottomSheet
+      ? colors.chillGrey1
+      : colors._newColors.common.white,
     gap: dimensions[1],
     padding: dimensions[0],
     borderRadius: dimensions[3],
+    borderColor: colors._newColors.divider.dividerBlueDiv,
+    borderWidth: fromBottomSheet ? 0 : 1.2,
   };
 
   const client_id = '154480950845724';
@@ -135,7 +139,7 @@ const InstagramSection = ({
         </View>
         <View style={{ flex: 1 }} />
         <Show when={isInstagramLinked}>
-          <ArrowIcon color={colors.blueTypo} />
+          <ArrowIcon color={colors._newColors.primary.yaleBlue} />
         </Show>
       </View>
       <Show when={isInstagramLinked}>

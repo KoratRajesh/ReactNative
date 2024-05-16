@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     width: 75,
   },
   text: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
   },
   wrapper: {

@@ -10,7 +10,13 @@ import { Show } from '@components';
 
 const toastConfig: ToastConfig = {
   tomatoToast: ({ text1, props }) => (
-    <View style={{ height: 60, width: '100%', backgroundColor: colors.white }}>
+    <View
+      style={{
+        height: 60,
+        width: '100%',
+        backgroundColor: colors._newColors.common.white,
+      }}
+    >
       <StyledText>{text1}</StyledText>
       <StyledText>{props.uuid}</StyledText>
     </View>
@@ -140,7 +146,10 @@ const toastConfig: ToastConfig = {
       <View
         style={[
           styles.infoWrapper,
-          { backgroundColor: props.bgColor ?? colors.blueTypo },
+          {
+            backgroundColor:
+              props.bgColor ?? colors._newColors.primary.yaleBlue,
+          },
         ]}
       >
         <StyledText style={styles.infoText}>{props.text1}</StyledText>

@@ -244,7 +244,7 @@ const RejectedPhotoBlocker = ({
                   style={{
                     alignSelf: 'center',
                     paddingVertical: 12,
-                    color: colors.blueTypo,
+                    color: colors._newColors.primary.yaleBlue,
                   }}
                 >
                   Challenge

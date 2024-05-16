@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   chatList: {
     alignItems: 'flex-start',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 12,
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   },
   tooltip: {
     alignItems: 'center',
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.background.tidalGreen,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,

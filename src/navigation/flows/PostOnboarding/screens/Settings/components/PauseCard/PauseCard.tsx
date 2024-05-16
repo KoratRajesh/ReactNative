@@ -51,7 +51,7 @@ const PauseCard = () => {
               right: 12,
             }}
           >
-            <ArrowIcon color={colors.blueTypo} size={16} />
+            <ArrowIcon color={colors._newColors.primary.yaleBlue} size={16} />
           </View>
         </Pressable>
       </Show>

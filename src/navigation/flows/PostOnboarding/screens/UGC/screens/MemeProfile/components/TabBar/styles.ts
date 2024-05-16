@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   borderStyles: {
-    borderBottomColor: colors.steelBlue,
+    borderBottomColor: colors._newColors.primary.yaleBlue,
     borderBottomWidth: 3,
   },
   divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   tabText: {
-    color: colors.blueTypo,
+    color: colors._newColors.primary.yaleBlue,
   },
   wrapper: {
     borderBottomColor: colors.dividerColor,

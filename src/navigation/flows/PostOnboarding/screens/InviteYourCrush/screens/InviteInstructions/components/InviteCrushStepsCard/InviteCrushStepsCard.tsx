@@ -91,7 +91,7 @@ const InstructionTile = ({ title, image }) => {
         variant="b2-m"
         style={{
           flex: 1,
-          color: colors.onyxBlue,
+          color: colors._newColors.typography.onyx,
         }}
       >
         {title}

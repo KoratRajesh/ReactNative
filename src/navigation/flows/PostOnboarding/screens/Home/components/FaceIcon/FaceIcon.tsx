@@ -30,7 +30,7 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.shadyGreen, colors.steelBlue]
+          [colors.shadyGreen, colors._newColors.primary.yaleBlue]
         ),
       };
     },
@@ -56,7 +56,7 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.shadyGreen, colors.steelBlue]
+          [colors.shadyGreen, colors._newColors.primary.yaleBlue]
         ),
       };
     },
@@ -76,14 +76,18 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
       <AnimatedEllipse
         animatedProps={eyeProps}
         cx={7.5}
-        fill={!isActive ? colors.shadyGreen : colors.steelBlue}
         rx={1.5}
+        fill={
+          !isActive ? colors.shadyGreen : colors._newColors.primary.yaleBlue
+        }
       />
       <AnimatedEllipse
         animatedProps={eyeProps}
         cx={16.5}
-        fill={!isActive ? colors.shadyGreen : colors.steelBlue}
         rx={1.5}
+        fill={
+          !isActive ? colors.shadyGreen : colors._newColors.primary.yaleBlue
+        }
       />
       <AnimatedPath
         animatedProps={smileProps}

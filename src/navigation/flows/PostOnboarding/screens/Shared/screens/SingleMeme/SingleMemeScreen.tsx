@@ -73,7 +73,12 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyles]}>
           <View style={styles.header}>
             <TopNavIconButton
-              icon={<CrossIcon color={colors.steelBlue} size={dimensions[5]} />}
+              icon={
+                <CrossIcon
+                  color={colors._newColors.primary.yaleBlue}
+                  size={dimensions[5]}
+                />
+              }
               onPress={closeModala}
             />
           </View>
@@ -90,7 +95,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
           <View style={{ alignItems: 'center', marginTop: 44 }}>
             <Show when={id !== 0}>
               <>
-                <Divider color={colors.onyx} />
+                <Divider color={colors._newColors.typography.onyx} />
                 <Footer
                   meme={{
                     bookmark,

@@ -46,7 +46,7 @@ const neumorphicShadows = {
   outerLight: {
     x: -4,
     y: -4,
-    color: colors.white,
+    color: colors._newColors.common.white,
     opacity: 0.85,
     radius: 8,
   },

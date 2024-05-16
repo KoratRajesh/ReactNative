@@ -1,4 +1,4 @@
-import { dimensions, newColors } from '@foundation';
+import { colors, dimensions, newColors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     padding: dimensions[4],
   },
-  title: { color: newColors.typography.typographyOnyxBlue, flexWrap: 'wrap' },
+  title: { color: colors._newColors.typography.onyx, flexWrap: 'wrap' },
   titleTextContainer: { flexDirection: 'column', flex: 1, gap: dimensions[1] },
   wrapper: {
     backgroundColor: newColors.background.backgroundWhite,

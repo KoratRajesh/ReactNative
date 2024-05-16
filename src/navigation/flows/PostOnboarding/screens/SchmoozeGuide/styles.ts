@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bottomWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     flexDirection: 'row',
     gap: dimensions[8],
     justifyContent: 'space-between',
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   },
   leftIcon: { transform: [{ rotate: '180deg' }] },
   metaText: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
     textAlign: 'center',
   },
   progressBarWrapper: {

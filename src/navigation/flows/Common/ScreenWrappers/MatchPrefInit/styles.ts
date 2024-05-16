@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   videoWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     overflow: 'hidden',
     width: '100%',
   },

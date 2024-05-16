@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   searchMenu: { height: '100%' },
   searchMenuContainer: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['sm'],
     flex: 1,
     shadowColor: colors.black,
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     top: dimensions[2],
   },
   searchResults: {
-    borderColor: colors.onyx,
+    borderColor: colors._newColors.typography.onyx,
     borderRadius: 12,
     borderWidth: 1.2,
     maxHeight: 248,

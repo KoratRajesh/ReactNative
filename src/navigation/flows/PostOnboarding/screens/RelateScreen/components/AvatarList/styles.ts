@@ -22,7 +22,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blueL3,
     justifyContent: 'center',
   },
-  shareText: { color: colors.onyxBlue, flex: 1, flexWrap: 'wrap' },
+  shareText: {
+    color: colors._newColors.typography.onyx,
+    flex: 1,
+    flexWrap: 'wrap',
+  },
 });
 
 export default styles;

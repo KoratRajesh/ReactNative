@@ -115,7 +115,10 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
           {item.text}
         </StyledText>
 
-        <ForwardIcon color={colors.blueTypo} strokeWidth={2.4} />
+        <ForwardIcon
+          color={colors._newColors.primary.yaleBlue}
+          strokeWidth={2.4}
+        />
       </Pressable>
     );
   };
@@ -125,13 +128,8 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={() => {
               navigation.goBack();
             }}

@@ -62,7 +62,10 @@ const LocationBlocker = ({ route }: Props) => {
           <View style={styles.section}>
             <StyledText style={styles.text} variant="h2">
               You are in{' '}
-              <StyledText style={{ color: colors.steelBlue }} variant="h2">
+              <StyledText
+                style={{ color: colors._newColors.primary.yaleBlue }}
+                variant="h2"
+              >
                 {route.params.currentCity}
               </StyledText>
             </StyledText>

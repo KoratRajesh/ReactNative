@@ -135,7 +135,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
           <ProfileProgressBar progress={3} />
           <View style={styles.metaText}>
             <StyledText variant="h3">🎂 When is your birthday?</StyledText>
-            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+            <StyledText
+              style={{ color: colors._newColors.typography.onyx }}
+              variant="b2-m"
+            >
               We use this to calculate the age on your profile. You won’t be
               able to change this later.
             </StyledText>
@@ -151,10 +154,10 @@ const AgeFormScreen = ({ navigation }: Props) => {
           <View style={styles.buttonContainer}>
             <IconButton
               showShadow
-              icon={<ArrowIcon />}
+              icon={<ArrowIcon size={dimensions[5]} />}
               isDisabled={!!isDisabled}
               isLoading={isLoading}
-              size="lg"
+              size="xl"
               onPress={onSubmit}
             />
           </View>

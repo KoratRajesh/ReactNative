@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     height: 24,
   },
   description: {
-    color: colors.onyx,
+    color: colors._newColors.typography.onyx,
   },
   distanceHeaderWrapper: {
     alignItems: 'flex-start',
@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   distanceRangeWrapper: { gap: dimensions[3] },
-  distanceText: { color: colors.steelBlue },
+  distanceText: { color: colors._newColors.primary.yaleBlue },
   radioTileWrapper: { flexDirection: 'row', flex: 1 },
   rangeText: { color: colors.black },
   sliderLabel: {
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   },
   sliderLabelText: {
     alignItems: 'center',
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     fontSize: 12,
     fontStyle: 'normal',
     textAlign: 'center',

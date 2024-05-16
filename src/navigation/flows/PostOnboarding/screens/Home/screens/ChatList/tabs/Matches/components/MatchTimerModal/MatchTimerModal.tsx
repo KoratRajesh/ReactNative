@@ -16,7 +16,10 @@ const MatchTimerModal = ({ onClose, children, listCoordinates }: Props) => {
         <View style={styles.chatList}>{children}</View>
         <View style={{}}>
           <View style={styles.topTipWrapper}>
-            <Tip color={colors.tidalGreen} size={dimensions[4.5]} />
+            <Tip
+              color={colors._newColors.background.tidalGreen}
+              size={dimensions[4.5]}
+            />
           </View>
           <View style={styles.tooltip}>
             <AnimatedLottieView
@@ -27,7 +30,10 @@ const MatchTimerModal = ({ onClose, children, listCoordinates }: Props) => {
             />
             <StyledText style={{ flex: 1 }} variant="b2-m">
               New matches expire in{' '}
-              <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
+              <StyledText
+                style={{ color: colors._newColors.primary.yaleBlue }}
+                variant="b2-m"
+              >
                 48 hrs
               </StyledText>{' '}
               if no one sends a message

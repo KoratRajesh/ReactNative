@@ -2,7 +2,7 @@ import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   textWrapper: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     flex: 1,
     flexWrap: 'wrap',
   },

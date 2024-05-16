@@ -6,13 +6,13 @@ const styles = StyleSheet.create({
   heading: { color: colors.vampireBlack },
   newChipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.cinnabarRed,
+    backgroundColor: colors._newColors.semantics.cinnamonRed,
     borderRadius: 20,
     justifyContent: 'center',
     padding: 2,
     width: 36,
   },
-  subHeading: { color: colors.onyxBlue },
+  subHeading: { color: colors._newColors.typography.onyx },
   wrapper: { gap: dimensions[1] },
 });
 

@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
   },
-  tileTitle: { color: colors.white },
+  tileTitle: { color: colors._newColors.common.white },
   tileWrapper: {
     alignItems: 'center',
     flex: 1,

@@ -35,7 +35,12 @@ const UgcGuidelinesWrapper = ({
         <Show when={showHeader}>
           <View style={styles.header}>
             <TopNavIconButton
-              icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+              icon={
+                <CrossIcon
+                  color={colors._newColors.primary.yaleBlue}
+                  size={dimensions[4]}
+                />
+              }
               onPress={onHeaderButtonPress}
             />
           </View>
@@ -75,8 +80,11 @@ const UgcGuidelinesWrapper = ({
         </View>
         <View style={styles.buttonWrapper}>
           <StyledText
-            style={{ textAlign: 'center', color: colors.onyxBlue }}
             variant="b2-m"
+            style={{
+              textAlign: 'center',
+              color: colors._newColors.typography.onyx,
+            }}
           >
             Every meme you upload will be moderated and before it is shown to
             other users

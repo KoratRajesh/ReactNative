@@ -24,14 +24,14 @@ const styles = StyleSheet.create({
   },
   label: { color: colors.trexPurple },
   labelWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['xs'],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],
   },
   wrapper: {
     // backgroundColor: colors.coolMint4,
-    borderColor: colors.steelBlue,
+    borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
     gap: dimensions[4],

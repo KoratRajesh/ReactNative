@@ -10,7 +10,7 @@ const OnboardingInit = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
 
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[30]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const onProceed = () => navigation.navigate('NameGenderForm');
 
   return (

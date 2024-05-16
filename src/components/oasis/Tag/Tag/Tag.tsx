@@ -47,7 +47,7 @@ const Tag = ({
     borderWidth,
     height,
     paddingHorizontal,
-    borderColor: colors.white,
+    borderColor: colors._newColors.common.white,
   };
 
   return (

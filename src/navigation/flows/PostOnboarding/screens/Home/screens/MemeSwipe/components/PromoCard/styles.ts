@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
-  buttonText: { color: colors.white },
+  buttonText: { color: colors._newColors.common.white },
 });
 
 export default styles;

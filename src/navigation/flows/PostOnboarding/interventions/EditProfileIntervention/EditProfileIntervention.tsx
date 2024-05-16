@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     bottom: 50,
     gap: dimensions[3],
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   descriptionText: {
-    color: colors.onyxBlue,
+    color: colors._newColors.typography.onyx,
     marginTop: dimensions[3],
     textAlign: 'center',
   },
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.full,
 
     height: dimensions[32],

@@ -46,7 +46,10 @@ const assetMapping = [
           {` right `}
         </StyledText>
         on the meme if you like it, and
-        <StyledText style={{ color: colors.cinnabarRed }} variant="h3">
+        <StyledText
+          style={{ color: colors._newColors.semantics.cinnamonRed }}
+          variant="h3"
+        >
           {` left `}
         </StyledText>
         if you don’t

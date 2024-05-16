@@ -124,7 +124,7 @@ const ContactTile = (data: {
           <StyledText
             variant="c1"
             style={{
-              color: colors.onyx,
+              color: colors._newColors.typography.onyx,
             }}
           >
             {'+91 ' + mobileNumber}
@@ -132,7 +132,7 @@ const ContactTile = (data: {
           <StyledText
             variant="c1-m"
             style={{
-              color: colors.blueTypo,
+              color: colors._newColors.primary.yaleBlue,
             }}
           >{`${commonConnections} Friends on Schmooze`}</StyledText>
         </View>

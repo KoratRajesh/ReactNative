@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     bottom: 0,
     elevation: 10,
     left: 0,

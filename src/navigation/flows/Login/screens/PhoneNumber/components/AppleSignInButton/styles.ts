@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['md'],
     height: dimensions[13],
     justifyContent: 'center',

@@ -16,11 +16,11 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   experimentalChipImage: { borderColor: colors.blueL2 },
-  experimentalWrapper: { backgroundColor: colors.white },
+  experimentalWrapper: { backgroundColor: colors._newColors.common.white },
   pendingMatchWrapper: { backgroundColor: colors.cardGreenColor },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['xs'],
     flexDirection: 'row',
     gap: dimensions[1],

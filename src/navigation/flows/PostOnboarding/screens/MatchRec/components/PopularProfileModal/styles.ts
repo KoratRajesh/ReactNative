@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   gradient: {
     alignItems: 'center',
     backgroundColor: colors.red,
-    borderColor: colors.white,
+    borderColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     borderWidth: 2,
     flexDirection: 'row',
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     height: 108,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: 24,
     paddingHorizontal: 16,

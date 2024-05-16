@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingVertical: 12,
   },
-  labelText: { color: colors.onyxBlue },
+  labelText: { color: colors._newColors.typography.onyx },
   originalPrice: {
     color: colors.mediumGray,
     textDecorationLine: 'line-through',
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
 
-  priceText: { color: colors.blueTypo },
+  priceText: { color: colors._newColors.primary.yaleBlue },
   textWrapper: { alignItems: 'center' },
   topWrapper: {
     alignItems: 'center',

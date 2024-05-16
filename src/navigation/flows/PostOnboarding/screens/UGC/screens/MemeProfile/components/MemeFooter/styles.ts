@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   leftElement: {
     marginRight: 'auto',
   },
-  memeInfoText: { color: colors.white },
+  memeInfoText: { color: colors._newColors.common.white },
   memeModaration: {
     alignItems: 'center',
     flexDirection: 'row',

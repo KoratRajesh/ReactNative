@@ -71,7 +71,7 @@ const PauseAccountSheet = ({ onPressPreferences, onPressDismiss }) => {
       <StyledText
         style={{
           textAlign: 'center',
-          color: colors.onyx,
+          color: colors._newColors.typography.onyx,
         }}
       >
         {`You can still swipe and chat with existing matches, but you won't see or be shown to new people.`}

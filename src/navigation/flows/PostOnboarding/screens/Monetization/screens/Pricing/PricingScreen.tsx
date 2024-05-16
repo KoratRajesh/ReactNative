@@ -499,7 +499,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   return (
     <ScreenFrame
-      colors={[colors.white, colors.white]}
+      colors={[colors._newColors.common.white, colors._newColors.common.white]}
       screenName="Pricing screen"
     >
       <View style={styles.wrapper}>
@@ -556,7 +556,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               (num, i) => (
                 <Pagination
                   key={num}
-                  backgroundColor={colors.steelBlue}
+                  backgroundColor={colors._newColors.primary.yaleBlue}
                   currentIndex={index}
                   index={i}
                 />
@@ -618,7 +618,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
           icon={
             selectedPlans[index] ? (
               selectedPlans[index].sku.availableOn === 'FREE_PREMIUM' ? (
-                <ShareIcon color={colors.white} strokeWidth={3} />
+                <ShareIcon
+                  color={colors._newColors.common.white}
+                  strokeWidth={3}
+                />
               ) : null
             ) : null
           }

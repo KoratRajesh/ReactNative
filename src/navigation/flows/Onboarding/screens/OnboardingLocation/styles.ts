@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors.blueL2,
+    backgroundColor: colors._newColors.common.white,
     bottom: 0,
     gap: dimensions[3],
     left: 0,
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     aspectRatio: 1 / 1.03,
-    backgroundColor: colors.white,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     overflow: 'hidden',
     width: '100%',

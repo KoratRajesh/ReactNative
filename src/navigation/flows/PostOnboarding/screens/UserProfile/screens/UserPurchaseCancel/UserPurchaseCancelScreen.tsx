@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -93,13 +93,8 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
         <View style={[styles.wrapper, wrapperStyles]}>
           <View style={styles.titleWrapper}>
             <TopNavIconButton
+              icon={<BackWithShaftIcon size={dimensions[4]} />}
               size="md"
-              icon={
-                <BackWithShaftIcon
-                  color={colors.blueTypo}
-                  size={dimensions[4]}
-                />
-              }
               onPress={navigateToPreviousScreen}
             />
             <OutlinedText variant="h2-pro">But why?</OutlinedText>

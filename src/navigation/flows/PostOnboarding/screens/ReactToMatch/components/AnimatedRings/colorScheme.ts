@@ -10,7 +10,7 @@ const BLUE_BG_COLOR4 = '#76ADCD';
 
 const colorSchemes = {
   green: {
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors._newColors.background.tidalGreen,
     ringOneColor: colors.darkOliveGreen + convertBase100ToHex(6),
     ringTwoColor: colors.darkOliveGreen + convertBase100ToHex(10),
     ringThreeColor: colors.darkOliveGreen + convertBase100ToHex(14),
