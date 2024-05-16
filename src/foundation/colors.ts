@@ -19,9 +19,6 @@ const colors = {
   aquamarineGreen: '#62d9b2',
   aquamarineGreenLight: '#8de3c5',
   aquamarineGreenExtraLight: '#DEF7EE',
-  lilacPurple: '#947bd3',
-  lilacPurpleLight: '#a894db',
-  lilacPurpleExtraLight: '#d8d1ef',
   fernGreen: '#82A90C',
 
   // Secondary colors

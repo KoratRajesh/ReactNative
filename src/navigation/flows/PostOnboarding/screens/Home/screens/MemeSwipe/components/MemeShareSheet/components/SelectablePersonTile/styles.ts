@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     height: dimensions[5],
     justifyContent: 'center',
   },
-  selectedDescription: { color: colors.lilacPurple },
+  selectedDescription: { color: colors.steelBlue },
   selectedName: { color: colors.trexPurple },
   unselectedButton: {
     aspectRatio: 1 / 1,

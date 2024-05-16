@@ -16,7 +16,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const LocationIcon = ({
   color,
-  fillColor = colors.periwinklePurple,
+  fillColor = colors.blueL3,
   size = dimensions[4],
 }: Props) => {
   return (
@@ -34,8 +34,8 @@ const LocationIcon = ({
 };
 
 const IconPaths = ({
-  color = colors.trexPurple,
-  fillColor = colors.periwinklePurple,
+  color = colors.transparent,
+  fillColor = colors.transparent,
 }: IconPathsProps) => {
   return (
     <>
@@ -60,7 +60,7 @@ const IconPaths = ({
 };
 
 const AnimatedIconPaths = ({
-  fillColor = colors.periwinklePurple,
+  fillColor = colors.transparent,
 }: AnimatedIconPathsProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedPathProps = useAnimatedProps<PathProps>(

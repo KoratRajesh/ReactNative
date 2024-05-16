@@ -21,7 +21,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { DeleteSheets, EmailField } from './components';
+import { EmailField } from './components';
 
 import { colors, dimensions } from '@foundation';
 
@@ -31,7 +31,7 @@ import { useAuth, useUserDetailsQuery } from '@hooks';
 
 import { Logger } from '@utils';
 
-import type { DeleteSheetsRef, Props } from './types';
+import type { Props } from './types';
 import styles from './styles';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 
@@ -47,8 +47,6 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   });
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
   const [loading, setLoading] = useState(false);
-
-  const deleteSheetsRef = useRef<DeleteSheetsRef>(null);
   const signOutFromServer = useAuth((auth) => auth.signOut);
 
   const navigateToPreviousScreen = () => {
@@ -99,7 +97,6 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const onPressDeleteAccount = () => {
-    // deleteSheetsRef.current?.present();
     navigation.navigate('Delete', {
       screen: 'DeleteReasons',
     });
@@ -237,7 +234,6 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
           </ScrollView>
         </View>
       </ScreenFrame>
-      <DeleteSheets ref={deleteSheetsRef} />
     </BottomSheetProvider>
   );
 };

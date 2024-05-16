@@ -37,12 +37,6 @@ const styles = StyleSheet.create({
   },
   tileText: { color: colors.black, flex: 1 },
   tileWrapper: { marginBottom: dimensions[5] },
-  wrapper: {
-    backgroundColor: colors.titanPurple,
-    borderRadius: borderRadii['sm'],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[4],
-  },
 });
 
 export default styles;

@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import * as Haptics from 'expo-haptics';
@@ -7,7 +7,6 @@ import {
   BottomSheet,
   BottomSheetRef,
   Chip,
-  InteractiveTag,
   StyledText,
 } from '@components';
 
@@ -60,22 +59,6 @@ const PronounsField = () => {
     });
   };
 
-  const renderedPronouns: ReactNode[] = [];
-  pronouns.forEach((pronoun) => {
-    const removePronoun = () => {
-      pronouns.delete(pronoun);
-      updatePronouns(pronouns);
-    };
-
-    renderedPronouns.push(
-      <InteractiveTag
-        key={pronoun}
-        label={pronoun}
-        variant="edit"
-        onPress={removePronoun}
-      />
-    );
-  });
   const array = Array.from(pronouns);
   const joinedString = array.join(', ');
   const onClose = () => {

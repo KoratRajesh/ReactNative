@@ -162,7 +162,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
         <TextInput
           ref={textInputRef}
           blurOnSubmit
-          cursorColor={colors.lilacPurple}
+          cursorColor={colors.steelBlue}
           editable={!disabled}
           placeholderTextColor={colors.mediumGray}
           style={styles.input}

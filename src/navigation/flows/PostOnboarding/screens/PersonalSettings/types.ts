@@ -5,6 +5,3 @@ export type Props = NativeStackScreenProps<
   PostOnboardingFlowStackParamList,
   'PersonalSettings'
 >;
-export interface DeleteSheetsRef {
-  present: () => void;
-}

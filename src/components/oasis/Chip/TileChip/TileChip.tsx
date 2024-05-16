@@ -8,7 +8,12 @@ import styles from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 
-const TileChip = ({ icon, imageUrl, label, variant = 'v1' }: Props) => {
+const TileChip = ({
+  icon,
+  imageUrl,
+  label,
+  variant = 'experimental',
+}: Props) => {
   const isExperimental = variant === 'experimental';
   const pendingMatchVariant = variant === 'pending-match';
 

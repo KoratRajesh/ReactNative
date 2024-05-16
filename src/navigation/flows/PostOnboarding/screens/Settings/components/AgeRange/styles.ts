@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   radioTileWrapper: { flexDirection: 'row' },
-  rangeText: { color: colors.lilacPurple },
+  rangeText: { color: colors.steelBlue },
   wrapper: { gap: dimensions[5.5] },
 });
 

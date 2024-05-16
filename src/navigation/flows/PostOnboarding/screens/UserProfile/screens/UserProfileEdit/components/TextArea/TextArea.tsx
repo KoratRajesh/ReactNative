@@ -8,12 +8,6 @@ const TextArea = ({ ...props }: Props) => {
   const { isSingleLine } = props;
   return (
     <View style={styles.wrapper}>
-      {/* <View style={styles.labelWrapper}>
-        <StyledText style={styles.label} variant="b1-m">
-          {label}
-        </StyledText>
-      </View> */}
-
       <TextInput
         multiline={!isSingleLine}
         style={[styles.input, isSingleLine ? { minHeight: 20 } : null]}

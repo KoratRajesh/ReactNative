@@ -20,7 +20,6 @@ export { default as FullScreenIcon } from './FullScreen';
 
 export { default as HeartIcon } from './Heart';
 
-export { default as IdeaIcon } from './Idea';
 export { default as InfoIcon } from './Info';
 
 export { default as LocationIcon } from './Location';

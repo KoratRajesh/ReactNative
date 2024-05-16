@@ -13,7 +13,6 @@ const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
 const tileColors = [
   '#92CCF3',
-  colors.lilacPurpleExtraLight,
   colors.redAccent,
   colors.orangeAccent,
   colors.coolMint1,

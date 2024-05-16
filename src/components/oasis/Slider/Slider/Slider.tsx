@@ -24,7 +24,6 @@ const RangeSlider = ({
   min,
   onChange,
   hasLabel = false,
-  variant = 'v1',
   liveUpdate = false,
 }: Props) => {
   const [width, setWidth] = useState(() =>
@@ -71,8 +70,7 @@ const RangeSlider = ({
   };
   const selectedStyles = {
     ...styles.selectedTrack,
-    backgroundColor:
-      variant === 'experimental' ? colors.steelBlue : colors.lilacPurple,
+    backgroundColor: colors.steelBlue,
   };
 
   return (
