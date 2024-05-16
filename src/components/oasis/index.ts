@@ -15,7 +15,6 @@ export { default as Tooltip } from './Tooltip';
 export { default as WavyTopContainer } from './WavyTopContainer';
 export { default as VideoContent } from './VideoContent';
 export { default as RNVideo } from './RNVideo';
-export { default as GradientText } from './GradientText';
 export { default as DashedLine } from './DashedLine';
 export { default as BottomModal } from './BottomModal';
 export { default as AuthImage } from './AuthImage';
