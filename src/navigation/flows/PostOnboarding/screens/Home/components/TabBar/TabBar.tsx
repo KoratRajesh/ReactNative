@@ -8,7 +8,7 @@ import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
@@ -26,7 +26,6 @@ const TabBar = ({ navigation, state }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
-    backgroundColor: colors.red,
     paddingBottom: Math.max(
       0,
       Math.max(
