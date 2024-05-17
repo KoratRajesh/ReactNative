@@ -6,7 +6,9 @@ const styles = StyleSheet.create({
   experimentalSelectedThumb: {
     borderColor: colors._newColors.primary.yaleBlue,
   },
-  experimentalUnselectedThumb: { borderColor: colors.mediumGray },
+  experimentalUnselectedThumb: {
+    borderColor: colors._newColors.typography.tDisabled,
+  },
   thumb: {
     aspectRatio: 1 / 1,
     backgroundColor: colors.pompeiiGrey,

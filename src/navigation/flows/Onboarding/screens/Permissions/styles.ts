@@ -4,8 +4,11 @@ import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    bottom: 32,
+    backgroundColor: colors._newColors.common.white,
+    bottom: 0,
+    paddingBottom: 32,
     paddingHorizontal: 20,
+    paddingTop: 12,
     position: 'absolute',
     width: '100%',
   },

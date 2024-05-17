@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     elevation: 25,
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.16,
     shadowRadius: 4,
     width: Dimensions.get('screen').width,
   },

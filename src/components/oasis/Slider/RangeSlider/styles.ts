@@ -9,7 +9,7 @@ const THUMB_SIZE = dimensions[6];
 const styles = StyleSheet.create({
   selectedTrack: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.deepDarkBlue,
+    backgroundColor: colors._newColors.primary.yaleBlue,
   },
   track: {
     backgroundColor: colors.chillGrey5,

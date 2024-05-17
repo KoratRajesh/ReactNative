@@ -221,7 +221,7 @@ const EditProfileCard = ({ navigateToEditProfile }: Props) => {
 const SectionDivider = React.memo(() => {
   return (
     <View style={{ paddingHorizontal: 12 }}>
-      <Divider color={colors.dividerColor} />
+      <Divider color={colors._newColors.divider.dividerBlueDiv} />
     </View>
   );
 });

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors.dividerColor,
+    backgroundColor: colors._newColors.divider.dividerBlueDiv,
     height: 1.2,
     width: '100%',
   },

@@ -189,7 +189,7 @@ const InviteConnectionsBottomSheet = forwardRef<
             <PaddedWrapper>
               <View
                 style={{
-                  backgroundColor: colors.dividerBlue,
+                  backgroundColor: colors._newColors.divider.dividerWhiteDiv,
                   width: Dimensions.get('screen').width - 40,
                   height: 1.2,
                 }}

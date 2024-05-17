@@ -4,11 +4,9 @@ import { convertBase100ToHex } from '@utils';
 
 import { borderRadii, colors, dimensions, stroke } from '@foundation';
 
-const DIVIDER_COLOR = '#A7CFEB';
-
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: DIVIDER_COLOR,
+    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
     height: stroke['md'],
     width: '100%',
   },
@@ -28,7 +26,7 @@ const styles = StyleSheet.create({
   },
   tileLabel: { color: colors._newColors.typography.onyx },
   wrapper: {
-    backgroundColor: colors.cardColor,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['lg'],
     paddingBottom: dimensions[1],
     paddingHorizontal: dimensions[4],

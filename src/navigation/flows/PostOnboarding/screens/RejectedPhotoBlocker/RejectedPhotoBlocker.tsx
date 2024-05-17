@@ -193,7 +193,7 @@ const RejectedPhotoBlocker = ({
                 height: 1.2,
                 width: '100%',
                 marginTop: 16,
-                backgroundColor: colors.dividerColor,
+                backgroundColor: colors._newColors.divider.dividerBlueDiv,
               }}
             />
           </Show>

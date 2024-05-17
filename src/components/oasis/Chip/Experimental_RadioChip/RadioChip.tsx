@@ -1,12 +1,13 @@
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 
 import StyledText from '../../StyledText';
+import { CircularCheckbox } from '@components';
 import { TickIcon } from '../../Icon';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { colors, dimensions } from '@foundation';
 
 const RadioChip = ({ isSelected = false, label, onChange }: Props) => {
   const changeHandler = () => {
@@ -27,14 +28,23 @@ const RadioChip = ({ isSelected = false, label, onChange }: Props) => {
       >
         {label}
       </StyledText>
-      <View
+      <CircularCheckbox
+        isSelected={isSelected}
+        icon={
+          <TickIcon
+            color={colors._newColors.common.white}
+            size={dimensions[3]}
+          />
+        }
+      />
+      {/* <View
         style={[
           styles.iconWrapper,
           isSelected ? styles.selectedIconWrapper : null,
         ]}
       >
         <TickIcon color={colors._newColors.common.white} size={dimensions[3]} />
-      </View>
+      </View> */}
     </Pressable>
   );
 };

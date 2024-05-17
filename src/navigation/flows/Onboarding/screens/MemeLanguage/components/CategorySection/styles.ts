@@ -6,7 +6,7 @@ import { borderRadii, colors, dimensions, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors.dividerColor,
+    backgroundColor: colors._newColors.divider.dividerBlueDiv,
     height: stroke['md'],
     width: '100%',
   },

@@ -17,6 +17,12 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
+const fillGreenColor = colors._newColors.background.tidalGreen;
+const fillBlueColor = colors._newColors.primary.blueShadesBlue_8;
+
+const strokeGreenColor = colors._newColors.greenShades.gShadesGreen_4;
+const strokeBlueColor = colors._newColors.primary.yaleBlue;
+
 const FaceIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const faceColorProps = useAnimatedProps(
@@ -25,12 +31,12 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.darkGreen, colors.blueL2]
+          [fillGreenColor, fillBlueColor]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.shadyGreen, colors._newColors.primary.yaleBlue]
+          [strokeGreenColor, strokeBlueColor]
         ),
       };
     },
@@ -56,7 +62,7 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.shadyGreen, colors._newColors.primary.yaleBlue]
+          [strokeGreenColor, colors._newColors.primary.yaleBlue]
         ),
       };
     },
@@ -76,18 +82,14 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
       <AnimatedEllipse
         animatedProps={eyeProps}
         cx={7.5}
+        fill={!isActive ? strokeGreenColor : colors._newColors.primary.yaleBlue}
         rx={1.5}
-        fill={
-          !isActive ? colors.shadyGreen : colors._newColors.primary.yaleBlue
-        }
       />
       <AnimatedEllipse
         animatedProps={eyeProps}
         cx={16.5}
+        fill={!isActive ? strokeGreenColor : colors._newColors.primary.yaleBlue}
         rx={1.5}
-        fill={
-          !isActive ? colors.shadyGreen : colors._newColors.primary.yaleBlue
-        }
       />
       <AnimatedPath
         animatedProps={smileProps}

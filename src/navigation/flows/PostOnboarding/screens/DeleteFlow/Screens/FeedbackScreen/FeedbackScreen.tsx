@@ -203,7 +203,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                   style={{
                     width: '100%',
                     height: 1.2,
-                    backgroundColor: colors.dividerBlue,
+                    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
                   }}
                 />
               </Show>
@@ -290,7 +290,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                     height: 1.2,
                     marginBottom: 12,
                     marginTop: 12,
-                    backgroundColor: colors.dividerBlue,
+                    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
                   }}
                 />
               </Show>

@@ -112,7 +112,7 @@ const DottedLine = () => {
     >
       <DashedLine
         axis="vertical"
-        dashColor={colors.dividerColor}
+        dashColor={colors._newColors.divider.dividerBlueDiv}
         dashGap={2}
         dashLength={5}
         dashStyle={{

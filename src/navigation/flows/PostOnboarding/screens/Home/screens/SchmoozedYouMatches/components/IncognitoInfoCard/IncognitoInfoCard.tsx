@@ -38,7 +38,7 @@ const IncognitoInfoCard = () => {
           </StyledText>
         </View>
       </View>
-      <Divider color={colors.dividerColor} />
+      <Divider color={colors._newColors.divider.dividerBlueDiv} />
       <View style={styles.incognitoText}>
         <TextButton
           icon={null}

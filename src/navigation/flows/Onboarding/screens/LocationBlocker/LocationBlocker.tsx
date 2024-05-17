@@ -71,7 +71,7 @@ const LocationBlocker = ({ route }: Props) => {
             </StyledText>
             <StyledText style={styles.text}>{route.params.header}</StyledText>
           </View>
-          <Divider color={colors.dividerColor} />
+          <Divider color={colors._newColors.divider.dividerBlueDiv} />
           <View style={styles.section}>
             <StyledText style={styles.text} variant="b2-m">
               Follow us for the latest updates and some super funny content

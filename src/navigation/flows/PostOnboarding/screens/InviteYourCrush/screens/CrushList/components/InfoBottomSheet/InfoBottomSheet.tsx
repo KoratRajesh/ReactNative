@@ -49,7 +49,7 @@ const InfoBottomSheet = ({ data }: Props) => {
       </View>
       <View
         style={{
-          backgroundColor: colors.dividerBlue,
+          backgroundColor: colors._newColors.divider.dividerWhiteDiv,
           width: '100%',
           height: 1.2,
         }}

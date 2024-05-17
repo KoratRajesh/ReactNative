@@ -75,11 +75,7 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
             <NewChip />
           </Show>
         </View>
-        <Switch
-          isSelected={isSeedSelected}
-          variant="experimental_blue_bg"
-          onChange={toggleSeed}
-        />
+        <Switch isSelected={isSeedSelected} onChange={toggleSeed} />
       </View>
     );
 

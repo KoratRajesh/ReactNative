@@ -1,6 +1,4 @@
-import { Platform, StyleSheet } from 'react-native';
-
-import { convertBase100ToHex } from '@utils';
+import { StyleSheet } from 'react-native';
 
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
@@ -41,26 +39,15 @@ const styles = StyleSheet.create({
   },
   selectedWrapper: {
     backgroundColor: colors._newColors.background.tidalGreen,
-    borderColor: colors.fernGreen,
+    borderColor: colors._newColors.greenShades.greenDull1,
     borderWidth: SELECTED_CARD_BORDER_WIDTH,
   },
   wrapper: {
-    backgroundColor: colors.cardColor,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: CARD_RADIUS,
-    elevation: 10,
     flexDirection: 'row',
     maxHeight: dimensions[28],
     minHeight: dimensions[23],
-    shadowColor: Platform.select({
-      ios: colors.black + convertBase100ToHex(16),
-      android: colors.black + convertBase100ToHex(50),
-    }),
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 8,
   },
 });
 

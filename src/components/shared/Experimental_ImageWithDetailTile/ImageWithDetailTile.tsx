@@ -10,7 +10,7 @@ import { borderWidths, colors } from '@foundation';
 import type { Props, SelectedStyles } from './types';
 import { useEffect, useState } from 'react';
 
-const GRADIENT_COLOR = [colors.transparent, colors.cardColor];
+const GRADIENT_COLOR = [colors.transparent, colors.white];
 const SELECTED_GRADIENT_COLOR = [
   colors.transparent,
   colors._newColors.background.tidalGreen,
@@ -18,7 +18,7 @@ const SELECTED_GRADIENT_COLOR = [
 const SELECTED_CARD_BORDER_WIDTH = borderWidths['normal'];
 const selectedWrapperStyles = {
   backgroundColor: colors._newColors.background.tidalGreen,
-  borderColor: colors.fernGreen,
+  borderColor: colors._newColors.greenShades.greenDull1,
   borderWidth: SELECTED_CARD_BORDER_WIDTH,
 };
 const scrolledToStyles = {

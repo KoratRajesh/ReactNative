@@ -83,7 +83,9 @@ const CategoryList = () => {
       backgroundColor: isSelected
         ? colors._newColors.background.tidalGreen
         : colors.chillGrey1,
-      borderColor: isSelected ? colors.fernGreen : colors.transparent,
+      borderColor: isSelected
+        ? colors._newColors.greenShades.greenDull1
+        : colors.transparent,
       borderWidth: isSelected ? 1.2 : 0,
     };
     return (

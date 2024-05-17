@@ -1,4 +1,4 @@
-import { ScreenFrame, StyledText, WavyBottomSheetHost } from '@components';
+import { ScreenFrame, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
@@ -20,7 +20,7 @@ const MatchPreferencesWrapper = ({ submitHandler, flow }: Props) => {
           <View style={{ marginBottom: 12 }}>
             <ProfileProgressBar progress={8} />
           </View>
-          <View style={{ gap: dimensions[2] }}>
+          <View style={{ gap: dimensions[2], marginTop: 12 }}>
             <StyledText variant="h3">💃🏼 Who would you like to date?</StyledText>
             <StyledText
               style={{ color: colors._newColors.typography.onyx }}
@@ -42,7 +42,6 @@ const MatchPreferencesWrapper = ({ submitHandler, flow }: Props) => {
             onSubmit={submitHandler}
           />
         </View>
-        <WavyBottomSheetHost />
       </View>
     </ScreenFrame>
   );

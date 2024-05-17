@@ -22,7 +22,7 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
       <Show when={hasMultipleSteps}>
         <IconButton
           isDisabled={currentStep == 1}
-          size="lg"
+          size="xl"
           icon={
             <View style={styles.leftIcon}>
               <ArrowIcon size={ICON_SIZE} />
@@ -33,7 +33,10 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
       </Show>
       <Show when={hasMultipleSteps}>
         <View style={styles.progressBarWrapper}>
-          <View style={{ flex: 1 }}>
+          <StyledText variant="c1-m">
+            {currentStep}/{totalSteps}
+          </StyledText>
+          <View style={{ flex: 1, width: '100%' }}>
             <ProgressBar
               backgroundColor={colors.paleBlue}
               borderColor={colors.transparent}
@@ -42,15 +45,12 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
               variant="sm"
             />
           </View>
-          <StyledText>
-            {currentStep}/{totalSteps}
-          </StyledText>
         </View>
       </Show>
       <View style={styles.rightIcon}>
         <IconButton
           isLoading={isLoading}
-          size="lg"
+          size="xl"
           icon={
             currentStep == totalSteps ? (
               <TickIcon size={ICON_SIZE} />

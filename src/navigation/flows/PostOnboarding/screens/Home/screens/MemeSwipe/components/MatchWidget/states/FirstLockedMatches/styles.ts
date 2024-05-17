@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   emptyBar: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.lg,
     borderWidth: borderWidths.zero,
     height: '100%',

@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { WavyTopContainer } from '@components';
@@ -8,7 +8,7 @@ import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
@@ -24,8 +24,9 @@ const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const footerStyle = {
+  const footerStyle: ViewStyle = {
     ...styles.tabBar,
+    backgroundColor: colors.red,
     paddingBottom: Math.max(
       0,
       Math.max(

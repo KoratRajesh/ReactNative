@@ -43,7 +43,7 @@ const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
                 size={dimensions[4]}
                 color={
                   item === initialValue
-                    ? colors.fernGreen
+                    ? colors._newColors.greenShades.greenDull1
                     : colors._newColors.primary.yaleBlue
                 }
               />

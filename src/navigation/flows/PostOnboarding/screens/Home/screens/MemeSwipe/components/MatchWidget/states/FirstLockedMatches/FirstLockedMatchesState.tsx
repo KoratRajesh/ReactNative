@@ -24,7 +24,7 @@ const FirstLockedMatchesState = ({
       <View style={styles.contentWrapper}>
         <StyledText variant="b2-m">{widgetText}</StyledText>
         <View style={styles.progressBarWrapper}>
-          <ProgressBar progress={percentComplete} />
+          <ProgressBar progress={percentComplete == 0 ? 10 : percentComplete} />
           <StyledText variant="c1-m">💗</StyledText>
         </View>
       </View>

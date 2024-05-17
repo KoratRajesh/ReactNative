@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   },
   switchWrapper: {
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.dividerBlue,
+    borderColor: colors._newColors.divider.dividerWhiteDiv,
     borderRadius: dimensions[5],
     borderWidth: 1.2,
     flex: 1,

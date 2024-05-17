@@ -31,7 +31,9 @@ const PriceCard = ({
   }, [isSelected]);
   const topBorderStyles: ViewStyle = useMemo(() => {
     return {
-      borderColor: isSelected ? colors.fernGreen : colors.flashWhiteExtraLight,
+      borderColor: isSelected
+        ? colors._newColors.greenShades.greenDull1
+        : colors.flashWhiteExtraLight,
       borderTopWidth: 1.2,
       borderRightWidth: 1.2,
       borderLeftWidth: 1.2,

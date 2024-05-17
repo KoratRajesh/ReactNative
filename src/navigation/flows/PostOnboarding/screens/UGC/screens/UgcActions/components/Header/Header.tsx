@@ -39,7 +39,7 @@ const Header = ({ navigateToPrevScreen, selectedMemes }: Props) => {
   const isDeleteDisabled =
     selectedMemes.size === 0 || selectedMemes.size >= MAX_SELECTABLE_UGC_MEMES;
   const deleteIconColor = isDeleteDisabled
-    ? colors.dividerColor
+    ? colors._newColors.divider.dividerBlueDiv
     : colors._newColors.semantics.cinnamonRed;
   const deleteMeme = () => {
     mutate({ ugc_meme_ids: Array.from(selectedMemes) });

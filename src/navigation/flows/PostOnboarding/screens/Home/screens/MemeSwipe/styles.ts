@@ -10,7 +10,7 @@ import {
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: colors.deepDarkBlue,
+    backgroundColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths.zero,
     height: '100%',

@@ -4,7 +4,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
-  header: { gap: dimensions[2] },
+  header: { gap: dimensions[2], marginTop: dimensions[3] },
   headerDescription: { color: colors._newColors.typography.onyx },
   headerWrapper: {
     gap: dimensions[6],

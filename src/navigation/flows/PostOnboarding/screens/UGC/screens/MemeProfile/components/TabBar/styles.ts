@@ -6,7 +6,11 @@ const styles = StyleSheet.create({
     borderBottomColor: colors._newColors.primary.yaleBlue,
     borderBottomWidth: 3,
   },
-  divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
+  divider: {
+    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    height: 24,
+    width: 2,
+  },
   item: {
     alignItems: 'center',
     flex: 1,
@@ -17,9 +21,9 @@ const styles = StyleSheet.create({
     color: colors._newColors.primary.yaleBlue,
   },
   wrapper: {
-    borderBottomColor: colors.dividerColor,
+    borderBottomColor: colors._newColors.divider.dividerBlueDiv,
     borderBottomWidth: 1,
-    borderTopColor: colors.dividerColor,
+    borderTopColor: colors._newColors.divider.dividerBlueDiv,
     borderTopWidth: 1,
     flexDirection: 'row',
   },

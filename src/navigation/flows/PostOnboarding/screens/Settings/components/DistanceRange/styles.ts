@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   customMarker: {
     aspectRatio: 1,
     backgroundColor: colors.chillGrey1,
-    borderColor: colors.deepDarkBlue,
+    borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     borderWidth: 2,
     height: 24,

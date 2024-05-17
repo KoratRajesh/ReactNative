@@ -152,7 +152,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                   </View>
                 </View>
                 <Show when={index !== profileFields.length - 1}>
-                  <Divider color={colors.dividerBlue} />
+                  <Divider color={colors._newColors.divider.dividerWhiteDiv} />
                 </Show>
               </Pressable>
             );

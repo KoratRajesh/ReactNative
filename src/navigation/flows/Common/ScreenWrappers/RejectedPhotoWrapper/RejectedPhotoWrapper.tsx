@@ -224,7 +224,7 @@ const RejectedPhotoUploadScreen = ({
               style={{
                 height: 1.2,
                 width: '100%',
-                backgroundColor: colors.dividerColor,
+                backgroundColor: colors._newColors.divider.dividerBlueDiv,
               }}
             />
           </Show>

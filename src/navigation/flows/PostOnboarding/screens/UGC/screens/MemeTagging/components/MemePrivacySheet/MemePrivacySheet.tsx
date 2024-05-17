@@ -59,7 +59,7 @@ const MemePrivacySheet = forwardRef<View, Props>(
             onChange={async () => onPressTag(tag.id)}
           />
           <Show when={index !== optionsToRender.length - 1}>
-            <Divider color={colors.dividerBlue} />
+            <Divider color={colors._newColors.divider.dividerWhiteDiv} />
           </Show>
         </Fragment>
       );

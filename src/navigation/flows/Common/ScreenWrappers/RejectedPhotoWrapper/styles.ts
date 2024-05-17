@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   divider: {
-    backgroundColor: colors.dividerColor,
+    backgroundColor: colors._newColors.divider.dividerBlueDiv,
     height: 1.2,
     width: '100%',
   },

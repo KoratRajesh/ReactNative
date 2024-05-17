@@ -9,7 +9,7 @@ const assetMap = {
   blue: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-blue.webp'),
     background: require('@images/match-recommendation-screen/blue-bg-doodle.webp'),
-    borderColor: colors.dividerColor,
+    borderColor: colors._newColors.divider.dividerBlueDiv,
   },
   green: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-green.webp'),

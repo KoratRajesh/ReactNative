@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabSwitcherWrapper: {
-    borderBottomColor: colors.newDividerBlue,
+    borderBottomColor: colors._newColors.divider.dividerBlueDiv,
     borderBottomWidth: 1.2,
     paddingHorizontal: dimensions[2],
   },

@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   },
   selectedTile: {
     backgroundColor: colors._newColors.background.tidalGreen,
-    borderColor: colors.fernGreen,
+    borderColor: colors._newColors.greenShades.greenDull1,
   },
   tile: {
     alignItems: 'center',

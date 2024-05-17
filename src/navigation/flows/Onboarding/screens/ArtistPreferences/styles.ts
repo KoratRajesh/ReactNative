@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     right: 0,
   },
   divider: {
-    backgroundColor: colors.dividerColor,
+    backgroundColor: colors._newColors.divider.dividerBlueDiv,
     flex: 1,
     height: stroke['md'],
   },

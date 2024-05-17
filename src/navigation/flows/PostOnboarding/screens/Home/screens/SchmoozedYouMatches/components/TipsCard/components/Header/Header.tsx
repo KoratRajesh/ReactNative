@@ -141,7 +141,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
       <View style={styles.headerDivider}>
         <DashedLine
           axis="horizontal"
-          dashColor={colors.dividerColor}
+          dashColor={colors._newColors.divider.dividerBlueDiv}
           dashThickness={2}
         />
       </View>

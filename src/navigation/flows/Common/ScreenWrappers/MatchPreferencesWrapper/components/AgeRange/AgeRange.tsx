@@ -20,6 +20,7 @@ const AgeRange = ({
 }: Props) => {
   const [low, setLow] = useState(value[0]);
   const [high, setHigh] = useState(value[1]);
+  const [isLabelVisible, setIsLabelVisible] = useState(false);
 
   return (
     <View style={styles.wrapper}>
@@ -70,10 +71,11 @@ const AgeRange = ({
                         styles.sliderLabel,
                         {
                           left: oneMarkerLeftPosition - width / 2 + 10,
+                          opacity: isLabelVisible ? 1 : 0,
                         },
                       ]}
                     >
-                      <StyledText style={styles.sliderLabelText}>
+                      <StyledText style={styles.sliderLabelText} variant="b2-m">
                         {oneMarkerValue}
                       </StyledText>
                     </View>
@@ -86,10 +88,11 @@ const AgeRange = ({
                         styles.sliderLabel,
                         {
                           left: twoMarkerLeftPosition - width / 2 + 10,
+                          opacity: isLabelVisible ? 1 : 0,
                         },
                       ]}
                     >
-                      <StyledText style={styles.sliderLabelText}>
+                      <StyledText style={styles.sliderLabelText} variant="b2-m">
                         {twoMarkerValue}
                       </StyledText>
                     </View>
@@ -104,16 +107,18 @@ const AgeRange = ({
             return <View style={styles.customMarker} />;
           }}
           selectedStyle={{
-            backgroundColor: colors.deepDarkBlue,
+            backgroundColor: colors._newColors.primary.yaleBlue,
           }}
           trackStyle={{
             height: 8,
             backgroundColor: onboarding
               ? colors._newColors.common.white
-              : colors.chillGrey3,
+              : colors._newColors.monoVariants.chillGrey_2,
             borderRadius: borderRadii['lg'],
           }}
+          onValuesChangeStart={() => setIsLabelVisible(true)}
           onValuesChangeFinish={(values) => {
+            setIsLabelVisible(false);
             setLow(values[0]);
             setHigh(values[1]);
             onChange(values[0], values[1]);

@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   chipWrapper: {
     alignSelf: 'center',
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.dividerColor,
+    borderColor: colors._newColors.divider.dividerBlueDiv,
     borderRadius: 9,
     borderWidth: 1,
     bottom: -10,

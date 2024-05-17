@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   },
   completedStyles: {
     alignItems: 'center',
-    backgroundColor: colors.fernGreen,
+    backgroundColor: colors._newColors.greenShades.greenDull1,
     justifyContent: 'center',
   },
   dottedLine: {

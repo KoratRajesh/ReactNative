@@ -79,12 +79,18 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors._newColors.background.tidalGreen, colors.blueL2]
+          [
+            colors._newColors.background.tidalGreen,
+            colors._newColors.primary.blueShadesBlue_8,
+          ]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.darkGreen, colors._newColors.primary.yaleBlue]
+          [
+            colors._newColors.greenShades.gShadesGreen_4,
+            colors._newColors.primary.yaleBlue,
+          ]
         ),
       };
     },
@@ -98,7 +104,10 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.transparent, colors._newColors.primary.yaleBlue]
+          [
+            colors._newColors.greenShades.gShadesGreen_4,
+            colors._newColors.primary.yaleBlue,
+          ]
         ),
         opacity: activeAnimation.value,
       };
@@ -120,6 +129,10 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     };
   });
 
+  const lineFillColor = !isActive
+    ? colors._newColors.greenShades.gShadesGreen_4
+    : colors._newColors.primary.yaleBlue;
+
   return (
     <View style={{ aspectRatio: 24 / 25, width: dimensions[6] }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 25" width="100%">
@@ -138,12 +151,10 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         />
         <AnimatedRect
           animatedProps={topLineProps}
+          fill={lineFillColor}
           height={1.4}
           rx={0.7}
           y={9.231}
-          fill={
-            !isActive ? colors.shadyGreen : colors._newColors.primary.yaleBlue
-          }
         />
         <AnimatedRect
           animatedProps={dotAnimationProps}
@@ -155,13 +166,11 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         />
         <AnimatedRect
           animatedProps={bottomLineProps}
+          fill={lineFillColor}
           height={1.4}
           rx={0.7}
           width={6.462}
           y={12.923}
-          fill={
-            !isActive ? colors.shadyGreen : colors._newColors.primary.yaleBlue
-          }
         />
       </Svg>
       {

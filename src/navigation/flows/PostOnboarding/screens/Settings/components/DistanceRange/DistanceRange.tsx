@@ -93,7 +93,7 @@ const DistanceRangeSlider = ({ onChangeData }) => {
           return <View style={styles.customMarker} />;
         }}
         selectedStyle={{
-          backgroundColor: colors.deepDarkBlue,
+          backgroundColor: colors._newColors.primary.yaleBlue,
         }}
         trackStyle={{
           height: 8,

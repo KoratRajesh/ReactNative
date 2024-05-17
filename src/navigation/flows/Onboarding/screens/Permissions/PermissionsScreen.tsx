@@ -57,10 +57,10 @@ const PermissionsScreen = ({ navigation }: Props) => {
               <NotificationsTile />
             </Show>
             <Show when={showNotificationTile}>
-              <Divider color={colors.dividerBlue} />
+              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
             </Show>
             <ContactsTile />
-            <Divider color={colors.dividerBlue} />
+            <Divider color={colors._newColors.divider.dividerWhiteDiv} />
             <MediaTile />
           </View>
         </View>

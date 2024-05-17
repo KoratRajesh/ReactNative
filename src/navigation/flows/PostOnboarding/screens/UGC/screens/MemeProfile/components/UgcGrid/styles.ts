@@ -6,7 +6,11 @@ const TAB_BG = '#C7E5F9';
 
 const indicatorWidth = windowWidth / 2 - 20 * 2;
 const styles = StyleSheet.create({
-  divider: { backgroundColor: colors.dividerColor, height: 24, width: 2 },
+  divider: {
+    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    height: 24,
+    width: 2,
+  },
   dividerAbsolute: {
     left: '50%',
     position: 'absolute',

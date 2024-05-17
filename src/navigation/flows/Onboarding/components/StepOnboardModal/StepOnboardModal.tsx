@@ -14,7 +14,7 @@ import { Fragment, useMemo } from 'react';
 import { useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-const DIVIDER_COLOR = colors.dividerBlue;
+const DIVIDER_COLOR = colors._newColors.divider.dividerWhiteDiv;
 
 const StepOnboardModal = ({ onClose }: Props) => {
   const { data: userData } = useUserDetailsQuery({});
@@ -144,7 +144,7 @@ const DottedLine = () => {
     <View style={styles.dottedLine}>
       <DashedLine
         axis="vertical"
-        dashColor={colors.dividerBlue}
+        dashColor={colors._newColors.divider.dividerWhiteDiv}
         dashGap={2}
         dashLength={5}
         dashStyle={{

@@ -12,7 +12,7 @@ import { useMemo } from 'react';
 
 const SHIMMER_COLORS = [colors.breezeBlue3, colors.breezeBlue1];
 const SHIMMER_LOCATION = [0.4, 0.8];
-const MAX_PHOTOS = 3;
+const MAX_PHOTOS = 2;
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 

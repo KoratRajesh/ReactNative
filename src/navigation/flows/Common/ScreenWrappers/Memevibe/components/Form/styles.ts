@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     width: dimensions[10],
   },
   contentWrapper: { flex: 1 },
-  header: { gap: dimensions[2] },
+  header: { gap: dimensions[2], marginTop: dimensions[3] },
   headerDescription: { color: colors._newColors.typography.onyx },
   headerWrapper: {
     gap: dimensions[6],

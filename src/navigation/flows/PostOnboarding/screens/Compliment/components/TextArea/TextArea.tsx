@@ -39,7 +39,7 @@ const TextArea = forwardRef<TextInput, Props>(
             when={!isTextEmpty}
             fallback={
               <InActiveComplimentIcon
-                color={colors.dividerBlue}
+                color={colors._newColors.divider.dividerWhiteDiv}
                 size={dimensions[6]}
               />
             }
