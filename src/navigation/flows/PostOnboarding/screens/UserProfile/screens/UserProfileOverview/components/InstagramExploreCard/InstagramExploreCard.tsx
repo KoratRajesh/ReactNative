@@ -33,13 +33,21 @@ const InstagramExploreCard = () => {
     });
   };
 
-  const renderedPosts = data?.schmoozeInstaDetails.media.map((item) => (
+  const renderedPosts = data?.schmoozeInstaDetails.media.map((item, index) => (
     <Pressable
       key={item.igLink}
       style={styles.imageWrapper}
       onPress={() => onPressPost(item.igLink)}
     >
-      <FastImage source={{ uri: item.url }} style={styles.image} />
+      <FastImage
+        source={{ uri: item.url }}
+        style={[
+          styles.image,
+          index === data.schmoozeInstaDetails.media.length - 1
+            ? styles.lastImageStyles
+            : null,
+        ]}
+      />
       <Show when={item.type != 'POST'}>
         <FastImage
           style={styles.icon}

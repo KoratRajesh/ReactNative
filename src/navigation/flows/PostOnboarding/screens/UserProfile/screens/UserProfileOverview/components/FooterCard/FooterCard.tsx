@@ -81,8 +81,11 @@ const FooterCard = () => {
         })}
       </View>
       <StyledText
-        style={{ color: colors._newColors.common.white, marginTop: 24 }}
-        variant="b1-m"
+        variant="c1-m"
+        style={{
+          color: colors._newColors.primary.blueShadesBlue_7,
+          marginTop: 24,
+        }}
       >
         Made with sense of humor 🇮🇳
       </StyledText>

@@ -28,10 +28,12 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     height: 16,
   },
+  lastImageStyles: {
+    marginRight: 8,
+  },
   postsWrapper: {
     flexDirection: 'row',
     gap: dimensions[3],
-    paddingLeft: dimensions[5],
     paddingVertical: dimensions[4],
   },
   stories: {
@@ -43,6 +45,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'column',
     gap: dimensions[1],
+    marginLeft: dimensions[4],
     marginRight: dimensions[3],
   },
   wrapper: {
