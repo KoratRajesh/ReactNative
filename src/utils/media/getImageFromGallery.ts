@@ -75,7 +75,6 @@ const getImageFromGallery = async ({
       'UserLibrary',
       'PhotoStream',
       'Panoramas',
-
       'Bursts',
       'CloudShared',
       'Screenshots',
