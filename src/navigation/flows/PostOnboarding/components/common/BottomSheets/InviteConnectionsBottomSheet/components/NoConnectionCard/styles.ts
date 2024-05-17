@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.cardGreenColor,
-    borderColor: colors.darkGreen,
+    borderColor: colors._newColors.greenShades.matchRecCard,
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',

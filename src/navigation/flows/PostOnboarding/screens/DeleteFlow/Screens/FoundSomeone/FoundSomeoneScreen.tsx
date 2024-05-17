@@ -1,6 +1,5 @@
 import {
   BackWithShaftIcon,
-  BaseButton,
   DeleteIcon,
   ForwardIcon,
   LoadingModal,
@@ -22,6 +21,7 @@ import styles from './styles';
 import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 import { useRealm } from '@realm/react';
+import { Footer } from '../../Components';
 
 const FoundSomeoneScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -176,18 +176,19 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             flex: 1,
           }}
         />
-        <BaseButton
-          label="Delete my account"
-          icon={
-            <DeleteIcon
-              color={colors._newColors.common.white}
-              fillColor={colors.transparent}
-              strokeWidth={2.4}
-            />
-          }
-          onPress={onPressDelete}
-        />
       </View>
+      <Footer
+        mainCTA="Delete my account"
+        showTextButton={false}
+        icon={
+          <DeleteIcon
+            color={colors._newColors.common.white}
+            fillColor={colors.transparent}
+            strokeWidth={2.4}
+          />
+        }
+        onPressMainCTA={onPressDelete}
+      />
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
           type={'Found Someone'}

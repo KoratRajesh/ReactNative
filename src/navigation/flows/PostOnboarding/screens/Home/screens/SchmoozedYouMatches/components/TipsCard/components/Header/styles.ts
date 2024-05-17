@@ -3,14 +3,14 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   headerDivider: {
-    bottom: '50%',
+    bottom: '47%',
     left: '10%',
     position: 'absolute',
     width: 180,
   },
   icon: {
     aspectRatio: 1,
-    height: dimensions[4.5],
+    height: dimensions[5],
   },
   iconRow: {
     flexDirection: 'row',

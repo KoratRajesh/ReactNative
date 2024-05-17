@@ -71,7 +71,7 @@ const InstagramExploreCard = () => {
       <Divider color={newColors.divider.dividerWhiteDiv} />
       <Pressable style={styles.footer} onPress={onPressFollow}>
         <FastImage
-          source={require('@images/user-profile/insta.webp')}
+          source={require('@images/user-profile/insta-icon.webp')}
           style={styles.instaIcon}
         />
         <StyledText

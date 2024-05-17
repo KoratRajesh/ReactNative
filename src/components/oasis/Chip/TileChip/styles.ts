@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   chipImage: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii['2xs'],
-    borderWidth: borderWidths['thick'],
+    borderWidth: borderWidths['thicker'],
     height: 30,
   },
   chipTitle: { color: colors.vampireBlack },
@@ -16,7 +16,9 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   experimentalChipImage: { borderColor: colors.blueL2 },
-  experimentalWrapper: { backgroundColor: colors._newColors.common.white },
+  experimentalWrapper: {
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+  },
   pendingMatchWrapper: { backgroundColor: colors.cardGreenColor },
   wrapper: {
     alignItems: 'center',

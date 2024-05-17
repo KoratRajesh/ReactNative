@@ -36,7 +36,10 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
     );
   });
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors._newColors.common.white
+        : colors._newColors.greenShades.matchRecCard,
   };
   const bottomBorderStyles: ViewStyle = {
     borderBottomLeftRadius: 16,

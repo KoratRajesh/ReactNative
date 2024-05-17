@@ -18,7 +18,10 @@ const TileChip = ({
   const pendingMatchVariant = variant === 'pending-match';
 
   const imageBorderStyles = {
-    borderColor: variant == 'pending-match' ? colors.darkGreen : colors.blueL2,
+    borderColor:
+      variant == 'pending-match'
+        ? colors._newColors.greenShades.matchRecCard
+        : colors._newColors.primary.blueShadesBlue_10,
   };
 
   return (

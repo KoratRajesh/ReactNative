@@ -10,6 +10,7 @@ import styles from './styles';
 import AgeRange from '../AgeRange';
 import PauseCard from '../PauseCard';
 import { useFetchInitData } from '@hooks';
+import { colors } from '@foundation';
 
 const Form = ({ onChangeData }) => {
   const { data } = useFetchInitData();
@@ -23,10 +24,10 @@ const Form = ({ onChangeData }) => {
 
         <GenderList onChangeData={onChangeData} />
       </View>
-      <Divider />
+      <Divider color={colors._newColors.divider.dividerWhiteDiv} />
       <AgeRange onChangeData={onChangeData} />
       <Show when={data?.showDistanceSlider ?? false}>
-        <Divider />
+        <Divider color={colors._newColors.divider.dividerWhiteDiv} />
       </Show>
       <Show when={data?.showDistanceSlider ?? false}>
         <DistanceRange onChangeData={onChangeData} />

@@ -9,7 +9,10 @@ import { colors } from '@foundation';
 
 const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.paleBlue
+        : colors._newColors.greenShades.matchRecCard,
   };
   const source =
     variant === 'blue'

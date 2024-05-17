@@ -55,7 +55,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
             padding: 12,
             borderRadius: 8,
             borderWidth: 1.2,
-            borderColor: colors.darkGreen,
+            borderColor: colors._newColors.greenShades.matchRecCard,
             backgroundColor: colors.cardGreenColor,
             marginVertical: 12,
           }}

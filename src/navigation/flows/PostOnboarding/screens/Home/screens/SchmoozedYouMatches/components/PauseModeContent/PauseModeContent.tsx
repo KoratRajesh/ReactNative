@@ -1,8 +1,9 @@
+import { Modal, Pressable, View } from 'react-native';
+
 import { BaseButton, LoadingModal, Show, StyledText } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import styles from './styles';
@@ -15,69 +16,72 @@ const PauseModeContent = () => {
   });
   return (
     <Show fallback={null} when={isPauseEnabled ?? false}>
-      <Pressable style={styles.wrapper}>
-        <LinearGradient
-          style={styles.gradientWrapper}
-          colors={[
-            colors.cardColor,
-            '#B7DEF7' + convertBase100ToHex(90),
-            '#A4D5F5',
-          ]}
-        >
-          <View
-            style={{
-              gap: 20,
-            }}
+      <>
+        <View style={styles.container} />
+        <Pressable style={styles.wrapper}>
+          <LinearGradient
+            style={styles.gradientWrapper}
+            colors={[
+              colors._newColors.background.arcticBlue,
+              colors._newColors.background.arcticBlue + convertBase100ToHex(86),
+              colors._newColors.background.arcticBlue,
+            ]}
           >
-            <View style={styles.iconWrapper}>
-              <FastImage
-                source={require('@images/common/pause-icon.webp')}
-                style={{
-                  flex: 1,
-                }}
-              />
-            </View>
-            <StyledText
-              variant="h3"
-              style={{
-                textAlign: 'center',
-              }}
-            >
-              {`You've paused your account`}
-            </StyledText>
-            <StyledText
-              variant="b2-m"
-              style={{
-                textAlign: 'center',
-              }}
-            >
-              Your profile will be hidden till you unpause your account.
-            </StyledText>
             <View
               style={{
-                alignSelf: 'center',
+                gap: 20,
               }}
             >
-              <BaseButton
-                label="Unpause Account"
-                size="sm"
-                onPress={() => {
-                  mutateAsync({
-                    pauseStatus: false,
-                  });
-                  Toast.show({
-                    type: 'successToast',
-                    text1: `Unpaused your account`,
-                  });
+              <View style={styles.iconWrapper}>
+                <FastImage
+                  source={require('@images/common/pause-icon.webp')}
+                  style={{
+                    flex: 1,
+                  }}
+                />
+              </View>
+              <StyledText
+                variant="h3"
+                style={{
+                  textAlign: 'center',
                 }}
-              />
+              >
+                {`You've paused your account`}
+              </StyledText>
+              <StyledText
+                variant="b2-m"
+                style={{
+                  textAlign: 'center',
+                }}
+              >
+                Your profile will be hidden till you unpause your account.
+              </StyledText>
+              <View
+                style={{
+                  alignSelf: 'center',
+                }}
+              >
+                <BaseButton
+                  label="Unpause Account"
+                  size="sm"
+                  onPress={() => {
+                    mutateAsync({
+                      pauseStatus: false,
+                    });
+                    Toast.show({
+                      type: 'successToast',
+                      text1: `Unpaused your account`,
+                    });
+                  }}
+                />
+              </View>
             </View>
-          </View>
-        </LinearGradient>
-        <Modal transparent animationType="fade" visible={isLoading}>
-          <LoadingModal />
-        </Modal>
-      </Pressable>
+          </LinearGradient>
+          <Modal transparent animationType="fade" visible={isLoading}>
+            <LoadingModal />
+          </Modal>
+        </Pressable>
+      </>
     </Show>
   );
 };

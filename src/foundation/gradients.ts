@@ -19,6 +19,7 @@ const gradients = {
   darkBlue: ['#0E5E91', '#0D3B5C'],
   lightBlue: ['#EDF6FF', '#B5DDF7'],
   premiumGradient: ['#0C6267', '#05252C'],
+  superlikeGradient: ['#E9B53C', '#FBD885'],
 };
 
 export default gradients;

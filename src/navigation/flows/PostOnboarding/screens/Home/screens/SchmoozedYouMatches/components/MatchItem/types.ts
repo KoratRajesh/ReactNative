@@ -9,6 +9,7 @@ export type MatchActionProps = {
   isSuperLiked: boolean;
   isCrushMatch: boolean;
   crushText: string;
+  gradientColors: string[];
 };
 
 export type MatchDataProps = {

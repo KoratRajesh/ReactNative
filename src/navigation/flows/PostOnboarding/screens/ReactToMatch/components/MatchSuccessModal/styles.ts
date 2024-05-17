@@ -2,8 +2,6 @@ import { StyleSheet } from 'react-native';
 
 import { colors, dimensions, gridSystem } from '@foundation';
 
-const TILE_COLOR = '#CCE7FA';
-
 const styles = StyleSheet.create({
   caption: {
     color: colors.vampireBlack,
@@ -12,7 +10,8 @@ const styles = StyleSheet.create({
   contentWrapper: {
     alignItems: 'center',
     flex: 1,
-    gap: dimensions[5],
+    gap: dimensions[7],
+    marginTop: dimensions[15],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   headerTextWrapper: {
@@ -37,7 +36,7 @@ const styles = StyleSheet.create({
   timerText: { color: colors._newColors.primary.yaleBlue },
   timerWrapper: {
     alignItems: 'center',
-    backgroundColor: TILE_COLOR,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     flexDirection: 'row',
     gap: dimensions[2],

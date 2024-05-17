@@ -11,7 +11,7 @@ import {
 const styles = StyleSheet.create({
   detailWrapper: { marginBottom: dimensions[7] },
   divider: {
-    backgroundColor: colors.divider2,
+    backgroundColor: colors._newColors.background.arcticBlue,
     height: stroke['md'],
     width: '100%',
   },

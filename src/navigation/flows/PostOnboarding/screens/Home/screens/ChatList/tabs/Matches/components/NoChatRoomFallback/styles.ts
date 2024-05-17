@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   text: {
-    color: colors.mediumGray,
+    color: colors._newColors.typography.tDisabled,
     textAlign: 'center',
   },
   wrapper: {

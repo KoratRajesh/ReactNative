@@ -179,20 +179,20 @@ const MatchSuccessModal = ({
                 48 hrs left!
               </StyledText>
             </View>
-          </View>
-        </View>
-        <View style={{ paddingHorizontal: dimensions[16] }}>
-          <BaseButton
-            isDisabled={isDisabled}
-            label="Start Chatting"
-            icon={
-              <FastImage
-                source={require('@images/common/chat-icon-white.webp')}
-                style={{ aspectRatio: 1, width: 16 }}
+            <View style={{ paddingHorizontal: dimensions[16] }}>
+              <BaseButton
+                isDisabled={isDisabled}
+                label="Start Chatting"
+                icon={
+                  <FastImage
+                    source={require('@images/common/chat-icon-white.webp')}
+                    style={{ aspectRatio: 1, width: 16 }}
+                  />
+                }
+                onPress={onPressChat}
               />
-            }
-            onPress={onPressChat}
-          />
+            </View>
+          </View>
         </View>
       </View>
     </ScreenFrame>

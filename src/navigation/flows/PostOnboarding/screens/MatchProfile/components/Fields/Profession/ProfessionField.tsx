@@ -7,7 +7,10 @@ import { colors } from '@foundation';
 
 const ProfessionField = ({ profession, variant }: Props) => {
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.paleBlue
+        : colors._newColors.greenShades.matchRecCard,
   };
 
   return (

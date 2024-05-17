@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   },
   instaIcon: {
     aspectRatio: 1,
-    height: 20,
+    height: 16,
   },
   postsWrapper: {
     flexDirection: 'row',

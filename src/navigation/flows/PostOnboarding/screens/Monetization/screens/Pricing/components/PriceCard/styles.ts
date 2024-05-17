@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   },
   labelText: { color: colors._newColors.typography.onyx },
   originalPrice: {
-    color: colors.mediumGray,
+    color: colors._newColors.typography.tDisabled,
     textDecorationLine: 'line-through',
   },
   popularWrapper: {

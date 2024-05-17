@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   tipWrapper: {
     alignItems: 'center',
     backgroundColor: colors.cardGreenColor,
-    borderColor: colors.darkGreen,
+    borderColor: colors._newColors.greenShades.matchRecCard,
     borderRadius: 8,
     borderWidth: 1.2,
     flexDirection: 'row',

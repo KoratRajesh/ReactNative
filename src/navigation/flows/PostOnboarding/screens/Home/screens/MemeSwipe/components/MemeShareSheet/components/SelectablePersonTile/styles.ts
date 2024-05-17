@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  description: { color: colors.mediumGray },
+  description: { color: colors._newColors.typography.tDisabled },
   detailsWrapper: {
     flex: 1,
     gap: dimensions[1],
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   selectedName: { color: colors.trexPurple },
   unselectedButton: {
     aspectRatio: 1 / 1,
-    borderColor: colors.mediumGray,
+    borderColor: colors._newColors.typography.tDisabled,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths['thick'],
     height: dimensions[5],

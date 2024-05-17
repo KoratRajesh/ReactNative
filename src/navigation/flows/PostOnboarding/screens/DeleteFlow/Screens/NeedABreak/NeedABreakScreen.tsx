@@ -1,11 +1,8 @@
 import {
-  ArrowIcon,
   BackWithShaftIcon,
-  BaseButton,
   LoadingModal,
   ScreenFrame,
   StyledText,
-  TextButton,
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -31,6 +28,7 @@ import styles from './styles';
 import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 import { useRealm } from '@realm/react';
+import { Footer } from '../../Components';
 
 const NeedABreakScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -235,29 +233,16 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           >
             🏝️ You can still enjoy memes 🏝️
           </StyledText>
-          <BaseButton
-            isDisabled={profile?.pauseStatus}
-            label="Pause account"
-            onPress={onPressPause}
-          />
-          <View
-            style={{
-              alignSelf: 'center',
-            }}
-          >
-            <TextButton
-              colorScheme="red"
-              label="No, delete my account"
-              icon={
-                <ArrowIcon color={colors._newColors.semantics.cinnamonRed} />
-              }
-              onPress={() => {
-                onPressDelete();
-              }}
-            />
-          </View>
         </View>
       </View>
+      <Footer
+        showTextButton
+        isDisabled={profile?.pauseStatus}
+        mainCTA="Pause Account"
+        textCTA="No, delete my account"
+        onPressMainCTA={onPressPause}
+        onPressTextCTA={onPressDelete}
+      />
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
           type={type}

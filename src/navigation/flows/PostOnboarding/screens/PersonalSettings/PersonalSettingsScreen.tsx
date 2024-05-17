@@ -183,7 +183,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
               <Show when={!isLoggedInThroughEmail}>
                 <EmailField />
               </Show>
-              <Divider color={colors.divider2} />
+              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Help</StyledText>
                 <Pressable onPress={openSchmoozeGuide}>
@@ -193,7 +193,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   <StyledText>FAQ</StyledText>
                 </Pressable>
               </View>
-              <Divider color={colors.divider2} />
+              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Legal</StyledText>
                 <Pressable onPress={openPrivacyPolicy}>
@@ -203,7 +203,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   <StyledText>Terms of use</StyledText>
                 </Pressable>
               </View>
-              <Divider color={colors.divider2} />
+              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
               <View style={styles.accountActions}>
                 <Pressable style={styles.signout} onPress={onPressSignout}>
                   <Show when={loading}>
@@ -213,7 +213,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 </Pressable>
                 <Pressable>
                   <StyledText
-                    style={{ color: colors.red }}
+                    style={{ color: colors._newColors.semantics.cinnamonRed }}
                     onPress={onPressDeleteAccount}
                   >
                     Delete Account
@@ -224,15 +224,18 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
             <View style={styles.bottomContainer}>
               <FastImage
                 resizeMode="contain"
+                source={require('@images/common/appLogo.webp')}
                 style={styles.logo}
-                source={{
-                  uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
-                }}
               />
               <StyledText style={{ marginBottom: 8 }} variant="c1-m">
                 Version {VERSION}
               </StyledText>
-              <StyledText variant="c1-m">Laugh your way to love</StyledText>
+              <StyledText
+                style={{ color: colors._newColors.typography.blueDisabled }}
+                variant="c1-m"
+              >
+                Laugh your way to love
+              </StyledText>
             </View>
           </ScrollView>
         </View>

@@ -40,7 +40,7 @@ const InfoBottomSheet = ({ data }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors.mediumGray,
+              color: colors._newColors.typography.tDisabled,
             }}
           >
             {data ? data.crushDetails.providerMeta : ''}
@@ -70,7 +70,7 @@ const InfoBottomSheet = ({ data }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors.mediumGray,
+              color: colors._newColors.typography.tDisabled,
             }}
           >
             {data ? data.crushDetails.invitedDateMsg : ''}

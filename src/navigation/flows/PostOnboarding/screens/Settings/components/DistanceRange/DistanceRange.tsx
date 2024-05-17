@@ -23,6 +23,7 @@ const DistanceRange = ({ onChangeData }) => {
 };
 
 const DistanceRangeSlider = ({ onChangeData }) => {
+  const [isLabelVisible, setIsLabelVisible] = useState(false);
   const { data: maxMatchDistance } = useUserDetailsQuery({
     select: (data) => data.maxMatchDistance,
     notifyOnChangeProps: ['data'],
@@ -78,6 +79,7 @@ const DistanceRangeSlider = ({ onChangeData }) => {
                       styles.sliderLabel,
                       {
                         left: oneMarkerLeftPosition - width / 2 + 6,
+                        opacity: isLabelVisible ? 1 : 0,
                       },
                     ]}
                   >
@@ -97,10 +99,12 @@ const DistanceRangeSlider = ({ onChangeData }) => {
         }}
         trackStyle={{
           height: 8,
-          backgroundColor: colors.chillGrey3,
+          backgroundColor: colors._newColors.monoVariants.chillGrey_2,
           borderRadius: borderRadii['lg'],
         }}
+        onValuesChangeStart={() => setIsLabelVisible(true)}
         onValuesChangeFinish={(values) => {
+          setIsLabelVisible(false);
           updateDistance(values[0]);
         }}
       />

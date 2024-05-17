@@ -16,7 +16,7 @@ const MiscSettingsCard = () => {
       }}
     >
       <PauseAccountTile />
-      <Divider />
+      <Divider color={colors._newColors.divider.dividerWhiteDiv} />
       <ReadReceiptsTile />
     </View>
   );

@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   list: { gap: dimensions[5], paddingLeft: 20, paddingRight: 20 },
   listWrapper: {
     alignItems: 'flex-start',
-    backgroundColor: colors.divider2,
+    backgroundColor: colors._newColors.background.arcticBlue,
     borderRadius: 16,
     width: '100%',
   },

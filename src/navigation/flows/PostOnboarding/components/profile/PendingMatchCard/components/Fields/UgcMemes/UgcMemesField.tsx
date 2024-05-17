@@ -89,7 +89,10 @@ const UgcMemesField = ({
   const allMemesSheet = useRef<BottomSheetRef>(null);
   const sheetTitle = `${ownerName}'s memes`;
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.paleBlue
+        : colors._newColors.greenShades.matchRecCard,
   };
   const bottomBorderStyles: ViewStyle = {
     borderBottomLeftRadius: 16,

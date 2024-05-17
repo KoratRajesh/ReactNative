@@ -131,8 +131,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                     <StyledText>{item.title}</StyledText>
                     <Show when={!!item.info}>
                       <StyledText
-                        style={{ color: colors.mediumGray }}
                         variant="b2-m"
+                        style={{
+                          color: colors._newColors.typography.tDisabled,
+                        }}
                       >
                         {item.info}
                       </StyledText>

@@ -54,7 +54,7 @@ const FirstMatchTip = () => {
         >
           <CrossIcon
             color={colors._newColors.primary.yaleBlue}
-            size={dimensions[7]}
+            size={dimensions[6]}
           />
         </Pressable>
       </View>

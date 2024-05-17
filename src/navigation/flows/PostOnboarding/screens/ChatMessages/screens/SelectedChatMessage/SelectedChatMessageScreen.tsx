@@ -92,7 +92,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             variant="c1-m"
             style={{
               color:
-                message.senderId !== userId ? TIME_COLOR : colors.mediumGray,
+                message.senderId !== userId
+                  ? TIME_COLOR
+                  : colors._newColors.typography.tDisabled,
               marginTop: 4,
               alignSelf:
                 message.senderId !== userId ? 'flex-start' : 'flex-end',
@@ -109,8 +111,8 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   marginVertical: 4,
                   backgroundColor:
                     userId === message.senderId
-                      ? colors.mediumGray
-                      : colors.darkGreen,
+                      ? colors._newColors.typography.tDisabled
+                      : colors._newColors.greenShades.matchRecCard,
                 }}
               />
               <View

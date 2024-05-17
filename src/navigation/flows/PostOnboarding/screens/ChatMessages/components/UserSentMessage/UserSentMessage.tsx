@@ -105,7 +105,7 @@ const UserSentMessage = forwardRef<View, Props>(
               color:
                 message.senderId !== selfUserId
                   ? TIME_COLOR
-                  : colors.mediumGray,
+                  : colors._newColors.typography.tDisabled,
               marginTop: 4,
               alignSelf: 'flex-end',
             }}
@@ -122,8 +122,8 @@ const UserSentMessage = forwardRef<View, Props>(
                   marginVertical: 4,
                   backgroundColor:
                     selfUserId === message.senderId
-                      ? colors.mediumGray
-                      : colors.darkGreen,
+                      ? colors._newColors.typography.tDisabled
+                      : colors._newColors.greenShades.matchRecCard,
                 }}
               />
               <View

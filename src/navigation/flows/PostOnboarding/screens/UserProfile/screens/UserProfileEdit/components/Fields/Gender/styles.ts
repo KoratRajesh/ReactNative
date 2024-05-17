@@ -4,7 +4,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors.divider2,
+    backgroundColor: colors._newColors.background.arcticBlue,
     height: 1.2,
     width: '100%',
   },

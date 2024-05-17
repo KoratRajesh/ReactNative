@@ -31,7 +31,10 @@ const assetsMap = {
 const MoreSections = ({ moreSections, variant }: Props) => {
   const sections = Object.entries(moreSections).filter(([, value]) => value);
   const backgroundStyles = {
-    backgroundColor: variant == 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant == 'blue'
+        ? colors._newColors.common.white
+        : colors._newColors.greenShades.matchRecCard,
   };
 
   const renderItem = ({ item }) => {

@@ -17,7 +17,7 @@ const PauseCard = () => {
           style={{
             padding: 8,
             borderRadius: 12,
-            backgroundColor: colors.divider2,
+            backgroundColor: colors._newColors.background.arcticBlue,
             flexDirection: 'row',
             gap: 12,
             alignItems: 'center',

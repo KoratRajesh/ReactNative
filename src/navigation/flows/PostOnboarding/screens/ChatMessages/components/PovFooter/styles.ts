@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     alignItems: 'center',
-    backgroundColor: colors.darkGreen,
+    backgroundColor: colors._newColors.greenShades.matchRecCard,
     flexDirection: 'row',
     gap: dimensions[2],
     height: 69,

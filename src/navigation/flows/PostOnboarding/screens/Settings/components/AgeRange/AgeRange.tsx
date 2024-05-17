@@ -5,9 +5,9 @@ import Constants from 'expo-constants';
 // import { RangeSlider, StyledText, Switch } from '@components';
 
 import { useUserDetailsQuery } from '@hooks';
+import AgeRange from '@navigation/flows/Common/ScreenWrappers/MatchPreferencesWrapper/components/AgeRange';
 
 // import styles from './styles';
-import AgeRange from '@navigation/flows/Onboarding/screens/MatchPreferences/components/AgeRange/AgeRange';
 
 const MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;

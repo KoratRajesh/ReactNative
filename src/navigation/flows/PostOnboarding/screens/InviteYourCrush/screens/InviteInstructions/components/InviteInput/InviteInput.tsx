@@ -163,7 +163,10 @@ const MessageContainer = ({
           }}
         >
           Add your personalized Message{' '}
-          <StyledText style={{ color: colors.mediumGray }} variant="b2-m">
+          <StyledText
+            style={{ color: colors._newColors.typography.tDisabled }}
+            variant="b2-m"
+          >
             (optional)
           </StyledText>
         </StyledText>

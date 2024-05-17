@@ -18,7 +18,10 @@ const assetMap = {
 
 const LocationField = ({ location, variant, hometown }: Props) => {
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors._newColors.common.white
+        : colors._newColors.greenShades.matchRecCard,
   };
   return (
     <View style={[styles.wrapper, backgroundStyles]}>
@@ -41,7 +44,7 @@ const LocationField = ({ location, variant, hometown }: Props) => {
           <Divider
             color={
               variant === 'blue'
-                ? colors.blueL2
+                ? colors._newColors.divider.dividerWhiteDiv
                 : colors._newColors.background.tidalGreen
             }
           />

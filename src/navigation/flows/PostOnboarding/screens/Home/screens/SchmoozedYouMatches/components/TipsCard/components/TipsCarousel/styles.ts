@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   paginationWrapper: {
+    alignItems: 'center',
     alignSelf: 'center',
     flexDirection: 'row',
     gap: 6,

@@ -8,7 +8,10 @@ const styles = StyleSheet.create({
     width: '100%',
     zIndex: 0,
   },
-  wrapper: { backgroundColor: colors.divider2, flex: 1 },
+  wrapper: {
+    backgroundColor: colors._newColors.background.arcticBlue,
+    flex: 1,
+  },
 });
 
 export default styles;

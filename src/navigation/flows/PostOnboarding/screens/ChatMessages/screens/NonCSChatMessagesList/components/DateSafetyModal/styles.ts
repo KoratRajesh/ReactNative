@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   blurImage: { flex: 1 },
   bulletWrapper: { alignSelf: 'center', flexDirection: 'row', gap: 8 },
   flatlistContainer: { gap: 12, paddingVertical: 16 },
-  grayText: { color: colors.mediumGray },
+  grayText: { color: colors._newColors.typography.tDisabled },
   image: {
     aspectRatio: 1.55,
     borderRadius: 12,

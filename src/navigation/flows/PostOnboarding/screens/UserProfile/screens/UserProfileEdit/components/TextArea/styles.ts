@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     paddingTop: 19 - 19 * 0.75,
   },
   wrapper: {
-    backgroundColor: colors.coolMint4,
+    backgroundColor: colors._newColors.primary.blueShadesBlue_1,
     borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],

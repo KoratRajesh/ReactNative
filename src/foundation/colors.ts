@@ -8,7 +8,6 @@ const colors = {
   tidalGreen: '#ebffaf', // New color
   darkOliveGreen: '#414F0A',
   paleBlue: '#D9EEFB',
-  darkGreen: '#D7EB9B',
   cardColor: '#C8E5F9',
   monetizationBG1: '#1D5558',
   cardGreenColor: '#F5FFD6',
@@ -124,6 +123,7 @@ const colors = {
     greenShades: {
       matchRecCard: '#D7EB9B',
       greenDull1: '#A1B565',
+      greenDull2: '#C7DC84',
       gShadesGreen_1: '#202901',
       gShadesGreen_2: '#2E3D00',
       gShadesGreen_3: '#4E6600',
@@ -152,7 +152,6 @@ const colors = {
       blueShadesBlue_8: '#C9E6FA',
       blueShadesBlue_9: '#DBEEFC',
       blueShadesBlue_10: '#EDF6FF',
-      greenGreenDull_2: '#C7DC84',
     },
     semantics: {
       cinnamonRed: '#EA3822',

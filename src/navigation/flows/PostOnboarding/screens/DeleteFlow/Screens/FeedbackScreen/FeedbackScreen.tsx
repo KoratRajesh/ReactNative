@@ -14,7 +14,7 @@ import styles from './styles';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { TextArea } from '../../Components';
+import { Footer, TextArea } from '../../Components';
 import { useEffect, useRef, useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { Bubble } from '../../../ChatMessages/components';
@@ -144,6 +144,24 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
       },
     });
   };
+  const onPress = async () => {
+    if (!feedback || feedback.trim().length === 0) {
+      return;
+    }
+    mutateAsync({
+      event: 'DELETE_FEEDBACK',
+      reason: reason,
+      reasonMoreText: feedback,
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteFollowUpScreen,
+      eventName: 'Feedback Given',
+      properties: {
+        reason_of_deletion: reason,
+      },
+    });
+    setSubmittedFeedback(true);
+  };
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
@@ -236,6 +254,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 style={{
                   textAlign: 'center',
                   marginBottom: 12,
+                  color: colors._newColors.typography.onyx,
                 }}
               >
                 {descText}
@@ -246,27 +265,10 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 blurOnSubmit={false}
                 isTextEmpty={feedback?.length === 0 ?? true}
                 placeholder="Write your feedback"
-                placeholderTextColor={colors.mediumGray}
+                placeholderTextColor={colors._newColors.typography.tDisabled}
                 showButton={type !== 'OTHERS'}
                 onChangeText={setFeedback}
-                onPress={async () => {
-                  if (!feedback || feedback.trim().length === 0) {
-                    return;
-                  }
-                  mutateAsync({
-                    event: 'DELETE_FEEDBACK',
-                    reason: reason,
-                    reasonMoreText: feedback,
-                  });
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.DeleteFollowUpScreen,
-                    eventName: 'Feedback Given',
-                    properties: {
-                      reason_of_deletion: reason,
-                    },
-                  });
-                  setSubmittedFeedback(true);
-                }}
+                onPress={onPress}
               />
               <Show when={type === 'OTHERS'}>
                 <View style={{ marginTop: 12 }}>
@@ -275,9 +277,13 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                     label="Delete my account"
                     icon={
                       <DeleteIcon
-                        color={colors.dGray}
                         fillColor={colors.transparent}
                         strokeWidth={2.4}
+                        color={
+                          feedback.length === 0
+                            ? colors._newColors.typography.blueDisabled
+                            : colors._newColors.common.white
+                        }
                       />
                     }
                     onPress={onPressDelete}
@@ -306,8 +312,9 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             flex: 1,
           }}
         />
-        <Show when={type !== 'OTHERS'}>
-          <BaseButton
+      </View>
+      <Show when={type !== 'OTHERS'}>
+        {/* <BaseButton
             label="Delete my account"
             icon={
               <DeleteIcon
@@ -317,9 +324,20 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
               />
             }
             onPress={onPressDelete}
-          />
-        </Show>
-      </View>
+          /> */}
+        <Footer
+          mainCTA="Delete my account"
+          showTextButton={false}
+          icon={
+            <DeleteIcon
+              color={colors._newColors.common.white}
+              fillColor={colors.transparent}
+              strokeWidth={2.4}
+            />
+          }
+          onPressMainCTA={onPressDelete}
+        />
+      </Show>
 
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
@@ -364,7 +382,14 @@ const InfoContainer = ({ type, onPress }) => {
             height: 44,
           }}
         />
-        <Bubble isSentBySelf={false} maxWidth={'80%'}>
+        <Bubble
+          isSentBySelf={false}
+          maxWidth={'80%'}
+          style={{
+            borderColor: colors._newColors.greenShades.greenDull1,
+            backgroundColor: colors._newColors.greenShades.gShadesGreen_8,
+          }}
+        >
           <StyledText style={{}}>
             1000’s of users join Schmooze every day. Stick around a few days and
             see who you find?
@@ -380,7 +405,7 @@ const InfoContainer = ({ type, onPress }) => {
         padding: 12,
         gap: 8,
         flexDirection: 'row',
-        backgroundColor: colors.blueL5,
+        backgroundColor: colors._newColors.monoVariants.chillGrey_1,
         alignItems: 'center',
       }}
       onPress={onPress}
@@ -389,8 +414,8 @@ const InfoContainer = ({ type, onPress }) => {
         resizeMode="contain"
         source={require('@images/delete-screen/feedback-info.webp')}
         style={{
-          width: 44,
-          height: 44,
+          width: 32,
+          height: 32,
         }}
       />
 

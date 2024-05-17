@@ -187,7 +187,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
           blurOnSubmit
           cursorColor={colors._newColors.primary.yaleBlue}
           editable={!disabled}
-          placeholderTextColor={colors.mediumGray}
+          placeholderTextColor={colors._newColors.typography.tDisabled}
           style={styles.input}
           value={value}
           onChangeText={textChangeHandler}

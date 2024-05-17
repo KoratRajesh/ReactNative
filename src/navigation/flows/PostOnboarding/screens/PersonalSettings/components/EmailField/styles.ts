@@ -5,8 +5,8 @@ const styles = StyleSheet.create({
   altEmail: { color: colors._newColors.typography.onyx },
   emailWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
-    borderColor: colors.blueL3,
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    borderColor: colors._newColors.divider.dividerWhiteDiv,
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',

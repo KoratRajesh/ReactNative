@@ -4,16 +4,50 @@ import {
   Show,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { Pressable, TextInput, View } from 'react-native';
+import {
+  NativeSyntheticEvent,
+  Pressable,
+  TextInput,
+  TextInputFocusEventData,
+  View,
+} from 'react-native';
 
 import styles from './styles';
 
 import type { Props } from './types';
+import { useState } from 'react';
 
-const TextArea = ({ ...props }: Props) => {
-  const { isTextEmpty, onPress, showButton } = props;
+const TextArea = ({
+  isTextEmpty,
+  onPress,
+  showButton,
+  onFocus,
+  onBlur,
+  ...props
+}: Props) => {
+  const [isFocused, setIsFocused] = useState(false);
+  const bgColor = !isFocused
+    ? colors._newColors.common.white
+    : colors._newColors.primary.blueShadesBlue_10;
+  const borderColor = !isFocused
+    ? colors._newColors.typography.blueDisabled
+    : colors._newColors.primary.yaleBlue;
+  const focusInput = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
+    setIsFocused(true);
+    if (onFocus) {
+      onFocus(e);
+    }
+  };
+
+  const blurInput = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
+    setIsFocused(false);
+    if (onBlur) {
+      onBlur(e);
+    }
+  };
+
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { backgroundColor: bgColor, borderColor }]}>
       {/* <View style={styles.labelWrapper}>
         <StyledText style={styles.label} variant="b1-m">
           {label}
@@ -24,6 +58,8 @@ const TextArea = ({ ...props }: Props) => {
         multiline
         style={styles.input}
         textAlignVertical="top"
+        onBlur={blurInput}
+        onFocus={focusInput}
         {...props}
       />
       <Show when={showButton}>
@@ -33,13 +69,13 @@ const TextArea = ({ ...props }: Props) => {
               when={!isTextEmpty}
               fallback={
                 <InActiveComplimentIcon
-                  color={colors.dGray}
+                  color={colors._newColors.primary.blueShadesBlue_8}
                   size={dimensions[6]}
                 />
               }
             >
               <ActiveComplimentIcon
-                color={colors.blueL2}
+                color={colors._newColors.primary.yaleBlue}
                 size={dimensions[6]}
               />
             </Show>

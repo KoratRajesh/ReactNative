@@ -171,7 +171,7 @@ const ContactTile = (data: {
               fontSize: 8,
               lineHeight: 12,
               fontFamily: GTMaruFont.Italic,
-              color: colors.mediumGray,
+              color: colors._newColors.typography.tDisabled,
               textAlign: 'left',
             }}
           >

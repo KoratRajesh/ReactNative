@@ -14,6 +14,17 @@ const ReferralCard = ({ onPressInvite }: Props) => {
 
   return (
     <View style={styles.wrapper}>
+      <FastImage
+        resizeMode="contain"
+        source={require('@images/user-profile/plane.webp')}
+        style={{
+          height: 40,
+          width: 52,
+          position: 'absolute',
+          top: -6,
+          right: -2,
+        }}
+      />
       <View style={styles.innerWrapper}>
         <FastImage
           resizeMode="contain"

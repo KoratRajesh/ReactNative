@@ -10,15 +10,16 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    borderColor: colors._newColors.divider.dividerWhiteDiv,
     borderRadius: 12,
+    borderWidth: 1.2,
     gap: dimensions[4],
     marginTop: 12,
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
   outerWrapper: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 20,
     gap: dimensions[3],
     padding: 20,

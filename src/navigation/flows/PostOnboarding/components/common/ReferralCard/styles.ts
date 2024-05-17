@@ -22,6 +22,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     padding: dimensions[4],
   },
+  plane: { height: 32, position: 'absolute', right: -4, top: -4, width: 46 },
   title: { color: colors._newColors.typography.onyx, flexWrap: 'wrap' },
   titleTextContainer: { flexDirection: 'column', flex: 1, gap: dimensions[1] },
   wrapper: {

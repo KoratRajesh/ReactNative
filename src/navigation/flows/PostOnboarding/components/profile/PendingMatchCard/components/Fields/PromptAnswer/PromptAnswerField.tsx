@@ -12,7 +12,10 @@ import ComplimentSection from '../../ComplimentSection';
 // yo
 const PromptAnswerField = ({ answer, prompt, variant, index }: Props) => {
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors._newColors.common.white
+        : colors._newColors.greenShades.matchRecCard,
   };
   const source =
     variant === 'blue'

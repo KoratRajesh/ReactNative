@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
   altEmail: { color: colors._newColors.typography.onyx },
   bottomContainer: {
     alignItems: 'center',
+    gap: dimensions[2],
     paddingVertical: dimensions[12],
   },
   card: {
@@ -39,14 +40,13 @@ const styles = StyleSheet.create({
   logo: {
     alignSelf: 'center',
     aspectRatio: 1 / 1,
-    height: dimensions[24],
     position: 'relative',
-    width: dimensions[24],
+    width: dimensions[10],
   },
   providerMeta: {
     gap: 12,
   },
-  sectionTitle: { color: colors._newColors.primary.yaleBlue },
+  sectionTitle: { color: colors._newColors.primary.blueShadesBlue_4 },
   signout: {
     flexDirection: 'row',
     gap: 6,

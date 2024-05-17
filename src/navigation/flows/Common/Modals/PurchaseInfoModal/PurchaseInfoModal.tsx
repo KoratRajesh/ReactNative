@@ -279,7 +279,7 @@ const PurchaseInfoModal = ({
             style={{
               width: '100%',
               height: 1.2,
-              backgroundColor: colors.divider2,
+              backgroundColor: colors._newColors.background.arcticBlue,
               marginVertical: 12,
             }}
           />
@@ -291,7 +291,7 @@ const PurchaseInfoModal = ({
               backgroundColor:
                 haslifetime || type === 'PAUSE'
                   ? colors.chillGrey1
-                  : colors.darkGreen,
+                  : colors._newColors.greenShades.matchRecCard,
               borderRadius: 8,
               padding: 12,
               gap: 8,
@@ -299,7 +299,7 @@ const PurchaseInfoModal = ({
               borderColor:
                 haslifetime || type === 'PAUSE'
                   ? colors.chillGrey2
-                  : colors.darkGreen,
+                  : colors._newColors.greenShades.matchRecCard,
               marginBottom: 12,
             }}
           >

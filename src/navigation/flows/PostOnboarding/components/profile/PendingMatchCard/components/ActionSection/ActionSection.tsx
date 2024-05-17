@@ -8,7 +8,6 @@ import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
-const BORDER_COLOR = '#92ccf3';
 const ActionSection = ({
   onSchmooze,
   onSnooze,
@@ -18,7 +17,10 @@ const ActionSection = ({
   fromGuideModal,
 }: Props) => {
   const isAMatchRec = variant == 'green';
-  const borderColor = variant == 'green' ? colors.darkGreen : BORDER_COLOR;
+  const borderColor =
+    variant == 'green'
+      ? colors._newColors.greenShades.matchRecCard
+      : colors._newColors.divider.dividerBlueDiv;
   const modalStyles = {
     backgroundColor: fromGuideModal ? colors.transparent : colors.pompeiiGrey,
     borderWidth: fromGuideModal ? 0 : 2,
