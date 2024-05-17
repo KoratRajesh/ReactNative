@@ -70,6 +70,7 @@ const getImageFromGallery = async ({
     mediaType: 'photo',
     compressImageQuality: 0.95,
     includeBase64: true,
+    forceJpg: true,
     smartAlbums: [
       'UserLibrary',
       'PhotoStream',

@@ -20,10 +20,12 @@ const client = new S3Client({
 const uploadImageToS3 = async ({
   filePath,
   type,
+  mime,
 }: {
   type: 'CHAT_IMAGE' | 'USER_PIC' | 'POSE_VERIFICATION' | 'UGC_MEME';
 
   filePath: string;
+  mime?: string;
 }) => {
   const mapping = {
     CHAT_IMAGE: 'chat',
@@ -48,11 +50,11 @@ const uploadImageToS3 = async ({
       client,
       params: {
         Bucket: 'schmooze-media',
-        Key: `${folder}/${uuid}.${fileType}`, // Use the file name as the key
+        Key: `${folder}/${uuid}.${mime ? mime.split('/')[1] : fileType}`, // Use the file name as the key
         Body: buffer, // The file data
-        ContentType: ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'].includes(
-          fileType
-        )
+        ContentType: mime
+          ? mime
+          : ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'].includes(fileType)
           ? `image/${fileType}`
           : `video/${fileType}`,
         StorageClass: 'INTELLIGENT_TIERING',
@@ -71,7 +73,7 @@ const uploadImageToS3 = async ({
         url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder.replaceAll(
           '/',
           '_'
-        )}_${uuid}.${fileType}`,
+        )}_${uuid}.${mime ? mime.split('/')[1] : fileType}`,
         awsId: result['Key'],
         filePath,
       };

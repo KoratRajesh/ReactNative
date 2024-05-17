@@ -66,6 +66,7 @@ const getSelectedTags = async (
           ? await uploadImageToS3({
               filePath: meme.local.path,
               type: 'UGC_MEME',
+              mime: meme.local.mime,
             })
           : await uploadImageToCloudinary({
               type: 'USER_MEME',
