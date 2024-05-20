@@ -260,10 +260,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       <BottomSheet
         ref={successMatchRef}
         autoClose={false}
-        backgroundStyle={{ backgroundColor: colors.waterBlue }}
         enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors._newColors.background.arcticBlue,
+        }}
       >
         <MatchSuccessModal
           navigateToChatScreen={navigateToChatScreen}

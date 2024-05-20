@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[8],
   },
   dividerLine: {
-    backgroundColor: colors.disabledContentColor,
+    backgroundColor: colors._newColors.typography.tDisabled,
     borderRadius: borderRadii['sm'],
     flex: 1,
     height: stroke['md'],

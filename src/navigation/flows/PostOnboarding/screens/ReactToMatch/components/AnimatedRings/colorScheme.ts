@@ -17,7 +17,7 @@ const colorSchemes = {
     ringFourColor: colors.darkOliveGreen + convertBase100ToHex(20),
   },
   blue: {
-    backgroundColor: colors.waterBlue,
+    backgroundColor: colors._newColors.background.arcticBlue,
     ringOneColor: BLUE_BG_COLOR1,
     ringTwoColor: BLUE_BG_COLOR2,
     ringThreeColor: BLUE_BG_COLOR3,

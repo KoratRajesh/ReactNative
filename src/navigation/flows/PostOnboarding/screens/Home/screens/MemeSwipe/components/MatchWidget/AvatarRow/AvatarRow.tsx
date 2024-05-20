@@ -10,7 +10,10 @@ import type { Props } from './types';
 import Avatar from '../Avatar/Avatar';
 import { useMemo } from 'react';
 
-const SHIMMER_COLORS = [colors.breezeBlue3, colors.breezeBlue1];
+const SHIMMER_COLORS = [
+  colors._newColors.background.arcticBlue,
+  colors._newColors.background.arcticBlue,
+];
 const SHIMMER_LOCATION = [0.4, 0.8];
 const MAX_PHOTOS = 2;
 

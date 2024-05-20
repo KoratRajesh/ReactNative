@@ -59,7 +59,9 @@ const InviteInput = ({
                 }
               />
             </Show>
-            <StyledText style={{ color: colors.disabledContentColor }}>
+            <StyledText
+              style={{ color: colors._newColors.typography.tDisabled }}
+            >
               {selectedContact
                 ? `${selectedContact.name} (${selectedContact.phoneNumber})`
                 : `Add your crush's contact`}

@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   topHeader: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.waterBlue,
+    backgroundColor: colors._newColors.background.arcticBlue,
     borderRadius: 26,
     height: 52,
     justifyContent: 'center',

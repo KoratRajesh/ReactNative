@@ -1,11 +1,5 @@
 const colors = {
-  transparent: 'transparent',
-  black: '#000000',
-
-  // Background colors
-  white: '#ffffff', // New color
   pompeiiGrey: '#f6f6f6',
-  tidalGreen: '#ebffaf', // New color
   darkOliveGreen: '#414F0A',
   paleBlue: '#D9EEFB',
   cardColor: '#C8E5F9',
@@ -73,30 +67,30 @@ const colors = {
   chillGrey3: '#dfe0e2',
   chillGrey4: '#d6d7d9',
   chillGrey5: '#cacbce',
-  blurHashPlaceholder: '#8D8B7A',
-  deepDarkBlue: '#136AA5',
-  forestGreen: '#5A750A',
+  blurHashPlaceholder: '#8D8B7A', //
+  deepDarkBlue: '#136AA5', //
+  forestGreen: '#5A750A', //
 
   blueL5: '#EDF6FD',
   blueL2: '#B6DDF7',
   blueL3: '#C8E6F9',
   blueB1: '#7FC3F2',
-  blueTypo: '#0F5E92',
+  blueTypo: '#0F5E92', //
   handleColor: '#CBE4F5',
-  dividerBlue: '#D6E5EF',
-  divider2: '#DEEDF7', // New colors
-  divider1: '#87C0E6',
-  disabledContentColor: '#5993BA',
+  dividerBlue: '#D6E5EF', //
+  divider2: '#DEEDF7', //
+  divider1: '#87C0E6', //
+  disabledContentColor: '#5993BA', //
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',
 
-  breezeBlue1: '#97DBF6',
-  newDividerBlue: '#BDD5E5',
-  breezeBlue2: '#99E0FF',
-  breezeBlue3: '#B2CED9',
-  steelBlue: '#1576B8',
-  waterBlue: '#CDE7F9',
-  dividerColor: '#A7CFEB',
+  breezeBlue1: '#97DBF6', //
+  newDividerBlue: '#BDD5E5', //
+  breezeBlue2: '#99E0FF', //
+  breezeBlue3: '#B2CED9', //
+  steelBlue: '#1576B8', //
+  waterBlue: '#CDE7F9', //
+  dividerColor: '#A7CFEB', //
   _newColors: {
     common: {
       white: '#FFFFFF',
