@@ -9,7 +9,8 @@ const colorSchemes = {
     defaultContentColor: colors._newColors.semantics.cinnamonRed,
     disabledBackgroundColor: colors._newColors.common.transparent,
     disabledContentColor: colors._newColors.semantics.cinnamonRed,
-    pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
+    pressedBackgroundColor:
+      colors._newColors.monoVariants.chillGrey_1 + convertBase100ToHex(56),
     pressedContentColor: colors._newColors.semantics.cinnamonRed,
   },
   black: {
@@ -17,7 +18,8 @@ const colorSchemes = {
     defaultContentColor: colors._newColors.typography.vampireBlack,
     disabledBackgroundColor: colors._newColors.common.transparent,
     disabledContentColor: colors._newColors.typography.tDisabled,
-    pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
+    pressedBackgroundColor:
+      colors._newColors.monoVariants.chillGrey_1 + convertBase100ToHex(56),
     pressedContentColor: colors._newColors.typography.vampireBlack,
   },
   blue: {

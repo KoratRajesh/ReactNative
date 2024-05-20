@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.flashWhite,
+    borderColor: colors._newColors.monoVariants.chillGrey_1,
     borderRadius: 16,
     borderWidth: 1.2,
     gap: 8,

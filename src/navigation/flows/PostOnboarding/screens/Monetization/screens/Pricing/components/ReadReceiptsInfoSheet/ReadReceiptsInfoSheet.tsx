@@ -33,7 +33,10 @@ const ReadReceiptsInfoSheet = () => {
       </View>
       <View style={styles.tipWrapper}>
         <View style={styles.infoIcon}>
-          <InfoIcon color={colors.shadyGreen} size={16} />
+          <InfoIcon
+            color={colors._newColors.greenShades.gShadesGreen_3}
+            size={16}
+          />
         </View>
         <StyledText style={styles.tooltipText} variant="b2-m">
           {'Users may opt out of Read Receipts by modifying their preferences'}

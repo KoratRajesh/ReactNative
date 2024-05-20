@@ -103,7 +103,10 @@ const MemePrivacySheet = forwardRef<View, Props>(
         <Show when={scope === 'global'}>
           <View style={styles.bottomSheetTipWrapper}>
             <View style={{ transform: [{ scaleY: -1 }] }}>
-              <InfoIcon color={colors.shadyGreen} size={dimensions[4]} />
+              <InfoIcon
+                color={colors._newColors.greenShades.gShadesGreen_3}
+                size={dimensions[4]}
+              />
             </View>
             <StyledText style={styles.tooltipText} variant="b2-m">
               {userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared

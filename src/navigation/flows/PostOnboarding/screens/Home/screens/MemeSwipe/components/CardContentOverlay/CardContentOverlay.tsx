@@ -92,23 +92,11 @@ const CardContentOverlay = ({
         </Animated.View>
       )}
       {/* Share overlay */}
-      {/* <Animated.View style={[styles.overlay, shareOverlayStyle]}>
-        <GradientOverlay
-          colors={[colors.neumLimeGreen, colors._newColors.common.white]}
-          end={0.9813}
-          start={0.0223}
-        >
-          <FastImage
-            source={require('@assets/images/meme-swipe-screen/share.webp')}
-          />
-          <StyledText variant="h2">Share</StyledText>
-        </GradientOverlay>
-      </Animated.View> */}
 
       {/* Snooze overlay */}
       <Animated.View style={[styles.overlay, snoozeOverlayStyle]}>
         <GradientOverlay
-          colors={[colors.neumRed, colors.red]}
+          colors={[colors._newColors.semantics.neumRed, colors.red]}
           end={1.0449}
           start={-0.014}
         >

@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { convertBase100ToHex } from '@utils';
 
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
@@ -22,15 +22,6 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 1,
     shadowRadius: 8,
-  },
-  dummySearchBar: {
-    alignItems: 'center',
-    backgroundColor: colors.titanPurple,
-    borderRadius: borderRadii['xl'],
-    flexDirection: 'row',
-    gap: dimensions[2],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
   },
   dummySearchBarText: { color: colors._newColors.typography.tDisabled },
   listWrapper: { gap: dimensions[3] },

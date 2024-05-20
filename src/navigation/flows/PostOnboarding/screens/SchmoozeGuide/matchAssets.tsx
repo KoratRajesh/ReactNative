@@ -11,7 +11,10 @@ export const matchAssets = [
     title: (
       <StyledText style={styles.text} variant="h3">
         Click{' '}
-        <StyledText style={{ color: colors.emeraldGreen }} variant="h3">
+        <StyledText
+          style={{ color: colors._newColors.semantics.aquaGreen }}
+          variant="h3"
+        >
           Schmooze
         </StyledText>{' '}
         if you like the profile, or{' '}

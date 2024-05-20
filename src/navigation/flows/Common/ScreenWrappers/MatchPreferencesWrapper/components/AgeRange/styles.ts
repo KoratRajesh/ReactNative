@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     height: 24,
   },
   markerPressed: {
-    borderColor: colors.darkBlue,
+    borderColor: colors._newColors.primary.yaleBlue,
     borderWidth: 2,
   },
   recommendText: { color: colors._newColors.typography.onyx, marginBottom: 12 },

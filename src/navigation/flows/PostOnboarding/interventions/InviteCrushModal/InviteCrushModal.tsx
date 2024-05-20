@@ -34,8 +34,11 @@ const InviteCrushModal = ({ onClose, data }: Props) => {
         <Show when={data.body2.length > 0}>
           <View style={styles.infoWrapper}>
             <StyledText
-              style={{ color: colors.shadyGreen, textAlign: 'center' }}
               variant="b2-m"
+              style={{
+                color: colors._newColors.greenShades.gShadesGreen_3,
+                textAlign: 'center',
+              }}
             >
               {data.body2}
             </StyledText>

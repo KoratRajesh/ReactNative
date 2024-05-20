@@ -9,16 +9,6 @@ const styles = StyleSheet.create({
     aspectRatio: 24 / 24.64,
     width: dimensions[6],
   },
-  coinWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.titanPurple,
-    borderRadius: borderRadii['md'],
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'center',
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1],
-  },
   contentWrapper: {
     alignItems: 'center',
     gap: dimensions[6],

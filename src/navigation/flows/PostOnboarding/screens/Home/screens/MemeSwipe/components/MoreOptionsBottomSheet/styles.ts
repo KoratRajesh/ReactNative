@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   moreOptionsButton: {
     alignItems: 'center',
     backgroundColor: colors._newColors.monoVariants.chillGrey_1,
-    borderColor: colors.flashWhiteExtraLight,
+    borderColor: colors._newColors.monoVariants.chillGrey_3,
     borderRadius: dimensions[4],
     borderWidth: 1.2,
     flex: 1,

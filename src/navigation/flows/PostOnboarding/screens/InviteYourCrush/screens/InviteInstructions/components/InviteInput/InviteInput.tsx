@@ -69,7 +69,7 @@ const InviteInput = ({
             <View style={{ flex: 1 }} />
             <Show when={!!selectedContact}>
               <Pressable style={styles.crossWrapper} onPress={onRemoveContact}>
-                <CrossIcon color={colors.neumLimeGreen} size={12} />
+                <CrossIcon color={colors._newColors.common.black} size={12} />
               </Pressable>
             </Show>
           </Pressable>
@@ -120,7 +120,7 @@ const InviteInput = ({
               <TextInput
                 maxLength={64}
                 placeholder="Their name"
-                placeholderTextColor={colors.silverStoneGray}
+                placeholderTextColor={colors._newColors.typography.tDisabled}
                 style={styles.nameInputWrapper}
                 onChangeText={onChangeName}
               />
@@ -177,7 +177,7 @@ const MessageContainer = ({
         autoFocus={false}
         maxLength={180}
         placeholder="Say something nice & be anonymous"
-        placeholderTextColor={colors.silverStoneGray}
+        placeholderTextColor={colors._newColors.typography.tDisabled}
         showButton={false}
         onChangeText={onChangeMessage}
         onPress={onPressHow}

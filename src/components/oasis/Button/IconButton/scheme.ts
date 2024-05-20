@@ -14,7 +14,7 @@ const colorSchemes = {
       colors._newColors.primary.yaleBlue,
       colors._newColors.primary.yaleBlue,
     ],
-    contentColor: colors.flashWhite,
+    contentColor: colors._newColors.monoVariants.chillGrey_1,
     disabledContentColor: colors._newColors.typography.blueDisabled,
     disabledBackgroundColor: colors._newColors.primary.blueShadesBlue_10,
     loaderColor: colors._newColors.common.white,

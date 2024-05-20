@@ -63,7 +63,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
         >
           <StyledText
             style={{
-              color: colors.shadyGreen,
+              color: colors._newColors.greenShades.gShadesGreen_3,
               textAlign: 'center',
             }}
           >

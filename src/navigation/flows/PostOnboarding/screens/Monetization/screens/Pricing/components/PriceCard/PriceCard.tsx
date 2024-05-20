@@ -26,7 +26,7 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors._newColors.common.black
-        : colors.flashWhiteExtraLight,
+        : colors._newColors.monoVariants.chillGrey_3,
       borderColor: isSelected
         ? colors._newColors.common.black
         : colors._newColors.common.transparent,
@@ -37,7 +37,7 @@ const PriceCard = ({
     return {
       borderColor: isSelected
         ? colors._newColors.greenShades.greenDull1
-        : colors.flashWhiteExtraLight,
+        : colors._newColors.monoVariants.chillGrey_3,
       borderTopWidth: 1.2,
       borderRightWidth: 1.2,
       borderLeftWidth: 1.2,

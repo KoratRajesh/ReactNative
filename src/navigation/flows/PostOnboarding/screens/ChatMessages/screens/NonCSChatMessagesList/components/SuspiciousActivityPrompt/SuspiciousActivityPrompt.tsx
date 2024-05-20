@@ -25,7 +25,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
     >
       <View
         style={{
-          backgroundColor: colors.flashWhite,
+          backgroundColor: colors._newColors.monoVariants.chillGrey_1,
           height: 25,
           flexDirection: 'row',
           marginHorizontal: dimensions[3],

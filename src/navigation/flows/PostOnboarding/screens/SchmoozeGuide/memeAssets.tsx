@@ -26,7 +26,10 @@ export const memeAssets = [
     title: (
       <StyledText style={styles.text} variant="h3">
         Swipe
-        <StyledText style={{ color: colors.emeraldGreen }} variant="h3">
+        <StyledText
+          style={{ color: colors._newColors.semantics.aquaGreen }}
+          variant="h3"
+        >
           {` right `}
         </StyledText>
         on the meme if you like it, and

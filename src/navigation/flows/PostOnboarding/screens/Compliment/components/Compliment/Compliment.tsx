@@ -108,7 +108,7 @@ const Compliment = ({ onPressSend }: Props) => {
           isTextEmpty={complimentText.length === 0}
           maxLength={COMPLIMENT_MAX_LENGTH}
           placeholder={`Say something nice :)`}
-          placeholderTextColor={colors.silverStoneGray}
+          placeholderTextColor={colors._newColors.typography.tDisabled}
           value={complimentText}
           onChangeText={onChangeText}
           onPress={() => {

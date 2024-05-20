@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   detailWrapper: { flexDirection: 'column' },
-  flashText: { color: colors.flashWhiteExtraLight },
+  flashText: { color: colors._newColors.monoVariants.chillGrey_3 },
   matchAction: {
     alignItems: 'center',
     backgroundColor: colors._newColors.common.transparent,

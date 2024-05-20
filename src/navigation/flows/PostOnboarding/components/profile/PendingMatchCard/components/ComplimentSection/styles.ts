@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     height: dimensions[4],
   },
   complimentText: {
-    color: colors.shadyGreen,
+    color: colors._newColors.greenShades.gShadesGreen_3,
   },
   complimentView: {
     alignItems: 'center',

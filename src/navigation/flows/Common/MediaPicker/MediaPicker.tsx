@@ -250,7 +250,7 @@ const MediaPicker = () => {
                 <StyledText
                   variant="h3"
                   style={{
-                    color: colors.flashWhiteExtraLight,
+                    color: colors._newColors.monoVariants.chillGrey_3,
                   }}
                 >
                   Select Photos

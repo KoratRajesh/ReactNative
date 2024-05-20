@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     padding: dimensions[3],
   },
-  tooltipText: { color: colors.shadyGreen, flex: 1 },
+  tooltipText: { color: colors._newColors.greenShades.gShadesGreen_3, flex: 1 },
   wrapper: {
     gap: dimensions[7],
     paddingHorizontal: dimensions[5],

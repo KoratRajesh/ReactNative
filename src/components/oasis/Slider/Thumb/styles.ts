@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   labelLessThumbWrapper: { height: THUMB_SIZE },
   thumb: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.flashWhite,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
     borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thicker,

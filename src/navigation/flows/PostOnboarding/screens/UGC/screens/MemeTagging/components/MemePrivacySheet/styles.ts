@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
-  tooltipText: { color: colors.shadyGreen, flex: 1 },
+  tooltipText: { color: colors._newColors.greenShades.gShadesGreen_3, flex: 1 },
 });
 
 export default styles;

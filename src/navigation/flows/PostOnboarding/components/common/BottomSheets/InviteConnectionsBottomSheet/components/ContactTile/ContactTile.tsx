@@ -11,12 +11,7 @@ import appsFlyer from 'react-native-appsflyer';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
-const tileColors = [
-  '#92CCF3',
-  colors.redAccent,
-  colors.orangeAccent,
-  colors.coolMint1,
-];
+const tileColors = ['#92CCF3', colors.redAccent, colors.coolMint1];
 
 const ContactTile = (data: {
   fullName: string;

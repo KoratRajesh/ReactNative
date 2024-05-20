@@ -28,30 +28,6 @@ const innerShadows = {
   },
 } as const;
 
-const neumorphicShadows = {
-  inner: {
-    x: 4,
-    y: 4,
-    color: colors.neumGrey3,
-    opacity: 1,
-    radius: 6,
-  },
-  outerDark: {
-    x: 4,
-    y: 4,
-    color: colors.neumGrey3,
-    opacity: 1,
-    radius: 6,
-  },
-  outerLight: {
-    x: -4,
-    y: -4,
-    color: colors._newColors.common.white,
-    opacity: 0.85,
-    radius: 8,
-  },
-} as const;
-
 const outerShadows = {
   sm: {
     x: 1.2,
@@ -103,4 +79,4 @@ const typographyShadows = {
   },
 } as const;
 
-export { innerShadows, neumorphicShadows, outerShadows, typographyShadows };
+export { innerShadows, outerShadows, typographyShadows };

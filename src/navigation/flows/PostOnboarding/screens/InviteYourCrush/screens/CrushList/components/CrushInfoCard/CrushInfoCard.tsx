@@ -115,7 +115,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors.silverStoneGray,
+              color: colors._newColors.typography.tDisabled,
             }}
           >
             {infoMap[state]}

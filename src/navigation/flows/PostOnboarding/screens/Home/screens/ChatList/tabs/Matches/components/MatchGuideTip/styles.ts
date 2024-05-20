@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.flashWhite,
+    borderColor: colors._newColors.monoVariants.chillGrey_1,
     borderRadius: 12,
     borderWidth: 1.2,
     flex: 1,

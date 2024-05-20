@@ -5,7 +5,7 @@ const colorSchemes = {
     defaultBackgroundColor: colors.aquamarineGreen,
     pressedBackgroundColor: colors.aquamarineGreenLight,
     contentColor: colors._newColors.typography.vampireBlack,
-    borderColor: colors.emeraldGreen,
+    borderColor: colors._newColors.semantics.aquaGreen,
   },
   blue: {
     defaultBackgroundColor: colors._newColors.primary.yaleBlue,

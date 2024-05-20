@@ -98,8 +98,10 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 />
                 <View style={{ flexDirection: 'column', gap: 4, flex: 1 }}>
                   <StyledText
-                    style={{ color: colors.shadyGreen }}
                     variant="b2-b"
+                    style={{
+                      color: colors._newColors.greenShades.gShadesGreen_3,
+                    }}
                   >
                     Supervibe
                   </StyledText>
@@ -123,8 +125,10 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 />
                 <View style={{ flexDirection: 'column', gap: 4, flex: 1 }}>
                   <StyledText
-                    style={{ color: colors.shadyGreen }}
                     variant="b2-b"
+                    style={{
+                      color: colors._newColors.greenShades.gShadesGreen_3,
+                    }}
                   >
                     Compliment
                   </StyledText>
@@ -147,7 +151,10 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 source={require('@images/user-profile/2xMeme.webp')}
                 style={{ aspectRatio: 1, height: 32 }}
               />
-              <StyledText style={{ color: colors.shadyGreen }} variant="b2-b">
+              <StyledText
+                style={{ color: colors._newColors.greenShades.gShadesGreen_3 }}
+                variant="b2-b"
+              >
                 2x memes everyday
               </StyledText>
             </View>

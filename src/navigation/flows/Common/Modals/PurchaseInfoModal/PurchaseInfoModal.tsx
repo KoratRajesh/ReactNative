@@ -308,7 +308,7 @@ const PurchaseInfoModal = ({
               color={
                 haslifetime || type === 'PAUSE'
                   ? colors._newColors.semantics.cinnamonRed
-                  : colors.shadyGreen
+                  : colors._newColors.greenShades.gShadesGreen_3
               }
             />
             <StyledText
@@ -317,7 +317,7 @@ const PurchaseInfoModal = ({
                 color:
                   haslifetime || type === 'PAUSE'
                     ? colors._newColors.semantics.cinnamonRed
-                    : colors.shadyGreen,
+                    : colors._newColors.greenShades.gShadesGreen_3,
               }}
             >
               {type === 'PAUSE'

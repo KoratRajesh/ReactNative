@@ -66,7 +66,7 @@ const Chip = ({
       xOffset = 0;
       yOffset = 0;
       borderWidth = borderWidths.normal;
-      backgroundColor = colors.flashWhiteExtraLight;
+      backgroundColor = colors._newColors.monoVariants.chillGrey_3;
       borderColor = colors._newColors.monoVariants.chillGrey_5;
     }
 
