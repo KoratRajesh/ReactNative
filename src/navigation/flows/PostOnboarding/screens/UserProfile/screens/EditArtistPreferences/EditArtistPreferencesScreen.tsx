@@ -48,7 +48,7 @@ const EditArtistPreferences = ({ navigation }: Props) => {
               size="md"
               icon={
                 <BackWithShaftIcon
-                  color={colors._newColors.primary.yaleBlue}
+                  color={colors.primary.yaleBlue}
                   size={dimensions[4.5]}
                 />
               }

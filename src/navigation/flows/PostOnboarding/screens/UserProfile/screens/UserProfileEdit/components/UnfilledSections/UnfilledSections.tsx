@@ -48,7 +48,7 @@ const UnfilledSections = ({ pressHandler }: Props) => {
           <View style={{ gap: dimensions[2] }}>
             <StyledText variant="h3">Flaunt your taste</StyledText>
             <StyledText
-              style={{ color: colors._newColors.typography.onyx }}
+              style={{ color: colors.typography.onyx }}
               variant="b2-m"
             >
               Favourite music artists, movies, and tv shows
@@ -76,10 +76,10 @@ const Tile = ({ label, imageSource, onPress }: TileProps) => {
 
       <View style={styles.ctaWrapper}>
         <IconButton
-          icon={<PlusIcon color={colors._newColors.common.white} size={16} />}
+          icon={<PlusIcon color={colors.common.white} size={16} />}
           size="md"
         />
-        <StyledText style={{ color: colors._newColors.primary.yaleBlue }}>
+        <StyledText style={{ color: colors.primary.yaleBlue }}>
           Add {label}
         </StyledText>
       </View>

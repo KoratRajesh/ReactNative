@@ -66,7 +66,7 @@ const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
               label={lang}
               icon={
                 <CrossIcon
-                  color={colors._newColors.typography.vampireBlack}
+                  color={colors.typography.vampireBlack}
                   size={dimensions[5]}
                 />
               }

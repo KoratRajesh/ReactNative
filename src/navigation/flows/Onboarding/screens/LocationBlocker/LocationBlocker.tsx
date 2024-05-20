@@ -63,7 +63,7 @@ const LocationBlocker = ({ route }: Props) => {
             <StyledText style={styles.text} variant="h2">
               You are in{' '}
               <StyledText
-                style={{ color: colors._newColors.primary.yaleBlue }}
+                style={{ color: colors.primary.yaleBlue }}
                 variant="h2"
               >
                 {route.params.currentCity}
@@ -71,7 +71,7 @@ const LocationBlocker = ({ route }: Props) => {
             </StyledText>
             <StyledText style={styles.text}>{route.params.header}</StyledText>
           </View>
-          <Divider color={colors._newColors.divider.dividerBlueDiv} />
+          <Divider color={colors.divider.dividerBlueDiv} />
           <View style={styles.section}>
             <StyledText style={styles.text} variant="b2-m">
               Follow us for the latest updates and some super funny content

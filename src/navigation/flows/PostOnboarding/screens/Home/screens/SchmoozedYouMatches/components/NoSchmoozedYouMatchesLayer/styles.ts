@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
   },
   topSectionDescription: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
 });

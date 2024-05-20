@@ -25,9 +25,7 @@ const EmailSuccessSheet = ({ onSuccess, successEmailText }: Props) => {
           </StyledText>
         </Show>
         <Show when={successEmailText.body.length > 0}>
-          <StyledText
-            style={[styles.text, { color: colors._newColors.typography.onyx }]}
-          >
+          <StyledText style={[styles.text, { color: colors.typography.onyx }]}>
             {successEmailText.body}
           </StyledText>
         </Show>

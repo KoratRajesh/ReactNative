@@ -6,11 +6,11 @@ const styles = StyleSheet.create({
   genderSection: { gap: dimensions[5] },
 
   title: {
-    color: colors._newColors.typography.vampireBlack,
+    color: colors.typography.vampireBlack,
     textAlign: 'left',
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['lg'],
     gap: dimensions[6],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,

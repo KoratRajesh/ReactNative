@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
-  countText: { color: colors._newColors.typography.onyx },
+  countText: { color: colors.typography.onyx },
   frequentContainer: { gap: 12, marginTop: dimensions[2] },
   header: { alignItems: 'center', gap: dimensions[2] },
   languages: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },

@@ -15,11 +15,11 @@ const TextArea = ({ onFocus, onBlur, ...props }: Props) => {
   const { isSingleLine } = props;
   const [isFocused, setIsFocused] = useState(false);
   const bgColor = !isFocused
-    ? colors._newColors.common.white
-    : colors._newColors.primary.blueShadesBlue_10;
+    ? colors.common.white
+    : colors.primary.blueShadesBlue_10;
   const borderColor = !isFocused
-    ? colors._newColors.typography.blueDisabled
-    : colors._newColors.primary.yaleBlue;
+    ? colors.typography.blueDisabled
+    : colors.primary.yaleBlue;
 
   const focusInput = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
     console.log('focus');

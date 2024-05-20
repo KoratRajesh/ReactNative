@@ -221,7 +221,7 @@ const EditProfileCard = ({ navigateToEditProfile }: Props) => {
 const SectionDivider = React.memo(() => {
   return (
     <View style={{ paddingHorizontal: 12 }}>
-      <Divider color={colors._newColors.divider.dividerBlueDiv} />
+      <Divider color={colors.divider.dividerBlueDiv} />
     </View>
   );
 });
@@ -239,10 +239,7 @@ const SectionWithCount = React.memo(
       <Pressable style={styles.section} onPress={onPress}>
         <View style={{ gap: 4 }}>
           <StyledText>{header}</StyledText>
-          <StyledText
-            style={{ color: colors._newColors.typography.onyx }}
-            variant="b2-m"
-          >
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             {subHeader}
           </StyledText>
         </View>

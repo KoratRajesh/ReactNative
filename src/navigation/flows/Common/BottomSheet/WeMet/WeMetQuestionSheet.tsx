@@ -50,7 +50,7 @@ const WeMetQuestionSheet = ({
           <StyledText
             variant="h3"
             style={{
-              color: colors._newColors.primary.yaleBlue,
+              color: colors.primary.yaleBlue,
             }}
           >
             {name}
@@ -62,7 +62,7 @@ const WeMetQuestionSheet = ({
         variant="b1-m"
         style={{
           textAlign: 'center',
-          color: colors._newColors.typography.onyx,
+          color: colors.typography.onyx,
         }}
       >
         {`You won't be notified of each other's response. Feedback is private`}
@@ -84,8 +84,8 @@ const WeMetQuestionSheet = ({
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors._newColors.others.blueL5,
-            borderColor: colors._newColors.primary.yaleBlue,
+            backgroundColor: colors.others.blueL5,
+            borderColor: colors.primary.yaleBlue,
           }}
           onPress={() => {
             onPressFeedback('YES');
@@ -93,7 +93,7 @@ const WeMetQuestionSheet = ({
         >
           <StyledText
             style={{
-              color: colors._newColors.primary.yaleBlue,
+              color: colors.primary.yaleBlue,
             }}
           >
             Yes
@@ -109,8 +109,8 @@ const WeMetQuestionSheet = ({
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors._newColors.others.blueL5,
-            borderColor: colors._newColors.primary.yaleBlue,
+            backgroundColor: colors.others.blueL5,
+            borderColor: colors.primary.yaleBlue,
           }}
           onPress={() => {
             onPressFeedback('NO');
@@ -118,7 +118,7 @@ const WeMetQuestionSheet = ({
         >
           <StyledText
             style={{
-              color: colors._newColors.primary.yaleBlue,
+              color: colors.primary.yaleBlue,
             }}
           >
             No

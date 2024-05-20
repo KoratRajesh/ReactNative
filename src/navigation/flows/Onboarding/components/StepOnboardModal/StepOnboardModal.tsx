@@ -14,7 +14,7 @@ import { Fragment, useMemo } from 'react';
 import { useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-const DIVIDER_COLOR = colors._newColors.divider.dividerWhiteDiv;
+const DIVIDER_COLOR = colors.divider.dividerWhiteDiv;
 
 const StepOnboardModal = ({ onClose }: Props) => {
   const { data: userData } = useUserDetailsQuery({});
@@ -86,10 +86,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
             ]}
           >
             <Show when={step.isCompleted}>
-              <TickIcon
-                color={colors._newColors.common.white}
-                size={dimensions[3.5]}
-              />
+              <TickIcon color={colors.common.white} size={dimensions[3.5]} />
             </Show>
           </View>
           <StyledText>{step.name}</StyledText>
@@ -112,12 +109,12 @@ const StepOnboardModal = ({ onClose }: Props) => {
             style={styles.profilePic}
           />
           <StyledText
-            style={[styles.text, { color: colors._newColors.typography.onyx }]}
+            style={[styles.text, { color: colors.typography.onyx }]}
             variant="b2-m"
           >
             Signed in via:{' '}
             <StyledText
-              style={{ color: colors._newColors.primary.yaleBlue }}
+              style={{ color: colors.primary.yaleBlue }}
               variant="b2-m"
             >
               {userLoginMethod}
@@ -144,7 +141,7 @@ const DottedLine = () => {
     <View style={styles.dottedLine}>
       <DashedLine
         axis="vertical"
-        dashColor={colors._newColors.divider.dividerWhiteDiv}
+        dashColor={colors.divider.dividerWhiteDiv}
         dashGap={2}
         dashLength={5}
         dashStyle={{

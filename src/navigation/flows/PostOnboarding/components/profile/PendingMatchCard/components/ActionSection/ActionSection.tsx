@@ -19,16 +19,14 @@ const ActionSection = ({
   const isAMatchRec = variant == 'green';
   const borderColor =
     variant == 'green'
-      ? colors._newColors.greenShades.matchRecCard
-      : colors._newColors.divider.dividerBlueDiv;
+      ? colors.greenShades.matchRecCard
+      : colors.divider.dividerBlueDiv;
   const modalStyles = {
     backgroundColor: fromGuideModal
-      ? colors._newColors.common.transparent
-      : colors._newColors.common.white,
+      ? colors.common.transparent
+      : colors.common.white,
     borderWidth: fromGuideModal ? 0 : 2,
-    borderColor: fromGuideModal
-      ? colors._newColors.common.transparent
-      : borderColor,
+    borderColor: fromGuideModal ? colors.common.transparent : borderColor,
   };
   return (
     <View style={[styles.wrapper, styles.buttonsWrapper, modalStyles]}>
@@ -98,7 +96,7 @@ const ActionSection = ({
             if (onReportPress) onReportPress();
           }}
         >
-          <StyledText style={{ color: colors._newColors.typography.onyx }}>
+          <StyledText style={{ color: colors.typography.onyx }}>
             Report Profile
           </StyledText>
         </Pressable>

@@ -145,13 +145,8 @@ const Tile = ({ name, onPress }) => {
         </StyledText>
       </View>
       <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
         size="sm"
-        icon={
-          <PlusIcon
-            color={colors._newColors.common.white}
-            size={dimensions[3]}
-          />
-        }
       />
     </Pressable>
   );

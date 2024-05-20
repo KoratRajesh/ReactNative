@@ -7,26 +7,26 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     width: dimensions[8],
   },
-  infoText: { color: colors._newColors.common.white },
+  infoText: { color: colors.common.white },
   infoWrapper: {
     borderRadius: dimensions[1],
     paddingHorizontal: dimensions[2],
     paddingVertical: dimensions[1],
   },
   label: {
-    color: colors._newColors.typography.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
   limitWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     borderRadius: 4,
     flexDirection: 'row',
     marginHorizontal: dimensions[5],
     padding: dimensions[2],
   },
   schmoozedYouWrapper: {
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.sm,
     borderWidth: 1.2,
     flexDirection: 'row',
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     height: 88,
     justifyContent: 'center',
     marginHorizontal: dimensions[4],
-    shadowColor: colors._newColors.common.black + convertBase100ToHex(40),
+    shadowColor: colors.common.black + convertBase100ToHex(40),
     shadowOffset: {
       height: 2,
       width: 0,
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   successWrapper: {
     alignItems: 'center',
 
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.sm,
     elevation: 4,
     flexDirection: 'row',
@@ -71,11 +71,11 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   undoText: {
-    color: colors._newColors.background.tidalGreen,
+    color: colors.background.tidalGreen,
   },
   undoWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     flexDirection: 'row',
     marginHorizontal: dimensions[5],
     padding: dimensions[2],
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   warningWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.sm,
     elevation: 5,
     flexDirection: 'row',
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     alignContent: 'center',
     alignItems: 'center',
 
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[3],

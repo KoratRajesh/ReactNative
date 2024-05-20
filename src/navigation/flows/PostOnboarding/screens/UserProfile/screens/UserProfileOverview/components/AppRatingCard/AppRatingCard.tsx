@@ -8,7 +8,7 @@ const AppRatingCard = ({ onPressRate }) => {
   return (
     <View
       style={{
-        backgroundColor: colors._newColors.others.paleBlue,
+        backgroundColor: colors.others.paleBlue,
         borderRadius: 20,
         left: 20,
         width: Dimensions.get('screen').width - 40,
@@ -30,7 +30,7 @@ const AppRatingCard = ({ onPressRate }) => {
         <StyledText
           variant="h4"
           style={{
-            color: colors._newColors.typography.vampireBlack,
+            color: colors.typography.vampireBlack,
             flexWrap: 'wrap',
           }}
         >
@@ -39,7 +39,7 @@ const AppRatingCard = ({ onPressRate }) => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
             flexWrap: 'wrap',
           }}
         >

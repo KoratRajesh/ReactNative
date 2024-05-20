@@ -52,10 +52,7 @@ const PromptsField = (props, ref) => {
       <View style={styles.wrapper}>
         <View style={{ gap: dimensions[2] }}>
           <StyledText variant="h3">Written prompts</StyledText>
-          <StyledText
-            style={{ color: colors._newColors.typography.onyx }}
-            variant="b2-m"
-          >
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Stand out with a bio or some witty responses
           </StyledText>
         </View>

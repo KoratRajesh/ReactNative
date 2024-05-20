@@ -6,12 +6,11 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     elevation: 10,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingVertical: dimensions[4],
-    shadowColor:
-      colors._newColors.typography.vampireBlack + convertBase100ToHex(12),
+    shadowColor: colors.typography.vampireBlack + convertBase100ToHex(12),
     shadowOffset: {
       height: -6,
       width: 2,

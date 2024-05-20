@@ -4,16 +4,16 @@ import { borderRadii, colors, dimensions, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+    backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
     width: '100%',
   },
   searchMenu: { height: '100%' },
   searchMenuContainer: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['sm'],
     flex: 1,
-    shadowColor: colors._newColors.common.black,
+    shadowColor: colors.common.black,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.2,
     shadowRadius: 5,
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     top: dimensions[2],
   },
   searchResults: {
-    borderColor: colors._newColors.divider.dividerWhiteDiv,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: 12,
     borderWidth: 1.2,
     maxHeight: 248,
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: dimensions[3],
   },
-  tileLabel: { color: colors._newColors.typography.vampireBlack },
+  tileLabel: { color: colors.typography.vampireBlack },
   tileLabelWrapper: { flex: 1 },
   tilePoster: {
     aspectRatio: 32 / 40,

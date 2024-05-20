@@ -40,7 +40,7 @@ const BasicDetailsTile = ({ onPress, field, value }: Props) => {
         <StyledText numberOfLines={1} style={[styles.valueText, valueStyle]}>
           {displayValue}
         </StyledText>
-        <ArrowIcon color={colors._newColors.primary.yaleBlue} />
+        <ArrowIcon color={colors.primary.yaleBlue} />
       </View>
     </Pressable>
   );

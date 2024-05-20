@@ -325,7 +325,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   return (
     <ScreenFrame
-      colors={[colors._newColors.common.white, colors._newColors.common.white]}
+      colors={[colors.common.white, colors.common.white]}
       shouldCloseKeyboard={false}
     >
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -359,7 +359,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
         backgroundStyle={{
-          backgroundColor: colors._newColors.background.tidalGreen,
+          backgroundColor: colors.background.tidalGreen,
         }}
         onDismiss={onDismissSuccessModal}
       >

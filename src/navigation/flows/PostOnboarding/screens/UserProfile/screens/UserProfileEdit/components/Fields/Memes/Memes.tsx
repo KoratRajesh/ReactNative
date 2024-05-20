@@ -81,7 +81,7 @@ const Memes = () => {
                 <View style={{ gap: 4 }}>
                   <StyledText variant="h3">My life in memes</StyledText>
                   <StyledText
-                    style={{ color: colors._newColors.typography.onyx }}
+                    style={{ color: colors.typography.onyx }}
                     variant="b2-m"
                   >
                     Show off your sense of humor to your matches

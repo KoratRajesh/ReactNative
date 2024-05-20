@@ -17,7 +17,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const ProfileIcon = ({
   color,
   size = dimensions[4],
-  fillColor = colors._newColors.common.white,
+  fillColor = colors.common.white,
 }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
@@ -31,7 +31,7 @@ const ProfileIcon = ({
 };
 
 const IconPath = ({
-  color = colors._newColors.primary.yaleBlue,
+  color = colors.primary.yaleBlue,
   fillColor,
 }: {
   color?: ColorValue;

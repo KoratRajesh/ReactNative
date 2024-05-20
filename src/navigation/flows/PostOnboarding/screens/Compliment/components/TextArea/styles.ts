@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['xs'],
     flexDirection: 'row',
     flex: 1,

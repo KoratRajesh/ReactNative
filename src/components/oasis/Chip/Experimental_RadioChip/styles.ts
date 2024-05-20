@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   iconWrapper: {
     alignItems: 'center',
     aspectRatio: 1 / 1,
-    borderColor: colors._newColors.primary.yaleBlue,
+    borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     borderWidth: borderWidths['thicker'],
     justifyContent: 'center',
@@ -14,16 +14,16 @@ const styles = StyleSheet.create({
   },
   // TODO: Remove this style after adding the typography style to DS
   label: { alignSelf: 'center', fontSize: 17, lineHeight: 24 },
-  selectedIconWrapper: { backgroundColor: colors._newColors.primary.yaleBlue },
-  selectedLabel: { color: colors._newColors.primary.yaleBlue },
+  selectedIconWrapper: { backgroundColor: colors.primary.yaleBlue },
+  selectedLabel: { color: colors.primary.yaleBlue },
   selectedWrapper: {
-    backgroundColor: colors._newColors.background.tidalGreen,
-    borderColor: colors._newColors.greenShades.greenDull1,
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.greenDull1,
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
+    borderColor: colors.common.white,
     borderRadius: borderRadii['sm'],
     borderWidth: borderWidths['normal'],
     flex: 1,

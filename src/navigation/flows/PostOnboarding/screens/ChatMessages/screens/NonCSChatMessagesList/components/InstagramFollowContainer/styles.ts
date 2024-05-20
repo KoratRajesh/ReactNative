@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,

@@ -9,24 +9,24 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths['thicker'],
     height: 30,
   },
-  chipTitle: { color: colors._newColors.typography.vampireBlack },
+  chipTitle: { color: colors.typography.vampireBlack },
   contentWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
   },
   experimentalChipImage: {
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerBlueDiv,
   },
   experimentalWrapper: {
-    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_10,
   },
   pendingMatchWrapper: {
-    backgroundColor: colors._newColors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.matchRecCard,
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['xs'],
     flexDirection: 'row',
     gap: dimensions[1],

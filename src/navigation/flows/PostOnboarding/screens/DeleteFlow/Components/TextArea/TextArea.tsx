@@ -27,11 +27,11 @@ const TextArea = ({
 }: Props) => {
   const [isFocused, setIsFocused] = useState(false);
   const bgColor = !isFocused
-    ? colors._newColors.common.white
-    : colors._newColors.primary.blueShadesBlue_10;
+    ? colors.common.white
+    : colors.primary.blueShadesBlue_10;
   const borderColor = !isFocused
-    ? colors._newColors.typography.blueDisabled
-    : colors._newColors.primary.yaleBlue;
+    ? colors.typography.blueDisabled
+    : colors.primary.yaleBlue;
   const focusInput = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
     setIsFocused(true);
     if (onFocus) {
@@ -69,13 +69,13 @@ const TextArea = ({
               when={!isTextEmpty}
               fallback={
                 <InActiveComplimentIcon
-                  color={colors._newColors.primary.blueShadesBlue_8}
+                  color={colors.primary.blueShadesBlue_8}
                   size={dimensions[6]}
                 />
               }
             >
               <ActiveComplimentIcon
-                color={colors._newColors.primary.yaleBlue}
+                color={colors.primary.yaleBlue}
                 size={dimensions[6]}
               />
             </Show>

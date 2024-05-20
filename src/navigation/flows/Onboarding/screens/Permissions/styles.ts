@@ -4,7 +4,7 @@ import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     paddingBottom: 32,
     paddingHorizontal: 20,
@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   card: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 20,
     paddingHorizontal: 16,
@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   description: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   innerWrapper: {

@@ -69,22 +69,19 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 Hey {name}!
               </StyledText>
               <StyledText
+                style={[styles.text, { color: colors.typography.onyx }]}
                 variant="b1-m"
-                style={[
-                  styles.text,
-                  { color: colors._newColors.typography.onyx },
-                ]}
               >
                 Here are the details of your Premium subscription
               </StyledText>
             </View>
           </View>
-          <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+          <Divider color={colors.divider.dividerWhiteDiv} />
           <View style={styles.cardDetails}>
             <View style={[styles.validityWrapper, styles.premiumValidity]}>
               <StyledText variant="h4">Active until:</StyledText>
               <StyledText
-                style={{ color: colors._newColors.typography.onyx }}
+                style={{ color: colors.typography.onyx }}
                 variant="b1-m"
               >
                 {data.premiumDetails?.subscriptionEndDate.split(',')[0]}
@@ -100,7 +97,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   <StyledText
                     variant="b2-b"
                     style={{
-                      color: colors._newColors.greenShades.gShadesGreen_3,
+                      color: colors.greenShades.gShadesGreen_3,
                     }}
                   >
                     Supervibe
@@ -108,7 +105,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   <StyledText
                     variant="b2-m"
                     style={{
-                      color: colors._newColors.typography.onyx,
+                      color: colors.typography.onyx,
                       flexWrap: 'wrap',
                     }}
                   >
@@ -127,7 +124,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   <StyledText
                     variant="b2-b"
                     style={{
-                      color: colors._newColors.greenShades.gShadesGreen_3,
+                      color: colors.greenShades.gShadesGreen_3,
                     }}
                   >
                     Compliment
@@ -135,7 +132,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   <StyledText
                     variant="b2-m"
                     style={{
-                      color: colors._newColors.typography.onyx,
+                      color: colors.typography.onyx,
                       flexWrap: 'wrap',
                     }}
                   >
@@ -152,7 +149,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 style={{ aspectRatio: 1, height: 32 }}
               />
               <StyledText
-                style={{ color: colors._newColors.greenShades.gShadesGreen_3 }}
+                style={{ color: colors.greenShades.gShadesGreen_3 }}
                 variant="b2-b"
               >
                 2x memes everyday

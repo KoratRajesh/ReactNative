@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[3],
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[3],
     paddingVertical: dimensions[3],

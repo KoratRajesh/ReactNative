@@ -16,7 +16,7 @@ import type { Props } from './types';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 const InviteCountRing = ({
-  color = colors._newColors.primary.yaleBlue,
+  color = colors.primary.yaleBlue,
   completePercent,
   style,
 }: Props) => {
@@ -48,7 +48,7 @@ const InviteCountRing = ({
           cx={36}
           cy={36}
           r={36}
-          stroke={colors._newColors.common.white}
+          stroke={colors.common.white}
           strokeDasharray={392}
           strokeLinecap="round"
           strokeWidth={4}

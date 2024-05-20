@@ -4,13 +4,13 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: 12,
   },
   header: { gap: dimensions[2], marginTop: dimensions[3] },
-  headerDescription: { color: colors._newColors.typography.onyx },
+  headerDescription: { color: colors.typography.onyx },
   headerWrapper: {
     gap: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

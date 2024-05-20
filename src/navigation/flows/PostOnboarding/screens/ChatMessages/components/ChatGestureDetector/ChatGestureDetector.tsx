@@ -87,7 +87,7 @@ const ChatGestureDetector = ({
       <Animated.View style={[style, wrapperStyle]}>
         <Animated.View style={[styles.iconWrapper, replyIconWrapperStyle]}>
           <ReplyIcon
-            color={colors._newColors.typography.vampireBlack}
+            color={colors.typography.vampireBlack}
             size={dimensions[6]}
           />
         </Animated.View>

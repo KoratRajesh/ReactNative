@@ -149,10 +149,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
               style={{ marginLeft: dimensions[2] }}
               onPress={removeItem}
             >
-              <CrossIcon
-                color={colors._newColors.primary.yaleBlue}
-                size={dimensions[4]}
-              />
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
             </Pressable>
           }
         />
@@ -180,7 +177,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
             </View>
           </View>
           <Show when={watchList ? watchList?.length <= 0 : true}>
-            <Divider color={colors._newColors.divider.dividerBlueDiv} />
+            <Divider color={colors.divider.dividerBlueDiv} />
           </Show>
         </>
       </Show>
@@ -192,13 +189,8 @@ const AddArtistChip = ({ onPress }: AddArtistChipProps) => {
   return (
     <Pressable style={[styles.chip, styles.addChip]} onPress={onPress}>
       <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
         size="sm"
-        icon={
-          <PlusIcon
-            color={colors._newColors.common.white}
-            size={dimensions[3]}
-          />
-        }
       />
       <StyledText style={styles.addChipText} variant="b2-m">
         Add artist

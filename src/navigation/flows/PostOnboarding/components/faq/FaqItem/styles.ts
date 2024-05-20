@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   openLinkIcon: { alignSelf: 'center', aspectRatio: 1, height: 12 },
-  text: { color: colors._newColors.primary.yaleBlue },
+  text: { color: colors.primary.yaleBlue },
   textButton: {
     alignSelf: 'center',
     flexDirection: 'row',

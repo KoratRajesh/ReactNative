@@ -7,13 +7,12 @@ import { colors, dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   bottomMenu: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[2],
-    shadowColor:
-      colors._newColors.typography.vampireBlack + convertBase100ToHex(6),
+    shadowColor: colors.typography.vampireBlack + convertBase100ToHex(6),
     shadowOffset: {
       height: -6,
       width: 2,
@@ -27,7 +26,7 @@ const styles = StyleSheet.create({
   },
   contentWrapper: { flex: 1 },
   header: { gap: dimensions[2], marginTop: dimensions[3] },
-  headerDescription: { color: colors._newColors.typography.onyx },
+  headerDescription: { color: colors.typography.onyx },
   headerWrapper: {
     gap: dimensions[6],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

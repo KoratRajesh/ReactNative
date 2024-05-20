@@ -113,10 +113,7 @@ const Header = () => {
       <Show when={configData?.isUgcEnabled ?? false}>
         <TopNavIconButton
           icon={
-            <PlusIcon
-              color={colors._newColors.primary.yaleBlue}
-              size={dimensions[5]}
-            />
+            <PlusIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
           }
           onPress={onPressPlusIcon}
         />

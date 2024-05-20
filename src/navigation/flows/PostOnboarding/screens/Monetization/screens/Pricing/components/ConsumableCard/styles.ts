@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   textView: { flexDirection: 'column', gap: 8 },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[4],
     flexDirection: 'column',
     gap: dimensions[4],

@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[2],
     paddingBottom: dimensions[3],
   },
-  metaText: { color: colors._newColors.typography.onyx, flex: 1 },
+  metaText: { color: colors.typography.onyx, flex: 1 },
   textView: { flex: 1, gap: 4 },
   topView: {
     flexDirection: 'row',
@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     margin: 8,
   },

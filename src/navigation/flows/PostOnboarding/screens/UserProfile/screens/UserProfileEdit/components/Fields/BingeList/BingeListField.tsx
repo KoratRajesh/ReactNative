@@ -217,7 +217,7 @@ const BingeListField = forwardRef<FieldRef, Props>(
                 </Carousel>
               </View>
             </View>
-            <Divider color={colors._newColors.divider.dividerBlueDiv} />
+            <Divider color={colors.divider.dividerBlueDiv} />
           </>
         </Show>
 

@@ -9,8 +9,8 @@ const styles = StyleSheet.create({
   bottomSheetTileIcon: { aspectRatio: 1, height: 20 },
   bottomSheetTipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.greenShades.gShadesGreen_8,
-    borderColor: colors._newColors.greenShades.greenDull2,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: 8,
     borderWidth: 1.2,
     flexDirection: 'row',
@@ -23,8 +23,8 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[2],
   },
   switchWrapper: {
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.divider.dividerWhiteDiv,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: dimensions[5],
     borderWidth: 1.2,
     flex: 1,
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
-  tooltipText: { color: colors._newColors.greenShades.gShadesGreen_3, flex: 1 },
+  tooltipText: { color: colors.greenShades.gShadesGreen_3, flex: 1 },
 });
 
 export default styles;

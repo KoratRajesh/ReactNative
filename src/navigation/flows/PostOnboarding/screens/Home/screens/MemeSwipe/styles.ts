@@ -10,7 +10,7 @@ import {
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths.zero,
     height: '100%',
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     padding: dimensions[5],
   },
   emptyBar: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.lg,
     borderWidth: borderWidths.zero,
     height: '100%',

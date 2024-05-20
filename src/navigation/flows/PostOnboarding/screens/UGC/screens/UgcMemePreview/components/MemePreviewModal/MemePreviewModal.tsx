@@ -84,25 +84,23 @@ const MemePreviewModal = ({
               }}
             >
               <View style={styles.itemWrapper}>
-                <StyledText style={{ color: colors._newColors.common.black }}>
+                <StyledText style={{ color: colors.common.black }}>
                   {pinLabel}
                 </StyledText>
               </View>
             </PinSection>
-            <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+            <Divider color={colors.divider.dividerWhiteDiv} />
           </>
         </Show>
         <Pressable style={styles.itemWrapper} onPress={onPrivacy}>
-          <StyledText style={{ color: colors._newColors.common.black }}>
+          <StyledText style={{ color: colors.common.black }}>
             Privacy Settings
           </StyledText>
         </Pressable>
-        <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+        <Divider color={colors.divider.dividerWhiteDiv} />
         <Show when={item.isDeletable}>
           <Pressable style={styles.itemWrapper} onPress={onDelete}>
-            <StyledText
-              style={{ color: colors._newColors.semantics.cinnamonRed }}
-            >
+            <StyledText style={{ color: colors.semantics.cinnamonRed }}>
               Delete
             </StyledText>
           </Pressable>

@@ -107,7 +107,7 @@ const MessageList = ({
   //     <Show when={isFetching}>
   //       <View>
   //         <ActivityIndicator
-  //           color={colors._newColors.typography.vampireBlack}
+  //           color={colors.typography.vampireBlack}
   //           style={styles.spinnerWrapper}
   //         />
   //         <Show when={isLastMessageVisible}>
@@ -252,7 +252,7 @@ const MessageList = ({
                   variant="c1-m"
                   style={{
                     alignSelf: 'flex-end',
-                    color: colors._newColors.typography.onyx,
+                    color: colors.typography.onyx,
                   }}
                 >
                   Delivered
@@ -279,7 +279,7 @@ const MessageList = ({
                   variant="c1-m"
                   style={{
                     alignSelf: 'flex-end',
-                    color: colors._newColors.typography.onyx,
+                    color: colors.typography.onyx,
                   }}
                 >
                   {'seenAt' in jsonMessage
@@ -347,7 +347,7 @@ const MessageList = ({
                 variant="c1-m"
                 style={{
                   alignSelf: 'flex-end',
-                  color: colors._newColors.typography.onyx,
+                  color: colors.typography.onyx,
                 }}
               >
                 {'seenAt' in jsonMessage
@@ -377,7 +377,7 @@ const MessageList = ({
                 variant="c1-m"
                 style={{
                   alignSelf: 'flex-end',
-                  color: colors._newColors.typography.onyx,
+                  color: colors.typography.onyx,
                 }}
               >
                 Delivered
@@ -548,7 +548,7 @@ const MessageList = ({
           }}
         >
           <ActivityIndicator
-            color={colors._newColors.typography.vampireBlack}
+            color={colors.typography.vampireBlack}
             style={styles.spinnerWrapper}
           />
         </View>
@@ -607,7 +607,7 @@ const MessageList = ({
               }}
             >
               <ActivityIndicator
-                color={colors._newColors.typography.vampireBlack}
+                color={colors.typography.vampireBlack}
                 style={styles.spinnerWrapper}
               />
               <Show when={isLastMessageVisible}>

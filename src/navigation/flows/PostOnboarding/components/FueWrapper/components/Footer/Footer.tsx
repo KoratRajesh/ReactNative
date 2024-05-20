@@ -38,9 +38,9 @@ const Footer = ({ currentStep, changeStep, isLoading, totalSteps }: Props) => {
           </StyledText>
           <View style={{ flex: 1, width: '100%' }}>
             <ProgressBar
-              backgroundColor={colors._newColors.others.paleBlue}
-              borderColor={colors._newColors.common.transparent}
-              color={colors._newColors.primary.yaleBlue}
+              backgroundColor={colors.others.paleBlue}
+              borderColor={colors.common.transparent}
+              color={colors.primary.yaleBlue}
               progress={(currentStep * 100) / totalSteps}
               variant="sm"
             />

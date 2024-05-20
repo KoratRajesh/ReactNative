@@ -114,10 +114,7 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
           {item.text}
         </StyledText>
 
-        <ForwardIcon
-          color={colors._newColors.primary.yaleBlue}
-          strokeWidth={2.4}
-        />
+        <ForwardIcon color={colors.primary.yaleBlue} strokeWidth={2.4} />
       </Pressable>
     );
   };

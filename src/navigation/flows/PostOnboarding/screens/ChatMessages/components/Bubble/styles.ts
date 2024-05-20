@@ -9,11 +9,11 @@ const BORDER_COLOR = '#80a60f';
 const styles = StyleSheet.create({
   otherUserTooltipWrapper: { left: -dimensions[2] - CARD_BORDER },
   otherUserWrapper: {
-    backgroundColor: colors._newColors.background.tidalGreen,
+    backgroundColor: colors.background.tidalGreen,
     borderColor: BORDER_COLOR,
   },
   selfTooltipWrapper: { right: -dimensions[2] - CARD_BORDER },
-  selfWrapper: { backgroundColor: colors._newColors.common.white },
+  selfWrapper: { backgroundColor: colors.common.white },
   tooltipContainer: {
     height: '100%',
     justifyContent: 'center',
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     width: dimensions[2.5],
   },
   wrapper: {
-    borderColor: colors._newColors.typography.tDisabled,
+    borderColor: colors.typography.tDisabled,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER,
     maxWidth:

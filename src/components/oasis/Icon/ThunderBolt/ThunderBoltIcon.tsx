@@ -85,7 +85,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  */
 const ThunderBoltIcon = ({
   color,
-  fillColor = colors._newColors.common.white,
+  fillColor = colors.common.white,
   size = dimensions[4],
 }: Props) => {
   return (
@@ -103,8 +103,8 @@ const ThunderBoltIcon = ({
 };
 
 const IconPath = ({
-  color = colors._newColors.typography.vampireBlack,
-  fillColor = colors._newColors.common.white,
+  color = colors.typography.vampireBlack,
+  fillColor = colors.common.white,
 }: IconPathProps) => {
   return (
     <Path
@@ -119,7 +119,7 @@ const IconPath = ({
 };
 
 const AnimatedIconPath = ({
-  fillColor = colors._newColors.common.white,
+  fillColor = colors.common.white,
 }: AnimatedIconPathProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(

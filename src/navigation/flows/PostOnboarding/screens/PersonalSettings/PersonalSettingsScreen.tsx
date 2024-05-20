@@ -174,7 +174,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   Login Method
                 </StyledText>
                 <StyledText
-                  style={{ color: colors._newColors.typography.onyx }}
+                  style={{ color: colors.typography.onyx }}
                   variant="b1-m"
                 >
                   {userLoginMethod}
@@ -183,7 +183,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
               <Show when={!isLoggedInThroughEmail}>
                 <EmailField />
               </Show>
-              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Help</StyledText>
                 <Pressable onPress={openSchmoozeGuide}>
@@ -193,7 +193,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   <StyledText>FAQ</StyledText>
                 </Pressable>
               </View>
-              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Legal</StyledText>
                 <Pressable onPress={openPrivacyPolicy}>
@@ -203,7 +203,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   <StyledText>Terms of use</StyledText>
                 </Pressable>
               </View>
-              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
               <View style={styles.accountActions}>
                 <Pressable style={styles.signout} onPress={onPressSignout}>
                   <Show when={loading}>
@@ -213,7 +213,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 </Pressable>
                 <Pressable>
                   <StyledText
-                    style={{ color: colors._newColors.semantics.cinnamonRed }}
+                    style={{ color: colors.semantics.cinnamonRed }}
                     onPress={onPressDeleteAccount}
                   >
                     Delete Account
@@ -231,7 +231,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 Version {VERSION}
               </StyledText>
               <StyledText
-                style={{ color: colors._newColors.typography.blueDisabled }}
+                style={{ color: colors.typography.blueDisabled }}
                 variant="c1-m"
               >
                 Laugh your way to love

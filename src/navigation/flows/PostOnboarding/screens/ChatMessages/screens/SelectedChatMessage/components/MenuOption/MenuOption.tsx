@@ -11,7 +11,7 @@ const MenuOption = ({
   icon,
   label,
   onPress,
-  labelColor = colors._newColors.typography.vampireBlack,
+  labelColor = colors.typography.vampireBlack,
 }: Props) => {
   const labelStyle = { color: labelColor };
 

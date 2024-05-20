@@ -23,7 +23,7 @@ const VerifiedBottomSheet = ({ onPressVerify }) => {
       <StyledText
         style={{
           textAlign: 'center',
-          color: colors._newColors.typography.onyx,
+          color: colors.typography.onyx,
         }}
       >
         We have confirmed that this profile is of a real person. This keeps

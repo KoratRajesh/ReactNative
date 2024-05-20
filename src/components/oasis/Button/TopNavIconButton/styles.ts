@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   mdWrapper: {
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
     height: dimensions[9],
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   smWrapper: {
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.normal,
     height: dimensions[6],

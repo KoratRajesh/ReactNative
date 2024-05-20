@@ -5,7 +5,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['md'],
     flexDirection: 'row',
     gap: dimensions[4],

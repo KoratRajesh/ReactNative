@@ -40,7 +40,7 @@ const InfoBottomSheet = ({ data }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors._newColors.typography.tDisabled,
+              color: colors.typography.tDisabled,
             }}
           >
             {data ? data.crushDetails.providerMeta : ''}
@@ -49,7 +49,7 @@ const InfoBottomSheet = ({ data }: Props) => {
       </View>
       <View
         style={{
-          backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+          backgroundColor: colors.divider.dividerWhiteDiv,
           width: '100%',
           height: 1.2,
         }}
@@ -70,7 +70,7 @@ const InfoBottomSheet = ({ data }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors._newColors.typography.tDisabled,
+              color: colors.typography.tDisabled,
             }}
           >
             {data ? data.crushDetails.invitedDateMsg : ''}

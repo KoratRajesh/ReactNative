@@ -136,7 +136,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
           <View style={styles.metaText}>
             <StyledText variant="h3">🎂 When is your birthday?</StyledText>
             <StyledText
-              style={{ color: colors._newColors.typography.onyx }}
+              style={{ color: colors.typography.onyx }}
               variant="b2-m"
             >
               We use this to calculate the age on your profile. You won’t be

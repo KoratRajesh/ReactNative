@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   wrapper: {
-    backgroundColor: colors._newColors.background.arcticBlue,
+    backgroundColor: colors.background.arcticBlue,
     flex: 1,
   },
 });

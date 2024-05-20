@@ -85,7 +85,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  */
 const SendIcon = ({
   color,
-  fillColor = colors._newColors.semantics.aquaGreen,
+  fillColor = colors.semantics.aquaGreen,
   size = dimensions[4],
 }: Props) => {
   return (
@@ -103,8 +103,8 @@ const SendIcon = ({
 };
 
 const IconPaths = ({
-  color = colors._newColors.typography.vampireBlack,
-  fillColor = colors._newColors.semantics.aquaGreen,
+  color = colors.typography.vampireBlack,
+  fillColor = colors.semantics.aquaGreen,
 }: IconPathsProps) => {
   return (
     <>
@@ -123,7 +123,7 @@ const IconPaths = ({
 };
 
 const AnimatedIconPaths = ({
-  fillColor = colors._newColors.semantics.aquaGreen,
+  fillColor = colors.semantics.aquaGreen,
 }: AnimatedIconPathsProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedArrowProps = useAnimatedProps(

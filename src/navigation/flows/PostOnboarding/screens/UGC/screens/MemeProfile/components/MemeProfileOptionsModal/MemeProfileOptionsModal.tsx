@@ -111,7 +111,7 @@ const MemeProfileOptionsModal = ({
           </Pressable>
           <Show when={!isLast}>
             <View style={{ paddingHorizontal: 20 }}>
-              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
             </View>
           </Show>
         </Fragment>

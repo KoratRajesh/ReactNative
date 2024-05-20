@@ -26,14 +26,13 @@ const PauseModeModal = ({ onDismiss }) => {
       <Pressable
         style={{
           flex: 1,
-          backgroundColor:
-            colors._newColors.common.black + convertBase100ToHex(50),
+          backgroundColor: colors.common.black + convertBase100ToHex(50),
         }}
         onPress={onDismiss}
       />
       <View
         style={{
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           borderRadius: 20,
           left: 20,
           width: Dimensions.get('screen').width - 40,
@@ -67,11 +66,10 @@ const PauseModeModal = ({ onDismiss }) => {
               height: 32,
               width: 32,
               borderRadius: 16,
-              backgroundColor:
-                colors._newColors.semantics.cosmicYellowCosmicYellow,
+              backgroundColor: colors.semantics.cosmicYellowCosmicYellow,
               position: 'absolute',
               bottom: 8,
-              borderColor: colors._newColors.common.white,
+              borderColor: colors.common.white,
               borderWidth: 2.4,
               right: 0,
               padding: 8,

@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   percentWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.others.fluorescentYellow,
+    backgroundColor: colors.others.fluorescentYellow,
     borderColor: BORDER_COLOR,
     borderRadius: 14,
     borderWidth: 1.2,
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     height: 16,
     left: 0,
     position: 'absolute',
-    shadowColor: colors._newColors.others.fluorescentYellow,
+    shadowColor: colors.others.fluorescentYellow,
     shadowOffset: {
       width: 0,
       height: 0,
@@ -31,12 +31,12 @@ const styles = StyleSheet.create({
   pressablePercentWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.others.fluorescentYellow,
+    backgroundColor: colors.others.fluorescentYellow,
     borderColor: BORDER_COLOR,
     borderRadius: 14,
     borderWidth: 1.2,
     height: 16,
-    shadowColor: colors._newColors.others.fluorescentYellow,
+    shadowColor: colors.others.fluorescentYellow,
     shadowOffset: {
       width: 0,
       height: 0,

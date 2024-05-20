@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   },
   iconWrapper: {
     aspectRatio: 1,
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
     height: dimensions[6],
     padding: 3,
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  text: { color: colors._newColors.typography.onyx, textAlign: 'center' },
+  text: { color: colors.typography.onyx, textAlign: 'center' },
   wrapper: {
     alignSelf: 'center',
     gap: dimensions[3],

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   actionView: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     paddingBottom: dimensions[6],
@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   },
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   gif: { aspectRatio: 1.8, borderRadius: 12, width: '100%' },

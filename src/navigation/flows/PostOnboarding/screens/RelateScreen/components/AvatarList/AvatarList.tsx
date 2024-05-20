@@ -76,9 +76,7 @@ const AvatarList = ({ onSharePress }: Props) => {
                     },
                   ]}
                 >
-                  <StyledText
-                    style={{ color: colors._newColors.primary.yaleBlue }}
-                  >
+                  <StyledText style={{ color: colors.primary.yaleBlue }}>
                     +{Math.min(9, combinedList.length - ITEMS_TO_RENDER + 1)}
                   </StyledText>
                 </View>

@@ -4,7 +4,7 @@ import { borderWidths, colors } from '@foundation';
 
 const styles = StyleSheet.create({
   contentWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderWidth: borderWidths.normal,
     overflow: 'hidden',
   },

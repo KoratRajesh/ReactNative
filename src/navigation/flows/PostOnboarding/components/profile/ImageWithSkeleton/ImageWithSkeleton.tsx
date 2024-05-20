@@ -34,8 +34,8 @@ const ImageWithSkeleton = ({
             {
               backgroundColor:
                 variant === 'blue'
-                  ? colors._newColors.primary.blueShadesBlue_10
-                  : colors._newColors.greenShades.matchRecCard,
+                  ? colors.primary.blueShadesBlue_10
+                  : colors.greenShades.matchRecCard,
             },
           ]}
         >

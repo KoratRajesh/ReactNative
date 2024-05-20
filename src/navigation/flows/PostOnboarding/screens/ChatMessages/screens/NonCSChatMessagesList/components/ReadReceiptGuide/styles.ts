@@ -19,14 +19,14 @@ const styles = StyleSheet.create({
   topHeader: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.background.arcticBlue,
+    backgroundColor: colors.background.arcticBlue,
     borderRadius: 26,
     height: 52,
     justifyContent: 'center',
     width: 52,
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.black + convertBase100ToHex(40),
+    backgroundColor: colors.common.black + convertBase100ToHex(40),
     bottom: 0,
     flex: 1,
     left: 0,

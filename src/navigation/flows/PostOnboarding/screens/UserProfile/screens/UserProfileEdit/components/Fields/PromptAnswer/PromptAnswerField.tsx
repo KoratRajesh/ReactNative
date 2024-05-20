@@ -87,13 +87,13 @@ const PromptAnswerField = forwardRef<FieldRef>((_, ref) => {
               <StyledText
                 variant="b1-m"
                 style={{
-                  color: colors._newColors.primary.yaleBlue,
+                  color: colors.primary.yaleBlue,
                   marginRight: dimensions[1],
                 }}
               >
                 Edit
               </StyledText>
-              <ArrowIcon color={colors._newColors.primary.yaleBlue} size={12} />
+              <ArrowIcon color={colors.primary.yaleBlue} size={12} />
             </Pressable>
             <StyledText style={styles.prompt} variant="b2-m">
               {prompt}

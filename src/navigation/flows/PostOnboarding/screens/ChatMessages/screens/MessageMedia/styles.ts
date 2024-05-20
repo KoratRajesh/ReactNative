@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   wrapper: {
-    backgroundColor: colors._newColors.typography.vampireBlack,
+    backgroundColor: colors.typography.vampireBlack,
     flex: 1,
     gap: dimensions[2.5],
   },

@@ -4,7 +4,7 @@ import { dimensions, colors } from '@foundation';
 const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     opacity: 0.8,
   },
   gif: {
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     height: dimensions[63],
   },
   innerWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[4],
     flexDirection: 'column',
     gap: dimensions[6],

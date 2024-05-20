@@ -34,7 +34,7 @@ const ReportIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
 };
 
 const IconPath = ({
-  color = colors._newColors.typography.vampireBlack,
+  color = colors.typography.vampireBlack,
 }: IconPathProps) => {
   return (
     <>
@@ -54,9 +54,7 @@ const IconPath = ({
   );
 };
 
-const AnimatedIconPath = ({
-  fillColor = colors._newColors.common.transparent,
-}) => {
+const AnimatedIconPath = ({ fillColor = colors.common.transparent }) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),

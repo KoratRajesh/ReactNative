@@ -49,7 +49,7 @@ const TabBar = <T extends string>({
             style={
               isSelected
                 ? styles.selectedChipText
-                : { color: colors._newColors.typography.onyx }
+                : { color: colors.typography.onyx }
             }
           >
             {option}
@@ -59,7 +59,7 @@ const TabBar = <T extends string>({
           >
             <View
               style={{
-                backgroundColor: colors._newColors.semantics.cinnamonRed,
+                backgroundColor: colors.semantics.cinnamonRed,
                 top: 1,
                 height: dimensions[2],
                 width: dimensions[2],
@@ -70,7 +70,7 @@ const TabBar = <T extends string>({
           <Show when={unreadData?.isMatchUnread ? option === 'Matches' : false}>
             <View
               style={{
-                backgroundColor: colors._newColors.semantics.cinnamonRed,
+                backgroundColor: colors.semantics.cinnamonRed,
                 top: 1,
                 height: dimensions[2],
                 width: dimensions[2],

@@ -9,8 +9,8 @@ const ProfessionField = ({ profession, variant }: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
-        ? colors._newColors.others.paleBlue
-        : colors._newColors.greenShades.matchRecCard,
+        ? colors.others.paleBlue
+        : colors.greenShades.matchRecCard,
   };
 
   return (

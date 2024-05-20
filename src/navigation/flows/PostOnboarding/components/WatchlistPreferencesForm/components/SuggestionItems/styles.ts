@@ -8,8 +8,8 @@ const styles = StyleSheet.create({
   emptyRowItem: {
     alignItems: 'center',
     aspectRatio: 75 / 104,
-    backgroundColor: colors._newColors.others.paleBlue,
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.others.paleBlue,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     borderStyle: 'dashed',
     borderWidth: borderWidths.normal,
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     height: dimensions[4],
     justifyContent: 'center',
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   selectedItem: {
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     borderRadius: 8,
     opacity: 0.5,
     position: 'absolute',

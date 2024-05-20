@@ -139,7 +139,7 @@ const PricingItem = ({
           </ScrollView>
           <Show when={cardMetas.length > 0 && !maxReferralReached}>
             <View style={styles.freeCardWrapper}>
-              <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
               {cardMetas.map((meta) => (
                 <FreePremiumCard
                   key={meta?.text}

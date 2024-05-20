@@ -5,7 +5,7 @@ const BG_COLOR = '#9FD2F5';
 const styles = StyleSheet.create({
   buttonWrapper: { marginLeft: 'auto' },
   divider: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     height: stroke['sm'],
     width: '100%',
   },

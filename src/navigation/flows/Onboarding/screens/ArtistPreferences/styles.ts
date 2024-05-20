@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     left: 0,
     minHeight: dimensions[13],
@@ -14,12 +14,12 @@ const styles = StyleSheet.create({
     right: 0,
   },
   divider: {
-    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.divider.dividerBlueDiv,
     flex: 1,
     height: stroke['md'],
   },
   dividerText: {
-    color: colors._newColors.primary.yaleBlue,
+    color: colors.primary.yaleBlue,
     height: 21,
     marginTop: 3,
   },
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   extraMetaText: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
   },
   headerText: {
     flexDirection: 'column',
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
   spotifyContainer: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',

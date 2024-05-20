@@ -105,7 +105,7 @@ const NewMemeItem = ({
       <Show when={isSelectable}>
         <View style={{ position: 'absolute', top: 4, right: 4 }}>
           <Checkbox
-            icon={<TickIcon color={colors._newColors.common.white} />}
+            icon={<TickIcon color={colors.common.white} />}
             isSelected={isSelected}
             onPress={onPressMeme}
           />

@@ -94,10 +94,7 @@ const CreateHandleBottomSheet = ({
         <View style={styles.header}>
           <TopNavIconButton
             icon={
-              <CrossIcon
-                color={colors._newColors.primary.yaleBlue}
-                size={dimensions[4]}
-              />
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
             }
             onPress={onPressCross}
           />
@@ -111,7 +108,7 @@ const CreateHandleBottomSheet = ({
           <Animated.View
             style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
           >
-            <ProfileIcon color={colors._newColors.primary.yaleBlue} />
+            <ProfileIcon color={colors.primary.yaleBlue} />
             <StyledText variant="h4">
               {handle ? 'Your handle' : `Create your handle`}
             </StyledText>

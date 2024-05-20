@@ -9,8 +9,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
     <Pressable
       style={{
         flex: 1,
-        backgroundColor:
-          colors._newColors.common.black + convertBase100ToHex(40),
+        backgroundColor: colors.common.black + convertBase100ToHex(40),
         alignContent: 'center',
         alignItems: 'center',
         justifyContent: 'center',
@@ -20,7 +19,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
     >
       <View
         style={{
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           borderRadius: 20,
           padding: 20,
           gap: 12,
@@ -41,7 +40,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
               width: 28,
               height: 28,
               borderRadius: 14,
-              backgroundColor: colors._newColors.others.blueL5,
+              backgroundColor: colors.others.blueL5,
               position: 'absolute',
               right: 0,
               bottom: 0,
@@ -60,7 +59,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
         <StyledText
           style={{
             textAlign: 'center',
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           Read receipts are not available for this conversation. They have

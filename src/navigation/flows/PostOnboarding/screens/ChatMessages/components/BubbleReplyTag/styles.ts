@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   gifCover: { ...StyleSheet.absoluteFillObject },
   media: {
     aspectRatio: 1 / 1,
-    borderColor: colors._newColors.common.white,
+    borderColor: colors.common.white,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
     overflow: 'hidden',
@@ -31,20 +31,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  mediaMessageText: { color: colors._newColors.typography.onyx },
+  mediaMessageText: { color: colors.typography.onyx },
   mediaReplyIcon: {
     aspectRatio: 1 / 1,
     width: dimensions[3],
   },
-  name: { color: colors._newColors.primary.yaleBlue },
+  name: { color: colors.primary.yaleBlue },
   otherUserBubbleWrapper: {
-    backgroundColor:
-      colors._newColors.typography.vampireBlack + convertBase100ToHex(8),
+    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(8),
   },
   selfBubbleWrapper: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
   },
-  text: { color: colors._newColors.typography.onyx },
+  text: { color: colors.typography.onyx },
   textContentWrapper: {
     flex: 1,
     gap: dimensions[1.5],

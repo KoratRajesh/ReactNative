@@ -4,7 +4,7 @@ const borderColor = '#6ABCF4';
 
 const styles = StyleSheet.create({
   chip: {
-    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[5],
     height: dimensions[5],
     position: 'absolute',
@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   container: {
-    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],
     flexDirection: 'column',
     maxWidth: dimensions[36],
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
   },
   header: {
-    backgroundColor: colors._newColors.primary.blueShadesBlue_7,
+    backgroundColor: colors.primary.blueShadesBlue_7,
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     height: dimensions[6],
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   rightChip: {
     right: dimensions[8],
   },
-  text: { color: colors._newColors.typography.onyx },
+  text: { color: colors.typography.onyx },
   year: {
     textAlign: 'center',
   },

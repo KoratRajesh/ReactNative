@@ -4,7 +4,7 @@ import { colors, dimensions, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   searchMenuDivider: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     height: stroke.md,
     width: '100%',
   },

@@ -84,7 +84,7 @@ const TipsCarousel = ({ navigateToPremiumScreen, openProfileEdit }: Props) => {
           {carouselData.map((item, i) => (
             <Pagination
               key={item}
-              backgroundColor={colors._newColors.primary.yaleBlue}
+              backgroundColor={colors.primary.yaleBlue}
               currentIndex={index}
               index={i}
             />

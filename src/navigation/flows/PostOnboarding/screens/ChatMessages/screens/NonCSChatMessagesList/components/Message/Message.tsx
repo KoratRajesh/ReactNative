@@ -66,7 +66,7 @@ const Message = ({
         <LinearGradient
           colors={['#437DA3', '#296A7E', '#164151']}
           style={{
-            backgroundColor: colors._newColors.common.black,
+            backgroundColor: colors.common.black,
             aspectRatio: 4,
             width: '100%',
             borderRadius: 16,
@@ -79,7 +79,7 @@ const Message = ({
           />
           <StyledText
             style={{
-              color: colors._newColors.common.white,
+              color: colors.common.white,
               textAlign: 'center',
               top: '25%',
               marginHorizontal: 16,

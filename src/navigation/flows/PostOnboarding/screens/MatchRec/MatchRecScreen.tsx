@@ -55,10 +55,7 @@ import {
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 
-const BACKGROUND = [
-  colors._newColors.background.tidalGreen,
-  colors._newColors.background.tidalGreen,
-];
+const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
@@ -629,7 +626,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
         backgroundStyle={{
-          backgroundColor: colors._newColors.background.tidalGreen,
+          backgroundColor: colors.background.tidalGreen,
         }}
       >
         <SchmoozedYouSheet

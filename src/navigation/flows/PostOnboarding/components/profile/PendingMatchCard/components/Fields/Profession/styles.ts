@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   professionText: {
-    color: colors._newColors.typography.vampireBlack,
+    color: colors.typography.vampireBlack,
     flex: 1,
     flexWrap: 'wrap',
   },
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   professionTitle: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
   },
   wrapper: {
     borderRadius: dimensions[3],

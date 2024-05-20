@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   },
   background: { ...StyleSheet.absoluteFillObject },
   backgroundView: {
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     borderRadius: 12,
     ...StyleSheet.absoluteFillObject,
   },

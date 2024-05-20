@@ -11,13 +11,13 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
   },
   cardContentWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     gap: dimensions[8],
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[4],
   },
   carouselWrapper: {
-    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],
     paddingVertical: dimensions[4],
   },

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     left: 0,
     minHeight: dimensions[13],
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     right: 0,
   },
   divider: {
-    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+    backgroundColor: colors.divider.dividerWhiteDiv,
     height: 1.2,
     width: '100%',
   },
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   instructionBox: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     gap: dimensions[3],
     marginHorizontal: 20,
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   poseImage: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     height: 300,
     width: 225,

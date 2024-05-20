@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   image: {
     aspectRatio: 107 / 114,
-    borderColor: colors._newColors.background.tidalGreen,
+    borderColor: colors.background.tidalGreen,
     borderRadius: dimensions[6],
     borderWidth: dimensions[2],
     height: 228,
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   metaText: { marginTop: 60, textAlign: 'center' },
   progressWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.matchRecCard,
     borderRadius: 40,
     flexDirection: 'row',
     gap: 8,

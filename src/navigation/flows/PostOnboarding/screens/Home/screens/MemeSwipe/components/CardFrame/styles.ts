@@ -13,8 +13,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER_WIDTH,
     height: '100%',

@@ -131,7 +131,7 @@ const LastMemeCard = ({ variant }: Props) => {
             <StyledText
               variant="h3"
               style={{
-                color: colors._newColors.common.white,
+                color: colors.common.white,
                 textAlign: 'center',
               }}
             >

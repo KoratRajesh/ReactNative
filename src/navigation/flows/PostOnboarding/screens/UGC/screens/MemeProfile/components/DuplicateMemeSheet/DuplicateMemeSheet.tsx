@@ -124,7 +124,7 @@ const DuplicateMemeSheet = ({
             label="Delete this meme"
             icon={
               <DeleteIcon
-                color={colors._newColors.semantics.cinnamonRed}
+                color={colors.semantics.cinnamonRed}
                 strokeWidth={2}
               />
             }

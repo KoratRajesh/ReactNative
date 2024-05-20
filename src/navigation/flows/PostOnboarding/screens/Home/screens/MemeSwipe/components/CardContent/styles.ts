@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   actionBar: {
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
     flexDirection: 'row',
     gap: dimensions[4],
     justifyContent: 'flex-end',

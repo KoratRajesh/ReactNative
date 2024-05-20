@@ -112,7 +112,7 @@ const EmailField = () => {
       <View style={styles.existingEmailWrapper}>
         <StyledText>{altEmail}</StyledText>
         <TextButton
-          icon={<ArrowIcon color={colors._newColors.primary.yaleBlue} />}
+          icon={<ArrowIcon color={colors.primary.yaleBlue} />}
           label="Edit"
           onPress={() => onGooglePress('edit')}
         />
@@ -137,12 +137,12 @@ const EmailField = () => {
                 style={styles.mail}
               />
               <StyledText
-                style={{ flex: 1, color: colors._newColors.typography.onyx }}
+                style={{ flex: 1, color: colors.typography.onyx }}
                 variant="b2-m"
               >
                 Connect your gmail account
               </StyledText>
-              <ArrowIcon color={colors._newColors.primary.yaleBlue} />
+              <ArrowIcon color={colors.primary.yaleBlue} />
             </Pressable>
           </View>
         </Show>

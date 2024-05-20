@@ -26,12 +26,12 @@ const GenderCard = ({ gender, onChange, isSelected }: Props) => {
     }
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
-    let backgroundColor: ColorValue = colors._newColors.common.white;
-    let borderColor: ColorValue = colors._newColors.divider.dividerBlueDiv;
+    let backgroundColor: ColorValue = colors.common.white;
+    let borderColor: ColorValue = colors.divider.dividerBlueDiv;
     const borderWidth = borderWidths.normal;
     if (isSelected) {
-      backgroundColor = colors._newColors.background.tidalGreen;
-      borderColor = colors._newColors.greenShades.greenDull1;
+      backgroundColor = colors.background.tidalGreen;
+      borderColor = colors.greenShades.greenDull1;
     }
 
     return {

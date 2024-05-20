@@ -130,7 +130,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             <StyledText
               style={{
                 textAlign: 'center',
-                color: colors._newColors.typography.onyx,
+                color: colors.typography.onyx,
               }}
             >
               Give us a 5-star rating and help others find their special
@@ -158,15 +158,12 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
                 <StyledText
                   variant="b1-m"
                   style={{
-                    color: colors._newColors.primary.yaleBlue,
+                    color: colors.primary.yaleBlue,
                   }}
                 >
                   Rate us on {Platform.OS === 'ios' ? 'App' : 'Play'} store
                 </StyledText>
-                <ForwardIcon
-                  color={colors._newColors.primary.yaleBlue}
-                  size={12}
-                />
+                <ForwardIcon color={colors.primary.yaleBlue} size={12} />
               </Pressable>
             </View>
           </View>
@@ -182,8 +179,8 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         showTextButton={false}
         icon={
           <DeleteIcon
-            color={colors._newColors.common.white}
-            fillColor={colors._newColors.common.transparent}
+            color={colors.common.white}
+            fillColor={colors.common.transparent}
             strokeWidth={2.4}
           />
         }

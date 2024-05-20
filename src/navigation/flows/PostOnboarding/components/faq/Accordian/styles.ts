@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   text: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     fontFamily: GTMaruFont.Medium,
     fontSize: 12,
     lineHeight: 16,

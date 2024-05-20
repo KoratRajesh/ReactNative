@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
 
     height: dimensions[32],
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     width: dimensions[32],
   },
   innerCard: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     height: cardHeight,
     marginTop: dimensions[17],
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
 
   tagWrapper: {
-    backgroundColor: colors._newColors.semantics.cosmicYellowYellow_1,
+    backgroundColor: colors.semantics.cosmicYellowYellow_1,
     borderRadius: 20,
     bottom: -2,
     paddingHorizontal: 12,

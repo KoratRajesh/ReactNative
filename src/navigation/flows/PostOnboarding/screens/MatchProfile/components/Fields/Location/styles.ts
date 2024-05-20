@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   divider: {
     alignSelf: 'stretch',
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
   },
   fieldIcon: {
     aspectRatio: 1 / 1,
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   professionText: {
-    color: colors._newColors.typography.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
   professionTextWrapper: {
     alignItems: 'flex-start',
@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   professionTitle: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
   },
   wrapper: {
     borderRadius: dimensions[3],

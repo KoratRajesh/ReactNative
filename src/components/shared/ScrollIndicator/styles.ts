@@ -8,8 +8,8 @@ const styles = StyleSheet.create({
     padding: dimensions[0.5],
   },
   thumb: {
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.typography.vampireBlack,
+    backgroundColor: colors.common.white,
+    borderColor: colors.typography.vampireBlack,
     borderRadius: borderRadii['sm'],
     height: dimensions[6.5],
     width: '100%',

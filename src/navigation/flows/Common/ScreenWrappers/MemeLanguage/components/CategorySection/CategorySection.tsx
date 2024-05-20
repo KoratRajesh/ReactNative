@@ -89,7 +89,7 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
   return (
     <View style={styles.wrapper}>
       <StyledText
-        style={{ color: colors._newColors.typography.vampireBlack }}
+        style={{ color: colors.typography.vampireBlack }}
         variant="b1-m"
       >
         Select if you like to see memes in below category
@@ -103,10 +103,7 @@ export default CategorySection;
 const NewChip = () => {
   return (
     <View style={styles.newChipWrapper}>
-      <StyledText
-        style={{ color: colors._newColors.common.white }}
-        variant="c1-m"
-      >
+      <StyledText style={{ color: colors.common.white }} variant="c1-m">
         NEW
       </StyledText>
     </View>

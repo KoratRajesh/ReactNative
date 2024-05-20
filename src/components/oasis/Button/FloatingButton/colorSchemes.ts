@@ -2,16 +2,16 @@ import { colors } from '@foundation';
 
 const colorSchemes = {
   green: {
-    defaultBackgroundColor: colors._newColors.semantics.aquaGreen,
-    pressedBackgroundColor: colors._newColors.semantics.aquaGreenGreen_1,
-    contentColor: colors._newColors.typography.vampireBlack,
-    borderColor: colors._newColors.semantics.aquaGreen,
+    defaultBackgroundColor: colors.semantics.aquaGreen,
+    pressedBackgroundColor: colors.semantics.aquaGreenGreen_1,
+    contentColor: colors.typography.vampireBlack,
+    borderColor: colors.semantics.aquaGreen,
   },
   blue: {
-    defaultBackgroundColor: colors._newColors.primary.yaleBlue,
-    pressedBackgroundColor: colors._newColors.primary.yaleBlue,
-    contentColor: colors._newColors.typography.vampireBlack,
-    borderColor: colors._newColors.common.transparent,
+    defaultBackgroundColor: colors.primary.yaleBlue,
+    pressedBackgroundColor: colors.primary.yaleBlue,
+    contentColor: colors.typography.vampireBlack,
+    borderColor: colors.common.transparent,
   },
 } as const;
 

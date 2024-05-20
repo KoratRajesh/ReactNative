@@ -4,15 +4,15 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   experimentalSelectedThumb: {
-    borderColor: colors._newColors.primary.yaleBlue,
+    borderColor: colors.primary.yaleBlue,
   },
   experimentalUnselectedThumb: {
-    borderColor: colors._newColors.typography.tDisabled,
+    borderColor: colors.typography.tDisabled,
   },
   thumb: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.typography.vampireBlack,
+    backgroundColor: colors.common.white,
+    borderColor: colors.typography.vampireBlack,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thick,
     width: dimensions[5],

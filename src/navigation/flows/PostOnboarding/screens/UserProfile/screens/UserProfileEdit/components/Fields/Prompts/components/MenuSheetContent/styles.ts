@@ -9,23 +9,23 @@ import {
 } from '@foundation';
 
 const styles = StyleSheet.create({
-  deleteOption: { color: colors._newColors.semantics.cinnamonRed },
+  deleteOption: { color: colors.semantics.cinnamonRed },
   divider: {
-    backgroundColor: colors._newColors.background.arcticBlue,
+    backgroundColor: colors.background.arcticBlue,
     height: stroke['md'],
     width: '100%',
   },
-  option: { color: colors._newColors.typography.vampireBlack },
+  option: { color: colors.typography.vampireBlack },
   optionWrapper: {
     alignItems: 'center',
     paddingVertical: dimensions[4],
   },
   question: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   questionWrapper: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     borderRadius: borderRadii['sm'],
     padding: dimensions[3],
   },

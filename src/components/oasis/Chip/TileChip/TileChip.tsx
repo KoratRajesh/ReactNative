@@ -21,18 +21,18 @@ const TileChip = ({
   const imageBorderStyles = {
     borderColor:
       variant == 'pending-match'
-        ? colors._newColors.greenShades.matchRecCard
-        : colors._newColors.primary.blueShadesBlue_10,
+        ? colors.greenShades.matchRecCard
+        : colors.primary.blueShadesBlue_10,
   };
   const backgroundStyles: ViewStyle = useMemo(() => {
     if (variant === 'pending-match') {
-      return { backgroundColor: colors._newColors.greenShades.gShadesGreen_8 };
+      return { backgroundColor: colors.greenShades.gShadesGreen_8 };
     }
     return {
       backgroundColor:
         background === 'white'
-          ? colors._newColors.primary.blueShadesBlue_10
-          : colors._newColors.common.white,
+          ? colors.primary.blueShadesBlue_10
+          : colors.common.white,
     };
   }, [background, variant]);
 

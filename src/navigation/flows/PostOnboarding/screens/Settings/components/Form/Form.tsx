@@ -24,10 +24,10 @@ const Form = ({ onChangeData }) => {
 
         <GenderList onChangeData={onChangeData} />
       </View>
-      <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <AgeRange onChangeData={onChangeData} />
       <Show when={data?.showDistanceSlider ?? false}>
-        <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+        <Divider color={colors.divider.dividerWhiteDiv} />
       </Show>
       <Show when={data?.showDistanceSlider ?? false}>
         <DistanceRange onChangeData={onChangeData} />

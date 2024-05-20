@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   addTile: {
     alignItems: 'center',
     aspectRatio: 1,
-    borderColor: colors._newColors.primary.yaleBlue,
+    borderColor: colors.primary.yaleBlue,
     borderRadius: dimensions[2],
     borderStyle: 'dashed',
     borderWidth: 2,
@@ -35,9 +35,9 @@ const styles = StyleSheet.create({
     width: dimensions[13],
   },
   shadowWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     elevation: 25,
-    shadowColor: colors._newColors.common.black,
+    shadowColor: colors.common.black,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.12,
     shadowRadius: 4,

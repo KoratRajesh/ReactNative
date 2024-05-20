@@ -36,7 +36,7 @@ const InviteCrushModal = ({ onClose, data }: Props) => {
             <StyledText
               variant="b2-m"
               style={{
-                color: colors._newColors.greenShades.gShadesGreen_3,
+                color: colors.greenShades.gShadesGreen_3,
                 textAlign: 'center',
               }}
             >

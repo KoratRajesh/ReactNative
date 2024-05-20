@@ -18,11 +18,11 @@ const styles = StyleSheet.create({
     height: dimensions[19],
   },
   label: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   text: {
-    color: colors._newColors.typography.tDisabled,
+    color: colors.typography.tDisabled,
     textAlign: 'center',
   },
   wrapper: {

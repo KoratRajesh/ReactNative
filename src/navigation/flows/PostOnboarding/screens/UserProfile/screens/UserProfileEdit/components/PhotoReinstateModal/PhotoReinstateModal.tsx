@@ -21,7 +21,7 @@ const PhotoReinstateModal = ({ onPressClose }) => {
     <Pressable style={styles.rejectedModalWrapper} onPress={onPressClose}>
       <View
         style={{
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           width: '100%',
           padding: 20,
           position: 'absolute',
@@ -66,7 +66,7 @@ const PhotoReinstateModal = ({ onPressClose }) => {
           variant="b2-m"
           style={{
             textAlign: 'center',
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           We could not find your face in your uploaded photo. We are reverting

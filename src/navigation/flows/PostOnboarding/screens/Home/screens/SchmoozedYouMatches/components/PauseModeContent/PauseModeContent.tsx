@@ -22,9 +22,9 @@ const PauseModeContent = () => {
           <LinearGradient
             style={styles.gradientWrapper}
             colors={[
-              colors._newColors.background.arcticBlue,
-              colors._newColors.background.arcticBlue + convertBase100ToHex(86),
-              colors._newColors.background.arcticBlue,
+              colors.background.arcticBlue,
+              colors.background.arcticBlue + convertBase100ToHex(86),
+              colors.background.arcticBlue,
             ]}
           >
             <View

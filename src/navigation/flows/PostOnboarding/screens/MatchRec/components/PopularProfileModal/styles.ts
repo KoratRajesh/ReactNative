@@ -5,13 +5,13 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     opacity: 0.75,
   },
   flashIcon: { height: 24, width: 20 },
   gradient: {
     alignItems: 'center',
-    borderColor: colors._newColors.common.white,
+    borderColor: colors.common.white,
     borderRadius: dimensions[5],
     borderWidth: 2,
     flexDirection: 'row',
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     height: 108,
   },
   innerWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 24,
     paddingHorizontal: 16,

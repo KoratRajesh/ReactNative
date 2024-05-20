@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   cardWrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: dimensions[3],
     justifyContent: 'center',
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   challengeWrapper: {
-    backgroundColor: colors._newColors.others.blueL5,
+    backgroundColor: colors.others.blueL5,
     borderRadius: dimensions[3],
 
     marginTop: 16,
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   divider: {
-    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.divider.dividerBlueDiv,
     height: 1.2,
     width: '100%',
   },
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     width: 160,
   },
   incognitoStatus: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   incognitoText: { alignSelf: 'center', marginTop: dimensions[2] },
@@ -65,8 +65,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   unreadWrapper: {
-    backgroundColor: colors._newColors.semantics.cinnamonRed,
-    borderColor: colors._newColors.common.white,
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderColor: colors.common.white,
     borderRadius: borderRadii['full'],
     borderWidth: 1.2,
     height: dimensions[3],

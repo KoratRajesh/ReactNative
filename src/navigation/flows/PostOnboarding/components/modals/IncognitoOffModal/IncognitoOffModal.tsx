@@ -19,9 +19,7 @@ const IncognitoOffModal = ({ onClose }: Props) => {
           <StyledText style={styles.text} variant="h3">
             Nice, you’re no longer Incognito!
           </StyledText>
-          <StyledText
-            style={[styles.text, { color: colors._newColors.typography.onyx }]}
-          >
+          <StyledText style={[styles.text, { color: colors.typography.onyx }]}>
             This increases your chances of getting matches as other people can
             also see and Schmooze you first.
           </StyledText>

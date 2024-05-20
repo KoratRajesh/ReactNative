@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.divider.dividerBlueDiv,
     height: 1.2,
     width: '100%',
   },
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.others.paleBlue,
+    backgroundColor: colors.others.paleBlue,
     borderRadius: 12,
     gap: 12,
     justifyContent: 'center',

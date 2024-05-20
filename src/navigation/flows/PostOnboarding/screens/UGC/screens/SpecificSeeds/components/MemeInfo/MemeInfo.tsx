@@ -62,10 +62,7 @@ const MemeInfo = ({ imageUri, mime }: Props) => {
         </Show>
         <View style={styles.textGroup}>
           <StyledText variant="h4">What is this meme about?</StyledText>
-          <StyledText
-            style={{ color: colors._newColors.typography.onyx }}
-            variant="b2-m"
-          >
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Select upto 3 categories
           </StyledText>
         </View>

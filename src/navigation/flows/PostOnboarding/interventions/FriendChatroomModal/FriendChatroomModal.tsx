@@ -65,8 +65,7 @@ const FriendChatroomModal = ({
     <Pressable
       style={{
         flex: 1,
-        backgroundColor:
-          colors._newColors.common.black + convertBase100ToHex(60),
+        backgroundColor: colors.common.black + convertBase100ToHex(60),
       }}
       onPress={() => {
         onDismiss();
@@ -78,7 +77,7 @@ const FriendChatroomModal = ({
           borderRadius: 20,
           gap: 12,
           padding: 16,
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           left: 20,
           bottom: 40,
           position: 'absolute',
@@ -113,17 +112,17 @@ const FriendChatroomModal = ({
                 height: 60,
                 width: 60,
                 right: 32,
-                borderColor: colors._newColors.common.white,
+                borderColor: colors.common.white,
                 borderWidth: 2.4,
                 alignContent: 'center',
                 justifyContent: 'center',
-                backgroundColor: colors._newColors.others.blueL3,
+                backgroundColor: colors.others.blueL3,
               }}
             >
               <StyledText
                 variant="b-ultra"
                 style={{
-                  color: colors._newColors.primary.yaleBlue,
+                  color: colors.primary.yaleBlue,
                   alignSelf: 'center',
                 }}
               >
@@ -149,7 +148,7 @@ const FriendChatroomModal = ({
           <StyledText
             variant="b1-m"
             style={{
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
 
               //  textAlign: 'center',
             }}
@@ -159,7 +158,7 @@ const FriendChatroomModal = ({
           <StyledText
             variant="b1-m"
             style={{
-              color: colors._newColors.primary.yaleBlue,
+              color: colors.primary.yaleBlue,
 
               //  textAlign: 'center',
             }}
@@ -170,7 +169,7 @@ const FriendChatroomModal = ({
             numberOfLines={2}
             variant="b1-m"
             style={{
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
 
               //  textAlign: 'center',
             }}

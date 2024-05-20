@@ -2,7 +2,7 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  description: { color: colors._newColors.typography.onyx },
+  description: { color: colors.typography.onyx },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   },
   itemWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flex: 1,
     flexDirection: 'row',

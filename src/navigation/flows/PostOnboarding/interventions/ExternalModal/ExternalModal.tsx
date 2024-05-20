@@ -31,8 +31,7 @@ const ExternalModal = ({
     <Pressable
       style={{
         flex: 1,
-        backgroundColor:
-          colors._newColors.common.black + convertBase100ToHex(60),
+        backgroundColor: colors.common.black + convertBase100ToHex(60),
       }}
       onPress={() => {
         onDismiss();
@@ -44,7 +43,7 @@ const ExternalModal = ({
           borderRadius: 20,
           gap: 12,
           padding: 16,
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           left: 20,
           bottom: 40,
           position: 'absolute',
@@ -81,7 +80,7 @@ const ExternalModal = ({
           <StyledText
             variant="b1-m"
             style={{
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
 
               //  textAlign: 'center',
             }}

@@ -16,13 +16,13 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   tileImage: {
-    borderColor: colors._newColors.monoVariants.chillGrey_5,
+    borderColor: colors.monoVariants.chillGrey_5,
     borderRadius: borderRadii['lg'],
     borderWidth: borderWidths['normal'],
     flex: 1,
     width: '100%',
   },
-  tileTitle: { color: colors._newColors.common.white },
+  tileTitle: { color: colors.common.white },
   tileWrapper: {
     alignItems: 'center',
     flex: 1,

@@ -24,8 +24,8 @@ const ProfessionField = ({ profession, variant }: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
-        ? colors._newColors.common.white
-        : colors._newColors.greenShades.matchRecCard,
+        ? colors.common.white
+        : colors.greenShades.matchRecCard,
   };
   const keys = useMemo(() => {
     const items: string[] = [];
@@ -60,8 +60,8 @@ const Divider = ({ variant }: DividerProps) => {
   const dividerStyles = {
     backgroundColor:
       variant === 'blue'
-        ? colors._newColors.divider.dividerWhiteDiv
-        : colors._newColors.background.tidalGreen,
+        ? colors.divider.dividerWhiteDiv
+        : colors.background.tidalGreen,
   };
 
   return <View style={[styles.divider, dividerStyles]} />;

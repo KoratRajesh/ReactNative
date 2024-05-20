@@ -124,13 +124,8 @@ const CrossButton = ({ onPress }: CrossButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
+        icon={<CrossIcon color={colors.common.white} size={dimensions[3]} />}
         size="sm"
-        icon={
-          <CrossIcon
-            color={colors._newColors.common.white}
-            size={dimensions[3]}
-          />
-        }
         onPress={onPress}
       />
     </View>

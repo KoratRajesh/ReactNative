@@ -71,7 +71,7 @@ const PhotoRender = ({
             style={styles.incognitoTitle}
           />
           <StyledText
-            style={{ flex: 1, color: colors._newColors.typography.onyx }}
+            style={{ flex: 1, color: colors.typography.onyx }}
             variant="b2-m"
           >
             Only visible to people you like or match with
@@ -136,10 +136,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
           />
         }
       >
-        <ActivityIndicator
-          color={colors._newColors.common.white}
-          size={'large'}
-        />
+        <ActivityIndicator color={colors.common.white} size={'large'} />
       </Show>
     </View>
   );

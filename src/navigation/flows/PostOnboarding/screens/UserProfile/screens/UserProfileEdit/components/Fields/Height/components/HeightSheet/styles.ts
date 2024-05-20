@@ -5,13 +5,13 @@ const styles = StyleSheet.create({
   header: { textAlign: 'center' },
   height: {
     alignSelf: 'center',
-    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
+    backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: borderRadii.full,
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[2],
   },
   heightValue: {
-    color: colors._newColors.primary.yaleBlue,
+    color: colors.primary.yaleBlue,
   },
   innerWrapper: {
     gap: dimensions[9],

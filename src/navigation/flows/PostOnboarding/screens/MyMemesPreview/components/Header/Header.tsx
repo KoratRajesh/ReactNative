@@ -11,10 +11,7 @@ const Header = ({ text, navigateToPreviousScreen }: Props) => {
     <View style={styles.header}>
       <TopNavIconButton
         icon={
-          <CrossIcon
-            color={colors._newColors.primary.yaleBlue}
-            size={dimensions[4]}
-          />
+          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
         }
         onPress={navigateToPreviousScreen}
       />
@@ -24,10 +21,7 @@ const Header = ({ text, navigateToPreviousScreen }: Props) => {
       <View style={{ opacity: 0 }}>
         <TopNavIconButton
           icon={
-            <CrossIcon
-              color={colors._newColors.primary.yaleBlue}
-              size={dimensions[4]}
-            />
+            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           }
           onPress={() => console.log('hey')}
         />

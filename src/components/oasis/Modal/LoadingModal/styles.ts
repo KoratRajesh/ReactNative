@@ -8,11 +8,11 @@ const styles = StyleSheet.create({
     height: 80,
     width: 80,
   },
-  text: { color: colors._newColors.common.white, marginTop: 12 },
+  text: { color: colors.common.white, marginTop: 12 },
   wrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.black + convertBase100ToHex(60),
+    backgroundColor: colors.common.black + convertBase100ToHex(60),
     flexDirection: 'column',
     height: '100%',
     justifyContent: 'center',

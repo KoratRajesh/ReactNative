@@ -228,7 +228,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             visibilityTime: 2000,
             props: {
               text1: `Select at least one to continue`,
-              bgColor: colors._newColors.common.black,
+              bgColor: colors.common.black,
             },
           });
         }
@@ -326,10 +326,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
               <FloatingButton
                 colorScheme="blue"
                 icon={
-                  <PlusIcon
-                    color={colors._newColors.common.white}
-                    size={dimensions[8]}
-                  />
+                  <PlusIcon color={colors.common.white} size={dimensions[8]} />
                 }
                 onPress={onAddMemes}
               />

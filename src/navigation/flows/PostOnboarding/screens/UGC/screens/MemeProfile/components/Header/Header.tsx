@@ -91,7 +91,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
             type: 'infoToast',
             props: {
               text1: `Select at least one to continue`,
-              bgColor: colors._newColors.common.black,
+              bgColor: colors.common.black,
             },
           });
         }
@@ -113,7 +113,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
         type: 'infoToast',
         props: {
           text1: `Select at least one to continue`,
-          bgColor: colors._newColors.common.black,
+          bgColor: colors.common.black,
         },
       });
       return;
@@ -147,7 +147,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
       <TopNavIconButton
         icon={
           <MenuHorizontalIcon
-            color={colors._newColors.primary.yaleBlue}
+            color={colors.primary.yaleBlue}
             size={dimensions[5]}
           />
         }

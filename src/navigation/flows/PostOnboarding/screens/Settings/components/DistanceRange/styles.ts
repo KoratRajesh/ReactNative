@@ -5,14 +5,14 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   customMarker: {
     aspectRatio: 1,
-    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
-    borderColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     borderWidth: 2,
     height: 24,
   },
   description: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
   },
   distanceHeaderWrapper: {
     alignItems: 'flex-start',
@@ -21,12 +21,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   distanceRangeWrapper: { gap: dimensions[3] },
-  distanceText: { color: colors._newColors.primary.yaleBlue },
+  distanceText: { color: colors.primary.yaleBlue },
   radioTileWrapper: { flexDirection: 'row', flex: 1 },
-  rangeText: { color: colors._newColors.common.black },
+  rangeText: { color: colors.common.black },
   sliderLabel: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.primary.blueShadesBlue_4,
+    backgroundColor: colors.primary.blueShadesBlue_4,
     borderRadius: 20,
     bottom: 0,
     justifyContent: 'center',
@@ -38,14 +38,14 @@ const styles = StyleSheet.create({
   },
   sliderLabelText: {
     alignItems: 'center',
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     fontSize: 12,
     fontStyle: 'normal',
     textAlign: 'center',
   },
   switchView: {
     alignItems: 'flex-start',
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   textContainer: {
     flex: 0.8, // 80% width
   },
-  title: { color: colors._newColors.typography.vampireBlack },
+  title: { color: colors.typography.vampireBlack },
   wrapper: { gap: dimensions[5] },
 });
 

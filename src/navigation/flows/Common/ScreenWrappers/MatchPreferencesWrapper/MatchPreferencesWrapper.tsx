@@ -23,7 +23,7 @@ const MatchPreferencesWrapper = ({ submitHandler, flow }: Props) => {
           <View style={{ gap: dimensions[2], marginTop: 12 }}>
             <StyledText variant="h3">💃🏼 Who would you like to date?</StyledText>
             <StyledText
-              style={{ color: colors._newColors.typography.onyx }}
+              style={{ color: colors.typography.onyx }}
               variant="b2-m"
             >
               You can select multiple and change these later

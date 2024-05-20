@@ -49,7 +49,7 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
       <View style={styles.headerWrapper}>
         <View style={styles.header}>
           <StyledText
-            style={{ color: colors._newColors.typography.vampireBlack }}
+            style={{ color: colors.typography.vampireBlack }}
             variant="h3"
           >
             Add Movies/Shows
@@ -139,10 +139,7 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
         />
         <View style={styles.rowItemIconButton}>
           <Pressable onPress={removeItem}>
-            <CrossIcon
-              color={colors._newColors.common.white}
-              size={dimensions[4]}
-            />
+            <CrossIcon color={colors.common.white} size={dimensions[4]} />
           </Pressable>
         </View>
       </View>

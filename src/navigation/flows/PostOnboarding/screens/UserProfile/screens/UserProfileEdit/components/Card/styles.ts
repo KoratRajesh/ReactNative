@@ -11,7 +11,7 @@ import {
 const styles = StyleSheet.create({
   detailWrapper: { marginBottom: dimensions[7] },
   divider: {
-    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+    backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
     width: '100%',
   },
@@ -22,14 +22,14 @@ const styles = StyleSheet.create({
   },
   modalWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     gap: dimensions[5],
 
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 
   primaryDetailsWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['sm'],
     flex: 1,
     gap: dimensions[0],
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     top: dimensions[3],
   },
   sectionDivider: {
-    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.divider.dividerBlueDiv,
     height: stroke['md'],
     marginTop: 8,
     width: '100%',
@@ -52,14 +52,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   toolTipTextWrapper: {
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   tooltipWrapper: { width: 250 },
   wrapper: {
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
 
     flex: 1,
     overflow: 'hidden',

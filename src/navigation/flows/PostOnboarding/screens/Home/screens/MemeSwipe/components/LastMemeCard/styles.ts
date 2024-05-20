@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     aspectRatio: 220 / 234,
     width: 220,
   },
-  metaText: { color: colors._newColors.common.white, textAlign: 'center' },
+  metaText: { color: colors.common.white, textAlign: 'center' },
 });
 
 export default styles;

@@ -35,18 +35,12 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
         backgroundColor: interpolateColor(
           focusAnimation.value,
           [0, 1],
-          [
-            colors._newColors.common.white,
-            colors._newColors.primary.blueShadesBlue_10,
-          ]
+          [colors.common.white, colors.primary.blueShadesBlue_10]
         ),
         borderColor: interpolateColor(
           focusAnimation.value,
           [0, 1],
-          [
-            colors._newColors.divider.dividerBlueDiv,
-            colors._newColors.primary.yaleBlue,
-          ]
+          [colors.divider.dividerBlueDiv, colors.primary.yaleBlue]
         ),
         borderWidth: 1.6,
       };
@@ -105,10 +99,7 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
         style={[styles.wrapper, wrapperStyle]}
         onPress={focusInput}
       >
-        <SearchIcon
-          color={colors._newColors.typography.onyx}
-          size={dimensions[4]}
-        />
+        <SearchIcon color={colors.typography.onyx} size={dimensions[4]} />
         <TextInputWithCross
           ref={textInputRef}
           disabled={disabled}
@@ -178,10 +169,7 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
         backgroundColor: interpolateColor(
           focusAnimation.value,
           [0, 1],
-          [
-            colors._newColors.common.white,
-            colors._newColors.primary.blueShadesBlue_10,
-          ]
+          [colors.common.white, colors.primary.blueShadesBlue_10]
         ),
       };
     });
@@ -191,9 +179,9 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
         <TextInput
           ref={textInputRef}
           blurOnSubmit
-          cursorColor={colors._newColors.primary.yaleBlue}
+          cursorColor={colors.primary.yaleBlue}
           editable={!disabled}
-          placeholderTextColor={colors._newColors.typography.tDisabled}
+          placeholderTextColor={colors.typography.tDisabled}
           style={styles.input}
           value={value}
           onChangeText={textChangeHandler}

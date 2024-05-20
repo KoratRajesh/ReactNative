@@ -5,7 +5,7 @@ const bg_color = 'rgba(255, 255, 255, 0.04)';
 
 const styles = StyleSheet.create({
   categoryText: {
-    color: colors._newColors.background.tidalGreen,
+    color: colors.background.tidalGreen,
     textAlign: 'center',
   },
   divider: { alignSelf: 'center' },

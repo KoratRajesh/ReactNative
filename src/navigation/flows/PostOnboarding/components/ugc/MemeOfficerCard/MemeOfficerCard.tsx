@@ -163,7 +163,7 @@ const MemeOfficerCard = ({
                   <StyledText
                     variant="b2-m"
                     style={{
-                      color: colors._newColors.typography.onyx,
+                      color: colors.typography.onyx,
                       flex: 1,
                     }}
                   >
@@ -174,7 +174,7 @@ const MemeOfficerCard = ({
                 </View>
                 <Show when={!isFeaturedCreator}>
                   <IconButton
-                    icon={<PlusIcon color={colors._newColors.common.white} />}
+                    icon={<PlusIcon color={colors.common.white} />}
                     size="md"
                   />
                 </Show>

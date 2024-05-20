@@ -10,10 +10,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   detailWrapper: { flexDirection: 'column' },
-  flashText: { color: colors._newColors.monoVariants.chillGrey_3 },
+  flashText: { color: colors.monoVariants.chillGrey_3 },
   matchAction: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     flexDirection: 'row',
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 8,
   },
-  text: { color: colors._newColors.common.white },
+  text: { color: colors.common.white },
   topRadius: {
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   verifiedIcon: { aspectRatio: 1, marginLeft: 4, width: 12 },
   wrapper: {
     aspectRatio,
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
     borderRadius: dimensions[3],
     margin: dimensions[2],
     width: imageWidth,

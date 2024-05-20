@@ -14,13 +14,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabSwitcherWrapper: {
-    borderBottomColor: colors._newColors.divider.dividerBlueDiv,
+    borderBottomColor: colors.divider.dividerBlueDiv,
     borderBottomWidth: 1.2,
     paddingHorizontal: dimensions[2],
   },
   unreadSign: {
-    backgroundColor: colors._newColors.semantics.cinnamonRed,
-    borderColor: colors._newColors.common.white,
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderColor: colors.common.white,
     borderRadius: borderRadii['full'],
     height: dimensions[2],
     position: 'absolute',

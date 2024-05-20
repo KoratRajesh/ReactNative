@@ -6,7 +6,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     elevation: 10,
     left: 0,
@@ -14,8 +14,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[4],
     position: 'absolute',
     right: 0,
-    shadowColor:
-      colors._newColors.typography.vampireBlack + convertBase100ToHex(12),
+    shadowColor: colors.typography.vampireBlack + convertBase100ToHex(12),
     shadowOffset: {
       height: -6,
       width: 2,
@@ -23,7 +22,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 8,
   },
-  dummySearchBarText: { color: colors._newColors.typography.tDisabled },
+  dummySearchBarText: { color: colors.typography.tDisabled },
   listWrapper: { gap: dimensions[3], paddingBottom: 12 },
   selectedContactsWrapper: { paddingBottom: dimensions[20] },
   wrapper: {

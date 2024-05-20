@@ -132,10 +132,7 @@ const CategoryTags = () => {
     <View style={styles.wrapper}>
       <View style={{ gap: 4 }}>
         <StyledText variant="h4">{categoriesData?.header}</StyledText>
-        <StyledText
-          style={{ color: colors._newColors.typography.onyx }}
-          variant="b2-m"
-        >
+        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
           {subHeader}
         </StyledText>
       </View>

@@ -85,10 +85,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             colorScheme="white"
             size="md"
             icon={
-              <BackIcon
-                color={colors._newColors.primary.yaleBlue}
-                size={dimensions[4]}
-              />
+              <BackIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
             }
             onPress={navigateToPreviousScreen}
           />
@@ -113,7 +110,7 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             }}
             style={{
               flex: 1,
-              backgroundColor: colors._newColors.common.transparent,
+              backgroundColor: colors.common.transparent,
             }}
           />
         </View>

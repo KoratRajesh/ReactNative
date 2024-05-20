@@ -104,7 +104,7 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
     return (
       <View style={styles.wrapper}>
         <StyledText
-          style={{ color: colors._newColors.typography.vampireBlack }}
+          style={{ color: colors.typography.vampireBlack }}
           variant="b1-m"
         >
           Select if you like to see memes in below category

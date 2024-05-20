@@ -25,7 +25,7 @@ const AgeRange = ({
   return (
     <View style={styles.wrapper}>
       <StyledText
-        style={{ color: colors._newColors.typography.vampireBlack }}
+        style={{ color: colors.typography.vampireBlack }}
         variant="h4"
       >
         Age Range
@@ -34,11 +34,8 @@ const AgeRange = ({
         <StyledText style={styles.recommendText} variant="b1-m">
           Between{' '}
           <StyledText
+            style={[styles.recommendText, { color: colors.primary.yaleBlue }]}
             variant="b1-m"
-            style={[
-              styles.recommendText,
-              { color: colors._newColors.primary.yaleBlue },
-            ]}
           >
             {`${low} & ${high}`}
           </StyledText>
@@ -110,13 +107,13 @@ const AgeRange = ({
             return <View style={styles.customMarker} />;
           }}
           selectedStyle={{
-            backgroundColor: colors._newColors.primary.yaleBlue,
+            backgroundColor: colors.primary.yaleBlue,
           }}
           trackStyle={{
             height: 8,
             backgroundColor: onboarding
-              ? colors._newColors.common.white
-              : colors._newColors.monoVariants.chillGrey_2,
+              ? colors.common.white
+              : colors.monoVariants.chillGrey_2,
             borderRadius: borderRadii['lg'],
           }}
           onValuesChangeStart={() => setIsLabelVisible(true)}
@@ -132,7 +129,7 @@ const AgeRange = ({
         <View style={styles.switchView}>
           <View style={styles.textContainer}>
             <StyledText
-              style={{ color: colors._newColors.typography.onyx }}
+              style={{ color: colors.typography.onyx }}
               variant="b2-m"
             >
               See people 2 years either side if i ran out

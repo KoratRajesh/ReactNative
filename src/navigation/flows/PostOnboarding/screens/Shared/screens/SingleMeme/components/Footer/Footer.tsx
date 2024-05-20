@@ -151,10 +151,7 @@ const Footer = ({ meme }: Props) => {
   return (
     <View style={styles.footer}>
       <Pressable style={styles.footerButton} onPress={onSharePress}>
-        <ShareIcon
-          color={colors._newColors.common.white}
-          size={dimensions[6]}
-        />
+        <ShareIcon color={colors.common.white} size={dimensions[6]} />
         <StyledText style={styles.footerText} variant="h4">
           Share
         </StyledText>
@@ -167,12 +164,10 @@ const Footer = ({ meme }: Props) => {
         }}
       >
         <BookmarkIcon
-          color={colors._newColors.common.white}
+          color={colors.common.white}
           size={dimensions[6]}
           fillColor={
-            isBookmarked
-              ? colors._newColors.common.white
-              : colors._newColors.common.transparent
+            isBookmarked ? colors.common.white : colors.common.transparent
           }
         />
         <StyledText style={styles.footerText} variant="h4">

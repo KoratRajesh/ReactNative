@@ -18,10 +18,10 @@ const ComplimentPrompt = ({ navigateToCompliments }: Props) => {
           Send a compliment and get a match up to 3x times faster
         </StyledText>
       </View>
-      <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <View style={styles.buttonWrapper}>
         <TextButton
-          icon={<ArrowIcon color={colors._newColors.primary.yaleBlue} />}
+          icon={<ArrowIcon color={colors.primary.yaleBlue} />}
           label="Get compliments"
           size="md"
           onPress={navigateToCompliments}

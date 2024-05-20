@@ -31,7 +31,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
   const { name, state } = data;
   const chipColor =
     state === 'MATCH_CREATED'
-      ? colors._newColors.semantics.aquaGreen
+      ? colors.semantics.aquaGreen
       : state === 'USER_SNOOZED' || state === 'OTHER_USER_SNOOZED'
       ? SNOOZED_COLOR
       : U1_SCHMOOZE_COLOR;
@@ -81,10 +81,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
               ]}
             />
             <View style={styles.metaDataWrapper}>
-              <StyledText
-                style={{ color: colors._newColors.common.white }}
-                variant="h4"
-              >
+              <StyledText style={{ color: colors.common.white }} variant="h4">
                 {data.name}
               </StyledText>
               <View style={[styles.chip, { backgroundColor: chipColor }]}>
@@ -107,7 +104,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
           <StyledText
             variant="h4"
             style={{
-              color: colors._newColors.common.white,
+              color: colors.common.white,
             }}
           >
             {name.length > 18 ? name.slice(0, 18) + '...' : name}
@@ -115,7 +112,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors._newColors.typography.tDisabled,
+              color: colors.typography.tDisabled,
             }}
           >
             {infoMap[state]}

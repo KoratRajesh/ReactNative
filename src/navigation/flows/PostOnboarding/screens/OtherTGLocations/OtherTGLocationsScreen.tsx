@@ -73,7 +73,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
               <StyledText variant="h2">
                 You are in{' '}
                 <StyledText
-                  style={{ color: colors._newColors.primary.yaleBlue }}
+                  style={{ color: colors.primary.yaleBlue }}
                   variant="h2"
                 >
                   {route.params.userRegion.currentCity}
@@ -81,7 +81,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
               </StyledText>
             </View>
           </View>
-          <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+          <Divider color={colors.divider.dividerWhiteDiv} />
           <View style={styles.section}>
             <StyledText style={{ textAlign: 'center' }} variant="h4">
               {route.params.locationPromptMeta.header.split(' ').map((word) => {
@@ -95,8 +95,8 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
                     variant="h3"
                     style={{
                       color: isColoredText
-                        ? colors._newColors.primary.yaleBlue
-                        : colors._newColors.typography.vampireBlack,
+                        ? colors.primary.yaleBlue
+                        : colors.typography.vampireBlack,
                     }}
                   >
                     {word}{' '}
@@ -116,7 +116,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
               label="No, show matches near me"
               icon={
                 <ArrowIcon
-                  color={colors._newColors.primary.yaleBlue}
+                  color={colors.primary.yaleBlue}
                   size={dimensions[3]}
                 />
               }

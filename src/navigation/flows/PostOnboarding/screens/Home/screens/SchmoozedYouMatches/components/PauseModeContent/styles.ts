@@ -5,7 +5,7 @@ const { height, width } = Dimensions.get('screen');
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors._newColors.background.arcticBlue,
+    backgroundColor: colors.background.arcticBlue,
     height,
     marginTop: 150,
     opacity: 0.7,
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   },
   iconWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors._newColors.semantics.cosmicYellowCosmicYellow,
+    backgroundColor: colors.semantics.cosmicYellowCosmicYellow,
     borderRadius: 22,
     height: 44,
     padding: 12,

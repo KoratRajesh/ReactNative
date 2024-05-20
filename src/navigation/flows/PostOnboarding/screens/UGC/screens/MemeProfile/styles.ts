@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     gap: dimensions[4],
     marginBottom: 28,
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     height: dimensions[8],
   },
   header: {
-    backgroundColor: colors._newColors.background.arcticBlue,
+    backgroundColor: colors.background.arcticBlue,
     zIndex: 10,
   },
   innerWrapper: {

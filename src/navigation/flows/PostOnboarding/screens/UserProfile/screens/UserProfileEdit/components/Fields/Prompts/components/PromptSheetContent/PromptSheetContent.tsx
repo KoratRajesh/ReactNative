@@ -47,8 +47,8 @@ const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
             size={dimensions[4]}
             color={
               item === initialValue
-                ? colors._newColors.greenShades.greenDull1
-                : colors._newColors.primary.yaleBlue
+                ? colors.greenShades.greenDull1
+                : colors.primary.yaleBlue
             }
           />
         </OuterShadowView>

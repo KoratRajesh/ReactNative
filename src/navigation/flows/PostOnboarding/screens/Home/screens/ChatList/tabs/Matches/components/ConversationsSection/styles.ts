@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[1],
     paddingBottom: 50,
   },
-  heading: { color: colors._newColors.typography.vampireBlack },
+  heading: { color: colors.typography.vampireBlack },
   tileWrapper: { width: '100%' },
   wrapper: { gap: dimensions[3], paddingLeft: 20 },
 });

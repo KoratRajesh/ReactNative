@@ -28,7 +28,7 @@ const ProfileIcon = ({ color, size = dimensions[4] }: Props) => {
 };
 
 const IconPath = ({
-  color = colors._newColors.primary.yaleBlue,
+  color = colors.primary.yaleBlue,
 }: {
   color?: ColorValue;
 }) => {

@@ -5,30 +5,30 @@ import type { ColorSchemes } from './types';
 
 const colorSchemes = {
   red: {
-    defaultBackgroundColor: colors._newColors.common.transparent,
-    defaultContentColor: colors._newColors.semantics.cinnamonRed,
-    disabledBackgroundColor: colors._newColors.common.transparent,
-    disabledContentColor: colors._newColors.semantics.cinnamonRed,
+    defaultBackgroundColor: colors.common.transparent,
+    defaultContentColor: colors.semantics.cinnamonRed,
+    disabledBackgroundColor: colors.common.transparent,
+    disabledContentColor: colors.semantics.cinnamonRed,
     pressedBackgroundColor:
-      colors._newColors.monoVariants.chillGrey_1 + convertBase100ToHex(56),
-    pressedContentColor: colors._newColors.semantics.cinnamonRed,
+      colors.monoVariants.chillGrey_1 + convertBase100ToHex(56),
+    pressedContentColor: colors.semantics.cinnamonRed,
   },
   black: {
-    defaultBackgroundColor: colors._newColors.common.transparent,
-    defaultContentColor: colors._newColors.typography.vampireBlack,
-    disabledBackgroundColor: colors._newColors.common.transparent,
-    disabledContentColor: colors._newColors.typography.tDisabled,
+    defaultBackgroundColor: colors.common.transparent,
+    defaultContentColor: colors.typography.vampireBlack,
+    disabledBackgroundColor: colors.common.transparent,
+    disabledContentColor: colors.typography.tDisabled,
     pressedBackgroundColor:
-      colors._newColors.monoVariants.chillGrey_1 + convertBase100ToHex(56),
-    pressedContentColor: colors._newColors.typography.vampireBlack,
+      colors.monoVariants.chillGrey_1 + convertBase100ToHex(56),
+    pressedContentColor: colors.typography.vampireBlack,
   },
   blue: {
-    defaultBackgroundColor: colors._newColors.common.transparent,
-    defaultContentColor: colors._newColors.primary.yaleBlue,
-    disabledBackgroundColor: colors._newColors.common.transparent,
-    disabledContentColor: colors._newColors.typography.tDisabled,
-    pressedBackgroundColor: colors._newColors.common.transparent,
-    pressedContentColor: colors._newColors.typography.vampireBlack,
+    defaultBackgroundColor: colors.common.transparent,
+    defaultContentColor: colors.primary.yaleBlue,
+    disabledBackgroundColor: colors.common.transparent,
+    disabledContentColor: colors.typography.tDisabled,
+    pressedBackgroundColor: colors.common.transparent,
+    pressedContentColor: colors.typography.vampireBlack,
   },
 } satisfies ColorSchemes;
 

@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   footerDivider: {
-    backgroundColor: colors._newColors.typography.onyx,
+    backgroundColor: colors.typography.onyx,
     height: 24,
     width: 1.2,
   },

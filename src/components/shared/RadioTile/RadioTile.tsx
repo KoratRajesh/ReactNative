@@ -11,8 +11,8 @@ import type { Props } from './types';
 const RadioTile = ({ isSelected = false, label, onPress }: Props) => {
   const textStyle = useAnimatedStyle(() => {
     const color = isSelected
-      ? colors._newColors.primary.yaleBlue
-      : colors._newColors.typography.vampireBlack;
+      ? colors.primary.yaleBlue
+      : colors.typography.vampireBlack;
     const duration = isSelected ? 150 : 100;
 
     return {

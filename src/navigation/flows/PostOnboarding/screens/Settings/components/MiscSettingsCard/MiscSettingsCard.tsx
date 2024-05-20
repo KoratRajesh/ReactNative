@@ -8,7 +8,7 @@ const MiscSettingsCard = () => {
   return (
     <View
       style={{
-        backgroundColor: colors._newColors.common.white,
+        backgroundColor: colors.common.white,
         borderRadius: borderRadii.lg,
         gap: dimensions[5],
         paddingHorizontal: dimensions[4],
@@ -16,7 +16,7 @@ const MiscSettingsCard = () => {
       }}
     >
       <PauseAccountTile />
-      <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <ReadReceiptsTile />
     </View>
   );

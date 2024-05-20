@@ -12,9 +12,9 @@ import type { ProgressBarBaseProps } from './types';
 
 const ProgressBarBase = ({
   progress,
-  borderColor = colors._newColors.common.black,
-  color = colors._newColors.primary.yaleBlue,
-  backgroundColor = colors._newColors.common.white,
+  borderColor = colors.common.black,
+  color = colors.primary.yaleBlue,
+  backgroundColor = colors.common.white,
   variant = 'sm',
 }: ProgressBarBaseProps) => {
   const emptyBarStyle = { borderColor, backgroundColor };

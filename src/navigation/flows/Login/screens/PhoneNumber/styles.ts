@@ -18,12 +18,12 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[8],
   },
   dividerLine: {
-    backgroundColor: colors._newColors.typography.tDisabled,
+    backgroundColor: colors.typography.tDisabled,
     borderRadius: borderRadii['sm'],
     flex: 1,
     height: stroke['md'],
   },
-  dividerText: { color: colors._newColors.typography.onyx },
+  dividerText: { color: colors.typography.onyx },
   dividerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

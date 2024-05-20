@@ -233,7 +233,7 @@ const NonEmptyChatsCard = ({
     ) => {
       return renderSwipeActionButton({
         dragAnimatedValue,
-        color: colors._newColors.semantics.aquaGreen,
+        color: colors.semantics.aquaGreen,
         label: 'Restore',
         IconComponent: RestoreIcon,
         onPress: unarchiveChatRoom,

@@ -28,7 +28,7 @@ const UnMuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
 };
 
 const IconPath = ({
-  color = colors._newColors.typography.vampireBlack,
+  color = colors.typography.vampireBlack,
   fillColor,
 }: {
   color?: ColorValue;

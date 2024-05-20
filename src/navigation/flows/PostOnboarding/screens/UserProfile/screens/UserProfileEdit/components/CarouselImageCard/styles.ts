@@ -7,7 +7,7 @@ const CARD_CROSS_BUTTON_OFFSET = dimensions[2];
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
 
     borderRadius: borderRadii['md'],
 
@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   cardCrossButton: {
     alignItems: 'center',
     aspectRatio: 1 / 1,
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     justifyContent: 'center',
     marginRight: dimensions[2],

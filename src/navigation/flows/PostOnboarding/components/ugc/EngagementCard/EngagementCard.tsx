@@ -17,7 +17,7 @@ const EngagementCard = ({ totalMemes, rightSwipes, badgeUrl }: Props) => {
           <View style={styles.metricCard}>
             <StyledText variant="h4">{totalMemes}</StyledText>
             <StyledText
-              style={{ color: colors._newColors.typography.onyx }}
+              style={{ color: colors.typography.onyx }}
               variant="c1-m"
             >
               Memes
@@ -26,7 +26,7 @@ const EngagementCard = ({ totalMemes, rightSwipes, badgeUrl }: Props) => {
           <View style={styles.metricCard}>
             <StyledText variant="h4">{rightSwipes}</StyledText>
             <StyledText
-              style={{ color: colors._newColors.typography.onyx }}
+              style={{ color: colors.typography.onyx }}
               variant="c1-m"
             >
               Right Swipes

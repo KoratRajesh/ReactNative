@@ -2,13 +2,13 @@ import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   textWrapper: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     flex: 1,
     flexWrap: 'wrap',
   },
   wrapper: {
-    backgroundColor: colors._newColors.greenShades.matchRecCard,
-    borderColor: colors._newColors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.matchRecCard,
+    borderColor: colors.greenShades.matchRecCard,
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',

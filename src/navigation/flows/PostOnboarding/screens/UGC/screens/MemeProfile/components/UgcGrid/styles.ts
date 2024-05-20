@@ -6,7 +6,7 @@ const windowWidth = Dimensions.get('window').width;
 const indicatorWidth = windowWidth / 2 - 20 * 2;
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.divider.dividerBlueDiv,
     height: 24,
     width: 2,
   },
@@ -16,11 +16,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   indicator: {
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
     left: 20,
     width: indicatorWidth,
   },
-  label: { color: colors._newColors.primary.yaleBlue },
+  label: { color: colors.primary.yaleBlue },
   labelWrapper: { alignItems: 'center', flexDirection: 'row', gap: 4 },
   loader: {
     alignSelf: 'center',
@@ -28,14 +28,14 @@ const styles = StyleSheet.create({
     width: 80,
   },
   newLabel: {
-    backgroundColor: colors._newColors.semantics.cinnamonRed,
+    backgroundColor: colors.semantics.cinnamonRed,
     borderRadius: 20,
     height: 12,
     paddingHorizontal: 3,
   },
   tab: {
-    backgroundColor: colors._newColors.background.arcticBlue,
-    borderBottomColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.background.arcticBlue,
+    borderBottomColor: colors.divider.dividerBlueDiv,
     borderBottomWidth: 1.2,
     elevation: 0,
     marginBottom: 2,

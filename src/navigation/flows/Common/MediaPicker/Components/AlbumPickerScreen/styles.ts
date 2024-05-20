@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     flex: 1,
   },
 });

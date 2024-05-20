@@ -124,7 +124,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
             style={{
               ...StyleSheet.absoluteFillObject,
               zIndex: 3,
-              backgroundColor: colors._newColors.common.black,
+              backgroundColor: colors.common.black,
               opacity: isSheetOpen ? 0.6 : 0,
             }}
             onPress={() => {
@@ -153,7 +153,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
           ]}
         >
           <BaseButton
-            icon={<CrossIcon color={colors._newColors.common.white} />}
+            icon={<CrossIcon color={colors.common.white} />}
             label="Close"
             size="md"
             onPress={onPressClose}

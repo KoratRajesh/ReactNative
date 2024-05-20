@@ -95,11 +95,11 @@ const DistanceRangeSlider = ({ onChangeData }) => {
           return <View style={styles.customMarker} />;
         }}
         selectedStyle={{
-          backgroundColor: colors._newColors.primary.yaleBlue,
+          backgroundColor: colors.primary.yaleBlue,
         }}
         trackStyle={{
           height: 8,
-          backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+          backgroundColor: colors.monoVariants.chillGrey_2,
           borderRadius: borderRadii['lg'],
         }}
         onValuesChangeStart={() => setIsLabelVisible(true)}
@@ -128,10 +128,7 @@ const DistanceSwitch = ({ onChangeData }) => {
   return (
     <View style={styles.switchView}>
       <View style={styles.textContainer}>
-        <StyledText
-          style={{ color: colors._newColors.typography.onyx }}
-          variant="b2-m"
-        >
+        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
           See people slightly further away if I run out
         </StyledText>
       </View>

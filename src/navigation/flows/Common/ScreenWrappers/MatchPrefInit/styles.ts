@@ -4,7 +4,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     left: 0,
     minHeight: dimensions[13],
@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   },
   videoWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     overflow: 'hidden',
     width: '100%',
   },

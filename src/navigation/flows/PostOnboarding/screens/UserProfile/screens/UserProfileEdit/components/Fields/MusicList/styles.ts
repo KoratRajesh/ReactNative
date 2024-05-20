@@ -4,14 +4,14 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   addChip: {
-    borderColor: colors._newColors.common.transparent,
+    borderColor: colors.common.transparent,
     borderWidth: borderWidths['normal'],
   },
-  addChipText: { color: colors._newColors.primary.yaleBlue },
+  addChipText: { color: colors.primary.yaleBlue },
   addIcon: { aspectRatio: 1, width: dimensions[5] },
   chip: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['xs'],
     flexDirection: 'row',
     gap: dimensions[2],

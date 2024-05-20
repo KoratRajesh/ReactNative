@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: stroke['md'],
   },
-  dividerText: { color: colors._newColors.typography.onyx },
+  dividerText: { color: colors.typography.onyx },
   dividerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

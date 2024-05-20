@@ -4,7 +4,7 @@ import { colors, dimensions, gridSystem, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     height: stroke['sm'],
     width: '100%',
   },

@@ -67,10 +67,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
     return (
       <View style={{ padding: 16 }}>
         {isFetchingNextPage ? (
-          <ActivityIndicator
-            color={colors._newColors.common.black}
-            size="small"
-          />
+          <ActivityIndicator color={colors.common.black} size="small" />
         ) : null}
       </View>
     );
@@ -111,7 +108,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
           <View
             style={[
               styles.mediaStyles,
-              { backgroundColor: colors._newColors.common.transparent },
+              { backgroundColor: colors.common.transparent },
             ]}
           />
         );

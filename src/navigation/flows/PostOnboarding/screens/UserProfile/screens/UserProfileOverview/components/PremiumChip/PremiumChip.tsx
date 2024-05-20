@@ -29,7 +29,7 @@ const PremiumChip = ({ onPress }) => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors._newColors.common.white,
+            color: colors.common.white,
           }}
         >
           Get Premium

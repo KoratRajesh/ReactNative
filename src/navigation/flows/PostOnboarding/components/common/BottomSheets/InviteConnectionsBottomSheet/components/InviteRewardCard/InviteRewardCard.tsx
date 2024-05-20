@@ -21,7 +21,7 @@ const InviteRewardCard = () => {
       <StyledText
         variant="b2-m"
         style={{
-          color: colors._newColors.typography.onyx,
+          color: colors.typography.onyx,
         }}
       >
         You get your reward once 2 friends complete the profile 100% and start

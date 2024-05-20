@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   verifyIconWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['2xs'],
     height: dimensions[8],
     justifyContent: 'center',
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   verifyTileWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.others.coolMint3,
+    backgroundColor: colors.others.coolMint3,
     borderRadius: 12,
     flexDirection: 'row',
     gap: dimensions[2],

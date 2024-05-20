@@ -9,12 +9,10 @@ import styles from './styles';
 const Checkbox = ({ onPress, isSelected, icon }: Props) => {
   const selectedStyles = {
     borderColor: isSelected
-      ? colors._newColors.common.transparent
-      : colors._newColors.typography.tDisabled,
+      ? colors.common.transparent
+      : colors.typography.tDisabled,
     borderWidth: isSelected ? 0 : dimensions[1] / 2,
-    backgroundColor: isSelected
-      ? colors._newColors.primary.yaleBlue
-      : colors._newColors.common.white,
+    backgroundColor: isSelected ? colors.primary.yaleBlue : colors.common.white,
   };
   return (
     <Pressable style={[styles.wrapper, selectedStyles]} onPress={onPress}>

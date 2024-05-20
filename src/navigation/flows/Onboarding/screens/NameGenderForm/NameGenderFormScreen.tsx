@@ -88,7 +88,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
           <View style={styles.metaText}>
             <StyledText variant="h3">👋🏽 {`What's your first name?`}</StyledText>
             <StyledText
-              style={{ color: colors._newColors.typography.onyx }}
+              style={{ color: colors.typography.onyx }}
               variant="b2-m"
             >
               You won’t be able to change this later.

@@ -10,7 +10,7 @@ const PromoteReferralCard = ({ onPressButton }) => {
     '#CEE9E6',
     '#D6EDEA',
     '#F8FCFB',
-    colors._newColors.common.white,
+    colors.common.white,
   ].reverse();
 
   return (
@@ -44,7 +44,7 @@ const PromoteReferralCard = ({ onPressButton }) => {
         <StyledText
           style={{
             textAlign: 'center',
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           Invite 2 friends and get 3 FREE Compliments once they join Schmooze

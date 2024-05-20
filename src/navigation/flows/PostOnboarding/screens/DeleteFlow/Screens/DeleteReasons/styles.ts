@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   itemWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flex: 1,
     flexDirection: 'row',

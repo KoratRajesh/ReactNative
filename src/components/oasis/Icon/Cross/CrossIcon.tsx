@@ -15,7 +15,7 @@ import type { Props } from '../types';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const CrossIcon = ({
-  color = colors._newColors.primary.yaleBlue,
+  color = colors.primary.yaleBlue,
   size = dimensions[4],
 }: Props) => {
   return (

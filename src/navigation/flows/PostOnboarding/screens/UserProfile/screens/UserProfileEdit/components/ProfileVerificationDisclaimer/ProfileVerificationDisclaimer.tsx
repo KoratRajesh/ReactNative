@@ -11,15 +11,14 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor:
-          colors._newColors.common.black + convertBase100ToHex(40),
+        backgroundColor: colors.common.black + convertBase100ToHex(40),
         padding: 20,
       }}
       onPress={onPressClose}
     >
       <View
         style={{
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           padding: 20,
           width: '100%',
           borderRadius: borderRadii['sm'],
@@ -40,7 +39,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
         <View
           style={{
             padding: 12,
-            backgroundColor: colors._newColors.others.coolMint3,
+            backgroundColor: colors.others.coolMint3,
             flexDirection: 'row',
             borderRadius: borderRadii['sm'],
             justifyContent: 'center',
@@ -51,7 +50,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
           <View
             style={{
               padding: 6,
-              backgroundColor: colors._newColors.common.white,
+              backgroundColor: colors.common.white,
               justifyContent: 'center',
               alignItems: 'center',
               alignContent: 'center',
@@ -82,7 +81,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
           style={{
             padding: 12,
             width: '100%',
-            backgroundColor: colors._newColors.others.coolMint3,
+            backgroundColor: colors.others.coolMint3,
             flexDirection: 'row',
             alignContent: 'center',
             justifyContent: 'center',
@@ -95,7 +94,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
             style={{
               height: 40,
               padding: 6,
-              backgroundColor: colors._newColors.common.white,
+              backgroundColor: colors.common.white,
               justifyContent: 'center',
               alignItems: 'center',
               borderRadius: borderRadii['sm'],
@@ -129,10 +128,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
             await Linking.openURL('https://privacy-policy.schmooze.tech');
           }}
         >
-          <StyledText
-            style={{ color: colors._newColors.primary.yaleBlue }}
-            variant="b2-m"
-          >
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
             View Privacy Policy {'>'}
           </StyledText>
         </Pressable>

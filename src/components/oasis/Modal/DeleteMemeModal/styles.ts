@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   alertWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flexDirection: 'column',
     gap: 12,
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   deleteText: {
     alignSelf: 'center',
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     flex: 1,
     flexWrap: 'wrap',
   },

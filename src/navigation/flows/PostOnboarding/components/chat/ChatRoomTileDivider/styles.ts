@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   wrapper: {
-    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.divider.dividerBlueDiv,
     flex: 1,
     height: 1.2,
     // eslint-disable-next-line react-native/sort-styles

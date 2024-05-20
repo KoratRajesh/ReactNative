@@ -7,11 +7,11 @@ const styles = StyleSheet.create({
   backgroundCircles: {
     alignSelf: 'center',
     aspectRatio: 1,
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
     width: Dimensions.get('screen').width - 40,
   },
   footer: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     gap: dimensions[4],
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],

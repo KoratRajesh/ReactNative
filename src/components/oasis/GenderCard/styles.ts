@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   image: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
     marginTop: dimensions[2.5],
     width: dimensions[13],
   },

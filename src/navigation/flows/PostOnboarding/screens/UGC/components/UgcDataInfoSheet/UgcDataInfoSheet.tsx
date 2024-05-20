@@ -29,9 +29,7 @@ const UgcDataInfoSheet = () => {
             style={{ flexDirection: 'row', gap: dimensions[3], flex: 1 }}
           >
             <StyledText>{`\u2022`}</StyledText>
-            <StyledText
-              style={{ flex: 1, color: colors._newColors.typography.onyx }}
-            >
+            <StyledText style={{ flex: 1, color: colors.typography.onyx }}>
               <StyledText>{item.title}:</StyledText> {item.body}
             </StyledText>
           </View>

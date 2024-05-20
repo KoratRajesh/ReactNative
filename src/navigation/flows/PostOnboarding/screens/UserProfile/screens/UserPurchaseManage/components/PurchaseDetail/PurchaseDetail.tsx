@@ -16,7 +16,7 @@ const PurchaseDetail = ({ source, title, value }: Props) => {
         </StyledText>
       </View>
       <StyledText
-        style={{ color: colors._newColors.typography.vampireBlack }}
+        style={{ color: colors.typography.vampireBlack }}
         variant="b1-m"
       >
         {capitalizeFirstLetter(value)}

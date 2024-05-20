@@ -70,7 +70,7 @@ const RangeSlider = ({
   };
   const selectedStyles = {
     ...styles.selectedTrack,
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
   };
 
   return (

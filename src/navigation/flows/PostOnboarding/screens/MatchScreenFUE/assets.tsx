@@ -11,15 +11,12 @@ export const assetMapping = [
     title: (
       <StyledText style={styles.text} variant="h3">
         Click{' '}
-        <StyledText
-          style={{ color: colors._newColors.semantics.aquaGreen }}
-          variant="h3"
-        >
+        <StyledText style={{ color: colors.semantics.aquaGreen }} variant="h3">
           Schmooze
         </StyledText>{' '}
         if you like the profile, or{' '}
         <StyledText
-          style={{ color: colors._newColors.semantics.cinnamonRed }}
+          style={{ color: colors.semantics.cinnamonRed }}
           variant="h3"
         >
           Snooze

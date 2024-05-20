@@ -34,7 +34,7 @@ const InstagramFollowContainer = () => {
         <StyledText
           variant="h4"
           style={{
-            color: colors._newColors.typography.vampireBlack,
+            color: colors.typography.vampireBlack,
           }}
         >
           Follow us for more
@@ -42,7 +42,7 @@ const InstagramFollowContainer = () => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           @schmooze.or.snooze
@@ -57,7 +57,7 @@ const InstagramFollowContainer = () => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors._newColors.common.white,
+            color: colors.common.white,
           }}
         >
           Follow

@@ -66,7 +66,7 @@ const InviteContactsSheetContent = ({ onSelect }: Props) => {
             <StyledText
               style={{
                 textAlign: 'center',
-                color: colors._newColors.typography.tDisabled,
+                color: colors.typography.tDisabled,
               }}
             >
               No Contact found

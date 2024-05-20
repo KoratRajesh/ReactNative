@@ -67,7 +67,7 @@ const DateSafetyModal = ({ onClose }: Props) => {
               (num, i) => (
                 <Pagination
                   key={num}
-                  backgroundColor={colors._newColors.semantics.aquaGreen}
+                  backgroundColor={colors.semantics.aquaGreen}
                   currentIndex={activeIndex}
                   index={i}
                 />

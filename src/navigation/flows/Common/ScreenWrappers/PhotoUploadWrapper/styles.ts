@@ -3,13 +3,13 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 1,
-    borderColor: colors._newColors.common.white,
+    borderColor: colors.common.white,
     borderRadius: borderRadii.full,
     borderWidth: 2,
     width: 32,
   },
   bottomSheet: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     flexDirection: 'column',
     gap: dimensions[5],
     paddingBottom: dimensions[10],
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[5],
   },
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     left: 0,
     minHeight: dimensions[13],
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   tagline: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[2],
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     width: dimensions[7],
   },
   text: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     flexWrap: 'wrap',
     flex: 1,
   },

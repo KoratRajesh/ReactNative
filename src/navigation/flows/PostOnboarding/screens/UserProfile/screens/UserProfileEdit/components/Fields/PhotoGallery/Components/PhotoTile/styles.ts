@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     top: -4,
   },
   image: {
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
     flex: 1,
   },
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     top: '40%',
   },
   scrim: {
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     height: '100%',
     opacity: 0.6,
     position: 'absolute',

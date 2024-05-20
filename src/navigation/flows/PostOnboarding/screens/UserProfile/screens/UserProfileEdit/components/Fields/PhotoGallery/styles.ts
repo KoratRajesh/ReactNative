@@ -8,7 +8,7 @@ import {
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bottomSheet: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     flexDirection: 'column',
     gap: dimensions[5],
     paddingBottom: dimensions[10],
@@ -28,9 +28,9 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[5],
   },
-  deleteOption: { color: colors._newColors.semantics.cinnamonRed },
+  deleteOption: { color: colors.semantics.cinnamonRed },
   divider: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     height: stroke['md'],
 
     marginHorizontal: dimensions[5],
@@ -42,14 +42,14 @@ const styles = StyleSheet.create({
   metaText: {
     gap: dimensions[2],
   },
-  option: { color: colors._newColors.typography.vampireBlack },
+  option: { color: colors.typography.vampireBlack },
   optionWrapper: {
     alignItems: 'center',
     paddingVertical: dimensions[5],
   },
   tagline: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.others.paleBlue,
+    backgroundColor: colors.others.paleBlue,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[2],
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     width: dimensions[7],
   },
   text: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
   },
   tile: {
     flex: 1,

@@ -34,7 +34,7 @@ const UnmatchBottomSheetContent = ({ onUnmatch }: Props) => {
         variant="b1-m"
         style={{
           textAlign: 'center',
-          color: colors._newColors.typography.onyx,
+          color: colors.typography.onyx,
         }}
       >
         This means neither of you will see or contact each other on schmooze

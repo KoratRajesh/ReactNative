@@ -19,7 +19,7 @@ const FreePremiumCard = () => {
         <StyledText>Complete your profile 💯</StyledText>
       </View>
       <View>
-        <ArrowIcon color={colors._newColors.primary.yaleBlue} />
+        <ArrowIcon color={colors.primary.yaleBlue} />
       </View>
     </View>
   );

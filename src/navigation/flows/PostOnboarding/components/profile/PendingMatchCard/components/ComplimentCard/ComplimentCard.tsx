@@ -46,7 +46,7 @@ const ComplimentCard = ({ compliment }: Props) => {
           <StyledText
             ellipsizeMode="tail"
             numberOfLines={1}
-            style={{ color: colors._newColors.primary.yaleBlue }}
+            style={{ color: colors.primary.yaleBlue }}
             variant="b1-m"
           >
             {compliment.complimentedOnAsset.meta?.bio}

@@ -20,8 +20,8 @@ const LocationField = ({ location, variant, hometown }: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
-        ? colors._newColors.common.white
-        : colors._newColors.greenShades.matchRecCard,
+        ? colors.common.white
+        : colors.greenShades.matchRecCard,
   };
   return (
     <View style={[styles.wrapper, backgroundStyles]}>
@@ -44,8 +44,8 @@ const LocationField = ({ location, variant, hometown }: Props) => {
           <Divider
             color={
               variant === 'blue'
-                ? colors._newColors.divider.dividerWhiteDiv
-                : colors._newColors.background.tidalGreen
+                ? colors.divider.dividerWhiteDiv
+                : colors.background.tidalGreen
             }
           />
         </>

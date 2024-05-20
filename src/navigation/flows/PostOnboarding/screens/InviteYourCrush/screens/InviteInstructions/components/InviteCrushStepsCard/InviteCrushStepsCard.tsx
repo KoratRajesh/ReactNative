@@ -31,7 +31,7 @@ const InviteCrushStepsCard = () => {
       <View
         style={{
           borderRadius: 20,
-          backgroundColor: colors._newColors.others.blueL5,
+          backgroundColor: colors.others.blueL5,
           padding: 16,
           marginTop: 12,
           marginBottom: 24,
@@ -91,7 +91,7 @@ const InstructionTile = ({ title, image }) => {
         variant="b2-m"
         style={{
           flex: 1,
-          color: colors._newColors.typography.onyx,
+          color: colors.typography.onyx,
         }}
       >
         {title}
@@ -112,7 +112,7 @@ const DottedLine = () => {
     >
       <DashedLine
         axis="vertical"
-        dashColor={colors._newColors.divider.dividerBlueDiv}
+        dashColor={colors.divider.dividerBlueDiv}
         dashGap={2}
         dashLength={5}
         dashStyle={{

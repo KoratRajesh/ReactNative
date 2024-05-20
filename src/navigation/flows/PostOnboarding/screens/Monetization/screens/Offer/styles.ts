@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     paddingBottom: dimensions[4],
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   metaText: { alignItems: 'center' },
   offerChip: {
     alignSelf: 'center',
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 8,

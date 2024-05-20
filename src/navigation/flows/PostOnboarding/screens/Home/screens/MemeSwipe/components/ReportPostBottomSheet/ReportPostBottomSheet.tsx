@@ -89,8 +89,8 @@ const ReportPostBottomSheet = ({
           variant={!isSelected ? 'b1' : 'b1-m'}
           style={{
             color: isSelected
-              ? colors._newColors.primary.yaleBlue
-              : colors._newColors.typography.vampireBlack,
+              ? colors.primary.yaleBlue
+              : colors.typography.vampireBlack,
           }}
         >
           {reason}
@@ -115,12 +115,12 @@ const ReportPostBottomSheet = ({
             icon={
               <Show fallback={<ActivityIndicator />} when={!isDeleting}>
                 <ReportIcon
-                  fillColor={colors._newColors.common.transparent}
+                  fillColor={colors.common.transparent}
                   size={dimensions[4]}
                   color={
                     isDisabled
-                      ? colors._newColors.typography.tDisabled
-                      : colors._newColors.common.white
+                      ? colors.typography.tDisabled
+                      : colors.common.white
                   }
                 />
               </Show>

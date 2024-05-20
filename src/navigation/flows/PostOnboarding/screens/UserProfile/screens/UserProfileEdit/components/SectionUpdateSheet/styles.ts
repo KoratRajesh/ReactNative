@@ -2,9 +2,9 @@ import { colors, dimensions, gridSystem, stroke } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  deleteOptionText: { color: colors._newColors.semantics.cinnamonRed },
+  deleteOptionText: { color: colors.semantics.cinnamonRed },
   divider: {
-    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+    backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
   },
   menu: {
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: dimensions[4],
   },
-  optionText: { color: colors._newColors.typography.vampireBlack },
+  optionText: { color: colors.typography.vampireBlack },
   wrapper: {
     flex: 1,
   },

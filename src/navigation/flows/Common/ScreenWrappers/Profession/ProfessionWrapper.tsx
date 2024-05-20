@@ -45,10 +45,7 @@ const ProfessionWrapper = ({
         <ProfileProgressBar progress={4} />
         <View style={styles.metaText}>
           <StyledText variant="h3">📖 What are you doing currently?</StyledText>
-          <StyledText
-            style={{ color: colors._newColors.typography.onyx }}
-            variant="b2-m"
-          >
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Help potential matches know more about you
           </StyledText>
         </View>

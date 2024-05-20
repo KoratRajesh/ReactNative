@@ -7,8 +7,8 @@ const TextDivider = ({ text, variant }: Props) => {
   const bgStyles: ViewStyle = {
     backgroundColor:
       variant === 'blue'
-        ? colors._newColors.divider.dividerBlueDiv
-        : colors._newColors.divider.dividerWhiteDiv,
+        ? colors.divider.dividerBlueDiv
+        : colors.divider.dividerWhiteDiv,
   };
   return (
     <View style={styles.dividerWrapper}>

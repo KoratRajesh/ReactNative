@@ -264,7 +264,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
         backgroundStyle={{
-          backgroundColor: colors._newColors.background.arcticBlue,
+          backgroundColor: colors.background.arcticBlue,
         }}
       >
         <MatchSuccessModal

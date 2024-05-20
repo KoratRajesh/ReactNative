@@ -26,7 +26,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
     Toast.show({
       bottomOffset: 60,
       type: 'infoToast',
-      props: { bgColor: colors._newColors.common.black, text1: text },
+      props: { bgColor: colors.common.black, text1: text },
       position: 'bottom',
     });
   };
@@ -141,7 +141,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
       <View style={styles.headerDivider}>
         <DashedLine
           axis="horizontal"
-          dashColor={colors._newColors.divider.dividerWhiteDiv}
+          dashColor={colors.divider.dividerWhiteDiv}
           dashThickness={2}
         />
       </View>

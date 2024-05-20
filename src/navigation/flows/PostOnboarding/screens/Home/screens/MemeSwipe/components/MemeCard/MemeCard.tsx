@@ -252,7 +252,7 @@ const MemeCard = ({
                   style={{ aspectRatio: 1, height: 16 }}
                 />
                 <StyledText
-                  style={{ color: colors._newColors.common.white }}
+                  style={{ color: colors.common.white }}
                   variant="c1-m"
                 >
                   {data.handleName}
@@ -267,7 +267,7 @@ const MemeCard = ({
                 styles.pressablePlay,
                 {
                   top: cardHeight / 2 - dimensions[11] / 2,
-                  backgroundColor: colors._newColors.common.transparent,
+                  backgroundColor: colors.common.transparent,
                 },
               ]}
             >
@@ -293,8 +293,8 @@ const MemeCard = ({
               when={data.hasAudio}
               fallback={
                 <NoAudioIcon
-                  color={colors._newColors.common.white}
-                  fillColor={colors._newColors.common.white}
+                  color={colors.common.white}
+                  fillColor={colors.common.white}
                   size={dimensions[6]}
                 />
               }
@@ -303,15 +303,15 @@ const MemeCard = ({
                 when={!isMuted}
                 fallback={
                   <UnMuteIcon
-                    color={colors._newColors.common.white}
-                    fillColor={colors._newColors.common.white}
+                    color={colors.common.white}
+                    fillColor={colors.common.white}
                     size={dimensions[6]}
                   />
                 }
               >
                 <MuteIcon
-                  color={colors._newColors.common.white}
-                  fillColor={colors._newColors.common.white}
+                  color={colors.common.white}
+                  fillColor={colors.common.white}
                   size={dimensions[6]}
                 />
               </Show>
@@ -323,9 +323,7 @@ const MemeCard = ({
         <MemeActionBar
           showButtons={showButtons}
           bookmarkFillColor={
-            bookmarkId < 0
-              ? colors._newColors.common.transparent
-              : colors._newColors.primary.yaleBlue
+            bookmarkId < 0 ? colors.common.transparent : colors.primary.yaleBlue
           }
           onBookmarkPress={onBookmarkPress}
           onReplayPress={onReplayVideoPress}

@@ -13,8 +13,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
     <Pressable
       style={{
         flex: 1,
-        backgroundColor:
-          colors._newColors.common.black + convertBase100ToHex(60),
+        backgroundColor: colors.common.black + convertBase100ToHex(60),
       }}
       onPress={() => {
         // onDismiss();
@@ -26,7 +25,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
           borderRadius: 20,
           gap: 12,
           padding: 16,
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           left: 20,
           bottom: 40,
           position: 'absolute',
@@ -45,7 +44,7 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
         <StyledText
           style={{
             textAlign: 'center',
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           Your compatibility score has been reset. You will be shown profiles
@@ -56,14 +55,14 @@ const ResetCompleteIntervention = ({ onPressSelectVibe }) => {
             padding: 12,
             borderRadius: 8,
             borderWidth: 1.2,
-            borderColor: colors._newColors.greenShades.matchRecCard,
-            backgroundColor: colors._newColors.greenShades.matchRecCard,
+            borderColor: colors.greenShades.matchRecCard,
+            backgroundColor: colors.greenShades.matchRecCard,
             marginVertical: 12,
           }}
         >
           <StyledText
             style={{
-              color: colors._newColors.greenShades.gShadesGreen_3,
+              color: colors.greenShades.gShadesGreen_3,
               textAlign: 'center',
             }}
           >

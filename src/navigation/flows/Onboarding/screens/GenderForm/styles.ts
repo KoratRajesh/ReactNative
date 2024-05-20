@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     gap: dimensions[5],
     left: 0,
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   genderGuidelines: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: 12,
     bottom: 120,
     flexDirection: 'row',

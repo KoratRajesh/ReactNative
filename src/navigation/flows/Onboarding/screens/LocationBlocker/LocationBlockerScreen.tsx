@@ -65,7 +65,7 @@ const LocationBlockerScreen = () => {
           />
           <View
             style={{
-              backgroundColor: colors._newColors.common.white,
+              backgroundColor: colors.common.white,
               paddingVertical: 20,
               paddingHorizontal: 16,
               gap: 20,

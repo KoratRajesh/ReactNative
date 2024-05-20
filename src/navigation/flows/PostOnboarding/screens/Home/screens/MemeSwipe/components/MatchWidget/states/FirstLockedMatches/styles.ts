@@ -4,7 +4,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   bar: {
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths.zero,
     height: '100%',
@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   emptyBar: {
-    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+    backgroundColor: colors.divider.dividerWhiteDiv,
     borderRadius: borderRadii.lg,
     borderWidth: borderWidths.zero,
     height: '100%',

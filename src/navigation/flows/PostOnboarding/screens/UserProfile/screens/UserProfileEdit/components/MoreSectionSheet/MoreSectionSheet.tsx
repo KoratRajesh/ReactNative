@@ -41,8 +41,8 @@ const MoreSectionSheet = ({
           style={{
             color:
               selectedItem == item
-                ? colors._newColors.primary.yaleBlue
-                : colors._newColors.typography.onyx,
+                ? colors.primary.yaleBlue
+                : colors.typography.onyx,
           }}
         >
           {item}

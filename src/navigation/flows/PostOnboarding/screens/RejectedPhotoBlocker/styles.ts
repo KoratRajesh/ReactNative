@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   cardWrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors._newColors.others.paleBlue,
+    backgroundColor: colors.others.paleBlue,
     borderRadius: 12,
     gap: dimensions[3],
     justifyContent: 'center',

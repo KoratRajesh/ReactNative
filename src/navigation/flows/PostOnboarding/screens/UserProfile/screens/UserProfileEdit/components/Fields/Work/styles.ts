@@ -22,9 +22,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     width: '100%',
   },
-  deleteOptionText: { color: colors._newColors.semantics.cinnamonRed },
+  deleteOptionText: { color: colors.semantics.cinnamonRed },
   divider: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     height: stroke['md'],
   },
   menu: {
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: dimensions[4],
   },
-  optionText: { color: colors._newColors.typography.vampireBlack },
+  optionText: { color: colors.typography.vampireBlack },
   wrapper: { gap: dimensions[7] },
 });
 

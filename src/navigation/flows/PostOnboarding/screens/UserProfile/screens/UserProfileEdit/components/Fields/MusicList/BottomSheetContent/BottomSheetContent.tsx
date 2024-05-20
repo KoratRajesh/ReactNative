@@ -127,10 +127,7 @@ const ItemRow = ({ items, maxItemsCount, onRemove }: ItemRowProps) => {
 
         <View style={styles.rowItemIconButton}>
           <Pressable onPress={removeItem}>
-            <CrossIcon
-              color={colors._newColors.common.white}
-              size={dimensions[4]}
-            />
+            <CrossIcon color={colors.common.white} size={dimensions[4]} />
           </Pressable>
         </View>
       </View>

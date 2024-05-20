@@ -83,7 +83,7 @@ const FooterCard = () => {
       <StyledText
         variant="c1-m"
         style={{
-          color: colors._newColors.primary.blueShadesBlue_7,
+          color: colors.primary.blueShadesBlue_7,
           marginTop: 24,
         }}
       >

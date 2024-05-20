@@ -7,10 +7,7 @@ import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const whiteColors = [
-  colors._newColors.common.white,
-  colors._newColors.common.white,
-];
+const whiteColors = [colors.common.white, colors.common.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
 
 const metaData = {
@@ -62,7 +59,7 @@ const PaymentInvoiceModal = ({
             </StyledText>
           </Show>
           <StyledText
-            style={[styles.text, { color: colors._newColors.typography.onyx }]}
+            style={[styles.text, { color: colors.typography.onyx }]}
             variant="b1-m"
           >
             {body ?? (type !== '' ? metaData[type].metaText : '')}

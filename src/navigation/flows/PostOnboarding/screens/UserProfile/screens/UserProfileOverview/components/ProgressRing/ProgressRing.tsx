@@ -16,7 +16,7 @@ import type { Props } from './types';
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 const ProgressRing = ({
-  color = colors._newColors.primary.yaleBlue,
+  color = colors.primary.yaleBlue,
   completePercent,
   style,
 }: Props) => {

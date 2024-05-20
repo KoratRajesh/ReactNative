@@ -10,12 +10,12 @@ const styles = StyleSheet.create({
     width: dimensions[20],
   },
   outerWrapper: {
-    backgroundColor: colors._newColors.common.black + convertBase100ToHex(80),
+    backgroundColor: colors.common.black + convertBase100ToHex(80),
     flex: 1,
   },
   wrapper: {
     alignItems: 'flex-start',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     gap: dimensions[5],
 

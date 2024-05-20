@@ -48,10 +48,7 @@ const FAB = ({
         <Show
           when={!isModalVisible}
           fallback={
-            <CrossIcon
-              color={colors._newColors.common.white}
-              size={dimensions[8]}
-            />
+            <CrossIcon color={colors.common.white} size={dimensions[8]} />
           }
         >
           <Carousel

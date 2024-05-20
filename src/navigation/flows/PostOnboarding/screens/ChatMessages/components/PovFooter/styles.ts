@@ -4,13 +4,13 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   dodgeText: {
     alignSelf: 'center',
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     flexWrap: 'wrap',
     flex: 1,
   },
   footer: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.matchRecCard,
     flexDirection: 'row',
     gap: dimensions[2],
     height: 69,

@@ -139,7 +139,7 @@ const MediaPicker = () => {
   const memoChild = useMemo(
     () => (
       <CropperComponent
-        gridColor={colors._newColors.common.white}
+        gridColor={colors.common.white}
         height={HEIGHT}
         initialScale={!selectedItem ? 1 : selectedItem.scale ?? 1}
         initialX={selectedItem ? selectedItem.translateX : 0}
@@ -206,7 +206,7 @@ const MediaPicker = () => {
                 <StyledText
                   style={{
                     textAlign: 'center',
-                    color: colors._newColors.common.white,
+                    color: colors.common.white,
                   }}
                 >
                   Allow schmooze to access your photos so you can choose which
@@ -239,7 +239,7 @@ const MediaPicker = () => {
                   size="md"
                   icon={
                     <CrossIcon
-                      color={colors._newColors.primary.yaleBlue}
+                      color={colors.primary.yaleBlue}
                       size={dimensions[4]}
                     />
                   }
@@ -250,7 +250,7 @@ const MediaPicker = () => {
                 <StyledText
                   variant="h3"
                   style={{
-                    color: colors._newColors.monoVariants.chillGrey_3,
+                    color: colors.monoVariants.chillGrey_3,
                   }}
                 >
                   Select Photos
@@ -288,8 +288,8 @@ const MediaPicker = () => {
                     style={{
                       color:
                         selectedItems.length > 0
-                          ? colors._newColors.background.tidalGreen
-                          : colors._newColors.typography.onyx,
+                          ? colors.background.tidalGreen
+                          : colors.typography.onyx,
                     }}
                   >
                     Save
@@ -298,8 +298,8 @@ const MediaPicker = () => {
                     size={12}
                     color={
                       selectedItems.length > 0
-                        ? colors._newColors.background.tidalGreen
-                        : colors._newColors.typography.onyx
+                        ? colors.background.tidalGreen
+                        : colors.typography.onyx
                     }
                   />
                 </Pressable>
@@ -392,7 +392,7 @@ const MediaPicker = () => {
                   style={{
                     height: '100%',
                     width: 1,
-                    backgroundColor: colors._newColors.common.white + convertBase100ToHex(40),
+                    backgroundColor: colors.common.white + convertBase100ToHex(40),
                     position: 'absolute',
                     left: gridSystem.nestedGrid.getWidthByColumns(6) / 3,
                   }}
@@ -401,7 +401,7 @@ const MediaPicker = () => {
                   style={{
                     height: '100%',
                     width: 1,
-                    backgroundColor: colors._newColors.common.white + convertBase100ToHex(40),
+                    backgroundColor: colors.common.white + convertBase100ToHex(40),
                     position: 'absolute',
                     left: (2 * gridSystem.nestedGrid.getWidthByColumns(6)) / 3,
                   }}
@@ -410,7 +410,7 @@ const MediaPicker = () => {
                   style={{
                     height: 1,
                     width: '100%',
-                    backgroundColor: colors._newColors.common.white + convertBase100ToHex(40),
+                    backgroundColor: colors.common.white + convertBase100ToHex(40),
                     position: 'absolute',
                     top:
                       ((8 / 3) * gridSystem.nestedGrid.getWidthByColumns(6)) /
@@ -421,7 +421,7 @@ const MediaPicker = () => {
                   style={{
                     height: 1,
                     width: '100%',
-                    backgroundColor: colors._newColors.common.white + convertBase100ToHex(20),
+                    backgroundColor: colors.common.white + convertBase100ToHex(20),
                     position: 'absolute',
                     top:
                       ((4 / 3) * gridSystem.nestedGrid.getWidthByColumns(6)) /

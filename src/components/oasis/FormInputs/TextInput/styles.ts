@@ -6,14 +6,14 @@ import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 
 const styles = StyleSheet.create({
   experimentalWrapper: {
-    shadowColor: colors._newColors.common.black + convertBase100ToHex(12),
+    shadowColor: colors.common.black + convertBase100ToHex(12),
     shadowOpacity: 1,
     shadowRadius: 8,
   },
   input: {
     ...textVariants.b1,
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
     flex: 1,
     justifyContent: 'center',
     lineHeight: textVariants.b1.fontSize + dimensions[0.5],

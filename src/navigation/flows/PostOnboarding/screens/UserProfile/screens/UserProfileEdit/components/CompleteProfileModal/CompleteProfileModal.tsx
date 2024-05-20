@@ -133,7 +133,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                       <StyledText
                         variant="b2-m"
                         style={{
-                          color: colors._newColors.typography.tDisabled,
+                          color: colors.typography.tDisabled,
                         }}
                       >
                         {item.info}
@@ -142,19 +142,14 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                   </View>
                   <View style={{ flex: 1 }} />
                   <View style={styles.iconWrapper}>
-                    <StyledText
-                      style={{ color: colors._newColors.primary.yaleBlue }}
-                    >
+                    <StyledText style={{ color: colors.primary.yaleBlue }}>
                       {item.type === 'ADD' ? 'Add' : 'Verify'}
                     </StyledText>
-                    <ArrowIcon
-                      color={colors._newColors.primary.yaleBlue}
-                      size={12}
-                    />
+                    <ArrowIcon color={colors.primary.yaleBlue} size={12} />
                   </View>
                 </View>
                 <Show when={index !== profileFields.length - 1}>
-                  <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+                  <Divider color={colors.divider.dividerWhiteDiv} />
                 </Show>
               </Pressable>
             );

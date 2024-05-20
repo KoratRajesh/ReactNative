@@ -53,15 +53,11 @@ const InviteInput = ({
           <Pressable style={styles.addContactWrapper} onPress={onPressAdd}>
             <Show when={!selectedContact}>
               <IconButton
+                icon={<PlusIcon color={colors.common.white} size={14} />}
                 size="sm"
-                icon={
-                  <PlusIcon color={colors._newColors.common.white} size={14} />
-                }
               />
             </Show>
-            <StyledText
-              style={{ color: colors._newColors.typography.tDisabled }}
-            >
+            <StyledText style={{ color: colors.typography.tDisabled }}>
               {selectedContact
                 ? `${selectedContact.name} (${selectedContact.phoneNumber})`
                 : `Add your crush's contact`}
@@ -69,7 +65,7 @@ const InviteInput = ({
             <View style={{ flex: 1 }} />
             <Show when={!!selectedContact}>
               <Pressable style={styles.crossWrapper} onPress={onRemoveContact}>
-                <CrossIcon color={colors._newColors.common.black} size={12} />
+                <CrossIcon color={colors.common.black} size={12} />
               </Pressable>
             </Show>
           </Pressable>
@@ -111,7 +107,7 @@ const InviteInput = ({
             <StyledText
               variant="b2-m"
               style={{
-                color: colors._newColors.typography.vampireBlack,
+                color: colors.typography.vampireBlack,
               }}
             >
               {`Your crush's name`}
@@ -120,7 +116,7 @@ const InviteInput = ({
               <TextInput
                 maxLength={64}
                 placeholder="Their name"
-                placeholderTextColor={colors._newColors.typography.tDisabled}
+                placeholderTextColor={colors.typography.tDisabled}
                 style={styles.nameInputWrapper}
                 onChangeText={onChangeName}
               />
@@ -161,12 +157,12 @@ const MessageContainer = ({
         <StyledText
           variant="b2-m"
           style={{
-            color: colors._newColors.typography.vampireBlack,
+            color: colors.typography.vampireBlack,
           }}
         >
           Add your personalized Message{' '}
           <StyledText
-            style={{ color: colors._newColors.typography.tDisabled }}
+            style={{ color: colors.typography.tDisabled }}
             variant="b2-m"
           >
             (optional)
@@ -177,7 +173,7 @@ const MessageContainer = ({
         autoFocus={false}
         maxLength={180}
         placeholder="Say something nice & be anonymous"
-        placeholderTextColor={colors._newColors.typography.tDisabled}
+        placeholderTextColor={colors.typography.tDisabled}
         showButton={false}
         onChangeText={onChangeMessage}
         onPress={onPressHow}
@@ -196,7 +192,7 @@ const InviteSentCommunication = ({
       <StyledText
         variant="b2-m"
         style={{
-          color: colors._newColors.typography.onyx,
+          color: colors.typography.onyx,
         }}
       >
         How is the invite sent

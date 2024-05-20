@@ -5,7 +5,7 @@ import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   wrapper: {
-    backgroundColor: colors._newColors.common.black + convertBase100ToHex(60),
+    backgroundColor: colors.common.black + convertBase100ToHex(60),
     flex: 1,
   },
 });

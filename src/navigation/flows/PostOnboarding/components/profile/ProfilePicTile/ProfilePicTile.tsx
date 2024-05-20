@@ -23,8 +23,8 @@ import { Blurhash } from 'react-native-blurhash';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 
 const TRANSPARENT_COLORS = [
-  colors._newColors.common.transparent,
-  colors._newColors.common.transparent,
+  colors.common.transparent,
+  colors.common.transparent,
 ];
 const UGC_FC_BADGE_RSTZNR =
   'https://vormir.schmooze.tech/app-assets/other/ugc-fc-badge.png';
@@ -199,7 +199,7 @@ const ProfilePicTile = ({
           <StyledText
             variant="b2-m"
             style={{
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
             }}
           >
             If you schmooze them it will be a match

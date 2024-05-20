@@ -9,10 +9,7 @@ const Header = ({ title, navigateToPrevScreen }: Props) => {
     <View style={styles.titleView}>
       <TopNavIconButton
         icon={
-          <CrossIcon
-            color={colors._newColors.primary.yaleBlue}
-            size={dimensions[4]}
-          />
+          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
         }
         onPress={navigateToPrevScreen}
       />

@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
 
   dodgeText: {
     alignSelf: 'center',
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     flexWrap: 'wrap',
     flex: 1,
   },

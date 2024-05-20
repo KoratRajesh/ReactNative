@@ -13,7 +13,7 @@ const Pagination: React.FC<{
       style={{
         backgroundColor:
           currentIndex != index
-            ? colors._newColors.typography.vampireBlack
+            ? colors.typography.vampireBlack
             : backgroundColor,
         opacity: currentIndex != index ? 0.16 : 1,
         width: currentIndex != index ? 4 : 6,

@@ -26,11 +26,8 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
                 Payment Failed
               </StyledText>
               <StyledText
+                style={[styles.text, { color: colors.typography.onyx }]}
                 variant="b1-m"
-                style={[
-                  styles.text,
-                  { color: colors._newColors.typography.onyx },
-                ]}
               >
                 {errorMessage}
               </StyledText>

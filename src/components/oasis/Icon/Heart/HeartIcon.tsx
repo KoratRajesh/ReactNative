@@ -85,8 +85,8 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  */
 const HeartIcon = ({ color, isFilled, size = dimensions[4] }: Props) => {
   const fillColor = isFilled
-    ? colors._newColors.semantics.cinnamonRed
-    : colors._newColors.common.white;
+    ? colors.semantics.cinnamonRed
+    : colors.common.white;
 
   return (
     <View style={{ aspectRatio: 20 / 20, width: size }}>
@@ -103,7 +103,7 @@ const HeartIcon = ({ color, isFilled, size = dimensions[4] }: Props) => {
 };
 
 const IconPath = ({
-  color = colors._newColors.typography.vampireBlack,
+  color = colors.typography.vampireBlack,
   fillColor,
 }: PathProps) => {
   return (

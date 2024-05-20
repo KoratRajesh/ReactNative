@@ -42,8 +42,8 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
     const selectReason = () => handleReasonSelect(reason);
     const isSelected = selectedReason === reason;
     const color = !isSelected
-      ? colors._newColors.typography.onyx
-      : colors._newColors.primary.yaleBlue;
+      ? colors.typography.onyx
+      : colors.primary.yaleBlue;
     return (
       <Pressable key={reason} style={styles.reasons} onPress={selectReason}>
         <Radio isSelected={isSelected} />
@@ -60,7 +60,7 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
         <StyledText
           variant="h4"
           style={{
-            color: colors._newColors.typography.vampireBlack,
+            color: colors.typography.vampireBlack,
           }}
         >
           Why are you reporting this profile?
@@ -74,12 +74,10 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
           icon={
             <Show fallback={<ActivityIndicator />} when={!isDeleting}>
               <ReportIcon
-                fillColor={colors._newColors.common.transparent}
+                fillColor={colors.common.transparent}
                 size={dimensions[4]}
                 color={
-                  isDisabled
-                    ? colors._newColors.typography.tDisabled
-                    : colors._newColors.common.white
+                  isDisabled ? colors.typography.tDisabled : colors.common.white
                 }
               />
             </Show>

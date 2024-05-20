@@ -4,7 +4,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
-  caption: { color: colors._newColors.typography.onyx },
+  caption: { color: colors.typography.onyx },
   coin: {
     aspectRatio: 24 / 24.64,
     width: dimensions[6],
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     gap: dimensions[6],
   },
   description: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   detailsWrapper: {
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['lg'],
     borderWidth: 0,
     gap: dimensions[6],
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[4],
-    shadowColor: colors._newColors.common.black + convertBase100ToHex(10),
+    shadowColor: colors.common.black + convertBase100ToHex(10),
     shadowOffset: {
       width: 0,
       height: 0,

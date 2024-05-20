@@ -11,22 +11,22 @@ type StateColors = {
 const variants = {
   experimental: {
     default: {
-      backgroundColor: colors._newColors.common.white,
-      borderColor: colors._newColors.divider.dividerBlueDiv,
-      color: colors._newColors.typography.vampireBlack,
-      placeholderColor: colors._newColors.typography.tDisabled,
+      backgroundColor: colors.common.white,
+      borderColor: colors.divider.dividerBlueDiv,
+      color: colors.typography.vampireBlack,
+      placeholderColor: colors.typography.tDisabled,
     },
     focused: {
-      backgroundColor: colors._newColors.primary.blueShadesBlue_10,
-      borderColor: colors._newColors.primary.yaleBlue,
-      color: colors._newColors.typography.vampireBlack,
-      placeholderColor: colors._newColors.typography.tDisabled,
+      backgroundColor: colors.primary.blueShadesBlue_10,
+      borderColor: colors.primary.yaleBlue,
+      color: colors.typography.vampireBlack,
+      placeholderColor: colors.typography.tDisabled,
     },
     invalid: {
-      backgroundColor: colors._newColors.common.white,
-      borderColor: colors._newColors.semantics.cinnamonRed,
-      color: colors._newColors.typography.vampireBlack,
-      placeholderColor: colors._newColors.typography.tDisabled,
+      backgroundColor: colors.common.white,
+      borderColor: colors.semantics.cinnamonRed,
+      color: colors.typography.vampireBlack,
+      placeholderColor: colors.typography.tDisabled,
     },
   },
 } satisfies Record<string, Record<State, StateColors>>;

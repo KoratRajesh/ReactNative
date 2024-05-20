@@ -199,7 +199,7 @@ const RejectedPhotoUploadScreen = ({
             variant="b1-m"
             style={{
               textAlign: 'center',
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
             }}
           >
             {userData?.incognitoStatus
@@ -224,14 +224,14 @@ const RejectedPhotoUploadScreen = ({
               style={{
                 height: 1.2,
                 width: '100%',
-                backgroundColor: colors._newColors.divider.dividerBlueDiv,
+                backgroundColor: colors.divider.dividerBlueDiv,
               }}
             />
           </Show>
           <Show when={canChallenge}>
             <View
               style={{
-                backgroundColor: colors._newColors.others.blueL5,
+                backgroundColor: colors.others.blueL5,
                 width: '100%',
                 marginTop: 16,
                 // width: Dimensions.get('screen').width - 40,
@@ -266,7 +266,7 @@ const RejectedPhotoUploadScreen = ({
                 style={{
                   height: 0.8,
                   width: '100%',
-                  backgroundColor: colors._newColors.monoVariants.chillGrey_4,
+                  backgroundColor: colors.monoVariants.chillGrey_4,
                 }}
               />
               <Pressable onPress={onClickChallenge}>
@@ -275,7 +275,7 @@ const RejectedPhotoUploadScreen = ({
                   style={{
                     alignSelf: 'center',
                     paddingVertical: 12,
-                    color: colors._newColors.primary.yaleBlue,
+                    color: colors.primary.yaleBlue,
                   }}
                 >
                   Challenge
@@ -321,9 +321,9 @@ const RejectedPhotoUploadScreen = ({
             <View
               style={{
                 position: 'absolute',
-                backgroundColor: colors._newColors.semantics.cinnamonRed,
+                backgroundColor: colors.semantics.cinnamonRed,
                 borderWidth: 1.2,
-                borderColor: colors._newColors.common.white,
+                borderColor: colors.common.white,
                 height: dimensions[3],
                 width: dimensions[3],
                 borderRadius: borderRadii['full'],

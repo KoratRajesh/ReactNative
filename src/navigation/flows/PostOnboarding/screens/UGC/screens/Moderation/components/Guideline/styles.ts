@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   image: { aspectRatio: 1, width: 20 },
   imageWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[2],
     padding: dimensions[1.5],
   },
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[3],

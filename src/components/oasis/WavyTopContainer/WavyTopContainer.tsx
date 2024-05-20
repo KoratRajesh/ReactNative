@@ -10,7 +10,7 @@ import type { Props } from './types';
 const WavyTopContainer = ({
   children,
   style,
-  backgroundColor = colors._newColors.background.tidalGreen,
+  backgroundColor = colors.background.tidalGreen,
   width = '100%',
 }: Props) => {
   return (

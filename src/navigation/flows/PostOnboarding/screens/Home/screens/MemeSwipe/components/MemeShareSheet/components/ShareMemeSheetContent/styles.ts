@@ -4,11 +4,11 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
+    backgroundColor: colors.monoVariants.chillGrey_1,
     gap: dimensions[5],
     paddingVertical: dimensions[4],
   },
-  headerTitle: { color: colors._newColors.typography.vampireBlack },
+  headerTitle: { color: colors.typography.vampireBlack },
   headerTitleWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   image: {
     aspectRatio: 1 / 1,
-    borderColor: colors._newColors.monoVariants.chillGrey_3,
+    borderColor: colors.monoVariants.chillGrey_3,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thin'],
     height: dimensions[10],

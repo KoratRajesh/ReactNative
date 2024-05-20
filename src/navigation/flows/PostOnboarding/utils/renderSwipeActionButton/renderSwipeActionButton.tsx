@@ -24,7 +24,7 @@ const renderSwipeActionButton = ({
   dragAnimatedValue,
   label,
   onPress,
-  color = colors._newColors.others.coolMint3,
+  color = colors.others.coolMint3,
   labelColor,
 }: Args) => {
   const translate = dragAnimatedValue.interpolate({
@@ -49,11 +49,11 @@ const renderSwipeActionButton = ({
         onPress={onPress}
       >
         <View style={styles.innerWrapper}>
-          <IconComponent color={colors._newColors.typography.vampireBlack} />
+          <IconComponent color={colors.typography.vampireBlack} />
           <StyledText
             variant="b2-m"
             style={{
-              color: labelColor ?? colors._newColors.typography.vampireBlack,
+              color: labelColor ?? colors.typography.vampireBlack,
             }}
           >
             {label}

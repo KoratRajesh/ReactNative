@@ -9,13 +9,8 @@ const PickPrompt = ({ header }: Props) => {
   return (
     <View style={styles.emptyPromptWrapper}>
       <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
         size="md"
-        icon={
-          <PlusIcon
-            color={colors._newColors.common.white}
-            size={dimensions[3]}
-          />
-        }
       />
       <Text style={styles.pickPromptText}>{header}</Text>
     </View>

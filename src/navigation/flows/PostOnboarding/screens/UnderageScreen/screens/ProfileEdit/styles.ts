@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     left: 0,
     minHeight: dimensions[13],
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[3],
   },
   innerCard: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[4],

@@ -45,7 +45,7 @@ const InviteYourCrushCard = () => {
             <StyledText
               variant="b2-m"
               style={{
-                color: colors._newColors.primary.yaleBlue,
+                color: colors.primary.yaleBlue,
               }}
             >
               anonymous invite.
@@ -53,7 +53,7 @@ const InviteYourCrushCard = () => {
             <StyledText
               variant="b2-m"
               style={{
-                color: colors._newColors.typography.onyx,
+                color: colors.typography.onyx,
               }}
             >
               {` If they accept and your compatibility is good, you can schmooze them!`}

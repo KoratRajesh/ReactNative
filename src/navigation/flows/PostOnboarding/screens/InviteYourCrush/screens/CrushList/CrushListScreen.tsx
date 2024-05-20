@@ -95,7 +95,7 @@ const CrushListScreen = ({ navigation }: Props) => {
             <TopNavIconButton
               icon={
                 <CrossIcon
-                  color={colors._newColors.primary.yaleBlue}
+                  color={colors.primary.yaleBlue}
                   size={dimensions[5]}
                 />
               }
@@ -111,7 +111,7 @@ const CrushListScreen = ({ navigation }: Props) => {
               width: Dimensions.get('screen').width - 40,
               alignContent: 'center',
               alignItems: 'center',
-              backgroundColor: colors._newColors.others.blueL5,
+              backgroundColor: colors.others.blueL5,
               alignSelf: 'center',
               marginVertical: 12,
               gap: 16,

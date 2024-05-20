@@ -2,11 +2,11 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bulletItem: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     marginTop: dimensions[2],
   },
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     left: 0,
     minHeight: dimensions[13],
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     width: dimensions[14],
   },
   instructionWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['sm'],
     marginTop: dimensions[2],
     padding: dimensions[4],

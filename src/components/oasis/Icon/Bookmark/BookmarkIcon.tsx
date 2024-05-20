@@ -112,8 +112,8 @@ const BookmarkIcon = ({
 };
 
 const IconPath = ({
-  color = colors._newColors.typography.vampireBlack,
-  fillColor = colors._newColors.common.transparent,
+  color = colors.typography.vampireBlack,
+  fillColor = colors.common.transparent,
   strokeWidth,
 }: IconPathProps) => {
   return (
@@ -129,7 +129,7 @@ const IconPath = ({
 };
 
 const AnimatedIconPath = ({
-  fillColor = colors._newColors.common.transparent,
+  fillColor = colors.common.transparent,
   strokeWidth,
 }: AnimatedIconPathProps) => {
   const animatedColor = useAnimatedIconColor();

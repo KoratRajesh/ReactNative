@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     opacity: 0.75,
   },
   image: {
@@ -14,14 +14,14 @@ const styles = StyleSheet.create({
     height: 120,
   },
   infoWrapper: {
-    backgroundColor: colors._newColors.greenShades.matchRecCard,
-    borderColor: colors._newColors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.matchRecCard,
+    borderColor: colors.greenShades.matchRecCard,
     borderRadius: 8,
     borderWidth: 1.2,
     padding: 12,
   },
   innerWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 24,
     paddingHorizontal: 16,

@@ -10,14 +10,14 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[3],
   },
   selectedChipBar: {
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['2xl'],
     bottom: 0,
     height: dimensions[0.5],
     position: 'absolute',
     width: dimensions[25],
   },
-  selectedChipText: { color: colors._newColors.primary.yaleBlue },
+  selectedChipText: { color: colors.primary.yaleBlue },
   wrapper: {
     flexDirection: 'row',
     gap: dimensions[3],

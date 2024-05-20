@@ -48,7 +48,7 @@ const App = () => {
   return (
     <>
       <StatusBar
-        backgroundColor={colors._newColors.common.transparent}
+        backgroundColor={colors.common.transparent}
         barStyle="dark-content"
       />
       <Show when={isInitComplete}>

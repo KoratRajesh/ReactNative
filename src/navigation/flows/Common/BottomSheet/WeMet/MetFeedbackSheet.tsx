@@ -24,7 +24,7 @@ const MetFeedbackSheet = ({ onDismiss }) => {
         style={{
           textAlign: 'center',
           marginBottom: 12,
-          color: colors._newColors.typography.onyx,
+          color: colors.typography.onyx,
         }}
       >
         We will use your feedback to improve your matching experience. Your

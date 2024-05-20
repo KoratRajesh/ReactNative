@@ -14,8 +14,8 @@ const styles = StyleSheet.create({
   emptyRowItem: {
     alignItems: 'center',
     aspectRatio: 75 / 104,
-    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     borderStyle: 'dashed',
     borderWidth: borderWidths.normal,
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     aspectRatio: 1,
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     height: dimensions[4],
   },

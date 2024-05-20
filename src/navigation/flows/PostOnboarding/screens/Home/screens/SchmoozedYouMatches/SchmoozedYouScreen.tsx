@@ -241,7 +241,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             size="md"
             icon={
               <PreferenceIcon
-                color={colors._newColors.primary.yaleBlue}
+                color={colors.primary.yaleBlue}
                 size={dimensions[4]}
               />
             }

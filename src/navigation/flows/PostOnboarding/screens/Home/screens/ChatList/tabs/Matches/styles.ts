@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     height: 40,
   },
   noMatchesText: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   wrapper: {

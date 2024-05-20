@@ -200,10 +200,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             colorScheme="white"
             size="md"
             icon={
-              <CrossIcon
-                color={colors._newColors.primary.yaleBlue}
-                size={dimensions[4]}
-              />
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
             }
             onPress={navigateToPreviousScreen}
           />
@@ -256,7 +253,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               aspectRatio: 0.75,
               borderRadius: 12,
               borderWidth: 2.4,
-              borderColor: colors._newColors.background.tidalGreen,
+              borderColor: colors.background.tidalGreen,
             }}
           >
             {isRejectedPose ? (
@@ -300,7 +297,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
                 }}
               />
             ) : (
-              <UploadIcon color={colors._newColors.common.white} />
+              <UploadIcon color={colors.common.white} />
             )
           }
           onPress={onSubmit}
@@ -333,8 +330,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           style={{
             height: '100%',
             width: '100%',
-            backgroundColor:
-              colors._newColors.common.black + convertBase100ToHex(80),
+            backgroundColor: colors.common.black + convertBase100ToHex(80),
             flexDirection: 'column',
             alignContent: 'center',
             alignItems: 'center',
@@ -354,7 +350,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           <StyledText
             variant="h3"
             style={{
-              color: colors._newColors.common.white,
+              color: colors.common.white,
             }}
           >
             Submitting for verification

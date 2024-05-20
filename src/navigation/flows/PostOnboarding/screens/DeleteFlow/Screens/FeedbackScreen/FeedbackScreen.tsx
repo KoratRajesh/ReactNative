@@ -184,7 +184,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             <View
               style={{
                 gap: dimensions[6],
-                backgroundColor: colors._newColors.common.white,
+                backgroundColor: colors.common.white,
                 width: '100%',
                 padding: 16,
                 marginTop: 12,
@@ -202,7 +202,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
               <StyledText
                 variant="h3"
                 style={{
-                  color: colors._newColors.typography.vampireBlack,
+                  color: colors.typography.vampireBlack,
                   textAlign: 'center',
                 }}
               >
@@ -221,7 +221,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                   style={{
                     width: '100%',
                     height: 1.2,
-                    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+                    backgroundColor: colors.divider.dividerWhiteDiv,
                   }}
                 />
               </Show>
@@ -235,7 +235,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             <View
               style={{
                 gap: dimensions[3],
-                backgroundColor: colors._newColors.common.white,
+                backgroundColor: colors.common.white,
                 width: '100%',
                 paddingHorizontal: 16,
                 paddingVertical: 20,
@@ -254,7 +254,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 style={{
                   textAlign: 'center',
                   marginBottom: 12,
-                  color: colors._newColors.typography.onyx,
+                  color: colors.typography.onyx,
                 }}
               >
                 {descText}
@@ -265,7 +265,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 blurOnSubmit={false}
                 isTextEmpty={feedback?.length === 0 ?? true}
                 placeholder="Write your feedback"
-                placeholderTextColor={colors._newColors.typography.tDisabled}
+                placeholderTextColor={colors.typography.tDisabled}
                 showButton={type !== 'OTHERS'}
                 onChangeText={setFeedback}
                 onPress={onPress}
@@ -277,12 +277,12 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                     label="Delete my account"
                     icon={
                       <DeleteIcon
-                        fillColor={colors._newColors.common.transparent}
+                        fillColor={colors.common.transparent}
                         strokeWidth={2.4}
                         color={
                           feedback.length === 0
-                            ? colors._newColors.typography.blueDisabled
-                            : colors._newColors.common.white
+                            ? colors.typography.blueDisabled
+                            : colors.common.white
                         }
                       />
                     }
@@ -296,7 +296,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                     height: 1.2,
                     marginBottom: 12,
                     marginTop: 12,
-                    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+                    backgroundColor: colors.divider.dividerWhiteDiv,
                   }}
                 />
               </Show>
@@ -318,8 +318,8 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             label="Delete my account"
             icon={
               <DeleteIcon
-                color={colors._newColors.common.white}
-                fillColor={colors._newColors.common.transparent}
+                color={colors.common.white}
+                fillColor={colors.common.transparent}
                 strokeWidth={2.4}
               />
             }
@@ -330,8 +330,8 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
           showTextButton={false}
           icon={
             <DeleteIcon
-              color={colors._newColors.common.white}
-              fillColor={colors._newColors.common.transparent}
+              color={colors.common.white}
+              fillColor={colors.common.transparent}
               strokeWidth={2.4}
             />
           }
@@ -386,8 +386,8 @@ const InfoContainer = ({ type, onPress }) => {
           isSentBySelf={false}
           maxWidth={'80%'}
           style={{
-            borderColor: colors._newColors.greenShades.greenDull1,
-            backgroundColor: colors._newColors.greenShades.gShadesGreen_8,
+            borderColor: colors.greenShades.greenDull1,
+            backgroundColor: colors.greenShades.gShadesGreen_8,
           }}
         >
           <StyledText style={{}}>
@@ -405,7 +405,7 @@ const InfoContainer = ({ type, onPress }) => {
         padding: 12,
         gap: 8,
         flexDirection: 'row',
-        backgroundColor: colors._newColors.monoVariants.chillGrey_1,
+        backgroundColor: colors.monoVariants.chillGrey_1,
         alignItems: 'center',
       }}
       onPress={onPress}
@@ -432,18 +432,14 @@ const InfoContainer = ({ type, onPress }) => {
         {type === 'MEMES' ? (
           <StyledText
             style={{
-              color: colors._newColors.primary.yaleBlue,
+              color: colors.primary.yaleBlue,
             }}
           >
             Try now?
           </StyledText>
         ) : null}
       </StyledText>
-      <ArrowIcon
-        color={colors._newColors.primary.yaleBlue}
-        size={20}
-        strokeWidth={2.4}
-      />
+      <ArrowIcon color={colors.primary.yaleBlue} size={20} strokeWidth={2.4} />
     </Pressable>
   );
 };

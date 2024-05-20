@@ -17,11 +17,11 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const fillGreenColor = colors._newColors.background.tidalGreen;
-const fillBlueColor = colors._newColors.primary.blueShadesBlue_8;
+const fillGreenColor = colors.background.tidalGreen;
+const fillBlueColor = colors.primary.blueShadesBlue_8;
 
-const strokeGreenColor = colors._newColors.greenShades.gShadesGreen_4;
-const strokeBlueColor = colors._newColors.primary.yaleBlue;
+const strokeGreenColor = colors.greenShades.gShadesGreen_4;
+const strokeBlueColor = colors.primary.yaleBlue;
 
 const FaceIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
@@ -57,12 +57,12 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors._newColors.common.transparent, colors._newColors.common.white]
+          [colors.common.transparent, colors.common.white]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [strokeGreenColor, colors._newColors.primary.yaleBlue]
+          [strokeGreenColor, colors.primary.yaleBlue]
         ),
       };
     },
@@ -82,13 +82,13 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
       <AnimatedEllipse
         animatedProps={eyeProps}
         cx={7.5}
-        fill={!isActive ? strokeGreenColor : colors._newColors.primary.yaleBlue}
+        fill={!isActive ? strokeGreenColor : colors.primary.yaleBlue}
         rx={1.5}
       />
       <AnimatedEllipse
         animatedProps={eyeProps}
         cx={16.5}
-        fill={!isActive ? strokeGreenColor : colors._newColors.primary.yaleBlue}
+        fill={!isActive ? strokeGreenColor : colors.primary.yaleBlue}
         rx={1.5}
       />
       <AnimatedPath

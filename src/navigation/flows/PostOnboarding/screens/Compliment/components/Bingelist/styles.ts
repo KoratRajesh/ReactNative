@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   compliment: { marginTop: 8, paddingHorizontal: dimensions[5] },
   item: {
     aspectRatio: 1 / 1.5,
-    backgroundColor: colors._newColors.common.transparent,
+    backgroundColor: colors.common.transparent,
     borderRadius: 20,
     marginRight: gap,
     width: itemWidth,

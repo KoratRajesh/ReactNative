@@ -4,7 +4,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   caption: {
-    color: colors._newColors.typography.vampireBlack,
+    color: colors.typography.vampireBlack,
     textAlign: 'center',
   },
   contentWrapper: {
@@ -33,10 +33,10 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     width: dimensions[4],
   },
-  timerText: { color: colors._newColors.primary.yaleBlue },
+  timerText: { color: colors.primary.yaleBlue },
   timerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     flexDirection: 'row',
     gap: dimensions[2],

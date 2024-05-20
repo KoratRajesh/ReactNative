@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   durationWrapper: {
     alignSelf: 'center',
     backgroundColor: CHIP_COLOR,
-    borderColor: colors._newColors.common.white,
+    borderColor: colors.common.white,
     borderRadius: borderRadii['sm'],
     borderWidth: borderWidths['thicker'],
     paddingHorizontal: dimensions[1],

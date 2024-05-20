@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     gap: dimensions[3],
     left: 0,
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     aspectRatio: 1 / 1.03,
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     overflow: 'hidden',
     width: '100%',
@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   locationIcon: { aspectRatio: 1, height: 40 },
   locationInfoWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.others.blueL5,
+    backgroundColor: colors.others.blueL5,
     flexDirection: 'row',
     gap: 8,
     padding: 16,

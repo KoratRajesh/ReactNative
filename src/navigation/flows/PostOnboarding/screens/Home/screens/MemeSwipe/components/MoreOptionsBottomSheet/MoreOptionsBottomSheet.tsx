@@ -161,12 +161,12 @@ const MoreOptionsBottomSheet = ({
       >
         <Pressable style={styles.moreOptionsButton} onPress={handleBookmark}>
           <BookmarkIcon
-            color={colors._newColors.primary.yaleBlue}
+            color={colors.primary.yaleBlue}
             size={dimensions[8]}
             fillColor={
               meme?.isBookmarked
-                ? colors._newColors.primary.yaleBlue
-                : colors._newColors.common.transparent
+                ? colors.primary.yaleBlue
+                : colors.common.transparent
             }
           />
           <StyledText variant="b2-m">Bookmark</StyledText>
@@ -192,10 +192,7 @@ const MoreOptionsBottomSheet = ({
             });
           }}
         >
-          <ShareIcon
-            color={colors._newColors.primary.yaleBlue}
-            size={dimensions[8]}
-          />
+          <ShareIcon color={colors.primary.yaleBlue} size={dimensions[8]} />
           <StyledText variant="b2-m">Share</StyledText>
         </Pressable>
       </View>
@@ -205,9 +202,9 @@ const MoreOptionsBottomSheet = ({
         style={{ flexDirection: 'row', gap: dimensions[2] }}
         onPress={handleMemeReason}
       >
-        <InfoIcon color={colors._newColors.typography.vampireBlack} size={20} />
+        <InfoIcon color={colors.typography.vampireBlack} size={20} />
         <StyledText
-          style={{ color: colors._newColors.typography.vampireBlack }}
+          style={{ color: colors.typography.vampireBlack }}
           variant="b1-m"
         >
           Why am I seeing this meme?
@@ -217,9 +214,9 @@ const MoreOptionsBottomSheet = ({
         style={{ flexDirection: 'row', gap: dimensions[2] }}
         onPress={handleReport}
       >
-        <ReportIcon color={colors._newColors.semantics.cinnamonRed} size={20} />
+        <ReportIcon color={colors.semantics.cinnamonRed} size={20} />
         <StyledText
-          style={{ color: colors._newColors.semantics.cinnamonRed }}
+          style={{ color: colors.semantics.cinnamonRed }}
           variant="b1-m"
         >
           Report

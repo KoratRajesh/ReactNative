@@ -26,8 +26,7 @@ const GenericModal = ({
       style={{
         height: '100%',
         width: '100%',
-        backgroundColor:
-          colors._newColors.common.black + convertBase100ToHex(80),
+        backgroundColor: colors.common.black + convertBase100ToHex(80),
         alignContent: 'center',
         alignItems: 'center',
         justifyContent: 'center',
@@ -89,15 +88,12 @@ const GenericModal = ({
           <Pressable onPress={onPressSecondaryCTA}>
             <StyledText
               style={{
-                color: colors._newColors.primary.yaleBlue,
+                color: colors.primary.yaleBlue,
               }}
             >
               {secondaryCTA}
             </StyledText>
-            <ArrowIcon
-              color={colors._newColors.primary.yaleBlue}
-              size={dimensions[4]}
-            />
+            <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           </Pressable>
         </Show>
       </View>

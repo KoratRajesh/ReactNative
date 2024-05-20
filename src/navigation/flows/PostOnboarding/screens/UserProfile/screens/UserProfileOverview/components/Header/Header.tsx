@@ -109,7 +109,7 @@ const Header = ({ scrollOffset }: Props) => {
             size="md"
             icon={
               <BookmarkIcon
-                color={colors._newColors.primary.yaleBlue}
+                color={colors.primary.yaleBlue}
                 size={dimensions[4.5]}
                 strokeWidth={2.4}
               />
@@ -120,7 +120,7 @@ const Header = ({ scrollOffset }: Props) => {
             size="md"
             icon={
               <PreferenceIcon
-                color={colors._newColors.primary.yaleBlue}
+                color={colors.primary.yaleBlue}
                 size={dimensions[3.5]}
               />
             }

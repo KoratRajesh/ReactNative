@@ -7,7 +7,7 @@ const DashedLine = ({
   dashGap = 2,
   dashLength = 4,
   dashThickness = 2,
-  dashColor = colors._newColors.common.black,
+  dashColor = colors.common.black,
   dashStyle,
   style,
 }: {

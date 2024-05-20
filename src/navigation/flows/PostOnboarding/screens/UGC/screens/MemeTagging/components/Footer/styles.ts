@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   footer: {
-    backgroundColor: colors._newColors.primary.blueShadesBlue_9,
+    backgroundColor: colors.primary.blueShadesBlue_9,
     gap: dimensions[2],
     paddingBottom: dimensions[7],
     paddingHorizontal: dimensions[5],

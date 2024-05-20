@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[3],
   },
   title: {
-    color: colors._newColors.typography.vampireBlack,
+    color: colors.typography.vampireBlack,
     paddingLeft: dimensions[4],
   },
 });

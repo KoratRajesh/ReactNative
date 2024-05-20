@@ -79,18 +79,12 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [
-            colors._newColors.background.tidalGreen,
-            colors._newColors.primary.blueShadesBlue_8,
-          ]
+          [colors.background.tidalGreen, colors.primary.blueShadesBlue_8]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [
-            colors._newColors.greenShades.gShadesGreen_4,
-            colors._newColors.primary.yaleBlue,
-          ]
+          [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
         ),
       };
     },
@@ -104,10 +98,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [
-            colors._newColors.greenShades.gShadesGreen_4,
-            colors._newColors.primary.yaleBlue,
-          ]
+          [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
         ),
         opacity: activeAnimation.value,
       };
@@ -130,8 +121,8 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
   });
 
   const lineFillColor = !isActive
-    ? colors._newColors.greenShades.gShadesGreen_4
-    : colors._newColors.primary.yaleBlue;
+    ? colors.greenShades.gShadesGreen_4
+    : colors.primary.yaleBlue;
 
   return (
     <View style={{ aspectRatio: 24 / 25, width: dimensions[6] }}>
@@ -178,8 +169,8 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           <View
             style={{
               position: 'absolute',
-              backgroundColor: colors._newColors.semantics.cinnamonRed,
-              borderColor: colors._newColors.background.tidalGreen,
+              backgroundColor: colors.semantics.cinnamonRed,
+              borderColor: colors.background.tidalGreen,
               borderWidth: 1.6,
               height: dimensions[3],
               width: dimensions[3],

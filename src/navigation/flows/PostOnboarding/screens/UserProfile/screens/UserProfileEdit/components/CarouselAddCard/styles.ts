@@ -5,8 +5,8 @@ import { borderRadii, borderWidths, colors } from '@foundation';
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['md'],
     borderStyle: 'dashed',
     borderWidth: borderWidths.thicker,

@@ -23,15 +23,15 @@ const FreePremiumCard = ({ uri, text, onPress }: Props) => {
             variant={indexToHighlight.includes(index) ? 'b2-b' : 'b2-m'}
             style={{
               color: indexToHighlight.includes(index)
-                ? colors._newColors.primary.yaleBlue
-                : colors._newColors.typography.onyx,
+                ? colors.primary.yaleBlue
+                : colors.typography.onyx,
             }}
           >
             {word + ' '}
           </StyledText>
         ))}
       </View>
-      <ArrowIcon color={colors._newColors.primary.yaleBlue} />
+      <ArrowIcon color={colors.primary.yaleBlue} />
     </Pressable>
   );
 };

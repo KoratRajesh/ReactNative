@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
   },
-  message: { color: colors._newColors.typography.onyx },
+  message: { color: colors.typography.onyx },
   messageTextIcon: {
     aspectRatio: 1 / 1,
     width: dimensions[3],
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1.5],
   },
-  name: { color: colors._newColors.typography.vampireBlack },
+  name: { color: colors.typography.vampireBlack },
   nameMessageWrapper: {
     flex: 1,
     gap: dimensions[1],
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     width: dimensions[3],
   },
   time: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
     width: dimensions[12],
   },
@@ -53,8 +53,8 @@ const styles = StyleSheet.create({
     top: 20,
   },
   unread: {
-    backgroundColor: colors._newColors.semantics.cinnamonRed,
-    borderColor: colors._newColors.common.white,
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderColor: colors.common.white,
     borderRadius: borderRadii['full'],
     borderWidth: 1.6,
     height: dimensions[3],

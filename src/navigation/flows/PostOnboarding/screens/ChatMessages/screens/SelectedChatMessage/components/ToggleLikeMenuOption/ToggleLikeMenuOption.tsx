@@ -56,7 +56,7 @@ const ToggleLikeMenuOption = ({
       label={label}
       icon={
         <HeartIcon
-          color={colors._newColors.common.black}
+          color={colors.common.black}
           isFilled={isLiked}
           size={dimensions[5]}
         />

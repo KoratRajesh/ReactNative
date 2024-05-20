@@ -3,13 +3,13 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgWrapper: {
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     opacity: 0.8,
     ...StyleSheet.absoluteFillObject,
   },
   innerView: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 16,
     flexDirection: 'row',
     gap: dimensions[3],

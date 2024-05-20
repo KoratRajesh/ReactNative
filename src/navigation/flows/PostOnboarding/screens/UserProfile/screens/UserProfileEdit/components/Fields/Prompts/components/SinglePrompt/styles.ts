@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bottomWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderBottomLeftRadius: dimensions[3],
     borderBottomRightRadius: dimensions[3],
     padding: dimensions[4],
@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   prompt: { flex: 1 },
   topWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     flexDirection: 'row',

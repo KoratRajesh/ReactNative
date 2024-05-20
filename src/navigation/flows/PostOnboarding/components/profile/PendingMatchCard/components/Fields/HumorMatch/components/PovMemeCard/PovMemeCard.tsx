@@ -86,7 +86,7 @@ const MemeCard = ({
             size="sm"
             icon={
               <FullScreenIcon
-                color={colors._newColors.common.black}
+                color={colors.common.black}
                 size={dimensions[4]}
               />
             }
@@ -180,8 +180,8 @@ export const CommonInsightsFooter = ({
   const profilePicture = userMedia?.[0]?.photoUrl ?? '';
   const backgroundColor =
     variant == 'blue'
-      ? colors._newColors.others.paleBlue
-      : colors._newColors.greenShades.matchRecCard;
+      ? colors.others.paleBlue
+      : colors.greenShades.matchRecCard;
 
   return (
     <View style={[styles.footer, { backgroundColor }]}>

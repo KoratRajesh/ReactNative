@@ -18,10 +18,7 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
 import { AnimatedRings } from '../../../ReactToMatch/components';
-const BACKGROUND = [
-  colors._newColors.background.tidalGreen,
-  colors._newColors.background.tidalGreen,
-];
+const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
 const SchmoozedYouSheet = ({
   navigateToSwipeMemes,

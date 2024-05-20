@@ -78,7 +78,7 @@ const Header = ({
             type: 'infoToast',
             props: {
               text1: `Select at least one to continue`,
-              bgColor: colors._newColors.common.black,
+              bgColor: colors.common.black,
             },
           });
         }
@@ -129,10 +129,7 @@ const Header = ({
     <View style={styles.header}>
       <TopNavIconButton
         icon={
-          <CrossIcon
-            color={colors._newColors.primary.yaleBlue}
-            size={dimensions[4]}
-          />
+          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
         }
         onPress={navigateToPreviousScreen}
       />
@@ -143,7 +140,7 @@ const Header = ({
         <TopNavIconButton
           icon={
             <MenuHorizontalIcon
-              color={colors._newColors.primary.yaleBlue}
+              color={colors.primary.yaleBlue}
               size={dimensions[4]}
             />
           }

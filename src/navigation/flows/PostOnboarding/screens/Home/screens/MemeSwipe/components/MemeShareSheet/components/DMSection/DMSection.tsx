@@ -51,7 +51,7 @@ const DMSection = ({
             <StyledText variant="h4">Schmooze DM&apos;s</StyledText>
             <Show when={totalCount > 10}>
               <TextButton
-                icon={<ArrowIcon color={colors._newColors.primary.yaleBlue} />}
+                icon={<ArrowIcon color={colors.primary.yaleBlue} />}
                 label="Search"
                 onPress={onPressSearch}
               />

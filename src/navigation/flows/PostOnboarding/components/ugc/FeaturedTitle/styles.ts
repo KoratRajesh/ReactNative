@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   nextButton: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 6,
     height: dimensions[6],
     justifyContent: 'center',

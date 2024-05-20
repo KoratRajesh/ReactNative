@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[16],
   },
   metaText: {
-    color: colors._newColors.typography.vampireBlack,
+    color: colors.typography.vampireBlack,
     marginBottom: 8,
     textAlign: 'center',
   },

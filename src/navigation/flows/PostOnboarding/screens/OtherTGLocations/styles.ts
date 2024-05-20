@@ -2,9 +2,9 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  body: { color: colors._newColors.typography.onyx, textAlign: 'center' },
+  body: { color: colors.typography.onyx, textAlign: 'center' },
   innerWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[4],
     gap: dimensions[5],
     paddingHorizontal: dimensions[4],

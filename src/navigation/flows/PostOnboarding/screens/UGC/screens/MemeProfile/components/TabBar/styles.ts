@@ -3,11 +3,11 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   borderStyles: {
-    borderBottomColor: colors._newColors.primary.yaleBlue,
+    borderBottomColor: colors.primary.yaleBlue,
     borderBottomWidth: 3,
   },
   divider: {
-    backgroundColor: colors._newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.divider.dividerBlueDiv,
     height: 24,
     width: 2,
   },
@@ -18,12 +18,12 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   tabText: {
-    color: colors._newColors.primary.yaleBlue,
+    color: colors.primary.yaleBlue,
   },
   wrapper: {
-    borderBottomColor: colors._newColors.divider.dividerBlueDiv,
+    borderBottomColor: colors.divider.dividerBlueDiv,
     borderBottomWidth: 1,
-    borderTopColor: colors._newColors.divider.dividerBlueDiv,
+    borderTopColor: colors.divider.dividerBlueDiv,
     borderTopWidth: 1,
     flexDirection: 'row',
   },

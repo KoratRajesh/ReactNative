@@ -135,7 +135,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
                   variant="c2-m"
                   style={{
                     alignSelf: 'center',
-                    color: colors._newColors.common.white,
+                    color: colors.common.white,
                   }}
                 >
                   1

@@ -12,12 +12,12 @@ const styles = StyleSheet.create({
   },
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   bg2: {
-    backgroundColor: colors._newColors.greenShades.matchRecCard,
-    borderColor: colors._newColors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.matchRecCard,
+    borderColor: colors.greenShades.matchRecCard,
     borderRadius: 8,
     borderWidth: 1.2,
     padding: 12,

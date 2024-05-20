@@ -22,9 +22,9 @@ const styles = StyleSheet.create({
     minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
     paddingTop: 19 - 19 * 0.75,
   },
-  label: { color: colors._newColors.others.trexPurple },
+  label: { color: colors.others.trexPurple },
   labelWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['xs'],
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[2],

@@ -13,21 +13,21 @@ const styles = StyleSheet.create({
   },
   dodgeText: {
     alignSelf: 'center',
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     flexWrap: 'wrap',
     flex: 1,
   },
 
   footer: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.matchRecCard,
     flexDirection: 'row',
     gap: dimensions[2],
     height: 69,
     padding: 8,
   },
   footerText: {
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     flex: 1,
     textAlign: 'center',
   },
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   profilePicture: { borderRadius: 8, height: 32, width: 32 },
   tooltipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.background.tidalGreen,
+    backgroundColor: colors.background.tidalGreen,
     borderRadius: 8,
     paddingHorizontal: 6,
     paddingVertical: 4,

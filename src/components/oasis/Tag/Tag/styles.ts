@@ -5,7 +5,7 @@ import { colors } from '@foundation';
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
-    borderColor: colors._newColors.common.white,
+    borderColor: colors.common.white,
     justifyContent: 'center',
   },
 });

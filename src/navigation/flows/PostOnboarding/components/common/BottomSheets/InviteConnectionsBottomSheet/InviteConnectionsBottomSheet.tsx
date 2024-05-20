@@ -155,7 +155,7 @@ const InviteConnectionsBottomSheet = forwardRef<
         reduceMotion: ReduceMotion.Never,
       }}
       backgroundStyle={{
-        backgroundColor: colors._newColors.common.white,
+        backgroundColor: colors.common.white,
       }}
       {...animatedProps}
       //   onChange={onChangeIndex}
@@ -189,7 +189,7 @@ const InviteConnectionsBottomSheet = forwardRef<
             <PaddedWrapper>
               <View
                 style={{
-                  backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+                  backgroundColor: colors.divider.dividerWhiteDiv,
                   width: Dimensions.get('screen').width - 40,
                   height: 1.2,
                 }}
@@ -220,7 +220,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                     <StyledText
                       variant="b2-m"
                       style={{
-                        color: colors._newColors.typography.onyx,
+                        color: colors.typography.onyx,
                         textAlign: 'center',
                       }}
                     >
@@ -280,7 +280,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 <StyledText
                   variant="b2-m"
                   style={{
-                    color: colors._newColors.typography.onyx,
+                    color: colors.typography.onyx,
                     marginTop: 8,
                   }}
                 >
@@ -311,7 +311,7 @@ const InviteConnectionsBottomSheet = forwardRef<
               style={{
                 width: Dimensions.get('screen').width - 40,
                 borderRadius: 8,
-                backgroundColor: colors._newColors.others.blueL5,
+                backgroundColor: colors.others.blueL5,
                 padding: 12,
                 top: 0,
                 flexDirection: 'row',
@@ -322,7 +322,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 <StyledText
                   variant="h4"
                   style={{
-                    color: colors._newColors.typography.vampireBlack,
+                    color: colors.typography.vampireBlack,
                   }}
                 >
                   Invite your friends
@@ -330,7 +330,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 <StyledText
                   variant="b2"
                   style={{
-                    color: colors._newColors.typography.onyx,
+                    color: colors.typography.onyx,
                   }}
                 >
                   Showing top suggestions
@@ -399,7 +399,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 variant="b2-m"
                 style={{
                   textAlign: 'center',
-                  color: colors._newColors.typography.onyx,
+                  color: colors.typography.onyx,
                 }}
               >
                 We are processing your contacts to show top suggestions. This

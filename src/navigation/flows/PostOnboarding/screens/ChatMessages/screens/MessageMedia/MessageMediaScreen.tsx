@@ -76,7 +76,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         <TopNavIconButton
           icon={
             <CrossIcon
-              color={colors._newColors.typography.vampireBlack}
+              color={colors.typography.vampireBlack}
               size={dimensions[4]}
             />
           }
@@ -96,12 +96,12 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             icon={
               isMuted ? (
                 <UnMuteIcon
-                  color={colors._newColors.primary.yaleBlue}
+                  color={colors.primary.yaleBlue}
                   size={dimensions[4.5]}
                 />
               ) : (
                 <MuteIcon
-                  color={colors._newColors.primary.yaleBlue}
+                  color={colors.primary.yaleBlue}
                   size={dimensions[4.5]}
                 />
               )

@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     gap: dimensions[7],
   },
   description: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   innerWrapper: {

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     bottom: 0,
     left: 0,
     minHeight: dimensions[13],
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     right: 0,
   },
   card: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     overflow: 'hidden',
   },
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   extraMetaText: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
   },
   image: {
     aspectRatio: 3 / 4,
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   },
   name: {
     bottom: 20,
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     left: 12,
     position: 'absolute',
   },

@@ -55,7 +55,7 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
             <StyledText
               variant="h2"
               style={{
-                color: colors._newColors.primary.yaleBlue,
+                color: colors.primary.yaleBlue,
               }}
             >
               {` ${route.params.city}!`}
@@ -64,14 +64,14 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
             }}
           >
             You are part of the first
             <StyledText
               variant="b2-b"
               style={{
-                color: colors._newColors.primary.yaleBlue,
+                color: colors.primary.yaleBlue,
                 flex: 1,
               }}
             >
@@ -100,7 +100,7 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
               variant="b1-m"
               style={{
                 textAlign: 'center',
-                color: colors._newColors.typography.onyx,
+                color: colors.typography.onyx,
               }}
             >
               As we add more users..

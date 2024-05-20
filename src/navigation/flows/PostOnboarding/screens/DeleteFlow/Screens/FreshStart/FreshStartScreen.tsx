@@ -164,7 +164,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             <StyledText
               style={{
                 textAlign: 'center',
-                color: colors._newColors.typography.onyx,
+                color: colors.typography.onyx,
               }}
             >
               Do brush up your profile to match your new vibe, we’ll do the rest
@@ -188,7 +188,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             <View
               style={{
                 height: 1.2,
-                backgroundColor: colors._newColors.divider.dividerWhiteDiv,
+                backgroundColor: colors.divider.dividerWhiteDiv,
                 width: '100%',
               }}
             />
@@ -222,7 +222,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             <InfoIcon color={ICON_COLOR} />
             <StyledText
               style={{
-                color: colors._newColors.typography.onyx,
+                color: colors.typography.onyx,
                 flex: 1,
               }}
             >

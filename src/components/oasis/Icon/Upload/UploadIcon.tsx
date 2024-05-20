@@ -102,7 +102,7 @@ const UploadIcon = ({ color, size = dimensions[4] }: Props) => {
 };
 
 const IconG = ({
-  color = colors._newColors.typography.vampireBlack,
+  color = colors.typography.vampireBlack,
 }: {
   color?: ColorValue;
 }) => {

@@ -10,8 +10,8 @@ import { colors } from '@foundation';
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 
 const SHIMMER_COLORS = [
-  colors._newColors.background.arcticBlue,
-  colors._newColors.background.arcticBlue,
+  colors.background.arcticBlue,
+  colors.background.arcticBlue,
 ];
 const SHIMMER_LOCATION = [0.4, 0.8];
 

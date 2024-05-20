@@ -111,7 +111,7 @@ const InfoIcon = ({ color, size = dimensions[4] }: Props) => {
 };
 
 const IconShape = ({
-  color = colors._newColors.typography.vampireBlack,
+  color = colors.typography.vampireBlack,
 }: {
   color?: ColorValue;
 }) => {

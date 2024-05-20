@@ -41,9 +41,9 @@ const BaseSwitch = ({
 
   const wrapperStyle = useAnimatedStyle(() => {
     const unselectedColor = isExperimentalVariant
-      ? colors._newColors.monoVariants.chillGrey_2
-      : colors._newColors.common.white;
-    const selectedColor = colors._newColors.primary.yaleBlue;
+      ? colors.monoVariants.chillGrey_2
+      : colors.common.white;
+    const selectedColor = colors.primary.yaleBlue;
 
     return {
       backgroundColor: interpolateColor(

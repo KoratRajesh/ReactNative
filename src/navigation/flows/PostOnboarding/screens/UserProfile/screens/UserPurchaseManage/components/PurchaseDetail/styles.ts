@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     height: dimensions[4],
   },
   text: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
   },
 });
 

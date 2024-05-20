@@ -16,13 +16,13 @@ const MemeReasonBottomSheet = () => {
       <LinearGradient
         style={styles.memeReasonWrapper}
         colors={[
-          colors._newColors.common.transparent,
-          colors._newColors.common.black + convertBase100ToHex(60),
-          colors._newColors.common.black + convertBase100ToHex(80),
-          colors._newColors.common.black,
+          colors.common.transparent,
+          colors.common.black + convertBase100ToHex(60),
+          colors.common.black + convertBase100ToHex(80),
+          colors.common.black,
         ]}
       >
-        <StyledText style={{ color: colors._newColors.common.white }}>
+        <StyledText style={{ color: colors.common.white }}>
           Our algorithm curates memes that you might like based on the type of
           memes you have right swiped in the past, current trends, and what
           others with similar preferences are liking.

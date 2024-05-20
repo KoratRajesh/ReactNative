@@ -12,14 +12,14 @@ const GREEN_BG_COLOR4 = '#A4B56B';
 
 const colorSchemes = {
   green: {
-    backgroundColor: colors._newColors.background.tidalGreen,
+    backgroundColor: colors.background.tidalGreen,
     ringOneColor: GREEN_BG_COLOR1,
     ringTwoColor: GREEN_BG_COLOR2,
     ringThreeColor: GREEN_BG_COLOR3,
     ringFourColor: GREEN_BG_COLOR4,
   },
   blue: {
-    backgroundColor: colors._newColors.background.arcticBlue,
+    backgroundColor: colors.background.arcticBlue,
     ringOneColor: BLUE_BG_COLOR1,
     ringTwoColor: BLUE_BG_COLOR2,
     ringThreeColor: BLUE_BG_COLOR3,

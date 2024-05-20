@@ -263,12 +263,12 @@ const ConversationsSection = ({
           dragAnimatedValue,
           onPress: archiveChatRoom,
           labelColor: isDeleted
-            ? colors._newColors.common.white
-            : colors._newColors.typography.vampireBlack,
+            ? colors.common.white
+            : colors.typography.vampireBlack,
           IconComponent: isDeleted
             ? () => (
                 <DeleteIcon
-                  color={colors._newColors.common.black}
+                  color={colors.common.black}
                   size={dimensions[5]}
                   strokeWidth={2}
                 />
@@ -276,8 +276,8 @@ const ConversationsSection = ({
             : ArchiveIcon,
           label: isDeleted ? 'Delete' : 'Archive',
           color: isDeleted
-            ? colors._newColors.semantics.cinnamonRed
-            : colors._newColors.typography.vampireBlack,
+            ? colors.semantics.cinnamonRed
+            : colors.typography.vampireBlack,
         });
       };
 

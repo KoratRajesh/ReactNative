@@ -29,13 +29,8 @@ const RadioChip = ({ isSelected = false, label, onChange }: Props) => {
         {label}
       </StyledText>
       <CircularCheckbox
+        icon={<TickIcon color={colors.common.white} size={dimensions[3]} />}
         isSelected={isSelected}
-        icon={
-          <TickIcon
-            color={colors._newColors.common.white}
-            size={dimensions[3]}
-          />
-        }
       />
       {/* <View
         style={[
@@ -43,7 +38,7 @@ const RadioChip = ({ isSelected = false, label, onChange }: Props) => {
           isSelected ? styles.selectedIconWrapper : null,
         ]}
       >
-        <TickIcon color={colors._newColors.common.white} size={dimensions[3]} />
+        <TickIcon color={colors.common.white} size={dimensions[3]} />
       </View> */}
     </Pressable>
   );

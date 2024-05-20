@@ -11,7 +11,7 @@ import appsFlyer from 'react-native-appsflyer';
 
 const appsFlyerOptions: Record<string, string> =
   Constants.expoConfig?.extra?.appsFlyerOptions;
-const tileColors = ['#92CCF3', colors._newColors.semantics.cinnamonRed];
+const tileColors = ['#92CCF3', colors.semantics.cinnamonRed];
 
 const ContactTile = (data: {
   fullName: string;
@@ -119,7 +119,7 @@ const ContactTile = (data: {
           <StyledText
             variant="c1"
             style={{
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
             }}
           >
             {'+91 ' + mobileNumber}
@@ -127,7 +127,7 @@ const ContactTile = (data: {
           <StyledText
             variant="c1-m"
             style={{
-              color: colors._newColors.primary.yaleBlue,
+              color: colors.primary.yaleBlue,
             }}
           >{`${commonConnections} Friends on Schmooze`}</StyledText>
         </View>
@@ -166,7 +166,7 @@ const ContactTile = (data: {
               fontSize: 8,
               lineHeight: 12,
               fontFamily: GTMaruFont.Italic,
-              color: colors._newColors.typography.tDisabled,
+              color: colors.typography.tDisabled,
               textAlign: 'left',
             }}
           >

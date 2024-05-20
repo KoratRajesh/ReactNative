@@ -12,9 +12,9 @@ const PermissionsCard = () => {
   return (
     <View style={styles.wrapper}>
       <NotificationsTile />
-      <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <ContactsTile />
-      <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <MediaStorageTile />
     </View>
   );

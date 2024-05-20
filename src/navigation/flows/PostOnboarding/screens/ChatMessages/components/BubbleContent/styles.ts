@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     top: '40%',
   },
   promptsView: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 8,
     padding: 12,
@@ -44,12 +44,12 @@ const styles = StyleSheet.create({
     top: -5,
     width: 20,
   },
-  text: { color: colors._newColors.typography.vampireBlack },
+  text: { color: colors.typography.vampireBlack },
   textContentWrapper: { paddingHorizontal: dimensions[1] },
   videoOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.black + convertBase100ToHex(24),
+    backgroundColor: colors.common.black + convertBase100ToHex(24),
     justifyContent: 'center',
   },
 });

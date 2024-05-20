@@ -35,7 +35,7 @@ const FirstMatchTip = () => {
         <StyledText style={{ flex: 1 }} variant="b2-m">
           If you{' '}
           <StyledText
-            style={{ color: colors._newColors.semantics.aquaGreen }}
+            style={{ color: colors.semantics.aquaGreen }}
             variant="b2-m"
           >
             Schmooze
@@ -55,10 +55,7 @@ const FirstMatchTip = () => {
             }
           }}
         >
-          <CrossIcon
-            color={colors._newColors.primary.yaleBlue}
-            size={dimensions[6]}
-          />
+          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[6]} />
         </Pressable>
       </View>
     </Show>

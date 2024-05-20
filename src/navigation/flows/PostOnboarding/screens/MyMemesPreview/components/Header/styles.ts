@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
   },
   headerText: {
-    color: colors._newColors.common.white,
+    color: colors.common.white,
   },
 });
 

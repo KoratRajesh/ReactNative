@@ -11,8 +11,8 @@ const PromptAnswerField = ({ answer, prompt, variant }: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
-        ? colors._newColors.others.paleBlue
-        : colors._newColors.greenShades.matchRecCard,
+        ? colors.others.paleBlue
+        : colors.greenShades.matchRecCard,
   };
   const source =
     variant === 'blue'

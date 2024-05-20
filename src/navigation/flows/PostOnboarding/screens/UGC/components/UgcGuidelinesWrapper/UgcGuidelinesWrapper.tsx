@@ -37,7 +37,7 @@ const UgcGuidelinesWrapper = ({
             <TopNavIconButton
               icon={
                 <CrossIcon
-                  color={colors._newColors.primary.yaleBlue}
+                  color={colors.primary.yaleBlue}
                   size={dimensions[4]}
                 />
               }
@@ -83,7 +83,7 @@ const UgcGuidelinesWrapper = ({
             variant="b2-m"
             style={{
               textAlign: 'center',
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
             }}
           >
             Every meme you upload will be moderated and before it is shown to

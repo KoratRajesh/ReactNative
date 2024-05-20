@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     height: stroke['md'],
     width: '100%',
   },
@@ -18,12 +18,12 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   searchResults: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     elevation: 3,
     maxHeight: 248,
     paddingVertical: dimensions[1],
-    shadowColor: colors._newColors.common.black,
+    shadowColor: colors.common.black,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.25,
     width: '100%',
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: dimensions[3],
   },
-  tileLabel: { color: colors._newColors.typography.vampireBlack },
+  tileLabel: { color: colors.typography.vampireBlack },
   tileLabelWrapper: { flex: 1 },
 });
 

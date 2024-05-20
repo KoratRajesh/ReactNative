@@ -20,8 +20,7 @@ const VerificationResultModal = ({ onPressClose }) => {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor:
-          colors._newColors.common.black + convertBase100ToHex(40),
+        backgroundColor: colors.common.black + convertBase100ToHex(40),
         padding: 20,
       }}
       onPress={() => {
@@ -30,7 +29,7 @@ const VerificationResultModal = ({ onPressClose }) => {
     >
       <View
         style={{
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           padding: 20,
           width: '100%',
           borderRadius: borderRadii['sm'],

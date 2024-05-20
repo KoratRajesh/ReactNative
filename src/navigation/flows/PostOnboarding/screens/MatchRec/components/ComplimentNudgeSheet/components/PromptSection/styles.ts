@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   },
   bulbWrapper: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[1],
     maxHeight: dimensions[8],
     maxWidth: dimensions[8],
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   wrapper: {
-    backgroundColor: colors._newColors.others.blueL5,
+    backgroundColor: colors.others.blueL5,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     gap: 12,

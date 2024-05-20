@@ -9,16 +9,16 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   menuWrapper: {
-    backgroundColor: colors._newColors.others.blueL5,
+    backgroundColor: colors.others.blueL5,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[8],
   },
   text: {
-    color: colors._newColors.primary.yaleBlue,
+    color: colors.primary.yaleBlue,
     textAlign: 'center',
   },
   textWrapper: {
-    backgroundColor: colors._newColors.common.white + convertBase100ToHex(95),
+    backgroundColor: colors.common.white + convertBase100ToHex(95),
     borderRadius: borderRadii['sm'],
     marginBottom: Dimensions.get('screen').height * 0.5,
     marginHorizontal: gridSystem.screenGrid.horizontalPadding,

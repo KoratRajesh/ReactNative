@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   card: {
     aspectRatio: 162 / 123,
-    borderColor: colors._newColors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
     borderWidth: 1.2,
     flex: 1,

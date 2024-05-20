@@ -33,12 +33,12 @@ const styles = StyleSheet.create({
     marginRight: dimensions[3],
     overflow: 'hidden',
   },
-  tileName: { color: colors._newColors.typography.onyx },
+  tileName: { color: colors.typography.onyx },
   tileWrapper: {
     flex: 1,
     gap: dimensions[2],
   },
-  title: { color: colors._newColors.typography.vampireBlack },
+  title: { color: colors.typography.vampireBlack },
   wrapperStyles: { height: dimensions[40] },
 });
 

@@ -126,10 +126,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
         <ProfileProgressBar progress={2} />
         <View style={styles.metaText}>
           <StyledText variant="h3">⚧️ Select your gender</StyledText>
-          <StyledText
-            style={{ color: colors._newColors.typography.onyx }}
-            variant="b2-m"
-          >
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Pick which best describes you, you can update this later
           </StyledText>
         </View>
@@ -152,7 +149,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
             gap: 8,
             position: 'absolute',
             bottom: 120,
-            backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+            backgroundColor: colors.primary.blueShadesBlue_10,
             borderRadius: 12,
             padding: 12,
             flexWrap: 'wrap',
@@ -168,7 +165,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
               flex: 1,
             }}
           >

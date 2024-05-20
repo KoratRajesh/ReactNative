@@ -8,15 +8,15 @@ const indicatorWidth = windowWidth / 2 - 20 * 2;
 
 const styles = StyleSheet.create({
   borderStyles: {
-    borderBottomColor: colors._newColors.primary.yaleBlue,
+    borderBottomColor: colors.primary.yaleBlue,
     borderBottomWidth: 3,
   },
   indicator: {
-    backgroundColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.primary.yaleBlue,
     left: 20,
     width: indicatorWidth,
   },
-  label: { color: colors._newColors.primary.yaleBlue },
+  label: { color: colors.primary.yaleBlue },
   loader: {
     alignSelf: 'center',
     height: 80,

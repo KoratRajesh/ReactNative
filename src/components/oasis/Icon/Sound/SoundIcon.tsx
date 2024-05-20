@@ -96,7 +96,7 @@ const SoundIcon = ({ color, isMuted = false, size = dimensions[4] }: Props) => {
 };
 
 const IconPath = ({
-  color = colors._newColors.typography.vampireBlack,
+  color = colors.typography.vampireBlack,
   isMuted = false,
 }: IconPathProps) => {
   return (

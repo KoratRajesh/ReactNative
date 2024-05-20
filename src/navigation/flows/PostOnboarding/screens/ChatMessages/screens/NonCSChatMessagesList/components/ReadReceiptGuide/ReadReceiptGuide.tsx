@@ -19,7 +19,7 @@ const ReadReceiptGuide = ({ onDismiss, onPressButton }) => {
             size="md"
             icon={
               <MenuHorizontalIcon
-                color={colors._newColors.primary.yaleBlue}
+                color={colors.primary.yaleBlue}
                 size={dimensions[4]}
               />
             }

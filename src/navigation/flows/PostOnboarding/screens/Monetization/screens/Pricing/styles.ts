@@ -3,8 +3,8 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors._newColors.common.white,
-    borderTopColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.common.white,
+    borderTopColor: colors.monoVariants.chillGrey_2,
     borderTopWidth: 1.2,
     gap: 12,
     paddingBottom: dimensions[8],
@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   metaText: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   paginationContainer: {
@@ -28,12 +28,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   readRecieptsText: {
-    color: colors._newColors.primary.yaleBlue,
+    color: colors.primary.yaleBlue,
     textAlign: 'center',
     textDecorationLine: 'underline',
   },
   termsText: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
     textDecorationLine: 'underline',
   },

@@ -149,7 +149,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
             marginTop: 12,
             marginBottom: 12,
             // alignItems: 'center',
-            backgroundColor: colors._newColors.common.white,
+            backgroundColor: colors.common.white,
             gap: dimensions[4],
           }}
         >
@@ -169,7 +169,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
               width: 128,
               borderRadius: 64,
               position: 'absolute',
-              borderColor: colors._newColors.common.white,
+              borderColor: colors.common.white,
               borderWidth: 4,
               alignSelf: 'center',
               // overflow: 'hidden',
@@ -189,8 +189,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
                 height: 32,
                 width: 32,
                 borderRadius: 16,
-                backgroundColor:
-                  colors._newColors.semantics.cosmicYellowCosmicYellow,
+                backgroundColor: colors.semantics.cosmicYellowCosmicYellow,
                 position: 'absolute',
                 bottom: 8,
                 right: 0,
@@ -217,7 +216,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           <StyledText
             style={{
               textAlign: 'center',
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
             }}
           >
             Your profile won’t be shown to others and other profiles won’t be

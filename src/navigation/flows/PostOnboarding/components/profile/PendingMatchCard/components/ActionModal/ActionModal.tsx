@@ -66,7 +66,7 @@ const ActionModal = ({
                 <StyledText variant="b1-m">{title}</StyledText>
               </Pressable>
               <Show when={index !== actionData.length - 1}>
-                <Divider color={colors._newColors.divider.dividerWhiteDiv} />
+                <Divider color={colors.divider.dividerWhiteDiv} />
               </Show>
             </Fragment>
           ))}

@@ -5,7 +5,7 @@ const bg_color = 'rgba(0,0,0,0.8)';
 
 const styles = StyleSheet.create({
   text: {
-    color: colors._newColors.common.white,
+    color: colors.common.white,
   },
   wrapper: {
     backgroundColor: bg_color,

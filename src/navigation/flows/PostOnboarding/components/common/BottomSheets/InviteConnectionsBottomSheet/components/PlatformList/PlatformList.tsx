@@ -185,7 +185,7 @@ const SharePlatformList = () => {
         keyExtractor={(_, i) => i.toString()}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{
-          backgroundColor: colors._newColors.monoVariants.chillGrey_1,
+          backgroundColor: colors.monoVariants.chillGrey_1,
           // height: 100,
           gap: dimensions[5],
           paddingBottom: dimensions[8],

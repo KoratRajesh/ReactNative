@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     width: dimensions[2.5],
   },
   newChipWrapper: {
-    backgroundColor: colors._newColors.semantics.cinnamonRed,
+    backgroundColor: colors.semantics.cinnamonRed,
     borderRadius: 12,
     paddingHorizontal: 2,
   },
@@ -38,12 +38,12 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: CARD_RADIUS - SELECTED_CARD_BORDER_WIDTH,
   },
   selectedWrapper: {
-    backgroundColor: colors._newColors.background.tidalGreen,
-    borderColor: colors._newColors.greenShades.greenDull1,
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.greenDull1,
     borderWidth: SELECTED_CARD_BORDER_WIDTH,
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: CARD_RADIUS,
     flexDirection: 'row',
     maxHeight: dimensions[28],

@@ -4,13 +4,13 @@ import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   answer: {
-    color: colors._newColors.typography.vampireBlack,
+    color: colors.typography.vampireBlack,
     paddingBottom: dimensions[7],
     paddingHorizontal: dimensions[5],
   },
   buttonWrapper: { alignSelf: 'flex-start' },
   cardWrapper: {
-    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: borderRadii['sm'],
     gap: dimensions[1],
     paddingHorizontal: dimensions[0],
@@ -18,18 +18,18 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderTopLeftRadius: borderRadii['sm'],
     borderTopRightRadius: borderRadii['sm'],
     flexDirection: 'row',
     padding: dimensions[4],
   },
   headerText: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     flex: 1,
   },
   prompt: {
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[4],
   },

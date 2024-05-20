@@ -52,14 +52,13 @@ const ChatInterventionContent = ({
         alignContent: 'center',
         alignItems: 'center',
 
-        backgroundColor:
-          colors._newColors.common.black + convertBase100ToHex(80),
+        backgroundColor: colors.common.black + convertBase100ToHex(80),
       }}
       onPress={closeModal}
     >
       <View
         style={{
-          backgroundColor: colors._newColors.common.white,
+          backgroundColor: colors.common.white,
           borderRadius: borderRadii['sm'],
           position: 'absolute',
           bottom: 50,
@@ -81,7 +80,7 @@ const ChatInterventionContent = ({
           style={{
             position: 'absolute',
             top: 100 + 20,
-            backgroundColor: colors._newColors.others.paleBlue,
+            backgroundColor: colors.others.paleBlue,
             flexDirection: 'row',
             paddingVertical: dimensions[1],
             paddingHorizontal: dimensions[2],
@@ -99,7 +98,7 @@ const ChatInterventionContent = ({
           <StyledText
             variant="b2-m"
             style={{
-              color: colors._newColors.primary.yaleBlue,
+              color: colors.primary.yaleBlue,
             }}
           >
             {hoursLeft} hrs left
@@ -112,7 +111,7 @@ const ChatInterventionContent = ({
           variant="b2-m"
           style={{
             textAlign: 'center',
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           Some of the best conversations don’t wait. Send a message now and let

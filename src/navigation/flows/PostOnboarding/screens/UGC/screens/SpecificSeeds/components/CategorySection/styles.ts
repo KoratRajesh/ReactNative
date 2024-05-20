@@ -9,19 +9,19 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   divider: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     height: 1.2,
   },
   header: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
+    backgroundColor: colors.monoVariants.chillGrey_1,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[3],
   },
   seedsSection: {
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderBottomLeftRadius: dimensions[3],
     borderBottomRightRadius: dimensions[3],
     flexDirection: 'row',
@@ -33,8 +33,8 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignSelf: 'center',
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors.common.white,
+    borderColor: colors.monoVariants.chillGrey_2,
     borderRadius: 12,
     borderWidth: 1.2,
     marginHorizontal: 20,

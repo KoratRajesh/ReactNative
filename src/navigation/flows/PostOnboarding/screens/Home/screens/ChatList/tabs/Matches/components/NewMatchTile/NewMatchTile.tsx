@@ -41,7 +41,7 @@ const NewMatchTile = ({ createdAt, name, profilePicUrl, onPress }: Props) => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           {name}

@@ -26,7 +26,7 @@ const InvitePreviewModal = ({ onPress }) => {
         <StyledText
           style={{
             textAlign: 'center',
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           Your crush will get a message from Schmooze on the contact number you

@@ -8,11 +8,11 @@ const styles = StyleSheet.create({
   },
   text: {
     alignSelf: 'center',
-    color: colors._newColors.typography.onyx,
+    color: colors.typography.onyx,
     flex: 1,
   },
   wrapper: {
-    backgroundColor: colors._newColors.others.blueL5,
+    backgroundColor: colors.others.blueL5,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     gap: 12,

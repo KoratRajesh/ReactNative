@@ -19,15 +19,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   wrapper: {
-    backgroundColor: colors._newColors.common.white,
-    borderColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
+    borderColor: colors.common.white,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER_WIDTH,
     height: '100%',
     width: '100%',
     ...Platform.select({
       ios: {
-        shadowColor: colors._newColors.common.black + '35', // Color + Opacity in hexadecimal
+        shadowColor: colors.common.black + '35', // Color + Opacity in hexadecimal
         shadowOffset: {
           height: outerShadows.popUpCards.y,
           width: 0,
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
       },
       android: {
-        shadowColor: colors._newColors.common.black,
+        shadowColor: colors.common.black,
         elevation: 4,
         shadowOffset: {
           height: outerShadows.popUpCards.y,

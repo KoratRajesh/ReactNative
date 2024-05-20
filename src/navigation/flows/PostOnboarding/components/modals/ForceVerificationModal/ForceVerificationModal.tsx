@@ -48,7 +48,7 @@ const ForceVerificationModal = ({
             variant="b2-m"
             style={{
               textAlign: 'center',
-              color: colors._newColors.typography.onyx,
+              color: colors.typography.onyx,
             }}
           >
             Your profile was reported as suspicious of catfishing by others.
@@ -72,7 +72,7 @@ const ForceVerificationModal = ({
                 <StyledText
                   variant="b2-m"
                   style={{
-                    color: colors._newColors.typography.onyx,
+                    color: colors.typography.onyx,
                   }}
                 >
                   Update and verify ({data?.profileCompletionPercentage}%)
@@ -105,7 +105,7 @@ const ForceVerificationModal = ({
             <StyledText
               variant="h4"
               style={{
-                color: colors._newColors.typography.vampireBlack,
+                color: colors.typography.vampireBlack,
               }}
             >
               {data?.firstName}, {getAge(data!.dob)}
@@ -151,7 +151,7 @@ const ForceVerificationModal = ({
             <StyledText
               variant="c1-m"
               style={{
-                color: colors._newColors.typography.onyx,
+                color: colors.typography.onyx,
               }}
             >
               We will notify once after verification
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
 
     height: dimensions[32],
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     width: dimensions[32],
   },
   tagWrapper: {
-    backgroundColor: colors._newColors.others.fluorescentYellow,
+    backgroundColor: colors.others.fluorescentYellow,
     borderRadius: 20,
     bottom: 0,
     paddingHorizontal: 12,
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 12,
     padding: 16,

@@ -48,7 +48,7 @@ const MatchGuide = ({
         <StyledText>❤️</StyledText>
         <StyledText variant="b2-m">How do you match on Schmooze?</StyledText>
       </View>
-      <ArrowIcon color={colors._newColors.primary.yaleBlue} />
+      <ArrowIcon color={colors.primary.yaleBlue} />
     </Pressable>
   );
 };

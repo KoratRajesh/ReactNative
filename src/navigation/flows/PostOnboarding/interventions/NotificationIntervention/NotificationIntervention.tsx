@@ -66,7 +66,7 @@ const NotificationIntervention = ({
   return (
     <View
       style={{
-        backgroundColor: colors._newColors.common.white,
+        backgroundColor: colors.common.white,
         flexDirection: 'column',
         gap: dimensions[3],
         alignContent: 'center',
@@ -93,7 +93,7 @@ const NotificationIntervention = ({
       <StyledText
         style={{
           textAlign: 'center',
-          color: colors._newColors.typography.onyx,
+          color: colors.typography.onyx,
           marginVertical: 12,
         }}
       >

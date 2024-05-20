@@ -16,7 +16,7 @@ const ComplimentNudgeSheet = ({
   commonItems,
 }: Props) => {
   const coloredText: TextStyle = {
-    color: colors._newColors.primary.yaleBlue,
+    color: colors.primary.yaleBlue,
   };
   const { data: localMeta } = useLocalComplimentData({
     select: (data) => data.meta,

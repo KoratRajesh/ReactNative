@@ -28,8 +28,8 @@ const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
   const wrapeprStyles: ViewStyle = {
     backgroundColor:
       variant === 'green'
-        ? colors._newColors.greenShades.matchRecCard
-        : colors._newColors.common.transparent,
+        ? colors.greenShades.matchRecCard
+        : colors.common.transparent,
     opacity: variant === 'green' ? 1 : 0,
     borderBottomLeftRadius: borderRadius,
     borderBottomRightRadius: borderRadius,

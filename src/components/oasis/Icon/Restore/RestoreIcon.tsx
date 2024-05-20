@@ -103,7 +103,7 @@ const RestoreIcon = ({ color, size = dimensions[4.5] }: Props) => {
 };
 
 const IconPath = ({
-  color = colors._newColors.typography.vampireBlack,
+  color = colors.typography.vampireBlack,
 }: {
   color?: ColorValue;
 }) => {

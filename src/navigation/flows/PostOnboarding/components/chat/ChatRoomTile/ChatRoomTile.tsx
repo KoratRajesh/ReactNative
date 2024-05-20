@@ -108,7 +108,7 @@ const ChatRoomTile = ({
               variant={'b2-m'}
               style={
                 isUnread
-                  ? { color: colors._newColors.typography.vampireBlack }
+                  ? { color: colors.typography.vampireBlack }
                   : styles.message
               }
             >

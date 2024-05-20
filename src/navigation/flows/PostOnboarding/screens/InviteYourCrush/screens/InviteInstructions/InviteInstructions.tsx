@@ -66,7 +66,7 @@ const InviteInstructions = ({ navigation }: Props) => {
         Toast.show({
           type: 'infoToast',
           props: {
-            bgColor: colors._newColors.common.black,
+            bgColor: colors.common.black,
             text1: notifMap[data.message] || data.message,
           },
           bottomOffset: 128,
@@ -282,12 +282,7 @@ const InviteInstructions = ({ navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame
-        colors={[
-          colors._newColors.common.white,
-          colors._newColors.common.white,
-        ]}
-      >
+      <ScreenFrame colors={[colors.common.white, colors.common.white]}>
         <View style={styles.wrapper}>
           <Header navigateToPrevScreen={onGoBack} />
           <KeyboardAdjustableFrame

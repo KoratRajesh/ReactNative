@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     width: 17,
   },
   text: {
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     flexWrap: 'wrap',
     textAlign: 'center',
   },

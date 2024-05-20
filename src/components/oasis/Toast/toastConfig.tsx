@@ -14,7 +14,7 @@ const toastConfig: ToastConfig = {
       style={{
         height: 60,
         width: '100%',
-        backgroundColor: colors._newColors.common.white,
+        backgroundColor: colors.common.white,
       }}
     >
       <StyledText>{text1}</StyledText>
@@ -62,7 +62,7 @@ const toastConfig: ToastConfig = {
   warningToast: ({ text1 }) => (
     <View
       style={{
-        backgroundColor: colors._newColors.monoVariants.chillGrey_1,
+        backgroundColor: colors.monoVariants.chillGrey_1,
         width: Dimensions.get('screen').width - 40,
         paddingHorizontal: dimensions[4],
         paddingVertical: dimensions[3],
@@ -147,8 +147,7 @@ const toastConfig: ToastConfig = {
         style={[
           styles.infoWrapper,
           {
-            backgroundColor:
-              props.bgColor ?? colors._newColors.primary.yaleBlue,
+            backgroundColor: props.bgColor ?? colors.primary.yaleBlue,
           },
         ]}
       >

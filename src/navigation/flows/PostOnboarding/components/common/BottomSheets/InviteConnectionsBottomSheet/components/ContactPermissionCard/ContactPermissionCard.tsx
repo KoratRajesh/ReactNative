@@ -20,11 +20,11 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
   return (
     <Pressable
       style={{
-        backgroundColor: colors._newColors.others.blueL5,
+        backgroundColor: colors.others.blueL5,
         borderRadius: 16,
         width: '100%',
         borderWidth: 1,
-        borderColor: colors._newColors.others.blueL3,
+        borderColor: colors.others.blueL3,
         flexDirection: 'row',
         padding: 16,
         gap: 8,
@@ -41,7 +41,7 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
         <StyledText
           variant="h4"
           style={{
-            color: colors._newColors.typography.vampireBlack,
+            color: colors.typography.vampireBlack,
           }}
         >
           Top Suggestions
@@ -50,7 +50,7 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
           variant="b2-m"
           style={{
             flex: 0.7,
-            color: colors._newColors.typography.onyx,
+            color: colors.typography.onyx,
           }}
         >
           Share your contacts and see who has more friends on Schmooze!

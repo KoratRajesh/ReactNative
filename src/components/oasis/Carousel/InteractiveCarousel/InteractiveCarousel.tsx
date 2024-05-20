@@ -126,7 +126,7 @@ const InteractiveCarousel = ({
                   size="sm"
                   icon={
                     <FullScreenIcon
-                      color={colors._newColors.common.black}
+                      color={colors.common.black}
                       size={dimensions[3]}
                     />
                   }

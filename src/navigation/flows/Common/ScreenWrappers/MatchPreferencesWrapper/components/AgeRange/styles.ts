@@ -5,20 +5,20 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   customMarker: {
     aspectRatio: 1,
-    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
-    borderColor: colors._newColors.primary.yaleBlue,
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     borderWidth: 2,
     height: 24,
   },
   markerPressed: {
-    borderColor: colors._newColors.primary.yaleBlue,
+    borderColor: colors.primary.yaleBlue,
     borderWidth: 2,
   },
-  recommendText: { color: colors._newColors.typography.onyx, marginBottom: 12 },
+  recommendText: { color: colors.typography.onyx, marginBottom: 12 },
   sliderLabel: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.primary.blueShadesBlue_4,
+    backgroundColor: colors.primary.blueShadesBlue_4,
     borderRadius: 20,
     bottom: 0,
     justifyContent: 'center',
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   sliderLabelText: {
     alignItems: 'center',
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     fontSize: 12,
     fontStyle: 'normal',
     textAlign: 'center',

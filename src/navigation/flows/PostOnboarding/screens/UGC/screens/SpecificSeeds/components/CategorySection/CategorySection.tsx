@@ -231,7 +231,7 @@ const CategorySection = ({ categoryId }: Props) => {
           <Chip
             isSelected
             colorScheme="blue"
-            icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
+            icon={<PlusIcon color={colors.primary.yaleBlue} />}
             iconPosition="left"
             label="Add Movie/Shows"
             onPress={() => onPressAddChip('movies')}
@@ -239,7 +239,7 @@ const CategorySection = ({ categoryId }: Props) => {
           <Chip
             isSelected
             colorScheme="blue"
-            icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
+            icon={<PlusIcon color={colors.primary.yaleBlue} />}
             iconPosition="left"
             label="Add Artist/Band"
             onPress={() => onPressAddChip('artist')}
@@ -252,7 +252,7 @@ const CategorySection = ({ categoryId }: Props) => {
         <Chip
           isSelected
           colorScheme="blue"
-          icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
+          icon={<PlusIcon color={colors.primary.yaleBlue} />}
           iconPosition="left"
           label="Add Sports"
           onPress={() => onPressAddChip('sports')}
@@ -264,7 +264,7 @@ const CategorySection = ({ categoryId }: Props) => {
         <Chip
           isSelected
           colorScheme="blue"
-          icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
+          icon={<PlusIcon color={colors.primary.yaleBlue} />}
           iconPosition="left"
           label="Add"
           onPress={() => onPressAddChip('backend')}
@@ -294,7 +294,7 @@ const CategorySection = ({ categoryId }: Props) => {
           </View>
           <Pressable style={{ padding: 4 }} onPress={onPressCross}>
             <CrossIcon
-              color={colors._newColors.primary.blueShadesBlue_4}
+              color={colors.primary.blueShadesBlue_4}
               size={dimensions[5]}
             />
           </Pressable>

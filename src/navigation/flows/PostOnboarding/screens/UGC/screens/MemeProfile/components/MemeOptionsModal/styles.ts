@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors._newColors.common.black,
+    backgroundColor: colors.common.black,
     opacity: 0.75,
   },
   innerWrapper: { position: 'absolute' },
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   moreOptionsText: {
     alignSelf: 'center',
     bottom: 10,
-    color: colors._newColors.common.white,
+    color: colors.common.white,
     textAlign: 'center',
   },
 

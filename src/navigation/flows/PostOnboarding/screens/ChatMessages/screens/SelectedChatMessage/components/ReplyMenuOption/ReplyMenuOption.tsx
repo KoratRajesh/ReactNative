@@ -21,13 +21,8 @@ const ReplyMenuOption = ({ message, messageSenderName, onReply }: Props) => {
 
   return (
     <MenuOption
+      icon={<ReplyIcon color={colors.common.black} size={dimensions[5]} />}
       label="Reply"
-      icon={
-        <ReplyIcon
-          color={colors._newColors.common.black}
-          size={dimensions[5]}
-        />
-      }
       onPress={replyMessage}
     />
   );

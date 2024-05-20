@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: dimensions[2],
   },
-  headerSubtitle: { color: colors._newColors.typography.vampireBlack },
+  headerSubtitle: { color: colors.typography.vampireBlack },
   headerWrapper: {
     marginBottom: dimensions[7],
     marginTop: dimensions[2],
@@ -23,19 +23,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   selectedTile: {
-    backgroundColor: colors._newColors.background.tidalGreen,
-    borderColor: colors._newColors.greenShades.greenDull1,
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.greenDull1,
   },
   tile: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
-    borderColor: colors._newColors.common.transparent,
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderColor: colors.common.transparent,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thicker'],
     flexDirection: 'row',
     padding: dimensions[3],
   },
-  tileText: { color: colors._newColors.common.black, flex: 1 },
+  tileText: { color: colors.common.black, flex: 1 },
   tileWrapper: { marginBottom: dimensions[5] },
 });
 

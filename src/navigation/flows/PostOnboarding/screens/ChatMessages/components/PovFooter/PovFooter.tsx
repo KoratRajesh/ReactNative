@@ -27,7 +27,7 @@ export const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
         />
         <ColoredText
           highLightWords={wordsToHighlightInPov}
-          normalColor={colors._newColors.common.white}
+          normalColor={colors.common.white}
           text={prompt}
         />
         <FastImage

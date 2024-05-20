@@ -36,10 +36,8 @@ const Footer = ({
           >
             <TextButton
               colorScheme="red"
+              icon={<ArrowIcon color={colors.semantics.cinnamonRed} />}
               label={textCTA!}
-              icon={
-                <ArrowIcon color={colors._newColors.semantics.cinnamonRed} />
-              }
               onPress={onPressTextCTA}
             />
           </View>

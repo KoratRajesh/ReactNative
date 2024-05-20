@@ -39,7 +39,7 @@ const Component = ({
       style={
         {
           // borderWidth: isSelected ? 1.6 : 0,
-          // borderColor: isSelected ? colors._newColors.background.tidalGreen : colors._newColors.common.black,
+          // borderColor: isSelected ? colors.background.tidalGreen : colors.common.black,
         }
       }
       onPress={onSelect}
@@ -61,15 +61,15 @@ const Component = ({
           left: 0,
           right: 0,
           backgroundColor: currentlySelected
-            ? colors._newColors.common.black + convertBase100ToHex(40)
-            : colors._newColors.common.transparent,
+            ? colors.common.black + convertBase100ToHex(40)
+            : colors.common.transparent,
         }}
       >
         <View
           style={{
             backgroundColor: !currentlySelected
-              ? colors._newColors.common.black
-              : colors._newColors.background.tidalGreen,
+              ? colors.common.black
+              : colors.background.tidalGreen,
             width: !currentlySelected ? 0.4 : 2,
             height: Dimensions.get('screen').width / 4,
             position: 'absolute',
@@ -81,8 +81,8 @@ const Component = ({
         <View
           style={{
             backgroundColor: !currentlySelected
-              ? colors._newColors.common.black
-              : colors._newColors.background.tidalGreen,
+              ? colors.common.black
+              : colors.background.tidalGreen,
             width: !currentlySelected ? 0.4 : 2,
             height: '100%',
             position: 'absolute',
@@ -94,8 +94,8 @@ const Component = ({
         <View
           style={{
             backgroundColor: !currentlySelected
-              ? colors._newColors.common.black
-              : colors._newColors.background.tidalGreen,
+              ? colors.common.black
+              : colors.background.tidalGreen,
             height: !currentlySelected ? 0.4 : 2,
             width: '100%',
             position: 'absolute',
@@ -105,8 +105,8 @@ const Component = ({
         <View
           style={{
             backgroundColor: !currentlySelected
-              ? colors._newColors.common.black
-              : colors._newColors.background.tidalGreen,
+              ? colors.common.black
+              : colors.background.tidalGreen,
             height: !currentlySelected ? 0.4 : 2,
             width: '100%',
             position: 'absolute',
@@ -156,7 +156,7 @@ const Component = ({
             width: 20,
             borderRadius: 9999,
             borderWidth: 2,
-            borderColor: colors._newColors.common.white,
+            borderColor: colors.common.white,
           }}
         />
       </Show>
@@ -241,7 +241,7 @@ const MediaBottomSheet = ({
         reduceMotion: ReduceMotion.Never,
       }}
       backgroundStyle={{
-        backgroundColor: colors._newColors.common.black,
+        backgroundColor: colors.common.black,
       }}
       onChange={onChangeIndex}
     >
@@ -265,7 +265,7 @@ const MediaBottomSheet = ({
             <StyledText
               numberOfLines={1}
               style={{
-                color: colors._newColors.common.white,
+                color: colors.common.white,
               }}
             >
               {albumName}
@@ -275,7 +275,7 @@ const MediaBottomSheet = ({
                 transform: [{ rotate: '90deg' }],
               }}
             >
-              <ArrowIcon color={colors._newColors.common.white} size={12} />
+              <ArrowIcon color={colors.common.white} size={12} />
             </View>
           </Pressable>
           <View
@@ -286,7 +286,7 @@ const MediaBottomSheet = ({
           >
             <StyledText
               style={{
-                color: colors._newColors.common.white,
+                color: colors.common.white,
               }}
             >
               {selectedItems.length} of {maxLimit}
@@ -316,7 +316,7 @@ const MediaBottomSheet = ({
               numColumns={4}
               renderItem={renderItem}
               contentContainerStyle={{
-                backgroundColor: colors._newColors.common.black,
+                backgroundColor: colors.common.black,
                 paddingBottom:
                   index != 0
                     ? 0
@@ -346,8 +346,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   slider: {
-    backgroundColor:
-      colors._newColors.background.tidalGreen + convertBase100ToHex(40),
+    backgroundColor: colors.background.tidalGreen + convertBase100ToHex(40),
     borderRadius: 14,
     height: 4,
     left: Dimensions.get('screen').width / 2 - 16,

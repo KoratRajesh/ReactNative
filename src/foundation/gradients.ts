@@ -8,10 +8,7 @@ const gradients = {
     newColors.background.backgroundArcticBlue,
   ],
   primaryFUE: ['#C8E6FA', '#E7F4FD'],
-  primaryWhite: [
-    colors._newColors.common.white,
-    colors._newColors.common.white,
-  ],
+  primaryWhite: [colors.common.white, colors.common.white],
   userProfileHeader: [
     newColors.primary.primaryBlueShadesBlue_10,
     newColors.primary.primaryBlueShadesBlue_7,
