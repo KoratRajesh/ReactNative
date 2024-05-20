@@ -6,4 +6,5 @@ export type DBChatroom = {
   isArchived: boolean;
   lastMessageDetails?: string;
   isDeleted: boolean;
+  isEmpty?: boolean;
 };

@@ -117,6 +117,7 @@ function useChatListQuery({
               ? JSON.stringify(ch.lastMessageDetails)
               : undefined,
             isDeleted: isUserInvisible,
+            isEmpty: ch.isEmpty,
           };
         }),
       });
@@ -237,6 +238,7 @@ function useChatListQuery({
                     lastMessageTime: transformedChatroom.lastMessageDetails
                       ? transformedChatroom.lastMessageDetails.createdAt
                       : undefined,
+                    isEmpty: transformedChatroom.isEmpty,
                   },
                 });
             }
