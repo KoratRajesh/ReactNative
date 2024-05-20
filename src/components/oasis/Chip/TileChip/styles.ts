@@ -19,7 +19,9 @@ const styles = StyleSheet.create({
   experimentalWrapper: {
     backgroundColor: colors._newColors.primary.blueShadesBlue_10,
   },
-  pendingMatchWrapper: { backgroundColor: colors.cardGreenColor },
+  pendingMatchWrapper: {
+    backgroundColor: colors._newColors.greenShades.matchRecCard,
+  },
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors._newColors.common.white,

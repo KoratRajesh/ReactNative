@@ -6,7 +6,6 @@ const styles = StyleSheet.create({
   meme: {
     alignSelf: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.greenAccent,
     borderRadius: 12,
     overflow: 'hidden',
     width: 152,

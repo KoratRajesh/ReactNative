@@ -11,11 +11,11 @@ const colorSchemes = {
     textColor: colors._newColors.common.white,
   },
   green: {
-    backgroundColor: colors.aquamarineGreenLight,
+    backgroundColor: colors._newColors.semantics.aquaGreenGreen_1,
     textColor: colors._newColors.typography.vampireBlack,
   },
   yellow: {
-    backgroundColor: colors.comicYellow,
+    backgroundColor: colors._newColors.semantics.cosmicYellowYellow_2,
     textColor: colors._newColors.typography.vampireBlack,
   },
   white: {

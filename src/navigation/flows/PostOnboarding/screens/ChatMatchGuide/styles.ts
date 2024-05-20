@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
   image: { height: 100, width: 112 },
   imageWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.red,
     flex: 0.3,
     paddingTop: 12,
   },

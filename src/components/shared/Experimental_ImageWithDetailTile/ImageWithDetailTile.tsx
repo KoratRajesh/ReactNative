@@ -10,7 +10,10 @@ import { borderWidths, colors } from '@foundation';
 import type { Props, SelectedStyles } from './types';
 import { useEffect, useState } from 'react';
 
-const GRADIENT_COLOR = [colors._newColors.common.transparent, colors.white];
+const GRADIENT_COLOR = [
+  colors._newColors.common.transparent,
+  colors._newColors.common.white,
+];
 const SELECTED_GRADIENT_COLOR = [
   colors._newColors.common.transparent,
   colors._newColors.background.tidalGreen,

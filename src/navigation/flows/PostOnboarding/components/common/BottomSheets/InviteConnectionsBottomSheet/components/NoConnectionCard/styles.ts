@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   wrapper: {
-    backgroundColor: colors.cardGreenColor,
+    backgroundColor: colors._newColors.greenShades.matchRecCard,
     borderColor: colors._newColors.greenShades.matchRecCard,
     borderRadius: 12,
     borderWidth: 1.2,

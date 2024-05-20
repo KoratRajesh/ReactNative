@@ -13,6 +13,6 @@ export interface Props {
 }
 
 export interface TipProps {
-  color?: ColorValue;
+  color: ColorValue;
   size?: number;
 }

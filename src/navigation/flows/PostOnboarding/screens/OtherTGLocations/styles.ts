@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   body: { color: colors._newColors.typography.onyx, textAlign: 'center' },
   innerWrapper: {
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[4],
     gap: dimensions[5],
     paddingHorizontal: dimensions[4],

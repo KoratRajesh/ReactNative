@@ -31,7 +31,7 @@ const CrushInfoCard = ({ data, onPress }: Props) => {
   const { name, state } = data;
   const chipColor =
     state === 'MATCH_CREATED'
-      ? colors.aquamarineGreen
+      ? colors._newColors.semantics.aquaGreen
       : state === 'USER_SNOOZED' || state === 'OTHER_USER_SNOOZED'
       ? SNOOZED_COLOR
       : U1_SCHMOOZE_COLOR;

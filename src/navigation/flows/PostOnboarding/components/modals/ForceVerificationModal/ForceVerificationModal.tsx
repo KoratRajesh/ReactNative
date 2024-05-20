@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     width: dimensions[32],
   },
   tagWrapper: {
-    backgroundColor: colors.fluorescentYellow,
+    backgroundColor: colors._newColors.others.fluorescentYellow,
     borderRadius: 20,
     bottom: 0,
     paddingHorizontal: 12,

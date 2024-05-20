@@ -25,15 +25,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     top: 64,
   },
-  selectedButton: {
-    alignContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.comicYellow,
-    borderRadius: borderRadii['full'],
-    height: dimensions[6],
-    justifyContent: 'center',
-    width: dimensions[6],
-  },
   tile: {
     alignItems: 'center',
     flexDirection: 'row',

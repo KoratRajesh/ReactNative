@@ -17,17 +17,6 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
     padding: dimensions[4],
   },
-  emailWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.blueL5,
-    borderColor: colors.blueL3,
-    borderRadius: 12,
-    borderWidth: 1.2,
-    flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'space-between',
-    padding: 12,
-  },
   headerRow: {
     alignItems: 'center',
     flexDirection: 'row',

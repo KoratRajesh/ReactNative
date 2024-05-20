@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
 
   tagWrapper: {
-    backgroundColor: colors.sunYellow,
+    backgroundColor: colors._newColors.semantics.cosmicYellowYellow_1,
     borderRadius: 20,
     bottom: -2,
     paddingHorizontal: 12,

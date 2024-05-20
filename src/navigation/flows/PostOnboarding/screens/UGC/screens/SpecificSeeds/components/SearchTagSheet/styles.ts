@@ -34,15 +34,6 @@ const styles = StyleSheet.create({
     maxHeight: 248,
     paddingVertical: dimensions[1],
   },
-  selectedButton: {
-    alignContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.comicYellow,
-    borderRadius: borderRadii['full'],
-    height: dimensions[6],
-    justifyContent: 'center',
-    width: dimensions[6],
-  },
   tile: {
     alignItems: 'center',
     flexDirection: 'row',

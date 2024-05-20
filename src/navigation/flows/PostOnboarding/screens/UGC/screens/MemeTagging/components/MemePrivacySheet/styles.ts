@@ -9,8 +9,8 @@ const styles = StyleSheet.create({
   bottomSheetTileIcon: { aspectRatio: 1, height: 20 },
   bottomSheetTipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.cardGreenColor,
-    borderColor: colors._newColors.greenShades.matchRecCard,
+    backgroundColor: colors._newColors.greenShades.gShadesGreen_8,
+    borderColor: colors._newColors.greenShades.greenDull2,
     borderRadius: 8,
     borderWidth: 1.2,
     flexDirection: 'row',

@@ -76,8 +76,6 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
             style={{
               borderRadius: 20,
               height: 200,
-
-              backgroundColor: colors.red,
             }}
           />
           <StyledText style={{ color: colors._newColors.typography.onyx }}>

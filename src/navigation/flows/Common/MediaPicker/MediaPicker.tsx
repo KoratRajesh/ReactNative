@@ -349,7 +349,6 @@ const MediaPicker = () => {
                             }}
                             style={[
                               {
-                                backgroundColor: colors.red,
                                 width:
                                   gridSystem.nestedGrid.getWidthByColumns(6),
                                 height:

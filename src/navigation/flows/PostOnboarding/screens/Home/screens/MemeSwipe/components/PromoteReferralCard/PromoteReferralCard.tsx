@@ -56,7 +56,6 @@ const PromoteReferralCard = ({ onPressButton }) => {
         resizeMode="cover"
         source={require('@images/meme-swipe-screen/compliment-pattern.webp')}
         style={{
-          // backgroundColor: colors.red,
           width: '100%',
           position: 'absolute',
           top: 0,

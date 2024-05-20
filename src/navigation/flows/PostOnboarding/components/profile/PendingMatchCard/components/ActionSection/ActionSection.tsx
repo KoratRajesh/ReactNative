@@ -24,7 +24,7 @@ const ActionSection = ({
   const modalStyles = {
     backgroundColor: fromGuideModal
       ? colors._newColors.common.transparent
-      : colors.pompeiiGrey,
+      : colors._newColors.common.white,
     borderWidth: fromGuideModal ? 0 : 2,
     borderColor: fromGuideModal
       ? colors._newColors.common.transparent

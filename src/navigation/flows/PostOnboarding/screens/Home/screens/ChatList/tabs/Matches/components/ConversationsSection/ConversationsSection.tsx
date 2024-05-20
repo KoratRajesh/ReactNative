@@ -275,7 +275,9 @@ const ConversationsSection = ({
               )
             : ArchiveIcon,
           label: isDeleted ? 'Delete' : 'Archive',
-          color: isDeleted ? colors.red : colors.coolMint3,
+          color: isDeleted
+            ? colors._newColors.semantics.cinnamonRed
+            : colors.coolMint3,
         });
       };
 

@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
   flashIcon: { height: 24, width: 20 },
   gradient: {
     alignItems: 'center',
-    backgroundColor: colors.red,
     borderColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     borderWidth: 2,

@@ -89,7 +89,7 @@ const MemePreviewModal = ({
                 </StyledText>
               </View>
             </PinSection>
-            <Divider />
+            <Divider color={colors._newColors.divider.dividerWhiteDiv} />
           </>
         </Show>
         <Pressable style={styles.itemWrapper} onPress={onPrivacy}>
@@ -97,7 +97,7 @@ const MemePreviewModal = ({
             Privacy Settings
           </StyledText>
         </Pressable>
-        <Divider />
+        <Divider color={colors._newColors.divider.dividerWhiteDiv} />
         <Show when={item.isDeletable}>
           <Pressable style={styles.itemWrapper} onPress={onDelete}>
             <StyledText

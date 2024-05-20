@@ -96,9 +96,12 @@ const CardContentOverlay = ({
       {/* Snooze overlay */}
       <Animated.View style={[styles.overlay, snoozeOverlayStyle]}>
         <GradientOverlay
-          colors={[colors._newColors.semantics.neumRed, colors.red]}
           end={1.0449}
           start={-0.014}
+          colors={[
+            colors._newColors.semantics.neumRed,
+            colors._newColors.semantics.cinnamonRed,
+          ]}
         >
           <FastImage
             source={require('@assets/images/meme-swipe-screen/snooze.webp')}
@@ -114,9 +117,12 @@ const CardContentOverlay = ({
       {/* Schmooze overlay */}
       <Animated.View style={[styles.overlay, schmoozeOverlayStyle]}>
         <GradientOverlay
-          colors={[colors.aquamarineGreenExtraLight, colors.neumGreen]}
           end={1.0326}
           start={0.0162}
+          colors={[
+            colors._newColors.semantics.aquaGreenGreen_2,
+            colors._newColors.semantics.aquaGreenGreen_1,
+          ]}
         >
           <FastImage
             source={require('@assets/images/meme-swipe-screen/schmooze.webp')}

@@ -230,7 +230,7 @@ const CategorySection = ({ categoryId }: Props) => {
         <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
           <Chip
             isSelected
-            colorScheme="paleBlue"
+            colorScheme="blue"
             icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
             iconPosition="left"
             label="Add Movie/Shows"
@@ -238,7 +238,7 @@ const CategorySection = ({ categoryId }: Props) => {
           />
           <Chip
             isSelected
-            colorScheme="paleBlue"
+            colorScheme="blue"
             icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
             iconPosition="left"
             label="Add Artist/Band"
@@ -251,7 +251,7 @@ const CategorySection = ({ categoryId }: Props) => {
       tagView = (
         <Chip
           isSelected
-          colorScheme="paleBlue"
+          colorScheme="blue"
           icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
           iconPosition="left"
           label="Add Sports"
@@ -263,7 +263,7 @@ const CategorySection = ({ categoryId }: Props) => {
       tagView = (
         <Chip
           isSelected
-          colorScheme="paleBlue"
+          colorScheme="blue"
           icon={<PlusIcon color={colors._newColors.primary.yaleBlue} />}
           iconPosition="left"
           label="Add"

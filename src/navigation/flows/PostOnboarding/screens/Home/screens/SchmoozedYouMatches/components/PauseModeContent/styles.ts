@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   },
   iconWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.brightYellow,
+    backgroundColor: colors._newColors.semantics.cosmicYellowCosmicYellow,
     borderRadius: 22,
     height: 44,
     padding: 12,

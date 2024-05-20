@@ -8,15 +8,10 @@ const colorSchemes = {
     borderColor: colors._newColors.greenShades.greenDull1,
     contentColor: colors._newColors.common.black,
   },
-  paleBlue: {
-    backgroundColor: colors.blueL5,
-    borderColor: colors.paleBlue,
+  blue: {
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
+    borderColor: colors._newColors.divider.dividerBlueDiv,
     contentColor: colors._newColors.primary.yaleBlue,
-  },
-  steelBlue: {
-    backgroundColor: colors._newColors.primary.yaleBlue,
-    borderColor: colors._newColors.primary.yaleBlue,
-    contentColor: colors._newColors.common.white,
   },
   orange: {
     backgroundColor: colors.orangeAccent,

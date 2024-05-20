@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   },
 
   tagWrapper: {
-    backgroundColor: colors.fluorescentYellow,
+    backgroundColor: colors._newColors.others.fluorescentYellow,
     borderColor: BORDER_COLOR,
     borderRadius: 20,
     borderWidth: 1.2,

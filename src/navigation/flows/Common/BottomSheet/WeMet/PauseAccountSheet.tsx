@@ -39,7 +39,8 @@ const PauseAccountSheet = ({ onPressPreferences, onPressDismiss }) => {
             height: 32,
             width: 32,
             borderRadius: 16,
-            backgroundColor: colors.brightYellow,
+            backgroundColor:
+              colors._newColors.semantics.cosmicYellowCosmicYellow,
             position: 'absolute',
             bottom: 4,
             alignContent: 'center',

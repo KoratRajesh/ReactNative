@@ -169,7 +169,6 @@ const NeedABreakScreen = ({ navigation }: Props) => {
               width: 128,
               borderRadius: 64,
               position: 'absolute',
-              backgroundColor: colors.red,
               borderColor: colors._newColors.common.white,
               borderWidth: 4,
               alignSelf: 'center',
@@ -190,7 +189,8 @@ const NeedABreakScreen = ({ navigation }: Props) => {
                 height: 32,
                 width: 32,
                 borderRadius: 16,
-                backgroundColor: colors.brightYellow,
+                backgroundColor:
+                  colors._newColors.semantics.cosmicYellowCosmicYellow,
                 position: 'absolute',
                 bottom: 8,
                 right: 0,

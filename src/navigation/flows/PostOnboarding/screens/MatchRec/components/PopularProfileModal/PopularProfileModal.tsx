@@ -99,7 +99,10 @@ const ProfileImage = ({ uri }: { uri: string }) => (
           size={16}
           strokeWidth={2}
         />
-        <StyledText style={{ color: colors.cardGreenColor }} variant="b2-m">
+        <StyledText
+          style={{ color: colors._newColors.greenShades.matchRecCard }}
+          variant="b2-m"
+        >
           Popular
         </StyledText>
       </LinearGradient>

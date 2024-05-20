@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   },
   thumb: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.pompeiiGrey,
+    backgroundColor: colors._newColors.common.white,
     borderColor: colors._newColors.typography.vampireBlack,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thick,

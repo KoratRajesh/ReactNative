@@ -1,36 +1,13 @@
 const colors = {
-  pompeiiGrey: '#f6f6f6',
-  darkOliveGreen: '#414F0A',
   paleBlue: '#D9EEFB',
   cardColor: '#C8E5F9',
-  monetizationBG1: '#1D5558',
-  cardGreenColor: '#F5FFD6',
-
-  // Primary colors
-  comicYellow: '#fff299',
-  comicYellowLight: '#fff8c2',
-  aquamarineGreen: '#62d9b2',
-  aquamarineGreenLight: '#8de3c5',
-  aquamarineGreenExtraLight: '#DEF7EE',
 
   trexPurple: '#7657C6',
 
-  // UI semantic colors
-  red: '#fc8272',
-  redAccent: '#f4dbd6',
-  greenAccent: '#d6f5eb',
   peachOrange: '#f9ac52',
   orangeAccent: '#fddeba',
+  red: '#F0CEC7',
 
-  // Neumorphic colors
-  neumGreen: '#83E2C1',
-
-  // Other colors
-  sunYellow: '#ffe169',
-  brightYellow: '#ffd52e',
-  fluorescentYellow: '#fffc00',
-  chalkPurple: '#e5e0ff', //
-  titanPurple: '#f0eeff', //
   titanWhite: '#f6f5ff',
   coolMint1: '#baeafd',
   coolMint2: '#cbf0fd',
@@ -40,7 +17,6 @@ const colors = {
   blueL2: '#B6DDF7',
   blueL3: '#C8E6F9',
   blueB1: '#7FC3F2',
-  handleColor: '#CBE4F5',
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',
   _newColors: {
@@ -48,6 +24,10 @@ const colors = {
       white: '#FFFFFF',
       black: '#000000',
       transparent: 'transparent',
+    },
+    others: {
+      fluorescentYellow: '#fffc00',
+      handleColor: '#CBE4F5',
     },
     background: {
       arcticBlue: '#DEEDF7',

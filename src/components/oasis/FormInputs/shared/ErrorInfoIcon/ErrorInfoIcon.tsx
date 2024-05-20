@@ -16,7 +16,7 @@ const ErrorInfoIcon = ({ size = dimensions[4] }: Props) => {
           cy={8}
           fill={colors._newColors.common.white}
           r={6.3}
-          stroke={colors.red}
+          stroke={colors._newColors.semantics.cinnamonRed}
           strokeWidth={1.4}
         />
         <Path

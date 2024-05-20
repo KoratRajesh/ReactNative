@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   textWrapper: { gap: dimensions[3] },
   tipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.cardGreenColor,
+    backgroundColor: colors._newColors.greenShades.matchRecCard,
     borderColor: colors._newColors.greenShades.matchRecCard,
     borderRadius: 8,
     borderWidth: 1.2,

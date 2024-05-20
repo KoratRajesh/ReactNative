@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     height: 120,
   },
   infoWrapper: {
-    backgroundColor: colors.cardGreenColor,
+    backgroundColor: colors._newColors.greenShades.matchRecCard,
     borderColor: colors._newColors.greenShades.matchRecCard,
     borderRadius: 8,
     borderWidth: 1.2,

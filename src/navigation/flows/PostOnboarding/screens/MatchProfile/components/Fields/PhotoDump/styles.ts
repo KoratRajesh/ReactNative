@@ -5,7 +5,6 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   container: {
     alignSelf: 'center',
-    backgroundColor: colors.red,
     borderRadius: dimensions[3],
     height: 400,
   },

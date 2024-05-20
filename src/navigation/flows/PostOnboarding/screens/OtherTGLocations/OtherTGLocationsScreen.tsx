@@ -81,7 +81,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
               </StyledText>
             </View>
           </View>
-          <Divider color={colors._newColors.divider.dividerBlueDiv} />
+          <Divider color={colors._newColors.divider.dividerWhiteDiv} />
           <View style={styles.section}>
             <StyledText style={{ textAlign: 'center' }} variant="h4">
               {route.params.locationPromptMeta.header.split(' ').map((word) => {

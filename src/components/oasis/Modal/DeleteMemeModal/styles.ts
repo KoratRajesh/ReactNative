@@ -17,7 +17,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     width: '100%',
   },
-  deleteText: { alignSelf: 'center', flex: 1, flexWrap: 'wrap' },
+  deleteText: {
+    alignSelf: 'center',
+    color: colors._newColors.typography.onyx,
+    flex: 1,
+    flexWrap: 'wrap',
+  },
   dustbin: { height: 68, width: 52 },
   dustbinView: { flexDirection: 'row', gap: 4 },
   wrapper: {
