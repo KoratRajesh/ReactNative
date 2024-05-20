@@ -9,8 +9,8 @@ import {
 import { dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
-import TextArea from '../TextArea';
 import { useState } from 'react';
+import TextArea from '../../../UserProfileEdit/components/TextArea';
 
 const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   const [reason, setReason] = useState('');

@@ -114,7 +114,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
             </View>
           </View>
         </View>
-        <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
+        <View style={styles.buttonWrapper}>
           <BaseButton
             isDisabled={!selectedChip}
             label="Continue with Cancellation"

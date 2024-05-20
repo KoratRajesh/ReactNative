@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     gap: dimensions[8],
   },
   cardWrapper: {
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: dimensions[5],
     elevation: 2,
     gap: dimensions[5],
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   consumableCard: {
-    backgroundColor: colors.coolMint4,
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     flex: 1,
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   premiumValidity: {
     alignItems: 'center',
-    backgroundColor: colors._newColors.common.white,
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[3],
   },
@@ -65,6 +65,7 @@ const styles = StyleSheet.create({
     padding: dimensions[2],
   },
   validityWrapper: {
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[2],

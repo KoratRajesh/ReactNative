@@ -35,7 +35,10 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
         backgroundColor: interpolateColor(
           focusAnimation.value,
           [0, 1],
-          [colors._newColors.common.white, colors.coolMint4]
+          [
+            colors._newColors.common.white,
+            colors._newColors.primary.blueShadesBlue_10,
+          ]
         ),
         borderColor: interpolateColor(
           focusAnimation.value,
@@ -175,7 +178,10 @@ const TextInputWithCross = forwardRef<TextInputRef, TextInputWithCrossProps>(
         backgroundColor: interpolateColor(
           focusAnimation.value,
           [0, 1],
-          [colors._newColors.common.white, colors.coolMint4]
+          [
+            colors._newColors.common.white,
+            colors._newColors.primary.blueShadesBlue_10,
+          ]
         ),
       };
     });

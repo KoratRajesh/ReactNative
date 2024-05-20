@@ -10,7 +10,7 @@ import {
 
 const styles = StyleSheet.create({
   blueWrapper: {
-    backgroundColor: colors.coolMint4,
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
     borderColor: colors.coolMint2,
     borderWidth: borderWidths['normal'],
   },

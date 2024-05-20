@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[2],
   },
   wrapper: {
-    // backgroundColor: colors.coolMint4,
+    // backgroundColor: colors._newColors.primary.blueShadesBlue_10,
     borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],

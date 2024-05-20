@@ -79,7 +79,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
               </StyledText>
             </View>
           </View>
-          <Divider color={colors.blueL2} />
+          <Divider color={colors._newColors.divider.dividerWhiteDiv} />
           <View style={styles.cardDetails}>
             <View style={[styles.validityWrapper, styles.premiumValidity]}>
               <StyledText variant="h4">Active until:</StyledText>

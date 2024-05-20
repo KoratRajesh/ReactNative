@@ -66,13 +66,13 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
             title="Subscription type"
             value={data.premiumDetails.validityType}
           />
-          <Divider color={colors.blueL2} />
+          <Divider color={colors._newColors.divider.dividerWhiteDiv} />
           <PurchaseDetail
             source={require('@images/user-profile/DocumentStack.webp')}
             title="Start date"
             value={data.premiumDetails.subscriptionStartDate.split(',')[0]}
           />
-          <Divider color={colors.blueL2} />
+          <Divider color={colors._newColors.divider.dividerWhiteDiv} />
           <PurchaseDetail
             source={require('@images/user-profile/Calendar.webp')}
             title={`${
@@ -84,7 +84,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
                 : data.premiumDetails.renewalDate.split(',')[0]
             }
           />
-          <Divider color={colors.blueL2} />
+          <Divider color={colors._newColors.divider.dividerWhiteDiv} />
           <PurchaseDetail
             source={require('@images/user-profile/Cart.webp')}
             title="Subscription via"
@@ -110,7 +110,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
         </Show>
       </View>
       <Show when={data.premiumDetails.autoRenewEnabled}>
-        <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
+        <View style={styles.buttonWrapper}>
           <BaseButton
             label="Cancel Subscription"
             onPress={() => {

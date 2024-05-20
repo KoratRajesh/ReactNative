@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   buttonWrapper: { alignSelf: 'flex-start' },
   cardWrapper: {
-    backgroundColor: colors.coolMint4,
+    backgroundColor: colors._newColors.primary.blueShadesBlue_10,
     borderRadius: borderRadii['sm'],
     gap: dimensions[1],
     paddingHorizontal: dimensions[0],
