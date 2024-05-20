@@ -31,6 +31,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     height: dimensions[45],
     margin: dimensions[1],
+    overflow: 'hidden',
     width: (Dimensions.get('screen').width - 16) / 2,
   },
   playButton: {
