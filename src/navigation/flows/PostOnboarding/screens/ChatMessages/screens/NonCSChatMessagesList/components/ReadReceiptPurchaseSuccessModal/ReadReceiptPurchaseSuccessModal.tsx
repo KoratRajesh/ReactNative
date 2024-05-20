@@ -12,7 +12,8 @@ const ReadReceiptPurchaseSuccessModal = ({
     <Pressable
       style={{
         flex: 1,
-        backgroundColor: colors.black + convertBase100ToHex(40),
+        backgroundColor:
+          colors._newColors.common.black + convertBase100ToHex(40),
         width: Dimensions.get('screen').width - 40,
       }}
       onPress={onDismiss}

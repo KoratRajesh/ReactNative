@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   distanceRangeWrapper: { gap: dimensions[3] },
   distanceText: { color: colors._newColors.primary.yaleBlue },
   radioTileWrapper: { flexDirection: 'row', flex: 1 },
-  rangeText: { color: colors.black },
+  rangeText: { color: colors._newColors.common.black },
   sliderLabel: {
     alignItems: 'center',
     backgroundColor: colors._newColors.primary.blueShadesBlue_4,

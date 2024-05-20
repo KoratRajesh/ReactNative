@@ -26,7 +26,8 @@ const PauseModeModal = ({ onDismiss }) => {
       <Pressable
         style={{
           flex: 1,
-          backgroundColor: colors.black + convertBase100ToHex(50),
+          backgroundColor:
+            colors._newColors.common.black + convertBase100ToHex(50),
         }}
         onPress={onDismiss}
       />

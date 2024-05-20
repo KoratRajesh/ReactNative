@@ -26,7 +26,7 @@ const Header = ({ onPaymentSuccess }: Props) => {
     Toast.show({
       bottomOffset: 60,
       type: 'infoToast',
-      props: { bgColor: colors.black, text1: text },
+      props: { bgColor: colors._newColors.common.black, text1: text },
       position: 'bottom',
     });
   };

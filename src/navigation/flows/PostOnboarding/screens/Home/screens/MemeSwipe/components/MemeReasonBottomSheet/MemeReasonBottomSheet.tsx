@@ -17,9 +17,9 @@ const MemeReasonBottomSheet = () => {
         style={styles.memeReasonWrapper}
         colors={[
           colors.transparent,
-          colors.black + convertBase100ToHex(60),
-          colors.black + convertBase100ToHex(80),
-          colors.black,
+          colors._newColors.common.black + convertBase100ToHex(60),
+          colors._newColors.common.black + convertBase100ToHex(80),
+          colors._newColors.common.black,
         ]}
       >
         <StyledText style={{ color: colors._newColors.common.white }}>

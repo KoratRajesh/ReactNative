@@ -11,7 +11,8 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: colors.black + convertBase100ToHex(40),
+        backgroundColor:
+          colors._newColors.common.black + convertBase100ToHex(40),
         padding: 20,
       }}
       onPress={onPressClose}

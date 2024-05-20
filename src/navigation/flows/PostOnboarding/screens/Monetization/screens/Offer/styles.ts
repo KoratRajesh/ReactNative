@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   metaText: { alignItems: 'center' },
   offerChip: {
     alignSelf: 'center',
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 8,

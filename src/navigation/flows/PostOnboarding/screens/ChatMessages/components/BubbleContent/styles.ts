@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   videoOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    backgroundColor: colors.black + convertBase100ToHex(24),
+    backgroundColor: colors._newColors.common.black + convertBase100ToHex(24),
     justifyContent: 'center',
   },
 });

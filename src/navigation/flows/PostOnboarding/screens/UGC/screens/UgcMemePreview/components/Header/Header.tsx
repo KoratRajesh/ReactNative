@@ -78,7 +78,7 @@ const Header = ({
             type: 'infoToast',
             props: {
               text1: `Select at least one to continue`,
-              bgColor: colors.black,
+              bgColor: colors._newColors.common.black,
             },
           });
         }

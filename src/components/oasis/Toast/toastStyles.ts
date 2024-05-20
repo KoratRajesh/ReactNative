@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   },
   limitWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     borderRadius: 4,
     flexDirection: 'row',
     marginHorizontal: dimensions[5],
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     height: 88,
     justifyContent: 'center',
     marginHorizontal: dimensions[4],
-    shadowColor: colors.black + convertBase100ToHex(40),
+    shadowColor: colors._newColors.common.black + convertBase100ToHex(40),
     shadowOffset: {
       height: 2,
       width: 0,
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   },
   undoWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     flexDirection: 'row',
     marginHorizontal: dimensions[5],
     padding: dimensions[2],

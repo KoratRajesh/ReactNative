@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bgWrapper: {
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     opacity: 0.8,
     ...StyleSheet.absoluteFillObject,
   },

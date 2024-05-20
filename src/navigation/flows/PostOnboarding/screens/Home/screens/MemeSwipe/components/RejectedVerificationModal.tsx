@@ -16,7 +16,8 @@ const RejectedVerificationModal = ({ onClose, onClickVerify, onClickEdit }) => {
       style={{
         alignContent: 'center',
         alignItems: 'center',
-        backgroundColor: colors.black + convertBase100ToHex(40),
+        backgroundColor:
+          colors._newColors.common.black + convertBase100ToHex(40),
         flex: 1,
         justifyContent: 'center',
         padding: dimensions[5],

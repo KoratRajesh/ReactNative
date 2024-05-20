@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   bottomSheetDescription: {
-    color: colors.black,
+    color: colors._newColors.common.black,
     textAlign: 'center',
   },
   bottomSheetTextWrapper: {

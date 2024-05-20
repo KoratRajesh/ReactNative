@@ -111,7 +111,7 @@ const DigitBox = ({ isFocused, isInvalid, value }: DigitBoxProps) => {
           ...styles.digitInput,
           color: isInvalid
             ? colors._newColors.semantics.cinnamonRed
-            : colors.black,
+            : colors._newColors.common.black,
         }}
       >
         {value}

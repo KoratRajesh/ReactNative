@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   background: { flex: 1 },
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     opacity: 0.75,
   },
   closeButton: {

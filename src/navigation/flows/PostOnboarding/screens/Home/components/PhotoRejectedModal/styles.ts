@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     width: dimensions[20],
   },
   outerWrapper: {
-    backgroundColor: colors.black + convertBase100ToHex(80),
+    backgroundColor: colors._newColors.common.black + convertBase100ToHex(80),
     flex: 1,
   },
   wrapper: {

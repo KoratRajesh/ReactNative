@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: dimensions[3],
   },
-  tileText: { color: colors.black, flex: 1 },
+  tileText: { color: colors._newColors.common.black, flex: 1 },
   tileWrapper: { marginBottom: dimensions[5] },
 });
 

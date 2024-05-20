@@ -25,7 +25,7 @@ const Carousel = ({
   wrapperStyle,
   alignment = 'start',
   aspectRatio = 1,
-  bulletColor = colors.black,
+  bulletColor = colors._newColors.common.black,
   columnsPerTile = 3,
   hasBullets = false,
   isNested = false,

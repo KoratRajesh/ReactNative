@@ -77,7 +77,7 @@ const outerShadows = {
   cardInsideContainer: {
     x: 0,
     y: 0,
-    color: colors.black,
+    color: colors._newColors.common.black,
     opacity: 0.36,
     blur: 2,
   },

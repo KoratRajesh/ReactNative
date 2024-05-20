@@ -66,7 +66,7 @@ const Message = ({
         <LinearGradient
           colors={['#437DA3', '#296A7E', '#164151']}
           style={{
-            backgroundColor: colors.black,
+            backgroundColor: colors._newColors.common.black,
             aspectRatio: 4,
             width: '100%',
             borderRadius: 16,

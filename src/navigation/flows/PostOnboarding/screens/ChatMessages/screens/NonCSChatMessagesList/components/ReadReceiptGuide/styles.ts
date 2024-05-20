@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     width: 52,
   },
   wrapper: {
-    backgroundColor: colors.black + convertBase100ToHex(40),
+    backgroundColor: colors._newColors.common.black + convertBase100ToHex(40),
     bottom: 0,
     flex: 1,
     left: 0,

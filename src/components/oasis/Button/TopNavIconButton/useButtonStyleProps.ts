@@ -57,7 +57,7 @@ const useButtonStyleProps = ({
     const color = interpolateColor(
       disabledAnimation.value,
       [0, 1],
-      [colors.black, colors._newColors.typography.onyx]
+      [colors._newColors.common.black, colors._newColors.typography.onyx]
     );
 
     return color;

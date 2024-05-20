@@ -39,10 +39,10 @@ const styles = StyleSheet.create({
       android: {
         elevation: 5,
         overflow: 'hidden',
-        shadowColor: colors.black,
+        shadowColor: colors._newColors.common.black,
       },
       ios: {
-        shadowColor: colors.black + convertBase100ToHex(32),
+        shadowColor: colors._newColors.common.black + convertBase100ToHex(32),
         shadowOffset: {
           height: outerShadows.popUpCards.y,
           width: outerShadows.popUpCards.x,

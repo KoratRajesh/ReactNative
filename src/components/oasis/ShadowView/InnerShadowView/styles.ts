@@ -10,11 +10,11 @@ const styles = StyleSheet.create({
   },
   darkOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     opacity: 0.12,
   },
   wrapper: {
-    borderColor: colors.black,
+    borderColor: colors._newColors.common.black,
     borderRadius: borderRadii.lg,
     overflow: 'hidden',
   },

@@ -83,8 +83,13 @@ const MemeCard = ({
         <View style={styles.fullScreenIcon}>
           <IconButton
             colorScheme="white"
-            icon={<FullScreenIcon color={colors.black} size={dimensions[4]} />}
             size="sm"
+            icon={
+              <FullScreenIcon
+                color={colors._newColors.common.black}
+                size={dimensions[4]}
+              />
+            }
             onPress={showModal}
           />
         </View>

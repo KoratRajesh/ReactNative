@@ -5,7 +5,7 @@ import { Dimensions, Platform, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     opacity: 0.6,
   },
   divider: {
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     width: 20,
   },
   wrapper: {
-    backgroundColor: colors.black + convertBase100ToHex(70),
+    backgroundColor: colors._newColors.common.black + convertBase100ToHex(70),
     height: '100%',
     width: '100%',
   },

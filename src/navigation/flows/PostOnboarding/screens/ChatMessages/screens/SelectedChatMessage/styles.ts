@@ -30,7 +30,10 @@ const styles = StyleSheet.create({
   },
   otherUserMessageWrapper: { alignSelf: 'flex-end' },
   selfUserMessageWrapper: { alignSelf: 'flex-end' },
-  wrapper: { backgroundColor: colors.black + convertBase100ToHex(70), flex: 1 },
+  wrapper: {
+    backgroundColor: colors._newColors.common.black + convertBase100ToHex(70),
+    flex: 1,
+  },
 });
 
 export default styles;

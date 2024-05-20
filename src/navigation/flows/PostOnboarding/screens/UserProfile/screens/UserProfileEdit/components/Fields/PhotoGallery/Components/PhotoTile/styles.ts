@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     top: '40%',
   },
   scrim: {
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     height: '100%',
     opacity: 0.6,
     position: 'absolute',

@@ -31,7 +31,8 @@ const ExternalModal = ({
     <Pressable
       style={{
         flex: 1,
-        backgroundColor: colors.black + convertBase100ToHex(60),
+        backgroundColor:
+          colors._newColors.common.black + convertBase100ToHex(60),
       }}
       onPress={() => {
         onDismiss();

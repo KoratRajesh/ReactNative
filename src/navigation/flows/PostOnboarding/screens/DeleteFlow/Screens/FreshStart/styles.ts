@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   shadowWrapper: {
     backgroundColor: colors._newColors.common.white,
     elevation: 25,
-    shadowColor: colors.black,
+    shadowColor: colors._newColors.common.black,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.16,
     shadowRadius: 4,

@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   crossWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     borderRadius: 10,
     height: 20,
     justifyContent: 'center',

@@ -268,7 +268,7 @@ const ConversationsSection = ({
           IconComponent: isDeleted
             ? () => (
                 <DeleteIcon
-                  color={colors.black}
+                  color={colors._newColors.common.black}
                   size={dimensions[5]}
                   strokeWidth={2}
                 />

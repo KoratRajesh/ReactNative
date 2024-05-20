@@ -228,7 +228,7 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             visibilityTime: 2000,
             props: {
               text1: `Select at least one to continue`,
-              bgColor: colors.black,
+              bgColor: colors._newColors.common.black,
             },
           });
         }

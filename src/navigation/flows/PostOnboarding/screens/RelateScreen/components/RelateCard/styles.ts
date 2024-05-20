@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     left: Dimensions.get('screen').width / 1.95 - dimensions[11],
     position: 'absolute',
-    shadowColor: colors.black,
+    shadowColor: colors._newColors.common.black,
     shadowOffset: { height: 0, width: 0 },
     shadowOpacity: 0.3,
     zIndex: 1,

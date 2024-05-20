@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   selectedItem: {
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     opacity: 0.5,
     position: 'absolute',
   },

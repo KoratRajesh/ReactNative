@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     width: '100%',
     ...Platform.select({
       ios: {
-        shadowColor: colors.black + '35', // Color + Opacity in hexadecimal
+        shadowColor: colors._newColors.common.black + '35', // Color + Opacity in hexadecimal
         shadowOffset: {
           height: outerShadows.popUpCards.y,
           width: 0,
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
       },
       android: {
-        shadowColor: colors.black,
+        shadowColor: colors._newColors.common.black,
         elevation: 4,
         shadowOffset: {
           height: outerShadows.popUpCards.y,

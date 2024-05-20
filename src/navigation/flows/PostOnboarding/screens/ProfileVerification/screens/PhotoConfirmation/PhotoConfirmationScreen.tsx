@@ -350,7 +350,8 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           style={{
             height: '100%',
             width: '100%',
-            backgroundColor: colors.black + convertBase100ToHex(80),
+            backgroundColor:
+              colors._newColors.common.black + convertBase100ToHex(80),
             flexDirection: 'column',
             alignContent: 'center',
             alignItems: 'center',

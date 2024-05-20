@@ -26,7 +26,8 @@ const GenericModal = ({
       style={{
         height: '100%',
         width: '100%',
-        backgroundColor: colors.black + convertBase100ToHex(80),
+        backgroundColor:
+          colors._newColors.common.black + convertBase100ToHex(80),
         alignContent: 'center',
         alignItems: 'center',
         justifyContent: 'center',

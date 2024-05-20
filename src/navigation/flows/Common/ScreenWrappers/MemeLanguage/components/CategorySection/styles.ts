@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[1],
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[5],
-    shadowColor: colors.black + convertBase100ToHex(12),
+    shadowColor: colors._newColors.common.black + convertBase100ToHex(12),
     shadowOffset: {
       height: 0,
       width: 0,

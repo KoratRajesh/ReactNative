@@ -187,7 +187,7 @@ const MoreOptionsTip = () => {
       </View>
 
       <View style={styles.tipWrapper}>
-        <Tip color={colors.black} size={dimensions[4.5]} />
+        <Tip color={colors._newColors.common.black} size={dimensions[4.5]} />
       </View>
     </Animated.View>
   );

@@ -5,7 +5,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     opacity: 0.75,
   },
   flashIcon: { height: 24, width: 20 },

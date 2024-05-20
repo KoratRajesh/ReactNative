@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   wrapper: {
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     flex: 1,
   },
 });

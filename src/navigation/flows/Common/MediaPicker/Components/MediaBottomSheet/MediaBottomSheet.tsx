@@ -39,7 +39,7 @@ const Component = ({
       style={
         {
           // borderWidth: isSelected ? 1.6 : 0,
-          // borderColor: isSelected ? colors._newColors.background.tidalGreen : colors.black,
+          // borderColor: isSelected ? colors._newColors.background.tidalGreen : colors._newColors.common.black,
         }
       }
       onPress={onSelect}
@@ -61,14 +61,14 @@ const Component = ({
           left: 0,
           right: 0,
           backgroundColor: currentlySelected
-            ? colors.black + convertBase100ToHex(40)
+            ? colors._newColors.common.black + convertBase100ToHex(40)
             : colors.transparent,
         }}
       >
         <View
           style={{
             backgroundColor: !currentlySelected
-              ? colors.black
+              ? colors._newColors.common.black
               : colors._newColors.background.tidalGreen,
             width: !currentlySelected ? 0.4 : 2,
             height: Dimensions.get('screen').width / 4,
@@ -81,7 +81,7 @@ const Component = ({
         <View
           style={{
             backgroundColor: !currentlySelected
-              ? colors.black
+              ? colors._newColors.common.black
               : colors._newColors.background.tidalGreen,
             width: !currentlySelected ? 0.4 : 2,
             height: '100%',
@@ -94,7 +94,7 @@ const Component = ({
         <View
           style={{
             backgroundColor: !currentlySelected
-              ? colors.black
+              ? colors._newColors.common.black
               : colors._newColors.background.tidalGreen,
             height: !currentlySelected ? 0.4 : 2,
             width: '100%',
@@ -105,7 +105,7 @@ const Component = ({
         <View
           style={{
             backgroundColor: !currentlySelected
-              ? colors.black
+              ? colors._newColors.common.black
               : colors._newColors.background.tidalGreen,
             height: !currentlySelected ? 0.4 : 2,
             width: '100%',
@@ -241,7 +241,7 @@ const MediaBottomSheet = ({
         reduceMotion: ReduceMotion.Never,
       }}
       backgroundStyle={{
-        backgroundColor: colors.black,
+        backgroundColor: colors._newColors.common.black,
       }}
       onChange={onChangeIndex}
     >
@@ -316,7 +316,7 @@ const MediaBottomSheet = ({
               numColumns={4}
               renderItem={renderItem}
               contentContainerStyle={{
-                backgroundColor: colors.black,
+                backgroundColor: colors._newColors.common.black,
                 paddingBottom:
                   index != 0
                     ? 0

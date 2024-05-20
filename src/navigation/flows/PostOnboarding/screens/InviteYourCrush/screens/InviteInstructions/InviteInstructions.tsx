@@ -66,7 +66,7 @@ const InviteInstructions = ({ navigation }: Props) => {
         Toast.show({
           type: 'infoToast',
           props: {
-            bgColor: colors.black,
+            bgColor: colors._newColors.common.black,
             text1: notifMap[data.message] || data.message,
           },
           bottomOffset: 128,

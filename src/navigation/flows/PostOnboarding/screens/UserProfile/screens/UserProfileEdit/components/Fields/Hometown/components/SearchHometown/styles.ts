@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     elevation: 3,
     maxHeight: 248,
     paddingVertical: dimensions[1],
-    shadowColor: colors.black,
+    shadowColor: colors._newColors.common.black,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.25,
     width: '100%',

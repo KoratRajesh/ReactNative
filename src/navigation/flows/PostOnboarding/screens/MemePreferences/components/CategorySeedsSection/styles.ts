@@ -25,8 +25,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[5],
     shadowColor: Platform.select({
-      ios: colors.black + convertBase100ToHex(12),
-      android: colors.black + convertBase100ToHex(50),
+      ios: colors._newColors.common.black + convertBase100ToHex(12),
+      android: colors._newColors.common.black + convertBase100ToHex(50),
     }),
     shadowOffset: {
       height: 0,

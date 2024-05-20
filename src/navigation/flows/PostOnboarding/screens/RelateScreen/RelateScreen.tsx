@@ -124,7 +124,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
             style={{
               ...StyleSheet.absoluteFillObject,
               zIndex: 3,
-              backgroundColor: colors.black,
+              backgroundColor: colors._newColors.common.black,
               opacity: isSheetOpen ? 0.6 : 0,
             }}
             onPress={() => {

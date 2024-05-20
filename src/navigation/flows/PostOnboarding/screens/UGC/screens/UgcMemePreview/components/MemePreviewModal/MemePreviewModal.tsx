@@ -84,7 +84,7 @@ const MemePreviewModal = ({
               }}
             >
               <View style={styles.itemWrapper}>
-                <StyledText style={{ color: colors.black }}>
+                <StyledText style={{ color: colors._newColors.common.black }}>
                   {pinLabel}
                 </StyledText>
               </View>
@@ -93,7 +93,7 @@ const MemePreviewModal = ({
           </>
         </Show>
         <Pressable style={styles.itemWrapper} onPress={onPrivacy}>
-          <StyledText style={{ color: colors.black }}>
+          <StyledText style={{ color: colors._newColors.common.black }}>
             Privacy Settings
           </StyledText>
         </Pressable>

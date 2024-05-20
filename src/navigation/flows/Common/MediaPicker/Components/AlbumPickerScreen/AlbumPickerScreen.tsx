@@ -84,7 +84,7 @@ const AlbumPickerScreen = () => {
       style={[
         {
           flex: 1,
-          backgroundColor: colors.black,
+          backgroundColor: colors._newColors.common.black,
           gap: dimensions[4],
           paddingHorizontal: 20,
         },

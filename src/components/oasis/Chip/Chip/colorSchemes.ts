@@ -6,7 +6,7 @@ const colorSchemes = {
   green: {
     backgroundColor: colors._newColors.background.tidalGreen,
     borderColor: colors._newColors.greenShades.greenDull1,
-    contentColor: colors.black,
+    contentColor: colors._newColors.common.black,
   },
   paleBlue: {
     backgroundColor: colors.blueL5,

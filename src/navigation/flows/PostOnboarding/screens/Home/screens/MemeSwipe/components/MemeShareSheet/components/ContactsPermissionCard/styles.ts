@@ -30,12 +30,12 @@ const styles = StyleSheet.create({
   },
   shadowWrapper: {
     elevation: 5,
-    shadowColor: colors.black,
+    shadowColor: colors._newColors.common.black,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
   },
-  title: { color: colors.black },
+  title: { color: colors._newColors.common.black },
   wrapper: {
     backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii.md,

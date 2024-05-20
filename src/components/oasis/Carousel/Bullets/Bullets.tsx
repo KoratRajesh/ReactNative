@@ -13,7 +13,7 @@ import type { BulletProps, Props } from './types';
 const Bullets = ({
   activeIndex,
   count,
-  color = colors.black,
+  color = colors._newColors.common.black,
   size = 'lg',
 }: Props) => {
   const renderedBullets: ReactNode[] = [];
@@ -36,7 +36,7 @@ const Bullet = ({
   activeIndex,
   index,
   size,
-  color = colors.black,
+  color = colors._newColors.common.black,
 }: BulletProps) => {
   const style = useAnimatedStyle(() => {
     const isActive = activeIndex.value === index;

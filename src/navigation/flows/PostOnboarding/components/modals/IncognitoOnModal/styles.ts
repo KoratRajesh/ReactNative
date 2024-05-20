@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   },
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     opacity: 0.6,
   },
   gif: { aspectRatio: 1.8, borderRadius: 12, width: '100%' },

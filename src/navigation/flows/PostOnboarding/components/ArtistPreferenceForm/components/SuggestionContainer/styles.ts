@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     right: 16,
   },
   toolTipTextWrapper: {
-    backgroundColor: colors.black,
+    backgroundColor: colors._newColors.common.black,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,

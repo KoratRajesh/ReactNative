@@ -6,7 +6,7 @@ import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 
 const styles = StyleSheet.create({
   experimentalWrapper: {
-    shadowColor: colors.black + convertBase100ToHex(12),
+    shadowColor: colors._newColors.common.black + convertBase100ToHex(12),
     shadowOpacity: 1,
     shadowRadius: 8,
   },

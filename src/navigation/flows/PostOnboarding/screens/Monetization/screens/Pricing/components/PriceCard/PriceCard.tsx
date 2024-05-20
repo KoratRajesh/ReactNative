@@ -24,8 +24,12 @@ const PriceCard = ({
   );
   const bottomBorderStyles: ViewStyle = useMemo(() => {
     return {
-      backgroundColor: isSelected ? colors.black : colors.flashWhiteExtraLight,
-      borderColor: isSelected ? colors.black : colors.transparent,
+      backgroundColor: isSelected
+        ? colors._newColors.common.black
+        : colors.flashWhiteExtraLight,
+      borderColor: isSelected
+        ? colors._newColors.common.black
+        : colors.transparent,
       borderWidth: isSelected ? 1.2 : 0,
     };
   }, [isSelected]);
@@ -123,7 +127,9 @@ const PriceCard = ({
         <StyledText
           variant="c1-m"
           style={{
-            color: isSelected ? colors._newColors.common.white : colors.black,
+            color: isSelected
+              ? colors._newColors.common.white
+              : colors._newColors.common.black,
           }}
         >
           {discountToRender}

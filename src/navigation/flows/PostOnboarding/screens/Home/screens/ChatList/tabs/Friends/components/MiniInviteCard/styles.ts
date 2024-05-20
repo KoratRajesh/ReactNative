@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 2,
     padding: 12,
-    shadowColor: colors.black,
+    shadowColor: colors._newColors.common.black,
     shadowOffset: { height: 0, width: 0 },
     shadowOpacity: 0.15,
     width: Dimensions.get('screen').width - 32 - 40,
