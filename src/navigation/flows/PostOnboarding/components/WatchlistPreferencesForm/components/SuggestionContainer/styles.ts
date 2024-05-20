@@ -30,7 +30,8 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     alignItems: 'center',
-    backgroundColor: colors.vampireBlack + convertBase100ToHex(80),
+    backgroundColor:
+      colors._newColors.typography.vampireBlack + convertBase100ToHex(80),
     borderRadius: borderRadii['full'],
     height: dimensions[4],
     justifyContent: 'center',

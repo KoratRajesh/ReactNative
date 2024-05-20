@@ -205,8 +205,11 @@ const MoreOptionsBottomSheet = ({
         style={{ flexDirection: 'row', gap: dimensions[2] }}
         onPress={handleMemeReason}
       >
-        <InfoIcon color={colors.vampireBlack} size={20} />
-        <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
+        <InfoIcon color={colors._newColors.typography.vampireBlack} size={20} />
+        <StyledText
+          style={{ color: colors._newColors.typography.vampireBlack }}
+          variant="b1-m"
+        >
           Why am I seeing this meme?
         </StyledText>
       </Pressable>

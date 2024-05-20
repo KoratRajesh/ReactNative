@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     justifyContent: 'center',
   },
-  textMessage: { color: colors.vampireBlack },
+  textMessage: { color: colors._newColors.typography.vampireBlack },
   wrapper: {
     alignItems: 'center',
     backgroundColor: colors.chillGrey1,

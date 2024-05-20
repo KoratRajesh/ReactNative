@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors._newColors.common.white,
     flex: 1,
   },
-  title: { color: colors.vampireBlack },
+  title: { color: colors._newColors.typography.vampireBlack },
 });
 
 export default styles;

@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     borderBottomWidth: BORDER_WIDTH,
-    borderColor: colors.vampireBlack,
+    borderColor: colors._newColors.typography.vampireBlack,
     borderTopLeftRadius: RADIUS,
     borderTopRightRadius: RADIUS,
     overflow: 'hidden',

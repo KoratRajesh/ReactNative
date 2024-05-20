@@ -26,7 +26,10 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[2],
   },
-  title: { color: colors.vampireBlack, paddingLeft: dimensions[4] },
+  title: {
+    color: colors._newColors.typography.vampireBlack,
+    paddingLeft: dimensions[4],
+  },
   wrapperStyles: { height: dimensions[40] },
 });
 

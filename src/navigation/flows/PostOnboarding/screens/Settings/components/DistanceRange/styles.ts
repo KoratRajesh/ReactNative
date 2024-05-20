@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   textContainer: {
     flex: 0.8, // 80% width
   },
-  title: { color: colors.vampireBlack },
+  title: { color: colors._newColors.typography.vampireBlack },
   wrapper: { gap: dimensions[5] },
 });
 

@@ -10,7 +10,10 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[5],
     paddingTop: dimensions[3],
   },
-  title: { color: colors.vampireBlack, paddingLeft: dimensions[4] },
+  title: {
+    color: colors._newColors.typography.vampireBlack,
+    paddingLeft: dimensions[4],
+  },
 });
 
 export default styles;

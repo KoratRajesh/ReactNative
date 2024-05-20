@@ -10,7 +10,8 @@ const styles = StyleSheet.create({
     elevation: 10,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingVertical: dimensions[4],
-    shadowColor: colors.vampireBlack + convertBase100ToHex(12),
+    shadowColor:
+      colors._newColors.typography.vampireBlack + convertBase100ToHex(12),
     shadowOffset: {
       height: -6,
       width: 2,

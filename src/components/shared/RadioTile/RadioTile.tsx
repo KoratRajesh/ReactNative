@@ -12,7 +12,7 @@ const RadioTile = ({ isSelected = false, label, onPress }: Props) => {
   const textStyle = useAnimatedStyle(() => {
     const color = isSelected
       ? colors._newColors.primary.yaleBlue
-      : colors.vampireBlack;
+      : colors._newColors.typography.vampireBlack;
     const duration = isSelected ? 150 : 100;
 
     return {

@@ -95,7 +95,11 @@ const PlayIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors._newColors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Path
       d="M6.687 43.251c0 3.275 3.622 5.252 6.376 3.482L39.9 29.48c2.534-1.629 2.534-5.333 0-6.962L13.063 5.267c-2.754-1.77-6.376.207-6.376 3.482V43.25Z"

@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   professionText: {
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   professionTextWrapper: {
     alignItems: 'flex-start',

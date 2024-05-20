@@ -4,7 +4,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   answer: {
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
     paddingBottom: dimensions[7],
     paddingHorizontal: dimensions[5],
   },

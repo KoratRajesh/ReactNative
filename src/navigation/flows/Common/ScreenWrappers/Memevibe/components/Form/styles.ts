@@ -12,7 +12,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[2],
-    shadowColor: colors.vampireBlack + convertBase100ToHex(6),
+    shadowColor:
+      colors._newColors.typography.vampireBlack + convertBase100ToHex(6),
     shadowOffset: {
       height: -6,
       width: 2,

@@ -48,7 +48,10 @@ const BottomSheetContent = ({ initialItems, maxItemsCount, onSave }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.headerWrapper}>
         <View style={styles.header}>
-          <StyledText style={{ color: colors.vampireBlack }} variant="h3">
+          <StyledText
+            style={{ color: colors._newColors.typography.vampireBlack }}
+            variant="h3"
+          >
             Add Movies/Shows
           </StyledText>
           <StyledText style={styles.headerSubTitle} variant="b2-m">

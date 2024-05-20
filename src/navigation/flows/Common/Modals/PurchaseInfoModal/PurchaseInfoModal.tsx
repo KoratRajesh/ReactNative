@@ -51,7 +51,7 @@ const PurchaseInfoModal = ({
         <StyledText
           variant="h3"
           style={{
-            color: colors.vampireBlack,
+            color: colors._newColors.typography.vampireBlack,
           }}
         >
           {hasPremium

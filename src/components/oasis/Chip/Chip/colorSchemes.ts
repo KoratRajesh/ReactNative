@@ -21,7 +21,7 @@ const colorSchemes = {
   orange: {
     backgroundColor: colors.orangeAccent,
     borderColor: colors.transparent,
-    contentColor: colors.vampireBlack,
+    contentColor: colors._newColors.typography.vampireBlack,
   },
 } as const satisfies Record<string, ColorValues>;
 

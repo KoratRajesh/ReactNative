@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1.5],
   },
-  name: { color: colors.vampireBlack },
+  name: { color: colors._newColors.typography.vampireBlack },
   nameMessageWrapper: {
     flex: 1,
     gap: dimensions[1],

@@ -96,7 +96,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
                     style={{
                       color: isColoredText
                         ? colors._newColors.primary.yaleBlue
-                        : colors.vampireBlack,
+                        : colors._newColors.typography.vampireBlack,
                     }}
                   >
                     {word}{' '}

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  answer: { color: colors.vampireBlack },
+  answer: { color: colors._newColors.typography.vampireBlack },
   innerWrapper: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,

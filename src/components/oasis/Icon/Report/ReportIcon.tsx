@@ -33,7 +33,9 @@ const ReportIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: IconPathProps) => {
+const IconPath = ({
+  color = colors._newColors.typography.vampireBlack,
+}: IconPathProps) => {
   return (
     <>
       <Path

@@ -4,7 +4,7 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   caption: {
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
     textAlign: 'center',
   },
   contentWrapper: {

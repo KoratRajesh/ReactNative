@@ -26,7 +26,11 @@ const ActiveCompliment = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors._newColors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Path
       clipRule="evenodd"

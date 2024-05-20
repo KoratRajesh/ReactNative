@@ -102,7 +102,11 @@ const EditIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors._newColors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Path
       d="M11.333 2A1.886 1.886 0 0 1 14 4.667l-9 9-3.667 1 1-3.667 9-9Z"

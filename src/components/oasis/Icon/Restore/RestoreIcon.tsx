@@ -102,7 +102,11 @@ const RestoreIcon = ({ color, size = dimensions[4.5] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors._newColors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Path
       d="M17.503 9.095a7.611 7.611 0 0 1-13.676 4.602.687.687 0 0 1 1.092-.831 6.243 6.243 0 1 0-1.044-5.412l.096-.096a.69.69 0 1 1 .962.989L3.429 9.782a.687.687 0 0 1-.955 0L.97 8.347a.69.69 0 0 1 .961-.99l.46.454a7.61 7.61 0 0 1 15.112 1.284Z"

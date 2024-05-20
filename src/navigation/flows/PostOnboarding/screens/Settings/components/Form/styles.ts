@@ -5,7 +5,10 @@ import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   genderSection: { gap: dimensions[5] },
 
-  title: { color: colors.vampireBlack, textAlign: 'left' },
+  title: {
+    color: colors._newColors.typography.vampireBlack,
+    textAlign: 'left',
+  },
   wrapper: {
     backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['lg'],

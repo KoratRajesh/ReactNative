@@ -95,7 +95,11 @@ const ExpandIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors._newColors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Path
       d="M12.666 3.333H7.333m5.333 0v5.334m0-5.333-9.333 9.333m0 0V7.334m0 5.333h5.333"

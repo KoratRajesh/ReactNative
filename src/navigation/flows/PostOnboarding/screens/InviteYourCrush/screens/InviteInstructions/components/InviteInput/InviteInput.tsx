@@ -109,7 +109,7 @@ const InviteInput = ({
             <StyledText
               variant="b2-m"
               style={{
-                color: colors.vampireBlack,
+                color: colors._newColors.typography.vampireBlack,
               }}
             >
               {`Your crush's name`}
@@ -159,7 +159,7 @@ const MessageContainer = ({
         <StyledText
           variant="b2-m"
           style={{
-            color: colors.vampireBlack,
+            color: colors._newColors.typography.vampireBlack,
           }}
         >
           Add your personalized Message{' '}

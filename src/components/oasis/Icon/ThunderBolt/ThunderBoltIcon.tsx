@@ -103,7 +103,7 @@ const ThunderBoltIcon = ({
 };
 
 const IconPath = ({
-  color = colors.vampireBlack,
+  color = colors._newColors.typography.vampireBlack,
   fillColor = colors._newColors.common.white,
 }: IconPathProps) => {
   return (

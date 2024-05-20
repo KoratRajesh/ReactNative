@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: dimensions[3],
   },
-  tileLabel: { color: colors.vampireBlack },
+  tileLabel: { color: colors._newColors.typography.vampireBlack },
   tileLabelWrapper: { flex: 1 },
   tilePoster: {
     aspectRatio: 32 / 40,

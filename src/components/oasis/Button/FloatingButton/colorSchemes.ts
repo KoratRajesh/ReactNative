@@ -4,13 +4,13 @@ const colorSchemes = {
   green: {
     defaultBackgroundColor: colors.aquamarineGreen,
     pressedBackgroundColor: colors.aquamarineGreenLight,
-    contentColor: colors.vampireBlack,
+    contentColor: colors._newColors.typography.vampireBlack,
     borderColor: colors.emeraldGreen,
   },
   blue: {
     defaultBackgroundColor: colors._newColors.primary.yaleBlue,
     pressedBackgroundColor: colors._newColors.primary.yaleBlue,
-    contentColor: colors.vampireBlack,
+    contentColor: colors._newColors.typography.vampireBlack,
     borderColor: colors.transparent,
   },
 } as const;

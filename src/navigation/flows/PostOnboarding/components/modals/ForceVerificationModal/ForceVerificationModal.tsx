@@ -105,7 +105,7 @@ const ForceVerificationModal = ({
             <StyledText
               variant="h4"
               style={{
-                color: colors.vampireBlack,
+                color: colors._newColors.typography.vampireBlack,
               }}
             >
               {data?.firstName}, {getAge(data!.dob)}

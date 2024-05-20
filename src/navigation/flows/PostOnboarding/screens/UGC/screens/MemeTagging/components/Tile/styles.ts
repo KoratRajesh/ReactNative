@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   description: { color: colors._newColors.typography.onyx },
   iconWrapper: { marginRight: 8 },
   title: {
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   wrapper: {
     alignItems: 'center',

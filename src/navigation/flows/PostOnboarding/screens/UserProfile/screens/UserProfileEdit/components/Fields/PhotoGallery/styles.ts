@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   metaText: {
     gap: dimensions[2],
   },
-  option: { color: colors.vampireBlack },
+  option: { color: colors._newColors.typography.vampireBlack },
   optionWrapper: {
     alignItems: 'center',
     paddingVertical: dimensions[5],

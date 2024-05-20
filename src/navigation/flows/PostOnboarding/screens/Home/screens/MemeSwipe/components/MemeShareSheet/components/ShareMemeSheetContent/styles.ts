@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
     paddingVertical: dimensions[4],
   },
-  headerTitle: { color: colors.vampireBlack },
+  headerTitle: { color: colors._newColors.typography.vampireBlack },
   headerTitleWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

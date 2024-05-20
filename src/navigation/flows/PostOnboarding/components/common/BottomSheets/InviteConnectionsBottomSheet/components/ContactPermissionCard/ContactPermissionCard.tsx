@@ -41,7 +41,7 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
         <StyledText
           variant="h4"
           style={{
-            color: colors.vampireBlack,
+            color: colors._newColors.typography.vampireBlack,
           }}
         >
           Top Suggestions

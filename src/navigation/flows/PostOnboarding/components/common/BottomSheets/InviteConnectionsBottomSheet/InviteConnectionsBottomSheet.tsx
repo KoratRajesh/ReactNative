@@ -322,7 +322,7 @@ const InviteConnectionsBottomSheet = forwardRef<
                 <StyledText
                   variant="h4"
                   style={{
-                    color: colors.vampireBlack,
+                    color: colors._newColors.typography.vampireBlack,
                   }}
                 >
                   Invite your friends

@@ -74,7 +74,12 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
       <View style={[styles.headerWrapper, headerStyle]}>
         <TopNavIconButton
-          icon={<CrossIcon color={colors.vampireBlack} size={dimensions[4]} />}
+          icon={
+            <CrossIcon
+              color={colors._newColors.typography.vampireBlack}
+              size={dimensions[4]}
+            />
+          }
           onPress={dismissScreen}
         />
       </View>

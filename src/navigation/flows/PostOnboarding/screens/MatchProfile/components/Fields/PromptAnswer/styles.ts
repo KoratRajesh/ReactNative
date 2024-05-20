@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  answer: { color: colors.vampireBlack },
+  answer: { color: colors._newColors.typography.vampireBlack },
   innerWrapper: {
     borderRadius: borderRadii['sm'],
     gap: dimensions[2],

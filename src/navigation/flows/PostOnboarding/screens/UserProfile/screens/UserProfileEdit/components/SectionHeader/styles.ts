@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  heading: { color: colors.vampireBlack },
+  heading: { color: colors._newColors.typography.vampireBlack },
   newChipWrapper: {
     alignItems: 'center',
     backgroundColor: colors._newColors.semantics.cinnamonRed,

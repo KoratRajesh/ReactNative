@@ -99,7 +99,11 @@ const ReplyIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPaths = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPaths = ({
+  color = colors._newColors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <>
       <Path

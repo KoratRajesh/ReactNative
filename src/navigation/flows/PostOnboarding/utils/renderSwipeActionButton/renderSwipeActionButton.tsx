@@ -49,10 +49,12 @@ const renderSwipeActionButton = ({
         onPress={onPress}
       >
         <View style={styles.innerWrapper}>
-          <IconComponent color={colors.vampireBlack} />
+          <IconComponent color={colors._newColors.typography.vampireBlack} />
           <StyledText
-            style={{ color: labelColor ?? colors.vampireBlack }}
             variant="b2-m"
+            style={{
+              color: labelColor ?? colors._newColors.typography.vampireBlack,
+            }}
           >
             {label}
           </StyledText>

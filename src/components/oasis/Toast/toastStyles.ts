@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   label: {
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   limitWrapper: {
     alignItems: 'center',

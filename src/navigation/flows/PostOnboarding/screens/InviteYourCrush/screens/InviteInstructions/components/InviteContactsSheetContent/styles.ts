@@ -12,7 +12,8 @@ const styles = StyleSheet.create({
     paddingTop: dimensions[4],
     position: 'absolute',
     right: 0,
-    shadowColor: colors.vampireBlack + convertBase100ToHex(12),
+    shadowColor:
+      colors._newColors.typography.vampireBlack + convertBase100ToHex(12),
     shadowOffset: {
       height: -6,
       width: 2,

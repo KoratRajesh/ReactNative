@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: dimensions[4],
   },
-  heading: { color: colors.vampireBlack },
+  heading: { color: colors._newColors.typography.vampireBlack },
   headingWrapper: { gap: dimensions[1], paddingHorizontal: 20 },
   list: { gap: dimensions[5], paddingLeft: 20, paddingRight: 20 },
   listWrapper: {

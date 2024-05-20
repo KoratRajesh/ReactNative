@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     top: -5,
     width: 20,
   },
-  text: { color: colors.vampireBlack },
+  text: { color: colors._newColors.typography.vampireBlack },
   textContentWrapper: { paddingHorizontal: dimensions[1] },
   videoOverlay: {
     ...StyleSheet.absoluteFillObject,

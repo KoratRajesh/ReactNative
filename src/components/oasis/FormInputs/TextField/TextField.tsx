@@ -24,7 +24,7 @@ const TIMING_CONFIG = {
 const TextField = forwardRef<RNTextInput, Props>(
   ({ label, invalidFeedbackText, isInvalid = false, ...props }, ref) => {
     const labelStyle = useAnimatedStyle(() => {
-      const color = colors.vampireBlack;
+      const color = colors._newColors.typography.vampireBlack;
       return label ? { color: withTiming(color, TIMING_CONFIG) } : {};
     });
 

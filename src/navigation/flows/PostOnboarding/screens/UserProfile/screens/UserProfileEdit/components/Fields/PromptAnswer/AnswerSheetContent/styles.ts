@@ -15,7 +15,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
-  headerSubtitle: { color: colors.vampireBlack, flexWrap: 'wrap', flex: 1 },
+  headerSubtitle: {
+    color: colors._newColors.typography.vampireBlack,
+    flexWrap: 'wrap',
+    flex: 1,
+  },
   headerWrapper: {
     marginBottom: dimensions[7],
     marginTop: dimensions[2],

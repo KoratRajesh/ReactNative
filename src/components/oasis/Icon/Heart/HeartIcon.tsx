@@ -100,7 +100,10 @@ const HeartIcon = ({ color, isFilled, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack, fillColor }: PathProps) => {
+const IconPath = ({
+  color = colors._newColors.typography.vampireBlack,
+  fillColor,
+}: PathProps) => {
   return (
     <Path
       d="M17.367 3.842a4.583 4.583 0 0 0-6.484 0L10 4.726l-.883-.884a4.584 4.584 0 0 0-6.484 6.484l.884.883 5.599 5.6a1.25 1.25 0 0 0 1.768 0l5.6-5.6.883-.883a4.584 4.584 0 0 0 0-6.484Z"

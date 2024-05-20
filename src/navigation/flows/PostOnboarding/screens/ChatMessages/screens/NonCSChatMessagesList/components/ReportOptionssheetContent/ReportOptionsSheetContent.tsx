@@ -60,7 +60,7 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
         <StyledText
           variant="h4"
           style={{
-            color: colors.vampireBlack,
+            color: colors._newColors.typography.vampireBlack,
           }}
         >
           Why are you reporting this profile?

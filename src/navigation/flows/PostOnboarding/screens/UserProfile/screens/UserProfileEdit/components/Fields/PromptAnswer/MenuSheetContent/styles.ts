@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     height: stroke['md'],
     width: '100%',
   },
-  option: { color: colors.vampireBlack },
+  option: { color: colors._newColors.typography.vampireBlack },
   optionWrapper: {
     alignItems: 'center',
     paddingVertical: dimensions[4],

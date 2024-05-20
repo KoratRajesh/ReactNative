@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   contentWrapper: { gap: dimensions[3] },
-  title: { color: colors.vampireBlack },
+  title: { color: colors._newColors.typography.vampireBlack },
 });
 
 export default styles;

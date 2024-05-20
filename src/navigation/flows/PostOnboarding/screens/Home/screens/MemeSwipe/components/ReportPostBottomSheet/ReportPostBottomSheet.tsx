@@ -90,7 +90,7 @@ const ReportPostBottomSheet = ({
           style={{
             color: isSelected
               ? colors._newColors.primary.yaleBlue
-              : colors.vampireBlack,
+              : colors._newColors.typography.vampireBlack,
           }}
         >
           {reason}

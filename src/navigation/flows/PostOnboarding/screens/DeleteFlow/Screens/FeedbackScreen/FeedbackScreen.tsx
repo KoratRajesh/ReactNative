@@ -202,7 +202,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
               <StyledText
                 variant="h3"
                 style={{
-                  color: colors.vampireBlack,
+                  color: colors._newColors.typography.vampireBlack,
                   textAlign: 'center',
                 }}
               >

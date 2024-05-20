@@ -14,11 +14,11 @@ const colorSchemes = {
   },
   black: {
     defaultBackgroundColor: colors.transparent,
-    defaultContentColor: colors.vampireBlack,
+    defaultContentColor: colors._newColors.typography.vampireBlack,
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
     pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
-    pressedContentColor: colors.vampireBlack,
+    pressedContentColor: colors._newColors.typography.vampireBlack,
   },
   blue: {
     defaultBackgroundColor: colors.transparent,
@@ -26,7 +26,7 @@ const colorSchemes = {
     disabledBackgroundColor: colors.transparent,
     disabledContentColor: colors.dGray,
     pressedBackgroundColor: colors.transparent,
-    pressedContentColor: colors.vampireBlack,
+    pressedContentColor: colors._newColors.typography.vampireBlack,
   },
 } satisfies ColorSchemes;
 

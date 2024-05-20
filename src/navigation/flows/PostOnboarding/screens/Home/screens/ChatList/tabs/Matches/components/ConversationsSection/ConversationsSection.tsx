@@ -264,7 +264,7 @@ const ConversationsSection = ({
           onPress: archiveChatRoom,
           labelColor: isDeleted
             ? colors._newColors.common.white
-            : colors.vampireBlack,
+            : colors._newColors.typography.vampireBlack,
           IconComponent: isDeleted
             ? () => (
                 <DeleteIcon

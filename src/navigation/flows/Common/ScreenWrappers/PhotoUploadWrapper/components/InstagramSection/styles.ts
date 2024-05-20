@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   },
 
   text: {
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
 });
 

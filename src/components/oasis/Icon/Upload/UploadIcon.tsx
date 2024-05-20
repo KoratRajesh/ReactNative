@@ -101,7 +101,11 @@ const UploadIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconG = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconG = ({
+  color = colors._newColors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <G
       clipPath="url(#a)"

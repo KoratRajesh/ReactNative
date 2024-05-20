@@ -4,27 +4,27 @@ const innerShadows = {
   zero: {
     x: 0,
     y: 0,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   xs: {
     x: 2,
     y: 4,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   sm: {
     x: 3,
     y: 5,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   md: {
     x: 0,
     y: 8,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   lg: {
     x: 0,
     y: 10,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
 } as const;
 
@@ -56,21 +56,21 @@ const outerShadows = {
   sm: {
     x: 1.2,
     y: 1.2,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
     opacity: 1,
     blur: 0,
   },
   lg: {
     x: 2,
     y: 2,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
     opacity: 1,
     blur: 0,
   },
   popUpCards: {
     x: 4,
     y: 4,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
     opacity: 0.2,
     blur: 0,
   },
@@ -94,12 +94,12 @@ const typographyShadows = {
   sm: {
     x: 1,
     y: 1,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   lg: {
     x: 2,
     y: 2,
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
 } as const;
 

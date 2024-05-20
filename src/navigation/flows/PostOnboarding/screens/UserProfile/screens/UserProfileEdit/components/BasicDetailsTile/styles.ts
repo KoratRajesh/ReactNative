@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     color: colors._newColors.primary.yaleBlue,
   },
   text: {
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
   },
   valueText: {
     flex: 1,

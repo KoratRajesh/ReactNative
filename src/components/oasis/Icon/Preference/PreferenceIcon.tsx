@@ -95,7 +95,11 @@ const PreferenceIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors._newColors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Path
       d="M3.333 13.083H1m2.333 0a2.333 2.333 0 0 0 4.667 0m-4.667 0a2.333 2.333 0 1 1 4.667 0m7 0H8m0-9.166H1m7 0a2.333 2.333 0 1 0 4.667 0M8 3.917a2.333 2.333 0 1 1 4.667 0m2.333 0h-2.333"

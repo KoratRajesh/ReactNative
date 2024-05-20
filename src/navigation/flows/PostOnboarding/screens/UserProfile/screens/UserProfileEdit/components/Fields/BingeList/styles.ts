@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: dimensions[2],
   },
-  carouselContentCardName: { color: colors.vampireBlack },
+  carouselContentCardName: { color: colors._newColors.typography.vampireBlack },
   carouselContentCardWrapper: {
     gap: dimensions[3],
     height: '100%',

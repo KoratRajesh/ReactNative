@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: dimensions[4],
   },
-  optionText: { color: colors.vampireBlack },
+  optionText: { color: colors._newColors.typography.vampireBlack },
   wrapper: { gap: dimensions[7] },
 });
 

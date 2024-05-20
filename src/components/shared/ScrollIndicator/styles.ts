@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
   },
   thumb: {
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.vampireBlack,
+    borderColor: colors._newColors.typography.vampireBlack,
     borderRadius: borderRadii['sm'],
     height: dimensions[6.5],
     width: '100%',

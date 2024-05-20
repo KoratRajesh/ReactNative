@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     borderWidth: borderWidths['thicker'],
     height: 30,
   },
-  chipTitle: { color: colors.vampireBlack },
+  chipTitle: { color: colors._newColors.typography.vampireBlack },
   contentWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

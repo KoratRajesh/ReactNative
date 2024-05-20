@@ -38,7 +38,8 @@ const styles = StyleSheet.create({
   },
   name: { color: colors._newColors.primary.yaleBlue },
   otherUserBubbleWrapper: {
-    backgroundColor: colors.vampireBlack + convertBase100ToHex(8),
+    backgroundColor:
+      colors._newColors.typography.vampireBlack + convertBase100ToHex(8),
   },
   selfBubbleWrapper: { backgroundColor: colors.chillGrey2 },
   text: { color: colors._newColors.typography.onyx },

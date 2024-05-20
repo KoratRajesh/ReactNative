@@ -107,7 +107,7 @@ const MessageList = ({
   //     <Show when={isFetching}>
   //       <View>
   //         <ActivityIndicator
-  //           color={colors.vampireBlack}
+  //           color={colors._newColors.typography.vampireBlack}
   //           style={styles.spinnerWrapper}
   //         />
   //         <Show when={isLastMessageVisible}>
@@ -548,7 +548,7 @@ const MessageList = ({
           }}
         >
           <ActivityIndicator
-            color={colors.vampireBlack}
+            color={colors._newColors.typography.vampireBlack}
             style={styles.spinnerWrapper}
           />
         </View>
@@ -607,7 +607,7 @@ const MessageList = ({
               }}
             >
               <ActivityIndicator
-                color={colors.vampireBlack}
+                color={colors._newColors.typography.vampireBlack}
                 style={styles.spinnerWrapper}
               />
               <Show when={isLastMessageVisible}>

@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   emptyBodyText: {
-    color: colors.vampireBlack,
+    color: colors._newColors.typography.vampireBlack,
     textAlign: 'center',
     width: gridSystem.nestedGrid.getWidthByColumns(6),
   },
@@ -97,7 +97,8 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     alignItems: 'center',
-    backgroundColor: colors.vampireBlack + convertBase100ToHex(80),
+    backgroundColor:
+      colors._newColors.typography.vampireBlack + convertBase100ToHex(80),
     borderRadius: borderRadii['full'],
     height: dimensions[4],
     justifyContent: 'center',

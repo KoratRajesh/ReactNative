@@ -103,7 +103,7 @@ const SendIcon = ({
 };
 
 const IconPaths = ({
-  color = colors.vampireBlack,
+  color = colors._newColors.typography.vampireBlack,
   fillColor = colors.aquamarineGreen,
 }: IconPathsProps) => {
   return (
