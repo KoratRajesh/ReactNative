@@ -123,7 +123,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
         </Show>
         <Show when={isValid}>
           <FastImage
-            source={require('@images/common/circular-checkbox.webp')}
+            source={require('@images/UGCFlow/circular-checkbox.webp')}
             style={styles.tick}
           />
         </Show>

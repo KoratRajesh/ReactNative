@@ -20,14 +20,17 @@ const MemeListFallback = ({ text }: Props) => {
           variant="b1-m"
           style={[
             styles.metaText,
-            { color: colors._newColors.typography.onyx },
+            { color: colors._newColors.typography.vampireBlack },
           ]}
         >
           No memes
         </StyledText>
         <StyledText
-          style={[styles.metaText, { color: colors._newColors.common.black }]}
           variant="b1"
+          style={[
+            styles.metaText,
+            { color: colors._newColors.typography.onyx },
+          ]}
         >
           {text}
         </StyledText>

@@ -293,7 +293,10 @@ const CategorySection = ({ categoryId }: Props) => {
             <StyledText>{category.name}</StyledText>
           </View>
           <Pressable style={{ padding: 4 }} onPress={onPressCross}>
-            <CrossIcon size={dimensions[5]} />
+            <CrossIcon
+              color={colors._newColors.primary.blueShadesBlue_4}
+              size={dimensions[5]}
+            />
           </Pressable>
         </View>
         <View style={styles.divider} />

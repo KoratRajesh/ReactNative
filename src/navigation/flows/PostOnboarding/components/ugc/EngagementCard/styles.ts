@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   metricCard: {
     alignItems: 'center',
     backgroundColor: newColors.background.backgroundWhite,
-    borderColor: newColors.divider.dividerBlueDiv,
+    borderColor: newColors.divider.dividerWhiteDiv,
     borderRadius: dimensions[2],
     borderWidth: 1.2,
     flex: 1,

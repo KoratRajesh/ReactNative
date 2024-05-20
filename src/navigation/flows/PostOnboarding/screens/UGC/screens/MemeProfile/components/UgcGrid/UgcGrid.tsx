@@ -350,7 +350,6 @@ const CollapsibleTabView = ({
             }
           }}
         />
-        <View style={[styles.divider, styles.dividerAbsolute]} />
       </Animated.View>
     );
   };

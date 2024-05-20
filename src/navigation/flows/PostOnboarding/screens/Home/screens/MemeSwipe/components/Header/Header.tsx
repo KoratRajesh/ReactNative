@@ -143,11 +143,13 @@ const Header = () => {
         />
       </BottomSheet>
       <BottomSheet ref={ugcSheetRef}>
-        <MemeOfficerCard
-          navigateToAddMemes={navigateToAddMemes}
-          navigateToCreateHandle={navigateToCreateHandle}
-          navigateToMemeProfile={navigateToMemeProfile}
-        />
+        <View style={{ paddingHorizontal: 20 }}>
+          <MemeOfficerCard
+            navigateToAddMemes={navigateToAddMemes}
+            navigateToCreateHandle={navigateToCreateHandle}
+            navigateToMemeProfile={navigateToMemeProfile}
+          />
+        </View>
       </BottomSheet>
     </View>
   );

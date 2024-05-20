@@ -2,7 +2,6 @@ import { colors } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const windowWidth = Dimensions.get('window').width;
-const TAB_BG = '#C7E5F9';
 
 const indicatorWidth = windowWidth / 2 - 20 * 2;
 const styles = StyleSheet.create({
@@ -10,12 +9,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors._newColors.divider.dividerBlueDiv,
     height: 24,
     width: 2,
-  },
-  dividerAbsolute: {
-    left: '50%',
-    position: 'absolute',
-    top: 16,
-    zIndex: 2,
   },
   header: {
     position: 'absolute',
@@ -41,8 +34,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   tab: {
-    backgroundColor: TAB_BG,
-
+    backgroundColor: colors._newColors.background.arcticBlue,
+    borderBottomColor: colors._newColors.divider.dividerBlueDiv,
+    borderBottomWidth: 1.2,
     elevation: 0,
     marginBottom: 2,
     shadowOpacity: 0,

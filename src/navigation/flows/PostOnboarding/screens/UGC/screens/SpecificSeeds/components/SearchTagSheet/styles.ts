@@ -4,7 +4,7 @@ import { borderRadii, colors, dimensions, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
     height: stroke['md'],
     width: '100%',
   },
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     top: dimensions[2],
   },
   searchResults: {
-    borderColor: colors._newColors.typography.onyx,
+    borderColor: colors._newColors.divider.dividerWhiteDiv,
     borderRadius: 12,
     borderWidth: 1.2,
     maxHeight: 248,
