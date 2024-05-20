@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     justifyContent: 'center',
   },
-  pronouns: { color: colors.chillGrey4 },
+  pronouns: { color: colors._newColors.monoVariants.chillGrey_4 },
   wrapper: { gap: dimensions[3] },
 });
 

@@ -24,7 +24,7 @@ const InstagramSection = ({
 }: Props) => {
   const extraStyles = {
     backgroundColor: fromBottomSheet
-      ? colors.chillGrey1
+      ? colors._newColors.monoVariants.chillGrey_1
       : colors._newColors.common.white,
     gap: dimensions[1],
     padding: dimensions[0],
@@ -152,7 +152,7 @@ const InstagramSection = ({
               width: '100%',
               marginTop: dimensions[2],
 
-              backgroundColor: colors.chillGrey2,
+              backgroundColor: colors._newColors.monoVariants.chillGrey_2,
             }}
           />
           <View

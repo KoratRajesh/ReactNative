@@ -192,7 +192,7 @@ const PurchaseInfoModal = ({
                   borderRadius: 12,
                   gap: 8,
                   alignItems: 'center',
-                  backgroundColor: colors.chillGrey1,
+                  backgroundColor: colors._newColors.monoVariants.chillGrey_1,
                 }}
               >
                 <FastImage
@@ -226,7 +226,7 @@ const PurchaseInfoModal = ({
                   flex: 1,
                   gap: 8,
                   alignItems: 'center',
-                  backgroundColor: colors.chillGrey1,
+                  backgroundColor: colors._newColors.monoVariants.chillGrey_1,
                 }}
               >
                 <FastImage
@@ -261,7 +261,7 @@ const PurchaseInfoModal = ({
                 borderRadius: 12,
                 gap: 8,
                 alignItems: 'center',
-                backgroundColor: colors.chillGrey1,
+                backgroundColor: colors._newColors.monoVariants.chillGrey_1,
               }}
             >
               <FastImage
@@ -291,7 +291,7 @@ const PurchaseInfoModal = ({
               flexDirection: 'row',
               backgroundColor:
                 haslifetime || type === 'PAUSE'
-                  ? colors.chillGrey1
+                  ? colors._newColors.monoVariants.chillGrey_1
                   : colors._newColors.greenShades.matchRecCard,
               borderRadius: 8,
               padding: 12,
@@ -299,7 +299,7 @@ const PurchaseInfoModal = ({
               borderWidth: 1.2,
               borderColor:
                 haslifetime || type === 'PAUSE'
-                  ? colors.chillGrey2
+                  ? colors._newColors.monoVariants.chillGrey_2
                   : colors._newColors.greenShades.matchRecCard,
               marginBottom: 12,
             }}

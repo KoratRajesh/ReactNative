@@ -82,7 +82,7 @@ const CategoryList = () => {
     const backgroundStyles = {
       backgroundColor: isSelected
         ? colors._newColors.background.tidalGreen
-        : colors.chillGrey1,
+        : colors._newColors.monoVariants.chillGrey_1,
       borderColor: isSelected
         ? colors._newColors.greenShades.greenDull1
         : colors._newColors.common.transparent,

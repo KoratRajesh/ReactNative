@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   nameWrapper: {
     alignContent: 'center',
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.chillGrey2,
+    borderColor: colors._newColors.monoVariants.chillGrey_2,
     borderRadius: 8,
     borderWidth: 1.2,
     padding: 12,
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   phoneWrapper: {
     alignItems: 'center',
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.chillGrey2,
+    borderColor: colors._newColors.monoVariants.chillGrey_2,
     borderRadius: 8,
     borderWidth: 1.2,
     flexDirection: 'row',

@@ -47,7 +47,7 @@ const PriceCard = ({
     return {
       backgroundColor: isSelected
         ? colors._newColors.background.tidalGreen
-        : colors.chillGrey1,
+        : colors._newColors.monoVariants.chillGrey_1,
     };
   }, [isSelected]);
 

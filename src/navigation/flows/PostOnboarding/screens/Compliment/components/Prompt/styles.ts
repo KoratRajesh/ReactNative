@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   compliment: { marginTop: dimensions[2] },
   promptWrapper: {
     aspectRatio: 1,
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
     borderRadius: dimensions[3],
     flexDirection: 'column',
     gap: dimensions[3],

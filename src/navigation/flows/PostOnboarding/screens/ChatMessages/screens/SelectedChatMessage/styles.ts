@@ -11,12 +11,12 @@ import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors.chillGrey5,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_5,
     height: stroke['sm'],
     width: '100%',
   },
   menu: {
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
     borderRadius: borderRadii['md'],
     paddingHorizontal: dimensions[3],
     position: 'absolute',

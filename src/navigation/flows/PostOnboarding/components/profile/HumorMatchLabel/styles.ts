@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  label: { color: colors.chillGrey4 },
+  label: { color: colors._newColors.monoVariants.chillGrey_4 },
   percent: { color: colors._newColors.common.white },
   smile: {
     aspectRatio: 1 / 1,

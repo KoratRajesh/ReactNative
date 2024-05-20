@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   flatlist: {
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
     flex: 1,
     gap: dimensions[5],
     paddingBottom: dimensions[8],

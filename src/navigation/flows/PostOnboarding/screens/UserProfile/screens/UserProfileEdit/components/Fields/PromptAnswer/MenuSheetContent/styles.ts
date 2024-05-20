@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   questionWrapper: {
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
     borderRadius: borderRadii['sm'],
     padding: dimensions[3],
   },

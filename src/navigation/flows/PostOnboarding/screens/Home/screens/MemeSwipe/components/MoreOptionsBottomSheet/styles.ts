@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   moreOptionsButton: {
     alignItems: 'center',
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
     borderColor: colors.flashWhiteExtraLight,
     borderRadius: dimensions[4],
     borderWidth: 1.2,

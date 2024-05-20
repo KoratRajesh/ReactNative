@@ -128,7 +128,7 @@ const EarlyUserCard = ({ onPress }) => {
         }}
       >
         <Line
-          stroke={colors.chillGrey3}
+          stroke={colors._newColors.monoVariants.chillGrey_3}
           strokeDasharray="5, 5"
           strokeWidth={5}
           x1={10}

@@ -211,7 +211,7 @@ const BubbleContent = ({
                     style={{
                       backgroundColor:
                         selfId === message.senderId
-                          ? colors.chillGrey1
+                          ? colors._newColors.monoVariants.chillGrey_1
                           : colors._newColors.greenShades.matchRecCard,
                       padding: 8,
                       borderRadius: 8,

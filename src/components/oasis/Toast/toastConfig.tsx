@@ -62,7 +62,7 @@ const toastConfig: ToastConfig = {
   warningToast: ({ text1 }) => (
     <View
       style={{
-        backgroundColor: colors.chillGrey1,
+        backgroundColor: colors._newColors.monoVariants.chillGrey_1,
         width: Dimensions.get('screen').width - 40,
         paddingHorizontal: dimensions[4],
         paddingVertical: dimensions[3],

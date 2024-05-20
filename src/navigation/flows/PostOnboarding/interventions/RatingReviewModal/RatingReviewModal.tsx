@@ -228,7 +228,7 @@ const RatingReviewModal = ({
             style={{
               width: '100%',
               height: 1.2,
-              backgroundColor: colors.chillGrey3,
+              backgroundColor: colors._newColors.monoVariants.chillGrey_3,
             }}
           />
           <View

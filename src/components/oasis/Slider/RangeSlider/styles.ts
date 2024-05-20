@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors._newColors.primary.yaleBlue,
   },
   track: {
-    backgroundColor: colors.chillGrey5,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_5,
     borderRadius: borderRadii.lg,
 
     height: dimensions[2],

@@ -5,7 +5,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   customMarker: {
     aspectRatio: 1,
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
     borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     borderWidth: 2,

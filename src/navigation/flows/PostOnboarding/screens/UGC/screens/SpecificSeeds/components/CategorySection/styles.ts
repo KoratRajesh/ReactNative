@@ -8,10 +8,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  divider: { backgroundColor: colors.chillGrey3, height: 1.2 },
+  divider: {
+    backgroundColor: colors._newColors.monoVariants.chillGrey_3,
+    height: 1.2,
+  },
   header: {
     alignItems: 'center',
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
     borderTopLeftRadius: dimensions[2],
     borderTopRightRadius: dimensions[2],
     flexDirection: 'row',

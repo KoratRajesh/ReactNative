@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   },
   buttonWrapper: {
     backgroundColor: colors._newColors.common.white,
-    borderTopColor: colors.chillGrey2,
+    borderTopColor: colors._newColors.monoVariants.chillGrey_2,
     borderTopWidth: 1.2,
     paddingBottom: 28,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   nameWrapper: {
     alignContent: 'center',
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.chillGrey2,
+    borderColor: colors._newColors.monoVariants.chillGrey_2,
     borderRadius: 8,
     borderWidth: 1.2,
     padding: 12,
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   phoneWrapper: {
     alignItems: 'center',
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.chillGrey2,
+    borderColor: colors._newColors.monoVariants.chillGrey_2,
     borderRadius: 8,
     borderWidth: 1.2,
     flexDirection: 'row',

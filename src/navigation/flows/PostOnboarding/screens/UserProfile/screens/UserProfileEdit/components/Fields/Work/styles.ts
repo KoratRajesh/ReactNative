@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   },
   deleteOptionText: { color: colors._newColors.semantics.cinnamonRed },
   divider: {
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
     height: stroke['md'],
   },
   menu: {

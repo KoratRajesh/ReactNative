@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   deleteOption: { color: colors._newColors.semantics.cinnamonRed },
   divider: {
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
     height: stroke['md'],
     marginHorizontal: dimensions[5],
   },

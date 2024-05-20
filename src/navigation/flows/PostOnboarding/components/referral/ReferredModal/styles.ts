@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   progressBarWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
     borderRadius: dimensions[2],
     flex: 1,
     flexDirection: 'row',

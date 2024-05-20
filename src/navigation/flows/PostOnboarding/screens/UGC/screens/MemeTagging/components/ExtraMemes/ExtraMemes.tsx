@@ -64,7 +64,7 @@ const ExtraMemes = ({ onAddPress }: Props) => {
     borderWidth: 2,
   };
   const unselectedMemeStyles = {
-    borderColor: colors.chillGrey2,
+    borderColor: colors._newColors.monoVariants.chillGrey_2,
     borderWidth: 2.2,
   };
 

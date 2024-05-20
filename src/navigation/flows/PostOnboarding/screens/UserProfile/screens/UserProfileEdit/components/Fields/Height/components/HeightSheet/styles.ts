@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   header: { textAlign: 'center' },
   height: {
     alignSelf: 'center',
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
     borderRadius: borderRadii.full,
     paddingHorizontal: dimensions[5],
     paddingVertical: dimensions[2],

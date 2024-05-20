@@ -4,7 +4,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors._newColors.monoVariants.chillGrey_1,
     gap: dimensions[5],
     paddingVertical: dimensions[4],
   },
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   image: {
     aspectRatio: 1 / 1,
-    borderColor: colors.chillGrey3,
+    borderColor: colors._newColors.monoVariants.chillGrey_3,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thin'],
     height: dimensions[10],

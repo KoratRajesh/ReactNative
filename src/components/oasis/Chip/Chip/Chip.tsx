@@ -67,7 +67,7 @@ const Chip = ({
       yOffset = 0;
       borderWidth = borderWidths.normal;
       backgroundColor = colors.flashWhiteExtraLight;
-      borderColor = colors.chillGrey5;
+      borderColor = colors._newColors.monoVariants.chillGrey_5;
     }
 
     const isAnimationBouncy = isSelected || isPressed;

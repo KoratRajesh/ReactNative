@@ -235,7 +235,7 @@ const RejectedPhotoBlocker = ({
                 style={{
                   height: 0.8,
                   width: '100%',
-                  backgroundColor: colors.chillGrey4,
+                  backgroundColor: colors._newColors.monoVariants.chillGrey_4,
                 }}
               />
               <Pressable onPress={onClickChallenge}>

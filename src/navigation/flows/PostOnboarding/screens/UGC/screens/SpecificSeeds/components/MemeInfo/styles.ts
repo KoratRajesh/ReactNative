@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   memeImage: {
-    borderColor: colors.chillGrey2,
+    borderColor: colors._newColors.monoVariants.chillGrey_2,
     borderRadius: 8,
     borderWidth: 1.6,
     height: 52,

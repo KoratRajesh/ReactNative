@@ -41,7 +41,9 @@ const styles = StyleSheet.create({
     backgroundColor:
       colors._newColors.typography.vampireBlack + convertBase100ToHex(8),
   },
-  selfBubbleWrapper: { backgroundColor: colors.chillGrey2 },
+  selfBubbleWrapper: {
+    backgroundColor: colors._newColors.monoVariants.chillGrey_2,
+  },
   text: { color: colors._newColors.typography.onyx },
   textContentWrapper: {
     flex: 1,

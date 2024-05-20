@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   tileImage: {
-    borderColor: colors.chillGrey5,
+    borderColor: colors._newColors.monoVariants.chillGrey_5,
     borderRadius: borderRadii['lg'],
     borderWidth: borderWidths['normal'],
     flex: 1,
