@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   tile: {
     alignItems: 'center',
     backgroundColor: colors._newColors.monoVariants.chillGrey_1,
-    borderColor: colors.transparent,
+    borderColor: colors._newColors.common.transparent,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thicker'],
     flexDirection: 'row',

@@ -62,7 +62,7 @@ const Component = ({
           right: 0,
           backgroundColor: currentlySelected
             ? colors._newColors.common.black + convertBase100ToHex(40)
-            : colors.transparent,
+            : colors._newColors.common.transparent,
         }}
       >
         <View

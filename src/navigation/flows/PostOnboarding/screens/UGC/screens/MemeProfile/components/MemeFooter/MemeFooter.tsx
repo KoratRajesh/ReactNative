@@ -25,7 +25,12 @@ const MemeFooter = ({ item }: Props) => {
 
   const rightElement = useMemo(() => {
     if (item.parentSection === 'profile' && item.state === 'ACCEPTED') {
-      return <UserIcon color={colors.transparent} size={dimensions[3]} />;
+      return (
+        <UserIcon
+          color={colors._newColors.common.transparent}
+          size={dimensions[3]}
+        />
+      );
     }
 
     if (item.state === 'REJECTED' || item.state === 'DUPLICATE') {

@@ -41,7 +41,7 @@ const UploadModal = ({ progress }: Props) => {
           <StyledText>{textToRender}</StyledText>
           <ProgressBar
             backgroundColor={colors.paleBlue}
-            borderColor={colors.transparent}
+            borderColor={colors._newColors.common.transparent}
             color={colors._newColors.primary.yaleBlue}
             progress={progress}
             variant="xs"

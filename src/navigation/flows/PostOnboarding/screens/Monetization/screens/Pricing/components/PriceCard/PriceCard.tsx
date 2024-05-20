@@ -29,7 +29,7 @@ const PriceCard = ({
         : colors.flashWhiteExtraLight,
       borderColor: isSelected
         ? colors._newColors.common.black
-        : colors.transparent,
+        : colors._newColors.common.transparent,
       borderWidth: isSelected ? 1.2 : 0,
     };
   }, [isSelected]);

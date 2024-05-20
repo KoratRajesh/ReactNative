@@ -47,7 +47,10 @@ const App = () => {
   console.log('initcomplete', isInitComplete);
   return (
     <>
-      <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />
+      <StatusBar
+        backgroundColor={colors._newColors.common.transparent}
+        barStyle="dark-content"
+      />
       <Show when={isInitComplete}>
         <DeepLinking>
           <Navigator />

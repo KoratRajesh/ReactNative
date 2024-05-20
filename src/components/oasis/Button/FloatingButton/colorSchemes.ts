@@ -11,7 +11,7 @@ const colorSchemes = {
     defaultBackgroundColor: colors._newColors.primary.yaleBlue,
     pressedBackgroundColor: colors._newColors.primary.yaleBlue,
     contentColor: colors._newColors.typography.vampireBlack,
-    borderColor: colors.transparent,
+    borderColor: colors._newColors.common.transparent,
   },
 } as const;
 

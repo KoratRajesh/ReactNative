@@ -183,7 +183,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         icon={
           <DeleteIcon
             color={colors._newColors.common.white}
-            fillColor={colors.transparent}
+            fillColor={colors._newColors.common.transparent}
             strokeWidth={2.4}
           />
         }

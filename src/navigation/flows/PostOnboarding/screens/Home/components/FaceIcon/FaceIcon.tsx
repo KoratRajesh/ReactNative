@@ -57,7 +57,7 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.transparent, colors.titanWhite]
+          [colors._newColors.common.transparent, colors.titanWhite]
         ),
         stroke: interpolateColor(
           activeAnimation.value,

@@ -166,7 +166,7 @@ const MoreOptionsBottomSheet = ({
             fillColor={
               meme?.isBookmarked
                 ? colors._newColors.primary.yaleBlue
-                : colors.transparent
+                : colors._newColors.common.transparent
             }
           />
           <StyledText variant="b2-m">Bookmark</StyledText>

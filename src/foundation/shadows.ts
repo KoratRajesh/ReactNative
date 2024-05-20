@@ -84,7 +84,7 @@ const outerShadows = {
   none: {
     x: 0,
     y: 0,
-    color: colors.transparent,
+    color: colors._newColors.common.transparent,
     opacity: 0,
     blur: 2,
   },

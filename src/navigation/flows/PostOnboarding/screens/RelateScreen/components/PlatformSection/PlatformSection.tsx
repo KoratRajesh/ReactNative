@@ -153,7 +153,9 @@ const BookmarkChild = ({ isSelected }) => {
         size={20}
         strokeWidth={2}
         fillColor={
-          isSelected ? colors._newColors.primary.yaleBlue : colors.transparent
+          isSelected
+            ? colors._newColors.primary.yaleBlue
+            : colors._newColors.common.transparent
         }
       />
     </View>

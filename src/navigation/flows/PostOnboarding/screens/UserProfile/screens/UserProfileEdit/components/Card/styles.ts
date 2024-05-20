@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   },
   tooltipWrapper: { width: 250 },
   wrapper: {
-    backgroundColor: colors.transparent,
+    backgroundColor: colors._newColors.common.transparent,
 
     flex: 1,
     overflow: 'hidden',

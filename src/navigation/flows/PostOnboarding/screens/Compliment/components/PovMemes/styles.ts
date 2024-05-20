@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   item: {
     aspectRatio: 1,
-    backgroundColor: colors.transparent,
+    backgroundColor: colors._newColors.common.transparent,
     borderRadius: 12,
     marginRight: gap,
     overflow: 'hidden',

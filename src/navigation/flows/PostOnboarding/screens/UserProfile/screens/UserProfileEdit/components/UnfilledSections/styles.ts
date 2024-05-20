@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   nonEmptyTile: {
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.transparent,
+    borderColor: colors._newColors.common.transparent,
 
     borderWidth: borderWidths.normal,
   },

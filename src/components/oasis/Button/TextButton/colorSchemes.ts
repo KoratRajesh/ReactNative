@@ -5,27 +5,27 @@ import type { ColorSchemes } from './types';
 
 const colorSchemes = {
   red: {
-    defaultBackgroundColor: colors.transparent,
+    defaultBackgroundColor: colors._newColors.common.transparent,
     defaultContentColor: colors._newColors.semantics.cinnamonRed,
-    disabledBackgroundColor: colors.transparent,
+    disabledBackgroundColor: colors._newColors.common.transparent,
     disabledContentColor: colors._newColors.semantics.cinnamonRed,
     pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
     pressedContentColor: colors._newColors.semantics.cinnamonRed,
   },
   black: {
-    defaultBackgroundColor: colors.transparent,
+    defaultBackgroundColor: colors._newColors.common.transparent,
     defaultContentColor: colors._newColors.typography.vampireBlack,
-    disabledBackgroundColor: colors.transparent,
+    disabledBackgroundColor: colors._newColors.common.transparent,
     disabledContentColor: colors.dGray,
     pressedBackgroundColor: colors.flashWhite + convertBase100ToHex(56),
     pressedContentColor: colors._newColors.typography.vampireBlack,
   },
   blue: {
-    defaultBackgroundColor: colors.transparent,
+    defaultBackgroundColor: colors._newColors.common.transparent,
     defaultContentColor: colors._newColors.primary.yaleBlue,
-    disabledBackgroundColor: colors.transparent,
+    disabledBackgroundColor: colors._newColors.common.transparent,
     disabledContentColor: colors.dGray,
-    pressedBackgroundColor: colors.transparent,
+    pressedBackgroundColor: colors._newColors.common.transparent,
     pressedContentColor: colors._newColors.typography.vampireBlack,
   },
 } satisfies ColorSchemes;

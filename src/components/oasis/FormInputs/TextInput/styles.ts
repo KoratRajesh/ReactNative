@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   input: {
     ...textVariants.b1,
     alignItems: 'center',
-    backgroundColor: colors.transparent,
+    backgroundColor: colors._newColors.common.transparent,
     flex: 1,
     justifyContent: 'center',
     lineHeight: textVariants.b1.fontSize + dimensions[0.5],

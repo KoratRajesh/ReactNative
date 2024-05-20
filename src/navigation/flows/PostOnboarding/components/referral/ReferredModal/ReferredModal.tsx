@@ -74,7 +74,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
           <View style={styles.progressBarWrapper}>
             <View style={{ flex: 1 }}>
               <ProgressBar
-                borderColor={colors.transparent}
+                borderColor={colors._newColors.common.transparent}
                 color={colors._newColors.primary.yaleBlue}
                 variant="sm"
                 progress={

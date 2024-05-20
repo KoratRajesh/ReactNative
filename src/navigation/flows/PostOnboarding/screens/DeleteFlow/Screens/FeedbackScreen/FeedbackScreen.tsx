@@ -277,7 +277,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                     label="Delete my account"
                     icon={
                       <DeleteIcon
-                        fillColor={colors.transparent}
+                        fillColor={colors._newColors.common.transparent}
                         strokeWidth={2.4}
                         color={
                           feedback.length === 0
@@ -319,7 +319,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             icon={
               <DeleteIcon
                 color={colors._newColors.common.white}
-                fillColor={colors.transparent}
+                fillColor={colors._newColors.common.transparent}
                 strokeWidth={2.4}
               />
             }
@@ -331,7 +331,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
           icon={
             <DeleteIcon
               color={colors._newColors.common.white}
-              fillColor={colors.transparent}
+              fillColor={colors._newColors.common.transparent}
               strokeWidth={2.4}
             />
           }

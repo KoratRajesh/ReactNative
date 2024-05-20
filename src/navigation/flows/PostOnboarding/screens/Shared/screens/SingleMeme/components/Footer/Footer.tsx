@@ -170,7 +170,9 @@ const Footer = ({ meme }: Props) => {
           color={colors._newColors.common.white}
           size={dimensions[6]}
           fillColor={
-            isBookmarked ? colors._newColors.common.white : colors.transparent
+            isBookmarked
+              ? colors._newColors.common.white
+              : colors._newColors.common.transparent
           }
         />
         <StyledText style={styles.footerText} variant="h4">

@@ -4,7 +4,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   addChip: {
-    borderColor: colors.transparent,
+    borderColor: colors._newColors.common.transparent,
     borderWidth: borderWidths['normal'],
   },
   addChipText: { color: colors._newColors.primary.yaleBlue },

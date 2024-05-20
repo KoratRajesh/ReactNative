@@ -16,7 +16,7 @@ const MemeReasonBottomSheet = () => {
       <LinearGradient
         style={styles.memeReasonWrapper}
         colors={[
-          colors.transparent,
+          colors._newColors.common.transparent,
           colors._newColors.common.black + convertBase100ToHex(60),
           colors._newColors.common.black + convertBase100ToHex(80),
           colors._newColors.common.black,

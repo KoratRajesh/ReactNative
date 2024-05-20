@@ -54,7 +54,9 @@ const IconPath = ({
   );
 };
 
-const AnimatedIconPath = ({ fillColor = colors.transparent }) => {
+const AnimatedIconPath = ({
+  fillColor = colors._newColors.common.transparent,
+}) => {
   const animatedColor = useAnimatedIconColor();
   const animatedProps = useAnimatedProps(
     () => ({ stroke: animatedColor.value }),

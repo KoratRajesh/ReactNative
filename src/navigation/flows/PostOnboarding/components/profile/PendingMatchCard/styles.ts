@@ -6,7 +6,7 @@ import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   blockingView: {
-    backgroundColor: colors.transparent,
+    backgroundColor: colors._newColors.common.transparent,
     height: '100%',
     position: 'absolute',
     width: '100%',

@@ -59,7 +59,7 @@ const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
           <Show fallback={<ActivityIndicator />} when={!isDeleting}>
             <ReportIcon
               color={!reason ? colors.dGray : colors._newColors.common.white}
-              fillColor={colors.transparent}
+              fillColor={colors._newColors.common.transparent}
               size={dimensions[4]}
             />
           </Show>

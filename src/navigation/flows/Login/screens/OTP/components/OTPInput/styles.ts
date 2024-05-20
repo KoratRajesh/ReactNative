@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  digitInput: { backgroundColor: colors.transparent },
+  digitInput: { backgroundColor: colors._newColors.common.transparent },
   textInput: { opacity: 0 },
   wrapper: { flexDirection: 'row' },
 });

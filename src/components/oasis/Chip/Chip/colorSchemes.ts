@@ -20,7 +20,7 @@ const colorSchemes = {
   },
   orange: {
     backgroundColor: colors.orangeAccent,
-    borderColor: colors.transparent,
+    borderColor: colors._newColors.common.transparent,
     contentColor: colors._newColors.typography.vampireBlack,
   },
 } as const satisfies Record<string, ColorValues>;

@@ -74,7 +74,7 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
           icon={
             <Show fallback={<ActivityIndicator />} when={!isDeleting}>
               <ReportIcon
-                fillColor={colors.transparent}
+                fillColor={colors._newColors.common.transparent}
                 size={dimensions[4]}
                 color={
                   isDisabled ? colors.dGray : colors._newColors.common.white

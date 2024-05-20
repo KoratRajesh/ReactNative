@@ -65,7 +65,7 @@ const Footer = ({ meme, onDeletePress }: Props) => {
           <Pressable style={styles.footerButton} onPress={onDelete}>
             <DeleteIcon
               color={colors._newColors.common.white}
-              fillColor={colors.transparent}
+              fillColor={colors._newColors.common.transparent}
               size={dimensions[6]}
             />
             <StyledText style={{ color: colors._newColors.common.white }}>

@@ -9,7 +9,7 @@ import styles from './styles';
 const Checkbox = ({ onPress, isSelected, icon }: Props) => {
   const selectedStyles = {
     borderColor: isSelected
-      ? colors.transparent
+      ? colors._newColors.common.transparent
       : colors._newColors.typography.tDisabled,
     borderWidth: isSelected ? 0 : dimensions[1] / 2,
     backgroundColor: isSelected

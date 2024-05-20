@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   switchView: {
     alignItems: 'flex-start',
-    backgroundColor: colors.transparent,
+    backgroundColor: colors._newColors.common.transparent,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',

@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
   flashText: { color: colors.flashWhiteExtraLight },
   matchAction: {
     alignItems: 'center',
-    backgroundColor: colors.transparent,
+    backgroundColor: colors._newColors.common.transparent,
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     flexDirection: 'row',
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   verifiedIcon: { aspectRatio: 1, marginLeft: 4, width: 12 },
   wrapper: {
     aspectRatio,
-    backgroundColor: colors.transparent,
+    backgroundColor: colors._newColors.common.transparent,
     borderRadius: dimensions[3],
     margin: dimensions[2],
     width: imageWidth,

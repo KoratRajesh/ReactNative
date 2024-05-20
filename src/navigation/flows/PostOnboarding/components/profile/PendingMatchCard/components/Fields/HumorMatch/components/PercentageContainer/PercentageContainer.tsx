@@ -36,7 +36,7 @@ const PercentageContainer = ({
           backgroundColor:
             variant == 'blue'
               ? colors._newColors.common.white
-              : colors.transparent,
+              : colors._newColors.common.transparent,
         },
       ]}
     >

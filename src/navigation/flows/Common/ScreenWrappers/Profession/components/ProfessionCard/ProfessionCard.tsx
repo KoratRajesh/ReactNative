@@ -24,7 +24,7 @@ const ProfessionCard = ({ isSelected, profession, onChange }: Props) => {
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
     let backgroundColor: ColorValue = colors._newColors.common.white;
-    let borderColor: ColorValue = colors.transparent;
+    let borderColor: ColorValue = colors._newColors.common.transparent;
     let borderWidth = 0;
     if (isSelected) {
       borderWidth = borderWidths.normal;

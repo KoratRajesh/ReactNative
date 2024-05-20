@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   item: {
-    backgroundColor: colors.transparent,
+    backgroundColor: colors._newColors.common.transparent,
     borderRadius: 16,
     height: '100%',
     overflow: 'hidden',

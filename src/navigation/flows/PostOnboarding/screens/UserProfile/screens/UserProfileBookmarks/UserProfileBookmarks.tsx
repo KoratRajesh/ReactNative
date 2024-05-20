@@ -111,7 +111,7 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
           <View
             style={[
               styles.mediaStyles,
-              { backgroundColor: colors.transparent },
+              { backgroundColor: colors._newColors.common.transparent },
             ]}
           />
         );

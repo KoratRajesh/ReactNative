@@ -40,7 +40,9 @@ const Bullet = ({
 }: BulletProps) => {
   const style = useAnimatedStyle(() => {
     const isActive = activeIndex.value === index;
-    const backgroundColor = isActive ? color : colors.transparent;
+    const backgroundColor = isActive
+      ? color
+      : colors._newColors.common.transparent;
 
     return {
       backgroundColor: withTiming(backgroundColor),

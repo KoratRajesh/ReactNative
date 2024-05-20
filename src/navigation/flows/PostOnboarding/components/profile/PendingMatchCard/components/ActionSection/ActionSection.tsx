@@ -22,9 +22,13 @@ const ActionSection = ({
       ? colors._newColors.greenShades.matchRecCard
       : colors._newColors.divider.dividerBlueDiv;
   const modalStyles = {
-    backgroundColor: fromGuideModal ? colors.transparent : colors.pompeiiGrey,
+    backgroundColor: fromGuideModal
+      ? colors._newColors.common.transparent
+      : colors.pompeiiGrey,
     borderWidth: fromGuideModal ? 0 : 2,
-    borderColor: fromGuideModal ? colors.transparent : borderColor,
+    borderColor: fromGuideModal
+      ? colors._newColors.common.transparent
+      : borderColor,
   };
   return (
     <View style={[styles.wrapper, styles.buttonsWrapper, modalStyles]}>

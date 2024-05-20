@@ -267,7 +267,7 @@ const MemeCard = ({
                 styles.pressablePlay,
                 {
                   top: cardHeight / 2 - dimensions[11] / 2,
-                  backgroundColor: colors.transparent,
+                  backgroundColor: colors._newColors.common.transparent,
                 },
               ]}
             >
@@ -324,7 +324,7 @@ const MemeCard = ({
           showButtons={showButtons}
           bookmarkFillColor={
             bookmarkId < 0
-              ? colors.transparent
+              ? colors._newColors.common.transparent
               : colors._newColors.primary.yaleBlue
           }
           onBookmarkPress={onBookmarkPress}

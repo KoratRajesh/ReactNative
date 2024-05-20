@@ -112,7 +112,7 @@ const CrossCircleIcon = ({
 };
 
 const IconPaths = ({
-  backgroundColor = colors.transparent,
+  backgroundColor = colors._newColors.common.transparent,
   color = colors._newColors.typography.vampireBlack,
 }: {
   backgroundColor?: ColorValue;
@@ -147,7 +147,7 @@ const IconPaths = ({
 };
 
 const AnimatedIconPaths = ({
-  backgroundColor = colors.transparent,
+  backgroundColor = colors._newColors.common.transparent,
 }: {
   backgroundColor?: ColorValue;
 }) => {

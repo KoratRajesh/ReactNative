@@ -34,8 +34,8 @@ const LocationIcon = ({
 };
 
 const IconPaths = ({
-  color = colors.transparent,
-  fillColor = colors.transparent,
+  color = colors._newColors.common.transparent,
+  fillColor = colors._newColors.common.transparent,
 }: IconPathsProps) => {
   return (
     <>
@@ -60,7 +60,7 @@ const IconPaths = ({
 };
 
 const AnimatedIconPaths = ({
-  fillColor = colors.transparent,
+  fillColor = colors._newColors.common.transparent,
 }: AnimatedIconPathsProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedPathProps = useAnimatedProps<PathProps>(

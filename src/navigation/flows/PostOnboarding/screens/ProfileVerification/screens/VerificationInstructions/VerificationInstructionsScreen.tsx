@@ -108,9 +108,12 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             isMuted
             resizeMode={ResizeMode.CONTAIN}
             shouldPlay={isFocused}
-            style={{ flex: 1, backgroundColor: colors.transparent }}
             source={{
               uri: 'https://vormir.schmooze.tech/app-assets/other/verification-demo-video.webm',
+            }}
+            style={{
+              flex: 1,
+              backgroundColor: colors._newColors.common.transparent,
             }}
           />
         </View>
