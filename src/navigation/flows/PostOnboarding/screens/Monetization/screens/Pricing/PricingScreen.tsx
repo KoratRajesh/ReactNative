@@ -409,13 +409,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);
-      logPurchaseScreenEvents('Option Selected', {
-        validityCount,
-        validityType,
-        groupType: selectedPlans[index].sku.groupType,
-        product_sku_id: sku.skuId,
-        base_pkan_identifier: plan.id,
-      });
+      if (selectedPlans.length > 0)
+        logPurchaseScreenEvents('Option Selected', {
+          validityCount,
+          validityType,
+          groupType: selectedPlans[index].sku.groupType,
+          product_sku_id: sku.skuId,
+          base_pkan_identifier: plan.id,
+        });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
         newData[index] = {
@@ -436,10 +437,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [logPurchaseScreenEvents]);
 
   const label = useMemo(() => {
-    return selectedPlans[index]
-      ? selectedPlans[index].sku.baseplans[0].label === 'Days'
-        ? `Days of 2x Memes`
-        : selectedPlans[index].sku.baseplans[0].label
+    return selectedPlans
+      ? selectedPlans[index]
+        ? selectedPlans[index].sku.baseplans[0].label === 'Days'
+          ? `Days of 2x Memes`
+          : selectedPlans[index].sku.baseplans[0].label
+        : ''
       : '';
   }, [index, selectedPlans]);
 
