@@ -2,6 +2,7 @@ import {
   ActivityIndicator,
   Pressable,
   RefreshControl,
+  StyleSheet,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +26,7 @@ import { MemeShareSheetProvider } from '../../../Home/screens/MemeSwipe/provider
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useCallback, useMemo } from 'react';
 import { FlatList } from 'react-native';
+import { Blurhash } from 'react-native-blurhash';
 
 const UserProfileBookmarks = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -94,15 +96,8 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
   );
 
   const renderItem = useCallback(
-    ({ item }) => {
-      let displayUrl = '';
-      if (item.type === 'video') {
-        const lastIndex = item.contentUrl.lastIndexOf('.');
-        const substring = item.contentUrl.substring(0, lastIndex);
-        displayUrl = substring + '.png';
-      } else {
-        displayUrl = item.contentUrl;
-      }
+    ({ item }: { item: Bookmark }) => {
+      const displayUrl = item.thumbnailUrl ?? item.contentUrl;
       if (item.postId == 0) {
         return (
           <View
@@ -115,6 +110,10 @@ const UserProfileBookmarks = ({ navigation }: Props) => {
       }
       return (
         <Pressable style={styles.mediaStyles} onPress={() => expandMeme(item)}>
+          <Blurhash
+            blurhash={item.contentBlurhash ?? ''}
+            style={[styles.imageStyle, StyleSheet.absoluteFillObject]}
+          />
           <FastImage
             resizeMode="contain"
             source={{ uri: displayUrl }}

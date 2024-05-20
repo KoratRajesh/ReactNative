@@ -251,6 +251,8 @@ export type FetchBookmarkResponse = {
     type: 'video' | 'image';
     content_url: string;
     share_url: string;
+    thumbnail_url?: string;
+    content_blurhash?: string;
   }[];
 };
 
