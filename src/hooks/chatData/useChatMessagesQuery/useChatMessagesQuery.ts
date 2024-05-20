@@ -15,7 +15,6 @@ import { addMessagesToRealm } from '@db';
 // import * as Crypto from 'expo-crypto';
 import { useRef } from 'react';
 
-import { logMessage, ERROR } from '@embrace-io/react-native';
 // import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
 import { useRealm } from '@realm/react';
 
@@ -44,7 +43,6 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
       const snapshot = await firestoreQuery.get();
       const parsedMessages: Message[] = [];
       if (snapshot.metadata.fromCache) {
-        logMessage('Firebase Chat hit cache', ERROR, undefined);
         throw Error('getting from cache');
       }
       /**

@@ -43,7 +43,7 @@ import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { queryClient } from '@providers';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
-import { ERROR, logMessage } from '@embrace-io/react-native';
+
 import { QueryKeyGenerator } from '@utils';
 import { transformRawMessage } from '@hooks/chatData/utils';
 import { InfiniteData } from '@tanstack/react-query';
@@ -113,7 +113,6 @@ const ConversationsSection = ({
     const snapshot = await firestoreQuery.get();
     const parsedMessages: Message[] = [];
     if (snapshot.metadata.fromCache) {
-      logMessage('Firebase Chat hit cache', ERROR, undefined);
       // throw Error('getting from cache');
     }
 

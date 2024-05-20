@@ -28,7 +28,6 @@ import type {
 } from './types';
 import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
 
-import { ERROR, logMessage } from '@embrace-io/react-native';
 import {
   addChatroomToRealm,
   addChatroomsToRealm,
@@ -84,7 +83,6 @@ function useChatListQuery({
 
       const collectionSnapshot = await query.get();
       if (collectionSnapshot.metadata.fromCache) {
-        logMessage('Firebase Chat list hit cache', ERROR, undefined);
         throw Error('getting from cache');
       }
       const chatRoomList = getParsedChatList({
