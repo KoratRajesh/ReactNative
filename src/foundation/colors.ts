@@ -1,6 +1,5 @@
 const colors = {
   paleBlue: '#D9EEFB',
-  cardColor: '#C8E5F9',
 
   trexPurple: '#7657C6',
 
@@ -16,7 +15,6 @@ const colors = {
   blueL5: '#EDF6FD',
   blueL2: '#B6DDF7',
   blueL3: '#C8E6F9',
-  blueB1: '#7FC3F2',
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',
   _newColors: {

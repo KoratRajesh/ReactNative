@@ -29,7 +29,7 @@ const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
     backgroundColor:
       variant === 'green'
         ? colors._newColors.greenShades.matchRecCard
-        : colors.blueB1,
+        : colors._newColors.common.transparent,
     opacity: variant === 'green' ? 1 : 0,
     borderBottomLeftRadius: borderRadius,
     borderBottomRightRadius: borderRadius,

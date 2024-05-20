@@ -115,17 +115,9 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
             later
           </StyledText>
         </View>
-
-        <View
-          style={{
-            width: '100%',
-            marginHorizontal: 20,
-            position: 'absolute',
-            bottom: 20 + bottom,
-          }}
-        >
-          <BaseButton label={`I'm ready`} onPress={onPress} />
-        </View>
+      </View>
+      <View style={styles.buttonWrapper}>
+        <BaseButton label={`I'm ready`} onPress={onPress} />
       </View>
     </ScreenFrame>
   );

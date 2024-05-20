@@ -88,7 +88,7 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
           </StyledText>
           <Switch
             isSelected={isSeedSelected}
-            variant="experimental_blue_bg"
+            variant="experimental"
             onChange={toggleSeed}
           />
         </View>

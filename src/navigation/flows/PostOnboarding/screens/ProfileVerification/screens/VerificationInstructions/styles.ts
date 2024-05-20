@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     width: dimensions[14],
   },
   instructionWrapper: {
-    backgroundColor: colors.cardColor,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['sm'],
     marginTop: dimensions[2],
     padding: dimensions[4],

@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   },
   schmoozedYouWrapper: {
     backgroundColor: colors._newColors.common.white,
-    borderColor: colors.blueB1,
+    borderColor: colors._newColors.divider.dividerBlueDiv,
     borderRadius: borderRadii.sm,
     borderWidth: 1.2,
     flexDirection: 'row',

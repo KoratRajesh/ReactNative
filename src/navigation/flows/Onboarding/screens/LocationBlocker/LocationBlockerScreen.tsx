@@ -65,7 +65,7 @@ const LocationBlockerScreen = () => {
           />
           <View
             style={{
-              backgroundColor: colors.cardColor,
+              backgroundColor: colors._newColors.common.white,
               paddingVertical: 20,
               paddingHorizontal: 16,
               gap: 20,

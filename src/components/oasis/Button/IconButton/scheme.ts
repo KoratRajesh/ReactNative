@@ -27,7 +27,7 @@ const colorSchemes = {
     ],
     contentColor: colors._newColors.typography.vampireBlack,
     disabledContentColor: colors._newColors.typography.tDisabled,
-    disabledBackgroundColor: colors.blueB1,
+    disabledBackgroundColor: colors._newColors.background.tidalGreen,
     loaderColor: colors._newColors.common.white,
     disabledLoaderColor: colors._newColors.primary.yaleBlue,
   },

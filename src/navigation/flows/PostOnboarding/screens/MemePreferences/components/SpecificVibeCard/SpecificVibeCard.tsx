@@ -21,7 +21,7 @@ const SpecificVibeCard = ({
     }
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
-    let backgroundColor: ColorValue = colors.paleBlue;
+    let backgroundColor: ColorValue = colors._newColors.common.white;
     let borderColor: ColorValue = colors._newColors.common.transparent;
 
     if (isSelected) {

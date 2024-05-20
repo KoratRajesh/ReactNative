@@ -286,64 +286,47 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             <FlatList data={instructions} renderItem={renderBulletList} />
           </View>
         </View>
-        <View
-          style={[
-            {
-              width: '100%',
-
-              marginTop: dimensions[4],
-            },
-
-            {
-              position: 'absolute',
-              bottom: 0,
-              alignSelf: 'center',
-              marginBottom: dimensions[8],
-            },
-          ]}
-        >
-          <BaseButton
-            icon={
-              isRejectedPose ? (
-                <FastImage
-                  source={require('@images/profile-verification-screen/retry-icon.webp')}
-                  style={{
-                    height: 16,
-                    width: 16,
-                  }}
-                />
-              ) : (
-                <UploadIcon color={colors._newColors.common.white} />
-              )
-            }
-            label={
-              isRejectedPose ? 'Retake my photo' : 'Submit for verification'
-            }
-            onPress={onSubmit}
-          />
-          <Show when={!isRejectedPose}>
-            <View
-              style={{
-                alignSelf: 'center',
-                marginTop: 8,
-              }}
-            >
-              <TextButton
-                colorScheme="blue"
-                icon={<RestoreIcon />}
-                iconPosition={'right'}
-                label="Retake my photo"
-                onPress={() => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.VerificationScreen,
-                    eventName: 'Retake my photo',
-                  });
-                  navigation.replace('PoseCameraVerification');
+      </View>
+      <View style={styles.buttonWrapper}>
+        <BaseButton
+          label={isRejectedPose ? 'Retake my photo' : 'Submit for verification'}
+          icon={
+            isRejectedPose ? (
+              <FastImage
+                source={require('@images/profile-verification-screen/retry-icon.webp')}
+                style={{
+                  height: 16,
+                  width: 16,
                 }}
               />
-            </View>
-          </Show>
-        </View>
+            ) : (
+              <UploadIcon color={colors._newColors.common.white} />
+            )
+          }
+          onPress={onSubmit}
+        />
+        <Show when={!isRejectedPose}>
+          <View
+            style={{
+              alignSelf: 'center',
+              marginTop: 8,
+            }}
+          >
+            <TextButton
+              colorScheme="blue"
+              icon={<RestoreIcon />}
+              iconPosition={'right'}
+              label="Retake my photo"
+              onPress={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.VerificationScreen,
+                  eventName: 'Retake my photo',
+                });
+                navigation.replace('PoseCameraVerification');
+              }}
+            />
+          </View>
+        </Show>
       </View>
       <Modal transparent animationType="fade" visible={loading}>
         <Pressable
