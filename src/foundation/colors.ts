@@ -11,9 +11,8 @@ const colors = {
   coolMint1: '#baeafd',
   coolMint2: '#cbf0fd',
   coolMint3: '#dcf5fe',
-  coolMint4: '#edf9fd',
+  coolMint4: '#edf9fd', //
   blueL5: '#EDF6FD',
-  blueL2: '#B6DDF7',
   blueL3: '#C8E6F9',
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
   oliveGreen: '#B7C788',

@@ -15,7 +15,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  experimentalChipImage: { borderColor: colors.blueL2 },
+  experimentalChipImage: {
+    borderColor: colors._newColors.divider.dividerBlueDiv,
+  },
   experimentalWrapper: {
     backgroundColor: colors._newColors.primary.blueShadesBlue_10,
   },

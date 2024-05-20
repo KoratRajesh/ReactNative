@@ -47,7 +47,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import FastImage from 'react-native-fast-image';
-import { LoadingMatchCard, PendingMatchCard } from '../../components';
+import { PendingMatchCard } from '../../components';
 import {
   OtherOptionsSheet,
   ReportOptionsSheetContent,
@@ -76,7 +76,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const { data: userDetails } = useUserDetailsQuery({});
 
-  const { data, isLoading } = usePendingMatches({
+  const { data } = usePendingMatches({
     select: (data) => ({
       matchList: data.pendingMatchList,
       matchWidget: data.matchWidget,
@@ -554,24 +554,21 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               #profilerec
             </OutlinedText>
           </View>
-          <Show fallback={<LoadingMatchCard isPending />} when={!isLoading}>
-            <Show when={!!matchProfileData}>
-              <PendingMatchCard
-                ref={pengingMatchRef}
-                isOnTop
-                data={matchProfileData!}
-                openUgcSheet={openUgcSheet}
-                openVerifiedSheet={openVerifiedSheet}
-                profileNudgePrompted={nudgePrompted}
-                variant="green"
-                switchToCustomState={
-                  widgetState?.widgetDetails.reactedSchmooze
-                    ?.switchToCustomState
-                }
-                onAction={(type) => reactToMatch(type, 'normal')}
-                onReportPress={onReportPress}
-              />
-            </Show>
+          <Show when={!!matchProfileData}>
+            <PendingMatchCard
+              ref={pengingMatchRef}
+              isOnTop
+              data={matchProfileData!}
+              openUgcSheet={openUgcSheet}
+              openVerifiedSheet={openVerifiedSheet}
+              profileNudgePrompted={nudgePrompted}
+              variant="green"
+              switchToCustomState={
+                widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
+              }
+              onAction={(type) => reactToMatch(type, 'normal')}
+              onReportPress={onReportPress}
+            />
           </Show>
         </View>
         <BottomModal ref={popularModalRef}>

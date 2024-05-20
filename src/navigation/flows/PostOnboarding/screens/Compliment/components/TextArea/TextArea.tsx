@@ -11,7 +11,7 @@ import {
 } from '@components';
 import { forwardRef } from 'react';
 
-const solidBlue = '#042337';
+const solidBlue = colors._newColors.primary.yaleBlue;
 
 const TextArea = forwardRef<TextInput, Props>(
   ({ isTextEmpty = false, onPress, ...props }, ref) => {
@@ -39,7 +39,7 @@ const TextArea = forwardRef<TextInput, Props>(
             when={!isTextEmpty}
             fallback={
               <InActiveComplimentIcon
-                color={colors._newColors.divider.dividerWhiteDiv}
+                color={colors._newColors.primary.blueShadesBlue_8}
                 size={dimensions[6]}
               />
             }

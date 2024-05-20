@@ -33,7 +33,7 @@ const TextArea = ({ ...props }: Props) => {
               }
             >
               <ActiveComplimentIcon
-                color={colors.blueL2}
+                color={colors._newColors.primary.yaleBlue}
                 size={dimensions[6]}
               />
             </Show>

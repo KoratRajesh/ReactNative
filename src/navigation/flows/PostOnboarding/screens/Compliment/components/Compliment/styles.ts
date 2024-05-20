@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   text: { color: colors._newColors.typography.onyx, flex: 1 },
   thunderIcon: { aspectRatio: 1, height: 20 },
   wrapper: {
-    backgroundColor: colors.blueL2,
+    backgroundColor: colors._newColors.background.arcticBlue,
     borderRadius: dimensions[3],
     flexDirection: 'column',
     gap: dimensions[2],
