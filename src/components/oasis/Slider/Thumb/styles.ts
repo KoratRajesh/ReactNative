@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
   thumbLabelWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors._newColors.others.paleBlue,
     borderRadius: borderRadii['2xs'],
     height: THUMB_LABEL_HEIGHT,
     justifyContent: 'center',

@@ -277,7 +277,7 @@ const ConversationsSection = ({
           label: isDeleted ? 'Delete' : 'Archive',
           color: isDeleted
             ? colors._newColors.semantics.cinnamonRed
-            : colors.coolMint3,
+            : colors._newColors.typography.vampireBlack,
         });
       };
 

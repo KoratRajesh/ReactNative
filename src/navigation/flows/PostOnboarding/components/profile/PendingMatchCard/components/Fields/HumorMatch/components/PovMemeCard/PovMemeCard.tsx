@@ -180,7 +180,7 @@ export const CommonInsightsFooter = ({
   const profilePicture = userMedia?.[0]?.photoUrl ?? '';
   const backgroundColor =
     variant == 'blue'
-      ? colors.paleBlue
+      ? colors._newColors.others.paleBlue
       : colors._newColors.greenShades.matchRecCard;
 
   return (

@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     height: dimensions[25],
   },
   innerWrapper: {
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors._newColors.others.paleBlue,
     borderRadius: dimensions[4],
     gap: dimensions[6],
     paddingHorizontal: dimensions[4],

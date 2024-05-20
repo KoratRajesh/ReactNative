@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors._newColors.others.paleBlue,
     borderRadius: 12,
     gap: 12,
     justifyContent: 'center',

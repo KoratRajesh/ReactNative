@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   },
   tagline: {
     alignItems: 'center',
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors._newColors.others.paleBlue,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[2],

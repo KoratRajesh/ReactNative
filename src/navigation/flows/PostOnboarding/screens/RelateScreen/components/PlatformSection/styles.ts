@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   bookmarkWrapper: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors._newColors.others.paleBlue,
     borderRadius: borderRadii.full,
     justifyContent: 'center',
     width: dimensions[10],

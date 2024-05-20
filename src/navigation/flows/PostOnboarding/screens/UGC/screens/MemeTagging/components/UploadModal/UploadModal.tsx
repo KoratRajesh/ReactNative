@@ -40,7 +40,7 @@ const UploadModal = ({ progress }: Props) => {
         <View style={{ gap: 8, flexDirection: 'column', flex: 1 }}>
           <StyledText>{textToRender}</StyledText>
           <ProgressBar
-            backgroundColor={colors.paleBlue}
+            backgroundColor={colors._newColors.others.paleBlue}
             borderColor={colors._newColors.common.transparent}
             color={colors._newColors.primary.yaleBlue}
             progress={progress}

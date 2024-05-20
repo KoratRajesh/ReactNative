@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors._newColors.others.paleBlue,
     borderRadius: dimensions[5],
     overflow: 'hidden',
     width: '100%',

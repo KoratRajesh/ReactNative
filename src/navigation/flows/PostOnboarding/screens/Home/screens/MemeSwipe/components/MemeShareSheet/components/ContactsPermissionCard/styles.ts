@@ -11,7 +11,7 @@ import {
 const styles = StyleSheet.create({
   blueWrapper: {
     backgroundColor: colors._newColors.primary.blueShadesBlue_10,
-    borderColor: colors.coolMint2,
+    borderColor: colors._newColors.divider.dividerBlueDiv,
     borderWidth: borderWidths['normal'],
   },
   description: { color: colors._newColors.typography.onyx },

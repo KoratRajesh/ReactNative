@@ -7,11 +7,7 @@ const colors = {
   orangeAccent: '#fddeba',
   red: '#F0CEC7',
 
-  titanWhite: '#f6f5ff',
-  coolMint1: '#baeafd',
-  coolMint2: '#cbf0fd',
   coolMint3: '#dcf5fe',
-  coolMint4: '#edf9fd', //
   blueL5: '#EDF6FD',
   blueL3: '#C8E6F9',
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
@@ -23,6 +19,17 @@ const colors = {
       transparent: 'transparent',
     },
     others: {
+      paleBlue: '#D9EEFB',
+
+      trexPurple: '#7657C6',
+
+      peachOrange: '#f9ac52',
+      orangeAccent: '#fddeba',
+      red: '#F0CEC7',
+
+      coolMint3: '#dcf5fe',
+      blueL5: '#EDF6FD',
+      blueL3: '#C8E6F9',
       fluorescentYellow: '#fffc00',
       handleColor: '#CBE4F5',
     },

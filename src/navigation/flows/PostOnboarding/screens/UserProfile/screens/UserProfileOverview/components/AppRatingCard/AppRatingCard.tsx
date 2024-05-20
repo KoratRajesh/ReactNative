@@ -8,7 +8,7 @@ const AppRatingCard = ({ onPressRate }) => {
   return (
     <View
       style={{
-        backgroundColor: colors.paleBlue,
+        backgroundColor: colors._newColors.others.paleBlue,
         borderRadius: 20,
         left: 20,
         width: Dimensions.get('screen').width - 40,
