@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   menuWrapper: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[8],
   },

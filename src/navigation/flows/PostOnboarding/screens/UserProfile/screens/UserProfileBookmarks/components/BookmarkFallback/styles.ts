@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   wrapper: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     borderRadius: 20,
     gap: 16,
     marginHorizontal: 20,

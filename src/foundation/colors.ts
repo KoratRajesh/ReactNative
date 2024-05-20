@@ -1,15 +1,7 @@
 const colors = {
-  trexPurple: '#7657C6',
-
-  peachOrange: '#f9ac52',
-  orangeAccent: '#fddeba',
   red: '#F0CEC7',
 
-  coolMint3: '#dcf5fe',
-  blueL5: '#EDF6FD',
-  blueL3: '#C8E6F9',
   // Bottom tab bar colors - Home/Meme Swipe Screen (not in DS)
-  oliveGreen: '#B7C788',
   _newColors: {
     common: {
       white: '#FFFFFF',
@@ -21,8 +13,6 @@ const colors = {
 
       trexPurple: '#7657C6',
 
-      peachOrange: '#f9ac52',
-      orangeAccent: '#fddeba',
       red: '#F0CEC7',
 
       coolMint3: '#dcf5fe',

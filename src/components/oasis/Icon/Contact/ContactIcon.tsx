@@ -19,7 +19,7 @@ const ContactIcon = ({ size = dimensions[4] }: Props) => {
             y1={9.463}
             y2={18.5353}
           >
-            <Stop stopColor={colors.blueL3} />
+            <Stop stopColor={colors._newColors.others.blueL3} />
             <Stop offset={1} stopColor="#fff" />
           </LinearGradient>
         </Defs>

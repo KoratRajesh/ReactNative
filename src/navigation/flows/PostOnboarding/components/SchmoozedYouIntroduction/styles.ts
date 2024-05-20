@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   divider: {
-    backgroundColor: colors.blueL3,
+    backgroundColor: colors._newColors.others.blueL3,
     height: 1.2,
     marginTop: 8,
     width: '100%',

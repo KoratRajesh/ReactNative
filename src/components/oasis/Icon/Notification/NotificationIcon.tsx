@@ -19,7 +19,7 @@ const NotificationIcon = ({ size = dimensions[4] }: Props) => {
             y1={10.502}
             y2={9.998}
           >
-            <Stop stopColor={colors.blueL3} />
+            <Stop stopColor={colors._newColors.others.blueL3} />
             <Stop offset={1} stopColor="#fff" />
           </LinearGradient>
         </Defs>

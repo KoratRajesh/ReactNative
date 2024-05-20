@@ -40,7 +40,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
         <View
           style={{
             padding: 12,
-            backgroundColor: colors.coolMint3,
+            backgroundColor: colors._newColors.others.coolMint3,
             flexDirection: 'row',
             borderRadius: borderRadii['sm'],
             justifyContent: 'center',
@@ -82,7 +82,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
           style={{
             padding: 12,
             width: '100%',
-            backgroundColor: colors.coolMint3,
+            backgroundColor: colors._newColors.others.coolMint3,
             flexDirection: 'row',
             alignContent: 'center',
             justifyContent: 'center',

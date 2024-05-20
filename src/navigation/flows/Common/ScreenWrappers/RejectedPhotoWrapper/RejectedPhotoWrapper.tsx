@@ -231,7 +231,7 @@ const RejectedPhotoUploadScreen = ({
           <Show when={canChallenge}>
             <View
               style={{
-                backgroundColor: colors.blueL5,
+                backgroundColor: colors._newColors.others.blueL5,
                 width: '100%',
                 marginTop: 16,
                 // width: Dimensions.get('screen').width - 40,

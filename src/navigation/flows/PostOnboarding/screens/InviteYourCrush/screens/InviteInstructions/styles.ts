@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   addContactWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: 8,
     borderStyle: 'dashed',

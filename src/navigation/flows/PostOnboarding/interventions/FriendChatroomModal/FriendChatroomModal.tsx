@@ -117,7 +117,7 @@ const FriendChatroomModal = ({
                 borderWidth: 2.4,
                 alignContent: 'center',
                 justifyContent: 'center',
-                backgroundColor: colors.blueL3,
+                backgroundColor: colors._newColors.others.blueL3,
               }}
             >
               <StyledText

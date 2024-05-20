@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   textWrapper: { gap: 8 },
   topWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     flexDirection: 'row',
     justifyContent: 'space-between',
     padding: 16,

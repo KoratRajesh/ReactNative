@@ -5,7 +5,7 @@ import { colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   matchUserActionWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,

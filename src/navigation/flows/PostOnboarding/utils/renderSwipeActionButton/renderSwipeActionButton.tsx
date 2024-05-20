@@ -24,7 +24,7 @@ const renderSwipeActionButton = ({
   dragAnimatedValue,
   label,
   onPress,
-  color = colors.coolMint3,
+  color = colors._newColors.others.coolMint3,
   labelColor,
 }: Args) => {
   const translate = dragAnimatedValue.interpolate({

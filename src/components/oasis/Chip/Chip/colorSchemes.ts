@@ -1,7 +1,7 @@
 import { colors } from '@foundation';
 
 import type { ColorValues } from './types';
-
+const orange_accent = '#fddeba';
 const colorSchemes = {
   green: {
     backgroundColor: colors._newColors.background.tidalGreen,
@@ -14,7 +14,7 @@ const colorSchemes = {
     contentColor: colors._newColors.primary.yaleBlue,
   },
   orange: {
-    backgroundColor: colors.orangeAccent,
+    backgroundColor: orange_accent,
     borderColor: colors._newColors.common.transparent,
     contentColor: colors._newColors.typography.vampireBlack,
   },

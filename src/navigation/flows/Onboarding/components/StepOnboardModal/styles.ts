@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stepsCard: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     borderRadius: dimensions[3],
     padding: dimensions[3],
   },

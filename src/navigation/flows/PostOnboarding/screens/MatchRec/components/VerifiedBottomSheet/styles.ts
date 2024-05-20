@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   verifyTileWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.coolMint3,
+    backgroundColor: colors._newColors.others.coolMint3,
     borderRadius: 12,
     flexDirection: 'row',
     gap: dimensions[2],

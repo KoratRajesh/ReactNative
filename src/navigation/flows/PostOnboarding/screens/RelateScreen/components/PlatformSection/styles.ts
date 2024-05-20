@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     width: dimensions[10],
   },
   wrapper: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     paddingVertical: dimensions[3],

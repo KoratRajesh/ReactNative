@@ -84,7 +84,7 @@ const WeMetQuestionSheet = ({
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.blueL5,
+            backgroundColor: colors._newColors.others.blueL5,
             borderColor: colors._newColors.primary.yaleBlue,
           }}
           onPress={() => {
@@ -109,7 +109,7 @@ const WeMetQuestionSheet = ({
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.blueL5,
+            backgroundColor: colors._newColors.others.blueL5,
             borderColor: colors._newColors.primary.yaleBlue,
           }}
           onPress={() => {

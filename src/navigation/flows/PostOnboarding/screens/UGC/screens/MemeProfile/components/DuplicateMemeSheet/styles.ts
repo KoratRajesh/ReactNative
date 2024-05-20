@@ -1,6 +1,6 @@
-import { borderRadii, colors } from '@foundation';
+import { borderRadii } from '@foundation';
 import { StyleSheet } from 'react-native';
-
+const bg_color = '#f9ac52';
 const styles = StyleSheet.create({
   concerns: { flexDirection: 'column', gap: 12 },
   meme: {
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   memeReasonView: { gap: 20 },
   reasonIcon: {
     aspectRatio: 1,
-    backgroundColor: colors.peachOrange,
+    backgroundColor: bg_color,
     borderRadius: borderRadii.full,
     height: 8,
     marginRight: 4,

@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     borderRadius: dimensions[4],
     gap: dimensions[5],
     marginBottom: 56,

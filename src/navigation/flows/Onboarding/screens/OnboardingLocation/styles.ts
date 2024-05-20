@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   locationIcon: { aspectRatio: 1, height: 40 },
   locationInfoWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.others.blueL5,
     flexDirection: 'row',
     gap: 8,
     padding: 16,

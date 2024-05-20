@@ -20,11 +20,11 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
   return (
     <Pressable
       style={{
-        backgroundColor: colors.blueL5,
+        backgroundColor: colors._newColors.others.blueL5,
         borderRadius: 16,
         width: '100%',
         borderWidth: 1,
-        borderColor: colors.blueL3,
+        borderColor: colors._newColors.others.blueL3,
         flexDirection: 'row',
         padding: 16,
         gap: 8,

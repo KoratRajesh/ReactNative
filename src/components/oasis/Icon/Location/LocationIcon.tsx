@@ -16,7 +16,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const LocationIcon = ({
   color,
-  fillColor = colors.blueL3,
+  fillColor = colors._newColors.others.blueL3,
   size = dimensions[4],
 }: Props) => {
   return (
