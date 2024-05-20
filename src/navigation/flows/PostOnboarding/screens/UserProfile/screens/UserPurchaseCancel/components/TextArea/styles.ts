@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
     paddingTop: 0,
   },
-  label: { color: colors.trexPurple },
+  label: { color: colors._newColors.others.trexPurple },
   labelWrapper: {
     backgroundColor: colors._newColors.common.white,
     borderRadius: borderRadii['xs'],

@@ -51,7 +51,10 @@ export const memeAssets = [
     title: (
       <StyledText style={styles.text} variant="h3">
         Swipe up on the meme if you
-        <StyledText style={{ color: colors.trexPurple }} variant="h3">
+        <StyledText
+          style={{ color: colors._newColors.others.trexPurple }}
+          variant="h3"
+        >
           {` relate `}
         </StyledText>
         to it

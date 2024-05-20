@@ -1,6 +1,4 @@
 const colors = {
-  paleBlue: '#D9EEFB',
-
   trexPurple: '#7657C6',
 
   peachOrange: '#f9ac52',

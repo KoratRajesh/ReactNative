@@ -30,7 +30,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   selectedDescription: { color: colors._newColors.primary.yaleBlue },
-  selectedName: { color: colors.trexPurple },
   unselectedButton: {
     aspectRatio: 1 / 1,
     borderColor: colors._newColors.typography.tDisabled,
