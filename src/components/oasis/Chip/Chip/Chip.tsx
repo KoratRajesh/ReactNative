@@ -46,8 +46,8 @@ const Chip = ({
     let yOffset = -y;
     let borderWidth: number = borderWidths.normal;
 
-    let backgroundColor: ColorValue = colors.chillGrey1;
-    let borderColor: ColorValue = colors.chillGrey2;
+    let backgroundColor: ColorValue = colors._newColors.common.white;
+    let borderColor: ColorValue = colors._newColors.divider.dividerBlueDiv;
 
     if (isPressed) {
       xOffset = 0;
@@ -57,7 +57,7 @@ const Chip = ({
     if (isSelected) {
       xOffset = 0;
       yOffset = 0;
-      borderWidth = borderWidths.thicker;
+      borderWidth = borderWidths.normal;
       backgroundColor = colorSchemes[colorScheme].backgroundColor;
       borderColor = colorSchemes[colorScheme].borderColor;
     }
@@ -65,7 +65,7 @@ const Chip = ({
     if (isDisabled) {
       xOffset = 0;
       yOffset = 0;
-      borderWidth = borderWidths.thicker;
+      borderWidth = borderWidths.normal;
       backgroundColor = colors.flashWhiteExtraLight;
       borderColor = colors.chillGrey5;
     }
@@ -91,7 +91,7 @@ const Chip = ({
     };
   });
 
-  let contentColor: ColorValue = colors.vampireBlack;
+  let contentColor: ColorValue = colors._newColors.typography.vampireBlack;
   if (isSelected) {
     contentColor = colorSchemes[colorScheme].contentColor;
   }

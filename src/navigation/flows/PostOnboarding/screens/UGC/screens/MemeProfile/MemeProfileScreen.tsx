@@ -325,7 +325,6 @@ const MemeProfileScreen = ({ navigation, route }: Props) => {
             <Animated.View style={styles.floatingButton}>
               <FloatingButton
                 colorScheme="blue"
-                colorVariant="gradient"
                 icon={
                   <PlusIcon
                     color={colors._newColors.common.white}

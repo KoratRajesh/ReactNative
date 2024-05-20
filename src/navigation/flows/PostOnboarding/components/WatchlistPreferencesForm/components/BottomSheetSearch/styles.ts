@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   },
   searchResultsWrapper: {
     ...StyleSheet.absoluteFillObject,
-    top: 68,
+    top: 64,
     zIndex: 4,
   },
   selectedButton: {

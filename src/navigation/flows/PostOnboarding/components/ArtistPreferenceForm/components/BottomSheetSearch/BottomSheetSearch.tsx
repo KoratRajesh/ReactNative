@@ -129,11 +129,11 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
         </StyledText>
       </View>
       <IconButton
-        size="md"
+        size="sm"
         icon={
           <PlusIcon
             color={colors._newColors.common.white}
-            size={dimensions[4]}
+            size={dimensions[3]}
           />
         }
       />

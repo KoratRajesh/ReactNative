@@ -4,9 +4,16 @@ import styles from './styles';
 import { FlatList } from 'react-native-gesture-handler';
 import FastImage from 'react-native-fast-image';
 
-import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
+import {
+  IconButton,
+  PlusIcon,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+} from '@components';
 import { debounce } from '@utils';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
 import { useHometownSearchQuery } from '@hooks';
@@ -84,14 +91,14 @@ const Tile = ({ name, onPress }) => {
           {name}
         </StyledText>
       </View>
-      <FastImage
-        resizeMode="contain"
-        source={require('@assets/images/common/add-button-icon.webp')}
-        style={{
-          height: dimensions[6],
-          aspectRatio: 1,
-          width: dimensions[6],
-        }}
+      <IconButton
+        size="sm"
+        icon={
+          <PlusIcon
+            color={colors._newColors.common.white}
+            size={dimensions[3]}
+          />
+        }
       />
     </Pressable>
   );

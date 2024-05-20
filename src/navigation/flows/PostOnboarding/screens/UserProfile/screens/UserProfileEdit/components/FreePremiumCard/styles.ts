@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.common.white,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',

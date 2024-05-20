@@ -10,10 +10,11 @@ const styles = StyleSheet.create({
   },
   crossButton: {
     position: 'absolute',
-    right: -5,
-    top: -8,
+    right: -3,
+    top: -4,
   },
   image: {
+    borderColor: colors._newColors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
     flex: 1,
   },

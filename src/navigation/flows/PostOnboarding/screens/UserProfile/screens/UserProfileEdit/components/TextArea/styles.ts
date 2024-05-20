@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 import {
   borderRadii,
   borderWidths,
-  colors,
   dimensions,
   textVariants,
 } from '@foundation';
@@ -20,13 +19,10 @@ const styles = StyleSheet.create({
     paddingTop: 19 - 19 * 0.75,
   },
   wrapper: {
-    backgroundColor: colors._newColors.primary.blueShadesBlue_1,
-    borderColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
     gap: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
+    padding: dimensions[3],
     width: '100%',
   },
 });

@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   deleteOptionText: { color: colors._newColors.semantics.cinnamonRed },
   divider: {
-    backgroundColor: colors._newColors.background.arcticBlue,
+    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
     height: stroke['md'],
   },
   menu: {

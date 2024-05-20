@@ -11,7 +11,7 @@ import {
 const styles = StyleSheet.create({
   deleteOption: { color: colors._newColors.semantics.cinnamonRed },
   divider: {
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
     height: stroke['md'],
     width: '100%',
   },

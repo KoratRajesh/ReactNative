@@ -6,7 +6,7 @@ import { NavigationProp } from '@navigation/flows/PostOnboarding/screens/UserPro
 import { styles } from './styles';
 import {
   BaseButton,
-  FloatingButton,
+  IconButton,
   PlusIcon,
   Show,
   StyledText,
@@ -173,13 +173,9 @@ const MemeOfficerCard = ({
                   </StyledText>
                 </View>
                 <Show when={!isFeaturedCreator}>
-                  <FloatingButton
-                    colorScheme="blue"
-                    colorVariant="gradient"
-                    hasShadow={false}
+                  <IconButton
                     icon={<PlusIcon color={colors._newColors.common.white} />}
-                    size="xs"
-                    onPress={onPressUpload}
+                    size="md"
                   />
                 </Show>
               </View>

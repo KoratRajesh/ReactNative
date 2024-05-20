@@ -5,4 +5,5 @@ export interface Props {
   label: string;
   imageUrl: string;
   variant?: 'experimental' | 'pending-match';
+  background: 'white' | 'blue';
 }

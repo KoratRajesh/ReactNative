@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   contentWrapper: {
     flex: 1,
     flexDirection: 'column',
-    gap: dimensions[7],
+    gap: dimensions[5],
   },
   deleteOption: { color: colors._newColors.semantics.cinnamonRed },
   divider: {

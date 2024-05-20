@@ -20,8 +20,10 @@ const ProfileProgressBar = () => {
         }}
       >
         <ProgressBar
-          color={colors._newColors.background.tidalGreen}
+          backgroundColor={colors._newColors.divider.dividerBlueDiv}
+          color={colors._newColors.primary.yaleBlue}
           progress={percentComplete}
+          variant="sm"
         />
       </View>
       <StyledText style={styles.percentText} variant="b2-m">

@@ -8,8 +8,8 @@ const colorSchemes = {
     borderColor: colors.emeraldGreen,
   },
   blue: {
-    defaultBackgroundColor: colors.aquamarineGreen,
-    pressedBackgroundColor: colors.aquamarineGreenLight,
+    defaultBackgroundColor: colors._newColors.primary.yaleBlue,
+    pressedBackgroundColor: colors._newColors.primary.yaleBlue,
     contentColor: colors.vampireBlack,
     borderColor: colors.transparent,
   },

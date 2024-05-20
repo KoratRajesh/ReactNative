@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   bottomWrapper: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors._newColors.common.white,
     borderBottomLeftRadius: dimensions[3],
     borderBottomRightRadius: dimensions[3],
     padding: dimensions[4],

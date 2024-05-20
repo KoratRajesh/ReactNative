@@ -232,7 +232,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           <Animated.View style={styles.floatingButton}>
             <FloatingButton
               colorScheme="blue"
-              colorVariant="gradient"
               icon={
                 <FastImage
                   source={require('@images/user-profile-edit-screen/Eye.webp')}

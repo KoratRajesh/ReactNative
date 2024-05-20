@@ -5,7 +5,7 @@ import { borderWidths, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   contentWrapper: { gap: dimensions[4] },
   ctaWrapper: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
   },

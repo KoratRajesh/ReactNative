@@ -45,7 +45,7 @@ const ViewProfileSheet = () => {
   const profession = {
     Work: data.work,
     College: data.school,
-    Languages: data.languages?.join(', '),
+    'Languages I know': data.languages?.join(', '),
   };
   const moreSections = {
     datingIntentions: data.datingIntentions,

@@ -1,5 +1,4 @@
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
 const ROW_ITEM_CARD_PADDING = dimensions[0.5];
@@ -31,7 +30,7 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     alignItems: 'center',
-    backgroundColor: colors.vampireBlack + convertBase100ToHex(80),
+    backgroundColor: colors._newColors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     height: dimensions[4],
     justifyContent: 'center',

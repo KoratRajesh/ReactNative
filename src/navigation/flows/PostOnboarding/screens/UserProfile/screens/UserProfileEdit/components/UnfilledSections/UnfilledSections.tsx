@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Show, StyledText } from '@components';
+import { IconButton, PlusIcon, Show, StyledText } from '@components';
 
 import { useUnfilledSections } from '../../hooks';
 
@@ -75,19 +75,11 @@ const Tile = ({ label, imageSource, onPress }: TileProps) => {
       />
 
       <View style={styles.ctaWrapper}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@assets/images/common/add-button-icon.webp')}
-          style={{
-            height: dimensions[5],
-            aspectRatio: 1,
-            width: dimensions[5],
-          }}
+        <IconButton
+          icon={<PlusIcon color={colors._newColors.common.white} size={16} />}
+          size="md"
         />
-        <StyledText
-          style={{ color: colors._newColors.primary.yaleBlue }}
-          variant="b1-m"
-        >
+        <StyledText style={{ color: colors._newColors.primary.yaleBlue }}>
           Add {label}
         </StyledText>
       </View>

@@ -45,7 +45,7 @@ const SearchBar = forwardRef<SearchBarRef, Props>(
             colors._newColors.primary.yaleBlue,
           ]
         ),
-        borderWidth: 1.2,
+        borderWidth: 1.6,
       };
     });
 

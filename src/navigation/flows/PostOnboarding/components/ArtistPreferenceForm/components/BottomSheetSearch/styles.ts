@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   },
   searchResultsWrapper: {
     ...StyleSheet.absoluteFillObject,
-    top: 68,
+    top: 64,
   },
   selectedButton: {
     alignContent: 'center',

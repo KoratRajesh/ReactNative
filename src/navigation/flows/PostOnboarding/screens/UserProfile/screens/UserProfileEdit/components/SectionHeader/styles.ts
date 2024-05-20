@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     width: 36,
   },
   subHeading: { color: colors._newColors.typography.onyx },
-  wrapper: { gap: dimensions[1] },
+  wrapper: { gap: dimensions[2] },
 });
 
 export default styles;

@@ -5,12 +5,12 @@ const styles = StyleSheet.create({
   absoluteStyles: {
     alignSelf: 'center',
     position: 'absolute',
-    top: 116,
+    top: 110,
     width: '100%',
     zIndex: 3,
   },
   divider: {
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors._newColors.divider.dividerWhiteDiv,
     height: stroke['md'],
     width: '100%',
   },

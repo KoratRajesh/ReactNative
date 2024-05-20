@@ -14,15 +14,14 @@ const SinglePrompt = ({ prompt, onPressEdit }: Props) => {
         </StyledText>
         <IconButton
           icon={<EditIcon size={dimensions[3]} />}
-          size="sm"
+          size="md"
           onPress={onPressEdit}
         />
       </View>
-      <Divider color={colors.paleBlue} />
+      <Divider color={colors._newColors.divider.dividerWhiteDiv} />
       <View style={styles.bottomWrapper}>
         <StyledText
           style={[styles.prompt, { color: colors._newColors.typography.onyx }]}
-          variant="b1-m"
         >
           {prompt.response}
         </StyledText>

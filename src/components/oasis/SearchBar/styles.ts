@@ -1,14 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  textVariants,
-} from '@foundation';
+import { borderRadii, colors, dimensions, textVariants } from '@foundation';
 
-const textVariant = textVariants.b1;
+const textVariant = textVariants['b1-m'];
 
 const styles = StyleSheet.create({
   input: {
@@ -28,7 +22,6 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     borderRadius: borderRadii.xl,
-    borderWidth: borderWidths.thick,
     flex: 1,
     flexDirection: 'row',
     gap: dimensions[2],

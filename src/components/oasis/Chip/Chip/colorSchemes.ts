@@ -5,7 +5,7 @@ import type { ColorValues } from './types';
 const colorSchemes = {
   green: {
     backgroundColor: colors._newColors.background.tidalGreen,
-    borderColor: '#CCDC9C',
+    borderColor: colors._newColors.greenShades.greenDull1,
     contentColor: colors.black,
   },
   paleBlue: {

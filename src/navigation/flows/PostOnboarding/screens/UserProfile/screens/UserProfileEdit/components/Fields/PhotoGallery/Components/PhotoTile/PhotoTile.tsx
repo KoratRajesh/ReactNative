@@ -180,6 +180,8 @@ const RenderCard = ({
   isMainTagVisible,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
+  const status = photoData.status;
+  console.log(status);
 
   const onPressPlus = () => {
     AnalyticsManager.logEvent({
@@ -199,7 +201,6 @@ const RenderCard = ({
       />
       <FastImage
         resizeMode="cover"
-        style={styles.image}
         source={{
           uri: isLoading
             ? PLACEHOLDER_IMAGE
@@ -207,6 +208,12 @@ const RenderCard = ({
           cache: 'immutable',
           headers,
         }}
+        style={[
+          styles.image,
+          {
+            borderWidth: status === 'initial' ? 1.2 : 0,
+          },
+        ]}
       />
       <Show when={photoData.status === 'loading'}>
         <View style={[styles.image, styles.scrim]} />
@@ -230,7 +237,7 @@ const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
-        icon={<EditIcon size={dimensions[3]} />}
+        icon={<EditIcon size={dimensions[2]} />}
         size="sm"
         onPress={onPress}
       />
