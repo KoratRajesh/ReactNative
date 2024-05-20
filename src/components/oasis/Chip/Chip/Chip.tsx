@@ -96,7 +96,7 @@ const Chip = ({
     contentColor = colorSchemes[colorScheme].contentColor;
   }
   if (isDisabled) {
-    contentColor = colors.dGray;
+    contentColor = colors._newColors.typography.tDisabled;
   }
   const textStyle = {
     color: contentColor,

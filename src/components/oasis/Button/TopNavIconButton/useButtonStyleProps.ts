@@ -86,7 +86,7 @@ const useButtonStyleProps = ({
     return interpolateColor(
       disabledAnimation.value,
       [0, 1],
-      [contentColor as string, colors.dGray]
+      [contentColor as string, colors._newColors.typography.tDisabled]
     );
   });
 

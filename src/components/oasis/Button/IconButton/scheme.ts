@@ -38,7 +38,7 @@ const colorSchemes = {
     ] as string[],
     contentColor: colors._newColors.common.white,
     disabledContentColor: '#D6DCE1',
-    disabledBackgroundColor: colors.dGray,
+    disabledBackgroundColor: colors._newColors.typography.tDisabled,
     loaderColor: colors._newColors.common.white,
     disabledLoaderColor: colors._newColors.primary.yaleBlue,
   },

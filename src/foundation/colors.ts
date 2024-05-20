@@ -29,7 +29,6 @@ const colors = {
   // Typography colors
   vampireBlack: '#050505',
   onyx: '#62666a',
-  dGray: '#969696',
   silverStoneGray: '#b0b0b0',
   trexPurple: '#7657C6',
   darkBlue: '#0D5A86',

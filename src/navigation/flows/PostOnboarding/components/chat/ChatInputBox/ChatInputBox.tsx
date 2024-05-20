@@ -113,7 +113,7 @@ const ChatInputBox = ({
             ref={textInputRef}
             multiline
             placeholder="Type a message..."
-            placeholderTextColor={colors.dGray}
+            placeholderTextColor={colors._newColors.typography.tDisabled}
             style={isFocused ? styles.input : styles.inputPlaceholder}
             onChange={onChange}
             onEndEditing={blurHandler}

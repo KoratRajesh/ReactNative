@@ -77,7 +77,9 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
                 fillColor={colors._newColors.common.transparent}
                 size={dimensions[4]}
                 color={
-                  isDisabled ? colors.dGray : colors._newColors.common.white
+                  isDisabled
+                    ? colors._newColors.typography.tDisabled
+                    : colors._newColors.common.white
                 }
               />
             </Show>

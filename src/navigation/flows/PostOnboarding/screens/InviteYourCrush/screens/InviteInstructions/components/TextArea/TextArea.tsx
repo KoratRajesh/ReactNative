@@ -27,7 +27,7 @@ const TextArea = ({ ...props }: Props) => {
               when={!isTextEmpty}
               fallback={
                 <InActiveComplimentIcon
-                  color={colors.dGray}
+                  color={colors._newColors.typography.tDisabled}
                   size={dimensions[6]}
                 />
               }
