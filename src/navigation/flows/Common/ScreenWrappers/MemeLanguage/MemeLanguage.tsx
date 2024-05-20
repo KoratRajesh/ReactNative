@@ -75,14 +75,13 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
           <CategorySection ref={categorySectionRef} />
           <LanguageSection ref={languageSectionRef} />
         </ScrollView>
-
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <BaseButton
-            isLoading={isSavingSeeds}
-            label="Continue"
-            onPress={saveMemeSeeds}
-          />
-        </View>
+      </View>
+      <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
+        <BaseButton
+          isLoading={isSavingSeeds}
+          label="Continue"
+          onPress={saveMemeSeeds}
+        />
       </View>
     </ScreenFrame>
   );

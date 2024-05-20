@@ -94,14 +94,13 @@ const MemeVibeInit = ({ navigation }: Props) => {
             />
           </Animated.View>
         </View>
-
-        <View style={styles.buttonWrapper}>
-          <Show when={hasDataLoaded}>
-            <Animated.View entering={FadeIn}>
-              <BaseButton label="Continue" onPress={navigateToMemeVibe} />
-            </Animated.View>
-          </Show>
-        </View>
+      </View>
+      <View style={styles.buttonWrapper}>
+        <Show when={hasDataLoaded}>
+          <Animated.View entering={FadeIn}>
+            <BaseButton label="Continue" onPress={navigateToMemeVibe} />
+          </Animated.View>
+        </Show>
       </View>
     </ScreenFrame>
   );

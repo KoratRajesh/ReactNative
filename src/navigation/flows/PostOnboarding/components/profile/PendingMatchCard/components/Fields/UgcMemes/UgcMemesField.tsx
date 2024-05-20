@@ -39,7 +39,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const GREEN_BORDER = '#A1B565';
-const BLUE_BORDER = colors.blueL2;
+const BLUE_BORDER = colors._newColors.divider.dividerBlueDiv;
 const UgcMemesField = ({
   data,
   ownerName,
