@@ -6,17 +6,15 @@ const styles = StyleSheet.create({
   logo: { height: 26, width: 34 },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.common.white,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: 12,
-    elevation: 5,
+    borderWidth: 1.2,
     flexDirection: 'row',
     gap: 8,
     marginHorizontal: 20,
     marginTop: 2,
     padding: 12,
-    shadowColor: colors.common.black,
-    shadowOffset: { height: 0, width: 0 },
-    shadowOpacity: 0.15,
   },
 });
 

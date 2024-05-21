@@ -353,9 +353,11 @@ const ConversationsSection = ({
                   chatrooms.length === 1 && chatrooms[0].type === 'OUTREACH'
                 }
               >
-                <ComplimentPrompt
-                  navigateToCompliments={navigateToCompliments}
-                />
+                <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
+                  <ComplimentPrompt
+                    navigateToCompliments={navigateToCompliments}
+                  />
+                </View>
               </Show>
               <Show when={hasMoreThan10Rooms}>
                 <SeeMoreButton />

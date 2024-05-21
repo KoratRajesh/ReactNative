@@ -36,8 +36,8 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   wrapper: {
-    backgroundColor: colors.common.white,
-    borderColor: colors.monoVariants.chillGrey_1,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: 12,
     borderWidth: 1.2,
     flex: 1,
