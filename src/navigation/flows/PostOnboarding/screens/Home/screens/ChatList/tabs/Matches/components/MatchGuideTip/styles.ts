@@ -40,7 +40,6 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: 12,
     borderWidth: 1.2,
-    flex: 1,
   },
 });
 

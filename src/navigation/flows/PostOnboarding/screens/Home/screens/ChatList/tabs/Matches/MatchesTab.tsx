@@ -67,16 +67,19 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
   };
 
   const [refreshing, setRefreshing] = useState(false);
+
   const { data: nonEmpty, refetch: refreshConversations } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
+
   const { data: empty, refetch: refetchNewMatches } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
+
   const isOnlyOutreach = useMemo(() => {
-    if (empty && empty?.length > 0) {
+    if (empty && empty?.length > 0 && empty.some((item) => !item.isClosed)) {
       return false;
     }
     if (!nonEmpty) return false;
