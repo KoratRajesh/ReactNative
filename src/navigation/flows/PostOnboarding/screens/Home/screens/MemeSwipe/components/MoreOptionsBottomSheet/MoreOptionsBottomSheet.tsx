@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 
 import {
   BookmarkIcon,
-  Divider,
   InfoIcon,
   ReportIcon,
   ShareIcon,
@@ -197,9 +196,13 @@ const MoreOptionsBottomSheet = ({
         </Pressable>
       </View>
 
-      <Divider />
+      {/* <Divider color={colors.divider.dividerWhiteDiv} /> */}
       <Pressable
-        style={{ flexDirection: 'row', gap: dimensions[2] }}
+        style={{
+          flexDirection: 'row',
+          gap: dimensions[2],
+          marginTop: dimensions[3],
+        }}
         onPress={handleMemeReason}
       >
         <InfoIcon color={colors.typography.vampireBlack} size={20} />

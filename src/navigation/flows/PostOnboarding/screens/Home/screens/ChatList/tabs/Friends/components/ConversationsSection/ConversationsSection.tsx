@@ -1,5 +1,10 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated as RNAnimated, Pressable, View } from 'react-native';
+import {
+  Animated as RNAnimated,
+  Pressable,
+  View,
+  Dimensions,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useNavigation } from '@react-navigation/native';
@@ -35,8 +40,10 @@ import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useRealm } from '@realm/react';
 import MiniInviteCard from '../MiniInviteCard';
+import InviteFriendsCard from '../InviteFriendsCard';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
+const screenHeight = Dimensions.get('screen').height;
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: userId } = useUserDetailsQuery({
@@ -214,7 +221,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   }
 
   return (
-    <Show when={!isListEmpty}>
+    <Show
+      when={!isListEmpty}
+      fallback={
+        <View style={{ height: screenHeight * 0.75, justifyContent: 'center' }}>
+          <InviteFriendsCard />
+        </View>
+      }
+    >
       <>
         <MiniInviteCard />
         <View style={styles.wrapper}>

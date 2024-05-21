@@ -40,12 +40,8 @@ const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
                 {item}
               </StyledText>
               <ForwardIcon
+                color={colors.primary.yaleBlue}
                 size={dimensions[4]}
-                color={
-                  item === initialValue
-                    ? colors.greenShades.greenDull1
-                    : colors.primary.yaleBlue
-                }
               />
             </OuterShadowView>
           </Pressable>

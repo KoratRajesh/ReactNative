@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { forwardRef, useEffect } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import {
@@ -25,92 +25,102 @@ import { dimensions, gridSystem } from '@foundation';
 
 import type { GifSendButtonProps, Props } from './types';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import { InputboxRef } from '../../types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
+const MIN_BOTTOM_PADDING = dimensions[5];
 
-const InputBox = ({ chatRoomId, selfUserId }: Props) => {
-  const [replyDetails, dispatchReply] = useReply();
-  const hasReply = Object.keys(replyDetails).length > 0;
-  const clearReply = () => dispatchReply({ type: 'clear' });
+const InputBox = forwardRef<InputboxRef, Props>(
+  ({ chatRoomId, selfUserId }, ref) => {
+    const { bottom } = useSafeAreaInsets();
+    const [replyDetails, dispatchReply] = useReply();
+    const hasReply = Object.keys(replyDetails).length > 0;
+    const clearReply = () => dispatchReply({ type: 'clear' });
+    const wrapperStyle = {
+      paddingBottom: Math.min(MIN_BOTTOM_PADDING, bottom),
+    };
 
-  const { mutate } = useSendMessageMutation({
-    onMutate: clearReply,
-  });
-  const sendMessage = (messageText: string) => {
-    const message = hasReply
-      ? createTextMessage({
-          content: messageText,
-          senderId: selfUserId,
-          type: 'textReply',
-          reply: replyDetails.message as TextMessage | MediaMessage,
-        })
-      : createTextMessage({
-          content: messageText,
-          senderId: selfUserId,
-          type: 'text',
-        });
+    const { mutate } = useSendMessageMutation({
+      onMutate: clearReply,
+    });
+    const sendMessage = (messageText: string) => {
+      const message = hasReply
+        ? createTextMessage({
+            content: messageText,
+            senderId: selfUserId,
+            type: 'textReply',
+            reply: replyDetails.message as TextMessage | MediaMessage,
+          })
+        : createTextMessage({
+            content: messageText,
+            senderId: selfUserId,
+            type: 'text',
+          });
 
-    mutate({ chatRoomId, message });
-  };
+      mutate({ chatRoomId, message });
+    };
 
-  const sendImage = (localImagePath: string) => {
-    const message = replyDetails.message
-      ? createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
-          senderId: selfUserId,
-          type: 'mediaReply',
-          reply: replyDetails.message as TextMessage | MediaMessage,
-          width: CHAT_BUBBLE_WIDTH,
-        })
-      : createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
-          senderId: selfUserId,
-          type: 'media',
-          width: CHAT_BUBBLE_WIDTH,
-        });
+    const sendImage = (localImagePath: string) => {
+      const message = replyDetails.message
+        ? createMediaMessage({
+            content: [{ url: localImagePath, type: 'image' }],
+            senderId: selfUserId,
+            type: 'mediaReply',
+            reply: replyDetails.message as TextMessage | MediaMessage,
+            width: CHAT_BUBBLE_WIDTH,
+          })
+        : createMediaMessage({
+            content: [{ url: localImagePath, type: 'image' }],
+            senderId: selfUserId,
+            type: 'media',
+            width: CHAT_BUBBLE_WIDTH,
+          });
 
-    mutate({ chatRoomId, message });
-  };
+      mutate({ chatRoomId, message });
+    };
 
-  const renderedReplyTag = hasReply ? (
-    <View style={styles.replyAndDividerWrapper}>
-      <ChatInputBoxReplyTag
-        reply={replyDetails?.message as UserSentMessage}
-        senderName={replyDetails?.senderName as string}
-        onClear={clearReply}
-      />
-      <View style={styles.divider} />
-    </View>
-  ) : null;
+    const renderedReplyTag = hasReply ? (
+      <View style={styles.replyAndDividerWrapper}>
+        <ChatInputBoxReplyTag
+          reply={replyDetails?.message as UserSentMessage}
+          senderName={replyDetails?.senderName as string}
+          onClear={clearReply}
+        />
+        <View style={styles.divider} />
+      </View>
+    ) : null;
 
-  return (
-    <View style={styles.wrapper}>
-      <ChatInputBox
-        leftSlot={
-          <IconButton
-            colorScheme="green"
-            icon={<ThunderBoltIcon size={dimensions[4]} />}
-            size="md"
-          />
-        }
-        otherRenderedMessageOptions={
-          <View style={styles.imageIconWrapper}>
-            <ImageSendButton onSend={sendImage} />
-            <GifSendButton
-              chatRoomId={chatRoomId}
-              reply={replyDetails.message}
-              selfUserId={selfUserId}
-              onSend={mutate}
+    return (
+      <View style={[styles.wrapper, wrapperStyle]}>
+        <ChatInputBox
+          ref={ref}
+          leftSlot={
+            <IconButton
+              colorScheme="green"
+              icon={<ThunderBoltIcon size={dimensions[4]} />}
+              size="md"
             />
-          </View>
-        }
-        onSend={sendMessage}
-      >
-        {renderedReplyTag}
-      </ChatInputBox>
-    </View>
-  );
-};
+          }
+          otherRenderedMessageOptions={
+            <View style={styles.imageIconWrapper}>
+              <ImageSendButton onSend={sendImage} />
+              <GifSendButton
+                chatRoomId={chatRoomId}
+                reply={replyDetails.message}
+                selfUserId={selfUserId}
+                onSend={mutate}
+              />
+            </View>
+          }
+          onSend={sendMessage}
+        >
+          {renderedReplyTag}
+        </ChatInputBox>
+      </View>
+    );
+  }
+);
 
 const GifSendButton = ({
   chatRoomId,

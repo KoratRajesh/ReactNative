@@ -6,6 +6,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.divider.dividerBlueDiv,
     flex: 1,
     height: 1.2,
+    marginVertical: 2,
     // eslint-disable-next-line react-native/sort-styles
     borderRadius: 4,
     /**

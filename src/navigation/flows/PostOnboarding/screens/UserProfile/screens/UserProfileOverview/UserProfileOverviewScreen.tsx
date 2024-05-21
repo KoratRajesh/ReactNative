@@ -372,7 +372,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             style={styles.listWrapper}
           >
             <Show when={purchasedAnyItems}>
-              <View style={{ paddingHorizontal: 20 }}>
+              <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
                 <PurchaseCard
                   navigateToSubscriptionDetails={onPressPremiumCard}
                   onSuccess={onPaymentSuccess}

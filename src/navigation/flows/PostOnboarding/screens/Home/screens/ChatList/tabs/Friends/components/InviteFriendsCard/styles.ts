@@ -1,7 +1,9 @@
 import { StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+import { convertBase100ToHex, DesignSystem } from '@utils';
+const designSystem = new DesignSystem();
+const screenWidth = designSystem.screenWidth;
 
 const styles = StyleSheet.create({
   caption: { color: colors.typography.onyx },
@@ -28,20 +30,18 @@ const styles = StyleSheet.create({
   image: {
     aspectRatio: 2,
     borderRadius: dimensions[3],
-    flex: 1,
-    width: '100%',
+    width: screenWidth - 32 - 24,
   },
   wrapper: {
-    alignItems: 'center',
     backgroundColor: colors.common.white,
     borderRadius: borderRadii['lg'],
     borderWidth: 0,
     gap: dimensions[6],
     marginHorizontal: dimensions[4],
     marginTop: 2,
-    paddingBottom: dimensions[8],
-    paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[4],
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingTop: dimensions[3],
     shadowColor: colors.common.black + convertBase100ToHex(10),
     shadowOffset: {
       width: 0,

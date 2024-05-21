@@ -39,6 +39,7 @@ const MessageList = ({
   selfId,
   avatarUrl,
   lastReadTime,
+  focusInput,
   isReadReceiptEnabled,
 }: Props) => {
   const { data, fetchNextPage, isFetching, hasNextPage } = useChatMessagesQuery(
@@ -292,6 +293,7 @@ const MessageList = ({
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
               data={jsonMessage}
+              focusInput={focusInput}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
@@ -302,6 +304,7 @@ const MessageList = ({
             <Message
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
+              focusInput={focusInput}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
@@ -321,6 +324,7 @@ const MessageList = ({
             avatarUrl={avatarUrl}
             chatRoomId={chatRoomId}
             data={jsonMessage}
+            focusInput={focusInput}
             isDeletedChatroom={isDeleted}
             otherUserName={otherUserName ?? ''}
             selfUserId={selfId}
@@ -391,6 +395,7 @@ const MessageList = ({
       messages,
       avatarUrl,
       chatRoomId,
+      focusInput,
       isDeleted,
       otherUserName,
       selfId,
@@ -615,6 +620,7 @@ const MessageList = ({
                   avatarUrl={avatarUrl}
                   chatRoomId={chatRoomId}
                   data={lastMessage!}
+                  focusInput={focusInput}
                   isDeletedChatroom={isDeleted ?? false}
                   otherUserName={otherUserName ?? ''}
                   selfUserId={selfId}

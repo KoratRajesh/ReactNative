@@ -1,6 +1,6 @@
 import { ScrollView } from 'react-native';
 
-import { ConversationsSection, InviteFriendsCard } from './components';
+import { ConversationsSection } from './components';
 
 import styles from './styles';
 
@@ -22,7 +22,6 @@ const FriendsTab = ({ maxVisibleConversations }: Props) => {
       ]}
     >
       <ConversationsSection maxVisibleCount={maxVisibleConversations} />
-      <InviteFriendsCard />
     </ScrollView>
   );
 };

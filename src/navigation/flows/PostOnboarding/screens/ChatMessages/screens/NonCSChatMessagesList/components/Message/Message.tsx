@@ -37,6 +37,7 @@ const Message = ({
   otherUserName,
   avatarUrl,
   selfUserId,
+  focusInput,
   isDeletedChatroom,
   ...props
 }: Props) => {
@@ -51,6 +52,7 @@ const Message = ({
     case 'clickableLink':
       return (
         <UserSentMessageWithGesture
+          focusInput={focusInput}
           message={data}
           selfUserId={selfUserId}
           {...props}
@@ -107,6 +109,7 @@ const Message = ({
       } else {
         return (
           <UserSentMessageWithGesture
+            focusInput={focusInput}
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
@@ -147,6 +150,7 @@ const UserSentMessageWithGesture = ({
   isDeletedChatroom,
   onClickAppAction,
   matchProfilePhoto,
+  focusInput,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -213,12 +217,16 @@ const UserSentMessageWithGesture = ({
   }, [chatRoomId, message, mutateAsync]);
 
   const setReply = useCallback(() => {
+    if (focusInput) {
+      focusInput();
+    }
+
     dispatchReply({
       message,
       senderName: isSentBySelf ? 'You' : otherUserName,
       type: 'setReply',
     });
-  }, [dispatchReply, message, isSentBySelf, otherUserName]);
+  }, [focusInput, dispatchReply, message, isSentBySelf, otherUserName]);
 
   const onLongPress = isDeletedChatroom
     ? () => console.log('deleted chatroom')

@@ -32,7 +32,7 @@ const SchmoozeSafetyBox = ({ navigateToCsChatroom }) => {
     navigateToCsChatroom();
   };
   return (
-    <Show when={!hasClosedChatroomSafety}>
+    <Show when={!!hasClosedChatroomSafety}>
       <Pressable style={styles.wrapper} onPress={onPressSafetyBox}>
         <FastImage
           resizeMode="contain"

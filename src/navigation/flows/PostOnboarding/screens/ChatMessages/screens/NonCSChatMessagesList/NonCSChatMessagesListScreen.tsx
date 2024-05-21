@@ -35,7 +35,7 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type { Props } from './types';
+import type { InputboxRef, Props } from './types';
 import { ChatRoomUser, UserProfile } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -323,6 +323,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const notMetSheetRef = useRef<BottomSheetRef>(null);
   const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
+  const inputRef = useRef<InputboxRef>(null);
   const respondedToWeMet = useRef(false);
   const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
     'normal'
@@ -596,6 +597,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const focusInput = () => {
+    console.log('focusInputttt');
+    inputRef.current?.focusChatbox();
+  };
+
   const navigateToCsChatroom = () => {
     navigation.navigate('CSChatMessagesList');
     // AnalyticsManager.logEvent({
@@ -795,6 +801,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             <MessageList
               avatarUrl={otherUserData?.profilePicUrl ?? ''}
               chatRoomId={chatRoomId}
+              focusInput={focusInput}
               isReadReceiptEnabled={isReadReceiptEnabled ?? false}
               lastMessage={lastMessage}
               lastReadTime={otherUserData?.lastReadTime ?? 0}
@@ -834,7 +841,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   )
                 }
               >
-                <View>
+                <View
+                  style={{
+                    backgroundColor: colors.background.arcticBlue,
+                    marginBottom: 4,
+                  }}
+                >
                   <Show when={showReadReceiptContainer}>
                     <ReadReceiptContainer
                       onPressCrossIcon={onPressReadReceiptCross}
@@ -846,7 +858,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       navigateToCsChatroom={navigateToCsChatroom}
                     />
                   </Show>
-                  <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+                  <InputBox
+                    ref={inputRef}
+                    chatRoomId={chatRoomId}
+                    selfUserId={selfUserId}
+                  />
                 </View>
               </Show>
             </Show>
