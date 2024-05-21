@@ -143,7 +143,7 @@ const Form = ({ onSubmit, flow }: Props) => {
                 icon={<ForwardIcon size={20} />}
                 isDisabled={isSavingSeeds}
                 isLoading={isSavingSeeds}
-                size="xl"
+                size="lg"
                 onPress={saveMemeSeeds}
               />
             </View>
