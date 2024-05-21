@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
   wrapper: {
     backgroundColor: colors.background.arcticBlue,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: 8,
   },
 });
 

@@ -80,7 +80,7 @@ const ChatInterventionContent = ({
           style={{
             position: 'absolute',
             top: 100 + 20,
-            backgroundColor: colors.others.paleBlue,
+            backgroundColor: colors.common.white,
             flexDirection: 'row',
             paddingVertical: dimensions[1],
             paddingHorizontal: dimensions[2],
