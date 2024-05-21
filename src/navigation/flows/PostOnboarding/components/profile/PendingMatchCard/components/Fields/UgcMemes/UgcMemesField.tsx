@@ -91,7 +91,7 @@ const UgcMemesField = ({
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
-        ? colors.others.paleBlue
+        ? colors.common.white
         : colors.greenShades.matchRecCard,
   };
   const bottomBorderStyles: ViewStyle = {

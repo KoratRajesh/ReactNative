@@ -34,6 +34,7 @@ import type { ChatRoom, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useRealm } from '@realm/react';
+import MiniInviteCard from '../MiniInviteCard';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -114,6 +115,8 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       const selfUser = chatRoomDetails.userList.find((user) => {
         return user.userId === userId;
       });
+      const isCatfish = false;
+
       let lastMessage: UserSentMessage | null = null;
       if (chatRoomDetails.lastMessageDetails) {
         switch (chatRoomDetails.lastMessageDetails.type) {
@@ -182,6 +185,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
             >
               <ChatRoomTile
                 createdAtTimestamp={chatRoomDetails.createdOn}
+                isCatfish={isCatfish}
                 isDeleted={isDeleted}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
@@ -211,25 +215,28 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
   return (
     <Show when={!isListEmpty}>
-      <View style={styles.wrapper}>
-        <StyledText style={styles.heading} variant="b2-b">
-          Conversations
-        </StyledText>
-        {/* TODO: Add loading state. */}
-        <Show
-          fallback={<ErrorFallback onRetryPress={refetchChatList} />}
-          when={!isErrorWithNoData}
-        >
-          <Show when={isDataAvailable}>
-            <>
-              <View>{renderedList}</View>
-              <Show when={hasMoreThan10Rooms}>
-                <SeeMoreButton />
-              </Show>
-            </>
+      <>
+        <MiniInviteCard />
+        <View style={styles.wrapper}>
+          <StyledText style={styles.heading} variant="b2-b">
+            Conversations
+          </StyledText>
+          {/* TODO: Add loading state. */}
+          <Show
+            fallback={<ErrorFallback onRetryPress={refetchChatList} />}
+            when={!isErrorWithNoData}
+          >
+            <Show when={isDataAvailable}>
+              <>
+                <View>{renderedList}</View>
+                <Show when={hasMoreThan10Rooms}>
+                  <SeeMoreButton />
+                </Show>
+              </>
+            </Show>
           </Show>
-        </Show>
-      </View>
+        </View>
+      </>
     </Show>
   );
 };

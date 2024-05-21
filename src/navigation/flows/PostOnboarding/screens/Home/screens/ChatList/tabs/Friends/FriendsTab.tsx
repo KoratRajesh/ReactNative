@@ -6,8 +6,6 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { useChatListQuery } from '@hooks';
-import { Show } from '@components';
-import { MiniInviteCard } from './components';
 
 const FriendsTab = ({ maxVisibleConversations }: Props) => {
   const { data: friendsList } = useChatListQuery({
@@ -24,9 +22,7 @@ const FriendsTab = ({ maxVisibleConversations }: Props) => {
       ]}
     >
       <ConversationsSection maxVisibleCount={maxVisibleConversations} />
-      <Show fallback={<InviteFriendsCard />} when={length > 0}>
-        <MiniInviteCard />
-      </Show>
+      <InviteFriendsCard />
     </ScrollView>
   );
 };

@@ -8,6 +8,13 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: dimensions[13],
   },
+  catfish: {
+    aspectRatio: 1,
+    bottom: 0,
+    height: 16,
+    position: 'absolute',
+    right: 0,
+  },
   detailsWrapper: {
     alignItems: 'center',
     flex: 1,
@@ -37,6 +44,7 @@ const styles = StyleSheet.create({
   },
   replyIcon: {
     aspectRatio: 1 / 1,
+    marginRight: dimensions[1],
     width: dimensions[3],
   },
   time: {

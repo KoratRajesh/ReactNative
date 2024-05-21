@@ -19,6 +19,7 @@ const ChatRoomTile = ({
   isUnread,
   isDeleted,
   otherUserId,
+  isCatfish,
 }: Props) => {
   /**
    * TODO: Handle the following cases
@@ -86,6 +87,13 @@ const ChatRoomTile = ({
             cache: 'immutable',
           }}
         />
+        <Show when={!!isCatfish}>
+          <FastImage
+            resizeMode="cover"
+            source={require('@images/chat-list-screen/catfish-report.webp')}
+            style={styles.catfish}
+          />
+        </Show>
         <Show when={isUnread}>
           <View style={styles.unread} />
         </Show>

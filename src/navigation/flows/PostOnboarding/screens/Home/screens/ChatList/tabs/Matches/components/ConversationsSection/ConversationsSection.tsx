@@ -211,6 +211,7 @@ const ConversationsSection = ({
       const selfUser = chatRoomDetails.userList.find((user) => {
         return user.userId === userId;
       });
+      const isCatfish = selfUser?.showSuspiciousActivityPrompt ?? false;
 
       let lastMessage: UserSentMessage | null = null;
       if (chatRoomDetails.lastMessageDetails) {
@@ -296,6 +297,7 @@ const ConversationsSection = ({
             >
               <ChatRoomTile
                 createdAtTimestamp={chatRoomDetails.createdOn}
+                isCatfish={isCatfish}
                 isDeleted={isDeleted}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}

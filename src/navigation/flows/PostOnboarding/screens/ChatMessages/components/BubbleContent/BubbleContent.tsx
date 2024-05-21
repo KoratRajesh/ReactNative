@@ -186,7 +186,7 @@ const BubbleContent = ({
         renderedMessage = (
           <>
             {message.type === 'text' ? (
-              <Show when={!!linkPreviewData?.url}>
+              <Show when={!!linkPreviewData?.linkImg}>
                 <Pressable
                   style={{
                     gap: 8,
