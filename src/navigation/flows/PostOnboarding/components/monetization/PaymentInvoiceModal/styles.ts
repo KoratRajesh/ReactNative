@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     padding: 12,
     width: '100%',
   },
-  lottie: { aspectRatio: 1, height: dimensions[30] },
+  lottie: { aspectRatio: 1, height: dimensions[20] },
   text: {
     textAlign: 'center',
   },
