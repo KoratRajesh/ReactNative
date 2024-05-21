@@ -83,10 +83,13 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `RestoreIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const RestoreIcon = ({ color, size = dimensions[4.5] }: Props) => {
+const RestoreIcon = ({
+  color = colors.common.white,
+  size = dimensions[4.5],
+}: Props) => {
   return (
     <View style={{ aspectRatio: 16 / 16, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 18 18" width="100%">
+      <Svg fill="none" height="100%" viewBox="0 0 17 18" width="100%">
         <G clipPath="url(#a)">
           <Show fallback={<AnimatedIconPath />} when={!!color}>
             <IconPath color={color} />
@@ -108,10 +111,22 @@ const IconPath = ({
   color?: ColorValue;
 }) => {
   return (
-    <Path
-      d="M17.503 9.095a7.611 7.611 0 0 1-13.676 4.602.687.687 0 0 1 1.092-.831 6.243 6.243 0 1 0-1.044-5.412l.096-.096a.69.69 0 1 1 .962.989L3.429 9.782a.687.687 0 0 1-.955 0L.97 8.347a.69.69 0 0 1 .961-.99l.46.454a7.61 7.61 0 0 1 15.112 1.284Z"
-      fill={color}
-    />
+    <>
+      <Path
+        d="M1.244 8.627L3.309 11.5l2.277-2.652"
+        stroke={color}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.6}
+      />
+      <Path
+        d="M5.704 13.91a5.75 5.75 0 10-2.26-3.258"
+        stroke={color}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.6}
+      />
+    </>
   );
 };
 
@@ -124,10 +139,22 @@ const AnimatedIconPath = () => {
   );
 
   return (
-    <AnimatedPath
-      animatedProps={animatedProps}
-      d="M17.503 9.095a7.611 7.611 0 0 1-13.676 4.602.687.687 0 0 1 1.092-.831 6.243 6.243 0 1 0-1.044-5.412l.096-.096a.69.69 0 1 1 .962.989L3.429 9.782a.687.687 0 0 1-.955 0L.97 8.347a.69.69 0 0 1 .961-.99l.46.454a7.61 7.61 0 0 1 15.112 1.284Z"
-    />
+    <>
+      <AnimatedPath
+        animatedProps={animatedProps}
+        d="M1.244 8.627L3.309 11.5l2.277-2.652"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.6}
+      />
+      <AnimatedPath
+        animatedProps={animatedProps}
+        d="M5.704 13.91a5.75 5.75 0 10-2.26-3.258"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.6}
+      />
+    </>
   );
 };
 

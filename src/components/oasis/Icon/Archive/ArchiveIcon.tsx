@@ -105,7 +105,7 @@ const IconPath = ({ color }: { color?: ColorValue }) => {
       stroke={color}
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.4}
+      strokeWidth={1.6}
     />
   );
 };
@@ -124,7 +124,7 @@ const AnimatedIconPath = () => {
       d="m2.667 5.334.565 6.777a1.333 1.333 0 0 0 1.328 1.223h6.88c.694 0 1.271-.532 1.329-1.223l.565-6.777m-10.667 0h10.667m-10.667 0H2a.667.667 0 0 1-.666-.667V3.334c0-.369.298-.667.666-.667h12c.368 0 .667.298.667.667v1.333a.667.667 0 0 1-.667.667h-.666M9.334 8H6.667"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.4}
+      strokeWidth={1.6}
     />
   );
 };

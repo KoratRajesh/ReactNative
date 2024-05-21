@@ -235,8 +235,9 @@ const NonEmptyChatsCard = ({
         dragAnimatedValue,
         color: colors.semantics.aquaGreen,
         label: 'Restore',
-        IconComponent: RestoreIcon,
+        IconComponent: () => <RestoreIcon color={colors.common.white} />,
         onPress: unarchiveChatRoom,
+        labelColor: colors.common.white,
       });
     };
 
@@ -246,6 +247,7 @@ const NonEmptyChatsCard = ({
     return (
       <AnimatedSwipeable
         ref={swipeableRef}
+        containerStyle={{ paddingLeft: 20 }}
         friction={2}
         overshootFriction={3}
         renderRightActions={renderUnarchiveButton}
@@ -275,7 +277,9 @@ const NonEmptyChatsCard = ({
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
-      <StyledText variant="h4">Swipe to restore chats</StyledText>
+      <StyledText style={{ paddingLeft: 20 }} variant="h4">
+        Swipe to restore chats
+      </StyledText>
       <FlashList
         ItemSeparatorComponent={ChatRoomTileDivider}
         data={list}

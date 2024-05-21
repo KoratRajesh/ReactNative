@@ -268,7 +268,8 @@ const ConversationsSection = ({
           IconComponent: isDeleted
             ? () => (
                 <DeleteIcon
-                  color={colors.common.black}
+                  color={colors.common.white}
+                  fillColor={colors.common.transparent}
                   size={dimensions[5]}
                   strokeWidth={2}
                 />
@@ -277,7 +278,7 @@ const ConversationsSection = ({
           label: isDeleted ? 'Delete' : 'Archive',
           color: isDeleted
             ? colors.semantics.cinnamonRed
-            : colors.typography.vampireBlack,
+            : colors.semantics.cosmicYellowCosmicYellow,
         });
       };
 
@@ -287,6 +288,7 @@ const ConversationsSection = ({
             <AnimatedSwipeable
               key={matchUser.userId}
               ref={swipeableRef}
+              containerStyle={{ paddingLeft: 20 }}
               friction={2}
               layout={Layout}
               overshootFriction={3}
@@ -324,7 +326,7 @@ const ConversationsSection = ({
   return (
     <View style={styles.wrapper}>
       <Show when={!isListEmpty}>
-        <StyledText style={styles.heading} variant="b2-b">
+        <StyledText style={styles.heading} variant="h4">
           Conversations
         </StyledText>
       </Show>
