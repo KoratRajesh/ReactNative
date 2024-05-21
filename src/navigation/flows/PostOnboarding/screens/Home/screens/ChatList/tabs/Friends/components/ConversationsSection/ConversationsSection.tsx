@@ -194,7 +194,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                 }
                 profilePicUrl={
                   isDeleted
-                    ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
+                    ? 'https://vormir.schmooze.tech/app-assets/other/new-contact-icon.webp'
                     : friendUser.profilePicUrl
                 }
               />

@@ -747,7 +747,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
               avatarUrl={
                 isDeleted
-                  ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
+                  ? 'https://vormir.schmooze.tech/app-assets/other/new-contact-icon.webp'
                   : avatarUrl
               }
               rightButton={

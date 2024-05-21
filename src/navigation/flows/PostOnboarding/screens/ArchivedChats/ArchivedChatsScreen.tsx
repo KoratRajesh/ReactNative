@@ -264,7 +264,7 @@ const NonEmptyChatsCard = ({
             }
             profilePicUrl={
               isDeleted
-                ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
+                ? 'https://vormir.schmooze.tech/app-assets/other/new-contact-icon.webp'
                 : otherUser?.profilePicUrl ?? ''
             }
           />
