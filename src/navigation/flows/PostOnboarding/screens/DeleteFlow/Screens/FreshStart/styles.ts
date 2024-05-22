@@ -17,8 +17,8 @@ const styles = StyleSheet.create({
   },
   infoWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.greenShades.matchRecCard,
-    borderColor: colors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',

@@ -1,4 +1,4 @@
-import { dimensions, newColors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -15,13 +15,13 @@ const styles = StyleSheet.create({
   },
   scrollWrapper: {
     gap: 8,
-    paddingBottom: dimensions[3],
+    paddingBottom: dimensions[4],
     paddingLeft: 12,
     paddingRight: 12,
     paddingTop: dimensions[4],
   },
   wrapper: {
-    backgroundColor: newColors.background.backgroundWhite,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
   },
 });

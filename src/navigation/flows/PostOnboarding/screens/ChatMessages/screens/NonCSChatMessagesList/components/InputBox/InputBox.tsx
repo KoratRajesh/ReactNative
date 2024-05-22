@@ -32,7 +32,7 @@ const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const InputBox = forwardRef<InputboxRef, Props>(
-  ({ chatRoomId, selfUserId }, ref) => {
+  ({ chatRoomId, selfUserId, scrollToBottom }, ref) => {
     const { bottom } = useSafeAreaInsets();
     const [replyDetails, dispatchReply] = useReply();
     const hasReply = Object.keys(replyDetails).length > 0;
@@ -59,6 +59,9 @@ const InputBox = forwardRef<InputboxRef, Props>(
           });
 
       mutate({ chatRoomId, message });
+      if (scrollToBottom) {
+        scrollToBottom();
+      }
     };
 
     const sendImage = (localImagePath: string) => {

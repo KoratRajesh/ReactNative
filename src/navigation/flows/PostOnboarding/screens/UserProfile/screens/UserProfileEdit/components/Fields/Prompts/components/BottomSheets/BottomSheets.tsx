@@ -113,10 +113,7 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
     return (
       <>
         <BottomSheet ref={promptSheetRef} snapPoints={PROMPT_SHEET_SNAP_POINTS}>
-          <PromptSheetContent
-            initialValue={prompt?.prompt}
-            onSelect={selectPromptAndCloseSheet}
-          />
+          <PromptSheetContent onSelect={selectPromptAndCloseSheet} />
         </BottomSheet>
         <BottomSheet ref={answerSheetRef}>
           <AnswerSheetContent

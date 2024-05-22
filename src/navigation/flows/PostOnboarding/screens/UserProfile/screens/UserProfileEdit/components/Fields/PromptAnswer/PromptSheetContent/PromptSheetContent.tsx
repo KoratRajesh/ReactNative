@@ -9,7 +9,7 @@ import { colors, dimensions } from '@foundation';
 import type { Props } from './types';
 import { useFetchInitData } from '@hooks';
 
-const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
+const PromptSheetContent = ({ onSelect }: Props) => {
   const { data: prompts } = useFetchInitData({ select: (data) => data.prompt });
 
   return (
@@ -24,15 +24,10 @@ const PromptSheetContent = ({ initialValue, onSelect }: Props) => {
           onSelect(item);
         };
 
-        const tileStyle =
-          item === initialValue
-            ? { ...styles.tile, ...styles.selectedTile }
-            : styles.tile;
-
         return (
           <Pressable onPress={selectPrompt}>
             <OuterShadowView
-              boxStyle={tileStyle}
+              boxStyle={styles.tile}
               shadowVariant="none"
               wrapperStyle={styles.tileWrapper}
             >

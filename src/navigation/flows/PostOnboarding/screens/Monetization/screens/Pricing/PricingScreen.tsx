@@ -366,6 +366,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
+    console.log(userAppConfig?.firstChatroomId);
 
     if (userAppConfig && userAppConfig.firstChatroomId !== 'NA') {
       listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));

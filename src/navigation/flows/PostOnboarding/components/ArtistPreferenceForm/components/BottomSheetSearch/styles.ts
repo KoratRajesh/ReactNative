@@ -19,6 +19,9 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
     position: 'absolute',
     right: 0,
+    shadowColor: colors.common.black,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
     top: -dimensions[5],
   },
   searchResultsWrapper: {

@@ -128,22 +128,22 @@ const LastMemeCard = ({ variant }: Props) => {
           }}
         >
           <View style={styles.contentWrapper}>
-            <StyledText
-              variant="h3"
-              style={{
-                color: colors.common.white,
-                textAlign: 'center',
-              }}
-            >
-              {title}
-            </StyledText>
             <FastImage source={imageSrc} style={styles.image} />
-            <StyledText style={styles.metaText} variant="b1-m">
-              {metaText}
-            </StyledText>
-          </View>
-          <Show when={showCTAButton.includes(variant)}>
-            <View style={styles.button}>
+            <View style={styles.textContainer}>
+              <StyledText
+                variant="h3"
+                style={{
+                  color: colors.common.white,
+                  textAlign: 'center',
+                }}
+              >
+                {title}
+              </StyledText>
+              <StyledText style={styles.metaText} variant="b1-m">
+                {metaText}
+              </StyledText>
+            </View>
+            <Show when={showCTAButton.includes(variant)}>
               <BaseButton
                 variant="offWhite"
                 label={
@@ -153,8 +153,8 @@ const LastMemeCard = ({ variant }: Props) => {
                 }
                 onPress={onPressHandler}
               />
-            </View>
-          </Show>
+            </Show>
+          </View>
         </LinearGradient>
       </CardFrame>
       <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>

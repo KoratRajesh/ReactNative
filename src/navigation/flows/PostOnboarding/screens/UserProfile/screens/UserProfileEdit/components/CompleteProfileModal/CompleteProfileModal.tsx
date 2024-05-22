@@ -9,6 +9,7 @@ import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Ho
 import styles from './styles';
 import { ProfileCompletionInfo } from './types';
 import { useMemo } from 'react';
+import { VerificationState } from '@api/v2/users/profiles/types';
 
 const CompleteProfileModal = ({ onDismiss, onPressField }) => {
   const { data: profile } = useUserDetailsQuery();
@@ -46,8 +47,14 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
           `${userMedia.length} of 4`
         );
       }
+      const verificationStates: VerificationState[] = [
+        'VERIFIED',
+        'UNDER_REVIEW',
+        'UNDER_REVIEW__FACE_NOT_MATCH',
+        'UNDER_REVIEW__POSE_NOT_MATCH',
+      ];
 
-      if (verificationState !== 'VERIFIED') {
+      if (!verificationStates.includes(verificationState)) {
         addProfileField('Verify photo', 'VERIFY', 'Verification');
       }
 

@@ -36,7 +36,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { InputboxRef, Props } from './types';
-import { ChatRoomUser, UserProfile } from '@types';
+import { ChatRoomUser, UserProfile, Message as ChatMessage } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useArchiveChatRoomMutation,
@@ -66,6 +66,7 @@ import {
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { FlatList } from 'react-native-gesture-handler';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -244,6 +245,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
   const shownWeMet = useRef(false);
+
+  const listRef = useRef<FlatList<ChatMessage> | null>(null);
+
+  const scrollToBottom = () => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  };
 
   const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
     AnalyticsManager.logEvent({
@@ -799,6 +806,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               }}
             />
             <MessageList
+              ref={listRef}
               avatarUrl={otherUserData?.profilePicUrl ?? ''}
               chatRoomId={chatRoomId}
               focusInput={focusInput}
@@ -806,6 +814,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               lastMessage={lastMessage}
               lastReadTime={otherUserData?.lastReadTime ?? 0}
               otherUserName={otherUserData?.firstName ?? ''}
+              scrollToBottom={scrollToBottom}
               selfId={selfUserId}
             />
             <Show when={otherUserData?.userId === 18868}>
@@ -861,6 +870,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   <InputBox
                     ref={inputRef}
                     chatRoomId={chatRoomId}
+                    scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}
                   />
                 </View>

@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary.blueShadesBlue_10,
   },
   pendingMatchWrapper: {
-    backgroundColor: colors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
   },
   wrapper: {
     alignItems: 'center',

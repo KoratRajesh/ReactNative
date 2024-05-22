@@ -1,7 +1,7 @@
 import { Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useChatListQuery } from '@hooks';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Modal, RefreshControl, ScrollView, View } from 'react-native';
 
 import {
@@ -19,11 +19,13 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import ComplimentPrompt from './components/ComplimentPrompt';
 import { PurchasableGroupTypes } from '@types';
+import { useRealm } from '@realm/react';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
+  const [hasMatches, setHasMatches] = useState(false);
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const onPaymentSuccess = (
@@ -68,29 +70,28 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const { data: nonEmpty, refetch: refreshConversations } = useChatListQuery({
+  const { refetch: refreshConversations } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'nonEmpty',
   });
 
-  const { data: empty, refetch: refetchNewMatches } = useChatListQuery({
+  const { refetch: refetchNewMatches } = useChatListQuery({
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
 
-  const isOnlyOutreach = useMemo(() => {
-    if (empty && empty?.length > 0 && empty.some((item) => !item.isClosed)) {
-      return false;
-    }
-    if (!nonEmpty) return false;
-    for (let i = 0; i < nonEmpty.length; i++) {
-      const element = nonEmpty[i];
-      if (element.type !== 'OUTREACH') {
-        return false;
-      }
-    }
-    return true;
-  }, [empty, nonEmpty]);
+  const realm = useRealm();
+
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0 AND lastMessageDetails != $1 AND isArchived != true AND isDeleted != true',
+      ['OUTREACH', 'EXTERNAL', 'MATCH'],
+      null
+    );
+
+    setHasMatches(filteredObjects.length > 0);
+  }, [realm]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -109,7 +110,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      <Show when={isOnlyOutreach}>
+      <Show when={!hasMatches}>
         <PaddedWrapper>
           <MatchGuideTip
             navigateToMatchGuide={navigateToMatchGuide}
@@ -118,7 +119,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         </PaddedWrapper>
       </Show>
       <Show
-        when={!(nonEmpty?.length === 0 && empty?.length === 0)}
+        when={hasMatches}
         fallback={
           <PaddedWrapper>
             <View style={styles.emptyWrapper}>

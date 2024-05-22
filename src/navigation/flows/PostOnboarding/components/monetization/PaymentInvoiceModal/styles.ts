@@ -16,8 +16,8 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   bg2: {
-    backgroundColor: colors.greenShades.matchRecCard,
-    borderColor: colors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: 8,
     borderWidth: 1.2,
     padding: 12,

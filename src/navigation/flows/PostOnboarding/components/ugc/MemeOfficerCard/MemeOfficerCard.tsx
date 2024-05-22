@@ -176,6 +176,7 @@ const MemeOfficerCard = ({
                   <IconButton
                     icon={<PlusIcon color={colors.common.white} />}
                     size="md"
+                    onPress={onPressCard}
                   />
                 </Show>
               </View>

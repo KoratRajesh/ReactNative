@@ -181,7 +181,6 @@ const RenderCard = ({
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
-  console.log(status);
 
   const onPressPlus = () => {
     AnalyticsManager.logEvent({

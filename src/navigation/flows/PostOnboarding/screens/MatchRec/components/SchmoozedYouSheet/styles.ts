@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   metaText: { marginTop: 60, textAlign: 'center' },
   progressWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
     borderRadius: 40,
     flexDirection: 'row',
     gap: 8,

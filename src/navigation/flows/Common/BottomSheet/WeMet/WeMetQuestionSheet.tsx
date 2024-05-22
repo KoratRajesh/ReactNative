@@ -15,6 +15,7 @@ const WeMetQuestionSheet = ({
       style={{
         gap: 12,
         paddingHorizontal: 20,
+        paddingTop: 12,
         alignItems: 'center',
       }}
     >

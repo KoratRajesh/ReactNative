@@ -13,8 +13,8 @@ const styles = StyleSheet.create({
   textWrapper: { gap: dimensions[3] },
   tipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.greenShades.matchRecCard,
-    borderColor: colors.greenShades.matchRecCard,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: 8,
     borderWidth: 1.2,
     flexDirection: 'row',
