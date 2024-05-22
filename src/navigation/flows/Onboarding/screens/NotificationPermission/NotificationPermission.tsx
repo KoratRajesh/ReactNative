@@ -61,7 +61,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>
-        <OutlinedText shadowVariant="lg" variant="a1">
+        <OutlinedText shadowVariant="lg" variant="h1">
           No more anxiety, get notified...
         </OutlinedText>
         <FastImage

@@ -17,7 +17,7 @@ const OnboardingInit = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, contentWrapperStyle]}>
         <View style={styles.innerWrapperStyle}>
-          <OutlinedText shadowVariant="lg" variant="a1">
+          <OutlinedText shadowVariant="lg" variant="h1">
             {`Let's set up your Schmooze profile!`}
           </OutlinedText>
           <FastImage
