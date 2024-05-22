@@ -32,6 +32,7 @@ interface PovRaw {
   card_type: 'compatible_tags' | 'common_insights' | 'schmooze_predicts';
   content_type: 'image' | 'video';
   card_details: CardDetailsRaw;
+  thumbnail_url: string;
 }
 
 interface MatchDetailsRaw {
