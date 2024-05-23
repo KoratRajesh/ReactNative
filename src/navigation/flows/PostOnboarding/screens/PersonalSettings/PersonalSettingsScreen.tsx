@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
 import * as Application from 'expo-application';
 
@@ -42,8 +41,6 @@ import styles from './styles';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 
 const VERSION: string = Application.nativeApplicationVersion ?? '';
-const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
-const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 
 const PersonalSettingsScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -51,8 +48,12 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   const { data: userLoginMethod } = useUserDetailsQuery({
     select: (data) => data.userLoginMethod,
   });
-  const { data: flyingDodge } = useAppAssets({
-    select: (data) => data.other.flyingDodge,
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      flyingDodge: data.other.flyingDodge,
+      tnc: data.meta.tnc,
+      privacyPolicy: data.meta.privacyPolicy,
+    }),
   });
   const { data } = useFetchInitData();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
@@ -143,9 +144,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const openTermsAndConditions = async () => {
-    const canOpenLink = await Linking.canOpenURL(TNC_URL);
+    const uri = assets?.tnc ?? '';
+    const canOpenLink = await Linking.canOpenURL(uri);
     if (canOpenLink) {
-      Linking.openURL(TNC_URL);
+      Linking.openURL(uri);
     }
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
@@ -154,9 +156,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const openPrivacyPolicy = async () => {
-    const canOpenLink = await Linking.canOpenURL(PP_URL);
+    const uri = assets?.privacyPolicy ?? '';
+    const canOpenLink = await Linking.canOpenURL(uri);
     if (canOpenLink) {
-      Linking.openURL(PP_URL);
+      Linking.openURL(uri);
     }
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
@@ -242,7 +245,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 resizeMode="contain"
                 style={styles.logo}
                 source={{
-                  uri: flyingDodge,
+                  uri: assets?.flyingDodge,
                 }}
               />
               <StyledText style={{ marginBottom: 8 }} variant="c1-m">

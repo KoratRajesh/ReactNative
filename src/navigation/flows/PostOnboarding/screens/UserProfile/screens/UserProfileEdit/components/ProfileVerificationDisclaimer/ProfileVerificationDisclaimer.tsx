@@ -1,10 +1,12 @@
 import { BaseButton, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { useAppAssets } from '@hooks';
 import { convertBase100ToHex } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import { Linking, Pressable, View, Text } from 'react-native';
 
 const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
+  const { data: metaLinks } = useAppAssets({ select: (data) => data.meta });
   return (
     <Pressable
       style={{
@@ -125,7 +127,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
 
         <Pressable
           onPress={async () => {
-            await Linking.openURL('https://privacy-policy.schmooze.tech');
+            await Linking.openURL(metaLinks?.privacyPolicy ?? '');
           }}
         >
           <StyledText style={{ color: colors.blueTypo }} variant="b2-m">

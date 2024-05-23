@@ -6,28 +6,33 @@ import { Linking } from 'react-native';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
+import { useAppAssets } from '@hooks';
 
 const FooterCard = () => {
+  const { data: socials } = useAppAssets({
+    select: (data) => data.meta.schmoozeSocials,
+  });
+
   const HEADER_GRADIENT = ['#0D476E', '#042337'];
   const mediaHandlesList = [
     {
       icon: require('@images/user-profile/insta.webp'),
-      url: 'https://www.instagram.com/schmooze.or.snooze/',
+      url: socials?.instagram ?? '',
       name: 'Instagram',
     },
     {
       icon: require('@images/user-profile/youtube.webp'),
-      url: 'https://www.youtube.com/@schmooze.or.snooze',
+      url: socials?.youtube ?? '',
       name: 'Youtube',
     },
     {
       icon: require('@images/user-profile/linkedin.webp'),
-      url: 'https://www.linkedin.com/company/schmooze-dating/',
+      url: socials?.linkedin ?? '',
       name: 'Linkedin',
     },
     {
       icon: require('@images/user-profile/x.webp'),
-      url: 'https://twitter.com/schmoozeorsnooz',
+      url: socials?.x ?? '',
       name: 'X',
     },
   ];

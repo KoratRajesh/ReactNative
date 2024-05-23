@@ -8,7 +8,6 @@ import FastImage from 'react-native-fast-image';
 // import { Pagination } from './components';
 // import { useRef, useState } from 'react';
 import { Wave } from '@components/oasis/WavyTopContainer/components';
-import Constants from 'expo-constants';
 import type { Props } from './types';
 import { useQueryClient } from '@providers';
 import { useEffect } from 'react';
@@ -16,8 +15,6 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useRealm } from '@realm/react';
 import { useAppAssets } from '@hooks';
 
-const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
-const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 // const fueData = [
 //   {
 //     title: 'Memes are uploaded by\nSchmooze',
@@ -40,8 +37,12 @@ const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 // const screenWidth = Dimensions.get('screen').width;
 
 const FUEScreen = ({ navigation }: Props) => {
-  const { data: flyingDodge } = useAppAssets({
-    select: (data) => data.other.flyingDodge,
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      flyingDodge: data.other.flyingDodge,
+      tnc: data.meta.tnc,
+      privacyPolicy: data.meta.privacyPolicy,
+    }),
   });
   // const [index, setIndex] = useState(0);
 
@@ -152,7 +153,7 @@ const FUEScreen = ({ navigation }: Props) => {
         </View> */}
         <FastImage
           resizeMode="contain"
-          source={{ uri: flyingDodge }}
+          source={{ uri: assets?.flyingDodge }}
           style={{
             width: '100%',
             height: '40%',
@@ -173,7 +174,7 @@ const FUEScreen = ({ navigation }: Props) => {
           By clicking you accept our{' '}
           <LinkText
             style={{ textDecorationLine: 'underline' }}
-            url={TNC_URL}
+            url={assets?.tnc ?? ''}
             variant="b2-m"
           >
             Terms
@@ -181,7 +182,7 @@ const FUEScreen = ({ navigation }: Props) => {
           {` & `}
           <LinkText
             style={{ textDecorationLine: 'underline' }}
-            url={PP_URL}
+            url={assets?.privacyPolicy ?? ''}
             variant="b2-m"
           >
             Privacy policy
