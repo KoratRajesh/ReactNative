@@ -6,11 +6,16 @@ import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAppAssets } from '@hooks';
 
 const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
   const [isImageLoadedArray, setIsImageLoadedArray] = useState(
     Array(items.length).fill(false)
   );
+  const { data: loader } = useAppAssets({
+    select: (data) => data.other['music-loading'],
+  });
+
   const renderedItems: ReactNode[] = [];
   items.forEach((item, index) => {
     const onClickItem = () => {
@@ -24,8 +29,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
       });
     };
 
-    const placeholderURI =
-      'https://vormir.schmooze.tech/app-assets/other/music-loading.png';
+    const placeholderURI = loader ?? '';
 
     const imgSource = isImageLoadedArray[index]
       ? item.thumbnailUrl

@@ -5,18 +5,17 @@ import { BaseButton, StyledText } from '@components';
 
 import { Props } from './types';
 import styles from './styles';
+import { useAppAssets } from '@hooks';
 
 const ModerationModal = ({ onPressOkay }: Props) => {
+  const { data: gif } = useAppAssets({
+    select: (data) => data.gifs['moderation'],
+  });
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onPressOkay} />
       <View style={styles.innerWrapper}>
-        <FastImage
-          style={styles.gif}
-          source={{
-            uri: 'https://vormir.schmooze.tech/app-assets/gifs/moderation.gif',
-          }}
-        />
+        <FastImage source={{ uri: gif }} style={styles.gif} />
         <View style={styles.textWrapper}>
           <StyledText style={styles.text} variant="h3">
             Your meme is in moderation

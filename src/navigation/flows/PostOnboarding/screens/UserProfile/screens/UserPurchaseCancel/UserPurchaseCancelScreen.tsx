@@ -16,6 +16,7 @@ import {
 } from '@components';
 import type { Props } from './types';
 import {
+  useAppAssets,
   useCancelSubscriptionMutation,
   useFetchAvailableItems,
   useFetchInitData,
@@ -27,6 +28,9 @@ import { deepLinkToSubscriptions } from 'react-native-iap';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserPurchaseCancelScreen = ({ navigation }: Props) => {
+  const { data: gif } = useAppAssets({
+    select: (data) => data.gifs['cancelCat'],
+  });
   const { mutateAsync } = useCancelSubscriptionMutation({});
   const { data: cancelReasons } = useFetchInitData({
     select: (state) => state.cancelSubscription,
@@ -103,7 +107,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
             <FastImage
               style={styles.catGif}
               source={{
-                uri: 'https://vormir.schmooze.tech/app-assets/gifs/cancelCat.gif',
+                uri: gif,
               }}
             />
             <View style={{ gap: 16 }}>

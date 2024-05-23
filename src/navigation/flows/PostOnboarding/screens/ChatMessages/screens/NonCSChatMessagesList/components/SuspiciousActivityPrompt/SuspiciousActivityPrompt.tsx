@@ -5,8 +5,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import FastImage from 'react-native-fast-image';
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
+import { useAppAssets } from '@hooks';
 
 const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
+  const { data: gif } = useAppAssets({ select: (data) => data.gifs.catfish });
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.CatfishAlertPopup,
@@ -61,9 +63,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
           </StyledText>
         </View>
         <FastImage
-          source={{
-            uri: 'https://vormir.schmooze.tech/app-assets/gifs/catfish.gif',
-          }}
+          source={{ uri: gif }}
           style={{
             height: 74,
             width: 88,

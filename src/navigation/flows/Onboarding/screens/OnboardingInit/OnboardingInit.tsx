@@ -5,12 +5,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { styles } from './styles';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+import { useAppAssets } from '@hooks';
 
 const OnboardingInit = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
 
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[30]) };
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
+  const { data: onboardGif } = useAppAssets({
+    select: (data) => data.gifs['onboarding-hi-min'],
+  });
+
   const onProceed = () => navigation.navigate('NameGenderForm');
 
   return (
@@ -23,7 +28,7 @@ const OnboardingInit = ({ navigation }: Props) => {
           <FastImage
             style={styles.image}
             source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/onboarding-hi-min.gif',
+              uri: onboardGif,
             }}
           />
         </View>

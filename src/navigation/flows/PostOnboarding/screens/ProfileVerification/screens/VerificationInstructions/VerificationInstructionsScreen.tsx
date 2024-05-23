@@ -18,6 +18,7 @@ import { Props } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, PermissionStatus } from 'expo-camera';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useAppAssets } from '@hooks';
 
 const VerificationInstructionsScreen = ({ navigation }: Props) => {
   const navigateToPreviousScreen = () => {
@@ -25,6 +26,12 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      loader: data.other['verification-demo-loader'],
+      video: data.other['verification-demo-video'],
+    }),
+  });
 
   const isFocused = useIsFocused();
   const instructions = [
@@ -94,10 +101,8 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
         <StyledText variant="h4">To do</StyledText>
         <View style={styles.videoWrapper}>
           <FastImage
+            source={{ uri: assets?.loader ?? '' }}
             style={styles.videoImageWrapper}
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/other/verification-demo-loader.jpeg',
-            }}
           />
 
           <Video
@@ -105,13 +110,8 @@ const VerificationInstructionsScreen = ({ navigation }: Props) => {
             isMuted
             resizeMode={ResizeMode.CONTAIN}
             shouldPlay={isFocused}
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/other/verification-demo-video.webm',
-            }}
-            style={{
-              flex: 1,
-              backgroundColor: colors.common.transparent,
-            }}
+            source={{ uri: assets?.video ?? '' }}
+            style={{ flex: 1, backgroundColor: colors.common.transparent }}
           />
         </View>
         <View style={styles.instructionWrapper}>

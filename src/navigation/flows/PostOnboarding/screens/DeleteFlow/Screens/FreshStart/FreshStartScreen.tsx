@@ -9,6 +9,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  useAppAssets,
   useAuth,
   useDeleteAccountMutation,
   useFetchAvailableItems,
@@ -34,6 +35,9 @@ import { Footer } from '../../Components';
 const ICON_COLOR = '#6A8F00';
 
 const FreshStartScreen = ({ navigation }: Props) => {
+  const { data: freshStart } = useAppAssets({
+    select: (data) => data.other['freshStart.gif'],
+  });
   const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
   const { mutateAsync } = useDeleteAccountMutation({});
@@ -153,9 +157,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
       <ScrollView style={wrapperStyle}>
         <View style={styles.outerWrapper}>
           <FastImage
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/other/freshStart.gif',
-            }}
+            source={{ uri: freshStart }}
             style={{
               width: '100%',
               aspectRatio: 303 / 180,

@@ -51,6 +51,7 @@ import {
   useFetchInitData,
   useFetchAvailableItems,
   useHideReadReceiptContainerMutation,
+  useAppAssets,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
 import { useRef, useEffect, useState, useMemo } from 'react';
@@ -716,6 +717,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId]);
 
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
+  });
+
   const readReceiptState = useMemo(() => {
     if (
       (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
@@ -757,12 +762,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
+              avatarUrl={isDeleted ? icon ?? '' : avatarUrl}
               name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
-              avatarUrl={
-                isDeleted
-                  ? 'https://vormir.schmooze.tech/app-assets/other/new-contact-icon.webp'
-                  : avatarUrl
-              }
               rightButton={
                 otherUserData?.userId === 18868 ? null : (
                   <TopNavIconButton

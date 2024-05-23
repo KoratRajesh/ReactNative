@@ -17,6 +17,7 @@ import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 
 import {
   sortChatRoomList,
+  useAppAssets,
   useArchiveChatRoomMutation,
   useChatListQuery,
   useUserDetailsQuery,
@@ -166,6 +167,10 @@ const NonEmptyChatsCard = ({
   onTilePress,
   onRestoreSuccess,
 }: NonEmptyChatsCardProps) => {
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
+  });
+
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -265,9 +270,7 @@ const NonEmptyChatsCard = ({
               lastMessage?.senderId != selfUser?.userId
             }
             profilePicUrl={
-              isDeleted
-                ? 'https://vormir.schmooze.tech/app-assets/other/new-contact-icon.webp'
-                : otherUser?.profilePicUrl ?? ''
+              isDeleted ? icon ?? '' : otherUser?.profilePicUrl ?? ''
             }
           />
         </Pressable>

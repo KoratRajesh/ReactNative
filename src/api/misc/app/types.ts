@@ -1,21 +1,23 @@
-import { Init_Raw, UserAppConfig } from '@types';
+import { AppAssetsData, Init_Raw, UserAppConfig } from '@types';
+export interface AppAssetsResponse {
+  success: boolean;
+  data: AppAssetsData;
+}
 
-interface GetInitPayload {
+export interface BasePayload {
   authToken: string;
 }
 
-interface UpdateInitPayload {
+export interface UpdateInitPayload {
   authToken: string;
   payload: Nullable<Partial<UserAppConfig>>;
   updated_data: Nullable<Partial<UserAppConfig>>;
 }
 
-interface InitResponse {
+export interface InitResponse {
   success: boolean;
   data: Init_Raw;
 }
-interface PostInitResponse {
+export interface PostInitResponse {
   success: boolean;
 }
-
-export { InitResponse, GetInitPayload, UpdateInitPayload, PostInitResponse };

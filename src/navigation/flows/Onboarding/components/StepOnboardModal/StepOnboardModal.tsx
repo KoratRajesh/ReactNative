@@ -11,7 +11,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Fragment, useMemo } from 'react';
-import { useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 const DIVIDER_COLOR = colors.divider.dividerWhiteDiv;
@@ -21,6 +21,9 @@ const StepOnboardModal = ({ onClose }: Props) => {
 
   const { data: vibeSeeds = [] } = useMemeSeedsQuery({
     select: (data) => data.vibeSeeds,
+  });
+  const { data: placeholder } = useAppAssets({
+    select: (data) => data.other['user-placeholder'],
   });
   const onCloseModal = () => {
     AnalyticsManager.logEvent({
@@ -50,9 +53,9 @@ const StepOnboardModal = ({ onClose }: Props) => {
       uri:
         userData.userMedia.length > 0
           ? userData.userMedia[0].photoUrl
-          : 'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png',
+          : placeholder,
     };
-  }, [userData]);
+  }, [placeholder, userData]);
 
   const steps = useMemo(() => {
     const hasDatingPreference = (userData?.matchWithGenders.length ?? 0) > 0;

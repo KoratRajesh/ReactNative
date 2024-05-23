@@ -13,7 +13,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { primitiveStorage } from '@storage';
 import Toast from 'react-native-toast-message';
-import { useCityInterestsMutation } from '@hooks';
+import { useCityInterestsMutation, useAppAssets } from '@hooks';
 
 const LocationBlockerScreen = () => {
   const { top } = useSafeAreaInsets();
@@ -22,6 +22,9 @@ const LocationBlockerScreen = () => {
   const [isDisabled, setIsDisabled] = useState(false);
   let registeredInterest = primitiveStorage.getBoolean('registeredInterest');
   const { mutateAsync } = useCityInterestsMutation({});
+  const { data: waitingGif } = useAppAssets({
+    select: (data) => data.gifs['waiting'],
+  });
   return (
     <ScreenFrame screenName="Onboarding">
       <View style={[{ flex: 1 }, wrapperStyles]}>
@@ -53,9 +56,7 @@ const LocationBlockerScreen = () => {
           }}
         >
           <FastImage
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/waiting.gif',
-            }}
+            source={{ uri: waitingGif }}
             style={{
               width: '100%',
               height: 220,

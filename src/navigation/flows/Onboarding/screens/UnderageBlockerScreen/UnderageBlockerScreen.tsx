@@ -7,7 +7,7 @@ import {
   TextButton,
 } from '@components';
 import { colors } from '@foundation';
-import { useAuth } from '@hooks';
+import { useAppAssets, useAuth } from '@hooks';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRealm } from '@realm/react';
 import Constants from 'expo-constants';
@@ -28,6 +28,9 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
   const onPressLogoutDelete = async () => {
     deleteAccountFromServer('UNDERAGE', realm);
   };
+  const { data: underageGif } = useAppAssets({
+    select: (data) => data.gifs['underage-denied'],
+  });
 
   AnalyticsManager.logEvent({
     eventType: EventEnum.OnboardingBasicDetails,
@@ -70,9 +73,7 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
           }}
         >
           <FastImage
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/underage-denied.gif',
-            }}
+            source={{ uri: underageGif }}
             style={{
               borderRadius: 20,
               height: 200,

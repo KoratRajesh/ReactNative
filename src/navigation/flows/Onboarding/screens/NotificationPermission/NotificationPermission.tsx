@@ -8,7 +8,7 @@ import {
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
-import { useAuth, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,9 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   const authToken = useAuth((auth) => auth.token);
   const { data } = useUserDetailsQuery({
     select: (data) => data.dob,
+  });
+  const { data: notificationGif } = useAppAssets({
+    select: (data) => data.gifs['notification'],
   });
 
   const { bottom, top } = useSafeAreaInsets();
@@ -66,9 +69,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
         </OutlinedText>
         <FastImage
           resizeMode="contain"
-          source={{
-            uri: 'https://vormir.schmooze.tech/app-assets/gifs/notification.gif',
-          }}
+          source={{ uri: notificationGif }}
           style={{
             height: 190,
             borderRadius: 20,

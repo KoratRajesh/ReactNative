@@ -9,6 +9,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  useAppAssets,
   useAuth,
   useFetchAvailableItems,
   useFetchInitData,
@@ -31,6 +32,9 @@ import { Footer } from '../../Components';
 const FoundSomeoneScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
+  const { data: gif } = useAppAssets({
+    select: (data) => data.other['found-someone.gif'],
+  });
   const { data } = useFetchInitData();
   const { mutate } = useSessionDetailMutation({});
   const wrapperStyle = {
@@ -119,9 +123,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         </View>
         <View style={styles.outerWrapper}>
           <FastImage
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/other/found-someone.gif',
-            }}
+            source={{ uri: gif }}
             style={{
               width: '100%',
               aspectRatio: 303 / 180,

@@ -1,6 +1,6 @@
 import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { getAge } from '@utils';
 import { Pressable, StyleSheet } from 'react-native';
@@ -12,6 +12,9 @@ const ForceVerificationModal = ({
   navigateToProfileEdit,
 }) => {
   const { data } = useUserDetailsQuery();
+  const { data: catfishGif } = useAppAssets({
+    select: (data) => data.gifs['catfish'],
+  });
 
   const onButtonPress = () => {
     if (data?.verificationState === 'REJECTED__FACE_NOT_MATCH') {
@@ -37,12 +40,7 @@ const ForceVerificationModal = ({
         }}
       >
         <View style={styles.wrapper}>
-          <FastImage
-            style={styles.catfishImage}
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/catfish.gif',
-            }}
-          />
+          <FastImage source={{ uri: catfishGif }} style={styles.catfishImage} />
           <StyledText variant="h3">You got reported ⚠️</StyledText>
           <StyledText
             variant="b2-m"

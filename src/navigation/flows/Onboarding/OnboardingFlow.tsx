@@ -39,7 +39,7 @@ import navigatorOptions from '../navigatorOptions';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
@@ -70,6 +70,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
   useFetchInitData();
+  const { data: gifs } = useAppAssets({ select: (data) => data.gifs });
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -108,15 +109,16 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
   useEffect(() => {
+    if (!gifs) return;
     preloadImages(
       [
-        'https://vormir.schmooze.tech/app-assets/gifs/dating-min.gif',
-        'https://vormir.schmooze.tech/app-assets/gifs/meme-vibe-min.gif',
-        'https://vormir.schmooze.tech/app-assets/gifs/onboarding-hi-min.gif',
+        gifs['dating-min.gif'],
+        gifs['meme-vibe-min.gif'],
+        gifs['onboarding-hi-min.gif'],
       ],
       'high'
     );
-  }, []);
+  }, [gifs]);
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
