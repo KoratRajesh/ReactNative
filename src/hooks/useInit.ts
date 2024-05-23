@@ -35,6 +35,7 @@ import {
 import { type InterventionQueryData } from './useInterventionData';
 
 import { initialize, logMessage } from '@embrace-io/react-native';
+import { useAppAssets } from './misc';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -63,6 +64,7 @@ const useInit = () => {
   useFetchOfferProducts();
   useFetchAvailableItems();
   useWelcomeApiQuery();
+  useAppAssets();
 
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;
