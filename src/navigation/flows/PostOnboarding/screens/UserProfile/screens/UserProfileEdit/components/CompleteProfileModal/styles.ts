@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
   },
   headerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.others.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,

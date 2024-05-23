@@ -20,7 +20,7 @@ const ContactPermissionCard = ({ onAllowAccess }) => {
   return (
     <Pressable
       style={{
-        backgroundColor: colors.others.blueL5,
+        backgroundColor: colors.primary.blueShadesBlue_10,
         borderRadius: 16,
         width: '100%',
         borderWidth: 1,

@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   },
   tile: {
     alignItems: 'center',
-    backgroundColor: colors.others.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.common.transparent,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thicker'],

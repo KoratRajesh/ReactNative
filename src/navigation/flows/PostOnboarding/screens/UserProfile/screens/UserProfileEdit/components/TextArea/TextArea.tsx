@@ -22,7 +22,6 @@ const TextArea = ({ onFocus, onBlur, ...props }: Props) => {
     : colors.primary.yaleBlue;
 
   const focusInput = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
-    console.log('focus');
     setIsFocused(true);
     if (onFocus) {
       onFocus(e);
@@ -30,7 +29,6 @@ const TextArea = ({ onFocus, onBlur, ...props }: Props) => {
   };
 
   const blurInput = (e: NativeSyntheticEvent<TextInputFocusEventData>) => {
-    console.log('blur');
     setIsFocused(false);
     if (onBlur) {
       onBlur(e);

@@ -287,7 +287,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
 
   const baseplans: Baseplan[] = useMemo(() => {
-    console.log('hello ji');
     if (!data) return [];
     const skus = sortPlansByPopularity(data.data[route.params.groupType]);
     const baseplans: Baseplan[] = [];

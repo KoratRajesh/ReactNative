@@ -2,13 +2,7 @@ import { View, Image, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 
-import {
-  BaseButton,
-  ColoredText,
-  StyledText,
-  TextButton,
-  UptrendIcon,
-} from '@components';
+import { BaseButton, StyledText, TextButton, UptrendIcon } from '@components';
 import { colors } from '@foundation';
 
 import styles from './styles';
@@ -54,24 +48,20 @@ const PopularProfileModal = ({
   return (
     <View style={styles.innerWrapper}>
       <ProfileImage uri={uri} />
-      <View style={styles.section}>
+      <View style={{ gap: 4 }}>
         <StyledText style={styles.text} variant="h2">
           {header}
         </StyledText>
-        <View style={{ marginBottom: 8 }}>
-          <ColoredText
-            highLightColor={colors.primary.yaleBlue}
-            highLightWords={body.match(/\d+\+/g) ?? []}
-            normalColor={colors.typography.onyx}
-            text={body}
-            variant="b1-m"
-          />
-        </View>
+        <StyledText
+          style={{ color: colors.typography.onyx, textAlign: 'center' }}
+        >
+          {body}
+        </StyledText>
       </View>
       <View style={[styles.section, { alignItems: 'center' }]}>
         <BaseButton
           label={assetMap[flow]['label']}
-          size="md"
+          size="lg"
           icon={
             <FastImage
               source={assetMap[flow]['icon']}

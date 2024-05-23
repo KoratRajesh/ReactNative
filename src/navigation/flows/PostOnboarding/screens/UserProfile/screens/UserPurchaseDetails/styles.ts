@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   topIcon: { height: 120, width: 158 },
   twoXValidity: {
     alignItems: 'center',
-    backgroundColor: colors.others.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     padding: dimensions[2],
   },
   validityWrapper: {

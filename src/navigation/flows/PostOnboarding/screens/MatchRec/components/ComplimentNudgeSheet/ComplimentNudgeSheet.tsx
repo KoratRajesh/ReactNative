@@ -75,7 +75,7 @@ const ComplimentNudgeSheet = ({
       <View style={styles.btnWrapper}>
         <BaseButton
           label="Send a Compliment"
-          size="md"
+          size="lg"
           icon={
             <FastImage
               source={require('@images/common/Thunder3D.webp')}

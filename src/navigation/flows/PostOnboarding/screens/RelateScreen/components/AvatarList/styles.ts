@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   },
   chatsWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.others.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     paddingHorizontal: dimensions[3],

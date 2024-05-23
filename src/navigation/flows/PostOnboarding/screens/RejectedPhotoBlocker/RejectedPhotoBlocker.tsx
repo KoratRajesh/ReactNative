@@ -201,7 +201,7 @@ const RejectedPhotoBlocker = ({
             <View
               style={{
                 marginTop: 16,
-                backgroundColor: colors.others.blueL5,
+                backgroundColor: colors.primary.blueShadesBlue_10,
                 width: '100%',
                 // width: Dimensions.get('screen').width - 40,
                 borderRadius: dimensions[3],

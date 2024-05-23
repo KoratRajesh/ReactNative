@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[3],
   },
   topSection: {
-    backgroundColor: colors.others.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[5],
     flexDirection: 'column',
     gap: dimensions[4],

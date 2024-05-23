@@ -111,7 +111,7 @@ const CrushListScreen = ({ navigation }: Props) => {
               width: Dimensions.get('screen').width - 40,
               alignContent: 'center',
               alignItems: 'center',
-              backgroundColor: colors.others.blueL5,
+              backgroundColor: colors.primary.blueShadesBlue_10,
               alignSelf: 'center',
               marginVertical: 12,
               gap: 16,

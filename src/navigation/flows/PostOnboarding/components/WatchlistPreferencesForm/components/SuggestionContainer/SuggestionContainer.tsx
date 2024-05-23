@@ -38,7 +38,6 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     const setInitialState = useCallback(async () => {
       const externalIds: (string | number)[] = [];
       items.forEach((value) => externalIds.push(value.externalId));
-      console.log(externalIds);
 
       // set inital state so that the list never looks empty
       if (watchList) {

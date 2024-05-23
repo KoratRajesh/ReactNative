@@ -31,7 +31,7 @@ const InviteCrushStepsCard = () => {
       <View
         style={{
           borderRadius: 20,
-          backgroundColor: colors.others.blueL5,
+          backgroundColor: colors.primary.blueShadesBlue_10,
           padding: 16,
           marginTop: 12,
           marginBottom: 24,

@@ -311,7 +311,7 @@ const InviteConnectionsBottomSheet = forwardRef<
               style={{
                 width: Dimensions.get('screen').width - 40,
                 borderRadius: 8,
-                backgroundColor: colors.others.blueL5,
+                backgroundColor: colors.primary.blueShadesBlue_10,
                 padding: 12,
                 top: 0,
                 flexDirection: 'row',

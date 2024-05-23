@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   complimentButton: {
     aspectRatio: 1,
-    height: dimensions[4],
+    height: dimensions[3],
   },
   complimentText: {
     color: colors.greenShades.gShadesGreen_3,

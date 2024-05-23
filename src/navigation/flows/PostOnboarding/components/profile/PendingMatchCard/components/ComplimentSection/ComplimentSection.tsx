@@ -45,7 +45,7 @@ const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
           colorScheme="blue"
           icon={
             <FastImage
-              source={require('@images/match-recommendation-screen/thunder.webp')}
+              source={require('@images/match-recommendation-screen/thunder-white.webp')}
               style={styles.complimentButton}
             />
           }

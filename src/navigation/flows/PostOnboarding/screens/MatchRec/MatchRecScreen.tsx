@@ -483,7 +483,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   }, [getCommonItems, localMatchData, userDetails]);
 
   const onDismissComplimentNudge = useCallback(() => {
-    console.log('popo');
     queryClient.setQueryData(
       QueryKeyGenerator.LocalComplimentData(),
       (prev: LocalComplimentData) => {

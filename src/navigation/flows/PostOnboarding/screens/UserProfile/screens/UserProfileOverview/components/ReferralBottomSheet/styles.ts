@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   claimSection: {
-    backgroundColor: colors.others.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.others.blueL3,
     borderRadius: dimensions[4],
     borderWidth: 1.2,

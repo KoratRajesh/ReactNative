@@ -3,8 +3,11 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
+    alignItems: 'center',
     backgroundColor: colors.common.white,
     bottom: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     left: 0,
     minHeight: dimensions[13],
     paddingBottom: 32,
@@ -36,6 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: dimensions[2],
   },
+  leftIcon: { opacity: 0 },
   spotifyContainer: {
     alignItems: 'center',
     backgroundColor: colors.common.white,

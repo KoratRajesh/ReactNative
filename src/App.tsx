@@ -44,7 +44,6 @@ const App = () => {
   }, [isInitComplete]);
 
   // const { refetch } = useUserDetailsQuery();
-  console.log('initcomplete', isInitComplete);
   return (
     <>
       <StatusBar

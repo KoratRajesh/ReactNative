@@ -36,7 +36,6 @@ const uploadImageToS3 = async ({
   const folder = mapping[type];
   const uriParts = filePath.split('.');
   const fileType = uriParts[uriParts.length - 1];
-  console.log(filePath);
   const stream = await RNFetchBlob.fs.readFile(
     filePath.replace('file://', ''),
     'base64'

@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   challengeWrapper: {
-    backgroundColor: colors.others.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],
 
     marginTop: 16,

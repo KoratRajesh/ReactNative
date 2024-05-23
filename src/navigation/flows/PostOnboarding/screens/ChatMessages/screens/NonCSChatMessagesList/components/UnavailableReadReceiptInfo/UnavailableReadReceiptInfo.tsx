@@ -40,7 +40,7 @@ const UnavailableReadReceiptInfo = ({ onDismiss }) => {
               width: 28,
               height: 28,
               borderRadius: 14,
-              backgroundColor: colors.others.blueL5,
+              backgroundColor: colors.primary.blueShadesBlue_10,
               position: 'absolute',
               right: 0,
               bottom: 0,

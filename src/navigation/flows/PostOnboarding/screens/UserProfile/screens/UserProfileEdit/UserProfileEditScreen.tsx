@@ -78,7 +78,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           differingFields[key] = data[key];
         }
       }
-      console.log('differing fields', differingFields);
       profileRef.current = data;
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
@@ -104,7 +103,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           }
         }
         profileRef.current = data;
-        console.log('differing fields', differingFields);
         AnalyticsManager.logEvent({
           eventType: EventEnum.EditProfile,
           eventName: 'Navigated From Screen',
@@ -154,7 +152,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         differingFields[key] = data[key];
       }
     }
-    console.log(differingFields);
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
       eventName: 'Cross Button',
