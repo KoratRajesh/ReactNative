@@ -19,6 +19,7 @@ import {
 
 import {
   sortChatRoomList,
+  useAppAssets,
   useArchiveChatRoomMutation,
   useChatListQuery,
   useUserDetailsQuery,
@@ -38,6 +39,9 @@ import { useRealm } from '@realm/react';
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['pause-account.gif'],
+  });
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -193,9 +197,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                   lastMessage?.senderId !== selfUser?.userId
                 }
                 profilePicUrl={
-                  isDeleted
-                    ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
-                    : friendUser.profilePicUrl
+                  isDeleted ? icon ?? '' : friendUser.profilePicUrl
                 }
               />
             </Pressable>

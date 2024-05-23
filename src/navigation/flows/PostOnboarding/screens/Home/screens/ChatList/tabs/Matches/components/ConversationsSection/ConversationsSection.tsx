@@ -25,6 +25,7 @@ import {
 
 import {
   sortChatRoomList,
+  useAppAssets,
   useArchiveChatRoomMutation,
   useChatListQuery,
   useRefreshOnScreenFocus,
@@ -60,6 +61,9 @@ const ConversationsSection = ({
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
+  });
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
   });
   const realm = useRealm();
   // TODO: Handle cases of archived/deleted chatrooms.
@@ -283,15 +287,11 @@ const ConversationsSection = ({
                 lastMessageDetails={lastMessage}
                 name={matchUser.firstName}
                 otherUserId={matchUser.userId}
+                profilePicUrl={isDeleted ? icon ?? '' : matchUser.profilePicUrl}
                 isUnread={
                   (selfUser?.lastReadTime ?? 0) <
                     (lastMessage?.createdAt ?? 0) &&
                   lastMessage?.senderId != selfUser?.userId
-                }
-                profilePicUrl={
-                  isDeleted
-                    ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
-                    : matchUser.profilePicUrl
                 }
               />
             </AnimatedSwipeable>

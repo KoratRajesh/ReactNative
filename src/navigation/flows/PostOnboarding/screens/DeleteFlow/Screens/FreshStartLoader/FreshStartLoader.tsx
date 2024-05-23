@@ -1,10 +1,14 @@
 import { ScreenFrame, StyledText } from '@components';
+import { useAppAssets } from '@hooks';
 
 import AnimatedLottieView from 'lottie-react-native';
 
 import { View } from 'react-native';
 
 const FreshStartLoaderScreen = () => {
+  const { data: loader } = useAppAssets({
+    select: (data) => data.lotties['fresh-start-loader'],
+  });
   return (
     <ScreenFrame>
       <View
@@ -18,9 +22,7 @@ const FreshStartLoaderScreen = () => {
         <AnimatedLottieView
           autoPlay
           resizeMode="contain"
-          source={{
-            uri: 'https://vormir.schmooze.tech/app-assets/lotties/fresh-start-loader.json',
-          }}
+          source={{ uri: loader ?? '' }}
           style={{
             // width: 500,
             width: '100%',

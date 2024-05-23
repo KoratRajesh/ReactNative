@@ -12,7 +12,7 @@ import Animated, {
 
 import { AnimatedStyledText, BaseButton, ScreenFrame, Show } from '@components';
 
-import { useMemeSeedsQuery } from '@hooks';
+import { useAppAssets, useMemeSeedsQuery } from '@hooks';
 
 import styles from './styles';
 import { borderRadii } from '@foundation';
@@ -22,6 +22,9 @@ import type { Props } from './types';
 const MemeVibeInit = ({ navigation }: Props) => {
   const initialRenderTimeRef = useRef(Date.now());
   const [hasLoadedAfter5Seconds, setHasLoadedAfter5Seconds] = useState(false);
+  const { data: memeVibeGif } = useAppAssets({
+    select: (data) => data.gifs['meme-vibe-min'],
+  });
   const { isLoading } = useMemeSeedsQuery({
     notifyOnChangeProps: ['isLoading'],
     onSuccess: () => {
@@ -87,10 +90,8 @@ const MemeVibeInit = ({ navigation }: Props) => {
           <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
             <FastImage
               resizeMode="cover"
+              source={{ uri: memeVibeGif }}
               style={styles.gif}
-              source={{
-                uri: 'https://vormir.schmooze.tech/app-assets/gifs/meme-vibe-min.gif',
-              }}
             />
           </Animated.View>
         </View>

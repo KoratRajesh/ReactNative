@@ -3,18 +3,18 @@ import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { Props } from './types';
 import FastImage from 'react-native-fast-image';
+import { useAppAssets } from '@hooks';
 
 const IncognitoOnModal = ({ onClose, onPressCTA, screen }: Props) => {
+  const { data: incognitoGif } = useAppAssets({
+    select: (data) => data.gifs['incognito'],
+  });
+
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.backgroundWrapper} onPress={onClose} />
       <View style={styles.actionView}>
-        <FastImage
-          style={styles.gif}
-          source={{
-            uri: 'https://vormir.schmooze.tech/app-assets/gifs/incognito.gif',
-          }}
-        />
+        <FastImage source={{ uri: incognitoGif }} style={styles.gif} />
         <View style={{ gap: 12 }}>
           <StyledText
             style={{ textAlign: 'center' }}

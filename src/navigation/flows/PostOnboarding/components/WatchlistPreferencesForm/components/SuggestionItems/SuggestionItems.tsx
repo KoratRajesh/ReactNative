@@ -6,11 +6,16 @@ import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAppAssets } from '@hooks';
 
 const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
   const [isImageLoadedArray, setIsImageLoadedArray] = useState(
     Array(items.length).fill(false)
   );
+
+  const { data: loader } = useAppAssets({
+    select: (data) => data.other['movies-loading'],
+  });
 
   const renderedItems: ReactNode[] = [];
 
@@ -26,9 +31,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
       });
     };
 
-    const imgSource = isImageLoadedArray[index]
-      ? item.thumbnailUrl
-      : 'https://vormir.schmooze.tech/app-assets/other/movies-loading.png';
+    const imgSource = isImageLoadedArray[index] ? item.thumbnailUrl : loader;
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>

@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { useCityInterestsMutation } from '@hooks';
+import { useAppAssets, useCityInterestsMutation } from '@hooks';
 import Toast from 'react-native-toast-message';
 import { primitiveStorage } from '@storage';
 
@@ -22,6 +22,9 @@ const LocationBlockerScreen = ({ navigation }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDisabled, setIsDisabled] = useState(false);
   const { mutateAsync } = useCityInterestsMutation({});
+  const { data: gif } = useAppAssets({
+    select: (data) => data.gifs['waiting'],
+  });
   let registered = primitiveStorage.getBoolean('registeredInterest');
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
@@ -65,9 +68,7 @@ const LocationBlockerScreen = ({ navigation }: Props) => {
           }}
         >
           <FastImage
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/waiting.gif',
-            }}
+            source={{ uri: gif }}
             style={{
               width: '100%',
               height: 220,

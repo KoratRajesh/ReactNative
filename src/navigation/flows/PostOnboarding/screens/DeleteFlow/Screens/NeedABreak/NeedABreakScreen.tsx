@@ -11,6 +11,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import {
   InterventionQueryData,
+  useAppAssets,
   useAuth,
   useFetchAvailableItems,
   useFetchInitData,
@@ -47,6 +48,9 @@ const NeedABreakScreen = ({ navigation }: Props) => {
     gap: dimensions[2],
   };
   const { mutate } = useSessionDetailMutation({});
+  const { data: gif } = useAppAssets({
+    select: (data) => data.other['pause-account.gif'],
+  });
   const { data: profile } = useUserDetailsQuery();
   const { mutateAsync, isLoading } = useUserDetailsMutation();
   const { data: availableItems } = useFetchAvailableItems();
@@ -170,9 +174,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           }}
         >
           <FastImage
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/other/pause-account.gif',
-            }}
+            source={{ uri: gif }}
             style={{
               width: '100%',
               aspectRatio: 303 / 200,

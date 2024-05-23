@@ -12,7 +12,7 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { useFetchInitData } from '@hooks';
+import { useAppAssets, useFetchInitData } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TnCItem } from './components';
 import { styles } from './styles';
@@ -26,6 +26,9 @@ const UgcGuidelinesWrapper = ({
 }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.ugcTermsAndConditions,
+  });
+  const { data: gif } = useAppAssets({
+    select: (data) => data.gifs['moderation'],
   });
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
@@ -53,10 +56,8 @@ const UgcGuidelinesWrapper = ({
                     when={screen === 'tnc'}
                     fallback={
                       <FastImage
+                        source={{ uri: gif }}
                         style={[styles.image, styles.gif]}
-                        source={{
-                          uri: 'https://vormir.schmooze.tech/app-assets/gifs/moderation.gif',
-                        }}
                       />
                     }
                   >

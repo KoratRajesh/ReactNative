@@ -6,7 +6,7 @@ import { SearchBar } from '@components';
 import NoResultsFallback from '../NoResultsFallback';
 import { ChatRoomTile, ChatRoomTileDivider } from '../../../../components';
 
-import { useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
 
 import { debounce } from '@utils';
 
@@ -19,6 +19,10 @@ const TileList = ({ data, onTilePress }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
+  });
+
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
   });
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -101,9 +105,7 @@ const TileList = ({ data, onTilePress }: Props) => {
                   !(lastMessage?.senderId === userId)
                 }
                 profilePicUrl={
-                  isDeleted
-                    ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
-                    : otherUser?.profilePicUrl ?? ''
+                  isDeleted ? icon ?? '' : otherUser?.profilePicUrl ?? ''
                 }
               />
             </Pressable>

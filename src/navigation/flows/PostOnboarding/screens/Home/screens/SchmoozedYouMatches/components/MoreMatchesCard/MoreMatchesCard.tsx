@@ -3,8 +3,12 @@ import { View } from 'react-native';
 
 import { StyledText } from '@components';
 import styles from './styles';
+import { useAppAssets } from '@hooks';
 
 const MoreMatchesCard = () => {
+  const { data: gif } = useAppAssets({
+    select: (data) => data.gifs['unlock-people'],
+  });
   return (
     <View style={styles.wrapper}>
       <View style={styles.topSection}>
@@ -17,12 +21,7 @@ const MoreMatchesCard = () => {
             👆🏽 people!
           </StyledText>
         </View>
-        <FastImage
-          style={styles.gif}
-          source={{
-            uri: 'https://vormir.schmooze.tech/app-assets/gifs/unlock-people.gif',
-          }}
-        />
+        <FastImage source={{ uri: gif }} style={styles.gif} />
       </View>
       <View style={styles.lock}>
         <FastImage
