@@ -8,7 +8,13 @@ import { Pressable, View } from 'react-native';
 import { useAppAssets } from '@hooks';
 
 const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
-  const { data: gif } = useAppAssets({ select: (data) => data.gifs.catfish });
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      catfish: data.gifs.catfish,
+      flyingDodge: data.other.flyingDodge,
+    }),
+  });
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.CatfishAlertPopup,
@@ -38,7 +44,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
       >
         <FastImage
           source={{
-            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+            uri: assets?.flyingDodge,
           }}
           style={{
             height: 25,
@@ -63,7 +69,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
           </StyledText>
         </View>
         <FastImage
-          source={{ uri: gif }}
+          source={{ uri: assets?.catfish }}
           style={{
             height: 74,
             width: 88,

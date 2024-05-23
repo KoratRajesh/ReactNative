@@ -14,7 +14,7 @@ const CLOUDINARY_CLOUD_NAME: string =
 const CLOUDINARY_DOMAIN: string = Constants.expoConfig?.extra?.cloudinaryDomain;
 
 // Media server URL
-const MEDIA_SERVER_URL = 'https://media-server.schmooze.tech';
+const MEDIA_SERVER_URL = 'https://media-server.schmooze.tech'; // uuu
 
 /**
  * Uploads an image to the server.

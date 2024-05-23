@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
 import * as Application from 'expo-application';
 
@@ -28,6 +27,7 @@ import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import {
+  useAppAssets,
   useAuth,
   useFetchInitData,
   useSessionDetailMutation,
@@ -41,14 +41,19 @@ import styles from './styles';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 
 const VERSION: string = Application.nativeApplicationVersion ?? '';
-const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
-const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 
 const PersonalSettingsScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
   const { top } = useSafeAreaInsets();
   const { data: userLoginMethod } = useUserDetailsQuery({
     select: (data) => data.userLoginMethod,
+  });
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      flyingDodge: data.other.flyingDodge,
+      tnc: data.meta.tnc,
+      privacyPolicy: data.meta.privacyPolicy,
+    }),
   });
   const { data } = useFetchInitData();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
@@ -136,9 +141,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const openTermsAndConditions = async () => {
-    const canOpenLink = await Linking.canOpenURL(TNC_URL);
+    const uri = assets?.tnc ?? '';
+    const canOpenLink = await Linking.canOpenURL(uri);
     if (canOpenLink) {
-      Linking.openURL(TNC_URL);
+      Linking.openURL(uri);
     }
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
@@ -147,9 +153,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const openPrivacyPolicy = async () => {
-    const canOpenLink = await Linking.canOpenURL(PP_URL);
+    const uri = assets?.privacyPolicy ?? '';
+    const canOpenLink = await Linking.canOpenURL(uri);
     if (canOpenLink) {
-      Linking.openURL(PP_URL);
+      Linking.openURL(uri);
     }
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,

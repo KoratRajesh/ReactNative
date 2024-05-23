@@ -4,7 +4,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 
 import { Divider, Show, StyledText } from '@components';
 import { newColors } from '@foundation';
-import { useFetchInitData, useInitDataMutation } from '@hooks';
+import { useAppAssets, useFetchInitData, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import styles from './styles';
@@ -13,13 +13,14 @@ const InstagramExploreCard = () => {
   const { data } = useFetchInitData();
   const { mutate } = useInitDataMutation();
 
+  const { data: metaLinks } = useAppAssets({ select: (data) => data.meta });
   const onPressFollow = () => {
     mutate({ clickedInstagramFollow: true });
     AnalyticsManager.logEvent({
       eventType: EventEnum.MyProfileScreen,
       eventName: 'Follow on Instagram - Top Button',
     });
-    Linking.openURL('https://www.instagram.com/schmooze.or.snooze');
+    Linking.openURL(metaLinks?.schmoozeSocials.instagram ?? '');
   };
 
   const onPressPost = (igLink: string) => {

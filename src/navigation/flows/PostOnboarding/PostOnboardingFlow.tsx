@@ -71,6 +71,7 @@ import {
   useSessionStartMutation,
   useWeMetMutation,
   useFetchOfferProducts,
+  useFetchProducts,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -164,6 +165,7 @@ const PostOnboardingFlow = () => {
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });
+  useFetchProducts();
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
 

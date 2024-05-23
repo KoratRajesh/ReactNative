@@ -10,13 +10,11 @@ import { colors } from '@foundation';
 import { useAppAssets, useAuth } from '@hooks';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useRealm } from '@realm/react';
-import Constants from 'expo-constants';
 import { useEffect } from 'react';
 import { Linking, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { OnboardingFlowStackParamList } from '../../types';
 import { AnalyticsManager, EventEnum } from '@managers';
-const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 
 type Props = NativeStackScreenProps<
   OnboardingFlowStackParamList,
@@ -28,8 +26,11 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
   const onPressLogoutDelete = async () => {
     deleteAccountFromServer('UNDERAGE', realm);
   };
-  const { data: underageGif } = useAppAssets({
-    select: (data) => data.gifs['underage-denied'],
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      underageDenied: data.gifs['underage-denied'],
+      tnc: data.meta.tnc,
+    }),
   });
 
   AnalyticsManager.logEvent({
@@ -45,7 +46,7 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   const onPressTermsOfUse = async () => {
-    await Linking.openURL(TNC_URL);
+    await Linking.openURL(assets?.tnc ?? '');
   };
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
   return (
@@ -73,7 +74,7 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
           }}
         >
           <FastImage
-            source={{ uri: underageGif }}
+            source={{ uri: assets?.underageDenied }}
             style={{
               borderRadius: 20,
               height: 200,

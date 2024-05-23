@@ -7,16 +7,15 @@ import FastImage from 'react-native-fast-image';
 // import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 // import { Pagination } from './components';
 // import { useRef, useState } from 'react';
-import Constants from 'expo-constants';
 import type { Props } from './types';
 import { useQueryClient } from '@providers';
 import { useEffect } from 'react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useRealm } from '@realm/react';
+import { useAppAssets } from '@hooks';
 
-const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
-const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 const screenWidth = Dimensions.get('screen').width;
+
 // const fueData = [
 //   {
 //     title: 'Memes are uploaded by\nSchmooze',
@@ -39,6 +38,13 @@ const screenWidth = Dimensions.get('screen').width;
 // const screenWidth = Dimensions.get('screen').width;
 
 const FUEScreen = ({ navigation }: Props) => {
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      flyingDodge: data.other.flyingDodge,
+      tnc: data.meta.tnc,
+      privacyPolicy: data.meta.privacyPolicy,
+    }),
+  });
   // const [index, setIndex] = useState(0);
 
   const { top } = useSafeAreaInsets();
@@ -107,7 +113,7 @@ const FUEScreen = ({ navigation }: Props) => {
           By clicking you accept our{' '}
           <LinkText
             style={{ textDecorationLine: 'underline' }}
-            url={TNC_URL}
+            url={assets?.tnc ?? ''}
             variant="b2-m"
           >
             Terms
@@ -115,7 +121,7 @@ const FUEScreen = ({ navigation }: Props) => {
           {` & `}
           <LinkText
             style={{ textDecorationLine: 'underline' }}
-            url={PP_URL}
+            url={assets?.privacyPolicy ?? ''}
             variant="b2-m"
           >
             Privacy policy

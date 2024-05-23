@@ -35,6 +35,11 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
   const { data: gif } = useAppAssets({
     select: (data) => data.other['found-someone.gif'],
   });
+
+  const { data: storeLinks } = useAppAssets({
+    select: (data) => data.meta['appStores'],
+  });
+
   const { data } = useFetchInitData();
   const { mutate } = useSessionDetailMutation({});
   const wrapperStyle = {
@@ -99,8 +104,8 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
     });
     Linking.openURL(
       Platform.OS === 'android'
-        ? 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze&hl=en_IN'
-        : 'https://apps.apple.com/in/app/schmooze-meme-match-date/id1551217274'
+        ? storeLinks?.google ?? ''
+        : storeLinks?.apple ?? ''
     );
   };
 
