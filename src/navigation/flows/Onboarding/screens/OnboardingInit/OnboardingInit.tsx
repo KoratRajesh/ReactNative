@@ -28,7 +28,7 @@ const OnboardingInit = ({ navigation }: Props) => {
           <FastImage
             style={styles.image}
             source={{
-              uri: onboardGif,
+              uri: onboardGif ?? '',
             }}
           />
         </View>
