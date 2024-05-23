@@ -10,18 +10,21 @@ import {
 import { FueWrapper } from '../../../PostOnboarding/components';
 
 import type { Props } from './types';
-import { memeAssets } from './memeAssets';
-import { matchAssets } from './matchAssets';
+import { useMemeAssets } from './useMemeAssets';
+import { useSchmoozeAssets } from './useSchmoozeAssets';
+import { useMatchAssets } from './useMatchAssets';
 import { View } from 'react-native';
 import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { schmoozeAssets } from './schmoozeAssets';
 
 const gradientColors = ['#C8E6FA', '#E7F4FD'];
 
 const SchmoozeGuideScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
+  const { assets: matchAssets } = useMatchAssets();
+  const { assets: memeAssets } = useMemeAssets();
+  const { assets: schmoozeAssets } = useSchmoozeAssets();
 
   const assetMapping = useMemo(() => {
     return {
@@ -29,7 +32,7 @@ const SchmoozeGuideScreen = ({ navigation, route }: Props) => {
       match: matchAssets,
       schmooze: schmoozeAssets,
     };
-  }, []);
+  }, [matchAssets, memeAssets, schmoozeAssets]);
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
