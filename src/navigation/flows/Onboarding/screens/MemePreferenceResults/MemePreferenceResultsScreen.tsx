@@ -11,12 +11,16 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { useAppAssets } from '@hooks';
 
 const RANDOM_MATCH_COUNT = Math.round(Math.random() * 2000 + 4000);
 
 const MemePreferenceResultsScreen = ({ navigation }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const menuWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const { data: peopleGif } = useAppAssets({
+    select: (data) => data.gifs['people'],
+  });
 
   const navigateToPremissionsScreen = () => {
     navigation.navigate('Permissions');
@@ -41,12 +45,7 @@ const MemePreferenceResultsScreen = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <Show fallback={<LoadingFallback />} when={isNumberGenerated}>
         <View style={styles.wrapper}>
-          <FastImage
-            style={styles.gif}
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/people.gif',
-            }}
-          />
+          <FastImage source={{ uri: peopleGif }} style={styles.gif} />
           <View style={styles.textWrapper}>
             <StyledText style={styles.text} variant="h1">
               Voila! there are {RANDOM_MATCH_COUNT} people like your taste

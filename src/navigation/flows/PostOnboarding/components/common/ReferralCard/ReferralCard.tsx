@@ -17,11 +17,6 @@ import { colors } from '@foundation';
 // import { ProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 // import { InviteCountRing } from './components';
 
-// const URL_MALE =
-//   'https://vormir.schmooze.tech/app-assets/other/male-rectangle.jpeg';
-// const URL_FEMALE =
-//   'https://vormir.schmooze.tech/app-assets/other/female-profile.jpeg';
-
 const ReferralCard = ({ variant, onPressInvite }: Props) => {
   const backgroundStyles = {
     backgroundColor: variant === 'white' ? colors.white : colors.paleBlue,

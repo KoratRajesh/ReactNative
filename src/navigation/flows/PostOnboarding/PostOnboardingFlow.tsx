@@ -2101,7 +2101,7 @@ const PostOnboardingFlow = () => {
         enableDismissOnClose={false}
         enableHandlePanningGesture={false}
         enablePanDownToClose={false}
-        pressBehaviour="none"
+        // pressBehaviour="none"
       >
         <ForceUpdateIntervention
           header={forceUpdate?.header ?? ''}

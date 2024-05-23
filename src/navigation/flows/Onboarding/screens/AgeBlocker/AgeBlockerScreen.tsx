@@ -3,7 +3,7 @@ import FastImage from 'react-native-fast-image';
 
 import { BaseButton, OutlinedText, ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { Props } from './types';
 import { useEffect } from 'react';
@@ -15,6 +15,9 @@ const AgeBlocker = ({ navigation }: Props) => {
   const onPressContinue = () => {
     navigation.navigate('NotificationPermission');
   };
+  const { data: ageBlocker } = useAppAssets({
+    select: (data) => data.gifs['age-blocker'],
+  });
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
@@ -38,7 +41,7 @@ const AgeBlocker = ({ navigation }: Props) => {
           <FastImage
             style={styles.gif}
             source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/age-blocker.gif',
+              uri: ageBlocker,
             }}
           />
           <View style={{ gap: 12 }}>

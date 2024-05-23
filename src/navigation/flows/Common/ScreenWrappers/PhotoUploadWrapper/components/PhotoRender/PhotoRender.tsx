@@ -14,10 +14,7 @@ import type {
   RenderCardProps,
 } from './types';
 import { TransformedData } from '../../types';
-import { useUserDetailsQuery } from '@hooks';
-
-const PLACEHOLDER_IMAGE =
-  'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
 
 const PhotoRender = ({
   selectedPhotos,
@@ -27,16 +24,20 @@ const PhotoRender = ({
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
+  const { data: placeholderImage } = useAppAssets({
+    select: (data) => data.other['user-placeholder'],
+  });
+
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
     if (selectedPhotosArray.length < 4) {
       const transformedDataItem: TransformedData = {
-        local: PLACEHOLDER_IMAGE,
+        local: placeholderImage ?? '',
         status: 'initial',
-        cloudinary: PLACEHOLDER_IMAGE,
+        cloudinary: placeholderImage ?? '',
         uuid: '',
       };
-      const addImageItem = [PLACEHOLDER_IMAGE, transformedDataItem] as [
+      const addImageItem = [placeholderImage ?? '', transformedDataItem] as [
         string,
         TransformedData
       ];

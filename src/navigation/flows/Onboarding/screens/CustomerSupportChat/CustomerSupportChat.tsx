@@ -3,7 +3,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import { BottomSheetProvider, ScreenFrame, Show } from '@components';
 
-import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useCSChatRoomIdQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -35,6 +39,9 @@ const CSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
   const photo = route.params.profilePic;
   const { mutate } = useUpdateLastReadTimeMutation();
+  const { data: booUri } = useAppAssets({
+    select: (data) => data.other['schmooze-boo'],
+  });
 
   const navigateToPrevScreen = () => {
     if (chatRoomId)
@@ -95,10 +102,8 @@ const CSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
+              avatarUrl={booUri ?? ''}
               name="Schmooze boo"
-              avatarUrl={
-                'https://vormir.schmooze.tech/app-assets/other/schmooze-boo.webp'
-              }
               onBackPress={navigateToPrevScreen}
             />
           </View>
