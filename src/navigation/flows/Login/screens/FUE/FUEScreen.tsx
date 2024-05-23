@@ -153,7 +153,7 @@ const FUEScreen = ({ navigation }: Props) => {
         </View> */}
         <FastImage
           resizeMode="contain"
-          source={{ uri: assets?.flyingDodge }}
+          source={{ uri: assets?.flyingDodge ?? '' }}
           style={{
             width: '100%',
             height: '40%',

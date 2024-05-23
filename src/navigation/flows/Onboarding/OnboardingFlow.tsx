@@ -39,7 +39,7 @@ import navigatorOptions from '../navigatorOptions';
 import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
 import { ToastProvider } from '@providers';
 import { Toast } from '@components';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
@@ -54,7 +54,6 @@ import {
 
 import { default as RNToast } from 'react-native-toast-message';
 import { StepOnboardModal } from './components';
-import { preloadImages } from '@utils';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -70,7 +69,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
   useFetchInitData();
-  const { data: gifs } = useAppAssets({ select: (data) => data.gifs });
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -108,17 +106,17 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     initializeProgress(0, stepsCount);
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
-  useEffect(() => {
-    if (!gifs) return;
-    preloadImages(
-      [
-        gifs['dating-min.gif'],
-        gifs['meme-vibe-min.gif'],
-        gifs['onboarding-hi-min.gif'],
-      ],
-      'high'
-    );
-  }, [gifs]);
+  // useEffect(() => {
+  //   if (!gifs) return;
+  //   preloadImages(
+  //     [
+  //       gifs['dating-min.gif'],
+  //       gifs['meme-vibe-min.gif'],
+  //       gifs['onboarding-hi-min.gif'],
+  //     ],
+  //     'high'
+  //   );
+  // }, [gifs]);
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
