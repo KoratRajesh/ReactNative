@@ -36,11 +36,17 @@ export const useMemeAssets = () => {
       title: (
         <StyledText style={styles.text} variant="h3">
           Swipe
-          <StyledText style={{ color: colors.emeraldGreen }} variant="h3">
+          <StyledText
+            style={{ color: colors.semantics.aquaGreen }}
+            variant="h3"
+          >
             {` right `}
           </StyledText>
           on the meme if you like it, and
-          <StyledText style={{ color: colors.cinnabarRed }} variant="h3">
+          <StyledText
+            style={{ color: colors.semantics.cinnamonRed }}
+            variant="h3"
+          >
             {` left `}
           </StyledText>
           if you don’t
@@ -55,7 +61,7 @@ export const useMemeAssets = () => {
       title: (
         <StyledText style={styles.text} variant="h3">
           Swipe up on the meme if you
-          <StyledText style={{ color: colors.trexPurple }} variant="h3">
+          <StyledText style={{ color: colors.others.trexPurple }} variant="h3">
             {` relate `}
           </StyledText>
           to it
