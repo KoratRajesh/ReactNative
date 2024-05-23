@@ -35,6 +35,7 @@ const AppWithProviders = () => {
         closeOnUnmount={false}
         deleteRealmIfMigrationNeeded={__DEV__}
         schema={[Message, Chatroom]}
+        schemaVersion={1}
       >
         <SafeAreaProvider>
           <KeyboardProvider statusBarTranslucent>

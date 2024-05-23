@@ -114,6 +114,8 @@ interface Init_Raw {
   show_pause_account: string;
   min_age_allowed_on_app: number;
   is_underage_flow_active: boolean;
+  send_session_time_tracking_event_to_backend: boolean;
+  send_session_time_tracking_event_to_mixpanel: boolean;
 }
 
 interface UgcPublishSection {

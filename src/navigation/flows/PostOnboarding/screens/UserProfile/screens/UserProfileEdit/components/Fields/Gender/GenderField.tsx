@@ -7,7 +7,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import type { Gender } from '@types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import MoreSectionSheet from '../../MoreSectionSheet';
 
 const GenderField = () => {
@@ -28,19 +28,10 @@ const GenderField = () => {
   });
   const changeGender = (newGender: Gender) => {
     mutateAsync({ gender: newGender });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfileGender,
-      eventName: 'Save Button',
-      properties: { gender: newGender },
-    });
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openGenderBottomSheet = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfile,
-      eventName: 'Edit Gender Button',
-    });
     bottomSheetRef.current?.present();
   };
 

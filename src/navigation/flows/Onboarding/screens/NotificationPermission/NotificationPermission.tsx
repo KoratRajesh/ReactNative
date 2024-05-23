@@ -34,7 +34,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       eventType: EventEnum.OnboardingNotification,
       eventName: 'Skip',
     });
-    if (data && (getAge(data) ?? 0 < 18)) {
+    if (data && (getAge(data) ?? 0) < 18) {
       navigation.navigate('PhotoUpload', { incognitoStatus: false });
     } else {
       navigation.navigate('Profession');

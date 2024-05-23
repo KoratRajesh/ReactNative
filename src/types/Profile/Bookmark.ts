@@ -4,4 +4,6 @@ export type Bookmark = {
   type: 'image' | 'video';
   contentUrl: string;
   shareUrl: string;
+  thumbnailUrl?: string;
+  contentBlurhash?: string;
 };

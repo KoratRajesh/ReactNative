@@ -22,7 +22,7 @@ import styles from './styles';
 import type { BottomSheetContentProps } from './types';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import Toast from 'react-native-toast-message';
 
 const PronounsField = () => {
@@ -42,21 +42,13 @@ const PronounsField = () => {
   });
   const updatePronouns = async (newPronouns: Set<string>) => {
     await mutateAsync({ pronouns: [...newPronouns] });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePronouns,
-      eventName: 'Save Button',
-      properties: { pronouns: Array.from(newPronouns).join(', ') },
-    });
+
     onClose();
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openBottomSheetContent = () => {
     bottomSheetRef.current?.present();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfile,
-      eventName: 'Edit Pronoun Button',
-    });
   };
 
   const array = Array.from(pronouns);

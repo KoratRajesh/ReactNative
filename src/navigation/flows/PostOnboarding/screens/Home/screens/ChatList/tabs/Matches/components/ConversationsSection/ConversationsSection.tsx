@@ -44,7 +44,7 @@ import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { queryClient } from '@providers';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
-import { ERROR, logMessage } from '@embrace-io/react-native';
+
 import { QueryKeyGenerator } from '@utils';
 import { transformRawMessage } from '@hooks/chatData/utils';
 import { InfiniteData } from '@tanstack/react-query';
@@ -74,9 +74,9 @@ const ConversationsSection = ({
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
-      'type IN $0 AND lastMessageDetails != $1 AND isArchived != true AND isDeleted != true',
+      'type IN $0 AND isEmpty != $1 AND isArchived != true AND isDeleted != true',
       ['OUTREACH', 'EXTERNAL', 'MATCH'],
-      null
+      true
     );
 
     setChatrooms(
@@ -114,7 +114,6 @@ const ConversationsSection = ({
     const snapshot = await firestoreQuery.get();
     const parsedMessages: Message[] = [];
     if (snapshot.metadata.fromCache) {
-      logMessage('Firebase Chat hit cache', ERROR, undefined);
       // throw Error('getting from cache');
     }
 

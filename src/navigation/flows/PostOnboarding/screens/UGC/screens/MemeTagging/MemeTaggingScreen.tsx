@@ -73,8 +73,11 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
-  const { data: allUgcRelatedConfigs } = useFetchInitData({
-    select: (data) => data.allUgcRelatedConfigs,
+  const { data: configData } = useFetchInitData({
+    select: (data) => ({
+      allUgcRelatedConfigs: data.allUgcRelatedConfigs,
+      awsUploadSources: data.awsUploadSources,
+    }),
   });
   const { scrollPercent, updateScrollPercent } = useScrollPercent({});
 
@@ -201,7 +204,8 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       const { user_memes } = await getSelectedTags(
         memeTaaggingData,
         setUploadProgress,
-        allUgcRelatedConfigs?.generateBlurhash ?? false
+        configData?.allUgcRelatedConfigs?.generateBlurhash ?? false,
+        configData ? configData.awsUploadSources['ugc_memes'] : false
       );
 
       const functionsList = [mutateAsync({ payload: { user_memes } })];

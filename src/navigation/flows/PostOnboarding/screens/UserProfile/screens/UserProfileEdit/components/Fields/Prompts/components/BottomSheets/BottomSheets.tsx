@@ -12,7 +12,7 @@ import AnswerSheetContent from '../AnswerSheetContent';
 
 import { BottomSheetsRef } from '../../types';
 import { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import MenuSheetContent from '../MenuSheetContent';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
@@ -48,11 +48,6 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       const newPrompts = [...bioPromptResponses];
       newPrompts.splice(index, 1);
       mutateAsync({ bioPromptResponses: newPrompts });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Remove Button',
-        properties: { index },
-      });
     };
 
     const closeMenuAndOpenPromptSheet = () => {
@@ -60,11 +55,6 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       setTimeout(() => {
         promptSheetRef.current?.present();
       }, 250);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Edit Prompt Button',
-        properties: { index },
-      });
     };
 
     const closeMenuAndOpenAnswerSheet = () => {
@@ -72,11 +62,6 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       setTimeout(() => {
         answerSheetRef.current?.present();
       }, 250);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Update Answer Button',
-        properties: { index },
-      });
     };
 
     const saveAnswerAndCloseSheet = (answer: string) => {
@@ -86,11 +71,6 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       const newPrompts = [...bioPromptResponses];
       newPrompts[index] = { prompt: prompt?.prompt ?? '', response: answer };
       mutateAsync({ bioPromptResponses: newPrompts });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Save Button',
-        properties: { prompt, answer, index },
-      });
     };
 
     const selectPromptAndCloseSheet = (newPrompt: string) => {

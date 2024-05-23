@@ -318,6 +318,8 @@ const fetchBookmarks = async ({
         type: bookmark.type,
         contentUrl: bookmark.content_url,
         shareUrl: bookmark.share_url,
+        thumbnailUrl: bookmark.thumbnail_url ?? '',
+        contentBlurhash: bookmark.content_blurhash ?? '',
       };
     }),
   };
