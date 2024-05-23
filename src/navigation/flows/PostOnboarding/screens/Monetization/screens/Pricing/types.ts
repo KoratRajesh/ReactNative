@@ -22,4 +22,5 @@ export type SelectedPlan = {
   label: string;
   sku: SKU;
   isDisabled: boolean;
+  price: number;
 };

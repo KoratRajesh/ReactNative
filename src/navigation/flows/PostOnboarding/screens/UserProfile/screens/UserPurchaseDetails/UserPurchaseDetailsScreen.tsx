@@ -16,6 +16,7 @@ import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import SubscriptionInfo from '@navigation/flows/PostOnboarding/components/monetization/SubscriptionInfo/SubscriptionInfo';
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
   const { data } = useFetchAvailableItems();
@@ -143,6 +144,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 </View>
               </View>
             </View>
+            <SubscriptionInfo variant="normal" />
             <View style={[styles.validityWrapper, styles.twoXValidity]}>
               <FastImage
                 source={require('@images/user-profile/2xMeme.webp')}

@@ -6,6 +6,7 @@ import { BaseButton, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
 
 const whiteColors = [colors.common.white, colors.common.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
@@ -65,6 +66,9 @@ const PaymentInvoiceModal = ({
             {body ?? (type !== '' ? metaData[type].metaText : '')}
           </StyledText>
         </View>
+        <Show when={type === 'SUBSCRIPTION'}>
+          <SubscriptionInfo variant="normal" />
+        </Show>
         <Show when={!!body2}>
           <View style={styles.bg2}>
             <StyledText style={styles.text} variant="b2-m">

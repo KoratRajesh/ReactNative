@@ -425,6 +425,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           label,
           sku,
           isDisabled: plan.isDisabled,
+          price: plan.price,
         };
         return newData;
       });
@@ -570,52 +571,53 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
-        <Show
-          fallback={
-            <Show
-              fallback={
-                <View>
-                  {selectedPlans[index] && Platform.OS === 'android' ? (
-                    <Pressable onPress={openTermsOfUseModal}>
-                      <StyledText style={styles.termsText} variant="b2-m">
-                        Terms of use
-                      </StyledText>
-                    </Pressable>
-                  ) : null}
-                </View>
-              }
-              when={
-                selectedPlans[index]
-                  ? selectedPlans[index].sku.groupType === 'READ_RECEIPT'
-                  : false
-              }
-            >
+        <View style={{ gap: 2 }}>
+          <Show
+            when={
+              selectedPlans[index]
+                ? selectedPlans[index]?.sku.type === 'SUBSCRIPTION'
+                : false
+            }
+          >
+            <StyledText style={styles.metaText} variant="c1-m">
+              This is a recurring subscription that you can cancel anytime
+            </StyledText>
+          </Show>
+          <Show
+            fallback={
               <View>
-                {selectedPlans[index] ? (
-                  <Pressable
-                    onPress={() => {
-                      logPurchaseScreenEvents('Read Receipts Info');
-                      readReceiptsBottomSheetRef.current?.present();
-                    }}
-                  >
-                    <StyledText style={styles.readRecieptsText} variant="b2-m">
-                      How do Read Receipts work?
+                {selectedPlans[index] && Platform.OS === 'android' ? (
+                  <Pressable onPress={openTermsOfUseModal}>
+                    <StyledText style={styles.termsText} variant="b2-m">
+                      Terms of use
                     </StyledText>
                   </Pressable>
                 ) : null}
               </View>
-            </Show>
-          }
-          when={
-            selectedPlans[index]
-              ? selectedPlans[index].sku.type != 'CONSUMABLE'
-              : false
-          }
-        >
-          <StyledText style={styles.metaText} variant="b2-m">
-            This is a recurring subscription that you can cancel anytime
-          </StyledText>
-        </Show>
+            }
+            when={
+              selectedPlans[index]
+                ? selectedPlans[index].sku.groupType === 'READ_RECEIPT'
+                : false
+            }
+          >
+            <View>
+              {selectedPlans[index] ? (
+                <Pressable
+                  onPress={() => {
+                    logPurchaseScreenEvents('Read Receipts Info');
+                    readReceiptsBottomSheetRef.current?.present();
+                  }}
+                >
+                  <StyledText style={styles.readRecieptsText} variant="b2-m">
+                    How do Read Receipts work?
+                  </StyledText>
+                </Pressable>
+              ) : null}
+            </View>
+          </Show>
+        </View>
+
         <BaseButton
           isLoading={loading}
           label={buttonLabel ?? ''}
@@ -733,6 +735,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {selectedPlans[index] ? (
         <Modal transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
+            buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
             label={label}
             onClose={closeTermsOfUseModal}
