@@ -28,6 +28,7 @@ import { colors, dimensions } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import {
+  useAppAssets,
   useAuth,
   useFetchInitData,
   useSessionDetailMutation,
@@ -49,6 +50,9 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { data: userLoginMethod } = useUserDetailsQuery({
     select: (data) => data.userLoginMethod,
+  });
+  const { data: flyingDodge } = useAppAssets({
+    select: (data) => data.other.flyingDodge,
   });
   const { data } = useFetchInitData();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
@@ -238,7 +242,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 resizeMode="contain"
                 style={styles.logo}
                 source={{
-                  uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+                  uri: flyingDodge,
                 }}
               />
               <StyledText style={{ marginBottom: 8 }} variant="c1-m">

@@ -4,6 +4,7 @@ import { BackWithShaftIcon, GradientText, Show, StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
+import { useAppAssets } from '@hooks';
 
 const FeaturedTitle = ({
   navigateToMemeProfile,
@@ -11,6 +12,10 @@ const FeaturedTitle = ({
   showButton,
   hasUploaded,
 }: Props) => {
+  const { data: leaves } = useAppAssets({
+    select: (data) => data.other.leaves,
+  });
+
   return (
     <View
       style={{
@@ -31,7 +36,7 @@ const FeaturedTitle = ({
           <FastImage
             style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
+              uri: leaves,
             }}
           />
           <GradientText style={styles.title} variant="h4">
@@ -40,7 +45,7 @@ const FeaturedTitle = ({
           <FastImage
             style={styles.leaves}
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
+              uri: leaves,
             }}
           />
         </View>

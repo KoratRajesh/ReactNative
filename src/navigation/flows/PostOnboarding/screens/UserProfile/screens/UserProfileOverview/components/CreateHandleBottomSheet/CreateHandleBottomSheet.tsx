@@ -15,6 +15,7 @@ import { styles } from './styles';
 import FastImage from 'react-native-fast-image';
 import {
   UgcProfileQueryData,
+  useAppAssets,
   useUgcProfileMutation,
   useValidateMemeHandle,
 } from '@hooks';
@@ -30,6 +31,9 @@ const CreateHandleBottomSheet = ({
   closeBottomSheet,
   onSuccess,
 }: Props) => {
+  const { data: leaves } = useAppAssets({
+    select: (data) => data.other.leaves,
+  });
   const { isLoading, mutateAsync } = useUgcProfileMutation({
     onSuccess: () => {
       if (closeBottomSheet) {
@@ -105,14 +109,14 @@ const CreateHandleBottomSheet = ({
           <FastImage
             style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
+              uri: leaves,
             }}
           />
           <GradientText variant="h3">Featured Creator</GradientText>
           <FastImage
             style={styles.leaves}
             source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
+              uri: leaves,
             }}
           />
         </View>

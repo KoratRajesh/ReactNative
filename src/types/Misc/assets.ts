@@ -49,4 +49,7 @@ export interface OtherAssets {
   'music-loading': string;
   'ugc-fc-badge': string;
   'movies-loading': string;
+  flyingDodge: string;
+  leaves: string;
+  profile_bg: string;
 }

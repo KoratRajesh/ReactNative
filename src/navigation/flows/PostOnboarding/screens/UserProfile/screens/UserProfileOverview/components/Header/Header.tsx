@@ -29,12 +29,17 @@ import type { Props } from './types';
 import type { NavigationProp } from '../../types';
 
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useAppAssets } from '@hooks';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
 const Header = ({ scrollOffset }: Props) => {
   const navigation = useNavigation<NavigationProp>();
+
+  const { data: profile_bg } = useAppAssets({
+    select: (data) => data.other.profile_bg,
+  });
 
   const collapseProgress = useDerivedValue(() => {
     return interpolate(
@@ -98,13 +103,9 @@ const Header = ({ scrollOffset }: Props) => {
 
   return (
     <ImageBackground
+      imageStyle={{ flex: 1 }}
       resizeMode={'cover'}
-      imageStyle={{
-        flex: 1,
-      }}
-      source={{
-        uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744696/app-assets/profile-bg_zpsp2w.webp',
-      }}
+      source={{ uri: profile_bg }}
     >
       <Animated.View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.row} onLayout={barLayoutHandler}>

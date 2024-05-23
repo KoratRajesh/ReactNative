@@ -14,6 +14,7 @@ import { useQueryClient } from '@providers';
 import { useEffect } from 'react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useRealm } from '@realm/react';
+import { useAppAssets } from '@hooks';
 
 const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
 const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
@@ -39,6 +40,9 @@ const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 // const screenWidth = Dimensions.get('screen').width;
 
 const FUEScreen = ({ navigation }: Props) => {
+  const { data: flyingDodge } = useAppAssets({
+    select: (data) => data.other.flyingDodge,
+  });
   // const [index, setIndex] = useState(0);
 
   const { top } = useSafeAreaInsets();
@@ -148,9 +152,7 @@ const FUEScreen = ({ navigation }: Props) => {
         </View> */}
         <FastImage
           resizeMode="contain"
-          source={{
-            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
-          }}
+          source={{ uri: flyingDodge }}
           style={{
             width: '100%',
             height: '40%',
