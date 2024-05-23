@@ -8,7 +8,7 @@ import { updateInitData } from '@api';
 import { QueryKeyGenerator } from '@utils';
 
 import type { InitData } from '@types';
-import { useAuth } from './auth';
+import { useAuth } from '../auth';
 import Constants from 'expo-constants';
 
 type SaveUserProfileAPI = typeof updateInitData;

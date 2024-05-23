@@ -1,23 +1,23 @@
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { getInitData } from '@api';
+import { getAppAssets } from '@api';
 
 import { Logger, QueryKeyGenerator } from '@utils';
-import { InitData } from '@types';
-import { useAuth, useSignInStatus } from './auth';
+import { AppAssetsData } from '@types';
+import { useAuth, useSignInStatus } from '../auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 interface Options<TData>
   extends Omit<
-    UseQueryOptions<InitData, unknown, TData>,
+    UseQueryOptions<AppAssetsData, unknown, TData>,
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
-  select?: (data: InitData) => TData;
+  select?: (data: AppAssetsData) => TData;
 }
 
-const useFetchInitData = <T = InitData>({
+const useAppAssets = <T = AppAssetsData>({
   onError,
   ...options
 }: Options<T> = {}) => {
@@ -26,12 +26,12 @@ const useFetchInitData = <T = InitData>({
   const { isSignedIn } = useSignInStatus();
 
   const initQuery = useQuery({
-    queryKey: QueryKeyGenerator.InitData(),
+    queryKey: QueryKeyGenerator.AppAssetsData(),
     queryFn: async () => {
       if (!authToken) {
         throw new Error('User not authenticated');
       }
-      const data = await getInitData({ authToken });
+      const data = await getAppAssets({ authToken });
       return data;
     },
     cacheTime: Infinity,
@@ -59,4 +59,4 @@ const useFetchInitData = <T = InitData>({
   return initQuery;
 };
 
-export default useFetchInitData;
+export default useAppAssets;
