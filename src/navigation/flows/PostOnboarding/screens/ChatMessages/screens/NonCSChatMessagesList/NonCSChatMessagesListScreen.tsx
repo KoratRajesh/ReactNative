@@ -195,7 +195,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const data = doc.data();
       if (!data) return;
-      console.log(data);
       if ('has_enabled_read_receipts' in data) {
         setCanBuyReadReceipt(data['has_enabled_read_receipts']);
       }
@@ -750,7 +749,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
-              avatarUrl={isDeleted ? icon : avatarUrl}
+              avatarUrl={isDeleted ? icon ?? '' : avatarUrl}
               name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
               rightButton={
                 otherUserData?.userId === 18868 ? null : (
