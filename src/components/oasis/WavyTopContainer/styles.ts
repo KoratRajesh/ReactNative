@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   wave: {
-    position: 'relative',
+    top: 4,
     width: '100%',
     zIndex: 1,
   },

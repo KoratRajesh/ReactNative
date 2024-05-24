@@ -232,6 +232,7 @@ const MemeCard = ({
               ref={videoRef}
               blurhash={data.blurhash}
               contentUrl={data.contentUrl}
+              isFirst={isFirst}
               isMuted={isMuted}
               isVideo={isVideo}
               setTotalPlayBackTime={setTotalPlayBackTime}
@@ -319,17 +320,21 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
-      <ReAnimated.View style={buttonOverlayStyles}>
-        <MemeActionBar
-          showButtons={showButtons}
-          bookmarkFillColor={
-            bookmarkId < 0 ? colors.common.transparent : colors.primary.yaleBlue
-          }
-          onBookmarkPress={onBookmarkPress}
-          onReplayPress={onReplayVideoPress}
-          onSharePress={onSharePress}
-        />
-      </ReAnimated.View>
+      <Show when={isFirst}>
+        <ReAnimated.View style={buttonOverlayStyles}>
+          <MemeActionBar
+            showButtons={showButtons}
+            bookmarkFillColor={
+              bookmarkId < 0
+                ? colors.common.transparent
+                : colors.primary.yaleBlue
+            }
+            onBookmarkPress={onBookmarkPress}
+            onReplayPress={onReplayVideoPress}
+            onSharePress={onSharePress}
+          />
+        </ReAnimated.View>
+      </Show>
     </Pressable>
   );
 };

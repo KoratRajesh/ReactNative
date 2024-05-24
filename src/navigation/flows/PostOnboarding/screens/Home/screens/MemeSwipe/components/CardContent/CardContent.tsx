@@ -20,6 +20,7 @@ const CardContent = forwardRef<Video, Props>(
       isVideo,
       shouldPlayVideo,
       setTotalPlayBackTime,
+      isFirst = true,
     },
     videoRef
   ) => {
@@ -79,7 +80,9 @@ const CardContent = forwardRef<Video, Props>(
           </View>
         </Show>
         <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} />
-        {renderedContent}
+        <View style={{ flex: 1, opacity: isFirst ? 1 : 0 }}>
+          {renderedContent}
+        </View>
       </View>
     );
   }
