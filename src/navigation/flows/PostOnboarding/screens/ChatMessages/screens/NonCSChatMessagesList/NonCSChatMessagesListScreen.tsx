@@ -195,7 +195,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const data = doc.data();
       if (!data) return;
-      console.log(data);
       if ('has_enabled_read_receipts' in data) {
         setCanBuyReadReceipt(data['has_enabled_read_receipts']);
       }
