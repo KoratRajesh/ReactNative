@@ -35,6 +35,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
         <StyledText variant="h4">Other reason</StyledText>
       </View>
       <TextArea
+        autoFocus
         placeholder="Specify the reason for cancellation..."
         onBlur={blurHandler}
         onChangeText={setReason}

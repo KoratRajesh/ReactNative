@@ -17,6 +17,7 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: dimensions[10],
+    paddingBottom: 12,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   wrapper: {

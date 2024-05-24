@@ -6,7 +6,6 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
-    borderWidth: 1.2,
     flex: 1,
     justifyContent: 'center',
     minWidth: '33%',
@@ -32,6 +31,7 @@ const styles = StyleSheet.create({
   },
   nonEmptyCard: {
     backgroundColor: colors.common.white,
+    borderWidth: 1.2,
   },
   photoPickerCards: {
     columnGap: dimensions[3],
