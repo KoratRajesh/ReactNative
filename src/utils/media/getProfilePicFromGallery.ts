@@ -61,7 +61,7 @@ const getProfilePicFromGallery = async () => {
     cropperOptions: {
       compressImageQuality: 0.8,
       height,
-      includeBase64: true,
+
       width: height * 0.75,
       freeStyleCropEnabled: false,
     },

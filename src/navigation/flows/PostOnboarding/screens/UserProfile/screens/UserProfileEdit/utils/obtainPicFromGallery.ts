@@ -16,7 +16,7 @@ const obtainPicFromGallery = async ({ aspectRatio, onImageSelect }: Args) => {
         height,
         compressImageQuality: 0.8,
         freeStyleCropEnabled: !aspectRatio,
-        includeBase64: true,
+
         width: height * (aspectRatio ?? 1),
       },
     });
