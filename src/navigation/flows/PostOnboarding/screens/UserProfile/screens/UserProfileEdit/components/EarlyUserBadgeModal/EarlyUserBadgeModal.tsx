@@ -127,6 +127,7 @@ const EarlyUserBadgeModal = ({ onPressClose }: Props) => {
       </View>
       <AnimatedLottieView
         autoPlay
+        cacheComposition={false}
         source={require('@lottie/pre-launch/badge-celebration.json')}
         style={{
           position: 'absolute',

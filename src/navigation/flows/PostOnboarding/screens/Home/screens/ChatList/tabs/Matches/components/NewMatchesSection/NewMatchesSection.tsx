@@ -60,7 +60,9 @@ const NewMatchesSection = () => {
         )
       );
     });
-
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
     // const listener = filteredObjects.addListener((collection, changes) => {
     //   // Handle changes here
     //   console.log('Collection changed:', collection);

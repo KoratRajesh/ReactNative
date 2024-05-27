@@ -6,6 +6,7 @@ const MemeLoadingFallback = () => {
     <AnimatedLottieView
       autoPlay
       loop
+      cacheComposition={false}
       source={require('@lottie/meme-swipe/pullingFromMemeverse.json')}
       style={styles.lottie}
     />

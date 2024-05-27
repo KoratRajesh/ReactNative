@@ -14,6 +14,7 @@ const PremiumNudge = () => {
       <AnimatedLottieView
         autoPlay
         loop
+        cacheComposition={false}
         source={{ uri: lottie ?? '' }}
         style={styles.memesImage}
       />

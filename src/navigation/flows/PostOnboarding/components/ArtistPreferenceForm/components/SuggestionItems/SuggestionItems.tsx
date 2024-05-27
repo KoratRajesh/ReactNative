@@ -39,7 +39,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>
           <View>
             <FastImage
-              source={{ uri: imgSource, cache: 'immutable' }}
+              source={{ uri: imgSource, cache: 'web' }}
               style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
               onLoad={onImageLoad}
             />

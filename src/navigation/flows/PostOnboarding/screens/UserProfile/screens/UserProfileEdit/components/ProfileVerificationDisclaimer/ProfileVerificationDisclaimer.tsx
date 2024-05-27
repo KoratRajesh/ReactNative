@@ -28,6 +28,7 @@ const ProfileVerificationDisclaimer = ({ onPressClose, onPressNavigate }) => {
       >
         <AnimatedLottieView
           autoPlay
+          cacheComposition={false}
           source={require('@lottie/profile-verification/get-verified.json')}
           style={{
             width: 120,

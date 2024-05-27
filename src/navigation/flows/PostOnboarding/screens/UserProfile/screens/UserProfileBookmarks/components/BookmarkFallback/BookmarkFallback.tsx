@@ -18,6 +18,7 @@ const BookmarkFallback = ({ navigateToHomeScreen }: Props) => {
         <AnimatedLottieView
           autoPlay
           loop
+          cacheComposition={false}
           source={require('@assets/lottie/common/tapToNavigate.json')}
           style={styles.lottie}
         />

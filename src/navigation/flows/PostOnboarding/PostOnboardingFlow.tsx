@@ -998,6 +998,54 @@ const PostOnboardingFlow = () => {
   );
   const realm = useRealm();
 
+  const realmCallback = useCallback(
+    (collection) => {
+      const chatrooms = collection.map(
+        (m) => JSON.parse(m.chatroom as string) as ChatRoom
+      );
+      let isMatchUnread = false;
+      let isFriendUnread = false;
+      let isArchiveUnread = false;
+
+      for (const chatroom of chatrooms) {
+        const lastMessageDetails = chatroom.lastMessageDetails;
+        const users = chatroom.userList;
+        const archivedList = chatroom.archived;
+        const chatroomUser = users.find(
+          (chatroomUser) => chatroomUser.userId === user?.userId
+        );
+        const lastReadTime = chatroomUser?.lastReadTime ?? 0;
+
+        if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+          continue;
+
+        if (
+          ((!!lastMessageDetails &&
+            lastMessageDetails.createdAt > lastReadTime &&
+            lastMessageDetails.senderId !== user?.userId) ||
+            lastReadTime === 0) &&
+          !chatroom.isClosed
+        ) {
+          if (archivedList?.includes(user?.userId ?? 0)) {
+            isArchiveUnread = true;
+          } else if (chatroom.type === 'FRIEND') {
+            isFriendUnread = true;
+          } else {
+            isMatchUnread = true;
+          }
+        }
+      }
+      client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
+        return {
+          isArchiveUnread,
+          isFriendUnread,
+          isMatchUnread,
+        };
+      });
+    },
+    [client, user?.userId]
+  );
+
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const chatrooms = messageObject.map(
@@ -1043,54 +1091,14 @@ const PostOnboardingFlow = () => {
         isMatchUnread,
       };
     });
-    messageObject.addListener((collection) => {
-      const chatrooms = collection.map(
-        (m) => JSON.parse(m.chatroom as string) as ChatRoom
-      );
-      let isMatchUnread = false;
-      let isFriendUnread = false;
-      let isArchiveUnread = false;
-
-      for (const chatroom of chatrooms) {
-        const lastMessageDetails = chatroom.lastMessageDetails;
-        const users = chatroom.userList;
-        const archivedList = chatroom.archived;
-        const chatroomUser = users.find(
-          (chatroomUser) => chatroomUser.userId === user?.userId
-        );
-        const lastReadTime = chatroomUser?.lastReadTime ?? 0;
-
-        if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
-          continue;
-
-        if (
-          ((!!lastMessageDetails &&
-            lastMessageDetails.createdAt > lastReadTime &&
-            lastMessageDetails.senderId !== user?.userId) ||
-            lastReadTime === 0) &&
-          !chatroom.isClosed
-        ) {
-          if (archivedList?.includes(user?.userId ?? 0)) {
-            isArchiveUnread = true;
-          } else if (chatroom.type === 'FRIEND') {
-            isFriendUnread = true;
-          } else {
-            isMatchUnread = true;
-          }
-        }
-      }
-      client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
-        return {
-          isArchiveUnread,
-          isFriendUnread,
-          isMatchUnread,
-        };
-      });
-    });
-  }, [client, realm, user?.userId]);
+    messageObject.addListener(realmCallback);
+    return () => {
+      messageObject.removeListener(realmCallback);
+    };
+  }, [client, realm, realmCallback, user?.userId]);
 
   useEffect(() => {
-    NetInfo.addEventListener((event) => {
+    const unsubscribe = NetInfo.addEventListener((event) => {
       const isInternetReachable = event.isInternetReachable;
       if (isInternetReachable === null || isInternetReachable) {
         Toast.hide();
@@ -1105,6 +1113,7 @@ const PostOnboardingFlow = () => {
         });
       }
     });
+    return unsubscribe;
   }, []);
 
   useEffect(() => {

@@ -17,6 +17,7 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
             <AnimatedLottieView
               ref={lottieRef}
               autoPlay={false}
+              cacheComposition={false}
               loop={false}
               source={require('@lottie/common/error.json')}
               style={styles.lottie}
