@@ -119,7 +119,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   // }, [gifs]);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
     const restoreState = async () => {
       try {
         const initialUrl = await Linking.getInitialURL();
@@ -138,7 +137,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             const lastRouteName =
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
-            timeout = setTimeout(() => {
+            setTimeout(() => {
               setIsStepModalVisible(true);
             }, 1000);
             if (
@@ -161,9 +160,9 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     if (!isReady) {
       restoreState();
     }
-    return () => {
-      clearTimeout(timeout);
-    };
+    // return () => {
+    //   clearTimeout(timeout);
+    // };
   }, [increaseProgress, isReady, navigation, userData]);
 
   const navEventStateListener = useCallback(

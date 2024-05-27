@@ -37,7 +37,7 @@ const Calendar = ({ ageData, showOnCalendar }: Props) => {
             {showOnCalendar && day.length > 0 ? formatNumber(day) : 'DD'}
           </StyledText>
           <View style={styles.monthView}>
-            <StyledText style={styles.text} variant="h1">
+            <StyledText style={styles.text} variant="h2">
               {monthName}
             </StyledText>
           </View>

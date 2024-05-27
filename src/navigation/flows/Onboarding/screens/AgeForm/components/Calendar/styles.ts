@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   date: {
-    fontSize: dimensions[10.5],
+    fontSize: dimensions[9],
   },
   dateMonth: {
     flexDirection: 'row',
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
   divider: {
     borderColor: borderColor,
     borderStyle: 'dashed',
-    borderWidth: 1.2,
+    borderWidth: 0.8,
   },
   header: {
     backgroundColor: colors.primary.blueShadesBlue_7,

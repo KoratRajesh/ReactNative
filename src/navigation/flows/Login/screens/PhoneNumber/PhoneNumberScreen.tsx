@@ -74,7 +74,11 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
           </View>
         </ScrollView>
         <View style={styles.safetyText}>
-          <TextButton label="Your login information is private" size="md" />
+          <TextButton
+            label="Your login information is private"
+            size="md"
+            onPress={() => bottomSheetRef.current?.present()}
+          />
         </View>
         <SafetyBottomSheet
           ref={bottomSheetRef}
