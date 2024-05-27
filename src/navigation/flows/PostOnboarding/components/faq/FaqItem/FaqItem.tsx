@@ -2,21 +2,21 @@ import { Linking, Pressable, View } from 'react-native';
 import Accordian from '../Accordian';
 import { Divider, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
-import Constants from 'expo-constants';
 // import { AnalyticsManager, EventEnum } from '@managers';
 import type { Props } from './types';
 import styles from './styles';
 import { colors } from '@foundation';
-
-const FAQ_URL: string =
-  Constants.expoConfig?.extra?.faqUrl ??
-  'https://schmooze.notion.site/Got-questions-8964f72fd55943fb9f292beca88fb4c3?pvs=4';
+import { useAppAssets } from '@hooks';
 
 const FaqItem = ({ faq, i, totalItems, screen }: Props) => {
+  const { data: metaLinks } = useAppAssets({
+    select: (data) => data.meta,
+  });
   const openFAQ = async () => {
-    const canOpenLink = await Linking.canOpenURL(FAQ_URL);
+    const uri = metaLinks?.faq ?? '';
+    const canOpenLink = await Linking.canOpenURL(uri);
     if (canOpenLink) {
-      Linking.openURL(FAQ_URL);
+      Linking.openURL(uri ?? '');
     }
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.FaqScreen,

@@ -4,7 +4,6 @@ import { getAppAssets } from '@api';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { AppAssetsData } from '@types';
-import { useAuth, useSignInStatus } from '../auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -21,21 +20,14 @@ const useAppAssets = <T = AppAssetsData>({
   onError,
   ...options
 }: Options<T> = {}) => {
-  const authToken = useAuth((auth) => auth.token);
-  const clearAuthData = useAuth((auth) => auth.clearAuthData);
-  const { isSignedIn } = useSignInStatus();
-
   const initQuery = useQuery({
     queryKey: QueryKeyGenerator.AppAssetsData(),
     queryFn: async () => {
-      if (!authToken) {
-        throw new Error('User not authenticated');
-      }
-      const data = await getAppAssets({ authToken });
+      const data = await getAppAssets();
       return data;
     },
     cacheTime: Infinity,
-    enabled: isSignedIn,
+    enabled: true,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
@@ -43,10 +35,6 @@ const useAppAssets = <T = AppAssetsData>({
     onError: (error: Error) => {
       if (onError) {
         onError(error);
-      }
-
-      if (error.message === 'Unauthorized') {
-        clearAuthData();
       }
 
       Logger.error({

@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useCallback, useMemo } from 'react';
+import { ReactNode, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
 import FastImage from 'react-native-fast-image';
@@ -17,7 +17,6 @@ import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
-import { getVideoThumbnailUrl } from '@utils';
 import { Image } from 'react-native';
 
 // POV Meme Card
@@ -61,13 +60,6 @@ const MemeCard = ({
       footer = <GenericFooter prompt={povItem.prompt ?? ''} />;
       break;
   }
-  const thumbnailUrl = useMemo(() => {
-    if (povItem.thumbnailUrl && povItem.thumbnailUrl.length > 0) {
-      return povItem.thumbnailUrl;
-    } else {
-      return getVideoThumbnailUrl(povItem.contentUrl);
-    }
-  }, [povItem.contentUrl, povItem.thumbnailUrl]);
 
   return (
     <Pressable style={{ flex: 1 }} onPress={toggleMute}>
@@ -94,7 +86,7 @@ const MemeCard = ({
             <Image
               blurRadius={50}
               resizeMode="cover"
-              source={{ uri: thumbnailUrl }}
+              source={{ uri: povItem.thumbnailUrl ?? '' }}
               style={StyleSheet.absoluteFillObject}
             />
           }
@@ -106,7 +98,7 @@ const MemeCard = ({
         </Show>
         <FastImage
           resizeMode="contain"
-          source={{ uri: thumbnailUrl }}
+          source={{ uri: povItem.thumbnailUrl ?? '' }}
           style={styles.povMeme}
         />
         {/* Add video here */}

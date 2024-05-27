@@ -6,8 +6,13 @@ import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
 import AnimatedLottieView from 'lottie-react-native';
+import { useAppAssets } from '@hooks';
 
 const LoadingFallback = () => {
+  const { data: flyingDodge } = useAppAssets({
+    select: (data) => data.other.flyingDodge,
+  });
+
   return (
     <View style={styles.wrapper}>
       <StyledText style={styles.text} variant="h1">
@@ -28,9 +33,7 @@ const LoadingFallback = () => {
           ]}
         />
         <FastImage
-          source={{
-            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
-          }}
+          source={{ uri: flyingDodge }}
           style={{
             position: 'absolute',
             alignSelf: 'center',

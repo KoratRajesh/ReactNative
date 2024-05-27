@@ -14,6 +14,7 @@ import { colors } from '@foundation';
 import { styles } from './styles';
 import type { Props } from './types';
 import UgcDataInfoSheet from '../UgcDataInfoSheet';
+import { useAppAssets } from '@hooks';
 
 const CreatorInfo = ({
   type,
@@ -21,6 +22,9 @@ const CreatorInfo = ({
   usersReached,
 }: // onPressHandle,
 Props) => {
+  const { data: flyingDodge } = useAppAssets({
+    select: (data) => data.other.flyingDodge,
+  });
   const infoSheetRef = useRef<BottomSheetRef>(null);
 
   return (
@@ -33,7 +37,7 @@ Props) => {
             <FastImage
               style={styles.dodge}
               source={{
-                uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+                uri: flyingDodge,
               }}
             />
           </Animated.View>

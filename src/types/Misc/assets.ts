@@ -2,6 +2,7 @@ export interface AppAssetsData {
   gifs: GifAssets;
   lotties: LottieAssets;
   other: OtherAssets;
+  meta: MetaLinks;
 }
 
 export interface GifAssets {
@@ -49,4 +50,23 @@ export interface OtherAssets {
   'music-loading': string;
   'ugc-fc-badge': string;
   'movies-loading': string;
+  flyingDodge: string;
+  leaves: string;
+  profile_bg: string;
+}
+export interface MetaLinks {
+  mediaServerUrl: string;
+  schmoozeSocials: {
+    instagram: string;
+    youtube: string;
+    linkedin: string;
+    x: string;
+  };
+  faq: string;
+  privacyPolicy: string;
+  tnc: string;
+  appStores: {
+    apple: string;
+    google: string;
+  };
 }

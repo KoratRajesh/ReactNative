@@ -1,8 +1,9 @@
 import { SKU } from '@types';
 import { getPurchaseButtonLabel } from '.';
+import { SelectedPlan } from '../types';
 
 const getPopularPlanIds = (list: SKU[][]) => {
-  const basePlansMap = new Map();
+  const basePlansMap = new Map<string, SelectedPlan>();
   list.forEach((itemGroup) => {
     itemGroup.forEach((item) => {
       let isDisabled = false;
@@ -20,6 +21,7 @@ const getPopularPlanIds = (list: SKU[][]) => {
             ).label,
             sku: item,
             isDisabled,
+            price: plan.price,
           });
         }
       });
