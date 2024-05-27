@@ -71,7 +71,6 @@ const useUploadMemesFromGallery = () => {
     const memes = await ImageCropPicker.openPicker({
       mediaType: canUploadVideo ? 'any' : 'photo',
       compressImageQuality: 0.8,
-      includeBase64: true,
       forceJpg: true,
       multiple: !isUploadingFirstTime,
       maxFiles: isUploadingFirstTime ? 1 : maxFiles,
