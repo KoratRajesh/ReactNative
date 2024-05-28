@@ -8,7 +8,7 @@ import { BaseButton, SearchBar, Show, StyledText } from '@components';
 
 import {
   ContactListQueryPageItem,
-  useChatListQuery,
+  sortChatRoomList,
   useShareMemeMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -24,6 +24,7 @@ import { FlatList } from 'react-native-gesture-handler';
 import { ChatRoom } from '@types';
 
 import Toast from 'react-native-toast-message';
+import { useRealm } from '@realm/react';
 
 const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
   const { bottom } = useSafeAreaInsets();
@@ -37,16 +38,6 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
 
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
-  });
-
-  const { data: matches } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'both',
-  });
-
-  const { data: friends } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'both',
   });
 
   const { mutate } = useShareMemeMutation();
@@ -63,37 +54,34 @@ const SearchMatchesBottomSheet = ({ data, onSubmit }: Props) => {
     shouldHandleKeyboardEvents.value = true;
   };
 
+  const realm = useRealm();
+
   useEffect(() => {
-    const filteredMatches =
-      matches?.filter(
-        (chatroom) =>
-          !chatroom.archived?.includes(userId ?? 0) &&
-          chatroom.invisibleToUserIds?.length === 0 &&
-          chatroom.type !== 'OUTREACH' &&
-          !chatroom.isClosed
-      ) ?? [];
-    const filteredFriends =
-      friends?.filter(
-        (chatroom) =>
-          !chatroom.archived?.includes(userId ?? 0) &&
-          chatroom.invisibleToUserIds?.length === 0 &&
-          !chatroom.isClosed
-      ) ?? [];
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0  AND isArchived != true AND isDeleted != true',
+      ['MATCH', 'FRIEND']
+    );
 
-    const combinedList = [...filteredMatches, ...filteredFriends];
-
-    const sortedList = combinedList.sort((firstChatRoom, secondChatRoom) => {
-      const first = firstChatRoom;
-      const second = secondChatRoom;
-      const firstRoomTimestamp =
-        first.lastMessageDetails?.updatedAt ?? first.createdOn;
-      const secondRoomTimestamp =
-        second.lastMessageDetails?.updatedAt ?? second.createdOn;
-
-      return secondRoomTimestamp - firstRoomTimestamp;
+    setChatList(
+      sortChatRoomList(
+        filteredObjects.map((m) =>
+          JSON.parse(m.chatroom as string)
+        ) as ChatRoom[]
+      )
+    );
+    filteredObjects.addListener((collection) => {
+      setChatList(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        )
+      );
     });
-    setChatList(sortedList);
-  }, [data, matches, friends, userId]);
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
+  }, [realm]);
+
   const debouncedSetSearchTerm = debounce(
     'setContactsSearchTerm',
     setSearchTerm

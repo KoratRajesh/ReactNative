@@ -2528,8 +2528,8 @@ PODS:
     - React-Core
   - RNFastImage (8.6.3):
     - React-Core
-    - SDWebImage (~> 5.11.1)
-    - SDWebImageWebPCoder (~> 0.8.4)
+    - SDWebImage (~> 5.18)
+    - SDWebImageWebPCoder (~> 0.14)
   - RNFBAnalytics (19.3.0):
     - Firebase/Analytics (= 10.24.0)
     - React-Core
@@ -2600,12 +2600,12 @@ PODS:
   - RNUxcam (5.4.16):
     - React-Core
     - UXCam (~> 3.6.13)
-  - SDWebImage (5.11.1):
-    - SDWebImage/Core (= 5.11.1)
-  - SDWebImage/Core (5.11.1)
-  - SDWebImageWebPCoder (0.8.5):
+  - SDWebImage (5.19.2):
+    - SDWebImage/Core (= 5.19.2)
+  - SDWebImage/Core (5.19.2)
+  - SDWebImageWebPCoder (0.14.6):
     - libwebp (~> 1.0)
-    - SDWebImage/Core (~> 5.10)
+    - SDWebImage/Core (~> 5.17)
   - SocketRocket (0.6.1)
   - TOCropViewController (2.7.4)
   - UXCam (3.6.13)
@@ -3221,7 +3221,7 @@ SPEC CHECKSUMS:
   RNCMaskedView: f7c74478c83c4fdfc5cf4df51f80c0dd5cf125c6
   RNDeviceInfo: 59344c19152c4b2b32283005f9737c5c64b42fba
   RNEmbrace: d1cd049d9f38b27e5bb1a0bfcfa9ed329da75499
-  RNFastImage: 5c9c9fed9c076e521b3f509fe79e790418a544e8
+  RNFastImage: 6963f66b335bbc42ae147d0840e1c0d96a95498f
   RNFBAnalytics: bf7899a65d3a030221208b26ac96f935362c08ca
   RNFBApp: dd35ba8340b89c36e42c4c137915c01d3c792143
   RNFBAuth: 5e12865e64ffc58f83790f9bc764b0470ce07b1b
@@ -3241,8 +3241,8 @@ SPEC CHECKSUMS:
   RNShare: d82e10f6b7677f4b0048c23709bd04098d5aee6c
   RNSVG: ba3e7232f45e34b7b47e74472386cf4e1a676d0a
   RNUxcam: 0fec69aedb3ba38618093708e62064404c81a99e
-  SDWebImage: a7f831e1a65eb5e285e3fb046a23fcfbf08e696d
-  SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
+  SDWebImage: dfe95b2466a9823cf9f0c6d01217c06550d7b29a
+  SDWebImageWebPCoder: e38c0a70396191361d60c092933e22c20d5b1380
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
   UXCam: b92d8d1d0b3f0292716633564b14d9647b74fd5c

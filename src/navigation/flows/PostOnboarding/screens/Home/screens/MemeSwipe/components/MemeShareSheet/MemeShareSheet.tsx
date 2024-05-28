@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, useRef } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 
 import {
   SearchMatchesBottomSheet,
@@ -8,7 +8,9 @@ import {
 import { BottomSheet, BottomSheetRef, Show } from '@components';
 
 import type { Props } from './types';
-import { useChatListQuery } from '@hooks';
+import { sortChatRoomList } from '@hooks';
+import { useRealm } from '@realm/react';
+import { ChatRoom } from '@types';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
@@ -33,21 +35,37 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
       }
     };
 
-    const { data: list = [] } = useChatListQuery({
-      chatListType: 'matchesAndOutreach',
-      chatRoomType: 'both',
-    });
-    const { data: friendsList = [] } = useChatListQuery({
-      chatListType: 'friends',
-      chatRoomType: 'both',
-    });
-    const combinedList = useMemo(() => {
-      const matches = [...new Set([...list, ...friendsList])];
-      const filteredObjects = matches.filter(
-        (a) => !a.isClosed && a.invisibleToUserIds?.length === 0
+    const [chatList, setChatList] = useState<ChatRoom[]>();
+
+    const realm = useRealm();
+
+    useEffect(() => {
+      const messageObject = realm.objects('Chatroom');
+      const filteredObjects = messageObject.filtered(
+        'type IN $0  AND isArchived != true AND isDeleted != true',
+        ['MATCH', 'FRIEND']
       );
-      return filteredObjects;
-    }, [list, friendsList]);
+
+      setChatList(
+        sortChatRoomList(
+          filteredObjects.map((m) =>
+            JSON.parse(m.chatroom as string)
+          ) as ChatRoom[]
+        )
+      );
+      filteredObjects.addListener((collection) => {
+        setChatList(
+          sortChatRoomList(
+            collection.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[]
+          )
+        );
+      });
+      return () => {
+        filteredObjects.removeAllListeners();
+      };
+    }, [realm]);
 
     return (
       <>
@@ -57,9 +75,9 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           elevation={data?.screen == 'relate' ? 3 : undefined}
           name="MemeShareSheet"
           snapPoints={[
-            (combinedList?.length ?? 0) === 0
+            (chatList?.length ?? 0) === 0
               ? '25'
-              : (combinedList?.length ?? 0) < 4
+              : (chatList?.length ?? 0) < 4
               ? '70%'
               : '90%',
           ]}

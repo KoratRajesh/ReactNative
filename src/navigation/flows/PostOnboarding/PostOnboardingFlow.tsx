@@ -143,6 +143,7 @@ import {
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useRealm } from '@realm/react';
+import FastImage from 'react-native-fast-image';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -337,6 +338,13 @@ const PostOnboardingFlow = () => {
     //   },
     // });
   };
+
+  useEffect(() => {
+    const listener = AppState.addEventListener('memoryWarning', () => {
+      FastImage.clearMemoryCache();
+    });
+    return () => listener.remove();
+  }, []);
 
   const onDismissNotMet = () => {
     AnalyticsManager.logEvent({

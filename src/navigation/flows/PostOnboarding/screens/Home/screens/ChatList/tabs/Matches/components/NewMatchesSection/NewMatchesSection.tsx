@@ -12,7 +12,6 @@ import NewMatchTile from '../NewMatchTile';
 
 import {
   sortChatRoomList,
-  useChatListQuery,
   useFetchInitData,
   useInitDataMutation,
   useUserDetailsQuery,
@@ -29,10 +28,7 @@ import { useRealm } from '@realm/react';
 const NewMatchesSection = () => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useInitDataMutation();
-  useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'empty',
-  });
+
   const isFocused = useIsFocused();
 
   const realm = useRealm();
