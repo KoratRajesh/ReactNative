@@ -67,7 +67,7 @@ const PaymentInvoiceModal = ({
           </StyledText>
         </View>
         <Show when={type === 'SUBSCRIPTION'}>
-          <SubscriptionInfo variant="normal" />
+          <SubscriptionInfo variant="normal" onPress={onClose} />
         </Show>
         <Show when={!!body2}>
           <View style={styles.bg2}>
