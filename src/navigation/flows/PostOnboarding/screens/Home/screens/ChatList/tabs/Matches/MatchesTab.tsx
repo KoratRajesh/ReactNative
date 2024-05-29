@@ -62,7 +62,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
       screen: 'Pricing',
       params: {
         groupType: 'COMPLIMENT',
-        isSwipeable: false,
+        isSwipeable: true,
         onSuccess: onPaymentSuccess,
       },
     });
