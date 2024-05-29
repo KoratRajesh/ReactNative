@@ -1818,6 +1818,61 @@ const PostOnboardingFlow = () => {
     setPaymentErrorData({ ...paymentErrorData, showModal: false });
   };
 
+  const onChatroomCreatedModalDismiss = () => {
+    isMultipleChatrooms.current = false;
+    setChatroomCreatedData((prev) => {
+      return {
+        ...prev,
+        otherMeta: undefined,
+        showModal: false,
+        isMultiple: false,
+        multiplePhotos: [],
+      };
+    });
+    if (openReferralAfterTimeout) {
+      setOpenReferralAfterTimeout(false);
+      setTimeout(() => {
+        setIsReferralModalVisible((prev) => ({
+          ...prev,
+          showModal: true,
+        }));
+      }, 1000);
+    }
+  };
+
+  const onPressSchmoozeTab = () => {
+    setShowSchmoozedYouIntroduction(false);
+    Toast.hide();
+    navigation.navigate('Home', {
+      screen: 'SchmoozedYouMatches',
+    });
+  };
+
+  const onCloseInviteCrushModal = () => {
+    setInviteCrushData((prev) => {
+      return {
+        ...prev,
+        showModal: false,
+      };
+    });
+  };
+
+  const onPressSelectVibe = () => {
+    setShowResetModal(false);
+    navigation.navigate('MemePreferences', {});
+  };
+
+  const onPressDismissExternalModal = () => {
+    setExternalChatroomData((prev) => {
+      return {
+        ...prev,
+        modalMeta: {
+          ...prev.modalMeta,
+          showModal: false,
+        },
+      };
+    });
+  };
   // post onboarding init
 
   return (
@@ -2024,25 +2079,7 @@ const PostOnboardingFlow = () => {
         <ChatroomCreatedModal
           data={chatroomCreatedData}
           onDismiss={() => {
-            isMultipleChatrooms.current = false;
-            setChatroomCreatedData((prev) => {
-              return {
-                ...prev,
-                otherMeta: undefined,
-                showModal: false,
-                isMultiple: false,
-                multiplePhotos: [],
-              };
-            });
-            if (openReferralAfterTimeout) {
-              setOpenReferralAfterTimeout(false);
-              setTimeout(() => {
-                setIsReferralModalVisible((prev) => ({
-                  ...prev,
-                  showModal: true,
-                }));
-              }, 1000);
-            }
+            onChatroomCreatedModalDismiss();
           }}
         />
       </Modal>
@@ -2054,15 +2091,7 @@ const PostOnboardingFlow = () => {
         <ExternalModal
           data={externalChatroomData.modalMeta}
           onDismiss={() => {
-            setExternalChatroomData((prev) => {
-              return {
-                ...prev,
-                modalMeta: {
-                  ...prev.modalMeta,
-                  showModal: false,
-                },
-              };
-            });
+            onPressDismissExternalModal();
           }}
         />
       </Modal>
@@ -2077,12 +2106,7 @@ const PostOnboardingFlow = () => {
         <InviteCrushModal
           data={inviteCrushData}
           onClose={() => {
-            setInviteCrushData((prev) => {
-              return {
-                ...prev,
-                showModal: false,
-              };
-            });
+            onCloseInviteCrushModal();
           }}
         />
       </Modal>
@@ -2094,23 +2118,14 @@ const PostOnboardingFlow = () => {
         <SchmoozedYouIntroduction
           onClose={() => setShowSchmoozedYouIntroduction(false)}
           onPressSchmoozeTab={() => {
-            // AnalyticsManager.logEvent({
-            //   eventType: EventEnum.SchmoozedYouTooltip,
-            //   eventName: 'Tapped on Heart',
-            // });
-            setShowSchmoozedYouIntroduction(false);
-            Toast.hide();
-            navigation.navigate('Home', {
-              screen: 'SchmoozedYouMatches',
-            });
+            onPressSchmoozeTab();
           }}
         />
       </Modal>
       <Modal transparent animationType="fade" visible={showResetModal}>
         <ResetCompleteIntervention
           onPressSelectVibe={() => {
-            setShowResetModal(false);
-            navigation.navigate('MemePreferences', {});
+            onPressSelectVibe();
           }}
         />
       </Modal>
