@@ -12,7 +12,6 @@ interface Props {
   data: Message;
   otherUserName: string;
   selfUserId: number;
-  focusInput?: () => void;
   avatarUrl: string;
   isDeletedChatroom?: boolean;
   onClickAppAction: (action: string) => void;
@@ -22,7 +21,6 @@ interface Props {
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {
   chatRoomId: ChatRoom['chatRoomId'];
   isDeletedChatroom?: boolean;
-  focusInput?: () => void;
 }
 
 type NavigationProp = CompositeScreenProps<

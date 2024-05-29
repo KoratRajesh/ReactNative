@@ -41,7 +41,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       selfId,
       avatarUrl,
       lastReadTime,
-      focusInput,
       isReadReceiptEnabled,
     },
     listRef
@@ -293,7 +292,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
                 data={jsonMessage}
-                focusInput={focusInput}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
                 selfUserId={selfId}
@@ -304,7 +302,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               <Message
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
-                focusInput={focusInput}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
                 selfUserId={selfId}
@@ -324,7 +321,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
               data={jsonMessage}
-              focusInput={focusInput}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
@@ -395,7 +391,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         messages,
         avatarUrl,
         chatRoomId,
-        focusInput,
         isDeleted,
         otherUserName,
         selfId,
@@ -626,7 +621,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     avatarUrl={avatarUrl}
                     chatRoomId={chatRoomId}
                     data={lastMessage!}
-                    focusInput={focusInput}
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
                     selfUserId={selfId}

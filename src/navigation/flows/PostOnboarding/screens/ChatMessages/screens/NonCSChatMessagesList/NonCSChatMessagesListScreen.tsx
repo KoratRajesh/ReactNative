@@ -35,7 +35,7 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
-import type { InputboxRef, Props } from './types';
+import type { Props } from './types';
 import { ChatRoomUser, UserProfile, Message as ChatMessage } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -330,7 +330,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const notMetSheetRef = useRef<BottomSheetRef>(null);
   const metFeedbackSheetRef = useRef<BottomSheetRef>(null);
   const pauseAccountSheetRef = useRef<BottomSheetRef>(null);
-  const inputRef = useRef<InputboxRef>(null);
   const respondedToWeMet = useRef(false);
   const [weMetVariant, setWeMetVariant] = useState<'normal' | 'metFeedback'>(
     'normal'
@@ -604,11 +603,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const focusInput = () => {
-    console.log('focusInputttt');
-    inputRef.current?.focusChatbox();
-  };
-
   const navigateToCsChatroom = () => {
     navigation.navigate('CSChatMessagesList');
     // AnalyticsManager.logEvent({
@@ -809,7 +803,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               ref={listRef}
               avatarUrl={otherUserData?.profilePicUrl ?? ''}
               chatRoomId={chatRoomId}
-              focusInput={focusInput}
               isReadReceiptEnabled={isReadReceiptEnabled ?? false}
               lastMessage={lastMessage}
               lastReadTime={otherUserData?.lastReadTime ?? 0}
@@ -867,7 +860,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     />
                   </Show>
                   <InputBox
-                    ref={inputRef}
                     chatRoomId={chatRoomId}
                     scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}

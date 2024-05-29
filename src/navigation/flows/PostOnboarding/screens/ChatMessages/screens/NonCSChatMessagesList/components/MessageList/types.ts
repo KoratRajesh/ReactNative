@@ -7,6 +7,5 @@ export interface Props {
   selfId: number;
   avatarUrl: string;
   lastReadTime: number;
-  focusInput: () => void;
   isReadReceiptEnabled: boolean;
 }

@@ -1,10 +1,4 @@
-import {
-  forwardRef,
-  isValidElement,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
+import { isValidElement, useRef, useState } from 'react';
 import {
   NativeSyntheticEvent,
   Platform,
@@ -22,153 +16,134 @@ import { colors, innerShadows } from '@foundation';
 
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
-import { InputboxRef } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/types';
 
-const ChatInputBox = forwardRef<InputboxRef, Props>(
-  (
-    {
-      children,
-      leftSlot,
-      otherRenderedMessageOptions,
-      onSend,
-      onBlur,
-      onChangeText,
-      onFocus,
-      ...props
-    },
-    ref
+const ChatInputBox = ({
+  children,
+  leftSlot,
+  otherRenderedMessageOptions,
+  onSend,
+  onBlur,
+  onChangeText,
+  onFocus,
+  ...props
+}: Props) => {
+  const [isFocused, setIsFocused] = useState(false);
+  const focusHandler = (
+    event: NativeSyntheticEvent<TextInputFocusEventData>
   ) => {
-    const [isFocused, setIsFocused] = useState(false);
-    const focusHandler = (
-      event: NativeSyntheticEvent<TextInputFocusEventData>
-    ) => {
-      setIsFocused(true);
+    setIsFocused(true);
 
-      if (onFocus) {
-        onFocus(event);
-      }
-    };
-    const blurHandler = (
-      event: NativeSyntheticEvent<TextInputFocusEventData>
-    ) => {
-      // setIsFocused(false);
-      setIsTextEmpty(event.nativeEvent.text.length === 0);
-      if (onBlur) {
-        onBlur(event);
-      }
-    };
+    if (onFocus) {
+      onFocus(event);
+    }
+  };
+  const blurHandler = (
+    event: NativeSyntheticEvent<TextInputFocusEventData>
+  ) => {
+    // setIsFocused(false);
+    setIsTextEmpty(event.nativeEvent.text.length === 0);
+    if (onBlur) {
+      onBlur(event);
+    }
+  };
 
-    const [isTextEmpty, setIsTextEmpty] = useState(true);
-    const textValueRef = useRef('');
-    const textChangeHandler = (text: string) => {
-      textValueRef.current = text;
-      setIsTextEmpty(text.trim().length === 0);
-      if (onChangeText) {
-        onChangeText(text);
-      }
-    };
+  const [isTextEmpty, setIsTextEmpty] = useState(true);
+  const textValueRef = useRef('');
+  const textChangeHandler = (text: string) => {
+    textValueRef.current = text;
+    setIsTextEmpty(text.trim().length === 0);
+    if (onChangeText) {
+      onChangeText(text);
+    }
+  };
 
-    const onChange = (
-      e: NativeSyntheticEvent<TextInputChangeEventData>
-    ): void => {
-      textChangeHandler(e.nativeEvent.text);
-      // Do something with the new value
-    };
+  const onChange = (
+    e: NativeSyntheticEvent<TextInputChangeEventData>
+  ): void => {
+    textChangeHandler(e.nativeEvent.text);
+    // Do something with the new value
+  };
 
-    const hasHeader = isValidElement(children);
-    const isLeftSlotVisible =
-      isValidElement(leftSlot) && isTextEmpty && !hasHeader;
-    const isBoxLessRounded = hasHeader || !isTextEmpty;
-    const boxShadow = isBoxLessRounded
-      ? innerShadows['zero']
-      : innerShadows['sm'];
+  const hasHeader = isValidElement(children);
+  const isLeftSlotVisible =
+    isValidElement(leftSlot) && isTextEmpty && !hasHeader;
+  const isBoxLessRounded = hasHeader || !isTextEmpty;
+  const boxShadow = isBoxLessRounded
+    ? innerShadows['zero']
+    : innerShadows['sm'];
 
-    const textInputRef = useRef<TextInput>(null);
+  const textInputRef = useRef<TextInput>(null);
 
-    const sendTextMessage = () => {
-      if (textInputRef.current && textValueRef.current.trim().length > 0) {
-        // textInputRef.current.blur();
-        setIsTextEmpty(true);
+  const sendTextMessage = () => {
+    if (textInputRef.current && textValueRef.current.trim().length > 0) {
+      // textInputRef.current.blur();
+      setIsTextEmpty(true);
 
-        textInputRef.current.clear();
-        onSend(textValueRef.current.trim());
-      }
-    };
+      textInputRef.current.clear();
+      onSend(textValueRef.current.trim());
+    }
+  };
 
-    const focusChatBox = () => {
-      console.log('focusChatBox');
-      textInputRef.current?.blur();
-      setTimeout(() => {
-        textInputRef.current?.focus();
-      }, 0);
-    };
-
-    useImperativeHandle(ref, () => ({ focusChatbox: focusChatBox }), []);
-
-    const BORDER_COLOR = '#11759d';
-    return (
-      <InnerShadowView
-        shadowOffset={boxShadow}
-        style={{
-          ...styles.box,
-          ...(!isLeftSlotVisible ? styles.emptyLeftSlotBox : null),
-          ...(isBoxLessRounded ? styles.lessRoundedBox : null),
-          ...(hasHeader ? styles.replyBox : null),
-          ...{ borderColor: BORDER_COLOR },
-        }}
+  const BORDER_COLOR = '#11759d';
+  return (
+    <InnerShadowView
+      shadowOffset={boxShadow}
+      style={{
+        ...styles.box,
+        ...(!isLeftSlotVisible ? styles.emptyLeftSlotBox : null),
+        ...(isBoxLessRounded ? styles.lessRoundedBox : null),
+        ...(hasHeader ? styles.replyBox : null),
+        ...{ borderColor: BORDER_COLOR },
+      }}
+    >
+      {children}
+      <View
+        style={[styles.boxContent, isFocused ? styles.focusedBoxContent : null]}
       >
-        {children}
+        {/* Icebreaker button */}
+        {/* <Show when={isLeftSlotVisible}>{leftSlot!}</Show> */}
+
+        {/* Text input */}
         <View
           style={[
-            styles.boxContent,
-            isFocused ? styles.focusedBoxContent : null,
+            styles.inputWrapper,
+            hasHeader ? null : styles.nonReplyInputWrapper,
           ]}
         >
-          {/* Icebreaker button */}
-          {/* <Show when={isLeftSlotVisible}>{leftSlot!}</Show> */}
-
-          {/* Text input */}
-          <View
-            style={[
-              styles.inputWrapper,
-              hasHeader ? null : styles.nonReplyInputWrapper,
-            ]}
-          >
-            <TextInput
-              ref={textInputRef}
-              multiline
-              placeholder="Type a message..."
-              placeholderTextColor={colors.typography.tDisabled}
-              style={isFocused ? styles.input : styles.inputPlaceholder}
-              onChange={onChange}
-              onEndEditing={blurHandler}
-              onFocus={focusHandler}
-              {...Platform.select({
-                ios: {
-                  textAlignVertical: 'center',
-                  verticalAlign: 'middle',
-                },
-              })}
-              {...props}
-            />
-          </View>
-
-          {/* Right side icons */}
-          <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
-            <Pressable style={styles.sendButton} onPress={sendTextMessage}>
-              <FastImage
-                source={require('@images/chat-screen/activesend.webp')}
-                style={{
-                  width: 24,
-                  height: 24,
-                }}
-              />
-            </Pressable>
-          </Show>
+          <TextInput
+            ref={textInputRef}
+            multiline
+            placeholder="Type a message..."
+            placeholderTextColor={colors.typography.tDisabled}
+            style={isFocused ? styles.input : styles.inputPlaceholder}
+            onChange={onChange}
+            onEndEditing={blurHandler}
+            onFocus={focusHandler}
+            {...Platform.select({
+              ios: {
+                textAlignVertical: 'center',
+                verticalAlign: 'middle',
+              },
+            })}
+            {...props}
+          />
         </View>
-      </InnerShadowView>
-    );
-  }
-);
+
+        {/* Right side icons */}
+        <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
+          <Pressable style={styles.sendButton} onPress={sendTextMessage}>
+            <FastImage
+              source={require('@images/chat-screen/activesend.webp')}
+              style={{
+                width: 24,
+                height: 24,
+              }}
+            />
+          </Pressable>
+        </Show>
+      </View>
+    </InnerShadowView>
+  );
+};
 
 export default ChatInputBox;
