@@ -1,5 +1,5 @@
 import { Divider, Show, StyledText } from '@components';
-import { newColors } from '@foundation';
+import { colors, newColors } from '@foundation';
 import { useFetchAvailableItems } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
@@ -121,7 +121,9 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
               source={require('@images/common/premium-crown.webp')}
               style={styles.premiumIcon}
             />
-            <StyledText>Manage Premium</StyledText>
+            <StyledText style={{ color: colors.primary.yaleBlue }}>
+              Manage Premium
+            </StyledText>
           </Pressable>
         </>
       </Show>

@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     gap: dimensions[7],
-    marginTop: dimensions[15],
+    marginTop: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   headerTextWrapper: {
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[4],
+    gap: dimensions[15],
   },
 });
 

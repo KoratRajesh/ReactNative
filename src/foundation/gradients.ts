@@ -14,6 +14,7 @@ const gradients = {
     newColors.primary.primaryBlueShadesBlue_7,
   ],
   darkBlue: ['#0E5E91', '#0D3B5C'],
+  extraDarkBlue: ['#093B5D', '#03253A'],
   lightBlue: ['#EDF6FF', '#B5DDF7'],
   premiumGradient: ['#0C6267', '#05252C'],
   superlikeGradient: ['#E9B53C', '#FBD885'],

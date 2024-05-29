@@ -59,7 +59,7 @@ const Ring = ({ percent }: RingProps) => {
     <Svg fill="none" height="100%" viewBox="0 0 94 94" width="100%">
       <Path
         d="M46 92H18C9.163 92 2 84.837 2 76V18C2 9.163 9.163 2 18 2h58c8.837 0 16 7.163 16 16v58c0 8.837-7.163 16-16 16H48"
-        stroke="#F1F1F1"
+        stroke="#FFFFFF"
         strokeWidth={3.5}
       />
       <Path

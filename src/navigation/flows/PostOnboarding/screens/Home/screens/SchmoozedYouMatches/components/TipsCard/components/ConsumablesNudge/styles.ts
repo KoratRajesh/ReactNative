@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   image: { alignSelf: 'center', aspectRatio: 1, height: 40 },
   section: { flex: 1, gap: 12 },
   text: { color: colors.typography.onyx, textAlign: 'center' },
-  wrapper: { flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  wrapper: { flexDirection: 'row', gap: 12, justifyContent: 'space-between' },
 });
 
 export default styles;

@@ -28,6 +28,7 @@ import {
   sortChatRoomList,
   useAppAssets,
   useArchiveChatRoomMutation,
+  useBlockUserMutation,
   useChatListQuery,
   useRefreshOnScreenFocus,
   useUserDetailsQuery,
@@ -52,6 +53,7 @@ import { InfiniteData } from '@tanstack/react-query';
 import { addMessagesToRealm } from '@db';
 import { useRealm } from '@realm/react';
 import ComplimentPrompt from '../ComplimentPrompt';
+import Toast from 'react-native-toast-message';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -59,6 +61,7 @@ const ConversationsSection = ({
   maxVisibleCount,
   navigateToCompliments,
 }: Props) => {
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -244,6 +247,30 @@ const ConversationsSection = ({
         });
       };
 
+      const deleteChatRoom = async () => {
+        let otherUserId = matchUser?.userId;
+        if (!otherUserId) {
+          const otherUserData = chatRoomDetails?.userList.filter(
+            (user) => user.userId !== selfUser?.userId
+          );
+          if (otherUserData && otherUserData?.length > 0) {
+            otherUserId = otherUserData[0].userId;
+          }
+        }
+        Toast.show({
+          type: 'successToast',
+          text1: 'You deleted ' + matchUser?.firstName,
+        });
+
+        await unmatchMutate({
+          chatroomId: chatRoomDetails.chatRoomId,
+          chatroomType: 'matchesAndOutreach',
+          userId: otherUserId ?? -1,
+          isReport: false,
+          roomType: 'empty',
+          reportedFromFlow: 'chat',
+        });
+      };
       const archiveChatRoom = () => {
         if (swipeableRef.current) {
           swipeableRef.current.close();
@@ -265,7 +292,7 @@ const ConversationsSection = ({
       ) => {
         return renderSwipeActionButton({
           dragAnimatedValue,
-          onPress: archiveChatRoom,
+          onPress: isDeleted ? deleteChatRoom : archiveChatRoom,
           labelColor: isDeleted
             ? colors.common.white
             : colors.typography.vampireBlack,

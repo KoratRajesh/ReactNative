@@ -3,8 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 
-import { Divider, Show, StyledText } from '@components';
-import { colors, dimensions, gradients } from '@foundation';
+import { Show, StyledText, TextDivider } from '@components';
+import { dimensions, gradients } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
@@ -139,7 +139,7 @@ const PricingItem = ({
           </ScrollView>
           <Show when={cardMetas.length > 0 && !maxReferralReached}>
             <View style={styles.freeCardWrapper}>
-              <Divider color={colors.divider.dividerWhiteDiv} />
+              <TextDivider text="or" variant="white" />
               {cardMetas.map((meta) => (
                 <FreePremiumCard
                   key={meta?.text}

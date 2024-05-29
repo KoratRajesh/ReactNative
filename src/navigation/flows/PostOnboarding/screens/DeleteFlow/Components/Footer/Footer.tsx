@@ -1,6 +1,6 @@
-import { ArrowIcon, BaseButton, BlurView, Show, TextButton } from '@components';
+import { ArrowIcon, BaseButton, Show, TextButton } from '@components';
 import { colors } from '@foundation';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
 
@@ -15,11 +15,6 @@ const Footer = ({
 }: Props) => {
   return (
     <View style={styles.shadowWrapper}>
-      <Show when={Platform.OS == 'android'}>
-        <View style={{ height: 2, opacity: 0.08 }}>
-          <BlurView />
-        </View>
-      </Show>
       <View style={styles.buttonWrapper}>
         <BaseButton
           icon={icon}

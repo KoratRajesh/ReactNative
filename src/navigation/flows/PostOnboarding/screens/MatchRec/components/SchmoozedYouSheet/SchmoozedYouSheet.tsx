@@ -130,6 +130,7 @@ const SchmoozedYouSheet = ({
             <BaseButton
               label="Swipe Memes"
               size="lg"
+              variant="gradientBlue"
               onPress={navigateToMemes}
             />
           </View>

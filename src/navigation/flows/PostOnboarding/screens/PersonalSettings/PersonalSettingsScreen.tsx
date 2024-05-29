@@ -246,9 +246,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 source={require('@images/common/appLogo.webp')}
                 style={styles.logo}
               />
-              <StyledText style={{ marginBottom: 8 }} variant="c1-m">
-                Version {VERSION}
-              </StyledText>
+              <StyledText variant="c1-m">Version {VERSION}</StyledText>
               <StyledText
                 style={{ color: colors.typography.blueDisabled }}
                 variant="c1-m"

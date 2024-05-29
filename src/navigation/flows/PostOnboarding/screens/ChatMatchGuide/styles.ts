@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   imageWrapper: {
     alignItems: 'center',
     flex: 0.3,
-    paddingTop: 12,
+    paddingTop: 14,
   },
   itemWrapper: {
     alignItems: 'center',

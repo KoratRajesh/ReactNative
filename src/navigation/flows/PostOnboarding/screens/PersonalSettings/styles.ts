@@ -15,7 +15,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     gap: dimensions[5],
-    padding: dimensions[4],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[4],
   },
   headerRow: {
     alignItems: 'center',

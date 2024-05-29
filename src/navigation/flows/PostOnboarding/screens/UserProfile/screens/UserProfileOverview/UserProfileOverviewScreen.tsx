@@ -1,26 +1,32 @@
 import { Dimensions, Modal, View } from 'react-native';
 
 import {
-  Header,
-  MonetizationCard,
-  InstagramExploreCard,
-  AppRatingCard,
-  FooterCard,
-  PurchaseCard,
-  InviteYourCrushCard,
-} from './components';
-import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
   Show,
 } from '@components';
+import {
+  AppRatingCard,
+  FooterCard,
+  Header,
+  InstagramExploreCard,
+  InviteYourCrushCard,
+  MonetizationCard,
+  PurchaseCard,
+} from './components';
 
 import * as Haptics from 'expo-haptics';
 
-import styles from './styles';
 import { dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchUgcProfile,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
@@ -28,13 +34,10 @@ import {
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchUgcProfile,
-  useUserDetailsQuery,
-} from '@hooks';
-import type { PremiumMap, Props } from './types';
-import { CreateHandleBottomSheet } from './components';
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { PurchasableGroupTypes } from '@types';
 import React, {
   useCallback,
   useEffect,
@@ -42,14 +45,11 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import { PurchasableGroupTypes } from '@types';
+import { CreateHandleBottomSheet } from './components';
+import styles from './styles';
+import type { PremiumMap, Props } from './types';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;

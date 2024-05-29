@@ -199,7 +199,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             <View
               style={{
                 height: 1.2,
-                backgroundColor: colors.divider.dividerWhiteDiv,
+                backgroundColor: colors.divider.dividerBlueDiv,
                 width: '100%',
               }}
             />
@@ -230,7 +230,9 @@ const FreshStartScreen = ({ navigation }: Props) => {
             </View>
           </View>
           <View style={styles.infoWrapper}>
-            <InfoIcon color={ICON_COLOR} />
+            <View style={{ transform: [{ scaleY: -1 }] }}>
+              <InfoIcon color={ICON_COLOR} />
+            </View>
             <StyledText
               style={{
                 color: colors.typography.onyx,
@@ -246,7 +248,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
         showTextButton
         icon={<RefreshIcon />}
         mainCTA="Reset Now"
-        textCTA="Delete Account"
+        textCTA="Delete account"
         onPressMainCTA={onPressReset}
         onPressTextCTA={onPressDelete}
       />

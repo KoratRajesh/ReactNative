@@ -98,7 +98,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   <StyledText
                     variant="b2-b"
                     style={{
-                      color: colors.greenShades.gShadesGreen_3,
+                      color: colors.typography.vampireBlack,
                     }}
                   >
                     Supervibe
@@ -125,7 +125,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                   <StyledText
                     variant="b2-b"
                     style={{
-                      color: colors.greenShades.gShadesGreen_3,
+                      color: colors.typography.vampireBlack,
                     }}
                   >
                     Compliment
@@ -144,14 +144,13 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 </View>
               </View>
             </View>
-            <SubscriptionInfo variant="normal" />
             <View style={[styles.validityWrapper, styles.twoXValidity]}>
               <FastImage
                 source={require('@images/user-profile/2xMeme.webp')}
                 style={{ aspectRatio: 1, height: 32 }}
               />
               <StyledText
-                style={{ color: colors.greenShades.gShadesGreen_3 }}
+                style={{ color: colors.typography.vampireBlack }}
                 variant="b2-b"
               >
                 2x memes everyday
@@ -168,6 +167,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             />
           </View>
         </View>
+        <SubscriptionInfo variant="normal" />
       </View>
     </ScreenFrame>
   );

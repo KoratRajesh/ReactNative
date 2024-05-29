@@ -6,8 +6,8 @@ import {
   StyledText,
   TextButton,
 } from '@components';
-import { colors } from '@foundation';
-import { Modal, Pressable, View } from 'react-native';
+import { colors, dimensions } from '@foundation';
+import { Dimensions, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { useSaveAltEmailMutation, useUserDetailsQuery } from '@hooks';
@@ -108,12 +108,22 @@ const EmailField = () => {
   const hasEmail = !altEmail;
   const emailFallback = (
     <View style={{ gap: 4 }}>
-      <StyledText style={styles.altEmail}>Connected Email</StyledText>
+      <StyledText style={styles.altEmail} variant="b2-m">
+        Connected Email
+      </StyledText>
       <View style={styles.existingEmailWrapper}>
-        <StyledText>{altEmail}</StyledText>
+        <StyledText
+          numberOfLines={1}
+          style={{ maxWidth: Dimensions.get('screen').width * 0.65 }}
+        >
+          {altEmail}
+        </StyledText>
         <TextButton
-          icon={<ArrowIcon color={colors.primary.yaleBlue} />}
           label="Edit"
+          size="md"
+          icon={
+            <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+          }
           onPress={() => onGooglePress('edit')}
         />
       </View>

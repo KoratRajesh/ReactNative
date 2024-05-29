@@ -6,9 +6,9 @@ const BLUE_BG_COLOR3 = '#B3D3EA';
 const BLUE_BG_COLOR4 = '#A1C7E3';
 
 const GREEN_BG_COLOR1 = '#E1F4A5';
-const GREEN_BG_COLOR2 = '#D1E496';
-const GREEN_BG_COLOR3 = '#BDCE82';
-const GREEN_BG_COLOR4 = '#A4B56B';
+const GREEN_BG_COLOR2 = '#D7EA9C';
+const GREEN_BG_COLOR3 = '#CADC8E';
+const GREEN_BG_COLOR4 = '#BED084';
 
 const colorSchemes = {
   green: {

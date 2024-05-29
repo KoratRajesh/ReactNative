@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   infoIcon: { transform: [{ scaleY: -1 }] },
   tipWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.common.white,
+    backgroundColor: colors.common.transparent,
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: 8,
     flexDirection: 'row',
