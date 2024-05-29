@@ -48,17 +48,21 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
 
       setChatList(
         sortChatRoomList(
-          filteredObjects.map((m) =>
-            JSON.parse(m.chatroom as string)
-          ) as ChatRoom[]
+          (
+            filteredObjects.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[]
+          ).filter((c) => c.invisibleToUserIds?.length === 0)
         )
       );
       filteredObjects.addListener((collection) => {
         setChatList(
           sortChatRoomList(
-            collection.map((m) =>
-              JSON.parse(m.chatroom as string)
-            ) as ChatRoom[]
+            (
+              collection.map((m) =>
+                JSON.parse(m.chatroom as string)
+              ) as ChatRoom[]
+            ).filter((c) => c.invisibleToUserIds?.length === 0)
           )
         );
       });
