@@ -12,8 +12,8 @@ const styles = StyleSheet.create({
   },
   crossButton: {
     position: 'absolute',
-    right: -5,
-    top: -8,
+    right: -4,
+    top: -6,
   },
   image: {
     borderRadius: dimensions[3],

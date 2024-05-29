@@ -136,7 +136,6 @@ const Carousel = ({
             activeIndex={activeBulletIndex}
             color={bulletColor}
             count={tileCount}
-            size="sm"
           />
         </View>
       </Show>

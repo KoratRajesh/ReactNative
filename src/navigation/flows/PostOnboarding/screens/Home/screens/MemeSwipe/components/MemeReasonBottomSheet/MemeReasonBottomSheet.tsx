@@ -2,7 +2,7 @@ import { StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Dimensions, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 const MemeReasonBottomSheet = () => {
@@ -35,9 +35,9 @@ const MemeReasonBottomSheet = () => {
 const styles = StyleSheet.create({
   imageWrapper: {
     alignSelf: 'center',
+    aspectRatio: 1,
     borderRadius: 12,
-    height: Dimensions.get('screen').width - 20,
-    width: Dimensions.get('screen').width - 20,
+    width: '100%',
   },
   memeReasonWrapper: {
     alignSelf: 'center',
@@ -45,14 +45,15 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 16,
     bottom: 16,
     left: 0,
-    marginHorizontal: 10,
+    marginHorizontal: 20,
     padding: 16,
     position: 'absolute',
     right: 0,
   },
   wrapper: {
-    gap: dimensions[2],
-    padding: 16,
+    gap: dimensions[3],
+    paddingHorizontal: 20,
+    paddingVertical: 16,
   },
 });
 

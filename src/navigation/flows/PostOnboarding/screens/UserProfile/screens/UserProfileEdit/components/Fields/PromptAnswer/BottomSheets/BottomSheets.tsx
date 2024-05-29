@@ -92,6 +92,7 @@ const BottomSheets = forwardRef<Ref, Props>(
         answer: newAnswer,
       });
       answerSheetRef.current?.dismiss();
+      promptSheetRef.current?.dismiss();
     };
 
     return (

@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     height: dimensions[11],
     justifyContent: 'center',
     position: 'absolute',
-    right: 6,
+    right: 12,
   },
   pressablePlay: {
     aspectRatio: 1,

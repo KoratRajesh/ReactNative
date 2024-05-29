@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   paginationContainer: {
+    alignItems: 'center',
     alignSelf: 'center',
     flexDirection: 'row',
     gap: 8,

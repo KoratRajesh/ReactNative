@@ -8,6 +8,5 @@ export interface Props {
   avatarUrl: string;
   lastReadTime: number;
   focusInput: () => void;
-  scrollToBottom?: () => void;
   isReadReceiptEnabled: boolean;
 }

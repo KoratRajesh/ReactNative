@@ -814,7 +814,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               lastMessage={lastMessage}
               lastReadTime={otherUserData?.lastReadTime ?? 0}
               otherUserName={otherUserData?.firstName ?? ''}
-              scrollToBottom={scrollToBottom}
               selfId={selfUserId}
             />
             <Show when={otherUserData?.userId === 18868}>

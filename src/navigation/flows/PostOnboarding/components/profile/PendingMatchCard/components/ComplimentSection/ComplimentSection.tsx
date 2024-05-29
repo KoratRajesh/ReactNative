@@ -42,7 +42,7 @@ const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
           Compliment {textMap[section]}
         </StyledText>
         <IconButton
-          colorScheme="blue"
+          colorScheme="darkblue"
           icon={
             <FastImage
               source={require('@images/match-recommendation-screen/thunder-white.webp')}

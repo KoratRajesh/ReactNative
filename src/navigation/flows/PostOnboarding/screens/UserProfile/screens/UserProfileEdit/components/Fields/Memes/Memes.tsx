@@ -72,21 +72,18 @@ const Memes = () => {
 
   return (
     <View>
+      <View style={{ gap: 4, marginBottom: 20 }}>
+        <StyledText variant="h3">My life in memes</StyledText>
+        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+          Show off your sense of humor to your matches
+        </StyledText>
+      </View>
       <Show
         when={ugcUser?.state !== 'NO_UGC_MEME_UPLOADED' && ugcMemes.length > 0}
         fallback={
           <View>
             {ugcUser ? (
               <View style={{ gap: 20 }}>
-                <View style={{ gap: 4 }}>
-                  <StyledText variant="h3">My life in memes</StyledText>
-                  <StyledText
-                    style={{ color: colors.typography.onyx }}
-                    variant="b2-m"
-                  >
-                    Show off your sense of humor to your matches
-                  </StyledText>
-                </View>
                 <MemeOfficerCard
                   navigateToCreateHandle={navigateToCreateHandle}
                   navigateToMemeProfile={navigateToUgc}

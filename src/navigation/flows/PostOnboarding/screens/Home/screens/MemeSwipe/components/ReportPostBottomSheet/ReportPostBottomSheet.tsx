@@ -119,7 +119,7 @@ const ReportPostBottomSheet = ({
                   size={dimensions[4]}
                   color={
                     isDisabled
-                      ? colors.typography.tDisabled
+                      ? colors.typography.blueDisabled
                       : colors.common.white
                   }
                 />

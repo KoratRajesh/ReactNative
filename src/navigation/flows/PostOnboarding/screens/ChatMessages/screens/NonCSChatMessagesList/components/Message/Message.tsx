@@ -39,7 +39,6 @@ const Message = ({
   selfUserId,
   focusInput,
   isDeletedChatroom,
-  scrollToBottom,
   ...props
 }: Props) => {
   // TODO: Handle other type cases.
@@ -55,7 +54,6 @@ const Message = ({
         <UserSentMessageWithGesture
           focusInput={focusInput}
           message={data}
-          scrollToBottom={scrollToBottom}
           selfUserId={selfUserId}
           {...props}
           isDeletedChatroom={isDeletedChatroom}
@@ -115,7 +113,6 @@ const Message = ({
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
-            scrollToBottom={scrollToBottom}
             selfUserId={selfUserId}
             {...props}
             otherUserName={otherUserName}
@@ -154,7 +151,6 @@ const UserSentMessageWithGesture = ({
   onClickAppAction,
   matchProfilePhoto,
   focusInput,
-  scrollToBottom,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -221,9 +217,6 @@ const UserSentMessageWithGesture = ({
   }, [chatRoomId, message, mutateAsync]);
 
   const setReply = useCallback(() => {
-    if (scrollToBottom) {
-      scrollToBottom();
-    }
     if (focusInput) {
       focusInput();
     }
@@ -233,14 +226,7 @@ const UserSentMessageWithGesture = ({
       senderName: isSentBySelf ? 'You' : otherUserName,
       type: 'setReply',
     });
-  }, [
-    scrollToBottom,
-    focusInput,
-    dispatchReply,
-    message,
-    isSentBySelf,
-    otherUserName,
-  ]);
+  }, [focusInput, dispatchReply, message, isSentBySelf, otherUserName]);
 
   const onLongPress = isDeletedChatroom
     ? () => console.log('deleted chatroom')

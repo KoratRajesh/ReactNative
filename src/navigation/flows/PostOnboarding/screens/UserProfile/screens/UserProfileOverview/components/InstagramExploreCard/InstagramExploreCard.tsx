@@ -72,7 +72,7 @@ const InstagramExploreCard = () => {
                 uri: 'https://vormir.schmooze.tech/app-assets/other/Schmooze_stories.png',
               }}
             />
-            <StyledText variant="b2-b">our{'\n'}Stories</StyledText>
+            <StyledText variant="b2-b">Our{'\n'}Stories</StyledText>
           </View>
           {renderedPosts}
         </ScrollView>
@@ -83,10 +83,7 @@ const InstagramExploreCard = () => {
           source={require('@images/user-profile/insta-icon.webp')}
           style={styles.instaIcon}
         />
-        <StyledText
-          style={{ color: newColors.primary.primaryYaleBlue }}
-          variant="b2-m"
-        >
+        <StyledText style={{ color: newColors.primary.primaryYaleBlue }}>
           Follow {data?.schmoozeInstaDetails.followerCount}
         </StyledText>
       </Pressable>

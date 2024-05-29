@@ -43,7 +43,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       lastReadTime,
       focusInput,
       isReadReceiptEnabled,
-      scrollToBottom,
     },
     listRef
   ) => {
@@ -297,7 +296,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 focusInput={focusInput}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
-                scrollToBottom={scrollToBottom}
                 selfUserId={selfId}
                 onClickAppAction={onClickAppAction}
                 onRetry={onRetry}
@@ -309,7 +307,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 focusInput={focusInput}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
-                scrollToBottom={scrollToBottom}
                 selfUserId={selfId}
                 data={{
                   type: 'dateStamp',
@@ -330,7 +327,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               focusInput={focusInput}
               isDeletedChatroom={isDeleted}
               otherUserName={otherUserName ?? ''}
-              scrollToBottom={scrollToBottom}
               selfUserId={selfId}
               onClickAppAction={onClickAppAction}
               onRetry={onRetry}
@@ -402,7 +398,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         focusInput,
         isDeleted,
         otherUserName,
-        scrollToBottom,
         selfId,
         lastReadTime,
         isReadReceiptEnabled,
@@ -634,7 +629,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     focusInput={focusInput}
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
-                    scrollToBottom={scrollToBottom}
                     selfUserId={selfId}
                     onClickAppAction={() => {
                       console.log('on retry');

@@ -41,13 +41,11 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
   const renderedReasons: ReactNode = reportReasons?.map((reason) => {
     const selectReason = () => handleReasonSelect(reason);
     const isSelected = selectedReason === reason;
-    const color = !isSelected
-      ? colors.typography.onyx
-      : colors.primary.yaleBlue;
+    const color = !isSelected ? colors.common.black : colors.primary.yaleBlue;
     return (
       <Pressable key={reason} style={styles.reasons} onPress={selectReason}>
         <Radio isSelected={isSelected} />
-        <StyledText style={{ color }} variant="b1-m">
+        <StyledText style={{ color }} variant={!isSelected ? 'b1' : 'b1-m'}>
           {reason}
         </StyledText>
       </Pressable>
@@ -77,7 +75,9 @@ const ReportOptionsSheetContent = ({ onReport, reportedFromFlow }: Props) => {
                 fillColor={colors.common.transparent}
                 size={dimensions[4]}
                 color={
-                  isDisabled ? colors.typography.tDisabled : colors.common.white
+                  isDisabled
+                    ? colors.typography.blueDisabled
+                    : colors.common.white
                 }
               />
             </Show>

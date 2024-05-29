@@ -25,6 +25,7 @@ const MoreMatchesCard = () => {
       </View>
       <View style={styles.lock}>
         <FastImage
+          resizeMode="contain"
           source={require('@images/schmoozed-you-matches-screen/lock.webp')}
           style={{ height: 24, width: 19 }}
         />

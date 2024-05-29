@@ -43,7 +43,7 @@ const BasicDetails = ({
           </Show>
         </View>
         <Show when={!!pronouns && pronouns.length > 0}>
-          <StyledText style={styles.pronouns} variant="c1-m">
+          <StyledText style={styles.pronouns} variant="b2-m">
             {pronounsLabel}
           </StyledText>
         </Show>

@@ -171,9 +171,7 @@ export const CommonInsightsFooter = ({
   });
   const profilePicture = userMedia?.[0]?.photoUrl ?? '';
   const backgroundColor =
-    variant == 'blue'
-      ? colors.others.paleBlue
-      : colors.greenShades.matchRecCard;
+    variant == 'blue' ? colors.common.white : colors.greenShades.matchRecCard;
 
   return (
     <View style={[styles.footer, { backgroundColor }]}>

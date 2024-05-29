@@ -1,4 +1,4 @@
-import { borderRadii, dimensions, newColors } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     height: 16,
   },
   lastImageStyles: {
-    marginRight: 8,
+    paddingRight: 8,
   },
   postsWrapper: {
     flexDirection: 'row',
@@ -49,8 +49,8 @@ const styles = StyleSheet.create({
     marginRight: dimensions[3],
   },
   wrapper: {
-    backgroundColor: newColors.background.backgroundWhite,
-    borderColor: newColors.divider.dividerBlueDiv,
+    backgroundColor: colors.background.white,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: dimensions[5],
     borderWidth: 1.2,
     marginLeft: dimensions[5],

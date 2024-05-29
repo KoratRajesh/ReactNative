@@ -22,18 +22,14 @@ import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { logMessage } from '@embrace-io/react-native';
+import { Props } from './types';
 
 const MoreOptionsBottomSheet = ({
   item,
   onPressReport,
   onPresShare,
   onPressMemeReason,
-}: {
-  item: MemeSwipeableItem | null | undefined;
-  onPressReport: () => void;
-  onPresShare: () => void;
-  onPressMemeReason: () => void;
-}) => {
+}: Props) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
       if (!queryData) return undefined;

@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
   },
   pickPromptText: {
     color: colors.primary.yaleBlue,
+    flex: 1,
     fontFamily: GTMaruFont.Italic,
     fontWeight: '500',
   },

@@ -1,4 +1,4 @@
-import { colors } from '@foundation';
+import { colors, gradients } from '@foundation';
 
 export type ColorSchemeColors = {
   backgroundGradientColor: string[];
@@ -9,6 +9,14 @@ export type ColorSchemeColors = {
   disabledLoaderColor: string;
 };
 const colorSchemes = {
+  darkblue: {
+    backgroundGradientColor: gradients.darkBlue,
+    contentColor: colors.monoVariants.chillGrey_1,
+    disabledContentColor: colors.typography.blueDisabled,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    loaderColor: colors.common.white,
+    disabledLoaderColor: colors.primary.yaleBlue,
+  },
   blue: {
     backgroundGradientColor: [colors.primary.yaleBlue, colors.primary.yaleBlue],
     contentColor: colors.monoVariants.chillGrey_1,

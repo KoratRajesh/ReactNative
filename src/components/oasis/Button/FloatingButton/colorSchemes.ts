@@ -2,7 +2,7 @@ import { colors } from '@foundation';
 
 const colorSchemes = {
   green: {
-    defaultBackgroundColor: colors.semantics.aquaGreen,
+    defaultBackgroundColor: colors.primary.greenPrimary,
     pressedBackgroundColor: colors.semantics.aquaGreenGreen_1,
     contentColor: colors.typography.vampireBlack,
     borderColor: colors.semantics.aquaGreen,
