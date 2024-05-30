@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
   Divider,
   ForwardIcon,
   OutlinedText,
@@ -17,8 +19,11 @@ import FastImage from 'react-native-fast-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import SubscriptionInfo from '@navigation/flows/PostOnboarding/components/monetization/SubscriptionInfo/SubscriptionInfo';
+import { InfoSheet } from '@navigation/flows/PostOnboarding/components/monetization/SubscriptionInfo/components';
+import { useRef } from 'react';
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
+  const infoSheetRef = useRef<BottomSheetRef>(null);
   const { data } = useFetchAvailableItems();
   const { data: name } = useUserDetailsQuery({
     select: (state) => state.firstName,
@@ -167,8 +172,14 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             />
           </View>
         </View>
-        <SubscriptionInfo variant="normal" />
+        <SubscriptionInfo
+          variant="normal"
+          onPress={() => infoSheetRef.current?.present()}
+        />
       </View>
+      <BottomSheet ref={infoSheetRef} style={{ zIndex: 3 }}>
+        <InfoSheet />
+      </BottomSheet>
     </ScreenFrame>
   );
 };
