@@ -123,6 +123,7 @@ const SingleMeme = ({
           <AnimatedLottieView
             autoPlay
             loop
+            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />

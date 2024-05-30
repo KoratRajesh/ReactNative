@@ -19,7 +19,6 @@ import {
   sortChatRoomList,
   useAppAssets,
   useArchiveChatRoomMutation,
-  useChatListQuery,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -50,10 +49,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const realm = useRealm();
-  useChatListQuery({
-    chatListType: 'archived',
-    chatRoomType: 'both',
-  });
+
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
   useEffect(() => {
@@ -78,6 +74,9 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
       );
     });
 
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
     // const listener = filteredObjects.addListener((collection, changes) => {
     //   // Handle changes here
     //   console.log('Collection changed:', collection);

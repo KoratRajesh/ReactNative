@@ -68,6 +68,7 @@ const SchmoozedYouNudge = ({
         <AnimatedLottieView
           autoPlay
           loop
+          cacheComposition={false}
           resizeMode="cover"
           source={require('@lottie/common/like-tab-highlight.json')}
           style={{ flex: 1 }}

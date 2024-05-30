@@ -43,11 +43,12 @@ const BottomSheetSearch = ({
   const searchBarRef = useRef<SearchBarRef>(null);
 
   useEffect(() => {
-    Keyboard.addListener('keyboardDidHide', () => {
+    const listener = Keyboard.addListener('keyboardDidHide', () => {
       if (searchBarRef.current) {
         searchBarRef.current.clear();
       }
     });
+    return () => listener.remove();
   }, []);
 
   const {
@@ -113,7 +114,7 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
     <Pressable style={styles.tile} onPress={onPress}>
       <FastImage
         resizeMode="cover"
-        source={{ uri: posterUrl, cache: 'immutable' }}
+        source={{ uri: posterUrl, cache: 'web' }}
         style={styles.tilePoster}
       />
 

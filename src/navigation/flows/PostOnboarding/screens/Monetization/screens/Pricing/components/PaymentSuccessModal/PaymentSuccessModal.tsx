@@ -18,6 +18,7 @@ const PaymentSuccessModal = forwardRef<AnimatedLottieView, Props>(
         <AnimatedLottieView
           ref={lottieRef}
           autoPlay={false}
+          cacheComposition={false}
           loop={false}
           source={require('@lottie/common/success.json')}
           speed={1.5}

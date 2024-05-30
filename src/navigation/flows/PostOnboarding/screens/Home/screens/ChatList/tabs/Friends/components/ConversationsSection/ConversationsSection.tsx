@@ -26,7 +26,6 @@ import {
   sortChatRoomList,
   useAppAssets,
   useArchiveChatRoomMutation,
-  useChatListQuery,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -56,15 +55,6 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   });
 
   // TODO: Handle cases of archived/deleted chatrooms.
-  const {
-    // data,
-    isLoading,
-    isError,
-    refetch: refetchChatList,
-  } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'both',
-  });
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const realm = useRealm();
@@ -90,6 +80,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       );
     });
 
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
+
     // const listener = filteredObjects.addListener((collection, changes) => {
     //   // Handle changes here
     //   console.log('Collection changed:', collection);
@@ -101,16 +95,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
   const swipeableRef = useRef<Swipeable>(null);
 
-  const isDataAvailable = !isLoading && !isError && !!chatrooms;
+  const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;
-  const isErrorWithNoData = isError && !chatrooms;
+  const isErrorWithNoData = !chatrooms;
   const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useArchiveChatRoomMutation({
-    onSuccess: () => {
-      refetchChatList();
-    },
+    onSuccess: () => {},
   });
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
@@ -238,10 +230,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
             Conversations
           </StyledText>
           {/* TODO: Add loading state. */}
-          <Show
-            fallback={<ErrorFallback onRetryPress={refetchChatList} />}
-            when={!isErrorWithNoData}
-          >
+          <Show fallback={<ErrorFallback />} when={!isErrorWithNoData}>
             <Show when={isDataAvailable}>
               <>
                 <View>{renderedList}</View>

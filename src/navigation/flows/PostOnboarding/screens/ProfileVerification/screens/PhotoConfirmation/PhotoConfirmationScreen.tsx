@@ -340,6 +340,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           <AnimatedLottieView
             autoPlay
             loop
+            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={{
               height: 80,

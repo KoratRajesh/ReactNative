@@ -87,6 +87,7 @@ const RenderItem = ({ item, type, isPlayingVideo: shouldPlay }: Props) => {
           <AnimatedLottieView
             autoPlay
             loop
+            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.lottie}
           />

@@ -118,7 +118,7 @@ const PricingItem = ({
               style={{ flex: 1, borderRadius: 12 }}
               source={{
                 uri: products?.cardMeta.subscription?.itemDescUrl ?? '',
-                cache: 'immutable',
+                cache: 'web',
               }}
             />
           </View>

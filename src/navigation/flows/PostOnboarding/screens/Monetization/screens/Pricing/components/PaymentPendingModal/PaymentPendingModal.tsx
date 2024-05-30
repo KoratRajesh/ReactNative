@@ -17,6 +17,7 @@ const PaymentPendingModal = forwardRef<AnimatedLottieView, Props>(
             <AnimatedLottieView
               ref={lottieRef}
               autoPlay={false}
+              cacheComposition={false}
               loop={false}
               source={require('@lottie/common/paymentProccessing.json')}
               style={styles.lottie}

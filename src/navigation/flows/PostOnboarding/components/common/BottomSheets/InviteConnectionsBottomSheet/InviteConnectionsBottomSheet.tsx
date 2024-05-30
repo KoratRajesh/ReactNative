@@ -38,6 +38,11 @@ import {
 import styles from './styles';
 import { ReduceMotion } from 'react-native-reanimated';
 
+const animationConfig = {
+  ...ANIMATION_CONFIGS,
+  reduceMotion: ReduceMotion.Never,
+};
+
 const InviteConnectionsBottomSheet = forwardRef<
   BottomSheetRef,
   { showRewardCard: boolean }
@@ -148,12 +153,9 @@ const InviteConnectionsBottomSheet = forwardRef<
     <BottomSheetModal
       ref={ref}
       enablePanDownToClose
+      animationConfigs={animationConfig}
       handleIndicatorStyle={styles.handle}
       snapPoints={animatedSnapPoints}
-      animationConfigs={{
-        ...ANIMATION_CONFIGS,
-        reduceMotion: ReduceMotion.Never,
-      }}
       backgroundStyle={{
         backgroundColor: colors.common.white,
       }}
@@ -389,6 +391,7 @@ const InviteConnectionsBottomSheet = forwardRef<
             >
               <AnimatedLottieView
                 autoPlay
+                cacheComposition={false}
                 source={require('@lottie/common/loading-chat-shimmer.json')}
                 style={{
                   width: Dimensions.get('screen').width - 40,

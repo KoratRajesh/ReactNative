@@ -14,6 +14,7 @@ const EmailSuccessSheet = ({ onSuccess, successEmailText }: Props) => {
       <AnimatedLottieView
         ref={lottieRef}
         autoPlay
+        cacheComposition={false}
         loop={false}
         source={require('@lottie/common/success.json')}
         style={styles.lottie}

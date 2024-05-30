@@ -148,8 +148,7 @@ const BubbleContent = ({
             style={styles.media}
             source={{
               uri: message.images[0].url,
-              cache: 'immutable',
-              priority: 'high',
+              cache: 'web',
             }}
           />
         ) : null}
@@ -315,7 +314,7 @@ const BubbleContent = ({
                   style={styles.media}
                   source={{
                     uri: messageContent.thumbnailUrl,
-                    cache: 'immutable',
+                    cache: 'web',
                   }}
                 />
                 <View style={[styles.media, styles.videoOverlay]}>

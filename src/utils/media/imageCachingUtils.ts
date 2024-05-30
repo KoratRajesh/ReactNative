@@ -4,7 +4,7 @@ const preloadImage = (url: string, priority: 'high' | 'normal' | 'low') => {
   FastImage.preload([
     {
       uri: url,
-      cache: 'immutable',
+      cache: 'web',
       priority,
     },
   ]);
@@ -14,7 +14,7 @@ const preloadImages = (urls: string[], priority: 'high' | 'normal' | 'low') => {
   FastImage.preload(
     urls.map((a) => {
       return {
-        cache: 'immutable',
+        cache: 'web',
         priority,
         uri: a,
       };

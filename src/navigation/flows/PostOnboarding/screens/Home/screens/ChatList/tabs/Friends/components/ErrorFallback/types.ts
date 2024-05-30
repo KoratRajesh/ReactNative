@@ -1,3 +1,3 @@
 export interface Props {
-  onRetryPress: () => void;
+  onRetryPress?: () => void;
 }

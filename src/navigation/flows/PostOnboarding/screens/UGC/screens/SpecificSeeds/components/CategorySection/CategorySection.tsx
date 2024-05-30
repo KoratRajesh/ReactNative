@@ -274,9 +274,10 @@ const CategorySection = ({ categoryId }: Props) => {
   }
 
   useEffect(() => {
-    Keyboard.addListener('keyboardWillHide', () => {
+    const listener = Keyboard.addListener('keyboardWillHide', () => {
       searchTagRef.current?.dismiss();
     });
+    return () => listener.remove();
   }, []);
 
   return (

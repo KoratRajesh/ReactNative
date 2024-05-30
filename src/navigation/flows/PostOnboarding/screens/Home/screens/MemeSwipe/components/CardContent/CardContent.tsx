@@ -74,6 +74,7 @@ const CardContent = forwardRef<Video, Props>(
             <AnimatedLottieView
               autoPlay
               loop
+              cacheComposition={false}
               source={require('@lottie/common/loader.json')}
               style={styles.lottie}
             />

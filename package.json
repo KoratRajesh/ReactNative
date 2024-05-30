@@ -66,7 +66,6 @@
     "expo-auth-session": "~5.4.0",
     "expo-av": "~13.10.5",
     "expo-blur": "~12.9.2",
-    "expo-camera": "~14.0.5",
     "expo-constants": "~15.4.5",
     "expo-contacts": "~12.8.2",
     "expo-crypto": "~12.8.1",

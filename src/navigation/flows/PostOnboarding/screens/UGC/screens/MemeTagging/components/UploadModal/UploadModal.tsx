@@ -34,6 +34,7 @@ const UploadModal = ({ progress }: Props) => {
         <AnimatedLottieView
           autoPlay
           loop
+          cacheComposition={false}
           source={require('@lottie/common/uploading_.json')}
           style={styles.lottie}
         />

@@ -1,7 +1,7 @@
 import { View, Pressable } from 'react-native';
 import { StyledText, BaseButton } from '@components';
 import {
-  useChatListQuery,
+  useChatRoomDetailsQuery,
   useFetchInitData,
   useUserDetailsQuery,
 } from '@hooks';
@@ -23,14 +23,10 @@ const ChatInterventionContent = ({
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
   });
-  const { data } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'empty',
-  });
 
-  const chatroom = data?.filter(
-    (chatroom) => chatroom.chatRoomId === config?.schmoozedYouChatroomId
-  )[0];
+  const { data: chatroom } = useChatRoomDetailsQuery({
+    roomId: config?.schmoozedYouChatroomId ?? '',
+  });
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],

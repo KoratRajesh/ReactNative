@@ -71,11 +71,12 @@ const BottomSheetSearchBar = ({
   const hasListReachedLimit = selectedItems.size === maxItemsCount;
 
   useEffect(() => {
-    Keyboard.addListener('keyboardDidHide', () => {
+    const listener = Keyboard.addListener('keyboardDidHide', () => {
       if (searchBarRef.current) {
         searchBarRef.current.clear();
       }
     });
+    return () => listener.remove();
   }, []);
 
   return (
@@ -119,7 +120,7 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
     <Pressable style={styles.tile} onPress={onActualPress}>
       <FastImage
         resizeMode="cover"
-        source={{ uri: posterUrl, cache: 'immutable' }}
+        source={{ uri: posterUrl, cache: 'web' }}
         style={styles.tilePoster}
       />
 
