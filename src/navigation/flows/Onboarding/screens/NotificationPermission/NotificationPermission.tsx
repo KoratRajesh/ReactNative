@@ -78,7 +78,6 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
           Don’t miss any matches or DMs, get notified!
         </StyledText>
         <FastImage
-          resizeMode="contain"
           source={{ uri: notificationGif }}
           style={{
             height: 190,

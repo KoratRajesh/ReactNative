@@ -1,4 +1,4 @@
-import { Show, StyledText } from '@components';
+import { Divider, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useChatListQuery } from '@hooks';
 import { useCallback, useEffect, useState } from 'react';
@@ -20,6 +20,7 @@ import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components
 import ComplimentPrompt from './components/ComplimentPrompt';
 import { PurchasableGroupTypes } from '@types';
 import { useRealm } from '@realm/react';
+import { colors } from '@foundation';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -133,6 +134,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
                   No matches right now 😞
                 </StyledText>
               </View>
+              <Divider color={colors.divider.dividerBlueDiv} />
               <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
             </View>
           </PaddedWrapper>

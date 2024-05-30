@@ -12,6 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   ArchiveIcon,
   DeleteIcon,
+  Divider,
   ForwardIcon,
   Show,
   StyledText,
@@ -368,11 +369,15 @@ const ConversationsSection = ({
                   chatrooms.length === 1 && chatrooms[0].type === 'OUTREACH'
                 }
               >
-                <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
-                  <ComplimentPrompt
-                    navigateToCompliments={navigateToCompliments}
-                  />
-                </View>
+                <>
+                  <Divider color={colors.divider.dividerBlueDiv} />
+
+                  <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
+                    <ComplimentPrompt
+                      navigateToCompliments={navigateToCompliments}
+                    />
+                  </View>
+                </>
               </Show>
               <Show when={hasMoreThan10Rooms}>
                 <SeeMoreButton />
