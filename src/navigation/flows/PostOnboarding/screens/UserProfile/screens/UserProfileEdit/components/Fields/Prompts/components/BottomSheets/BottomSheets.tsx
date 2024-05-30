@@ -40,7 +40,7 @@ const BottomSheets = forwardRef<BottomSheetsRef, Props>(
       answerSheetRef.current?.dismiss();
       setTimeout(() => {
         promptSheetRef.current?.dismiss();
-      }, 500);
+      }, 1000);
     };
 
     const closeMenuAndDeleteResponses = () => {

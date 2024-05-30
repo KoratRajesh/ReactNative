@@ -105,7 +105,7 @@ const Card = ({
     useState(false);
 
   const queryClient = useQueryClient();
-  const isUnderAge = getAge(user?.dob ?? new Date()) < 18;
+  const isUnderAge = (getAge(user?.dob ?? new Date()) ?? 0) < 18;
 
   useEffect(() => {
     if (openProfileCompleteModal) {
