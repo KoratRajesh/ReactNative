@@ -21,6 +21,7 @@ const FreshStartLoaderScreen = () => {
       >
         <AnimatedLottieView
           autoPlay
+          cacheComposition={false}
           resizeMode="contain"
           source={{ uri: loader ?? '' }}
           style={{

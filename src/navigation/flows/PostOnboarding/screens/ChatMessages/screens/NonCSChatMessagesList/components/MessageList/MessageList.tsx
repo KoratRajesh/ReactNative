@@ -81,6 +81,9 @@ const MessageList = ({
           isCustomerSupport: false,
         });
     });
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
   }, [appState, chatRoomId, mutate, realm]);
   const messagesList = data?.pages.flat(1) ?? [];
 
@@ -428,110 +431,6 @@ const MessageList = ({
         isCustomerSupport: false,
       });
   }, [appState, chatRoomId, data, mutate]);
-  // const processMessages = useCallback(
-  //   async (messages: DBMessage[]) => {
-  //     const idSet = new Set<string>();
-  //     const parsedMessages: ChatMessage[] = [];
-
-  //     let nextMessageTime = null;
-  //     for (let index = 0; index < messages.length; index++) {
-  //       const doc = messages[index];
-
-  //       const currentMessageTime = doc.createdAt;
-  //       const isOnSameDay = nextMessageTime
-  //         ? getIsOnSameDay(nextMessageTime, currentMessageTime)
-  //         : false;
-
-  //       /**
-  //        * This block appends an extra object representing day breaks in messages if the
-  //        * current message was the first to be sent on a new day.
-  //        *
-  //        * If the current message is "humor match card", it is the first message in the
-  //        * chatroom. The first exchanged message comes after this message. So, if a
-  //        * message exists after humor match card, the date of first message also needs to
-  //        * be displayed.
-  //        *
-  //        * The second check ensures that timestamp data is added only if current message
-  //        * is not last in the chatroom and the current and next message are sent on
-  //        * different days.
-  //        */
-
-  //       if (index !== 0 && !isOnSameDay && nextMessageTime) {
-  //         parsedMessages.push({
-  //           type: 'dateStamp',
-  //           time: nextMessageTime ?? 0,
-  //         });
-  //       }
-  //       nextMessageTime = currentMessageTime;
-  //       const message = JSON.parse(doc.chatMessage) as ChatMessage;
-  //       if (message.type != 'dateStamp') {
-  //         if (
-  //           message.sendStatus === 'sending' &&
-  //           (Date.now() - message.createdAt) / 1000 > 15
-  //         ) {
-  //           messageNotSentRef.current = true;
-  //           message.sendStatus = 'failed';
-  //         }
-  //       }
-
-  //       if (index === 0) {
-  //         if (
-  //           message.type != 'dateStamp' &&
-  //           lastReadTime > message.createdAt &&
-  //           message.senderId === selfId &&
-  //           !markedSeenRef.current &&
-  //           (configData?.isReadReceiptFeatureEnabled ?? false)
-  //         ) {
-  //           message.showSeen = true;
-  //           markedSeenRef.current = true;
-  //         }
-  //       } else if (index != 0) {
-  //         if (
-  //           message.type != 'dateStamp' &&
-  //           message.senderId === selfId &&
-  //           !markedSeenRef.current &&
-  //           (configData?.isReadReceiptFeatureEnabled ?? false)
-  //         ) {
-  //           const time = message.createdAt;
-
-  //           const hasNotReadNextMessage = lastReadTime > time;
-  //           if (hasNotReadNextMessage) {
-  //             message.showSeen = true;
-  //             markedSeenRef.current = true;
-  //           }
-  //         }
-  //       }
-  //       if (message.type != 'dateStamp' && !idSet.has(message.messageId)) {
-  //         idSet.add(message.messageId);
-  //         parsedMessages.push(message);
-  //       } else {
-  //         console.log('deleting from db');
-  //         if (message.type != 'dateStamp')
-  //           await deleteMessageFromDB({
-  //             database,
-  //             messageId: message.messageId,
-  //           });
-  //       }
-  //       if (doc.type === 'matchCompatibility' || doc.type == 'bffMatch') {
-  //         parsedMessages.push({
-  //           type: 'dateStamp',
-  //           time: chatroom?.createdOn ?? 0,
-  //         });
-  //       }
-  //     }
-  //     markedSeenRef.current = false;
-
-  //     setChatMessages(parsedMessages);
-  //     setIsLoadingFromDB(false);
-  //   },
-  //   [
-  //     lastReadTime,
-  //     selfId,
-  //     configData?.isReadReceiptFeatureEnabled,
-  //     database,
-  //     chatroom?.createdOn,
-  //   ]
-  // );
 
   if (!messages) {
     return (

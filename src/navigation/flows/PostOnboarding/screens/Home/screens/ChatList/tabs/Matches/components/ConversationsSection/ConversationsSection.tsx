@@ -27,8 +27,6 @@ import {
   sortChatRoomList,
   useAppAssets,
   useArchiveChatRoomMutation,
-  useChatListQuery,
-  useRefreshOnScreenFocus,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -67,10 +65,6 @@ const ConversationsSection = ({
   });
   const realm = useRealm();
   // TODO: Handle cases of archived/deleted chatrooms.
-  const { isError, refetch } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'nonEmpty',
-  });
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
@@ -96,6 +90,10 @@ const ConversationsSection = ({
         )
       );
     });
+
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
 
     // const listener = filteredObjects.addListener((collection, changes) => {
     //   // Handle changes here
@@ -182,11 +180,9 @@ const ConversationsSection = ({
 
   const swipeableRef = useRef<Swipeable>(null);
 
-  useRefreshOnScreenFocus(refetch);
-
-  const isDataAvailable = !isError && !!chatrooms;
+  const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable && chatrooms.length === 0;
-  const isErrorWithNoData = isError && !chatrooms;
+  const isErrorWithNoData = !chatrooms;
   const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -314,15 +310,8 @@ const ConversationsSection = ({
       </Show>
       {/* TODO: Add loading state. */}
       <Show
+        fallback={<ErrorFallback onRetryPress={() => {}} />}
         when={!isErrorWithNoData}
-        fallback={
-          <ErrorFallback
-            onRetryPress={() => {
-              refetch();
-              // refetchChatList();
-            }}
-          />
-        }
       >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
           <Show fallback={<ActivityIndicator />} when={isDataAvailable}>

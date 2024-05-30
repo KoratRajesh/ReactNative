@@ -21,6 +21,7 @@ const LoadingFallback = () => {
       <View>
         <AnimatedLottieView
           autoPlay
+          cacheComposition={false}
           source={require('@lottie/meme-preference-results/analysing.json')}
           style={[
             styles.lottie,

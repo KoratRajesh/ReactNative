@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ForwardIcon, StyledText, TextButton } from '@components';
 
-import { useChatListQuery, useRecentlySharedUserListQuery } from '@hooks';
+import { sortChatRoomList } from '@hooks';
 import { useContactsPermission } from '../../../../hooks';
 
 import styles from './styles';
@@ -11,22 +11,47 @@ import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useRealm } from '@realm/react';
+import { useEffect, useState } from 'react';
+import { ChatRoom } from '@types';
 
 const ContactsPermissionCard = ({ onSharePress }: Props) => {
-  const { data: recentlySharedUserList } = useRecentlySharedUserListQuery();
-  const { data: matchesChatList } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'both',
-  });
-  const { data: friendsChatList } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'both',
-  });
+  const [chatList, setChatList] = useState<ChatRoom[]>();
+  const realm = useRealm();
 
-  const hasNoChats =
-    matchesChatList?.length === 0 &&
-    friendsChatList?.length === 0 &&
-    recentlySharedUserList?.length == 0;
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0  AND isArchived != true AND isDeleted != true',
+      ['MATCH', 'FRIEND']
+    );
+
+    setChatList(
+      sortChatRoomList(
+        (
+          filteredObjects.map((m) =>
+            JSON.parse(m.chatroom as string)
+          ) as ChatRoom[]
+        ).filter((c) => c.invisibleToUserIds?.length === 0)
+      )
+    );
+    filteredObjects.addListener((collection) => {
+      setChatList(
+        sortChatRoomList(
+          (
+            collection.map((m) =>
+              JSON.parse(m.chatroom as string)
+            ) as ChatRoom[]
+          ).filter((c) => c.invisibleToUserIds?.length === 0)
+        )
+      );
+    });
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
+  }, [realm]);
+
+  const hasNoChats = chatList?.length === 0;
 
   const { permissionStatus, requestPermission } = useContactsPermission();
 

@@ -18,6 +18,8 @@ import { QueryProvider, ToastProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
 import { Message } from '@db/realm/models/Message';
 import { Chatroom } from '@db/realm';
+import { enableScreens } from 'react-native-screens';
+enableScreens();
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();

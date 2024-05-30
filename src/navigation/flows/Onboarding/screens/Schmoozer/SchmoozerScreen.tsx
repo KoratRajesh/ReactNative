@@ -60,6 +60,7 @@ const SchmoozerScreen = ({ navigation, route }: Props) => {
           </View>
           <AnimatedLottieView
             autoPlay
+            cacheComposition={false}
             loop={false}
             source={require('@lottie/Onboarding/sparkles.json')}
             style={styles.lottie}

@@ -64,6 +64,7 @@ const TabScene = ({
           <AnimatedLottieView
             autoPlay
             loop
+            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.loader}
           />

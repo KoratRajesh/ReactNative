@@ -90,6 +90,7 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
             <AnimatedLottieView
               autoPlay
               loop
+              cacheComposition={false}
               source={require('@lottie/Onboarding/locaiton-india.json')}
               style={{ flex: 1 }}
             />

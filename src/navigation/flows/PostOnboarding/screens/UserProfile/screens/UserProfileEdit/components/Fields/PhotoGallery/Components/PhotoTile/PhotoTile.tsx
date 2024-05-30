@@ -207,7 +207,7 @@ const RenderCard = ({
           uri: isLoading
             ? placeholder
             : photoData.local ?? photoData.cloudinary,
-          cache: 'immutable',
+          cache: 'web',
           headers,
         }}
       />
@@ -256,6 +256,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
         <AnimatedLottieView
           autoPlay
           loop
+          cacheComposition={false}
           source={require('@lottie/common/loader.json')}
           style={styles.loader}
         />

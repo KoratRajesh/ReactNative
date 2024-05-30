@@ -104,6 +104,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
       <View style={{ flex: 1 }}>
         <AnimatedLottieView
           ref={backgroundRef}
+          cacheComposition={false}
           loop={false}
           resizeMode="cover"
           source={require('@lottie/meme-swipe/Backgroundd.json')}
@@ -112,6 +113,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
         <AnimatedLottieView
           ref={lottieRef}
           autoPlay
+          cacheComposition={false}
           resizeMode="cover"
           source={require('@lottie/meme-swipe/Wave.json')}
           style={[

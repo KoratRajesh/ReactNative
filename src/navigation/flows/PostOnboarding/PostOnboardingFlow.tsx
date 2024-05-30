@@ -143,6 +143,7 @@ import {
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useRealm } from '@realm/react';
+import FastImage from 'react-native-fast-image';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -337,6 +338,13 @@ const PostOnboardingFlow = () => {
     //   },
     // });
   };
+
+  useEffect(() => {
+    const listener = AppState.addEventListener('memoryWarning', () => {
+      FastImage.clearMemoryCache();
+    });
+    return () => listener.remove();
+  }, []);
 
   const onDismissNotMet = () => {
     AnalyticsManager.logEvent({
@@ -1000,6 +1008,54 @@ const PostOnboardingFlow = () => {
   );
   const realm = useRealm();
 
+  const realmCallback = useCallback(
+    (collection) => {
+      const chatrooms = collection.map(
+        (m) => JSON.parse(m.chatroom as string) as ChatRoom
+      );
+      let isMatchUnread = false;
+      let isFriendUnread = false;
+      let isArchiveUnread = false;
+
+      for (const chatroom of chatrooms) {
+        const lastMessageDetails = chatroom.lastMessageDetails;
+        const users = chatroom.userList;
+        const archivedList = chatroom.archived;
+        const chatroomUser = users.find(
+          (chatroomUser) => chatroomUser.userId === user?.userId
+        );
+        const lastReadTime = chatroomUser?.lastReadTime ?? 0;
+
+        if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
+          continue;
+
+        if (
+          ((!!lastMessageDetails &&
+            lastMessageDetails.createdAt > lastReadTime &&
+            lastMessageDetails.senderId !== user?.userId) ||
+            lastReadTime === 0) &&
+          !chatroom.isClosed
+        ) {
+          if (archivedList?.includes(user?.userId ?? 0)) {
+            isArchiveUnread = true;
+          } else if (chatroom.type === 'FRIEND') {
+            isFriendUnread = true;
+          } else {
+            isMatchUnread = true;
+          }
+        }
+      }
+      client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
+        return {
+          isArchiveUnread,
+          isFriendUnread,
+          isMatchUnread,
+        };
+      });
+    },
+    [client, user?.userId]
+  );
+
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const chatrooms = messageObject.map(
@@ -1045,54 +1101,14 @@ const PostOnboardingFlow = () => {
         isMatchUnread,
       };
     });
-    messageObject.addListener((collection) => {
-      const chatrooms = collection.map(
-        (m) => JSON.parse(m.chatroom as string) as ChatRoom
-      );
-      let isMatchUnread = false;
-      let isFriendUnread = false;
-      let isArchiveUnread = false;
-
-      for (const chatroom of chatrooms) {
-        const lastMessageDetails = chatroom.lastMessageDetails;
-        const users = chatroom.userList;
-        const archivedList = chatroom.archived;
-        const chatroomUser = users.find(
-          (chatroomUser) => chatroomUser.userId === user?.userId
-        );
-        const lastReadTime = chatroomUser?.lastReadTime ?? 0;
-
-        if (chatroom.isDeleted || lastMessageDetails?.type === 'memeDrop')
-          continue;
-
-        if (
-          ((!!lastMessageDetails &&
-            lastMessageDetails.createdAt > lastReadTime &&
-            lastMessageDetails.senderId !== user?.userId) ||
-            lastReadTime === 0) &&
-          !chatroom.isClosed
-        ) {
-          if (archivedList?.includes(user?.userId ?? 0)) {
-            isArchiveUnread = true;
-          } else if (chatroom.type === 'FRIEND') {
-            isFriendUnread = true;
-          } else {
-            isMatchUnread = true;
-          }
-        }
-      }
-      client.setQueryData(QueryKeyGenerator.ChatUnreadData(), () => {
-        return {
-          isArchiveUnread,
-          isFriendUnread,
-          isMatchUnread,
-        };
-      });
-    });
-  }, [client, realm, user?.userId]);
+    messageObject.addListener(realmCallback);
+    return () => {
+      messageObject.removeListener(realmCallback);
+    };
+  }, [client, realm, realmCallback, user?.userId]);
 
   useEffect(() => {
-    NetInfo.addEventListener((event) => {
+    const unsubscribe = NetInfo.addEventListener((event) => {
       const isInternetReachable = event.isInternetReachable;
       if (isInternetReachable === null || isInternetReachable) {
         Toast.hide();
@@ -1107,6 +1123,7 @@ const PostOnboardingFlow = () => {
         });
       }
     });
+    return unsubscribe;
   }, []);
 
   useEffect(() => {
@@ -1801,6 +1818,61 @@ const PostOnboardingFlow = () => {
     setPaymentErrorData({ ...paymentErrorData, showModal: false });
   };
 
+  const onChatroomCreatedModalDismiss = () => {
+    isMultipleChatrooms.current = false;
+    setChatroomCreatedData((prev) => {
+      return {
+        ...prev,
+        otherMeta: undefined,
+        showModal: false,
+        isMultiple: false,
+        multiplePhotos: [],
+      };
+    });
+    if (openReferralAfterTimeout) {
+      setOpenReferralAfterTimeout(false);
+      setTimeout(() => {
+        setIsReferralModalVisible((prev) => ({
+          ...prev,
+          showModal: true,
+        }));
+      }, 1000);
+    }
+  };
+
+  const onPressSchmoozeTab = () => {
+    setShowSchmoozedYouIntroduction(false);
+    Toast.hide();
+    navigation.navigate('Home', {
+      screen: 'SchmoozedYouMatches',
+    });
+  };
+
+  const onCloseInviteCrushModal = () => {
+    setInviteCrushData((prev) => {
+      return {
+        ...prev,
+        showModal: false,
+      };
+    });
+  };
+
+  const onPressSelectVibe = () => {
+    setShowResetModal(false);
+    navigation.navigate('MemePreferences', {});
+  };
+
+  const onPressDismissExternalModal = () => {
+    setExternalChatroomData((prev) => {
+      return {
+        ...prev,
+        modalMeta: {
+          ...prev.modalMeta,
+          showModal: false,
+        },
+      };
+    });
+  };
   // post onboarding init
 
   return (
@@ -2007,25 +2079,7 @@ const PostOnboardingFlow = () => {
         <ChatroomCreatedModal
           data={chatroomCreatedData}
           onDismiss={() => {
-            isMultipleChatrooms.current = false;
-            setChatroomCreatedData((prev) => {
-              return {
-                ...prev,
-                otherMeta: undefined,
-                showModal: false,
-                isMultiple: false,
-                multiplePhotos: [],
-              };
-            });
-            if (openReferralAfterTimeout) {
-              setOpenReferralAfterTimeout(false);
-              setTimeout(() => {
-                setIsReferralModalVisible((prev) => ({
-                  ...prev,
-                  showModal: true,
-                }));
-              }, 1000);
-            }
+            onChatroomCreatedModalDismiss();
           }}
         />
       </Modal>
@@ -2037,15 +2091,7 @@ const PostOnboardingFlow = () => {
         <ExternalModal
           data={externalChatroomData.modalMeta}
           onDismiss={() => {
-            setExternalChatroomData((prev) => {
-              return {
-                ...prev,
-                modalMeta: {
-                  ...prev.modalMeta,
-                  showModal: false,
-                },
-              };
-            });
+            onPressDismissExternalModal();
           }}
         />
       </Modal>
@@ -2060,12 +2106,7 @@ const PostOnboardingFlow = () => {
         <InviteCrushModal
           data={inviteCrushData}
           onClose={() => {
-            setInviteCrushData((prev) => {
-              return {
-                ...prev,
-                showModal: false,
-              };
-            });
+            onCloseInviteCrushModal();
           }}
         />
       </Modal>
@@ -2077,23 +2118,14 @@ const PostOnboardingFlow = () => {
         <SchmoozedYouIntroduction
           onClose={() => setShowSchmoozedYouIntroduction(false)}
           onPressSchmoozeTab={() => {
-            // AnalyticsManager.logEvent({
-            //   eventType: EventEnum.SchmoozedYouTooltip,
-            //   eventName: 'Tapped on Heart',
-            // });
-            setShowSchmoozedYouIntroduction(false);
-            Toast.hide();
-            navigation.navigate('Home', {
-              screen: 'SchmoozedYouMatches',
-            });
+            onPressSchmoozeTab();
           }}
         />
       </Modal>
       <Modal transparent animationType="fade" visible={showResetModal}>
         <ResetCompleteIntervention
           onPressSelectVibe={() => {
-            setShowResetModal(false);
-            navigation.navigate('MemePreferences', {});
+            onPressSelectVibe();
           }}
         />
       </Modal>

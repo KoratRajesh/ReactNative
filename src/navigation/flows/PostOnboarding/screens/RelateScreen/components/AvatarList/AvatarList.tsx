@@ -1,12 +1,14 @@
 import { Pressable, View } from 'react-native';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import FastImage from 'react-native-fast-image';
-import { useChatListQuery, useUserDetailsQuery } from '@hooks';
+import { sortChatRoomList, useUserDetailsQuery } from '@hooks';
 import { Show, StyledText } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
 import { colors } from '@foundation';
+import { useRealm } from '@realm/react';
+import { ChatRoom } from '@types';
 
 const ITEMS_TO_RENDER = 4;
 
@@ -14,45 +16,48 @@ const AvatarList = ({ onSharePress }: Props) => {
   const { data: userId = 0 } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-  const { data: list = [] } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'both',
-  });
-  const { data: friendsList = [] } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'both',
-  });
-  const combinedList = useMemo(() => {
-    return [...list, ...friendsList].filter(
-      (room) =>
-        room.type !== 'OUTREACH' &&
-        !(room.invisibleToUserIds?.length ?? 0) &&
-        !room.isClosed
+
+  const realm = useRealm();
+  const [chatList, setChatList] = useState<ChatRoom[]>([]);
+  useEffect(() => {
+    const messageObject = realm.objects('Chatroom');
+    const filteredObjects = messageObject.filtered(
+      'type IN $0  AND isArchived != true AND isDeleted != true',
+      ['MATCH', 'FRIEND']
     );
-  }, [list, friendsList]);
+
+    setChatList(
+      sortChatRoomList(
+        (
+          filteredObjects.map((m) =>
+            JSON.parse(m.chatroom as string)
+          ) as ChatRoom[]
+        ).filter((c) => c.invisibleToUserIds?.length === 0)
+      )
+    );
+    filteredObjects.addListener((collection) => {
+      setChatList(
+        sortChatRoomList(
+          collection.map((m) => JSON.parse(m.chatroom as string)) as ChatRoom[]
+        ).filter((c) => c.invisibleToUserIds?.length === 0)
+      );
+    });
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
+  }, [realm]);
 
   const profileUrls: string[] = useMemo(() => {
-    const filteredList = combinedList.sort((first, second) => {
-      const firstRoomTimestamp: number =
-        first.lastMessageDetails?.updatedAt ?? first.createdOn;
-      const secondRoomTimestamp: number =
-        second.lastMessageDetails?.updatedAt ?? second.createdOn;
-
-      return secondRoomTimestamp - firstRoomTimestamp;
-    });
-
     // Get the profilePicUrl of each user in the filtered list
-    const result: string[] = filteredList
-      .slice(0, ITEMS_TO_RENDER)
-      .map((room) => {
-        const user = room.userList.find((user) => user.userId !== userId);
-        return user?.profilePicUrl as string;
-      });
-    if (combinedList.length > ITEMS_TO_RENDER) {
+    const result: string[] = chatList.slice(0, ITEMS_TO_RENDER).map((room) => {
+      const user = room.userList.find((user) => user.userId !== userId);
+      return user?.profilePicUrl as string;
+    });
+    if (chatList.length > ITEMS_TO_RENDER) {
       result[ITEMS_TO_RENDER - 1] = 'extra';
     }
     return result;
-  }, [combinedList, userId]);
+  }, [chatList, userId]);
 
   return (
     <Show when={profileUrls.length > 0}>
@@ -77,7 +82,7 @@ const AvatarList = ({ onSharePress }: Props) => {
                   ]}
                 >
                   <StyledText style={{ color: colors.blueTypo }}>
-                    +{Math.min(9, combinedList.length - ITEMS_TO_RENDER + 1)}
+                    +{Math.min(9, chatList.length - ITEMS_TO_RENDER + 1)}
                   </StyledText>
                 </View>
               );

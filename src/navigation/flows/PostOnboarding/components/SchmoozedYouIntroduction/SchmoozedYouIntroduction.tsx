@@ -76,6 +76,7 @@ const SchmoozedYouIntroduction = ({ onPressSchmoozeTab, onClose }) => {
       </Pressable>
       <AnimatedLottieView
         autoPlay
+        cacheComposition={false}
         source={require('@lottie/common/pulse-wave.json')}
         style={styles.lottie}
       />

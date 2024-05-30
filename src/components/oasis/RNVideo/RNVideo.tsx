@@ -65,6 +65,7 @@ const RNVideo = forwardRef<RNVideoRef, Props>(
             <AnimatedLottieView
               autoPlay
               loop
+              cacheComposition={false}
               source={require('@lottie/common/loader.json')}
               style={{
                 height: 80,

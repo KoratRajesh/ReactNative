@@ -83,7 +83,7 @@ const ChatRoomTile = ({
           style={styles.avatar}
           source={{
             uri: profilePicUrl,
-            cache: 'immutable',
+            cache: 'web',
           }}
         />
         <Show when={isUnread}>

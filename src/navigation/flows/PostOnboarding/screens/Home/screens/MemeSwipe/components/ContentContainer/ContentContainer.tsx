@@ -53,7 +53,7 @@ const ContentContainer = ({
     return data.list;
   }, [data]);
   const queryClient = useQueryClient();
-  let backgroundTime = new Date();
+  const backgroundTime = useRef(new Date());
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -213,21 +213,32 @@ const ContentContainer = ({
     referralBottomSheetRef.current?.present();
   };
 
-  AppState.addEventListener('change', (status) => {
-    if (appState.current.match(/inactive|background/) && status === 'active') {
-      appState.current = status;
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (status) => {
+      if (
+        appState.current.match(/inactive|background/) &&
+        status === 'active'
+      ) {
+        appState.current = status;
 
-      if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 20) {
-        queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
-        queryClient.invalidateQueries({
-          queryKey: QueryKeyGenerator.SwipeableMemes(),
-        });
+        if (
+          new Date().getTime() - backgroundTime.current.getTime() >
+          1000 * 60 * 20
+        ) {
+          queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+          queryClient.invalidateQueries({
+            queryKey: QueryKeyGenerator.SwipeableMemes(),
+          });
+        }
+      } else if (appState.current.match(/active/) && status === 'background') {
+        backgroundTime.current = new Date();
+        appState.current = status;
       }
-    } else if (appState.current.match(/active/) && status === 'background') {
-      backgroundTime = new Date();
-      appState.current = status;
-    }
-  });
+    });
+    return () => {
+      listener.remove();
+    };
+  }, [queryClient]);
 
   const isEmptyAndLoading =
     ((dataList?.length ?? 0) === 0 && isFetching) || matchEquationFetching;
