@@ -7,9 +7,9 @@ import {
   ArtistPreferencesScreen,
   CustomerSupportChat,
   GenderFormScreen,
-  IncognitoScreen, //done
-  MatchPreferencesInitScreen, // done
-  MatchPreferencesScreen, //
+  IncognitoScreen,
+  MatchPreferencesInitScreen,
+  MatchPreferencesScreen,
   MemeLanguageScreen,
   MemePreferenceResultsScreen,
   MemeSwipeFUEScreen,
@@ -20,9 +20,9 @@ import {
   OnboardingInitScreen,
   OnboardingLocationScreen,
   PermissionsScreen,
-  PhotoUploadScreen, //
+  PhotoUploadScreen,
   ProfessionScreen,
-  RejectedPhotoUploadScreen, // done
+  RejectedPhotoUploadScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
   LocationBlockerScreen,

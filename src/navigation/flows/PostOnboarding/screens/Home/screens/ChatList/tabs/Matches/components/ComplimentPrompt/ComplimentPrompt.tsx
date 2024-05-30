@@ -8,6 +8,16 @@ import { Props } from './types';
 const ComplimentPrompt = ({ navigateToCompliments }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={navigateToCompliments}>
+      <View style={styles.tipsWrapper}>
+        <View style={styles.innerTrickWrapper}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/schmoozed-you-matches-screen/Tips.webp')}
+            style={styles.bulb}
+          />
+          <StyledText variant="b2-m">Tips & Tricks</StyledText>
+        </View>
+      </View>
       <View style={styles.topWrapper}>
         <FastImage
           resizeMode="contain"
@@ -15,7 +25,7 @@ const ComplimentPrompt = ({ navigateToCompliments }: Props) => {
           style={styles.image}
         />
         <StyledText style={{ flex: 1 }} variant="b2-m">
-          Send a compliment and get a match up to 3x times faster
+          Increase the chance of matching 3x faster with compliments
         </StyledText>
       </View>
       <Divider color={colors.divider.dividerWhiteDiv} />

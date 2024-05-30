@@ -103,7 +103,7 @@ const PaymentInvoiceModal = ({
           </View>
         </LinearGradient>
       </View>
-      <BottomSheet ref={infoSheetRef} style={{ zIndex: 3 }}>
+      <BottomSheet ref={infoSheetRef}>
         <InfoSheet />
       </BottomSheet>
     </>

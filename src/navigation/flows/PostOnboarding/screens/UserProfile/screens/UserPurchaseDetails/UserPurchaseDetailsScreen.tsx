@@ -177,7 +177,7 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
           onPress={() => infoSheetRef.current?.present()}
         />
       </View>
-      <BottomSheet ref={infoSheetRef} style={{ zIndex: 3 }}>
+      <BottomSheet ref={infoSheetRef}>
         <InfoSheet />
       </BottomSheet>
     </ScreenFrame>

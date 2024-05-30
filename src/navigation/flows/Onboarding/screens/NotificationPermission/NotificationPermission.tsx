@@ -1,8 +1,8 @@
 import {
   ArrowIcon,
   BaseButton,
-  OutlinedText,
   ScreenFrame,
+  StyledText,
   TextButton,
 } from '@components';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
@@ -14,6 +14,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
 import styles from './styles';
+import { useEffect } from 'react';
 
 const NotificationPermissionScreen = ({ navigation }: Props) => {
   const authToken = useAuth((auth) => auth.token);
@@ -61,12 +62,21 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       navigation.navigate('Profession');
     }
   };
+  useEffect(() => {
+    const navListener = navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'POP' || e.data.action.type === 'GO_BACK') {
+        e.preventDefault();
+      }
+    });
+
+    return navListener;
+  }, [navigation]);
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>
-        <OutlinedText shadowVariant="lg" variant="h1">
-          No more anxiety, get notified...
-        </OutlinedText>
+        <StyledText variant="h1">
+          Don’t miss any matches or DMs, get notified!
+        </StyledText>
         <FastImage
           resizeMode="contain"
           source={{ uri: notificationGif }}
@@ -86,7 +96,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
           >
             <TextButton
               icon={<ArrowIcon />}
-              label="Skip"
+              label="Skip & Continue"
               onPress={onPressSkip}
             />
           </View>

@@ -420,7 +420,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <PaymentInvoiceModal
             title={invoiceTitle}
             type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
+            onClose={() => setIsInvoiceModalVisible((prev) => !prev)}
           />
         </Modal>
       </ScreenFrame>
