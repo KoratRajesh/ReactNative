@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   cardDescription: {
-    color: colors.onyxBlue,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   carouselWrapper: {
@@ -13,12 +13,13 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   paginationWrapper: {
+    alignItems: 'center',
     alignSelf: 'center',
     flexDirection: 'row',
     gap: 6,
   },
   wrapper: {
-    backgroundColor: colors.blueL3,
+    backgroundColor: colors.others.blueL3,
     flex: 1,
   },
 });

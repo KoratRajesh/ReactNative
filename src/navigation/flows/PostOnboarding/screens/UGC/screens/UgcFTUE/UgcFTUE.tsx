@@ -36,7 +36,7 @@ const UgcFTUE = ({ navigation }: Props) => {
         metaText: (
           <StyledText style={styles.text}>
             Memes uploaded in
-            <StyledText style={{ color: colors.steelBlue }}>
+            <StyledText style={{ color: colors.primary.yaleBlue }}>
               {` ‘my profile’ `}
             </StyledText>
             are visible to your matches

@@ -18,9 +18,9 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   mdWrapper: {
-    borderColor: colors.disabledContentColor,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thick,
+    borderWidth: borderWidths.normal,
     height: dimensions[9],
   },
   smShadowView: {
@@ -30,9 +30,9 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   smWrapper: {
-    borderColor: colors.disabledContentColor,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii.full,
-    borderWidth: borderWidths.thick,
+    borderWidth: borderWidths.normal,
     height: dimensions[6],
   },
   wrapper: {

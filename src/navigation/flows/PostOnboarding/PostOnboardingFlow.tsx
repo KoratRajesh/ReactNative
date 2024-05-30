@@ -17,7 +17,6 @@ import {
   InviteYourCrush,
   MatchFUEScreen,
   MatchProfileScreen,
-  MatchSuccessScreen,
   MemePreferencesScreen,
   MyMemesPreviewScreen,
   OtherTGLocationsScreen,
@@ -1927,10 +1926,6 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={ReactToMatchScreen}
             name="ReactToMatch"
-          />
-          <PostOnboardingFlowStack.Screen
-            component={MatchSuccessScreen}
-            name="MatchSuccess"
           />
           <PostOnboardingFlowStack.Screen
             component={ChatMatchGuideScreen}

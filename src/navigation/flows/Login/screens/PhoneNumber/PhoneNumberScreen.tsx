@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 
@@ -10,18 +10,18 @@ import {
   BottomSheetRef,
   ScreenFrame,
   StyledText,
+  TextButton,
+  TextDivider,
 } from '@components';
 import { AppleSignInButton, Form, GSignInButton } from './components';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions, gradients } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows';
 import { useRef } from 'react';
-
-const HEADER_GRADIENT = ['#0D476E', '#042337'];
 
 const PhoneNumberScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -40,7 +40,7 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
     <BottomSheetProvider>
       <ScreenFrame screenName="Phone number screen">
         <LinearGradient
-          colors={HEADER_GRADIENT}
+          colors={gradients.darkBlue}
           style={[styles.header, headerStyle]}
         >
           <FastImage
@@ -54,7 +54,7 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
           />
           <View>
             <StyledText style={styles.title} variant="h-ultra">
-              swipe memes,
+              Swipe memes,
             </StyledText>
             <StyledText style={styles.title} variant="h-ultra">
               not people
@@ -67,39 +67,19 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
         >
           <Form onSubmit={navigateToOTPScreen} />
 
-          <View style={styles.dividerWrapper}>
-            <View style={styles.dividerLine} />
-            <StyledText style={styles.dividerText} variant="b2-m">
-              Or continue with
-            </StyledText>
-            <View style={styles.dividerLine} />
-          </View>
+          <TextDivider text="or continue with" variant="blue" />
           <View style={styles.socialButtonsWrapper}>
             <GSignInButton />
             <AppleSignInButton />
           </View>
         </ScrollView>
-        <Pressable
-          style={{
-            paddingVertical: 20,
-
-            position: 'absolute',
-            bottom: 16,
-            alignSelf: 'center',
-          }}
-          onPress={() => {
-            bottomSheetRef.current?.present();
-          }}
-        >
-          <StyledText
-            variant="b2-m"
-            style={{
-              color: colors.blueTypo,
-            }}
-          >
-            Your login information is private
-          </StyledText>
-        </Pressable>
+        <View style={styles.safetyText}>
+          <TextButton
+            label="Your login information is private"
+            size="md"
+            onPress={() => bottomSheetRef.current?.present()}
+          />
+        </View>
         <SafetyBottomSheet
           ref={bottomSheetRef}
           body="It will be associated with your Schmooze profile. We never share this with anyone and it won’t be on your profile."

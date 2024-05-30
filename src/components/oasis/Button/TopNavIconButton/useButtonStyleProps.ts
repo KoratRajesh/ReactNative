@@ -57,7 +57,7 @@ const useButtonStyleProps = ({
     const color = interpolateColor(
       disabledAnimation.value,
       [0, 1],
-      [colors.black, colors.onyx]
+      [colors.common.black, colors.typography.onyx]
     );
 
     return color;
@@ -86,7 +86,7 @@ const useButtonStyleProps = ({
     return interpolateColor(
       disabledAnimation.value,
       [0, 1],
-      [contentColor as string, colors.dGray]
+      [contentColor as string, colors.typography.tDisabled]
     );
   });
 

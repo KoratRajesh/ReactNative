@@ -15,20 +15,22 @@ const ReadReceiptContainer = ({ onPressCrossIcon, onPressGetReadReceipt }) => {
         <StyledText
           style={{
             flex: 1,
-            color: colors.onyxBlue,
+            color: colors.typography.onyx,
           }}
         >
           Know when your messages have been read
         </StyledText>
         <Pressable onPress={onPressCrossIcon}>
-          <CrossIcon color={colors.steelBlue} size={20} />
+          <CrossIcon color={colors.primary.yaleBlue} size={20} />
         </Pressable>
       </View>
       <View style={styles.divider} />
       <View>
         <TextButton
-          icon={<ArrowIcon color={colors.blueTypo} size={dimensions[3]} />}
           label="Get read receipts"
+          icon={
+            <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+          }
           onPress={onPressGetReadReceipt}
         />
       </View>

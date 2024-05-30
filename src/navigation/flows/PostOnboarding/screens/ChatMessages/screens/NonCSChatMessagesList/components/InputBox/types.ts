@@ -8,6 +8,7 @@ import type {
 export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
   selfUserId: number;
+  scrollToBottom?: () => void;
 }
 
 export interface GifSendButtonProps extends Props {

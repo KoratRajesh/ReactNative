@@ -4,11 +4,11 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
   },
   item: { paddingVertical: dimensions[5] },

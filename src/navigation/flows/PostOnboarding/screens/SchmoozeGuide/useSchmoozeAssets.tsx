@@ -10,7 +10,7 @@ export const useSchmoozeAssets = () => {
   const assets = [
     {
       metaText: (
-        <StyledText style={[styles.text, { color: colors.onyx }]}>
+        <StyledText style={[styles.text, { color: colors.typography.onyx }]}>
           And then you can slide into their DMs {`:)`}
         </StyledText>
       ),

@@ -5,7 +5,7 @@ import { convertBase100ToHex, DesignSystem } from '@utils';
 const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
   background: {
-    backgroundColor: colors.black + convertBase100ToHex(80),
+    backgroundColor: colors.common.black + convertBase100ToHex(80),
     flex: 1,
   },
   backgroundWrapper: { ...StyleSheet.absoluteFillObject },
@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   paginationContainer: {
+    alignItems: 'center',
     alignSelf: 'center',
     flexDirection: 'row',
     gap: 8,

@@ -89,7 +89,7 @@ const ReplyIcon = ({ color, size = dimensions[4] }: Props) => {
       <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
         <Path
           d="M9.244 7.352c6.118.72 9.154 2.467 9.8 8.718.038.36-.385.568-.655.328-3.455-3.071-5.252-4.105-9.145-3.75v5.217a.403.403 0 0 1-.695.278l-7.411-7.765a.403.403 0 0 1-.003-.554l7.41-7.947a.403.403 0 0 1 .699.275v5.2Z"
-          fill={colors.white}
+          fill={colors.common.white}
         />
         <Show fallback={<AnimatedIconPaths />} when={!!color}>
           <IconPaths color={color} />
@@ -99,7 +99,11 @@ const ReplyIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPaths = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPaths = ({
+  color = colors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <>
       <Path

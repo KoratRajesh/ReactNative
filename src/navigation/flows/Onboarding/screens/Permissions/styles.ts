@@ -4,13 +4,16 @@ import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    bottom: 32,
+    backgroundColor: colors.common.white,
+    bottom: 0,
+    paddingBottom: 32,
     paddingHorizontal: 20,
+    paddingTop: 12,
     position: 'absolute',
     width: '100%',
   },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 20,
     paddingHorizontal: 16,
@@ -18,7 +21,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   description: {
-    color: colors.onyxBlue,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   innerWrapper: {

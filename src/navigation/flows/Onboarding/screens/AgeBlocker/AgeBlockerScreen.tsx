@@ -48,7 +48,7 @@ const AgeBlocker = ({ navigation }: Props) => {
             <StyledText>Schmooze has funny memes & funnier users</StyledText>
             <StyledText>
               We want you to be part of the craze, be safe,{' '}
-              <StyledText style={{ color: colors.steelBlue }}>
+              <StyledText style={{ color: colors.primary.yaleBlue }}>
                 and find your new BFF on Schmooze
               </StyledText>
               . You will only be matched with other teens.

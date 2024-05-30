@@ -6,7 +6,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
@@ -73,13 +73,8 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText>Photo Verification</OutlinedText>
@@ -120,17 +115,9 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
             later
           </StyledText>
         </View>
-
-        <View
-          style={{
-            width: '100%',
-            marginHorizontal: 20,
-            position: 'absolute',
-            bottom: 20 + bottom,
-          }}
-        >
-          <BaseButton label={`I'm ready`} onPress={onPress} />
-        </View>
+      </View>
+      <View style={styles.buttonWrapper}>
+        <BaseButton label={`I'm ready`} onPress={onPress} />
       </View>
     </ScreenFrame>
   );

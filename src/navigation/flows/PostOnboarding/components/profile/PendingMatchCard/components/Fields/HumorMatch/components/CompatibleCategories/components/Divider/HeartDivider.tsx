@@ -1,6 +1,6 @@
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 
-const SvgComponent = (props) => {
+const HeartDivider = (props) => {
   return (
     <Svg
       fill="none"
@@ -38,4 +38,4 @@ const SvgComponent = (props) => {
   );
 };
 
-export default SvgComponent;
+export default HeartDivider;

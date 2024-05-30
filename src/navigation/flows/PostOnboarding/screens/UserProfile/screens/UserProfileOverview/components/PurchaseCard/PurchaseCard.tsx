@@ -1,15 +1,15 @@
-import { ArrowIcon, Show, TextButton } from '@components';
-import { colors } from '@foundation';
+import { Divider, Show, StyledText } from '@components';
+import { colors, newColors } from '@foundation';
 import { useFetchAvailableItems } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useNavigation } from '@react-navigation/native';
-import { useMemo } from 'react';
-import { ScrollView, View } from 'react-native';
-import { Dimensions } from 'react-native';
+import { useCallback, useMemo } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { NavigationProp } from '../../types';
 import PremiumChip from '../PremiumChip';
 import ProductChip from '../ProductChip';
+import styles from './styles';
 
 const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
   const { data } = useFetchAvailableItems();
@@ -18,64 +18,67 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
 
   const navigation = useNavigation<NavigationProp>();
   const chipsData = useMemo(() => {
-    if (data) {
-      const twoXMemes =
-        data.itemsAllocated.twoXMemes == 99999
-          ? 'Everyday'
-          : data.itemsAvailable.twoXMemes == 1
-          ? 'Ends today'
-          : `${data?.itemsAvailable.twoXMemes} days left`;
+    if (!data) return [];
 
-      const chips = [
-        {
-          id: 0,
-          label: `${data.itemsAvailable.superlike} left`,
-          source: require('@images/user-profile/SuperlikeCircle.webp'),
-          groupType: 'SUPERLIKE',
-          isVisible: data.itemsAvailable.superlike > 0,
-        },
-        {
-          id: 1,
-          label: `${data.itemsAvailable.compliment} left`,
-          source: require('@images/user-profile/ThunderCircle.webp'),
-          groupType: 'COMPLIMENT',
-          isVisible: data.itemsAvailable.compliment > 0,
-        },
-        {
-          id: 2,
-          groupType: 'TWO_X_MEMES',
-          label: twoXMemes,
-          source: require('@images/user-profile/2xMeme.webp'),
-          isVisible: data.itemsAvailable.twoXMemes > 0,
-        },
-        {
-          id: 3,
-          groupType: 'READ_RECEIPT',
-          label: `${data.itemsAvailable.readReceipt} left`,
-          source: require('@images/common/read-receipt-icon.webp'),
-          isVisible: data.itemsAvailable.readReceipt > 0,
-        },
-      ];
-      return chips;
-    } else {
-      return [];
-    }
-  }, [data]);
-  const navigateToPricing = (groupType) => {
-    navigation.navigate('Monetization', {
-      screen: 'Pricing',
-      params: { groupType, isSwipeable: true, onSuccess: onSuccess },
-    });
+    const twoXMemes =
+      data.itemsAllocated.twoXMemes == 99999
+        ? 'Everyday'
+        : data.itemsAvailable.twoXMemes == 1
+        ? 'Ends today'
+        : `${data?.itemsAvailable.twoXMemes} days left`;
 
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MyProfileScreen,
-      eventName: groupType.toLowerCase(),
-      properties: {
-        clicked_on: 'Chip',
-        groupType,
+    const chips = [
+      {
+        id: 0,
+        label: `${data.itemsAvailable.superlike} left`,
+        source: require('@images/user-profile/SuperlikeCircle.webp'),
+        groupType: 'SUPERLIKE',
+        isVisible: data.itemsAvailable.superlike > 0,
       },
-    });
-  };
+      {
+        id: 1,
+        label: `${data.itemsAvailable.compliment} left`,
+        source: require('@images/user-profile/ThunderCircle.webp'),
+        groupType: 'COMPLIMENT',
+        isVisible: data.itemsAvailable.compliment > 0,
+      },
+      {
+        id: 2,
+        groupType: 'TWO_X_MEMES',
+        label: twoXMemes,
+        source: require('@images/user-profile/2xMeme.webp'),
+        isVisible: data.itemsAvailable.twoXMemes > 0,
+      },
+      {
+        id: 3,
+        groupType: 'READ_RECEIPT',
+        label: `${data.itemsAvailable.readReceipt} left`,
+        source: require('@images/common/read-receipt-icon.webp'),
+        isVisible: data.itemsAvailable.readReceipt > 0,
+      },
+    ];
+    return chips;
+  }, [data]);
+
+  const navigateToPricing = useCallback(
+    (groupType) => {
+      navigation.navigate('Monetization', {
+        screen: 'Pricing',
+        params: { groupType, isSwipeable: true, onSuccess: onSuccess },
+      });
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MyProfileScreen,
+        eventName: groupType.toLowerCase(),
+        properties: {
+          clicked_on: 'Chip',
+          groupType,
+        },
+      });
+    },
+    [navigation, onSuccess]
+  );
+
   const renderProductChips = chipsData.map((chip) => (
     <Show key={chip.id} when={chip.isVisible}>
       <ProductChip
@@ -85,94 +88,46 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
       />
     </Show>
   ));
-  return hasPremium ? (
-    <View
-      style={{
-        alignSelf: 'center',
-        padding: 12,
-        backgroundColor: colors.paleBlue,
-        width: Dimensions.get('screen').width - 40,
-        marginTop: 12,
-        borderRadius: 16,
-        flex: 1,
-        gap: 8,
-        justifyContent: 'center',
-        alignContent: 'center',
-      }}
-    >
-      <View
-        style={{
-          alignSelf: 'center',
-          flexDirection: 'row',
-          gap: 4,
-        }}
-      >
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/common/premium-crown.webp')}
-          style={{
-            width: 20,
-            height: '100%',
-          }}
-        />
-        <TextButton
-          icon={<ArrowIcon size={12} />}
-          label="You are a premium user"
-          size="md"
-          onPress={navigateToSubscriptionDetails}
-        />
-      </View>
+
+  return (
+    <View style={styles.wrapper}>
       <ScrollView
         horizontal
+        contentContainerStyle={styles.scrollWrapper}
+        scrollEnabled={!hasPremium}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          gap: 8,
-          alignItems: 'center',
-        }}
-        style={{
-          alignSelf: 'center',
-        }}
+        style={{ alignSelf: 'center' }}
       >
+        {!hasPremium ? (
+          <PremiumChip
+            onPress={() => {
+              navigation.navigate('Monetization', {
+                screen: 'Pricing',
+                params: { groupType: 'SUBSCRIPTION', isSwipeable: true },
+              });
+            }}
+          />
+        ) : null}
         {renderProductChips}
       </ScrollView>
+      <Show when={!!hasPremium}>
+        <>
+          <Divider color={newColors.divider.dividerWhiteDiv} />
+          <Pressable
+            style={styles.managePremium}
+            onPress={navigateToSubscriptionDetails}
+          >
+            <FastImage
+              source={require('@images/common/premium-crown.webp')}
+              style={styles.premiumIcon}
+            />
+            <StyledText style={{ color: colors.primary.yaleBlue }}>
+              Manage Premium
+            </StyledText>
+          </Pressable>
+        </>
+      </Show>
     </View>
-  ) : (
-    <ScrollView
-      horizontal
-      scrollEnabled={!hasPremium}
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{
-        gap: 8,
-        paddingVertical: 12,
-        justifyContent: 'center',
-        flexGrow: 1,
-        // width: '100%',
-        paddingLeft: hasPremium ? 4 : 8,
-        paddingRight: hasPremium ? 4 : 20,
-      }}
-      style={{
-        flexDirection: 'row',
-        alignSelf: 'center',
-        padding: 4,
-        backgroundColor: colors.paleBlue,
-        width: Dimensions.get('screen').width - 40,
-        marginTop: 12,
-        borderRadius: 12,
-        flex: 1,
-      }}
-    >
-      {!hasPremium ? (
-        <PremiumChip
-          onPress={() => {
-            navigation.navigate('Monetization', {
-              screen: 'Pricing',
-              params: { groupType: 'SUBSCRIPTION', isSwipeable: true },
-            });
-          }}
-        />
-      ) : null}
-      {renderProductChips}
-    </ScrollView>
   );
 };
 

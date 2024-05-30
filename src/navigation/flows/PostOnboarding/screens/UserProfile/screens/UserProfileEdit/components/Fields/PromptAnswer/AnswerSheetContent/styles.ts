@@ -15,7 +15,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
-  headerSubtitle: { color: colors.vampireBlack, flexWrap: 'wrap', flex: 1 },
+  headerSubtitle: {
+    color: colors.typography.vampireBlack,
+    flexWrap: 'wrap',
+    flex: 1,
+  },
   headerWrapper: {
     marginBottom: dimensions[7],
     marginTop: dimensions[2],
@@ -28,7 +32,7 @@ const styles = StyleSheet.create({
     top: -dimensions[2],
     width: dimensions[10],
   },
-  remainingCharacters: { color: colors.onyx },
+  remainingCharacters: { color: colors.typography.onyx },
   wrapper: {
     gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

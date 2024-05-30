@@ -64,7 +64,7 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
         <OutlinedText>Only 18+ allowed</OutlinedText>
         <View
           style={{
-            backgroundColor: colors.white,
+            backgroundColor: colors.common.white,
             width: '100%',
             padding: 16,
             borderRadius: 20,
@@ -78,11 +78,9 @@ const UnderageBlockerScreen = ({ navigation }: Props) => {
             style={{
               borderRadius: 20,
               height: 200,
-
-              backgroundColor: colors.red,
             }}
           />
-          <StyledText style={{ color: colors.onyxBlue }}>
+          <StyledText style={{ color: colors.typography.onyx }}>
             Schmooze is for people 18 years old and over. We hope to see you
             when you turn 18!
           </StyledText>

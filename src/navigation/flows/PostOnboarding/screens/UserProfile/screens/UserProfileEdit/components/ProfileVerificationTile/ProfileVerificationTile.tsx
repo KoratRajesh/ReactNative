@@ -53,7 +53,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
           <View
             style={{
               padding: dimensions[3],
-              backgroundColor: colors.white,
+              backgroundColor: colors.common.white,
               borderRadius: borderRadii['sm'],
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -77,17 +77,20 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
               />
               <StyledText variant="b1-m">Verify your profile</StyledText>
               <View style={{ flex: 1 }} />
-              <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+              <StyledText
+                style={{ color: colors.primary.yaleBlue }}
+                variant="b1-m"
+              >
                 Verify
               </StyledText>
-              <ArrowIcon color={colors.blueTypo} />
+              <ArrowIcon color={colors.primary.yaleBlue} />
             </View>
           </View>
         }
       >
         <View
           style={{
-            backgroundColor: colors.white,
+            backgroundColor: colors.common.white,
             borderRadius: borderRadii['sm'],
             alignContent: 'center',
             alignItems: 'center',
@@ -128,7 +131,10 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
                   'REJECTED__POSE_NOT_MATCH',
                 ].includes(state)}
               >
-                <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+                <StyledText
+                  style={{ color: colors.primary.yaleBlue }}
+                  variant="b1-m"
+                >
                   Retry
                 </StyledText>
               </Show>
@@ -139,7 +145,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
                   'REJECTED__POSE_NOT_MATCH',
                 ].includes(state)}
               >
-                <ArrowIcon color={colors.blueTypo} strokeWidth={2.4} />
+                <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={2.4} />
               </Show>
             </View>
           </View>
@@ -151,7 +157,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
           >
             <StyledText
               style={{
-                color: colors.onyxBlue,
+                color: colors.typography.onyx,
               }}
             >
               {state === 'REJECTED__POSE_NOT_MATCH'

@@ -17,7 +17,7 @@ const InfoSheet = () => {
         <StyledText style={styles.header} variant="h4">
           Supervibes & Compliments as part of Premium Subscription
         </StyledText>
-        <StyledText style={{ color: colors.onyx }} variant="b1-m">
+        <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
           {header}
         </StyledText>
         <View style={styles.infoWrapper}>

@@ -59,6 +59,7 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
             return false;
           }
         },
+        isCheckboxSelected: false,
       }),
       [selectedGender]
     );

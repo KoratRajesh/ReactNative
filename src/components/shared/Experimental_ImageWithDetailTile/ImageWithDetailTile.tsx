@@ -10,17 +10,20 @@ import { borderWidths, colors } from '@foundation';
 import type { Props, SelectedStyles } from './types';
 import { useEffect, useState } from 'react';
 
-const GRADIENT_COLOR = [colors.transparent, '#C8E5F9'];
-const SELECTED_GRADIENT_COLOR = [colors.transparent, colors.tidalGreen];
+const GRADIENT_COLOR = [colors.common.transparent, colors.common.white];
+const SELECTED_GRADIENT_COLOR = [
+  colors.common.transparent,
+  colors.background.tidalGreen,
+];
 const SELECTED_CARD_BORDER_WIDTH = borderWidths['normal'];
 const selectedWrapperStyles = {
-  backgroundColor: colors.tidalGreen,
-  borderColor: colors.fernGreen,
+  backgroundColor: colors.background.tidalGreen,
+  borderColor: colors.greenShades.greenDull1,
   borderWidth: SELECTED_CARD_BORDER_WIDTH,
 };
 const scrolledToStyles = {
-  backgroundColor: colors.tidalGreen,
-  borderColor: colors.cinnabarRed,
+  backgroundColor: colors.background.tidalGreen,
+  borderColor: colors.semantics.cinnamonRed,
   borderWidth: 2.8,
 };
 
@@ -66,7 +69,7 @@ const ImageWithDetailTile = ({
         </View>
         <View style={styles.contentWrapper}>
           <StyledText variant="h4">{title}</StyledText>
-          <StyledText style={{ color: colors.onyx }} variant="c1-m">
+          <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
             {description}
           </StyledText>
         </View>
@@ -82,7 +85,7 @@ const ImageWithDetailTile = ({
 const NewChip = () => {
   return (
     <View style={styles.newChipWrapper}>
-      <StyledText style={{ color: colors.white }} variant="c1-m">
+      <StyledText style={{ color: colors.common.white }} variant="c1-m">
         NEW
       </StyledText>
     </View>

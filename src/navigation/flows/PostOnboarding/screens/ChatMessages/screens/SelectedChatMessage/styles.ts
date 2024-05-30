@@ -11,12 +11,12 @@ import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors.chillGrey5,
+    backgroundColor: colors.monoVariants.chillGrey_5,
     height: stroke['sm'],
     width: '100%',
   },
   menu: {
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: borderRadii['md'],
     paddingHorizontal: dimensions[3],
     position: 'absolute',
@@ -30,7 +30,10 @@ const styles = StyleSheet.create({
   },
   otherUserMessageWrapper: { alignSelf: 'flex-end' },
   selfUserMessageWrapper: { alignSelf: 'flex-end' },
-  wrapper: { backgroundColor: colors.black + convertBase100ToHex(70), flex: 1 },
+  wrapper: {
+    backgroundColor: colors.common.black + convertBase100ToHex(70),
+    flex: 1,
+  },
 });
 
 export default styles;

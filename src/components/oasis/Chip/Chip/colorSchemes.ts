@@ -1,37 +1,22 @@
 import { colors } from '@foundation';
 
 import type { ColorValues } from './types';
-
+const orange_accent = '#fddeba';
 const colorSchemes = {
-  purple: {
-    backgroundColor: colors.lilacPurple,
-    borderColor: colors.trexPurple,
-    contentColor: colors.white,
-  },
-  yellow: {
-    backgroundColor: colors.comicYellow,
-    borderColor: colors.brightYellow,
-    contentColor: colors.black,
-  },
   green: {
-    backgroundColor: colors.tidalGreen,
-    borderColor: '#CCDC9C',
-    contentColor: colors.black,
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.greenDull1,
+    contentColor: colors.common.black,
   },
-  paleBlue: {
-    backgroundColor: colors.blueL5,
-    borderColor: colors.paleBlue,
-    contentColor: colors.blueTypo,
-  },
-  steelBlue: {
-    backgroundColor: colors.steelBlue,
-    borderColor: colors.steelBlue,
-    contentColor: colors.white,
+  blue: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
+    contentColor: colors.primary.yaleBlue,
   },
   orange: {
-    backgroundColor: colors.orangeAccent,
-    borderColor: colors.transparent,
-    contentColor: colors.vampireBlack,
+    backgroundColor: orange_accent,
+    borderColor: colors.common.transparent,
+    contentColor: colors.typography.vampireBlack,
   },
 } as const satisfies Record<string, ColorValues>;
 

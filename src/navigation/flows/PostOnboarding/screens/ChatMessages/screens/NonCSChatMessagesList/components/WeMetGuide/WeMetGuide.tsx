@@ -21,7 +21,7 @@ const WeMetGuide = ({ onPressButton, onDismiss }) => {
             size="md"
             icon={
               <MenuHorizontalIcon
-                color={colors.steelBlue}
+                color={colors.primary.yaleBlue}
                 size={dimensions[4]}
               />
             }

@@ -8,9 +8,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
   },
-  countText: { color: colors.onyx },
+  countText: { color: colors.typography.onyx },
   frequentContainer: { gap: 12, marginTop: dimensions[2] },
-  header: { alignItems: 'center', gap: dimensions[3] },
+  header: { alignItems: 'center', gap: dimensions[2] },
   languages: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   wrapper: { flex: 1, gap: dimensions[5], paddingHorizontal: dimensions[5] },
 });

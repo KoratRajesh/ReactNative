@@ -14,11 +14,8 @@ import {
   OutlinedText,
 } from '@components';
 
-import * as Haptics from 'expo-haptics';
-
 import {
   Card,
-  EarlyUserBadgeModal,
   ProfileProgressBar,
   VerificationResultModal,
   ViewProfileSheet,
@@ -27,15 +24,11 @@ import {
 import { ToastProvider, queryClient, useQueryClient } from '@providers';
 
 import styles from './styles';
-import { dimensions, colors } from '@foundation';
+import { dimensions, colors, newColors } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  useFetchInitData,
-  useInitDataMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
@@ -47,8 +40,6 @@ import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { useIsFocused } from '@react-navigation/native';
 
-const BOTTOM_SHEEET_BG = '#CDE7F9';
-
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -58,7 +49,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
-  const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
   const [showProfileCompleteModal, setShowProfileCompleteModal] =
     useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
@@ -88,7 +78,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           differingFields[key] = data[key];
         }
       }
-      console.log('differing fields', differingFields);
       profileRef.current = data;
       AnalyticsManager.logEvent({
         eventType: EventEnum.EditProfile,
@@ -114,7 +103,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           }
         }
         profileRef.current = data;
-        console.log('differing fields', differingFields);
         AnalyticsManager.logEvent({
           eventType: EventEnum.EditProfile,
           eventName: 'Navigated From Screen',
@@ -157,8 +145,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const { mutateAsync } = useInitDataMutation();
-
   const navigateToPreviousScreen = () => {
     const differingFields: Partial<UserProfile> = {};
     for (const key of Object.keys(profileRef.current ?? {})) {
@@ -166,7 +152,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         differingFields[key] = data[key];
       }
     }
-    console.log(differingFields);
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
       eventName: 'Cross Button',
@@ -181,28 +166,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const { data: config } = useFetchInitData({});
-
   const { data: overallConfig } = useFetchInitData();
-
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
-
-  useEffect(() => {
-    if (config) {
-      if (
-        !!config &&
-        !config.userAppConfig.earlyUserModalShown &&
-        percentComplete == 100 &&
-        config.isEarlyUserFlowEnabled
-      ) {
-        mutateAsync({ earlyUserModalShown: true });
-        setIsEarlyUserModalOpen(true);
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-      }
-    }
-  }, [config, percentComplete, mutateAsync]);
 
   const client = useQueryClient();
   useEffect(() => {
@@ -285,7 +249,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 <TopNavIconButton
                   size="md"
                   icon={
-                    <CrossIcon color={colors.blueTypo} size={dimensions[4.5]} />
+                    <CrossIcon
+                      color={colors.primary.yaleBlue}
+                      size={dimensions[4.5]}
+                    />
                   }
                   onPress={navigateToPreviousScreen}
                 />
@@ -301,7 +268,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 <StyledText
                   variant="c1-m"
                   style={{
-                    color: colors.onyx,
+                    color: colors.typography.onyx,
                   }}
                 >
                   Complete & verify your profile
@@ -346,7 +313,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           <Animated.View style={styles.floatingButton}>
             <FloatingButton
               colorScheme="blue"
-              colorVariant="gradient"
               icon={
                 <FastImage
                   source={require('@images/user-profile-edit-screen/Eye.webp')}
@@ -366,18 +332,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           <VerificationResultModal
             onPressClose={() => {
               setIsModalOpen(false);
-            }}
-          />
-        </Modal>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={isEarlyUserModalOpen}
-          onRequestClose={() => setIsEarlyUserModalOpen(false)}
-        >
-          <EarlyUserBadgeModal
-            onPressClose={() => {
-              setIsEarlyUserModalOpen(false);
             }}
           />
         </Modal>
@@ -425,10 +379,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         </Modal>
         <BottomSheet
           ref={viewProfileRef}
-          backgroundStyle={{ backgroundColor: BOTTOM_SHEEET_BG }}
           snapPoints={['90%']}
+          backgroundStyle={{
+            backgroundColor: newColors.background.backgroundArcticBlue,
+          }}
           handleIndicatorStyle={{
-            backgroundColor: colors.white,
+            backgroundColor: colors.common.white,
             width: 60,
             height: 6,
             marginTop: 6,

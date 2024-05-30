@@ -6,7 +6,7 @@ import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   blockingView: {
-    backgroundColor: colors.transparent,
+    backgroundColor: colors.common.transparent,
     height: '100%',
     position: 'absolute',
     width: '100%',
@@ -39,10 +39,10 @@ const styles = StyleSheet.create({
       android: {
         elevation: 5,
         overflow: 'hidden',
-        shadowColor: colors.black,
+        shadowColor: colors.common.black,
       },
       ios: {
-        shadowColor: colors.black + convertBase100ToHex(32),
+        shadowColor: colors.common.black + convertBase100ToHex(32),
         shadowOffset: {
           height: outerShadows.popUpCards.y,
           width: outerShadows.popUpCards.x,
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     }),
   },
   wrapper: {
-    borderColor: colors.philippineGray,
+    borderColor: colors.typography.tDisabled,
     flex: 1,
   },
 });

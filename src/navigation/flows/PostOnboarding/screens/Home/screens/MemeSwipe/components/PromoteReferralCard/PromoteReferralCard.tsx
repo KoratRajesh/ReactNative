@@ -10,7 +10,7 @@ const PromoteReferralCard = ({ onPressButton }) => {
     '#CEE9E6',
     '#D6EDEA',
     '#F8FCFB',
-    colors.white,
+    colors.common.white,
   ].reverse();
 
   return (
@@ -44,7 +44,7 @@ const PromoteReferralCard = ({ onPressButton }) => {
         <StyledText
           style={{
             textAlign: 'center',
-            color: colors.onyxBlue,
+            color: colors.typography.onyx,
           }}
         >
           Invite 2 friends and get 3 FREE Compliments once they join Schmooze
@@ -56,7 +56,6 @@ const PromoteReferralCard = ({ onPressButton }) => {
         resizeMode="cover"
         source={require('@images/meme-swipe-screen/compliment-pattern.webp')}
         style={{
-          // backgroundColor: colors.red,
           width: '100%',
           position: 'absolute',
           top: 0,

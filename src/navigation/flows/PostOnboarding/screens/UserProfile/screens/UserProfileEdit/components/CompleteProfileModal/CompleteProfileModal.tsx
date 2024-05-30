@@ -9,6 +9,7 @@ import { HeaderProfileButton } from '@navigation/flows/PostOnboarding/screens/Ho
 import styles from './styles';
 import { ProfileCompletionInfo } from './types';
 import { useMemo } from 'react';
+import { VerificationState } from '@api/v2/users/profiles/types';
 
 const CompleteProfileModal = ({ onDismiss, onPressField }) => {
   const { data: profile } = useUserDetailsQuery();
@@ -46,8 +47,14 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
           `${userMedia.length} of 4`
         );
       }
+      const verificationStates: VerificationState[] = [
+        'VERIFIED',
+        'UNDER_REVIEW',
+        'UNDER_REVIEW__FACE_NOT_MATCH',
+        'UNDER_REVIEW__POSE_NOT_MATCH',
+      ];
 
-      if (verificationState !== 'VERIFIED') {
+      if (!verificationStates.includes(verificationState)) {
         addProfileField('Verify photo', 'VERIFY', 'Verification');
       }
 
@@ -131,8 +138,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                     <StyledText>{item.title}</StyledText>
                     <Show when={!!item.info}>
                       <StyledText
-                        style={{ color: colors.mediumGray }}
                         variant="b2-m"
+                        style={{
+                          color: colors.typography.tDisabled,
+                        }}
                       >
                         {item.info}
                       </StyledText>
@@ -140,14 +149,14 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
                   </View>
                   <View style={{ flex: 1 }} />
                   <View style={styles.iconWrapper}>
-                    <StyledText style={{ color: colors.blueTypo }}>
+                    <StyledText style={{ color: colors.primary.yaleBlue }}>
                       {item.type === 'ADD' ? 'Add' : 'Verify'}
                     </StyledText>
-                    <ArrowIcon color={colors.blueTypo} size={12} />
+                    <ArrowIcon color={colors.primary.yaleBlue} size={12} />
                   </View>
                 </View>
                 <Show when={index !== profileFields.length - 1}>
-                  <Divider color={colors.dividerBlue} />
+                  <Divider color={colors.divider.dividerWhiteDiv} />
                 </Show>
               </Pressable>
             );

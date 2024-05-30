@@ -5,7 +5,6 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   container: {
     alignSelf: 'center',
-    backgroundColor: colors.red,
     borderRadius: dimensions[3],
     height: 400,
   },
@@ -23,10 +22,10 @@ const styles = StyleSheet.create({
     top: 12,
   },
   tile: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     flex: 1,
   },
-  title: { color: colors.vampireBlack },
+  title: { color: colors.typography.vampireBlack },
 });
 
 export default styles;

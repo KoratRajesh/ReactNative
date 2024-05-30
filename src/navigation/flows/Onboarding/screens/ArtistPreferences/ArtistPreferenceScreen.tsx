@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dimensions } from '@foundation';
 
-import { BaseButton, ScreenFrame } from '@components';
+import { ForwardIcon, IconButton, ScreenFrame, StyledText } from '@components';
 import { ProfileProgressBar } from '../../components';
 
 import { useProfileProgress } from '../../hooks';
@@ -66,10 +66,21 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
             />
           </View>
           <View style={styles.buttonWrapper}>
-            <BaseButton
+            <View style={styles.leftIcon}>
+              <IconButton
+                isDisabled
+                icon={<ForwardIcon size={20} />}
+                isLoading={loading}
+                size="xl"
+                onPress={() => console.log('void')}
+              />
+            </View>
+            <StyledText>{watchlistLength} of 4 selected</StyledText>
+            <IconButton
+              icon={<ForwardIcon size={20} />}
               isDisabled={loading}
               isLoading={loading}
-              label={watchlistLength != 0 ? 'Continue' : 'Skip'}
+              size="xl"
               onPress={onPressContinue}
             />
           </View>

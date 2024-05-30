@@ -39,7 +39,7 @@ const FaqItem = ({ faq, i, totalItems, screen }: Props) => {
           </Pressable>
         }
       >
-        <Divider color={colors.divider2} />
+        <Divider color={colors.divider.dividerWhiteDiv} />
       </Show>
     </View>
   );

@@ -87,7 +87,10 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
           <ProfileProgressBar progress={1} />
           <View style={styles.metaText}>
             <StyledText variant="h3">👋🏽 {`What's your first name?`}</StyledText>
-            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="b2-m"
+            >
               You won’t be able to change this later.
             </StyledText>
           </View>
@@ -120,11 +123,11 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
           <View style={styles.buttonContainer}>
             <IconButton
               showShadow
-              icon={<ArrowIcon />}
+              icon={<ArrowIcon size={dimensions[5]} />}
               isDisabled={(isLoading && !isPaused) || disabled}
               // eslint-disable-next-line react/jsx-no-leaked-render
               isLoading={isLoading && !isPaused}
-              size="lg"
+              size="xl"
               onPress={onProceed}
             />
           </View>

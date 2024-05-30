@@ -1,4 +1,3 @@
-// It has three variants: v1, experimental_blue_bg, and experimental
 import { useSharedValue } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import BaseSwitch from '../BaseSwitch';
@@ -15,7 +14,7 @@ const shadowOffset = {
   y: shadow.y,
 };
 
-const Switch = ({ variant = 'v1', isSelected, onChange }: Props) => {
+const Switch = ({ variant = 'experimental', isSelected, onChange }: Props) => {
   const translateX = useSharedValue(0);
   const experimentalStyles =
     variant === 'experimental'

@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     gap: dimensions[2],
+    marginTop: dimensions[3],
   },
   name: {
     width: '100%',

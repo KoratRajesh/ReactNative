@@ -7,7 +7,7 @@ const TEXT_COLOR = '#0B466D';
 const styles = StyleSheet.create({
   contentWrapper: { gap: dimensions[4] },
   loginInfoWrapper: {
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors.common.white,
     borderRadius: 8,
     padding: 8,
   },

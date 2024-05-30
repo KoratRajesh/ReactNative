@@ -144,8 +144,8 @@ const SingleMeme = ({
           when={!!hasAudio}
           fallback={
             <NoAudioIcon
-              color={colors.white}
-              fillColor={colors.white}
+              color={colors.common.white}
+              fillColor={colors.common.white}
               size={dimensions[6]}
             />
           }
@@ -154,15 +154,15 @@ const SingleMeme = ({
             when={!isMuted}
             fallback={
               <UnMuteIcon
-                color={colors.white}
-                fillColor={colors.white}
+                color={colors.common.white}
+                fillColor={colors.common.white}
                 size={dimensions[6]}
               />
             }
           >
             <MuteIcon
-              color={colors.white}
-              fillColor={colors.white}
+              color={colors.common.white}
+              fillColor={colors.common.white}
               size={dimensions[6]}
             />
           </Show>
@@ -170,7 +170,7 @@ const SingleMeme = ({
       </Animated.View>
       <Show when={isVideo}>
         <Pressable style={styles.replayButton} onPress={onReplayPress}>
-          <ReplayIcon color={colors.white} size={dimensions[5]} />
+          <ReplayIcon color={colors.common.white} size={dimensions[5]} />
         </Pressable>
       </Show>
     </>

@@ -1,10 +1,5 @@
 import { useRef } from 'react';
-import {
-  ImageBackground,
-  LayoutChangeEvent,
-  LayoutRectangle,
-  View,
-} from 'react-native';
+import { LayoutChangeEvent, LayoutRectangle, View } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -22,24 +17,21 @@ import {
 } from '@components';
 import Avatar from '../Avatar';
 
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
 import type { NavigationProp } from '../../types';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useAppAssets } from '@hooks';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const EXPANDED_PADDING = dimensions[44];
 const COLLAPSED_PADDING = dimensions[5];
 const COLLAPSE_OFFSET = EXPANDED_PADDING - COLLAPSED_PADDING;
+const AnimatedGradient = Animated.createAnimatedComponent(LinearGradient);
 const Header = ({ scrollOffset }: Props) => {
   const navigation = useNavigation<NavigationProp>();
-
-  const { data: profile_bg } = useAppAssets({
-    select: (data) => data.other.profile_bg,
-  });
 
   const collapseProgress = useDerivedValue(() => {
     return interpolate(
@@ -102,61 +94,46 @@ const Header = ({ scrollOffset }: Props) => {
   };
 
   return (
-    <ImageBackground
-      imageStyle={{ flex: 1 }}
-      resizeMode={'cover'}
-      source={{ uri: profile_bg }}
+    <AnimatedGradient
+      colors={gradients.userProfileHeader}
+      style={[styles.wrapper, wrapperStyle]}
     >
-      <Animated.View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.row} onLayout={barLayoutHandler}>
+      <View style={styles.row} onLayout={barLayoutHandler}>
+        <TopNavIconButton
+          icon={<BackWithShaftIcon size={dimensions[5]} />}
+          size="md"
+          onPress={navigateToPreviousScreen}
+        />
+        <View style={styles.rightIconsWrapper}>
           <TopNavIconButton
             size="md"
             icon={
-              <BackWithShaftIcon color={colors.blueTypo} size={dimensions[5]} />
+              <BookmarkIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[4.5]}
+                strokeWidth={2.4}
+              />
             }
-            onPress={navigateToPreviousScreen}
+            onPress={navigateToBookmark}
           />
-          <View style={styles.rightIconsWrapper}>
-            <TopNavIconButton
-              size="md"
-              icon={
-                <BookmarkIcon
-                  color={colors.blueTypo}
-                  size={dimensions[4.5]}
-                  strokeWidth={2.4}
-                />
-              }
-              onPress={navigateToBookmark}
-            />
-            <TopNavIconButton
-              size="md"
-              icon={
-                <PreferenceIcon
-                  color={colors.blueTypo}
-                  size={dimensions[3.5]}
-                />
-              }
-              onPress={navigateToSettingsScreen}
-            />
-          </View>
+          <TopNavIconButton
+            size="md"
+            icon={
+              <PreferenceIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[3.5]}
+              />
+            }
+            onPress={navigateToSettingsScreen}
+          />
         </View>
+      </View>
 
-        <Avatar
-          collapseProgress={collapseProgress}
-          onPress={navigateToProfileEditScreen}
-        />
-      </Animated.View>
-      {/* <View
-        style={{
-          flexDirection: 'row',
-          alignSelf: 'center',
-          gap: 16,
-          paddingBottom: 12,
-        }}
-      >
-        {renderProductChips}
-      </View> */}
-    </ImageBackground>
+      <Avatar
+        collapseProgress={collapseProgress}
+        onPress={navigateToProfileEditScreen}
+      />
+    </AnimatedGradient>
   );
 };
 

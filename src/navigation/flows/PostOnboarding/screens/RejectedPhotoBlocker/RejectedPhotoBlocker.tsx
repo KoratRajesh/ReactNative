@@ -193,7 +193,7 @@ const RejectedPhotoBlocker = ({
                 height: 1.2,
                 width: '100%',
                 marginTop: 16,
-                backgroundColor: colors.dividerColor,
+                backgroundColor: colors.divider.dividerBlueDiv,
               }}
             />
           </Show>
@@ -201,7 +201,7 @@ const RejectedPhotoBlocker = ({
             <View
               style={{
                 marginTop: 16,
-                backgroundColor: colors.blueL5,
+                backgroundColor: colors.primary.blueShadesBlue_10,
                 width: '100%',
                 // width: Dimensions.get('screen').width - 40,
                 borderRadius: dimensions[3],
@@ -235,7 +235,7 @@ const RejectedPhotoBlocker = ({
                 style={{
                   height: 0.8,
                   width: '100%',
-                  backgroundColor: colors.chillGrey4,
+                  backgroundColor: colors.monoVariants.chillGrey_4,
                 }}
               />
               <Pressable onPress={onClickChallenge}>
@@ -244,7 +244,7 @@ const RejectedPhotoBlocker = ({
                   style={{
                     alignSelf: 'center',
                     paddingVertical: 12,
-                    color: colors.blueTypo,
+                    color: colors.primary.yaleBlue,
                   }}
                 >
                   Challenge

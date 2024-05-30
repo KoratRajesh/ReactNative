@@ -32,6 +32,7 @@ const ChatInputBox = ({
     event: NativeSyntheticEvent<TextInputFocusEventData>
   ) => {
     setIsFocused(true);
+
     if (onFocus) {
       onFocus(event);
     }
@@ -113,7 +114,7 @@ const ChatInputBox = ({
             ref={textInputRef}
             multiline
             placeholder="Type a message..."
-            placeholderTextColor={colors.dGray}
+            placeholderTextColor={colors.typography.tDisabled}
             style={isFocused ? styles.input : styles.inputPlaceholder}
             onChange={onChange}
             onEndEditing={blurHandler}

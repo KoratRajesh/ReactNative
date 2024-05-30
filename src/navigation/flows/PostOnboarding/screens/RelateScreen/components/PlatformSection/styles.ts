@@ -5,13 +5,13 @@ const styles = StyleSheet.create({
   bookmarkWrapper: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
     justifyContent: 'center',
     width: dimensions[10],
   },
   wrapper: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     paddingVertical: dimensions[3],

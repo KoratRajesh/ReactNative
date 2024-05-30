@@ -1,10 +1,20 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const CARD_COLOR = '#C8E5F9';
 const styles = StyleSheet.create({
   bulletItem: {
-    color: colors.onyxBlue,
+    color: colors.typography.onyx,
     marginTop: dimensions[2],
+  },
+  buttonWrapper: {
+    backgroundColor: colors.common.white,
+    bottom: 0,
+    left: 0,
+    minHeight: dimensions[13],
+    paddingBottom: 32,
+    paddingHorizontal: dimensions[5],
+    paddingTop: 16,
+    position: 'absolute',
+    right: 0,
   },
   header: {
     alignItems: 'flex-start',
@@ -21,7 +31,7 @@ const styles = StyleSheet.create({
     width: dimensions[14],
   },
   instructionWrapper: {
-    backgroundColor: CARD_COLOR,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['sm'],
     marginTop: dimensions[2],
     padding: dimensions[4],

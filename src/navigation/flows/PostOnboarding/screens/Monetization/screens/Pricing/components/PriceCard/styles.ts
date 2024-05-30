@@ -11,16 +11,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingVertical: 12,
   },
-  labelText: { color: colors.onyxBlue },
+  labelText: { color: colors.typography.onyx },
   originalPrice: {
-    color: colors.mediumGray,
+    color: colors.typography.tDisabled,
     textDecorationLine: 'line-through',
   },
   popularWrapper: {
     position: 'absolute',
   },
 
-  priceText: { color: colors.blueTypo },
+  priceText: { color: colors.primary.yaleBlue },
   textWrapper: { alignItems: 'center' },
   topWrapper: {
     alignItems: 'center',

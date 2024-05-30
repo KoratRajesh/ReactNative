@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   metaTextWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     flex: 1,
     gap: dimensions[3],
     justifyContent: 'center',

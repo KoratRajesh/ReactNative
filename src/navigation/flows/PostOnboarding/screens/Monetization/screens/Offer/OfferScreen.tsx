@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
 import { getProducts } from 'react-native-iap';
 
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
 import { OnClickPlan, Props } from './types';
@@ -287,7 +287,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
 
   const baseplans: Baseplan[] = useMemo(() => {
-    console.log('hello ji');
     if (!data) return [];
     const skus = sortPlansByPopularity(data.data[route.params.groupType]);
     const baseplans: Baseplan[] = [];
@@ -367,17 +366,19 @@ const OfferScreen = ({ navigation, route }: Props) => {
   ]);
 
   return (
-    <ScreenFrame colors={['#E1F5A2', '#8DCFA3']}>
+    <ScreenFrame colors={gradients.tidalGradient}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.header}>
           <TopNavIconButton
-            icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+            icon={
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+            }
             onPress={navigateToPrevScreen}
           />
         </View>
         <View style={styles.innerWrapper}>
           <View style={styles.offerChip}>
-            <StyledText style={{ color: colors.white }}>
+            <StyledText style={{ color: colors.common.white }}>
               {selectedDiscount}% OFF
             </StyledText>
           </View>

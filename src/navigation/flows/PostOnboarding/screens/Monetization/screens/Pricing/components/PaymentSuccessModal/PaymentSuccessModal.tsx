@@ -4,6 +4,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import { forwardRef } from 'react';
 import type { Props } from './types';
 import Animated, { SlideInDown } from 'react-native-reanimated';
+import { gradients } from '@foundation';
 
 const AnimatedText = Animated.createAnimatedComponent(StyledText);
 
@@ -11,7 +12,7 @@ const PaymentSuccessModal = forwardRef<AnimatedLottieView, Props>(
   ({ onAnimationFinish }, lottieRef) => {
     return (
       <LinearGradient
-        colors={['#CDE7F9', '#9FD2F4']}
+        colors={gradients.primaryBlue}
         style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}
       >
         <AnimatedLottieView

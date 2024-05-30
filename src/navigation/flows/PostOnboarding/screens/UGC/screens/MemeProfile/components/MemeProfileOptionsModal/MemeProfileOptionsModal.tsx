@@ -9,6 +9,7 @@ import styles from './styles';
 import { MemeProfileNavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { colors } from '@foundation';
 
 const MemeProfileOptionsModal = ({
   onClose,
@@ -110,7 +111,7 @@ const MemeProfileOptionsModal = ({
           </Pressable>
           <Show when={!isLast}>
             <View style={{ paddingHorizontal: 20 }}>
-              <Divider />
+              <Divider color={colors.divider.dividerWhiteDiv} />
             </View>
           </Show>
         </Fragment>

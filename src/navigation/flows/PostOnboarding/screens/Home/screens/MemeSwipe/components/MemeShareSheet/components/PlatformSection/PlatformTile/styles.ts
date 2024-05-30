@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     width: dimensions[10],
   },
-  title: { color: colors.vampireBlack },
+  title: { color: colors.typography.vampireBlack },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'column',

@@ -18,8 +18,6 @@ const THUMB_WIDTH = dimensions[5];
 const TRACK_WIDTH = SWITCH_WIDTH - 2 * dimensions[1.5];
 const MAX_THUMB_TRANSLATION = TRACK_WIDTH - THUMB_WIDTH;
 
-const EXPERIMENTAL_SELECTED_COLOR = '#1576B8';
-
 /**
  * @description
  * Meant for creating other switch components by composing this component. Not meant to
@@ -32,10 +30,9 @@ const BaseSwitch = ({
   thumb,
   translateX,
   onChange,
-  variant = 'v1',
+  variant = 'experimental',
 }: Props) => {
   const isExperimentalVariant = variant === 'experimental';
-  const blueBGVariant = variant === 'experimental_blue_bg';
   useEffect(() => {
     translateX.value = withSpring(isSelected ? MAX_THUMB_TRANSLATION : 0, {
       overshootClamping: true,
@@ -44,14 +41,9 @@ const BaseSwitch = ({
 
   const wrapperStyle = useAnimatedStyle(() => {
     const unselectedColor = isExperimentalVariant
-      ? colors.chillGrey3
-      : blueBGVariant
-      ? colors.white
-      : colors.flashWhiteExtraLight;
-    const selectedColor =
-      isExperimentalVariant || blueBGVariant
-        ? EXPERIMENTAL_SELECTED_COLOR
-        : colors.aquamarineGreen;
+      ? colors.monoVariants.chillGrey_2
+      : colors.common.white;
+    const selectedColor = colors.primary.yaleBlue;
 
     return {
       backgroundColor: interpolateColor(

@@ -203,6 +203,7 @@ const CardContent = ({ userData }: Props) => {
           <PaddedWrapper>
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[0].response}
+              index={0}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               variant={variant}
             />
@@ -234,6 +235,7 @@ const CardContent = ({ userData }: Props) => {
           <PaddedWrapper>
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[1].response}
+              index={1}
               prompt={otherUserProfile.bioPromptResponses[1].prompt}
               variant={variant}
             />

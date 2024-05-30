@@ -1,5 +1,4 @@
 import { colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
 
 import { Dimensions, StyleSheet } from 'react-native';
 
@@ -18,9 +17,8 @@ const styles = StyleSheet.create({
   itemWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.cardColor,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
-    elevation: 5,
     flex: 1,
     flexDirection: 'row',
     gap: dimensions[2],
@@ -29,13 +27,6 @@ const styles = StyleSheet.create({
     marginVertical: dimensions[2.5],
 
     paddingRight: dimensions[3],
-    shadowColor: colors.black + convertBase100ToHex(16),
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 2,
     width: Dimensions.get('screen').width - 40,
   },
 });

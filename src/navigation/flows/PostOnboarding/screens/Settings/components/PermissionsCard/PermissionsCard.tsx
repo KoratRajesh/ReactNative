@@ -6,14 +6,15 @@ import ContactsTile from '../ContactsTile';
 import NotificationsTile from '../NotificationsTile';
 import MediaStorageTile from '../MediaTile';
 import styles from './styles';
+import { colors } from '@foundation';
 
 const PermissionsCard = () => {
   return (
     <View style={styles.wrapper}>
       <NotificationsTile />
-      <Divider />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <ContactsTile />
-      <Divider />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <MediaStorageTile />
     </View>
   );

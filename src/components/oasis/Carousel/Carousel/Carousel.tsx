@@ -25,7 +25,7 @@ const Carousel = ({
   wrapperStyle,
   alignment = 'start',
   aspectRatio = 1,
-  bulletColor = colors.black,
+  bulletColor = colors.common.black,
   columnsPerTile = 3,
   hasBullets = false,
   isNested = false,
@@ -136,7 +136,6 @@ const Carousel = ({
             activeIndex={activeBulletIndex}
             color={bulletColor}
             count={tileCount}
-            size="sm"
           />
         </View>
       </Show>

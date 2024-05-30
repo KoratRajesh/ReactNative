@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   switch: { alignSelf: 'center' },
   textView: { flex: 1, gap: dimensions[1] },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[4],
     flexDirection: 'row',
     gap: dimensions[3],

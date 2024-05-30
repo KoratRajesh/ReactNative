@@ -1,0 +1,23 @@
+import colors from './colors';
+import newColors from './newColors';
+
+const gradients = {
+  tidalGradient: ['#E1F5A2', '#8DCFA3'],
+  primaryBlue: [
+    newColors.background.backgroundArcticBlue,
+    newColors.background.backgroundArcticBlue,
+  ],
+  primaryFUE: ['#C8E6FA', '#E7F4FD'],
+  primaryWhite: [colors.common.white, colors.common.white],
+  userProfileHeader: [
+    newColors.primary.primaryBlueShadesBlue_10,
+    newColors.primary.primaryBlueShadesBlue_7,
+  ],
+  darkBlue: ['#0E5E91', '#0D3B5C'],
+  extraDarkBlue: ['#093B5D', '#03253A'],
+  lightBlue: ['#EDF6FF', '#B5DDF7'],
+  premiumGradient: ['#0C6267', '#05252C'],
+  superlikeGradient: ['#E9B53C', '#FBD885'],
+};
+
+export default gradients;

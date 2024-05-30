@@ -12,7 +12,7 @@ const PopularChip = () => {
         source={require('@images/user-profile/GoldenStar.webp')}
         style={styles.goldenStar}
       />
-      <StyledText style={{ color: colors.white }} variant="c1-m">
+      <StyledText style={{ color: colors.common.white }} variant="c1-m">
         Popular
       </StyledText>
     </View>

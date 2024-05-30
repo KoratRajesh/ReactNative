@@ -2,11 +2,17 @@ import { useRef, useState } from 'react';
 import { Keyboard, Pressable, View } from 'react-native';
 import styles from './styles';
 import { FlatList } from 'react-native-gesture-handler';
-import FastImage from 'react-native-fast-image';
 
-import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
+import {
+  IconButton,
+  PlusIcon,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+} from '@components';
 import { debounce } from '@utils';
-import { dimensions } from '@foundation';
+import { colors } from '@foundation';
 
 import { Props } from './types';
 import { useLanguageSearchQuery } from '@hooks';
@@ -78,14 +84,9 @@ const Tile = ({ name, onPress }) => {
           {name}
         </StyledText>
       </View>
-      <FastImage
-        resizeMode="contain"
-        source={require('@assets/images/common/add-button-icon.webp')}
-        style={{
-          height: dimensions[6],
-          aspectRatio: 1,
-          width: dimensions[6],
-        }}
+      <IconButton
+        icon={<PlusIcon color={colors.common.white} size={12} />}
+        size="sm"
       />
     </Pressable>
   );

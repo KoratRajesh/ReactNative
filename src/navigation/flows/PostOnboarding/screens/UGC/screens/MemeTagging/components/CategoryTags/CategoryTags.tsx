@@ -9,7 +9,14 @@ import {
   useMemeTaggingData,
 } from '@hooks';
 import { Group } from '@api/v3/ugc/types';
-import { Chip, CrossIcon, PlusIcon, Show, StyledText } from '@components';
+import {
+  BaseButton,
+  Chip,
+  CrossIcon,
+  PlusIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
@@ -125,7 +132,7 @@ const CategoryTags = () => {
     <View style={styles.wrapper}>
       <View style={{ gap: 4 }}>
         <StyledText variant="h4">{categoriesData?.header}</StyledText>
-        <StyledText style={{ color: colors.onyx }} variant="b2-m">
+        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
           {subHeader}
         </StyledText>
       </View>
@@ -133,11 +140,10 @@ const CategoryTags = () => {
         {renderTags}
         <View style={styles.addChip}>
           <Show when={currentMeme ? selectedGroups.length < 3 : false}>
-            <Chip
-              isSelected
-              colorScheme="steelBlue"
+            <BaseButton
               icon={<PlusIcon />}
-              label="Add tag"
+              label="Add Tag"
+              size="xs"
               onPress={onPressAddTag}
             />
           </Show>

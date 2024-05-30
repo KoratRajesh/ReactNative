@@ -17,6 +17,12 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
+const fillGreenColor = colors.background.tidalGreen;
+const fillBlueColor = colors.primary.blueShadesBlue_8;
+
+const strokeGreenColor = colors.greenShades.gShadesGreen_4;
+const strokeBlueColor = colors.primary.yaleBlue;
+
 const FaceIcon = ({ isActive }: TabBarIconProps) => {
   const activeAnimation = useTabBarIconAnimation({ isActive });
   const faceColorProps = useAnimatedProps(
@@ -25,12 +31,12 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.darkGreen, colors.babyBlue]
+          [fillGreenColor, fillBlueColor]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.shadyGreen, colors.steelBlue]
+          [strokeGreenColor, strokeBlueColor]
         ),
       };
     },
@@ -51,12 +57,12 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.transparent, colors.titanWhite]
+          [colors.common.transparent, colors.common.white]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.shadyGreen, colors.steelBlue]
+          [strokeGreenColor, colors.primary.yaleBlue]
         ),
       };
     },
@@ -76,13 +82,13 @@ const FaceIcon = ({ isActive }: TabBarIconProps) => {
       <AnimatedEllipse
         animatedProps={eyeProps}
         cx={7.5}
-        fill={!isActive ? colors.shadyGreen : colors.steelBlue}
+        fill={!isActive ? strokeGreenColor : colors.primary.yaleBlue}
         rx={1.5}
       />
       <AnimatedEllipse
         animatedProps={eyeProps}
         cx={16.5}
-        fill={!isActive ? colors.shadyGreen : colors.steelBlue}
+        fill={!isActive ? strokeGreenColor : colors.primary.yaleBlue}
         rx={1.5}
       />
       <AnimatedPath

@@ -21,12 +21,15 @@ const styles = StyleSheet.create({
     marginRight: dimensions[3],
     width: 115,
   },
-  tileName: { color: colors.onyxBlue },
+  tileName: { color: colors.typography.onyx },
   tileWrapper: {
     flex: 1,
     gap: dimensions[2],
   },
-  title: { color: colors.vampireBlack, paddingLeft: dimensions[4] },
+  title: {
+    color: colors.typography.vampireBlack,
+    paddingLeft: dimensions[4],
+  },
   wrapperStyles: { height: dimensions[40] },
 });
 

@@ -11,7 +11,7 @@ import {
   Image,
   StyleSheet,
 } from 'react-native';
-import { BlurView, PageCarousel, Show, StyledText } from '@components';
+import { PageCarousel, Show, StyledText } from '@components';
 
 import styles from './styles';
 import { colors } from '@foundation';
@@ -42,14 +42,14 @@ const ImageListModal = ({
     >
       <View style={styles.wrapper}>
         <Pressable style={styles.backgroundWrapper} onPress={onClose}>
-          <BlurView style={styles.background} />
+          <View style={styles.background} />
         </Pressable>
-        <StyledText style={{ textAlign: 'center', color: colors.white }}>
+        <StyledText style={{ textAlign: 'center', color: colors.common.white }}>
           {title}
         </StyledText>
         <View style={styles.carouselWrapper}>
           <PageCarousel
-            bulletColor={colors.white}
+            bulletColor={colors.common.white}
             bulletCount={imageList.length}
             initialScrollIndex={visibleTileIndex}
             width={carouselWidth}

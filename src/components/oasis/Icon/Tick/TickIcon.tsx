@@ -95,7 +95,11 @@ const TickIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Path
       d="M13.6848 2.90344C10.5186 6.23498 9.01649 8.29919 6.66749 12.2245C5.06318 10.6656 4.16034 9.96036 2.43065 9.03478"

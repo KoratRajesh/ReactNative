@@ -1,13 +1,10 @@
 import {
-  ArrowIcon,
   BackWithShaftIcon,
-  BaseButton,
   InfoIcon,
   LoadingModal,
   RefreshIcon,
   ScreenFrame,
   StyledText,
-  TextButton,
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -33,6 +30,7 @@ import styles from './styles';
 import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 import { useRealm } from '@realm/react';
+import { Footer } from '../../Components';
 
 const ICON_COLOR = '#6A8F00';
 
@@ -128,8 +126,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
   };
 
   const wrapperStyle = {
-    paddingBottom: Math.max(dimensions[10], bottom),
-
+    paddingBottom: Math.max(dimensions[10], bottom * 2),
     paddingHorizontal: dimensions[5],
     flex: 1,
   };
@@ -150,10 +147,8 @@ const FreshStartScreen = ({ navigation }: Props) => {
       >
         <TopNavIconButton
           colorScheme="white"
+          icon={<BackWithShaftIcon size={dimensions[4]} />}
           size="md"
-          icon={
-            <BackWithShaftIcon color={colors.steelBlue} size={dimensions[4]} />
-          }
           onPress={() => {
             navigation.goBack();
           }}
@@ -168,23 +163,25 @@ const FreshStartScreen = ({ navigation }: Props) => {
               aspectRatio: 303 / 180,
             }}
           />
-          <StyledText
-            variant="h3"
-            style={{
-              textAlign: 'center',
-            }}
-          >
-            To a new beginning! 🥂
-          </StyledText>
-          <StyledText
-            style={{
-              textAlign: 'center',
-              color: colors.onyxBlue,
-            }}
-          >
-            Do brush up your profile to match your new vibe, we’ll do the rest
-            ;)
-          </StyledText>
+          <View style={{ gap: 12 }}>
+            <StyledText
+              variant="h3"
+              style={{
+                textAlign: 'center',
+              }}
+            >
+              To a new beginning! 🥂
+            </StyledText>
+            <StyledText
+              style={{
+                textAlign: 'center',
+                color: colors.typography.onyx,
+              }}
+            >
+              Do brush up your profile to match your new vibe, we’ll do the rest
+              ;)
+            </StyledText>
+          </View>
           <View style={styles.innerWrapper}>
             <View
               style={{
@@ -202,7 +199,7 @@ const FreshStartScreen = ({ navigation }: Props) => {
             <View
               style={{
                 height: 1.2,
-                backgroundColor: colors.divider1,
+                backgroundColor: colors.divider.dividerBlueDiv,
                 width: '100%',
               }}
             />
@@ -233,37 +230,28 @@ const FreshStartScreen = ({ navigation }: Props) => {
             </View>
           </View>
           <View style={styles.infoWrapper}>
-            <InfoIcon color={ICON_COLOR} />
+            <View style={{ transform: [{ scaleY: -1 }] }}>
+              <InfoIcon color={ICON_COLOR} />
+            </View>
             <StyledText
               style={{
-                color: colors.onyxBlue,
+                color: colors.typography.onyx,
                 flex: 1,
               }}
             >
               Once you start fresh, you might see some memes and profiles again
             </StyledText>
           </View>
-          <BaseButton
-            icon={<RefreshIcon />}
-            label="Reset now"
-            onPress={onPressReset}
-          />
-          <View
-            style={{
-              alignSelf: 'center',
-            }}
-          >
-            <TextButton
-              colorScheme="red"
-              icon={<ArrowIcon color={colors.cinnabarRed} />}
-              label="No, delete my account"
-              onPress={() => {
-                onPressDelete();
-              }}
-            />
-          </View>
         </View>
       </ScrollView>
+      <Footer
+        showTextButton
+        icon={<RefreshIcon />}
+        mainCTA="Reset Now"
+        textCTA="Delete account"
+        onPressMainCTA={onPressReset}
+        onPressTextCTA={onPressDelete}
+      />
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
           type={'Feedback'}

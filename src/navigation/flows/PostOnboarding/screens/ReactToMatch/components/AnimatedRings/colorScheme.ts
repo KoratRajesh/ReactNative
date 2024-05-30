@@ -1,24 +1,25 @@
 import type { ColorValue } from 'react-native';
-
-import { convertBase100ToHex } from '@utils';
-
 import { colors } from '@foundation';
-const blue_bg = '#CDE7F9';
-const BLUE_BG_COLOR1 = '#ADD4EC';
-const BLUE_BG_COLOR2 = '#A1CDE8';
-const BLUE_BG_COLOR3 = '#95C2DD';
-const BLUE_BG_COLOR4 = '#76ADCD';
+const BLUE_BG_COLOR1 = '#CEE3F3';
+const BLUE_BG_COLOR2 = '#C3DCEF';
+const BLUE_BG_COLOR3 = '#B3D3EA';
+const BLUE_BG_COLOR4 = '#A1C7E3';
+
+const GREEN_BG_COLOR1 = '#E1F4A5';
+const GREEN_BG_COLOR2 = '#D7EA9C';
+const GREEN_BG_COLOR3 = '#CADC8E';
+const GREEN_BG_COLOR4 = '#BED084';
 
 const colorSchemes = {
   green: {
-    backgroundColor: colors.tidalGreen,
-    ringOneColor: colors.darkOliveGreen + convertBase100ToHex(6),
-    ringTwoColor: colors.darkOliveGreen + convertBase100ToHex(10),
-    ringThreeColor: colors.darkOliveGreen + convertBase100ToHex(14),
-    ringFourColor: colors.darkOliveGreen + convertBase100ToHex(20),
+    backgroundColor: colors.background.tidalGreen,
+    ringOneColor: GREEN_BG_COLOR1,
+    ringTwoColor: GREEN_BG_COLOR2,
+    ringThreeColor: GREEN_BG_COLOR3,
+    ringFourColor: GREEN_BG_COLOR4,
   },
   blue: {
-    backgroundColor: blue_bg,
+    backgroundColor: colors.background.arcticBlue,
     ringOneColor: BLUE_BG_COLOR1,
     ringTwoColor: BLUE_BG_COLOR2,
     ringThreeColor: BLUE_BG_COLOR3,

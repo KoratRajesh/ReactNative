@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { dimensions, gridSystem } from '@foundation';
 
-const TITLE_COLOR = '#587B92';
+const TITLE_COLOR = '#396B8B';
 
 const styles = StyleSheet.create({
   doge: {

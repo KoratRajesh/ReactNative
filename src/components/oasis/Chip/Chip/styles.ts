@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   },
   shadow: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     borderRadius: borderRadii.lg,
   },
 });

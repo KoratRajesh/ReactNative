@@ -2,7 +2,7 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  description: { color: colors.onyxBlue },
+  description: { color: colors.typography.onyx },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -11,13 +11,12 @@ const styles = StyleSheet.create({
   image: { height: 100, width: 112 },
   imageWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.red,
     flex: 0.3,
-    paddingTop: 12,
+    paddingTop: 14,
   },
   itemWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flex: 1,
     flexDirection: 'row',

@@ -1,16 +1,16 @@
 import { Text, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
 import { Props } from './types';
+import { IconButton, PlusIcon } from '@components';
+import { colors, dimensions } from '@foundation';
 
 const PickPrompt = ({ header }: Props) => {
   return (
     <View style={styles.emptyPromptWrapper}>
-      <FastImage
-        resizeMode="contain"
-        source={require('@assets/images/common/add-button-icon.webp')}
-        style={styles.plusIcon}
+      <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
+        size="md"
       />
       <Text style={styles.pickPromptText}>{header}</Text>
     </View>

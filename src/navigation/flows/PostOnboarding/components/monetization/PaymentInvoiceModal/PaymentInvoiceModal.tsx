@@ -2,13 +2,21 @@ import { View, Pressable } from 'react-native';
 
 import { styles } from './styles';
 import type { Props } from './types';
-import { BaseButton, Show, StyledText } from '@components';
+import {
+  BaseButton,
+  BottomSheet,
+  BottomSheetRef,
+  Show,
+  StyledText,
+} from '@components';
 import { colors } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import SubscriptionInfo from '../SubscriptionInfo/SubscriptionInfo';
+import { InfoSheet } from '../SubscriptionInfo/components';
+import { useRef, useState } from 'react';
 
-const whiteColors = [colors.white, colors.white];
+const whiteColors = [colors.common.white, colors.common.white];
 const premiumColors = ['rgba(250, 242, 194, 1)', 'rgba(255, 255, 255, 1)'];
 
 const metaData = {
@@ -42,53 +50,63 @@ const PaymentInvoiceModal = ({
   onButtonPress,
   buttonText,
 }: Props) => {
+  const infoSheetRef = useRef<BottomSheetRef>(null);
+  const [opacity, setOpacity] = useState(1);
+  const presentSheet = () => {
+    // closeModal();
+    setOpacity(0);
+    infoSheetRef.current?.present();
+  };
+  const closeModal = () => {
+    onClose();
+    if (onButtonPress) {
+      onButtonPress();
+    }
+  };
   return (
-    <View style={styles.wrapper}>
-      <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-      <LinearGradient
-        colors={type === 'SUBSCRIPTION' ? premiumColors : whiteColors}
-        style={styles.actionView}
-      >
-        <FastImage
-          source={type !== '' ? metaData[type].source : ''}
-          style={styles.lottie}
-        />
-        <View style={styles.textGroup}>
-          <Show when={type !== 'SUBSCRIPTION'}>
-            <StyledText style={styles.text} variant="h3">
-              {title}
-            </StyledText>
-          </Show>
-          <StyledText
-            style={[styles.text, { color: colors.onyxBlue }]}
-            variant="b1-m"
-          >
-            {body ?? (type !== '' ? metaData[type].metaText : '')}
-          </StyledText>
-        </View>
-        <Show when={type === 'SUBSCRIPTION'}>
-          <SubscriptionInfo variant="normal" />
-        </Show>
-        <Show when={!!body2}>
-          <View style={styles.bg2}>
-            <StyledText style={styles.text} variant="b2-m">
-              {body2 ?? ''}
+    <>
+      <View style={[styles.wrapper, { opacity }]}>
+        <Pressable style={styles.backgroundWrapper} onPress={onClose} />
+        <LinearGradient
+          colors={type === 'SUBSCRIPTION' ? premiumColors : whiteColors}
+          style={styles.actionView}
+        >
+          <FastImage
+            source={type !== '' ? metaData[type].source : ''}
+            style={styles.lottie}
+          />
+          <View style={styles.textGroup}>
+            <Show when={type !== 'SUBSCRIPTION'}>
+              <StyledText style={styles.text} variant="h3">
+                {title}
+              </StyledText>
+            </Show>
+            <StyledText
+              style={[styles.text, { color: colors.typography.onyx }]}
+              variant="b1-m"
+            >
+              {body ?? (type !== '' ? metaData[type].metaText : '')}
             </StyledText>
           </View>
-        </Show>
-        <View style={{ width: '100%', marginTop: 8 }}>
-          <BaseButton
-            label={buttonText ?? 'Got it'}
-            onPress={() => {
-              onClose();
-              if (onButtonPress) {
-                onButtonPress();
-              }
-            }}
-          />
-        </View>
-      </LinearGradient>
-    </View>
+          <Show when={type === 'SUBSCRIPTION'}>
+            <SubscriptionInfo variant="normal" onPress={presentSheet} />
+          </Show>
+          <Show when={!!body2}>
+            <View style={styles.bg2}>
+              <StyledText style={styles.text} variant="b2-m">
+                {body2 ?? ''}
+              </StyledText>
+            </View>
+          </Show>
+          <View style={{ width: '100%', marginTop: 8 }}>
+            <BaseButton label={buttonText ?? 'Got it'} onPress={closeModal} />
+          </View>
+        </LinearGradient>
+      </View>
+      <BottomSheet ref={infoSheetRef} style={{ zIndex: 3 }}>
+        <InfoSheet />
+      </BottomSheet>
+    </>
   );
 };
 

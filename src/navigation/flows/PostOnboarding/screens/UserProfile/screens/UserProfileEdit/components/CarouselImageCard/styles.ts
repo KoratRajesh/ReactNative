@@ -1,7 +1,5 @@
 import { StyleSheet } from 'react-native';
 
-import { convertBase100ToHex } from '@utils';
-
 import { borderRadii, colors, dimensions } from '@foundation';
 
 const CARD_PADDING = dimensions[1];
@@ -9,7 +7,7 @@ const CARD_CROSS_BUTTON_OFFSET = dimensions[2];
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
 
     borderRadius: borderRadii['md'],
 
@@ -20,7 +18,7 @@ const styles = StyleSheet.create({
   cardCrossButton: {
     alignItems: 'center',
     aspectRatio: 1 / 1,
-    backgroundColor: colors.vampireBlack + convertBase100ToHex(80),
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     justifyContent: 'center',
     marginRight: dimensions[2],

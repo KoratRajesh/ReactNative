@@ -28,7 +28,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
 
   const { mutate: facebookMutate } = useSendFacebookEventMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -126,7 +126,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
         <ProfileProgressBar progress={2} />
         <View style={styles.metaText}>
           <StyledText variant="h3">⚧️ Select your gender</StyledText>
-          <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Pick which best describes you, you can update this later
           </StyledText>
         </View>
@@ -141,38 +141,39 @@ const GenderFormScreen = ({ navigation }: Props) => {
           </View>
         </View>
 
-        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
-          <View
+        <View
+          style={{
+            flexDirection: 'row',
+            alignSelf: 'center',
+            alignItems: 'center',
+            gap: 8,
+            position: 'absolute',
+            bottom: 120,
+            backgroundColor: colors.primary.blueShadesBlue_10,
+            borderRadius: 12,
+            padding: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <FastImage
+            source={require('@images/Onboarding/hide-icon.webp')}
             style={{
-              width: '100%',
-
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 8,
-              backgroundColor: colors.blueL3,
-              borderRadius: 12,
-              padding: 12,
-              flexWrap: 'wrap',
+              height: 16,
+              width: 16,
+            }}
+          />
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.typography.onyx,
+              flex: 1,
             }}
           >
-            <FastImage
-              source={require('@images/Onboarding/hide-icon.webp')}
-              style={{
-                height: 16,
-                width: 16,
-              }}
-            />
-            <StyledText
-              variant="b2-m"
-              style={{
-                color: colors.onyx,
-                flex: 1,
-              }}
-            >
-              Not visible on your profile. We will use your gender only to show
-              you potential matches
-            </StyledText>
-          </View>
+            Not visible on your profile. We will use your gender only to show
+            you potential matches
+          </StyledText>
+        </View>
+        <View style={[styles.buttonWrapper, buttonWrapperStyle]}>
           <BaseButton
             isDisabled={isLoading || isDisabled}
             // eslint-disable-next-line react/jsx-no-leaked-render

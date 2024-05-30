@@ -9,7 +9,7 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 import type { Props } from './types';
 
 const Tag = ({
-  colorScheme = 'purple',
+  colorScheme = 'white',
   size = 'lg',
   label,
   fontVariant,
@@ -47,7 +47,7 @@ const Tag = ({
     borderWidth,
     height,
     paddingHorizontal,
-    borderColor: colors.white,
+    borderColor: colors.common.white,
   };
 
   return (

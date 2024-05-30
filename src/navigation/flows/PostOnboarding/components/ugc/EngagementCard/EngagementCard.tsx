@@ -4,17 +4,7 @@ import { StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
-const BG_COLOR = '#C8E6F9';
-
-const EngagementCard = ({
-  totalMemes,
-  rightSwipes,
-  badgeUrl,
-  parent = 'user profile',
-}: Props) => {
-  const backgroundStyles = {
-    backgroundColor: parent === 'meme swipe' ? colors.blueL5 : BG_COLOR,
-  };
+const EngagementCard = ({ totalMemes, rightSwipes, badgeUrl }: Props) => {
   return (
     <View style={styles.engagementView}>
       <FastImage
@@ -24,15 +14,21 @@ const EngagementCard = ({
       />
       <View style={styles.metricCardView}>
         <>
-          <View style={[styles.metricCard, backgroundStyles]}>
+          <View style={styles.metricCard}>
             <StyledText variant="h4">{totalMemes}</StyledText>
-            <StyledText style={{ color: colors.onyx }} variant="c1-m">
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="c1-m"
+            >
               Memes
             </StyledText>
           </View>
-          <View style={[styles.metricCard, backgroundStyles]}>
+          <View style={styles.metricCard}>
             <StyledText variant="h4">{rightSwipes}</StyledText>
-            <StyledText style={{ color: colors.onyx }} variant="c1-m">
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="c1-m"
+            >
               Right Swipes
             </StyledText>
           </View>

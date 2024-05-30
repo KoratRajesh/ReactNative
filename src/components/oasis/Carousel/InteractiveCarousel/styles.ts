@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
   coverImage: { ...StyleSheet.absoluteFillObject },
   fullScreenIcon: {
     bottom: 10,
-    opacity: 0.52,
+    opacity: 0.72,
     position: 'absolute',
     right: 10,
     zIndex: 3,

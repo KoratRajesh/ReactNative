@@ -21,7 +21,12 @@ const VerifiedBottomSheet = ({ onPressVerify }) => {
         }}
       />
       <StyledText variant="h3">This is a verified profile</StyledText>
-      <StyledText style={{ textAlign: 'center', color: colors.onyx }}>
+      <StyledText
+        style={{
+          textAlign: 'center',
+          color: colors.typography.onyx,
+        }}
+      >
         We have confirmed that this profile is of a real person. This keeps
         Schmooze safe and honest
       </StyledText>

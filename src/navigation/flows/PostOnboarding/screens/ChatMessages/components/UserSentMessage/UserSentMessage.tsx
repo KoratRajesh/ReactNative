@@ -105,7 +105,7 @@ const UserSentMessage = forwardRef<View, Props>(
               color:
                 message.senderId !== selfUserId
                   ? TIME_COLOR
-                  : colors.philippineGray,
+                  : colors.typography.tDisabled,
               marginTop: 4,
               alignSelf: 'flex-end',
             }}
@@ -122,8 +122,8 @@ const UserSentMessage = forwardRef<View, Props>(
                   marginVertical: 4,
                   backgroundColor:
                     selfUserId === message.senderId
-                      ? colors.philippineGray
-                      : colors.darkGreen,
+                      ? colors.typography.tDisabled
+                      : colors.greenShades.matchRecCard,
                 }}
               />
               <View
@@ -165,7 +165,7 @@ const UserSentMessage = forwardRef<View, Props>(
                 >
                   <StyledText
                     style={{
-                      color: colors.steelBlue,
+                      color: colors.primary.yaleBlue,
                     }}
                   >
                     {message.meta.linkText}

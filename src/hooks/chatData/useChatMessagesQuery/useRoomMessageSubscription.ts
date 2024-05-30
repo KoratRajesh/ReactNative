@@ -50,7 +50,6 @@ const useRoomMessageSubscription = (
         let updatedPages = currentQueryData.pages;
         if (snapshot)
           for (const changedSnapshot of snapshot.docChanges()) {
-            console.log(changedSnapshot.type);
             const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
 
             const messageUpdate = transformRawMessage({

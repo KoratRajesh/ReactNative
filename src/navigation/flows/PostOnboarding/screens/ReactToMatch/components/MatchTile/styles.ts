@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   iconButton: {
     alignItems: 'center',
     aspectRatio: 1 / 1,
-    backgroundColor: colors.black + convertBase100ToHex(81),
+    backgroundColor: colors.common.black + convertBase100ToHex(81),
     borderRadius: borderRadii['full'],
     height: dimensions[6],
     justifyContent: 'center',

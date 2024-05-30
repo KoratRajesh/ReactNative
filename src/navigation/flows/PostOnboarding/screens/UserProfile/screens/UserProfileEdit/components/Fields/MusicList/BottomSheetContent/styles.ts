@@ -32,15 +32,15 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   emptyBodyText: {
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
     textAlign: 'center',
     width: gridSystem.nestedGrid.getWidthByColumns(6),
   },
   emptyRowItem: {
     alignItems: 'center',
     aspectRatio: 75 / 104,
-    backgroundColor: colors.paleBlue,
-    borderColor: colors.blueB1,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     borderStyle: 'dashed',
     borderWidth: borderWidths.normal,
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
     width: '100%',
   },
-  headerSubTitle: { color: colors.onyx },
+  headerSubTitle: { color: colors.typography.onyx },
   headerWrapper: { gap: dimensions[5] },
   limitMessage: {
     alignItems: 'center',
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     alignItems: 'center',
-    backgroundColor: colors.vampireBlack + convertBase100ToHex(80),
+    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(80),
     borderRadius: borderRadii['full'],
     height: dimensions[4],
     justifyContent: 'center',

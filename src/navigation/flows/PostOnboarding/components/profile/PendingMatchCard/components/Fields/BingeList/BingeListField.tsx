@@ -26,7 +26,10 @@ const BingeListField = ({ data, ownerName, variant }: Props) => {
     }
   );
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.common.white
+        : colors.greenShades.matchRecCard,
   };
   const bottomBorderStyles: ViewStyle = {
     borderBottomLeftRadius: 16,

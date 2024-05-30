@@ -29,13 +29,13 @@ const ProfessionCard = ({ isSelected, profession, onChange }: Props) => {
     }
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
-    let backgroundColor: ColorValue = colors.white;
-    let borderColor: ColorValue = colors.transparent;
+    let backgroundColor: ColorValue = colors.common.white;
+    let borderColor: ColorValue = colors.common.transparent;
     let borderWidth = 0;
     if (isSelected) {
       borderWidth = borderWidths.normal;
-      backgroundColor = colors.tidalGreen;
-      borderColor = colors.fernGreen;
+      backgroundColor = colors.background.tidalGreen;
+      borderColor = colors.greenShades.greenDull1;
     }
 
     return {

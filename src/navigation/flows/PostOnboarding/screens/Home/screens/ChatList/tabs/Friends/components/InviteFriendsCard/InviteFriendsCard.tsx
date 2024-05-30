@@ -49,18 +49,13 @@ const InviteFriendsCard = () => {
           </StyledText>
         </View>
       </View>
-      <View
-        style={{
-          width: '100%',
-          height: 40,
-        }}
-      >
-        <BaseButton
-          icon={<PlusIcon size={dimensions[4]} />}
-          label="Add friends"
-          onPress={onPressInviteFriends}
-        />
-      </View>
+
+      <BaseButton
+        icon={<PlusIcon size={dimensions[4]} />}
+        label="Add friends"
+        size="lg"
+        onPress={onPressInviteFriends}
+      />
       <InviteConnectionsBottomSheet
         ref={referralSheetRef}
         showRewardCard={false}

@@ -38,7 +38,6 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     const setInitialState = useCallback(async () => {
       const externalIds: (string | number)[] = [];
       items.forEach((value) => externalIds.push(value.externalId));
-      console.log(externalIds);
 
       // set inital state so that the list never looks empty
       if (watchList) {
@@ -154,7 +153,7 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           </Show>
         </View>
         <View style={styles.suggestionBody}>
-          <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Select your favourite movies & shows
           </StyledText>
           <SuggestionItems
@@ -178,13 +177,13 @@ const MoreOptionsTip = () => {
       style={styles.tooltipWrapper}
     >
       <View style={styles.toolTipTextWrapper}>
-        <StyledText style={{ color: colors.white }}>
+        <StyledText style={{ color: colors.common.white }}>
           See more options
         </StyledText>
       </View>
 
       <View style={styles.tipWrapper}>
-        <Tip color={colors.black} size={dimensions[4.5]} />
+        <Tip color={colors.common.black} size={dimensions[4.5]} />
       </View>
     </Animated.View>
   );

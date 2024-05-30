@@ -33,14 +33,16 @@ const ImageWithSkeleton = ({
             styles.imageFallbackWrapper,
             {
               backgroundColor:
-                variant === 'blue' ? colors.blueL3 : colors.cardGreenColor,
+                variant === 'blue'
+                  ? colors.primary.blueShadesBlue_10
+                  : colors.greenShades.matchRecCard,
             },
           ]}
         >
           <View style={[styles.image, styles.imageFallback]}>
             <FastImage
               resizeMode="contain"
-              source={require('@images/user-profile-edit-screen/empty-movie.webp')}
+              source={require('@images/user-profile-edit-screen/empty-movies.webp')}
               style={{ height: 52, aspectRatio: 1 }}
             />
           </View>

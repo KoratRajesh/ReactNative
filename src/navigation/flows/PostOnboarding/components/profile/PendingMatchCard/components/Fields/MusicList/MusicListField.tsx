@@ -28,6 +28,7 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
     return (
       <Pressable key={artist.externalId} onPress={showModal}>
         <TileChip
+          background="white"
           imageUrl={artist.thumbnailUrl}
           label={artist.name}
           variant={variant === 'blue' ? 'experimental' : 'pending-match'}
@@ -36,7 +37,10 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
     );
   });
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.common.white
+        : colors.greenShades.matchRecCard,
   };
   const bottomBorderStyles: ViewStyle = {
     borderBottomLeftRadius: 16,

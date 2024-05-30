@@ -17,9 +17,8 @@ import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
-import { AnimatedRings } from '../../../MatchSuccess/components';
-
-const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
+import { AnimatedRings } from '../../../ReactToMatch/components';
+const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
 const SchmoozedYouSheet = ({
   navigateToSwipeMemes,
@@ -131,6 +130,7 @@ const SchmoozedYouSheet = ({
             <BaseButton
               label="Swipe Memes"
               size="lg"
+              variant="gradientBlue"
               onPress={navigateToMemes}
             />
           </View>

@@ -39,7 +39,10 @@ const MoreSectionSheet = ({
         <Radio isSelected={selectedItem == item} />
         <StyledText
           style={{
-            color: selectedItem == item ? colors.blueTypo : colors.onyxBlue,
+            color:
+              selectedItem == item
+                ? colors.primary.yaleBlue
+                : colors.typography.onyx,
           }}
         >
           {item}
@@ -62,7 +65,6 @@ const MoreSectionSheet = ({
         isDisabled={!selectedItem || isLoading}
         isLoading={isLoading}
         label="Save"
-        variant="white"
         onPress={() => onPress(selectedItem)}
       />
     </View>

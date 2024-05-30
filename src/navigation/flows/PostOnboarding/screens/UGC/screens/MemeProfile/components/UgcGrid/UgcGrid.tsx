@@ -8,7 +8,6 @@ import {
   RefreshControl,
   Platform,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { TabView, TabBar } from 'react-native-tab-view';
 
@@ -243,9 +242,7 @@ const CollapsibleTabView = ({
         style={[styles.header, { transform: [{ translateY: y }] }]}
         onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
       >
-        <LinearGradient colors={['#C8E5F9', '#BFE1F8']}>
-          {header}
-        </LinearGradient>
+        {header}
       </Animated.View>
     );
   };
@@ -257,8 +254,8 @@ const CollapsibleTabView = ({
           style={{
             color:
               routes[tabIndex].key === route.key
-                ? colors.blueTypo
-                : colors.onyxBlue,
+                ? colors.primary.yaleBlue
+                : colors.typography.onyx,
           }}
         >
           {route.title}
@@ -270,7 +267,7 @@ const CollapsibleTabView = ({
           }
         >
           <View style={styles.newLabel}>
-            <StyledText style={{ color: colors.white }} variant="c2-m">
+            <StyledText style={{ color: colors.common.white }} variant="c2-m">
               NEW
             </StyledText>
           </View>
@@ -351,7 +348,6 @@ const CollapsibleTabView = ({
             }
           }}
         />
-        <View style={[styles.divider, styles.dividerAbsolute]} />
       </Animated.View>
     );
   };

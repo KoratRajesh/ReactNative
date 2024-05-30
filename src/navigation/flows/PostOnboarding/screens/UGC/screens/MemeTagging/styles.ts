@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   footerWrapper: {
     // marginTop: dimensions[1.5],
   },
-  scroll: { position: 'absolute', right: 20, top: 100 },
+  scroll: { position: 'absolute', right: 20, top: 100, zIndex: 5 },
   tagsWrapper: {
     gap: dimensions[6],
   },

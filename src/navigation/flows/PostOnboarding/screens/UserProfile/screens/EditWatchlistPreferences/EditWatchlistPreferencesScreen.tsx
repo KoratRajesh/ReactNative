@@ -5,7 +5,7 @@ import {
   ScreenFrame,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
@@ -49,13 +49,8 @@ const EditWatchlistPreferencesScreen = ({ navigation }) => {
         <View style={styles.headerWrapper}>
           <View style={styles.titleWrapper}>
             <TopNavIconButton
+              icon={<BackWithShaftIcon size={dimensions[4.5]} />}
               size="md"
-              icon={
-                <BackWithShaftIcon
-                  color={colors.blueTypo}
-                  size={dimensions[4.5]}
-                />
-              }
               onPress={navigateToPreviousScreen}
             />
             <OutlinedText variant="h2-pro">Add movies/shows</OutlinedText>

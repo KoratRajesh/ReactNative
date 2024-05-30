@@ -14,14 +14,14 @@ const ComplimentPrompt = ({ navigateToCompliments }: Props) => {
           source={require('@images/user-profile/ThunderCircle.webp')}
           style={styles.image}
         />
-        <StyledText style={{ color: colors.onyx, flex: 1 }} variant="b2-m">
+        <StyledText style={{ flex: 1 }} variant="b2-m">
           Send a compliment and get a match up to 3x times faster
         </StyledText>
       </View>
-      <Divider color={colors.dividerBlue} />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <View style={styles.buttonWrapper}>
         <TextButton
-          icon={<ArrowIcon color={colors.steelBlue} />}
+          icon={<ArrowIcon color={colors.primary.yaleBlue} />}
           label="Get compliments"
           size="md"
           onPress={navigateToCompliments}

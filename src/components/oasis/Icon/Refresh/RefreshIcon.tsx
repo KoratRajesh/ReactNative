@@ -2,7 +2,11 @@ import { colors } from '@foundation';
 import { ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-const RefreshIcon = ({ color = colors.white }: { color?: ColorValue }) => {
+const RefreshIcon = ({
+  color = colors.common.white,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Svg fill="none" height={17} viewBox="0 0 16 17" width={16}>
       <Path

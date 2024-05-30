@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   button: { borderRadius: borderRadii.full },
@@ -22,7 +22,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.pompeiiGrey,
     borderRadius: dimensions[4],
     borderWidth: 2,
     flex: 1,

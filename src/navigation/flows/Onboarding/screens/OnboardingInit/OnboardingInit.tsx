@@ -11,7 +11,7 @@ const OnboardingInit = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
 
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[30]) };
-  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[6]) };
+  const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const { data: onboardGif } = useAppAssets({
     select: (data) => data.gifs['onboarding-hi-min'],
   });
@@ -22,7 +22,7 @@ const OnboardingInit = ({ navigation }: Props) => {
     <ScreenFrame screenName="Onboarding">
       <View style={[styles.wrapper, contentWrapperStyle]}>
         <View style={styles.innerWrapperStyle}>
-          <OutlinedText shadowVariant="lg" variant="a1">
+          <OutlinedText shadowVariant="lg" variant="h1">
             {`Let's set up your Schmooze profile!`}
           </OutlinedText>
           <FastImage

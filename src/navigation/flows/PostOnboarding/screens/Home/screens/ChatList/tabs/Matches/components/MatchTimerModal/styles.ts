@@ -4,12 +4,12 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.8,
   },
   chatList: {
     alignItems: 'flex-start',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 12,
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   },
   tooltip: {
     alignItems: 'center',
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors.background.tidalGreen,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,

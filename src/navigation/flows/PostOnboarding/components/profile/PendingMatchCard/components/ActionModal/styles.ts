@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   actionView: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     bottom: dimensions[26],
     gap: dimensions[3.5],
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   background: { flex: 1 },
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.75,
   },
   closeButton: {

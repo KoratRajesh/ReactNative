@@ -30,9 +30,11 @@ const DeleteMenuOption = ({
 
   return (
     <MenuOption
-      icon={<DeleteIcon color={colors.cinnabarRed} size={dimensions[5]} />}
       label="Delete"
-      labelColor={colors.cinnabarRed}
+      labelColor={colors.semantics.cinnamonRed}
+      icon={
+        <DeleteIcon color={colors.semantics.cinnamonRed} size={dimensions[5]} />
+      }
       onPress={deleteMessage}
     />
   );

@@ -1,11 +1,8 @@
 import {
-  ArrowIcon,
   BackWithShaftIcon,
-  BaseButton,
   LoadingModal,
   ScreenFrame,
   StyledText,
-  TextButton,
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -34,6 +31,7 @@ import styles from './styles';
 import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 import { useRealm } from '@realm/react';
+import { Footer } from '../../Components';
 
 const NeedABreakScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -149,13 +147,8 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={() => {
               navigation.goBack();
             }}
@@ -169,7 +162,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
             marginTop: 12,
             marginBottom: 12,
             // alignItems: 'center',
-            backgroundColor: colors.white,
+            backgroundColor: colors.common.white,
             gap: dimensions[4],
           }}
         >
@@ -187,8 +180,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
               width: 128,
               borderRadius: 64,
               position: 'absolute',
-              backgroundColor: colors.red,
-              borderColor: colors.white,
+              borderColor: colors.common.white,
               borderWidth: 4,
               alignSelf: 'center',
               // overflow: 'hidden',
@@ -208,7 +200,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
                 height: 32,
                 width: 32,
                 borderRadius: 16,
-                backgroundColor: colors.brightYellow,
+                backgroundColor: colors.semantics.cosmicYellowCosmicYellow,
                 position: 'absolute',
                 bottom: 8,
                 right: 0,
@@ -235,7 +227,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           <StyledText
             style={{
               textAlign: 'center',
-              color: colors.onyxBlue,
+              color: colors.typography.onyx,
             }}
           >
             Your profile won’t be shown to others and other profiles won’t be
@@ -251,27 +243,16 @@ const NeedABreakScreen = ({ navigation }: Props) => {
           >
             🏝️ You can still enjoy memes 🏝️
           </StyledText>
-          <BaseButton
-            isDisabled={profile?.pauseStatus}
-            label="Pause account"
-            onPress={onPressPause}
-          />
-          <View
-            style={{
-              alignSelf: 'center',
-            }}
-          >
-            <TextButton
-              colorScheme="red"
-              icon={<ArrowIcon color={colors.cinnabarRed} />}
-              label="No, delete my account"
-              onPress={() => {
-                onPressDelete();
-              }}
-            />
-          </View>
         </View>
       </View>
+      <Footer
+        showTextButton
+        isDisabled={profile?.pauseStatus}
+        mainCTA="Pause Account"
+        textCTA="No, delete my account"
+        onPressMainCTA={onPressPause}
+        onPressTextCTA={onPressDelete}
+      />
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
           type={type}

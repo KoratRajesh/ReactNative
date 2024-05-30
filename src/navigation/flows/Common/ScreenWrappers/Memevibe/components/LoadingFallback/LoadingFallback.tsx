@@ -95,13 +95,13 @@ const LoadingFallback = ({ onProceed }: Props) => {
         </Animated.View>
       </View>
 
-      <View style={styles.buttonWrapper}>
-        <Show when={hasDataLoaded}>
+      <Show when={!hasDataLoaded}>
+        <View style={styles.buttonWrapper}>
           <Animated.View entering={FadeIn}>
             <BaseButton label="Continue" onPress={onProceed} />
           </Animated.View>
-        </Show>
-      </View>
+        </View>
+      </Show>
     </View>
   );
 };

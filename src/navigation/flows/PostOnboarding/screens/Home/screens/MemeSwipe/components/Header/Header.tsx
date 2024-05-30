@@ -112,7 +112,9 @@ const Header = () => {
       </View>
       <Show when={configData?.isUgcEnabled ?? false}>
         <TopNavIconButton
-          icon={<PlusIcon color={colors.steelBlue} size={dimensions[5]} />}
+          icon={
+            <PlusIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
+          }
           onPress={onPressPlusIcon}
         />
       </Show>
@@ -138,13 +140,13 @@ const Header = () => {
         />
       </BottomSheet>
       <BottomSheet ref={ugcSheetRef}>
-        <MemeOfficerCard
-          navigateToAddMemes={navigateToAddMemes}
-          navigateToCreateHandle={navigateToCreateHandle}
-          navigateToMemeProfile={navigateToMemeProfile}
-          parent="meme swipe"
-          user={ugcUser!}
-        />
+        <View style={{ paddingHorizontal: 20 }}>
+          <MemeOfficerCard
+            navigateToAddMemes={navigateToAddMemes}
+            navigateToCreateHandle={navigateToCreateHandle}
+            navigateToMemeProfile={navigateToMemeProfile}
+          />
+        </View>
       </BottomSheet>
     </View>
   );

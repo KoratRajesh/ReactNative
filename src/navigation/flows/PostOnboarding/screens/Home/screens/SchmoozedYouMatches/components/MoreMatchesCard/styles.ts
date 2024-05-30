@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
     justifyContent: 'center',
     position: 'absolute',
@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     marginTop: dimensions[3],
   },
   topSection: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[5],
     flexDirection: 'column',
     gap: dimensions[4],

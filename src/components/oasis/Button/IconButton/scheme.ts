@@ -1,41 +1,51 @@
-import { colors } from '@foundation';
+import { colors, gradients } from '@foundation';
 
 export type ColorSchemeColors = {
   backgroundGradientColor: string[];
   contentColor: string;
   disabledContentColor?: string;
   disabledBackgroundColor: string;
+  loaderColor: string;
+  disabledLoaderColor: string;
 };
 const colorSchemes = {
-  blue: {
-    backgroundGradientColor: ['#0D476E', '#042337'] as string[],
-    contentColor: colors.flashWhite,
-    disabledContentColor: '#5993BA',
-    disabledBackgroundColor: colors.blueB1,
+  darkblue: {
+    backgroundGradientColor: gradients.darkBlue,
+    contentColor: colors.monoVariants.chillGrey_1,
+    disabledContentColor: colors.typography.blueDisabled,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    loaderColor: colors.common.white,
+    disabledLoaderColor: colors.primary.yaleBlue,
   },
-  emeraldGreen: {
-    backgroundGradientColor: ['#2B6345', '#459B6C'] as string[],
-    contentColor: colors.flashWhite,
-    disabledContentColor: '#5993BA',
-    disabledBackgroundColor: colors.blueB1,
+  blue: {
+    backgroundGradientColor: [colors.primary.yaleBlue, colors.primary.yaleBlue],
+    contentColor: colors.monoVariants.chillGrey_1,
+    disabledContentColor: colors.typography.blueDisabled,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    loaderColor: colors.common.white,
+    disabledLoaderColor: colors.primary.yaleBlue,
   },
   green: {
-    backgroundGradientColor: [colors.tidalGreen, colors.tidalGreen] as string[],
-    contentColor: colors.vampireBlack,
-    disabledContentColor: '#5993BA',
-    disabledBackgroundColor: colors.blueB1,
+    backgroundGradientColor: [
+      colors.background.tidalGreen,
+      colors.background.tidalGreen,
+    ],
+    contentColor: colors.typography.vampireBlack,
+    disabledContentColor: colors.typography.tDisabled,
+    disabledBackgroundColor: colors.background.tidalGreen,
+    loaderColor: colors.common.white,
+    disabledLoaderColor: colors.primary.yaleBlue,
   },
   white: {
-    backgroundGradientColor: [colors.white, colors.white] as string[],
-    contentColor: colors.white,
+    backgroundGradientColor: [
+      colors.common.white,
+      colors.common.white,
+    ] as string[],
+    contentColor: colors.common.white,
     disabledContentColor: '#D6DCE1',
-    disabledBackgroundColor: colors.dGray,
-  },
-  whiteBg: {
-    backgroundGradientColor: ['#0D476E', '#042337'] as string[],
-    contentColor: colors.white,
-    disabledContentColor: colors.white,
-    disabledBackgroundColor: colors.chillGrey3, // change this
+    disabledBackgroundColor: colors.typography.tDisabled,
+    loaderColor: colors.common.white,
+    disabledLoaderColor: colors.primary.yaleBlue,
   },
 } as const satisfies Record<string, ColorSchemeColors>;
 

@@ -1,5 +1,5 @@
 import { colors, dimensions } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   categoryImage: { height: dimensions[6], width: dimensions[6] },
@@ -8,21 +8,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  divider: { backgroundColor: colors.chillGrey3, height: 1.2 },
+  divider: {
+    backgroundColor: colors.monoVariants.chillGrey_2,
+    height: 1.2,
+  },
   header: {
     alignItems: 'center',
-    backgroundColor: colors.chillGrey1,
-    borderTopLeftRadius: dimensions[2],
-    borderTopRightRadius: dimensions[2],
+    backgroundColor: colors.monoVariants.chillGrey_1,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: dimensions[3],
     paddingVertical: dimensions[3],
   },
   seedsSection: {
-    backgroundColor: colors.white,
-    borderBottomLeftRadius: dimensions[2],
-    borderBottomRightRadius: dimensions[2],
+    backgroundColor: colors.common.white,
+    borderBottomLeftRadius: dimensions[3],
+    borderBottomRightRadius: dimensions[3],
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: dimensions[3],
@@ -32,14 +33,12 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
+    borderColor: colors.monoVariants.chillGrey_2,
     borderRadius: 12,
-    elevation: 4,
-    shadowColor: colors.black,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    width: Dimensions.get('screen').width - 2 * dimensions[5],
+    borderWidth: 1.2,
+    marginHorizontal: 20,
+    overflow: 'hidden',
   },
 });
 

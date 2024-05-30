@@ -6,11 +6,11 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
-import TextArea from '../TextArea';
 import { useState } from 'react';
+import TextArea from '../../../UserProfileEdit/components/TextArea';
 
 const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   const [reason, setReason] = useState('');
@@ -28,15 +28,14 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
     <View style={styles.bottomSheetWrapper}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
+          icon={<BackWithShaftIcon size={dimensions[4]} />}
           size="sm"
-          icon={
-            <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
-          }
           onPress={onPressBack}
         />
         <StyledText variant="h4">Other reason</StyledText>
       </View>
       <TextArea
+        autoFocus
         placeholder="Specify the reason for cancellation..."
         onBlur={blurHandler}
         onChangeText={setReason}
@@ -45,7 +44,6 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
       <BaseButton
         isDisabled={!reason}
         label="Cancel Subscription"
-        variant="white"
         onPress={() => onPressSubmit(reason)}
       />
     </View>

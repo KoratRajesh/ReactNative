@@ -15,10 +15,10 @@ const styles = StyleSheet.create({
     gap: 12,
     justifyContent: 'center',
   },
-  footerText: { color: colors.white },
+  footerText: { color: colors.common.white },
   pipe: {
     alignSelf: 'center',
-    borderColor: colors.onyx,
+    borderColor: colors.typography.onyx,
     borderWidth: 1,
     height: 16,
   },

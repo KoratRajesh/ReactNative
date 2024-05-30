@@ -5,7 +5,7 @@ import { borderWidths, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   contentWrapper: { gap: dimensions[4] },
   ctaWrapper: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
   },
@@ -16,12 +16,12 @@ const styles = StyleSheet.create({
     rowGap: dimensions[4],
   },
   nonEmptyTile: {
-    backgroundColor: colors.white,
-    borderColor: colors.transparent,
+    backgroundColor: colors.common.white,
+    borderColor: colors.common.transparent,
 
     borderWidth: borderWidths.normal,
   },
-  subHeading: { color: colors.onyx },
+  subHeading: { color: colors.typography.onyx },
   tile: {
     alignItems: 'flex-start',
     borderRadius: dimensions[3],

@@ -86,6 +86,17 @@ const Form = ({ onSubmit, flow }: Props) => {
   };
 
   const hasSelectedEnoughSeeds = selectedSeeds.size >= MIN_MEME_VIBE_SELECTIONS;
+  const toggleSeed = (item) => {
+    setSelectedSeedsData(({ seeds }) => {
+      if (seeds.has(item.id)) {
+        seeds.delete(item.id);
+      } else {
+        seeds.set(item.id, item);
+      }
+
+      return { seeds };
+    });
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -106,20 +117,11 @@ const Form = ({ onSubmit, flow }: Props) => {
           estimatedItemSize={112}
           extraData={selectedSeedsData}
           renderItem={({ item }) => {
-            const toggleSeed = () => {
-              setSelectedSeedsData(({ seeds }) => {
-                if (seeds.has(item.id)) {
-                  seeds.delete(item.id);
-                } else {
-                  seeds.set(item.id, item);
-                }
-
-                return { seeds };
-              });
-            };
-
             return (
-              <Pressable style={styles.tileWrapper} onPress={toggleSeed}>
+              <Pressable
+                style={styles.tileWrapper}
+                onPress={() => toggleSeed(item)}
+              >
                 <ExperimentalImageWithDetailTile
                   description={item.description}
                   imageUrl={item.imageUrl}
@@ -138,7 +140,8 @@ const Form = ({ onSubmit, flow }: Props) => {
             <StyledText>{selectedSeeds.size} Selected</StyledText>
             <View style={{ paddingTop: 4 }}>
               <IconButton
-                icon={<ForwardIcon />}
+                icon={<ForwardIcon size={20} />}
+                isDisabled={isSavingSeeds}
                 isLoading={isSavingSeeds}
                 size="lg"
                 onPress={saveMemeSeeds}

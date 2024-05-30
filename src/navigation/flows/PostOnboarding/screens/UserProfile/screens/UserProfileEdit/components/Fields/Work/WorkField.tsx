@@ -158,7 +158,7 @@ const BottomSheetContent = ({
             label="I work at"
             maxLength={60}
             placeholder="Data science at Microsoft"
-            placeholderTextColor={colors.mediumGray}
+            placeholderTextColor={colors.typography.tDisabled}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}
@@ -172,7 +172,6 @@ const BottomSheetContent = ({
           isLoading={isLoading}
           label="Save"
           size="sm"
-          variant="white"
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>

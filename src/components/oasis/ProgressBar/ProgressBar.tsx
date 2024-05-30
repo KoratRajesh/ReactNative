@@ -9,8 +9,8 @@ import type { Props } from './types';
 
 const ProgressBar = ({
   progress,
-  borderColor = colors.black,
-  color = colors.lilacPurple,
+  borderColor = colors.common.black,
+  color = colors.primary.yaleBlue,
   variant = 'md',
   backgroundColor,
 }: Props) => {

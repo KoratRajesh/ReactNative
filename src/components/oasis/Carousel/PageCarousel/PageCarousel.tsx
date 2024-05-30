@@ -23,7 +23,7 @@ const PageCarousel = ({
   scrollOffset,
   testID,
   width,
-  bulletColor = colors.black,
+  bulletColor = colors.common.black,
   // gap = dimensions[5],
   initialScrollIndex = 0,
   keyExtractor = (index) => index,

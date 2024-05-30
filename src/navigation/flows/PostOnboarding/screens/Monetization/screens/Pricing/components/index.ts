@@ -5,7 +5,6 @@ export { default as Pagination } from './Pagination';
 export { default as PaymentErrorModal } from './PaymentErrorModal';
 export { default as PaymentPendingModal } from './PaymentPendingModal';
 export { default as PaymentSuccessModal } from './PaymentSuccessModal';
-export { default as PremiumCard } from './PremiumCard';
 export { default as PriceCard } from './PriceCard';
 export { default as PricingItem } from './PricingItem';
 export { default as ReadReceiptsInfoSheet } from './ReadReceiptsInfoSheet';

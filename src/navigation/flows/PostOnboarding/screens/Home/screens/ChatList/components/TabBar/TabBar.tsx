@@ -47,7 +47,9 @@ const TabBar = <T extends string>({
           <StyledText
             variant={isSelected ? 'b2-b' : 'b2-m'}
             style={
-              isSelected ? styles.selectedChipText : { color: colors.onyx }
+              isSelected
+                ? styles.selectedChipText
+                : { color: colors.typography.onyx }
             }
           >
             {option}
@@ -57,7 +59,7 @@ const TabBar = <T extends string>({
           >
             <View
               style={{
-                backgroundColor: colors.cinnabarRed,
+                backgroundColor: colors.semantics.cinnamonRed,
                 top: 1,
                 height: dimensions[2],
                 width: dimensions[2],
@@ -68,7 +70,7 @@ const TabBar = <T extends string>({
           <Show when={unreadData?.isMatchUnread ? option === 'Matches' : false}>
             <View
               style={{
-                backgroundColor: colors.cinnabarRed,
+                backgroundColor: colors.semantics.cinnamonRed,
                 top: 1,
                 height: dimensions[2],
                 width: dimensions[2],

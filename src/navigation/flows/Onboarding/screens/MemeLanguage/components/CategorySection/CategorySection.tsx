@@ -72,22 +72,23 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
         </StyledText>
         <Switch
           isSelected={isSeedSelected}
-          variant="experimental_blue_bg"
+          variant="experimental"
           onChange={toggleSeed}
         />
       </View>
     );
 
     if (index !== data.length - 1) {
-      renderedContent.push(
-        <View key={`divider-${index}`} style={styles.divider} />
-      );
+      renderedContent.push(<View key={seed.id} style={styles.divider} />);
     }
   });
 
   return (
     <View style={styles.wrapper}>
-      <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
+      <StyledText
+        style={{ color: colors.typography.vampireBlack }}
+        variant="b1-m"
+      >
         Select if you like to see memes in below category
       </StyledText>
       {renderedContent}

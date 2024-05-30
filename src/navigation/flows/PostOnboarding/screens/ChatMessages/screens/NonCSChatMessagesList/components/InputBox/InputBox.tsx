@@ -25,13 +25,19 @@ import { dimensions, gridSystem } from '@foundation';
 
 import type { GifSendButtonProps, Props } from './types';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
+const MIN_BOTTOM_PADDING = dimensions[5];
 
-const InputBox = ({ chatRoomId, selfUserId }: Props) => {
+const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
+  const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
+  const wrapperStyle = {
+    paddingBottom: Math.min(MIN_BOTTOM_PADDING, bottom),
+  };
 
   const { mutate } = useSendMessageMutation({
     onMutate: clearReply,
@@ -51,6 +57,9 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
         });
 
     mutate({ chatRoomId, message });
+    if (scrollToBottom) {
+      scrollToBottom();
+    }
   };
 
   const sendImage = (localImagePath: string) => {
@@ -84,7 +93,7 @@ const InputBox = ({ chatRoomId, selfUserId }: Props) => {
   ) : null;
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, wrapperStyle]}>
       <ChatInputBox
         leftSlot={
           <IconButton

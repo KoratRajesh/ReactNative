@@ -8,9 +8,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: dimensions[1],
   },
-  heading: { color: colors.vampireBlack },
+  heading: { color: colors.typography.vampireBlack },
   tileWrapper: { width: '100%' },
-  wrapper: { gap: dimensions[1], paddingHorizontal: dimensions[4] },
+  wrapper: { gap: dimensions[1], paddingLeft: dimensions[5] },
 });
 
 export default styles;

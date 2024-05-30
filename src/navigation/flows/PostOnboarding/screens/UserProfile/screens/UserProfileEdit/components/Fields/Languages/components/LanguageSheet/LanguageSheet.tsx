@@ -65,7 +65,10 @@ const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
               isSelected
               label={lang}
               icon={
-                <CrossIcon color={colors.vampireBlack} size={dimensions[5]} />
+                <CrossIcon
+                  color={colors.typography.vampireBlack}
+                  size={dimensions[5]}
+                />
               }
               onIconPress={() => onPressCross(lang)}
             />
@@ -78,7 +81,6 @@ const LanguageSheet = ({ isLoading, onPress, initialData }: Props) => {
           isDisabled={isLoading || localLanguages.length === 0}
           isLoading={isLoading}
           label="Save"
-          variant="white"
           onPress={() => onPress(localLanguages)}
         />
       </View>

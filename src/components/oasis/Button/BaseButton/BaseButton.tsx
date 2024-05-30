@@ -7,7 +7,6 @@ import Animated, {
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { Show, StyledText } from '@components';
-import { colors as systemColors } from '@foundation';
 import { AnimatedIconColorProvider } from '@providers';
 
 import { useBouncyButtonAnimation, useDisabledAnimation } from '../shared';
@@ -35,31 +34,13 @@ const BaseButton = ({
 
   const disabledAnimation = useDisabledAnimation(isDisabled);
 
-  const textVariant =
-    variant === 'outlined'
-      ? 'b2-m'
-      : size === 'sm'
-      ? 'b1-m'
-      : size === 'xs'
-      ? 'b2-m'
-      : size === 'md'
-      ? 'b1-m'
-      : 'h4';
+  const textVariant = size === 'sm' ? 'b1-m' : size === 'xs' ? 'b2-m' : 'h4';
   const colors = colorSchemes[variant];
 
   const contentWrapperStyle = useAnimatedStyle(() => {
     const bounceFactor = (1 - bounceAnimation.value) / 4;
-    const isOutlinedButton = variant === 'outlined';
-    const buttonWrapper = isOutlinedButton
-      ? {
-          borderColor: systemColors.steelBlue,
-          borderRadius: 20,
-          borderWidth: 1.2,
-        }
-      : null;
     return {
       transform: [{ translateX: bounceFactor }, { translateY: bounceFactor }],
-      ...buttonWrapper,
     };
   });
 
@@ -79,7 +60,9 @@ const BaseButton = ({
   };
   // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
-    <ActivityIndicator color={colors['contentColor']} />
+    <ActivityIndicator
+      color={colors[isDisabled ? 'disabledLoaderColor' : 'loaderColor']}
+    />
   ) : (
     icon
   );
@@ -106,8 +89,9 @@ const BaseButton = ({
             styles.row,
             contentWrapperStyle,
             {
-              paddingHorizontal: variant === 'outlined' ? 12 : 20,
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
+              gap: size === 'xs' ? 4 : 8,
+              paddingHorizontal: size === 'xs' ? 8 : 20,
             },
           ]}
         >

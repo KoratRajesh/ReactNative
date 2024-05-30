@@ -4,12 +4,12 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   modalWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 24,
     paddingHorizontal: 16,
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   progressBarWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     borderRadius: dimensions[2],
     flex: 1,
     flexDirection: 'row',

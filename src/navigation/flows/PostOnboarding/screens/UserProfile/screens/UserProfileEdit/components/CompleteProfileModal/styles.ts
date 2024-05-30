@@ -9,13 +9,13 @@ const styles = StyleSheet.create({
   },
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     flex: 1,
     opacity: 0.7,
   },
   headerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   infoWrapper: { gap: 4 },
   innerWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 12,
     paddingHorizontal: 16,
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginVertical: 16,
   },
-  subText: { color: colors.onyx },
+  subText: { color: colors.typography.onyx },
   textView: {
     gap: 4,
   },

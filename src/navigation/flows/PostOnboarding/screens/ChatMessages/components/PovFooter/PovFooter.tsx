@@ -7,7 +7,7 @@ import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { Props } from './types';
-import { colors } from '@foundation';
+import { colors, gradients } from '@foundation';
 
 const wordsToHighlightInPov = ['bookmarked', 'related', 'liked', 'shared'];
 
@@ -19,7 +19,7 @@ export const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
   const profilePicture = userMedia?.[0]?.photoUrl ?? '';
 
   return (
-    <LinearGradient colors={['#102E42', '#000000']} style={styles.insights}>
+    <LinearGradient colors={gradients.extraDarkBlue} style={styles.insights}>
       <View style={styles.innerInsights}>
         <FastImage
           source={{ uri: profilePicture }}
@@ -27,7 +27,7 @@ export const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
         />
         <ColoredText
           highLightWords={wordsToHighlightInPov}
-          normalColor={colors.white}
+          normalColor={colors.common.white}
           text={prompt}
         />
         <FastImage
@@ -42,7 +42,7 @@ export const CommonInsightsFooter = ({ prompt, matchProfilePhoto }: Props) => {
 export const GenericFooter = ({ prompt }: { prompt: string }) => {
   return (
     <LinearGradient
-      colors={['#102E42', '#000000']}
+      colors={gradients.extraDarkBlue}
       style={styles.upperDodgeContainer}
     >
       <StyledText numberOfLines={2} style={styles.dodgeText} variant="b2-m">

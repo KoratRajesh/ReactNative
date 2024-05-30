@@ -2,9 +2,9 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  bulletText: { color: colors.onyx, flex: 1 },
+  bulletText: { color: colors.typography.onyx, flex: 1 },
   bulletWrapper: { flexDirection: 'row', flex: 1, gap: dimensions[3] },
-  header: { color: colors.vampireBlack, textAlign: 'center' },
+  header: { color: colors.typography.vampireBlack, textAlign: 'center' },
 
   infoWrapper: { gap: dimensions[4] },
   textWrapper: { gap: dimensions[3] },

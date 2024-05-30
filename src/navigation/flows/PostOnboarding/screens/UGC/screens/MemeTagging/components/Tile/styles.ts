@@ -8,10 +8,10 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     marginRight: dimensions[4],
   },
-  description: { color: colors.onyx },
+  description: { color: colors.typography.onyx },
   iconWrapper: { marginRight: 8 },
   title: {
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
   wrapper: {
     alignItems: 'center',

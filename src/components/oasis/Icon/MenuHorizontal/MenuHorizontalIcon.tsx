@@ -96,7 +96,11 @@ const MenuHorizontalIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const Circles = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const Circles = ({
+  color = colors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <>
       <Circle fill={color} r={1.5} transform="matrix(0 1 1 0 3 8)" />

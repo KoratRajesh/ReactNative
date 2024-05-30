@@ -1,7 +1,14 @@
 import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
-const BG_COLOR = '#F5FFD6';
+import { Dimensions, StyleSheet } from 'react-native';
+
 const styles = StyleSheet.create({
+  buttonWrapper: {
+    backgroundColor: colors.common.white,
+    minHeight: dimensions[13],
+    paddingBottom: 32,
+    paddingHorizontal: dimensions[5],
+    paddingTop: 16,
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -10,8 +17,8 @@ const styles = StyleSheet.create({
   },
   infoWrapper: {
     alignItems: 'center',
-    backgroundColor: BG_COLOR,
-    borderColor: colors.darkGreen,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',
@@ -20,23 +27,31 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: 12,
     gap: dimensions[4],
 
-    marginTop: 12,
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
   listText: {
-    color: colors.onyxBlue,
+    color: colors.typography.onyx,
   },
   outerWrapper: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
-    gap: dimensions[3],
+    gap: dimensions[6],
 
     padding: 20,
+  },
+  shadowWrapper: {
+    backgroundColor: colors.common.white,
+    elevation: 25,
+    shadowColor: colors.common.black,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.16,
+    shadowRadius: 4,
+    width: Dimensions.get('screen').width,
   },
 });
 

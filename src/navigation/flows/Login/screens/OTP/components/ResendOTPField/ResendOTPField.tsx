@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { MiniButton, StyledText } from '@components';
+import { BaseButton, StyledText } from '@components';
 
 import { useAuth } from '@hooks';
 
@@ -85,9 +85,10 @@ const ResendOTPField = ({ countryCode, phoneNumber, isFirebase }: Props) => {
       <StyledText style={styles.resendText} variant="b2-m">
         {!resent ? `Didn’t receive a code?` : `Code Resent`}{' '}
       </StyledText>
-      <MiniButton
+      <BaseButton
         isDisabled={countdown > 0}
         label={countdown > 0 ? `Resend (${countdown}s)` : `Resend`}
+        size="xs"
         onPress={resendOTP}
       />
     </View>

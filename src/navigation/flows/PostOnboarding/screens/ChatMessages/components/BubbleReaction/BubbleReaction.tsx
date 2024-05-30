@@ -6,7 +6,7 @@ const BubbleReaction = ({ userSent }) => {
     //   style={[
     //     styles.wrapper,
     //     userSent
-    //       ? { borderColor: colors.philippineGray }
+    //       ? { borderColor: colors.typography.tDisabled }
     //       : { borderColor: COLOR },
     //   ]}
     // >

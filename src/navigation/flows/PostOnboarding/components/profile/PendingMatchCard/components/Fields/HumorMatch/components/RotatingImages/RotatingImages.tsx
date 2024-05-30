@@ -4,7 +4,7 @@ import { Animated, View } from 'react-native';
 import { Easing } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
-import { colors } from '@foundation';
+const oliveGreen = '#B7C788';
 const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {
   const rotateValueHolder = useMemo(() => new Animated.Value(0), []);
   const blueBorder = '#4190AB';
@@ -32,7 +32,7 @@ const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {
           styles.image,
           {
             transform: [{ rotate: '-12deg' }],
-            borderColor: variant == 'green' ? colors.oliveGreen : blueBorder,
+            borderColor: variant == 'green' ? oliveGreen : blueBorder,
           },
         ]}
       />
@@ -45,7 +45,7 @@ const RotatingImages = ({ selfPhoto, matchPhoto, variant }: Props) => {
           {
             position: 'relative',
             right: 20,
-            borderColor: variant == 'green' ? colors.oliveGreen : blueBorder,
+            borderColor: variant == 'green' ? oliveGreen : blueBorder,
           },
           {
             transform: [{ rotate: '12deg' }],

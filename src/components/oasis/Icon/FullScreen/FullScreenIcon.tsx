@@ -1,4 +1,4 @@
-import { ColorValue, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path, PathProps } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 
@@ -8,7 +8,7 @@ import { useAnimatedIconColor } from '@providers';
 
 import { animatedIconPropAdapter } from '@utils';
 
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props } from '../types';
 
@@ -86,23 +86,23 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const FullScreenIcon = ({ color, size = dimensions[4] }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 13 14" width="100%">
+      <Svg fill="none" height="100%" viewBox="0 0 16 16" width="100%">
         <Show fallback={<AnimatedIconPath />} when={!!color}>
-          <IconPath color={color} />
+          <IconPath />
         </Show>
       </Svg>
     </View>
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = () => {
   return (
     <Path
-      d="M1.617 5.303c-.145-1.082-.165-1.903-.074-3.156 1.262-.105 2.08-.092 3.156.062M2.003 2.593l3.544 3.56M11.18 8.697c.145 1.082.165 1.903.074 3.156-1.262.105-2.081.092-3.156-.062M10.794 11.41L7.25 7.85"
-      stroke={color}
+      d="M3.017 6.104C2.872 5.02 2.852 4.2 2.943 2.947c1.262-.104 2.08-.091 3.156.062M3.403 3.393l3.544 3.56M12.983 9.896c.145 1.083.165 1.904.074 3.157-1.262.104-2.08.091-3.156-.063M12.597 12.609l-3.544-3.56"
+      stroke="#050505"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth={1.6}
+      strokeWidth={1.371}
     />
   );
 };

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  answer: { color: colors.vampireBlack },
+  answer: { color: colors.typography.vampireBlack },
   innerWrapper: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     padding: dimensions[4],
     position: 'relative',
   },
-  prompt: { color: colors.onyxBlue },
+  prompt: { color: colors.typography.onyx },
   quoteImage: {
     height: dimensions[6],
     position: 'absolute',

@@ -2519,8 +2519,6 @@ PODS:
     - React-Core
   - RNCClipboard (1.14.1):
     - React-Core
-  - RNCMaskedView (0.3.0):
-    - React-Core
   - RNDeviceInfo (10.14.0):
     - React-Core
   - RNEmbrace (1.1.1):
@@ -2724,7 +2722,6 @@ DEPENDENCIES:
   - RealmJS (from `../node_modules/realm`)
   - rn-fetch-blob (from `../node_modules/rn-fetch-blob`)
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
-  - "RNCMaskedView (from `../node_modules/@react-native-masked-view/masked-view`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
   - "RNEmbrace (from `../node_modules/@embrace-io/react-native`)"
   - RNFastImage (from `../node_modules/react-native-fast-image`)
@@ -3016,8 +3013,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/rn-fetch-blob"
   RNCClipboard:
     :path: "../node_modules/@react-native-clipboard/clipboard"
-  RNCMaskedView:
-    :path: "../node_modules/@react-native-masked-view/masked-view"
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
   RNEmbrace:
@@ -3218,7 +3213,6 @@ SPEC CHECKSUMS:
   RecaptchaInterop: 7d1a4a01a6b2cb1610a47ef3f85f0c411434cb21
   rn-fetch-blob: f065bb7ab7fb48dd002629f8bdcb0336602d3cba
   RNCClipboard: 0a720adef5ec193aa0e3de24c3977222c7e52a37
-  RNCMaskedView: f7c74478c83c4fdfc5cf4df51f80c0dd5cf125c6
   RNDeviceInfo: 59344c19152c4b2b32283005f9737c5c64b42fba
   RNEmbrace: d1cd049d9f38b27e5bb1a0bfcfa9ed329da75499
   RNFastImage: 6963f66b335bbc42ae147d0840e1c0d96a95498f

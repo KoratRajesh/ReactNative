@@ -4,11 +4,16 @@ import { Dimensions, StyleSheet } from 'react-native';
 const imageWidth = (Dimensions.get('screen').width - 56) / 2;
 const aspectRatio = 159 / 233;
 const styles = StyleSheet.create({
+  bottomRadius: {
+    borderBottomLeftRadius: dimensions[3],
+    borderBottomRightRadius: dimensions[3],
+    overflow: 'hidden',
+  },
   detailWrapper: { flexDirection: 'column' },
-  flashText: { color: colors.flashWhiteExtraLight },
+  flashText: { color: colors.monoVariants.chillGrey_3 },
   matchAction: {
     alignItems: 'center',
-    backgroundColor: colors.transparent,
+    backgroundColor: colors.common.transparent,
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     flexDirection: 'row',
@@ -22,7 +27,6 @@ const styles = StyleSheet.create({
     width: imageWidth,
   },
   media: {
-    borderRadius: dimensions[3],
     flex: 1,
     width: '100%',
   },
@@ -33,6 +37,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[2],
   },
   metaDataWrapper: {
+    borderRadius: dimensions[3],
     bottom: 0,
     position: 'absolute',
     width: imageWidth,
@@ -43,11 +48,16 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 8,
   },
-  text: { color: colors.white },
+  text: { color: colors.common.white },
+  topRadius: {
+    borderTopLeftRadius: dimensions[3],
+    borderTopRightRadius: dimensions[3],
+    overflow: 'hidden',
+  },
   verifiedIcon: { aspectRatio: 1, marginLeft: 4, width: 12 },
   wrapper: {
     aspectRatio,
-    backgroundColor: colors.transparent,
+    backgroundColor: colors.common.transparent,
     borderRadius: dimensions[3],
     margin: dimensions[2],
     width: imageWidth,

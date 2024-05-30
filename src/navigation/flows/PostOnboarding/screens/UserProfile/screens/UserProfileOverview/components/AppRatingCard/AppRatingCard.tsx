@@ -1,68 +1,35 @@
-import { BaseButton, StyledText } from '@components';
-import { colors } from '@foundation';
-import { Platform } from 'react-native';
-import { Dimensions, View } from 'react-native';
+import { Divider, StarIcon, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { Pressable } from 'react-native';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+
+import styles from './styles';
 
 const AppRatingCard = ({ onPressRate }) => {
   return (
-    <View
-      style={{
-        backgroundColor: colors.paleBlue,
-        borderRadius: 20,
-        left: 20,
-        width: Dimensions.get('screen').width - 40,
-        flexDirection: 'row',
-        marginTop: 12,
-        marginBottom: 20,
-        padding: 16,
-        gap: 8,
-        justifyContent: 'center',
-      }}
-    >
-      <View
-        style={{
-          justifyContent: 'center',
-          flex: 1,
-          gap: 4,
-        }}
-      >
-        <StyledText
-          variant="h4"
-          style={{
-            color: colors.vampireBlack,
-            flexWrap: 'wrap',
-          }}
-        >
-          Having fun Schmoozing?
-        </StyledText>
-        <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.onyxBlue,
-            flexWrap: 'wrap',
-          }}
-        >
-          {`Show some love on ${
-            Platform.OS === 'ios' ? 'App' : 'Play'
-          } store and let others find us too!`}
-        </StyledText>
-      </View>
-      <View
-        style={{
-          alignItems: 'center',
-        }}
-      >
+    <View style={styles.wrapper}>
+      <View style={styles.innerWrapper}>
         <FastImage
+          resizeMode="contain"
           source={require('@images/delete-screen/rating-illustration.webp')}
-          style={{
-            // width: '100%',
-            width: 70,
-            height: 52,
-          }}
+          style={styles.homieImage}
         />
-        <BaseButton label="Rate us 5 ⭐️" size="sm" onPress={onPressRate} />
+        <View style={styles.titleTextContainer}>
+          <StyledText variant="h4">Having fun Schmoozing</StyledText>
+
+          <StyledText style={styles.title} variant="b2-m">
+            Show some love on Play store and let others find us too!
+          </StyledText>
+        </View>
       </View>
+      <Divider color={colors.divider.dividerWhiteDiv} />
+      <Pressable style={styles.footer} onPress={onPressRate}>
+        <StarIcon size={dimensions[4]} />
+        <StyledText style={{ color: colors.primary.yaleBlue }}>
+          Rate us 5
+        </StyledText>
+      </Pressable>
     </View>
   );
 };

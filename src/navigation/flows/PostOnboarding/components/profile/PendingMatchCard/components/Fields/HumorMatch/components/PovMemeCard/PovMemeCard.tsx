@@ -12,7 +12,7 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -75,8 +75,13 @@ const MemeCard = ({
         <View style={styles.fullScreenIcon}>
           <IconButton
             colorScheme="white"
-            icon={<FullScreenIcon color={colors.black} size={dimensions[4]} />}
-            size="sm"
+            size="md"
+            icon={
+              <FullScreenIcon
+                color={colors.common.black}
+                size={dimensions[5]}
+              />
+            }
             onPress={showModal}
           />
         </View>
@@ -142,7 +147,7 @@ export default MemeCard;
 export const GenericFooter = ({ prompt }: { prompt: string }) => {
   return (
     <LinearGradient
-      colors={['#102E42', '#000000']}
+      colors={gradients.extraDarkBlue}
       style={styles.upperDodgeContainer}
     >
       <StyledText numberOfLines={2} style={styles.dodgeText} variant="b2-m">
@@ -166,11 +171,11 @@ export const CommonInsightsFooter = ({
   });
   const profilePicture = userMedia?.[0]?.photoUrl ?? '';
   const backgroundColor =
-    variant == 'blue' ? colors.paleBlue : colors.darkGreen;
+    variant == 'blue' ? colors.common.white : colors.greenShades.matchRecCard;
 
   return (
     <View style={[styles.footer, { backgroundColor }]}>
-      <LinearGradient colors={['#102E42', '#000000']} style={styles.insights}>
+      <LinearGradient colors={gradients.extraDarkBlue} style={styles.insights}>
         <View style={styles.innerInsights}>
           <FastImage
             source={{ uri: matchProfilePhoto }}

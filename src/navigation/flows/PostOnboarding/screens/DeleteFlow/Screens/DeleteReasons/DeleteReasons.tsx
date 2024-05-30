@@ -21,11 +21,63 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
   const { data: deleteReasons } = useFetchInitData({
     select: (data) => data.deleteProfileWithUrls,
   });
+  console.log(deleteReasons);
   const wrapperStyle = {
     // paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),
     flex: 1,
     // paddingHorizontal: 20,
+  };
+  const onPressItem = (item) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteAccountScreen,
+      eventName: 'Reason of Deletion Selected',
+      properties: {
+        reason_of_delete: item.text,
+      },
+    });
+    switch (item.text) {
+      case 'Found someone on Schmooze':
+        navigation.navigate('FoundSomeone');
+        break;
+      case 'I want a fresh start':
+        navigation.navigate('FreshStart');
+        break;
+      case 'I need a break':
+        navigation.navigate('NeedABreak');
+        break;
+      case 'My matches are not responding':
+        navigation.navigate('Feedback', {
+          reason: item.text,
+          type: 'MATCHES',
+        });
+        break;
+      case `I didn't get good matches`:
+        navigation.navigate('Feedback', {
+          reason: item.text,
+          type: 'MATCHES',
+        });
+        break;
+      case `I didn't like the memes`:
+        navigation.navigate('Feedback', {
+          reason: item.text,
+          type: 'MEMES',
+        });
+        break;
+      case `Facing nasty bugs`:
+        navigation.navigate('Feedback', {
+          reason: item.text,
+          type: 'BUGS',
+        });
+        break;
+      case `Others`:
+        navigation.navigate('Feedback', {
+          reason: item.text,
+          type: 'OTHERS',
+        });
+        break;
+    }
+    // if(item === '')
   };
 
   const renderItem = ({
@@ -37,60 +89,7 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
     };
   }) => {
     return (
-      <Pressable
-        style={styles.itemWrapper}
-        onPress={() => {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.DeleteAccountScreen,
-            eventName: 'Reason of Deletion Selected',
-            properties: {
-              reason_of_delete: item.text,
-            },
-          });
-          switch (item.text) {
-            case 'Found someone on Schmooze':
-              navigation.navigate('FoundSomeone');
-              break;
-            case 'I want a fresh start':
-              navigation.navigate('FreshStart');
-              break;
-            case 'I need a break':
-              navigation.navigate('NeedABreak');
-              break;
-            case 'My matches are not responding':
-              navigation.navigate('Feedback', {
-                reason: item.text,
-                type: 'MATCHES',
-              });
-              break;
-            case `I didn't get good matches`:
-              navigation.navigate('Feedback', {
-                reason: item.text,
-                type: 'MATCHES',
-              });
-              break;
-            case `I didn't like the memes`:
-              navigation.navigate('Feedback', {
-                reason: item.text,
-                type: 'MEMES',
-              });
-              break;
-            case `Facing nasty bugs`:
-              navigation.navigate('Feedback', {
-                reason: item.text,
-                type: 'BUGS',
-              });
-              break;
-            case `Others`:
-              navigation.navigate('Feedback', {
-                reason: item.text,
-                type: 'OTHERS',
-              });
-              break;
-          }
-          // if(item === '')
-        }}
-      >
+      <Pressable style={styles.itemWrapper} onPress={() => onPressItem(item)}>
         <View
           style={{
             overflow: 'hidden',
@@ -115,7 +114,7 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
           {item.text}
         </StyledText>
 
-        <ForwardIcon color={colors.blueTypo} strokeWidth={2.4} />
+        <ForwardIcon color={colors.primary.yaleBlue} strokeWidth={2.4} />
       </Pressable>
     );
   };
@@ -125,13 +124,8 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={() => {
               navigation.goBack();
             }}

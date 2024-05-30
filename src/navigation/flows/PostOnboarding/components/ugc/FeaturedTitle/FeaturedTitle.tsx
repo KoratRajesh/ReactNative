@@ -1,10 +1,8 @@
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { BackWithShaftIcon, GradientText, Show, StyledText } from '@components';
+import { BackWithShaftIcon, Show, StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
-import { useAppAssets } from '@hooks';
 
 const FeaturedTitle = ({
   navigateToMemeProfile,
@@ -12,10 +10,6 @@ const FeaturedTitle = ({
   showButton,
   hasUploaded,
 }: Props) => {
-  const { data: leaves } = useAppAssets({
-    select: (data) => data.other.leaves,
-  });
-
   return (
     <View
       style={{
@@ -25,7 +19,7 @@ const FeaturedTitle = ({
       }}
     >
       <Show
-        when={type === 'UGC_FEATURED_CREATOR'}
+        when={type !== 'UGC_FEATURED_CREATOR'}
         fallback={
           <Show when={hasUploaded}>
             <StyledText variant="h4">My memes</StyledText>
@@ -33,21 +27,9 @@ const FeaturedTitle = ({
         }
       >
         <View style={styles.titleView}>
-          <FastImage
-            style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
-            source={{
-              uri: leaves,
-            }}
-          />
-          <GradientText style={styles.title} variant="h4">
+          <StyledText style={styles.title} variant="h4">
             Featured Creator
-          </GradientText>
-          <FastImage
-            style={styles.leaves}
-            source={{
-              uri: leaves,
-            }}
-          />
+          </StyledText>
         </View>
       </Show>
       <Show when={showButton}>

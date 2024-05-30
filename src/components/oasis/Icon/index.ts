@@ -20,7 +20,6 @@ export { default as FullScreenIcon } from './FullScreen';
 
 export { default as HeartIcon } from './Heart';
 
-export { default as IdeaIcon } from './Idea';
 export { default as InfoIcon } from './Info';
 
 export { default as LocationIcon } from './Location';
@@ -49,6 +48,7 @@ export { default as SettingsIcon } from './Settings';
 export { default as ShareIcon } from './Share';
 export { default as ShuffleIcon } from './Shuffle';
 export { default as SoundIcon } from './Sound';
+export { default as StarIcon } from './StarIcon';
 
 export { default as ThunderBoltIcon } from './ThunderBolt';
 export { default as TickIcon } from './Tick';

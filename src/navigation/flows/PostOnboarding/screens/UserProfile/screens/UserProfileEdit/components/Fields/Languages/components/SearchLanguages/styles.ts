@@ -5,12 +5,12 @@ const styles = StyleSheet.create({
   absoluteStyles: {
     alignSelf: 'center',
     position: 'absolute',
-    top: 116,
+    top: 110,
     width: '100%',
     zIndex: 3,
   },
   divider: {
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
     width: '100%',
   },
@@ -19,12 +19,12 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   searchResults: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     elevation: 3,
     maxHeight: 248,
     paddingVertical: dimensions[1],
-    shadowColor: colors.black,
+    shadowColor: colors.common.black,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.25,
     zIndex: 100,
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: dimensions[3],
   },
-  tileLabel: { color: colors.vampireBlack },
+  tileLabel: { color: colors.typography.vampireBlack },
   tileLabelWrapper: { flex: 1 },
 });
 

@@ -76,7 +76,7 @@ const CardContentOverlay = ({
       {!hideRelate && (
         <Animated.View style={[styles.overlay, bookmarkOverlayStyle]}>
           <GradientOverlay
-            colors={['#9AA2EE', colors.white]}
+            colors={['#9AA2EE', colors.common.white]}
             end={1}
             start={0.0132}
           >
@@ -92,23 +92,11 @@ const CardContentOverlay = ({
         </Animated.View>
       )}
       {/* Share overlay */}
-      {/* <Animated.View style={[styles.overlay, shareOverlayStyle]}>
-        <GradientOverlay
-          colors={[colors.neumLimeGreen, colors.white]}
-          end={0.9813}
-          start={0.0223}
-        >
-          <FastImage
-            source={require('@assets/images/meme-swipe-screen/share.webp')}
-          />
-          <StyledText variant="h2">Share</StyledText>
-        </GradientOverlay>
-      </Animated.View> */}
 
       {/* Snooze overlay */}
       <Animated.View style={[styles.overlay, snoozeOverlayStyle]}>
         <GradientOverlay
-          colors={[colors.neumRed, colors.red]}
+          colors={[colors.semantics.neumRed, colors.semantics.cinnamonRed]}
           end={1.0449}
           start={-0.014}
         >
@@ -126,9 +114,12 @@ const CardContentOverlay = ({
       {/* Schmooze overlay */}
       <Animated.View style={[styles.overlay, schmoozeOverlayStyle]}>
         <GradientOverlay
-          colors={[colors.aquamarineGreenExtraLight, colors.neumGreen]}
           end={1.0326}
           start={0.0162}
+          colors={[
+            colors.semantics.aquaGreenGreen_2,
+            colors.semantics.aquaGreenGreen_1,
+          ]}
         >
           <FastImage
             source={require('@assets/images/meme-swipe-screen/schmooze.webp')}

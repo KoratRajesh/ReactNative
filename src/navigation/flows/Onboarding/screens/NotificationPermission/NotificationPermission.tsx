@@ -13,6 +13,7 @@ import { getAge } from '@utils';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
+import styles from './styles';
 
 const NotificationPermissionScreen = ({ navigation }: Props) => {
   const authToken = useAuth((auth) => auth.token);
@@ -63,7 +64,7 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>
-        <OutlinedText shadowVariant="lg" variant="a1">
+        <OutlinedText shadowVariant="lg" variant="h1">
           No more anxiety, get notified...
         </OutlinedText>
         <FastImage
@@ -76,13 +77,19 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
           }}
         />
         <View style={{ flex: 1 }} />
-        <BaseButton label="Allow notifications" onPress={onPressAllow} />
-        <View
-          style={{
-            alignSelf: 'center',
-          }}
-        >
-          <TextButton icon={<ArrowIcon />} label="Skip" onPress={onPressSkip} />
+        <View style={styles.buttonWrapper}>
+          <BaseButton label="Allow notifications" onPress={onPressAllow} />
+          <View
+            style={{
+              alignSelf: 'center',
+            }}
+          >
+            <TextButton
+              icon={<ArrowIcon />}
+              label="Skip"
+              onPress={onPressSkip}
+            />
+          </View>
         </View>
       </View>
     </ScreenFrame>

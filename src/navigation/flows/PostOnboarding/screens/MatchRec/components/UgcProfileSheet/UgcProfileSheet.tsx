@@ -67,8 +67,11 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
               style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
             />
             <StyledText
-              style={{ color: colors.white, marginBottom: 24 }}
               variant="h4"
+              style={{
+                color: colors.common.white,
+                marginBottom: 24,
+              }}
             >
               Featured Creator
             </StyledText>
@@ -81,7 +84,7 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
             style={{
               textAlign: 'center',
               paddingHorizontal: 20,
-              color: colors.white,
+              color: colors.common.white,
               marginBottom: 8,
             }}
           >
@@ -104,18 +107,18 @@ const UgcProfileSheet: React.FC<BottomSheetBackgroundProps & Props> = ({
       >
         <>
           <View style={styles.metricCard}>
-            <StyledText style={{ color: colors.white }} variant="h4">
+            <StyledText style={{ color: colors.common.white }} variant="h4">
               {ugcData.totalMemes}
             </StyledText>
-            <StyledText style={{ color: colors.white }} variant="c1-m">
+            <StyledText style={{ color: colors.common.white }} variant="c1-m">
               Memes
             </StyledText>
           </View>
           <View style={styles.metricCard}>
-            <StyledText style={{ color: colors.white }} variant="h4">
+            <StyledText style={{ color: colors.common.white }} variant="h4">
               {ugcData.rightSwipes}
             </StyledText>
-            <StyledText style={{ color: colors.white }} variant="c1-m">
+            <StyledText style={{ color: colors.common.white }} variant="c1-m">
               Right Swipes
             </StyledText>
           </View>

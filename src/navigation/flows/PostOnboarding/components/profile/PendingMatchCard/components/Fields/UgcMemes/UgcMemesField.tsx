@@ -39,7 +39,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const itemWidth = calculateItemWitdh(20, 6, Dimensions.get('screen').width);
 const GREEN_BORDER = '#A1B565';
-const BLUE_BORDER = colors.babyBlue;
+const BLUE_BORDER = colors.divider.dividerBlueDiv;
 const UgcMemesField = ({
   data,
   ownerName,
@@ -89,7 +89,10 @@ const UgcMemesField = ({
   const allMemesSheet = useRef<BottomSheetRef>(null);
   const sheetTitle = `${ownerName}'s memes`;
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.common.white
+        : colors.greenShades.matchRecCard,
   };
   const bottomBorderStyles: ViewStyle = {
     borderBottomLeftRadius: 16,
@@ -150,8 +153,8 @@ const UgcMemesField = ({
           <Show when={item.isPinned}>
             <View style={styles.pin}>
               <PinIcon
-                color={colors.white}
-                fillColor={colors.white}
+                color={colors.common.white}
+                fillColor={colors.common.white}
                 size={dimensions[4]}
               />
             </View>

@@ -9,9 +9,9 @@ const styles = StyleSheet.create({
     marginTop: dimensions[1],
     paddingBottom: 50,
   },
-  heading: { color: colors.vampireBlack },
+  heading: { color: colors.typography.vampireBlack, paddingLeft: 20 },
   tileWrapper: { width: '100%' },
-  wrapper: { gap: dimensions[3] },
+  wrapper: { gap: dimensions[1] },
 });
 
 export default styles;

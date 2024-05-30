@@ -174,7 +174,7 @@ const SettingsScreen = ({ navigation, route }: Props) => {
                 <MiscSettingsCard />
               </View>
               <View style={{ paddingHorizontal: 20, marginBottom: 36 }}>
-                <ReferralCard variant="white" onPressInvite={presentRefSheet} />
+                <ReferralCard onPressInvite={presentRefSheet} />
               </View>
             </View>
           </ScrollView>

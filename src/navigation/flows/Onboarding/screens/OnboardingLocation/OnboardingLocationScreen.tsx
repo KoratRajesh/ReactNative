@@ -149,7 +149,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
         <ScrollView>
           <View style={styles.wrapper}>
             <View style={{ gap: 12 }}>
-              <OutlinedText shadowVariant="lg" variant="a1-black">
+              <OutlinedText shadowVariant="lg" variant="h1">
                 Hi you,
               </OutlinedText>
               <StyledText variant="h2">{`Let's check if we're available in your city`}</StyledText>
@@ -203,7 +203,7 @@ const OnboardingLocationScreen = ({ navigation }: Props) => {
           >
             <StyledText
               style={{
-                color: colors.blueTypo,
+                color: colors.primary.yaleBlue,
               }}
             >
               How do we use location information?

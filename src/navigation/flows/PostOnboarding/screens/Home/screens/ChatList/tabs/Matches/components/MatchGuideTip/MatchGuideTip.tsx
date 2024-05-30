@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { ArrowIcon, StyledText } from '@components';
+import { ArrowIcon, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useSchmoozedYouMatches } from '@hooks';
 
@@ -26,11 +26,12 @@ const MatchGuideTip = ({
 
   return (
     <View style={styles.wrapper}>
-      {matchesNotReacted ? (
+      <Show
+        fallback={<MatchGuide navigateToMatchGuide={navigateToMatchGuide} />}
+        when={matchesNotReacted}
+      >
         <SchmoozedYouNudge navigateToSchmoozedYou={navigateToSchmoozedYou} />
-      ) : (
-        <MatchGuide navigateToMatchGuide={navigateToMatchGuide} />
-      )}
+      </Show>
     </View>
   );
 };
@@ -48,7 +49,7 @@ const MatchGuide = ({
         <StyledText>❤️</StyledText>
         <StyledText variant="b2-m">How do you match on Schmooze?</StyledText>
       </View>
-      <ArrowIcon color={colors.blueTypo} />
+      <ArrowIcon color={colors.primary.yaleBlue} />
     </Pressable>
   );
 };

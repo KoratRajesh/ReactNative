@@ -23,7 +23,11 @@ import { Blurhash } from 'react-native-blurhash';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { useAppAssets } from '@hooks';
 
-const TRANSPARENT_COLORS = [colors.transparent, colors.transparent];
+const TRANSPARENT_COLORS = [
+  colors.common.transparent,
+  colors.common.transparent,
+];
+
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
   'rgba(0, 0, 0, 0.6)',
@@ -199,7 +203,7 @@ const ProfilePicTile = ({
           <StyledText
             variant="b2-m"
             style={{
-              color: colors.onyxBlue,
+              color: colors.typography.onyx,
             }}
           >
             If you schmooze them it will be a match

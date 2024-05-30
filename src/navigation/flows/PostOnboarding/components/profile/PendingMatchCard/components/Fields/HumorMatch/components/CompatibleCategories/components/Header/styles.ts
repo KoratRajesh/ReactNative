@@ -7,7 +7,11 @@ const styles = StyleSheet.create({
     opacity: 0.5,
     width: 17,
   },
-  text: { color: colors.white, flexWrap: 'wrap', textAlign: 'center' },
+  text: {
+    color: colors.common.white,
+    flexWrap: 'wrap',
+    textAlign: 'center',
+  },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'row',

@@ -4,7 +4,6 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bar: {
     borderRadius: borderRadii.lg,
-    borderWidth: borderWidths.normal,
     height: '100%',
     left: 0,
     position: 'absolute',
@@ -13,7 +12,6 @@ const styles = StyleSheet.create({
   },
   emptyBar: {
     borderRadius: borderRadii.lg,
-    borderWidth: borderWidths.normal,
     height: '100%',
   },
   wrapper: {

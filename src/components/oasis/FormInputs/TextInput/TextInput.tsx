@@ -33,9 +33,8 @@ const TextInput = forwardRef<RNTextInput, Props>(
       icon,
       style,
       iconPosition = 'left',
-      isDisabled = false,
       isInvalid = false,
-      variant = 'v1',
+      variant = 'experimental',
       onFocus,
       onBlur,
       ...props
@@ -68,9 +67,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
     };
 
     let inputState: State = 'default';
-    if (isDisabled) {
-      inputState = 'disabled';
-    } else if (isInvalid) {
+    if (isInvalid) {
       inputState = 'invalid';
     } else if (isFocused) {
       inputState = 'focused';
@@ -84,8 +81,8 @@ const TextInput = forwardRef<RNTextInput, Props>(
     } = variants[variant][inputState];
 
     const wrapperStyle = useAnimatedStyle(() => {
-      let borderWidth: number = borderWidths['zero'];
-      if (variant === 'v1' || isInvalid || isFocused) {
+      let borderWidth: number = borderWidths['normal'];
+      if (isInvalid || isFocused) {
         borderWidth = borderWidths['thick'];
       }
 
@@ -115,7 +112,6 @@ const TextInput = forwardRef<RNTextInput, Props>(
         <AnimatedTextInput
           ref={ref ?? inputRef}
           cursorColor={borderColor}
-          editable={!isDisabled}
           placeholderTextColor={placeholderColor}
           style={[styles.input, textInputStyle]}
           onBlur={blurInput}

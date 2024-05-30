@@ -26,7 +26,7 @@ const ShareIcon = ({ color, size = dimensions[4], strokeWidth }: Props) => {
 };
 
 const IconPaths = ({
-  color = colors.vampireBlack,
+  color = colors.typography.vampireBlack,
   strokeWidth = 1.6,
 }: {
   color?: ColorValue;

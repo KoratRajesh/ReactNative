@@ -6,28 +6,20 @@ import { colors } from '@foundation';
 
 const colorSchemes = {
   transparent: {
-    backgroundColor: colors.vampireBlack + convertBase100ToHex(40),
-    textColor: colors.white,
+    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(40),
+    textColor: colors.common.white,
   },
   green: {
-    backgroundColor: colors.aquamarineGreenLight,
-    textColor: colors.vampireBlack,
-  },
-  lightPurple: {
-    backgroundColor: colors.chalkPurple,
-    textColor: colors.vampireBlack,
-  },
-  purple: {
-    backgroundColor: colors.lilacPurple,
-    textColor: colors.white,
+    backgroundColor: colors.semantics.aquaGreenGreen_1,
+    textColor: colors.typography.vampireBlack,
   },
   yellow: {
-    backgroundColor: colors.comicYellow,
-    textColor: colors.vampireBlack,
+    backgroundColor: colors.semantics.cosmicYellowYellow_2,
+    textColor: colors.typography.vampireBlack,
   },
   white: {
-    backgroundColor: colors.white,
-    textColor: colors.vampireBlack,
+    backgroundColor: colors.common.white,
+    textColor: colors.typography.vampireBlack,
   },
 } satisfies {
   [scheme: string]: {

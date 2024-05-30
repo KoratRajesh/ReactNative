@@ -45,8 +45,8 @@ const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
                   variant="h3"
                   style={{
                     color: isColoredText
-                      ? colors.steelBlue
-                      : colors.vampireBlack,
+                      ? colors.primary.yaleBlue
+                      : colors.typography.vampireBlack,
                   }}
                 >
                   {word}{' '}
@@ -55,7 +55,9 @@ const NewLocationModal = ({ data, onClose, onSubmit }: Props) => {
             })}
           </StyledText>
           <Show when={data.body.length > 0}>
-            <StyledText style={[styles.text, { color: colors.onyx }]}>
+            <StyledText
+              style={[styles.text, { color: colors.typography.onyx }]}
+            >
               {data.body}
             </StyledText>
           </Show>

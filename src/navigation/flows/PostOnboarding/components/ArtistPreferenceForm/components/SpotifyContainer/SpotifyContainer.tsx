@@ -16,7 +16,7 @@ const SpotifyContainer = ({ onPress }: Props) => {
         />
         <StyledText>Add via Spotify</StyledText>
       </View>
-      <ArrowIcon color={colors.steelBlue} />
+      <ArrowIcon color={colors.primary.yaleBlue} />
     </Pressable>
   );
 };

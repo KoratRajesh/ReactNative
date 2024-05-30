@@ -47,7 +47,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import FastImage from 'react-native-fast-image';
-import { LoadingMatchCard, PendingMatchCard } from '../../components';
+import { PendingMatchCard } from '../../components';
 import {
   OtherOptionsSheet,
   ReportOptionsSheetContent,
@@ -55,7 +55,7 @@ import {
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 
-const BACKGROUND = [colors.tidalGreen, colors.tidalGreen];
+const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
@@ -73,7 +73,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const { data: userDetails } = useUserDetailsQuery({});
 
-  const { data, isLoading } = usePendingMatches({
+  const { data } = usePendingMatches({
     select: (data) => ({
       matchList: data.pendingMatchList,
       matchWidget: data.matchWidget,
@@ -483,7 +483,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   }, [getCommonItems, localMatchData, userDetails]);
 
   const onDismissComplimentNudge = useCallback(() => {
-    console.log('popo');
     queryClient.setQueryData(
       QueryKeyGenerator.LocalComplimentData(),
       (prev: LocalComplimentData) => {
@@ -551,24 +550,21 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               #profilerec
             </OutlinedText>
           </View>
-          <Show fallback={<LoadingMatchCard isPending />} when={!isLoading}>
-            <Show when={!!matchProfileData}>
-              <PendingMatchCard
-                ref={pengingMatchRef}
-                isOnTop
-                data={matchProfileData!}
-                openUgcSheet={openUgcSheet}
-                openVerifiedSheet={openVerifiedSheet}
-                profileNudgePrompted={nudgePrompted}
-                variant="green"
-                switchToCustomState={
-                  widgetState?.widgetDetails.reactedSchmooze
-                    ?.switchToCustomState
-                }
-                onAction={(type) => reactToMatch(type, 'normal')}
-                onReportPress={onReportPress}
-              />
-            </Show>
+          <Show when={!!matchProfileData}>
+            <PendingMatchCard
+              ref={pengingMatchRef}
+              isOnTop
+              data={matchProfileData!}
+              openUgcSheet={openUgcSheet}
+              openVerifiedSheet={openVerifiedSheet}
+              profileNudgePrompted={nudgePrompted}
+              variant="green"
+              switchToCustomState={
+                widgetState?.widgetDetails.reactedSchmooze?.switchToCustomState
+              }
+              onAction={(type) => reactToMatch(type, 'normal')}
+              onReportPress={onReportPress}
+            />
           </Show>
         </View>
         <BottomModal ref={popularModalRef}>
@@ -625,10 +621,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       <BottomSheet
         ref={schmoozedYouRef}
         autoClose={false}
-        backgroundStyle={{ backgroundColor: colors.tidalGreen }}
         enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
       >
         <SchmoozedYouSheet
           action={action}

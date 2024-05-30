@@ -5,27 +5,18 @@ const styles = StyleSheet.create({
   accountActions: {
     gap: dimensions[5],
   },
-  altEmail: { color: colors.onyx },
+  altEmail: { color: colors.typography.onyx },
   bottomContainer: {
     alignItems: 'center',
+    gap: dimensions[2],
     paddingVertical: dimensions[12],
   },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[3],
     gap: dimensions[5],
-    padding: dimensions[4],
-  },
-  emailWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.blueL5,
-    borderColor: colors.blueL3,
-    borderRadius: 12,
-    borderWidth: 1.2,
-    flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'space-between',
-    padding: 12,
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[4],
   },
   headerRow: {
     alignItems: 'center',
@@ -39,14 +30,13 @@ const styles = StyleSheet.create({
   logo: {
     alignSelf: 'center',
     aspectRatio: 1 / 1,
-    height: dimensions[24],
     position: 'relative',
-    width: dimensions[24],
+    width: dimensions[10],
   },
   providerMeta: {
     gap: 12,
   },
-  sectionTitle: { color: colors.steelBlue },
+  sectionTitle: { color: colors.primary.blueShadesBlue_4 },
   signout: {
     flexDirection: 'row',
     gap: 6,

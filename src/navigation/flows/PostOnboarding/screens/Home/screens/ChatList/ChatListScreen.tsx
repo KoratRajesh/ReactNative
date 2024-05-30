@@ -6,22 +6,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendsTab, MatchesTab } from './tabs';
 
-import { TabBar } from './components';
-import { HeaderProfileButton } from '../../components';
-import {
-  ArchiveIcon,
-  TopNavIconButton,
-  Show,
-  OutlinedText,
-  BaseButton,
-  StyledText,
-} from '@components';
+import { Header } from './components';
+import { Show, BaseButton, StyledText } from '@components';
 
 import styles from './styles';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useChatUnreadQuery, useUpdateLastReadTimeMutation } from '@hooks';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -32,7 +24,6 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
-  const { data: unreadData } = useChatUnreadQuery();
   const { data: chatroomid } = useCSChatRoomIdQuery();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
@@ -59,20 +50,6 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       }
       setSelectedTab(tab);
     }
-  };
-
-  const navigateToProfileScreen = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileOverview',
-      params: { initialCard: 'SUBSCRIPTION' },
-    });
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FeedScreen,
-    //   eventName: 'Profile Button',
-    //   properties: {
-    //     screen: 'Chatlist screen',
-    //   },
-    // });
   };
 
   const navigateToCSChatRoom = () => {
@@ -120,65 +97,22 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     };
   }, [chatroomid, userId]);
 
-  const navigateToArchiveScreen = () => {
-    navigation.navigate('ArchivedChats');
-  };
-
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <View style={styles.header}>
-        <HeaderProfileButton onPress={navigateToProfileScreen} />
-        <View style={styles.headingWrapper}>
-          <OutlinedText variant="h2-pro">Chats</OutlinedText>
-        </View>
-        <TopNavIconButton
-          size="md"
-          icon={
-            <View>
-              <ArchiveIcon size={dimensions[5]} />
-              <Show when={unreadData ? unreadData?.isArchiveUnread : false}>
-                <View
-                  style={{
-                    position: 'absolute',
-                    backgroundColor: colors.cinnabarRed,
-                    // borderWidth: 0.8,
-                    borderColor: colors.white,
-                    height: dimensions[2],
-                    width: dimensions[2],
-                    borderRadius: borderRadii['full'],
-                    top: -dimensions[0],
-                    right: -dimensions[0.5],
-                  }}
-                />
-              </Show>
-            </View>
+      <Header changeSelectedTab={changeSelectedTab} selectedTab={selectedTab} />
+      <View style={styles.cardContentWrapper}>
+        <Show
+          when={selectedTab === 'Matches'}
+          fallback={
+            <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
           }
-          onPress={navigateToArchiveScreen}
-        />
-      </View>
-
-      <View style={styles.card}>
-        <View style={styles.tabSwitcherWrapper}>
-          <TabBar
-            initialValue={selectedTab}
-            options={TABS}
-            onChange={changeSelectedTab}
-          />
-        </View>
-        <View style={styles.cardContentWrapper}>
-          <Show
-            when={selectedTab === 'Matches'}
-            fallback={
-              <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-            }
-          >
-            <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-          </Show>
-        </View>
+        >
+          <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
+        </Show>
         <Show when={selectedTab === 'Matches'}>
           <View style={styles.csButton}>
             <BaseButton
@@ -201,7 +135,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
                   variant="c2-m"
                   style={{
                     alignSelf: 'center',
-                    color: colors.white,
+                    color: colors.common.white,
                   }}
                 >
                   1

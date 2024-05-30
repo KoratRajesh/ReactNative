@@ -3,7 +3,7 @@ export { default as GenderField } from './Gender';
 export { default as MemesField } from './Memes';
 export { default as MusicListField } from './MusicList';
 export { default as NameAgeField } from './NameAgeField';
-export { default as PhotoDumpField } from './PhotoDump';
+// export { default as PhotoDumpField } from './PhotoDump';
 export { default as PromptAnswerField } from './PromptAnswer';
 export { default as PronounsField } from './Pronouns';
 export { default as SchoolField } from './School';

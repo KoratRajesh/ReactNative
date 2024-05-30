@@ -9,12 +9,12 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { BulletProps, Props } from './types';
+const whiteOpacityColor = 'rgba(255,255,255,0.32)';
 
 const Bullets = ({
   activeIndex,
   count,
-  color = colors.black,
-  size = 'lg',
+  color = colors.common.black,
 }: Props) => {
   const renderedBullets: ReactNode[] = [];
   for (let index = 0; index < count; index++) {
@@ -24,28 +24,26 @@ const Bullets = ({
         activeIndex={activeIndex}
         color={color}
         index={index}
-        size={size}
       />
     );
   }
 
-  return <View style={styles[`${size}Wrapper`]}>{renderedBullets}</View>;
+  return <View style={styles.lgWrapper}>{renderedBullets}</View>;
 };
 
 const Bullet = ({
   activeIndex,
   index,
-  size,
-  color = colors.black,
+  color = colors.common.white,
 }: BulletProps) => {
   const style = useAnimatedStyle(() => {
     const isActive = activeIndex.value === index;
-    const backgroundColor = isActive ? color : colors.transparent;
+    const backgroundColor = isActive ? color : whiteOpacityColor;
 
     return {
       backgroundColor: withTiming(backgroundColor),
-      borderColor: color,
-      height: size === 'lg' ? dimensions[2.5] : dimensions[2],
+      // borderColor: color,
+      height: isActive ? dimensions[1.5] : dimensions[1],
     };
   });
 

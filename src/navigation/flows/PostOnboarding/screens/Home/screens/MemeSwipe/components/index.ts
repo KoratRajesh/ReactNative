@@ -2,7 +2,6 @@ export { default as CardStack } from './CardStack';
 export { default as ContentContainer } from './ContentContainer';
 export { default as GradientOverlay } from './GradientOverlay';
 export { default as Header } from './Header';
-export { default as InviteCard } from './InviteCard';
 export { default as LastMemeCard } from './LastMemeCard';
 export { default as MatchWidget } from './MatchWidget';
 export { default as MatchWidgetVisibilityDetector } from './MatchWidgetVisibilityDetector';

@@ -180,6 +180,7 @@ const RenderCard = ({
   isMainTagVisible,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
+  const status = photoData.status;
   const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
   });
@@ -202,7 +203,6 @@ const RenderCard = ({
       />
       <FastImage
         resizeMode="cover"
-        style={styles.image}
         source={{
           uri: isLoading
             ? placeholder
@@ -210,6 +210,12 @@ const RenderCard = ({
           cache: 'web',
           headers,
         }}
+        style={[
+          styles.image,
+          {
+            borderWidth: status === 'initial' ? 1.2 : 0,
+          },
+        ]}
       />
       <Show when={photoData.status === 'loading'}>
         <View style={[styles.image, styles.scrim]} />
@@ -233,7 +239,7 @@ const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
-        icon={<EditIcon size={dimensions[3]} />}
+        icon={<EditIcon size={dimensions[2]} />}
         size="sm"
         onPress={onPress}
       />

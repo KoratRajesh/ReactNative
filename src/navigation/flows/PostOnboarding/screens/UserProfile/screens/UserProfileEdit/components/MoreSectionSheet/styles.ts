@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
   wrapper: {
     gap: dimensions[6],
     paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[1],
   },
 });
 

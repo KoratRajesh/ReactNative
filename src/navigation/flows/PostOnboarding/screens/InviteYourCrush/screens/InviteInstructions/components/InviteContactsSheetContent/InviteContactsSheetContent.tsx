@@ -63,7 +63,12 @@ const InviteContactsSheetContent = ({ onSelect }: Props) => {
         <Show
           when={contactList.length > 0}
           fallback={
-            <StyledText style={{ textAlign: 'center', color: colors.dGray }}>
+            <StyledText
+              style={{
+                textAlign: 'center',
+                color: colors.typography.tDisabled,
+              }}
+            >
               No Contact found
             </StyledText>
           }

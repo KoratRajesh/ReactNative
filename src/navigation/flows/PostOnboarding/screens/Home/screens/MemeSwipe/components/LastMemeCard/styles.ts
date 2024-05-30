@@ -2,20 +2,19 @@ import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  button: { paddingBottom: 28, paddingHorizontal: 20 },
   contentWrapper: {
-    alignItems: 'center',
-    flexDirection: 'column',
     flex: 1,
-    gap: 24,
+    gap: 32,
+    justifyContent: 'center',
     paddingHorizontal: 20,
-    paddingTop: 32,
   },
   image: {
+    alignSelf: 'center',
     aspectRatio: 220 / 234,
-    width: 220,
+    width: 140,
   },
-  metaText: { color: colors.white, textAlign: 'center' },
+  metaText: { color: colors.common.white, textAlign: 'center' },
+  textContainer: { gap: 12 },
 });
 
 export default styles;

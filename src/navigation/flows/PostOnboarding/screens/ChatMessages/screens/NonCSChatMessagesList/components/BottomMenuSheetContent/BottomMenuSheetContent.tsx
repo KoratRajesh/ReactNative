@@ -50,8 +50,8 @@ const BottomMenuSheetContent = ({
           style={{
             color:
               readReceiptState === 'enabled' || readReceiptState === 'purchased'
-                ? colors.vampireBlack
-                : colors.silverStoneGray,
+                ? colors.typography.vampireBlack
+                : colors.typography.tDisabled,
           }}
         >
           {readReceiptText}
@@ -69,7 +69,7 @@ const BottomMenuSheetContent = ({
                   height: 12,
                   width: 26,
                   borderRadius: 20,
-                  backgroundColor: colors.cinnabarRed,
+                  backgroundColor: colors.semantics.cinnamonRed,
                   alignContent: 'center',
                   alignItems: 'center',
                 }}
@@ -77,7 +77,7 @@ const BottomMenuSheetContent = ({
                 <StyledText
                   variant="c2-m"
                   style={{
-                    color: colors.white,
+                    color: colors.common.white,
                   }}
                 >
                   NEW
@@ -103,7 +103,7 @@ const BottomMenuSheetContent = ({
         <StyledText
           variant="b1-m"
           style={{
-            color: colors.cinnabarRed,
+            color: colors.semantics.cinnamonRed,
           }}
         >
           Report & Unmatch

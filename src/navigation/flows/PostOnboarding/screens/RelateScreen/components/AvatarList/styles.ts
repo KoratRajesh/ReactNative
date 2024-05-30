@@ -4,14 +4,14 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 1,
-    borderColor: colors.blueL5,
+    borderColor: colors.others.blueL5,
     borderRadius: dimensions[5],
     borderWidth: 2.4,
     width: dimensions[10],
   },
   chatsWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     paddingHorizontal: dimensions[3],
@@ -19,10 +19,14 @@ const styles = StyleSheet.create({
   },
   countView: {
     alignItems: 'center',
-    backgroundColor: colors.blueL3,
+    backgroundColor: colors.others.blueL3,
     justifyContent: 'center',
   },
-  shareText: { color: colors.onyxBlue, flex: 1, flexWrap: 'wrap' },
+  shareText: {
+    color: colors.typography.onyx,
+    flex: 1,
+    flexWrap: 'wrap',
+  },
 });
 
 export default styles;

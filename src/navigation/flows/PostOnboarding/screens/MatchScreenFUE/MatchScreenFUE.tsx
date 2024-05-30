@@ -35,11 +35,17 @@ const MatchScreenFUE = ({ navigation }: Props) => {
         title: (
           <StyledText style={styles.text} variant="h3">
             Click{' '}
-            <StyledText style={{ color: colors.emeraldGreen }} variant="h3">
+            <StyledText
+              style={{ color: colors.semantics.aquaGreen }}
+              variant="h3"
+            >
               Schmooze
             </StyledText>{' '}
             if you like the profile, or{' '}
-            <StyledText style={{ color: colors.cinnabarRed }} variant="h3">
+            <StyledText
+              style={{ color: colors.semantics.cinnamonRed }}
+              variant="h3"
+            >
               Snooze
             </StyledText>{' '}
             if you don’t!

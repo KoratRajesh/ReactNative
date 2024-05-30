@@ -64,7 +64,7 @@ const IncognitoTile = () => {
         />
         <View style={styles.textView}>
           <StyledText variant="h4">Incognito mode</StyledText>
-          <StyledText style={{ color: colors.onyx }} variant="b2-m">
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Be seen only by people you like in Incognito mode
           </StyledText>
         </View>

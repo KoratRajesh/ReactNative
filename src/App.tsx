@@ -44,10 +44,12 @@ const App = () => {
   }, [isInitComplete]);
 
   // const { refetch } = useUserDetailsQuery();
-  console.log('initcomplete', isInitComplete);
   return (
     <>
-      <StatusBar backgroundColor={colors.transparent} barStyle="dark-content" />
+      <StatusBar
+        backgroundColor={colors.common.transparent}
+        barStyle="dark-content"
+      />
       <Show when={isInitComplete}>
         <DeepLinking>
           <Navigator />

@@ -1,30 +1,22 @@
 import { StyleSheet } from 'react-native';
 
 import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
+import { convertBase100ToHex, DesignSystem } from '@utils';
+const designSystem = new DesignSystem();
+const screenWidth = designSystem.screenWidth;
 
 const styles = StyleSheet.create({
-  caption: { color: colors.onyx },
+  caption: { color: colors.typography.onyx },
   coin: {
     aspectRatio: 24 / 24.64,
     width: dimensions[6],
-  },
-  coinWrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.titanPurple,
-    borderRadius: borderRadii['md'],
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'center',
-    paddingHorizontal: dimensions[2],
-    paddingVertical: dimensions[1],
   },
   contentWrapper: {
     alignItems: 'center',
     gap: dimensions[6],
   },
   description: {
-    color: colors.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   detailsWrapper: {
@@ -38,21 +30,19 @@ const styles = StyleSheet.create({
   image: {
     aspectRatio: 2,
     borderRadius: dimensions[3],
-    flex: 1,
-    width: '100%',
+    width: screenWidth - 32 - 24,
   },
   wrapper: {
-    alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['lg'],
     borderWidth: 0,
     gap: dimensions[6],
     marginHorizontal: dimensions[4],
     marginTop: 2,
-    paddingBottom: dimensions[8],
-    paddingHorizontal: dimensions[4],
-    paddingTop: dimensions[4],
-    shadowColor: colors.black + convertBase100ToHex(10),
+    paddingBottom: dimensions[3],
+    paddingHorizontal: dimensions[3],
+    paddingTop: dimensions[3],
+    shadowColor: colors.common.black + convertBase100ToHex(10),
     shadowOffset: {
       width: 0,
       height: 0,

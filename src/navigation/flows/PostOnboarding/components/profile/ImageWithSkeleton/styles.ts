@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
   },
-  imageFallbackWrapper: { ...StyleSheet.absoluteFillObject },
+  imageFallbackWrapper: { ...StyleSheet.absoluteFillObject, borderRadius: 8 },
   wrapper: { flex: 1 },
 });
 

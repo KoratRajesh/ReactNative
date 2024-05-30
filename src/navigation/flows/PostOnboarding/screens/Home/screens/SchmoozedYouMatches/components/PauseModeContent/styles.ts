@@ -1,17 +1,28 @@
 import { colors } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
+
+const { height, width } = Dimensions.get('screen');
+
 const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.background.arcticBlue,
+    height,
+    marginTop: 150,
+    opacity: 0.7,
+    position: 'absolute',
+    width,
+  },
   gradientWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    height: Dimensions.get('screen').height - 200,
+    height: height - 200,
     justifyContent: 'center',
     paddingHorizontal: 20,
-    width: Dimensions.get('screen').width,
+    width: width,
   },
   iconWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.brightYellow,
+    backgroundColor: colors.semantics.cosmicYellowCosmicYellow,
     borderRadius: 22,
     height: 44,
     padding: 12,

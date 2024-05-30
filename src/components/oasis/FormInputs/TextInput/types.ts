@@ -11,7 +11,6 @@ type ModifiedTextInputProps = Omit<
 export interface Props extends ModifiedTextInputProps {
   icon?: ReactNode;
   iconPosition?: 'left' | 'right';
-  isDisabled?: boolean;
   isInvalid?: boolean;
   style?: ViewStyle;
   variant?: keyof typeof variants;

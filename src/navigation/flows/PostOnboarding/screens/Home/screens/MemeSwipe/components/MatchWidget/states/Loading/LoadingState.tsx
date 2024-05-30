@@ -9,7 +9,10 @@ import { colors } from '@foundation';
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 
-const SHIMMER_COLORS = [colors.breezeBlue3, colors.breezeBlue1];
+const SHIMMER_COLORS = [
+  colors.background.arcticBlue,
+  colors.background.arcticBlue,
+];
 const SHIMMER_LOCATION = [0.4, 0.8];
 
 const LoadingState = () => {
@@ -31,7 +34,7 @@ const LoadingState = () => {
           />
         </View>
       </View>
-      <AvatarRow hasPlaceholder />
+      <AvatarRow hasPlaceholder profilePicList={[]} />
     </>
   );
 };

@@ -198,8 +198,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
-            icon={<CrossIcon color={colors.blueTypo} size={dimensions[4]} />}
             size="md"
+            icon={
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+            }
             onPress={navigateToPreviousScreen}
           />
         </View>
@@ -251,7 +253,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               aspectRatio: 0.75,
               borderRadius: 12,
               borderWidth: 2.4,
-              borderColor: colors.tidalGreen,
+              borderColor: colors.background.tidalGreen,
             }}
           >
             {isRejectedPose ? (
@@ -281,71 +283,54 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             <FlatList data={instructions} renderItem={renderBulletList} />
           </View>
         </View>
-        <View
-          style={[
-            {
-              width: '100%',
-
-              marginTop: dimensions[4],
-            },
-
-            {
-              position: 'absolute',
-              bottom: 0,
-              alignSelf: 'center',
-              marginBottom: dimensions[8],
-            },
-          ]}
-        >
-          <BaseButton
-            icon={
-              isRejectedPose ? (
-                <FastImage
-                  source={require('@images/profile-verification-screen/retry-icon.webp')}
-                  style={{
-                    height: 16,
-                    width: 16,
-                  }}
-                />
-              ) : (
-                <UploadIcon color={colors.white} />
-              )
-            }
-            label={
-              isRejectedPose ? 'Retake my photo' : 'Submit for verification'
-            }
-            onPress={onSubmit}
-          />
-          <Show when={!isRejectedPose}>
-            <View
-              style={{
-                alignSelf: 'center',
-                marginTop: 8,
-              }}
-            >
-              <TextButton
-                colorScheme="blue"
-                icon={<RestoreIcon />}
-                iconPosition={'right'}
-                label="Retake my photo"
-                onPress={() => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.VerificationScreen,
-                    eventName: 'Retake my photo',
-                  });
-                  navigation.replace('PoseCameraVerification');
+      </View>
+      <View style={styles.buttonWrapper}>
+        <BaseButton
+          label={isRejectedPose ? 'Retake my photo' : 'Submit for verification'}
+          icon={
+            isRejectedPose ? (
+              <FastImage
+                source={require('@images/profile-verification-screen/retry-icon.webp')}
+                style={{
+                  height: 16,
+                  width: 16,
                 }}
               />
-            </View>
-          </Show>
-        </View>
+            ) : (
+              <UploadIcon color={colors.common.white} />
+            )
+          }
+          onPress={onSubmit}
+        />
+        <Show when={!isRejectedPose}>
+          <View
+            style={{
+              alignSelf: 'center',
+              marginTop: 8,
+            }}
+          >
+            <TextButton
+              colorScheme="blue"
+              icon={<RestoreIcon />}
+              iconPosition={'right'}
+              label="Retake my photo"
+              onPress={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.VerificationScreen,
+                  eventName: 'Retake my photo',
+                });
+                navigation.replace('PoseCameraVerification');
+              }}
+            />
+          </View>
+        </Show>
       </View>
       <Modal transparent animationType="fade" visible={loading}>
         <Pressable
           style={{
             height: '100%',
             width: '100%',
-            backgroundColor: colors.black + convertBase100ToHex(80),
+            backgroundColor: colors.common.black + convertBase100ToHex(80),
             flexDirection: 'column',
             alignContent: 'center',
             alignItems: 'center',
@@ -366,7 +351,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           <StyledText
             variant="h3"
             style={{
-              color: colors.white,
+              color: colors.common.white,
             }}
           >
             Submitting for verification

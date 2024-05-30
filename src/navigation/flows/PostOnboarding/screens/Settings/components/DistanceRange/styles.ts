@@ -5,14 +5,14 @@ import { borderRadii, colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   customMarker: {
     aspectRatio: 1,
-    backgroundColor: colors.chillGrey1,
-    borderColor: colors.deepDarkBlue,
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     borderWidth: 2,
     height: 24,
   },
   description: {
-    color: colors.onyx,
+    color: colors.typography.onyx,
   },
   distanceHeaderWrapper: {
     alignItems: 'flex-start',
@@ -21,28 +21,31 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   distanceRangeWrapper: { gap: dimensions[3] },
-  distanceText: { color: colors.steelBlue },
+  distanceText: { color: colors.primary.yaleBlue },
   radioTileWrapper: { flexDirection: 'row', flex: 1 },
-  rangeText: { color: colors.black },
+  rangeText: { color: colors.common.black },
   sliderLabel: {
-    backgroundColor: colors.paleBlue,
-    borderRadius: 4,
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_4,
+    borderRadius: 20,
     bottom: 0,
-    minWidth: 20,
-    paddingHorizontal: 4,
-
+    justifyContent: 'center',
+    minHeight: 24,
+    minWidth: 24,
+    paddingHorizontal: 4.5,
+    paddingVertical: 2.5,
     position: 'absolute',
   },
   sliderLabelText: {
     alignItems: 'center',
-    color: colors.onyxBlue,
+    color: colors.common.white,
     fontSize: 12,
     fontStyle: 'normal',
     textAlign: 'center',
   },
   switchView: {
     alignItems: 'flex-start',
-    backgroundColor: colors.transparent,
+    backgroundColor: colors.common.transparent,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
@@ -50,7 +53,7 @@ const styles = StyleSheet.create({
   textContainer: {
     flex: 0.8, // 80% width
   },
-  title: { color: colors.vampireBlack },
+  title: { color: colors.typography.vampireBlack },
   wrapper: { gap: dimensions[5] },
 });
 

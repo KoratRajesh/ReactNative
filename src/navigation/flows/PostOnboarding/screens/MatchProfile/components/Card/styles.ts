@@ -1,12 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import {
-  borderRadii,
-  borderWidths,
-  colors,
-  dimensions,
-  gridSystem,
-} from '@foundation';
+import { borderRadii, borderWidths, dimensions, gridSystem } from '@foundation';
 
 const CARD_RADIUS = borderRadii['lg'];
 const CARD_BORDER = borderWidths['normal'];
@@ -26,13 +20,6 @@ const styles = StyleSheet.create({
   fieldIcon: {
     aspectRatio: 1 / 1,
     height: dimensions[4],
-  },
-  footer: {
-    alignItems: 'center',
-    backgroundColor: colors.pompeiiGrey,
-    paddingBottom: dimensions[11],
-    paddingTop: dimensions[9],
-    width: '100%',
   },
   indicatorWrapper: {
     position: 'absolute',

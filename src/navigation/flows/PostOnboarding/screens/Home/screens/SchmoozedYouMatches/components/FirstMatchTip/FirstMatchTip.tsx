@@ -34,7 +34,10 @@ const FirstMatchTip = () => {
         </View>
         <StyledText style={{ flex: 1 }} variant="b2-m">
           If you{' '}
-          <StyledText style={{ color: colors.emeraldGreen }} variant="b2-m">
+          <StyledText
+            style={{ color: colors.semantics.aquaGreen }}
+            variant="b2-m"
+          >
             Schmooze
           </StyledText>{' '}
           ‘em back, it’s a match! Tap the photo to see their profile 🙂
@@ -52,7 +55,7 @@ const FirstMatchTip = () => {
             }
           }}
         >
-          <CrossIcon color={colors.steelBlue} size={dimensions[7]} />
+          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[6]} />
         </Pressable>
       </View>
     </Show>

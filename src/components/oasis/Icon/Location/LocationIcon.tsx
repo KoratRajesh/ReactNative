@@ -16,7 +16,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 const LocationIcon = ({
   color,
-  fillColor = colors.periwinklePurple,
+  fillColor = colors.others.blueL3,
   size = dimensions[4],
 }: Props) => {
   return (
@@ -34,8 +34,8 @@ const LocationIcon = ({
 };
 
 const IconPaths = ({
-  color = colors.trexPurple,
-  fillColor = colors.periwinklePurple,
+  color = colors.common.transparent,
+  fillColor = colors.common.transparent,
 }: IconPathsProps) => {
   return (
     <>
@@ -49,7 +49,7 @@ const IconPaths = ({
       />
       <Path
         d="M8 8.967a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z"
-        fill={colors.white}
+        fill={colors.common.white}
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -60,7 +60,7 @@ const IconPaths = ({
 };
 
 const AnimatedIconPaths = ({
-  fillColor = colors.periwinklePurple,
+  fillColor = colors.common.transparent,
 }: AnimatedIconPathsProps) => {
   const animatedColor = useAnimatedIconColor();
   const animatedPathProps = useAnimatedProps<PathProps>(
@@ -84,7 +84,7 @@ const AnimatedIconPaths = ({
       <AnimatedPath
         animatedProps={animatedPathProps}
         d="M8 8.967a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z"
-        fill={colors.white}
+        fill={colors.common.white}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.104}

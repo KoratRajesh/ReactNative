@@ -27,7 +27,11 @@ const ProfileIcon = ({ color, size = dimensions[4] }: Props) => {
   );
 };
 
-const IconPath = ({ color = colors.steelBlue }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors.primary.yaleBlue,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <>
       <Path

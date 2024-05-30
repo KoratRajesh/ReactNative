@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Show, StyledText } from '@components';
+import { IconButton, PlusIcon, Show, StyledText } from '@components';
 
 import { useUnfilledSections } from '../../hooks';
 
@@ -47,7 +47,10 @@ const UnfilledSections = ({ pressHandler }: Props) => {
         <Show when={hasUnfilledSections}>
           <View style={{ gap: dimensions[2] }}>
             <StyledText variant="h3">Flaunt your taste</StyledText>
-            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="b2-m"
+            >
               Favourite music artists, movies, and tv shows
             </StyledText>
           </View>
@@ -72,16 +75,11 @@ const Tile = ({ label, imageSource, onPress }: TileProps) => {
       />
 
       <View style={styles.ctaWrapper}>
-        <FastImage
-          resizeMode="contain"
-          source={require('@assets/images/common/add-button-icon.webp')}
-          style={{
-            height: dimensions[5],
-            aspectRatio: 1,
-            width: dimensions[5],
-          }}
+        <IconButton
+          icon={<PlusIcon color={colors.common.white} size={16} />}
+          size="md"
         />
-        <StyledText style={{ color: colors.blueTypo }} variant="b1-m">
+        <StyledText style={{ color: colors.primary.yaleBlue }}>
           Add {label}
         </StyledText>
       </View>

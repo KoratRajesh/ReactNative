@@ -66,7 +66,7 @@ const InviteInstructions = ({ navigation }: Props) => {
         Toast.show({
           type: 'infoToast',
           props: {
-            bgColor: colors.black,
+            bgColor: colors.common.black,
             text1: notifMap[data.message] || data.message,
           },
           bottomOffset: 128,
@@ -282,7 +282,7 @@ const InviteInstructions = ({ navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame colors={[colors.white, colors.white]}>
+      <ScreenFrame colors={[colors.common.white, colors.common.white]}>
         <View style={styles.wrapper}>
           <Header navigateToPrevScreen={onGoBack} />
           <KeyboardAdjustableFrame
@@ -344,7 +344,6 @@ const SubmitButton = ({
     <BaseButton
       isDisabled={isButtonDisabled}
       label={'Submit'}
-      variant="white"
       onPress={onPressSubmit}
     />
   </View>

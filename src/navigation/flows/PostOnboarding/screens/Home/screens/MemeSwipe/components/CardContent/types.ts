@@ -5,4 +5,5 @@ export interface Props {
   isVideo: boolean;
   shouldPlayVideo?: boolean;
   setTotalPlayBackTime: (time: number) => void;
+  isFirst?: boolean;
 }

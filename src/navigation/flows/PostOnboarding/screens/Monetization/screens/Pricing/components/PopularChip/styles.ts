@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
 
   popularChip: {
     alignItems: 'center',
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     borderRadius: 5,
     flexDirection: 'row',
     gap: dimensions[1],

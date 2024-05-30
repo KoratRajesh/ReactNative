@@ -27,7 +27,7 @@ const MuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
 };
 
 const IconPath = ({
-  color = colors.vampireBlack,
+  color = colors.typography.vampireBlack,
   fillColor,
 }: {
   color?: ColorValue;

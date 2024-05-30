@@ -75,11 +75,7 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
             <NewChip />
           </Show>
         </View>
-        <Switch
-          isSelected={isSeedSelected}
-          variant="experimental_blue_bg"
-          onChange={toggleSeed}
-        />
+        <Switch isSelected={isSeedSelected} onChange={toggleSeed} />
       </View>
     );
 
@@ -92,7 +88,10 @@ const CategorySection = forwardRef<SectionRef>((_, ref) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
+      <StyledText
+        style={{ color: colors.typography.vampireBlack }}
+        variant="b1-m"
+      >
         Select if you like to see memes in below category
       </StyledText>
       {renderedContent}
@@ -104,7 +103,7 @@ export default CategorySection;
 const NewChip = () => {
   return (
     <View style={styles.newChipWrapper}>
-      <StyledText style={{ color: colors.white }} variant="c1-m">
+      <StyledText style={{ color: colors.common.white }} variant="c1-m">
         NEW
       </StyledText>
     </View>

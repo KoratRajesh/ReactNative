@@ -6,13 +6,13 @@ const BORDER_COLOR = '#A1B565';
 const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     flex: 1,
     opacity: 0.7,
   },
   completedStyles: {
     alignItems: 'center',
-    backgroundColor: colors.fernGreen,
+    backgroundColor: colors.greenShades.greenDull1,
     justifyContent: 'center',
   },
   dottedLine: {
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     width: 32,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     paddingHorizontal: dimensions[4],
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stepsCard: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],
     padding: dimensions[3],
   },
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   },
   tickWrapper: {
     aspectRatio: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
     height: dimensions[5],
   },

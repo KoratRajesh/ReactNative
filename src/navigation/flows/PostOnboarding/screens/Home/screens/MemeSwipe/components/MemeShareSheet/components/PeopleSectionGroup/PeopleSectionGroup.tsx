@@ -74,7 +74,6 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   });
 
   const chatRoomsSelectHandler = (item: ChatRoom) => {
-    console.log('item selected', item);
     setSelectedData({ item, type: 'chatRooms' });
   };
 

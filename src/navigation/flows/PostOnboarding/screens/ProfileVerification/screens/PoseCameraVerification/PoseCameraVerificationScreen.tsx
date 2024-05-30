@@ -101,7 +101,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
         style={{
           width: '100%',
           height: 92,
-          backgroundColor: colors.black + convertBase100ToHex(80),
+          backgroundColor: colors.common.black + convertBase100ToHex(80),
           position: 'absolute',
         }}
       >
@@ -127,7 +127,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
           position: 'absolute',
           bottom: 0,
           flexDirection: 'row',
-          backgroundColor: colors.black + convertBase100ToHex(80),
+          backgroundColor: colors.common.black + convertBase100ToHex(80),
           padding: 16,
         }}
       >

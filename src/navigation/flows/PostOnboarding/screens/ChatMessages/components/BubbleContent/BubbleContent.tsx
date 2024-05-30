@@ -153,7 +153,7 @@ const BubbleContent = ({
           />
         ) : null}
         {message.content ? (
-          <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+          <Hyperlink linkDefault linkStyle={{ color: colors.primary.yaleBlue }}>
             <StyledText
               variant="b2-m"
               style={[
@@ -185,7 +185,7 @@ const BubbleContent = ({
         renderedMessage = (
           <>
             {message.type === 'text' ? (
-              <Show when={!!linkPreviewData?.url}>
+              <Show when={!!linkPreviewData?.linkImg}>
                 <Pressable
                   style={{
                     gap: 8,
@@ -207,8 +207,8 @@ const BubbleContent = ({
                     style={{
                       backgroundColor:
                         selfId === message.senderId
-                          ? colors.chillGrey1
-                          : colors.darkGreen,
+                          ? colors.monoVariants.chillGrey_1
+                          : colors.greenShades.matchRecCard,
                       padding: 8,
                       borderRadius: 8,
                       overflow: 'hidden',
@@ -222,7 +222,7 @@ const BubbleContent = ({
                     >
                       <StyledText
                         style={{
-                          color: colors.onyxBlue,
+                          color: colors.typography.onyx,
                         }}
                       >
                         {linkPreviewData?.siteName}
@@ -238,7 +238,7 @@ const BubbleContent = ({
                         numberOfLines={2}
                         variant="b2"
                         style={{
-                          color: colors.onyxBlue,
+                          color: colors.typography.onyx,
                         }}
                       >
                         {linkPreviewData?.linkDesc}
@@ -251,14 +251,17 @@ const BubbleContent = ({
                         top: 0,
                         bottom: 0,
                         width: 2,
-                        backgroundColor: colors.steelBlue,
+                        backgroundColor: colors.primary.yaleBlue,
                       }}
                     />
                   </View>
                 </Pressable>
               </Show>
             ) : null}
-            <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+            <Hyperlink
+              linkDefault
+              linkStyle={{ color: colors.primary.yaleBlue }}
+            >
               <StyledText
                 variant="b2-m"
                 style={[
@@ -315,7 +318,7 @@ const BubbleContent = ({
                   }}
                 />
                 <View style={[styles.media, styles.videoOverlay]}>
-                  <PlayIcon color={colors.white} size={dimensions[13]} />
+                  <PlayIcon color={colors.common.white} size={dimensions[13]} />
                 </View>
               </>
             );
@@ -363,7 +366,7 @@ const BubbleContent = ({
                   style={styles.quotes}
                 />
                 <StyledText
-                  style={[styles.text, { color: colors.onyxBlue }]}
+                  style={[styles.text, { color: colors.typography.onyx }]}
                   variant="b2-m"
                 >
                   {compliment.version == 0

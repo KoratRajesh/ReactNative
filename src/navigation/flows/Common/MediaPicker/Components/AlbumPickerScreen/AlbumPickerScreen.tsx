@@ -84,7 +84,7 @@ const AlbumPickerScreen = () => {
       style={[
         {
           flex: 1,
-          backgroundColor: colors.black,
+          backgroundColor: colors.common.black,
           gap: dimensions[4],
           paddingHorizontal: 20,
         },
@@ -94,8 +94,10 @@ const AlbumPickerScreen = () => {
       <View style={styles.header}>
         <TopNavIconButton
           colorScheme="white"
-          icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
           size="md"
+          icon={
+            <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+          }
           onPress={() => {
             navigation.goBack();
           }}
@@ -103,7 +105,7 @@ const AlbumPickerScreen = () => {
         <StyledText
           variant="h3"
           style={{
-            color: colors.flashWhiteExtraLight,
+            color: colors.monoVariants.chillGrey_3,
           }}
         >
           Select albums
@@ -161,7 +163,7 @@ const AlbumPickerScreen = () => {
                     <StyledText
                       variant="h4"
                       style={{
-                        color: colors.white,
+                        color: colors.common.white,
                       }}
                     >
                       {item.albumName}
@@ -169,7 +171,7 @@ const AlbumPickerScreen = () => {
                     <StyledText
                       variant="b2-m"
                       style={{
-                        color: colors.onyx,
+                        color: colors.typography.onyx,
                       }}
                     >
                       {item.count}
@@ -180,7 +182,7 @@ const AlbumPickerScreen = () => {
                       marginLeft: 'auto',
                     }}
                   >
-                    <ArrowIcon color={colors.tidalGreen} size={12} />
+                    <ArrowIcon color={colors.background.tidalGreen} size={12} />
                   </View>
                 </View>
               </Pressable>

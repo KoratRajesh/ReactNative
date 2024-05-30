@@ -52,7 +52,7 @@ const BottomSheetContent = ({
             label="Bangalore University"
             maxLength={60}
             placeholder={'Enter your college'}
-            placeholderTextColor={colors.mediumGray}
+            placeholderTextColor={colors.typography.tDisabled}
             onBlur={blurHandler}
             onChangeText={setCollege}
             onFocus={focusHandler}
@@ -66,7 +66,6 @@ const BottomSheetContent = ({
           isLoading={isLoading}
           label="Save"
           size="sm"
-          variant="white"
           onPress={saveCollegeAndCloseSheet}
         />
       </View>

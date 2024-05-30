@@ -1,14 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { dimensions } from '@foundation';
-
-const DIVIDER_COLOR = '#DEEDF7';
-
+import { colors, dimensions } from '@foundation';
 const styles = StyleSheet.create({
   wrapper: {
-    backgroundColor: DIVIDER_COLOR,
+    backgroundColor: colors.divider.dividerBlueDiv,
     flex: 1,
     height: 1.2,
+    marginVertical: 2,
     // eslint-disable-next-line react-native/sort-styles
     borderRadius: 4,
     /**
@@ -16,6 +14,7 @@ const styles = StyleSheet.create({
      * name/message.
      */
     marginLeft: dimensions[13] + dimensions[2.5],
+    marginRight: dimensions[5],
   },
 });
 

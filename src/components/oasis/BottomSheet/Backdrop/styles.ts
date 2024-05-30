@@ -5,7 +5,7 @@ import { colors } from '@foundation';
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
   },
 });
 

@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { CrossIcon, OutlinedText, TopNavIconButton } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
@@ -12,11 +12,13 @@ const Header = ({ navigateToPrevScreen }: Props) => {
   const wrapperStyles = { paddingTop: Math.max(48, top) };
   return (
     <LinearGradient
-      colors={['#CDE8FA', '#C2E3F9']}
+      colors={gradients.lightBlue}
       style={[styles.header, wrapperStyles]}
     >
       <TopNavIconButton
-        icon={<CrossIcon color={colors.steelBlue} size={dimensions[5]} />}
+        icon={
+          <CrossIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
+        }
         onPress={navigateToPrevScreen}
       />
       <OutlinedText>Invite your crush</OutlinedText>

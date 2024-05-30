@@ -19,6 +19,7 @@ const ChatRoomTile = ({
   isUnread,
   isDeleted,
   otherUserId,
+  isCatfish,
 }: Props) => {
   /**
    * TODO: Handle the following cases
@@ -61,7 +62,7 @@ const ChatRoomTile = ({
   }
 
   let isTagVisible = false;
-  let tagColor: 'green' | 'yellow' = 'green';
+  let tagColor: 'green' | 'yellow' | 'red' = 'green';
   let tagLabel = 'New';
   if (!lastMessageDetails) {
     isTagVisible = true;
@@ -86,6 +87,13 @@ const ChatRoomTile = ({
             cache: 'web',
           }}
         />
+        <Show when={!!isCatfish}>
+          <FastImage
+            resizeMode="cover"
+            source={require('@images/chat-list-screen/catfish-report.webp')}
+            style={styles.catfish}
+          />
+        </Show>
         <Show when={isUnread}>
           <View style={styles.unread} />
         </Show>
@@ -105,8 +113,12 @@ const ChatRoomTile = ({
             {/* TODO: Show text in vampire black if message is unread. */}
             <StyledText
               numberOfLines={1}
-              style={isUnread ? { color: colors.vampireBlack } : styles.message}
               variant={'b2-m'}
+              style={
+                isUnread
+                  ? { color: colors.typography.vampireBlack }
+                  : styles.message
+              }
             >
               {lastMessageLabel}
             </StyledText>
