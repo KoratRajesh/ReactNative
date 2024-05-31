@@ -248,6 +248,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         <LinearGradient colors={gradientColors}>
           <ScrollView
             ref={scrollRef}
+            removeClippedSubviews
             bounces={false}
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
