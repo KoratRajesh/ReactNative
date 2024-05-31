@@ -13,6 +13,8 @@ const MiscSettingsCard = () => {
         gap: dimensions[5],
         paddingHorizontal: dimensions[4],
         paddingVertical: dimensions[6],
+        borderWidth: 1.2,
+        borderColor: colors.divider.dividerBlueDiv,
       }}
     >
       <PauseAccountTile />

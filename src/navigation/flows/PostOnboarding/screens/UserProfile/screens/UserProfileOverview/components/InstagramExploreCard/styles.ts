@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.background.white,
-    borderColor: colors.divider.dividerWhiteDiv,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[5],
     borderWidth: 1.2,
     marginLeft: dimensions[5],

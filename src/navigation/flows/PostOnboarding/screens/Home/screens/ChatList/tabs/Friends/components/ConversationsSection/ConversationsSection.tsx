@@ -47,7 +47,7 @@ const screenHeight = Dimensions.get('screen').height;
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
   const { data: icon } = useAppAssets({
-    select: (data) => data.other['pause-account.gif'],
+    select: (data) => data.other['user-placeholder'],
   });
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
