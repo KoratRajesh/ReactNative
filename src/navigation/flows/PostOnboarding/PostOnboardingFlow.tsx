@@ -143,7 +143,7 @@ import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useRealm } from '@realm/react';
 import FastImage from 'react-native-fast-image';
-
+import notifee, { AndroidVisibility } from '@notifee/react-native';
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -1266,6 +1266,22 @@ const PostOnboardingFlow = () => {
     handleOnMessage,
     handleOnNotificationOpenedApp,
   ]);
+
+  useEffect(() => {
+    notifee.createChannelGroup({
+      id: 'new-messages',
+      name: 'New Messages',
+    });
+    notifee.createChannels([
+      {
+        id: 'chat',
+        name: 'Chat Notifications',
+        sound: 'default',
+        groupId: 'new-messages',
+        visibility: AndroidVisibility.PRIVATE,
+      },
+    ]);
+  }, []);
   useEffect(() => {
     const listener = messaging().onTokenRefresh((token) => {
       if (!authToken) return;
