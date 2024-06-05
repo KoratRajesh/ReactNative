@@ -143,7 +143,10 @@ import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useRealm } from '@realm/react';
 import FastImage from 'react-native-fast-image';
-import notifee, { AndroidVisibility } from '@notifee/react-native';
+import notifee, {
+  AndroidImportance,
+  AndroidVisibility,
+} from '@notifee/react-native';
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -1277,6 +1280,15 @@ const PostOnboardingFlow = () => {
         id: 'chat',
         name: 'Chat Notifications',
         sound: 'default',
+        groupId: 'new-messages',
+        visibility: AndroidVisibility.PRIVATE,
+      },
+      {
+        id: 'match',
+        name: 'Match Notifications',
+        sound: 'default',
+        importance: AndroidImportance.HIGH,
+        bypassDnd: true,
         groupId: 'new-messages',
         visibility: AndroidVisibility.PRIVATE,
       },
