@@ -7,21 +7,31 @@ import type {
   GetCountryCodeRawPayload,
   GetCountryCodeRawResponse,
 } from './types';
-
+import DeviceInfo from 'react-native-device-info';
 const PATH_PREFIX = `/v2/users/welcome`;
 
 const getCountryCode = async ({
   deviceKey,
   platformName,
+  appsflyerId,
   phoneNumber,
   trackingData,
 }: GetCountryCodePayload) => {
+  const osVersion = DeviceInfo.getSystemVersion();
+  const ram = await DeviceInfo.getTotalMemory();
+  const deviceId = DeviceInfo.getDeviceId();
+  const brand = DeviceInfo.getBrand();
   const rawPayload: GetCountryCodeRawPayload = {
     device_key: deviceKey,
     tracking_data: trackingData,
     phone_number: phoneNumber,
     platform: platformName,
     app_version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+    appsflyer_id: appsflyerId,
+    os_version: osVersion,
+    ram,
+    device_id: deviceId,
+    brand: brand,
   };
 
   const { data, success } = await fetcher<GetCountryCodeRawResponse>(
