@@ -1,13 +1,17 @@
+import { useState, useMemo, useEffect } from 'react';
 import {
   BaseButton,
-  CrossIcon,
-  RestoreIcon,
+  BackWithShaftIcon,
   ScreenFrame,
   Show,
   StyledText,
   TextButton,
   TopNavIconButton,
   UploadIcon,
+  OutlinedText,
+  ArrowIcon,
+  LoadingModal,
+  RestoreIcon,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -21,10 +25,8 @@ import {
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
-import { convertBase100ToHex, QueryKeyGenerator } from '@utils';
-import AnimatedLottieView from 'lottie-react-native';
-import { useState } from 'react';
-import { Alert, FlatList, Linking, Modal, Pressable, View } from 'react-native';
+import { QueryKeyGenerator } from '@utils';
+import { Alert, FlatList, Linking, Modal, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -32,6 +34,18 @@ import { useCameraPermission } from 'react-native-vision-camera';
 
 import styles from './styles';
 import { Props } from './types';
+import { VerifyNudgeModal } from './components';
+
+const reviewInstructions = [
+  'Schmooze will compare this photo with\n   your profile photo',
+  `We’ll keep your photo and scans to verify\n  your photos in the future`,
+];
+
+const instructions = [
+  'Your face must be clearly visible',
+  'You must be copying the pose exactly,\n   including the hand gesture',
+  'Ensure your face matches one of the\n   photos in your profile',
+];
 
 const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const authToken = useAuth((auth) => auth.token);
@@ -43,8 +57,11 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
 
   const { data: profile } = useUserDetailsQuery();
   const { hasPermission, requestPermission } = useCameraPermission();
-  const { data: msUploadSources } = useFetchInitData({
-    select: (data) => data.msUploadSources,
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      msUploadSources: data.msUploadSources,
+      userConfig: data.userAppConfig,
+    }),
   });
   const { mutateAsync: uploadMediaMutation } = useUploadMediaMutation({});
   const { mutateAsync } = useVerificationPoseMutation({
@@ -58,6 +75,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [nudgeModalVisible, setNudgeModalVisible] = useState(false);
   const client = useQueryClient();
   const { data } = useVerificationPoseQuery({});
   const { photoPath, isRejectedPose } = route.params;
@@ -66,13 +84,16 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[12]),
   };
-
-  const instructions = [
-    'Show your face clearly',
-    'Match the pose perfectly',
-    'No sunglasses, caps, and masks',
-    `Ensure your face matches one of the \n  photos in your profile`,
-  ];
+  const instructionsToRender = useMemo(() => {
+    if (isRejectedPose) {
+      return { instructions, header: 'For Successful verification' };
+    } else {
+      return {
+        instructions: reviewInstructions,
+        header: 'Review & save your photo',
+      };
+    }
+  }, [isRejectedPose]);
 
   const renderBulletList = ({ item }) => {
     return (
@@ -84,8 +105,8 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   };
 
   const onSubmit = async () => {
-    const uploadToMsServer = msUploadSources
-      ? msUploadSources['poseVerification']
+    const uploadToMsServer = initData
+      ? initData.msUploadSources.poseVerification
       : false;
     if (!authToken) return;
     if (isRejectedPose) {
@@ -150,6 +171,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       });
       const { routes } = navigation.getState();
       if (!profile?.shouldForceVerify) {
+        console.log({ shouldslsd: profile?.shouldForceVerify });
         navigation.pop();
         if (routes.length > 1) {
           navigation.pop();
@@ -192,6 +214,26 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const retakePhoto = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerificationScreen,
+      eventName: 'Retake my photo',
+    });
+    navigation.replace('PoseCameraVerification');
+  };
+
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
+        if (!initData?.userConfig.verifyNudgeModalShown) {
+          e.preventDefault();
+          setNudgeModalVisible(true);
+          return;
+        }
+      }
+    });
+    return listener;
+  }, [initData?.userConfig.verifyNudgeModalShown, navigation]);
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -200,10 +242,14 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             colorScheme="white"
             size="md"
             icon={
-              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+              <BackWithShaftIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[4]}
+              />
             }
             onPress={navigateToPreviousScreen}
           />
+          <OutlinedText>Photo Verification</OutlinedText>
         </View>
 
         <FastImage
@@ -241,122 +287,107 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
             style={{
               width: '50%',
               aspectRatio: 0.75,
-              borderRadius: 12,
+              borderRadius: 16,
             }}
           />
-          <FastImage
-            source={{
-              uri: isRejectedPose ? profile?.poseChallengeLog.url : photoPath,
-            }}
-            style={{
-              width: '50%',
-              aspectRatio: 0.75,
-              borderRadius: 12,
-              borderWidth: 2.4,
-              borderColor: colors.background.tidalGreen,
-            }}
+          <View
+            style={[
+              styles.userImageWrapper,
+              {
+                borderColor: isRejectedPose
+                  ? colors.red
+                  : colors.background.tidalGreen,
+              },
+            ]}
           >
+            <FastImage
+              source={{
+                uri: isRejectedPose ? profile?.poseChallengeLog.url : photoPath,
+              }}
+              style={{
+                flex: 1,
+              }}
+            />
+            <View style={styles.userImageBg} />
             {isRejectedPose ? (
               <FastImage
                 source={require('@images/profile-verification-screen/warning.webp')}
-                style={{
-                  width: 20,
-                  height: 20,
-                  position: 'absolute',
-                  bottom: 8,
-                  right: 8,
-                }}
+                style={styles.warning}
               />
             ) : null}
-          </FastImage>
+          </View>
         </View>
         <View style={styles.instructionWrapper}>
-          <FastImage
-            resizeMode="contain"
-            source={require('@assets/images/profile-verification-screen/instruction-note.webp')}
-            style={styles.instructionImage}
-          />
+          <Show when={isRejectedPose}>
+            <FastImage
+              resizeMode="contain"
+              source={require('@assets/images/profile-verification-screen/instruction-note.webp')}
+              style={styles.instructionImage}
+            />
+          </Show>
           <View>
-            <StyledText variant="h4">
-              Successful verification checklist
-            </StyledText>
-            <FlatList data={instructions} renderItem={renderBulletList} />
+            <StyledText variant="h4">{instructionsToRender.header}</StyledText>
+            <FlatList
+              data={instructionsToRender.instructions}
+              renderItem={renderBulletList}
+            />
+            <View style={styles.policyWrapper}>
+              <StyledText
+                style={{ color: colors.primary.yaleBlue }}
+                variant="b2-m"
+              >
+                View privacy policy
+              </StyledText>
+              <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+            </View>
           </View>
         </View>
-      </View>
-      <View style={styles.buttonWrapper}>
-        <BaseButton
-          label={isRejectedPose ? 'Retake my photo' : 'Submit for verification'}
-          icon={
-            isRejectedPose ? (
-              <FastImage
-                source={require('@images/profile-verification-screen/retry-icon.webp')}
-                style={{
-                  height: 16,
-                  width: 16,
+        <View style={styles.buttonWrapper}>
+          <BaseButton
+            icon={
+              isRejectedPose ? (
+                <RestoreIcon color={colors.common.white} />
+              ) : (
+                <UploadIcon color={colors.common.white} />
+              )
+            }
+            label={
+              isRejectedPose ? 'Retake my photo' : 'Submit for verification'
+            }
+            onPress={onSubmit}
+          />
+          <Show when={!isRejectedPose}>
+            <View
+              style={{
+                alignSelf: 'center',
+                marginTop: 8,
+              }}
+            >
+              <TextButton
+                colorScheme="blue"
+                icon={<RestoreIcon />}
+                iconPosition={'right'}
+                label="Retake my photo"
+                onPress={() => {
+                  AnalyticsManager.logEvent({
+                    eventType: EventEnum.VerificationScreen,
+                    eventName: 'Retake my photo',
+                  });
+                  navigation.replace('PoseCameraVerification');
                 }}
               />
-            ) : (
-              <UploadIcon color={colors.common.white} />
-            )
-          }
-          onPress={onSubmit}
-        />
-        <Show when={!isRejectedPose}>
-          <View
-            style={{
-              alignSelf: 'center',
-              marginTop: 8,
-            }}
-          >
-            <TextButton
-              colorScheme="blue"
-              icon={<RestoreIcon />}
-              iconPosition={'right'}
-              label="Retake my photo"
-              onPress={() => {
-                AnalyticsManager.logEvent({
-                  eventType: EventEnum.VerificationScreen,
-                  eventName: 'Retake my photo',
-                });
-                navigation.replace('PoseCameraVerification');
-              }}
-            />
-          </View>
-        </Show>
+            </View>
+          </Show>
+        </View>
       </View>
       <Modal transparent animationType="fade" visible={loading}>
-        <Pressable
-          style={{
-            height: '100%',
-            width: '100%',
-            backgroundColor: colors.common.black + convertBase100ToHex(80),
-            flexDirection: 'column',
-            alignContent: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <AnimatedLottieView
-            autoPlay
-            loop
-            cacheComposition={false}
-            source={require('@lottie/common/loader.json')}
-            style={{
-              height: 80,
-              width: 80,
-              alignSelf: 'center',
-            }}
-          />
-          <StyledText
-            variant="h3"
-            style={{
-              color: colors.common.white,
-            }}
-          >
-            Submitting for verification
-          </StyledText>
-        </Pressable>
+        <LoadingModal text="Submitting for verification" />
+      </Modal>
+      <Modal transparent animationType="fade" visible={nudgeModalVisible}>
+        <VerifyNudgeModal
+          onClose={() => setNudgeModalVisible(false)}
+          onSubmit={retakePhoto}
+        />
       </Modal>
     </ScreenFrame>
   );

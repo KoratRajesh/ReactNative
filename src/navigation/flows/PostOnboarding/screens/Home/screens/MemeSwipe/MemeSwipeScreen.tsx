@@ -185,6 +185,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
+    Toast.show({});
+  }, []);
+
+  useEffect(() => {
     if (!user || !config) return;
 
     if (

@@ -1361,6 +1361,13 @@ const PostOnboardingFlow = () => {
           client.setQueryData(
             QueryKeyGenerator.SelfUser(),
             (prev: UserProfile) => {
+              if (!prev) return prev;
+              const firebaseVerificationState = data.verificationState;
+              const queryVerificationState = prev.verificationState;
+              if (firebaseVerificationState !== queryVerificationState) {
+                Toast.show({});
+              }
+
               return {
                 ...prev,
                 [keyName]: dataValue,

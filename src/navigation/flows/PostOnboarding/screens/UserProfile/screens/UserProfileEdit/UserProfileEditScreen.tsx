@@ -141,7 +141,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       });
     }
     navigation.navigate('ProfileVerification', {
-      screen: 'PoseVerificationInstructions',
+      screen: 'VerificationTodos',
     });
   };
 

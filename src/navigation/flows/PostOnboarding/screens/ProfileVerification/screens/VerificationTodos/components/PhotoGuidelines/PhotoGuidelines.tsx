@@ -1,0 +1,47 @@
+import { useMemo } from 'react';
+import { View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+
+import styles from './styles';
+import { Divider, StyledText } from '@components';
+import { useFetchInitData } from '@hooks';
+import { colors } from '@foundation';
+
+const PhotoGuidelines = () => {
+  const { data: profileVerificationPlaceholder } = useFetchInitData({
+    select: (data) => data.profileVerificationPlaceholder,
+  });
+  const images = useMemo(() => {
+    if (!profileVerificationPlaceholder) return [];
+
+    return profileVerificationPlaceholder.images;
+  }, [profileVerificationPlaceholder]);
+  return (
+    <View style={styles.wrapper}>
+      <View style={styles.topWrapper}>
+        <StyledText style={styles.header} variant="h3">
+          ✅ Copy the pose exactly
+        </StyledText>
+        <FastImage source={{ uri: images[0].url }} style={styles.topImage} />
+      </View>
+      <Divider color={colors.onyxBlue} />
+      <View style={styles.bottomWrapper}>
+        <StyledText style={styles.header} variant="h3">
+          🚫 Avoid photos like these
+        </StyledText>
+        <View style={styles.imageRow}>
+          {images.slice(1).map((image) => (
+            <View key={image.category} style={styles.imageWrapper}>
+              <FastImage source={{ uri: image.url }} style={styles.poseImage} />
+              <StyledText style={styles.poseText} variant="b2-m">
+                {image.category}
+              </StyledText>
+            </View>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default PhotoGuidelines;

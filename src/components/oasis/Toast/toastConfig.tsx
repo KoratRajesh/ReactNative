@@ -155,6 +155,27 @@ const toastConfig: ToastConfig = {
       </View>
     );
   },
+  iconButtonToast: ({ props }) => {
+    return (
+      <View style={[styles.wrapper, { justifyContent: 'space-between' }]}>
+        <View style={styles.imageWrapper}>
+          <FastImage
+            resizeMode="contain"
+            source={props.imageSource}
+            style={{ flex: 1 }}
+          />
+        </View>
+        <StyledText style={styles.label} variant="b1-m">
+          {props.text}
+        </StyledText>
+        <FastImage
+          resizeMode="contain"
+          source={props.imageSource}
+          style={{ flex: 1 }}
+        />
+      </View>
+    );
+  },
   undoToast: ({ props }) => {
     return (
       <View style={[styles.undoWrapper, props.extraStyles]}>

@@ -35,16 +35,11 @@ import { ProfileVerificationTile } from '../ProfileVerificationTile';
 
 import { QueryKeyGenerator, getAge } from '@utils';
 
-import {
-  useFetchInitData,
-  useInitDataMutation,
-  useUserDetailsQuery,
-} from '@hooks';
+import { useUserDetailsQuery } from '@hooks';
 import PhotoReinstateModal from '../PhotoReinstateModal';
 import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
 import FreePremiumCard from '../FreePremiumCard';
-import { ProfileVerificationDisclaimer } from '../ProfileVerificationDisclaimer';
 import { CompleteProfileModal } from '../CompleteProfileModal';
 import { colors, dimensions } from '@foundation';
 import Tip from '@components/oasis/Tooltip/Tip';
@@ -89,11 +84,6 @@ const Card = ({
     y: 0,
   });
   const [workOffset, setWorkOffset] = useState(0);
-
-  const [isDisclaimerModalOpen, setIsDisclaimerModalOpen] = useState(false);
-
-  const { data: config } = useFetchInitData({});
-  const { mutate } = useInitDataMutation();
 
   const { data: user } = useUserDetailsQuery();
 
@@ -229,9 +219,6 @@ const Card = ({
   const onPressVerificationTile = () => {
     if (user?.hasAnySuccessfulProfileVerification) {
       setShowRejectedModal(true);
-    } else if (!!config && !config.userAppConfig.verificationDisclaimerShown) {
-      setIsDisclaimerModalOpen(true);
-      mutate({ verificationDisclaimerShown: true });
     } else if (user?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
       routeToRejectedPose();
     } else if (user?.verificationState === 'REJECTED__FACE_NOT_MATCH') {
@@ -423,17 +410,6 @@ const Card = ({
           </View>
         </View>
       </Animated.ScrollView>
-      <Modal transparent animationType="fade" visible={isDisclaimerModalOpen}>
-        <ProfileVerificationDisclaimer
-          onPressClose={() => {
-            setIsDisclaimerModalOpen(false);
-          }}
-          onPressNavigate={() => {
-            setIsDisclaimerModalOpen(false);
-            routeToProfileVerification();
-          }}
-        />
-      </Modal>
       <Modal transparent animationType="fade" visible={showRejectedModal}>
         <GenericModal
           isAlignedToBottom

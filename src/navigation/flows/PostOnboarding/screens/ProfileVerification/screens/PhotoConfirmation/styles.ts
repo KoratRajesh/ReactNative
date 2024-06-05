@@ -1,5 +1,7 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
+
+const bg_color = 'rgba(0,0,0,0.3)';
 const styles = StyleSheet.create({
   bulletItem: {
     color: colors.typography.onyx,
@@ -17,7 +19,7 @@ const styles = StyleSheet.create({
     right: 0,
   },
   header: {
-    alignItems: 'flex-start',
+    alignItems: 'center',
     alignSelf: 'flex-start',
     flexDirection: 'row',
     gap: dimensions[3],
@@ -36,6 +38,30 @@ const styles = StyleSheet.create({
     marginTop: dimensions[2],
     padding: dimensions[4],
     width: '100%',
+  },
+  policyWrapper: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    flexDirection: 'row',
+    marginTop: dimensions[5],
+  },
+  userImageBg: {
+    backgroundColor: bg_color,
+    ...StyleSheet.absoluteFillObject,
+  },
+  userImageWrapper: {
+    aspectRatio: 0.75,
+    borderRadius: 16,
+    borderWidth: 2.4,
+    overflow: 'hidden',
+    width: '50%',
+  },
+  warning: {
+    bottom: 8,
+    height: 20,
+    position: 'absolute',
+    right: 8,
+    width: 20,
   },
   wrapper: {
     alignItems: 'center',
