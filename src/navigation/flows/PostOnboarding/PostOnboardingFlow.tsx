@@ -1011,7 +1011,7 @@ const PostOnboardingFlow = () => {
     (collection) => {
       const chatrooms = collection.map(
         (m) => JSON.parse(m.chatroom as string) as ChatRoom
-      );
+      ) as ChatRoom[];
       let isMatchUnread = false;
       let isFriendUnread = false;
       let isArchiveUnread = false;
@@ -1033,7 +1033,8 @@ const PostOnboardingFlow = () => {
             lastMessageDetails.createdAt > lastReadTime &&
             lastMessageDetails.senderId !== user?.userId) ||
             lastReadTime === 0) &&
-          !chatroom.isClosed
+          !chatroom.isClosed &&
+          chatroom.invisibleToUserIds?.length === 0
         ) {
           if (archivedList?.includes(user?.userId ?? 0)) {
             isArchiveUnread = true;
@@ -1082,7 +1083,8 @@ const PostOnboardingFlow = () => {
           lastMessageDetails.createdAt > lastReadTime &&
           lastMessageDetails.senderId !== user?.userId) ||
           lastReadTime === 0) &&
-        !chatroom.isClosed
+        !chatroom.isClosed &&
+        chatroom.invisibleToUserIds?.length === 0
       ) {
         if (archivedList?.includes(user?.userId ?? 0)) {
           isArchiveUnread = true;
