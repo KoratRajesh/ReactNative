@@ -48,6 +48,7 @@ export interface SignInResponse {
 export interface SignOutPayload {
   abortSignal?: AbortSignal;
   authToken: string;
+  deviceKey: string;
 }
 
 export interface SignOutResponse {
