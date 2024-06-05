@@ -26,7 +26,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
 import { QueryKeyGenerator } from '@utils';
-import { Alert, FlatList, Linking, Modal, View } from 'react-native';
+import { Alert, FlatList, Linking, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -94,6 +94,9 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       };
     }
   }, [isRejectedPose]);
+  const openPrivacyPolicy = async () => {
+    await Linking.openURL('https://privacy-policy.schmooze.tech');
+  };
 
   const renderBulletList = ({ item }) => {
     return (
@@ -331,7 +334,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               data={instructionsToRender.instructions}
               renderItem={renderBulletList}
             />
-            <View style={styles.policyWrapper}>
+            <Pressable style={styles.policyWrapper} onPress={openPrivacyPolicy}>
               <StyledText
                 style={{ color: colors.primary.yaleBlue }}
                 variant="b2-m"
@@ -339,7 +342,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
                 View privacy policy
               </StyledText>
               <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
-            </View>
+            </Pressable>
           </View>
         </View>
         <View style={styles.buttonWrapper}>

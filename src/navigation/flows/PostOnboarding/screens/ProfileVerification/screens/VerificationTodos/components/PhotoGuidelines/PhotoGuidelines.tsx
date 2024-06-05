@@ -6,6 +6,7 @@ import styles from './styles';
 import { Divider, StyledText } from '@components';
 import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const PhotoGuidelines = () => {
   const { data: profileVerificationPlaceholder } = useFetchInitData({
@@ -24,7 +25,9 @@ const PhotoGuidelines = () => {
         </StyledText>
         <FastImage source={{ uri: images[0].url }} style={styles.topImage} />
       </View>
-      <Divider color={colors.onyxBlue} />
+      <Divider
+        color={colors.divider.dividerBlueDiv + convertBase100ToHex(32)}
+      />
       <View style={styles.bottomWrapper}>
         <StyledText style={styles.header} variant="h3">
           🚫 Avoid photos like these

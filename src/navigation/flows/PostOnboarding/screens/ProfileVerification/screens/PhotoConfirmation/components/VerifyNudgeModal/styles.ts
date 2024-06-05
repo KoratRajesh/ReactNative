@@ -4,7 +4,7 @@ const screenWidth = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.75,
   },
   image: {
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     width: 120,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 24,
     paddingHorizontal: 16,

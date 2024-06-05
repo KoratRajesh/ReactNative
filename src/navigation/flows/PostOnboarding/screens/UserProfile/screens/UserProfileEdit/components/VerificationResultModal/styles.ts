@@ -6,7 +6,7 @@ const screenWidth = Dimensions.get('screen').width;
 const styles = StyleSheet.create({
   bgWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.75,
   },
   image: {
@@ -18,8 +18,8 @@ const styles = StyleSheet.create({
   },
   infoWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.cardGreenColor,
-    borderColor: colors.darkGreen,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: 8,
     borderWidth: 1.2,
     flexDirection: 'row',
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   innerWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     paddingHorizontal: dimensions[4],

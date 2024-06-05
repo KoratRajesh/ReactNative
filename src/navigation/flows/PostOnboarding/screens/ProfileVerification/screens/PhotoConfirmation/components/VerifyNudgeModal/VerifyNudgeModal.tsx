@@ -40,7 +40,7 @@ const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
         <View style={styles.textWrapper}>
           <StyledText style={styles.text} variant="h3">
             Get upto{' '}
-            <StyledText style={{ color: colors.blueTypo }} variant="h3">
+            <StyledText style={{ color: colors.primary.yaleBlue }} variant="h3">
               3x more
             </StyledText>{' '}
             likes by verifying your photo
@@ -51,7 +51,7 @@ const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
           </StyledText>
         </View>
         <BaseButton
-          icon={<RestoreIcon color={colors.white} />}
+          icon={<RestoreIcon color={colors.common.white} />}
           label="Try Again"
           onPress={onTryAgain}
         />

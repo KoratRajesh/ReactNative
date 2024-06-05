@@ -2,10 +2,10 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  header: { color: colors.white, textAlign: 'center' },
+  header: { color: colors.common.white, textAlign: 'center' },
   list: { gap: dimensions[5] },
   lottie: { alignSelf: 'center', aspectRatio: 1, width: dimensions[30] },
-  text: { color: colors.onyx },
+  text: { color: colors.typography.onyx },
 
   textButton: {
     alignItems: 'center',

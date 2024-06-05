@@ -1365,7 +1365,7 @@ const PostOnboardingFlow = () => {
               const firebaseVerificationState = data.verificationState;
               const queryVerificationState = prev.verificationState;
               if (firebaseVerificationState !== queryVerificationState) {
-                Toast.show({});
+                Toast.show({ type: 'successToast' });
               }
 
               return {

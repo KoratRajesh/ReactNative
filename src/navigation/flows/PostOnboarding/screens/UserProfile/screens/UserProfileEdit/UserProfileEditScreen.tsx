@@ -34,11 +34,12 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Animated from 'react-native-reanimated';
 
-import { default as RNToast } from 'react-native-toast-message';
+import RNToast from 'react-native-toast-message';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { useIsFocused } from '@react-navigation/native';
+import type { EditCardRef } from './components/Card/types';
 
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -46,6 +47,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     paddingBottom: 0,
     paddingTop: Math.max(top, dimensions[12]),
   };
+  const editCardRef = useRef<EditCardRef>(null);
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
@@ -216,6 +218,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, [data, client, navigation]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const closeModal = () => setIsModalOpen((prev) => !prev);
   useEffect(() => {
     if (route.params.openCompletetionModal) {
       setShowProfileCompleteModal(true);
@@ -289,6 +292,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               <ProfileProgressBar />
 
               <Card
+                ref={editCardRef}
                 openProfileCompleteModal={showProfileCompleteModal}
                 routeToProfileVerification={routeToProfileVerification}
                 scrollTo={route.params.scrollToSection}
@@ -326,12 +330,16 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         <Modal
           transparent
           animationType="fade"
-          visible={isModalOpen}
+          visible={!isModalOpen}
           onRequestClose={() => setIsModalOpen(false)}
         >
           <VerificationResultModal
-            onPressClose={() => {
-              setIsModalOpen(false);
+            onClose={closeModal}
+            onPressCTA={() => {
+              closeModal();
+              setTimeout(() => {
+                editCardRef.current?.onAddPhotos('verification');
+              }, 100);
             }}
           />
         </Modal>

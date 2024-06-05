@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     width: dimensions[14],
   },
   instructionWrapper: {
-    backgroundColor: colors.red,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['sm'],
     marginTop: dimensions[2],
     padding: dimensions[4],

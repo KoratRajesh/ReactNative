@@ -5,9 +5,10 @@ import { BaseButton, InfoIcon, StyledText } from '@components';
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
+import { Props } from './types';
 import { colors, dimensions } from '@foundation';
 
-const VerificationResultModal = ({ onPressClose }) => {
+const VerificationResultModal = ({ onClose, onPressCTA }: Props) => {
   const { data: userMedia } = useUserDetailsQuery({
     select: (data) => data.userMedia,
     notifyOnChangeProps: ['data'],
@@ -18,7 +19,7 @@ const VerificationResultModal = ({ onPressClose }) => {
   }
   return (
     <View style={styles.wrapper}>
-      <Pressable style={styles.bgWrapper} onPress={onPressClose} />
+      <Pressable style={styles.bgWrapper} onPress={onClose} />
 
       <View style={styles.innerWrapper}>
         <View>
@@ -42,13 +43,19 @@ const VerificationResultModal = ({ onPressClose }) => {
         </View>
         <View style={styles.infoWrapper}>
           <View style={{ transform: [{ scaleY: -1 }] }}>
-            <InfoIcon color={colors.red} size={dimensions[4]} />
+            <InfoIcon
+              color={colors.greenShades.gShadesGreen_3}
+              size={dimensions[4]}
+            />
           </View>
-          <StyledText style={{ color: colors.red, flex: 1 }} variant="b2-m">
+          <StyledText
+            style={{ color: colors.greenShades.gShadesGreen_3, flex: 1 }}
+            variant="b2-m"
+          >
             The new photo will replace the first photo in your profile
           </StyledText>
         </View>
-        <BaseButton label="Change your profile photo" onPress={onPressClose} />
+        <BaseButton label="Change your profile photo" onPress={onPressCTA} />
       </View>
     </View>
   );

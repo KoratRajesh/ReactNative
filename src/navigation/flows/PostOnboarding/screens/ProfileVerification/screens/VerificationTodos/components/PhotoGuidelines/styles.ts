@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
     gap: dimensions[5],
   },
   header: {
-    color: colors.white,
+    color: colors.common.white,
     textAlign: 'center',
   },
   imageRow: {

@@ -4,8 +4,8 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   gestureChip: {
     alignSelf: 'center',
-    backgroundColor: colors.black,
-    borderColor: colors.tidalGreen,
+    backgroundColor: colors.common.black,
+    borderColor: colors.background.tidalGreen,
     borderRadius: 12,
     borderWidth: 1.2,
     padding: 8,

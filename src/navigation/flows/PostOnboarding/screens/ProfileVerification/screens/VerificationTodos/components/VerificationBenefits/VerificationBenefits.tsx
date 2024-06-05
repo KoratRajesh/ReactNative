@@ -44,7 +44,7 @@ const PhotoGuidelines = () => {
       />
       <Pressable style={styles.textButton} onPress={openPrivacyPolicy}>
         <StyledText style={styles.text}>View Privacy policy</StyledText>
-        <ArrowIcon color={colors.onyx} />
+        <ArrowIcon color={colors.typography.onyx} />
       </Pressable>
     </View>
   );

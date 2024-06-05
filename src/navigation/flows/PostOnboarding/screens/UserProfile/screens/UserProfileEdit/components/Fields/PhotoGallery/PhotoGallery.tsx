@@ -45,7 +45,7 @@ import {
 
 import { InitData, UserMedia, UserProfile } from '@types';
 import { styles } from './styles';
-import { Props, SubmitProps } from './types';
+import { AddPhotoRef, Props, SubmitProps } from './types';
 import {
   ClearPhotoSheet,
   InvalidPhotoModal,
@@ -61,7 +61,6 @@ import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import { FieldRef } from '../types';
 import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
@@ -70,7 +69,9 @@ import { Positions } from '@components/shared/SortableList/config';
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
 type NavigationProp = NavProps['navigation'];
-const PhotoGallery = (props: Props, ref) => {
+const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
+  const navigation = useNavigation<NavigationProp>();
+
   const { mutateAsync } = useUserMediaMutation({});
   const { mutateAsync: initMutation } = useInitDataMutation({});
   const { data: userAppConfig } = useFetchInitData({
@@ -105,6 +106,7 @@ const PhotoGallery = (props: Props, ref) => {
   const [unclearPhotoUri, setUnclearPhotoUri] = useState('');
   const client = useQueryClient();
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
+  const [isVerificationFlow, setIsVerificationFlow] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
   const [isVisible, setIsVisible] = useState(false);
   const {
@@ -132,325 +134,6 @@ const PhotoGallery = (props: Props, ref) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userMedia]);
 
-  const galleryPress: () => void = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Gallery Button',
-    });
-    if (configData?.isCustomMediaPickerEnabled) {
-      openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
-    } else {
-      try {
-        const profilePic = await getProfilePicFromGallery();
-        if (!profilePic) {
-          return;
-        }
-        bottomSheetRef.current?.dismiss();
-
-        if (operation === 'ADD') {
-          await saveImageUriAndUpload(profilePic);
-        } else {
-          await uploadImageAndUpdate(profilePic);
-        }
-      } catch (error) {
-        Logger.error({
-          error: new Error('Failed to obtain profile pic'),
-        });
-      }
-    }
-    bottomSheetRef.current?.dismiss();
-  };
-  const navigation = useNavigation<NavigationProp>();
-
-  const openMediaPicker: ({ isUpdate }) => void = async ({ isUpdate }) => {
-    if (isUpdate) {
-      navigation.navigate('MediaPicker', {
-        isOnboarding: false,
-        maxLimit: 1,
-        onSelectPhotos: async (photos: string[]) => {
-          const image = photos[0];
-          updatePhoto({
-            local: image,
-            status: 'loading',
-            uuid: selectedPhoto ? selectedPhoto.uuid : '',
-          });
-
-          // Upload image to cloudinary.
-          try {
-            const data = uploadToAws
-              ? await uploadImageToS3({
-                  type: 'USER_PIC',
-                  filePath: image,
-                })
-              : await uploadImageToCloudinary({
-                  filePath: image,
-                  type: 'USER_PIC',
-                });
-            if (!data) {
-              return;
-            }
-            updatePhoto({
-              local: image,
-              status: 'success',
-              cloudinary: data.url,
-              publicId: uploadToAws ? null : data.publicId,
-              uuid: selectedPhoto ? selectedPhoto.uuid : '',
-            });
-            onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
-          } catch (error) {
-            addPhoto({
-              local: '',
-              status: 'failure',
-              uuid: selectedPhoto ? selectedPhoto.uuid : '',
-            });
-          }
-        },
-      });
-    } else {
-      navigation.navigate('MediaPicker', {
-        isOnboarding: false,
-        maxLimit: 5 - userMedia.length,
-        onSelectPhotos: async (photos: string[]) => {
-          const idMap = {} as Map<string, string>;
-          // addMultiplePhotos()
-          addMultiplePhotos(
-            photos.map((item) => {
-              const uuid = Crypto.randomUUID();
-              idMap[item] = uuid;
-              return {
-                local: item,
-                status: 'loading',
-                cloudinary: '',
-                uuid,
-              };
-            })
-          );
-
-          const requests = photos.map((item) => {
-            return uploadToAws
-              ? uploadImageToS3({
-                  filePath: item,
-                  type: 'USER_PIC',
-                })
-              : uploadImageToCloudinary({
-                  filePath: item,
-                  type: 'USER_PIC',
-                });
-          });
-
-          const results = await Promise.all(requests);
-          const data = results.map((item) => {
-            return {
-              local: item?.url,
-              status: 'success',
-              cloudinary: item?.url,
-              publicId: uploadToAws ? null : item?.publicId,
-              uuid: idMap[item?.filePath ?? ''],
-            } as TransformedData;
-          });
-
-          addMultiplePhotos(data);
-
-          setTimeout(() => {
-            onSubmit({ isUpdate: false });
-          }, 1000);
-        },
-      });
-    }
-  };
-
-  const cameraPress: () => void = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Camera Button',
-    });
-    if (hasPermission) {
-      try {
-        const profilePic = await getProfilePicFromCamera();
-        bottomSheetRef.current?.dismiss();
-        if (operation === 'ADD') {
-          await saveImageUriAndUpload(profilePic);
-        } else {
-          await uploadImageAndUpdate(profilePic);
-        }
-      } catch (error) {
-        Logger.error({
-          error: new Error('Failed to obtain profile pic'),
-        });
-      }
-    } else {
-      const status = await requestPermission();
-      if (!status) {
-        Alert.alert(
-          'This feature requires camera access',
-          'In phone settings, tap Schmooze and turn on camera',
-          [
-            {
-              text: 'Not now',
-            },
-            {
-              text: 'Open Settings',
-              onPress: () => {
-                Linking.openSettings();
-              },
-            },
-          ]
-        );
-      } else {
-        try {
-          const profilePic = await getProfilePicFromCamera();
-          bottomSheetRef.current?.dismiss();
-          if (operation === 'ADD') {
-            await saveImageUriAndUpload(profilePic);
-          } else {
-            await uploadImageAndUpdate(profilePic);
-          }
-        } catch (error) {
-          Logger.error({
-            error: new Error('Failed to obtain profile pic'),
-          });
-        }
-      }
-    }
-  };
-
-  const uploadImageAndUpdate = async (image: PickerImage) => {
-    updatePhoto({
-      local: image.path,
-      status: 'loading',
-      uuid: selectedPhoto ? selectedPhoto.uuid : '',
-    });
-
-    // Upload image to cloudinary.
-    try {
-      const data = uploadToAws
-        ? await uploadImageToS3({
-            type: 'USER_PIC',
-            filePath: image.path,
-          })
-        : await uploadImageToCloudinary({
-            type: 'USER_PIC',
-            filePath: image.path,
-          });
-      if (!data) {
-        return;
-      }
-      updatePhoto({
-        local: image.path,
-        status: 'success',
-        cloudinary: data.url,
-        publicId: uploadToAws ? null : data.publicId,
-        uuid: selectedPhoto ? selectedPhoto.uuid : '',
-      });
-      onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
-    } catch (error) {
-      addPhoto({
-        local: '',
-        status: 'failure',
-        uuid: selectedPhoto ? selectedPhoto.uuid : '',
-      });
-    }
-  };
-
-  const saveImageUriAndUpload = async (image: PickerImage) => {
-    const uuid = Crypto.randomUUID();
-
-    addPhoto({
-      local: image.path,
-      status: 'loading',
-      uuid,
-    });
-
-    // Upload image to cloudinary.
-    try {
-      const data = uploadToAws
-        ? await uploadImageToS3({
-            type: 'USER_PIC',
-            filePath: image.path,
-          })
-        : await uploadImageToCloudinary({
-            type: 'USER_PIC',
-            filePath: image.path,
-          });
-
-      if (!data) return;
-      addPhoto({
-        local: image.path,
-        status: 'success',
-        cloudinary: data.url,
-        publicId: uploadToAws ? null : data.publicId,
-        uuid,
-      });
-      onSubmit({ isUpdate: false });
-    } catch (error) {
-      addPhoto({ local: '', status: 'failure', uuid });
-    }
-  };
-  useImperativeHandle(ref, () => ({ onAddField: onPressPlusButton }));
-  const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
-    const idMap = {} as Map<string, string>;
-    addMultiplePhotos(
-      list.map((item) => {
-        const uuid = Crypto.randomUUID();
-        idMap[item.id] = uuid;
-        return {
-          local: item.media_url,
-          status: 'loading',
-          cloudinary: item.media_url,
-          externalId: item.id,
-          externalSource: 'INSTAGRAM',
-          uuid,
-        };
-      })
-    );
-
-    const requests = list.map((item) => {
-      return uploadInstagramImageToCloudinary({
-        item,
-      });
-    });
-
-    const results = await Promise.all(requests);
-    const data = results.map((item) => {
-      return {
-        local: item?.url,
-        status: 'success',
-        cloudinary: item?.url,
-        externalId: item?.item.id,
-        externalSource: 'INSTAGRAM',
-        publicId: item?.publicId,
-        uuid: idMap[item?.item.id ?? ''],
-      } as TransformedData;
-    });
-
-    addMultiplePhotos(data);
-
-    setTimeout(() => {
-      onSubmit({ isUpdate: false });
-    }, 1000);
-  };
-
-  const onPressPlusButton = () => {
-    bottomSheetRef.current?.present();
-    setOperation('ADD');
-  };
-  const onPressEditButton = (data) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePictures,
-      eventName: 'Change Button',
-    });
-    setSelectedPhoto(data);
-    setOperation('UPDATE');
-    const photos = getEditSelectedPhotosArray();
-    setTimeout(() => {
-      const isFirstPhoto = photos[0].id === data.id;
-      if (!isFirstPhoto) {
-        menuSheetRef.current?.present();
-      } else {
-        bottomSheetRef.current?.present();
-      }
-    }, 0);
-  };
   const postUpdateTask = useCallback(
     async (res) => {
       const humanFaceReviewState = res.data.human_face_review_state;
@@ -484,42 +167,430 @@ const PhotoGallery = (props: Props, ref) => {
     [client]
   );
 
-  const onSubmit = async ({ isUpdate, originalID }: SubmitProps) => {
-    const imagesArray = getEditSelectedPhotosArray();
-    if (imagesArray.length === 0) {
-      return;
-    }
-    const imageMap = imagesArray.map((item) => {
-      return {
-        mediaType: 'gallery',
-        photoUrl: item.cloudinary,
-        userMediaId: item.id != null ? item.id : 0,
-        publicId: item.publicId,
-        externalId: item.externalId,
-        externalSource: item.externalSource,
-      };
-    }) as UserMedia[];
-    const updateImageMap = imagesArray.map((item) => {
-      const id =
-        item.id === null ? 0 : item.id === originalID ? 0 : item.id ?? 0;
+  const onSubmit = useCallback(
+    async ({ isUpdate, originalID }: SubmitProps) => {
+      const imagesArray = getEditSelectedPhotosArray();
+      console.log({ imagesArray: imagesArray.length });
+      if (imagesArray.length === 0) {
+        return;
+      }
+      const imageMap = imagesArray.map((item) => {
+        return {
+          mediaType: 'gallery',
+          photoUrl: item.cloudinary,
+          userMediaId: item.id != null ? item.id : 0,
+          publicId: item.publicId,
+          externalId: item.externalId,
+          externalSource: item.externalSource,
+        };
+      }) as UserMedia[];
+      const updateImageMap = imagesArray.map((item) => {
+        const id =
+          item.id === null ? 0 : item.id === originalID ? 0 : item.id ?? 0;
 
-      return {
-        mediaType: 'gallery',
-        photoUrl: item.cloudinary,
-        userMediaId: id,
-        publicId: item.publicId,
-        externalId: item.externalId,
+        return {
+          mediaType: 'gallery',
+          photoUrl: item.cloudinary,
+          userMediaId: id,
+          publicId: item.publicId,
+          externalId: item.externalId,
 
-        externalSource: item.externalSource,
-      };
-    }) as UserMedia[];
-    setIsLoading(true);
-    const res = await mutateAsync({
-      userMedia: isUpdate ? updateImageMap : imageMap,
+          externalSource: item.externalSource,
+        };
+      }) as UserMedia[];
+      setIsLoading(true);
+      const userMedia = isUpdate ? updateImageMap : imageMap;
+      console.log({ userMedia });
+      const res = await mutateAsync({ userMedia });
+      setIsLoading(false);
+      await postUpdateTask(res);
+    },
+    [getEditSelectedPhotosArray, mutateAsync, postUpdateTask]
+  );
+
+  const uploadImageAndUpdate = useCallback(
+    async (image: PickerImage) => {
+      updatePhoto({
+        local: image.path,
+        status: 'loading',
+        uuid: selectedPhoto ? selectedPhoto.uuid : '',
+      });
+
+      // Upload image to cloudinary.
+      try {
+        const data = uploadToAws
+          ? await uploadImageToS3({
+              type: 'USER_PIC',
+              filePath: image.path,
+            })
+          : await uploadImageToCloudinary({
+              type: 'USER_PIC',
+              filePath: image.path,
+            });
+        if (!data) {
+          return;
+        }
+        updatePhoto({
+          local: image.path,
+          status: 'success',
+          cloudinary: data.url,
+          publicId: uploadToAws ? null : data.publicId,
+          uuid: selectedPhoto ? selectedPhoto.uuid : '',
+        });
+        onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
+      } catch (error) {
+        addPhoto(
+          {
+            local: '',
+            status: 'failure',
+            uuid: selectedPhoto ? selectedPhoto.uuid : '',
+          },
+          isVerificationFlow
+        );
+      }
+    },
+    [
+      addPhoto,
+      isVerificationFlow,
+      onSubmit,
+      selectedPhoto,
+      updatePhoto,
+      uploadToAws,
+    ]
+  );
+
+  const openMediaPicker = useCallback(
+    async ({ isUpdate }) => {
+      console.log({ isUpdate, isVerificationFlow });
+      if (isUpdate) {
+        navigation.navigate('MediaPicker', {
+          isOnboarding: false,
+          maxLimit: 1,
+          onSelectPhotos: async (photos: string[]) => {
+            const image = photos[0];
+            updatePhoto({
+              local: image,
+              status: 'loading',
+              uuid: selectedPhoto ? selectedPhoto.uuid : '',
+            });
+
+            // Upload image to cloudinary.
+            try {
+              const data = uploadToAws
+                ? await uploadImageToS3({
+                    type: 'USER_PIC',
+                    filePath: image,
+                  })
+                : await uploadImageToCloudinary({
+                    filePath: image,
+                    type: 'USER_PIC',
+                  });
+              if (!data) {
+                return;
+              }
+              updatePhoto({
+                local: image,
+                status: 'success',
+                cloudinary: data.url,
+                publicId: uploadToAws ? null : data.publicId,
+                uuid: selectedPhoto ? selectedPhoto.uuid : '',
+              });
+              onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
+            } catch (error) {
+              addPhoto(
+                {
+                  local: '',
+                  status: 'failure',
+                  uuid: selectedPhoto ? selectedPhoto.uuid : '',
+                },
+                isVerificationFlow
+              );
+            }
+          },
+        });
+      } else {
+        navigation.navigate('MediaPicker', {
+          isOnboarding: false,
+          maxLimit: 5 - userMedia.length,
+          onSelectPhotos: async (photos: string[]) => {
+            const idMap = {} as Map<string, string>;
+            // addMultiplePhotos()
+            addMultiplePhotos(
+              photos.map((item) => {
+                const uuid = Crypto.randomUUID();
+                idMap[item] = uuid;
+                return {
+                  local: item,
+                  status: 'loading',
+                  cloudinary: '',
+                  uuid,
+                };
+              }),
+              isVerificationFlow
+            );
+
+            const requests = photos.map((item) => {
+              return uploadToAws
+                ? uploadImageToS3({
+                    filePath: item,
+                    type: 'USER_PIC',
+                  })
+                : uploadImageToCloudinary({
+                    filePath: item,
+                    type: 'USER_PIC',
+                  });
+            });
+
+            const results = await Promise.all(requests);
+            const data = results.map((item) => {
+              return {
+                local: item?.url,
+                status: 'success',
+                cloudinary: item?.url,
+                publicId: uploadToAws ? null : item?.publicId,
+                uuid: idMap[item?.filePath ?? ''],
+              } as TransformedData;
+            });
+
+            addMultiplePhotos(data, isVerificationFlow);
+
+            setTimeout(() => {
+              onSubmit({ isUpdate: false });
+              console.log({ photos });
+            }, 1000);
+          },
+        });
+      }
+    },
+    [
+      addMultiplePhotos,
+      addPhoto,
+      isVerificationFlow,
+      navigation,
+      onSubmit,
+      selectedPhoto,
+      updatePhoto,
+      uploadToAws,
+      userMedia.length,
+    ]
+  );
+  console.log(selectedPhotos.size);
+
+  const saveImageUriAndUpload = useCallback(
+    async (image: PickerImage) => {
+      const uuid = Crypto.randomUUID();
+
+      addPhoto(
+        {
+          local: image.path,
+          status: 'loading',
+          uuid,
+        },
+        isVerificationFlow
+      );
+
+      // Upload image to cloudinary.
+      try {
+        const data = uploadToAws
+          ? await uploadImageToS3({
+              type: 'USER_PIC',
+              filePath: image.path,
+            })
+          : await uploadImageToCloudinary({
+              type: 'USER_PIC',
+              filePath: image.path,
+            });
+
+        if (!data) return;
+        addPhoto(
+          {
+            local: image.path,
+            status: 'success',
+            cloudinary: data.url,
+            publicId: uploadToAws ? null : data.publicId,
+            uuid,
+          },
+          isVerificationFlow
+        );
+        onSubmit({ isUpdate: false });
+      } catch (error) {
+        addPhoto({ local: '', status: 'failure', uuid }, isVerificationFlow);
+      }
+    },
+    [addPhoto, isVerificationFlow, onSubmit, uploadToAws]
+  );
+
+  const triggerUpload = useCallback(
+    async (profilePic: PickerImage) => {
+      console.log({ operation, isVerificationFlow });
+      if (operation === 'ADD') {
+        await saveImageUriAndUpload(profilePic);
+      } else {
+        await uploadImageAndUpdate(profilePic);
+      }
+    },
+    [isVerificationFlow, operation, saveImageUriAndUpload, uploadImageAndUpdate]
+  );
+
+  const galleryPress = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Gallery Button',
     });
-    setIsLoading(false);
-    await postUpdateTask(res);
+    if (configData?.isCustomMediaPickerEnabled) {
+      openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
+    } else {
+      try {
+        const profilePic = await getProfilePicFromGallery();
+        if (!profilePic) {
+          return;
+        }
+        bottomSheetRef.current?.dismiss();
+
+        await triggerUpload(profilePic);
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic'),
+        });
+      }
+    }
+    bottomSheetRef.current?.dismiss();
+  }, [
+    configData?.isCustomMediaPickerEnabled,
+    openMediaPicker,
+    operation,
+    triggerUpload,
+  ]);
+
+  const cameraPress: () => void = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Camera Button',
+    });
+    if (hasPermission) {
+      try {
+        const profilePic = await getProfilePicFromCamera();
+        bottomSheetRef.current?.dismiss();
+        await triggerUpload(profilePic);
+      } catch (error) {
+        Logger.error({
+          error: new Error('Failed to obtain profile pic'),
+        });
+      }
+    } else {
+      const status = await requestPermission();
+      if (!status) {
+        Alert.alert(
+          'This feature requires camera access',
+          'In phone settings, tap Schmooze and turn on camera',
+          [
+            {
+              text: 'Not now',
+            },
+            {
+              text: 'Open Settings',
+              onPress: () => {
+                Linking.openSettings();
+              },
+            },
+          ]
+        );
+      } else {
+        try {
+          const profilePic = await getProfilePicFromCamera();
+          bottomSheetRef.current?.dismiss();
+          await triggerUpload(profilePic);
+        } catch (error) {
+          Logger.error({
+            error: new Error('Failed to obtain profile pic'),
+          });
+        }
+      }
+    }
   };
+
+  useImperativeHandle(ref, () => ({
+    onAddPhotos: (flow: 'normal' | 'verification') => onPressPlusButton(flow),
+  }));
+  const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
+    const idMap = {} as Map<string, string>;
+    addMultiplePhotos(
+      list.map((item) => {
+        const uuid = Crypto.randomUUID();
+        idMap[item.id] = uuid;
+        return {
+          local: item.media_url,
+          status: 'loading',
+          cloudinary: item.media_url,
+          externalId: item.id,
+          externalSource: 'INSTAGRAM',
+          uuid,
+        };
+      }),
+      isVerificationFlow
+    );
+
+    const requests = list.map((item) => {
+      return uploadInstagramImageToCloudinary({
+        item,
+      });
+    });
+
+    const results = await Promise.all(requests);
+    const data = results.map((item) => {
+      return {
+        local: item?.url,
+        status: 'success',
+        cloudinary: item?.url,
+        externalId: item?.item.id,
+        externalSource: 'INSTAGRAM',
+        publicId: item?.publicId,
+        uuid: idMap[item?.item.id ?? ''],
+      } as TransformedData;
+    });
+
+    addMultiplePhotos(data, isVerificationFlow);
+
+    setTimeout(() => {
+      onSubmit({ isUpdate: false });
+    }, 1000);
+  };
+
+  const onPressPlusButton = useCallback(
+    (flow: 'normal' | 'verification') => {
+      bottomSheetRef.current?.present();
+      if (flow === 'verification') {
+        setIsVerificationFlow(true);
+        const photos = getEditSelectedPhotosArray();
+        if (photos.length > 4) {
+          setOperation('UPDATE');
+        } else {
+          setOperation('ADD');
+        }
+      } else {
+        setOperation('ADD');
+      }
+    },
+    [getEditSelectedPhotosArray]
+  );
+  const onPressEditButton = (data) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Change Button',
+    });
+    setSelectedPhoto(data);
+    setOperation('UPDATE');
+    const photos = getEditSelectedPhotosArray();
+    setTimeout(() => {
+      const isFirstPhoto = photos[0].id === data.id;
+      if (!isFirstPhoto) {
+        menuSheetRef.current?.present();
+      } else {
+        bottomSheetRef.current?.present();
+      }
+    }, 0);
+  };
+
   const updatePhotoCTA = () => {
     menuSheetRef.current?.dismiss();
     setOperation('UPDATE');
@@ -551,6 +622,7 @@ const PhotoGallery = (props: Props, ref) => {
 
   const shuffleImages = useCallback(
     async (newPositions: Positions) => {
+      console.log(newPositions);
       setIsRearranging(true);
       if (!userAppConfig?.hasRearrangedPhotos) {
         initMutation({ hasRearrangedPhotos: true });
@@ -598,7 +670,7 @@ const PhotoGallery = (props: Props, ref) => {
           presentUnclearPhotoSheet={presentUnclearPhotoSheet}
           selectedPhotos={selectedPhotos}
           updatePhoto={onPressEditButton}
-          onPressPlusBotton={onPressPlusButton}
+          onPressPlusBotton={() => onPressPlusButton('normal')}
           onShuffleImages={debouncedShuffle}
         />
       </View>
@@ -664,6 +736,6 @@ const PhotoGallery = (props: Props, ref) => {
       </BottomModal>
     </View>
   );
-};
+});
 
-export default forwardRef<FieldRef, Props>(PhotoGallery);
+export default PhotoGallery;

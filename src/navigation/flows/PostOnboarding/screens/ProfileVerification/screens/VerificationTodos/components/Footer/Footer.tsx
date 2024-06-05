@@ -12,12 +12,12 @@ const Footer = ({ onPressNext, index }: Props) => {
       <IconButton
         colorScheme="green"
         isDisabled={false}
-        size="lg"
+        size="xl"
         icon={
           index == 0 ? (
-            <ArrowIcon size={dimensions[5]} />
+            <ArrowIcon size={dimensions[6]} />
           ) : (
-            <TickIcon size={dimensions[5]} />
+            <TickIcon size={dimensions[6]} />
           )
         }
         onPress={onPressNext}
