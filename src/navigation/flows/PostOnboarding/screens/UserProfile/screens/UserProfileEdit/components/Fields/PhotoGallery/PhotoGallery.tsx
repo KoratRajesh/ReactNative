@@ -437,7 +437,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
     });
-    if (configData?.isCustomMediaPickerEnabled) {
+    if (!configData?.isCustomMediaPickerEnabled) {
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {

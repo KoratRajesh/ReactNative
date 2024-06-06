@@ -152,20 +152,31 @@ const reducer = (
     data?: TransformedData | TransformedData;
     multipleImages?: TransformedData[];
   }
-) => {
+): {
+  selectedPhotos: Map<string, TransformedData>;
+} => {
   const key = data?.uuid ?? '';
 
   switch (type) {
-    case 'ADD':
+    case 'ADD': {
       if (!data) return state;
+      const copy = new Map(state.selectedPhotos);
+      state.selectedPhotos.clear();
       state.selectedPhotos.set(key, data);
-
+      for (const [key, value] of copy) {
+        state.selectedPhotos.set(key, value);
+      }
       return { ...state };
+    }
     case 'ADD_ON_TOP': {
       if (!data) return state;
       const newMap = new Map([[key, data], ...state.selectedPhotos]);
+      for (const [key, value] of newMap) {
+        console.log({ key, value });
+        state.selectedPhotos.set(key, value);
+      }
 
-      return { ...state, selectedPhotos: newMap };
+      return { ...state };
     }
     case 'REMOVE':
       state.selectedPhotos.delete(key);
@@ -191,9 +202,9 @@ const reducer = (
           newMap.set(imageKey, image);
         }
       }
-      const selectedPhotos = new Map([...newMap, ...state.selectedPhotos]);
-      console.log({ length: selectedPhotos.size });
-      return { ...state, selectedPhotos };
+      state.selectedPhotos = new Map([...newMap, ...state.selectedPhotos]);
+
+      return { ...state };
     }
 
     case 'REMOVE_ALL':
