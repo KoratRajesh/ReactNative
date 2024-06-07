@@ -9,7 +9,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
     () => createInitialState(initialState)
   );
 
-  const addPhoto = (photoData: TransformedData, addOnTop: boolean) => {
+  const addPhoto = (photoData: TransformedData, addOnTop?: boolean) => {
     console.log({ addOnTop });
     if (addOnTop) {
       togglePhotoSelection({
@@ -26,7 +26,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
 
   const addMultiplePhotos = (
     photoData: TransformedData[],
-    addOnTop: boolean
+    addOnTop?: boolean
   ) => {
     if (addOnTop) {
       togglePhotoSelection({
@@ -100,7 +100,6 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
   };
 
   const getEditSelectedPhotosArray = () => {
-    console.log({ selectedPhotos: selectedPhotos.values() });
     const cloudinaryList = Array.from(selectedPhotos.values())
       .filter(
         (photoData) =>
@@ -160,13 +159,10 @@ const reducer = (
   switch (type) {
     case 'ADD': {
       if (!data) return state;
-      const copy = new Map(state.selectedPhotos);
-      state.selectedPhotos.clear();
-      state.selectedPhotos.set(key, data);
-      for (const [key, value] of copy) {
-        state.selectedPhotos.set(key, value);
-      }
-      return { ...state };
+      const newMap = new Map(state.selectedPhotos);
+      newMap.set(key, data);
+      // Return the new state with the updated Map
+      return { ...state, selectedPhotos: newMap };
     }
     case 'ADD_ON_TOP': {
       if (!data) return state;

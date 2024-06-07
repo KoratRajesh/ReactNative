@@ -55,7 +55,6 @@ import FastImage from 'react-native-fast-image';
 import { useIsFocused } from '@react-navigation/native';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
-import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
 import {
   MenuSheetContent,
   PhotoPicker,
@@ -67,6 +66,7 @@ import {
   ProfileProgressBar,
 } from '@navigation/flows/Onboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
 const genderCamelcaseMap = {
   Male: 'male',
   Female: 'female',
@@ -140,22 +140,27 @@ const PhotoUploadScreen = ({
   const [isApprovalModalVisible, setIsApprovalModalVisible] = useState(false);
 
   const {
-    addPhoto,
-    getProfilePhoto,
-    getSelectedPhotosArray,
-    getStatusArray,
-    removePhoto,
-    selectedPhotos,
-    updatePhoto,
     addMultiplePhotos,
+    addPhoto,
+    data: photosData,
+    removePhoto,
     removeAllPhotos,
-  } = useSelectedGalleryPhotos();
+    getStatusArray,
+    getProfilePhoto,
+    updatePhoto,
+    getSelectedPhotosArray,
+  } = usePhotoQuery({ initialData: userData?.userMedia ?? [] });
   const isImageUploadLoading = getStatusArray().includes('loading');
 
   const marchForward = useCallback(() => {
     setIsApprovalModalVisible(false);
     navigateToNextScreen(getProfilePhoto());
   }, [getProfilePhoto, navigateToNextScreen]);
+
+  const selectedPhotos = useMemo(() => {
+    if (!photosData) return new Map<string, TransformedData>();
+    return photosData.selectedPhotos;
+  }, [photosData]);
 
   const [showUserImages, setShowUserImages] = useState(false);
 
@@ -383,7 +388,7 @@ const PhotoUploadScreen = ({
                 local: item?.url,
                 status: 'success',
                 cloudinary: item?.url,
-                publicId: uploadToAws ? null : item.publicId,
+                publicId: uploadToAws ? null : item?.publicId,
                 uuid: idMap[item?.filePath ?? ''],
               } as TransformedData;
             });
@@ -509,7 +514,7 @@ const PhotoUploadScreen = ({
   };
 
   const onPressRemovePhoto = () => {
-    removePhoto(selectedPhoto!);
+    removePhoto(selectedPhoto?.uuid ?? '');
     menuSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
@@ -661,33 +666,6 @@ const PhotoUploadScreen = ({
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incognitoStatus]);
-
-  useEffect(() => {
-    if (
-      userData?.userMedia &&
-      userData.userMedia.length > 0 &&
-      firstTimeRef.current
-    ) {
-      firstTimeRef.current = false;
-      setShowUserImages(true);
-      const photos: TransformedData[] = [];
-      userData.userMedia.map((photo) => {
-        photos.push({
-          local: photo.photoUrl,
-          status: 'success',
-          cloudinary: photo.photoUrl,
-          externalId: photo.externalId,
-          externalSource: photo.externalSource,
-          publicId: photo.cloudinaryPublicId,
-          id: photo.userMediaId ?? 0,
-          uuid: Crypto.randomUUID(),
-        });
-      });
-      addMultiplePhotos(photos);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userData?.userMedia]);
-
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
 

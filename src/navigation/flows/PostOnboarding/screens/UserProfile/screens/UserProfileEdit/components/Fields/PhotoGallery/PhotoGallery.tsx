@@ -1,7 +1,6 @@
 import {
   forwardRef,
   useCallback,
-  useEffect,
   useImperativeHandle,
   useRef,
   useState,
@@ -63,8 +62,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import { PhotoPicker } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
 import { Positions } from '@components/shared/SortableList/config';
+import usePhotoQuery from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 
 type NavProps = NativeStackScreenProps<PostOnboardingFlowStackParamList>;
 
@@ -109,30 +108,21 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const [isVerificationFlow, setIsVerificationFlow] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
   const [isVisible, setIsVisible] = useState(false);
+
   const {
-    selectedPhotos,
+    data: photoData,
+    addMultiplePhotos,
     addPhoto,
     removePhoto,
     updatePhoto,
-    addMultiplePhotos,
-    getEditSelectedPhotosArray,
-    setSelectedPhotos,
-  } = useSelectedGalleryPhotos(
-    userMedia.map((element) => {
-      return {
-        cloudinary: element.photoUrl,
-        local: element.photoUrl,
-        status: 'success',
-        uuid: element.userMediaId.toString(),
-        id: element.userMediaId,
-      } as TransformedData;
-    })
-  );
+    getSelectedPhotosArray,
+  } = usePhotoQuery({ initialData: userMedia });
 
-  useEffect(() => {
-    setSelectedPhotos(userMedia);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userMedia]);
+  // const selectedPhotos = useMemo(() => {
+  //   if (!photoData) return new Map<string, TransformedData>();
+  //   return photoData.selectedPhotos;
+  // }, [photoData]);
+  const selectedPhotos = photoData?.selectedPhotos || new Map();
 
   const postUpdateTask = useCallback(
     async (res) => {
@@ -163,14 +153,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           );
         }
       }, 500);
+      // setSelectedPhotos(userMedia);
     },
     [client]
   );
 
   const onSubmit = useCallback(
     async ({ isUpdate, originalID }: SubmitProps) => {
-      const imagesArray = getEditSelectedPhotosArray();
-      console.log({ imagesArray: imagesArray.length });
+      const imagesArray = getSelectedPhotosArray();
       if (imagesArray.length === 0) {
         return;
       }
@@ -200,21 +190,26 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       }) as UserMedia[];
       setIsLoading(true);
       const userMedia = isUpdate ? updateImageMap : imageMap;
-      console.log({ userMedia });
       const res = await mutateAsync({ userMedia });
       setIsLoading(false);
+      client.removeQueries(QueryKeyGenerator.PhotoGallery(), {
+        exact: true,
+      });
       await postUpdateTask(res);
     },
-    [getEditSelectedPhotosArray, mutateAsync, postUpdateTask]
+    [client, getSelectedPhotosArray, mutateAsync, postUpdateTask]
   );
 
   const uploadImageAndUpdate = useCallback(
     async (image: PickerImage) => {
-      updatePhoto({
-        local: image.path,
-        status: 'loading',
-        uuid: selectedPhoto ? selectedPhoto.uuid : '',
-      });
+      console.log({ isVerificationFlow });
+      let uuid = selectedPhoto?.uuid ?? '';
+      if (isVerificationFlow) {
+        const firstPhoto = getSelectedPhotosArray()[0];
+        // uuid = firstPhoto?.uuid ?? '';
+        uuid = firstPhoto.uuid ?? '';
+        console.log({ uuid });
+      }
 
       // Upload image to cloudinary.
       try {
@@ -235,7 +230,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           status: 'success',
           cloudinary: data.url,
           publicId: uploadToAws ? null : data.publicId,
-          uuid: selectedPhoto ? selectedPhoto.uuid : '',
+          uuid,
         });
         onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
       } catch (error) {
@@ -243,7 +238,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           {
             local: '',
             status: 'failure',
-            uuid: selectedPhoto ? selectedPhoto.uuid : '',
+            uuid,
           },
           isVerificationFlow
         );
@@ -251,9 +246,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [
       addPhoto,
+      getSelectedPhotosArray,
       isVerificationFlow,
       onSubmit,
-      selectedPhoto,
+      selectedPhoto?.id,
+      selectedPhoto?.uuid,
       updatePhoto,
       uploadToAws,
     ]
@@ -261,19 +258,12 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const openMediaPicker = useCallback(
     async ({ isUpdate }) => {
-      console.log({ isUpdate, isVerificationFlow });
       if (isUpdate) {
         navigation.navigate('MediaPicker', {
           isOnboarding: false,
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
             const image = photos[0];
-            updatePhoto({
-              local: image,
-              status: 'loading',
-              uuid: selectedPhoto ? selectedPhoto.uuid : '',
-            });
-
             // Upload image to cloudinary.
             try {
               const data = uploadToAws
@@ -314,21 +304,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           maxLimit: 5 - userMedia.length,
           onSelectPhotos: async (photos: string[]) => {
             const idMap = {} as Map<string, string>;
-            // addMultiplePhotos()
-            addMultiplePhotos(
-              photos.map((item) => {
-                const uuid = Crypto.randomUUID();
-                idMap[item] = uuid;
-                return {
-                  local: item,
-                  status: 'loading',
-                  cloudinary: '',
-                  uuid,
-                };
-              }),
-              isVerificationFlow
-            );
-
             const requests = photos.map((item) => {
               return uploadToAws
                 ? uploadImageToS3({
@@ -356,7 +331,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
             setTimeout(() => {
               onSubmit({ isUpdate: false });
-              console.log({ photos });
             }, 1000);
           },
         });
@@ -374,21 +348,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       userMedia.length,
     ]
   );
-  console.log(selectedPhotos.size);
 
   const saveImageUriAndUpload = useCallback(
     async (image: PickerImage) => {
       const uuid = Crypto.randomUUID();
-
-      addPhoto(
-        {
-          local: image.path,
-          status: 'loading',
-          uuid,
-        },
-        isVerificationFlow
-      );
-
       // Upload image to cloudinary.
       try {
         const data = uploadToAws
@@ -422,14 +385,13 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const triggerUpload = useCallback(
     async (profilePic: PickerImage) => {
-      console.log({ operation, isVerificationFlow });
       if (operation === 'ADD') {
         await saveImageUriAndUpload(profilePic);
       } else {
         await uploadImageAndUpdate(profilePic);
       }
     },
-    [isVerificationFlow, operation, saveImageUriAndUpload, uploadImageAndUpdate]
+    [operation, saveImageUriAndUpload, uploadImageAndUpdate]
   );
 
   const galleryPress = useCallback(async () => {
@@ -514,22 +476,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   }));
   const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
     const idMap = {} as Map<string, string>;
-    addMultiplePhotos(
-      list.map((item) => {
-        const uuid = Crypto.randomUUID();
-        idMap[item.id] = uuid;
-        return {
-          local: item.media_url,
-          status: 'loading',
-          cloudinary: item.media_url,
-          externalId: item.id,
-          externalSource: 'INSTAGRAM',
-          uuid,
-        };
-      }),
-      isVerificationFlow
-    );
-
     const requests = list.map((item) => {
       return uploadInstagramImageToCloudinary({
         item,
@@ -561,7 +507,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       bottomSheetRef.current?.present();
       if (flow === 'verification') {
         setIsVerificationFlow(true);
-        const photos = getEditSelectedPhotosArray();
+        const photos = getSelectedPhotosArray();
         if (photos.length > 4) {
           setOperation('UPDATE');
         } else {
@@ -571,7 +517,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         setOperation('ADD');
       }
     },
-    [getEditSelectedPhotosArray]
+    [getSelectedPhotosArray]
   );
   const onPressEditButton = (data) => {
     AnalyticsManager.logEvent({
@@ -580,7 +526,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     });
     setSelectedPhoto(data);
     setOperation('UPDATE');
-    const photos = getEditSelectedPhotosArray();
+    const photos = getSelectedPhotosArray();
     setTimeout(() => {
       const isFirstPhoto = photos[0].id === data.id;
       if (!isFirstPhoto) {
@@ -601,7 +547,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Remove Button',
     });
-    removePhoto(selectedPhoto!);
+    removePhoto(selectedPhoto?.uuid ?? '');
     menuSheetRef.current?.dismiss();
     setTimeout(() => {
       onSubmit({ isUpdate: false });
@@ -622,7 +568,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
   const shuffleImages = useCallback(
     async (newPositions: Positions) => {
-      console.log(newPositions);
       setIsRearranging(true);
       if (!userAppConfig?.hasRearrangedPhotos) {
         initMutation({ hasRearrangedPhotos: true });
