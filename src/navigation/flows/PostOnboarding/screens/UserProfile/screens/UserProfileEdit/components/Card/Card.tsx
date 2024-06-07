@@ -10,7 +10,7 @@ import { Modal, View, Pressable } from 'react-native';
 
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { GenericModal, Show, StyledText } from '@components';
+import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
 import {
   BingeListField,
   DatingIntentionField,
@@ -53,6 +53,7 @@ import Tip from '@components/oasis/Tooltip/Tip';
 import { EditProfileSectionEnum } from '../../../../types';
 import { AddPhotoRef } from '../Fields/PhotoGallery/types';
 import { RefreshControl } from 'react-native-gesture-handler';
+import FaceUnmatchModal from '../FaceUnmatchModal';
 const toolTipTextMap = {
   verify: 'Verify your photo',
   profession: 'Fill your basic details here',
@@ -86,6 +87,7 @@ const Card = forwardRef<EditCardRef, Props>(
     const promptViewRef = useRef<View>(null);
 
     const [highlightMoreSection, setHighlightMoreSection] = useState(false);
+    const faceUnmatchRef = useRef<BottomModalRef>(null);
 
     const [moreSectionsOffset, setMoreSectionsOffset] = useState({
       hasLoaded: false,
@@ -96,8 +98,6 @@ const Card = forwardRef<EditCardRef, Props>(
     const { data: user, isRefetching, refetch } = useUserDetailsQuery();
 
     const scrollViewRef = useRef<Animated.ScrollView>(null);
-
-    const [showRejectedModal, setShowRejectedModal] = useState(false);
     const [showReinstateModal, setShowReinstateModal] = useState(false);
     const [showProfileCompleteModal, setShowProfileCompleteModal] =
       useState(false);
@@ -127,7 +127,7 @@ const Card = forwardRef<EditCardRef, Props>(
         user?.verificationState === 'REJECTED__FACE_NOT_MATCH' &&
         user.showVerificationModal
       ) {
-        setShowRejectedModal(true);
+        faceUnmatchRef.current?.present();
         AnalyticsManager.logEvent({
           eventType: EventEnum.VerificationFailedPrompt,
           eventName: 'Appeared',
@@ -221,12 +221,11 @@ const Card = forwardRef<EditCardRef, Props>(
 
     const onPressVerificationTile = () => {
       if (user?.hasAnySuccessfulProfileVerification) {
-        routeToProfileVerification();
-        setShowRejectedModal(true);
+        faceUnmatchRef.current?.present();
       } else if (user?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
         routeToRejectedPose();
       } else if (user?.verificationState === 'REJECTED__FACE_NOT_MATCH') {
-        setShowRejectedModal(true);
+        faceUnmatchRef.current?.present();
       } else {
         routeToProfileVerification();
       }
@@ -275,6 +274,12 @@ const Card = forwardRef<EditCardRef, Props>(
             animated: true,
           });
       }
+    };
+    const onPressFaceUnmatchCta = () => {
+      faceUnmatchRef.current?.dismiss();
+      setTimeout(() => {
+        galleryFieldRef.current?.onAddPhotos('verification');
+      }, 250);
     };
 
     useImperativeHandle(
@@ -432,21 +437,12 @@ const Card = forwardRef<EditCardRef, Props>(
             </View>
           </View>
         </Animated.ScrollView>
-        <Modal transparent animationType="fade" visible={showRejectedModal}>
-          <GenericModal
-            isAlignedToBottom
-            description="Ensure your face is clearly visible in one of the photos in your profile"
-            mainHeading="Verification failed"
-            imageSource={
-              (user?.userMedia?.length ?? 0) > 0
-                ? user?.userMedia[0].photoUrl
-                : ''
-            }
-            onClose={() => {
-              setShowRejectedModal(false);
-            }}
+        <BottomModal ref={faceUnmatchRef}>
+          <FaceUnmatchModal
+            profilePhoto={user?.userMedia[0].photoUrl ?? ''}
+            onSubmit={onPressFaceUnmatchCta}
           />
-        </Modal>
+        </BottomModal>
         <Modal transparent animationType="fade" visible={showReinstateModal}>
           <PhotoReinstateModal
             onPressClose={() => {

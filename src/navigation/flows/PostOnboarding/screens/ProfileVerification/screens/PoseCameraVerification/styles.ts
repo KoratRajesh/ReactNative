@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
     borderColor: colors.background.tidalGreen,
     borderRadius: 12,
     borderWidth: 1.2,
+    left: '30%',
     padding: 8,
     position: 'absolute',
     top: -36,

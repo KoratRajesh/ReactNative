@@ -47,7 +47,6 @@ const usePhotoQuery = ({ initialData }: Options) => {
 
   //   extraFunctions
   const addPhoto = (photoData: PhotosData, addOnTop?: boolean) => {
-    console.log({ addOnTop, photoData });
     queryClient.setQueryData<QueryData>(queryKey, (oldData: QueryData) => {
       if (addOnTop) {
         const newMap = new Map<string, PhotosData>();
@@ -106,17 +105,20 @@ const usePhotoQuery = ({ initialData }: Options) => {
     // return the first item of the map
     const profilePhoto = queryClient.getQueryData<QueryData>(queryKey);
     if (!profilePhoto) return '';
-    return profilePhoto?.selectedPhotos.values()[0].local;
+    return profilePhoto?.selectedPhotos.values()[0]?.local ?? '';
   };
   const getSelectedPhotosArray = () => {
     // return the selected photos
     const data = queryClient.getQueryData<QueryData>(queryKey);
     if (!data) return [];
-    const cloudinaryList = Array.from(data.selectedPhotos.values())
-      .filter(
-        (photoData) =>
-          'cloudinary' in photoData && photoData.status === 'success'
-      )
+    const values = Array.from(data.selectedPhotos.values());
+    const cloudinaryList = values
+      .filter((photoData) => {
+        const isSuccess =
+          'cloudinary' in photoData && photoData.status === 'success';
+
+        return isSuccess;
+      })
       .map((photoData) => photoData);
 
     return cloudinaryList;

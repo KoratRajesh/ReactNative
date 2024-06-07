@@ -218,7 +218,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, [data, client, navigation]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const closeModal = () => setIsModalOpen((prev) => !prev);
+  const closeModal = () => setIsModalOpen(false);
   useEffect(() => {
     if (route.params.openCompletetionModal) {
       setShowProfileCompleteModal(true);
@@ -330,7 +330,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         <Modal
           transparent
           animationType="fade"
-          visible={!isModalOpen}
+          visible={isModalOpen}
           onRequestClose={() => setIsModalOpen(false)}
         >
           <VerificationResultModal

@@ -134,6 +134,7 @@ const PhotoUploadScreen = ({
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const firstTimeRef = useRef<boolean>(true);
+  const firstTimePhotoSetter = useRef<boolean>(true);
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -575,6 +576,7 @@ const PhotoUploadScreen = ({
 
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
+
     firstTimeRef.current = false;
     if (imagesArray.length <= 0) {
       return;
@@ -666,6 +668,14 @@ const PhotoUploadScreen = ({
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incognitoStatus]);
+
+  useEffect(() => {
+    if (firstTimePhotoSetter.current && selectedPhotos.size > 0) {
+      setShowUserImages(true);
+      firstTimePhotoSetter.current = false;
+    }
+  }, [selectedPhotos.size]);
+
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
 

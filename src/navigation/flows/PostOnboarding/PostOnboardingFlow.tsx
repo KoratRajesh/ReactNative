@@ -229,7 +229,6 @@ const PostOnboardingFlow = () => {
   );
 
   const onDismissQuestionSheet = () => {
-    console.log(respondedToWeMet.current);
     const responded = respondedToWeMet.current;
 
     if (!responded) {
@@ -1362,9 +1361,16 @@ const PostOnboardingFlow = () => {
             QueryKeyGenerator.SelfUser(),
             (prev: UserProfile) => {
               if (!prev) return prev;
-              const firebaseVerificationState = data.verificationState;
+              const firebaseVerificationState = data.verification_state;
               const queryVerificationState = prev.verificationState;
-              if (firebaseVerificationState !== queryVerificationState) {
+              console.log({
+                firebaseVerificationState,
+                queryVerificationState,
+              });
+              if (
+                firebaseVerificationState &&
+                firebaseVerificationState !== queryVerificationState
+              ) {
                 Toast.show({ type: 'successToast' });
               }
 
@@ -1402,7 +1408,6 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'INVITE' &&
               interventionData.subtype === 'SUGGESTION_CREATED'
             ) {
-              console.log('reseet');
               client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
             }
             if (interventionData.type === 'RESET') {
