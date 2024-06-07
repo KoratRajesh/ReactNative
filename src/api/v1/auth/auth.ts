@@ -77,7 +77,7 @@ const signOut = async ({
     method: 'POST',
     signal: abortSignal,
     body: JSON.stringify({
-      device_id: deviceKey,
+      device_key: deviceKey,
     }),
   });
 
