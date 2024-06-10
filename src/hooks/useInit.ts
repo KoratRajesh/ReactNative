@@ -223,11 +223,13 @@ const useInit = () => {
     });
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
     appsFlyer.onAppOpenAttribution(async (data) => {
-      appOpenMutate({
-        trackingData: data.data as Record<string, unknown>,
-        deviceKey: (await getDeviceKey()).deviceKey,
-
-        platformName: Platform.OS,
+      appsFlyer.getAppsFlyerUID(async (e, uid) => {
+        appOpenMutate({
+          trackingData: data.data as Record<string, unknown>,
+          deviceKey: (await getDeviceKey()).deviceKey,
+          platformName: Platform.OS,
+          appsflyerId: uid,
+        });
       });
     });
     appsFlyer.onInstallConversionData(async (data) => {

@@ -32,6 +32,7 @@ export interface SignInRawPayload {
   phone_no?: string;
   platform: PlatformOSType;
   apple_id_token?: string;
+  app_version?: string;
 }
 
 export interface SignInResponse {
