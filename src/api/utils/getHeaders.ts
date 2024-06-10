@@ -1,5 +1,4 @@
 import { AnalyticsManager } from '@managers';
-
 interface Args {
   authToken?: string;
   media?: boolean;

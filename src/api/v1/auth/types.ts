@@ -32,6 +32,7 @@ export interface SignInRawPayload {
   phone_no?: string;
   platform: PlatformOSType;
   apple_id_token?: string;
+  app_version?: string;
 }
 
 export interface SignInResponse {
@@ -48,6 +49,7 @@ export interface SignInResponse {
 export interface SignOutPayload {
   abortSignal?: AbortSignal;
   authToken: string;
+  deviceKey: string;
 }
 
 export interface SignOutResponse {

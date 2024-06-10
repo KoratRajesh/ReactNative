@@ -5,6 +5,7 @@ import {
   NotificationPreferencePayload,
   NotificationPreferenceRawPayload,
 } from './types';
+import { getDeviceKey } from '@utils';
 
 const PATH_PREFIX = '/v2/users/devices';
 
@@ -23,6 +24,7 @@ const saveNotificationPreferences = async ({
   const ram = await DeviceInfo.getTotalMemory();
   const deviceId = DeviceInfo.getDeviceId();
   const brand = DeviceInfo.getBrand();
+  const { deviceKey } = await getDeviceKey();
   const rawPayload: NotificationPreferenceRawPayload = {
     fcm_token: data.fcmToken,
     is_notification_on: data.isNotificationEnabled,
@@ -32,6 +34,7 @@ const saveNotificationPreferences = async ({
     ram,
     brand,
     device_id: deviceId,
+    device_key: deviceKey,
   };
 
   const { success } = await fetcher<{ success: boolean }>(

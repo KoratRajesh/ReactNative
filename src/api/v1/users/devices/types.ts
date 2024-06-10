@@ -20,4 +20,5 @@ export interface NotificationPreferenceRawPayload {
   ram?: number;
   brand: string;
   device_id: string;
+  device_key: string;
 }

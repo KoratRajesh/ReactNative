@@ -92,6 +92,13 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     );
 
     setHasMatches(filteredObjects.length > 0);
+
+    filteredObjects.addListener((collection) => {
+      setHasMatches(collection.length > 0);
+    });
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
   }, [realm]);
 
   const onRefresh = useCallback(() => {
