@@ -38,7 +38,10 @@ const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
           />
         </View>
         <View style={styles.textWrapper}>
-          <StyledText style={styles.text} variant="h3">
+          <StyledText
+            style={[styles.text, { color: colors.common.black }]}
+            variant="h3"
+          >
             Get upto{' '}
             <StyledText style={{ color: colors.primary.yaleBlue }} variant="h3">
               3x more

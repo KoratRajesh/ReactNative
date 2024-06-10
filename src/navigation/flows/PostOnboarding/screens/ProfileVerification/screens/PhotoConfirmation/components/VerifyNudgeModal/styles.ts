@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     left: (screenWidth - 40) / 2 + 12,
     position: 'absolute',
   },
-  text: { textAlign: 'center' },
+  text: { color: colors.typography.onyx, textAlign: 'center' },
   textWrapper: {
     gap: dimensions[3],
   },

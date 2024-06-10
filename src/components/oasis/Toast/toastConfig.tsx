@@ -49,11 +49,14 @@ const toastConfig: ToastConfig = {
           {text1}
         </StyledText>
       </View>
-      <Pressable style={{ gap: 2 }} onPress={props.onPress}>
-        <View style={styles.roundButton}>
-          <RestoreIcon color={colors.primary.yaleBlue} />
-        </View>
-        <StyledText>Retry</StyledText>
+      <Pressable
+        style={{ gap: 2, alignItems: 'center' }}
+        onPress={props.onPress}
+      >
+        <RestoreIcon color={colors.primary.yaleBlue} />
+        <StyledText style={{ color: colors.primary.yaleBlue }} variant="c1-m">
+          Retry
+        </StyledText>
       </Pressable>
     </Pressable>
   ),

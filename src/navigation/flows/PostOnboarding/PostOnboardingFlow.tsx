@@ -1397,7 +1397,8 @@ const PostOnboardingFlow = () => {
                       imageSource: require('@images/profile-verification-screen/warning.webp'),
                       onPress: () =>
                         navigation.navigate('ProfileVerification', {
-                          screen: 'VerificationTodos',
+                          screen: 'PhotoConfirmation',
+                          params: { isRejectedPose: true, photoPath: '' },
                         }),
                     },
                   });

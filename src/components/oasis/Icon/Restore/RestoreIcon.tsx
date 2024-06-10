@@ -1,5 +1,5 @@
 import { ColorValue, View } from 'react-native';
-import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { colors, dimensions } from '@foundation';
 
@@ -86,17 +86,10 @@ const RestoreIcon = ({
 }: Props) => {
   return (
     <View style={{ aspectRatio: 16 / 16, width: size }}>
-      <Svg fill="none" height="100%" viewBox="0 0 17 18" width="100%">
-        <G clipPath="url(#a)">
-          <Show fallback={<AnimatedIconPath />} when={!!color}>
-            <IconPath color={color} />
-          </Show>
-        </G>
-        <Defs>
-          <ClipPath id="a">
-            <Path d="M.5.5h17v17H.5z" fill="#fff" />
-          </ClipPath>
-        </Defs>
+      <Svg fill="none" height="100%" viewBox="0 0 48 48" width="100%">
+        <Show fallback={<AnimatedIconPath />} when={!!color}>
+          <IconPath color={color} />
+        </Show>
       </Svg>
     </View>
   );
@@ -110,18 +103,18 @@ const IconPath = ({
   return (
     <>
       <Path
-        d="M1.244 8.627L3.309 11.5l2.277-2.652"
+        d="M39.15 14.398c-3.284-4.37-8.512-7.198-14.4-7.198-9.941 0-18 8.059-18 18s8.059 18 18 18c7.381 0 13.725-4.443 16.502-10.8"
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.6}
+        strokeWidth={4.8}
       />
       <Path
-        d="M5.704 13.91a5.75 5.75 0 10-2.26-3.258"
+        d="M37.95 3.6l1.2 10.8-9.6 1.2"
         stroke={color}
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.6}
+        strokeWidth={4.8}
       />
     </>
   );
@@ -139,17 +132,17 @@ const AnimatedIconPath = () => {
     <>
       <AnimatedPath
         animatedProps={animatedProps}
-        d="M1.244 8.627L3.309 11.5l2.277-2.652"
+        d="M39.15 14.398c-3.284-4.37-8.512-7.198-14.4-7.198-9.941 0-18 8.059-18 18s8.059 18 18 18c7.381 0 13.725-4.443 16.502-10.8"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.6}
+        strokeWidth={4.8}
       />
       <AnimatedPath
         animatedProps={animatedProps}
-        d="M5.704 13.91a5.75 5.75 0 10-2.26-3.258"
+        d="M37.95 3.6l1.2 10.8-9.6 1.2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeWidth={1.6}
+        strokeWidth={4.8}
       />
     </>
   );
