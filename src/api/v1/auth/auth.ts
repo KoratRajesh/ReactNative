@@ -70,14 +70,14 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
 const signOut = async ({
   abortSignal,
   authToken,
-}: // deviceKey,
-SignOutPayload) => {
+  deviceKey,
+}: SignOutPayload) => {
   const { success } = await fetcher<SignOutResponse>(`${PATH_PREFIX}/logout`, {
     headers: getHeaders({ authToken }),
     method: 'POST',
     signal: abortSignal,
     body: JSON.stringify({
-      // device_id: deviceKey,
+      device_key: deviceKey,
     }),
   });
 
