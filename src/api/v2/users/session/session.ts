@@ -16,6 +16,8 @@ const sendSessionDetailMap = async ({
   timeSplitMap,
   totalTime,
   latestScreen,
+  sessionStartTime,
+  sessionEndTime,
 }) => {
   const response = await fetcher(`${PATH_PREFIX}/tracking-info`, {
     method: 'POST',
@@ -25,6 +27,8 @@ const sendSessionDetailMap = async ({
       time_split_map: timeSplitMap,
       total_time: totalTime,
       latest_screen: latestScreen,
+      session_start_time: sessionStartTime,
+      session_end_time: sessionEndTime,
     }),
   });
   return response;
