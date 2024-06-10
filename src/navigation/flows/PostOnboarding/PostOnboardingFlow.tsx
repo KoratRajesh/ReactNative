@@ -143,6 +143,7 @@ import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useRealm } from '@realm/react';
 import FastImage from 'react-native-fast-image';
+import { VerificationState } from '@api/v2/users/profiles/types';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -482,7 +483,7 @@ const PostOnboardingFlow = () => {
       initialize('j7sxqxevi0');
     }
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
-  }, [user?.allowClarityRecording, user?.allowUxCamRecording]);
+  }, [navigation, user?.allowClarityRecording, user?.allowUxCamRecording]);
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
@@ -1373,7 +1374,34 @@ const PostOnboardingFlow = () => {
                 firebaseVerificationState &&
                 firebaseVerificationState !== queryVerificationState
               ) {
-                Toast.show({ type: 'successToast' });
+                const positiveStates: VerificationState[] = ['VERIFIED'];
+                const negativeStates: VerificationState[] = [
+                  'REJECTED',
+                  'REJECTED__FACE_NOT_MATCH',
+                  'REJECTED__POSE_NOT_MATCH',
+                ];
+                if (positiveStates.includes(firebaseVerificationState)) {
+                  Toast.show({
+                    type: 'customToast',
+                    text1:
+                      'Verification successful. A badge will be added to your profile!',
+
+                    props: {
+                      imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
+                    },
+                  });
+                } else if (negativeStates.includes(firebaseVerificationState)) {
+                  Toast.show({
+                    type: 'retryToast',
+                    props: {
+                      imageSource: require('@images/profile-verification-screen/warning.webp'),
+                      onPress: () =>
+                        navigation.navigate('ProfileVerification', {
+                          screen: 'VerificationTodos',
+                        }),
+                    },
+                  });
+                }
               }
 
               return {
@@ -1388,7 +1416,7 @@ const PostOnboardingFlow = () => {
     return () => {
       unsubscribe();
     };
-  }, [client, user]);
+  }, [client, navigation, user]);
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     const userId = user?.userId ?? 0;

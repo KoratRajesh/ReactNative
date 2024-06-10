@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: { flex: 1, gap: 12 },
   poseImage: { aspectRatio: 0.82, borderRadius: 8, width: '100%' },
-  poseText: { color: colors.red, textAlign: 'center' },
+  poseText: { color: colors.common.white, textAlign: 'center' },
   topImage: {
     aspectRatio: 0.93,
     borderRadius: dimensions[3],

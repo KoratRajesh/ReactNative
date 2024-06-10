@@ -4,7 +4,7 @@ import FastImage from 'react-native-fast-image';
 import { Dimensions, Image, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { TextButton } from '../Button';
-import { ForwardIcon } from '../Icon';
+import { ForwardIcon, RestoreIcon } from '../Icon';
 import styles from './toastStyles';
 import { Show } from '@components';
 
@@ -34,6 +34,28 @@ const toastConfig: ToastConfig = {
         {text1}
       </StyledText>
     </View>
+  ),
+  retryToast: ({ text1, props }) => (
+    <Pressable style={styles.successWrapper}>
+      <View style={styles.imageWrapper}>
+        <FastImage
+          resizeMode="contain"
+          source={props.imageSource}
+          style={{ flex: 1 }}
+        />
+      </View>
+      <View style={{ flex: 1 }}>
+        <StyledText style={styles.label} variant="b1-m">
+          {text1}
+        </StyledText>
+      </View>
+      <Pressable style={{ gap: 2 }} onPress={props.onPress}>
+        <View style={styles.roundButton}>
+          <RestoreIcon color={colors.primary.yaleBlue} />
+        </View>
+        <StyledText>Retry</StyledText>
+      </Pressable>
+    </Pressable>
   ),
   successToast: ({ text1, text2 }) => (
     <View style={styles.successWrapper}>
@@ -188,6 +210,7 @@ const toastConfig: ToastConfig = {
       </View>
     );
   },
+
   limitToast: ({ props }) => {
     return (
       <View style={[styles.limitWrapper, props.extraStyles]}>

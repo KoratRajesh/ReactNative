@@ -1,4 +1,4 @@
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: colors.common.black,
     borderColor: colors.background.tidalGreen,
-    borderRadius: 12,
+    borderRadius: dimensions[2],
     borderWidth: 1.2,
     left: '30%',
     padding: 8,

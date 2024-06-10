@@ -220,6 +220,18 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const closeModal = () => setIsModalOpen(false);
   useEffect(() => {
+    RNToast.show({
+      type: 'retryToast',
+      autoHide: false,
+      text1: 'Your photo verification has failed. Please try again',
+      props: {
+        imageSource: require('@images/profile-verification-screen/warning.webp'),
+        onPress: () =>
+          navigation.navigate('ProfileVerification', {
+            screen: 'VerificationTodos',
+          }),
+      },
+    });
     if (route.params.openCompletetionModal) {
       setShowProfileCompleteModal(true);
     } else {

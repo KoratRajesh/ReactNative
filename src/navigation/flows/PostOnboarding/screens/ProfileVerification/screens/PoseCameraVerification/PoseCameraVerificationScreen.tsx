@@ -130,12 +130,10 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
       <View
         style={{
           width: '100%',
-          height: 144,
           position: 'absolute',
           bottom: 0,
           flexDirection: 'row',
           backgroundColor: colors.common.black + convertBase100ToHex(80),
-          padding: 16,
         }}
       >
         <View style={styles.gestureChip}>
@@ -181,7 +179,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
                 width: 52,
                 position: 'absolute',
                 left: Dimensions.get('screen').width / 2 - 26,
-                top: 56,
+                top: 46,
               }}
               onPress={takePhoto}
             >

@@ -49,9 +49,14 @@ const instructions = [
 
 const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const authToken = useAuth((auth) => auth.token);
+  const [canShowNudgeNodal, setCanShowNudgeNodal] = useState(false);
+
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
-      navigation.goBack();
+      setCanShowNudgeNodal(true);
+      setTimeout(() => {
+        navigation.goBack();
+      }, 100);
     }
   };
 
@@ -228,7 +233,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       if (e.data.action.type === 'GO_BACK' || e.data.action.type === 'POP') {
-        if (!initData?.userConfig.verifyNudgeModalShown) {
+        if (!initData?.userConfig.verifyNudgeModalShown && canShowNudgeNodal) {
           e.preventDefault();
           setNudgeModalVisible(true);
           return;
@@ -236,7 +241,11 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       }
     });
     return listener;
-  }, [initData?.userConfig.verifyNudgeModalShown, navigation]);
+  }, [
+    canShowNudgeNodal,
+    initData?.userConfig.verifyNudgeModalShown,
+    navigation,
+  ]);
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -298,7 +307,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               styles.userImageWrapper,
               {
                 borderColor: isRejectedPose
-                  ? colors.red
+                  ? colors.semantics.cinnamonRed
                   : colors.background.tidalGreen,
               },
             ]}
