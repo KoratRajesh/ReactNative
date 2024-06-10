@@ -5,6 +5,13 @@ const styles = StyleSheet.create({
   bottomWrapper: {
     gap: dimensions[5],
   },
+  cross: {
+    aspectRatio: 1,
+    bottom: 4,
+    height: 16,
+    position: 'absolute',
+    right: 4,
+  },
   header: {
     color: colors.common.white,
     textAlign: 'center',

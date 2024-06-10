@@ -34,7 +34,6 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Animated from 'react-native-reanimated';
 
-import RNToast from 'react-native-toast-message';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
@@ -172,40 +171,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const client = useQueryClient();
   useEffect(() => {
-    if (data?.showVerificationModal ?? false) {
-      if (data?.verificationState === 'VERIFIED') {
-        RNToast.show({
-          type: 'customToast',
-          text1:
-            'Verification successful. A badge will be added to your profile!',
-
-          props: {
-            imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
-          },
-        });
-      } else if (data?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.VerificationFailedPrompt,
-          eventName: 'Appeared',
-          properties: {
-            reason_of_failure: 'pose_not_match',
-          },
-        });
-        navigation.navigate('ProfileVerification', {
-          screen: 'PhotoConfirmation',
-          params: {
-            isRejectedPose: true,
-            photoPath: '',
-          },
-        });
-      }
-      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
-        return {
-          ...prev,
-          showVerificationModal: false,
-        };
-      });
-    }
     if (data?.showBadPhotoBlocker === true) {
       setIsBlockerModalVisible(true);
       client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {

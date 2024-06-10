@@ -1365,15 +1365,8 @@ const PostOnboardingFlow = () => {
             (prev: UserProfile) => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
-              const queryVerificationState = prev.verificationState;
-              console.log({
-                firebaseVerificationState,
-                queryVerificationState,
-              });
-              if (
-                firebaseVerificationState &&
-                firebaseVerificationState !== queryVerificationState
-              ) {
+              console.log({ firebaseVerificationState });
+              if (firebaseVerificationState) {
                 const positiveStates: VerificationState[] = ['VERIFIED'];
                 const negativeStates: VerificationState[] = [
                   'REJECTED',

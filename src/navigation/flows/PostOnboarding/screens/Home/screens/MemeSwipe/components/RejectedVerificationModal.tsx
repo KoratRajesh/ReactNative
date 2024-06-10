@@ -59,10 +59,10 @@ const RejectedVerificationModal = ({ onClose, onClickVerify, onClickEdit }) => {
           />
         </Show>
         <FastImage
-          source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
+          source={require('@assets/images/common/red-cross.webp')}
           style={{
-            height: 40,
-            width: 40,
+            height: 32,
+            width: 32,
             position: 'absolute',
             top: width - 140,
             right: 40,

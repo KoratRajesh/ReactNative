@@ -35,7 +35,17 @@ const PhotoGuidelines = () => {
         <View style={styles.imageRow}>
           {images.slice(1).map((image) => (
             <View key={image.category} style={styles.imageWrapper}>
-              <FastImage source={{ uri: image.url }} style={styles.poseImage} />
+              <View>
+                <FastImage
+                  source={{ uri: image.url }}
+                  style={styles.poseImage}
+                />
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/common/red-cross.webp')}
+                  style={styles.cross}
+                />
+              </View>
               <StyledText style={styles.poseText} variant="b2-m">
                 {image.category}
               </StyledText>

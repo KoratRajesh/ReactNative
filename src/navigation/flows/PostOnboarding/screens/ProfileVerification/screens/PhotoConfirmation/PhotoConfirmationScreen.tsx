@@ -23,9 +23,6 @@ import {
   useVerificationPoseQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { useQueryClient } from '@providers';
-import { UserProfile } from '@types';
-import { QueryKeyGenerator } from '@utils';
 import { Alert, FlatList, Linking, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -81,7 +78,6 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
 
   const [loading, setLoading] = useState(false);
   const [nudgeModalVisible, setNudgeModalVisible] = useState(false);
-  const client = useQueryClient();
   const { data } = useVerificationPoseQuery({});
   const { photoPath, isRejectedPose } = route.params;
   const { bottom, top } = useSafeAreaInsets();
@@ -167,7 +163,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           uploadedFromMediaServer ? 'Media-server' : 'Cloudinary'
         }`,
       });
-      const response = await mutateAsync({
+      await mutateAsync({
         upload_id: data.upload_id ?? '',
         url_meta: data.url_meta ?? '',
         uploadToMsServer: data.uploadedFrom == 'media-server',
@@ -189,35 +185,6 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           screen: 'UserProfileEdit',
           params: {},
         });
-      }
-      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
-        return {
-          ...prev,
-          showVerificationModal: true,
-        };
-      });
-      if (
-        response.data.pose_challenge_log.pose_challenge_state === 'REJECTED'
-      ) {
-        client.setQueryData(
-          QueryKeyGenerator.SelfUser(),
-          (prev: UserProfile) => {
-            return {
-              ...prev,
-              showVerificationModal: true,
-            };
-          }
-        );
-      } else if (response.data.profile_verification_state === 'VERIFIED') {
-        client.setQueryData(
-          QueryKeyGenerator.SelfUser(),
-          (prev: UserProfile) => {
-            return {
-              ...prev,
-              showVerificationModal: true,
-            };
-          }
-        );
       }
     }
   };
