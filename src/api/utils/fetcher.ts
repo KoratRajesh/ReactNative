@@ -2,6 +2,7 @@ import { keychainStorage, StorageKeys } from '@storage';
 import Constants from 'expo-constants';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { logMessage } from '@embrace-io/react-native';
+import getCommonHeaders from './getCommonHeaders';
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
 
 const fetcher = async <TResponse>(
@@ -19,7 +20,10 @@ const fetcher = async <TResponse>(
     baseUrl = API_ORIGIN;
   }
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
-  const response = await fetch(apiPath, config);
+
+  const reqHeaders = { ...getCommonHeaders(), ...(config?.headers || {}) };
+
+  const response = await fetch(apiPath, { ...config, headers: reqHeaders });
   const parsedResponse = await response.json();
 
   if (response.status === 401 || response.status === 404) {
@@ -33,8 +37,9 @@ const fetcher = async <TResponse>(
   }
 
   if (!response.ok) {
-    console.log('failed api', parsedResponse);
-    throw new Error(JSON.stringify(parsedResponse));
+    const readableLlogs = JSON.stringify(parsedResponse, null, 2);
+    console.log(`failed api ${apiPath}`, readableLlogs);
+    throw new Error(readableLlogs);
   }
 
   return parsedResponse as TResponse;

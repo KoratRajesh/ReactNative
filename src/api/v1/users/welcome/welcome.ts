@@ -30,7 +30,7 @@ const getCountryCode = async ({
     appsflyer_id: appsflyerId,
     os_version: osVersion,
     ram,
-    device_id: deviceId,
+    model_id: deviceId,
     brand: brand,
   };
 

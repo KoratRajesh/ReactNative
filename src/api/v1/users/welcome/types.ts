@@ -20,7 +20,7 @@ export type GetCountryCodeRawPayload = {
   appsflyer_id?: string;
   os_version?: string;
   ram?: number;
-  device_id?: string;
+  model_id?: string;
   brand?: string;
 };
 
