@@ -232,13 +232,16 @@ const useInit = () => {
     });
     appsFlyer.onInstallConversionData(async (data) => {
       if (data.status === 'success' && !sentAttributionData.current) {
-        mutate({
-          trackingData: data.data as Record<string, unknown>,
-          deviceKey: (await getDeviceKey()).deviceKey,
-
-          platformName: Platform.OS,
+        appsFlyer.getAppsFlyerUID(async (e, uid) => {
+          console.log(e);
+          mutate({
+            trackingData: data.data as Record<string, unknown>,
+            deviceKey: (await getDeviceKey()).deviceKey,
+            appsflyerId: uid,
+            platformName: Platform.OS,
+          });
+          sentAttributionData.current = true;
         });
-        sentAttributionData.current = true;
       }
     });
     appsFlyer.onDeepLink((data) => {
