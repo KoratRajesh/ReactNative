@@ -1386,6 +1386,8 @@ const PostOnboardingFlow = () => {
                 } else if (negativeStates.includes(firebaseVerificationState)) {
                   Toast.show({
                     type: 'retryToast',
+                    text1:
+                      'Your photo verification has failed. Please try again',
                     props: {
                       imageSource: require('@images/profile-verification-screen/warning.webp'),
                       onPress: () =>

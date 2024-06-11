@@ -112,6 +112,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     const uploadToMsServer = initData
       ? initData.msUploadSources.poseVerification
       : false;
+    console.log({ uploadToMsServer, isRejectedPose, hasPermission });
     if (!authToken) return;
     if (isRejectedPose) {
       AnalyticsManager.logEvent({
@@ -143,6 +144,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           navigation.replace('PoseCameraVerification');
         }
       } else {
+        console.log('Retake my photo');
         navigation.replace('PoseCameraVerification');
       }
     } else {

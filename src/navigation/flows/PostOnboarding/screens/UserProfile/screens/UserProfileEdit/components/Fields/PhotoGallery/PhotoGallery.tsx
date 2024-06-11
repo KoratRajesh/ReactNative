@@ -154,6 +154,9 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         }
       }, 500);
       // setSelectedPhotos(userMedia);
+      client.removeQueries(QueryKeyGenerator.PhotoGallery(), {
+        exact: true,
+      });
     },
     [client]
   );
@@ -192,24 +195,24 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       const userMedia = isUpdate ? updateImageMap : imageMap;
       const res = await mutateAsync({ userMedia });
       setIsLoading(false);
-      client.removeQueries(QueryKeyGenerator.PhotoGallery(), {
-        exact: true,
-      });
       await postUpdateTask(res);
     },
-    [client, getSelectedPhotosArray, mutateAsync, postUpdateTask]
+    [getSelectedPhotosArray, mutateAsync, postUpdateTask]
   );
 
   const uploadImageAndUpdate = useCallback(
     async (image: PickerImage) => {
-      console.log({ isVerificationFlow });
       let uuid = selectedPhoto?.uuid ?? '';
       if (isVerificationFlow) {
         const firstPhoto = getSelectedPhotosArray()[0];
         // uuid = firstPhoto?.uuid ?? '';
         uuid = firstPhoto.uuid ?? '';
-        console.log({ uuid });
       }
+      updatePhoto({
+        local: image.path,
+        status: 'loading',
+        uuid,
+      });
 
       // Upload image to cloudinary.
       try {
@@ -264,6 +267,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
             const image = photos[0];
+            updatePhoto({
+              local: image,
+              status: 'loading',
+              uuid: selectedPhoto ? selectedPhoto.uuid : '',
+            });
             // Upload image to cloudinary.
             try {
               const data = uploadToAws
@@ -303,7 +311,20 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           isOnboarding: false,
           maxLimit: 5 - userMedia.length,
           onSelectPhotos: async (photos: string[]) => {
-            const idMap = {} as Map<string, string>;
+            const idMap: Map<string, string> = new Map();
+            addMultiplePhotos(
+              photos.map((item) => {
+                const uuid = Crypto.randomUUID();
+                idMap.set(item, uuid);
+                return {
+                  local: item,
+                  status: 'loading',
+                  cloudinary: '',
+                  uuid,
+                };
+              })
+            );
+            // setIsLoading(true);
             const requests = photos.map((item) => {
               return uploadToAws
                 ? uploadImageToS3({
@@ -323,7 +344,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                 status: 'success',
                 cloudinary: item?.url,
                 publicId: uploadToAws ? null : item?.publicId,
-                uuid: idMap[item?.filePath ?? ''],
+                uuid: idMap.get(item?.filePath ?? '') ?? '',
               } as TransformedData;
             });
 
@@ -352,6 +373,11 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const saveImageUriAndUpload = useCallback(
     async (image: PickerImage) => {
       const uuid = Crypto.randomUUID();
+      addPhoto({
+        local: image.path,
+        status: 'loading',
+        uuid,
+      });
       // Upload image to cloudinary.
       try {
         const data = uploadToAws
@@ -399,7 +425,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       eventType: EventEnum.EditProfilePictures,
       eventName: 'Gallery Button',
     });
-    if (!configData?.isCustomMediaPickerEnabled) {
+    if (configData?.isCustomMediaPickerEnabled) {
       openMediaPicker({ isUpdate: operation === 'UPDATE' ? true : false });
     } else {
       try {
@@ -476,6 +502,20 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   }));
   const addInstagramPhotos = async (list: InstagramMediaItem[]) => {
     const idMap = {} as Map<string, string>;
+    addMultiplePhotos(
+      list.map((item) => {
+        const uuid = Crypto.randomUUID();
+        idMap[item.id] = uuid;
+        return {
+          local: item.media_url,
+          status: 'loading',
+          cloudinary: item.media_url,
+          externalId: item.id,
+          externalSource: 'INSTAGRAM',
+          uuid,
+        };
+      })
+    );
     const requests = list.map((item) => {
       return uploadInstagramImageToCloudinary({
         item,

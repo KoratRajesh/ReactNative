@@ -62,6 +62,7 @@ const usePhotoQuery = ({ initialData }: Options) => {
   };
 
   const addMultiplePhotos = (data: PhotosData[], addOnTop?: boolean) => {
+    console.log({ data });
     queryClient.setQueryData<QueryData>(queryKey, (oldData: QueryData) => {
       if (addOnTop) {
         const newMap = new Map<string, PhotosData>();
