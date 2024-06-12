@@ -6,6 +6,7 @@ import { useInitDataMutation, useUserDetailsQuery } from '@hooks';
 import { useMemo } from 'react';
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
   const { mutateAsync } = useInitDataMutation();
@@ -17,6 +18,10 @@ const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
     mutateAsync({ verifyNudgeModalShown: true });
   };
   const onTryAgain = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.VerificationDropoffPrompt,
+      eventName: 'Try again button',
+    });
     closeModal();
     setTimeout(() => {
       onSubmit();

@@ -49,9 +49,12 @@ const usePhotoQuery = ({ initialData }: Options) => {
   const addPhoto = (photoData: PhotosData, addOnTop?: boolean) => {
     queryClient.setQueryData<QueryData>(queryKey, (oldData: QueryData) => {
       if (addOnTop) {
+        const uuid = photoData.uuid;
         const newMap = new Map<string, PhotosData>();
         newMap.set(photoData.uuid, photoData);
-        oldData?.selectedPhotos.forEach((value, key) => newMap.set(key, value));
+        oldData?.selectedPhotos.forEach((value, key) => {
+          if (key !== uuid) newMap.set(key, value);
+        });
         return { selectedPhotos: newMap };
       } else {
         const newSelectedPhotos = new Map(oldData?.selectedPhotos);
@@ -62,12 +65,14 @@ const usePhotoQuery = ({ initialData }: Options) => {
   };
 
   const addMultiplePhotos = (data: PhotosData[], addOnTop?: boolean) => {
-    console.log({ data });
     queryClient.setQueryData<QueryData>(queryKey, (oldData: QueryData) => {
       if (addOnTop) {
+        const uuids = data.map((photoData) => photoData.uuid);
         const newMap = new Map<string, PhotosData>();
         data.forEach((photoData) => newMap.set(photoData.uuid, photoData));
-        oldData?.selectedPhotos.forEach((value, key) => newMap.set(key, value));
+        oldData?.selectedPhotos.forEach((value, key) => {
+          if (!uuids.includes(key)) newMap.set(key, value);
+        });
         return { selectedPhotos: newMap };
       } else {
         const newSelectedPhotos = new Map(oldData?.selectedPhotos);

@@ -10,6 +10,7 @@ import { Footer, PhotoGuidelines, VerificationBenefits } from './components';
 import styles from './styles';
 import { Props } from './types';
 import Pagination from '@components/oasis/Carousel/Pagination';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const screenWidth = Dimensions.get('window').width;
 const VerificationTodos = ({ navigation }: Props) => {
@@ -36,7 +37,15 @@ const VerificationTodos = ({ navigation }: Props) => {
   const onPressNext = () => {
     if (currentIndex == 0) {
       snapToNext();
+      AnalyticsManager.logEvent({
+        eventName: 'Next Button',
+        eventType: EventEnum.VerificationTodos,
+      });
     } else {
+      AnalyticsManager.logEvent({
+        eventName: 'Submit Button',
+        eventType: EventEnum.VerificationTodos,
+      });
       navigation.replace('PoseVerificationInstructions');
     }
   };

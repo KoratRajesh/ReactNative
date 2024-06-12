@@ -1390,6 +1390,9 @@ const PostOnboardingFlow = () => {
                       'Your photo verification has failed. Please try again',
                     props: {
                       imageSource: require('@images/profile-verification-screen/warning.webp'),
+                      showRetry:
+                        firebaseVerificationState !==
+                        'REJECTED__FACE_NOT_MATCH',
                       onPress: () =>
                         navigation.navigate('ProfileVerification', {
                           screen: 'PhotoConfirmation',

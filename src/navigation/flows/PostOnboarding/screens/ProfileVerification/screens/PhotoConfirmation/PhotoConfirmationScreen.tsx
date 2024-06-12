@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   BaseButton,
   BackWithShaftIcon,
@@ -108,12 +108,15 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  const onSubmit = async () => {
+  const onSubmit = useCallback(async () => {
     const uploadToMsServer = initData
       ? initData.msUploadSources.poseVerification
       : false;
-    console.log({ uploadToMsServer, isRejectedPose, hasPermission });
-    if (!authToken) return;
+
+    if (!authToken) {
+      return;
+    }
+
     if (isRejectedPose) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
@@ -122,16 +125,16 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           rejected: true,
         },
       });
+
       if (!hasPermission) {
         const status = await requestPermission();
+
         if (!status) {
           Alert.alert(
             'This feature requires camera access',
             'In phone settings, tap Schmooze and turn on camera',
             [
-              {
-                text: 'Not now',
-              },
+              { text: 'Not now' },
               {
                 text: 'Open Settings',
                 onPress: () => {
@@ -144,7 +147,6 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           navigation.replace('PoseCameraVerification');
         }
       } else {
-        console.log('Retake my photo');
         navigation.replace('PoseCameraVerification');
       }
     } else {
@@ -152,32 +154,42 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         eventType: EventEnum.VerificationScreen,
         eventName: 'Submit for Verification',
       });
+
       setLoading(true);
+
       const data = await uploadMediaMutation({
         filePath: photoPath,
         uploadToMsServer,
         uploadToS3Server: true,
       });
+
       const uploadedFromMediaServer = data.uploadedFrom == 'media-server';
+
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
         eventName: `Pic Uploaded - ${
           uploadedFromMediaServer ? 'Media-server' : 'Cloudinary'
         }`,
       });
+
       await mutateAsync({
         upload_id: data.upload_id ?? '',
         url_meta: data.url_meta ?? '',
         uploadToMsServer: data.uploadedFrom == 'media-server',
       });
+
       setLoading(false);
+
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
         eventName: 'Verification Process Completed',
       });
+
       const { routes } = navigation.getState();
+
       if (!profile?.shouldForceVerify) {
-        console.log({ shouldslsd: profile?.shouldForceVerify });
+        navigation.replace('PoseCameraVerification');
+
         navigation.pop();
         if (routes.length > 1) {
           navigation.pop();
@@ -189,7 +201,18 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         });
       }
     }
-  };
+  }, [
+    authToken,
+    hasPermission,
+    initData,
+    isRejectedPose,
+    mutateAsync,
+    navigation,
+    photoPath,
+    profile?.shouldForceVerify,
+    requestPermission,
+    uploadMediaMutation,
+  ]);
 
   const retakePhoto = () => {
     AnalyticsManager.logEvent({
@@ -205,6 +228,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         if (!initData?.userConfig.verifyNudgeModalShown && canShowNudgeNodal) {
           e.preventDefault();
           setNudgeModalVisible(true);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.VerificationDropoffPrompt,
+            eventName: 'Appeared',
+          });
           return;
         }
       }

@@ -36,7 +36,7 @@ const toastConfig: ToastConfig = {
     </View>
   ),
   retryToast: ({ text1, props }) => (
-    <Pressable style={styles.successWrapper}>
+    <View style={styles.successWrapper}>
       <View style={styles.imageWrapper}>
         <FastImage
           resizeMode="contain"
@@ -49,16 +49,18 @@ const toastConfig: ToastConfig = {
           {text1}
         </StyledText>
       </View>
-      <Pressable
-        style={{ gap: 2, alignItems: 'center' }}
-        onPress={props.onPress}
-      >
-        <RestoreIcon color={colors.primary.yaleBlue} />
-        <StyledText style={{ color: colors.primary.yaleBlue }} variant="c1-m">
-          Retry
-        </StyledText>
-      </Pressable>
-    </Pressable>
+      <Show when={props.showRetry}>
+        <Pressable
+          style={{ gap: 2, alignItems: 'center' }}
+          onPress={props.onPress}
+        >
+          <RestoreIcon color={colors.primary.yaleBlue} />
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant="c1-m">
+            Retry
+          </StyledText>
+        </Pressable>
+      </Show>
+    </View>
   ),
   successToast: ({ text1, text2 }) => (
     <View style={styles.successWrapper}>

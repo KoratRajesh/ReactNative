@@ -321,11 +321,7 @@ const Card = forwardRef<EditCardRef, Props>(
               >
                 <>
                   <MoreOptionsTip scrollTo={scrollTo} section="verify" />
-                  <ProfileVerificationTile
-                    onPress={() => {
-                      onPressVerificationTile();
-                    }}
-                  />
+                  <ProfileVerificationTile onPress={onPressVerificationTile} />
                 </>
               </Show>
               <View style={styles.sectionDivider} />

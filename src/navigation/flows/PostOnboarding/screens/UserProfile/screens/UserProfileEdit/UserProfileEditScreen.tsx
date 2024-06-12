@@ -193,6 +193,24 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
+    if (data?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationFailedPrompt,
+        eventName: 'Appeared',
+        properties: {
+          reason_of_failure: 'pose_not_match',
+        },
+      });
+      navigation.navigate('ProfileVerification', {
+        screen: 'PhotoConfirmation',
+        params: {
+          isRejectedPose: true,
+          photoPath: '',
+        },
+      });
+    }
+  }, [data?.verificationState, navigation]);
+  useEffect(() => {
     if (route.params.incognitoStatus) {
       setIsIncognitoModalVisible(true);
     }

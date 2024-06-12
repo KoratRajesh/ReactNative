@@ -322,9 +322,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
                   cloudinary: '',
                   uuid,
                 };
-              })
+              }),
+              isVerificationFlow
             );
-            // setIsLoading(true);
+            console.log(Array.from(idMap));
             const requests = photos.map((item) => {
               return uploadToAws
                 ? uploadImageToS3({
@@ -339,12 +340,13 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
 
             const results = await Promise.all(requests);
             const data = results.map((item) => {
+              const uuid = idMap.get(item?.filePath ?? '') ?? '';
               return {
                 local: item?.url,
                 status: 'success',
                 cloudinary: item?.url,
                 publicId: uploadToAws ? null : item?.publicId,
-                uuid: idMap.get(item?.filePath ?? '') ?? '',
+                uuid,
               } as TransformedData;
             });
 
@@ -373,11 +375,14 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
   const saveImageUriAndUpload = useCallback(
     async (image: PickerImage) => {
       const uuid = Crypto.randomUUID();
-      addPhoto({
-        local: image.path,
-        status: 'loading',
-        uuid,
-      });
+      addPhoto(
+        {
+          local: image.path,
+          status: 'loading',
+          uuid,
+        },
+        isVerificationFlow
+      );
       // Upload image to cloudinary.
       try {
         const data = uploadToAws
@@ -514,7 +519,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           externalSource: 'INSTAGRAM',
           uuid,
         };
-      })
+      }),
+      isVerificationFlow
     );
     const requests = list.map((item) => {
       return uploadInstagramImageToCloudinary({
