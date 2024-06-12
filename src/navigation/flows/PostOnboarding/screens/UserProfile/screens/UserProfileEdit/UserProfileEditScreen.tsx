@@ -193,7 +193,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (data?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
+    if (
+      data?.showVerificationModal &&
+      data?.verificationState === 'REJECTED__POSE_NOT_MATCH'
+    ) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationFailedPrompt,
         eventName: 'Appeared',
@@ -208,8 +211,19 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           photoPath: '',
         },
       });
+      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
+        return {
+          ...prev,
+          showVerificationModal: false,
+        };
+      });
     }
-  }, [data?.verificationState, navigation]);
+  }, [
+    client,
+    data?.showVerificationModal,
+    data?.verificationState,
+    navigation,
+  ]);
   useEffect(() => {
     if (route.params.incognitoStatus) {
       setIsIncognitoModalVisible(true);

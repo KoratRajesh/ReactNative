@@ -32,6 +32,9 @@ import { useCameraPermission } from 'react-native-vision-camera';
 import styles from './styles';
 import { Props } from './types';
 import { VerifyNudgeModal } from './components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
 
 const reviewInstructions = [
   'Schmooze will compare this photo with\n   your profile photo',
@@ -40,11 +43,12 @@ const reviewInstructions = [
 
 const instructions = [
   'Your face must be clearly visible',
-  'You must be copying the pose exactly,\n   including the hand gesture',
-  'Ensure your face matches one of the\n   photos in your profile',
+  'You must be copying the pose exactly, including the hand gesture',
+  'Ensure your face matches one of the photos in your profile',
 ];
 
 const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
+  const queryClient = useQueryClient();
   const authToken = useAuth((auth) => auth.token);
   const [canShowNudgeNodal, setCanShowNudgeNodal] = useState(false);
 
@@ -107,6 +111,18 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       >{`\u2022 ${item}`}</StyledText>
     );
   };
+
+  const openVerifyModal = useCallback(() => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.SelfUser(),
+      (prev: UserProfile) => {
+        return {
+          ...prev,
+          showVerificationModal: true,
+        };
+      }
+    );
+  }, [queryClient]);
 
   const onSubmit = useCallback(async () => {
     const uploadToMsServer = initData
@@ -194,11 +210,13 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         if (routes.length > 1) {
           navigation.pop();
         }
+        openVerifyModal();
       } else {
         navigation.replace('UserProfile', {
           screen: 'UserProfileEdit',
           params: {},
         });
+        openVerifyModal();
       }
     }
   }, [
@@ -208,6 +226,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     isRejectedPose,
     mutateAsync,
     navigation,
+    openVerifyModal,
     photoPath,
     profile?.shouldForceVerify,
     requestPermission,

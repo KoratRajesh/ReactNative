@@ -21,8 +21,8 @@ import { FlatList } from 'react-native-gesture-handler';
 
 const instructions = [
   'Your face must be clearly visible',
-  'You must be copying the pose exactly, \n  including the hand gesture',
-  'Ensure your face matches one of the photos in\n   your profile',
+  'You must be copying the pose exactly, including the hand gesture',
+  'Ensure your face matches one of the photos in your profile',
 ];
 
 const PoseVerificationInstructions = ({ navigation }: Props) => {
