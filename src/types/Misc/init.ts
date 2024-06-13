@@ -8,6 +8,16 @@ interface Init_Raw {
   cancel_subscription: string[];
   is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
+  profile_verification_placeholder: {
+    images: {
+      url: string;
+      category: string;
+    }[];
+    other: {
+      icon_url: string;
+      text: string;
+    }[];
+  };
   date_safely_data: {
     title: string;
     description: string;
@@ -150,6 +160,7 @@ interface ReportProfile {
 // Keep this interface in ascending order of the keys so that it is readable
 interface UserAppConfig {
   activityDateSet: string[];
+  verifyNudgeModalShown: boolean;
   adEvents: { [key: string]: boolean };
   appKilledAfterYay: boolean;
   appsflyerPostbackSent: boolean;

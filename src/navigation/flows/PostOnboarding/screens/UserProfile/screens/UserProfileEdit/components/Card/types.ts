@@ -26,3 +26,7 @@ export type FieldData = {
   ref: RefObject<FieldRef>;
   yOffset?: number;
 };
+
+export type EditCardRef = {
+  onAddPhotos: (flow: 'normal' | 'verification') => void;
+};

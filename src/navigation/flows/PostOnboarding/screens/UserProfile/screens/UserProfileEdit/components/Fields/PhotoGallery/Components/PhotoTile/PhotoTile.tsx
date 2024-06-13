@@ -204,9 +204,7 @@ const RenderCard = ({
       <FastImage
         resizeMode="cover"
         source={{
-          uri: isLoading
-            ? placeholder
-            : photoData.local ?? photoData.cloudinary,
+          uri: photoData.local ?? photoData.cloudinary,
           cache: 'web',
           headers,
         }}

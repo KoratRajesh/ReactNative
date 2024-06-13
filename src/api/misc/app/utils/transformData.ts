@@ -6,6 +6,13 @@ const transformInitData = (rawData: Init_Raw) => {
     isOffersFlowEnabled: rawData.is_offers_flow_enabled ?? true,
     hasSignedUpViaEmail: rawData.has_signed_up_via_email,
     isReadReceiptFeatureEnabled: rawData.is_read_receipt_feature_enabled,
+    profileVerificationPlaceholder: {
+      images: rawData.profile_verification_placeholder.images,
+      other: rawData.profile_verification_placeholder.other.map((item) => ({
+        iconUrl: item.icon_url,
+        text: item.text,
+      })),
+    },
     allUgcRelatedConfigs: {
       generateBlurhash:
         rawData.all_ugc_related_configs.generate_blurhash ?? false,
@@ -153,6 +160,9 @@ const transformInitData = (rawData: Init_Raw) => {
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
       hasRearrangedPhotos: rawData.user_app_config.hasRearrangedPhotos ?? false,
+
+      verifyNudgeModalShown:
+        rawData.user_app_config.verifyNudgeModalShown ?? false,
       ugcFtueShown: rawData.user_app_config.ugcFtueShown ?? false,
       ugcPrivateSheetTextAppeared:
         rawData.user_app_config.ugcPrivateSheetTextAppeared ?? false,

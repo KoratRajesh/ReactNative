@@ -143,6 +143,7 @@ import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useRealm } from '@realm/react';
 import FastImage from 'react-native-fast-image';
+import { VerificationState } from '@api/v2/users/profiles/types';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -229,7 +230,6 @@ const PostOnboardingFlow = () => {
   );
 
   const onDismissQuestionSheet = () => {
-    console.log(respondedToWeMet.current);
     const responded = respondedToWeMet.current;
 
     if (!responded) {
@@ -483,7 +483,7 @@ const PostOnboardingFlow = () => {
       initialize('j7sxqxevi0');
     }
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
-  }, [user?.allowClarityRecording, user?.allowUxCamRecording]);
+  }, [navigation, user?.allowClarityRecording, user?.allowUxCamRecording]);
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
@@ -1363,6 +1363,46 @@ const PostOnboardingFlow = () => {
           client.setQueryData(
             QueryKeyGenerator.SelfUser(),
             (prev: UserProfile) => {
+              if (!prev) return prev;
+              const firebaseVerificationState = data.verification_state;
+              console.log({ firebaseVerificationState });
+              if (firebaseVerificationState) {
+                const positiveStates: VerificationState[] = ['VERIFIED'];
+                const negativeStates: VerificationState[] = [
+                  'REJECTED',
+                  'REJECTED__FACE_NOT_MATCH',
+                  'REJECTED__POSE_NOT_MATCH',
+                ];
+                if (positiveStates.includes(firebaseVerificationState)) {
+                  Toast.show({
+                    type: 'customToast',
+                    text1:
+                      'Verification successful. A badge will be added to your profile!',
+
+                    props: {
+                      imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
+                    },
+                  });
+                } else if (negativeStates.includes(firebaseVerificationState)) {
+                  Toast.show({
+                    type: 'retryToast',
+                    text1:
+                      'Your photo verification has failed. Please try again',
+                    props: {
+                      imageSource: require('@images/profile-verification-screen/warning.webp'),
+                      showRetry:
+                        firebaseVerificationState !==
+                        'REJECTED__FACE_NOT_MATCH',
+                      onPress: () =>
+                        navigation.navigate('ProfileVerification', {
+                          screen: 'PhotoConfirmation',
+                          params: { isRejectedPose: true, photoPath: '' },
+                        }),
+                    },
+                  });
+                }
+              }
+
               return {
                 ...prev,
                 [keyName]: dataValue,
@@ -1375,7 +1415,7 @@ const PostOnboardingFlow = () => {
     return () => {
       unsubscribe();
     };
-  }, [client, user]);
+  }, [client, navigation, user]);
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     const userId = user?.userId ?? 0;
@@ -1397,7 +1437,6 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'INVITE' &&
               interventionData.subtype === 'SUGGESTION_CREATED'
             ) {
-              console.log('reseet');
               client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
             }
             if (interventionData.type === 'RESET') {

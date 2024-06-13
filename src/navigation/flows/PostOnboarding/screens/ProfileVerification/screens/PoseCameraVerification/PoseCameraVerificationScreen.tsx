@@ -1,4 +1,10 @@
-import { CrossIcon, ScreenFrame, Show, TopNavIconButton } from '@components';
+import {
+  CrossIcon,
+  ScreenFrame,
+  Show,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
 import { borderRadii, colors } from '@foundation';
 import { useVerificationPoseQuery } from '@hooks';
 import { useIsFocused } from '@react-navigation/native';
@@ -16,6 +22,7 @@ import FastImage from 'react-native-fast-image';
 import { Camera, CameraType } from 'react-native-camera-kit';
 import { Props } from './types';
 import { ERROR, logMessage } from '@embrace-io/react-native';
+import styles from './styles';
 
 const PoseCameraVerificationScreen = ({ navigation }: Props) => {
   const ref = useRef<Camera>(null);
@@ -76,7 +83,6 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
     //     });
     // }
   };
-
   return (
     <ScreenFrame>
       <View
@@ -120,62 +126,73 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
           />
         </View>
       </View>
+
       <View
         style={{
           width: '100%',
-          height: 144,
           position: 'absolute',
           bottom: 0,
           flexDirection: 'row',
           backgroundColor: colors.common.black + convertBase100ToHex(80),
-          padding: 16,
         }}
       >
-        <FastImage
-          source={{
-            uri: data ?? '',
-          }}
-          style={{
-            width: 80,
-            height: 112,
-            borderRadius: borderRadii['sm'],
-          }}
-        />
-        <Show
-          when={!loading}
-          fallback={
-            <View
+        <View style={styles.gestureChip}>
+          <StyledText
+            variant="c1-m"
+            style={{
+              color: colors.background.tidalGreen,
+            }}
+          >
+            Copy the exact hand gesture
+          </StyledText>
+        </View>
+        <View style={{ flexDirection: 'row', padding: 16 }}>
+          <FastImage
+            source={{
+              uri: data ?? '',
+            }}
+            style={{
+              width: 80,
+              height: 112,
+              borderRadius: borderRadii['sm'],
+            }}
+          />
+          <Show
+            when={!loading}
+            fallback={
+              <View
+                style={{
+                  height: 52,
+                  width: 52,
+                  position: 'absolute',
+                  left: Dimensions.get('screen').width / 2 - 26,
+                  top: 56,
+                }}
+              >
+                <ActivityIndicator />
+              </View>
+            }
+          >
+            <Pressable
               style={{
                 height: 52,
                 width: 52,
                 position: 'absolute',
                 left: Dimensions.get('screen').width / 2 - 26,
-                top: 56,
+                top: 46,
               }}
+              onPress={takePhoto}
             >
-              <ActivityIndicator />
-            </View>
-          }
-        >
-          <Pressable
-            style={{
-              height: 52,
-              width: 52,
-              position: 'absolute',
-              left: Dimensions.get('screen').width / 2 - 26,
-              top: 56,
-            }}
-            onPress={takePhoto}
-          >
-            <FastImage
-              source={require('@images/profile-verification-screen/shutter.webp')}
-              style={{
-                height: 52,
-                width: 52,
-              }}
-            />
-          </Pressable>
-        </Show>
+              <FastImage
+                source={require('@images/profile-verification-screen/shutter.webp')}
+                style={{
+                  height: 52,
+                  width: 52,
+                }}
+              />
+            </Pressable>
+          </Show>
+        </View>
       </View>
     </ScreenFrame>
   );
