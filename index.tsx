@@ -8,11 +8,10 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import { withIAPContext } from 'react-native-iap';
 import { Toast as LocalToast, toastConfig } from '@components';
-
+import notifee from '@notifee/react-native';
 import App from './src/App';
-import messaging, {
-  FirebaseMessagingTypes,
-} from '@react-native-firebase/messaging';
+import messaging from // FirebaseMessagingTypes,
+'@react-native-firebase/messaging';
 
 import { QueryProvider, ToastProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
@@ -24,11 +23,37 @@ enableScreens();
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
 
-messaging().setBackgroundMessageHandler(
-  async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
-    console.log('Message handled in the background!', remoteMessage);
-  }
-);
+const onMessageReceived = async () => {
+  console.log('hello');
+  notifee.displayNotification({
+    title: 'Media uploaded',
+    body: 'Your media has been successfully uploaded',
+    // ios: {
+    //   attachments: [
+    //     {
+    //       // iOS resource
+    //       url: 'local-image.png',
+    //       thumbnailHidden: true,
+    //     },
+    //     {
+    //       // Local file path.
+    //       url: '/Path/on/device/to/local/file.mp4',
+    //       thumbnailTime: 3, // optional
+    //     },
+    //     {
+    //       // React Native asset.
+    //       url: require('./assets/my-image.gif'),
+    //     },
+    //     {
+    //       // Remote image
+    //       url: 'https://my-cdn.com/images/123456.png',
+    //     },
+    //   ],
+    // },
+  });
+};
+
+messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {
   return (

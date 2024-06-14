@@ -1347,16 +1347,16 @@ const PostOnboardingFlow = () => {
     mutate({});
   }, [mutate]);
 
-  messaging().setBackgroundMessageHandler(
-    async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
-      if (!remoteMessage.data) return;
-      if (remoteMessage.data['type']) {
-        if (remoteMessage.data['type'] === 'database-reset-messages') {
-          console.log('delete');
-        }
-      }
-    }
-  );
+  // messaging().setBackgroundMessageHandler(
+  //   async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
+  //     if (!remoteMessage.data) return;
+  //     if (remoteMessage.data['type']) {
+  //       if (remoteMessage.data['type'] === 'database-reset-messages') {
+  //         console.log('delete');
+  //       }
+  //     }
+  //   }
+  // );
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
     onClick(data) {
       console.log(data);
