@@ -9,19 +9,38 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
     () => createInitialState(initialState)
   );
 
-  const addPhoto = (photoData: TransformedData) => {
-    togglePhotoSelection({
-      type: 'ADD',
-      data: photoData,
-    });
+  const addPhoto = (photoData: TransformedData, addOnTop?: boolean) => {
+    console.log({ addOnTop });
+    if (addOnTop) {
+      togglePhotoSelection({
+        type: 'ADD_ON_TOP',
+        data: photoData,
+      });
+    } else {
+      togglePhotoSelection({
+        type: 'ADD',
+        data: photoData,
+      });
+    }
   };
 
-  const addMultiplePhotos = (photoData: TransformedData[]) => {
-    togglePhotoSelection({
-      type: 'ADD_MULTIPLE',
-      data: photoData[0],
-      multipleImages: photoData,
-    });
+  const addMultiplePhotos = (
+    photoData: TransformedData[],
+    addOnTop?: boolean
+  ) => {
+    if (addOnTop) {
+      togglePhotoSelection({
+        type: 'ADD_MULTIPLE_ON_TOP',
+        data: photoData[0],
+        multipleImages: photoData,
+      });
+    } else {
+      togglePhotoSelection({
+        type: 'ADD_MULTIPLE',
+        data: photoData[0],
+        multipleImages: photoData,
+      });
+    }
   };
 
   const removePhoto = (photoData: TransformedData) =>
@@ -71,6 +90,7 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
           'cloudinary' in photoData && photoData.status === 'success'
       )
       .map((photoData) => photoData);
+    console.log({ cloudinaryList: cloudinaryList.length });
 
     return cloudinaryList;
   };
@@ -120,19 +140,40 @@ const reducer = (
     data,
     multipleImages,
   }: {
-    type: 'ADD' | 'REMOVE' | 'UPDATE' | 'ADD_MULTIPLE' | 'REMOVE_ALL';
+    type:
+      | 'ADD'
+      | 'REMOVE'
+      | 'UPDATE'
+      | 'ADD_MULTIPLE'
+      | 'REMOVE_ALL'
+      | 'ADD_ON_TOP'
+      | 'ADD_MULTIPLE_ON_TOP';
     data?: TransformedData | TransformedData;
     multipleImages?: TransformedData[];
   }
-) => {
+): {
+  selectedPhotos: Map<string, TransformedData>;
+} => {
   const key = data?.uuid ?? '';
 
   switch (type) {
-    case 'ADD':
+    case 'ADD': {
       if (!data) return state;
-      state.selectedPhotos.set(key, data);
+      const newMap = new Map(state.selectedPhotos);
+      newMap.set(key, data);
+      // Return the new state with the updated Map
+      return { ...state, selectedPhotos: newMap };
+    }
+    case 'ADD_ON_TOP': {
+      if (!data) return state;
+      const newMap = new Map([[key, data], ...state.selectedPhotos]);
+      for (const [key, value] of newMap) {
+        console.log({ key, value });
+        state.selectedPhotos.set(key, value);
+      }
 
       return { ...state };
+    }
     case 'REMOVE':
       state.selectedPhotos.delete(key);
 
@@ -149,6 +190,19 @@ const reducer = (
         }
       }
       return { ...state };
+    case 'ADD_MULTIPLE_ON_TOP': {
+      const newMap = new Map<string, TransformedData>();
+      if (multipleImages) {
+        for (const image of multipleImages) {
+          const imageKey = image.uuid;
+          newMap.set(imageKey, image);
+        }
+      }
+      state.selectedPhotos = new Map([...newMap, ...state.selectedPhotos]);
+
+      return { ...state };
+    }
+
     case 'REMOVE_ALL':
       state.selectedPhotos.clear();
 

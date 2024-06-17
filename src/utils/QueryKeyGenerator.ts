@@ -80,8 +80,11 @@ const QueryKeyGenerator = {
   TimeTracker: () => ['timeTracker'],
   WidgetData: () => ['widget data'],
   ReactedMatchesCache: () => ['reacted matches data'],
+  PhotoGallery: () => ['photo', 'gallery'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
   CrushList: () => ['crush', 'list'],
+
+  NotificationChannels: () => ['notification', 'channels'],
 
   // UGC
   UgcTags: () => ['ugc', 'tags'],

@@ -32,7 +32,8 @@ class AnalyticsManager {
   static dateTime = new Date();
   static eventCount = 0;
   static startedRecording = false;
-  static initialize = () => {
+  static deviceKey = '';
+  static initialize = async () => {
     AnalyticsManager.mixpanel = new Mixpanel(MIXPANEL_TOKEN, true);
     AnalyticsManager.webEngage = new WebEngage();
     AnalyticsManager.mixpanel.init();
@@ -45,6 +46,8 @@ class AnalyticsManager {
         this.dateTime = new Date();
       }
     });
+    const { deviceKey } = await getDeviceKey();
+    AnalyticsManager.deviceKey = deviceKey;
   };
 
   static registerUserProperties = async ({

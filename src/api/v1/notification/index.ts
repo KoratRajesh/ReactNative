@@ -1,1 +1,5 @@
-export { sendNotificationReadReceipt } from './notification';
+export {
+  sendNotificationReadReceipt,
+  createChannelGroups,
+  sendChannelPermissionStatus,
+} from './notification';

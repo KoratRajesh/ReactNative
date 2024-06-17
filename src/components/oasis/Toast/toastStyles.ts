@@ -24,6 +24,13 @@ const styles = StyleSheet.create({
     marginHorizontal: dimensions[5],
     padding: dimensions[2],
   },
+  roundButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii.full,
+    justifyContent: 'center',
+    padding: 2,
+  },
   schmoozedYouWrapper: {
     backgroundColor: colors.common.white,
     borderColor: colors.divider.dividerBlueDiv,
@@ -107,7 +114,6 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.sm,
     flexDirection: 'row',
     gap: dimensions[3],
-    // height: 60,
     marginHorizontal: dimensions[4],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[3],

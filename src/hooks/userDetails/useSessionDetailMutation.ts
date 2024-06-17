@@ -27,6 +27,8 @@ const useSessionDetailMutation = ({
       timeSplitMap,
       totalTime,
       latestScreen,
+      sessionEndTime,
+      sessionStartTime,
     }) => {
       if (!authToken) {
         throw Error('not auth');
@@ -37,6 +39,8 @@ const useSessionDetailMutation = ({
         timeSplitMap,
         totalTime,
         latestScreen,
+        sessionEndTime,
+        sessionStartTime,
       });
     },
     onMutate: (data) => {

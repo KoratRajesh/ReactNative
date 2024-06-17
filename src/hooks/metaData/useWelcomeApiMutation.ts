@@ -18,14 +18,14 @@ type Options = Omit<
 >;
 const useWelcomeApiMutation = ({ onError, ...options }: Options) => {
   const mutation = useMutation({
-    mutationFn: async ({ trackingData, phoneNumber }) => {
+    mutationFn: async ({ trackingData, phoneNumber, appsflyerId }) => {
       const { deviceKey } = await getDeviceKey();
 
       return getCountryCode({
         deviceKey,
         phoneNumber,
         trackingData,
-
+        appsflyerId,
         platformName: Platform.OS,
       });
     },

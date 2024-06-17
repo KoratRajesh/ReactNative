@@ -991,17 +991,17 @@ PODS:
     - React-Core
   - EXNotifications (0.27.7):
     - ExpoModulesCore
-  - Expo (50.0.18):
+  - Expo (50.0.19):
     - ExpoModulesCore
-  - expo-dev-client (3.3.11):
+  - expo-dev-client (3.3.12):
     - EXManifests
     - expo-dev-launcher
     - expo-dev-menu
     - expo-dev-menu-interface
     - EXUpdatesInterface
-  - expo-dev-launcher (3.6.9):
+  - expo-dev-launcher (3.6.10):
     - EXManifests
-    - expo-dev-launcher/Main (= 3.6.9)
+    - expo-dev-launcher/Main (= 3.6.10)
     - expo-dev-menu
     - expo-dev-menu-interface
     - ExpoModulesCore
@@ -1010,7 +1010,7 @@ PODS:
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
     - React-RCTAppDelegate
-  - expo-dev-launcher/Main (3.6.9):
+  - expo-dev-launcher/Main (3.6.10):
     - EXManifests
     - expo-dev-launcher/Unsafe
     - expo-dev-menu
@@ -1021,7 +1021,7 @@ PODS:
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
     - React-RCTAppDelegate
-  - expo-dev-launcher/Unsafe (3.6.9):
+  - expo-dev-launcher/Unsafe (3.6.10):
     - EXManifests
     - expo-dev-menu
     - expo-dev-menu-interface
@@ -2305,7 +2305,7 @@ PODS:
     - React-Core
   - react-native-in-app-review (4.3.3):
     - React-Core
-  - react-native-keyboard-controller (1.12.1):
+  - react-native-keyboard-controller (1.12.2):
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
@@ -3094,9 +3094,9 @@ SPEC CHECKSUMS:
   EXManifests: 5e8c29f36c716af768a4ea47ec05e1b89ab93091
   EXMediaLibrary: 165e9f88bb27bdc51705fe1fa1807c92fe80ba3a
   EXNotifications: 1c117bf042bd05a5b1a1ffd06f4c36ff9921ed2b
-  Expo: 09bd48f31bb7f1a3c97fd5a6cb28feae89cb4e40
-  expo-dev-client: 29a32387346fe7b6d2a57918fae985bc48bfe9a2
-  expo-dev-launcher: 7f1fa528aa65e4fac36048d4660697bee24f57bf
+  Expo: ad8bce0c0fc557cae703cc8dbce73d61a90ab5c5
+  expo-dev-client: f22fdebdb8760bc22f660b7c0cb1dd58d80005c0
+  expo-dev-launcher: 74875852d8a9220008abe3348c6cb5bb65b885f4
   expo-dev-menu: 68ea53d923996e27b20ce02b51cc820fc2327a83
   expo-dev-menu-interface: 7ba029c9d1a82ac22b9b584c00514860b060553e
   ExpoAdapterGoogleSignIn: 8b749750f4b43e884a89d5c5c8a64ae21854e84d
@@ -3188,7 +3188,7 @@ SPEC CHECKSUMS:
   react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
   react-native-get-random-values: 21325b2244dfa6b58878f51f9aa42821e7ba3d06
   react-native-in-app-review: db8bb167a5f238e7ceca5c242d6b36ce8c4404a4
-  react-native-keyboard-controller: 42ed07c9f8b3ff217a77270b03a4e37a3d765e1a
+  react-native-keyboard-controller: 16403b3daf20e4cbeb91e4bbfb3bc76094d531d7
   react-native-mmkv: 6d738233c99440c39ef88c3a080b0af80265a72a
   react-native-netinfo: 3aa5637c18834966e0c932de8ae1ae56fea20a97
   react-native-otp-verify: b524a7f44b691644bea08376d6a4782a2df57e09

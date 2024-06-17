@@ -7,6 +7,7 @@ export type GetCountryCodePayload = {
   platformName: PlatformOSType;
   trackingData?: Record<string, unknown>;
   userId?: number;
+  appsflyerId?: string;
 };
 
 export type GetCountryCodeRawPayload = {
@@ -16,6 +17,11 @@ export type GetCountryCodeRawPayload = {
   tracking_data?: Record<string, unknown>;
   app_version: string;
   user_id?: number;
+  appsflyer_id?: string;
+  os_version?: string;
+  ram?: number;
+  model_id?: string;
+  brand?: string;
 };
 
 export type GetCountryCodeRawResponse = {

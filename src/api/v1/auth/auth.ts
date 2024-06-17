@@ -1,7 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey } from '@utils';
 import { fetcher, getHeaders } from '../../utils';
-
+import * as Application from 'expo-application';
 import {
   DeleteUserPayload,
   DeleteUserResponse,
@@ -28,6 +28,7 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
     id_token: payload.idToken,
     platform: payload.platform,
     apple_id_token: payload.appleIdToken,
+    app_version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
   };
 
   if (payload.phoneNumber) {
@@ -67,11 +68,18 @@ const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
  *
  * @endpoint `/v1/auth/logout`
  */
-const signOut = async ({ abortSignal, authToken }: SignOutPayload) => {
+const signOut = async ({
+  abortSignal,
+  authToken,
+  deviceKey,
+}: SignOutPayload) => {
   const { success } = await fetcher<SignOutResponse>(`${PATH_PREFIX}/logout`, {
     headers: getHeaders({ authToken }),
     method: 'POST',
     signal: abortSignal,
+    body: JSON.stringify({
+      device_key: deviceKey,
+    }),
   });
 
   if (!success) {

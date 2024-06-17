@@ -34,11 +34,11 @@ import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Animated from 'react-native-reanimated';
 
-import { default as RNToast } from 'react-native-toast-message';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { useIsFocused } from '@react-navigation/native';
+import type { EditCardRef } from './components/Card/types';
 
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -46,6 +46,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     paddingBottom: 0,
     paddingTop: Math.max(top, dimensions[12]),
   };
+  const editCardRef = useRef<EditCardRef>(null);
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
@@ -141,7 +142,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       });
     }
     navigation.navigate('ProfileVerification', {
-      screen: 'PoseVerificationInstructions',
+      screen: 'VerificationTodos',
     });
   };
 
@@ -170,40 +171,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
 
   const client = useQueryClient();
   useEffect(() => {
-    if (data?.showVerificationModal ?? false) {
-      if (data?.verificationState === 'VERIFIED') {
-        RNToast.show({
-          type: 'customToast',
-          text1:
-            'Verification successful. A badge will be added to your profile!',
-
-          props: {
-            imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
-          },
-        });
-      } else if (data?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.VerificationFailedPrompt,
-          eventName: 'Appeared',
-          properties: {
-            reason_of_failure: 'pose_not_match',
-          },
-        });
-        navigation.navigate('ProfileVerification', {
-          screen: 'PhotoConfirmation',
-          params: {
-            isRejectedPose: true,
-            photoPath: '',
-          },
-        });
-      }
-      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
-        return {
-          ...prev,
-          showVerificationModal: false,
-        };
-      });
-    }
     if (data?.showBadPhotoBlocker === true) {
       setIsBlockerModalVisible(true);
       client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
@@ -216,6 +183,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, [data, client, navigation]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const closeModal = () => setIsModalOpen(false);
   useEffect(() => {
     if (route.params.openCompletetionModal) {
       setShowProfileCompleteModal(true);
@@ -224,6 +192,38 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (
+      data?.showVerificationModal &&
+      data?.verificationState === 'REJECTED__POSE_NOT_MATCH'
+    ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationFailedPrompt,
+        eventName: 'Appeared',
+        properties: {
+          reason_of_failure: 'pose_not_match',
+        },
+      });
+      navigation.navigate('ProfileVerification', {
+        screen: 'PhotoConfirmation',
+        params: {
+          isRejectedPose: true,
+          photoPath: '',
+        },
+      });
+      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
+        return {
+          ...prev,
+          showVerificationModal: false,
+        };
+      });
+    }
+  }, [
+    client,
+    data?.showVerificationModal,
+    data?.verificationState,
+    navigation,
+  ]);
   useEffect(() => {
     if (route.params.incognitoStatus) {
       setIsIncognitoModalVisible(true);
@@ -289,6 +289,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               <ProfileProgressBar />
 
               <Card
+                ref={editCardRef}
                 openProfileCompleteModal={showProfileCompleteModal}
                 routeToProfileVerification={routeToProfileVerification}
                 scrollTo={route.params.scrollToSection}
@@ -330,8 +331,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           onRequestClose={() => setIsModalOpen(false)}
         >
           <VerificationResultModal
-            onPressClose={() => {
-              setIsModalOpen(false);
+            onClose={closeModal}
+            onPressCTA={() => {
+              closeModal();
+              setTimeout(() => {
+                editCardRef.current?.onAddPhotos('verification');
+              }, 100);
             }}
           />
         </Modal>

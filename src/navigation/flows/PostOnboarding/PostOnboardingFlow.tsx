@@ -72,6 +72,7 @@ import {
   useWeMetMutation,
   useFetchOfferProducts,
   useFetchProducts,
+  useNotificationChannelQuery,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -143,10 +144,9 @@ import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useRealm } from '@realm/react';
 import FastImage from 'react-native-fast-image';
-import notifee, {
-  AndroidImportance,
-  AndroidVisibility,
-} from '@notifee/react-native';
+import notifee from '@notifee/react-native';
+import { VerificationState } from '@api/v2/users/profiles/types';
+
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
@@ -169,6 +169,8 @@ const PostOnboardingFlow = () => {
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });
+  const { data: notificationChannels } = useNotificationChannelQuery();
+
   useFetchProducts();
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -232,7 +234,6 @@ const PostOnboardingFlow = () => {
   );
 
   const onDismissQuestionSheet = () => {
-    console.log(respondedToWeMet.current);
     const responded = respondedToWeMet.current;
 
     if (!responded) {
@@ -486,7 +487,7 @@ const PostOnboardingFlow = () => {
       initialize('j7sxqxevi0');
     }
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
-  }, [user?.allowClarityRecording, user?.allowUxCamRecording]);
+  }, [navigation, user?.allowClarityRecording, user?.allowUxCamRecording]);
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
@@ -1014,7 +1015,7 @@ const PostOnboardingFlow = () => {
     (collection) => {
       const chatrooms = collection.map(
         (m) => JSON.parse(m.chatroom as string) as ChatRoom
-      );
+      ) as ChatRoom[];
       let isMatchUnread = false;
       let isFriendUnread = false;
       let isArchiveUnread = false;
@@ -1036,7 +1037,8 @@ const PostOnboardingFlow = () => {
             lastMessageDetails.createdAt > lastReadTime &&
             lastMessageDetails.senderId !== user?.userId) ||
             lastReadTime === 0) &&
-          !chatroom.isClosed
+          !chatroom.isClosed &&
+          chatroom.invisibleToUserIds?.length === 0
         ) {
           if (archivedList?.includes(user?.userId ?? 0)) {
             isArchiveUnread = true;
@@ -1085,7 +1087,8 @@ const PostOnboardingFlow = () => {
           lastMessageDetails.createdAt > lastReadTime &&
           lastMessageDetails.senderId !== user?.userId) ||
           lastReadTime === 0) &&
-        !chatroom.isClosed
+        !chatroom.isClosed &&
+        chatroom.invisibleToUserIds?.length === 0
       ) {
         if (archivedList?.includes(user?.userId ?? 0)) {
           isArchiveUnread = true;
@@ -1271,29 +1274,33 @@ const PostOnboardingFlow = () => {
   ]);
 
   useEffect(() => {
-    notifee.createChannelGroup({
-      id: 'new-messages',
-      name: 'New Messages',
+    try {
+      notificationChannels?.channelGroups.forEach(async (group) => {
+        await notifee.createChannelGroup({
+          id: group.id,
+          name: group.name,
+        });
+        await notifee.createChannels(
+          group.channels.map((channel) => {
+            return {
+              id: channel.id,
+              name: channel.name,
+              groupId: group.id,
+              importance: channel.importance,
+            };
+          })
+        );
+      });
+    } catch (e) {
+      console.log('errorrrr', e);
+    }
+    NotificationManager.getPermissionStatus().then((status) => {
+      NotificationManager.updatePreferencesOnServer({
+        isNotificationEnabled: status === 'GRANTED',
+        authToken: authToken ?? '',
+      });
     });
-    notifee.createChannels([
-      {
-        id: 'chat',
-        name: 'Chat Notifications',
-        sound: 'default',
-        groupId: 'new-messages',
-        visibility: AndroidVisibility.PRIVATE,
-      },
-      {
-        id: 'match',
-        name: 'Match Notifications',
-        sound: 'default',
-        importance: AndroidImportance.HIGH,
-        bypassDnd: true,
-        groupId: 'new-messages',
-        visibility: AndroidVisibility.PRIVATE,
-      },
-    ]);
-  }, []);
+  }, [authToken, notificationChannels?.channelGroups]);
   useEffect(() => {
     const listener = messaging().onTokenRefresh((token) => {
       if (!authToken) return;
@@ -1389,6 +1396,46 @@ const PostOnboardingFlow = () => {
           client.setQueryData(
             QueryKeyGenerator.SelfUser(),
             (prev: UserProfile) => {
+              if (!prev) return prev;
+              const firebaseVerificationState = data.verification_state;
+              console.log({ firebaseVerificationState });
+              if (firebaseVerificationState) {
+                const positiveStates: VerificationState[] = ['VERIFIED'];
+                const negativeStates: VerificationState[] = [
+                  'REJECTED',
+                  'REJECTED__FACE_NOT_MATCH',
+                  'REJECTED__POSE_NOT_MATCH',
+                ];
+                if (positiveStates.includes(firebaseVerificationState)) {
+                  Toast.show({
+                    type: 'customToast',
+                    text1:
+                      'Verification successful. A badge will be added to your profile!',
+
+                    props: {
+                      imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
+                    },
+                  });
+                } else if (negativeStates.includes(firebaseVerificationState)) {
+                  Toast.show({
+                    type: 'retryToast',
+                    text1:
+                      'Your photo verification has failed. Please try again',
+                    props: {
+                      imageSource: require('@images/profile-verification-screen/warning.webp'),
+                      showRetry:
+                        firebaseVerificationState !==
+                        'REJECTED__FACE_NOT_MATCH',
+                      onPress: () =>
+                        navigation.navigate('ProfileVerification', {
+                          screen: 'PhotoConfirmation',
+                          params: { isRejectedPose: true, photoPath: '' },
+                        }),
+                    },
+                  });
+                }
+              }
+
               return {
                 ...prev,
                 [keyName]: dataValue,
@@ -1401,7 +1448,7 @@ const PostOnboardingFlow = () => {
     return () => {
       unsubscribe();
     };
-  }, [client, user]);
+  }, [client, navigation, user]);
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     const userId = user?.userId ?? 0;
@@ -1423,7 +1470,6 @@ const PostOnboardingFlow = () => {
               interventionData.type === 'INVITE' &&
               interventionData.subtype === 'SUGGESTION_CREATED'
             ) {
-              console.log('reseet');
               client.fetchQuery(QueryKeyGenerator.ContactSuggestions());
             }
             if (interventionData.type === 'RESET') {

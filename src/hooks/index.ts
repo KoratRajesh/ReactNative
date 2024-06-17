@@ -11,6 +11,7 @@ export * from './ugc';
 export * from './products';
 export * from './referral';
 export * from './third-party';
+export * from './notifications';
 // Individual hooks
 export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';
 export { default as useInit } from './useInit';

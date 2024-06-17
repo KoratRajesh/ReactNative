@@ -86,12 +86,18 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
-      'type IN $0 AND lastMessageDetails != $1 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH'],
-      null
+      'type IN $0 AND isArchived != true AND isDeleted != true',
+      ['OUTREACH', 'EXTERNAL', 'MATCH']
     );
 
     setHasMatches(filteredObjects.length > 0);
+
+    filteredObjects.addListener((collection) => {
+      setHasMatches(collection.length > 0);
+    });
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
   }, [realm]);
 
   const onRefresh = useCallback(() => {

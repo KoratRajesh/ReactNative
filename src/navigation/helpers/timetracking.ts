@@ -46,6 +46,8 @@ export const logTimeOnMixpanel = async ({
           [lastScreen]: timeSpent,
         },
         totalTime: timeSpent,
+        sessionEndTime: new Date().getTime(),
+        sessionStartTime: startTime,
       });
   } else {
     const currentTime = new Date().getTime();
@@ -66,6 +68,8 @@ export const logTimeOnMixpanel = async ({
         sessionId: data.sessionId,
         timeSplitMap: newTimeMap,
         totalTime: timeSpent,
+        sessionEndTime: new Date().getTime(),
+        sessionStartTime: startTime,
       });
     if (sendEventToMixpanel)
       AnalyticsManager.logEvent({

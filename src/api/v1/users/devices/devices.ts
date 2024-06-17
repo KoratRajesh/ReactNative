@@ -5,15 +5,11 @@ import {
   NotificationPreferencePayload,
   NotificationPreferenceRawPayload,
 } from './types';
+import { getDeviceKey } from '@utils';
+import notifee from '@notifee/react-native';
 
 const PATH_PREFIX = '/v2/users/devices';
 
-/**
- * @description
- * Saves notification preferences on the server to enable/disable push notifications.
- *
- * @endpoint `/v1/notification/devices/register/onesignal`
- */
 const saveNotificationPreferences = async ({
   abortSignal,
   authToken,
@@ -23,6 +19,14 @@ const saveNotificationPreferences = async ({
   const ram = await DeviceInfo.getTotalMemory();
   const deviceId = DeviceInfo.getDeviceId();
   const brand = DeviceInfo.getBrand();
+  const { deviceKey } = await getDeviceKey();
+  const channels = await notifee.getChannels();
+  const channelMapping = channels.map((channel) => {
+    return {
+      id: channel.id,
+      is_notification_on: !channel.blocked,
+    };
+  });
   const rawPayload: NotificationPreferenceRawPayload = {
     fcm_token: data.fcmToken,
     is_notification_on: data.isNotificationEnabled,
@@ -32,6 +36,8 @@ const saveNotificationPreferences = async ({
     ram,
     brand,
     device_id: deviceId,
+    device_key: deviceKey,
+    android_channel_permissions: channelMapping,
   };
 
   const { success } = await fetcher<{ success: boolean }>(

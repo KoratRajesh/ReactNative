@@ -1,7 +1,7 @@
 import { borderRadii, colors, dimensions } from '@foundation';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { ArrowIcon, Show, StyledText } from '@components';
+import { ArrowIcon, Show, StyledText, TextButton } from '@components';
 import { Props } from './types';
 import { useUserDetailsQuery } from '@hooks';
 
@@ -94,7 +94,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
             borderRadius: borderRadii['sm'],
             alignContent: 'center',
             alignItems: 'center',
-            gap: dimensions[1],
+            gap: dimensions[2],
             marginTop: dimensions[1],
             padding: dimensions[3],
           }}
@@ -115,7 +115,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
                 width: 28,
               }}
             />
-            <StyledText variant="b1-m">{ctaText[state]}</StyledText>
+            <StyledText variant="h4">{ctaText[state]}</StyledText>
             <View
               style={{
                 flexDirection: 'row',
@@ -131,21 +131,22 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
                   'REJECTED__POSE_NOT_MATCH',
                 ].includes(state)}
               >
-                <StyledText
-                  style={{ color: colors.primary.yaleBlue }}
-                  variant="b1-m"
-                >
-                  Retry
-                </StyledText>
-              </Show>
-              <Show
-                when={[
-                  'REJECTED',
-                  'REJECTED__FACE_NOT_MATCH',
-                  'REJECTED__POSE_NOT_MATCH',
-                ].includes(state)}
-              >
-                <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={2.4} />
+                <TextButton
+                  label="Retry"
+                  size="lg"
+                  icon={
+                    <Show
+                      when={[
+                        'REJECTED',
+                        'REJECTED__FACE_NOT_MATCH',
+                        'REJECTED__POSE_NOT_MATCH',
+                      ].includes(state)}
+                    >
+                      <ArrowIcon color={colors.primary.yaleBlue} size={16} />
+                    </Show>
+                  }
+                  onPress={onPress}
+                />
               </Show>
             </View>
           </View>
@@ -156,13 +157,14 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
             }
           >
             <StyledText
+              variant="b2-m"
               style={{
                 color: colors.typography.onyx,
               }}
             >
               {state === 'REJECTED__POSE_NOT_MATCH'
                 ? 'Copy the pose correctly and make sure your face is clearly visible'
-                : 'Please update your profile with photos that match your face'}
+                : 'Upload a profile photo that shows your face clearly before you retry verification'}
             </StyledText>
           </Show>
         </View>

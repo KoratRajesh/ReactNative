@@ -20,4 +20,9 @@ export interface NotificationPreferenceRawPayload {
   ram?: number;
   brand: string;
   device_id: string;
+  device_key: string;
+  android_channel_permissions: {
+    id: string;
+    is_notification_on: boolean;
+  }[];
 }

@@ -431,7 +431,8 @@ const useAuth = create<Auth>((set, get) => ({
       await GoogleSignin.signOut();
       await auth().signOut();
     }
-    await signOut({ authToken: token });
+    const { deviceKey } = await getDeviceKey();
+    await signOut({ authToken: token, deviceKey });
     primitiveStorage.clearAll();
     set({ token: null, meta: { isOnboardingComplete: null } });
     queryClient.clear();
