@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -16,6 +16,7 @@ import {
 } from '@components';
 import type { Props } from './types';
 import {
+  useAppAssets,
   useCancelSubscriptionMutation,
   useFetchAvailableItems,
   useFetchInitData,
@@ -27,6 +28,9 @@ import { deepLinkToSubscriptions } from 'react-native-iap';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const UserPurchaseCancelScreen = ({ navigation }: Props) => {
+  const { data: gif } = useAppAssets({
+    select: (data) => data.gifs['cancelCat'],
+  });
   const { mutateAsync } = useCancelSubscriptionMutation({});
   const { data: cancelReasons } = useFetchInitData({
     select: (state) => state.cancelSubscription,
@@ -93,13 +97,8 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
         <View style={[styles.wrapper, wrapperStyles]}>
           <View style={styles.titleWrapper}>
             <TopNavIconButton
+              icon={<BackWithShaftIcon size={dimensions[4]} />}
               size="md"
-              icon={
-                <BackWithShaftIcon
-                  color={colors.blueTypo}
-                  size={dimensions[4]}
-                />
-              }
               onPress={navigateToPreviousScreen}
             />
             <OutlinedText variant="h2-pro">But why?</OutlinedText>
@@ -108,7 +107,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
             <FastImage
               style={styles.catGif}
               source={{
-                uri: 'https://vormir.schmooze.tech/app-assets/gifs/cancelCat.gif',
+                uri: gif,
               }}
             />
             <View style={{ gap: 16 }}>
@@ -119,7 +118,7 @@ const UserPurchaseCancelScreen = ({ navigation }: Props) => {
             </View>
           </View>
         </View>
-        <View style={{ paddingHorizontal: 20, paddingBottom: 32 }}>
+        <View style={styles.buttonWrapper}>
           <BaseButton
             isDisabled={!selectedChip}
             label="Continue with Cancellation"

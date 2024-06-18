@@ -2,13 +2,13 @@ import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   textWrapper: {
-    color: colors.onyxBlue,
+    color: colors.typography.onyx,
     flex: 1,
     flexWrap: 'wrap',
   },
   wrapper: {
-    backgroundColor: colors.cardGreenColor,
-    borderColor: colors.darkGreen,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',

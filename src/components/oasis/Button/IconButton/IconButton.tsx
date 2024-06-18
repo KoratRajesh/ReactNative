@@ -60,7 +60,9 @@ const IconButton = ({
 
   // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
-    <ActivityIndicator color={colors.contentColor} />
+    <ActivityIndicator
+      color={isDisabled ? colors.disabledLoaderColor : colors.loaderColor}
+    />
   ) : (
     icon
   );

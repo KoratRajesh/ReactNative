@@ -9,8 +9,8 @@ const styles = StyleSheet.create({
   emptyRowItem: {
     alignItems: 'center',
     aspectRatio: 75 / 104,
-    backgroundColor: colors.paleBlue,
-    borderColor: colors.blueB1,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: ROW_ITEM_CARD_RADIUS,
     borderStyle: 'dashed',
     borderWidth: borderWidths.normal,
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   rowItemIconButton: {
     alignItems: 'center',
-    backgroundColor: colors.vampireBlack + convertBase100ToHex(80),
+    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(80),
     borderRadius: borderRadii['full'],
     height: dimensions[4],
     justifyContent: 'center',
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   suggestionBody: {
-    backgroundColor: colors.blueL3,
+    backgroundColor: colors.common.white,
     borderBottomLeftRadius: dimensions[3],
     borderBottomRightRadius: dimensions[3],
     flexDirection: 'column',
@@ -58,7 +58,9 @@ const styles = StyleSheet.create({
 
   suggestionHeader: { alignSelf: 'center', flex: 1 },
   suggestionTopBar: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.common.white,
+    borderBottomColor: colors.divider.dividerWhiteDiv,
+    borderBottomWidth: 1.2,
     borderTopLeftRadius: 12,
     borderTopRightRadius: 12,
     flexDirection: 'row',
@@ -76,7 +78,7 @@ const styles = StyleSheet.create({
     right: 16,
   },
   toolTipTextWrapper: {
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,

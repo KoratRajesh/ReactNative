@@ -19,6 +19,9 @@ import { RealmProvider } from '@realm/react';
 
 import { ChatMessageMedia, Chatroom, Message } from '@db/realm';
 
+import { enableScreens } from 'react-native-screens';
+enableScreens();
+
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
 
@@ -33,7 +36,9 @@ const AppWithProviders = () => {
     <QueryProvider>
       <RealmProvider
         closeOnUnmount={false}
+        deleteRealmIfMigrationNeeded={__DEV__}
         schema={[Message, Chatroom, ChatMessageMedia]}
+        schemaVersion={2}
       >
         <SafeAreaProvider>
           <KeyboardProvider statusBarTranslucent>

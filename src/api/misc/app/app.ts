@@ -1,29 +1,54 @@
 import { transformData } from './utils';
 import { fetcher, getHeaders } from '../../utils';
 
-import type {
-  GetInitPayload,
-  InitResponse,
-  PostInitResponse,
-  UpdateInitPayload,
-} from './types';
+import * as Types from './types';
 
 const PATH_PREFIX = '/app';
 
-const getInitData = async ({ authToken }: GetInitPayload) => {
-  const { data } = await fetcher<InitResponse>(`${PATH_PREFIX}/config`, {
+/**
+ * Retrieves the app assets from the server.
+ *
+ * @param {Types.BasePayload} options - The options for retrieving the app assets.
+ * @param {string} options.authToken - The authentication token for accessing the server.
+ * @return {Promise<Types.AppAssetsResponse>} The app assets retrieved from the server.
+ */
+const getAppAssets = async () => {
+  const { data } = await fetcher<Types.AppAssetsResponse>(
+    `${PATH_PREFIX}/assets`
+  );
+  return data;
+};
+
+/**
+ * Retrieves initialization data from the server.
+ *
+ * @param {GetInitPayload} options - The options for retrieving the initialization data.
+ * @param {string} options.authToken - The authentication token for accessing the server.
+ * @return {Promise<InitResponse>} The initialization data retrieved from the server.
+ */
+const getInitData = async ({ authToken }: Types.BasePayload) => {
+  const { data } = await fetcher<Types.InitResponse>(`${PATH_PREFIX}/config`, {
     headers: getHeaders({ authToken }),
   });
 
   return transformData(data);
 };
 
+/**
+ * Updates the initialization data on the server.
+ *
+ * @param {UpdateInitPayload} options - The options for updating the initialization data.
+ * @param {string} options.authToken - The authentication token for accessing the server.
+ * @param {Partial<UserAppConfig>} options.payload - The payload containing the updated user app configuration.
+ * @param {Partial<UserAppConfig>} options.updated_data - The data that has been updated.
+ * @return {Promise<PostInitResponse>} The response from the server after updating the initialization data.
+ */
 const updateInitData = async ({
   authToken,
   payload,
   updated_data,
-}: UpdateInitPayload) => {
-  const data = await fetcher<PostInitResponse>(`${PATH_PREFIX}/config`, {
+}: Types.UpdateInitPayload) => {
+  const data = await fetcher<Types.PostInitResponse>(`${PATH_PREFIX}/config`, {
     method: 'POST',
     headers: getHeaders({ authToken }),
     body: JSON.stringify({ user_app_config: payload, updated_data }),
@@ -31,4 +56,4 @@ const updateInitData = async ({
   return data;
 };
 
-export { getInitData, updateInitData };
+export { getInitData, updateInitData, getAppAssets };

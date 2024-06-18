@@ -1,0 +1,115 @@
+diff --git a/node_modules/@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/types.d.ts b/node_modules/@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/types.d.ts
+index 55bc45f..6dda2c4 100644
+--- a/node_modules/@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/types.d.ts
++++ b/node_modules/@gorhom/bottom-sheet/lib/typescript/components/bottomSheet/types.d.ts
+@@ -75,6 +75,12 @@ export interface BottomSheetProps
+    * @type boolean
+    * @default true
+    */
++  /**
++   * Enable elevation on bottom sheet container.
++   * @type number
++   * @default 0
++   */
++   elevation?: number;
+   enableContentPanningGesture?: boolean;
+   /**
+    * Enable handle panning gesture interaction.
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
+index f20e3dc..8bae437 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/BottomSheet.tsx
+@@ -133,6 +133,8 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+       containerOffset: _providedContainerOffset,
+       topInset = 0,
+       bottomInset = 0,
++      elevation = 0,
++      
+       maxDynamicContentSize,
+ 
+       // animated callback shared values
+@@ -1632,7 +1634,9 @@ const BottomSheetComponent = forwardRef<BottomSheet, BottomSheetProps>(
+               topInset={topInset}
+               bottomInset={bottomInset}
+               detached={detached}
++              elevation={elevation}
+               style={_providedContainerStyle}
++
+             >
+               <Animated.View style={containerStyle}>
+                 <BottomSheetBackgroundContainer
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/types.d.ts b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/types.d.ts
+index 55bc45f..db770e5 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/types.d.ts
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheet/types.d.ts
+@@ -70,6 +70,7 @@ export interface BottomSheetProps
+    * @default false
+    */
+   detached?: boolean;
++  elevation?: number;
+   /**
+    * Enable content panning gesture interaction.
+    * @type boolean
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetContainer/BottomSheetContainer.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetContainer/BottomSheetContainer.tsx
+index 72fe2cb..c3ffd24 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetContainer/BottomSheetContainer.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetContainer/BottomSheetContainer.tsx
+@@ -20,6 +20,7 @@ function BottomSheetContainerComponent({
+   detached,
+   style,
+   children,
++  elevation,
+ }: BottomSheetContainerProps) {
+   const containerRef = useRef<View>(null);
+   //#region styles
+@@ -31,9 +32,11 @@ function BottomSheetContainerComponent({
+         top: topInset,
+         bottom: bottomInset,
+         overflow: detached ? 'visible' : 'hidden',
++        elevation,
++        zIndex: elevation,
+       },
+     ],
+-    [style, detached, topInset, bottomInset]
++    [style, detached, topInset, bottomInset, elevation]
+   );
+   //#endregion
+ 
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetContainer/types.d.ts b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetContainer/types.d.ts
+index a2193ed..3561e27 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetContainer/types.d.ts
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetContainer/types.d.ts
+@@ -5,7 +5,7 @@ import type { BottomSheetProps } from '../bottomSheet/types';
+ 
+ export interface BottomSheetContainerProps
+   extends Partial<
+-    Pick<BottomSheetProps, 'topInset' | 'bottomInset' | 'detached'>
++    Pick<BottomSheetProps, 'topInset' | 'bottomInset' | 'detached' | 'elevation'>
+   > {
+   containerHeight: Animated.SharedValue<number>;
+   containerOffset: Animated.SharedValue<Insets>;
+diff --git a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetModal/BottomSheetModal.tsx b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetModal/BottomSheetModal.tsx
+index 275ce50..61cb6e6 100644
+--- a/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetModal/BottomSheetModal.tsx
++++ b/node_modules/@gorhom/bottom-sheet/src/components/bottomSheetModal/BottomSheetModal.tsx
+@@ -224,6 +224,11 @@ const BottomSheetModalComponent = forwardRef<
+     },
+     [willUnmountSheet, unmount, key, enablePanDownToClose]
+   );
++  const customDismiss = useCallback(() => {
++    setTimeout(() => {
++      handleClose();
++    }, 200);
++  },[])
+   const handleMinimize = useCallback(
+     function handleMinimize() {
+       print({
+@@ -358,7 +363,7 @@ const BottomSheetModalComponent = forwardRef<
+     close: handleClose,
+     forceClose: handleForceClose,
+     // modal methods
+-    dismiss: handleDismiss,
++    dismiss: customDismiss,
+     present: handlePresent,
+     // internal
+     minimize: handleMinimize,

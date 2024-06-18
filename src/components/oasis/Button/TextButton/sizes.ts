@@ -1,6 +1,10 @@
 import { dimensions, textVariants } from '@foundation';
 
 const sizes = {
+  xl: {
+    buttonHeight: dimensions[8],
+    fontVariant: 'h4',
+  },
   lg: {
     buttonHeight: dimensions[7],
     fontVariant: 'b1-m',

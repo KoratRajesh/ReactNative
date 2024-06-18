@@ -68,22 +68,13 @@ const tabBarOptions: BottomTabNavigationOptions = {
 const HomeScreen = ({ navigation }: Props) => {
   useChatListQuery({
     chatListType: 'matchesAndOutreach',
-    chatRoomType: 'empty',
+    chatRoomType: 'both',
   });
   useChatListQuery({
     chatListType: 'friends',
     chatRoomType: 'both',
   });
 
-  useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'nonEmpty',
-  });
-
-  useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'nonEmpty',
-  });
   const [showPauseModal, setShowPauseModal] = useState(false);
 
   const isFocused = useIsFocused();

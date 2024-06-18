@@ -2,7 +2,6 @@ import * as Haptics from 'expo-haptics';
 
 import {
   BookmarkIcon,
-  Divider,
   InfoIcon,
   ReportIcon,
   ShareIcon,
@@ -23,18 +22,14 @@ import { useMemeShareSheet } from '../../providers';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { logMessage } from '@embrace-io/react-native';
+import { Props } from './types';
 
 const MoreOptionsBottomSheet = ({
   item,
   onPressReport,
   onPresShare,
   onPressMemeReason,
-}: {
-  item: MemeSwipeableItem | null | undefined;
-  onPressReport: () => void;
-  onPresShare: () => void;
-  onPressMemeReason: () => void;
-}) => {
+}: Props) => {
   const { data: meme } = useSwipeableContent({
     select: (queryData) => {
       if (!queryData) return undefined;
@@ -161,9 +156,13 @@ const MoreOptionsBottomSheet = ({
       >
         <Pressable style={styles.moreOptionsButton} onPress={handleBookmark}>
           <BookmarkIcon
-            color={'#1576B8'}
-            fillColor={meme?.isBookmarked ? '#1576B8' : colors.transparent}
+            color={colors.primary.yaleBlue}
             size={dimensions[8]}
+            fillColor={
+              meme?.isBookmarked
+                ? colors.primary.yaleBlue
+                : colors.common.transparent
+            }
           />
           <StyledText variant="b2-m">Bookmark</StyledText>
         </Pressable>
@@ -188,18 +187,25 @@ const MoreOptionsBottomSheet = ({
             });
           }}
         >
-          <ShareIcon color={'#1576B8'} size={dimensions[8]} />
+          <ShareIcon color={colors.primary.yaleBlue} size={dimensions[8]} />
           <StyledText variant="b2-m">Share</StyledText>
         </Pressable>
       </View>
 
-      <Divider />
+      {/* <Divider color={colors.divider.dividerWhiteDiv} /> */}
       <Pressable
-        style={{ flexDirection: 'row', gap: dimensions[2] }}
+        style={{
+          flexDirection: 'row',
+          gap: dimensions[2],
+          marginTop: dimensions[3],
+        }}
         onPress={handleMemeReason}
       >
-        <InfoIcon color={colors.vampireBlack} size={20} />
-        <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
+        <InfoIcon color={colors.typography.vampireBlack} size={20} />
+        <StyledText
+          style={{ color: colors.typography.vampireBlack }}
+          variant="b1-m"
+        >
           Why am I seeing this meme?
         </StyledText>
       </Pressable>
@@ -207,8 +213,11 @@ const MoreOptionsBottomSheet = ({
         style={{ flexDirection: 'row', gap: dimensions[2] }}
         onPress={handleReport}
       >
-        <ReportIcon color={colors.cinnabarRed} size={20} />
-        <StyledText style={{ color: colors.cinnabarRed }} variant="b1-m">
+        <ReportIcon color={colors.semantics.cinnamonRed} size={20} />
+        <StyledText
+          style={{ color: colors.semantics.cinnamonRed }}
+          variant="b1-m"
+        >
           Report
         </StyledText>
       </Pressable>

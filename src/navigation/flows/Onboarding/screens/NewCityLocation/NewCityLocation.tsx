@@ -55,7 +55,7 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
             <StyledText
               variant="h2"
               style={{
-                color: colors.blueTypo,
+                color: colors.primary.yaleBlue,
               }}
             >
               {` ${route.params.city}!`}
@@ -64,14 +64,14 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
           <StyledText
             variant="b2-m"
             style={{
-              color: colors.onyxBlue,
+              color: colors.typography.onyx,
             }}
           >
             You are part of the first
             <StyledText
               variant="b2-b"
               style={{
-                color: colors.blueTypo,
+                color: colors.primary.yaleBlue,
                 flex: 1,
               }}
             >
@@ -90,6 +90,7 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
             <AnimatedLottieView
               autoPlay
               loop
+              cacheComposition={false}
               source={require('@lottie/Onboarding/locaiton-india.json')}
               style={{ flex: 1 }}
             />
@@ -97,8 +98,11 @@ const NewCityLocationScreen = ({ navigation, route }: Props) => {
 
           <View style={styles.cardWrapper}>
             <StyledText
-              style={{ textAlign: 'center', color: colors.onyxBlue }}
               variant="b1-m"
+              style={{
+                textAlign: 'center',
+                color: colors.typography.onyx,
+              }}
             >
               As we add more users..
             </StyledText>

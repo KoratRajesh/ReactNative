@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 4,
-    position: 'relative',
   },
   imageWrapper: {
     height: 40,
@@ -19,13 +18,13 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,
-    height: 64,
     left: 20,
     paddingHorizontal: 12,
+    paddingVertical: 12,
     width: Dimensions.get('screen').width - 40,
   },
 });

@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   inviteWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: 12,
     gap: 12,
     padding: 16,

@@ -59,7 +59,7 @@ const MemePrivacySheet = forwardRef<View, Props>(
             onChange={async () => onPressTag(tag.id)}
           />
           <Show when={index !== optionsToRender.length - 1}>
-            <Divider color={colors.dividerBlue} />
+            <Divider color={colors.divider.dividerWhiteDiv} />
           </Show>
         </Fragment>
       );
@@ -88,8 +88,11 @@ const MemePrivacySheet = forwardRef<View, Props>(
               : ''}
           </StyledText>
           <StyledText
-            style={{ textAlign: 'center', color: colors.onyxBlue }}
             variant="b1-m"
+            style={{
+              textAlign: 'center',
+              color: colors.typography.onyx,
+            }}
           >
             {ugcPublishSectionSettings
               ? ugcPublishSectionSettings[scope]['title']
@@ -100,7 +103,10 @@ const MemePrivacySheet = forwardRef<View, Props>(
         <Show when={scope === 'global'}>
           <View style={styles.bottomSheetTipWrapper}>
             <View style={{ transform: [{ scaleY: -1 }] }}>
-              <InfoIcon color={colors.shadyGreen} size={dimensions[4]} />
+              <InfoIcon
+                color={colors.greenShades.gShadesGreen_3}
+                size={dimensions[4]}
+              />
             </View>
             <StyledText style={styles.tooltipText} variant="b2-m">
               {userAppConfig && !userAppConfig.ugcPrivateSheetTextAppeared

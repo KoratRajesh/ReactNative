@@ -7,12 +7,12 @@ const styles = StyleSheet.create({
     width: 75,
   },
   text: {
-    color: colors.onyxBlue,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[4],
     gap: dimensions[5],
     marginBottom: 56,

@@ -12,12 +12,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import { HometownSheet } from './components';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+
 import { FieldRef } from '../types';
 
 const field = 'Hometown';
@@ -46,7 +41,6 @@ const HometownField = (props, ref) => {
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
-    updateButtonAnalyticsFn(field);
   };
 
   const onPressTile = () => {
@@ -55,18 +49,15 @@ const HometownField = (props, ref) => {
     } else {
       openBottomSheet();
     }
-    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (label: string) => {
     mutateAsync({ hometown: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
-    saveButtonAnalyticsFn(field, label);
   };
   const deleteCTA = () => {
     onSave('');
-    deleteButtonAnalyticsFn(field);
   };
   return (
     <>

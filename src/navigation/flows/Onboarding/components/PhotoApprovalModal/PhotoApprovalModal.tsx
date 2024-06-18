@@ -3,7 +3,7 @@ import styles from './styles';
 import FastImage from 'react-native-fast-image';
 import { BaseButton, StyledText } from '@components';
 import { useEffect, useMemo, useRef } from 'react';
-import { useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';
 
@@ -11,6 +11,9 @@ const PhotoApprovalModal = ({ onSubmit }: Props) => {
   const lottieRef = useRef<AnimatedLottieView>(null);
   const { data: userData } = useUserDetailsQuery({});
   const scale = useRef(new Animated.Value(0));
+  const { data: placeholder } = useAppAssets({
+    select: (data) => data.other['user-placeholder'],
+  });
 
   const onAnimationFinish = () => {
     Animated.timing(scale.current, {
@@ -32,9 +35,9 @@ const PhotoApprovalModal = ({ onSubmit }: Props) => {
       uri:
         userData.userMedia.length > 0
           ? userData.userMedia[0].photoUrl
-          : 'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png',
+          : placeholder,
     };
-  }, [userData]);
+  }, [placeholder, userData]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -50,6 +53,7 @@ const PhotoApprovalModal = ({ onSubmit }: Props) => {
         <AnimatedLottieView
           ref={lottieRef}
           autoPlay={false}
+          cacheComposition={false}
           loop={false}
           source={require('@lottie/common/success.json')}
           speed={1.5}

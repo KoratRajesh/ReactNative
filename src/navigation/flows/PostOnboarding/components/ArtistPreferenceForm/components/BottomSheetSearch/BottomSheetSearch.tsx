@@ -3,12 +3,19 @@ import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
+import {
+  IconButton,
+  PlusIcon,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+} from '@components';
 
 import { useArtistSearchQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
 import {
@@ -64,11 +71,12 @@ const BottomSheetSearchBar = ({
   const hasListReachedLimit = selectedItems.size === maxItemsCount;
 
   useEffect(() => {
-    Keyboard.addListener('keyboardDidHide', () => {
+    const listener = Keyboard.addListener('keyboardDidHide', () => {
       if (searchBarRef.current) {
         searchBarRef.current.clear();
       }
     });
+    return () => listener.remove();
   }, []);
 
   return (
@@ -102,7 +110,7 @@ const BottomSheetSearchBar = ({
   );
 };
 
-const Tile = ({ name, posterUrl, onPress, isSelected }: TileProps) => {
+const Tile = ({ name, posterUrl, onPress }: TileProps) => {
   const onActualPress = () => {
     if (onPress) {
       onPress();
@@ -112,7 +120,7 @@ const Tile = ({ name, posterUrl, onPress, isSelected }: TileProps) => {
     <Pressable style={styles.tile} onPress={onActualPress}>
       <FastImage
         resizeMode="cover"
-        source={{ uri: posterUrl, cache: 'immutable' }}
+        source={{ uri: posterUrl, cache: 'web' }}
         style={styles.tilePoster}
       />
 
@@ -121,17 +129,9 @@ const Tile = ({ name, posterUrl, onPress, isSelected }: TileProps) => {
           {name}
         </StyledText>
       </View>
-      <FastImage
-        resizeMode="contain"
-        source={
-          isSelected
-            ? require('@images/common/GreenTick.webp')
-            : require('@assets/images/common/add-button-icon.webp')
-        }
-        style={{
-          aspectRatio: 1,
-          width: dimensions[6],
-        }}
+      <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
+        size="sm"
       />
     </Pressable>
   );

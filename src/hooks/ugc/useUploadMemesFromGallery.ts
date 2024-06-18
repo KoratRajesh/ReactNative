@@ -1,4 +1,4 @@
-import ImageCropPicker from 'react-native-image-crop-picker';
+import ImageCropPicker, { ImageOrVideo } from 'react-native-image-crop-picker';
 
 import { Alert, Linking, PermissionsAndroid, Platform } from 'react-native';
 import {
@@ -71,7 +71,7 @@ const useUploadMemesFromGallery = () => {
     const memes = await ImageCropPicker.openPicker({
       mediaType: canUploadVideo ? 'any' : 'photo',
       compressImageQuality: 0.8,
-      includeBase64: true,
+      forceJpg: true,
       multiple: !isUploadingFirstTime,
       maxFiles: isUploadingFirstTime ? 1 : maxFiles,
       minFiles: 1,
@@ -89,7 +89,7 @@ const useUploadMemesFromGallery = () => {
     });
     const memesToMap = Array.isArray(memes) ? memes : [memes];
     const images = await Promise.all(
-      memesToMap.map(async (img) => {
+      memesToMap.map(async (img: ImageOrVideo) => {
         return {
           path: img.path,
           mime: img.mime,

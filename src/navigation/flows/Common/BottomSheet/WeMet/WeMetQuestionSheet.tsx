@@ -15,6 +15,7 @@ const WeMetQuestionSheet = ({
       style={{
         gap: 12,
         paddingHorizontal: 20,
+        paddingTop: 12,
         alignItems: 'center',
       }}
     >
@@ -50,7 +51,7 @@ const WeMetQuestionSheet = ({
           <StyledText
             variant="h3"
             style={{
-              color: colors.blueTypo,
+              color: colors.primary.yaleBlue,
             }}
           >
             {name}
@@ -62,7 +63,7 @@ const WeMetQuestionSheet = ({
         variant="b1-m"
         style={{
           textAlign: 'center',
-          color: colors.onyx,
+          color: colors.typography.onyx,
         }}
       >
         {`You won't be notified of each other's response. Feedback is private`}
@@ -84,8 +85,8 @@ const WeMetQuestionSheet = ({
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.blueL5,
-            borderColor: colors.steelBlue,
+            backgroundColor: colors.primary.blueShadesBlue_10,
+            borderColor: colors.primary.yaleBlue,
           }}
           onPress={() => {
             onPressFeedback('YES');
@@ -93,7 +94,7 @@ const WeMetQuestionSheet = ({
         >
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors.primary.yaleBlue,
             }}
           >
             Yes
@@ -109,8 +110,8 @@ const WeMetQuestionSheet = ({
             alignContent: 'center',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.blueL5,
-            borderColor: colors.steelBlue,
+            backgroundColor: colors.primary.blueShadesBlue_10,
+            borderColor: colors.primary.yaleBlue,
           }}
           onPress={() => {
             onPressFeedback('NO');
@@ -118,7 +119,7 @@ const WeMetQuestionSheet = ({
         >
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors.primary.yaleBlue,
             }}
           >
             No

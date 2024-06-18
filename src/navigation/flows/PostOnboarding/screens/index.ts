@@ -12,7 +12,6 @@ export { default as FAQScreen } from './FAQ';
 export { default as HomeScreen } from './Home';
 
 export { default as MatchProfileScreen } from './MatchProfile';
-export { default as MatchSuccessScreen } from './MatchSuccess';
 export { default as MatchFUEScreen } from './MatchScreenFUE';
 export { default as MemePreferencesScreen } from './MemePreferences';
 export { default as MyMemesPreviewScreen } from './MyMemesPreview';
@@ -42,7 +41,6 @@ export * from './ChatMessages';
 export * from './DeleteFlow';
 export * from './Home';
 export * from './MatchProfile';
-export * from './MatchSuccess';
 export * from './MatchRec';
 export * from './MatchScreenFUE';
 export * from './MemePreferences';

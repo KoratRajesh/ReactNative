@@ -39,8 +39,8 @@ const BookmarkIcon = ({
 };
 
 const IconPath = ({
-  color = colors.vampireBlack,
-  fillColor = colors.transparent,
+  color = colors.typography.vampireBlack,
+  fillColor = colors.common.transparent,
   strokeWidth,
 }: IconPathProps) => {
   return (
@@ -69,7 +69,7 @@ const IconPath = ({
 };
 
 const AnimatedIconPath = ({
-  fillColor = colors.transparent,
+  fillColor = colors.common.transparent,
   strokeWidth,
 }: AnimatedIconPathProps) => {
   const animatedColor = useAnimatedIconColor();
@@ -92,7 +92,7 @@ const AnimatedIconPath = ({
       <AnimatedPath
         animatedProps={animatedProps}
         d="M15.941 1.926c.181 1.625.437 3.891.437 3.891l-3.4.426"
-        fill={colors.white}
+        fill={colors.common.white}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={strokeWidth}
@@ -100,7 +100,7 @@ const AnimatedIconPath = ({
       <AnimatedPath
         animatedProps={animatedProps}
         d="M7.688 12.778c0 .479.523.775.934.528l3.936-2.362a.616.616 0 000-1.056L8.622 7.526a.616.616 0 00-.934.528v4.724z"
-        fill={colors.white}
+        fill={colors.common.white}
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={strokeWidth}

@@ -1,10 +1,7 @@
-import { Platform, StyleSheet } from 'react-native';
-
-import { convertBase100ToHex } from '@utils';
+import { StyleSheet } from 'react-native';
 
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
-const CARD_COLOR = '#C8E5F9';
 const CARD_RADIUS = borderRadii['sm'];
 const SELECTED_CARD_BORDER_WIDTH = borderWidths['normal'];
 
@@ -32,7 +29,7 @@ const styles = StyleSheet.create({
     width: dimensions[2.5],
   },
   newChipWrapper: {
-    backgroundColor: colors.cinnabarRed,
+    backgroundColor: colors.semantics.cinnamonRed,
     borderRadius: 12,
     paddingHorizontal: 2,
   },
@@ -41,27 +38,16 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: CARD_RADIUS - SELECTED_CARD_BORDER_WIDTH,
   },
   selectedWrapper: {
-    backgroundColor: colors.tidalGreen,
-    borderColor: colors.fernGreen,
+    backgroundColor: colors.background.tidalGreen,
+    borderColor: colors.greenShades.greenDull1,
     borderWidth: SELECTED_CARD_BORDER_WIDTH,
   },
   wrapper: {
-    backgroundColor: CARD_COLOR,
+    backgroundColor: colors.common.white,
     borderRadius: CARD_RADIUS,
-    elevation: 10,
     flexDirection: 'row',
     maxHeight: dimensions[28],
     minHeight: dimensions[23],
-    shadowColor: Platform.select({
-      ios: colors.black + convertBase100ToHex(16),
-      android: colors.black + convertBase100ToHex(50),
-    }),
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 8,
   },
 });
 

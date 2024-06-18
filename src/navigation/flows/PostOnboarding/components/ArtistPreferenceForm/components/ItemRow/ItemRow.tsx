@@ -1,4 +1,4 @@
-import { CrossIcon } from '@components';
+import { CrossIcon, IconButton } from '@components';
 import { colors, dimensions } from '@foundation';
 import { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -19,9 +19,13 @@ const ItemRow = ({ items, maxItemsCount, onRemove, onPress }: ItemRowProps) => {
           style={styles.rowItemImage}
         />
         <Pressable style={styles.crossWrapper} onPress={removeItem}>
-          <View style={styles.rowItemIconButton}>
-            <CrossIcon color={colors.white} size={dimensions[4]} />
-          </View>
+          <IconButton
+            size="sm"
+            icon={
+              <CrossIcon color={colors.common.white} size={dimensions[3]} />
+            }
+            onPress={removeItem}
+          />
         </Pressable>
       </View>
     );

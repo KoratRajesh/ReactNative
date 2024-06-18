@@ -50,7 +50,7 @@ const InnerShadowView = ({
 
 const getStyleValues = (style?: ViewStyle) => {
   // Background Color
-  const backgroundColor = style?.backgroundColor ?? colors.white;
+  const backgroundColor = style?.backgroundColor ?? colors.common.white;
 
   // Border Radius
   const defaultRadius = borderRadii.lg;

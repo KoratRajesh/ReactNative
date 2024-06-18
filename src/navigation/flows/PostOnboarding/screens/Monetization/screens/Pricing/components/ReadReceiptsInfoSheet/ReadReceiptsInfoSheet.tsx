@@ -16,7 +16,7 @@ const ReadReceiptsInfoSheet = () => {
         <StyledText style={styles.header} variant="h4">
           How do Read Receipts work?
         </StyledText>
-        <StyledText style={{ color: colors.onyx }} variant="b1-m">
+        <StyledText style={{ color: colors.typography.onyx }} variant="b1-m">
           {header}
         </StyledText>
         <View style={styles.infoWrapper}>
@@ -30,7 +30,7 @@ const ReadReceiptsInfoSheet = () => {
       </View>
       <View style={styles.tipWrapper}>
         <View style={styles.infoIcon}>
-          <InfoIcon color={colors.shadyGreen} size={16} />
+          <InfoIcon color={colors.greenShades.gShadesGreen_3} size={16} />
         </View>
         <StyledText style={styles.tooltipText} variant="b2-m">
           {'Users may opt out of Read Receipts by modifying their preferences'}

@@ -1,15 +1,5 @@
-import { Dimensions, Modal, Pressable, View } from 'react-native';
+import { Dimensions, Modal, View } from 'react-native';
 
-import {
-  Header,
-  MonetizationCard,
-  PremiumCard,
-  InstagramExploreCard,
-  AppRatingCard,
-  FooterCard,
-  PurchaseCard,
-  InviteYourCrushCard,
-} from './components';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -17,11 +7,26 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
+import {
+  AppRatingCard,
+  FooterCard,
+  Header,
+  InstagramExploreCard,
+  InviteYourCrushCard,
+  MonetizationCard,
+  PurchaseCard,
+} from './components';
 
 import * as Haptics from 'expo-haptics';
 
-import styles from './styles';
 import { dimensions } from '@foundation';
+import {
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchUgcProfile,
+  useUserDetailsQuery,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   InviteConnectionsBottomSheet,
   MemeOfficerCard,
@@ -29,13 +34,10 @@ import {
   ReferralCard,
 } from '@navigation/flows/PostOnboarding/components';
 import {
-  useFetchAvailableItems,
-  useFetchInitData,
-  useFetchUgcProfile,
-  useUserDetailsQuery,
-} from '@hooks';
-import type { Props } from './types';
-import { CreateHandleBottomSheet } from './components';
+  RatingReviewAnswerContent,
+  RatingReviewInterventionContent,
+} from '@navigation/flows/PostOnboarding/interventions';
+import { PurchasableGroupTypes } from '@types';
 import React, {
   useCallback,
   useEffect,
@@ -43,14 +45,11 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
-import {
-  RatingReviewAnswerContent,
-  RatingReviewInterventionContent,
-} from '@navigation/flows/PostOnboarding/interventions';
-import { PurchasableGroupTypes } from '@types';
+import { CreateHandleBottomSheet } from './components';
+import styles from './styles';
+import type { PremiumMap, Props } from './types';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -60,6 +59,28 @@ const CARDS_MAP = {
   COMPLIMENT: 2,
   TWO_X_MEMES: 0,
 };
+const PREMIUM_MAP: PremiumMap = [
+  {
+    title: 'Premium',
+    icon: require('@images/user-profile/PremiumCrown.webp'),
+    key: 'SUBSCRIPTION',
+  },
+  {
+    title: 'Superlikes',
+    icon: require('@images/user-profile/SuperlikeCircle.webp'),
+    key: 'SUPERLIKE',
+  },
+  {
+    icon: require('@images/user-profile/ThunderCircle.webp'),
+    key: 'COMPLIMENT',
+    title: 'Compliments',
+  },
+  {
+    icon: require('@images/user-profile/2xMeme.webp'),
+    key: 'TWO_X_MEMES',
+    title: '2x memes',
+  },
+];
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
   const handleSheetRef = useRef<BottomSheetRef>(null);
   const referralSheetRef = useRef<BottomSheetRef>(null);
@@ -238,7 +259,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     const referralCard = (
       <View style={{ paddingHorizontal: 20 }}>
         <ReferralCard
-          variant="blue"
           onPressInvite={() => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MyProfileScreen,
@@ -261,8 +281,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             <MemeOfficerCard
               navigateToCreateHandle={navigateToCreateHandle}
               navigateToMemeProfile={navigateToUgc}
-              parent="user profile"
-              user={user!}
               navigateToAddMemes={(images) => {
                 navigation.navigate('UGC', {
                   screen: 'MemeTagging',
@@ -354,39 +372,28 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             style={styles.listWrapper}
           >
             <Show when={purchasedAnyItems}>
-              <PurchaseCard
-                navigateToSubscriptionDetails={onPressPremiumCard}
-                onSuccess={onPaymentSuccess}
-              />
+              <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+                <PurchaseCard
+                  navigateToSubscriptionDetails={onPressPremiumCard}
+                  onSuccess={onPaymentSuccess}
+                />
+              </View>
             </Show>
             <Show when={isWhitelistedUser ?? true ? !purchasedAnyItems : false}>
               <ScrollView
                 ref={paymentCardsRef}
                 horizontal
-                pagingEnabled
                 contentContainerStyle={styles.monetizationWrapper}
-                decelerationRate={0}
                 showsHorizontalScrollIndicator={false}
-                snapToAlignment="center"
-                snapToInterval={CARD_WIDTH + 25}
               >
-                {/* Premium cards start */}
-                <Pressable onPress={onPressPremiumCard}>
-                  <PremiumCard />
-                </Pressable>
-                <MonetizationCard
-                  icon={require('@images/user-profile/SuperlikeCircle.webp')}
-                  metaText="Use Supervibe and be shown at the top of their likes"
-                  title="SUPERVIBE"
-                  onPress={() => navigateToPricing('SUPERLIKE')}
-                />
-                <MonetizationCard
-                  icon={require('@images/user-profile/ThunderCircle.webp')}
-                  metaText="Tell them why you like them before you match"
-                  title="COMPLIMENT"
-                  onPress={() => navigateToPricing('COMPLIMENT')}
-                />
-                {/* Premium cards end */}
+                {PREMIUM_MAP.map((item) => (
+                  <MonetizationCard
+                    key={item.key}
+                    icon={item.icon}
+                    title={item.title}
+                    onPress={() => navigateToPricing(item.key)}
+                  />
+                ))}
               </ScrollView>
             </Show>
             {cardList}
@@ -413,7 +420,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
           <PaymentInvoiceModal
             title={invoiceTitle}
             type={type}
-            onClose={() => setIsInvoiceModalVisible(false)}
+            onClose={() => setIsInvoiceModalVisible((prev) => !prev)}
           />
         </Modal>
       </ScreenFrame>

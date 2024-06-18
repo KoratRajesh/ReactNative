@@ -1,14 +1,10 @@
 import { colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
-import { Platform, StyleSheet } from 'react-native';
-const headerColor = '#A1D4F5';
-const BG_COLOR = '#C8E6F9';
+import { StyleSheet } from 'react-native';
 const borderColor = '#6ABCF4';
-const chipColor = '#BBE0F8';
 
 const styles = StyleSheet.create({
   chip: {
-    backgroundColor: chipColor,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[5],
     height: dimensions[5],
     position: 'absolute',
@@ -17,32 +13,21 @@ const styles = StyleSheet.create({
     zIndex: 3,
   },
   container: {
-    backgroundColor: BG_COLOR,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],
-    elevation: 5,
     flexDirection: 'column',
     maxWidth: dimensions[36],
-    shadowColor: Platform.select({
-      ios: colors.black + convertBase100ToHex(12),
-      android: colors.black + convertBase100ToHex(50),
-    }),
-    shadowOffset: {
-      height: 0,
-      width: 0,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 4,
   },
   contentWrapper: {
     flexDirection: 'column',
     gap: dimensions[3],
     paddingBottom: dimensions[5],
-    paddingHorizontal: dimensions[3],
+    paddingHorizontal: dimensions[4],
     paddingTop: dimensions[4],
     zIndex: 1,
   },
   date: {
-    fontSize: dimensions[10.5],
+    fontSize: dimensions[9],
   },
   dateMonth: {
     flexDirection: 'row',
@@ -51,10 +36,10 @@ const styles = StyleSheet.create({
   divider: {
     borderColor: borderColor,
     borderStyle: 'dashed',
-    borderWidth: 1.2,
+    borderWidth: 0.8,
   },
   header: {
-    backgroundColor: headerColor,
+    backgroundColor: colors.primary.blueShadesBlue_7,
     borderTopLeftRadius: dimensions[3],
     borderTopRightRadius: dimensions[3],
     height: dimensions[6],
@@ -69,7 +54,7 @@ const styles = StyleSheet.create({
   rightChip: {
     right: dimensions[8],
   },
-  text: { color: colors.onyx },
+  text: { color: colors.typography.onyx },
   year: {
     textAlign: 'center',
   },

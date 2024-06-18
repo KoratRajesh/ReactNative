@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   cardDescription: {
-    color: colors.onyx,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   memesImage: {

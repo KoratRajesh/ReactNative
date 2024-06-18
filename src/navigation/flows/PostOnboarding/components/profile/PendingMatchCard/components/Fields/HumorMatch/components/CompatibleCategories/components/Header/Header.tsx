@@ -3,15 +3,18 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 import { Props } from './types';
+import { useAppAssets } from '@hooks';
 
 const Header = ({ title, variant = 'lg' }: Props) => {
+  const { data: leaves } = useAppAssets({
+    select: (data) => data.other.leaves,
+  });
+
   return (
     <View style={styles.wrapper}>
       <FastImage
+        source={{ uri: leaves }}
         style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
-        source={{
-          uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
-        }}
       />
       <StyledText
         numberOfLines={3}
@@ -20,12 +23,7 @@ const Header = ({ title, variant = 'lg' }: Props) => {
       >
         {title}
       </StyledText>
-      <FastImage
-        style={styles.leaves}
-        source={{
-          uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
-        }}
-      />
+      <FastImage source={{ uri: leaves }} style={styles.leaves} />
     </View>
   );
 };

@@ -20,6 +20,7 @@ const CardContent = forwardRef<Video, Props>(
       isVideo,
       shouldPlayVideo,
       setTotalPlayBackTime,
+      isFirst = true,
     },
     videoRef
   ) => {
@@ -73,13 +74,16 @@ const CardContent = forwardRef<Video, Props>(
             <AnimatedLottieView
               autoPlay
               loop
+              cacheComposition={false}
               source={require('@lottie/common/loader.json')}
               style={styles.lottie}
             />
           </View>
         </Show>
         <Blurhash blurhash={blurhash} style={StyleSheet.absoluteFillObject} />
-        {renderedContent}
+        <View style={{ flex: 1, opacity: isFirst ? 1 : 0 }}>
+          {renderedContent}
+        </View>
       </View>
     );
   }

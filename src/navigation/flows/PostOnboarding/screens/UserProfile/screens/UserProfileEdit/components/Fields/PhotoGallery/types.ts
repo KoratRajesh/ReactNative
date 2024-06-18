@@ -6,3 +6,7 @@ export interface SubmitProps {
 export type Props = {
   onLayout?: (offset: number) => void;
 };
+
+export type AddPhotoRef = {
+  onAddPhotos: (flow: 'normal' | 'verification') => void;
+};

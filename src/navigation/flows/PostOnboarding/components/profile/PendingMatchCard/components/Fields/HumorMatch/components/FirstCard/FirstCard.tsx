@@ -30,6 +30,7 @@ const FirstCard = ({
       <Show when={version == 2}>
         <AnimatedLottieView
           autoPlay
+          cacheComposition={false}
           source={require('@assets/lottie/match-recommendation/pov-tap.json')}
           style={styles.tapLottie}
         />

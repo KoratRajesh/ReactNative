@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     paddingRight: 20,
   },
-  feedbackText: { color: colors.cinnabarRed },
+  feedbackText: { color: colors.semantics.cinnamonRed },
   wrapper: {
     gap: dimensions[2],
     width: '100%',

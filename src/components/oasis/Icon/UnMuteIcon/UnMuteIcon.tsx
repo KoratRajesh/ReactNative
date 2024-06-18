@@ -1,12 +1,32 @@
 import Svg, { Path } from 'react-native-svg';
 
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
+import { ColorValue, View } from 'react-native';
+import { Show } from '@components';
 
 const MuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
   return (
-    <Svg fill="none" height={size} viewBox="0 0 20 20" width={size}>
+    <View style={{ aspectRatio: 1 / 1, width: size }}>
+      <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
+        <Show fallback={<View />} when={!!color}>
+          <IconPath color={color} fillColor={fillColor} />
+        </Show>
+      </Svg>
+    </View>
+  );
+};
+
+const IconPath = ({
+  color = colors.typography.vampireBlack,
+  fillColor,
+}: {
+  color?: ColorValue;
+  fillColor?: ColorValue;
+}) => {
+  return (
+    <>
       <Path
         d="M5.417 12.916l3.71 3.71c.63.63 1.707.184 1.707-.707v-4.325L5 6.25l-.416.417H2.5a.833.833 0 00-.833.833v4.583c0 .46.373.833.833.833h2.917z"
         fill={fillColor}
@@ -35,7 +55,7 @@ const MuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
         strokeLinecap="round"
         strokeWidth={1.33331}
       />
-    </Svg>
+    </>
   );
 };
 

@@ -16,7 +16,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: dimensions[7],
   },
-  description: { color: colors.onyxBlue, textAlign: 'center' },
+  description: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
   innerWrapper: {
     flex: 1,
     justifyContent: 'center',

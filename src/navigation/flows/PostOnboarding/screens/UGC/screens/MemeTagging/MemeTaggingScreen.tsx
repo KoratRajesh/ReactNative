@@ -27,7 +27,7 @@ import {
 } from './components';
 
 import { QueryKeyGenerator } from '@utils';
-import { colors, dimensions } from '@foundation';
+import { dimensions, gradients } from '@foundation';
 import { useQueryClient } from '@providers';
 
 import { Props } from './types';
@@ -73,8 +73,11 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
   const scrollRef = useRef<ScrollView>(null);
   const preventBackRef = useRef<boolean>(false);
   const { getMemeFromGallery } = useUploadMemesFromGallery();
-  const { data: allUgcRelatedConfigs } = useFetchInitData({
-    select: (data) => data.allUgcRelatedConfigs,
+  const { data: configData } = useFetchInitData({
+    select: (data) => ({
+      allUgcRelatedConfigs: data.allUgcRelatedConfigs,
+      awsUploadSources: data.awsUploadSources,
+    }),
   });
   const { scrollPercent, updateScrollPercent } = useScrollPercent({});
 
@@ -201,7 +204,8 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
       const { user_memes } = await getSelectedTags(
         memeTaaggingData,
         setUploadProgress,
-        allUgcRelatedConfigs?.generateBlurhash ?? false
+        configData?.allUgcRelatedConfigs?.generateBlurhash ?? false,
+        configData ? configData.awsUploadSources['ugc_memes'] : false
       );
 
       const functionsList = [mutateAsync({ payload: { user_memes } })];
@@ -432,10 +436,7 @@ const MemeTaggingScreen = ({ route, navigation }: Props) => {
 
   return (
     <BottomSheetProvider>
-      <ScreenFrame
-        colors={[colors.white, colors.white]}
-        screenName="UGC Tagging"
-      >
+      <ScreenFrame colors={gradients.primaryWhite} screenName="UGC Tagging">
         <View style={styles.scroll}>
           <ScrollIndicator
             height={dimensions[20]}

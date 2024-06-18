@@ -7,13 +7,13 @@ const styles = StyleSheet.create({
     width: 44,
   },
   text: {
-    color: colors.onyx,
+    color: colors.typography.onyx,
     flex: 1,
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
-    borderColor: colors.paleBlue,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[5],
     borderWidth: 1.2,
     flexDirection: 'row',

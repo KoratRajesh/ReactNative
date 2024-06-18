@@ -6,11 +6,16 @@ import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAppAssets } from '@hooks';
 
 const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
   const [isImageLoadedArray, setIsImageLoadedArray] = useState(
     Array(items.length).fill(false)
   );
+  const { data: loader } = useAppAssets({
+    select: (data) => data.other['music-loading'],
+  });
+
   const renderedItems: ReactNode[] = [];
   items.forEach((item, index) => {
     const onClickItem = () => {
@@ -24,8 +29,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
       });
     };
 
-    const placeholderURI =
-      'https://vormir.schmooze.tech/app-assets/other/music-loading.png';
+    const placeholderURI = loader ?? '';
 
     const imgSource = isImageLoadedArray[index]
       ? item.thumbnailUrl
@@ -35,7 +39,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>
           <View>
             <FastImage
-              source={{ uri: imgSource, cache: 'immutable' }}
+              source={{ uri: imgSource, cache: 'web' }}
               style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
               onLoad={onImageLoad}
             />
@@ -93,12 +97,12 @@ const TickButton = () => (
     colors={['#219557', '#3DB41F']}
     style={styles.rowItemIconButton}
   >
-    <TickIcon color={colors.white} size={dimensions[3]} />
+    <TickIcon color={colors.common.white} size={dimensions[3]} />
   </LinearGradient>
 );
 
 const PlusButton = ({ onClickItem }) => (
   <Pressable style={styles.rowItemIconButton} onPress={onClickItem}>
-    <PlusIcon color={colors.white} size={dimensions[3]} />
+    <PlusIcon color={colors.common.white} size={dimensions[3]} />
   </Pressable>
 );

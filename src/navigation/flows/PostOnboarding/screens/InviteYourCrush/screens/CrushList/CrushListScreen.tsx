@@ -93,7 +93,12 @@ const CrushListScreen = ({ navigation }: Props) => {
         >
           <View style={styles.header}>
             <TopNavIconButton
-              icon={<CrossIcon color={colors.steelBlue} size={dimensions[5]} />}
+              icon={
+                <CrossIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[5]}
+                />
+              }
               onPress={onGoBack}
             />
             <OutlinedText>Your crushes</OutlinedText>
@@ -106,7 +111,7 @@ const CrushListScreen = ({ navigation }: Props) => {
               width: Dimensions.get('screen').width - 40,
               alignContent: 'center',
               alignItems: 'center',
-              backgroundColor: colors.blueL5,
+              backgroundColor: colors.primary.blueShadesBlue_10,
               alignSelf: 'center',
               marginVertical: 12,
               gap: 16,

@@ -104,6 +104,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
       <View style={{ flex: 1 }}>
         <AnimatedLottieView
           ref={backgroundRef}
+          cacheComposition={false}
           loop={false}
           resizeMode="cover"
           source={require('@lottie/meme-swipe/Backgroundd.json')}
@@ -112,6 +113,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
         <AnimatedLottieView
           ref={lottieRef}
           autoPlay
+          cacheComposition={false}
           resizeMode="cover"
           source={require('@lottie/meme-swipe/Wave.json')}
           style={[
@@ -124,7 +126,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
             style={{
               ...StyleSheet.absoluteFillObject,
               zIndex: 3,
-              backgroundColor: colors.black,
+              backgroundColor: colors.common.black,
               opacity: isSheetOpen ? 0.6 : 0,
             }}
             onPress={() => {
@@ -153,7 +155,7 @@ const RelateScreen = ({ navigation, route }: Props) => {
           ]}
         >
           <BaseButton
-            icon={<CrossIcon color={colors.white} />}
+            icon={<CrossIcon color={colors.common.white} />}
             label="Close"
             size="md"
             onPress={onPressClose}

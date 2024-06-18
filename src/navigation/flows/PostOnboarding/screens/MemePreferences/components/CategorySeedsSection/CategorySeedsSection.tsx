@@ -88,7 +88,7 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
           </StyledText>
           <Switch
             isSelected={isSeedSelected}
-            variant="experimental_blue_bg"
+            variant="experimental"
             onChange={toggleSeed}
           />
         </View>
@@ -103,7 +103,10 @@ const CategorySeedsSection = forwardRef<SeedRef, Props>(
 
     return (
       <View style={styles.wrapper}>
-        <StyledText style={{ color: colors.vampireBlack }} variant="b1-m">
+        <StyledText
+          style={{ color: colors.typography.vampireBlack }}
+          variant="b1-m"
+        >
           Select if you like to see memes in below category
         </StyledText>
         {renderedContent}

@@ -13,8 +13,6 @@ import { borderWidths, colors } from '@foundation';
 
 import type { DigitBoxProps, Props } from './types';
 
-const FOCUSED_FIELD_BORDER_COLOR = '#1576B8';
-
 const TIMING_CONFIG = {
   duration: 150,
   easing: Easing.inOut(Easing.ease),
@@ -87,19 +85,21 @@ const OTPInput = forwardRef<TextInput, Props>(
 const DigitBox = ({ isFocused, isInvalid, value }: DigitBoxProps) => {
   const boxStyle = useAnimatedStyle(() => {
     let borderColor: string = isFocused
-      ? FOCUSED_FIELD_BORDER_COLOR
-      : colors.black;
-    let borderWidth: number = isFocused
-      ? borderWidths['thick']
-      : borderWidths['zero'];
+      ? colors.primary.yaleBlue
+      : colors.divider.dividerBlueDiv;
+    let borderWidth: number = borderWidths['normal'];
+
     if (isInvalid) {
-      borderColor = colors.cinnabarRed;
+      borderColor = colors.semantics.cinnamonRed;
       borderWidth = borderWidths['thick'];
     }
 
     return {
       borderColor: withTiming(borderColor, TIMING_CONFIG),
       borderWidth: withTiming(borderWidth, TIMING_CONFIG),
+      backgroundColor: !value
+        ? colors.common.white
+        : colors.primary.blueShadesBlue_10,
     };
   });
 
@@ -109,7 +109,7 @@ const DigitBox = ({ isFocused, isInvalid, value }: DigitBoxProps) => {
         variant="b1"
         style={{
           ...styles.digitInput,
-          color: isInvalid ? colors.cinnabarRed : colors.black,
+          color: isInvalid ? colors.semantics.cinnamonRed : colors.common.black,
         }}
       >
         {value}

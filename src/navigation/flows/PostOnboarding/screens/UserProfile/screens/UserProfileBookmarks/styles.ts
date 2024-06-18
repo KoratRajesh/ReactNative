@@ -17,6 +17,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   innerWrapper: {
+    alignItems: 'center',
     flex: 1,
   },
   loadingStyles: {
@@ -27,10 +28,13 @@ const styles = StyleSheet.create({
   },
   mediaStyles: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
-    borderRadius: dimensions[3],
+    backgroundColor: colors.common.white,
+    borderRadius: dimensions[1],
     height: dimensions[45],
-    margin: dimensions[1],
+    marginHorizontal: 2,
+    marginVertical: 2,
+
+    overflow: 'hidden',
     width: (Dimensions.get('screen').width - 16) / 2,
   },
   playButton: {

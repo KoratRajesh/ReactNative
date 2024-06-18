@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardWrapper: {
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors.common.white,
     gap: 8,
     paddingHorizontal: 16,
     paddingVertical: 20,

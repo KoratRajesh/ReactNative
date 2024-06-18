@@ -6,7 +6,7 @@ import { colors, dimensions } from '@foundation';
 import type { TipProps } from './types';
 
 const Tip = ({
-  color = colors.comicYellow,
+  color = colors.background.tidalGreen,
   size = dimensions[3],
 }: TipProps) => {
   return (

@@ -13,43 +13,8 @@ import { FueWrapper } from '@navigation/flows/PostOnboarding/components';
 
 import { Props } from './types';
 import styles from './styles';
-
-const assetMapping = [
-  {
-    metaText: (
-      <StyledText style={styles.text}>
-        Memes uploaded in
-        <StyledText style={{ color: colors.steelBlue }}>
-          {` ‘my profile’ `}
-        </StyledText>
-        are visible to your matches
-      </StyledText>
-    ),
-    lottie: {
-      uri: 'https://vormir.schmooze.tech/app-assets/lotties/publish-to-my-profile.json',
-    },
-    title: (
-      <StyledText style={styles.text} variant="h3">
-        Show on my profile
-      </StyledText>
-    ),
-  },
-  {
-    metaText: (
-      <StyledText style={styles.text}>
-        and help others match based on your memes
-      </StyledText>
-    ),
-    lottie: {
-      uri: 'https://vormir.schmooze.tech/app-assets/lotties/publish-on-memeverse.json',
-    },
-    title: (
-      <StyledText style={styles.text} variant="h3">
-        Post anonymously to Schmooze memeverse
-      </StyledText>
-    ),
-  },
-];
+import { useAppAssets } from '@hooks';
+import { useMemo } from 'react';
 
 const UgcFTUE = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -58,6 +23,51 @@ const UgcFTUE = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
+  const { data: lotties } = useAppAssets({
+    select: (data) => ({
+      publishMemeverse: data.lotties['publish-on-memeverse'],
+      publishProfile: data.lotties['publish-to-my-profile'],
+    }),
+  });
+
+  const assetMapping = useMemo(() => {
+    return [
+      {
+        metaText: (
+          <StyledText style={styles.text}>
+            Memes uploaded in
+            <StyledText style={{ color: colors.primary.yaleBlue }}>
+              {` ‘my profile’ `}
+            </StyledText>
+            are visible to your matches
+          </StyledText>
+        ),
+        lottie: {
+          uri: lotties?.publishProfile ?? '',
+        },
+        title: (
+          <StyledText style={styles.text} variant="h3">
+            Show on my profile
+          </StyledText>
+        ),
+      },
+      {
+        metaText: (
+          <StyledText style={styles.text}>
+            and help others match based on your memes
+          </StyledText>
+        ),
+        lottie: {
+          uri: lotties?.publishMemeverse ?? '',
+        },
+        title: (
+          <StyledText style={styles.text} variant="h3">
+            Post anonymously to Schmooze memeverse
+          </StyledText>
+        ),
+      },
+    ];
+  }, [lotties?.publishMemeverse, lotties?.publishProfile]);
 
   return (
     <ScreenFrame>

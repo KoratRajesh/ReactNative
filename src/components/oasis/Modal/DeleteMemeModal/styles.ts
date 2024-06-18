@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   alertWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flexDirection: 'column',
     gap: 12,
@@ -17,7 +17,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     width: '100%',
   },
-  deleteText: { alignSelf: 'center', flex: 1, flexWrap: 'wrap' },
+  deleteText: {
+    alignSelf: 'center',
+    color: colors.typography.onyx,
+    flex: 1,
+    flexWrap: 'wrap',
+  },
   dustbin: { height: 68, width: 52 },
   dustbinView: { flexDirection: 'row', gap: 4 },
   wrapper: {

@@ -1,13 +1,15 @@
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    bottom: 24,
+    backgroundColor: colors.common.white,
+    bottom: 0,
     gap: dimensions[5],
     left: 0,
     minHeight: dimensions[13],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: 12,
     position: 'absolute',
     right: 0,
   },
@@ -25,8 +27,21 @@ const styles = StyleSheet.create({
   gender: {
     width: '100%',
   },
+  genderGuidelines: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: 12,
+    bottom: 120,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    padding: 12,
+    position: 'absolute',
+  },
   metaText: {
     gap: dimensions[2],
+    marginTop: dimensions[3],
   },
   name: {
     width: '100%',

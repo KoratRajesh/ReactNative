@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, dimensions } from '@foundation';
-const COLOR = '#FFFC00';
+import { borderRadii, colors, dimensions } from '@foundation';
 const BORDER_COLOR = '#B8B608';
 
 const styles = StyleSheet.create({
@@ -13,7 +12,7 @@ const styles = StyleSheet.create({
   percentWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLOR,
+    backgroundColor: colors.others.fluorescentYellow,
     borderColor: BORDER_COLOR,
     borderRadius: 14,
     borderWidth: 1.2,
@@ -21,7 +20,7 @@ const styles = StyleSheet.create({
     height: 16,
     left: 0,
     position: 'absolute',
-    shadowColor: COLOR,
+    shadowColor: colors.others.fluorescentYellow,
     shadowOffset: {
       width: 0,
       height: 0,
@@ -32,12 +31,12 @@ const styles = StyleSheet.create({
   pressablePercentWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLOR,
+    backgroundColor: colors.others.fluorescentYellow,
     borderColor: BORDER_COLOR,
     borderRadius: 14,
     borderWidth: 1.2,
     height: 16,
-    shadowColor: COLOR,
+    shadowColor: colors.others.fluorescentYellow,
     shadowOffset: {
       width: 0,
       height: 0,

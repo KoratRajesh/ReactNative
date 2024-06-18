@@ -4,7 +4,10 @@ import styles from './styles';
 import { colors } from '@foundation';
 import type { Props } from './types';
 
-const Divider = ({ color = colors.chillGrey2, axis = 'horizontal' }: Props) => {
+const Divider = ({
+  color = colors.monoVariants.chillGrey_2,
+  axis = 'horizontal',
+}: Props) => {
   const backgroundStyles: ViewStyle = {
     backgroundColor: color,
   };

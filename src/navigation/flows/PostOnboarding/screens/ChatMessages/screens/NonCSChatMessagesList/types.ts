@@ -15,3 +15,7 @@ type Props = CompositeScreenProps<
 type NavigationProp = Props['navigation'];
 
 export type { NavigationProp, Props };
+
+export type InputboxRef = {
+  focusChatbox: () => void;
+};

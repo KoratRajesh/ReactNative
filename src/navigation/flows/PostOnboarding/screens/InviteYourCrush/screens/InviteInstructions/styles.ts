@@ -4,8 +4,8 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   addContactWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
-    borderColor: colors.steelBlue,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.primary.yaleBlue,
     borderRadius: 8,
     borderStyle: 'dashed',
     borderWidth: 1.6,
@@ -15,8 +15,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   buttonWrapper: {
-    backgroundColor: colors.white,
-    borderTopColor: colors.chillGrey2,
+    backgroundColor: colors.common.white,
+    borderTopColor: colors.monoVariants.chillGrey_2,
     borderTopWidth: 1.2,
     paddingBottom: 28,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   crossWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     borderRadius: 10,
     height: 20,
     justifyContent: 'center',
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   inputWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     flex: 1,
     gap: 12,
     marginTop: 48,
@@ -54,8 +54,8 @@ const styles = StyleSheet.create({
   },
   nameWrapper: {
     alignContent: 'center',
-    backgroundColor: colors.white,
-    borderColor: colors.chillGrey2,
+    backgroundColor: colors.common.white,
+    borderColor: colors.monoVariants.chillGrey_2,
     borderRadius: 8,
     borderWidth: 1.2,
     padding: 12,
@@ -71,8 +71,8 @@ const styles = StyleSheet.create({
   },
   phoneWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
-    borderColor: colors.chillGrey2,
+    backgroundColor: colors.common.white,
+    borderColor: colors.monoVariants.chillGrey_2,
     borderRadius: 8,
     borderWidth: 1.2,
     flexDirection: 'row',

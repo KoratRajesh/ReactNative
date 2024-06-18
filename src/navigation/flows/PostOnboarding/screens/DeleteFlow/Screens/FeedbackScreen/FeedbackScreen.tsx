@@ -14,7 +14,7 @@ import styles from './styles';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Props } from './types';
-import { TextArea } from '../../Components';
+import { Footer, TextArea } from '../../Components';
 import { useEffect, useRef, useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { Bubble } from '../../../ChatMessages/components';
@@ -152,6 +152,24 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
       },
     });
   };
+  const onPress = async () => {
+    if (!feedback || feedback.trim().length === 0) {
+      return;
+    }
+    mutateAsync({
+      event: 'DELETE_FEEDBACK',
+      reason: reason,
+      reasonMoreText: feedback,
+    });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DeleteFollowUpScreen,
+      eventName: 'Feedback Given',
+      properties: {
+        reason_of_deletion: reason,
+      },
+    });
+    setSubmittedFeedback(true);
+  };
   useEffect(() => {
     timeRef.current = new Date().getTime();
   }, []);
@@ -161,13 +179,8 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={() => {
               navigation.goBack();
             }}
@@ -179,7 +192,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             <View
               style={{
                 gap: dimensions[6],
-                backgroundColor: colors.white,
+                backgroundColor: colors.common.white,
                 width: '100%',
                 padding: 16,
                 marginTop: 12,
@@ -197,7 +210,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
               <StyledText
                 variant="h3"
                 style={{
-                  color: colors.vampireBlack,
+                  color: colors.typography.vampireBlack,
                   textAlign: 'center',
                 }}
               >
@@ -216,7 +229,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                   style={{
                     width: '100%',
                     height: 1.2,
-                    backgroundColor: colors.dividerBlue,
+                    backgroundColor: colors.divider.dividerWhiteDiv,
                   }}
                 />
               </Show>
@@ -230,7 +243,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             <View
               style={{
                 gap: dimensions[3],
-                backgroundColor: colors.white,
+                backgroundColor: colors.common.white,
                 width: '100%',
                 paddingHorizontal: 16,
                 paddingVertical: 20,
@@ -249,6 +262,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 style={{
                   textAlign: 'center',
                   marginBottom: 12,
+                  color: colors.typography.onyx,
                 }}
               >
                 {descText}
@@ -259,39 +273,25 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                 blurOnSubmit={false}
                 isTextEmpty={feedback?.length === 0 ?? true}
                 placeholder="Write your feedback"
-                placeholderTextColor={colors.mediumGray}
+                placeholderTextColor={colors.typography.tDisabled}
                 showButton={type !== 'OTHERS'}
                 onChangeText={setFeedback}
-                onPress={async () => {
-                  if (!feedback || feedback.trim().length === 0) {
-                    return;
-                  }
-                  mutateAsync({
-                    event: 'DELETE_FEEDBACK',
-                    reason: reason,
-                    reasonMoreText: feedback,
-                  });
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.DeleteFollowUpScreen,
-                    eventName: 'Feedback Given',
-                    properties: {
-                      reason_of_deletion: reason,
-                    },
-                  });
-                  setSubmittedFeedback(true);
-                }}
+                onPress={onPress}
               />
               <Show when={type === 'OTHERS'}>
                 <View style={{ marginTop: 12 }}>
                   <BaseButton
                     isDisabled={feedback.length === 0}
                     label="Delete my account"
-                    variant="white"
                     icon={
                       <DeleteIcon
-                        color={colors.dGray}
-                        fillColor={colors.transparent}
+                        fillColor={colors.common.transparent}
                         strokeWidth={2.4}
+                        color={
+                          feedback.length === 0
+                            ? colors.typography.blueDisabled
+                            : colors.common.white
+                        }
                       />
                     }
                     onPress={onPressDelete}
@@ -304,7 +304,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
                     height: 1.2,
                     marginBottom: 12,
                     marginTop: 12,
-                    backgroundColor: colors.dividerBlue,
+                    backgroundColor: colors.divider.dividerWhiteDiv,
                   }}
                 />
               </Show>
@@ -320,20 +320,32 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
             flex: 1,
           }}
         />
-        <Show when={type !== 'OTHERS'}>
-          <BaseButton
+      </View>
+      <Show when={type !== 'OTHERS'}>
+        {/* <BaseButton
             label="Delete my account"
             icon={
               <DeleteIcon
-                color={colors.white}
-                fillColor={colors.transparent}
+                color={colors.common.white}
+                fillColor={colors.common.transparent}
                 strokeWidth={2.4}
               />
             }
             onPress={onPressDelete}
-          />
-        </Show>
-      </View>
+          /> */}
+        <Footer
+          mainCTA="Delete my account"
+          showTextButton={false}
+          icon={
+            <DeleteIcon
+              color={colors.common.white}
+              fillColor={colors.common.transparent}
+              strokeWidth={2.4}
+            />
+          }
+          onPressMainCTA={onPressDelete}
+        />
+      </Show>
 
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
@@ -378,7 +390,14 @@ const InfoContainer = ({ type, onPress }) => {
             height: 44,
           }}
         />
-        <Bubble isSentBySelf={false} maxWidth={'80%'}>
+        <Bubble
+          isSentBySelf={false}
+          maxWidth={'80%'}
+          style={{
+            borderColor: colors.greenShades.greenDull1,
+            backgroundColor: colors.greenShades.gShadesGreen_8,
+          }}
+        >
           <StyledText style={{}}>
             1000’s of users join Schmooze every day. Stick around a few days and
             see who you find?
@@ -394,7 +413,7 @@ const InfoContainer = ({ type, onPress }) => {
         padding: 12,
         gap: 8,
         flexDirection: 'row',
-        backgroundColor: colors.blueL5,
+        backgroundColor: colors.monoVariants.chillGrey_1,
         alignItems: 'center',
       }}
       onPress={onPress}
@@ -403,8 +422,8 @@ const InfoContainer = ({ type, onPress }) => {
         resizeMode="contain"
         source={require('@images/delete-screen/feedback-info.webp')}
         style={{
-          width: 44,
-          height: 44,
+          width: 32,
+          height: 32,
         }}
       />
 
@@ -421,14 +440,14 @@ const InfoContainer = ({ type, onPress }) => {
         {type === 'MEMES' ? (
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors.primary.yaleBlue,
             }}
           >
             Try now?
           </StyledText>
         ) : null}
       </StyledText>
-      <ArrowIcon color={colors.blueTypo} size={20} strokeWidth={2.4} />
+      <ArrowIcon color={colors.primary.yaleBlue} size={20} strokeWidth={2.4} />
     </Pressable>
   );
 };

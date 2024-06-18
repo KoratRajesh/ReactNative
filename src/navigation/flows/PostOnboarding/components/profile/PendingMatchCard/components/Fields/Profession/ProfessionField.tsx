@@ -22,7 +22,10 @@ export const assetMap = {
 
 const ProfessionField = ({ profession, variant }: Props) => {
   const backgroundStyles = {
-    backgroundColor: variant === 'blue' ? colors.paleBlue : colors.darkGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.common.white
+        : colors.greenShades.matchRecCard,
   };
   const keys = useMemo(() => {
     const items: string[] = [];
@@ -55,7 +58,10 @@ export default ProfessionField;
 
 const Divider = ({ variant }: DividerProps) => {
   const dividerStyles = {
-    backgroundColor: variant === 'blue' ? colors.blueL2 : colors.tidalGreen,
+    backgroundColor:
+      variant === 'blue'
+        ? colors.divider.dividerWhiteDiv
+        : colors.background.tidalGreen,
   };
 
   return <View style={[styles.divider, dividerStyles]} />;

@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
 import FastImage from 'react-native-fast-image';
 import * as Application from 'expo-application';
 
@@ -21,13 +20,14 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { DeleteSheets, EmailField } from './components';
+import { EmailField } from './components';
 
 import { colors, dimensions } from '@foundation';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 
 import {
+  useAppAssets,
   useAuth,
   useFetchInitData,
   useSessionDetailMutation,
@@ -36,13 +36,11 @@ import {
 
 import { Logger } from '@utils';
 
-import type { DeleteSheetsRef, Props } from './types';
+import type { Props } from './types';
 import styles from './styles';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 
 const VERSION: string = Application.nativeApplicationVersion ?? '';
-const TNC_URL: string = Constants.expoConfig?.extra?.termsAndConditionsUrl;
-const PP_URL: string = Constants.expoConfig?.extra?.privacyPolicyUrl;
 
 const PersonalSettingsScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -50,11 +48,16 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   const { data: userLoginMethod } = useUserDetailsQuery({
     select: (data) => data.userLoginMethod,
   });
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      flyingDodge: data.other.flyingDodge,
+      tnc: data.meta.tnc,
+      privacyPolicy: data.meta.privacyPolicy,
+    }),
+  });
   const { data } = useFetchInitData();
   const wrapperStyle = { paddingTop: Math.max(dimensions[12], top) };
   const [loading, setLoading] = useState(false);
-
-  const deleteSheetsRef = useRef<DeleteSheetsRef>(null);
   const signOutFromServer = useAuth((auth) => auth.signOut);
 
   const navigateToPreviousScreen = () => {
@@ -111,7 +114,6 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const onPressDeleteAccount = () => {
-    // deleteSheetsRef.current?.present();
     navigation.navigate('Delete', {
       screen: 'DeleteReasons',
     });
@@ -139,9 +141,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const openTermsAndConditions = async () => {
-    const canOpenLink = await Linking.canOpenURL(TNC_URL);
+    const uri = assets?.tnc ?? '';
+    const canOpenLink = await Linking.canOpenURL(uri);
     if (canOpenLink) {
-      Linking.openURL(TNC_URL);
+      Linking.openURL(uri);
     }
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
@@ -150,9 +153,10 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
   };
 
   const openPrivacyPolicy = async () => {
-    const canOpenLink = await Linking.canOpenURL(PP_URL);
+    const uri = assets?.privacyPolicy ?? '';
+    const canOpenLink = await Linking.canOpenURL(uri);
     if (canOpenLink) {
-      Linking.openURL(PP_URL);
+      Linking.openURL(uri);
     }
     AnalyticsManager.logEvent({
       eventType: EventEnum.SettingsScreen,
@@ -188,14 +192,17 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 <StyledText style={styles.sectionTitle} variant="b1-m">
                   Login Method
                 </StyledText>
-                <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="b1-m"
+                >
                   {userLoginMethod}
                 </StyledText>
               </View>
               <Show when={!isLoggedInThroughEmail}>
                 <EmailField />
               </Show>
-              <Divider color={colors.divider2} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Help</StyledText>
                 <Pressable onPress={openSchmoozeGuide}>
@@ -205,7 +212,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   <StyledText>FAQ</StyledText>
                 </Pressable>
               </View>
-              <Divider color={colors.divider2} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
               <View style={styles.legal}>
                 <StyledText style={styles.sectionTitle}>Legal</StyledText>
                 <Pressable onPress={openPrivacyPolicy}>
@@ -215,7 +222,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                   <StyledText>Terms of use</StyledText>
                 </Pressable>
               </View>
-              <Divider color={colors.divider2} />
+              <Divider color={colors.divider.dividerWhiteDiv} />
               <View style={styles.accountActions}>
                 <Pressable style={styles.signout} onPress={onPressSignout}>
                   <Show when={loading}>
@@ -225,7 +232,7 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
                 </Pressable>
                 <Pressable>
                   <StyledText
-                    style={{ color: colors.red }}
+                    style={{ color: colors.semantics.cinnamonRed }}
                     onPress={onPressDeleteAccount}
                   >
                     Delete Account
@@ -236,20 +243,20 @@ const PersonalSettingsScreen = ({ navigation }: Props) => {
             <View style={styles.bottomContainer}>
               <FastImage
                 resizeMode="contain"
+                source={require('@images/common/appLogo.webp')}
                 style={styles.logo}
-                source={{
-                  uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
-                }}
               />
-              <StyledText style={{ marginBottom: 8 }} variant="c1-m">
-                Version {VERSION}
+              <StyledText variant="c1-m">Version {VERSION}</StyledText>
+              <StyledText
+                style={{ color: colors.typography.blueDisabled }}
+                variant="c1-m"
+              >
+                Laugh your way to love
               </StyledText>
-              <StyledText variant="c1-m">Laugh your way to love</StyledText>
             </View>
           </ScrollView>
         </View>
       </ScreenFrame>
-      <DeleteSheets ref={deleteSheetsRef} />
     </BottomSheetProvider>
   );
 };

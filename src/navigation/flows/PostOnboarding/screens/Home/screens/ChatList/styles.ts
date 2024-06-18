@@ -1,19 +1,13 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
-
-const CARD_RADIUS = borderRadii['lg'];
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.white,
-    borderRadius: CARD_RADIUS,
     flex: 1,
-    gap: dimensions[4],
   },
   cardContentWrapper: {
     flex: 1,
-    // paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
   },
   csButton: {
     bottom: dimensions[4],
@@ -37,18 +31,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
-  tabSwitcherWrapper: {
-    backgroundColor: colors.chillGrey1,
-    borderTopLeftRadius: CARD_RADIUS,
-    borderTopRightRadius: CARD_RADIUS,
-    paddingHorizontal: dimensions[2],
-    paddingTop: dimensions[5],
-  },
   unreadIndicator: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.cinnabarRed,
-    borderColor: colors.white,
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderColor: colors.common.white,
     borderRadius: borderRadii['full'],
     borderWidth: 1.8,
     height: dimensions[3.5] + 3.6,
@@ -61,8 +48,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[4],
-    paddingBottom: dimensions[5.5],
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });
 

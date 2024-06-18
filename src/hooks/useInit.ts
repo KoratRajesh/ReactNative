@@ -27,14 +27,10 @@ import {
   useWelcomeApiQuery,
 } from './metaData';
 
-import {
-  useFetchAvailableItems,
-  useFetchProducts,
-  useFetchOfferProducts,
-} from './products';
 import { type InterventionQueryData } from './useInterventionData';
 
 import { initialize, logMessage } from '@embrace-io/react-native';
+import { useAppAssets } from './misc';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -59,10 +55,9 @@ const useInit = () => {
   const sentAttributionData = useRef(false);
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
-  useFetchProducts();
-  useFetchOfferProducts();
-  useFetchAvailableItems();
+
   useWelcomeApiQuery();
+  useAppAssets();
 
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;
@@ -228,22 +223,27 @@ const useInit = () => {
     });
     appsFlyer.setAppInviteOneLinkID(APPSFLYER_KEYS.oneLinkId);
     appsFlyer.onAppOpenAttribution(async (data) => {
-      appOpenMutate({
-        trackingData: data.data as Record<string, unknown>,
-        deviceKey: (await getDeviceKey()).deviceKey,
-
-        platformName: Platform.OS,
+      appsFlyer.getAppsFlyerUID(async (e, uid) => {
+        appOpenMutate({
+          trackingData: data.data as Record<string, unknown>,
+          deviceKey: (await getDeviceKey()).deviceKey,
+          platformName: Platform.OS,
+          appsflyerId: uid,
+        });
       });
     });
     appsFlyer.onInstallConversionData(async (data) => {
       if (data.status === 'success' && !sentAttributionData.current) {
-        mutate({
-          trackingData: data.data as Record<string, unknown>,
-          deviceKey: (await getDeviceKey()).deviceKey,
-
-          platformName: Platform.OS,
+        appsFlyer.getAppsFlyerUID(async (e, uid) => {
+          console.log(e);
+          mutate({
+            trackingData: data.data as Record<string, unknown>,
+            deviceKey: (await getDeviceKey()).deviceKey,
+            appsflyerId: uid,
+            platformName: Platform.OS,
+          });
+          sentAttributionData.current = true;
         });
-        sentAttributionData.current = true;
       }
     });
     appsFlyer.onDeepLink((data) => {

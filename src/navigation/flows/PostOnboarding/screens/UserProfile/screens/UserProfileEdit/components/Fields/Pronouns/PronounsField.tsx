@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import * as Haptics from 'expo-haptics';
@@ -7,7 +7,6 @@ import {
   BottomSheet,
   BottomSheetRef,
   Chip,
-  InteractiveTag,
   StyledText,
 } from '@components';
 
@@ -23,7 +22,7 @@ import styles from './styles';
 import type { BottomSheetContentProps } from './types';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import Toast from 'react-native-toast-message';
 
 const PronounsField = () => {
@@ -43,39 +42,15 @@ const PronounsField = () => {
   });
   const updatePronouns = async (newPronouns: Set<string>) => {
     await mutateAsync({ pronouns: [...newPronouns] });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfilePronouns,
-      eventName: 'Save Button',
-      properties: { pronouns: Array.from(newPronouns).join(', ') },
-    });
+
     onClose();
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openBottomSheetContent = () => {
     bottomSheetRef.current?.present();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfile,
-      eventName: 'Edit Pronoun Button',
-    });
   };
 
-  const renderedPronouns: ReactNode[] = [];
-  pronouns.forEach((pronoun) => {
-    const removePronoun = () => {
-      pronouns.delete(pronoun);
-      updatePronouns(pronouns);
-    };
-
-    renderedPronouns.push(
-      <InteractiveTag
-        key={pronoun}
-        label={pronoun}
-        variant="edit"
-        onPress={removePronoun}
-      />
-    );
-  });
   const array = Array.from(pronouns);
   const joinedString = array.join(', ');
   const onClose = () => {
@@ -163,7 +138,6 @@ const BottomSheetContent = ({
         isDisabled={isLoading}
         isLoading={isLoading}
         label="Save"
-        variant="white"
         onPress={savePronounsAndCloseSheet}
       />
     </View>

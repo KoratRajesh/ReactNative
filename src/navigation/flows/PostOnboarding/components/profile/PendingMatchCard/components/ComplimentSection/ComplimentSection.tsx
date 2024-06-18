@@ -26,7 +26,10 @@ const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
   };
 
   const wrapeprStyles: ViewStyle = {
-    backgroundColor: variant === 'green' ? colors.darkGreen : colors.blueB1,
+    backgroundColor:
+      variant === 'green'
+        ? colors.greenShades.matchRecCard
+        : colors.common.transparent,
     opacity: variant === 'green' ? 1 : 0,
     borderBottomLeftRadius: borderRadius,
     borderBottomRightRadius: borderRadius,
@@ -39,10 +42,10 @@ const ComplimentSection = ({ section, borderRadius, variant, meta }: Props) => {
           Compliment {textMap[section]}
         </StyledText>
         <IconButton
-          colorScheme="blue"
+          colorScheme="darkblue"
           icon={
             <FastImage
-              source={require('@images/match-recommendation-screen/thunder.webp')}
+              source={require('@images/match-recommendation-screen/thunder-white.webp')}
               style={styles.complimentButton}
             />
           }

@@ -5,12 +5,11 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     borderRadius: borderRadii.sm,
-    elevation: 6,
     justifyContent: 'center',
   },
   image: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.transparent,
+    backgroundColor: colors.common.transparent,
     marginTop: dimensions[2.5],
     width: dimensions[13],
   },

@@ -265,7 +265,7 @@ const InstagramLikeImageCropper = (props: Props) => {
                     styles.gridVert,
                     {
                       shadowColor:
-                        colors.black +
+                        colors.common.black +
                         convertBase100ToHex(Platform.OS === 'ios' ? 30 : 100),
                       shadowOpacity: 1,
                       shadowRadius: 2,
@@ -293,7 +293,7 @@ const InstagramLikeImageCropper = (props: Props) => {
                     styles.gridHorz,
                     {
                       shadowColor:
-                        colors.black +
+                        colors.common.black +
                         convertBase100ToHex(Platform.OS === 'ios' ? 30 : 100),
                       shadowOpacity: 1,
                       shadowRadius: 2,

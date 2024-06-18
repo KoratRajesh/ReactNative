@@ -50,12 +50,6 @@ const EditProfileTip = () => {
                 : '') ?? '',
           }}
         />
-        <View style={styles.editIconWrapper}>
-          <FastImage
-            source={require('@images/user-profile-edit-screen/edit-fab.webp')}
-            style={styles.editFab}
-          />
-        </View>
         <View style={styles.chipWrapper}>
           <StyledText variant="b2-m">{`${userData?.profileCompletionPercentage}%`}</StyledText>
         </View>

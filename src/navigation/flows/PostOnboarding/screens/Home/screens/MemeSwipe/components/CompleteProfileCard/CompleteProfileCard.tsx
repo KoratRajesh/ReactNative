@@ -19,7 +19,7 @@ const CompleteProfileCard = () => {
     '#CEE9E6',
     '#D6EDEA',
     '#F8FCFB',
-    colors.white,
+    colors.common.white,
   ].reverse();
 
   const navigation = useNavigation<NavigationProp>();
@@ -89,7 +89,7 @@ const CompleteProfileCard = () => {
         <StyledText
           style={{
             textAlign: 'center',
-            color: colors.onyxBlue,
+            color: colors.typography.onyx,
           }}
         >
           Get 2 FREE compliments from Schmooze on 100% completion, and
@@ -102,7 +102,6 @@ const CompleteProfileCard = () => {
         resizeMode="cover"
         source={require('@images/meme-swipe-screen/compliment-pattern.webp')}
         style={{
-          // backgroundColor: colors.red,
           width: '100%',
           position: 'absolute',
           top: 0,

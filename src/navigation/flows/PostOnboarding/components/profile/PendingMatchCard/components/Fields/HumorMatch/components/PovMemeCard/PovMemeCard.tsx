@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useCallback, useMemo } from 'react';
+import { ReactNode, useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Blurhash } from 'react-native-blurhash';
 import FastImage from 'react-native-fast-image';
@@ -12,12 +12,11 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gradients } from '@foundation';
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
-import { getVideoThumbnailUrl } from '@utils';
 import { Image } from 'react-native';
 
 // POV Meme Card
@@ -61,13 +60,6 @@ const MemeCard = ({
       footer = <GenericFooter prompt={povItem.prompt ?? ''} />;
       break;
   }
-  const thumbnailUrl = useMemo(() => {
-    if (povItem.thumbnailUrl && povItem.thumbnailUrl.length > 0) {
-      return povItem.thumbnailUrl;
-    } else {
-      return getVideoThumbnailUrl(povItem.contentUrl);
-    }
-  }, [povItem.contentUrl, povItem.thumbnailUrl]);
 
   return (
     <Pressable style={{ flex: 1 }} onPress={toggleMute}>
@@ -83,8 +75,13 @@ const MemeCard = ({
         <View style={styles.fullScreenIcon}>
           <IconButton
             colorScheme="white"
-            icon={<FullScreenIcon color={colors.black} size={dimensions[4]} />}
-            size="sm"
+            size="md"
+            icon={
+              <FullScreenIcon
+                color={colors.common.black}
+                size={dimensions[5]}
+              />
+            }
             onPress={showModal}
           />
         </View>
@@ -94,7 +91,7 @@ const MemeCard = ({
             <Image
               blurRadius={50}
               resizeMode="cover"
-              source={{ uri: thumbnailUrl }}
+              source={{ uri: povItem.thumbnailUrl ?? '' }}
               style={StyleSheet.absoluteFillObject}
             />
           }
@@ -106,7 +103,7 @@ const MemeCard = ({
         </Show>
         <FastImage
           resizeMode="contain"
-          source={{ uri: thumbnailUrl }}
+          source={{ uri: povItem.thumbnailUrl ?? '' }}
           style={styles.povMeme}
         />
         {/* Add video here */}
@@ -150,7 +147,7 @@ export default MemeCard;
 export const GenericFooter = ({ prompt }: { prompt: string }) => {
   return (
     <LinearGradient
-      colors={['#102E42', '#000000']}
+      colors={gradients.extraDarkBlue}
       style={styles.upperDodgeContainer}
     >
       <StyledText numberOfLines={2} style={styles.dodgeText} variant="b2-m">
@@ -174,11 +171,11 @@ export const CommonInsightsFooter = ({
   });
   const profilePicture = userMedia?.[0]?.photoUrl ?? '';
   const backgroundColor =
-    variant == 'blue' ? colors.paleBlue : colors.darkGreen;
+    variant == 'blue' ? colors.common.white : colors.greenShades.matchRecCard;
 
   return (
     <View style={[styles.footer, { backgroundColor }]}>
-      <LinearGradient colors={['#102E42', '#000000']} style={styles.insights}>
+      <LinearGradient colors={gradients.extraDarkBlue} style={styles.insights}>
         <View style={styles.innerInsights}>
           <FastImage
             source={{ uri: matchProfilePhoto }}

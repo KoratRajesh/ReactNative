@@ -4,51 +4,27 @@ const innerShadows = {
   zero: {
     x: 0,
     y: 0,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
   xs: {
     x: 2,
     y: 4,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
   sm: {
     x: 3,
     y: 5,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
   md: {
     x: 0,
     y: 8,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
   lg: {
     x: 0,
     y: 10,
-    color: colors.vampireBlack,
-  },
-} as const;
-
-const neumorphicShadows = {
-  inner: {
-    x: 4,
-    y: 4,
-    color: colors.neumGrey3,
-    opacity: 1,
-    radius: 6,
-  },
-  outerDark: {
-    x: 4,
-    y: 4,
-    color: colors.neumGrey3,
-    opacity: 1,
-    radius: 6,
-  },
-  outerLight: {
-    x: -4,
-    y: -4,
-    color: colors.white,
-    opacity: 0.85,
-    radius: 8,
+    color: colors.typography.vampireBlack,
   },
 } as const;
 
@@ -56,35 +32,35 @@ const outerShadows = {
   sm: {
     x: 1.2,
     y: 1.2,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
     opacity: 1,
     blur: 0,
   },
   lg: {
     x: 2,
     y: 2,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
     opacity: 1,
     blur: 0,
   },
   popUpCards: {
     x: 4,
     y: 4,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
     opacity: 0.2,
     blur: 0,
   },
   cardInsideContainer: {
     x: 0,
     y: 0,
-    color: colors.black,
+    color: colors.common.black,
     opacity: 0.36,
     blur: 2,
   },
   none: {
     x: 0,
     y: 0,
-    color: colors.transparent,
+    color: colors.common.transparent,
     opacity: 0,
     blur: 2,
   },
@@ -94,13 +70,13 @@ const typographyShadows = {
   sm: {
     x: 1,
     y: 1,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
   lg: {
     x: 2,
     y: 2,
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
 } as const;
 
-export { innerShadows, neumorphicShadows, outerShadows, typographyShadows };
+export { innerShadows, outerShadows, typographyShadows };

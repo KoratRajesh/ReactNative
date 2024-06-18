@@ -4,8 +4,10 @@ export { default as ScrollIndicator } from './ScrollIndicator';
 export { default as CircularProgress } from './CircularProgress';
 export { default as InViewPort } from './InViewPort';
 export { default as SortableList } from './SortableList';
+export { default as CircularCheckbox } from './CircularCheckbox';
 
 export * from './Experimental_ImageWithDetailTile';
 export * from './RadioTile';
 export * from './ScrollIndicator';
 export * from './Card';
+export * from './CircularCheckbox';

@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   connect: {
-    color: colors.blueTypo,
+    color: colors.primary.yaleBlue,
   },
   instagram: {
     alignItems: 'center',
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   },
 
   text: {
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
   },
 });
 

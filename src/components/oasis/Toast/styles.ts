@@ -15,12 +15,12 @@ const styles = StyleSheet.create({
     width: dimensions[9],
   },
   label: {
-    color: colors.black,
+    color: colors.common.black,
     flex: 1,
   },
   wrapper: {
     alignItems: 'center',
-    borderColor: colors.black,
+    borderColor: colors.common.black,
     borderWidth: borderWidths.normal,
     flexDirection: 'row',
     gap: dimensions[3],

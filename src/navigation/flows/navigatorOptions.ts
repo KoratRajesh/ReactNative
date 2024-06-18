@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 const navigatorOptions: NativeStackNavigationOptions = {
   headerShown: false,
   animation: 'slide_from_right',
-  contentStyle: { backgroundColor: colors.transparent },
+  contentStyle: { backgroundColor: colors.common.transparent },
   orientation: 'portrait',
   freezeOnBlur: true,
   animationDuration: Platform.OS === 'ios' ? 300 : 0,

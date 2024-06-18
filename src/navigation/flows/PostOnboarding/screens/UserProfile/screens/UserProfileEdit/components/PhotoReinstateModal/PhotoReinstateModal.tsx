@@ -21,7 +21,7 @@ const PhotoReinstateModal = ({ onPressClose }) => {
     <Pressable style={styles.rejectedModalWrapper} onPress={onPressClose}>
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors.common.white,
           width: '100%',
           padding: 20,
           position: 'absolute',
@@ -38,19 +38,19 @@ const PhotoReinstateModal = ({ onPressClose }) => {
             style={[
               styles.verificationRejectionImage,
               {
-                width: width - 80,
+                width: 120,
               },
             ]}
           />
         </Show>
         <FastImage
-          source={require('@assets/images/profile-verification-screen/rejected-icon-large.webp')}
+          source={require('@assets/images/common/red-cross.webp')}
           style={{
-            height: 40,
-            width: 40,
+            height: 32,
+            aspectRatio: 1,
             position: 'absolute',
-            top: width - 140,
-            right: 40,
+            top: 110,
+            left: width / 2 + 16,
             overflow: 'visible',
           }}
         />
@@ -66,7 +66,7 @@ const PhotoReinstateModal = ({ onPressClose }) => {
           variant="b2-m"
           style={{
             textAlign: 'center',
-            color: colors.onyx,
+            color: colors.typography.onyx,
           }}
         >
           We could not find your face in your uploaded photo. We are reverting

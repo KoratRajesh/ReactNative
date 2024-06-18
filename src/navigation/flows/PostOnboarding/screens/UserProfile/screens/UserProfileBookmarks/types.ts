@@ -17,4 +17,6 @@ export type Bookmark = {
   type: 'video' | 'image';
   contentUrl: string;
   shareUrl: string;
+  thumbnailUrl?: string;
+  contentBlurhash?: string;
 };

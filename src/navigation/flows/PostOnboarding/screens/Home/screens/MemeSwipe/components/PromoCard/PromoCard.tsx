@@ -1,10 +1,5 @@
-import { View } from 'react-native';
-
-// import { StyledText } from '@components';
 import CardFrame from '../CardFrame';
 import CardContent from '../CardContent';
-
-import styles from './styles';
 // import { colors } from '@foundation';
 
 import type { Props } from './types';
@@ -22,7 +17,6 @@ const PromoCard = ({ data, isFirst }: Props) => {
         isVideo={isVideo}
         shouldPlayVideo={isFirst}
       />
-      <View style={styles.actionBar}>{/* TODO: Add press listener */}</View>
     </CardFrame>
   );
 };

@@ -7,21 +7,24 @@ const styles = StyleSheet.create({
   buttonView: {
     gap: 12,
   },
-  centeredText: { color: colors.onyxBlue, textAlign: 'center' },
+  centeredText: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
   imageView: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 8,
     justifyContent: 'center',
     width: dimensions[8],
   },
   logo: { alignSelf: 'center', height: 94, width: 84 },
   maskImage: { alignSelf: 'center', height: 20, width: 20 },
-  metaText: { color: colors.onyx, flex: 1 },
+  metaText: { color: colors.typography.onyx, flex: 1 },
   metaView: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[3],
@@ -31,7 +34,7 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
   },
   wrapper: {
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     padding: dimensions[5],

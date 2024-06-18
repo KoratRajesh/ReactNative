@@ -5,7 +5,7 @@ import { dimensions, gridSystem } from '@foundation';
 const styles = StyleSheet.create({
   headerWrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
   keyboardFrame: {
-    gap: dimensions[2],
+    gap: dimensions[0],
   },
   wrapper: {
     flex: 1,

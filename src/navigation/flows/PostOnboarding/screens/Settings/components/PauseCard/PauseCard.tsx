@@ -17,7 +17,7 @@ const PauseCard = () => {
           style={{
             padding: 8,
             borderRadius: 12,
-            backgroundColor: colors.divider2,
+            backgroundColor: colors.background.arcticBlue,
             flexDirection: 'row',
             gap: 12,
             alignItems: 'center',
@@ -51,7 +51,7 @@ const PauseCard = () => {
               right: 12,
             }}
           >
-            <ArrowIcon color={colors.blueTypo} size={16} />
+            <ArrowIcon color={colors.primary.yaleBlue} size={16} />
           </View>
         </Pressable>
       </Show>

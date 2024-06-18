@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   userImage: {
-    borderColor: colors.white,
+    borderColor: colors.common.white,
     borderRadius: 30,
     borderWidth: 2.4,
     height: 60,

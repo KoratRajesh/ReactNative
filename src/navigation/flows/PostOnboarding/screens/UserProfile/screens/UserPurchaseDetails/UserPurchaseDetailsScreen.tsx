@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
 import {
   BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
   Divider,
   ForwardIcon,
   OutlinedText,
@@ -16,8 +18,12 @@ import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
 import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import SubscriptionInfo from '@navigation/flows/PostOnboarding/components/monetization/SubscriptionInfo/SubscriptionInfo';
+import { InfoSheet } from '@navigation/flows/PostOnboarding/components/monetization/SubscriptionInfo/components';
+import { useRef } from 'react';
 
 const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
+  const infoSheetRef = useRef<BottomSheetRef>(null);
   const { data } = useFetchAvailableItems();
   const { data: name } = useUserDetailsQuery({
     select: (state) => state.firstName,
@@ -52,10 +58,8 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.titleWrapper}>
           <TopNavIconButton
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon color={colors.blueTypo} size={dimensions[4]} />
-            }
             onPress={navigateToPreviousScreen}
           />
           <OutlinedText variant="h2-pro">Schmooze premium</OutlinedText>
@@ -71,18 +75,21 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 Hey {name}!
               </StyledText>
               <StyledText
-                style={[styles.text, { color: colors.onyxBlue }]}
+                style={[styles.text, { color: colors.typography.onyx }]}
                 variant="b1-m"
               >
                 Here are the details of your Premium subscription
               </StyledText>
             </View>
           </View>
-          <Divider color={colors.babyBlue} />
+          <Divider color={colors.divider.dividerWhiteDiv} />
           <View style={styles.cardDetails}>
             <View style={[styles.validityWrapper, styles.premiumValidity]}>
               <StyledText variant="h4">Active until:</StyledText>
-              <StyledText style={{ color: colors.onyxBlue }} variant="b1-m">
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+                variant="b1-m"
+              >
                 {data.premiumDetails?.subscriptionEndDate.split(',')[0]}
               </StyledText>
             </View>
@@ -94,14 +101,19 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 />
                 <View style={{ flexDirection: 'column', gap: 4, flex: 1 }}>
                   <StyledText
-                    style={{ color: colors.shadyGreen }}
                     variant="b2-b"
+                    style={{
+                      color: colors.typography.vampireBlack,
+                    }}
                   >
                     Supervibe
                   </StyledText>
                   <StyledText
-                    style={{ color: colors.onyx, flexWrap: 'wrap' }}
                     variant="b2-m"
+                    style={{
+                      color: colors.typography.onyx,
+                      flexWrap: 'wrap',
+                    }}
                   >
                     {data.itemsAvailable.superlike < 10
                       ? `0${data.itemsAvailable.superlike} left this week`
@@ -116,14 +128,19 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 />
                 <View style={{ flexDirection: 'column', gap: 4, flex: 1 }}>
                   <StyledText
-                    style={{ color: colors.shadyGreen }}
                     variant="b2-b"
+                    style={{
+                      color: colors.typography.vampireBlack,
+                    }}
                   >
                     Compliment
                   </StyledText>
                   <StyledText
-                    style={{ color: colors.onyx, flexWrap: 'wrap' }}
                     variant="b2-m"
+                    style={{
+                      color: colors.typography.onyx,
+                      flexWrap: 'wrap',
+                    }}
                   >
                     {data.itemsAvailable.compliment < 10
                       ? `0${data.itemsAvailable.compliment} left this week`
@@ -137,7 +154,10 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 source={require('@images/user-profile/2xMeme.webp')}
                 style={{ aspectRatio: 1, height: 32 }}
               />
-              <StyledText style={{ color: colors.shadyGreen }} variant="b2-b">
+              <StyledText
+                style={{ color: colors.typography.vampireBlack }}
+                variant="b2-b"
+              >
                 2x memes everyday
               </StyledText>
             </View>
@@ -152,7 +172,14 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             />
           </View>
         </View>
+        <SubscriptionInfo
+          variant="normal"
+          onPress={() => infoSheetRef.current?.present()}
+        />
       </View>
+      <BottomSheet ref={infoSheetRef}>
+        <InfoSheet />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

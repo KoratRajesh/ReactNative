@@ -99,7 +99,7 @@ const Playlist = ({ playlist, index }: Props) => {
           borderRadius: 12,
         }}
       />
-      <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+      <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
         {item.name}
       </StyledText>
     </View>

@@ -16,7 +16,7 @@ const ComplimentNudgeSheet = ({
   commonItems,
 }: Props) => {
   const coloredText: TextStyle = {
-    color: colors.blueTypo,
+    color: colors.primary.yaleBlue,
   };
   const { data: localMeta } = useLocalComplimentData({
     select: (data) => data.meta,
@@ -75,8 +75,7 @@ const ComplimentNudgeSheet = ({
       <View style={styles.btnWrapper}>
         <BaseButton
           label="Send a Compliment"
-          size="md"
-          variant="greenText"
+          size="lg"
           icon={
             <FastImage
               source={require('@images/common/Thunder3D.webp')}

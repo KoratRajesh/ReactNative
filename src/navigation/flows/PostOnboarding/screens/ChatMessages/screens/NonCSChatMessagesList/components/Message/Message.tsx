@@ -68,7 +68,7 @@ const Message = ({
         <LinearGradient
           colors={['#437DA3', '#296A7E', '#164151']}
           style={{
-            backgroundColor: colors.black,
+            backgroundColor: colors.common.black,
             aspectRatio: 4,
             width: '100%',
             borderRadius: 16,
@@ -81,7 +81,7 @@ const Message = ({
           />
           <StyledText
             style={{
-              color: colors.white,
+              color: colors.common.white,
               textAlign: 'center',
               top: '25%',
               marginHorizontal: 16,
@@ -233,7 +233,6 @@ const UserSentMessageWithGesture = ({
   const wrapperStyle = {
     ...styles.wrapper,
     ...(isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper),
-    marginBottom: message.reactions.length > 0 ? 4 : 0,
   };
 
   return (

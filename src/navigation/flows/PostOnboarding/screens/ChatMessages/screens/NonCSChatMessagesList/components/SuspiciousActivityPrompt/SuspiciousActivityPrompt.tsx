@@ -5,8 +5,16 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import FastImage from 'react-native-fast-image';
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
+import { useAppAssets } from '@hooks';
 
 const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
+  const { data: assets } = useAppAssets({
+    select: (data) => ({
+      catfish: data.gifs.catfish,
+      flyingDodge: data.other.flyingDodge,
+    }),
+  });
+
   useEffect(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.CatfishAlertPopup,
@@ -17,7 +25,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
     <View
       style={{
         paddingVertical: dimensions[2],
-        backgroundColor: colors.white,
+        backgroundColor: colors.common.white,
         borderRadius: 8,
         gap: dimensions[3],
         marginHorizontal: dimensions[5],
@@ -25,7 +33,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
     >
       <View
         style={{
-          backgroundColor: colors.flashWhite,
+          backgroundColor: colors.monoVariants.chillGrey_1,
           height: 25,
           flexDirection: 'row',
           marginHorizontal: dimensions[3],
@@ -36,7 +44,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
       >
         <FastImage
           source={{
-            uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+            uri: assets?.flyingDodge,
           }}
           style={{
             height: 25,
@@ -61,9 +69,7 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
           </StyledText>
         </View>
         <FastImage
-          source={{
-            uri: 'https://vormir.schmooze.tech/app-assets/gifs/catfish.gif',
-          }}
+          source={{ uri: assets?.catfish }}
           style={{
             height: 74,
             width: 88,
@@ -85,14 +91,14 @@ const SuspiciousActivityPrompt = ({ onClickIgnore, onClickReport }) => {
         <Pressable onPress={onClickIgnore}>
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors.primary.yaleBlue,
             }}
           >
             Ignore
           </StyledText>
         </Pressable>
         <BaseButton
-          icon={<ReportIcon color={colors.white} size={dimensions[4]} />}
+          icon={<ReportIcon color={colors.common.white} size={dimensions[4]} />}
           label="Report and Block"
           size="sm"
           onPress={onClickReport}

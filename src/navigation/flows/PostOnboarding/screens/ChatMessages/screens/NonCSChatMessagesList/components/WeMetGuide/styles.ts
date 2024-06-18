@@ -2,7 +2,6 @@ import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { StyleSheet } from 'react-native';
 
-const BG_COLOR = '#CDE7F9';
 const styles = StyleSheet.create({
   headerWrapper: {
     alignItems: 'center',
@@ -20,14 +19,14 @@ const styles = StyleSheet.create({
   topHeader: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: BG_COLOR,
+    backgroundColor: colors.background.arcticBlue,
     borderRadius: 26,
     height: 52,
     justifyContent: 'center',
     width: 52,
   },
   wrapper: {
-    backgroundColor: colors.black + convertBase100ToHex(40),
+    backgroundColor: colors.common.black + convertBase100ToHex(40),
     bottom: 0,
     flex: 1,
     left: 0,

@@ -76,8 +76,8 @@ const AllUgcMemesSheet = ({
         <Show when={item.isPinned}>
           <View style={styles.pin}>
             <PinIcon
-              color={colors.white}
-              fillColor={colors.white}
+              color={colors.common.white}
+              fillColor={colors.common.white}
               size={dimensions[4]}
             />
           </View>
@@ -106,6 +106,7 @@ const AllUgcMemesSheet = ({
           <AnimatedLottieView
             autoPlay
             loop
+            cacheComposition={false}
             source={require('@lottie/common/loader.json')}
             style={styles.loader}
           />

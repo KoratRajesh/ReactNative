@@ -96,7 +96,7 @@ const ForwardIcon = ({ color, size = dimensions[4], strokeWidth }: Props) => {
 };
 
 const IconPath = ({
-  color = colors.vampireBlack,
+  color = colors.typography.vampireBlack,
   strokeWidth = 1.6,
 }: {
   color?: ColorValue;

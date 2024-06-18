@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     alignContent: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 16,
     padding: 16,
@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.black + convertBase100ToHex(60),
+    backgroundColor: colors.common.black + convertBase100ToHex(60),
     flex: 1,
     padding: 20,
   },

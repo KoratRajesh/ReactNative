@@ -232,6 +232,7 @@ const MemeCard = ({
               ref={videoRef}
               blurhash={data.blurhash}
               contentUrl={data.contentUrl}
+              isFirst={isFirst}
               isMuted={isMuted}
               isVideo={isVideo}
               setTotalPlayBackTime={setTotalPlayBackTime}
@@ -251,7 +252,10 @@ const MemeCard = ({
                   source={{ uri: data.platformUrl ?? '' }}
                   style={{ aspectRatio: 1, height: 16 }}
                 />
-                <StyledText style={{ color: colors.white }} variant="c1-m">
+                <StyledText
+                  style={{ color: colors.common.white }}
+                  variant="c1-m"
+                >
                   {data.handleName}
                 </StyledText>
               </View>
@@ -264,7 +268,7 @@ const MemeCard = ({
                 styles.pressablePlay,
                 {
                   top: cardHeight / 2 - dimensions[11] / 2,
-                  backgroundColor: colors.transparent,
+                  backgroundColor: colors.common.transparent,
                 },
               ]}
             >
@@ -290,8 +294,8 @@ const MemeCard = ({
               when={data.hasAudio}
               fallback={
                 <NoAudioIcon
-                  color={colors.white}
-                  fillColor={colors.white}
+                  color={colors.common.white}
+                  fillColor={colors.common.white}
                   size={dimensions[6]}
                 />
               }
@@ -300,15 +304,15 @@ const MemeCard = ({
                 when={!isMuted}
                 fallback={
                   <UnMuteIcon
-                    color={colors.white}
-                    fillColor={colors.white}
+                    color={colors.common.white}
+                    fillColor={colors.common.white}
                     size={dimensions[6]}
                   />
                 }
               >
                 <MuteIcon
-                  color={colors.white}
-                  fillColor={colors.white}
+                  color={colors.common.white}
+                  fillColor={colors.common.white}
                   size={dimensions[6]}
                 />
               </Show>
@@ -316,17 +320,21 @@ const MemeCard = ({
           </Animated.View>
         </CardContentOverlay>
       </CardFrame>
-      <ReAnimated.View style={buttonOverlayStyles}>
-        <MemeActionBar
-          showButtons={showButtons}
-          bookmarkFillColor={
-            bookmarkId < 0 ? colors.transparent : colors.steelBlue
-          }
-          onBookmarkPress={onBookmarkPress}
-          onReplayPress={onReplayVideoPress}
-          onSharePress={onSharePress}
-        />
-      </ReAnimated.View>
+      <Show when={isFirst}>
+        <ReAnimated.View style={buttonOverlayStyles}>
+          <MemeActionBar
+            showButtons={showButtons}
+            bookmarkFillColor={
+              bookmarkId < 0
+                ? colors.common.transparent
+                : colors.primary.yaleBlue
+            }
+            onBookmarkPress={onBookmarkPress}
+            onReplayPress={onReplayVideoPress}
+            onSharePress={onSharePress}
+          />
+        </ReAnimated.View>
+      </Show>
     </Pressable>
   );
 };

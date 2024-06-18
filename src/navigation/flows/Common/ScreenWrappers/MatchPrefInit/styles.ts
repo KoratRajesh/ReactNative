@@ -4,10 +4,13 @@ import { colors, dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    bottom: 32,
+    backgroundColor: colors.common.white,
+    bottom: 0,
     left: 0,
     minHeight: dimensions[13],
+    paddingBottom: 32,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    paddingTop: 12,
     position: 'absolute',
     right: 0,
   },
@@ -20,7 +23,7 @@ const styles = StyleSheet.create({
   },
   videoWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     overflow: 'hidden',
     width: '100%',
   },

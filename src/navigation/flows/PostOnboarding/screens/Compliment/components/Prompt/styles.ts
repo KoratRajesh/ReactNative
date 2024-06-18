@@ -6,7 +6,7 @@ const designSystem = new DesignSystem();
 const gutter = designSystem.gutter;
 const width = designSystem.calculateWidthByColumns(20, 6, screenWidth);
 const styles = StyleSheet.create({
-  answer: { color: colors.onyx },
+  answer: { color: colors.typography.onyx },
   bottomWrapper: {
     justifyContent: 'flex-end',
     paddingHorizontal: 20,
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   compliment: { marginTop: dimensions[2] },
   promptWrapper: {
     aspectRatio: 1,
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     borderRadius: dimensions[3],
     flexDirection: 'column',
     gap: dimensions[3],

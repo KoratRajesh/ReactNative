@@ -13,7 +13,6 @@ import { colors } from '@foundation';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 import styles from './styles';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
@@ -55,11 +54,6 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
   const queryClient = useQueryClient();
 
   const toggleSwitch = (isSelected: boolean) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfileName,
-      eventName: 'Name preference changed',
-      properties: { isSelected },
-    });
     queryClient.setQueryData(
       QueryKeyGenerator.SelfUser(),
       (oldData: UserProfile) => {
@@ -82,11 +76,11 @@ const BottomSheetContent = ({ name, isNameHidden, throttleMutate }) => {
         <StyledText variant="h4">Name</StyledText>
         <StyledText>{name}</StyledText>
       </View>
-      <Divider color={colors.paleBlue} />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <View style={styles.rowWrapper}>
         <View style={styles.textWrapper}>
           <StyledText variant="h4">Hide my name</StyledText>
-          <StyledText style={{ color: colors.onyx }} variant="b2-m">
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             Show only initials to other users
           </StyledText>
         </View>

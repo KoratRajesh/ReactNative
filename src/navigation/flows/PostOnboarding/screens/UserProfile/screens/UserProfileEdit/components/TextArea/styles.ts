@@ -3,7 +3,6 @@ import { StyleSheet } from 'react-native';
 import {
   borderRadii,
   borderWidths,
-  colors,
   dimensions,
   textVariants,
 } from '@foundation';
@@ -19,21 +18,11 @@ const styles = StyleSheet.create({
     minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
     paddingTop: 19 - 19 * 0.75,
   },
-  label: { color: colors.trexPurple },
-  labelWrapper: {
-    backgroundColor: colors.white,
-    borderRadius: borderRadii['xs'],
-    paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[2],
-  },
   wrapper: {
-    backgroundColor: colors.coolMint4,
-    borderColor: colors.steelBlue,
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
     gap: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
+    padding: dimensions[3],
     width: '100%',
   },
 });

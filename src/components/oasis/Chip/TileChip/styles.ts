@@ -2,28 +2,31 @@ import { StyleSheet } from 'react-native';
 
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
-const EXPERIMENTAL_TILE_BORDER_COLOR = '#B6DDF7';
-const PENDING_BG_COLOR = '#F5FFD6';
-
 const styles = StyleSheet.create({
   chipImage: {
     aspectRatio: 1 / 1,
     borderRadius: borderRadii['2xs'],
-    borderWidth: borderWidths['thick'],
+    borderWidth: borderWidths['thicker'],
     height: 30,
   },
-  chipTitle: { color: colors.vampireBlack },
+  chipTitle: { color: colors.typography.vampireBlack },
   contentWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  experimentalChipImage: { borderColor: EXPERIMENTAL_TILE_BORDER_COLOR },
-  experimentalWrapper: { backgroundColor: colors.white },
-  pendingMatchWrapper: { backgroundColor: PENDING_BG_COLOR },
+  experimentalChipImage: {
+    borderColor: colors.divider.dividerBlueDiv,
+  },
+  experimentalWrapper: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+  },
+  pendingMatchWrapper: {
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+  },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['xs'],
     flexDirection: 'row',
     gap: dimensions[1],

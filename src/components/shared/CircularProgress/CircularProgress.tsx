@@ -42,7 +42,7 @@ const CircularProgress = ({
         />
         <Text
           alignmentBaseline="middle"
-          fill={colors.blueTypo}
+          fill={colors.primary.yaleBlue}
           fontFamily="GT-Maru-Medium"
           fontSize={fontSize}
           textAnchor="middle"

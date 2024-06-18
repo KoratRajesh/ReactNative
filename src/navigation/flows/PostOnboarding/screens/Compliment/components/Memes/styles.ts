@@ -13,7 +13,7 @@ const gap = gutter;
 const styles = StyleSheet.create({
   item: {
     aspectRatio: 1,
-    backgroundColor: colors.transparent,
+    backgroundColor: colors.common.transparent,
     borderRadius: 20,
     marginRight: gap,
     width: itemWidth,

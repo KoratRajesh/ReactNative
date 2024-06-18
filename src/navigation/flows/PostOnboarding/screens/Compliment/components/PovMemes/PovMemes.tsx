@@ -211,15 +211,15 @@ const Memes = ({ povMemes, index }: Props) => {
                 when={!isMuted}
                 fallback={
                   <UnMuteIcon
-                    color={colors.white}
-                    fillColor={colors.white}
+                    color={colors.common.white}
+                    fillColor={colors.common.white}
                     size={dimensions[6]}
                   />
                 }
               >
                 <MuteIcon
-                  color={colors.white}
-                  fillColor={colors.white}
+                  color={colors.common.white}
+                  fillColor={colors.common.white}
                   size={dimensions[6]}
                 />
               </Show>

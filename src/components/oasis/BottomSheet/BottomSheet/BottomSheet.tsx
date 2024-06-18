@@ -18,7 +18,10 @@ import type { Props, Ref } from './types';
 import { useBottomSheetBackHandler } from '@hooks';
 import { ReduceMotion } from 'react-native-reanimated';
 const BOTTOM_SHEET_SNAP_POINTS = ['CONTENT_HEIGHT'];
-
+const animationConfig = {
+  ...ANIMATION_CONFIGS,
+  reduceMotion: ReduceMotion.Never,
+};
 const BottomSheet = forwardRef<Ref, Props>(
   (
     {
@@ -57,14 +60,11 @@ const BottomSheet = forwardRef<Ref, Props>(
     return (
       <BottomSheetModal
         ref={ref}
+        animationConfigs={animationConfig}
         handleIndicatorStyle={styles.handle}
         keyboardBlurBehavior="restore"
         snapPoints={snapPoints ?? animatedSnapPoints}
         style={snapPoints ? null : bottomSheetContentStyle}
-        animationConfigs={{
-          ...ANIMATION_CONFIGS,
-          reduceMotion: ReduceMotion.Never,
-        }}
         backdropComponent={(props) => (
           <Backdrop
             {...props}

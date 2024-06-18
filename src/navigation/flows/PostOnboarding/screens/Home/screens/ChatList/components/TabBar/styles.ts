@@ -1,8 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, dimensions } from '@foundation';
-
-const SELECTED_COLOR = '#1576B8';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   chip: {
@@ -12,14 +10,14 @@ const styles = StyleSheet.create({
     paddingBottom: dimensions[3],
   },
   selectedChipBar: {
-    backgroundColor: SELECTED_COLOR,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['2xl'],
     bottom: 0,
-    height: dimensions[1],
+    height: dimensions[0.5],
     position: 'absolute',
     width: dimensions[25],
   },
-  selectedChipText: { color: SELECTED_COLOR },
+  selectedChipText: { color: colors.primary.yaleBlue },
   wrapper: {
     flexDirection: 'row',
     gap: dimensions[3],

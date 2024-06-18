@@ -17,23 +17,18 @@ interface Params {
   backgroundColor: ColorValue;
   bounceAnimation: SharedValue<number>;
   pressedBackgroundColor: ColorValue;
-  variant: 'solid' | 'gradient';
 }
-const gradientColors = ['#042337', '#0D476E'];
 
 const useButtonStyleProps = ({
   backgroundColor,
   bounceAnimation,
   pressedBackgroundColor,
-  variant,
 }: Params) => {
   const backgroundColorAnimation = useDerivedValue(() => {
     const animatedBackgroundColor = interpolateColor(
       bounceAnimation.value,
       [0, 1],
-      variant === 'gradient'
-        ? gradientColors
-        : [pressedBackgroundColor as string, backgroundColor as string]
+      [pressedBackgroundColor as string, backgroundColor as string]
     );
 
     return animatedBackgroundColor;

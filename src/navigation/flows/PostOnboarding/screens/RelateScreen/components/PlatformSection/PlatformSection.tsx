@@ -149,10 +149,12 @@ const BookmarkChild = ({ isSelected }) => {
   return (
     <View style={styles.bookmarkWrapper}>
       <BookmarkIcon
-        color={colors.steelBlue}
-        fillColor={isSelected ? colors.steelBlue : colors.transparent}
+        color={colors.primary.yaleBlue}
         size={20}
         strokeWidth={2}
+        fillColor={
+          isSelected ? colors.primary.yaleBlue : colors.common.transparent
+        }
       />
     </View>
   );

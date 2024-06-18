@@ -45,7 +45,7 @@ const OldFirstCard = ({
       ? ['#5396C6', '#2B6D82', '#0B2A39']
       : ['#68AA7A', '#97C37E', '#A3C686'];
   const compatibilityTextStyles = {
-    color: variant === 'blue' ? colors.white : colors.black,
+    color: variant === 'blue' ? colors.common.white : colors.common.black,
   };
   const bottomSource =
     variant === 'blue' ? ['#205669', '#205669'] : ['#81A97C', '#5A775F'];
@@ -116,6 +116,7 @@ const OldFirstCard = ({
       {showTapLottie ? (
         <AnimatedLottieView
           autoPlay
+          cacheComposition={false}
           source={require('@assets/lottie/match-recommendation/pov-tap.json')}
           style={{
             position: 'absolute',

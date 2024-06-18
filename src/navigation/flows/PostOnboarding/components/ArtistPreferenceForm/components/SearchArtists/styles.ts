@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[3],
   },
   emptyBodyText: {
-    color: colors.vampireBlack,
+    color: colors.typography.vampireBlack,
     textAlign: 'center',
     width: gridSystem.nestedGrid.getWidthByColumns(6),
   },

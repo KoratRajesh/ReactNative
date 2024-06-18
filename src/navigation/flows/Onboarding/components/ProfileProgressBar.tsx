@@ -5,9 +5,11 @@ import { Props } from './types';
 const ProfileProgressBar = ({ progress: profileProgress }: Props) => {
   return (
     <ProgressBar
-      borderColor={colors.fernGreen}
-      color={colors.tidalGreen}
+      backgroundColor={colors.divider.dividerBlueDiv}
+      borderColor={colors.common.transparent}
+      color={colors.primary.yaleBlue}
       progress={(profileProgress * 100) / 11}
+      variant="sm"
     />
   );
 };

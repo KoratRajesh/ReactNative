@@ -46,8 +46,8 @@ const Chip = ({
     let yOffset = -y;
     let borderWidth: number = borderWidths.normal;
 
-    let backgroundColor: ColorValue = colors.chillGrey1;
-    let borderColor: ColorValue = colors.chillGrey2;
+    let backgroundColor: ColorValue = colors.common.white;
+    let borderColor: ColorValue = colors.divider.dividerBlueDiv;
 
     if (isPressed) {
       xOffset = 0;
@@ -57,7 +57,7 @@ const Chip = ({
     if (isSelected) {
       xOffset = 0;
       yOffset = 0;
-      borderWidth = borderWidths.thicker;
+      borderWidth = borderWidths.normal;
       backgroundColor = colorSchemes[colorScheme].backgroundColor;
       borderColor = colorSchemes[colorScheme].borderColor;
     }
@@ -65,9 +65,9 @@ const Chip = ({
     if (isDisabled) {
       xOffset = 0;
       yOffset = 0;
-      borderWidth = borderWidths.thicker;
-      backgroundColor = colors.flashWhiteExtraLight;
-      borderColor = colors.chillGrey5;
+      borderWidth = borderWidths.normal;
+      backgroundColor = colors.monoVariants.chillGrey_3;
+      borderColor = colors.monoVariants.chillGrey_5;
     }
 
     const isAnimationBouncy = isSelected || isPressed;
@@ -91,12 +91,12 @@ const Chip = ({
     };
   });
 
-  let contentColor: ColorValue = colors.vampireBlack;
+  let contentColor: ColorValue = colors.typography.vampireBlack;
   if (isSelected) {
     contentColor = colorSchemes[colorScheme].contentColor;
   }
   if (isDisabled) {
-    contentColor = colors.dGray;
+    contentColor = colors.typography.tDisabled;
   }
   const textStyle = {
     color: contentColor,

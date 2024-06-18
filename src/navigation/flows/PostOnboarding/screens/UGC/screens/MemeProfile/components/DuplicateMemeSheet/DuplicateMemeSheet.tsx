@@ -120,9 +120,14 @@ const DuplicateMemeSheet = ({
         <View style={{ alignSelf: 'center' }}>
           <TextButton
             colorScheme="red"
-            icon={<DeleteIcon color={colors.cinnabarRed} strokeWidth={2} />}
             iconPosition="left"
             label="Delete this meme"
+            icon={
+              <DeleteIcon
+                color={colors.semantics.cinnamonRed}
+                strokeWidth={2}
+              />
+            }
             onPress={openModal}
           />
         </View>

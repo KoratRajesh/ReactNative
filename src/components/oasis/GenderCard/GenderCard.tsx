@@ -17,7 +17,7 @@ const imageSources = {
   Male: require('@assets/images/common/maleAvatar.webp'),
   'Non-Binary': require('@assets/images/common/non-binaryAvatar.webp'),
 };
-const GenderCard = ({ gender, onChange, isSelected, isOnboarding }: Props) => {
+const GenderCard = ({ gender, onChange, isSelected }: Props) => {
   const imageSource = imageSources[gender];
 
   const pressHandler = () => {
@@ -26,31 +26,18 @@ const GenderCard = ({ gender, onChange, isSelected, isOnboarding }: Props) => {
     }
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
-    let backgroundColor: ColorValue = colors.white;
-    let borderColor: ColorValue = isOnboarding
-      ? colors.transparent
-      : colors.black;
-    let borderWidth = 0;
+    let backgroundColor: ColorValue = colors.common.white;
+    let borderColor: ColorValue = colors.divider.dividerBlueDiv;
+    const borderWidth = borderWidths.normal;
     if (isSelected) {
-      borderWidth = borderWidths.normal;
-      backgroundColor = colors.tidalGreen;
-      borderColor = colors.fernGreen;
+      backgroundColor = colors.background.tidalGreen;
+      borderColor = colors.greenShades.greenDull1;
     }
-    const shadowStyles = {
-      shadowColor: colors.black,
-      shadowOffset: {
-        width: 0,
-        height: 0,
-      },
-      shadowOpacity: 0.12,
-      shadowRadius: 4,
-    };
 
     return {
       backgroundColor,
       borderColor,
       borderWidth: withTiming(borderWidth, { duration: 60 }),
-      ...(!isOnboarding && !isSelected && shadowStyles),
     };
   });
   return (

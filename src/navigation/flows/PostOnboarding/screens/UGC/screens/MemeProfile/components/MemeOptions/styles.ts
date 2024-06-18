@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 16,
     paddingHorizontal: 12,
   },

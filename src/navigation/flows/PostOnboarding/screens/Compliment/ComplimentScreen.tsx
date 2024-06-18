@@ -325,7 +325,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
 
   return (
     <ScreenFrame
-      colors={[colors.white, colors.white]}
+      colors={[colors.common.white, colors.common.white]}
       shouldCloseKeyboard={false}
     >
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -355,10 +355,12 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       </View>
       <BottomSheet
         ref={successSheetRef}
-        backgroundStyle={{ backgroundColor: colors.tidalGreen }}
         enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
         onDismiss={onDismissSuccessModal}
       >
         <SchmoozedYouSheet

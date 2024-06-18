@@ -17,6 +17,7 @@ const PaymentPendingModal = forwardRef<AnimatedLottieView, Props>(
             <AnimatedLottieView
               ref={lottieRef}
               autoPlay={false}
+              cacheComposition={false}
               loop={false}
               source={require('@lottie/common/paymentProccessing.json')}
               style={styles.lottie}
@@ -26,7 +27,7 @@ const PaymentPendingModal = forwardRef<AnimatedLottieView, Props>(
                 Payment is processing
               </StyledText>
               <StyledText
-                style={[styles.text, { color: colors.onyxBlue }]}
+                style={[styles.text, { color: colors.typography.onyx }]}
                 variant="b1-m"
               >
                 {`You transaction is currently being processed. We'll notify you about the status soon`}

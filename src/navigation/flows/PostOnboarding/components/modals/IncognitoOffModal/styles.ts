@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   image: {
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   modalView: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
     gap: dimensions[6],
     paddingBottom: dimensions[6],

@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   icon: {
     alignSelf: 'flex-end',
   },
-  subText: { color: colors.onyx },
+  subText: { color: colors.typography.onyx },
   textView: {
     gap: 4,
   },
@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -1,3 +1,4 @@
+import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -7,7 +8,10 @@ const styles = StyleSheet.create({
     width: '100%',
     zIndex: 0,
   },
-  wrapper: { flex: 1 },
+  wrapper: {
+    backgroundColor: colors.background.arcticBlue,
+    flex: 1,
+  },
 });
 
 export default styles;

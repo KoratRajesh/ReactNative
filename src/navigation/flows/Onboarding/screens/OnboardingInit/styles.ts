@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    bottom: 24,
+    bottom: 0,
     left: 0,
     minHeight: dimensions[13],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,

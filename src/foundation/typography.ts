@@ -16,29 +16,17 @@ interface Typeface {
 }
 
 const textVariants = {
-  a1: {
-    fontSize: 28,
-    fontFamily: GTMaruFont.Bold,
-    letterSpacing: 0.25,
-    lineHeight: 44,
-  },
-  'a1-black': {
-    fontSize: 28,
-    fontFamily: GTMaruFont.Black,
-    letterSpacing: 0.25,
-    lineHeight: 44,
-  },
   h1: {
     fontSize: 24,
     fontFamily: GTMaruFont.Bold,
     letterSpacing: 0,
-    lineHeight: 32,
+    lineHeight: 34,
   },
   'h1-pro': {
     fontSize: 24,
     fontFamily: GTMaruFont.Black,
     letterSpacing: 0.4,
-    lineHeight: 30,
+    lineHeight: 34,
   },
   h2: {
     fontSize: 20,
@@ -50,13 +38,13 @@ const textVariants = {
     fontSize: 20,
     fontFamily: GTMaruFont.Black,
     letterSpacing: 0.4,
-    lineHeight: 25,
+    lineHeight: 28,
   },
   h3: {
     fontSize: 17,
     fontFamily: GTMaruFont.Bold,
     letterSpacing: 0,
-    lineHeight: 22,
+    lineHeight: 24,
   },
   'h3-pro': {
     fontSize: 17,
@@ -68,13 +56,13 @@ const textVariants = {
     fontSize: 14,
     fontFamily: GTMaruFont.Bold,
     letterSpacing: 0,
-    lineHeight: 21,
+    lineHeight: 20,
   },
   'b-ultra': {
     fontSize: 17,
     fontFamily: GTMaruFont.Medium,
     letterSpacing: 0,
-    lineHeight: 22,
+    lineHeight: 23,
   },
   'b1-m': {
     fontSize: 14,
@@ -92,7 +80,7 @@ const textVariants = {
     fontSize: 12,
     fontFamily: GTMaruFont.Medium,
     letterSpacing: 0,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   'b2-b': {
     fontSize: 12,

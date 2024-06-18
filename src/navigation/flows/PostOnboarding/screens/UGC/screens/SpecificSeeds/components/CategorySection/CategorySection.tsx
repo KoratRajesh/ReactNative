@@ -230,16 +230,16 @@ const CategorySection = ({ categoryId }: Props) => {
         <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
           <Chip
             isSelected
-            colorScheme="paleBlue"
-            icon={<PlusIcon color={colors.blueTypo} />}
+            colorScheme="blue"
+            icon={<PlusIcon color={colors.primary.yaleBlue} />}
             iconPosition="left"
             label="Add Movie/Shows"
             onPress={() => onPressAddChip('movies')}
           />
           <Chip
             isSelected
-            colorScheme="paleBlue"
-            icon={<PlusIcon color={colors.blueTypo} />}
+            colorScheme="blue"
+            icon={<PlusIcon color={colors.primary.yaleBlue} />}
             iconPosition="left"
             label="Add Artist/Band"
             onPress={() => onPressAddChip('artist')}
@@ -251,8 +251,8 @@ const CategorySection = ({ categoryId }: Props) => {
       tagView = (
         <Chip
           isSelected
-          colorScheme="paleBlue"
-          icon={<PlusIcon color={colors.blueTypo} />}
+          colorScheme="blue"
+          icon={<PlusIcon color={colors.primary.yaleBlue} />}
           iconPosition="left"
           label="Add Sports"
           onPress={() => onPressAddChip('sports')}
@@ -263,8 +263,8 @@ const CategorySection = ({ categoryId }: Props) => {
       tagView = (
         <Chip
           isSelected
-          colorScheme="paleBlue"
-          icon={<PlusIcon color={colors.blueTypo} />}
+          colorScheme="blue"
+          icon={<PlusIcon color={colors.primary.yaleBlue} />}
           iconPosition="left"
           label="Add"
           onPress={() => onPressAddChip('backend')}
@@ -274,9 +274,10 @@ const CategorySection = ({ categoryId }: Props) => {
   }
 
   useEffect(() => {
-    Keyboard.addListener('keyboardWillHide', () => {
+    const listener = Keyboard.addListener('keyboardWillHide', () => {
       searchTagRef.current?.dismiss();
     });
+    return () => listener.remove();
   }, []);
 
   return (
@@ -293,7 +294,10 @@ const CategorySection = ({ categoryId }: Props) => {
             <StyledText>{category.name}</StyledText>
           </View>
           <Pressable style={{ padding: 4 }} onPress={onPressCross}>
-            <CrossIcon size={dimensions[5]} />
+            <CrossIcon
+              color={colors.primary.blueShadesBlue_4}
+              size={dimensions[5]}
+            />
           </Pressable>
         </View>
         <View style={styles.divider} />

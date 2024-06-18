@@ -84,7 +84,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * of the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
 const BackWithShaftIcon = ({
-  color = colors.steelBlue,
+  color = colors.primary.yaleBlue,
   size = dimensions[4],
 }: Props) => {
   return (
@@ -98,7 +98,11 @@ const BackWithShaftIcon = ({
   );
 };
 
-const IconPath = ({ color = colors.vampireBlack }: { color?: ColorValue }) => {
+const IconPath = ({
+  color = colors.typography.vampireBlack,
+}: {
+  color?: ColorValue;
+}) => {
   return (
     <Path
       d="M6.222 3.778c-1.627 1.25-2.44 2.046-3.703 3.704 1.266 1.627 2.09 2.423 3.703 3.703M3.482 7.481h10"

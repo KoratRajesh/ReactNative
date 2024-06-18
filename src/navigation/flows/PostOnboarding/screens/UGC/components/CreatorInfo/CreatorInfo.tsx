@@ -14,6 +14,7 @@ import { colors } from '@foundation';
 import { styles } from './styles';
 import type { Props } from './types';
 import UgcDataInfoSheet from '../UgcDataInfoSheet';
+import { useAppAssets } from '@hooks';
 
 const CreatorInfo = ({
   type,
@@ -21,6 +22,9 @@ const CreatorInfo = ({
   usersReached,
 }: // onPressHandle,
 Props) => {
+  const { data: flyingDodge } = useAppAssets({
+    select: (data) => data.other.flyingDodge,
+  });
   const infoSheetRef = useRef<BottomSheetRef>(null);
 
   return (
@@ -28,12 +32,12 @@ Props) => {
       <View style={styles.metrics}>
         <Show when={type === 'UGC_FEATURED_CREATOR'}>
           <Animated.View style={styles.innerWrapper}>
-            <ProfileIcon color={colors.steelBlue} size={12} />
+            <ProfileIcon color={colors.primary.yaleBlue} size={12} />
             <StyledText variant="b2-m">@{handleName}</StyledText>
             <FastImage
               style={styles.dodge}
               source={{
-                uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/flyingDodge_kezjqy.webp',
+                uri: flyingDodge,
               }}
             />
           </Animated.View>
@@ -48,7 +52,7 @@ Props) => {
             style={styles.infoIcon}
             onPress={() => infoSheetRef.current?.present()}
           >
-            <InfoIcon color={colors.steelBlue} />
+            <InfoIcon color={colors.primary.yaleBlue} />
           </Pressable>
         </Animated.View>
       </View>

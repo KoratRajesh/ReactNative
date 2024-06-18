@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Image, Linking, Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { GiphyMediaView } from '@giphy/react-native-sdk';
 
@@ -230,8 +230,6 @@ const BubbleContent = ({
             resizeMode="contain"
             source={{
               uri: message.images[0].url,
-              cache: 'immutable',
-              priority: 'high',
             }}
             style={
               imageSize.height > 0 && aspectRatio != 0
@@ -251,14 +249,14 @@ const BubbleContent = ({
                 : styles.media
             }
             onLoad={(event) => {
+              setImageSize({
+                height: event.nativeEvent.height,
+                width: event.nativeEvent.width,
+              });
+              setAspectRatio(
+                event.nativeEvent.width / event.nativeEvent.height
+              );
               if (messageObject.length <= 0) {
-                setImageSize({
-                  height: event.nativeEvent.height,
-                  width: event.nativeEvent.width,
-                });
-                setAspectRatio(
-                  event.nativeEvent.width / event.nativeEvent.height
-                );
                 saveImageSizeToDb({
                   height: event.nativeEvent.height,
                   width: event.nativeEvent.width,
@@ -268,7 +266,7 @@ const BubbleContent = ({
           />
         ) : null}
         {message.content ? (
-          <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+          <Hyperlink linkDefault linkStyle={{ color: colors.primary.yaleBlue }}>
             <StyledText
               variant="b2-m"
               style={[
@@ -301,7 +299,7 @@ const BubbleContent = ({
         renderedMessage = (
           <>
             {message.type === 'text' ? (
-              <Show when={!!linkPreviewData?.url}>
+              <Show when={!!linkPreviewData?.linkImg}>
                 <Pressable
                   style={{
                     gap: 8,
@@ -338,15 +336,16 @@ const BubbleContent = ({
                           : styles.media
                       }
                       onLoad={(event) => {
+                        setImageSize({
+                          height: event.nativeEvent.height,
+                          width: event.nativeEvent.width,
+                        });
+                        setAspectRatio(
+                          event.nativeEvent.width / event.nativeEvent.height
+                        );
                         if (messageObject.length <= 0) {
                           imageSizeRead.current = true;
-                          setImageSize({
-                            height: event.nativeEvent.height,
-                            width: event.nativeEvent.width,
-                          });
-                          setAspectRatio(
-                            event.nativeEvent.width / event.nativeEvent.height
-                          );
+
                           saveImageSizeToDb({
                             height: event.nativeEvent.height,
                             width: event.nativeEvent.width,
@@ -359,8 +358,8 @@ const BubbleContent = ({
                     style={{
                       backgroundColor:
                         selfId === message.senderId
-                          ? colors.chillGrey1
-                          : colors.darkGreen,
+                          ? colors.monoVariants.chillGrey_1
+                          : colors.greenShades.matchRecCard,
                       padding: 8,
                       borderRadius: 8,
                       overflow: 'hidden',
@@ -374,7 +373,7 @@ const BubbleContent = ({
                     >
                       <StyledText
                         style={{
-                          color: colors.onyxBlue,
+                          color: colors.typography.onyx,
                         }}
                       >
                         {linkPreviewData?.siteName}
@@ -390,7 +389,7 @@ const BubbleContent = ({
                         numberOfLines={2}
                         variant="b2"
                         style={{
-                          color: colors.onyxBlue,
+                          color: colors.typography.onyx,
                         }}
                       >
                         {linkPreviewData?.linkDesc}
@@ -403,14 +402,17 @@ const BubbleContent = ({
                         top: 0,
                         bottom: 0,
                         width: 2,
-                        backgroundColor: colors.steelBlue,
+                        backgroundColor: colors.primary.yaleBlue,
                       }}
                     />
                   </View>
                 </Pressable>
               </Show>
             ) : null}
-            <Hyperlink linkDefault linkStyle={{ color: colors.blueTypo }}>
+            <Hyperlink
+              linkDefault
+              linkStyle={{ color: colors.primary.yaleBlue }}
+            >
               <StyledText
                 variant="b2-m"
                 style={[
@@ -440,17 +442,11 @@ const BubbleContent = ({
             break;
           }
           case 'image': {
-            if (imageSize.width === 0) {
-              Image.getSize(messageContent.previewUrl, (width, height) => {
-                setImageSize({ height, width });
-                setAspectRatio(width / height);
-              });
-            }
             renderedMessage = (
               <FastImage
                 resizeMode="contain"
                 source={{
-                  uri: messageContent.thumbnailUrl,
+                  uri: messageContent.previewUrl,
 
                   headers: {
                     Authorization: authToken ?? '',
@@ -474,15 +470,16 @@ const BubbleContent = ({
                     : styles.media
                 }
                 onLoad={(event) => {
+                  setImageSize({
+                    height: event.nativeEvent.height,
+                    width: event.nativeEvent.width,
+                  });
+                  setAspectRatio(
+                    event.nativeEvent.width / event.nativeEvent.height
+                  );
                   if (messageObject.length <= 0) {
                     imageSizeRead.current = true;
-                    setImageSize({
-                      height: event.nativeEvent.height,
-                      width: event.nativeEvent.width,
-                    });
-                    setAspectRatio(
-                      event.nativeEvent.width / event.nativeEvent.height
-                    );
+
                     saveImageSizeToDb({
                       height: event.nativeEvent.height,
                       width: event.nativeEvent.width,
@@ -494,17 +491,12 @@ const BubbleContent = ({
             break;
           }
           case 'video': {
-            Image.getSize(messageContent.thumbnailUrl, (width, height) => {
-              setImageSize({ height, width });
-              setAspectRatio(width / height);
-            });
             renderedMessage = (
               <>
                 <FastImage
-                  resizeMode="cover"
+                  resizeMode="contain"
                   source={{
                     uri: messageContent.thumbnailUrl,
-                    cache: 'immutable',
                   }}
                   style={
                     imageSize.height > 0 && aspectRatio != 0
@@ -522,9 +514,26 @@ const BubbleContent = ({
                         }
                       : styles.media
                   }
+                  onLoad={(event) => {
+                    setImageSize({
+                      height: event.nativeEvent.height,
+                      width: event.nativeEvent.width,
+                    });
+                    setAspectRatio(
+                      event.nativeEvent.width / event.nativeEvent.height
+                    );
+                    if (messageObject.length <= 0) {
+                      imageSizeRead.current = true;
+
+                      saveImageSizeToDb({
+                        height: event.nativeEvent.height,
+                        width: event.nativeEvent.width,
+                      });
+                    }
+                  }}
                 />
                 <View style={[styles.media, styles.videoOverlay]}>
-                  <PlayIcon color={colors.white} size={dimensions[13]} />
+                  <PlayIcon color={colors.common.white} size={dimensions[13]} />
                 </View>
               </>
             );
@@ -572,7 +581,7 @@ const BubbleContent = ({
                   style={styles.quotes}
                 />
                 <StyledText
-                  style={[styles.text, { color: colors.onyxBlue }]}
+                  style={[styles.text, { color: colors.typography.onyx }]}
                   variant="b2-m"
                 >
                   {compliment.version == 0
@@ -752,13 +761,6 @@ const Gif = ({ id, messageId }: GifProps) => {
     }
   }, [messageObject]);
 
-  // useEffect(() => {
-  //   Image.getSize(gifURL, (width, height) => {
-  //     setImageSize({ height, width });
-  //     setAspectRatio(width / height);
-  //   });
-  // }, [gifURL]);
-
   return (
     <Pressable onPress={playGif}>
       <FastImage
@@ -784,13 +786,14 @@ const Gif = ({ id, messageId }: GifProps) => {
               }
         }
         onLoad={(event) => {
+          setImageSize({
+            height: event.nativeEvent.height,
+            width: event.nativeEvent.width,
+          });
+          setAspectRatio(event.nativeEvent.width / event.nativeEvent.height);
           if (messageObject.length <= 0) {
             imageSizeRead.current = true;
-            setImageSize({
-              height: event.nativeEvent.height,
-              width: event.nativeEvent.width,
-            });
-            setAspectRatio(event.nativeEvent.width / event.nativeEvent.height);
+
             saveImageSizeToDb({
               height: event.nativeEvent.height,
               width: event.nativeEvent.width,

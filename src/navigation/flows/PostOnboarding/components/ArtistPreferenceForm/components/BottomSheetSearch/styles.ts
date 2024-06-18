@@ -4,13 +4,13 @@ import { borderRadii, colors, dimensions, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors.chillGrey2,
+    backgroundColor: colors.monoVariants.chillGrey_2,
     height: stroke['md'],
     width: '100%',
   },
 
   searchMenuWrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: dimensions[4],
     elevation: 50,
     left: 0,
@@ -19,27 +19,21 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
     position: 'absolute',
     right: 0,
+    shadowColor: colors.common.black,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
     top: -dimensions[5],
   },
   searchResultsWrapper: {
     ...StyleSheet.absoluteFillObject,
-    top: 68,
-  },
-  selectedButton: {
-    alignContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.comicYellow,
-    borderRadius: borderRadii['full'],
-    height: dimensions[6],
-    justifyContent: 'center',
-    width: dimensions[6],
+    top: 64,
   },
   tile: {
     alignItems: 'center',
     flexDirection: 'row',
     paddingVertical: dimensions[3],
   },
-  tileLabel: { color: colors.vampireBlack },
+  tileLabel: { color: colors.typography.vampireBlack },
   tileLabelWrapper: { flex: 1 },
   tilePoster: {
     aspectRatio: 32 / 40,

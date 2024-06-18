@@ -8,10 +8,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[2],
   },
-  text: { color: colors.onyxBlue, flex: 1 },
+  text: { color: colors.typography.onyx, flex: 1 },
   thunderIcon: { aspectRatio: 1, height: 20 },
   wrapper: {
-    backgroundColor: colors.babyBlue,
+    backgroundColor: colors.background.arcticBlue,
     borderRadius: dimensions[3],
     flexDirection: 'column',
     gap: dimensions[2],

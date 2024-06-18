@@ -17,6 +17,7 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
             <AnimatedLottieView
               ref={lottieRef}
               autoPlay={false}
+              cacheComposition={false}
               loop={false}
               source={require('@lottie/common/error.json')}
               style={styles.lottie}
@@ -26,7 +27,7 @@ const PaymentErrorModal = forwardRef<AnimatedLottieView, Props>(
                 Payment Failed
               </StyledText>
               <StyledText
-                style={[styles.text, { color: colors.onyxBlue }]}
+                style={[styles.text, { color: colors.typography.onyx }]}
                 variant="b1-m"
               >
                 {errorMessage}

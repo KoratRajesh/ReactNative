@@ -19,7 +19,7 @@ const EarlyUserCard = ({ onPress }) => {
   return (data?.badges?.length ?? 0) > 0 ? (
     <View
       style={{
-        backgroundColor: colors.white,
+        backgroundColor: colors.common.white,
         padding: 16,
         borderRadius: 12,
         flexDirection: 'row',
@@ -32,7 +32,7 @@ const EarlyUserCard = ({ onPress }) => {
         <StyledText
           variant="c1-m"
           style={{
-            color: colors.onyx,
+            color: colors.typography.onyx,
           }}
         >
           1 badge unlocked
@@ -56,7 +56,7 @@ const EarlyUserCard = ({ onPress }) => {
     <Pressable
       style={{
         borderRadius: 20,
-        backgroundColor: colors.white,
+        backgroundColor: colors.common.white,
         padding: 20,
         margin: 20,
         gap: dimensions[4.5],
@@ -87,7 +87,7 @@ const EarlyUserCard = ({ onPress }) => {
       <StyledText
         variant="b2-m"
         style={{
-          color: colors.onyx,
+          color: colors.typography.onyx,
         }}
       >
         All you need to do is...
@@ -128,7 +128,7 @@ const EarlyUserCard = ({ onPress }) => {
         }}
       >
         <Line
-          stroke={colors.chillGrey3}
+          stroke={colors.monoVariants.chillGrey_3}
           strokeDasharray="5, 5"
           strokeWidth={5}
           x1={10}
@@ -171,7 +171,7 @@ const EarlyUserCard = ({ onPress }) => {
         <Pressable onPress={onPress}>
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors.primary.yaleBlue,
             }}
           >
             {`Edit Profile >`}

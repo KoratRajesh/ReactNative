@@ -9,27 +9,33 @@ import { borderWidths, colors } from '@foundation';
 import { StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
-const imageSources = {
-  Studying: {
-    uri: 'https://vormir.schmooze.tech/app-assets/gifs/studying.gif',
-  },
-  Working: { uri: 'https://vormir.schmooze.tech/app-assets/gifs/working.gif' },
-};
+import { useAppAssets } from '@hooks';
+
 const ProfessionCard = ({ isSelected, profession, onChange }: Props) => {
-  const imageSource = imageSources[profession];
+  const { data: placeholderImage } = useAppAssets({
+    select: (data) => ({
+      Stydying: data.gifs['studying'],
+      Working: data.gifs['working'],
+    }),
+  });
+
+  const imageSource =
+    profession === 'Studying'
+      ? placeholderImage?.Stydying
+      : placeholderImage?.Working;
   const pressHandler = () => {
     if (onChange) {
       onChange(!isSelected);
     }
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
-    let backgroundColor: ColorValue = colors.white;
-    let borderColor: ColorValue = colors.transparent;
+    let backgroundColor: ColorValue = colors.common.white;
+    let borderColor: ColorValue = colors.common.transparent;
     let borderWidth = 0;
     if (isSelected) {
       borderWidth = borderWidths.normal;
-      backgroundColor = colors.tidalGreen;
-      borderColor = colors.fernGreen;
+      backgroundColor = colors.background.tidalGreen;
+      borderColor = colors.greenShades.greenDull1;
     }
 
     return {
@@ -41,7 +47,7 @@ const ProfessionCard = ({ isSelected, profession, onChange }: Props) => {
   return (
     <Pressable onPress={pressHandler}>
       <Animated.View style={[styles.cardWrapper, contentWrapperStyles]}>
-        <FastImage source={imageSource} style={styles.gif} />
+        <FastImage source={{ uri: imageSource ?? '' }} style={styles.gif} />
         <StyledText>{profession}</StyledText>
       </Animated.View>
     </Pressable>

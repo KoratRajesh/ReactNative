@@ -20,17 +20,21 @@ const AgeRange = ({
 }: Props) => {
   const [low, setLow] = useState(value[0]);
   const [high, setHigh] = useState(value[1]);
+  const [isLabelVisible, setIsLabelVisible] = useState(false);
 
   return (
     <View style={styles.wrapper}>
-      <StyledText style={{ color: colors.vampireBlack }} variant="h4">
+      <StyledText
+        style={{ color: colors.typography.vampireBlack }}
+        variant="h4"
+      >
         Age Range
       </StyledText>
       <View style={styles.sliderView}>
         <StyledText style={styles.recommendText} variant="b1-m">
           Between{' '}
           <StyledText
-            style={[styles.recommendText, { color: colors.steelBlue }]}
+            style={[styles.recommendText, { color: colors.primary.yaleBlue }]}
             variant="b1-m"
           >
             {`${low} & ${high}`}
@@ -67,10 +71,11 @@ const AgeRange = ({
                         styles.sliderLabel,
                         {
                           left: oneMarkerLeftPosition - width / 2 + 10,
+                          opacity: isLabelVisible ? 1 : 0,
                         },
                       ]}
                     >
-                      <StyledText style={styles.sliderLabelText}>
+                      <StyledText style={styles.sliderLabelText} variant="b2-m">
                         {oneMarkerValue}
                       </StyledText>
                     </View>
@@ -83,10 +88,11 @@ const AgeRange = ({
                         styles.sliderLabel,
                         {
                           left: twoMarkerLeftPosition - width / 2 + 10,
+                          opacity: isLabelVisible ? 1 : 0,
                         },
                       ]}
                     >
-                      <StyledText style={styles.sliderLabelText}>
+                      <StyledText style={styles.sliderLabelText} variant="b2-m">
                         {twoMarkerValue}
                       </StyledText>
                     </View>
@@ -101,14 +107,18 @@ const AgeRange = ({
             return <View style={styles.customMarker} />;
           }}
           selectedStyle={{
-            backgroundColor: colors.deepDarkBlue,
+            backgroundColor: colors.primary.yaleBlue,
           }}
           trackStyle={{
             height: 8,
-            backgroundColor: onboarding ? colors.white : colors.chillGrey3,
+            backgroundColor: onboarding
+              ? colors.common.white
+              : colors.monoVariants.chillGrey_2,
             borderRadius: borderRadii['lg'],
           }}
+          onValuesChangeStart={() => setIsLabelVisible(true)}
           onValuesChangeFinish={(values) => {
+            setIsLabelVisible(false);
             setLow(values[0]);
             setHigh(values[1]);
             onChange(values[0], values[1]);
@@ -118,7 +128,10 @@ const AgeRange = ({
       {!onboarding && togglePreference ? (
         <View style={styles.switchView}>
           <View style={styles.textContainer}>
-            <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="b2-m"
+            >
               See people 2 years either side if i ran out
             </StyledText>
           </View>

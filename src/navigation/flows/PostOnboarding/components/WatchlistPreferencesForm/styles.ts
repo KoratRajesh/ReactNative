@@ -10,11 +10,15 @@ const styles = StyleSheet.create({
     right: 0,
   },
   divider: {
-    backgroundColor: colors.dividerColor,
+    backgroundColor: colors.divider.dividerBlueDiv,
     flex: 1,
     height: stroke['md'],
   },
-  dividerText: { color: colors.steelBlue, height: 21, marginTop: 3 },
+  dividerText: {
+    color: colors.typography.onyx,
+    height: 21,
+    marginTop: 3,
+  },
   dividerWrapper: {
     alignItems: 'center',
     flex: 1,
@@ -23,7 +27,7 @@ const styles = StyleSheet.create({
     zIndex: -12,
   },
   extraMetaText: {
-    color: colors.onyx,
+    color: colors.typography.onyx,
   },
   headerText: {
     flexDirection: 'column',

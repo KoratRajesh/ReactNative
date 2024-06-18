@@ -22,18 +22,9 @@ const TIMING_CONFIG = {
 };
 
 const TextField = forwardRef<RNTextInput, Props>(
-  (
-    {
-      label,
-      invalidFeedbackText,
-      isDisabled = false,
-      isInvalid = false,
-      ...props
-    },
-    ref
-  ) => {
+  ({ label, invalidFeedbackText, isInvalid = false, ...props }, ref) => {
     const labelStyle = useAnimatedStyle(() => {
-      const color = isDisabled ? colors.dGray : colors.vampireBlack;
+      const color = colors.typography.vampireBlack;
       return label ? { color: withTiming(color, TIMING_CONFIG) } : {};
     });
 
@@ -49,12 +40,7 @@ const TextField = forwardRef<RNTextInput, Props>(
             {label}
           </AnimatedStyledText>
         </Show>
-        <TextInput
-          ref={ref}
-          isDisabled={isDisabled}
-          isInvalid={isInvalid}
-          {...props}
-        />
+        <TextInput ref={ref} isInvalid={isInvalid} {...props} />
         <Show when={isFeedbackVisible}>
           <Animated.View style={[styles.errorStack, feedbackStyle]}>
             <ErrorInfoIcon />

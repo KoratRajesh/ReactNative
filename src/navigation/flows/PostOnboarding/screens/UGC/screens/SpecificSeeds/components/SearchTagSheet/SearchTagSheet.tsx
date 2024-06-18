@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 
 import { FlatList } from 'react-native-gesture-handler';
 
-import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
+import {
+  IconButton,
+  PlusIcon,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+} from '@components';
 import * as Haptics from 'expo-haptics';
 
 import {
@@ -14,7 +20,7 @@ import {
 } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { getSelectedSeedsV2 } from '../../../../utils';
@@ -138,14 +144,9 @@ const Tile = ({ name, onPress }) => {
           {name}
         </StyledText>
       </View>
-      <FastImage
-        resizeMode="contain"
-        source={require('@assets/images/common/add-button-icon.webp')}
-        style={{
-          height: dimensions[6],
-          aspectRatio: 1,
-          width: dimensions[6],
-        }}
+      <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
+        size="sm"
       />
     </Pressable>
   );

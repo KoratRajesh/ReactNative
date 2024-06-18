@@ -2,11 +2,11 @@ import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  altEmail: { color: colors.onyx },
+  altEmail: { color: colors.typography.onyx },
   emailWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.blueL5,
-    borderColor: colors.blueL3,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',

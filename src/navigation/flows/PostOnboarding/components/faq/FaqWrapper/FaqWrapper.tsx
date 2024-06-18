@@ -10,7 +10,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import FaqItem from '../FaqItem';
 import styles from './styles';
@@ -31,7 +31,7 @@ const FaqWrapper = ({
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.headerWrapper}>
           <TopNavIconButton
-            icon={<BackWithShaftIcon color={colors.steelBlue} />}
+            icon={<BackWithShaftIcon />}
             onPress={navigateToPrevScreen}
           />
           <OutlinedText>Frequently Asked</OutlinedText>

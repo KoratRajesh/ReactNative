@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated as RNAnimated,
@@ -11,6 +11,8 @@ import { useNavigation } from '@react-navigation/native';
 
 import {
   ArchiveIcon,
+  DeleteIcon,
+  Divider,
   ForwardIcon,
   Show,
   StyledText,
@@ -25,16 +27,16 @@ import {
 
 import {
   sortChatRoomList,
+  useAppAssets,
   useArchiveChatRoomMutation,
-  useChatListQuery,
-  useRefreshOnScreenFocus,
+  useBlockUserMutation,
   useUserDetailsQuery,
 } from '@hooks';
 
 import { renderSwipeActionButton } from '../../../../../../../../utils';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { ChatRoom, Message, MessageRaw, UserSentMessage } from '@types';
@@ -43,13 +45,15 @@ import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { queryClient } from '@providers';
 import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
-import { ERROR, logMessage } from '@embrace-io/react-native';
+
 import { QueryKeyGenerator } from '@utils';
 import { transformRawMessage } from '@hooks/chatData/utils';
 import { InfiniteData } from '@tanstack/react-query';
 import { addMessagesToRealm } from '@db';
 import { useRealm } from '@realm/react';
 import ComplimentPrompt from '../ComplimentPrompt';
+import Toast from 'react-native-toast-message';
+import { FlashList } from '@shopify/flash-list';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -57,25 +61,25 @@ const ConversationsSection = ({
   maxVisibleCount,
   navigateToCompliments,
 }: Props) => {
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
+  });
   const realm = useRealm();
   // TODO: Handle cases of archived/deleted chatrooms.
-  const { isError, refetch } = useChatListQuery({
-    chatListType: 'matchesAndOutreach',
-    chatRoomType: 'nonEmpty',
-  });
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
-      'type IN $0 AND lastMessageDetails != $1 AND isArchived != true AND isDeleted != true',
+      'type IN $0 AND isEmpty != $1 AND isArchived != true AND isDeleted != true',
       ['OUTREACH', 'EXTERNAL', 'MATCH'],
-      null
+      true
     );
 
     setChatrooms(
@@ -92,6 +96,10 @@ const ConversationsSection = ({
         )
       );
     });
+
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
 
     // const listener = filteredObjects.addListener((collection, changes) => {
     //   // Handle changes here
@@ -113,7 +121,6 @@ const ConversationsSection = ({
     const snapshot = await firestoreQuery.get();
     const parsedMessages: Message[] = [];
     if (snapshot.metadata.fromCache) {
-      logMessage('Firebase Chat hit cache', ERROR, undefined);
       // throw Error('getting from cache');
     }
 
@@ -179,11 +186,9 @@ const ConversationsSection = ({
 
   const swipeableRef = useRef<Swipeable>(null);
 
-  useRefreshOnScreenFocus(refetch);
-
-  const isDataAvailable = !isError && !!chatrooms;
+  const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable && chatrooms.length === 0;
-  const isErrorWithNoData = isError && !chatrooms;
+  const isErrorWithNoData = !chatrooms;
   const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
@@ -195,148 +200,193 @@ const ConversationsSection = ({
   });
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
-  const renderedList: ReactNode[] = [];
 
-  if (isDataAvailable && userId) {
-    const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
+  const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
 
-    for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = chatrooms[index];
+  const renderItem = ({ item, index }) => {
+    const chatRoomDetails = item;
 
-      const matchUser = chatRoomDetails.userList.find((user) => {
-        return user.userId !== userId;
+    const matchUser = chatRoomDetails.userList.find((user) => {
+      return user.userId !== userId;
+    });
+
+    const selfUser = chatRoomDetails.userList.find((user) => {
+      return user.userId === userId;
+    });
+    const isCatfish = selfUser?.showSuspiciousActivityPrompt ?? false;
+
+    let lastMessage: UserSentMessage | null = null;
+    if (chatRoomDetails.lastMessageDetails) {
+      switch (chatRoomDetails.lastMessageDetails.type) {
+        case 'media':
+        case 'mediaReply':
+        case 'text':
+        case 'textReply':
+          lastMessage = chatRoomDetails.lastMessageDetails;
+      }
+    }
+
+    const hasDivider = index !== maxChatrooms - 1;
+    const isMessageSentBySelf = lastMessage?.senderId === userId;
+
+    const navigateToChatScreen = () => {
+      lastReadMutate({
+        chatRoomId: chatRoomDetails.chatRoomId,
+        isCustomerSupport: false,
       });
-
-      const selfUser = chatRoomDetails.userList.find((user) => {
-        return user.userId === userId;
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId: chatRoomDetails.chatRoomId,
+          lastMessage: chatRoomDetails.lastMessageDetails,
+        },
       });
+    };
 
-      let lastMessage: UserSentMessage | null = null;
-      if (chatRoomDetails.lastMessageDetails) {
-        switch (chatRoomDetails.lastMessageDetails.type) {
-          case 'media':
-          case 'mediaReply':
-          case 'text':
-          case 'textReply':
-            lastMessage = chatRoomDetails.lastMessageDetails;
+    const deleteChatRoom = async () => {
+      let otherUserId = matchUser?.userId;
+      if (!otherUserId) {
+        const otherUserData = chatRoomDetails?.userList.filter(
+          (user) => user.userId !== selfUser?.userId
+        );
+        if (otherUserData && otherUserData?.length > 0) {
+          otherUserId = otherUserData[0].userId;
         }
       }
+      Toast.show({
+        type: 'successToast',
+        text1: 'You deleted ' + matchUser?.firstName,
+      });
 
-      const hasDivider = index !== maxChatrooms - 1;
-      const isMessageSentBySelf = lastMessage?.senderId === userId;
+      await unmatchMutate({
+        chatroomId: chatRoomDetails.chatRoomId,
+        chatroomType: 'matchesAndOutreach',
+        userId: otherUserId ?? -1,
+        isReport: false,
+        roomType: 'empty',
+        reportedFromFlow: 'chat',
+      });
+    };
+    const archiveChatRoom = () => {
+      if (swipeableRef.current) {
+        swipeableRef.current.close();
+      }
+      mutate({
+        chatRoomId: chatRoomDetails.chatRoomId,
+        chatRoomType: 'matchesAndOutreach',
+        chatType: 'nonEmpty',
+      });
+    };
 
-      const navigateToChatScreen = () => {
-        lastReadMutate({
-          chatRoomId: chatRoomDetails.chatRoomId,
-          isCustomerSupport: false,
-        });
-        navigation.navigate('ChatMessages', {
-          screen: 'NonCSChatMessagesList',
-          params: {
-            chatRoomId: chatRoomDetails.chatRoomId,
-            lastMessage: chatRoomDetails.lastMessageDetails,
-          },
-        });
-      };
+    const isDeleted =
+      (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
+      chatRoomDetails.isClosed;
 
-      const archiveChatRoom = () => {
-        if (swipeableRef.current) {
-          swipeableRef.current.close();
-        }
-        mutate({
-          chatRoomId: chatRoomDetails.chatRoomId,
-          chatRoomType: 'matchesAndOutreach',
-          chatType: 'nonEmpty',
-        });
-      };
+    const renderArchiveButton = (
+      _,
+      dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
+    ) => {
+      return renderSwipeActionButton({
+        dragAnimatedValue,
+        onPress: isDeleted ? deleteChatRoom : archiveChatRoom,
+        labelColor: isDeleted
+          ? colors.common.white
+          : colors.typography.vampireBlack,
+        IconComponent: isDeleted
+          ? () => (
+              <DeleteIcon
+                color={colors.common.white}
+                fillColor={colors.common.transparent}
+                size={dimensions[5]}
+                strokeWidth={2}
+              />
+            )
+          : ArchiveIcon,
+        label: isDeleted ? 'Delete' : 'Archive',
+        color: isDeleted
+          ? colors.semantics.cinnamonRed
+          : colors.semantics.cosmicYellowCosmicYellow,
+      });
+    };
 
-      const renderArchiveButton = (
-        _,
-        dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
-      ) => {
-        return renderSwipeActionButton({
-          dragAnimatedValue,
-          onPress: archiveChatRoom,
-          IconComponent: ArchiveIcon,
-          label: 'Archive',
-        });
-      };
-
-      const isDeleted =
-        (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
-        chatRoomDetails.isClosed;
-
-      if (matchUser) {
-        renderedList.push(
+    if (matchUser) {
+      return (
+        <>
           <Pressable style={styles.tileWrapper} onPress={navigateToChatScreen}>
             <AnimatedSwipeable
               key={matchUser.userId}
               ref={swipeableRef}
-              friction={2}
+              containerStyle={{ paddingLeft: 20 }}
+              friction={1}
               layout={Layout}
-              overshootFriction={3}
+              overshootFriction={1}
               renderRightActions={renderArchiveButton}
             >
               <ChatRoomTile
                 createdAtTimestamp={chatRoomDetails.createdOn}
+                isCatfish={isCatfish}
                 isDeleted={isDeleted}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
                 name={matchUser.firstName}
                 otherUserId={matchUser.userId}
+                profilePicUrl={isDeleted ? icon ?? '' : matchUser.profilePicUrl}
                 isUnread={
                   (selfUser?.lastReadTime ?? 0) <
                     (lastMessage?.createdAt ?? 0) &&
                   lastMessage?.senderId != selfUser?.userId
                 }
-                profilePicUrl={
-                  isDeleted
-                    ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
-                    : matchUser.profilePicUrl
-                }
               />
             </AnimatedSwipeable>
           </Pressable>
-        );
-
-        if (hasDivider) {
-          renderedList.push(<ChatRoomTileDivider key={`divider-${index}`} />);
-        }
-      }
+          {hasDivider ? <ChatRoomTileDivider key={`divider-${index}`} /> : null}
+        </>
+      );
     }
-  }
+    return <View />;
+  };
 
   return (
     <View style={styles.wrapper}>
       <Show when={!isListEmpty}>
-        <StyledText style={styles.heading} variant="b2-b">
+        <StyledText style={styles.heading} variant="h4">
           Conversations
         </StyledText>
       </Show>
       {/* TODO: Add loading state. */}
       <Show
+        fallback={<ErrorFallback onRetryPress={() => {}} />}
         when={!isErrorWithNoData}
-        fallback={
-          <ErrorFallback
-            onRetryPress={() => {
-              refetch();
-              // refetchChatList();
-            }}
-          />
-        }
       >
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
           <Show fallback={<ActivityIndicator />} when={isDataAvailable}>
             <>
-              <View>{renderedList}</View>
+              <Show when={!!chatrooms}>
+                <FlashList
+                  bounces={false}
+                  data={chatrooms.slice(0, maxChatrooms)}
+                  keyExtractor={(item) => item.chatRoomId}
+                  renderItem={renderItem}
+                  style={{
+                    flex: 1,
+                  }}
+                />
+              </Show>
+
               <Show
                 when={
                   chatrooms.length === 1 && chatrooms[0].type === 'OUTREACH'
                 }
               >
-                <ComplimentPrompt
-                  navigateToCompliments={navigateToCompliments}
-                />
+                <>
+                  <Divider color={colors.divider.dividerBlueDiv} />
+
+                  <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
+                    <ComplimentPrompt
+                      navigateToCompliments={navigateToCompliments}
+                    />
+                  </View>
+                </>
               </Show>
               <Show when={hasMoreThan10Rooms}>
                 <SeeMoreButton />

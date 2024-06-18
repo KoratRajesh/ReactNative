@@ -5,7 +5,7 @@ const screenHeight = Dimensions.get('screen').height;
 
 const styles = StyleSheet.create({
   emptyWrapper: {
-    gap: 16,
+    gap: 32,
     height: screenHeight / 2,
     justifyContent: 'center',
   },
@@ -18,12 +18,11 @@ const styles = StyleSheet.create({
     height: 40,
   },
   noMatchesText: {
-    color: colors.mediumGray,
+    color: colors.typography.onyx,
     textAlign: 'center',
   },
   wrapper: {
     gap: dimensions[6],
-    paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[1],
   },
 });

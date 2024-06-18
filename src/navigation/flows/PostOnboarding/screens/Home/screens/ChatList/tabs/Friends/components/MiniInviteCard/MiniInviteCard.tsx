@@ -40,7 +40,7 @@ const MiniInviteCard = () => {
       />
       <StyledText>Invite friends to Schmooze</StyledText>
       <View style={styles.arrow}>
-        <ArrowIcon color={colors.blueTypo} size={16} />
+        <ArrowIcon color={colors.primary.yaleBlue} size={16} />
       </View>
       <InviteConnectionsBottomSheet
         ref={referralSheetRef}

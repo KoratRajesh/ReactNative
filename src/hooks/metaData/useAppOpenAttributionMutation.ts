@@ -27,7 +27,7 @@ const useAppOpenAttributionMutation = ({ onError, ...options }: Options) => {
       : undefined
     : undefined;
   const mutation = useMutation({
-    mutationFn: async ({ trackingData, phoneNumber }) => {
+    mutationFn: async ({ trackingData, phoneNumber, appsflyerId }) => {
       const { deviceKey } = await getDeviceKey();
 
       return onAppOpenAttribution({
@@ -36,6 +36,7 @@ const useAppOpenAttributionMutation = ({ onError, ...options }: Options) => {
         trackingData,
         userId,
         platformName: Platform.OS,
+        appsflyerId,
       });
     },
     onSuccess: (data) => {

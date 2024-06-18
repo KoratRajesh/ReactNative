@@ -4,7 +4,6 @@ import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const CARD_BORDER_WIDTH = borderWidths.thicker;
 const CARD_RADIUS = borderRadii.lg;
-const BORDER_COLOR = '#92ccf3';
 
 const styles = StyleSheet.create({
   contentWrapper: {
@@ -14,8 +13,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   wrapper: {
-    backgroundColor: colors.white,
-    borderColor: BORDER_COLOR,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER_WIDTH,
     height: '100%',

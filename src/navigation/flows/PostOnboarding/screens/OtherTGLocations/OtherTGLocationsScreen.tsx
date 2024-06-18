@@ -72,13 +72,16 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
             <View style={{ alignSelf: 'center' }}>
               <StyledText variant="h2">
                 You are in{' '}
-                <StyledText style={{ color: colors.steelBlue }} variant="h2">
+                <StyledText
+                  style={{ color: colors.primary.yaleBlue }}
+                  variant="h2"
+                >
                   {route.params.userRegion.currentCity}
                 </StyledText>
               </StyledText>
             </View>
           </View>
-          <Divider color={colors.dividerColor} />
+          <Divider color={colors.divider.dividerWhiteDiv} />
           <View style={styles.section}>
             <StyledText style={{ textAlign: 'center' }} variant="h4">
               {route.params.locationPromptMeta.header.split(' ').map((word) => {
@@ -92,8 +95,8 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
                     variant="h3"
                     style={{
                       color: isColoredText
-                        ? colors.steelBlue
-                        : colors.vampireBlack,
+                        ? colors.primary.yaleBlue
+                        : colors.typography.vampireBlack,
                     }}
                   >
                     {word}{' '}
@@ -110,8 +113,13 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
           <BaseButton label="Continue" onPress={onPressSubmit} />
           <Show when={route.params.locationPromptMeta.canDenyMatchLocation}>
             <TextButton
-              icon={<ArrowIcon color={colors.blueTypo} size={dimensions[3]} />}
               label="No, show matches near me"
+              icon={
+                <ArrowIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[3]}
+                />
+              }
               onPress={onPressLocation}
             />
           </Show>

@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
     height: 40,
   },
@@ -36,11 +36,10 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   wrapper: {
-    backgroundColor: colors.white,
-    borderColor: colors.flashWhite,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: 12,
     borderWidth: 1.2,
-    flex: 1,
   },
 });
 

@@ -15,8 +15,8 @@ const MemeFooter = ({ item }: Props) => {
     if (isPinned && item.parentSection === 'profile') {
       return (
         <PinIcon
-          color={colors.white}
-          fillColor={colors.white}
+          color={colors.common.white}
+          fillColor={colors.common.white}
           size={dimensions[3]}
         />
       );
@@ -25,7 +25,9 @@ const MemeFooter = ({ item }: Props) => {
 
   const rightElement = useMemo(() => {
     if (item.parentSection === 'profile' && item.state === 'ACCEPTED') {
-      return <UserIcon color={colors.transparent} size={dimensions[3]} />;
+      return (
+        <UserIcon color={colors.common.transparent} size={dimensions[3]} />
+      );
     }
 
     if (item.state === 'REJECTED' || item.state === 'DUPLICATE') {

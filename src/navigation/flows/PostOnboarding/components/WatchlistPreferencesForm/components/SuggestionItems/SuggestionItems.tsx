@@ -6,11 +6,16 @@ import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useAppAssets } from '@hooks';
 
 const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
   const [isImageLoadedArray, setIsImageLoadedArray] = useState(
     Array(items.length).fill(false)
   );
+
+  const { data: loader } = useAppAssets({
+    select: (data) => data.other['movies-loading'],
+  });
 
   const renderedItems: ReactNode[] = [];
 
@@ -26,14 +31,12 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
       });
     };
 
-    const imgSource = isImageLoadedArray[index]
-      ? item.thumbnailUrl
-      : 'https://vormir.schmooze.tech/app-assets/other/movies-loading.png';
+    const imgSource = isImageLoadedArray[index] ? item.thumbnailUrl : loader;
     renderedItems.push(
       <View key={item.externalId} style={styles.rowItem}>
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>
           <FastImage
-            source={{ uri: imgSource, cache: 'immutable' }}
+            source={{ uri: imgSource, cache: 'web' }}
             style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
             onLoad={onImageLoad}
           />
@@ -73,13 +76,13 @@ const TickButton = () => (
     style={styles.rowItemIconButton}
   >
     <View>
-      <TickIcon color={colors.white} size={dimensions[3]} />
+      <TickIcon color={colors.common.white} size={dimensions[3]} />
     </View>
   </LinearGradient>
 );
 
 const PlusButton = ({ onClickItem }) => (
   <Pressable style={styles.rowItemIconButton} onPress={onClickItem}>
-    <PlusIcon color={colors.white} size={dimensions[3]} />
+    <PlusIcon color={colors.common.white} size={dimensions[3]} />
   </Pressable>
 );

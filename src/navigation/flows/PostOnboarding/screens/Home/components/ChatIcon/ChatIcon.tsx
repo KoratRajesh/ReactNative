@@ -79,12 +79,12 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.pastelGreen, colors.babyBlue]
+          [colors.background.tidalGreen, colors.primary.blueShadesBlue_8]
         ),
         stroke: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.mossGreen, colors.steelBlue]
+          [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
         ),
       };
     },
@@ -98,7 +98,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         fill: interpolateColor(
           activeAnimation.value,
           [0, 1],
-          [colors.transparent, colors.steelBlue]
+          [colors.greenShades.gShadesGreen_4, colors.primary.yaleBlue]
         ),
         opacity: activeAnimation.value,
       };
@@ -120,6 +120,10 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
     };
   });
 
+  const lineFillColor = !isActive
+    ? colors.greenShades.gShadesGreen_4
+    : colors.primary.yaleBlue;
+
   return (
     <View style={{ aspectRatio: 24 / 25, width: dimensions[6] }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 25" width="100%">
@@ -138,7 +142,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         />
         <AnimatedRect
           animatedProps={topLineProps}
-          fill={!isActive ? colors.shadyGreen : colors.steelBlue}
+          fill={lineFillColor}
           height={1.4}
           rx={0.7}
           y={9.231}
@@ -153,7 +157,7 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
         />
         <AnimatedRect
           animatedProps={bottomLineProps}
-          fill={!isActive ? colors.shadyGreen : colors.steelBlue}
+          fill={lineFillColor}
           height={1.4}
           rx={0.7}
           width={6.462}
@@ -165,8 +169,8 @@ const ChatIcon = ({ isActive }: TabBarIconProps) => {
           <View
             style={{
               position: 'absolute',
-              backgroundColor: colors.cinnabarRed,
-              borderColor: colors.tidalGreen,
+              backgroundColor: colors.semantics.cinnamonRed,
+              borderColor: colors.background.tidalGreen,
               borderWidth: 1.6,
               height: dimensions[3],
               width: dimensions[3],

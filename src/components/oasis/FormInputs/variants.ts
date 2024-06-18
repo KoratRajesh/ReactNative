@@ -1,6 +1,6 @@
 import { colors } from '@foundation';
 
-type State = 'default' | 'focused' | 'disabled' | 'invalid';
+type State = 'default' | 'focused' | 'invalid';
 type StateColors = {
   backgroundColor: string;
   borderColor: string;
@@ -9,56 +9,24 @@ type StateColors = {
 };
 
 const variants = {
-  v1: {
-    default: {
-      backgroundColor: colors.white,
-      borderColor: colors.black,
-      color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
-    },
-    disabled: {
-      backgroundColor: colors.flashWhiteExtraLight,
-      borderColor: colors.dGray,
-      color: colors.dGray,
-      placeholderColor: colors.dGray,
-    },
-    focused: {
-      backgroundColor: colors.titanWhite,
-      borderColor: colors.lilacPurple,
-      color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
-    },
-    invalid: {
-      backgroundColor: colors.white,
-      borderColor: colors.cinnabarRed,
-      color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
-    },
-  },
   experimental: {
     default: {
-      backgroundColor: colors.white,
-      borderColor: colors.black,
-      color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
-    },
-    disabled: {
-      backgroundColor: colors.flashWhiteExtraLight,
-      borderColor: colors.dGray,
-      color: colors.dGray,
-      placeholderColor: colors.dGray,
+      backgroundColor: colors.common.white,
+      borderColor: colors.divider.dividerBlueDiv,
+      color: colors.typography.vampireBlack,
+      placeholderColor: colors.typography.tDisabled,
     },
     focused: {
-      backgroundColor: colors.coolMint4,
-      borderColor: '#1576B8',
-      color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
+      backgroundColor: colors.primary.blueShadesBlue_10,
+      borderColor: colors.primary.yaleBlue,
+      color: colors.typography.vampireBlack,
+      placeholderColor: colors.typography.tDisabled,
     },
     invalid: {
-      backgroundColor: colors.white,
-      borderColor: colors.cinnabarRed,
-      color: colors.vampireBlack,
-      placeholderColor: colors.philippineGray,
+      backgroundColor: colors.common.white,
+      borderColor: colors.semantics.cinnamonRed,
+      color: colors.typography.vampireBlack,
+      placeholderColor: colors.typography.tDisabled,
     },
   },
 } satisfies Record<string, Record<State, StateColors>>;

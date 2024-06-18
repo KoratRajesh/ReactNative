@@ -8,6 +8,7 @@ export class Chatroom extends Object<Chatroom> {
   isArchived: boolean;
   lastMessageDetails: string;
   isDeleted: boolean;
+  isEmpty: boolean;
   static schema: ObjectSchema = {
     name: 'Chatroom',
     properties: {
@@ -18,6 +19,7 @@ export class Chatroom extends Object<Chatroom> {
       isArchived: { type: 'bool' },
       lastMessageDetails: { type: 'string', optional: true },
       isDeleted: { type: 'bool' },
+      isEmpty: { type: 'bool', optional: true },
     },
     primaryKey: 'chatroomId',
   };

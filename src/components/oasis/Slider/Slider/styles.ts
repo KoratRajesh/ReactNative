@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   track: {
-    backgroundColor: colors.chillGrey3,
+    backgroundColor: colors.monoVariants.chillGrey_3,
     borderRadius: borderRadii.lg,
     height: dimensions[2],
     overflow: 'hidden',

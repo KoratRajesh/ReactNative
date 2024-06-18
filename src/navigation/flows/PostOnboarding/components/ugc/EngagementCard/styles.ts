@@ -1,4 +1,4 @@
-import { dimensions } from '@foundation';
+import { dimensions, newColors } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -6,8 +6,10 @@ const styles = StyleSheet.create({
   engagementView: { flexDirection: 'row', gap: dimensions[3] },
   metricCard: {
     alignItems: 'center',
+    backgroundColor: newColors.background.backgroundWhite,
+    borderColor: newColors.divider.dividerWhiteDiv,
     borderRadius: dimensions[2],
-    flexDirection: 'column',
+    borderWidth: 1.2,
     flex: 1,
     gap: dimensions[1],
     justifyContent: 'center',

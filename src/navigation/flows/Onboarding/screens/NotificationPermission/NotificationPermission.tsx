@@ -1,23 +1,28 @@
 import {
   ArrowIcon,
   BaseButton,
-  OutlinedText,
   ScreenFrame,
+  StyledText,
   TextButton,
 } from '@components';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
-import { useAuth, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
 import { getAge } from '@utils';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dimensions } from '@foundation';
+import styles from './styles';
+import { useEffect } from 'react';
 
 const NotificationPermissionScreen = ({ navigation }: Props) => {
   const authToken = useAuth((auth) => auth.token);
   const { data } = useUserDetailsQuery({
     select: (data) => data.dob,
+  });
+  const { data: notificationGif } = useAppAssets({
+    select: (data) => data.gifs['notification'],
   });
 
   const { bottom, top } = useSafeAreaInsets();
@@ -57,17 +62,23 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       navigation.navigate('Profession');
     }
   };
+  useEffect(() => {
+    const navListener = navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'POP' || e.data.action.type === 'GO_BACK') {
+        e.preventDefault();
+      }
+    });
+
+    return navListener;
+  }, [navigation]);
   return (
     <ScreenFrame>
       <View style={wrapperStyle}>
-        <OutlinedText shadowVariant="lg" variant="a1">
-          No more anxiety, get notified...
-        </OutlinedText>
+        <StyledText variant="h1">
+          Don’t miss any matches or DMs, get notified!
+        </StyledText>
         <FastImage
-          resizeMode="contain"
-          source={{
-            uri: 'https://vormir.schmooze.tech/app-assets/gifs/notification.gif',
-          }}
+          source={{ uri: notificationGif }}
           style={{
             height: 190,
             borderRadius: 20,
@@ -75,13 +86,19 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
           }}
         />
         <View style={{ flex: 1 }} />
-        <BaseButton label="Allow notifications" onPress={onPressAllow} />
-        <View
-          style={{
-            alignSelf: 'center',
-          }}
-        >
-          <TextButton icon={<ArrowIcon />} label="Skip" onPress={onPressSkip} />
+        <View style={styles.buttonWrapper}>
+          <BaseButton label="Allow notifications" onPress={onPressAllow} />
+          <View
+            style={{
+              alignSelf: 'center',
+            }}
+          >
+            <TextButton
+              icon={<ArrowIcon />}
+              label="Skip & Continue"
+              onPress={onPressSkip}
+            />
+          </View>
         </View>
       </View>
     </ScreenFrame>

@@ -4,7 +4,7 @@ import { FlatList } from 'react-native-gesture-handler';
 
 import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { dimensions } from '@foundation';
-import { useFetchInitData } from '@hooks';
+import { useAppAssets, useFetchInitData } from '@hooks';
 
 import styles from './styles';
 import type { Props } from './types';
@@ -16,6 +16,9 @@ const ModerationScreen = ({ navigation }: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.ugcModerationGuidelines,
   });
+  const { data: gif } = useAppAssets({
+    select: (data) => data.gifs['moderation'],
+  });
   const onProceed = () => {
     navigation.replace('MemeProfile', { canGoBack: false, firstUpload: true });
   };
@@ -24,12 +27,7 @@ const ModerationScreen = ({ navigation }: Props) => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
         <View style={styles.innerWrapper}>
-          <FastImage
-            style={[styles.image, styles.gif]}
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/moderation.gif',
-            }}
-          />
+          <FastImage source={{ uri: gif }} style={[styles.image, styles.gif]} />
           <View style={styles.textWrapper}>
             <StyledText variant="h2">Your meme is in moderation</StyledText>
             <StyledText style={styles.subtext}>

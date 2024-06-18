@@ -75,7 +75,7 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
         </Show>
       </View>
       <Pressable onPress={onClear}>
-        <CrossIcon color={colors.steelBlue} size={dimensions[4]} />
+        <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
       </Pressable>
     </View>
   );

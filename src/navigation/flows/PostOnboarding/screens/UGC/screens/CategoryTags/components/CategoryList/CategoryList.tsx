@@ -80,8 +80,12 @@ const CategoryList = () => {
   const renderItem = ({ item }: { item: CategorySeed }) => {
     const isSelected = taggingData?.currentMeme.categories.has(item.id);
     const backgroundStyles = {
-      backgroundColor: isSelected ? colors.tidalGreen : colors.chillGrey1,
-      borderColor: isSelected ? colors.fernGreen : colors.transparent,
+      backgroundColor: isSelected
+        ? colors.background.tidalGreen
+        : colors.monoVariants.chillGrey_1,
+      borderColor: isSelected
+        ? colors.greenShades.greenDull1
+        : colors.common.transparent,
       borderWidth: isSelected ? 1.2 : 0,
     };
     return (

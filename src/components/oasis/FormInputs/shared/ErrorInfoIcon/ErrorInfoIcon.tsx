@@ -14,23 +14,23 @@ const ErrorInfoIcon = ({ size = dimensions[4] }: Props) => {
         <Circle
           cx={8}
           cy={8}
-          fill={colors.white}
+          fill={colors.common.white}
           r={6.3}
-          stroke={colors.red}
+          stroke={colors.semantics.cinnamonRed}
           strokeWidth={1.4}
         />
         <Path
           d="M8 7.41v3.635"
-          stroke={colors.cinnabarRed}
+          stroke={colors.semantics.cinnamonRed}
           strokeLinecap="round"
           strokeWidth={1.4}
         />
         <Circle
           cx={8}
           cy={5.227}
-          fill={colors.cinnabarRed}
+          fill={colors.semantics.cinnamonRed}
           r={0.7}
-          stroke={colors.cinnabarRed}
+          stroke={colors.semantics.cinnamonRed}
           strokeWidth={0.055}
         />
       </Svg>

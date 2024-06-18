@@ -9,12 +9,12 @@ const assetMap = {
   blue: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-blue.webp'),
     background: require('@images/match-recommendation-screen/blue-bg-doodle.webp'),
-    borderColor: colors.dividerColor,
+    borderColor: colors.divider.dividerBlueDiv,
   },
   green: {
     compatibilityImage: require('@images/match-recommendation-screen/humor-comp-green.webp'),
     background: require('@images/match-recommendation-screen/green-bg-doodle.webp'),
-    borderColor: colors.darkGreen,
+    borderColor: colors.greenShades.greenDull2,
   },
 };
 const PercentageContainer = ({
@@ -34,7 +34,7 @@ const PercentageContainer = ({
         { borderColor: assetMap[variant].borderColor },
         {
           backgroundColor:
-            variant == 'blue' ? colors.paleBlue : colors.transparent,
+            variant == 'blue' ? colors.common.white : colors.common.transparent,
         },
       ]}
     >
@@ -57,7 +57,9 @@ const PercentageContainer = ({
                 position: 'relative',
                 left: 8,
                 borderColor:
-                  variant == 'blue' ? colors.paleBlue : colors.darkGreen,
+                  variant == 'blue'
+                    ? colors.common.white
+                    : colors.greenShades.matchRecCard,
               },
             ]}
           />
@@ -67,7 +69,9 @@ const PercentageContainer = ({
               styles.avatar,
               {
                 borderColor:
-                  variant == 'blue' ? colors.paleBlue : colors.darkGreen,
+                  variant == 'blue'
+                    ? colors.common.white
+                    : colors.greenShades.matchRecCard,
               },
             ]}
           />

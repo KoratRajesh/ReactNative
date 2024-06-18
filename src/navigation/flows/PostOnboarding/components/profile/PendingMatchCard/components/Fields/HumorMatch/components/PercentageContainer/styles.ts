@@ -13,7 +13,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: dimensions[5],
     borderTopRightRadius: dimensions[5],
     ...StyleSheet.absoluteFillObject,
-    opacity: 0.08,
+    opacity: 0.1,
   },
   compatibilityImage: { height: 42, width: 260 },
   humorScoreWrapper: {
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderTopLeftRadius: dimensions[5],
     borderTopRightRadius: dimensions[5],
-    borderWidth: 2,
+    borderWidth: 1.2,
     paddingBottom: dimensions[4],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[5],

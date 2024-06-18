@@ -1,0 +1,72 @@
+export interface AppAssetsData {
+  gifs: GifAssets;
+  lotties: LottieAssets;
+  other: OtherAssets;
+  meta: MetaLinks;
+}
+
+export interface GifAssets {
+  cancelCat: string;
+  moderation: string;
+  'unlock-people': string;
+  catfish: string;
+  'dating-min': string;
+  'meme-vibe-min': string;
+  studying: string;
+  working: string;
+  'onboarding-hi-min': string;
+  'age-blocker': string;
+  waiting: string;
+  people: string;
+  notification: string;
+  'underage-denied': string;
+  incognito: string;
+}
+
+export interface LottieAssets {
+  'publish-on-memeverse': string;
+  'publish-to-my-profile': string;
+  its_a_match: string;
+  'meme-fue-one-v1': string;
+  'meme-fue-two': string;
+  'meme-fue-three': string;
+  schmooze_snooze: string;
+  premium: string;
+  'fresh-start-loader': string;
+}
+
+export interface OtherAssets {
+  Schmooze_stories: string;
+  'user-placeholder': string;
+  'verification-demo-video': string;
+  'verification-demo-loader': string;
+  'emma-dummy-profile': string;
+  'new-contact-icon': string;
+  'pause-account.gif': string;
+  'freshStart.gif': string;
+  'found-someone.gif': string;
+  'schmooze-boo': string;
+  'launched-cities-17': string;
+  'music-loading': string;
+  'ugc-fc-badge': string;
+  'movies-loading': string;
+  flyingDodge: string;
+  leaves: string;
+  profile_bg: string;
+}
+export interface MetaLinks {
+  mediaServerUrl: string;
+  schmoozeSocials: {
+    instagram: string;
+    youtube: string;
+    linkedin: string;
+    x: string;
+  };
+  faq: string;
+  privacyPolicy: string;
+  tnc: string;
+  appStores: {
+    apple: string;
+    google: string;
+  };
+}

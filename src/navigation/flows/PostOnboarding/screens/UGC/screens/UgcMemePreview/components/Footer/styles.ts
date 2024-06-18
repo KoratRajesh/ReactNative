@@ -12,7 +12,11 @@ const styles = StyleSheet.create({
   footerButtonWrapper: {
     flexDirection: 'row',
   },
-  footerDivider: { backgroundColor: colors.onyx, height: 24, width: 1.2 },
+  footerDivider: {
+    backgroundColor: colors.typography.onyx,
+    height: 24,
+    width: 1.2,
+  },
   footerWrapper: {
     gap: dimensions[4],
     paddingBottom: dimensions[8],

@@ -25,7 +25,7 @@ const CountBadge = ({ count }: Props) => {
           you
         </StyledText>
         <View style={styles.iconWrapper}>
-          <InfoIcon color={colors.steelBlue} size={dimensions[3]} />
+          <InfoIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
         </View>
       </Pressable>
       <BottomSheet ref={bottomSheetRef}>

@@ -3,12 +3,19 @@ import { Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { SearchBar, SearchBarRef, Show, StyledText } from '@components';
+import {
+  IconButton,
+  PlusIcon,
+  SearchBar,
+  SearchBarRef,
+  Show,
+  StyledText,
+} from '@components';
 
 import { useMediaSearchQuery } from '@hooks';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import type { Props, TileProps } from './types';
 import {
@@ -36,11 +43,12 @@ const BottomSheetSearch = ({
   const searchBarRef = useRef<SearchBarRef>(null);
 
   useEffect(() => {
-    Keyboard.addListener('keyboardDidHide', () => {
+    const listener = Keyboard.addListener('keyboardDidHide', () => {
       if (searchBarRef.current) {
         searchBarRef.current.clear();
       }
     });
+    return () => listener.remove();
   }, []);
 
   const {
@@ -106,7 +114,7 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
     <Pressable style={styles.tile} onPress={onPress}>
       <FastImage
         resizeMode="cover"
-        source={{ uri: posterUrl, cache: 'immutable' }}
+        source={{ uri: posterUrl, cache: 'web' }}
         style={styles.tilePoster}
       />
 
@@ -115,13 +123,9 @@ const Tile = ({ name, posterUrl, onPress }: TileProps) => {
           {name}
         </StyledText>
       </View>
-      <FastImage
-        resizeMode="contain"
-        source={require('@assets/images/common/add-button-icon.webp')}
-        style={{
-          aspectRatio: 1,
-          width: dimensions[6],
-        }}
+      <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
+        size="sm"
       />
     </Pressable>
   );

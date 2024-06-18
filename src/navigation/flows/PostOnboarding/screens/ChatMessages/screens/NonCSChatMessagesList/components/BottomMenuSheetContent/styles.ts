@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[4],
   },
   divider: {
-    backgroundColor: colors.divider2,
+    backgroundColor: colors.background.arcticBlue,
     height: stroke['md'],
     width: '100%',
   },

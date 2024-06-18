@@ -36,7 +36,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { ChatRoomUser, UserProfile } from '@types';
+import { ChatRoomUser, UserProfile, Message as ChatMessage } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useArchiveChatRoomMutation,
@@ -51,6 +51,7 @@ import {
   useFetchInitData,
   useFetchAvailableItems,
   useHideReadReceiptContainerMutation,
+  useAppAssets,
 } from '@hooks';
 import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
 import { useRef, useEffect, useState, useMemo } from 'react';
@@ -66,10 +67,10 @@ import {
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { FlatList } from 'react-native-gesture-handler';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const INPUTBOX_BG_COLOR = '#9FD2F4';
 // TODO: Handle case of archived/deleted chatrooms.
 const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { bottom, top } = useSafeAreaInsets();
@@ -194,7 +195,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const data = doc.data();
       if (!data) return;
-      console.log(data);
       if ('has_enabled_read_receipts' in data) {
         setCanBuyReadReceipt(data['has_enabled_read_receipts']);
       }
@@ -245,6 +245,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const roomType = data?.lastMessageDetails != null ? 'nonEmpty' : 'empty';
 
   const shownWeMet = useRef(false);
+
+  const listRef = useRef<FlatList<ChatMessage> | null>(null);
+
+  const scrollToBottom = () => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  };
 
   const onPressArchive = (from: 'Bottom Sheet' | 'Top bar') => {
     AnalyticsManager.logEvent({
@@ -604,7 +610,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //   eventName: 'Opened chatroom through safety box',
     // });
   };
-
+  const scrollToIndexOrOffset = ({ index, offset }) => {
+    if (index) listRef.current?.scrollToIndex({ index, animated: true });
+    else if (offset)
+      listRef.current?.scrollToOffset({ offset, animated: true });
+  };
   const onCloseDateSafetyModal = () => {
     setIsDateSafetyModalVisible(false);
     initDataMutate({ isDateSafetyModalShown: true });
@@ -704,6 +714,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId]);
 
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
+  });
+
   const readReceiptState = useMemo(() => {
     if (
       (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
@@ -745,19 +759,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <View style={[styles.wrapper, wrapperStyle]}>
           <View style={styles.headerWrapper}>
             <MessagesPageHeader
+              avatarUrl={isDeleted ? icon ?? '' : avatarUrl}
               name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
-              avatarUrl={
-                isDeleted
-                  ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
-                  : avatarUrl
-              }
               rightButton={
                 otherUserData?.userId === 18868 ? null : (
                   <TopNavIconButton
                     size="md"
                     icon={
                       <MenuHorizontalIcon
-                        color={colors.steelBlue}
+                        color={colors.primary.yaleBlue}
                         size={dimensions[4]}
                       />
                     }
@@ -794,12 +804,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               }}
             />
             <MessageList
+              ref={listRef}
               avatarUrl={otherUserData?.profilePicUrl ?? ''}
               chatRoomId={chatRoomId}
               isReadReceiptEnabled={isReadReceiptEnabled ?? false}
               lastMessage={lastMessage}
               lastReadTime={otherUserData?.lastReadTime ?? 0}
               otherUserName={otherUserData?.firstName ?? ''}
+              scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
             />
             <Show when={otherUserData?.userId === 18868}>
@@ -837,7 +849,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               >
                 <View
                   style={{
-                    backgroundColor: INPUTBOX_BG_COLOR,
+                    backgroundColor: colors.background.arcticBlue,
+                    marginBottom: 4,
                   }}
                 >
                   <Show when={showReadReceiptContainer}>
@@ -851,7 +864,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       navigateToCsChatroom={navigateToCsChatroom}
                     />
                   </Show>
-                  <InputBox chatRoomId={chatRoomId} selfUserId={selfUserId} />
+                  <InputBox
+                    chatRoomId={chatRoomId}
+                    scrollToBottom={scrollToBottom}
+                    selfUserId={selfUserId}
+                  />
                 </View>
               </Show>
             </Show>

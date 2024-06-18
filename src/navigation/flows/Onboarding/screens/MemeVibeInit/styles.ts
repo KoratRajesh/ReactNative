@@ -4,8 +4,11 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    alignSelf: 'center',
-    bottom: 32,
+    backgroundColor: colors.common.white,
+    bottom: 0,
+    paddingBottom: 32,
+    paddingHorizontal: 20,
+    paddingTop: 12,
     position: 'absolute',
     width: '100%',
   },
@@ -17,7 +20,7 @@ const styles = StyleSheet.create({
   },
   videoWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     overflow: 'hidden',
     width: '100%',
   },

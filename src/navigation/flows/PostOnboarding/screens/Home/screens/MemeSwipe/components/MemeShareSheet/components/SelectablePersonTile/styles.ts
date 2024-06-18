@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { borderRadii, borderWidths, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
-  description: { color: colors.philippineGray },
+  description: { color: colors.typography.tDisabled },
   detailsWrapper: {
     flex: 1,
     gap: dimensions[1],
@@ -19,21 +19,20 @@ const styles = StyleSheet.create({
     padding: dimensions[0.5] / 2,
     width: dimensions[10],
   },
-  name: { color: colors.onyxBlue },
+  name: { color: colors.typography.onyx },
   selectedButton: {
     alignItems: 'center',
     aspectRatio: 1 / 1,
-    backgroundColor: colors.steelBlue,
+    backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['full'],
     borderWidth: 0,
     height: dimensions[5],
     justifyContent: 'center',
   },
-  selectedDescription: { color: colors.lilacPurple },
-  selectedName: { color: colors.trexPurple },
+  selectedDescription: { color: colors.primary.yaleBlue },
   unselectedButton: {
     aspectRatio: 1 / 1,
-    borderColor: colors.philippineGray,
+    borderColor: colors.typography.tDisabled,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths['thick'],
     height: dimensions[5],

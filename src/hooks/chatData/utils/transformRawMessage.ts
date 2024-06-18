@@ -1,4 +1,4 @@
-import { getScaledImage, getVideoThumbnailUrl } from '@utils';
+import { getScaledImage } from '@utils';
 
 import type {
   AskAQuestionMessage,
@@ -191,6 +191,7 @@ const transformRawMessage = ({
               cardType: raw.card_type,
               contentType: raw.content_type ?? 'image',
               contentUrl: raw.content_url,
+              thumbnailUrl: raw.thumbnail_url ?? '',
               contentBlurhash: raw.content_blurhash,
               postId: raw.post_id,
               prompt: raw.prompt,
@@ -304,19 +305,11 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
           : data.url,
       } satisfies Media<'image'>;
     } else {
-      const originalThumbnailUrl = getVideoThumbnailUrl(data.url);
-      const secondaryThumbnailUrl = mediaPreviewWidth
-        ? getScaledImage({
-            imageUrl: originalThumbnailUrl,
-            width: mediaPreviewWidth,
-          })
-        : originalThumbnailUrl;
-
       return {
         caption: data.caption,
         isDeleted: data.is_deleted,
         mediaId: data.media_id,
-        thumbnailUrl: data.thumbnail_url ?? secondaryThumbnailUrl,
+        thumbnailUrl: data.thumbnail_url ?? '',
         type: 'video',
         url: data.url,
       } satisfies Media<'video'>;

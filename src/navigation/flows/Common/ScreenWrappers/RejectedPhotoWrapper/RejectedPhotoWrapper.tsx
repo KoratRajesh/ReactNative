@@ -199,7 +199,7 @@ const RejectedPhotoUploadScreen = ({
             variant="b1-m"
             style={{
               textAlign: 'center',
-              color: colors.onyxBlue,
+              color: colors.typography.onyx,
             }}
           >
             {userData?.incognitoStatus
@@ -224,14 +224,14 @@ const RejectedPhotoUploadScreen = ({
               style={{
                 height: 1.2,
                 width: '100%',
-                backgroundColor: colors.dividerColor,
+                backgroundColor: colors.divider.dividerBlueDiv,
               }}
             />
           </Show>
           <Show when={canChallenge}>
             <View
               style={{
-                backgroundColor: colors.blueL5,
+                backgroundColor: colors.primary.blueShadesBlue_10,
                 width: '100%',
                 marginTop: 16,
                 // width: Dimensions.get('screen').width - 40,
@@ -266,7 +266,7 @@ const RejectedPhotoUploadScreen = ({
                 style={{
                   height: 0.8,
                   width: '100%',
-                  backgroundColor: colors.chillGrey4,
+                  backgroundColor: colors.monoVariants.chillGrey_4,
                 }}
               />
               <Pressable onPress={onClickChallenge}>
@@ -275,7 +275,7 @@ const RejectedPhotoUploadScreen = ({
                   style={{
                     alignSelf: 'center',
                     paddingVertical: 12,
-                    color: colors.blueTypo,
+                    color: colors.primary.yaleBlue,
                   }}
                 >
                   Challenge
@@ -289,7 +289,6 @@ const RejectedPhotoUploadScreen = ({
         >
           <View style={styles.incognitoText}>
             <TextButton
-              colorScheme="blue"
               icon={<ForwardIcon size={dimensions[2]} />}
               label="I don’t want everyone to see me"
               size="lg"
@@ -322,9 +321,9 @@ const RejectedPhotoUploadScreen = ({
             <View
               style={{
                 position: 'absolute',
-                backgroundColor: colors.cinnabarRed,
+                backgroundColor: colors.semantics.cinnamonRed,
                 borderWidth: 1.2,
-                borderColor: colors.white,
+                borderColor: colors.common.white,
                 height: dimensions[3],
                 width: dimensions[3],
                 borderRadius: borderRadii['full'],

@@ -106,7 +106,6 @@ const AnswerForm = ({
           isLoading={isLoading}
           label="Save"
           size="sm"
-          variant="white"
           onPress={saveAnswer}
         />
       </View>

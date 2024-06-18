@@ -5,11 +5,11 @@ import { Dimensions, Platform, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   divider: {
-    backgroundColor: colors.blueL3,
+    backgroundColor: colors.others.blueL3,
     height: 1.2,
     marginTop: 8,
     width: '100%',
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.tidalGreen,
+    backgroundColor: colors.background.tidalGreen,
     borderRadius: 12,
     gap: dimensions[2],
     height: 220,
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
 
     bottom: 80,
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   },
   title: {
     alignSelf: 'center',
-    color: colors.steelBlue,
+    color: colors.primary.yaleBlue,
   },
   tooltip: {
     alignSelf: 'center',
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     width: 20,
   },
   wrapper: {
-    backgroundColor: colors.black + convertBase100ToHex(70),
+    backgroundColor: colors.common.black + convertBase100ToHex(70),
     height: '100%',
     width: '100%',
   },

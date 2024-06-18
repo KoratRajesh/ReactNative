@@ -4,7 +4,7 @@ import { Dimensions, StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   itemInfoWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.chillGrey1,
+    backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,
@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
   modalWrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 12,
     justifyContent: 'center',

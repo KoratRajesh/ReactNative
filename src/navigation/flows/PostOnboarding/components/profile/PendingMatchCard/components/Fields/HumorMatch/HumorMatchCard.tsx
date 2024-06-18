@@ -181,13 +181,11 @@ const HumorMatchCard = ({
           }}
         />
         <Show when={variant == 'green'}>
-          <View style={{ marginTop: 2 }}>
-            <ComplimentSection
-              borderRadius={12}
-              section="POV_MEMES"
-              variant={variant}
-            />
-          </View>
+          <ComplimentSection
+            borderRadius={12}
+            section="POV_MEMES"
+            variant={variant}
+          />
         </Show>
       </View>
       <MediaListModal

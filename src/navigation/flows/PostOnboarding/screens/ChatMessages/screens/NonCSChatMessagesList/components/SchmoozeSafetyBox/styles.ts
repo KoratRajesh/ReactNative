@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     alignItems: 'center',
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 8,

@@ -10,11 +10,11 @@ import {
 
 const styles = StyleSheet.create({
   blueWrapper: {
-    backgroundColor: colors.coolMint4,
-    borderColor: colors.coolMint2,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
     borderWidth: borderWidths['normal'],
   },
-  description: { color: colors.onyx },
+  description: { color: colors.typography.onyx },
   infoContentWrapper: {
     flex: 1,
     gap: dimensions[2],
@@ -30,14 +30,14 @@ const styles = StyleSheet.create({
   },
   shadowWrapper: {
     elevation: 5,
-    shadowColor: colors.black,
+    shadowColor: colors.common.black,
     shadowOffset: { width: 2, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
   },
-  title: { color: colors.black },
+  title: { color: colors.common.black },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.md,
     gap: dimensions[2],
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,

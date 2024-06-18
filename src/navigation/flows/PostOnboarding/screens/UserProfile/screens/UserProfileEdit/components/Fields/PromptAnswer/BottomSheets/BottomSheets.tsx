@@ -17,7 +17,6 @@ import PromptSheetContent from '../PromptSheetContent';
 import AnswerSheetContent from '../AnswerSheetContent';
 
 import type { Props, Ref } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const PROMPT_SHEET_SNAP_POINTS = ['90%'];
 
@@ -53,10 +52,6 @@ const BottomSheets = forwardRef<Ref, Props>(
     const closeMenuAndDeleteResponses = () => {
       menuSheetRef.current?.dismiss();
       onUpdate({ answer: '', prompt: '' });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Remove Button',
-      });
     };
 
     const closeMenuAndOpenPromptSheet = () => {
@@ -64,10 +59,6 @@ const BottomSheets = forwardRef<Ref, Props>(
       setTimeout(() => {
         promptSheetRef.current?.present();
       }, 250);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Edit Prompt Button',
-      });
     };
 
     const closeMenuAndOpenAnswerSheet = () => {
@@ -75,10 +66,6 @@ const BottomSheets = forwardRef<Ref, Props>(
       setTimeout(() => {
         answerSheetRef.current?.present();
       }, 250);
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Update Answer Button',
-      });
     };
 
     const closeAnswerAndOpenPromptSheet = () => {
@@ -105,11 +92,7 @@ const BottomSheets = forwardRef<Ref, Props>(
         answer: newAnswer,
       });
       answerSheetRef.current?.dismiss();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfilePrompt,
-        eventName: 'Save Button',
-        properties: { prompt, answer: newAnswer },
-      });
+      promptSheetRef.current?.dismiss();
     };
 
     return (

@@ -12,12 +12,7 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
 import { LanguageSheet } from './components';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
+
 import { FieldRef } from '../types';
 const field = 'Languages';
 const LanguageField = (props, ref) => {
@@ -44,7 +39,6 @@ const LanguageField = (props, ref) => {
   const openBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
-    updateButtonAnalyticsFn(field);
   };
 
   const onPressTile = () => {
@@ -53,18 +47,15 @@ const LanguageField = (props, ref) => {
     } else {
       openBottomSheet();
     }
-    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (languages: string[]) => {
     mutateAsync({ languages });
     if (languages.length == 0) {
       menuSheetRef.current?.dismiss();
     }
-    saveButtonAnalyticsFn(field, languages.join(', '));
   };
   const deleteCTA = () => {
     onSave([]);
-    deleteButtonAnalyticsFn(field);
   };
   useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
   return (

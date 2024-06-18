@@ -34,15 +34,16 @@ const UploadModal = ({ progress }: Props) => {
         <AnimatedLottieView
           autoPlay
           loop
+          cacheComposition={false}
           source={require('@lottie/common/uploading_.json')}
           style={styles.lottie}
         />
         <View style={{ gap: 8, flexDirection: 'column', flex: 1 }}>
           <StyledText>{textToRender}</StyledText>
           <ProgressBar
-            backgroundColor={colors.paleBlue}
-            borderColor={colors.transparent}
-            color={colors.steelBlue}
+            backgroundColor={colors.others.paleBlue}
+            borderColor={colors.common.transparent}
+            color={colors.primary.yaleBlue}
             progress={progress}
             variant="xs"
           />

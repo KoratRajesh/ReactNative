@@ -7,7 +7,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { dimensions } from '@foundation';
 import { UserMedia } from '@types';
-import { useImageHeaders, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useImageHeaders, useUserDetailsQuery } from '@hooks';
 
 import {
   EditIcon,
@@ -33,9 +33,6 @@ import type {
 } from './types';
 import { Positions } from '@components/shared/SortableList/config';
 
-const PLACEHOLDER_IMAGE =
-  'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';
-
 const PhotoTile = ({
   selectedPhotos,
   onPressPlusBotton,
@@ -50,23 +47,26 @@ const PhotoTile = ({
       isProfileVerified: data.isProfileVerified,
     }),
   });
+  const { data: placeholder } = useAppAssets({
+    select: (data) => data.other['user-placeholder'],
+  });
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
     if (selectedPhotosArray.length < 5) {
       const transformedDataItem: TransformedData = {
-        local: PLACEHOLDER_IMAGE,
+        local: placeholder ?? '',
         status: 'initial',
-        cloudinary: PLACEHOLDER_IMAGE,
+        cloudinary: placeholder ?? '',
         uuid: '',
       };
-      const addImageItem = [PLACEHOLDER_IMAGE, transformedDataItem] as [
+      const addImageItem = [placeholder ?? '', transformedDataItem] as [
         string,
         TransformedData
       ];
       selectedPhotosArray.push(addImageItem);
     }
     return selectedPhotosArray;
-  }, [selectedPhotos]);
+  }, [placeholder, selectedPhotos]);
 
   const finalSetOfImages = dataToRender().map((photo) => photo[1]);
   const positions = useSharedValue<Positions>(
@@ -180,6 +180,10 @@ const RenderCard = ({
   isMainTagVisible,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
+  const status = photoData.status;
+  const { data: placeholder } = useAppAssets({
+    select: (data) => data.other['user-placeholder'],
+  });
 
   const onPressPlus = () => {
     AnalyticsManager.logEvent({
@@ -194,19 +198,22 @@ const RenderCard = ({
     <Pressable style={styles.card} onPress={onClick}>
       <FastImage
         resizeMode="cover"
-        source={{ uri: PLACEHOLDER_IMAGE, headers }}
+        source={{ uri: placeholder, headers }}
         style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
       />
       <FastImage
         resizeMode="cover"
-        style={styles.image}
         source={{
-          uri: isLoading
-            ? PLACEHOLDER_IMAGE
-            : photoData.local ?? photoData.cloudinary,
-          cache: 'immutable',
+          uri: photoData.local ?? photoData.cloudinary,
+          cache: 'web',
           headers,
         }}
+        style={[
+          styles.image,
+          {
+            borderWidth: status === 'initial' ? 1.2 : 0,
+          },
+        ]}
       />
       <Show when={photoData.status === 'loading'}>
         <View style={[styles.image, styles.scrim]} />
@@ -230,7 +237,7 @@ const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
-        icon={<EditIcon size={dimensions[3]} />}
+        icon={<EditIcon size={dimensions[2]} />}
         size="sm"
         onPress={onPress}
       />
@@ -253,6 +260,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
         <AnimatedLottieView
           autoPlay
           loop
+          cacheComposition={false}
           source={require('@lottie/common/loader.json')}
           style={styles.loader}
         />

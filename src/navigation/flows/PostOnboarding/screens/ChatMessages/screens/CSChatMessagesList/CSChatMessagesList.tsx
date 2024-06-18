@@ -6,7 +6,7 @@ import { ScreenFrame, Show } from '@components';
 import { InputBox, MessageList } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 
-import { useCSChatRoomIdQuery } from '@hooks';
+import { useAppAssets, useCSChatRoomIdQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -47,16 +47,17 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   };
 
   const { data: chatRoomId } = useCSChatRoomIdQuery();
+  const { data: booUri } = useAppAssets({
+    select: (data) => data.other['schmooze-boo'],
+  });
 
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.headerWrapper}>
           <MessagesPageHeader
+            avatarUrl={booUri ?? ''}
             name="Schmooze Support"
-            avatarUrl={
-              'https://vormir.schmooze.tech/app-assets/other/schmooze-boo.webp'
-            }
             onBackPress={navigateToPrevScreen}
           />
         </View>

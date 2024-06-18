@@ -4,13 +4,19 @@ import FastImage from 'react-native-fast-image';
 import { Dimensions, Image, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { TextButton } from '../Button';
-import { ForwardIcon } from '../Icon';
+import { ForwardIcon, RestoreIcon } from '../Icon';
 import styles from './toastStyles';
 import { Show } from '@components';
 
 const toastConfig: ToastConfig = {
   tomatoToast: ({ text1, props }) => (
-    <View style={{ height: 60, width: '100%', backgroundColor: colors.white }}>
+    <View
+      style={{
+        height: 60,
+        width: '100%',
+        backgroundColor: colors.common.white,
+      }}
+    >
       <StyledText>{text1}</StyledText>
       <StyledText>{props.uuid}</StyledText>
     </View>
@@ -27,6 +33,33 @@ const toastConfig: ToastConfig = {
       <StyledText style={[styles.label, { flex: 1 }]} variant="b1-m">
         {text1}
       </StyledText>
+    </View>
+  ),
+  retryToast: ({ text1, props }) => (
+    <View style={styles.successWrapper}>
+      <View style={styles.imageWrapper}>
+        <FastImage
+          resizeMode="contain"
+          source={props.imageSource}
+          style={{ flex: 1 }}
+        />
+      </View>
+      <View style={{ flex: 1 }}>
+        <StyledText style={styles.label} variant="b1-m">
+          {text1}
+        </StyledText>
+      </View>
+      <Show when={props.showRetry}>
+        <Pressable
+          style={{ gap: 2, alignItems: 'center' }}
+          onPress={props.onPress}
+        >
+          <RestoreIcon color={colors.primary.yaleBlue} />
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant="c1-m">
+            Retry
+          </StyledText>
+        </Pressable>
+      </Show>
     </View>
   ),
   successToast: ({ text1, text2 }) => (
@@ -56,7 +89,7 @@ const toastConfig: ToastConfig = {
   warningToast: ({ text1 }) => (
     <View
       style={{
-        backgroundColor: colors.chillGrey1,
+        backgroundColor: colors.monoVariants.chillGrey_1,
         width: Dimensions.get('screen').width - 40,
         paddingHorizontal: dimensions[4],
         paddingVertical: dimensions[3],
@@ -140,10 +173,33 @@ const toastConfig: ToastConfig = {
       <View
         style={[
           styles.infoWrapper,
-          { backgroundColor: props.bgColor ?? colors.blueTypo },
+          {
+            backgroundColor: props.bgColor ?? colors.primary.yaleBlue,
+          },
         ]}
       >
         <StyledText style={styles.infoText}>{props.text1}</StyledText>
+      </View>
+    );
+  },
+  iconButtonToast: ({ props }) => {
+    return (
+      <View style={[styles.wrapper, { justifyContent: 'space-between' }]}>
+        <View style={styles.imageWrapper}>
+          <FastImage
+            resizeMode="contain"
+            source={props.imageSource}
+            style={{ flex: 1 }}
+          />
+        </View>
+        <StyledText style={styles.label} variant="b1-m">
+          {props.text}
+        </StyledText>
+        <FastImage
+          resizeMode="contain"
+          source={props.imageSource}
+          style={{ flex: 1 }}
+        />
       </View>
     );
   },
@@ -159,6 +215,7 @@ const toastConfig: ToastConfig = {
       </View>
     );
   },
+
   limitToast: ({ props }) => {
     return (
       <View style={[styles.limitWrapper, props.extraStyles]}>

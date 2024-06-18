@@ -11,16 +11,19 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { Fragment, useMemo } from 'react';
-import { useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useMemeSeedsQuery, useUserDetailsQuery } from '@hooks';
 import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-const DIVIDER_COLOR = colors.dividerBlue;
+const DIVIDER_COLOR = colors.divider.dividerWhiteDiv;
 
 const StepOnboardModal = ({ onClose }: Props) => {
   const { data: userData } = useUserDetailsQuery({});
 
   const { data: vibeSeeds = [] } = useMemeSeedsQuery({
     select: (data) => data.vibeSeeds,
+  });
+  const { data: placeholder } = useAppAssets({
+    select: (data) => data.other['user-placeholder'],
   });
   const onCloseModal = () => {
     AnalyticsManager.logEvent({
@@ -50,9 +53,9 @@ const StepOnboardModal = ({ onClose }: Props) => {
       uri:
         userData.userMedia.length > 0
           ? userData.userMedia[0].photoUrl
-          : 'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png',
+          : placeholder,
     };
-  }, [userData]);
+  }, [placeholder, userData]);
 
   const steps = useMemo(() => {
     const hasDatingPreference = (userData?.matchWithGenders.length ?? 0) > 0;
@@ -86,7 +89,7 @@ const StepOnboardModal = ({ onClose }: Props) => {
             ]}
           >
             <Show when={step.isCompleted}>
-              <TickIcon color={colors.white} size={dimensions[3.5]} />
+              <TickIcon color={colors.common.white} size={dimensions[3.5]} />
             </Show>
           </View>
           <StyledText>{step.name}</StyledText>
@@ -109,11 +112,14 @@ const StepOnboardModal = ({ onClose }: Props) => {
             style={styles.profilePic}
           />
           <StyledText
-            style={[styles.text, { color: colors.onyx }]}
+            style={[styles.text, { color: colors.typography.onyx }]}
             variant="b2-m"
           >
             Signed in via:{' '}
-            <StyledText style={{ color: colors.blueTypo }} variant="b2-m">
+            <StyledText
+              style={{ color: colors.primary.yaleBlue }}
+              variant="b2-m"
+            >
               {userLoginMethod}
             </StyledText>
           </StyledText>
@@ -138,7 +144,7 @@ const DottedLine = () => {
     <View style={styles.dottedLine}>
       <DashedLine
         axis="vertical"
-        dashColor={colors.dividerBlue}
+        dashColor={colors.divider.dividerWhiteDiv}
         dashGap={2}
         dashLength={5}
         dashStyle={{

@@ -1,18 +1,19 @@
 import { StyledText } from '@components';
 import { colors } from '@foundation';
-import { useFetchInitData } from '@hooks';
+import { useAppAssets, useFetchInitData } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Linking } from 'react-native';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import styles from './styles';
 const InstagramFollowContainer = () => {
+  const { data: metaLinks } = useAppAssets({ select: (data) => data.meta });
   const onPressFollow = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.InstagramFollowWidget,
       eventName: 'Follow Button',
     });
-    Linking.openURL('https://www.instagram.com/schmooze.or.snooze');
+    Linking.openURL(metaLinks?.schmoozeSocials.instagram ?? '');
   };
 
   const { data: count } = useFetchInitData({
@@ -34,7 +35,7 @@ const InstagramFollowContainer = () => {
         <StyledText
           variant="h4"
           style={{
-            color: colors.vampireBlack,
+            color: colors.typography.vampireBlack,
           }}
         >
           Follow us for more
@@ -42,7 +43,7 @@ const InstagramFollowContainer = () => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors.onyxBlue,
+            color: colors.typography.onyx,
           }}
         >
           @schmooze.or.snooze
@@ -57,7 +58,7 @@ const InstagramFollowContainer = () => {
         <StyledText
           variant="b2-m"
           style={{
-            color: colors.white,
+            color: colors.common.white,
           }}
         >
           Follow

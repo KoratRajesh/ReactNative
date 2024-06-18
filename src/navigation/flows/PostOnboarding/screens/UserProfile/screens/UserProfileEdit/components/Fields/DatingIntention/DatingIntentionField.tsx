@@ -12,12 +12,6 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
-import {
-  deleteButtonAnalyticsFn,
-  editTileAnalyticsFn,
-  saveButtonAnalyticsFn,
-  updateButtonAnalyticsFn,
-} from '../utils';
 
 const field = 'Dating Intention';
 const DatingIntentionField = () => {
@@ -53,19 +47,15 @@ const DatingIntentionField = () => {
     } else {
       openBottomSheet();
     }
-    editTileAnalyticsFn(field, hasData);
   };
   const onSave = (label: string) => {
     mutateAsync({ datingIntentions: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
-    saveButtonAnalyticsFn(field, label);
   };
   const deleteCTA = () => {
     onSave('');
-    deleteButtonAnalyticsFn(field);
-    updateButtonAnalyticsFn(field);
   };
   return (
     <>

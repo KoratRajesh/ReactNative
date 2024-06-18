@@ -1,4 +1,4 @@
-import { Modal, View } from 'react-native';
+import { AppState, AppStateStatus, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 import {
@@ -14,39 +14,31 @@ import {
   OutlinedText,
 } from '@components';
 
-import * as Haptics from 'expo-haptics';
-
 import {
   Card,
-  EarlyUserBadgeModal,
   ProfileProgressBar,
   VerificationResultModal,
   ViewProfileSheet,
 } from './components';
 
-import { ToastProvider, useQueryClient } from '@providers';
+import { ToastProvider, queryClient, useQueryClient } from '@providers';
 
 import styles from './styles';
-import { dimensions, colors } from '@foundation';
+import { dimensions, colors, newColors } from '@foundation';
 
 import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  useFetchInitData,
-  useInitDataMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
 import Animated from 'react-native-reanimated';
 
-import { default as RNToast } from 'react-native-toast-message';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
-
-const BOTTOM_SHEEET_BG = '#CDE7F9';
+import { useIsFocused } from '@react-navigation/native';
+import type { EditCardRef } from './components/Card/types';
 
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -54,15 +46,84 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     paddingBottom: 0,
     paddingTop: Math.max(top, dimensions[12]),
   };
+  const editCardRef = useRef<EditCardRef>(null);
 
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
-  const [isEarlyUserModalOpen, setIsEarlyUserModalOpen] = useState(false);
   const [showProfileCompleteModal, setShowProfileCompleteModal] =
     useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
   const { data } = useUserDetailsQuery();
   const viewProfileRef = useRef<BottomSheetRef>(null);
+
+  const profileRef = useRef<UserProfile | undefined>();
+
+  useEffect(() => {
+    const profileData = queryClient.getQueryData<UserProfile>(
+      QueryKeyGenerator.SelfUser()
+    );
+    profileRef.current = profileData;
+  }, []);
+
+  const isFocused = useIsFocused();
+
+  useEffect(() => {
+    if (!isFocused) {
+      const differingFields: Partial<UserProfile> = {};
+      for (const key of Object.keys(profileRef.current ?? {})) {
+        if (
+          data &&
+          profileRef.current &&
+          profileRef.current[key] !== data[key]
+        ) {
+          differingFields[key] = data[key];
+        }
+      }
+      profileRef.current = data;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.EditProfile,
+        eventName: 'Navigated From Screen',
+        properties: {
+          ...differingFields,
+        },
+      });
+    }
+  }, [data, isFocused]);
+  const appState = useRef(AppState.currentState);
+  const handleAppStateChange = useCallback(
+    (nextAppState: AppStateStatus) => {
+      if (appState.current === 'active' && nextAppState === 'background') {
+        const differingFields: Partial<UserProfile> = {};
+        for (const key of Object.keys(profileRef.current ?? {})) {
+          if (
+            data &&
+            profileRef.current &&
+            profileRef.current[key] !== data[key]
+          ) {
+            differingFields[key] = data[key];
+          }
+        }
+        profileRef.current = data;
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.EditProfile,
+          eventName: 'Navigated From Screen',
+          properties: {
+            ...differingFields,
+          },
+        });
+      }
+    },
+    [data]
+  );
+  useEffect(() => {
+    const unsubscribe = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+    return () => {
+      unsubscribe.remove();
+    };
+  }, [handleAppStateChange]);
 
   const onPressFloatingButton = () => {
     viewProfileRef.current?.present();
@@ -81,81 +142,35 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       });
     }
     navigation.navigate('ProfileVerification', {
-      screen: 'PoseVerificationInstructions',
+      screen: 'VerificationTodos',
     });
   };
 
-  const { mutateAsync } = useInitDataMutation();
-
   const navigateToPreviousScreen = () => {
+    const differingFields: Partial<UserProfile> = {};
+    for (const key of Object.keys(profileRef.current ?? {})) {
+      if (data && profileRef.current && profileRef.current[key] !== data[key]) {
+        differingFields[key] = data[key];
+      }
+    }
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfile,
       eventName: 'Cross Button',
+      properties: {
+        changedProfile: {
+          ...differingFields,
+        },
+      },
     });
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
 
-  const { data: config } = useFetchInitData({});
-
   const { data: overallConfig } = useFetchInitData();
-
-  const { data: percentComplete = 10 } = useUserDetailsQuery({
-    select: (data) => data.profileCompletionPercentage,
-  });
-
-  useEffect(() => {
-    if (config) {
-      if (
-        !!config &&
-        !config.userAppConfig.earlyUserModalShown &&
-        percentComplete == 100 &&
-        config.isEarlyUserFlowEnabled
-      ) {
-        mutateAsync({ earlyUserModalShown: true });
-        setIsEarlyUserModalOpen(true);
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-      }
-    }
-  }, [config, percentComplete, mutateAsync]);
 
   const client = useQueryClient();
   useEffect(() => {
-    if (data?.showVerificationModal ?? false) {
-      if (data?.verificationState === 'VERIFIED') {
-        RNToast.show({
-          type: 'customToast',
-          text1:
-            'Verification successful. A badge will be added to your profile!',
-
-          props: {
-            imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
-          },
-        });
-      } else if (data?.verificationState === 'REJECTED__POSE_NOT_MATCH') {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.VerificationFailedPrompt,
-          eventName: 'Appeared',
-          properties: {
-            reason_of_failure: 'pose_not_match',
-          },
-        });
-        navigation.navigate('ProfileVerification', {
-          screen: 'PhotoConfirmation',
-          params: {
-            isRejectedPose: true,
-            photoPath: '',
-          },
-        });
-      }
-      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
-        return {
-          ...prev,
-          showVerificationModal: false,
-        };
-      });
-    }
     if (data?.showBadPhotoBlocker === true) {
       setIsBlockerModalVisible(true);
       client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
@@ -168,6 +183,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
   }, [data, client, navigation]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const closeModal = () => setIsModalOpen(false);
   useEffect(() => {
     if (route.params.openCompletetionModal) {
       setShowProfileCompleteModal(true);
@@ -176,6 +192,38 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (
+      data?.showVerificationModal &&
+      data?.verificationState === 'REJECTED__POSE_NOT_MATCH'
+    ) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationFailedPrompt,
+        eventName: 'Appeared',
+        properties: {
+          reason_of_failure: 'pose_not_match',
+        },
+      });
+      navigation.navigate('ProfileVerification', {
+        screen: 'PhotoConfirmation',
+        params: {
+          isRejectedPose: true,
+          photoPath: '',
+        },
+      });
+      client.setQueryData(QueryKeyGenerator.SelfUser(), (prev: UserProfile) => {
+        return {
+          ...prev,
+          showVerificationModal: false,
+        };
+      });
+    }
+  }, [
+    client,
+    data?.showVerificationModal,
+    data?.verificationState,
+    navigation,
+  ]);
   useEffect(() => {
     if (route.params.incognitoStatus) {
       setIsIncognitoModalVisible(true);
@@ -201,7 +249,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 <TopNavIconButton
                   size="md"
                   icon={
-                    <CrossIcon color={colors.blueTypo} size={dimensions[4.5]} />
+                    <CrossIcon
+                      color={colors.primary.yaleBlue}
+                      size={dimensions[4.5]}
+                    />
                   }
                   onPress={navigateToPreviousScreen}
                 />
@@ -217,7 +268,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 <StyledText
                   variant="c1-m"
                   style={{
-                    color: colors.onyx,
+                    color: colors.typography.onyx,
                   }}
                 >
                   Complete & verify your profile
@@ -238,6 +289,7 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               <ProfileProgressBar />
 
               <Card
+                ref={editCardRef}
                 openProfileCompleteModal={showProfileCompleteModal}
                 routeToProfileVerification={routeToProfileVerification}
                 scrollTo={route.params.scrollToSection}
@@ -262,7 +314,6 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           <Animated.View style={styles.floatingButton}>
             <FloatingButton
               colorScheme="blue"
-              colorVariant="gradient"
               icon={
                 <FastImage
                   source={require('@images/user-profile-edit-screen/Eye.webp')}
@@ -280,20 +331,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           onRequestClose={() => setIsModalOpen(false)}
         >
           <VerificationResultModal
-            onPressClose={() => {
-              setIsModalOpen(false);
-            }}
-          />
-        </Modal>
-        <Modal
-          transparent
-          animationType="fade"
-          visible={isEarlyUserModalOpen}
-          onRequestClose={() => setIsEarlyUserModalOpen(false)}
-        >
-          <EarlyUserBadgeModal
-            onPressClose={() => {
-              setIsEarlyUserModalOpen(false);
+            onClose={closeModal}
+            onPressCTA={() => {
+              closeModal();
+              setTimeout(() => {
+                editCardRef.current?.onAddPhotos('verification');
+              }, 100);
             }}
           />
         </Modal>
@@ -341,10 +384,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         </Modal>
         <BottomSheet
           ref={viewProfileRef}
-          backgroundStyle={{ backgroundColor: BOTTOM_SHEEET_BG }}
           snapPoints={['90%']}
+          backgroundStyle={{
+            backgroundColor: newColors.background.backgroundArcticBlue,
+          }}
           handleIndicatorStyle={{
-            backgroundColor: colors.white,
+            backgroundColor: colors.common.white,
             width: 60,
             height: 6,
             marginTop: 6,

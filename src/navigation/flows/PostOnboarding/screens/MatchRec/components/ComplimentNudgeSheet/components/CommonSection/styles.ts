@@ -6,9 +6,13 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[1],
     width: dimensions[11],
   },
-  text: { alignSelf: 'center', color: colors.onyx, flex: 1 },
+  text: {
+    alignSelf: 'center',
+    color: colors.typography.onyx,
+    flex: 1,
+  },
   wrapper: {
-    backgroundColor: colors.blueL5,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[2],
     flexDirection: 'row',
     gap: 12,

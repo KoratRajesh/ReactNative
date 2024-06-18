@@ -1,6 +1,5 @@
 import {
   BackWithShaftIcon,
-  BaseButton,
   DeleteIcon,
   ForwardIcon,
   LoadingModal,
@@ -10,6 +9,7 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
+  useAppAssets,
   useAuth,
   useFetchAvailableItems,
   useFetchInitData,
@@ -27,10 +27,19 @@ import styles from './styles';
 import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 import { useRealm } from '@realm/react';
+import { Footer } from '../../Components';
 
 const FoundSomeoneScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
   const { top, bottom } = useSafeAreaInsets();
+  const { data: gif } = useAppAssets({
+    select: (data) => data.other['found-someone.gif'],
+  });
+
+  const { data: storeLinks } = useAppAssets({
+    select: (data) => data.meta['appStores'],
+  });
+
   const { data } = useFetchInitData();
   const { mutate } = useSessionDetailMutation({});
   const wrapperStyle = {
@@ -95,8 +104,8 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
     });
     Linking.openURL(
       Platform.OS === 'android'
-        ? 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze&hl=en_IN'
-        : 'https://apps.apple.com/in/app/schmooze-meme-match-date/id1551217274'
+        ? storeLinks?.google ?? ''
+        : storeLinks?.apple ?? ''
     );
   };
 
@@ -110,13 +119,8 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         <View style={styles.header}>
           <TopNavIconButton
             colorScheme="white"
+            icon={<BackWithShaftIcon size={dimensions[4]} />}
             size="md"
-            icon={
-              <BackWithShaftIcon
-                color={colors.steelBlue}
-                size={dimensions[4]}
-              />
-            }
             onPress={() => {
               navigation.goBack();
             }}
@@ -124,9 +128,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         </View>
         <View style={styles.outerWrapper}>
           <FastImage
-            source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/other/found-someone.gif',
-            }}
+            source={{ uri: gif }}
             style={{
               width: '100%',
               aspectRatio: 303 / 180,
@@ -146,7 +148,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             <StyledText
               style={{
                 textAlign: 'center',
-                color: colors.onyxBlue,
+                color: colors.typography.onyx,
               }}
             >
               Give us a 5-star rating and help others find their special
@@ -174,12 +176,12 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
                 <StyledText
                   variant="b1-m"
                   style={{
-                    color: colors.blueTypo,
+                    color: colors.primary.yaleBlue,
                   }}
                 >
                   Rate us on {Platform.OS === 'ios' ? 'App' : 'Play'} store
                 </StyledText>
-                <ForwardIcon color={colors.blueTypo} size={12} />
+                <ForwardIcon color={colors.primary.yaleBlue} size={12} />
               </Pressable>
             </View>
           </View>
@@ -189,18 +191,19 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             flex: 1,
           }}
         />
-        <BaseButton
-          label="Delete my account"
-          icon={
-            <DeleteIcon
-              color={colors.white}
-              fillColor={colors.transparent}
-              strokeWidth={2.4}
-            />
-          }
-          onPress={onPressDelete}
-        />
       </View>
+      <Footer
+        mainCTA="Delete my account"
+        showTextButton={false}
+        icon={
+          <DeleteIcon
+            color={colors.common.white}
+            fillColor={colors.common.transparent}
+            strokeWidth={2.4}
+          />
+        }
+        onPressMainCTA={onPressDelete}
+      />
       <Modal transparent animationType="fade" visible={showPurchaseModal}>
         <PurchaseInfoModal
           type={'Found Someone'}

@@ -1,23 +1,20 @@
 import { colors } from '@foundation';
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   arrow: { marginLeft: 'auto' },
   logo: { height: 26, width: 34 },
   wrapper: {
     alignItems: 'center',
-    alignSelf: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: 12,
-    elevation: 5,
+    borderWidth: 1.2,
     flexDirection: 'row',
     gap: 8,
+    marginHorizontal: 20,
     marginTop: 2,
     padding: 12,
-    shadowColor: colors.black,
-    shadowOffset: { height: 0, width: 0 },
-    shadowOpacity: 0.15,
-    width: Dimensions.get('screen').width - 32 - 40,
   },
 });
 

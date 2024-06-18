@@ -14,7 +14,7 @@ const Pagination: React.FC<{
   return (
     <View
       style={{
-        backgroundColor: colors.vampireBlack,
+        backgroundColor: colors.typography.vampireBlack,
         opacity: currentIndex != index ? 0.16 : 1,
         width,
         aspectRatio: 1,

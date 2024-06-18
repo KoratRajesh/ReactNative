@@ -16,14 +16,14 @@ const styles = StyleSheet.create({
   labelLessThumbWrapper: { height: THUMB_SIZE },
   thumb: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.flashWhite,
-    borderColor: colors.deepDarkBlue,
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderColor: colors.primary.yaleBlue,
     borderRadius: borderRadii.full,
     borderWidth: borderWidths.thicker,
     height: THUMB_SIZE,
   },
   thumbLabel: {
-    color: colors.onyxBlue,
+    color: colors.typography.onyx,
     fontFamily: textVariants['b2-m'].fontFamily,
     fontSize: textVariants['b2-m'].fontSize,
     padding: 0,
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
   thumbLabelWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii['2xs'],
     height: THUMB_LABEL_HEIGHT,
     justifyContent: 'center',

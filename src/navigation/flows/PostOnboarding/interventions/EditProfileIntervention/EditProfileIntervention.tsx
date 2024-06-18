@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 12,
     bottom: 50,
     gap: dimensions[3],
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   descriptionText: {
-    color: colors.onyxBlue,
+    color: colors.typography.onyx,
     marginTop: dimensions[3],
     textAlign: 'center',
   },
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   imageWrapper: {
     aspectRatio: 1 / 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
 
     height: dimensions[32],
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   },
   outerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.black + convertBase100ToHex(80),
+    backgroundColor: colors.common.black + convertBase100ToHex(80),
     height: '100%',
     padding: dimensions[5],
 
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
 
   tagWrapper: {
-    backgroundColor: colors.sunYellow,
+    backgroundColor: colors.semantics.cosmicYellowYellow_1,
     borderRadius: 20,
     bottom: 0,
     paddingHorizontal: 12,

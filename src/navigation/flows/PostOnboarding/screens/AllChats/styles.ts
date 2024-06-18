@@ -1,24 +1,17 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { dimensions, gridSystem } from '@foundation';
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.white,
-
-    borderRadius: borderRadii['lg'],
-
     flex: 1,
-    gap: dimensions[4],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-    paddingVertical: dimensions[6],
+    gap: dimensions[2],
   },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[4],
     justifyContent: 'space-between',
-    width: '100%',
   },
   headingWrapper: {
     flex: 1,
@@ -27,7 +20,6 @@ const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
     gap: dimensions[4],
-    paddingBottom: dimensions[5.5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
 });

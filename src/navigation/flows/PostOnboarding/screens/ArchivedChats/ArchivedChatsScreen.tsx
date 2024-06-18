@@ -17,8 +17,8 @@ import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 
 import {
   sortChatRoomList,
+  useAppAssets,
   useArchiveChatRoomMutation,
-  useChatListQuery,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -49,10 +49,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const realm = useRealm();
-  useChatListQuery({
-    chatListType: 'archived',
-    chatRoomType: 'both',
-  });
+
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
 
   useEffect(() => {
@@ -77,6 +74,9 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
       );
     });
 
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
     // const listener = filteredObjects.addListener((collection, changes) => {
     //   // Handle changes here
     //   console.log('Collection changed:', collection);
@@ -120,7 +120,6 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
             <StyledText variant="h2">Archive</StyledText>
           </View>
         </View>
-
         <Show
           fallback={<EmptyChatsCard onButtonPress={navigateToPrevScreen} />}
           when={chatrooms ? chatrooms.length > 0 : false}
@@ -140,21 +139,23 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
 
 const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
   return (
-    <View style={[styles.card, styles.emptyCard]}>
-      <FastImage
-        source={require('@images/archived-chats-screen/no-chats-cover.webp')}
-        style={styles.emptyCardImage}
-      />
-      <StyledText style={styles.emptyCardText} variant="b1-m">
-        No chats archived
-      </StyledText>
-      <View
-        style={{
-          width: '100%',
-          paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
-        }}
-      >
-        <BaseButton label="Go to chats" onPress={onButtonPress} />
+    <View style={styles.emptyCardWrapper}>
+      <View style={[styles.card, styles.emptyCard]}>
+        <FastImage
+          source={require('@images/archived-chats-screen/no-chats-cover.webp')}
+          style={styles.emptyCardImage}
+        />
+        <StyledText style={styles.emptyCardText} variant="b1-m">
+          No chats archived
+        </StyledText>
+        <View
+          style={{
+            width: '100%',
+            paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+          }}
+        >
+          <BaseButton label="Go to chats" onPress={onButtonPress} />
+        </View>
       </View>
     </View>
   );
@@ -165,6 +166,10 @@ const NonEmptyChatsCard = ({
   onTilePress,
   onRestoreSuccess,
 }: NonEmptyChatsCardProps) => {
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['new-contact-icon'],
+  });
+
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -232,10 +237,11 @@ const NonEmptyChatsCard = ({
     ) => {
       return renderSwipeActionButton({
         dragAnimatedValue,
-        color: colors.aquamarineGreen,
+        color: colors.semantics.aquaGreen,
         label: 'Restore',
-        IconComponent: RestoreIcon,
+        IconComponent: () => <RestoreIcon color={colors.common.white} />,
         onPress: unarchiveChatRoom,
+        labelColor: colors.common.white,
       });
     };
 
@@ -245,6 +251,7 @@ const NonEmptyChatsCard = ({
     return (
       <AnimatedSwipeable
         ref={swipeableRef}
+        containerStyle={{ paddingLeft: 20 }}
         friction={2}
         overshootFriction={3}
         renderRightActions={renderUnarchiveButton}
@@ -262,9 +269,7 @@ const NonEmptyChatsCard = ({
               lastMessage?.senderId != selfUser?.userId
             }
             profilePicUrl={
-              isDeleted
-                ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
-                : otherUser?.profilePicUrl ?? ''
+              isDeleted ? icon ?? '' : otherUser?.profilePicUrl ?? ''
             }
           />
         </Pressable>
@@ -274,7 +279,9 @@ const NonEmptyChatsCard = ({
 
   return (
     <View style={[styles.card, styles.nonEmptyCard]}>
-      <StyledText variant="h4">Swipe to restore chats</StyledText>
+      <StyledText style={{ paddingLeft: 20 }} variant="h4">
+        Swipe to restore chats
+      </StyledText>
       <FlashList
         ItemSeparatorComponent={ChatRoomTileDivider}
         data={list}

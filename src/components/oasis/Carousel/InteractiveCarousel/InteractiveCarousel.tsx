@@ -123,9 +123,12 @@ const InteractiveCarousel = ({
               <View style={styles.fullScreenIcon}>
                 <IconButton
                   colorScheme="white"
-                  size="sm"
+                  size="md"
                   icon={
-                    <FullScreenIcon color={colors.black} size={dimensions[4]} />
+                    <FullScreenIcon
+                      color={colors.common.black}
+                      size={dimensions[5]}
+                    />
                   }
                   onPress={showModal}
                 />

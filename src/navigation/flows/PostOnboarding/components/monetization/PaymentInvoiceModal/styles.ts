@@ -1,6 +1,6 @@
 import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
-const body_2_bg = '#F5FFD6';
+
 const styles = StyleSheet.create({
   actionView: {
     alignItems: 'center',
@@ -12,18 +12,18 @@ const styles = StyleSheet.create({
   },
   backgroundWrapper: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.black,
+    backgroundColor: colors.common.black,
     opacity: 0.6,
   },
   bg2: {
-    backgroundColor: body_2_bg,
-    borderColor: colors.darkGreen,
+    backgroundColor: colors.greenShades.gShadesGreen_8,
+    borderColor: colors.greenShades.greenDull2,
     borderRadius: 8,
     borderWidth: 1.2,
     padding: 12,
     width: '100%',
   },
-  lottie: { aspectRatio: 1, height: dimensions[30] },
+  lottie: { aspectRatio: 1, height: dimensions[20] },
   text: {
     textAlign: 'center',
   },

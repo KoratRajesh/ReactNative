@@ -12,7 +12,7 @@ import Animated, {
 
 import { AnimatedStyledText, BaseButton, Show } from '@components';
 
-import { useMemeSeedsQuery } from '@hooks';
+import { useAppAssets, useMemeSeedsQuery } from '@hooks';
 
 import styles from './styles';
 import { borderRadii } from '@foundation';
@@ -22,6 +22,10 @@ import type { Props } from './types';
 const LoadingFallback = ({ onProceed }: Props) => {
   const initialRenderTimeRef = useRef(Date.now());
   const [hasLoadedAfter5Seconds, setHasLoadedAfter5Seconds] = useState(false);
+  const { data: gifUri } = useAppAssets({
+    select: (data) => data.gifs['meme-vibe-min'],
+  });
+
   const { isLoading } = useMemeSeedsQuery({
     notifyOnChangeProps: ['isLoading'],
     onSuccess: () => {
@@ -85,19 +89,19 @@ const LoadingFallback = ({ onProceed }: Props) => {
             resizeMode="cover"
             style={styles.gif}
             source={{
-              uri: 'https://vormir.schmooze.tech/app-assets/gifs/meme-vibe-min.gif',
+              uri: gifUri ?? '',
             }}
           />
         </Animated.View>
       </View>
 
-      <View style={styles.buttonWrapper}>
-        <Show when={hasDataLoaded}>
+      <Show when={!hasDataLoaded}>
+        <View style={styles.buttonWrapper}>
           <Animated.View entering={FadeIn}>
             <BaseButton label="Continue" onPress={onProceed} />
           </Animated.View>
-        </Show>
-      </View>
+        </View>
+      </Show>
     </View>
   );
 };

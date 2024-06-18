@@ -36,7 +36,7 @@ const ConsumableCard = ({ groupType }: Props) => {
         <StyledText style={styles.text} variant="h3">
           {cardData[groupType].title}
         </StyledText>
-        <StyledText style={[styles.text, { color: colors.onyxBlue }]}>
+        <StyledText style={[styles.text, { color: colors.typography.onyx }]}>
           {cardData[groupType].metaText}
         </StyledText>
       </View>

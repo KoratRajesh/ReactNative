@@ -1,29 +1,17 @@
 import { colors } from '@foundation';
 
 const colorSchemes = {
-  yellow: {
-    defaultBackgroundColor: colors.comicYellow,
-    pressedBackgroundColor: colors.comicYellowLight,
-    contentColor: colors.vampireBlack,
-    borderColor: colors.brightYellow,
-  },
-  purple: {
-    defaultBackgroundColor: colors.lilacPurple,
-    pressedBackgroundColor: colors.lilacPurpleLight,
-    contentColor: colors.white,
-    borderColor: colors.trexPurple,
-  },
   green: {
-    defaultBackgroundColor: colors.aquamarineGreen,
-    pressedBackgroundColor: colors.aquamarineGreenLight,
-    contentColor: colors.vampireBlack,
-    borderColor: colors.emeraldGreen,
+    defaultBackgroundColor: colors.primary.greenPrimary,
+    pressedBackgroundColor: colors.semantics.aquaGreenGreen_1,
+    contentColor: colors.typography.vampireBlack,
+    borderColor: colors.semantics.aquaGreen,
   },
   blue: {
-    defaultBackgroundColor: colors.aquamarineGreen,
-    pressedBackgroundColor: colors.aquamarineGreenLight,
-    contentColor: colors.vampireBlack,
-    borderColor: colors.transparent,
+    defaultBackgroundColor: colors.primary.yaleBlue,
+    pressedBackgroundColor: colors.primary.yaleBlue,
+    contentColor: colors.typography.vampireBlack,
+    borderColor: colors.common.transparent,
   },
 } as const;
 

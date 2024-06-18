@@ -8,8 +8,7 @@ import {
   stroke,
 } from '@foundation';
 
-const TITLE_COLOR = '#587B92';
-const DIVIDER_LINE_COLOR = '#5993BA';
+const TITLE_COLOR = '#396B8B';
 
 const styles = StyleSheet.create({
   contentWrapper: {
@@ -19,12 +18,12 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[8],
   },
   dividerLine: {
-    backgroundColor: DIVIDER_LINE_COLOR,
+    backgroundColor: colors.typography.tDisabled,
     borderRadius: borderRadii['sm'],
     flex: 1,
     height: stroke['md'],
   },
-  dividerText: { color: colors.onyx },
+  dividerText: { color: colors.typography.onyx },
   dividerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -42,6 +41,10 @@ const styles = StyleSheet.create({
   headerDoodle: {
     ...StyleSheet.absoluteFillObject,
     opacity: 0.7,
+  },
+  safetyText: {
+    alignSelf: 'center',
+    bottom: dimensions[8],
   },
   socialButtonsWrapper: {
     alignItems: 'center',

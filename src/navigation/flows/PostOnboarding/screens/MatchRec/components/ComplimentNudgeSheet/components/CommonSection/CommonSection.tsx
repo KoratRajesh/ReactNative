@@ -35,7 +35,7 @@ const CommonSection = ({ commonItems }: Props) => {
       />
       <StyledText style={styles.text} variant="b2-m">
         <StyledText
-          style={[styles.text, { color: colors.vampireBlack }]}
+          style={[styles.text, { color: colors.typography.vampireBlack }]}
           variant="b2-b"
         >
           {commonData.metaText}{' '}

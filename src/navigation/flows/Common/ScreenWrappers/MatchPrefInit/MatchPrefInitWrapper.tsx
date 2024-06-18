@@ -15,9 +15,13 @@ import { styles } from './styles';
 import { borderRadii } from '@foundation';
 import { Props } from './types';
 import { useEffect, useState } from 'react';
+import { useAppAssets } from '@hooks';
 
 const MatchPrefInitWrapper = ({ onProceed }: Props) => {
   const [isLoading, setIsLoading] = useState(true);
+  const { data: gifUri } = useAppAssets({
+    select: (data) => data.gifs['dating-min'],
+  });
 
   const videoWrapperStyle = useAnimatedStyle(() => {
     const borderRadius = !isLoading ? borderRadii['full'] : borderRadii['2xl'];
@@ -69,21 +73,19 @@ const MatchPrefInitWrapper = ({ onProceed }: Props) => {
           <Animated.View style={[styles.videoWrapper, videoWrapperStyle]}>
             <FastImage
               resizeMode="cover"
+              source={{ uri: gifUri ?? '' }}
               style={styles.gif}
-              source={{
-                uri: 'https://vormir.schmooze.tech/app-assets/gifs/dating-min.gif',
-              }}
             />
           </Animated.View>
         </View>
 
-        <View style={styles.buttonWrapper}>
-          <Show when={!isLoading}>
+        <Show when={!isLoading}>
+          <View style={styles.buttonWrapper}>
             <Animated.View entering={FadeIn}>
               <BaseButton label="Continue" onPress={onProceed} />
             </Animated.View>
-          </Show>
-        </View>
+          </View>
+        </Show>
       </View>
     </ScreenFrame>
   );

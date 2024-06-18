@@ -101,7 +101,6 @@ const AnswerForm = ({ onSubmit, initialAnswer = '' }: AnswerFormProps) => {
           isDisabled={isEmpty}
           label="Save"
           size="sm"
-          variant="white"
           onPress={saveAnswer}
         />
       </View>

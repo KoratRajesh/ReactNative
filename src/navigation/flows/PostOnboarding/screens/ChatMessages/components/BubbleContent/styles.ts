@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   },
   gifCover: { ...StyleSheet.absoluteFillObject },
   highlighted: {
-    color: colors.blueTypo,
+    color: colors.primary.blueShadesBlue_3,
     textDecorationLine: 'underline',
   },
   media: {
@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     top: '40%',
   },
   promptsView: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
     borderRadius: 20,
     gap: 8,
     padding: 12,
@@ -48,12 +48,12 @@ const styles = StyleSheet.create({
     top: -5,
     width: 20,
   },
-  text: { color: colors.vampireBlack },
+  text: { color: colors.typography.vampireBlack },
   textContentWrapper: { paddingHorizontal: dimensions[1] },
   videoOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    backgroundColor: colors.black + convertBase100ToHex(24),
+    backgroundColor: colors.common.black + convertBase100ToHex(24),
     justifyContent: 'center',
   },
 });

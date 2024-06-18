@@ -6,8 +6,10 @@ const styles = StyleSheet.create({
   switch: { alignSelf: 'center' },
   textView: { flex: 1, gap: dimensions[1] },
   wrapper: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[4],
+    borderWidth: 1.2,
     flexDirection: 'row',
     gap: dimensions[3],
     paddingHorizontal: dimensions[4],

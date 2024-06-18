@@ -1,4 +1,5 @@
 import type { TextInputProps } from 'react-native';
+import { SharedValue } from 'react-native-reanimated';
 
 export type Props = Omit<
   TextInputProps,
@@ -9,6 +10,7 @@ export type Props = Omit<
 
 export interface TextInputWithCrossProps extends Props {
   onCrossPress: () => void;
+  focusAnimation: SharedValue<number>;
 }
 
 export interface TextInputRef {

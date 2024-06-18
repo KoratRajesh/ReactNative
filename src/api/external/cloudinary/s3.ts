@@ -20,20 +20,22 @@ const client = new S3Client({
 const uploadImageToS3 = async ({
   filePath,
   type,
+  mime,
 }: {
-  type: 'CHAT_IMAGE' | 'USER_PIC' | 'POSE_VERIFICATION';
+  type: 'CHAT_IMAGE' | 'USER_PIC' | 'POSE_VERIFICATION' | 'UGC_MEME';
 
   filePath: string;
+  mime?: string;
 }) => {
   const mapping = {
     CHAT_IMAGE: 'chat',
     USER_PIC: 'user-media',
     POSE_VERIFICATION: 'user-verification-media',
+    UGC_MEME: 'schoomzeApp/ugc-memes',
   };
   const folder = mapping[type];
   const uriParts = filePath.split('.');
   const fileType = uriParts[uriParts.length - 1];
-
   const stream = await RNFetchBlob.fs.readFile(
     filePath.replace('file://', ''),
     'base64'
@@ -41,16 +43,19 @@ const uploadImageToS3 = async ({
 
   const buffer = Buffer.from(stream, 'base64');
   const uuid = Crypto.randomUUID();
+
   try {
     const upload = new Upload({
       client,
       params: {
         Bucket: 'schmooze-media',
-        Key: `${folder}/${uuid}.${fileType}`, // Use the file name as the key
+        Key: `${folder}/${uuid}.${mime ? mime.split('/')[1] : fileType}`, // Use the file name as the key
         Body: buffer, // The file data
-        ContentType: ['jpg', 'jpeg', 'png', 'heic'].includes(fileType)
-          ? `image/${filePath}`
-          : `video/mp4`,
+        ContentType: mime
+          ? mime
+          : ['jpg', 'jpeg', 'png', 'heic', 'webp', 'heif'].includes(fileType)
+          ? `image/${fileType}`
+          : `video/${fileType}`,
         StorageClass: 'INTELLIGENT_TIERING',
       },
       queueSize: 4, // Number of concurrent uploads
@@ -64,7 +69,10 @@ const uploadImageToS3 = async ({
       const result = await upload.done();
 
       return {
-        url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder}_${uuid}.${fileType}`,
+        url: `${API_ORIGIN}/v1/third-party/s3/schmooze-media/${folder.replaceAll(
+          '/',
+          '_'
+        )}_${uuid}.${mime ? mime.split('/')[1] : fileType}`,
         awsId: result['Key'],
         filePath,
       };

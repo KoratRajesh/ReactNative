@@ -1,5 +1,5 @@
 import { BackWithShaftIcon, OutlinedText, TopNavIconButton } from '@components';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 import { View } from 'react-native';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
@@ -22,9 +22,7 @@ const Header = () => {
   return (
     <View style={styles.wrapper}>
       <TopNavIconButton
-        icon={
-          <BackWithShaftIcon color={colors.steelBlue} size={dimensions[4]} />
-        }
+        icon={<BackWithShaftIcon size={dimensions[4]} />}
         onPress={navigateToPrevScreen}
       />
       <OutlinedText variant="h2-pro">Tag the memes</OutlinedText>

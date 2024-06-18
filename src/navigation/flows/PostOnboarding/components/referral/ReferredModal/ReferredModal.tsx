@@ -61,7 +61,12 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
           style={{ flexDirection: 'column', gap: 12, alignItems: 'center' }}
         >
           <StyledText variant="h3">{title}</StyledText>
-          <StyledText style={{ color: colors.onyxBlue, textAlign: 'center' }}>
+          <StyledText
+            style={{
+              color: colors.typography.onyx,
+              textAlign: 'center',
+            }}
+          >
             {body1}
           </StyledText>
         </View>
@@ -69,8 +74,8 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
           <View style={styles.progressBarWrapper}>
             <View style={{ flex: 1 }}>
               <ProgressBar
-                borderColor={colors.transparent}
-                color={colors.steelBlue}
+                borderColor={colors.common.transparent}
+                color={colors.primary.yaleBlue}
                 variant="sm"
                 progress={
                   referralData?.progressBarDetails.invitedCount == 0
@@ -89,7 +94,7 @@ const ReferredModal = ({ title, body1, onClose }: Props) => {
         ) : null}
         <View style={{ width: '100%' }}>
           <BaseButton
-            icon={<ShareIcon color={colors.white} />}
+            icon={<ShareIcon color={colors.common.white} />}
             label={referralData?.ctaText ?? ''}
             onPress={onPressInviteFriends}
           />

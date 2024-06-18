@@ -1,6 +1,5 @@
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { BackWithShaftIcon, GradientText, Show, StyledText } from '@components';
+import { BackWithShaftIcon, Show, StyledText } from '@components';
 import { styles } from './styles';
 import type { Props } from './types';
 import { dimensions } from '@foundation';
@@ -20,7 +19,7 @@ const FeaturedTitle = ({
       }}
     >
       <Show
-        when={type === 'UGC_FEATURED_CREATOR'}
+        when={type !== 'UGC_FEATURED_CREATOR'}
         fallback={
           <Show when={hasUploaded}>
             <StyledText variant="h4">My memes</StyledText>
@@ -28,21 +27,9 @@ const FeaturedTitle = ({
         }
       >
         <View style={styles.titleView}>
-          <FastImage
-            style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
-            source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
-            }}
-          />
-          <GradientText style={styles.title} variant="h4">
+          <StyledText style={styles.title} variant="h4">
             Featured Creator
-          </GradientText>
-          <FastImage
-            style={styles.leaves}
-            source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
-            }}
-          />
+          </StyledText>
         </View>
       </Show>
       <Show when={showButton}>

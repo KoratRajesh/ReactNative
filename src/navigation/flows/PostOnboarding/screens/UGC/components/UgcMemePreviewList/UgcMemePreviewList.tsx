@@ -7,9 +7,9 @@ import {
 } from '../../screens/UgcMemePreview/gridCalculator';
 import { NewUgcMeme } from '@types';
 import SingleMeme from '../SingleMeme';
-import { Show } from '@components';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { MatchUgcMemes } from '@api/v3/matches/types';
+import { Show } from '@components';
 const itemWidth = calculateItemWitdh(20, 8);
 const screenWidth = Dimensions.get('screen').width;
 
@@ -53,7 +53,7 @@ const UgcMemePreviewList = ({
   };
   return (
     <Show when={ugcMemes.length > 0}>
-      <View style={{ alignItems: 'center' }}>
+      <View style={{ alignItems: 'center', flex: 1 }}>
         <Carousel
           ref={ref}
           pagingEnabled

@@ -5,8 +5,6 @@ import Animated, {
   useAnimatedStyle,
 } from 'react-native-reanimated';
 
-import { BlurView } from '../../oasis';
-
 import styles from './styles';
 import { dimensions } from '@foundation';
 
@@ -38,9 +36,9 @@ const ScrollIndicator = ({ scrollPercentProgress, height }: Props) => {
 
   return (
     <View style={[styles.wrapper, TRACK_STYLE]}>
-      <BlurView style={styles.blurView}>
+      <View style={styles.blurView}>
         <Animated.View style={[styles.thumb, thumbStyle]} />
-      </BlurView>
+      </View>
     </View>
   );
 };

@@ -6,7 +6,6 @@ const styles = StyleSheet.create({
   progressBarWrapper: {
     alignItems: 'center',
     flex: 1,
-    flexDirection: 'row',
     gap: dimensions[2],
   },
   rightIcon: { marginLeft: 'auto' },

@@ -17,7 +17,7 @@ const Tooltip = ({
   label,
   heading,
   headingIcon,
-  colorScheme = 'yellow',
+  colorScheme = 'black',
   tipPosition = 'down',
   tipXOffset = dimensions[4],
 }: Props) => {

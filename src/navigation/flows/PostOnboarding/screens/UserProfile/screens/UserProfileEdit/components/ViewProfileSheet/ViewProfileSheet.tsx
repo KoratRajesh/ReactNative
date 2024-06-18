@@ -45,7 +45,7 @@ const ViewProfileSheet = () => {
   const profession = {
     Work: data.work,
     College: data.school,
-    Languages: data.languages?.join(', '),
+    'Languages I know': data.languages?.join(', '),
   };
   const moreSections = {
     datingIntentions: data.datingIntentions,
@@ -85,7 +85,7 @@ const ViewProfileSheet = () => {
             }}
           >
             <BasicUserDetails
-              age={getAge(new Date(data.dob))}
+              age={getAge(new Date(data.dob)) ?? 0}
               isVerified={data.isProfileVerified}
               name={data.firstName}
               pronouns={data.pronouns}
@@ -129,6 +129,7 @@ const ViewProfileSheet = () => {
           <PaddedWrapper>
             <PromptAnswerField
               answer={data.bioPromptResponses[0].response}
+              index={0}
               prompt={data.bioPromptResponses[0].prompt}
               variant={'blue'}
             />
@@ -171,6 +172,7 @@ const ViewProfileSheet = () => {
           <PaddedWrapper>
             <PromptAnswerField
               answer={data.bioPromptResponses[1].response}
+              index={0}
               prompt={data.bioPromptResponses[1].prompt}
               variant={'blue'}
             />

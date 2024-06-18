@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { WavyTopContainer } from '@components';
@@ -24,7 +24,7 @@ const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
   const { bottom } = useSafeAreaInsets();
-  const footerStyle = {
+  const footerStyle: ViewStyle = {
     ...styles.tabBar,
     paddingBottom: Math.max(
       0,

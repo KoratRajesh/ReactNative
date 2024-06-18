@@ -185,6 +185,10 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
+    Toast.show({});
+  }, []);
+
+  useEffect(() => {
     if (!user || !config) return;
 
     if (
@@ -233,7 +237,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       memeOptionsSheetRef.current?.dismiss();
       Toast.show({
         type: 'warningToast',
-        text1: 'You have reported this meme',
+        text1: 'The meme has been reported',
       });
       if (dataList.length <= MIN_MEMES_COUNT && !isFetching) {
         refetch();

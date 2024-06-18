@@ -23,6 +23,7 @@ const DistanceRange = ({ onChangeData }) => {
 };
 
 const DistanceRangeSlider = ({ onChangeData }) => {
+  const [isLabelVisible, setIsLabelVisible] = useState(false);
   const { data: maxMatchDistance } = useUserDetailsQuery({
     select: (data) => data.maxMatchDistance,
     notifyOnChangeProps: ['data'],
@@ -78,6 +79,7 @@ const DistanceRangeSlider = ({ onChangeData }) => {
                       styles.sliderLabel,
                       {
                         left: oneMarkerLeftPosition - width / 2 + 6,
+                        opacity: isLabelVisible ? 1 : 0,
                       },
                     ]}
                   >
@@ -93,14 +95,16 @@ const DistanceRangeSlider = ({ onChangeData }) => {
           return <View style={styles.customMarker} />;
         }}
         selectedStyle={{
-          backgroundColor: colors.deepDarkBlue,
+          backgroundColor: colors.primary.yaleBlue,
         }}
         trackStyle={{
           height: 8,
-          backgroundColor: colors.chillGrey3,
+          backgroundColor: colors.monoVariants.chillGrey_2,
           borderRadius: borderRadii['lg'],
         }}
+        onValuesChangeStart={() => setIsLabelVisible(true)}
         onValuesChangeFinish={(values) => {
+          setIsLabelVisible(false);
           updateDistance(values[0]);
         }}
       />
@@ -124,7 +128,7 @@ const DistanceSwitch = ({ onChangeData }) => {
   return (
     <View style={styles.switchView}>
       <View style={styles.textContainer}>
-        <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+        <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
           See people slightly further away if I run out
         </StyledText>
       </View>
@@ -138,57 +142,3 @@ const DistanceSwitch = ({ onChangeData }) => {
 };
 
 export default DistanceRange;
-/**
- 
-      <MultiSlider
-        enableLabel
-        enabledOne
-        enabledTwo
-        isMarkersSeparated
-        allowOverlap={false}
-        containerStyle={{ height: 40 }}
-        markerOffsetY={4}
-        max={MAX_DIST}
-        min={MIN_DIST}
-        sliderLength={Dimensions.get('screen').width - 80}
-        values={[distance!]}
-        customLabel={(props) => {
-          const { oneMarkerLeftPosition, oneMarkerValue } = props;
-
-          const width = 40;
-          return (
-            <View style={{ position: 'relative' }}>
-              {Number.isFinite(oneMarkerLeftPosition) &&
-                Number.isFinite(oneMarkerValue) && (
-                  <View
-                    style={[
-                      styles.sliderLabel,
-                      {
-                        left: oneMarkerLeftPosition - width / 2 + 10,
-                      },
-                    ]}
-                  >
-                    <StyledText style={styles.sliderLabelText}>
-                      {oneMarkerValue}
-                    </StyledText>
-                  </View>
-                )}
-            </View>
-          );
-        }}
-        customMarkerLeft={() => {
-          return <View style={styles.customMarker} />;
-        }}
-        selectedStyle={{
-          backgroundColor: colors.deepDarkBlue,
-        }}
-        trackStyle={{
-          height: 8,
-          backgroundColor: colors.chillGrey3,
-          borderRadius: borderRadii['lg'],
-        }}
-        onValuesChangeFinish={(values) => {
-          updateDistance(values[0]);
-        }}
-      />
- */

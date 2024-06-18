@@ -3,7 +3,6 @@ import {
   TopNavIconButton,
   BaseButton,
   CrossIcon,
-  GradientText,
   ProfileIcon,
   StyledText,
   TextField,
@@ -12,7 +11,6 @@ import {
 import { colors, dimensions } from '@foundation';
 import { Animated, Keyboard, View } from 'react-native';
 import { styles } from './styles';
-import FastImage from 'react-native-fast-image';
 import {
   UgcProfileQueryData,
   useUgcProfileMutation,
@@ -95,32 +93,22 @@ const CreateHandleBottomSheet = ({
       <Show when={!!closeBottomSheet}>
         <View style={styles.header}>
           <TopNavIconButton
-            icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+            icon={
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
+            }
             onPress={onPressCross}
           />
         </View>
       </Show>
       <View style={styles.innerWrapper}>
         <View style={styles.titleView}>
-          <FastImage
-            style={[styles.leaves, { transform: [{ scaleX: -1 }] }]}
-            source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
-            }}
-          />
-          <GradientText variant="h3">Featured Creator</GradientText>
-          <FastImage
-            style={styles.leaves}
-            source={{
-              uri: 'https://res.cloudinary.com/schmooze/image/upload/v1707744695/app-assets/leaves_fyfxxs.webp',
-            }}
-          />
+          <StyledText variant="h3">Featured Creator</StyledText>
         </View>
         <View style={styles.searchSection}>
           <Animated.View
             style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
           >
-            <ProfileIcon color={colors.steelBlue} />
+            <ProfileIcon color={colors.primary.yaleBlue} />
             <StyledText variant="h4">
               {handle ? 'Your handle' : `Create your handle`}
             </StyledText>
@@ -146,7 +134,6 @@ const CreateHandleBottomSheet = ({
             isLoading={isLoading}
             label={handle ? 'Update' : 'Create'}
             size="sm"
-            variant="white"
             onPress={createHandle}
           />
         </View>

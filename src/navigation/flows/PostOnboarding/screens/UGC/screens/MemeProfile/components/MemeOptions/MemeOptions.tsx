@@ -89,9 +89,9 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
     }, 10);
   };
   const pinIcon = !isPinned ? (
-    <PinIcon color={colors.black} size={dimensions[4]} />
+    <PinIcon color={colors.common.black} size={dimensions[4]} />
   ) : (
-    <UnpinIcon color={colors.black} size={dimensions[4]} />
+    <UnpinIcon color={colors.common.black} size={dimensions[4]} />
   );
 
   const pinLabel = isPinned ? 'Unpin' : 'Pin';
@@ -102,7 +102,7 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
     <View style={styles.wrapper}>
       {/* <Pressable style={styles.optionWrapper} onPress={navigateToUgcActions}>
         <StyledText variant="b2-m">Select</StyledText>
-        <SelectIcon color={colors.black} size={dimensions[4]} />
+        <SelectIcon color={colors.common.black} size={dimensions[4]} />
       </Pressable> */}
       <Divider />
       <Show when={item.parentSection === 'profile'}>
@@ -124,16 +124,19 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
       </Show>
       <Pressable style={styles.optionWrapper} onPress={onPressPrivacy}>
         <StyledText variant="b2-m">Privacy settings</StyledText>
-        <SettingsIcon color={colors.black} size={dimensions[4]} />
+        <SettingsIcon color={colors.common.black} size={dimensions[4]} />
       </Pressable>
       <Divider />
       <Show when={item.isDeletable}>
         <Pressable style={styles.optionWrapper} onPress={openDeleteModal}>
-          <StyledText style={{ color: colors.cinnabarRed }} variant="b2-m">
+          <StyledText
+            style={{ color: colors.semantics.cinnamonRed }}
+            variant="b2-m"
+          >
             Delete
           </StyledText>
           <DeleteIcon
-            color={colors.cinnabarRed}
+            color={colors.semantics.cinnamonRed}
             size={dimensions[5]}
             strokeWidth={2}
           />

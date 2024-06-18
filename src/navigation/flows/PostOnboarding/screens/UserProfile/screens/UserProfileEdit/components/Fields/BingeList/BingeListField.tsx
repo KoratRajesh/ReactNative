@@ -36,10 +36,9 @@ import { borderWidths, colors } from '@foundation';
 
 import type { UnregisteredWatchlistItem, UserProfile } from '@types';
 import type { FieldRef } from '../types';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { QueryKeyGenerator } from '@utils';
 import type { Props } from './types';
-
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userBingeListMaxCount;
 const ITEM_NAME_CHAR_LIMIT = 25;
@@ -133,10 +132,6 @@ const BingeListField = forwardRef<FieldRef, Props>(
     const bottomSheetRef = useRef<BottomSheetRef>(null);
     const openSheet = () => {
       navigateToWatchlistPreferences();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfile,
-        eventName: 'Edit Movies Button',
-      });
     };
     useImperativeHandle(ref, () => ({ onAddField: openSheet }));
 
@@ -148,15 +143,6 @@ const BingeListField = forwardRef<FieldRef, Props>(
         items,
         action: 'REPLACE_ALL',
         callback: updateOnServer,
-      });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfileBingelist,
-        eventName: 'Save Button',
-        properties: {
-          watchlist: Array.from(items.values())
-            .map((item) => item.externalId)
-            .join(','),
-        },
       });
     };
 
@@ -207,10 +193,10 @@ const BingeListField = forwardRef<FieldRef, Props>(
                   subHeading={addedItemsCountLabel}
                 />
                 <Carousel
-                  hasBullets
                   isNested
                   aspectRatio={TILE_ASPECT_RATIO}
                   columnsPerTile={4}
+                  hasBullets={false}
                   widthDeviation={2 * borderWidths.normal}
                 >
                   {renderedAddShowTile}
@@ -218,7 +204,7 @@ const BingeListField = forwardRef<FieldRef, Props>(
                 </Carousel>
               </View>
             </View>
-            <Divider color={colors.divider1} />
+            <Divider color={colors.divider.dividerBlueDiv} />
           </>
         </Show>
 

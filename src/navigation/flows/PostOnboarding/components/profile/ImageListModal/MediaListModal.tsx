@@ -81,7 +81,7 @@ const MediaListModal = ({
         <Pressable style={styles.backgroundWrapper} onPress={onClose}>
           <View style={styles.background} />
         </Pressable>
-        <StyledText style={{ textAlign: 'center', color: colors.white }}>
+        <StyledText style={{ textAlign: 'center', color: colors.common.white }}>
           {title}
         </StyledText>
         <View style={styles.carouselWrapper}>

@@ -14,10 +14,7 @@ import type {
   RenderCardProps,
 } from './types';
 import { TransformedData } from '../../types';
-import { useUserDetailsQuery } from '@hooks';
-
-const PLACEHOLDER_IMAGE =
-  'https://vormir.schmooze.tech/app-assets/other/user-placeholder.png';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
 
 const PhotoRender = ({
   selectedPhotos,
@@ -27,16 +24,20 @@ const PhotoRender = ({
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
+  const { data: placeholderImage } = useAppAssets({
+    select: (data) => data.other['user-placeholder'],
+  });
+
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
     if (selectedPhotosArray.length < 4) {
       const transformedDataItem: TransformedData = {
-        local: PLACEHOLDER_IMAGE,
+        local: placeholderImage ?? '',
         status: 'initial',
-        cloudinary: PLACEHOLDER_IMAGE,
+        cloudinary: placeholderImage ?? '',
         uuid: '',
       };
-      const addImageItem = [PLACEHOLDER_IMAGE, transformedDataItem] as [
+      const addImageItem = [placeholderImage ?? '', transformedDataItem] as [
         string,
         TransformedData
       ];
@@ -71,7 +72,7 @@ const PhotoRender = ({
             style={styles.incognitoTitle}
           />
           <StyledText
-            style={{ flex: 1, color: colors.onyxBlue }}
+            style={{ flex: 1, color: colors.typography.onyx }}
             variant="b2-m"
           >
             Only visible to people you like or match with
@@ -95,7 +96,7 @@ const RenderCard = ({
     <Pressable style={[styles.card, styles.nonEmptyCard]} onPress={onClick}>
       <FastImage
         resizeMode="cover"
-        source={{ uri: photoData.local }}
+        source={{ uri: photoData?.local ?? '' }}
         style={styles.image}
       />
       <Show when={photoData?.status === 'success'}>
@@ -115,7 +116,7 @@ const EditButton = ({ onPress }: EditButtonProps) => {
   return (
     <View style={styles.crossButton}>
       <IconButton
-        icon={<EditIcon size={dimensions[3]} />}
+        icon={<EditIcon size={dimensions[2]} />}
         size="sm"
         onPress={onPress}
       />
@@ -136,7 +137,7 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
           />
         }
       >
-        <ActivityIndicator color={colors.black} size={'large'} />
+        <ActivityIndicator color={colors.common.white} size={'large'} />
       </Show>
     </View>
   );

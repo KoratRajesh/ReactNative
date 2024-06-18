@@ -26,7 +26,7 @@ const GenericModal = ({
       style={{
         height: '100%',
         width: '100%',
-        backgroundColor: colors.black + convertBase100ToHex(80),
+        backgroundColor: colors.common.black + convertBase100ToHex(80),
         alignContent: 'center',
         alignItems: 'center',
         justifyContent: 'center',
@@ -40,7 +40,6 @@ const GenericModal = ({
           isAlignedToBottom ? { bottom: 30, position: 'absolute' } : {},
         ]}
       >
-        <StyledText variant="h3">{mainHeading}</StyledText>
         <Show when={!!imageSource}>
           <FastImage
             source={{ uri: imageSource }}
@@ -51,6 +50,8 @@ const GenericModal = ({
             }}
           />
         </Show>
+        <StyledText variant="h3">{mainHeading}</StyledText>
+
         <Show when={!!heading2}>
           <StyledText variant="h3">{heading2}</StyledText>
         </Show>
@@ -70,10 +71,11 @@ const GenericModal = ({
             height: 40,
             width: 40,
             position: 'absolute',
-            top: 180,
-            left: Dimensions.get('screen').width / 2,
+            top: 140,
+            left: Dimensions.get('screen').width / 2 + 20,
           }}
         />
+
         <Show when={!!buttonText}>
           <View
             style={{
@@ -88,12 +90,12 @@ const GenericModal = ({
           <Pressable onPress={onPressSecondaryCTA}>
             <StyledText
               style={{
-                color: colors.blueTypo,
+                color: colors.primary.yaleBlue,
               }}
             >
               {secondaryCTA}
             </StyledText>
-            <ArrowIcon color={colors.blueTypo} size={dimensions[4]} />
+            <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           </Pressable>
         </Show>
       </View>

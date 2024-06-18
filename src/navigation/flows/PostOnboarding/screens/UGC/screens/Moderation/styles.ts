@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   buttonWrapper: {
-    backgroundColor: colors.babyBlue,
+    backgroundColor: colors.common.white,
     gap: 16,
     paddingBottom: 32,
     paddingHorizontal: 20,
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     height: dimensions[24],
   },
   innerWrapper: { flex: 1, gap: 24, paddingHorizontal: 20 },
-  subtext: { color: colors.onyxBlue, textAlign: 'center' },
+  subtext: { color: colors.typography.onyx, textAlign: 'center' },
   textWrapper: { alignItems: 'center', gap: 8 },
   wrapper: {
     flex: 1,

@@ -8,7 +8,6 @@ import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
-const BORDER_COLOR = '#92ccf3';
 const ActionSection = ({
   onSchmooze,
   onSnooze,
@@ -18,11 +17,16 @@ const ActionSection = ({
   fromGuideModal,
 }: Props) => {
   const isAMatchRec = variant == 'green';
-  const borderColor = variant == 'green' ? colors.darkGreen : BORDER_COLOR;
+  const borderColor =
+    variant == 'green'
+      ? colors.greenShades.matchRecCard
+      : colors.divider.dividerBlueDiv;
   const modalStyles = {
-    backgroundColor: fromGuideModal ? colors.transparent : colors.pompeiiGrey,
+    backgroundColor: fromGuideModal
+      ? colors.common.transparent
+      : colors.common.white,
     borderWidth: fromGuideModal ? 0 : 2,
-    borderColor: fromGuideModal ? colors.transparent : borderColor,
+    borderColor: fromGuideModal ? colors.common.transparent : borderColor,
   };
   return (
     <View style={[styles.wrapper, styles.buttonsWrapper, modalStyles]}>
@@ -92,7 +96,9 @@ const ActionSection = ({
             if (onReportPress) onReportPress();
           }}
         >
-          <StyledText style={{ color: colors.onyx }}>Report Profile</StyledText>
+          <StyledText style={{ color: colors.typography.onyx }}>
+            Report Profile
+          </StyledText>
         </Pressable>
       </Show>
     </View>

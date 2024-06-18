@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   card: {
     aspectRatio: 1,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
     flex: 1,
     justifyContent: 'center',
@@ -11,8 +12,8 @@ const styles = StyleSheet.create({
   },
   crossButton: {
     position: 'absolute',
-    right: -5,
-    top: -8,
+    right: -4,
+    top: -6,
   },
   image: {
     borderRadius: dimensions[3],
@@ -22,14 +23,15 @@ const styles = StyleSheet.create({
   incognitoTitle: { height: 32, width: 28 },
   incognitoView: {
     alignItems: 'center',
-    backgroundColor: colors.paleBlue,
+    backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: 12,
     flexDirection: 'row',
     gap: 12,
     padding: 12,
   },
   nonEmptyCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.common.white,
+    borderWidth: 1.2,
   },
   photoPickerCards: {
     columnGap: dimensions[3],

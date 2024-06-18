@@ -16,7 +16,6 @@ const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
     flex: 1,
-    gap: dimensions[2],
     justifyContent: 'center',
     zIndex: Platform.select({ web: 1 }),
   },

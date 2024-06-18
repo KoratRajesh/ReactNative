@@ -12,7 +12,7 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 
-import { useFetchInitData } from '@hooks';
+import { useAppAssets, useFetchInitData } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TnCItem } from './components';
 import { styles } from './styles';
@@ -27,6 +27,9 @@ const UgcGuidelinesWrapper = ({
   const { data } = useFetchInitData({
     select: (data) => data.ugcTermsAndConditions,
   });
+  const { data: gif } = useAppAssets({
+    select: (data) => data.gifs['moderation'],
+  });
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   return (
@@ -35,7 +38,12 @@ const UgcGuidelinesWrapper = ({
         <Show when={showHeader}>
           <View style={styles.header}>
             <TopNavIconButton
-              icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+              icon={
+                <CrossIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[4]}
+                />
+              }
               onPress={onHeaderButtonPress}
             />
           </View>
@@ -53,10 +61,8 @@ const UgcGuidelinesWrapper = ({
                     when={screen === 'tnc'}
                     fallback={
                       <FastImage
+                        source={{ uri: gif }}
                         style={[styles.image, styles.gif]}
-                        source={{
-                          uri: 'https://vormir.schmooze.tech/app-assets/gifs/moderation.gif',
-                        }}
                       />
                     }
                   >
@@ -75,8 +81,11 @@ const UgcGuidelinesWrapper = ({
         </View>
         <View style={styles.buttonWrapper}>
           <StyledText
-            style={{ textAlign: 'center', color: colors.onyxBlue }}
             variant="b2-m"
+            style={{
+              textAlign: 'center',
+              color: colors.typography.onyx,
+            }}
           >
             Every meme you upload will be moderated and before it is shown to
             other users

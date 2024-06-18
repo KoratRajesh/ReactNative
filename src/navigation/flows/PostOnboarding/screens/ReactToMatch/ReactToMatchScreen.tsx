@@ -33,10 +33,10 @@ import { Header, MatchSuccessModal } from './components';
 import styles from './styles';
 import type { Props } from './types';
 import { UgcProfileSheet } from '../MatchRec/components';
+import { colors } from '@foundation';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
-const blue_bg = '#CDE7F9';
 
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -260,10 +260,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       <BottomSheet
         ref={successMatchRef}
         autoClose={false}
-        backgroundStyle={{ backgroundColor: blue_bg }}
         enablePanDownToClose={false}
         handleIndicatorStyle={{ opacity: 0 }}
         snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.arcticBlue,
+        }}
       >
         <MatchSuccessModal
           navigateToChatScreen={navigateToChatScreen}

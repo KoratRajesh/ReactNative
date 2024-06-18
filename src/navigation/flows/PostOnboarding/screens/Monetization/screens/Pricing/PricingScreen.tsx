@@ -409,13 +409,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onSelectPlan = useCallback(
     (plan: Baseplan, label: string, sku: SKU) => {
       const { validityCount, validityType } = getMetricsFromLabel(label);
-      logPurchaseScreenEvents('Option Selected', {
-        validityCount,
-        validityType,
-        groupType: selectedPlans[index].sku.groupType,
-        product_sku_id: sku.skuId,
-        base_pkan_identifier: plan.id,
-      });
+      if (selectedPlans.length > 0)
+        logPurchaseScreenEvents('Option Selected', {
+          validityCount,
+          validityType,
+          groupType: selectedPlans[index].sku.groupType,
+          product_sku_id: sku.skuId,
+          base_pkan_identifier: plan.id,
+        });
       setSelectedPlans((prevData) => {
         const newData = [...prevData];
         newData[index] = {
@@ -423,6 +424,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           label,
           sku,
           isDisabled: plan.isDisabled,
+          price: plan.price,
         };
         return newData;
       });
@@ -436,10 +438,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [logPurchaseScreenEvents]);
 
   const label = useMemo(() => {
-    return selectedPlans[index]
-      ? selectedPlans[index].sku.baseplans[0].label === 'Days'
-        ? `Days of 2x Memes`
-        : selectedPlans[index].sku.baseplans[0].label
+    return selectedPlans
+      ? selectedPlans[index]
+        ? selectedPlans[index].sku.baseplans[0].label === 'Days'
+          ? `Days of 2x Memes`
+          : selectedPlans[index].sku.baseplans[0].label
+        : ''
       : '';
   }, [index, selectedPlans]);
 
@@ -499,7 +503,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   return (
     <ScreenFrame
-      colors={[colors.white, colors.white]}
+      colors={[colors.common.white, colors.common.white]}
       screenName="Pricing screen"
     >
       <View style={styles.wrapper}>
@@ -556,7 +560,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               (num, i) => (
                 <Pagination
                   key={num}
-                  backgroundColor={colors.steelBlue}
+                  backgroundColor={colors.primary.yaleBlue}
                   currentIndex={index}
                   index={i}
                 />
@@ -566,60 +570,60 @@ const PricingScreen = ({ navigation, route }: Props) => {
         </Show>
       </View>
       <View style={styles.buttonWrapper}>
-        <Show
-          fallback={
-            <Show
-              fallback={
-                <View>
-                  {selectedPlans[index] && Platform.OS === 'android' ? (
-                    <Pressable onPress={openTermsOfUseModal}>
-                      <StyledText style={styles.termsText} variant="b2-m">
-                        Terms of use
-                      </StyledText>
-                    </Pressable>
-                  ) : null}
-                </View>
-              }
-              when={
-                selectedPlans[index]
-                  ? selectedPlans[index].sku.groupType === 'READ_RECEIPT'
-                  : false
-              }
-            >
+        <View style={{ gap: 2 }}>
+          <Show
+            when={
+              selectedPlans[index]
+                ? selectedPlans[index]?.sku.type === 'SUBSCRIPTION'
+                : false
+            }
+          >
+            <StyledText style={styles.metaText} variant="c1-m">
+              This is a recurring subscription that you can cancel anytime
+            </StyledText>
+          </Show>
+          <Show
+            fallback={
               <View>
-                {selectedPlans[index] ? (
-                  <Pressable
-                    onPress={() => {
-                      logPurchaseScreenEvents('Read Receipts Info');
-                      readReceiptsBottomSheetRef.current?.present();
-                    }}
-                  >
-                    <StyledText style={styles.readRecieptsText} variant="b2-m">
-                      How do Read Receipts work?
+                {selectedPlans[index] && Platform.OS === 'android' ? (
+                  <Pressable onPress={openTermsOfUseModal}>
+                    <StyledText style={styles.termsText} variant="b2-m">
+                      Terms of use
                     </StyledText>
                   </Pressable>
                 ) : null}
               </View>
-            </Show>
-          }
-          when={
-            selectedPlans[index]
-              ? selectedPlans[index].sku.type != 'CONSUMABLE'
-              : false
-          }
-        >
-          <StyledText style={styles.metaText} variant="b2-m">
-            This is a recurring subscription that you can cancel anytime
-          </StyledText>
-        </Show>
+            }
+            when={
+              selectedPlans[index]
+                ? selectedPlans[index].sku.groupType === 'READ_RECEIPT'
+                : false
+            }
+          >
+            <View>
+              {selectedPlans[index] ? (
+                <Pressable
+                  onPress={() => {
+                    logPurchaseScreenEvents('Read Receipts Info');
+                    readReceiptsBottomSheetRef.current?.present();
+                  }}
+                >
+                  <StyledText style={styles.readRecieptsText} variant="b2-m">
+                    How do Read Receipts work?
+                  </StyledText>
+                </Pressable>
+              ) : null}
+            </View>
+          </Show>
+        </View>
+
         <BaseButton
           isLoading={loading}
           label={buttonLabel ?? ''}
-          variant="white"
           icon={
             selectedPlans[index] ? (
               selectedPlans[index].sku.availableOn === 'FREE_PREMIUM' ? (
-                <ShareIcon color={colors.white} strokeWidth={3} />
+                <ShareIcon color={colors.common.white} strokeWidth={3} />
               ) : null
             ) : null
           }
@@ -730,6 +734,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {selectedPlans[index] ? (
         <Modal transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
+            buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
             label={label}
             onClose={closeTermsOfUseModal}

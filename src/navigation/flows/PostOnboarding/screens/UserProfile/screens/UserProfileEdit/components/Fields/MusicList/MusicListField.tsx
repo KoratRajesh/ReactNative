@@ -8,9 +8,16 @@ import {
 import { Pressable, View } from 'react-native';
 import Constants from 'expo-constants';
 
-import { CrossIcon, Divider, Show, StyledText, TileChip } from '@components';
+import {
+  CrossIcon,
+  Divider,
+  IconButton,
+  PlusIcon,
+  Show,
+  StyledText,
+  TileChip,
+} from '@components';
 
-import FastImage from 'react-native-fast-image';
 import SectionHeader from '../../SectionHeader';
 
 import { useQueryClient, useToast } from '@providers';
@@ -28,7 +35,7 @@ import { colors, dimensions } from '@foundation';
 import type { AddArtistChipProps, Props } from './types';
 import type { FieldRef } from '../types';
 import type { UnregisteredArtist, UserProfile } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { QueryKeyGenerator } from '@utils';
 
 const ITEMS_MAX_COUNT: number =
@@ -115,10 +122,6 @@ const MusicListField = forwardRef<FieldRef, Props>(
 
     const editPreferences = () => {
       navigateToEditArtistPreferences();
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.EditProfile,
-        eventName: 'Edit Playlist Button',
-      });
     };
     useImperativeHandle(ref, () => ({ onAddField: editPreferences }));
     const renderedChips: ReactNode[] = [];
@@ -134,6 +137,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
       renderedChips.push(
         <TileChip
           key={item.externalId}
+          background="blue"
           imageUrl={item.thumbnailUrl}
           label={item.name}
           icon={
@@ -141,7 +145,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
               style={{ marginLeft: dimensions[2] }}
               onPress={removeItem}
             >
-              <CrossIcon color={colors.onyx} size={dimensions[4]} />
+              <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
             </Pressable>
           }
         />
@@ -169,7 +173,7 @@ const MusicListField = forwardRef<FieldRef, Props>(
             </View>
           </View>
           <Show when={watchList ? watchList?.length <= 0 : true}>
-            <Divider color={colors.divider1} />
+            <Divider color={colors.divider.dividerBlueDiv} />
           </Show>
         </>
       </Show>
@@ -180,11 +184,10 @@ const MusicListField = forwardRef<FieldRef, Props>(
 const AddArtistChip = ({ onPress }: AddArtistChipProps) => {
   return (
     <Pressable style={[styles.chip, styles.addChip]} onPress={onPress}>
-      <FastImage
-        source={require('@assets/images/common/add-button-icon.webp')}
-        style={styles.addIcon}
+      <IconButton
+        icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
+        size="sm"
       />
-
       <StyledText style={styles.addChipText} variant="b2-m">
         Add artist
       </StyledText>

@@ -146,14 +146,14 @@ const InputBox = ({ chatRoomId }: Props) => {
   };
 
   return (
-    <View style={[styles.wrapper, wrapperStyle]}>
+    <View style={[styles.wrapper, styles.shadowWrapper, wrapperStyle]}>
       <Show when={!!isOnboardingComplete}>
         <View style={styles.buttonWrapper}>
           <BaseButton
-            icon={<ArrowIcon />}
+            icon={<ArrowIcon size={dimensions[3]} />}
             iconPosition="right"
             label="🙋🏻 FAQs"
-            size="sm"
+            size="xs"
             onPress={navigateToFAQ}
           />
         </View>

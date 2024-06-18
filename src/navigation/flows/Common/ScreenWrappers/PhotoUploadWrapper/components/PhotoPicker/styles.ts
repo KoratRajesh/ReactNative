@@ -1,4 +1,4 @@
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -9,7 +9,9 @@ const styles = StyleSheet.create({
   },
   card: {
     aspectRatio: 162 / 123,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
+    borderWidth: 1.2,
     flex: 1,
     paddingVertical: dimensions[3],
   },

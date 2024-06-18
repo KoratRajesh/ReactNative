@@ -55,7 +55,6 @@ import FastImage from 'react-native-fast-image';
 import { useIsFocused } from '@react-navigation/native';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
-import { useSelectedGalleryPhotos } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks';
 import {
   MenuSheetContent,
   PhotoPicker,
@@ -67,6 +66,7 @@ import {
   ProfileProgressBar,
 } from '@navigation/flows/Onboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
+import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
 const genderCamelcaseMap = {
   Male: 'male',
   Female: 'female',
@@ -134,28 +134,34 @@ const PhotoUploadScreen = ({
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const firstTimeRef = useRef<boolean>(true);
+  const firstTimePhotoSetter = useRef<boolean>(true);
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
   const [isApprovalModalVisible, setIsApprovalModalVisible] = useState(false);
 
   const {
-    addPhoto,
-    getProfilePhoto,
-    getSelectedPhotosArray,
-    getStatusArray,
-    removePhoto,
-    selectedPhotos,
-    updatePhoto,
     addMultiplePhotos,
+    addPhoto,
+    data: photosData,
+    removePhoto,
     removeAllPhotos,
-  } = useSelectedGalleryPhotos();
+    getStatusArray,
+    getProfilePhoto,
+    updatePhoto,
+    getSelectedPhotosArray,
+  } = usePhotoQuery({ initialData: userData?.userMedia ?? [] });
   const isImageUploadLoading = getStatusArray().includes('loading');
 
   const marchForward = useCallback(() => {
     setIsApprovalModalVisible(false);
     navigateToNextScreen(getProfilePhoto());
   }, [getProfilePhoto, navigateToNextScreen]);
+
+  const selectedPhotos = useMemo(() => {
+    if (!photosData) return new Map<string, TransformedData>();
+    return photosData.selectedPhotos;
+  }, [photosData]);
 
   const [showUserImages, setShowUserImages] = useState(false);
 
@@ -383,7 +389,7 @@ const PhotoUploadScreen = ({
                 local: item?.url,
                 status: 'success',
                 cloudinary: item?.url,
-                publicId: uploadToAws ? null : item.publicId,
+                publicId: uploadToAws ? null : item?.publicId,
                 uuid: idMap[item?.filePath ?? ''],
               } as TransformedData;
             });
@@ -509,7 +515,7 @@ const PhotoUploadScreen = ({
   };
 
   const onPressRemovePhoto = () => {
-    removePhoto(selectedPhoto!);
+    removePhoto(selectedPhoto?.uuid ?? '');
     menuSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
       eventType: EventEnum.OnboardingPictures,
@@ -570,6 +576,7 @@ const PhotoUploadScreen = ({
 
   const onSubmit = async () => {
     const imagesArray = await getSelectedPhotosArray();
+
     firstTimeRef.current = false;
     if (imagesArray.length <= 0) {
       return;
@@ -663,30 +670,11 @@ const PhotoUploadScreen = ({
   }, [incognitoStatus]);
 
   useEffect(() => {
-    if (
-      userData?.userMedia &&
-      userData.userMedia.length > 0 &&
-      firstTimeRef.current
-    ) {
-      firstTimeRef.current = false;
+    if (firstTimePhotoSetter.current && selectedPhotos.size > 0) {
       setShowUserImages(true);
-      const photos: TransformedData[] = [];
-      userData.userMedia.map((photo) => {
-        photos.push({
-          local: photo.photoUrl,
-          status: 'success',
-          cloudinary: photo.photoUrl,
-          externalId: photo.externalId,
-          externalSource: photo.externalSource,
-          publicId: photo.cloudinaryPublicId,
-          id: photo.userMediaId ?? 0,
-          uuid: Crypto.randomUUID(),
-        });
-      });
-      addMultiplePhotos(photos);
+      firstTimePhotoSetter.current = false;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userData?.userMedia]);
+  }, [selectedPhotos.size]);
 
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
@@ -705,7 +693,10 @@ const PhotoUploadScreen = ({
               <StyledText variant="h3">
                 📷 Add a photo with your face
               </StyledText>
-              <StyledText style={{ color: colors.onyxBlue }} variant="b2-m">
+              <StyledText
+                style={{ color: colors.typography.onyx }}
+                variant="b2-m"
+              >
                 Add at least 1 photo to continue. You can change these photos
                 later
               </StyledText>

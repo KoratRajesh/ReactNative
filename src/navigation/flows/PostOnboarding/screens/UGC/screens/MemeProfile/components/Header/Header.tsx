@@ -91,7 +91,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
             type: 'infoToast',
             props: {
               text1: `Select at least one to continue`,
-              bgColor: colors.black,
+              bgColor: colors.common.black,
             },
           });
         }
@@ -113,7 +113,7 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
         type: 'infoToast',
         props: {
           text1: `Select at least one to continue`,
-          bgColor: colors.black,
+          bgColor: colors.common.black,
         },
       });
       return;
@@ -139,16 +139,17 @@ const Header = ({ navigateToPrevScreen, tabIndex }: Props) => {
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
-          icon={
-            <BackWithShaftIcon color={colors.steelBlue} size={dimensions[5]} />
-          }
+          icon={<BackWithShaftIcon size={dimensions[5]} />}
           onPress={navigateToPrevScreen}
         />
         <OutlinedText variant="h2-pro">Your Memes</OutlinedText>
       </View>
       <TopNavIconButton
         icon={
-          <MenuHorizontalIcon color={colors.steelBlue} size={dimensions[5]} />
+          <MenuHorizontalIcon
+            color={colors.primary.yaleBlue}
+            size={dimensions[5]}
+          />
         }
         onPress={onPressMoreOptions}
       />

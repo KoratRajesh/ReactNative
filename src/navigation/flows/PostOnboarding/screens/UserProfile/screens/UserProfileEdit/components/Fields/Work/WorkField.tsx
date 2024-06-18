@@ -21,7 +21,7 @@ import styles from './styles';
 import type { BottomSheetContentProps } from './types';
 import type { FieldRef } from '../types';
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import { AnalyticsManager, EventEnum } from '@managers';
+
 import { colors } from '@foundation';
 
 const WorkField = forwardRef<FieldRef>((props, ref) => {
@@ -56,21 +56,12 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     await mutateAsync({ work: '' });
 
     menuSheetRef.current?.dismiss();
-
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfileWork,
-      eventName: 'Remove Button',
-    });
   };
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const closeMenuAndOpenBottomSheet = () => {
     menuSheetRef.current?.dismiss();
     bottomSheetRef.current?.present();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfileWork,
-      eventName: 'Update Button',
-    });
   };
 
   const onclickEdit = () => {
@@ -79,10 +70,6 @@ const WorkField = forwardRef<FieldRef>((props, ref) => {
     } else {
       bottomSheetRef.current?.present();
     }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfile,
-      eventName: 'Edit Work Button',
-    });
   };
 
   useImperativeHandle(ref, () => ({
@@ -142,11 +129,6 @@ const BottomSheetContent = ({
   const saveWorkplaceAndCloseSheet = () => {
     // onClose();
     onSave(workplace);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.EditProfileWork,
-      eventName: 'Save Button',
-      properties: { work: workplace },
-    });
   };
 
   /**
@@ -176,7 +158,7 @@ const BottomSheetContent = ({
             label="I work at"
             maxLength={60}
             placeholder="Data science at Microsoft"
-            placeholderTextColor={colors.mediumGray}
+            placeholderTextColor={colors.typography.tDisabled}
             onBlur={blurHandler}
             onChangeText={setWorkplace}
             onFocus={focusHandler}
@@ -190,7 +172,6 @@ const BottomSheetContent = ({
           isLoading={isLoading}
           label="Save"
           size="sm"
-          variant="white"
           onPress={saveWorkplaceAndCloseSheet}
         />
       </View>

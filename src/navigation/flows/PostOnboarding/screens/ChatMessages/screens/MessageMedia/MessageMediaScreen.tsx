@@ -112,7 +112,12 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
 
       <View style={[styles.headerWrapper, headerStyle]}>
         <TopNavIconButton
-          icon={<CrossIcon color={colors.steelBlue} size={dimensions[4]} />}
+          icon={
+            <CrossIcon
+              color={colors.typography.vampireBlack}
+              size={dimensions[4]}
+            />
+          }
           onPress={dismissScreen}
         />
       </View>
@@ -126,22 +131,22 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             paddingHorizontal: 12,
             height: 80,
             flexDirection: 'row',
-            backgroundColor: colors.vampireBlack + convertBase100ToHex(40),
+            backgroundColor:
+              colors.typography.vampireBlack + convertBase100ToHex(40),
             width: '100%',
           }}
         >
-          <View
-            style={{
-              flex: 1,
-            }}
-          />
           <Pressable
             style={{
               padding: 8,
             }}
             onPress={onPressIcon}
           >
-            {isPlaying ? <PauseIcon /> : <PlayIcon color={colors.white} />}
+            {isPlaying ? (
+              <PauseIcon color={colors.common.white} />
+            ) : (
+              <PlayIcon color={colors.common.white} />
+            )}
           </Pressable>
           <View
             style={{
@@ -151,14 +156,14 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           <Pressable onPress={() => setIsMuted(!isMuted)}>
             {!isMuted ? (
               <UnMuteIcon
-                color={colors.white}
-                fillColor={colors.white}
+                color={colors.common.white}
+                fillColor={colors.common.white}
                 size={dimensions[4.5]}
               />
             ) : (
               <MuteIcon
-                color={colors.white}
-                fillColor={colors.white}
+                color={colors.common.white}
+                fillColor={colors.common.white}
                 size={dimensions[4.5]}
               />
             )}

@@ -16,7 +16,7 @@ const OutlinedText = ({
   shadowVariant,
   wrapperStyle,
   outlineThickness = stroke.lg,
-  outlineColor = colors.black,
+  outlineColor = colors.common.black,
   variant = 'h2-pro',
   ...props
 }: Props) => {

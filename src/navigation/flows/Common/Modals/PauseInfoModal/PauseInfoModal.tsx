@@ -59,7 +59,7 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
       <Pressable
         style={{
           flex: 1,
-          backgroundColor: colors.black + convertBase100ToHex(50),
+          backgroundColor: colors.common.black + convertBase100ToHex(50),
         }}
         onPress={onDismiss}
       >
@@ -69,7 +69,7 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
       </Pressable>
       <View
         style={{
-          backgroundColor: colors.white,
+          backgroundColor: colors.common.white,
           borderRadius: 20,
           left: 20,
           width: Dimensions.get('screen').width - 40,
@@ -103,10 +103,10 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
               height: 32,
               width: 32,
               borderRadius: 16,
-              backgroundColor: colors.brightYellow,
+              backgroundColor: colors.semantics.cosmicYellowCosmicYellow,
               position: 'absolute',
               bottom: 8,
-              borderColor: colors.white,
+              borderColor: colors.common.white,
               borderWidth: 2.4,
               right: 0,
               padding: 8,
@@ -159,7 +159,7 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
         >
           <StyledText
             style={{
-              color: colors.blueTypo,
+              color: colors.primary.yaleBlue,
             }}
           >
             {ctaText}

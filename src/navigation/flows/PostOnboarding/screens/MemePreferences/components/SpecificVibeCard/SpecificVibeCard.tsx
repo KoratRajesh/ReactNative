@@ -21,12 +21,12 @@ const SpecificVibeCard = ({
     }
   };
   const contentWrapperStyles = useAnimatedStyle(() => {
-    let backgroundColor: ColorValue = colors.paleBlue;
-    let borderColor: ColorValue = colors.transparent;
+    let backgroundColor: ColorValue = colors.common.white;
+    let borderColor: ColorValue = colors.common.transparent;
 
     if (isSelected) {
-      backgroundColor = colors.tidalGreen;
-      borderColor = colors.fernGreen;
+      backgroundColor = colors.background.tidalGreen;
+      borderColor = colors.greenShades.greenDull1;
     }
     return {
       backgroundColor,

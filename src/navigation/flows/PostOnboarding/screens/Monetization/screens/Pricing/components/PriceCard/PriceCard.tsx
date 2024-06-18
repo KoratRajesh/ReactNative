@@ -24,14 +24,18 @@ const PriceCard = ({
   );
   const bottomBorderStyles: ViewStyle = useMemo(() => {
     return {
-      backgroundColor: isSelected ? colors.black : colors.flashWhiteExtraLight,
-      borderColor: isSelected ? colors.black : colors.transparent,
+      backgroundColor: isSelected
+        ? colors.common.black
+        : colors.monoVariants.chillGrey_3,
+      borderColor: isSelected ? colors.common.black : colors.common.transparent,
       borderWidth: isSelected ? 1.2 : 0,
     };
   }, [isSelected]);
   const topBorderStyles: ViewStyle = useMemo(() => {
     return {
-      borderColor: isSelected ? colors.fernGreen : colors.flashWhiteExtraLight,
+      borderColor: isSelected
+        ? colors.greenShades.greenDull1
+        : colors.monoVariants.chillGrey_3,
       borderTopWidth: 1.2,
       borderRightWidth: 1.2,
       borderLeftWidth: 1.2,
@@ -39,7 +43,9 @@ const PriceCard = ({
   }, [isSelected]);
   const topBgStyles: ViewStyle = useMemo(() => {
     return {
-      backgroundColor: isSelected ? colors.tidalGreen : colors.chillGrey1,
+      backgroundColor: isSelected
+        ? colors.background.tidalGreen
+        : colors.monoVariants.chillGrey_1,
     };
   }, [isSelected]);
 
@@ -117,8 +123,10 @@ const PriceCard = ({
       </View>
       <View style={[styles.discountWrapper, bottomBorderStyles]}>
         <StyledText
-          style={{ color: isSelected ? colors.white : colors.black }}
           variant="c1-m"
+          style={{
+            color: isSelected ? colors.common.white : colors.common.black,
+          }}
         >
           {discountToRender}
         </StyledText>

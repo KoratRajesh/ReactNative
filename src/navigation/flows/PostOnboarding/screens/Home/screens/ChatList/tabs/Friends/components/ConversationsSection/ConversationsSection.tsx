@@ -1,5 +1,10 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated as RNAnimated, Pressable, View } from 'react-native';
+import {
+  Animated as RNAnimated,
+  Pressable,
+  View,
+  Dimensions,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useNavigation } from '@react-navigation/native';
@@ -19,8 +24,8 @@ import {
 
 import {
   sortChatRoomList,
+  useAppAssets,
   useArchiveChatRoomMutation,
-  useChatListQuery,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -34,25 +39,22 @@ import type { ChatRoom, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useRealm } from '@realm/react';
+import MiniInviteCard from '../MiniInviteCard';
+import InviteFriendsCard from '../InviteFriendsCard';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
+const screenHeight = Dimensions.get('screen').height;
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
+  const { data: icon } = useAppAssets({
+    select: (data) => data.other['user-placeholder'],
+  });
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
 
   // TODO: Handle cases of archived/deleted chatrooms.
-  const {
-    // data,
-    isLoading,
-    isError,
-    refetch: refetchChatList,
-  } = useChatListQuery({
-    chatListType: 'friends',
-    chatRoomType: 'both',
-  });
 
   const [chatrooms, setChatrooms] = useState([] as ChatRoom[]);
   const realm = useRealm();
@@ -78,6 +80,10 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       );
     });
 
+    return () => {
+      filteredObjects.removeAllListeners();
+    };
+
     // const listener = filteredObjects.addListener((collection, changes) => {
     //   // Handle changes here
     //   console.log('Collection changed:', collection);
@@ -89,16 +95,14 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
 
   const swipeableRef = useRef<Swipeable>(null);
 
-  const isDataAvailable = !isLoading && !isError && !!chatrooms;
+  const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;
-  const isErrorWithNoData = isError && !chatrooms;
+  const isErrorWithNoData = !chatrooms;
   const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useArchiveChatRoomMutation({
-    onSuccess: () => {
-      refetchChatList();
-    },
+    onSuccess: () => {},
   });
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
@@ -114,6 +118,8 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
       const selfUser = chatRoomDetails.userList.find((user) => {
         return user.userId === userId;
       });
+      const isCatfish = false;
+
       let lastMessage: UserSentMessage | null = null;
       if (chatRoomDetails.lastMessageDetails) {
         switch (chatRoomDetails.lastMessageDetails.type) {
@@ -182,6 +188,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
             >
               <ChatRoomTile
                 createdAtTimestamp={chatRoomDetails.createdOn}
+                isCatfish={isCatfish}
                 isDeleted={isDeleted}
                 isMessageSentBySelf={isMessageSentBySelf}
                 lastMessageDetails={lastMessage}
@@ -193,9 +200,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
                   lastMessage?.senderId !== selfUser?.userId
                 }
                 profilePicUrl={
-                  isDeleted
-                    ? 'https://vormir.schmooze.tech/app-assets/other/contact-icon.webp'
-                    : friendUser.profilePicUrl
+                  isDeleted ? icon ?? '' : friendUser.profilePicUrl
                 }
               />
             </Pressable>
@@ -210,26 +215,33 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
   }
 
   return (
-    <Show when={!isListEmpty}>
-      <View style={styles.wrapper}>
-        <StyledText style={styles.heading} variant="b2-b">
-          Conversations
-        </StyledText>
-        {/* TODO: Add loading state. */}
-        <Show
-          fallback={<ErrorFallback onRetryPress={refetchChatList} />}
-          when={!isErrorWithNoData}
-        >
-          <Show when={isDataAvailable}>
-            <>
-              <View>{renderedList}</View>
-              <Show when={hasMoreThan10Rooms}>
-                <SeeMoreButton />
-              </Show>
-            </>
+    <Show
+      when={!isListEmpty}
+      fallback={
+        <View style={{ height: screenHeight * 0.75, justifyContent: 'center' }}>
+          <InviteFriendsCard />
+        </View>
+      }
+    >
+      <>
+        <MiniInviteCard />
+        <View style={styles.wrapper}>
+          <StyledText style={styles.heading} variant="b2-b">
+            Conversations
+          </StyledText>
+          {/* TODO: Add loading state. */}
+          <Show fallback={<ErrorFallback />} when={!isErrorWithNoData}>
+            <Show when={isDataAvailable}>
+              <>
+                <View>{renderedList}</View>
+                <Show when={hasMoreThan10Rooms}>
+                  <SeeMoreButton />
+                </Show>
+              </>
+            </Show>
           </Show>
-        </Show>
-      </View>
+        </View>
+      </>
     </Show>
   );
 };

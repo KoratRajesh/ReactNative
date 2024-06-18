@@ -85,6 +85,7 @@ const VibeSeedsSection = forwardRef<SeedRef, Props>(
           <ExperimentalImageWithDetailTile
             description={seed.description}
             imageUrl={seed.imageUrl}
+            isNew={seed.isNew}
             isSelected={selectedSeeds.has(seed.id)}
             scrolledToSeed={route.params.vibeSeed == seed.serverName}
             title={seed.name}

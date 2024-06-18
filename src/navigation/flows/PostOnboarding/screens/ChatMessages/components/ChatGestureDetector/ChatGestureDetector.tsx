@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
-import { IconButton, ReplyIcon } from '@components';
+import { ReplyIcon } from '@components';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -86,10 +86,9 @@ const ChatGestureDetector = ({
     <GestureDetector gesture={composedGesture}>
       <Animated.View style={[style, wrapperStyle]}>
         <Animated.View style={[styles.iconWrapper, replyIconWrapperStyle]}>
-          <IconButton
-            icon={
-              <ReplyIcon color={colors.vampireBlack} size={dimensions[4]} />
-            }
+          <ReplyIcon
+            color={colors.typography.vampireBlack}
+            size={dimensions[6]}
           />
         </Animated.View>
 
