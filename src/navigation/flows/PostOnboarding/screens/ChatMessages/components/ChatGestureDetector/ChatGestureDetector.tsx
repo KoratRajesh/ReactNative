@@ -15,6 +15,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { View } from 'react-native';
 
 const MAX_TRANSLATION = dimensions[20];
 const CUTOFF_DISTANCE = dimensions[10];
@@ -86,10 +87,19 @@ const ChatGestureDetector = ({
     <GestureDetector gesture={composedGesture}>
       <Animated.View style={[style, wrapperStyle]}>
         <Animated.View style={[styles.iconWrapper, replyIconWrapperStyle]}>
-          <ReplyIcon
-            color={colors.typography.vampireBlack}
-            size={dimensions[6]}
-          />
+          <View
+            style={{
+              height: 32,
+              width: 32,
+              borderRadius: 16,
+              backgroundColor: colors.primary.yaleBlue,
+              alignContent: 'center',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <ReplyIcon color={colors.common.white} size={dimensions[4]} />
+          </View>
         </Animated.View>
 
         {children}

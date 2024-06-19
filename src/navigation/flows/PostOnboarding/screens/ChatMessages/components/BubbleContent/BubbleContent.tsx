@@ -145,7 +145,7 @@ const BubbleContent = ({
   const highlightText = (text: string) => {
     // Regular expressions for email and phone number
 
-    const phoneRegex = /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g;
+    const phoneRegex = /\b(?:\d{1,3}[-.]?){2,}\d{4,}\b/g;
     const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
     // Find all matches
 
@@ -313,8 +313,6 @@ const BubbleContent = ({
                       resizeMode="contain"
                       source={{
                         uri: linkPreviewData?.linkImg,
-                        cache: 'immutable',
-                        priority: 'high',
                       }}
                       style={
                         imageSize.height > 0 && aspectRatio != 0
@@ -444,7 +442,7 @@ const BubbleContent = ({
           case 'image': {
             renderedMessage = (
               <FastImage
-                resizeMode="contain"
+                resizeMode="cover"
                 source={{
                   uri: messageContent.previewUrl,
 
@@ -459,11 +457,13 @@ const BubbleContent = ({
                           imageSize.height > imageSize.width
                             ? gridSystem.nestedGrid.getWidthByColumns(5)
                             : gridSystem.nestedGrid.getWidthByColumns(5),
-                        height:
+                        height: Math.min(
+                          430,
                           (imageSize.height > imageSize.width
                             ? gridSystem.nestedGrid.getWidthByColumns(5)
                             : gridSystem.nestedGrid.getWidthByColumns(5)) *
-                          (1 / aspectRatio),
+                            (1 / aspectRatio)
+                        ),
                         overflow: 'hidden',
                         borderRadius: 12,
                       }

@@ -30,6 +30,7 @@ const BubbleReplyTag = ({
   let renderedMessage: ReactNode | null = null;
   let contentUrl: string | null = null;
   let isGif = false;
+  let isVideo = false;
   let gifId: string | null = null;
 
   // TODO: Handle replies on icebreaker, meme drop, and ask a question.
@@ -43,22 +44,31 @@ const BubbleReplyTag = ({
     );
   } else if (message.type === 'media') {
     contentUrl = message.content[0].url;
-    const label = isGif ? 'GIF' : 'Photo';
 
     if (message.content[0].type === 'gif') {
       isGif = true;
       gifId = getGifId(contentUrl);
+    } else if (message.content[0].type === 'video') {
+      isVideo = true;
+      contentUrl = message.content[0].thumbnailUrl;
     }
-
+    const label = isGif ? 'GIF' : isVideo ? 'Video' : 'Photo';
     renderedMessage = (
       <View style={styles.mediaMessage}>
         <Show
           when={isGif}
           fallback={
-            <FastImage
-              source={require('@images/common/image-icon.webp')}
-              style={styles.mediaReplyIcon}
-            />
+            isVideo ? (
+              <FastImage
+                source={require('@images/common/video-icon.webp')}
+                style={styles.mediaReplyIcon}
+              />
+            ) : (
+              <FastImage
+                source={require('@images/common/image-icon.webp')}
+                style={styles.mediaReplyIcon}
+              />
+            )
           }
         >
           <FastImage

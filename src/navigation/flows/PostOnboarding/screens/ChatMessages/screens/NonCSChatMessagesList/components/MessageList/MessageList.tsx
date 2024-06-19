@@ -346,18 +346,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               <Message
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
-                data={jsonMessage}
-                isDeletedChatroom={isDeleted}
-                otherUserName={otherUserName ?? ''}
-                selfUserId={selfId}
-                onClickAppAction={onClickAppAction}
-                onPressReply={pressReply}
-                onRetry={onRetry}
-              />
-
-              <Message
-                avatarUrl={avatarUrl}
-                chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
                 selfUserId={selfId}
@@ -365,6 +353,17 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                   type: 'dateStamp',
                   time: item?.createdAt ?? 0,
                 }}
+                onClickAppAction={onClickAppAction}
+                onPressReply={pressReply}
+                onRetry={onRetry}
+              />
+              <Message
+                avatarUrl={avatarUrl}
+                chatRoomId={chatRoomId}
+                data={jsonMessage}
+                isDeletedChatroom={isDeleted}
+                otherUserName={otherUserName ?? ''}
+                selfUserId={selfId}
                 onClickAppAction={onClickAppAction}
                 onPressReply={pressReply}
                 onRetry={onRetry}

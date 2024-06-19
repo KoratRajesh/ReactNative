@@ -13,6 +13,7 @@ import type { NavigationProp, Props } from './types';
 import FastImage from 'react-native-fast-image';
 
 import { colors, dimensions } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const UserSentMessage = forwardRef<View, Props>(
   (
@@ -104,19 +105,64 @@ const UserSentMessage = forwardRef<View, Props>(
             onGenerateLinkPreview={onGenerateLinkPreview}
             onPressReply={onPressReply!}
           />
-          <StyledText
-            variant="c1-m"
-            style={{
-              color:
-                message.senderId !== selfUserId
-                  ? TIME_COLOR
-                  : colors.typography.tDisabled,
-              marginTop: 4,
-              alignSelf: 'flex-end',
-            }}
-          >
-            {time}
-          </StyledText>
+          {(message.type === 'media' || message.type === 'mediaReply') &&
+          message.content[0].type === 'gif' ? (
+            <View
+              style={{
+                padding: 4,
+                position: 'absolute',
+                bottom: 12,
+                left: 12,
+                borderRadius: 20,
+                backgroundColor: colors.common.black + convertBase100ToHex(40),
+              }}
+            >
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                GIF
+              </StyledText>
+            </View>
+          ) : null}
+          {message.type === 'media' || message.type === 'mediaReply' ? (
+            <View
+              style={{
+                padding: 4,
+                position: 'absolute',
+                bottom: 12,
+                right: 12,
+                borderRadius: 20,
+                backgroundColor: colors.common.black + convertBase100ToHex(40),
+              }}
+            >
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                {time}
+              </StyledText>
+            </View>
+          ) : null}
+          {message.type !== 'media' && message.type !== 'mediaReply' ? (
+            <StyledText
+              variant="c1-m"
+              style={{
+                color:
+                  message.senderId !== selfUserId
+                    ? TIME_COLOR
+                    : colors.typography.tDisabled,
+                marginTop: 4,
+                alignSelf: 'flex-end',
+              }}
+            >
+              {time}
+            </StyledText>
+          ) : null}
 
           {message.type === 'clickableLink' ? (
             <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
