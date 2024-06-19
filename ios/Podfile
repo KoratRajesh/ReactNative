@@ -107,9 +107,3 @@ $RNAppsFlyerStrictMode=false
 end
 
 
-$NotifeeExtension = true
-
-target 'NotifeeNotificationService' do
-  use_frameworks!
-  pod 'RNNotifeeCore', :path => '../node_modules/@notifee/react-native/RNNotifeeCore.podspec'
-end
