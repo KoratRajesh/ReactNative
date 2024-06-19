@@ -1,24 +1,16 @@
-import { ColorValue, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import Animated, { useAnimatedProps } from 'react-native-reanimated';
-
-import Show from '../../Show';
-
-import { useAnimatedIconColor } from '@providers';
-
-import { animatedIconPropAdapter } from '@utils';
 
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
-
-const AnimatedPath = Animated.createAnimatedComponent(Path);
+import { ColorValue, View } from 'react-native';
+import { Show } from '@components';
 
 const MuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
-        <Show fallback={<AnimatedIconPath />} when={!!color}>
+        <Show fallback={<View />} when={!!color}>
           <IconPath color={color} fillColor={fillColor} />
         </Show>
       </Svg>
@@ -36,73 +28,32 @@ const IconPath = ({
   return (
     <>
       <Path
-        d="M6.5 15.5l4.451 4.451c.756.756 2.049.221 2.049-.848v-5.19L6 7.5l-.5.5H3a1 1 0 00-1 1v5.5a1 1 0 001 1h3.5z"
+        d="M5.417 12.916l3.71 3.71c.63.63 1.707.184 1.707-.707v-4.325L5 6.25l-.416.417H2.5a.833.833 0 00-.833.833v4.583c0 .46.373.833.833.833h2.917z"
         fill={fillColor}
         stroke={color}
-        strokeWidth={1.59998}
+        strokeWidth={1.33329}
       />
       <Path
-        d="M7.5 5l6.3 6.112V3.74c0-1.746-2.08-2.653-3.36-1.466L7.818 4.705 7.5 5z"
+        d="M6.25 4.166L11.5 9.26V3.116c0-1.455-1.733-2.211-2.8-1.222L6.515 3.92l-.265.246z"
         fill={fillColor}
       />
       <Path
-        d="M16.664 8c1.879 3.092 1.84 5.072 0 8.145"
-        stroke={color}
+        d="M13.887 6.667c1.565 2.576 1.533 4.226 0 6.787"
+        stroke={fillColor}
         strokeLinecap="round"
-        strokeWidth={1.59998}
+        strokeWidth={1.33329}
       />
       <Path
-        d="M19.943 5.489c3.104 4.712 3.032 7.336 0 12.023"
-        stroke={color}
+        d="M16.62 4.574c2.586 3.927 2.525 6.114 0 10.019"
+        stroke={fillColor}
         strokeLinecap="round"
-        strokeWidth={1.39998}
+        strokeWidth={1.16663}
       />
       <Path
-        d="M2.4 3l17 17"
-        stroke={color}
+        d="M2 2.5l14.166 14.166"
+        stroke={fillColor}
         strokeLinecap="round"
-        strokeWidth={1.6}
-      />
-    </>
-  );
-};
-
-const AnimatedIconPath = () => {
-  const animatedColor = useAnimatedIconColor();
-  const animatedProps = useAnimatedProps(
-    () => ({ stroke: animatedColor.value }),
-    [],
-    animatedIconPropAdapter
-  );
-
-  return (
-    <>
-      <AnimatedPath
-        animatedProps={animatedProps}
-        d="M6.5 15.5l4.451 4.451c.756.756 2.049.221 2.049-.848v-5.19L6 7.5l-.5.5H3a1 1 0 00-1 1v5.5a1 1 0 001 1h3.5z"
-        strokeWidth={1.59998}
-      />
-      <AnimatedPath
-        animatedProps={animatedProps}
-        d="M7.5 5l6.3 6.112V3.74c0-1.746-2.08-2.653-3.36-1.466L7.818 4.705 7.5 5z"
-      />
-      <AnimatedPath
-        animatedProps={animatedProps}
-        d="M16.664 8c1.879 3.092 1.84 5.072 0 8.145"
-        strokeLinecap="round"
-        strokeWidth={1.59998}
-      />
-      <AnimatedPath
-        animatedProps={animatedProps}
-        d="M19.943 5.489c3.104 4.712 3.032 7.336 0 12.023"
-        strokeLinecap="round"
-        strokeWidth={1.39998}
-      />
-      <AnimatedPath
-        animatedProps={animatedProps}
-        d="M2.4 3l17 17"
-        strokeLinecap="round"
-        strokeWidth={1.6}
+        strokeWidth={1.33331}
       />
     </>
   );

@@ -4,7 +4,7 @@ import { borderWidths, colors, dimensions, gridSystem } from '@foundation';
 
 const CARD_BORDER = borderWidths['thin'];
 const CARD_RADIUS = 16;
-const CARD_PADDING = dimensions[2];
+// const CARD_PADDING = dimensions[1];
 const BORDER_COLOR = '#80a60f';
 const styles = StyleSheet.create({
   otherUserTooltipWrapper: { left: -dimensions[2] - CARD_BORDER },
@@ -30,13 +30,11 @@ const styles = StyleSheet.create({
     borderColor: colors.typography.tDisabled,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER,
-    maxWidth:
-      gridSystem.screenGrid.getWidthByColumns(6) -
-      gridSystem.screenGrid.getWidthByColumns(2),
+    maxWidth: gridSystem.screenGrid.getWidthByColumns(5),
     minWidth: 64,
-    paddingBottom: 8,
-    paddingHorizontal: CARD_PADDING,
-    paddingTop: CARD_PADDING,
+    // paddingBottom: 4,
+    // paddingHorizontal: CARD_PADDING,
+    // paddingTop: CARD_PADDING,
   },
 });
 

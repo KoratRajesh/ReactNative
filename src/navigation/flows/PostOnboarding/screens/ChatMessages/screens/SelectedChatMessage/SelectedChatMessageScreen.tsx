@@ -81,12 +81,13 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           messageWrapperStyle,
         ]}
       >
-        <Bubble isSentBySelf={isSentBySelf}>
+        <Bubble isSentBySelf={isSentBySelf} type={message.type}>
           <BubbleContent
             message={message}
             otherUserName={otherUserName}
             selfId={userId}
             onGenerateLinkPreview={() => {}}
+            onPressReply={() => {}}
           />
           <StyledText
             variant="c1-m"

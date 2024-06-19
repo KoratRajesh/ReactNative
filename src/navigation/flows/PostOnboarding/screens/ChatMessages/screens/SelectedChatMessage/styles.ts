@@ -23,9 +23,7 @@ const styles = StyleSheet.create({
     width: dimensions[48],
   },
   messageWrapper: {
-    maxWidth:
-      gridSystem.screenGrid.getWidthByColumns(6) -
-      gridSystem.screenGrid.getWidthByColumns(2),
+    maxWidth: gridSystem.screenGrid.getWidthByColumns(6),
     position: 'absolute',
   },
   otherUserMessageWrapper: { alignSelf: 'flex-end' },

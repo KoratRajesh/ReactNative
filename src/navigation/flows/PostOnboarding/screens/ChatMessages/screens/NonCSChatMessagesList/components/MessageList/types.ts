@@ -8,4 +8,11 @@ export interface Props {
   avatarUrl: string;
   lastReadTime: number;
   isReadReceiptEnabled: boolean;
+  scrollToIndexOrOffset: ({
+    index,
+    offset,
+  }: {
+    index?: number;
+    offset?: number;
+  }) => void;
 }

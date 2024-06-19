@@ -610,7 +610,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     //   eventName: 'Opened chatroom through safety box',
     // });
   };
-
+  const scrollToIndexOrOffset = ({ index, offset }) => {
+    if (index) listRef.current?.scrollToIndex({ index, animated: true });
+    else if (offset)
+      listRef.current?.scrollToOffset({ offset, animated: true });
+  };
   const onCloseDateSafetyModal = () => {
     setIsDateSafetyModalVisible(false);
     initDataMutate({ isDateSafetyModalShown: true });
@@ -807,6 +811,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               lastMessage={lastMessage}
               lastReadTime={otherUserData?.lastReadTime ?? 0}
               otherUserName={otherUserData?.firstName ?? ''}
+              scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
             />
             <Show when={otherUserData?.userId === 18868}>

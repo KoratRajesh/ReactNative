@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated as RNAnimated,
@@ -53,6 +53,7 @@ import { addMessagesToRealm } from '@db';
 import { useRealm } from '@realm/react';
 import ComplimentPrompt from '../ComplimentPrompt';
 import Toast from 'react-native-toast-message';
+import { FlashList } from '@shopify/flash-list';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -199,127 +200,126 @@ const ConversationsSection = ({
   });
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
-  const renderedList: ReactNode[] = [];
 
-  if (isDataAvailable && userId) {
-    const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
+  const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
 
-    for (let index = 0; index < maxChatrooms; index++) {
-      const chatRoomDetails = chatrooms[index];
+  const renderItem = ({ item, index }) => {
+    const chatRoomDetails = item;
 
-      const matchUser = chatRoomDetails.userList.find((user) => {
-        return user.userId !== userId;
+    const matchUser = chatRoomDetails.userList.find((user) => {
+      return user.userId !== userId;
+    });
+
+    const selfUser = chatRoomDetails.userList.find((user) => {
+      return user.userId === userId;
+    });
+    const isCatfish = selfUser?.showSuspiciousActivityPrompt ?? false;
+
+    let lastMessage: UserSentMessage | null = null;
+    if (chatRoomDetails.lastMessageDetails) {
+      switch (chatRoomDetails.lastMessageDetails.type) {
+        case 'media':
+        case 'mediaReply':
+        case 'text':
+        case 'textReply':
+          lastMessage = chatRoomDetails.lastMessageDetails;
+      }
+    }
+
+    const hasDivider = index !== maxChatrooms - 1;
+    const isMessageSentBySelf = lastMessage?.senderId === userId;
+
+    const navigateToChatScreen = () => {
+      lastReadMutate({
+        chatRoomId: chatRoomDetails.chatRoomId,
+        isCustomerSupport: false,
       });
-
-      const selfUser = chatRoomDetails.userList.find((user) => {
-        return user.userId === userId;
+      navigation.navigate('ChatMessages', {
+        screen: 'NonCSChatMessagesList',
+        params: {
+          chatRoomId: chatRoomDetails.chatRoomId,
+          lastMessage: chatRoomDetails.lastMessageDetails,
+        },
       });
-      const isCatfish = selfUser?.showSuspiciousActivityPrompt ?? false;
+    };
 
-      let lastMessage: UserSentMessage | null = null;
-      if (chatRoomDetails.lastMessageDetails) {
-        switch (chatRoomDetails.lastMessageDetails.type) {
-          case 'media':
-          case 'mediaReply':
-          case 'text':
-          case 'textReply':
-            lastMessage = chatRoomDetails.lastMessageDetails;
+    const deleteChatRoom = async () => {
+      let otherUserId = matchUser?.userId;
+      if (!otherUserId) {
+        const otherUserData = chatRoomDetails?.userList.filter(
+          (user) => user.userId !== selfUser?.userId
+        );
+        if (otherUserData && otherUserData?.length > 0) {
+          otherUserId = otherUserData[0].userId;
         }
       }
+      Toast.show({
+        type: 'successToast',
+        text1: 'You deleted ' + matchUser?.firstName,
+      });
 
-      const hasDivider = index !== maxChatrooms - 1;
-      const isMessageSentBySelf = lastMessage?.senderId === userId;
+      await unmatchMutate({
+        chatroomId: chatRoomDetails.chatRoomId,
+        chatroomType: 'matchesAndOutreach',
+        userId: otherUserId ?? -1,
+        isReport: false,
+        roomType: 'empty',
+        reportedFromFlow: 'chat',
+      });
+    };
+    const archiveChatRoom = () => {
+      if (swipeableRef.current) {
+        swipeableRef.current.close();
+      }
+      mutate({
+        chatRoomId: chatRoomDetails.chatRoomId,
+        chatRoomType: 'matchesAndOutreach',
+        chatType: 'nonEmpty',
+      });
+    };
 
-      const navigateToChatScreen = () => {
-        lastReadMutate({
-          chatRoomId: chatRoomDetails.chatRoomId,
-          isCustomerSupport: false,
-        });
-        navigation.navigate('ChatMessages', {
-          screen: 'NonCSChatMessagesList',
-          params: {
-            chatRoomId: chatRoomDetails.chatRoomId,
-            lastMessage: chatRoomDetails.lastMessageDetails,
-          },
-        });
-      };
+    const isDeleted =
+      (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
+      chatRoomDetails.isClosed;
 
-      const deleteChatRoom = async () => {
-        let otherUserId = matchUser?.userId;
-        if (!otherUserId) {
-          const otherUserData = chatRoomDetails?.userList.filter(
-            (user) => user.userId !== selfUser?.userId
-          );
-          if (otherUserData && otherUserData?.length > 0) {
-            otherUserId = otherUserData[0].userId;
-          }
-        }
-        Toast.show({
-          type: 'successToast',
-          text1: 'You deleted ' + matchUser?.firstName,
-        });
+    const renderArchiveButton = (
+      _,
+      dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
+    ) => {
+      return renderSwipeActionButton({
+        dragAnimatedValue,
+        onPress: isDeleted ? deleteChatRoom : archiveChatRoom,
+        labelColor: isDeleted
+          ? colors.common.white
+          : colors.typography.vampireBlack,
+        IconComponent: isDeleted
+          ? () => (
+              <DeleteIcon
+                color={colors.common.white}
+                fillColor={colors.common.transparent}
+                size={dimensions[5]}
+                strokeWidth={2}
+              />
+            )
+          : ArchiveIcon,
+        label: isDeleted ? 'Delete' : 'Archive',
+        color: isDeleted
+          ? colors.semantics.cinnamonRed
+          : colors.semantics.cosmicYellowCosmicYellow,
+      });
+    };
 
-        await unmatchMutate({
-          chatroomId: chatRoomDetails.chatRoomId,
-          chatroomType: 'matchesAndOutreach',
-          userId: otherUserId ?? -1,
-          isReport: false,
-          roomType: 'empty',
-          reportedFromFlow: 'chat',
-        });
-      };
-      const archiveChatRoom = () => {
-        if (swipeableRef.current) {
-          swipeableRef.current.close();
-        }
-        mutate({
-          chatRoomId: chatRoomDetails.chatRoomId,
-          chatRoomType: 'matchesAndOutreach',
-          chatType: 'nonEmpty',
-        });
-      };
-
-      const isDeleted =
-        (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
-        chatRoomDetails.isClosed;
-
-      const renderArchiveButton = (
-        _,
-        dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
-      ) => {
-        return renderSwipeActionButton({
-          dragAnimatedValue,
-          onPress: isDeleted ? deleteChatRoom : archiveChatRoom,
-          labelColor: isDeleted
-            ? colors.common.white
-            : colors.typography.vampireBlack,
-          IconComponent: isDeleted
-            ? () => (
-                <DeleteIcon
-                  color={colors.common.white}
-                  fillColor={colors.common.transparent}
-                  size={dimensions[5]}
-                  strokeWidth={2}
-                />
-              )
-            : ArchiveIcon,
-          label: isDeleted ? 'Delete' : 'Archive',
-          color: isDeleted
-            ? colors.semantics.cinnamonRed
-            : colors.semantics.cosmicYellowCosmicYellow,
-        });
-      };
-
-      if (matchUser) {
-        renderedList.push(
+    if (matchUser) {
+      return (
+        <>
           <Pressable style={styles.tileWrapper} onPress={navigateToChatScreen}>
             <AnimatedSwipeable
               key={matchUser.userId}
               ref={swipeableRef}
               containerStyle={{ paddingLeft: 20 }}
-              friction={2}
+              friction={1}
               layout={Layout}
-              overshootFriction={3}
+              overshootFriction={1}
               renderRightActions={renderArchiveButton}
             >
               <ChatRoomTile
@@ -339,14 +339,12 @@ const ConversationsSection = ({
               />
             </AnimatedSwipeable>
           </Pressable>
-        );
-
-        if (hasDivider) {
-          renderedList.push(<ChatRoomTileDivider key={`divider-${index}`} />);
-        }
-      }
+          {hasDivider ? <ChatRoomTileDivider key={`divider-${index}`} /> : null}
+        </>
+      );
     }
-  }
+    return <View />;
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -363,7 +361,18 @@ const ConversationsSection = ({
         <Show fallback={<NoChatRoomFallback />} when={!isListEmpty}>
           <Show fallback={<ActivityIndicator />} when={isDataAvailable}>
             <>
-              <View>{renderedList}</View>
+              <Show when={!!chatrooms}>
+                <FlashList
+                  bounces={false}
+                  data={chatrooms.slice(0, maxChatrooms)}
+                  keyExtractor={(item) => item.chatRoomId}
+                  renderItem={renderItem}
+                  style={{
+                    flex: 1,
+                  }}
+                />
+              </Show>
+
               <Show
                 when={
                   chatrooms.length === 1 && chatrooms[0].type === 'OUTREACH'

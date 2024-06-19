@@ -16,8 +16,9 @@ import messaging, {
 
 import { QueryProvider, ToastProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
-import { Message } from '@db/realm/models/Message';
-import { Chatroom } from '@db/realm';
+
+import { ChatMessageMedia, Chatroom, Message } from '@db/realm';
+
 import { enableScreens } from 'react-native-screens';
 enableScreens();
 
@@ -36,8 +37,8 @@ const AppWithProviders = () => {
       <RealmProvider
         closeOnUnmount={false}
         deleteRealmIfMigrationNeeded={__DEV__}
-        schema={[Message, Chatroom]}
-        schemaVersion={1}
+        schema={[Message, Chatroom, ChatMessageMedia]}
+        schemaVersion={2}
       >
         <SafeAreaProvider>
           <KeyboardProvider statusBarTranslucent>

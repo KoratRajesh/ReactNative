@@ -7,13 +7,15 @@ import styles from './styles';
 
 import type { Props } from './types';
 
-const Bubble = ({ children, isSentBySelf, style, maxWidth }: Props) => {
+const Bubble = ({ children, isSentBySelf, style, maxWidth, type }: Props) => {
   return (
     <View
       style={[
         styles.wrapper,
+        // { overflow: 'hidden' },
         isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper,
         style,
+        { padding: type == 'media' || type == 'mediaReply' ? 4 : 8 },
         maxWidth
           ? {
               maxWidth,

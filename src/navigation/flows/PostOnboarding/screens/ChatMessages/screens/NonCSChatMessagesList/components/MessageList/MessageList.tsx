@@ -28,7 +28,7 @@ import { useUpdateLastReadTimeMutation } from '@hooks';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { useRealm } from '@realm/react';
 import { DBMessage, Message as ChatMessage } from '@types';
-import { getIsOnSameDay } from '@utils';
+import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -42,6 +42,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       avatarUrl,
       lastReadTime,
       isReadReceiptEnabled,
+      scrollToIndexOrOffset,
     },
     listRef
   ) => {
@@ -52,7 +53,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       });
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
-
+    const [highlightIndex, setHighlightIndex] = useState(-1);
     const realm = useRealm();
 
     const markedSeenRef = useRef(false);
@@ -136,11 +137,63 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const onRetry = async () => {
       console.log('retry');
     };
+    const onPressReply = useCallback(
+      (parentMessageId: string) => {
+        if (parentMessageId != '') {
+          const scrollIndex = messages.findIndex(
+            (val) => val.type != 'dateStamp' && val.messageId == parentMessageId
+          );
 
+          if (scrollIndex != -1) {
+            setHighlightIndex(scrollIndex);
+            scrollToIndexOrOffset({ index: scrollIndex });
+          }
+        }
+      },
+      [messages, scrollToIndexOrOffset]
+    );
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessage; index: number }) => {
-        const isDateStamp = item.type === 'dateStamp';
+        const pressReply = () => {
+          onPressReply(parentMessageId);
+        };
+
         const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
+        const messageWrapperStyle = {
+          width: '100%',
+          backgroundColor:
+            index === highlightIndex
+              ? colors.common.black + convertBase100ToHex(16)
+              : colors.common.transparent,
+          paddingLeft: ![
+            'askAQuestion',
+            'matchCompatibility',
+            'dateStamp',
+            'bffMatch',
+          ].includes(jsonMessage.type)
+            ? jsonMessage.senderId != selfId
+              ? 12
+              : 0
+            : 0,
+          paddingRight: ![
+            'askAQuestion',
+            'matchCompatibility',
+            'dateStamp',
+            'bffMatch',
+          ].includes(jsonMessage.type)
+            ? jsonMessage.senderId === selfId
+              ? 12
+              : 0
+            : 0,
+          gap: 8,
+          marginTop: 12,
+        };
+        const parentMessageId =
+          jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply'
+            ? jsonMessage.reply.messageId
+            : '';
+        const isDateStamp = item.type === 'dateStamp';
+
         if (index === 0) {
           markedSeenRef.current = false;
           hasOtherUserSentMessage.current = false;
@@ -190,6 +243,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
             return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
           }
         };
+
         // Check if the current message is on a different day than the previous one
         const isNewDay =
           (index < messages.length &&
@@ -231,7 +285,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         }
         if (isNewDay) {
           return (
-            <>
+            <View style={messageWrapperStyle}>
               <Show
                 when={
                   'showDelivered' in jsonMessage &&
@@ -292,17 +346,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               <Message
                 avatarUrl={avatarUrl}
                 chatRoomId={chatRoomId}
-                data={jsonMessage}
-                isDeletedChatroom={isDeleted}
-                otherUserName={otherUserName ?? ''}
-                selfUserId={selfId}
-                onClickAppAction={onClickAppAction}
-                onRetry={onRetry}
-              />
-
-              <Message
-                avatarUrl={avatarUrl}
-                chatRoomId={chatRoomId}
                 isDeletedChatroom={isDeleted}
                 otherUserName={otherUserName ?? ''}
                 selfUserId={selfId}
@@ -311,13 +354,25 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                   time: item?.createdAt ?? 0,
                 }}
                 onClickAppAction={onClickAppAction}
+                onPressReply={pressReply}
                 onRetry={onRetry}
               />
-            </>
+              <Message
+                avatarUrl={avatarUrl}
+                chatRoomId={chatRoomId}
+                data={jsonMessage}
+                isDeletedChatroom={isDeleted}
+                otherUserName={otherUserName ?? ''}
+                selfUserId={selfId}
+                onClickAppAction={onClickAppAction}
+                onPressReply={pressReply}
+                onRetry={onRetry}
+              />
+            </View>
           );
         }
         return (
-          <View>
+          <View style={messageWrapperStyle}>
             <Message
               avatarUrl={avatarUrl}
               chatRoomId={chatRoomId}
@@ -326,6 +381,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
               onClickAppAction={onClickAppAction}
+              onPressReply={pressReply}
               onRetry={onRetry}
             />
             <Show
@@ -389,12 +445,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         );
       },
       [
+        highlightIndex,
+        selfId,
         messages,
         avatarUrl,
         chatRoomId,
         isDeleted,
         otherUserName,
-        selfId,
+        onPressReply,
         lastReadTime,
         isReadReceiptEnabled,
       ]
@@ -507,6 +565,27 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                   if (!isFetching && hasNextPage) {
                     fetchNextPage();
                   }
+                }
+              }}
+              onScrollToIndexFailed={(info) => {
+                scrollToIndexOrOffset({
+                  offset: info.averageItemLength * info.index,
+                });
+                setTimeout(() => {
+                  if (messages.length !== 0 && listRef !== null) {
+                    scrollToIndexOrOffset({
+                      index: info.index,
+                    });
+                  }
+                }, 100);
+              }}
+              onViewableItemsChanged={({ viewableItems }) => {
+                if (
+                  viewableItems.map((i) => i.index).includes(highlightIndex)
+                ) {
+                  setTimeout(() => {
+                    setHighlightIndex(-1);
+                  }, 500);
                 }
               }}
             />

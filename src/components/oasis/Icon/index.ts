@@ -63,6 +63,7 @@ export { default as RefreshIcon } from './Refresh';
 
 export { default as ClockIcon } from './ClockIcon';
 
+export { default as PauseIcon } from './Pause';
 export { default as ReadIcon } from './ReadIcon';
 
 export { default as DeliveredIcon } from './DeliveredIcon';

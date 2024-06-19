@@ -19,6 +19,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   gifCover: { ...StyleSheet.absoluteFillObject },
+  highlighted: {
+    color: colors.primary.blueShadesBlue_3,
+    textDecorationLine: 'underline',
+  },
   media: {
     aspectRatio: 1 / 1,
     borderRadius: CARD_RADIUS - CARD_PADDING,

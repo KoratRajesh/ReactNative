@@ -87,10 +87,13 @@ const getImageFromGallery = async ({
   const croppedImage = await ImagePicker.openCropper({
     cropping: true,
     freeStyleCropEnabled: true,
+
     mediaType: 'photo',
     path: uncroppedImage.path,
-    height: 1000,
-    width: 1000,
+    ...(Platform.OS === 'ios' && {
+      height: 1000,
+      width: 1000,
+    }),
     ...cropperOptions,
   });
 

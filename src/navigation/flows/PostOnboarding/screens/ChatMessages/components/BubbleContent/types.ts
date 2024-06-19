@@ -6,8 +6,10 @@ export interface Props {
   selfId: number;
   onGenerateLinkPreview: (message: UserSentMessage) => void;
   matchProfilePhoto?: string;
+  onPressReply: () => void;
 }
 
 export interface GifProps {
   id: string;
+  messageId: string;
 }

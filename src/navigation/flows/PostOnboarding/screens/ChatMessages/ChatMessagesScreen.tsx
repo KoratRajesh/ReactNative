@@ -35,6 +35,9 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={MessageMediaScreen}
           name="MessageMedia"
+          options={{
+            animation: 'slide_from_bottom',
+          }}
         />
         <ChatMessagesScreenStack.Screen
           component={SelectedChatMessageScreen}
