@@ -72,6 +72,7 @@ import {
   useWeMetMutation,
   useFetchOfferProducts,
   useFetchProducts,
+  useNotificationChannelQuery,
 } from '@hooks';
 import {
   AnalyticsManager,
@@ -143,6 +144,7 @@ import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useRealm } from '@realm/react';
 import FastImage from 'react-native-fast-image';
+import notifee from '@notifee/react-native';
 import { VerificationState } from '@api/v2/users/profiles/types';
 
 // import { MatchProfile } from '@api/v3/matches/types';
@@ -167,6 +169,8 @@ const PostOnboardingFlow = () => {
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });
+  const { data: notificationChannels } = useNotificationChannelQuery();
+
   useFetchProducts();
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -1268,6 +1272,7 @@ const PostOnboardingFlow = () => {
     handleOnMessage,
     handleOnNotificationOpenedApp,
   ]);
+
   useEffect(() => {
     const listener = messaging().onTokenRefresh((token) => {
       if (!authToken) return;
@@ -1298,6 +1303,32 @@ const PostOnboardingFlow = () => {
           });
         }
         mutate({});
+        try {
+          notificationChannels?.channelGroups.forEach(async (group) => {
+            await notifee.createChannelGroup({
+              id: group.id,
+              name: group.name,
+            });
+            await notifee.createChannels(
+              group.channels.map((channel) => {
+                return {
+                  id: channel.id,
+                  name: channel.name,
+                  groupId: group.id,
+                  importance: channel.importance,
+                };
+              })
+            );
+          });
+        } catch (e) {
+          console.log('errorrrr', e);
+        }
+        NotificationManager.getPermissionStatus().then((status) => {
+          NotificationManager.updatePreferencesOnServer({
+            isNotificationEnabled: status === 'GRANTED',
+            authToken: authToken ?? '',
+          });
+        });
       }
 
       appState.current = nextAppState;
@@ -1315,22 +1346,29 @@ const PostOnboardingFlow = () => {
     return () => {
       listener.remove();
     };
-  }, [client, config, initMutate, mutate]);
+  }, [
+    authToken,
+    client,
+    config,
+    initMutate,
+    mutate,
+    notificationChannels?.channelGroups,
+  ]);
 
   useEffect(() => {
     mutate({});
   }, [mutate]);
 
-  messaging().setBackgroundMessageHandler(
-    async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
-      if (!remoteMessage.data) return;
-      if (remoteMessage.data['type']) {
-        if (remoteMessage.data['type'] === 'database-reset-messages') {
-          console.log('delete');
-        }
-      }
-    }
-  );
+  // messaging().setBackgroundMessageHandler(
+  //   async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
+  //     if (!remoteMessage.data) return;
+  //     if (remoteMessage.data['type']) {
+  //       if (remoteMessage.data['type'] === 'database-reset-messages') {
+  //         console.log('delete');
+  //       }
+  //     }
+  //   }
+  // );
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
     onClick(data) {
       console.log(data);

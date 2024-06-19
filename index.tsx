@@ -10,9 +10,7 @@ import { withIAPContext } from 'react-native-iap';
 import { Toast as LocalToast, toastConfig } from '@components';
 
 import App from './src/App';
-import messaging, {
-  FirebaseMessagingTypes,
-} from '@react-native-firebase/messaging';
+import messaging from '@react-native-firebase/messaging'; // FirebaseMessagingTypes,
 
 import { QueryProvider, ToastProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
@@ -25,11 +23,11 @@ enableScreens();
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
 
-messaging().setBackgroundMessageHandler(
-  async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
-    console.log('Message handled in the background!', remoteMessage);
-  }
-);
+const onMessageReceived = async () => {
+  console.log('hello for background');
+};
+
+messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {
   return (

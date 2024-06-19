@@ -84,6 +84,8 @@ const QueryKeyGenerator = {
   MemeVideoPlay: () => ['meme', 'video', 'play'],
   CrushList: () => ['crush', 'list'],
 
+  NotificationChannels: () => ['notification', 'channels'],
+
   // UGC
   UgcTags: () => ['ugc', 'tags'],
   AllUgcTags: () => ['ugc', 'tags', 'all'],
