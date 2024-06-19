@@ -498,7 +498,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (selectedPlans[index]?.isDisabled) {
       return 'Your plan is currently active';
     }
-    return selectedPlans[index]?.label.split(' ').slice(0, -2).join(' ') ?? '';
+    return selectedPlans[index]?.label;
   }, [index, selectedPlans]);
 
   return (
@@ -734,7 +734,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {selectedPlans[index] ? (
         <Modal transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
-            buttonLabel={buttonLabel}
+            buttonLabel={buttonLabel.split(' ').slice(0, -2).join(' ') ?? ''}
             currentPlan={selectedPlans[index]}
             label={label}
             onClose={closeTermsOfUseModal}
