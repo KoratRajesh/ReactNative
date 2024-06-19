@@ -1274,34 +1274,6 @@ const PostOnboardingFlow = () => {
   ]);
 
   useEffect(() => {
-    try {
-      notificationChannels?.channelGroups.forEach(async (group) => {
-        await notifee.createChannelGroup({
-          id: group.id,
-          name: group.name,
-        });
-        await notifee.createChannels(
-          group.channels.map((channel) => {
-            return {
-              id: channel.id,
-              name: channel.name,
-              groupId: group.id,
-              importance: channel.importance,
-            };
-          })
-        );
-      });
-    } catch (e) {
-      console.log('errorrrr', e);
-    }
-    NotificationManager.getPermissionStatus().then((status) => {
-      NotificationManager.updatePreferencesOnServer({
-        isNotificationEnabled: status === 'GRANTED',
-        authToken: authToken ?? '',
-      });
-    });
-  }, [authToken, notificationChannels?.channelGroups]);
-  useEffect(() => {
     const listener = messaging().onTokenRefresh((token) => {
       if (!authToken) return;
       NotificationManager.updateNewTokenToServer({
@@ -1331,6 +1303,32 @@ const PostOnboardingFlow = () => {
           });
         }
         mutate({});
+        try {
+          notificationChannels?.channelGroups.forEach(async (group) => {
+            await notifee.createChannelGroup({
+              id: group.id,
+              name: group.name,
+            });
+            await notifee.createChannels(
+              group.channels.map((channel) => {
+                return {
+                  id: channel.id,
+                  name: channel.name,
+                  groupId: group.id,
+                  importance: channel.importance,
+                };
+              })
+            );
+          });
+        } catch (e) {
+          console.log('errorrrr', e);
+        }
+        NotificationManager.getPermissionStatus().then((status) => {
+          NotificationManager.updatePreferencesOnServer({
+            isNotificationEnabled: status === 'GRANTED',
+            authToken: authToken ?? '',
+          });
+        });
       }
 
       appState.current = nextAppState;
@@ -1348,7 +1346,14 @@ const PostOnboardingFlow = () => {
     return () => {
       listener.remove();
     };
-  }, [client, config, initMutate, mutate]);
+  }, [
+    authToken,
+    client,
+    config,
+    initMutate,
+    mutate,
+    notificationChannels?.channelGroups,
+  ]);
 
   useEffect(() => {
     mutate({});
