@@ -2567,7 +2567,7 @@ PODS:
   - RNGoogleSignin (11.0.1):
     - GoogleSignIn (~> 7.0.0)
     - React-Core
-  - RNIap (12.13.2):
+  - RNIap (12.14.0):
     - React-Core
   - RNImageCropPicker (0.41.2):
     - React-Core
@@ -2582,10 +2582,9 @@ PODS:
     - React-Core
   - RNNotifee (7.8.2):
     - React-Core
-    - RNNotifeeCore
-  - RNNotifeeCore (7.8.2):
-    - RNNotifeeCore/NotifeeCore (= 7.8.2)
-  - RNNotifeeCore/NotifeeCore (7.8.2)
+    - RNNotifee/NotifeeCore (= 7.8.2)
+  - RNNotifee/NotifeeCore (7.8.2):
+    - React-Core
   - RNReactNativeSharedGroupPreferences (1.1.24):
     - React
   - RNReanimated (3.6.3):
@@ -2745,7 +2744,6 @@ DEPENDENCIES:
   - RNImageCropPicker (from `../node_modules/react-native-image-crop-picker`)
   - RNInAppBrowser (from `../node_modules/react-native-inappbrowser-reborn`)
   - "RNNotifee (from `../node_modules/@notifee/react-native`)"
-  - "RNNotifeeCore (from `../node_modules/@notifee/react-native/RNNotifeeCore.podspec`)"
   - RNReactNativeSharedGroupPreferences (from `../node_modules/react-native-shared-group-preferences`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
@@ -3055,8 +3053,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-inappbrowser-reborn"
   RNNotifee:
     :path: "../node_modules/@notifee/react-native"
-  RNNotifeeCore:
-    :path: "../node_modules/@notifee/react-native/RNNotifeeCore.podspec"
   RNReactNativeSharedGroupPreferences:
     :path: "../node_modules/react-native-shared-group-preferences"
   RNReanimated:
@@ -3221,7 +3217,7 @@ SPEC CHECKSUMS:
   React-utils: 21a798438d45e70ed9c2e2fe0894ee32ba7b7c5b
   ReactCommon: dcc65c813041388dead6c8b477444757425ce961
   ReactNativeCameraKit: 9d46a5d7dd544ca64aa9c03c150d2348faf437eb
-  RealmJS: 4e41130ebd53fa76f19c0c0ce2506db9dfc029ff
+  RealmJS: 7aa0e7dcc8959d28cee3ab302415a8893e50ad12
   RecaptchaInterop: 7d1a4a01a6b2cb1610a47ef3f85f0c411434cb21
   rn-fetch-blob: f065bb7ab7fb48dd002629f8bdcb0336602d3cba
   RNCClipboard: 0a720adef5ec193aa0e3de24c3977222c7e52a37
@@ -3238,11 +3234,10 @@ SPEC CHECKSUMS:
   RNFlashList: 236646d48f224a034f35baa0242e1b77db063b1e
   RNGestureHandler: a51b249f3c779e38a5d9ec45cb107d8780b39fb2
   RNGoogleSignin: 24d3b3261f78b0fae0aa013f8ab6f8d25e369b0c
-  RNIap: b30126ab51607421ba595d534a3710d2796212f4
+  RNIap: 7518779bdb5bc2ce934fdccfc731a7b75a7b0f94
   RNImageCropPicker: 771e2ca319d2cf92e04ebf334ece892ee9a6728f
   RNInAppBrowser: e36d6935517101ccba0e875bac8ad7b0cb655364
-  RNNotifee: 91af2c3215d3921001b0a1f301cf46432048b9b7
-  RNNotifeeCore: 5c71d2e6eec6c38d58a94f6975a988dc18de0849
+  RNNotifee: 8e2d3df3f0e9ce8f5d1fe4c967431138190b6175
   RNReactNativeSharedGroupPreferences: 29092869fc2e40d5baca5e15d82fa5c24a668977
   RNReanimated: 72a18f65f08061d2dcafbf08468811c3c3d22041
   RNScreens: 2b73f5eb2ac5d94fbd61fa4be0bfebd345716825
@@ -3258,6 +3253,6 @@ SPEC CHECKSUMS:
   WebEngage: 0b50c9544fb1e4878940e952252382c50dab9d61
   Yoga: 1b901a6d6eeba4e8a2e8f308f708691cdb5db312
 
-PODFILE CHECKSUM: d7a7017f24e9310722aef6cc65f0d8c52447b08e
+PODFILE CHECKSUM: 5160949e837753d88a31b10ad21d8806d318c3ee
 
 COCOAPODS: 1.15.2
