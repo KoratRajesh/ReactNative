@@ -6,6 +6,7 @@ export { default as AgeBlockerScreen } from './AgeBlocker';
 export { default as ArtistPreferencesScreen } from './ArtistPreferences';
 
 export { default as CustomerSupportChat } from './CustomerSupportChat';
+export { default as CameraCaptureScreen } from './CameraCapture';
 
 export { default as GenderFormScreen } from './GenderForm';
 

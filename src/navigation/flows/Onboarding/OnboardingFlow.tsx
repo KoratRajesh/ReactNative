@@ -28,6 +28,7 @@ import {
   LocationBlockerScreen,
   UnderageBlockerScreen,
   NotificationPermissionScreen,
+  CameraCaptureScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
@@ -231,6 +232,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               <OnboardingFlowStack.Screen
                 component={OnboardingInitScreen}
                 name="OnboardingInit"
+              />
+              <OnboardingFlowStack.Screen
+                component={CameraCaptureScreen}
+                name="CameraCapture"
               />
               <OnboardingFlowStack.Screen
                 component={LocationBlockerScreen}

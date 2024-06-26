@@ -18,11 +18,6 @@ export type UnderageScreenStackParamList = {
   Memevibe: undefined;
   MemeLanguage: undefined;
   ProfileEdit: undefined;
-  RejectedPhoto: {
-    canChallenge: boolean;
-    profilePics: string[];
-  };
-  UnderageInit: {
-    initData: InitData;
-  };
+  RejectedPhoto: { canChallenge: boolean; profilePics: string[] };
+  UnderageInit: { initData: InitData };
 };

@@ -84,4 +84,5 @@ export type OnboardingFlowStackParamList = {
   WatchlistPreferences: undefined;
   UnderageBlockerScreen: undefined;
   NotificationPermission: undefined;
+  CameraCapture: { callback: (uri: string) => void };
 };

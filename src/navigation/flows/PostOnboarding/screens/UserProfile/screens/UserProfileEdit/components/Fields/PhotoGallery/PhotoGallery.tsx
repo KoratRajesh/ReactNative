@@ -36,7 +36,6 @@ import {
 } from '@hooks';
 import {
   debounce,
-  getProfilePicFromCamera,
   getProfilePicFromGallery,
   Logger,
   QueryKeyGenerator,
@@ -259,6 +258,112 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     ]
   );
 
+  const updatePhotoFromPicker = useCallback(
+    async (image: string) => {
+      updatePhoto({
+        local: image,
+        status: 'loading',
+        uuid: selectedPhoto ? selectedPhoto.uuid : '',
+      });
+      // Upload image to cloudinary.
+      try {
+        const data = uploadToAws
+          ? await uploadImageToS3({
+              type: 'USER_PIC',
+              filePath: image,
+            })
+          : await uploadImageToCloudinary({
+              filePath: image,
+              type: 'USER_PIC',
+            });
+        if (!data) {
+          return;
+        }
+        updatePhoto({
+          local: image,
+          status: 'success',
+          cloudinary: data.url,
+          publicId: uploadToAws ? null : data.publicId,
+          uuid: selectedPhoto ? selectedPhoto.uuid : '',
+        });
+        onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
+      } catch (error) {
+        addPhoto(
+          {
+            local: '',
+            status: 'failure',
+            uuid: selectedPhoto ? selectedPhoto.uuid : '',
+          },
+          isVerificationFlow
+        );
+      }
+    },
+    [
+      addPhoto,
+      isVerificationFlow,
+      onSubmit,
+      selectedPhoto,
+      updatePhoto,
+      uploadToAws,
+    ]
+  );
+
+  const openCameraPicker = useCallback(
+    async ({ isUpdate }) => {
+      if (isUpdate) {
+        navigation.navigate('CameraCapture', {
+          callback: await updatePhotoFromPicker,
+        });
+      } else {
+        navigation.navigate('CameraCapture', {
+          callback: async (image: string) => {
+            const uuid = Crypto.randomUUID();
+            addPhoto(
+              {
+                local: image,
+                status: 'loading',
+                cloudinary: '',
+                uuid,
+              },
+              isVerificationFlow
+            );
+            const item = uploadToAws
+              ? await uploadImageToS3({
+                  filePath: image,
+                  type: 'USER_PIC',
+                })
+              : await uploadImageToCloudinary({
+                  filePath: image,
+                  type: 'USER_PIC',
+                });
+
+            const data = {
+              local: item?.url,
+              status: 'success',
+              cloudinary: item?.url,
+              publicId: uploadToAws ? null : item?.publicId,
+              uuid,
+            } as TransformedData;
+
+            addPhoto(data, isVerificationFlow);
+
+            setTimeout(() => {
+              onSubmit({ isUpdate: false });
+            }, 1000);
+          },
+        });
+      }
+    },
+    [
+      addPhoto,
+      isVerificationFlow,
+      navigation,
+      onSubmit,
+      updatePhotoFromPicker,
+      uploadToAws,
+    ]
+  );
+
   const openMediaPicker = useCallback(
     async ({ isUpdate }) => {
       if (isUpdate) {
@@ -267,43 +372,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
             const image = photos[0];
-            updatePhoto({
-              local: image,
-              status: 'loading',
-              uuid: selectedPhoto ? selectedPhoto.uuid : '',
-            });
-            // Upload image to cloudinary.
-            try {
-              const data = uploadToAws
-                ? await uploadImageToS3({
-                    type: 'USER_PIC',
-                    filePath: image,
-                  })
-                : await uploadImageToCloudinary({
-                    filePath: image,
-                    type: 'USER_PIC',
-                  });
-              if (!data) {
-                return;
-              }
-              updatePhoto({
-                local: image,
-                status: 'success',
-                cloudinary: data.url,
-                publicId: uploadToAws ? null : data.publicId,
-                uuid: selectedPhoto ? selectedPhoto.uuid : '',
-              });
-              onSubmit({ isUpdate: true, originalID: selectedPhoto?.id });
-            } catch (error) {
-              addPhoto(
-                {
-                  local: '',
-                  status: 'failure',
-                  uuid: selectedPhoto ? selectedPhoto.uuid : '',
-                },
-                isVerificationFlow
-              );
-            }
+            await updatePhotoFromPicker(image);
           },
         });
       } else {
@@ -325,7 +394,6 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
               }),
               isVerificationFlow
             );
-            console.log(Array.from(idMap));
             const requests = photos.map((item) => {
               return uploadToAws
                 ? uploadImageToS3({
@@ -361,12 +429,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     },
     [
       addMultiplePhotos,
-      addPhoto,
       isVerificationFlow,
       navigation,
       onSubmit,
-      selectedPhoto,
-      updatePhoto,
+      updatePhotoFromPicker,
       uploadToAws,
       userMedia.length,
     ]
@@ -462,9 +528,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
     });
     if (hasPermission) {
       try {
-        const profilePic = await getProfilePicFromCamera();
+        openCameraPicker({ isUpdate: operation === 'UPDATE' });
         bottomSheetRef.current?.dismiss();
-        await triggerUpload(profilePic);
       } catch (error) {
         Logger.error({
           error: new Error('Failed to obtain profile pic'),
@@ -490,9 +555,8 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         );
       } else {
         try {
-          const profilePic = await getProfilePicFromCamera();
+          openCameraPicker({ isUpdate: operation === 'UPDATE' });
           bottomSheetRef.current?.dismiss();
-          await triggerUpload(profilePic);
         } catch (error) {
           Logger.error({
             error: new Error('Failed to obtain profile pic'),

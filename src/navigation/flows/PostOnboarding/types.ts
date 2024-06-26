@@ -128,6 +128,7 @@ type PostOnboardingFlowStackParamList = {
     onSelectPhotos: (photos: string[]) => void;
     isOnboarding: boolean;
   };
+  CameraCapture: { callback: (uri: string) => void };
   MemePreferences: { vibeSeed?: string; removedSeed?: () => void };
   MemeSwipeFUE: { showRelate: boolean };
   Monetization: NavigatorScreenParams<MonetizationFlowStackParamList>;

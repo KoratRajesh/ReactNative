@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-// import FastImage from 'react-native-fast-image';
-import { Image as PickerImage } from 'react-native-image-crop-picker';
 import * as Crypto from 'expo-crypto';
 import crashlytics from '@react-native-firebase/crashlytics';
 import { useCameraPermission } from 'react-native-vision-camera';
@@ -10,12 +8,7 @@ import { colors, dimensions } from '@foundation';
 import firestore, {
   FirebaseFirestoreTypes,
 } from '@react-native-firebase/firestore';
-import {
-  Logger,
-  QueryKeyGenerator,
-  getProfilePicFromCamera,
-  getProfilePicFromGallery,
-} from '@utils';
+import { Logger, QueryKeyGenerator, getProfilePicFromGallery } from '@utils';
 
 import {
   uploadImageToCloudinary,
@@ -78,6 +71,7 @@ const PhotoUploadScreen = ({
   navigateToMediaPicker,
   navigateToNextScreen,
   navigateToRejectedPhotoUpload,
+  navigateToCameraCapture,
   flow,
 }: Props) => {
   const queryClient = useQueryClient();
@@ -170,9 +164,9 @@ const PhotoUploadScreen = ({
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
 
   const uploadImageAndUpdate = useCallback(
-    async (image: PickerImage) => {
+    async (imagepath: string) => {
       updatePhoto({
-        local: image.path,
+        local: imagepath,
         status: 'loading',
         uuid: selectedPhoto?.uuid ?? '',
       });
@@ -182,10 +176,10 @@ const PhotoUploadScreen = ({
         const data = uploadToAws
           ? await uploadImageToS3({
               type: 'USER_PIC',
-              filePath: image.path,
+              filePath: imagepath,
             })
           : await uploadImageToCloudinary({
-              filePath: image.path,
+              filePath: imagepath,
               type: 'USER_PIC',
             });
         if (!data) {
@@ -199,7 +193,7 @@ const PhotoUploadScreen = ({
           },
         });
         updatePhoto({
-          local: image.path,
+          local: imagepath,
           status: 'success',
           cloudinary: data.url,
           uuid: selectedPhoto?.uuid ?? '',
@@ -218,10 +212,10 @@ const PhotoUploadScreen = ({
   );
 
   const saveImageUriAndUpload = useCallback(
-    async (image: PickerImage) => {
+    async (imagepath: string) => {
       const uuid = Crypto.randomUUID();
       addPhoto({
-        local: image.path,
+        local: imagepath,
         status: 'loading',
         uuid,
       });
@@ -231,10 +225,10 @@ const PhotoUploadScreen = ({
           ? await uploadImageToS3({
               type: 'USER_PIC',
               // base64: '',
-              filePath: image.path,
+              filePath: imagepath,
             })
           : await uploadImageToCloudinary({
-              filePath: image.path,
+              filePath: imagepath,
               type: 'USER_PIC',
             });
         if (!data) {
@@ -248,7 +242,7 @@ const PhotoUploadScreen = ({
           },
         });
         addPhoto({
-          local: image.path,
+          local: imagepath,
           status: 'success',
           cloudinary: data.url,
           publicId: uploadToAws ? null : data.publicId,
@@ -295,7 +289,94 @@ const PhotoUploadScreen = ({
     const unsubscribe = snapshot.onSnapshot(firebaseListener);
     return unsubscribe;
   }, [firebaseListener, userData?.userId]);
+  const updatePhotoFromPicker = useCallback(
+    async (image: string) => {
+      updatePhoto({
+        local: image,
+        status: 'loading',
+        uuid: selectedPhoto?.uuid ?? '',
+      });
+      setShowUserImages(true);
+      // Upload image to cloudinary.
+      try {
+        const data = uploadToAws
+          ? await uploadImageToS3({
+              type: 'USER_PIC',
 
+              filePath: image,
+            })
+          : await uploadImageToCloudinary({
+              type: 'USER_PIC',
+              filePath: image,
+            });
+        if (!data) {
+          return;
+        }
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.OnboardingPictures,
+          eventName: 'Pictures Uploaded - Cloudinary',
+          properties: {
+            url: data.url,
+          },
+        });
+        updatePhoto({
+          local: image,
+          status: 'success',
+          cloudinary: data.url,
+          uuid: selectedPhoto?.uuid ?? '',
+          publicId: uploadToAws ? null : data.publicId,
+        });
+      } catch (error) {
+        addPhoto({
+          local: '',
+          status: 'failure',
+          uuid: selectedPhoto?.uuid ?? '',
+        });
+        crashlytics().recordError(error);
+      }
+    },
+    [addPhoto, selectedPhoto?.uuid, updatePhoto, uploadToAws]
+  );
+  const openCameraPicker: ({ isUpdate }) => void = useCallback(
+    async ({ isUpdate }) => {
+      if (isUpdate) {
+        navigateToCameraCapture(updatePhotoFromPicker);
+      } else {
+        const uuid = Crypto.randomUUID();
+        navigateToCameraCapture(async (photo: string) => {
+          // addMultiplePhotos()
+          addPhoto({
+            local: photo,
+            status: 'loading',
+            cloudinary: '',
+
+            uuid,
+          });
+          setShowUserImages(true);
+          const item = uploadToAws
+            ? await uploadImageToS3({
+                filePath: photo,
+                type: 'USER_PIC',
+              })
+            : await uploadImageToCloudinary({
+                filePath: photo,
+                type: 'USER_PIC',
+              });
+
+          const data = {
+            local: item?.url,
+            status: 'success',
+            cloudinary: item?.url,
+            publicId: uploadToAws ? null : item?.publicId,
+            uuid,
+          } as TransformedData;
+
+          addPhoto(data);
+        });
+      }
+    },
+    [addPhoto, navigateToCameraCapture, updatePhotoFromPicker, uploadToAws]
+  );
   const openMediaPicker: ({ isUpdate }) => void = useCallback(
     async ({ isUpdate }) => {
       if (isUpdate) {
@@ -304,49 +385,7 @@ const PhotoUploadScreen = ({
           maxLimit: 1,
           onSelectPhotos: async (photos: string[]) => {
             const image = photos[0];
-            updatePhoto({
-              local: image,
-              status: 'loading',
-              uuid: selectedPhoto?.uuid ?? '',
-            });
-            setShowUserImages(true);
-            // Upload image to cloudinary.
-            try {
-              const data = uploadToAws
-                ? await uploadImageToS3({
-                    type: 'USER_PIC',
-
-                    filePath: image,
-                  })
-                : await uploadImageToCloudinary({
-                    type: 'USER_PIC',
-                    filePath: image,
-                  });
-              if (!data) {
-                return;
-              }
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.OnboardingPictures,
-                eventName: 'Pictures Uploaded - Cloudinary',
-                properties: {
-                  url: data.url,
-                },
-              });
-              updatePhoto({
-                local: image,
-                status: 'success',
-                cloudinary: data.url,
-                uuid: selectedPhoto?.uuid ?? '',
-                publicId: uploadToAws ? null : data.publicId,
-              });
-            } catch (error) {
-              addPhoto({
-                local: '',
-                status: 'failure',
-                uuid: selectedPhoto?.uuid ?? '',
-              });
-              crashlytics().recordError(error);
-            }
+            await updatePhotoFromPicker(image);
           },
         });
       } else {
@@ -401,11 +440,9 @@ const PhotoUploadScreen = ({
     },
     [
       addMultiplePhotos,
-      addPhoto,
       getSelectedPhotosArray,
       navigateToMediaPicker,
-      selectedPhoto?.uuid,
-      updatePhoto,
+      updatePhotoFromPicker,
       uploadToAws,
     ]
   );
@@ -418,9 +455,9 @@ const PhotoUploadScreen = ({
         const profilePic = await getProfilePicFromGallery();
         if (!profilePic) return;
         if (operation === 'ADD') {
-          await saveImageUriAndUpload(profilePic);
+          await saveImageUriAndUpload(profilePic.path);
         } else {
-          uploadImageAndUpdate(profilePic);
+          uploadImageAndUpdate(profilePic.path);
         }
       } catch (e) {
         Logger.error({
@@ -443,13 +480,8 @@ const PhotoUploadScreen = ({
   const cameraPress = useCallback(async () => {
     if (hasPermission) {
       try {
-        const profilePic = await getProfilePicFromCamera();
+        openCameraPicker({ isUpdate: operation === 'UPDATE' });
         bottomSheetRef.current?.dismiss();
-        if (operation === 'ADD') {
-          await saveImageUriAndUpload(profilePic);
-        } else {
-          await uploadImageAndUpdate(profilePic);
-        }
       } catch (error) {
         Logger.error({
           error: new Error('Failed to obtain profile pic'),
@@ -476,13 +508,8 @@ const PhotoUploadScreen = ({
         );
       } else {
         try {
-          const profilePic = await getProfilePicFromCamera();
+          openCameraPicker({ isUpdate: operation === 'UPDATE' });
           bottomSheetRef.current?.dismiss();
-          if (operation === 'ADD') {
-            await saveImageUriAndUpload(profilePic);
-          } else {
-            await uploadImageAndUpdate(profilePic);
-          }
         } catch (error) {
           Logger.error({
             error: new Error('Failed to obtain profile pic'),
@@ -491,13 +518,7 @@ const PhotoUploadScreen = ({
         }
       }
     }
-  }, [
-    hasPermission,
-    operation,
-    requestPermission,
-    saveImageUriAndUpload,
-    uploadImageAndUpdate,
-  ]);
+  }, [hasPermission, openCameraPicker, operation, requestPermission]);
 
   const onPressPlusButton = () => {
     bottomSheetRef.current?.present();
