@@ -53,7 +53,10 @@ const useSearchTagsQuery = ({
         throw new Error('User not authenticated!');
       }
       if (searchType == 'movies') {
-        const { mediaList } = await searchMedia({ searchTerm: query });
+        const { mediaList } = await searchMedia({
+          searchTerm: query,
+          authToken,
+        });
         return mediaList.map((tag) => ({
           id: tag.externalId,
           isSelected: false,
