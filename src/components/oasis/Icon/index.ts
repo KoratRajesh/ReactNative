@@ -15,6 +15,7 @@ export { default as DeleteIcon } from './Delete';
 export { default as EditIcon } from './Edit';
 export { default as ExpandIcon } from './Expand';
 
+export { default as FlipIcon } from './Flip';
 export { default as ForwardIcon } from './Forward';
 export { default as FullScreenIcon } from './FullScreen';
 

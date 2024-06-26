@@ -1,5 +1,6 @@
 export type Props = {
   navigateToNextScreen: (profileImage: string) => void;
+  navigateToCameraCapture: (callback: (uri: string) => void) => void;
   navigateToMediaPicker: ({
     maxLimit,
     onSelectPhotos,
