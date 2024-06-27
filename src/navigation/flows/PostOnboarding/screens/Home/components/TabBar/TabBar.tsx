@@ -6,6 +6,7 @@ import { WavyTopContainer } from '@components';
 import ChatIcon from '../ChatIcon';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
+import BotIcon from '../BotIcon';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -18,6 +19,7 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
   MemeSwipe: FaceIcon,
   SchmoozedYouMatches: HeartIcon,
+  AIBot: BotIcon,
 } as const;
 
 const BUTTON_HEIGHT = dimensions[8];
