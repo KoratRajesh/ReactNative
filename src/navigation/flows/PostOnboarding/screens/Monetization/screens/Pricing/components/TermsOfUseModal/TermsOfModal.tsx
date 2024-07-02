@@ -24,12 +24,18 @@ const TermsOfModal = ({ onClose, currentPlan, buttonLabel }: Props) => {
       }
     }
   }, [buttonLabel, currentPlan.label, currentPlan.price, currentPlan.sku.type]);
+
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.bgWrapper} onPress={onClose} />
       <View style={styles.innerWrapper}>
-        <ScrollView>
-          <StyledText>{textToRender}</StyledText>
+        <ScrollView bounces={false} contentContainerStyle={styles.scroll}>
+          <StyledText>{textToRender.text + '\n'}</StyledText>
+          {textToRender.points.map((point, index) => (
+            <StyledText key={point} style={styles.point}>
+              {index + 1}. {point}
+            </StyledText>
+          ))}
         </ScrollView>
       </View>
     </View>

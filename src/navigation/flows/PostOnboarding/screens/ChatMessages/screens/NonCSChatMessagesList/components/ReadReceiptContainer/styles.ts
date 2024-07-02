@@ -15,9 +15,8 @@ const styles = StyleSheet.create({
   innerWrapper: {
     flexDirection: 'row',
     gap: 12,
-    paddingHorizontal: 12,
   },
-  text: { color: colors.typography.onyx, flex: 1, textAlign: 'center' },
+  text: { color: colors.typography.vampireBlack, flex: 1, textAlign: 'center' },
   wrapper: {
     alignContent: 'center',
     alignItems: 'center',

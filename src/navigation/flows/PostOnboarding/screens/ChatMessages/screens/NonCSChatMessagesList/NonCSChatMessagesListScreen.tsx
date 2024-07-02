@@ -853,7 +853,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     marginBottom: 4,
                   }}
                 >
-                  <Show when={showReadReceiptContainer}>
+                  <Show when={!showReadReceiptContainer}>
                     <ReadReceiptContainer
                       onPressCrossIcon={onPressReadReceiptCross}
                       onPressGetReadReceipt={onPressGetReadReceipt}

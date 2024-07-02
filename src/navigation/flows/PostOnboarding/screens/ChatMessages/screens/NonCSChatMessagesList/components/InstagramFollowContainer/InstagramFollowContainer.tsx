@@ -20,11 +20,11 @@ const InstagramFollowContainer = () => {
     select: (data) => data.schmoozeInstaFollowerCount,
   });
 
-  const BUTTON_TEXT_COLOR = '#6FA1C3';
+  // src/assets/images/meme-swipe-screen/instagram.webp
   return (
     <Pressable style={styles.wrapper} onPress={onPressFollow}>
       <FastImage
-        source={require('@images/Onboarding/Instagram-square.webp')}
+        source={require('@images/meme-swipe-screen/instagram.webp')}
         style={styles.imageWrapper}
       />
       <View
@@ -63,7 +63,10 @@ const InstagramFollowContainer = () => {
         >
           Follow
         </StyledText>
-        <StyledText style={{ color: BUTTON_TEXT_COLOR }} variant="b2">
+        <StyledText
+          style={{ color: colors.typography.blueDisabled }}
+          variant="b2"
+        >
           {count}
         </StyledText>
       </Pressable>

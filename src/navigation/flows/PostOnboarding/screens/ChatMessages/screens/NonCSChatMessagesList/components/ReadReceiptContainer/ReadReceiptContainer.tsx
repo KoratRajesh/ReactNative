@@ -14,7 +14,7 @@ const ReadReceiptContainer = ({
         <StyledText style={styles.text} variant="b2-m">
           Want to know if they read your message?{' '}
           <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
-            YES!
+            Yes!
           </StyledText>
         </StyledText>
         <Pressable style={styles.cross} onPress={onPressCrossIcon}>
