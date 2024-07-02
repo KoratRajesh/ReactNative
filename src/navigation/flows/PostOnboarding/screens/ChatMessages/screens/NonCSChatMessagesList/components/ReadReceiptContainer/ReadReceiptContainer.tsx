@@ -1,40 +1,27 @@
-import { ArrowIcon, CrossIcon, StyledText, TextButton } from '@components';
-import { colors, dimensions } from '@foundation';
+import { CrossIcon, StyledText } from '@components';
+import { colors } from '@foundation';
 import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import styles from './styles';
+import { Props } from './types';
 
-const ReadReceiptContainer = ({ onPressCrossIcon, onPressGetReadReceipt }) => {
+const ReadReceiptContainer = ({
+  onPressCrossIcon,
+  onPressGetReadReceipt,
+}: Props) => {
   return (
-    <View style={styles.wrapper}>
+    <Pressable style={styles.wrapper} onPress={onPressGetReadReceipt}>
       <View style={styles.innerWrapper}>
-        <FastImage
-          source={require('@images/common/read-receipt-icon.webp')}
-          style={styles.iconImage}
-        />
-        <StyledText
-          style={{
-            flex: 1,
-            color: colors.typography.onyx,
-          }}
-        >
-          Know when your messages have been read
+        <StyledText style={styles.text} variant="b2-m">
+          Want to know if they read your message?{' '}
+          <StyledText style={{ color: colors.primary.yaleBlue }} variant="b2-m">
+            YES!
+          </StyledText>
         </StyledText>
-        <Pressable onPress={onPressCrossIcon}>
+        <Pressable style={styles.cross} onPress={onPressCrossIcon}>
           <CrossIcon color={colors.primary.yaleBlue} size={20} />
         </Pressable>
       </View>
-      <View style={styles.divider} />
-      <View>
-        <TextButton
-          label="Get read receipts"
-          icon={
-            <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
-          }
-          onPress={onPressGetReadReceipt}
-        />
-      </View>
-    </View>
+    </Pressable>
   );
 };
 
