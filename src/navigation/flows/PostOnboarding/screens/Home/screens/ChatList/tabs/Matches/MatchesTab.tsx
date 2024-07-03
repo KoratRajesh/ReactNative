@@ -1,7 +1,7 @@
 import { Divider, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useChatListQuery } from '@hooks';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal, RefreshControl, ScrollView, View } from 'react-native';
 
 import {
@@ -124,6 +124,11 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     }, 2000);
   }, [refetchNewMatches, refreshConversations]);
 
+  const showTip = useMemo(() => {
+    if (chatRoomBooleans.hasMatches) return false;
+    return true;
+  }, [chatRoomBooleans.hasMatches]);
+
   return (
     <ScrollView
       contentContainerStyle={styles.wrapper}
@@ -132,7 +137,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      <Show when={chatRoomBooleans.hasOutreach || !chatRoomBooleans.hasMatches}>
+      <Show when={showTip}>
         <PaddedWrapper>
           <MatchGuideTip
             navigateToMatchGuide={navigateToMatchGuide}
