@@ -742,7 +742,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {selectedPlans[index] ? (
         <Modal transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
-            buttonLabel={buttonLabel.split(' ').slice(0, -2).join(' ') ?? ''}
+            buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
             label={label}
             onClose={closeTermsOfUseModal}

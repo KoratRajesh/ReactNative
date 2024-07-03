@@ -146,7 +146,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         </PaddedWrapper>
       </Show>
       <Show
-        when={chatRoomBooleans.hasOutreach}
+        when={chatRoomBooleans.hasMatches || chatRoomBooleans.hasOutreach}
         fallback={
           <PaddedWrapper>
             <View style={styles.emptyWrapper}>
