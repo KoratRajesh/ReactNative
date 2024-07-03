@@ -8,21 +8,26 @@ const MoreOptionsBottomSheet = ({
   submitFeedback,
 }) => {
   return (
-    <View>
+    <View
+      style={{
+        padding: 20,
+        gap: 12,
+      }}
+    >
       <OptionTile
-        icon={<ContactIcon />}
+        icon={<ContactIcon color={colors.common.black} />}
         text={'Change persona'}
         onPress={onPressChangePersona}
       />
       <View />
       <OptionTile
-        icon={<DeleteIcon />}
+        icon={<DeleteIcon color={colors.common.black} />}
         text={'Clear all chats'}
         onPress={clearChat}
       />
       <View />
       <OptionTile
-        icon={<DeleteIcon />}
+        icon={<DeleteIcon color={colors.common.black} />}
         text={'Submit feedback'}
         onPress={submitFeedback}
       />
@@ -35,6 +40,7 @@ const OptionTile = ({ onPress, icon, text }) => {
     <Pressable
       style={{
         flexDirection: 'row',
+        gap: 8,
       }}
       onPress={onPress}
     >

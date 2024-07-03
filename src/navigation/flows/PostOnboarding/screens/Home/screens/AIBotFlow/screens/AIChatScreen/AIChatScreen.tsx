@@ -19,14 +19,13 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
 import { ChatRoomUser } from '@types';
-import { FlatList, Keyboard, View } from 'react-native';
+import { FlatList, Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   MessageList,
   MoreOptionsBottomSheet,
   PersonaSelectionSheet,
-  PromptSuggestionBox,
 } from './components';
 import { useEffect, useRef, useState } from 'react';
 import styles from './styles';
@@ -92,10 +91,17 @@ const AIChatScreen = ({ navigation }: Props) => {
 
   const onPressSubmitFeedback = () => {};
 
-  const onPressChangePersona = () => {};
+  const onPressChangePersona = () => {
+    personaSelectionSheetRef.current?.present();
+  };
+
+  const onPressMenu = () => {
+    bottomModalRef.current?.present();
+  };
+
   return (
     <ScreenFrame>
-      <FastImage
+      {/* <FastImage
         resizeMode="contain"
         source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
         style={{
@@ -105,7 +111,98 @@ const AIChatScreen = ({ navigation }: Props) => {
           top: 0,
           bottom: 0,
         }}
-      />
+      /> */}
+      <View
+        style={{
+          flex: 1,
+        }}
+      >
+        {/* <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            paddingHorizontal: 20,
+            bottom: 0,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: colors.red,
+          }}
+        >
+          <PromptSuggestionBox />
+        </View> */}
+
+        <KeyboardAdjustableFrame style={styles.keyboardFrame}>
+          <MessageList
+            ref={listRef}
+            avatarUrl={otherUserData?.profilePicUrl ?? ''}
+            chatRoomId={chatRoomId}
+            lastMessage={data?.lastMessageDetails}
+            lastReadTime={otherUserData?.lastReadTime ?? 0}
+            otherUserName={otherUserData?.firstName ?? ''}
+            scrollToIndexOrOffset={scrollToIndexOrOffset}
+            selfId={selfUserId}
+          />
+          <Show when={optionsVisible}>
+            <View
+              style={{
+                left: 20,
+                width: 20,
+              }}
+            >
+              <Bubble isSentBySelf={false} type="text">
+                <LottieView
+                  autoPlay
+                  resizeMode="cover"
+                  source={require('@lottie/ai-chat/text-generation.json')}
+                  style={{
+                    height: 30,
+                    width: 50,
+                  }}
+                />
+              </Bubble>
+            </View>
+          </Show>
+          <Show when={optionsVisible}>
+            <View>
+              <FlatList
+                horizontal
+                data={['Need a pick-up line?', 'why am I still single?']}
+                contentContainerStyle={{
+                  paddingLeft: 16,
+                }}
+                renderItem={({ item }) => {
+                  return (
+                    <View
+                      style={{
+                        marginRight: 12,
+                      }}
+                    >
+                      <Chip isSelected={false} label={item} />
+                    </View>
+                  );
+                }}
+              />
+            </View>
+          </Show>
+          <InputBox
+            isBotChatroom
+            chatRoomId={chatRoomId}
+            selfUserId={selfData?.userId ?? 0}
+          />
+        </KeyboardAdjustableFrame>
+        <BottomModal ref={bottomModalRef}>
+          <MoreOptionsBottomSheet
+            clearChat={clearChat}
+            submitFeedback={onPressSubmitFeedback}
+            onPressChangePersona={onPressChangePersona}
+          />
+        </BottomModal>
+        <BottomSheet ref={personaSelectionSheetRef}>
+          <PersonaSelectionSheet />
+        </BottomSheet>
+      </View>
       <View
         style={{
           top: Math.max(40, top),
@@ -114,6 +211,7 @@ const AIChatScreen = ({ navigation }: Props) => {
           gap: 12,
           alignItems: 'center',
           width: '100%',
+          position: 'absolute',
         }}
       >
         <TopNavIconButton
@@ -138,102 +236,20 @@ const AIChatScreen = ({ navigation }: Props) => {
         >
           <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={3} />
         </View>
-        <View
+        <Pressable
           style={{
             transform: [{ rotate: '90deg' }],
             position: 'absolute',
             right: 32,
           }}
+          onPress={onPressMenu}
         >
           <MenuHorizontalIcon
             color={colors.primary.yaleBlue}
             size={dimensions[5]}
           />
-        </View>
+        </Pressable>
       </View>
-      <View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          paddingHorizontal: 20,
-          bottom: 0,
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <PromptSuggestionBox />
-      </View>
-      <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-        <MessageList
-          ref={listRef}
-          avatarUrl={otherUserData?.profilePicUrl ?? ''}
-          chatRoomId={chatRoomId}
-          lastMessage={data?.lastMessageDetails}
-          lastReadTime={otherUserData?.lastReadTime ?? 0}
-          otherUserName={otherUserData?.firstName ?? ''}
-          scrollToIndexOrOffset={scrollToIndexOrOffset}
-          selfId={selfUserId}
-        />
-        <Show when={optionsVisible}>
-          <View
-            style={{
-              left: 20,
-              width: 20,
-            }}
-          >
-            <Bubble isSentBySelf={false} type="text">
-              <LottieView
-                autoPlay
-                resizeMode="cover"
-                source={require('@lottie/ai-chat/text-generation.json')}
-                style={{
-                  height: 30,
-                  width: 50,
-                }}
-              />
-            </Bubble>
-          </View>
-        </Show>
-        <Show when={optionsVisible}>
-          <View>
-            <FlatList
-              horizontal
-              data={['Need a pick-up line?', 'why am I still single?']}
-              contentContainerStyle={{
-                paddingLeft: 16,
-              }}
-              renderItem={({ item }) => {
-                return (
-                  <View
-                    style={{
-                      marginRight: 12,
-                    }}
-                  >
-                    <Chip isSelected={false} label={item} />
-                  </View>
-                );
-              }}
-            />
-          </View>
-        </Show>
-        <InputBox
-          isBotChatroom
-          chatRoomId={chatRoomId}
-          selfUserId={selfData?.userId ?? 0}
-        />
-      </KeyboardAdjustableFrame>
-      <BottomModal ref={bottomModalRef}>
-        <MoreOptionsBottomSheet
-          clearChat={clearChat}
-          submitFeedback={onPressSubmitFeedback}
-          onPressChangePersona={onPressChangePersona}
-        />
-      </BottomModal>
-      <BottomSheet ref={personaSelectionSheetRef}>
-        <PersonaSelectionSheet />
-      </BottomSheet>
     </ScreenFrame>
   );
 };
