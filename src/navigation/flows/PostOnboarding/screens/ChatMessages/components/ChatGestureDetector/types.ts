@@ -6,4 +6,5 @@ export interface Props {
   style?: ViewStyle;
   onLongPress?: () => void;
   onSwipe?: () => void;
+  isAIBotChatroom?: boolean;
 }

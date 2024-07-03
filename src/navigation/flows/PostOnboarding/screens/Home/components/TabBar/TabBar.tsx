@@ -51,12 +51,15 @@ const TabBar = ({ navigation, state }: Props) => {
         target: route.key,
         canPreventDefault: true,
       });
-
+      if (route.name === 'AIBot') {
+        navigation.navigate('AIBot');
+      }
       if (!isActive && !event.defaultPrevented) {
         /**
          * The `merge: true` option makes sure that the params inside the tab screen are
          * preserved.
          */
+
         navigation.navigate({
           name: route.name,
           merge: true,
@@ -85,7 +88,9 @@ const TabBar = ({ navigation, state }: Props) => {
       </Pressable>
     );
   });
-
+  if (state.index === 2) {
+    return null;
+  }
   return (
     <WavyTopContainer style={footerStyle} variant="experimental">
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>

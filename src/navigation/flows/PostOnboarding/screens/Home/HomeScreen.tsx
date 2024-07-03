@@ -402,7 +402,13 @@ const HomeScreen = ({ navigation }: Props) => {
               component={SchmoozedYouMatchesScreen}
               name="SchmoozedYouMatches"
             />
-            <HomeScreenTabs.Screen component={AIBotFlow} name="AIBot" />
+            <HomeScreenTabs.Screen
+              component={AIBotFlow}
+              name="AIBot"
+              options={{
+                tabBarStyle: { display: 'none' },
+              }}
+            />
             <HomeScreenTabs.Screen component={ChatListScreen} name="ChatList" />
           </HomeScreenTabs.Navigator>
         </ScreenFrame>

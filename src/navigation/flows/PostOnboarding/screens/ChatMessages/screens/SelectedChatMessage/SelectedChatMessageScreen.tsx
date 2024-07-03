@@ -6,9 +6,12 @@ import {
   DeleteMenuOption,
   ReplyMenuOption,
   ToggleLikeMenuOption,
+  AskCupidMenuOption,
+  CopyMenuOption,
+  ReportMenuOption,
 } from './components';
 import { Bubble, BubbleContent } from '../../components';
-
+import Clipboard from '@react-native-clipboard/clipboard';
 import { useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
@@ -23,7 +26,8 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-  const { chatRoomId, message, otherUserName, coordinates } = route.params;
+  const { chatRoomId, message, otherUserName, coordinates, isAIBotChatroom } =
+    route.params;
 
   const isSentBySelf = message.senderId === userId;
   const senderName = isSentBySelf ? '' : otherUserName;
@@ -57,6 +61,18 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       }
     });
   }
+
+  const askCupid = () => {
+    dismissScreen();
+  };
+
+  const copyMessage = () => {
+    if (typeof message.content === 'string')
+      Clipboard.setString(message.content);
+    dismissScreen();
+  };
+
+  const reportResponse = () => {};
 
   const screenHeight = Dimensions.get('screen').height;
   const menuStyle = useAnimatedStyle(() => {
@@ -153,36 +169,53 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           ) : null}
         </Bubble>
 
-        <Animated.View style={[styles.menu, menuStyle]}>
-          <Show
-            when={isSentBySelf}
-            fallback={
-              <ToggleLikeMenuOption
-                chatRoomId={chatRoomId}
-                isLiked={isLikedMessage}
-                messageId={message.messageId}
-                reactionId={reactionId}
-                onToggle={dismissScreen}
-              />
-            }
-          >
-            <DeleteMenuOption
-              chatRoomId={chatRoomId}
-              messageId={message.messageId}
-              isNotSent={
-                message.sendStatus === 'failed' ||
-                message.sendStatus === 'sending'
-              }
-              onDelete={dismissScreen}
+        {isAIBotChatroom ? (
+          <Animated.View style={[styles.menu, menuStyle]}>
+            <AskCupidMenuOption
+              message={message}
+              messageSenderName={senderName}
+              onPressReply={askCupid}
             />
-          </Show>
-          <View style={styles.divider} />
-          <ReplyMenuOption
-            message={message}
-            messageSenderName={senderName}
-            onReply={dismissScreen}
-          />
-        </Animated.View>
+            <View style={styles.divider} />
+
+            <CopyMenuOption onPressCopy={copyMessage} />
+            <View style={styles.divider} />
+            <Show when={!isSentBySelf}>
+              <ReportMenuOption onPressReport={reportResponse} />
+            </Show>
+          </Animated.View>
+        ) : (
+          <Animated.View style={[styles.menu, menuStyle]}>
+            <Show
+              when={isSentBySelf}
+              fallback={
+                <ToggleLikeMenuOption
+                  chatRoomId={chatRoomId}
+                  isLiked={isLikedMessage}
+                  messageId={message.messageId}
+                  reactionId={reactionId}
+                  onToggle={dismissScreen}
+                />
+              }
+            >
+              <DeleteMenuOption
+                chatRoomId={chatRoomId}
+                messageId={message.messageId}
+                isNotSent={
+                  message.sendStatus === 'failed' ||
+                  message.sendStatus === 'sending'
+                }
+                onDelete={dismissScreen}
+              />
+            </Show>
+            <View style={styles.divider} />
+            <ReplyMenuOption
+              message={message}
+              messageSenderName={senderName}
+              onReply={dismissScreen}
+            />
+          </Animated.View>
+        )}
       </View>
     </Pressable>
   );

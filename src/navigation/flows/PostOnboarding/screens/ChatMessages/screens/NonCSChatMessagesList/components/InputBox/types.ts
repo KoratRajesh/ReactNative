@@ -9,6 +9,7 @@ export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
   selfUserId: number;
   scrollToBottom?: () => void;
+  isBotChatroom?: boolean;
 }
 
 export interface GifSendButtonProps extends Props {

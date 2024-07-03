@@ -14,6 +14,7 @@ export interface Props {
   onGenerateLinkPreview: (message: UserSentMessage) => void;
   matchProfilePhoto?: string;
   onPressReply?: () => void;
+  isBotChatroom?: boolean;
 }
 
 export type NavigationProp = CompositeScreenProps<

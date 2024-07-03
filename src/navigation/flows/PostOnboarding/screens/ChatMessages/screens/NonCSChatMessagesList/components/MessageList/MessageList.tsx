@@ -19,7 +19,7 @@ import Message from '../Message';
 import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { colors, gridSystem } from '@foundation';
+import { colors } from '@foundation';
 
 import type { Props } from './types';
 
@@ -29,8 +29,6 @@ import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/c
 import { useRealm } from '@realm/react';
 import { DBMessage, Message as ChatMessage } from '@types';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-
-const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -49,7 +47,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const { data, fetchNextPage, isFetching, hasNextPage } =
       useChatMessagesQuery({
         chatRoomId,
-        mediaPreviewWidth: MESSAGE_BUBBLE_WIDTH,
       });
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();

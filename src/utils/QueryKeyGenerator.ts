@@ -20,6 +20,11 @@ const QueryKeyGenerator = {
     chatRoomId,
   ],
 
+  AIChatMessages: (chatRoomId: ChatRoom['chatRoomId']) => [
+    'aiChatMessages',
+    chatRoomId,
+  ],
+
   ChatUnreadData: () => ['chat', 'unread'],
 
   // User data

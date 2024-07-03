@@ -1,24 +1,28 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { IntroScreen, PersonaSelectionScreen } from './screens';
+import { AIChatScreen, IntroScreen, PersonaSelectionScreen } from './screens';
 
 import type { AIBotFlowStackParamList } from './types';
 import navigatorOptions from '@navigation/flows/navigatorOptions';
+import { ReplyProvider } from '../../../ChatMessages/providers';
 
 const AIBotStack = createNativeStackNavigator<AIBotFlowStackParamList>();
 
 const AIBotFlow = () => {
   return (
-    <AIBotStack.Navigator
-      initialRouteName="IntroScreen"
-      screenOptions={navigatorOptions}
-    >
-      <AIBotStack.Screen component={IntroScreen} name="IntroScreen" />
-      <AIBotStack.Screen
-        component={PersonaSelectionScreen}
-        name="PersonaSelectionScreen"
-      />
-    </AIBotStack.Navigator>
+    <ReplyProvider>
+      <AIBotStack.Navigator
+        initialRouteName="AIChatScreen"
+        screenOptions={navigatorOptions}
+      >
+        <AIBotStack.Screen component={IntroScreen} name="IntroScreen" />
+        <AIBotStack.Screen
+          component={PersonaSelectionScreen}
+          name="PersonaSelectionScreen"
+        />
+        <AIBotStack.Screen component={AIChatScreen} name="AIChatScreen" />
+      </AIBotStack.Navigator>
+    </ReplyProvider>
   );
 };
 

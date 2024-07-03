@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
-import { ReplyIcon } from '@components';
+import { MagicWandIcon, ReplyIcon, Show } from '@components';
 
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
@@ -24,6 +24,7 @@ const ChatGestureDetector = ({
   children,
   style,
   onLongPress,
+  isAIBotChatroom,
   onSwipe,
 }: Props) => {
   const longPressGesture = Gesture.LongPress().onStart(() => {
@@ -98,7 +99,17 @@ const ChatGestureDetector = ({
               justifyContent: 'center',
             }}
           >
-            <ReplyIcon color={colors.common.white} size={dimensions[4]} />
+            <Show
+              when={isAIBotChatroom ?? false}
+              fallback={
+                <ReplyIcon color={colors.common.white} size={dimensions[4]} />
+              }
+            >
+              <MagicWandIcon
+                fillColor={colors.common.white}
+                strokeColor={colors.common.white}
+              />
+            </Show>
           </View>
         </Animated.View>
 

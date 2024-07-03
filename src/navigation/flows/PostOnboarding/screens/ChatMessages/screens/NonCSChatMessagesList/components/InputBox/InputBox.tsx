@@ -14,14 +14,14 @@ import {
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
 
-import { useSendMessageMutation } from '@hooks';
+import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 import { useReply } from '../../../../providers';
 
 import { createMediaMessage } from '../../../../utils';
 import { createTextMessage } from '@utils';
 
 import styles from './styles';
-import { dimensions, gridSystem } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 import type { GifSendButtonProps, Props } from './types';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
@@ -30,7 +30,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
+const InputBox = ({
+  chatRoomId,
+  selfUserId,
+  scrollToBottom,
+  isBotChatroom,
+}: Props) => {
   const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
@@ -40,6 +45,9 @@ const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
   };
 
   const { mutate } = useSendMessageMutation({
+    onMutate: clearReply,
+  });
+  const { mutate: aiBotMutate } = useSendAIBotMessageMutation({
     onMutate: clearReply,
   });
   const sendMessage = (messageText: string) => {
@@ -55,8 +63,9 @@ const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
           senderId: selfUserId,
           type: 'text',
         });
-
-    mutate({ chatRoomId, message });
+    if (isBotChatroom) {
+      aiBotMutate({ chatRoomId, message });
+    } else mutate({ chatRoomId, message });
     if (scrollToBottom) {
       scrollToBottom();
     }
@@ -93,7 +102,13 @@ const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
   ) : null;
 
   return (
-    <View style={[styles.wrapper, wrapperStyle]}>
+    <View
+      style={[
+        styles.wrapper,
+        wrapperStyle,
+        isBotChatroom ? { backgroundColor: colors.common.white } : {},
+      ]}
+    >
       <ChatInputBox
         leftSlot={
           <IconButton
