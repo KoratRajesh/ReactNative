@@ -64,7 +64,7 @@ const UserPurchaseManageScreen = ({ navigation }: Props) => {
           <PurchaseDetail
             source={require('@images/user-profile/Timer.webp')}
             title="Subscription type"
-            value={data.premiumDetails.validityType}
+            value={data.premiumDetails.subscriptionName}
           />
           <Divider color={colors.divider.dividerWhiteDiv} />
           <PurchaseDetail

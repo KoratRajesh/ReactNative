@@ -120,7 +120,7 @@ const PricingItem = ({
               style={{ flex: 1, borderRadius: 12 }}
               source={{
                 uri: selectedplan[0].sku.baseplans[0].itemDescUrl ?? '',
-                cache: 'web',
+                cache: 'immutable',
               }}
             />
           </View>

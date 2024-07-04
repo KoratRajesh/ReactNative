@@ -78,7 +78,8 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
                 style={[styles.text, { color: colors.typography.onyx }]}
                 variant="b1-m"
               >
-                Here are the details of your Premium subscription
+                Here are the details of your{' '}
+                {data?.premiumDetails?.subscriptionName} Premium subscription
               </StyledText>
             </View>
           </View>
