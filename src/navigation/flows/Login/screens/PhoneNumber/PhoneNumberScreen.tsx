@@ -27,7 +27,9 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const headerStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const navigateToOTPScreen = (phoneNumber: string) => {
-    navigation.navigate('OTP', { phoneNumber });
+    console.log({ phoneNumber });
+    navigation.navigate('MultipleAccBlocker');
+    // navigation.navigate('OTP', { phoneNumber });
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Phone Number Entered',

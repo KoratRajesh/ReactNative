@@ -5,4 +5,5 @@ export type LoginFlowStackParamList = {
   PhoneNumber: undefined;
   OTP: { phoneNumber: string };
   FUE: undefined;
+  MultipleAccBlocker: undefined;
 };
