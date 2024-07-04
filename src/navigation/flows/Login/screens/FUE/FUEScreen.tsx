@@ -91,6 +91,7 @@ const FUEScreen = ({ navigation }: Props) => {
 
   const encryptDeviceId = () => {
     const deviceKey = AnalyticsManager.deviceKey;
+    // const deviceKey = '115fdfff3451b6d6';
     const remoteSecret = remoteConfig()
       .getString('encryption_secret')
       .toString();
