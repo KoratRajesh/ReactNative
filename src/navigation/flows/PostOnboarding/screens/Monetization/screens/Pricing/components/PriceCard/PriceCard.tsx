@@ -1,10 +1,11 @@
+import { Pressable, View, ViewStyle } from 'react-native';
+import { useCallback, useMemo } from 'react';
+
+import { Props } from './types';
 import { StyledText } from '@components';
 import { colors } from '@foundation';
-import { View, Pressable, ViewStyle } from 'react-native';
-import styles from './styles';
 import { getPurchaseButtonLabel } from '../../utils';
-import { useCallback, useMemo } from 'react';
-import { Props } from './types';
+import styles from './styles';
 
 const PriceCard = ({
   isSelected,

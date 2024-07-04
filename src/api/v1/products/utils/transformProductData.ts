@@ -1,14 +1,15 @@
 import {
   Baseplan,
   BaseplanRaw,
+  ProductCardMeta,
+  ProductCardMetaRaw,
   Products,
   ProductsRaw,
-  SKURaw,
-  SKU,
   PurchasableGroupTypes,
-  ProductCardMetaRaw,
-  ProductCardMeta,
+  SKU,
+  SKURaw,
 } from '@types';
+
 import { Platform } from 'react-native';
 
 const transformCardMeta = (meta?: ProductCardMetaRaw): ProductCardMeta => {
@@ -43,6 +44,7 @@ const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
       skuId: baseplan.sku_id,
       label: baseplan.label,
       isDisabled: baseplan.is_disabled,
+      itemDescUrl: baseplan.item_desc_url,
     };
   });
   return transformedPlans;

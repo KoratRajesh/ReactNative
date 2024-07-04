@@ -1,20 +1,19 @@
-import { useMemo, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScrollView } from 'react-native-gesture-handler';
-
 import { Show, StyledText, TextDivider } from '@components';
 import { dimensions, gradients } from '@foundation';
-import styles from './styles';
-
-import type { Props } from './types';
-import ConsumableCard from '../ConsumableCard';
-import { View } from 'react-native';
-import PriceCard from '../PriceCard';
 import { useFetchProducts, useFetchReferralCard } from '@hooks';
-import FreePremiumCard from '../FreePremiumCard';
-import PopularChip from '../PopularChip';
+import { useMemo, useState } from 'react';
+
+import ConsumableCard from '../ConsumableCard';
 import FastImage from 'react-native-fast-image';
+import FreePremiumCard from '../FreePremiumCard';
+import { LinearGradient } from 'expo-linear-gradient';
+import PopularChip from '../PopularChip';
+import PriceCard from '../PriceCard';
+import type { Props } from './types';
+import { ScrollView } from 'react-native-gesture-handler';
+import { View } from 'react-native';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const selectionText = {
   SUBSCRIPTION: 'Select a subscription',
@@ -92,6 +91,9 @@ const PricingItem = ({
       </View>
     );
   });
+  const selectedplan = selectedState.filter(
+    (item) => item.sku.groupType === groupType
+  );
 
   return (
     <>
@@ -117,7 +119,7 @@ const PricingItem = ({
               resizeMode="contain"
               style={{ flex: 1, borderRadius: 12 }}
               source={{
-                uri: products?.cardMeta.subscription?.itemDescUrl ?? '',
+                uri: selectedplan[0].sku.baseplans[0].itemDescUrl ?? '',
                 cache: 'web',
               }}
             />
