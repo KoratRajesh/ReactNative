@@ -13,9 +13,6 @@ import { useEffect } from 'react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useRealm } from '@realm/react';
 import { useAppAssets } from '@hooks';
-import { AnalyticsManager } from '@managers';
-import remoteConfig from '@react-native-firebase/remote-config';
-import CryptoJS from 'crypto-js';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -88,21 +85,6 @@ const FUEScreen = ({ navigation }: Props) => {
     //   await database.batch(deleted);
     // });
   };
-
-  const encryptDeviceId = () => {
-    const deviceKey = AnalyticsManager.deviceKey;
-    // const deviceKey = '115fdfff3451b6d6';
-    const remoteSecret = remoteConfig()
-      .getString('encryption_secret')
-      .toString();
-    const key = CryptoJS.enc.Utf8.parse(remoteSecret);
-    const data = { device_id: deviceKey };
-    const enc = CryptoJS.AES.encrypt(JSON.stringify(data), key, {
-      mode: CryptoJS.mode.ECB,
-    });
-    console.log({ encrypted: enc.toString() });
-  };
-  console.log({ encrypsted: encryptDeviceId() });
 
   useEffect(() => {
     resetDatabase();

@@ -12,10 +12,16 @@ import { colors, dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
 import { ProfileCard } from './components';
 import { Props } from './types';
+import { useDeleteConnectedAccounts } from '@hooks';
 
 const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+  const { mutate, isLoading } = useDeleteConnectedAccounts({
+    onSuccess: () => {
+      onClose();
+    },
+  });
 
   const navigateToPrevScreen = () => {
     onClose();
@@ -35,6 +41,20 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   const onPressProfile = (userLoginMethod: string) => {
     const type = identifyStringType(userLoginMethod);
     onSelectUser(userLoginMethod, type);
+  };
+  const onPressDeleteAll = async () => {
+    const userIds = data.map((profile) => profile.userId);
+    const payload = userIds.map((userId) => {
+      return {
+        user_id: userId,
+        payload: {
+          event: 'SOFT_DELETE' as 'SOFT_DELETE' | 'DELETE_FEEDBACK' | 'RESET',
+          reason: 'Connected account',
+          reasonMoreText: 'Deleting Connected accounts',
+        },
+      };
+    });
+    await mutate({ data: payload });
   };
   return (
     <ScreenFrame>
@@ -77,7 +97,12 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
                 Your existing accounts must be deleted before creating new one
                 from this device
               </StyledText>
-              <BaseButton label="Delete all active profiles" />
+              <BaseButton
+                isDisabled={isLoading}
+                isLoading={isLoading}
+                label="Delete all active profiles"
+                onPress={onPressDeleteAll}
+              />
             </View>
           </View>
         </View>
