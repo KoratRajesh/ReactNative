@@ -53,6 +53,13 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
   };
 
   const navigateToConnectedAccounts = (data: ConnectedProfile[]) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MultipleAccountBlocker,
+      eventName: 'Appeared',
+      properties: {
+        device_id: AnalyticsManager.deviceKey,
+      },
+    });
     setConnectedAccModalData({
       data,
       isVisible: true,
@@ -61,14 +68,9 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
 
   AnalyticsManager.startRecording();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const onSelectUser = (
-    userLoginMethod: string,
-    type: 'phone' | 'email' | 'unknown'
-  ) => {
+  const onSelectUser = (userLoginMethod: string) => {
     closeModal();
-    if (type === 'phone') {
-      formRef.current?.setPhoneNumber(userLoginMethod.slice(3));
-    }
+    formRef.current?.setPhoneNumber(userLoginMethod.slice(3));
   };
   return (
     <>

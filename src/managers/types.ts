@@ -74,6 +74,9 @@ export enum EventEnum {
   //Match Widget
   MatchWidget = 'Match Widget',
 
+  // MultipleAccountBlocker
+  MultipleAccountBlocker = 'Multiple Account Blocker',
+
   // Invite your Crush Screen
   InviteYourCrushScreen = 'Invite Your Crush Screen',
   InviteCrushPopup = 'Invite Crush Popup',

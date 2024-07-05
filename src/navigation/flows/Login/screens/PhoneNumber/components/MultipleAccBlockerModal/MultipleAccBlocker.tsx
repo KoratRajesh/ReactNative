@@ -12,11 +12,52 @@ import { colors, dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
 import { ProfileCard } from './components';
 import { Props } from './types';
-import { useDeleteConnectedAccounts } from '@hooks';
+import { useAuth, useDeleteConnectedAccounts } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Logger } from '@utils';
 
 const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
+  const signInWithApple = useAuth((auth) => auth.signInWithApple);
+  const signInUserWithApple = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LoginScreen,
+      eventName: 'Apple Login Button',
+    });
+    try {
+      await signInWithApple();
+    } catch (error) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Login,
+        eventName: 'Firebase Auth Failed',
+      });
+      Logger.error({
+        error: new Error('Failed to sign in with Apple'),
+      });
+    }
+  };
+  const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
+  const signInUserWithGoogle = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.LoginScreen,
+      eventName: 'Google Login Button',
+    });
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.Login,
+        eventName: 'Firebase Auth Failed',
+        properties: {
+          error: error.toString(),
+        },
+      });
+      Logger.error({
+        error: new Error('Failed to sign in with Google'),
+      });
+    }
+  };
   const { mutate, isLoading } = useDeleteConnectedAccounts({
     onSuccess: () => {
       onClose();
@@ -26,29 +67,44 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   const navigateToPrevScreen = () => {
     onClose();
   };
-  const identifyStringType = (input: string): 'phone' | 'email' | 'unknown' => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const onPressProfile = (userLoginMethod: string, userId: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MultipleAccountBlocker,
+      eventName: 'Login',
+      properties: {
+        device_id: AnalyticsManager.deviceKey,
+        user_id: userId,
+      },
+    });
     const phoneRegex = /^\+?[1-9]\d{1,14}$/; // E.164 format for international phone numbers
-
-    if (emailRegex.test(input)) {
-      return 'email';
-    } else if (phoneRegex.test(input)) {
-      return 'phone';
+    const isPhoneNumber = phoneRegex.test(userLoginMethod);
+    const isAppleId = userLoginMethod.toLowerCase().includes('apple');
+    if (isPhoneNumber) {
+      onSelectUser(userLoginMethod);
+    } else if (isAppleId) {
+      signInUserWithApple();
+      // apple auth
     } else {
-      return 'unknown';
+      // google auth
+      signInUserWithGoogle();
     }
-  };
-  const onPressProfile = (userLoginMethod: string) => {
-    const type = identifyStringType(userLoginMethod);
-    onSelectUser(userLoginMethod, type);
   };
   const onPressDeleteAll = async () => {
     const userIds = data.map((profile) => profile.userId);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MultipleAccountBlocker,
+      eventName: 'Login',
+      properties: {
+        device_id: AnalyticsManager.deviceKey,
+        user_ids: userIds,
+      },
+    });
+    const event: 'SOFT_DELETE' | 'DELETE_FEEDBACK' | 'RESET' = 'SOFT_DELETE';
     const payload = userIds.map((userId) => {
       return {
         user_id: userId,
         payload: {
-          event: 'SOFT_DELETE' as 'SOFT_DELETE' | 'DELETE_FEEDBACK' | 'RESET',
+          event,
           reason: 'Connected account',
           reasonMoreText: 'Deleting Connected accounts',
         },
@@ -87,7 +143,9 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
                 renderItem={({ item }) => (
                   <ProfileCard
                     profile={item}
-                    onPressLogin={() => onPressProfile(item.userLoginMethod)}
+                    onPressLogin={() =>
+                      onPressProfile(item.userLoginMethod, item.userId)
+                    }
                   />
                 )}
               />
