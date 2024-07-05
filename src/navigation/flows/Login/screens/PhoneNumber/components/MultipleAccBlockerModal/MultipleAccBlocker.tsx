@@ -15,12 +15,13 @@ import { Props } from './types';
 import { useAuth, useDeleteConnectedAccounts } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Logger } from '@utils';
+import { useCallback } from 'react';
 
 const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
-  const signInUserWithApple = async () => {
+  const signInUserWithApple = useCallback(async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Apple Login Button',
@@ -36,9 +37,9 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
         error: new Error('Failed to sign in with Apple'),
       });
     }
-  };
+  }, [signInWithApple]);
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
-  const signInUserWithGoogle = async () => {
+  const signInUserWithGoogle = useCallback(async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Google Login Button',
@@ -57,7 +58,7 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
         error: new Error('Failed to sign in with Google'),
       });
     }
-  };
+  }, [signInWithGoogle]);
   const { mutate, isLoading } = useDeleteConnectedAccounts({
     onSuccess: () => {
       onClose();
@@ -67,29 +68,32 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   const navigateToPrevScreen = () => {
     onClose();
   };
-  const onPressProfile = (userLoginMethod: string, userId: number) => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MultipleAccountBlocker,
-      eventName: 'Login',
-      properties: {
-        device_id: AnalyticsManager.deviceKey,
-        user_id: userId,
-      },
-    });
-    const phoneRegex = /^\+?[1-9]\d{1,14}$/; // E.164 format for international phone numbers
-    const isPhoneNumber = phoneRegex.test(userLoginMethod);
-    const isAppleId = userLoginMethod.toLowerCase().includes('apple');
-    if (isPhoneNumber) {
-      onSelectUser(userLoginMethod);
-    } else if (isAppleId) {
-      signInUserWithApple();
-      // apple auth
-    } else {
-      // google auth
-      signInUserWithGoogle();
-    }
-  };
-  const onPressDeleteAll = async () => {
+  const onPressProfile = useCallback(
+    async (userLoginMethod: string, userId: number) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MultipleAccountBlocker,
+        eventName: 'Login',
+        properties: {
+          device_id: AnalyticsManager.deviceKey,
+          user_id: userId,
+        },
+      });
+      const phoneRegex = /^\+?[1-9]\d{1,14}$/; // E.164 format for international phone numbers
+      const isPhoneNumber = phoneRegex.test(userLoginMethod);
+      const isAppleId = userLoginMethod.toLowerCase().includes('apple');
+      if (isPhoneNumber) {
+        onSelectUser(userLoginMethod);
+      } else if (isAppleId) {
+        await signInUserWithApple();
+        // apple auth
+      } else {
+        // google auth
+        await signInUserWithGoogle();
+      }
+    },
+    [onSelectUser, signInUserWithApple, signInUserWithGoogle]
+  );
+  const onPressDeleteAll = useCallback(async () => {
     const userIds = data.map((profile) => profile.userId);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MultipleAccountBlocker,
@@ -111,7 +115,7 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
       };
     });
     await mutate({ data: payload });
-  };
+  }, [data, mutate]);
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
