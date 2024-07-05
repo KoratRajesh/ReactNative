@@ -17,6 +17,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  list: {
+    gap: 20,
+    paddingLeft: 20,
+    paddingRight: 20,
+  },
   text: { textAlign: 'center' },
   textWrapper: {
     gap: dimensions[3],
