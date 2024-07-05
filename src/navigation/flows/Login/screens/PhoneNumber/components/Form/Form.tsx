@@ -9,6 +9,7 @@ import {
   useWelcomeApiQuery,
   useWelcomeApiMutation,
   useFetchConnectedAccounts,
+  useFetchInitData,
 } from '@hooks';
 
 import { getDeviceKey, Logger } from '@utils';
@@ -24,6 +25,11 @@ const NUMBER_LENGTH = 10;
 
 const Form = forwardRef<LoginFormRef, Props>(
   ({ onSubmit, navigateToConnectedAccounts }, ref) => {
+    const { data: isConnectedAccountBlockerEnabled = false } = useFetchInitData(
+      {
+        select: (data) => data.isConnectedAccountBlockerEnabled,
+      }
+    );
     const [number, setNumber] = useState('');
     const { data } = useWelcomeApiQuery({});
 
@@ -135,12 +141,16 @@ const Form = forwardRef<LoginFormRef, Props>(
     };
 
     const onFetchConnectedAccounts = async (phoneNumber?: string) => {
-      const providerMeta = `${data?.countryCode ?? '+91'}${
-        phoneNumber ? phoneNumber : number
-      }`;
-      await fetchConnectedAccounts({
-        provider_meta: providerMeta,
-      });
+      if (isConnectedAccountBlockerEnabled) {
+        const providerMeta = `${data?.countryCode ?? '+91'}${
+          phoneNumber ? phoneNumber : number
+        }`;
+        await fetchConnectedAccounts({
+          provider_meta: providerMeta,
+        });
+      } else {
+        saveNumber();
+      }
     };
 
     const removeSpecialCharactersAndNumbers = (string): string => {
