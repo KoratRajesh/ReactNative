@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: dimensions[18],
   },
+  text: { textAlign: 'center' },
   textWrapper: {
     gap: dimensions[0.5],
   },

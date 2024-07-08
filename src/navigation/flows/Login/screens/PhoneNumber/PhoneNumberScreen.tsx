@@ -70,7 +70,7 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const onSelectUser = (userLoginMethod: string) => {
     closeModal();
-    formRef.current?.setPhoneNumber(userLoginMethod.slice(3));
+    formRef.current?.saveNumber(userLoginMethod.slice(3));
   };
   return (
     <>
@@ -81,7 +81,6 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
             style={[styles.header, headerStyle]}
           >
             <FastImage
-              // resizeMode="repeat"
               source={require('@images/common/doodle-white.webp')}
               style={styles.headerDoodle}
             />
@@ -110,8 +109,12 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
 
             <TextDivider text="or continue with" variant="blue" />
             <View style={styles.socialButtonsWrapper}>
-              <GSignInButton />
-              <AppleSignInButton />
+              <GSignInButton
+                navigateToConnectedAccounts={navigateToConnectedAccounts}
+              />
+              <AppleSignInButton
+                navigateToConnectedAccounts={navigateToConnectedAccounts}
+              />
             </View>
           </ScrollView>
           <View style={styles.safetyText}>

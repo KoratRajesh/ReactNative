@@ -12,16 +12,24 @@ const ProfileCard = ({ profile, onPressLogin }: Props) => {
     <Pressable style={styles.wrapper} onPress={onPressLogin}>
       <FastImage source={{ uri: profile.photoUrl }} style={styles.avatar} />
       <View style={styles.textWrapper}>
-        <StyledText>{`${profile.firstName}, ${age}`}</StyledText>
-        <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
+        <StyledText style={styles.text}>{`${
+          profile.firstName ?? '-'
+        }, ${age}`}</StyledText>
+        <StyledText
+          style={{ color: colors.typography.onyx, textAlign: 'center' }}
+          variant="c1-m"
+        >
           {truncateText(profile.userLoginMethod, 15)}
         </StyledText>
       </View>
-      <TextButton
-        icon={<ArrowIcon size={dimensions[4]} />}
-        iconPosition="right"
-        label="Login"
-      />
+      <View style={{ alignItems: 'center' }}>
+        <TextButton
+          icon={<ArrowIcon size={dimensions[4]} />}
+          iconPosition="right"
+          label="Login"
+          onPress={onPressLogin}
+        />
+      </View>
     </Pressable>
   );
 };

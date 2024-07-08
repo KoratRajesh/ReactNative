@@ -14,5 +14,7 @@ export type ConnectedAccModalData = {
 };
 
 export type LoginFormRef = {
-  setPhoneNumber: (value: string) => void;
+  saveNumber: (phoneNumber?: string) => Promise<void>;
 };
+
+export type PhoneNumberNavProp = Props['navigation'];

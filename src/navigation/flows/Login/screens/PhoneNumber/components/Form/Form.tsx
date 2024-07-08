@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useState } from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { BaseButton, Show, StyledText, TextField } from '@components';
@@ -26,6 +26,7 @@ const Form = forwardRef<LoginFormRef, Props>(
   ({ onSubmit, navigateToConnectedAccounts }, ref) => {
     const [number, setNumber] = useState('');
     const { data } = useWelcomeApiQuery({});
+    console.log(number, { s: data?.countryCode });
 
     const [signingInData, setSigningInData] = useState<{
       isSavingNumber: boolean;
@@ -56,83 +57,99 @@ const Form = forwardRef<LoginFormRef, Props>(
 
     const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
 
-    const saveNumber = async (phoneNumber?: string) => {
-      const { deviceKey } = await getDeviceKey();
-      mutate({
-        phoneNumber: `+${data?.countryCode ?? '+91'}${
+    const saveNumber = useCallback(
+      async (phoneNumber?: string) => {
+        const { deviceKey } = await getDeviceKey();
+        const providerMeta = `+${data?.countryCode ?? '+91'}${
           phoneNumber ? phoneNumber : number
-        }`,
-        deviceKey,
-        platformName: Platform.OS,
-      });
-      if (onSubmit) {
-        try {
-          setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
-          if (data?.countryCode ?? '+91' === '+91') {
-            const result = await sendCustomOtp(
-              '+91' + (phoneNumber ? phoneNumber : number),
-              0
-            );
-            if (!result.data.send_otp_via_firebase) {
-              setOtpConfirmation(null);
-              onSubmit(phoneNumber ? phoneNumber : number);
-            } else if (result.data.send_otp_via_firebase) {
+        }`;
+        console.log({ providerMeta });
+        mutate({
+          phoneNumber: providerMeta,
+          deviceKey,
+          platformName: Platform.OS,
+        });
+        if (onSubmit) {
+          try {
+            setSigningInData((oldData) => ({
+              ...oldData,
+              isSavingNumber: true,
+            }));
+            if (data?.countryCode ?? '+91' === '+91') {
+              const result = await sendCustomOtp(
+                '+91' + (phoneNumber ? phoneNumber : number),
+                0
+              );
+              if (!result.data.send_otp_via_firebase) {
+                setOtpConfirmation(null);
+                onSubmit(phoneNumber ? phoneNumber : number);
+              } else if (result.data.send_otp_via_firebase) {
+                const confirmation = await sendFirebaseOtp({
+                  number: phoneNumber ? phoneNumber : number,
+                  countryCode: data?.countryCode ?? '+91',
+                  isResendAttempt: false,
+                });
+
+                setOtpConfirmation(confirmation);
+                onSubmit(phoneNumber ? phoneNumber : number);
+              }
+            } else {
               const confirmation = await sendFirebaseOtp({
                 number: phoneNumber ? phoneNumber : number,
                 countryCode: data?.countryCode ?? '+91',
                 isResendAttempt: false,
               });
-
               setOtpConfirmation(confirmation);
               onSubmit(phoneNumber ? phoneNumber : number);
             }
-          } else {
-            const confirmation = await sendFirebaseOtp({
-              number: phoneNumber ? phoneNumber : number,
-              countryCode: data?.countryCode ?? '+91',
-              isResendAttempt: false,
-            });
-            setOtpConfirmation(confirmation);
-            onSubmit(phoneNumber ? phoneNumber : number);
-          }
-        } catch (error) {
-          try {
-            const errorMessage =
-              JSON.parse(error.message).error.error_reason ??
-              'Failed! Please try again';
+          } catch (error) {
+            try {
+              const errorMessage =
+                JSON.parse(error.message).error.error_reason ??
+                'Failed! Please try again';
 
+              setSigningInData((oldData) => ({
+                ...oldData,
+                errorMessage: errorMessage,
+              }));
+              Logger.error({
+                error: new Error(
+                  `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
+                    phoneNumber ? phoneNumber : number
+                  }`
+                ),
+              });
+            } catch (e) {
+              setSigningInData((oldData) => ({
+                ...oldData,
+                errorMessage: error.message,
+              }));
+              Logger.error({
+                error: new Error(
+                  `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
+                    phoneNumber ? phoneNumber : number
+                  }`
+                ),
+              });
+            }
+          } finally {
             setSigningInData((oldData) => ({
               ...oldData,
-              errorMessage: errorMessage,
+              isSavingNumber: false,
             }));
-            Logger.error({
-              error: new Error(
-                `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
-                  phoneNumber ? phoneNumber : number
-                }`
-              ),
-            });
-          } catch (e) {
-            setSigningInData((oldData) => ({
-              ...oldData,
-              errorMessage: error.message,
-            }));
-            Logger.error({
-              error: new Error(
-                `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
-                  phoneNumber ? phoneNumber : number
-                }`
-              ),
-            });
           }
-        } finally {
-          setSigningInData((oldData) => ({
-            ...oldData,
-            isSavingNumber: false,
-          }));
         }
-      }
-    };
+      },
+      [
+        data?.countryCode,
+        mutate,
+        number,
+        onSubmit,
+        sendCustomOtp,
+        sendFirebaseOtp,
+        setOtpConfirmation,
+      ]
+    );
 
     const onFetchConnectedAccounts = async (phoneNumber?: string) => {
       const isBlockerFlowEnabled = remoteConfig().getBoolean(
@@ -239,10 +256,10 @@ const Form = forwardRef<LoginFormRef, Props>(
       ref,
       () => {
         return {
-          setPhoneNumber: setNumber,
+          saveNumber: saveNumber,
         };
       },
-      []
+      [saveNumber]
     );
 
     return (

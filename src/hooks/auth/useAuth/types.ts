@@ -99,7 +99,10 @@ export interface Auth {
    *
    * @public
    */
-  signInWithApple: () => Promise<void>;
+  signInWithApple: (userDetails: {
+    appleIdToken: string;
+    firebaseUser: FirebaseAuthTypes.User;
+  }) => Promise<void>;
 
   /**
    * Obtains a new auth token from the server and saves it to store. The token is also

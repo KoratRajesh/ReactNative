@@ -1,8 +1,7 @@
 import { create } from 'zustand';
-import auth from '@react-native-firebase/auth';
+import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 
 import {
-  signInFirebaseWithApple,
   signInFirebaseWithGoogle,
   signInToServer,
   signInWithCustomToken,
@@ -263,8 +262,10 @@ const useAuth = create<Auth>((set, get) => ({
       }
     }
   },
-  signInWithApple: async () => {
-    const userDetails = await signInFirebaseWithApple();
+  signInWithApple: async (userDetails: {
+    appleIdToken: string;
+    firebaseUser: FirebaseAuthTypes.User;
+  }) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
-
+import remoteConfig from '@react-native-firebase/remote-config';
 import FastImage from 'react-native-fast-image';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import { InnerShadowView, Show } from '@components';
 
-import { useAuth } from '@hooks';
+import { useAuth, useFetchConnectedAccounts } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -13,11 +14,45 @@ import { innerShadows } from '@foundation';
 
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Props } from './types';
 
-const GSignInButton = () => {
+const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
 
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
+
+  const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
+    onMutate: () => setIsLoading(true),
+    onSuccess: (data) => {
+      if (data.length > 0) {
+        setIsLoading(false);
+        GoogleSignin.signOut();
+        navigateToConnectedAccounts(data);
+      } else {
+        signInUserWithGoogle();
+      }
+    },
+  });
+
+  const checkForConnectedAccounts = async () => {
+    await GoogleSignin.hasPlayServices();
+    const userInfo = await GoogleSignin.signIn();
+    if (!userInfo) return;
+    const {
+      user: { email },
+    } = userInfo;
+    const isBlockerFlowEnabled = remoteConfig().getBoolean(
+      'is_connected_account_blocker_enabled'
+    );
+    if (isBlockerFlowEnabled) {
+      await fetchConnectedAccounts({
+        provider_meta: email,
+      });
+    } else {
+      signInUserWithGoogle();
+    }
+  };
+
   const signInUserWithGoogle = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
@@ -43,7 +78,7 @@ const GSignInButton = () => {
   };
 
   return (
-    <Pressable onPress={signInUserWithGoogle}>
+    <Pressable onPress={checkForConnectedAccounts}>
       <InnerShadowView shadowOffset={innerShadows['xs']} style={styles.wrapper}>
         <Show fallback={<ActivityIndicator />} when={!isLoading}>
           <FastImage
