@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
-
+import remoteConfig from '@react-native-firebase/remote-config';
 import { BaseButton, Show, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 import { useOTPConfirmationSetter } from '../../../../providers';
@@ -9,7 +9,6 @@ import {
   useWelcomeApiQuery,
   useWelcomeApiMutation,
   useFetchConnectedAccounts,
-  useFetchInitData,
 } from '@hooks';
 
 import { getDeviceKey, Logger } from '@utils';
@@ -25,11 +24,6 @@ const NUMBER_LENGTH = 10;
 
 const Form = forwardRef<LoginFormRef, Props>(
   ({ onSubmit, navigateToConnectedAccounts }, ref) => {
-    const { data: isConnectedAccountBlockerEnabled = false } = useFetchInitData(
-      {
-        select: (data) => data.isConnectedAccountBlockerEnabled,
-      }
-    );
     const [number, setNumber] = useState('');
     const { data } = useWelcomeApiQuery({});
 
@@ -141,7 +135,10 @@ const Form = forwardRef<LoginFormRef, Props>(
     };
 
     const onFetchConnectedAccounts = async (phoneNumber?: string) => {
-      if (isConnectedAccountBlockerEnabled) {
+      const isBlockerFlowEnabled = remoteConfig().getBoolean(
+        'is_connected_account_blocker_enabled'
+      );
+      if (isBlockerFlowEnabled) {
         const providerMeta = `${data?.countryCode ?? '+91'}${
           phoneNumber ? phoneNumber : number
         }`;
