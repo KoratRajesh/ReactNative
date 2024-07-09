@@ -5,6 +5,7 @@ import {
   FlatList,
   Keyboard,
   Modal,
+  Platform,
   Pressable,
   View,
 } from 'react-native';
@@ -119,6 +120,23 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       hideKeyboardListener.remove();
     };
   }, []);
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      const listener = Keyboard.addListener('keyboardDidShow', () => {
+        setOptionsVisible(false);
+      });
+      const hideKeyboardListener = Keyboard.addListener(
+        'keyboardDidHide',
+        () => {
+          setOptionsVisible(true);
+        }
+      );
+      return () => {
+        listener.remove();
+        hideKeyboardListener.remove();
+      };
+    }
+  }, []);
   const clearChat = async () => {
     bottomModalRef.current?.dismiss();
     Alert.alert(
@@ -132,6 +150,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         },
         {
           onPress: async () => {
+            Keyboard.dismiss();
             setShowLoading(true);
             await firestore()
               .collection('ai-chatrooms')
@@ -153,6 +172,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   const onPressChangePersona = () => {
     if (data?.botType === 'cupid') return;
+    Keyboard.dismiss();
     bottomModalRef.current?.dismiss();
     personaSelectionSheetRef.current?.present();
   };
