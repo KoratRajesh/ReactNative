@@ -45,7 +45,11 @@ const AIMessageFeedbackBottomSheet = ({ onClose }) => {
             gap: 12,
           }}
         >
-          <TopNavIconButton icon={<BackWithShaftIcon />} size="md" />
+          <TopNavIconButton
+            icon={<BackWithShaftIcon />}
+            size="md"
+            onPress={saveFeedbackAndCloseSheet}
+          />
           <StyledText
             variant="h4"
             style={{

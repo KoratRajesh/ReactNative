@@ -68,7 +68,26 @@ const sendMessageToBot = async ({
 
 const sendAnswerReaction = () => {};
 
-const sendFeedback = () => {};
+const sendFeedback = async ({
+  chatroomId,
+  messageId,
+  feedbackText,
+  authToken,
+}) => {
+  const response = await fetcher<{ success: boolean }>(
+    `${BASE_PATH}/chat/send/feedback`,
+    {
+      body: JSON.stringify({
+        chatroom_id: chatroomId,
+        message_id: messageId,
+        feedback_text: feedbackText,
+      }),
+      headers: getHeaders({ authToken: authToken }),
+      method: 'POST',
+    }
+  );
+  return response;
+};
 
 const regenerateMessage = async ({
   authToken,

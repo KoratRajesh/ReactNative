@@ -11,13 +11,16 @@ import { Message as ChatMessage, DBMessage } from '@types';
 import { FlatList, View } from 'react-native';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useAIChatRoomDetailsQuery,
+  useAIMessageFeedbackMutation,
+} from '@hooks';
 
 import { AIMessageFeedbackBottomSheet } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/SelectedChatMessage/components';
 import Message from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Message';
 import { Props } from './types';
 import { colors } from '@foundation';
 import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
-import { useAIChatRoomDetailsQuery } from '@hooks';
 import { useRealm } from '@realm/react';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
@@ -34,13 +37,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     },
     listRef
   ) => {
-    const { data, fetchNextPage, isFetching, hasNextPage } =
-      useAIChatMessagesQuery({
-        chatRoomId,
-        conversationId,
-      });
+    const { fetchNextPage, isFetching, hasNextPage } = useAIChatMessagesQuery({
+      chatRoomId,
+      conversationId,
+    });
 
-    console.log(data?.pages.length);
+    const feedbackMessageId = useRef('');
+
+    const { mutateAsync } = useAIMessageFeedbackMutation({});
 
     const [messages, setMessages] = useState([] as DBMessage[]);
     const onClickAppAction = (action: string) => {
@@ -49,10 +53,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const onRetry = useCallback(async () => {
       console.log('retry');
     }, []);
-
-    const onPressFeedback = () => {
-      feedbackBottomSheetRef.current?.present();
-    };
 
     const feedbackBottomSheetRef = useRef<BottomSheetRef>(null);
 
@@ -107,6 +107,10 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         };
 
         const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
+        const onPressFeedback = () => {
+          feedbackMessageId.current = jsonMessage.messageId;
+          feedbackBottomSheetRef.current?.present();
+        };
         const messageWrapperStyle = {
           width: '100%',
           backgroundColor:
@@ -471,7 +475,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           <BottomSheet ref={feedbackBottomSheetRef}>
             <AIMessageFeedbackBottomSheet
               onClose={(feedback) => {
-                console.log(feedback);
+                feedbackBottomSheetRef.current?.dismiss();
+                if (feedback.trim().length > 0)
+                  mutateAsync({
+                    chatroomId: chatRoomId,
+                    feedbackText: feedback.trim(),
+                    messageId: feedbackMessageId.current,
+                  });
               }}
             />
           </BottomSheet>
