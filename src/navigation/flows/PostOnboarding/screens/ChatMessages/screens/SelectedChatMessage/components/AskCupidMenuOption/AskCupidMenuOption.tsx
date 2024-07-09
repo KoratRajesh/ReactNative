@@ -1,6 +1,6 @@
-import { useReplyDetailsDispatcher } from '../../../../providers';
-import MenuOption from '../MenuOption';
 import { MagicWandIcon } from '@components';
+import MenuOption from '../MenuOption';
+import { useReplyDetailsDispatcher } from '../../../../providers';
 
 const AskCupidMenuOption = ({ onPressReply, message, messageSenderName }) => {
   const dispatchReply = useReplyDetailsDispatcher();
@@ -14,11 +14,7 @@ const AskCupidMenuOption = ({ onPressReply, message, messageSenderName }) => {
     onPressReply();
   };
   return (
-    <MenuOption
-      icon={<MagicWandIcon />}
-      label="Ask Cupid"
-      onPress={replyMessage}
-    />
+    <MenuOption icon={<MagicWandIcon />} label="Reply" onPress={replyMessage} />
   );
 };
 

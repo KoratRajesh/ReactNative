@@ -1,9 +1,8 @@
-import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import type { CompositeScreenProps } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
-import type { UserSentMessage } from '@types';
 import type { InternalChatMessagesScreenStackParamList } from '../../types';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import type { UserSentMessage } from '@types';
 
 export interface Props {
   message: UserSentMessage;
@@ -14,6 +13,7 @@ export interface Props {
   onGenerateLinkPreview: (message: UserSentMessage) => void;
   matchProfilePhoto?: string;
   onPressReply?: () => void;
+  onPressFeedback?: () => void;
   isBotChatroom?: boolean;
 }
 

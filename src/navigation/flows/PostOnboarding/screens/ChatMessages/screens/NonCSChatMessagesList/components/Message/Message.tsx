@@ -36,6 +36,7 @@ const Message = ({
   isDeletedChatroom,
   onPressReply,
   isAIBotChatroom,
+  onPressFeedback,
   ...props
 }: Props) => {
   // TODO: Handle other type cases.
@@ -55,6 +56,7 @@ const Message = ({
           {...props}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
+          onPressFeedback={onPressFeedback}
           onPressReply={onPressReply}
           onGenerateLinkPreview={() => {
             console.log('link');
@@ -147,6 +149,7 @@ const UserSentMessageWithGesture = ({
   isDeletedChatroom,
   onClickAppAction,
   onPressReply,
+  onPressFeedback,
   isBotChatroom,
   matchProfilePhoto,
 }: UserSentMessageWithGestureProps) => {
@@ -171,11 +174,19 @@ const UserSentMessageWithGesture = ({
               pageX,
               pageY,
             },
+            onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
           });
         });
       }
     }, 300);
-  }, [chatRoomId, isBotChatroom, message, navigation, otherUserName]);
+  }, [
+    chatRoomId,
+    isBotChatroom,
+    message,
+    navigation,
+    onPressFeedback,
+    otherUserName,
+  ]);
 
   const onGenerateLinkPreview = useCallback(
     (message: UMessage) => {

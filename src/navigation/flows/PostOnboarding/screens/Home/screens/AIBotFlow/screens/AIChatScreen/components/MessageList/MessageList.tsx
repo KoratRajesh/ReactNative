@@ -1,9 +1,18 @@
+import {
+  BottomSheet,
+  BottomSheetRef,
+  DeliveredIcon,
+  InfoIcon,
+  ReadIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { Message as ChatMessage, DBMessage } from '@types';
-import { DeliveredIcon, ReadIcon, Show, StyledText } from '@components';
 import { FlatList, View } from 'react-native';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-import { forwardRef, useCallback, useEffect, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 
+import { AIMessageFeedbackBottomSheet } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/SelectedChatMessage/components';
 import Message from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Message';
 import { Props } from './types';
 import { colors } from '@foundation';
@@ -40,6 +49,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const onRetry = useCallback(async () => {
       console.log('retry');
     }, []);
+
+    const onPressFeedback = () => {
+      feedbackBottomSheetRef.current?.present();
+    };
+
+    const feedbackBottomSheetRef = useRef<BottomSheetRef>(null);
+
     const onPressReply = useCallback(
       (parentMessageId: string) => {
         if (parentMessageId != '') {
@@ -269,6 +285,31 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onPressReply={pressReply}
                 onRetry={onRetry}
               />
+              <Show when={index === messages.length - 1}>
+                <View
+                  style={{
+                    alignContent: 'center',
+                    alignItems: 'center',
+                    backgroundColor: colors.common.white,
+                    padding: 8,
+                    marginHorizontal: 20,
+                    borderRadius: 12,
+                    flexDirection: 'row',
+                    gap: 8,
+                  }}
+                >
+                  <InfoIcon color={colors.common.black} />
+                  <StyledText
+                    variant="c1-m"
+                    style={{
+                      color: colors.typography.onyx,
+                      flex: 1,
+                    }}
+                  >
+                    Schmooze AI can make mistakes. Check important info
+                  </StyledText>
+                </View>
+              </Show>
               <Message
                 isAIBotChatroom
                 avatarUrl={avatarUrl}
@@ -278,6 +319,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 otherUserName={otherUserName ?? ''}
                 selfUserId={selfId}
                 onClickAppAction={onClickAppAction}
+                onPressFeedback={onPressFeedback}
                 onPressReply={pressReply}
                 onRetry={onRetry}
               />
@@ -295,6 +337,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               otherUserName={otherUserName ?? ''}
               selfUserId={selfId}
               onClickAppAction={onClickAppAction}
+              onPressFeedback={onPressFeedback}
               onPressReply={pressReply}
               onRetry={onRetry}
             />
@@ -396,34 +439,43 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
 
     return (
       <Show fallback={<View style={{ flex: 1 }} />} when={messages.length > 0}>
-        <FlatList
-          ref={listRef}
-          inverted
-          data={messages}
-          keyExtractor={keyExtractor}
-          keyboardShouldPersistTaps="handled"
-          maxToRenderPerBatch={30}
-          renderItem={renderItem}
-          scrollEventThrottle={16}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingBottom: 80,
-          }}
-          onEndReachedThreshold={0.2}
-          onScroll={(event) => {
-            if (
-              isclosetobottom({
-                contentoffset: event.nativeEvent.contentOffset,
-                contentsize: event.nativeEvent.contentSize,
-                layoutmeasurement: event.nativeEvent.layoutMeasurement,
-              })
-            ) {
-              if (!isFetching && hasNextPage) {
-                fetchNextPage();
+        <>
+          <FlatList
+            ref={listRef}
+            inverted
+            data={messages}
+            keyExtractor={keyExtractor}
+            keyboardShouldPersistTaps="handled"
+            maxToRenderPerBatch={30}
+            renderItem={renderItem}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingBottom: 80,
+            }}
+            onEndReachedThreshold={0.2}
+            onScroll={(event) => {
+              if (
+                isclosetobottom({
+                  contentoffset: event.nativeEvent.contentOffset,
+                  contentsize: event.nativeEvent.contentSize,
+                  layoutmeasurement: event.nativeEvent.layoutMeasurement,
+                })
+              ) {
+                if (!isFetching && hasNextPage) {
+                  fetchNextPage();
+                }
               }
-            }
-          }}
-        />
+            }}
+          />
+          <BottomSheet ref={feedbackBottomSheetRef}>
+            <AIMessageFeedbackBottomSheet
+              onClose={(feedback) => {
+                console.log(feedback);
+              }}
+            />
+          </BottomSheet>
+        </>
       </Show>
     );
   }

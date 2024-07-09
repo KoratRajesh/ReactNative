@@ -56,7 +56,7 @@ const QuickQuestionList = ({
     <View>
       <FlatList
         horizontal
-        data={randomQuestions}
+        data={[...randomQuestions]}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{
           paddingLeft: 16,

@@ -56,7 +56,7 @@ const IntroScreen = ({ navigation }: Props) => {
       <View
         style={{
           flex: 1,
-          paddingBottom: bottom,
+          paddingBottom: bottom + 20,
           gap: 12,
           justifyContent: 'flex-end',
           alignItems: 'center',

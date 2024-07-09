@@ -1,33 +1,37 @@
-import { Dimensions, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-
-import { Show, StyledText } from '@components';
 import {
-  DeleteMenuOption,
-  ReplyMenuOption,
-  ToggleLikeMenuOption,
   AskCupidMenuOption,
   CopyMenuOption,
+  DeleteMenuOption,
+  ReplyMenuOption,
   ReportMenuOption,
+  ToggleLikeMenuOption,
 } from './components';
 import { Bubble, BubbleContent } from '../../components';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { useUserDetailsQuery } from '@hooks';
-
-import styles from './styles';
+import { Dimensions, Pressable, View } from 'react-native';
+import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
+import Clipboard from '@react-native-clipboard/clipboard';
+import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import type { Reaction } from '@types';
-import FastImage from 'react-native-fast-image';
+import styles from './styles';
+import { useUserDetailsQuery } from '@hooks';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
-  const { chatRoomId, message, otherUserName, coordinates, isAIBotChatroom } =
-    route.params;
+  const {
+    chatRoomId,
+    message,
+    otherUserName,
+    coordinates,
+    isAIBotChatroom,
+    onPressFeedback,
+  } = route.params;
 
   const isSentBySelf = message.senderId === userId;
   const senderName = isSentBySelf ? '' : otherUserName;
@@ -72,7 +76,12 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     dismissScreen();
   };
 
-  const reportResponse = () => {};
+  const reportResponse = () => {
+    if (onPressFeedback) {
+      navigation.goBack();
+      onPressFeedback();
+    }
+  };
 
   const screenHeight = Dimensions.get('screen').height;
   const menuStyle = useAnimatedStyle(() => {

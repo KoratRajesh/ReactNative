@@ -4,3 +4,4 @@ export { default as ToggleLikeMenuOption } from './ToggleLikeMenuOption';
 export { default as AskCupidMenuOption } from './AskCupidMenuOption';
 export { default as CopyMenuOption } from './CopyMenuOption';
 export { default as ReportMenuOption } from './ReportMenuOption';
+export { default as AIMessageFeedbackBottomSheet } from './AIMessageFeedbackBottomSheet';

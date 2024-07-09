@@ -1,6 +1,13 @@
 import * as Crypto from 'expo-crypto';
 
-import { Animated, FlatList, Keyboard, Pressable, View } from 'react-native';
+import {
+  Animated,
+  FlatList,
+  Keyboard,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import {
   ArrowIcon,
   BottomModal,
@@ -8,6 +15,7 @@ import {
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
+  LoadingModal,
   MenuHorizontalIcon,
   OutlinedText,
   ScreenFrame,
@@ -39,7 +47,7 @@ import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/Cha
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AIChatScreen = ({ navigation, route }: Props) => {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const onPressBack = () => {
     navigation.goBack();
   };
@@ -66,7 +74,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [fadeAnim, setFadeAnim] = useState(new Animated.Value(0)); // Initial value for opacity: 0
-
+  const [showLoading, setShowLoading] = useState(false);
   // useEffect(() => {
 
   // }, [data?.lastMessageDetails, fadeAnim]);
@@ -124,6 +132,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         },
         {
           onPress: async () => {
+            setShowLoading(true);
             await firestore()
               .collection('ai-chatrooms')
               .doc(chatRoomId)
@@ -131,6 +140,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
                 current_conversation_id: Crypto.randomUUID(),
                 last_message_details: null,
               });
+            setShowLoading(false);
           },
           style: 'cancel',
           text: 'Confirm',
@@ -195,6 +205,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       <View
         style={{
           flex: 1,
+          bottom: Math.min(bottom, 20),
         }}
       >
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
@@ -362,6 +373,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Animated.View>
+      <Modal transparent visible={showLoading}>
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };
