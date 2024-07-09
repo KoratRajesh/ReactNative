@@ -35,10 +35,15 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const navigateToCameraCapture = (callback: (uri: string) => void) => {
+    navigation.navigate('CameraCapture', { callback: callback });
+  };
+
   return (
     <PhotoUploadWrapper
       flow="onboarding"
       incognitoStatus={route.params.incognitoStatus}
+      navigateToCameraCapture={navigateToCameraCapture}
       navigateToMediaPicker={navigateToMediaPicker}
       navigateToNextScreen={navigateToNextScreen}
       navigateToRejectedPhotoUpload={navigateToRejectedPhotoUpload}

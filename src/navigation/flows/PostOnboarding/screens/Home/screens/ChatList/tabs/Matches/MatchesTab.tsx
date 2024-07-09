@@ -1,7 +1,7 @@
 import { Divider, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useChatListQuery } from '@hooks';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal, RefreshControl, ScrollView, View } from 'react-native';
 
 import {
@@ -26,7 +26,11 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
-  const [hasMatches, setHasMatches] = useState(false);
+
+  const [chatRoomBooleans, setChatRoomBooleans] = useState({
+    hasMatches: false,
+    hasOutreach: false,
+  });
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const onPaymentSuccess = (
@@ -83,22 +87,33 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
 
   const realm = useRealm();
 
+  const calculateHasMatches = useCallback((list) => {
+    if (!list) return;
+    if (list.length === 0) return;
+
+    const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
+    const hasMatches = list.some((chatroom) => chatroom.type === 'MATCH');
+    setChatRoomBooleans({
+      hasMatches,
+      hasOutreach,
+    });
+  }, []);
+
   useEffect(() => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
       'type IN $0 AND isArchived != true AND isDeleted != true',
       ['OUTREACH', 'EXTERNAL', 'MATCH']
     );
-
-    setHasMatches(filteredObjects.length > 0);
+    calculateHasMatches(filteredObjects);
 
     filteredObjects.addListener((collection) => {
-      setHasMatches(collection.length > 0);
+      calculateHasMatches(collection);
     });
     return () => {
       filteredObjects.removeAllListeners();
     };
-  }, [realm]);
+  }, [calculateHasMatches, realm]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -109,6 +124,11 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     }, 2000);
   }, [refetchNewMatches, refreshConversations]);
 
+  const showTip = useMemo(() => {
+    if (chatRoomBooleans.hasMatches) return false;
+    return true;
+  }, [chatRoomBooleans.hasMatches]);
+
   return (
     <ScrollView
       contentContainerStyle={styles.wrapper}
@@ -117,7 +137,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      <Show when={!hasMatches}>
+      <Show when={showTip}>
         <PaddedWrapper>
           <MatchGuideTip
             navigateToMatchGuide={navigateToMatchGuide}
@@ -126,7 +146,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
         </PaddedWrapper>
       </Show>
       <Show
-        when={hasMatches}
+        when={chatRoomBooleans.hasMatches || chatRoomBooleans.hasOutreach}
         fallback={
           <PaddedWrapper>
             <View style={styles.emptyWrapper}>

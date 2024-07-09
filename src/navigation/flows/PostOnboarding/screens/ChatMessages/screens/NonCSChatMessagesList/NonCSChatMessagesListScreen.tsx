@@ -697,7 +697,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const onPressGetReadReceipt = () => {
     logChatroomEvents({
-      eventName: 'Get Read Receipts - Floating',
+      eventName: 'Get Read Receipts - Floating v2',
     });
 
     hideReadReceiptContainer();

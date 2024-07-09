@@ -12,6 +12,7 @@ import {
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
+  CameraCaptureScreen,
   ChatMatchGuideScreen,
   ChatMessagesScreen,
   ComplimentScreen,
@@ -2048,6 +2049,10 @@ const PostOnboardingFlow = () => {
               animationDuration: 300,
               gestureEnabled: false,
             }}
+          />
+          <PostOnboardingFlowStack.Screen
+            component={CameraCaptureScreen}
+            name="CameraCapture"
           />
           <PostOnboardingFlowStack.Screen
             component={SchmoozeGuideScreen}

@@ -1,7 +1,7 @@
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 
-import { useSignInStatus } from '../auth';
+import { useAuth, useSignInStatus } from '../auth';
 
 import { searchMedia } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
@@ -26,6 +26,7 @@ interface Options extends BaseOptions {
 }
 
 const useMediaSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
+  const authToken = useAuth((auth) => auth.token);
   const { isSignedIn } = useSignInStatus();
 
   const mediaSearchQuery = useQuery({
@@ -33,6 +34,7 @@ const useMediaSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
     queryFn: async () => {
       const { mediaList } = await searchMedia({
         searchTerm,
+        authToken: authToken ?? '',
       });
 
       return mediaList;

@@ -20,53 +20,37 @@ const InstagramFollowContainer = () => {
     select: (data) => data.schmoozeInstaFollowerCount,
   });
 
-  const BUTTON_TEXT_COLOR = '#6FA1C3';
+  // src/assets/images/meme-swipe-screen/instagram.webp
   return (
     <Pressable style={styles.wrapper} onPress={onPressFollow}>
       <FastImage
-        source={require('@images/Onboarding/Instagram-square.webp')}
+        source={require('@images/meme-swipe-screen/instagram.webp')}
         style={styles.imageWrapper}
       />
-      <View
-        style={{
-          gap: 4,
-        }}
-      >
-        <StyledText
-          variant="h4"
-          style={{
-            color: colors.typography.vampireBlack,
-          }}
-        >
-          Follow us for more
-        </StyledText>
-        <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.typography.onyx,
-          }}
-        >
-          @schmooze.or.snooze
-        </StyledText>
+      <View style={styles.innerWrapper}>
+        <View style={{ gap: 4 }}>
+          <StyledText
+            style={{ color: colors.typography.vampireBlack }}
+            variant="h4"
+          >
+            Follow us for more
+          </StyledText>
+          <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
+            @schmooze.or.snooze
+          </StyledText>
+        </View>
+        <Pressable style={styles.followButton} onPress={onPressFollow}>
+          <StyledText style={{ color: colors.common.white }} variant="b2-m">
+            Follow
+          </StyledText>
+          <StyledText
+            style={{ color: colors.typography.blueDisabled }}
+            variant="b2"
+          >
+            {count}
+          </StyledText>
+        </Pressable>
       </View>
-      <View
-        style={{
-          flex: 1,
-        }}
-      />
-      <Pressable style={styles.followButton} onPress={onPressFollow}>
-        <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.common.white,
-          }}
-        >
-          Follow
-        </StyledText>
-        <StyledText style={{ color: BUTTON_TEXT_COLOR }} variant="b2">
-          {count}
-        </StyledText>
-      </Pressable>
     </Pressable>
   );
 };

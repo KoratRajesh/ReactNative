@@ -70,6 +70,7 @@ export interface BaseplanRaw {
   label: string;
   is_disabled: boolean;
   price_per_unit_suffix?: string;
+  item_desc_url?: string;
 }
 
 export interface ItemRaw {

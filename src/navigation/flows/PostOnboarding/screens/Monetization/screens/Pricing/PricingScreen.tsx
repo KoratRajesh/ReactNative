@@ -119,6 +119,9 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
+  const { data: showPriceWhilePurchase } = useFetchInitData({
+    select: (data) => data.showPriceWhilePurchase,
+  });
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
@@ -498,8 +501,13 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (selectedPlans[index]?.isDisabled) {
       return 'Your plan is currently active';
     }
-    return selectedPlans[index]?.label;
-  }, [index, selectedPlans]);
+    const slicedLabel = selectedPlans[index]?.label
+      .split(' ')
+      .slice(0, -2)
+      .join(' ');
+
+    return showPriceWhilePurchase ? selectedPlans[index]?.label : slicedLabel;
+  }, [index, selectedPlans, showPriceWhilePurchase]);
 
   return (
     <ScreenFrame
@@ -734,7 +742,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {selectedPlans[index] ? (
         <Modal transparent visible={termsOfUseVisible}>
           <TermsOfUseModal
-            buttonLabel={buttonLabel.split(' ').slice(0, -2).join(' ') ?? ''}
+            buttonLabel={buttonLabel}
             currentPlan={selectedPlans[index]}
             label={label}
             onClose={closeTermsOfUseModal}

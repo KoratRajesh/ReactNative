@@ -23,6 +23,7 @@ import {
   SearchTermValueContext,
 } from '@navigation/flows/Onboarding/screens/ArtistPreferences/providers/SearchTermValueContext';
 import ItemRow from '../ItemRow';
+import { debounce } from '@utils';
 
 const BottomSheetSearch = ({
   selectedItems,
@@ -41,6 +42,7 @@ const BottomSheetSearch = ({
   const isSearchTermNotEmpty = searchTerm.length > 0;
 
   const searchBarRef = useRef<SearchBarRef>(null);
+  const debouncedSetter = debounce('movie-setter', handleTermChange, 300);
 
   useEffect(() => {
     const listener = Keyboard.addListener('keyboardDidHide', () => {
@@ -84,7 +86,7 @@ const BottomSheetSearch = ({
         <SearchBar
           ref={searchBarRef}
           placeholder="Search & add movies/shows"
-          onChangeText={handleTermChange}
+          onChangeText={debouncedSetter}
         />
       </Show>
       <ItemRow

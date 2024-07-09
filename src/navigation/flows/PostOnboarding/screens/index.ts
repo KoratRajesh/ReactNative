@@ -32,6 +32,7 @@ export { default as SuggestionScreen } from './MatchRec';
 export { default as UGCScreen } from './UGC';
 export { default as UserProfileScreen } from './UserProfile';
 export { default as UnderageScreen } from './UnderageScreen';
+export { default as CameraCaptureScreen } from './CameraCapture';
 
 export { default as InviteYourCrush } from './InviteYourCrush';
 

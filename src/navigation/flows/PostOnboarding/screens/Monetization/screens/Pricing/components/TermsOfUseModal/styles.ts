@@ -13,9 +13,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     height: Dimensions.get('window').height * 0.6,
     overflow: 'hidden',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
   },
+  point: { marginVertical: 4 },
+  scroll: { paddingHorizontal: 20, paddingVertical: 12 },
   wrapper: {
     flex: 1,
     justifyContent: 'center',

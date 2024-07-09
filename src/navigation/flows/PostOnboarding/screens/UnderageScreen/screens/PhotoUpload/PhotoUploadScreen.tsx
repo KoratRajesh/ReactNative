@@ -26,11 +26,15 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const navigateToNextScreen = () => {
     navigation.navigate('Profession');
   };
+  const navigateToCameraCapture = (callback: (uri: string) => void) => {
+    navigation.navigate('CameraCapture', { callback: callback });
+  };
 
   return (
     <PhotoUploadWrapper
       flow="underage"
       incognitoStatus={route.params.incognitoStatus}
+      navigateToCameraCapture={navigateToCameraCapture}
       navigateToMediaPicker={navigateToMediaPicker}
       navigateToNextScreen={navigateToNextScreen}
       navigateToRejectedPhotoUpload={navigateToRejectedPhotoUpload}
