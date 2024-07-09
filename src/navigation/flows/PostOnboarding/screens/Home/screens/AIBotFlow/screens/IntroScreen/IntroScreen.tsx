@@ -63,7 +63,7 @@ const IntroScreen = ({ navigation }: Props) => {
         }}
       >
         <FastImage
-          resizeMode="cover"
+          resizeMode="contain"
           source={
             data?.chatroomDetails.chatroomType === 'cupid'
               ? require('@images/ai-bot-screen/cupid-intro.png')
@@ -71,33 +71,47 @@ const IntroScreen = ({ navigation }: Props) => {
           }
           style={{
             width: '100%',
-            aspectRatio: 1503 / 1644,
+            aspectRatio:
+              data?.chatroomDetails.chatroomType === 'cupid'
+                ? 1503 / 1644
+                : 1125 / 1371,
           }}
         />
         <FastImage
           source={require('@images/ai-bot-screen/ai-bot-icon-square.webp')}
           style={{
             width: 80,
+
             height: 80,
           }}
         />
-        <StyledText
-          variant="h1-pro"
+        <View
           style={{
-            color: colors.common.white,
+            gap: 4,
+            alignContent: 'center',
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginBottom: 12,
           }}
         >
-          {data?.chatroomDetails.chatroomType === 'cupid'
-            ? 'Cupid AI'
-            : 'Schmooze AI'}
-        </StyledText>
-        <StyledText
-          style={{
-            color: colors.typography.tDisabled,
-          }}
-        >
-          Your personal companion
-        </StyledText>
+          <StyledText
+            variant="h1-pro"
+            style={{
+              color: colors.common.white,
+            }}
+          >
+            {data?.chatroomDetails.chatroomType === 'cupid'
+              ? 'Cupid AI'
+              : 'Schmooze AI'}
+          </StyledText>
+          <StyledText
+            style={{
+              color: colors.typography.tDisabled,
+            }}
+          >
+            Your personal companion
+          </StyledText>
+        </View>
         <View
           style={{
             paddingHorizontal: 20,

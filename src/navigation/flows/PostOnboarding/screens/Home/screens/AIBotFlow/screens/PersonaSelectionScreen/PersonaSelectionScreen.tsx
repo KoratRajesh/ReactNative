@@ -45,7 +45,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
   return (
     <ScreenFrame>
       <FastImage
-        resizeMode="contain"
+        resizeMode="cover"
         source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
         style={{
           position: 'absolute',
@@ -76,7 +76,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
           <View
             style={{
               position: 'absolute',
-              bottom: -8,
+              bottom: -14,
               alignSelf: 'center',
               backgroundColor: colors.semantics.cosmicYellowYellow_1,
               padding: 4,
@@ -91,6 +91,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
           style={{
             color: colors.typography.vampireBlack,
             marginTop: 12,
+            textAlign: 'center',
           }}
         >
           Set the personality of Schmooze AI
@@ -123,7 +124,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
           <View
             style={{
               flex: 1,
-
+              gap: 4,
               justifyContent: 'center',
             }}
           >
@@ -133,7 +134,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
                 color: colors.typography.vampireBlack,
               }}
             >
-              Roaster
+              Roast AI
             </StyledText>
             <StyledText
               variant="c1-m"
@@ -141,8 +142,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
                 color: colors.typography.onyx,
               }}
             >
-              The standup comedian who delivers sharp, witty roast with every
-              reply
+              The AI behaves like a standup comedian designed to roast you
             </StyledText>
           </View>
           <ChatIcon />
@@ -173,6 +173,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
             style={{
               flex: 1,
               justifyContent: 'center',
+              gap: 4,
             }}
           >
             <StyledText
@@ -181,7 +182,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
                 color: colors.typography.vampireBlack,
               }}
             >
-              Therapist
+              Rant AI
             </StyledText>
             <StyledText
               variant="c1-m"
@@ -189,7 +190,8 @@ const PersonaSelectionScreen = ({ navigation }) => {
                 color: colors.typography.onyx,
               }}
             >
-              Get support and advice with our empathetic therapist
+              Rant your heart-out, get support and advice with our empathetic
+              therapist
             </StyledText>
           </View>
           <ChatIcon />

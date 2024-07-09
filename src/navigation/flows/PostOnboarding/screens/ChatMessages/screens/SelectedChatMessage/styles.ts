@@ -1,5 +1,3 @@
-import { StyleSheet } from 'react-native';
-
 import {
   borderRadii,
   colors,
@@ -7,12 +5,14 @@ import {
   gridSystem,
   stroke,
 } from '@foundation';
+
+import { StyleSheet } from 'react-native';
 import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   divider: {
-    backgroundColor: colors.monoVariants.chillGrey_5,
-    height: stroke['sm'],
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: stroke['md'],
     width: '100%',
   },
   menu: {
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   otherUserMessageWrapper: { alignSelf: 'flex-end' },
   selfUserMessageWrapper: { alignSelf: 'flex-end' },
   wrapper: {
-    backgroundColor: colors.common.black + convertBase100ToHex(70),
+    backgroundColor: colors.common.black + convertBase100ToHex(80),
     flex: 1,
   },
 });

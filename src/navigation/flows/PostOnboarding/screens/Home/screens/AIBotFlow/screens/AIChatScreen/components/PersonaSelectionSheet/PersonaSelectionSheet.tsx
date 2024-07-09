@@ -17,11 +17,12 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
   return (
     <View
       style={{
-        gap: 12,
+        gap: 20,
         alignContent: 'center',
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 20,
+        marginTop: 12,
       }}
     >
       <FastImage
@@ -29,14 +30,35 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
         style={{
           height: dimensions[20],
           width: dimensions[20],
+          overflow: 'visible',
         }}
-      />
-      <StyledText variant="h3">Set the personality of Schmooze AI</StyledText>
+      >
+        <View
+          style={{
+            position: 'absolute',
+            bottom: -14,
+            alignSelf: 'center',
+            backgroundColor: colors.semantics.cosmicYellowYellow_1,
+            padding: 4,
+            borderRadius: 16,
+          }}
+        >
+          <StyledText variant="c1-m">BETA</StyledText>
+        </View>
+      </FastImage>
+      <StyledText
+        variant="h3"
+        style={{
+          textAlign: 'center',
+        }}
+      >
+        Set the personality of Schmooze AI
+      </StyledText>
       <Pressable
         style={{
           borderRadius: 12,
           backgroundColor: colors.common.white,
-          paddingHorizontal: 20,
+          paddingHorizontal: 12,
           paddingVertical: 12,
           overflow: 'hidden',
           gap: 12,
@@ -45,8 +67,8 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
           borderColor:
             currentPersona === 'roast'
               ? colors.primary.yaleBlue
-              : colors.others.blueL3,
-          borderWidth: 2,
+              : colors.divider.dividerWhiteDiv,
+          borderWidth: 1.2,
         }}
         onPress={() => onPressTile('roast')}
       >
@@ -62,7 +84,7 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
         <View
           style={{
             flex: 1,
-
+            gap: 4,
             justifyContent: 'center',
           }}
         >
@@ -72,7 +94,7 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
               color: colors.typography.vampireBlack,
             }}
           >
-            Roaster
+            Roast AI
           </StyledText>
           <StyledText
             variant="c1-m"
@@ -80,8 +102,7 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
               color: colors.typography.onyx,
             }}
           >
-            The standup comedian who delivers sharp, witty roast with every
-            reply
+            The AI behaves like a standup comedian designed to roast you
           </StyledText>
         </View>
         <Radio isSelected={currentPersona === 'roast'} />
@@ -92,16 +113,16 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
           backgroundColor: colors.common.white,
 
           paddingVertical: 12,
-          paddingHorizontal: 20,
+          paddingHorizontal: 12,
           overflow: 'hidden',
           gap: 12,
           alignItems: 'center',
           flexDirection: 'row',
-          borderWidth: 2,
+          borderWidth: 1.2,
           borderColor:
             currentPersona === 'rant'
               ? colors.primary.yaleBlue
-              : colors.others.blueL3,
+              : colors.divider.dividerWhiteDiv,
         }}
         onPress={() => onPressTile('rant')}
       >
@@ -117,6 +138,7 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
         <View
           style={{
             flex: 1,
+            gap: 4,
             justifyContent: 'center',
           }}
         >
@@ -126,7 +148,7 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
               color: colors.typography.vampireBlack,
             }}
           >
-            Therapist
+            Rant AI
           </StyledText>
           <StyledText
             variant="c1-m"
@@ -134,7 +156,8 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
               color: colors.typography.onyx,
             }}
           >
-            Get support and advice with our empathetic therapist
+            Rant your heart-out, get support and advice with our empathetic
+            therapist
           </StyledText>
         </View>
         <Radio isSelected={currentPersona === 'rant'} />

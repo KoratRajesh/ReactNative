@@ -90,7 +90,7 @@ const Chip = ({
     };
   });
 
-  let contentColor: ColorValue = colors.typography.vampireBlack;
+  let contentColor: ColorValue = colors.typography.onyx;
   if (isSelected) {
     contentColor = colorSchemes[colorScheme].contentColor;
   }

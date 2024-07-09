@@ -60,6 +60,7 @@ const QuickQuestionList = ({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{
           paddingLeft: 16,
+          paddingRight: 20,
         }}
         renderItem={({ item }) => {
           return (

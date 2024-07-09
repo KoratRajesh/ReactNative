@@ -297,12 +297,19 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     backgroundColor: colors.common.white,
                     padding: 8,
                     marginHorizontal: 20,
+                    marginBottom: 8,
                     borderRadius: 12,
                     flexDirection: 'row',
                     gap: 8,
                   }}
                 >
-                  <InfoIcon color={colors.common.black} />
+                  <View
+                    style={{
+                      transform: [{ scaleY: -1 }],
+                    }}
+                  >
+                    <InfoIcon color={colors.common.black} />
+                  </View>
                   <StyledText
                     variant="c1-m"
                     style={{
@@ -455,7 +462,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
-              paddingBottom: 80,
+              paddingBottom: 100,
+              paddingTop: 12,
             }}
             onEndReachedThreshold={0.2}
             onScroll={(event) => {
@@ -469,6 +477,25 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 if (!isFetching && hasNextPage) {
                   fetchNextPage();
                 }
+              }
+            }}
+            onScrollToIndexFailed={(info) => {
+              scrollToIndexOrOffset({
+                offset: info.averageItemLength * info.index,
+              });
+              setTimeout(() => {
+                if (messages.length !== 0 && listRef !== null) {
+                  scrollToIndexOrOffset({
+                    index: info.index,
+                  });
+                }
+              }, 100);
+            }}
+            onViewableItemsChanged={({ viewableItems }) => {
+              if (viewableItems.map((i) => i.index).includes(highlightIndex)) {
+                setTimeout(() => {
+                  setHighlightIndex(-1);
+                }, 500);
               }
             }}
           />

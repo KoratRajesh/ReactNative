@@ -1,6 +1,8 @@
-import { ContactIcon, DeleteIcon, Show, StyledText } from '@components';
+import { DeleteIcon, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { colors, stroke } from '@foundation';
+
+import FastImage from 'react-native-fast-image';
 
 const MoreOptionsBottomSheet = ({
   onPressChangePersona,
@@ -16,8 +18,16 @@ const MoreOptionsBottomSheet = ({
     >
       <Show when={botType != 'cupid'}>
         <OptionTile
-          icon={<ContactIcon color={colors.common.black} />}
           text={'Change persona'}
+          icon={
+            <FastImage
+              source={require('@images/ai-bot-screen/persona-icon.webp')}
+              style={{
+                height: 16,
+                width: 16,
+              }}
+            />
+          }
           onPress={onPressChangePersona}
         />
       </Show>
@@ -31,8 +41,14 @@ const MoreOptionsBottomSheet = ({
         />
       </Show>
       <OptionTile
-        icon={<DeleteIcon color={colors.common.black} size={18} />}
         text={'Clear all chats'}
+        icon={
+          <DeleteIcon
+            color={colors.primary.yaleBlue}
+            size={18}
+            strokeWidth={2}
+          />
+        }
         onPress={clearChat}
       />
     </View>

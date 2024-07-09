@@ -1,6 +1,10 @@
 import { Chip, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useAIPromptsQuery, useSendAIBotMessageMutation } from '@hooks';
+import {
+  useAIPromptsQuery,
+  useSendAIBotMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
@@ -16,14 +20,13 @@ const PromptSuggestionBox = ({
 }) => {
   const { data } = useAIPromptsQuery({});
   const { mutate } = useSendAIBotMessageMutation({});
-
+  const { data: userProfile } = useUserDetailsQuery();
   const botMap = {
     cupid: 'How can I make your day better?',
     roast:
       'Ready to get roasted, here are some suggestions, you can ask anything..',
     rant: 'Have something to vent about? I’m here to listen and help you through with care and advice',
   };
-  console.log('type', type);
 
   const renderedOptions = data?.topic_prompts?.[type]?.map((a) => {
     return (
@@ -35,6 +38,7 @@ const PromptSuggestionBox = ({
         size="sm"
         textVariant="c1-m"
         onPress={() => {
+          onSendQuestion();
           console.log('on press');
           const message = createTextMessage({
             content: a.question,
@@ -47,7 +51,6 @@ const PromptSuggestionBox = ({
             botType: type,
             conversationId,
           });
-          onSendQuestion();
         }}
       />
     );
@@ -56,10 +59,12 @@ const PromptSuggestionBox = ({
     <View
       style={{
         backgroundColor: colors.common.white,
-        borderRadius: 12,
-        gap: 12,
-        padding: 16,
+        borderRadius: 20,
+        gap: 8,
+        padding: 20,
         alignItems: 'center',
+        borderWidth: 1.2,
+        borderColor: colors.divider.dividerWhiteDiv,
       }}
     >
       <FastImage
@@ -69,13 +74,21 @@ const PromptSuggestionBox = ({
           width: 80,
           backgroundColor: colors.common.transparent,
           borderRadius: borderRadii.full,
+          marginBottom: 12,
         }}
       />
-      <StyledText variant="h1">{`Hi Ayush!`}</StyledText>
+      <StyledText
+        variant="h1"
+        style={{
+          textAlign: 'center',
+        }}
+      >{`Hi ${userProfile?.firstName}`}</StyledText>
       <StyledText
         variant="b2-m"
         style={{
           textAlign: 'center',
+          color: colors.typography.onyx,
+          marginBottom: 12,
         }}
       >
         {botMap[type]}
@@ -85,6 +98,9 @@ const PromptSuggestionBox = ({
           flexDirection: 'row',
           flexWrap: 'wrap',
           gap: dimensions[3],
+          alignContent: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         {renderedOptions}

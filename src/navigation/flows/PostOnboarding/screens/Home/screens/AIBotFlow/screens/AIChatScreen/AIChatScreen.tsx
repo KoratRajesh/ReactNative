@@ -47,7 +47,7 @@ import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/Cha
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AIChatScreen = ({ navigation, route }: Props) => {
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const onPressBack = () => {
     navigation.goBack();
   };
@@ -64,8 +64,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     setCurrentPersona(data?.botType);
-    setSuggestionVisible(!data?.lastMessageDetails);
-  }, [data?.botType, data?.lastMessageDetails]);
+    setSuggestionVisible(data && !data?.lastMessageDetails);
+  }, [data?.botType, data?.lastMessageDetails, data]);
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
   const [suggestionVisible, setSuggestionVisible] = useState(
@@ -158,7 +158,10 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   };
 
   const onSendMessage = () => {
+    setSuggestionVisible(false);
+    console.log(data?.lastMessageDetails);
     if (!data?.lastMessageDetails && data?.botType != 'cupid') {
+      console.log('playing animation');
       Animated.timing(fadeAnim, {
         toValue: 1,
         duration: 500,
@@ -173,7 +176,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         }, 3000);
       });
     }
-    setSuggestionVisible(false);
   };
 
   const onChangePersona = (persona: string) => {
@@ -191,7 +193,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
       <FastImage
-        resizeMode="contain"
+        resizeMode="cover"
         source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
         style={{
           position: 'absolute',
@@ -205,7 +207,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       <View
         style={{
           flex: 1,
-          bottom: Math.min(bottom, 20),
+          bottom: 20,
         }}
       >
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
@@ -230,10 +232,11 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           >
             <LottieView
               autoPlay
+              resizeMode="contain"
               source={require('@lottie/ai-chat/ai-typing.json')}
               style={{
                 height: 32,
-                width: 155,
+                width: 160,
                 alignSelf: 'center',
               }}
             />
@@ -257,11 +260,14 @@ const AIChatScreen = ({ navigation, route }: Props) => {
                 image={otherUserData?.profilePicUrl}
                 selfUserId={selfUserId}
                 type={data?.botType}
-                onSendQuestion={() => setSuggestionVisible(false)}
+                onSendQuestion={() => {
+                  setSuggestionVisible(false);
+                  onSendMessage();
+                }}
               />
             </View>
           </Show>
-          <Show when={optionsVisible}>
+          <Show when={optionsVisible ? !!data?.lastMessageDetails : null}>
             <QuickQuestionList
               botType={data?.botType}
               chatroomId={chatRoomId}
@@ -294,8 +300,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       </View>
       <LinearGradient
         colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
-        end={{ x: 0, y: 1 }}
-        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0.5 }}
+        start={{ x: 0, y: 0.5 }}
         style={{
           top: 0,
           paddingTop: Math.max(40, top),
@@ -346,8 +352,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         <Pressable
           style={{
             transform: [{ rotate: '90deg' }],
-
-            right: 32,
+            width: dimensions[7],
+            right: 16,
           }}
           onPress={onPressMenu}
         >
@@ -360,8 +366,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       <Animated.View // Special animatable View
         style={{
           position: 'absolute',
-          top: 90,
-          left: 20,
+          top: 80,
+          left: 40,
           opacity: fadeAnim, // Bind opacity to animated value
         }}
       >

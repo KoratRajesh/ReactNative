@@ -122,8 +122,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   ? TIME_COLOR
                   : colors.typography.tDisabled,
               marginTop: 4,
-              alignSelf:
-                message.senderId !== userId ? 'flex-start' : 'flex-end',
+              alignSelf: 'flex-end',
             }}
           >
             {time}
