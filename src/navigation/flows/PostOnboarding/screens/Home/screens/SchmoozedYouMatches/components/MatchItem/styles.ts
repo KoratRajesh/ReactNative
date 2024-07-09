@@ -31,8 +31,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   metaData: {
-    borderBottomLeftRadius: dimensions[3],
-    borderBottomRightRadius: dimensions[3],
+    // borderBottomLeftRadius: dimensions[3],
+    // borderBottomRightRadius: dimensions[3],
     paddingLeft: dimensions[2],
     paddingVertical: dimensions[2],
   },
