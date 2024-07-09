@@ -1,27 +1,25 @@
 import React, { useEffect } from 'react';
-import firestore from '@react-native-firebase/firestore';
-import { InfiniteData } from '@tanstack/react-query';
-
-import { useSignInStatus } from '../../auth';
-import { useQueryClient } from '@providers';
-
+import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
 import {
   deleteMessageFromPages,
   transformRawMessage,
   updateMessageInPages,
 } from '../utils';
-import { QueryKeyGenerator } from '@utils';
 
-import type { Message, MessageRaw } from '@types';
-import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
+import { InfiniteData } from '@tanstack/react-query';
+import type { Message } from '@types';
+import { QueryKeyGenerator } from '@utils';
+import firestore from '@react-native-firebase/firestore';
+import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
+import { useSignInStatus } from '../../auth';
 
 /**
  * @description
  * Attaches listener to Firestore changes and updates the query cache on every Firestore
  * update. All components consuming the query will be re-rendered on cache update.
  */
-const time = Date.now();
+// const time = Date.now();
 const useAIRoomMessageSubscription = (
   chatRoomId: string,
   conversationId: string,
@@ -36,12 +34,13 @@ const useAIRoomMessageSubscription = (
         .collection('ai-chatrooms')
         .doc(chatRoomId)
         .collection('chats')
-        .where('conversation_id', '==', conversationId)
-        .where('updated_at', '>', time);
-
+        .where('conversation_id', '==', conversationId);
       // Listens to changes in Firestore document and updates query cache.
       const unsubscribe = query.onSnapshot(async (snapshot) => {
-        const queryKey = QueryKeyGenerator.AIChatMessages(chatRoomId);
+        const queryKey = QueryKeyGenerator.AIChatMessages(
+          chatRoomId,
+          conversationId
+        );
         const currentQueryData =
           queryClient.getQueryData<InfiniteData<Message[]>>(queryKey);
         if (!currentQueryData) {
@@ -51,7 +50,7 @@ const useAIRoomMessageSubscription = (
         let updatedPages = currentQueryData.pages;
         if (snapshot)
           for (const changedSnapshot of snapshot.docChanges()) {
-            const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
+            const messageUpdateRaw = changedSnapshot.doc.data();
 
             const messageUpdate = transformRawMessage({
               rawMessage: messageUpdateRaw,
@@ -78,6 +77,7 @@ const useAIRoomMessageSubscription = (
 
               // Add to page if message is new.
               else if (
+                latestMessage &&
                 latestMessage.type !== 'dateStamp' &&
                 changedSnapshot.type === 'added'
               ) {

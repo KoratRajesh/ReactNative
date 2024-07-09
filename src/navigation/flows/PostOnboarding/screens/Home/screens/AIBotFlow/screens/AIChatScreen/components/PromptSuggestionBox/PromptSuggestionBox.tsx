@@ -1,24 +1,54 @@
 import { Chip, StyledText } from '@components';
-import { colors, dimensions } from '@foundation';
-import { View } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useAIPromptsQuery, useSendAIBotMessageMutation } from '@hooks';
+
 import FastImage from 'react-native-fast-image';
+import { View } from 'react-native';
+import { createTextMessage } from '@utils';
 
-const PromptSuggestionBox = () => {
-  const topics = [
-    'Health and Wellness',
-    'Dating trends',
-    'Online Dating Etiquette',
-    'Travel plans',
-    'Monetising hobbies',
-  ];
+const PromptSuggestionBox = ({
+  type,
+  image,
+  conversationId,
+  chatroomId,
+  onSendQuestion,
+  selfUserId,
+}) => {
+  const { data } = useAIPromptsQuery({});
+  const { mutate } = useSendAIBotMessageMutation({});
 
-  const renderedOptions = topics?.map((pronoun) => {
+  const botMap = {
+    cupid: 'How can I make your day better?',
+    roast:
+      'Ready to get roasted, here are some suggestions, you can ask anything..',
+    rant: 'Have something to vent about? I’m here to listen and help you through with care and advice',
+  };
+  console.log('type', type);
+
+  const renderedOptions = data?.topic_prompts?.[type]?.map((a) => {
     return (
       <Chip
-        key={pronoun}
+        key={a.topic}
+        isDisabled={false}
         isSelected={false}
-        label={pronoun}
-        onChange={() => {}}
+        label={a.topic}
+        size="sm"
+        textVariant="c1-m"
+        onPress={() => {
+          console.log('on press');
+          const message = createTextMessage({
+            content: a.question,
+            senderId: selfUserId,
+            type: 'text',
+          });
+          mutate({
+            chatRoomId: chatroomId,
+            message,
+            botType: type,
+            conversationId,
+          });
+          onSendQuestion();
+        }}
       />
     );
   });
@@ -28,13 +58,28 @@ const PromptSuggestionBox = () => {
         backgroundColor: colors.common.white,
         borderRadius: 12,
         gap: 12,
-        padding: 24,
+        padding: 16,
         alignItems: 'center',
       }}
     >
-      <FastImage />
+      <FastImage
+        source={{ uri: image }}
+        style={{
+          height: 80,
+          width: 80,
+          backgroundColor: colors.common.transparent,
+          borderRadius: borderRadii.full,
+        }}
+      />
       <StyledText variant="h1">{`Hi Ayush!`}</StyledText>
-      <StyledText variant="b2-m">How can I make your day better?</StyledText>
+      <StyledText
+        variant="b2-m"
+        style={{
+          textAlign: 'center',
+        }}
+      >
+        {botMap[type]}
+      </StyledText>
       <View
         style={{
           flexDirection: 'row',

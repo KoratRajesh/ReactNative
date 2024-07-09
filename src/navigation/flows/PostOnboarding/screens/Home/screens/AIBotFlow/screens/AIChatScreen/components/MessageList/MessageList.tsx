@@ -1,14 +1,16 @@
-import { forwardRef, useCallback, useEffect, useState } from 'react';
-import { FlatList, View } from 'react-native';
-import { Props } from './types';
 import { Message as ChatMessage, DBMessage } from '@types';
-import { useAIChatRoomDetailsQuery } from '@hooks';
-import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
-import { useRealm } from '@realm/react';
-import { colors } from '@foundation';
-import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { DeliveredIcon, ReadIcon, Show, StyledText } from '@components';
+import { FlatList, View } from 'react-native';
+import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { forwardRef, useCallback, useEffect, useState } from 'react';
+
 import Message from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Message';
+import { Props } from './types';
+import { colors } from '@foundation';
+import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
+import { useAIChatRoomDetailsQuery } from '@hooks';
+import { useRealm } from '@realm/react';
+
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
     {
@@ -17,15 +19,19 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       otherUserName,
       selfId,
       avatarUrl,
+      conversationId,
       // lastReadTime,
       scrollToIndexOrOffset,
     },
     listRef
   ) => {
-    const { fetchNextPage, isFetching, hasNextPage } = useAIChatMessagesQuery({
-      chatRoomId,
-      conversationId: '',
-    });
+    const { data, fetchNextPage, isFetching, hasNextPage } =
+      useAIChatMessagesQuery({
+        chatRoomId,
+        conversationId,
+      });
+
+    console.log(data?.pages.length);
 
     const [messages, setMessages] = useState([] as DBMessage[]);
     const onClickAppAction = (action: string) => {
@@ -64,12 +70,20 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         .filtered('chatroomId == $0', chatRoomId)
         .sorted('createdAt', true);
 
-      setMessages(filteredObjects as unknown as DBMessage[]);
+      setMessages(
+        filteredObjects.filter(
+          (a) => JSON.parse(a.chatMessage).conversationId === conversationId
+        ) as unknown as DBMessage[]
+      );
       filteredObjects.addListener((collection) => {
-        setMessages(collection as unknown as DBMessage[]);
+        setMessages(
+          collection.filter(
+            (a) => JSON.parse(a.chatMessage).conversationId === conversationId
+          ) as unknown as DBMessage[]
+        );
       });
       return () => filteredObjects.removeAllListeners();
-    }, [chatRoomId, realm]);
+    }, [chatRoomId, conversationId, realm]);
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessage; index: number }) => {
         const pressReply = () => {
@@ -381,30 +395,36 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     };
 
     return (
-      <FlatList
-        ref={listRef}
-        data={messages}
-        keyExtractor={keyExtractor}
-        keyboardShouldPersistTaps="handled"
-        maxToRenderPerBatch={30}
-        renderItem={renderItem}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        onEndReachedThreshold={0.2}
-        onScroll={(event) => {
-          if (
-            isclosetobottom({
-              contentoffset: event.nativeEvent.contentOffset,
-              contentsize: event.nativeEvent.contentSize,
-              layoutmeasurement: event.nativeEvent.layoutMeasurement,
-            })
-          ) {
-            if (!isFetching && hasNextPage) {
-              fetchNextPage();
+      <Show fallback={<View style={{ flex: 1 }} />} when={messages.length > 0}>
+        <FlatList
+          ref={listRef}
+          inverted
+          data={messages}
+          keyExtractor={keyExtractor}
+          keyboardShouldPersistTaps="handled"
+          maxToRenderPerBatch={30}
+          renderItem={renderItem}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingBottom: 80,
+          }}
+          onEndReachedThreshold={0.2}
+          onScroll={(event) => {
+            if (
+              isclosetobottom({
+                contentoffset: event.nativeEvent.contentOffset,
+                contentsize: event.nativeEvent.contentSize,
+                layoutmeasurement: event.nativeEvent.layoutMeasurement,
+              })
+            ) {
+              if (!isFetching && hasNextPage) {
+                fetchNextPage();
+              }
             }
-          }
-        }}
-      />
+          }}
+        />
+      </Show>
     );
   }
 );

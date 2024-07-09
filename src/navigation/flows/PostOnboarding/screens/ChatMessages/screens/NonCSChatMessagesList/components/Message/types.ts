@@ -1,11 +1,10 @@
-import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
-import type { UserSentMessageProps } from '../../../../components';
-
 import type { ChatRoom, Message } from '@types';
+
+import type { CompositeScreenProps } from '@react-navigation/native';
 import type { InternalChatMessagesScreenStackParamList } from '../../../../types';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
+import type { UserSentMessageProps } from '../../../../components';
 
 interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
@@ -33,4 +32,12 @@ type NavigationProp = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >['navigation'];
 
-export type { Props, UserSentMessageWithGestureProps, NavigationProp };
+type BotNavigationProp =
+  NativeStackScreenProps<PostOnboardingFlowStackParamList>['navigation'];
+
+export type {
+  Props,
+  UserSentMessageWithGestureProps,
+  NavigationProp,
+  BotNavigationProp,
+};

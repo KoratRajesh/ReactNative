@@ -1,18 +1,22 @@
 import {
   BackWithShaftIcon,
-  PreferenceIcon,
+  ChatIcon,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { CompositeScreenProps } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
+
 import { AIBotFlowStackParamList } from '../../types';
+import { CompositeScreenProps } from '@react-navigation/native';
+import FastImage from 'react-native-fast-image';
 import { HomeScreenTabParamList } from '../../../../types';
+import { LinearGradient } from 'expo-linear-gradient';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 export type Props = CompositeScreenProps<
   NativeStackScreenProps<AIBotFlowStackParamList, 'PersonaSelectionScreen'>,
   NativeStackScreenProps<HomeScreenTabParamList>
@@ -20,11 +24,37 @@ export type Props = CompositeScreenProps<
 
 const PersonaSelectionScreen = ({ navigation }) => {
   const { top } = useSafeAreaInsets();
+  const { data } = useAIBotFeatureQuery({});
+  const { mutateAsync } = useAICreateChatroomMutation({});
   const navigateBack = () => {
     navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
+
+  const onPressOption = async (option: string) => {
+    if (data?.chatroomDetails.chatroomMeta[option]) {
+      navigation.navigate('AIChatScreen', {
+        chatroomId: data.chatroomDetails.chatroomMeta[option].chatroomId,
+      });
+    } else {
+      await mutateAsync({});
+      navigation.navigate('AIChatScreen', {
+        chatroomId: data?.chatroomDetails.chatroomMeta[option].chatroomId,
+      });
+    }
+  };
   return (
     <ScreenFrame>
+      <FastImage
+        resizeMode="contain"
+        source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+        }}
+      />
       <View
         style={{
           alignContent: 'center',
@@ -40,40 +70,54 @@ const PersonaSelectionScreen = ({ navigation }) => {
           style={{
             height: 80,
             width: 80,
+            overflow: 'visible',
           }}
-        />
+        >
+          <View
+            style={{
+              position: 'absolute',
+              bottom: -8,
+              alignSelf: 'center',
+              backgroundColor: colors.semantics.cosmicYellowYellow_1,
+              padding: 4,
+              borderRadius: 16,
+            }}
+          >
+            <StyledText variant="c1-m">BETA</StyledText>
+          </View>
+        </FastImage>
         <StyledText
           variant="h3"
           style={{
             color: colors.typography.vampireBlack,
+            marginTop: 12,
           }}
         >
-          Select your Cupid persona
+          Set the personality of Schmooze AI
         </StyledText>
-        <StyledText
-          variant="b2-m"
-          style={{
-            color: colors.typography.onyx,
-          }}
-        >
-          You can chat with the below bots
-        </StyledText>
-        <View
+
+        <Pressable
           style={{
             borderRadius: 12,
             backgroundColor: colors.common.white,
-            paddingRight: 20,
+            paddingHorizontal: 12,
             overflow: 'hidden',
             gap: 12,
             alignItems: 'center',
             flexDirection: 'row',
+            borderWidth: 1.2,
+            paddingVertical: 12,
+            borderColor: colors.divider.dividerWhiteDiv,
           }}
+          onPress={() => onPressOption('roast')}
         >
           <FastImage
-            source={require('@images/ai-bot-screen/roast-image.webp')}
+            source={{
+              uri: data?.chatroomDetails.chatroomMeta['roast']?.image,
+            }}
             style={{
-              height: 100,
-              aspectRatio: 112 / 100,
+              height: 52,
+              aspectRatio: 1,
             }}
           />
           <View
@@ -101,33 +145,28 @@ const PersonaSelectionScreen = ({ navigation }) => {
               reply
             </StyledText>
           </View>
-          <TopNavIconButton
-            size="md"
-            icon={
-              <PreferenceIcon
-                color={colors.primary.yaleBlue}
-                size={dimensions[3.5]}
-              />
-            }
-            // onPress={navigateToSettingsScreen}
-          />
-        </View>
-        <View
+          <ChatIcon />
+        </Pressable>
+        <Pressable
           style={{
             borderRadius: 12,
             backgroundColor: colors.common.white,
-            paddingRight: 20,
+            paddingHorizontal: 12,
             overflow: 'hidden',
             gap: 12,
             alignItems: 'center',
             flexDirection: 'row',
+            paddingVertical: 12,
+            borderWidth: 1.2,
+            borderColor: colors.divider.dividerWhiteDiv,
           }}
+          onPress={() => onPressOption('rant')}
         >
           <FastImage
-            source={require('@images/ai-bot-screen/roast-image.webp')}
+            source={{ uri: data?.chatroomDetails.chatroomMeta['rant']?.image }}
             style={{
-              height: 100,
-              aspectRatio: 112 / 100,
+              height: 52,
+              aspectRatio: 1,
             }}
           />
           <View
@@ -153,23 +192,21 @@ const PersonaSelectionScreen = ({ navigation }) => {
               Get support and advice with our empathetic therapist
             </StyledText>
           </View>
-          <TopNavIconButton
-            size="md"
-            icon={
-              <PreferenceIcon
-                color={colors.primary.yaleBlue}
-                size={dimensions[3.5]}
-              />
-            }
-            // onPress={navigateToSettingsScreen}
-          />
-        </View>
+          <ChatIcon />
+        </Pressable>
       </View>
-      <View
+      <LinearGradient
+        colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
+        end={{ x: 0, y: 1 }}
+        start={{ x: 0, y: 0 }}
         style={{
           position: 'absolute',
-          top: Math.max(top, 40),
-          left: 20,
+          top: 0,
+          left: 0,
+          right: 0,
+          paddingTop: Math.max(40, top),
+          paddingLeft: 20,
+          paddingBottom: 20,
         }}
       >
         <TopNavIconButton
@@ -177,7 +214,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
           size="md"
           onPress={navigateBack}
         />
-      </View>
+      </LinearGradient>
     </ScreenFrame>
   );
 };

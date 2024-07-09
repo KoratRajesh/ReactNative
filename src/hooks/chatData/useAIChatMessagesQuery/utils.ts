@@ -20,7 +20,7 @@ const createSingleReadQuery = ({
   let query:
     | FirebaseFirestoreTypes.CollectionReference<FirebaseFirestoreTypes.DocumentData>
     | FirebaseFirestoreTypes.Query<FirebaseFirestoreTypes.DocumentData> =
-    firestore().collection('ai_chatrooms').doc(chatRoomId).collection('chats');
+    firestore().collection('ai-chatrooms').doc(chatRoomId).collection('chats');
 
   if (beforeMessage) {
     query = query.where('created_at', '<', beforeMessage.createdAt);

@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import firestore from '@react-native-firebase/firestore';
-import Toast from 'react-native-toast-message';
-import { initialize, setCustomUserId } from 'react-native-clarity';
-import messaging from '@react-native-firebase/messaging';
+import * as RNUxcam from 'react-native-ux-cam';
 
+import {
+  AlbumPickerScreen,
+  MediaPicker,
+  MetFeedbackSheet,
+  NotMetSheet,
+  PauseAccountSheet,
+  WeMetGuideSheet,
+  WeMetQuestionSheet,
+} from '../Common';
 import {
   AllChatsScreen,
   ArchivedChatsScreen,
@@ -32,63 +36,14 @@ import {
   UnderageScreen,
   UserProfileScreen,
 } from './screens';
-
-import { ToastProvider, useQueryClient } from '@providers';
-import {
-  finishTransaction,
-  getPendingPurchasesIOS,
-  getAvailablePurchases,
-  initConnection,
-  endConnection,
-} from 'react-native-iap';
-
-import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
-import * as RNUxcam from 'react-native-ux-cam';
-// import InstallerPackageName from 'react-native-installer-package-name';
-import navigatorOptions from '../navigatorOptions';
-
-import type {
-  ChatroomInterventionData,
-  ItemType,
-  PostOnboardingFlowStackParamList,
-  PostOnboardingNavigationProp,
-} from './types';
-import {
-  InterventionQueryData,
-  useAuth,
-  useFetchInitData,
-  useUserDetailsQuery,
-  useVerifyPendingPurchasesMutation,
-  useNotificationReadMutation,
-  useInitDataMutation,
-  useVerifyPendingAndroidPurchasesMutation,
-  useSchmoozedYouMatches,
-  usePendingMatches,
-  useFetchAvailableItems,
-  useSendSnapchatEventMutation,
-  useSendFacebookEventMutation,
-  useForceUpdateQuery,
-  useSessionStartMutation,
-  useWeMetMutation,
-  useFetchOfferProducts,
-  useFetchProducts,
-  useNotificationChannelQuery,
-} from '@hooks';
 import {
   AnalyticsManager,
   ContactsManager,
   EventEnum,
   NotificationManager,
 } from '@managers';
-import Monetization from './screens/Monetization';
-import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import {
-  checkInstalledApps,
-  NotificationHandler,
-  QueryKeyGenerator,
-} from '@utils';
-import { useNavigation } from '@react-navigation/native';
 import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
+import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
 import {
   ChatRoom,
   ChatRoomRaw,
@@ -97,41 +52,6 @@ import {
   PurchasableGroupTypes,
   UserProfile,
 } from '@types';
-
-import NetInfo from '@react-native-community/netinfo';
-import {
-  // NoInternetBlocker,
-  PaymentInvoiceModal,
-  ReferredModal,
-  SchmoozedYouIntroduction,
-} from './components';
-import {
-  updateSchmoozedYouMatches,
-  useFetchApiFromIntervention,
-} from './utils';
-import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
-import AnimatedLottieView from 'lottie-react-native';
-
-import {
-  EditArtistPreferencesScreen,
-  EditWatchlistPreferencesScreen,
-} from './screens/UserProfile/screens';
-import {
-  // keychainStorage,
-  MetaInfoStorageKeys,
-  primitiveStorage,
-  StorageKeys,
-} from '@storage';
-import {
-  AlbumPickerScreen,
-  MediaPicker,
-  MetFeedbackSheet,
-  NotMetSheet,
-  PauseAccountSheet,
-  WeMetGuideSheet,
-  WeMetQuestionSheet,
-  // NotMetSheet,
-} from '../Common';
 import {
   ChatroomCreatedModal,
   ExternalModal,
@@ -139,13 +59,82 @@ import {
   InviteCrushModal,
   ResetCompleteIntervention,
 } from './interventions';
+import type {
+  ChatroomInterventionData,
+  ItemType,
+  PostOnboardingFlowStackParamList,
+  PostOnboardingNavigationProp,
+} from './types';
+import {
+  EditArtistPreferencesScreen,
+  EditWatchlistPreferencesScreen,
+} from './screens/UserProfile/screens';
+import {
+  InterventionQueryData,
+  useAIPromptsQuery,
+  useAuth,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferProducts,
+  useFetchProducts,
+  useForceUpdateQuery,
+  useInitDataMutation,
+  useNotificationChannelQuery,
+  useNotificationReadMutation,
+  usePendingMatches,
+  useSchmoozedYouMatches,
+  useSendFacebookEventMutation,
+  useSendSnapchatEventMutation,
+  useSessionStartMutation,
+  useUserDetailsQuery,
+  useVerifyPendingAndroidPurchasesMutation,
+  useVerifyPendingPurchasesMutation,
+  useWeMetMutation,
+} from '@hooks';
+import { MetaInfoStorageKeys, StorageKeys, primitiveStorage } from '@storage';
+import {
+  NotificationHandler,
+  QueryKeyGenerator,
+  checkInstalledApps,
+} from '@utils';
+import {
+  PaymentInvoiceModal,
+  ReferredModal,
+  SchmoozedYouIntroduction,
+} from './components';
+import { ToastProvider, useQueryClient } from '@providers';
+import {
+  endConnection,
+  finishTransaction,
+  getAvailablePurchases,
+  getPendingPurchasesIOS,
+  initConnection,
+} from 'react-native-iap';
+import { initialize, setCustomUserId } from 'react-native-clarity';
+import {
+  updateSchmoozedYouMatches,
+  useFetchApiFromIntervention,
+} from './utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import AnimatedLottieView from 'lottie-react-native';
+import FastImage from 'react-native-fast-image';
+import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
+import Monetization from './screens/Monetization';
+import NetInfo from '@react-native-community/netinfo';
+import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
+import Toast from 'react-native-toast-message';
+import { VerificationState } from '@api/v2/users/profiles/types';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import firestore from '@react-native-firebase/firestore';
+import messaging from '@react-native-firebase/messaging';
+// import InstallerPackageName from 'react-native-installer-package-name';
+import navigatorOptions from '../navigatorOptions';
+import notifee from '@notifee/react-native';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
+import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import FastImage from 'react-native-fast-image';
-import notifee from '@notifee/react-native';
-import { VerificationState } from '@api/v2/users/profiles/types';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -161,7 +150,7 @@ const notShowAnyModal = ['MatchSuggestion'];
 
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
-
+  useAIPromptsQuery({});
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
@@ -172,6 +161,7 @@ const PostOnboardingFlow = () => {
   const { data: notificationChannels } = useNotificationChannelQuery();
 
   useFetchProducts();
+
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
 

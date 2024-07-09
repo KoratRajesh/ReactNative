@@ -1,22 +1,18 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useSignInStatus } from '../../auth';
-
-import { createSingleReadQuery } from './utils';
-import { transformRawMessage } from '../utils';
+import type { DBMessage, Message, MessageRaw, UserSentMessage } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Args } from './types';
-import type { Message, MessageRaw, UserSentMessage, DBMessage } from '@types';
-
+import Constants from 'expo-constants';
 import { addMessagesToRealm } from '@db';
-// import * as Crypto from 'expo-crypto';
-import { useRef } from 'react';
-
+import { createSingleReadQuery } from './utils';
+import { transformRawMessage } from '../utils';
+import useAIRoomMessageSubscription from './useAIRoomMessageSubscription';
+import { useInfiniteQuery } from '@tanstack/react-query';
 // import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
 import { useRealm } from '@realm/react';
-import useAIRoomMessageSubscription from './useAIRoomMessageSubscription';
+// import * as Crypto from 'expo-crypto';
+import { useRef } from 'react';
+import { useSignInStatus } from '../../auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -31,7 +27,7 @@ const useAIChatMessagesQuery = ({ chatRoomId, conversationId }: Args) => {
   // const { data } = useChatRoomDetailsQuery({ roomId: chatRoomId });
   // TODO: Update stale time and cache time to minimum when storage layer is added.
   const chatMessagesQuery = useInfiniteQuery({
-    queryKey: QueryKeyGenerator.AIChatMessages(chatRoomId),
+    queryKey: QueryKeyGenerator.AIChatMessages(chatRoomId, conversationId),
     queryFn: async ({ pageParam }) => {
       const beforeMessage = pageParam as UserSentMessage | undefined;
       const firestoreQuery = createSingleReadQuery({
@@ -42,10 +38,12 @@ const useAIChatMessagesQuery = ({ chatRoomId, conversationId }: Args) => {
       });
 
       const snapshot = await firestoreQuery.get();
+
       const parsedMessages: Message[] = [];
       if (snapshot.metadata.fromCache) {
         throw Error('getting from cache');
       }
+
       /**
        * Messages are iterated in descending order since latest messages come first and
        * old messages come last.
@@ -117,7 +115,7 @@ const useAIChatMessagesQuery = ({ chatRoomId, conversationId }: Args) => {
       });
       addMessagesToRealm({ realm, messages: dbMessages });
 
-      return parsedMessages;
+      return parsedMessages ?? [];
     },
     staleTime: 0,
 

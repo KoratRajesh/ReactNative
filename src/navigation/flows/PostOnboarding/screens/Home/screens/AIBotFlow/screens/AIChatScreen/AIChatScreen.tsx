@@ -1,10 +1,12 @@
+import * as Crypto from 'expo-crypto';
+
+import { Animated, FlatList, Keyboard, Pressable, View } from 'react-native';
 import {
   ArrowIcon,
   BottomModal,
   BottomModalRef,
   BottomSheet,
   BottomSheetRef,
-  Chip,
   CrossIcon,
   MenuHorizontalIcon,
   OutlinedText,
@@ -12,41 +14,62 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
-import { useAIChatRoomDetailsQuery } from '@hooks';
-import {
-  Bubble,
-  KeyboardAdjustableFrame,
-} from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
-import { ChatRoomUser } from '@types';
-import { FlatList, Keyboard, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   MessageList,
   MoreOptionsBottomSheet,
   PersonaSelectionSheet,
+  PromptSuggestionBox,
+  QuickQuestionList,
 } from './components';
-import { useEffect, useRef, useState } from 'react';
-import styles from './styles';
-import { Props } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { InputBox } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components';
-import LottieView from 'lottie-react-native';
+import { useAIBotFeatureQuery, useAIChatRoomDetailsQuery } from '@hooks';
+import { useEffect, useRef, useState } from 'react';
 
-const AIChatScreen = ({ navigation }: Props) => {
-  const chatRoomId = 'TXE01nmEj1t2ya4f2qxo';
+import { ChatRoomUser } from '@types';
+import FastImage from 'react-native-fast-image';
+import { InputBox } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components';
+import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { LinearGradient } from 'expo-linear-gradient';
+import LottieView from 'lottie-react-native';
+import { Props } from './types';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const AIChatScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const onPressBack = () => {
     navigation.goBack();
   };
 
+  const [chatRoomId, setChatRoomId] = useState(route.params.chatroomId);
+
   const { data } = useAIChatRoomDetailsQuery({ roomId: chatRoomId });
+
+  const { data: aiBotData } = useAIBotFeatureQuery({});
 
   const listRef = useRef<FlatList>(null);
 
+  const [currentPersona, setCurrentPersona] = useState(data?.botType);
+
+  useEffect(() => {
+    setCurrentPersona(data?.botType);
+    setSuggestionVisible(!data?.lastMessageDetails);
+  }, [data?.botType, data?.lastMessageDetails]);
+
   const { selfData, userList } = useBothUserDetails(chatRoomId);
-  console.log(userList);
+  const [suggestionVisible, setSuggestionVisible] = useState(
+    !data?.lastMessageDetails
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [fadeAnim, setFadeAnim] = useState(new Animated.Value(0)); // Initial value for opacity: 0
+
+  // useEffect(() => {
+
+  // }, [data?.lastMessageDetails, fadeAnim]);
+
   const otherChatroomUser = userList?.filter(
     (user) => user.userId !== selfData?.userId
   ) as ChatRoomUser[];
@@ -87,21 +110,56 @@ const AIChatScreen = ({ navigation }: Props) => {
       hideKeyboardListener.remove();
     };
   }, []);
-  const clearChat = () => {};
+  const clearChat = async () => {
+    await firestore().collection('ai-chatrooms').doc(chatRoomId).update({
+      current_conversation_id: Crypto.randomUUID(),
+      last_message_details: null,
+    });
+    bottomModalRef.current?.dismiss();
+  };
 
-  const onPressSubmitFeedback = () => {};
+  // const onPressSubmitFeedback = () => {};
 
   const onPressChangePersona = () => {
+    if (data?.botType === 'cupid') return;
+    bottomModalRef.current?.dismiss();
     personaSelectionSheetRef.current?.present();
   };
 
+  const onSendMessage = () => {
+    if (!data?.lastMessageDetails && data?.botType != 'cupid') {
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 500,
+        useNativeDriver: true,
+      }).start(() => {
+        setTimeout(() => {
+          Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 2000,
+            useNativeDriver: true,
+          }).start();
+        }, 3000);
+      });
+    }
+    setSuggestionVisible(false);
+  };
+
+  const onChangePersona = (persona: string) => {
+    const newChatroomId =
+      aiBotData?.chatroomDetails.chatroomMeta[persona].chatroomId;
+    setChatRoomId(newChatroomId);
+    setCurrentPersona(persona);
+    personaSelectionSheetRef.current?.dismiss();
+  };
+  console.log(currentPersona, 'persona');
   const onPressMenu = () => {
     bottomModalRef.current?.present();
   };
 
   return (
-    <ScreenFrame>
-      {/* <FastImage
+    <ScreenFrame shouldCloseKeyboard={false}>
+      <FastImage
         resizeMode="contain"
         source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
         style={{
@@ -111,135 +169,152 @@ const AIChatScreen = ({ navigation }: Props) => {
           top: 0,
           bottom: 0,
         }}
-      /> */}
+      />
+
       <View
         style={{
           flex: 1,
         }}
       >
-        {/* <View
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            paddingHorizontal: 20,
-            bottom: 0,
-            justifyContent: 'center',
-            alignItems: 'center',
-            backgroundColor: colors.red,
-          }}
-        >
-          <PromptSuggestionBox />
-        </View> */}
-
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
-          <MessageList
-            ref={listRef}
-            avatarUrl={otherUserData?.profilePicUrl ?? ''}
-            chatRoomId={chatRoomId}
-            lastMessage={data?.lastMessageDetails}
-            lastReadTime={otherUserData?.lastReadTime ?? 0}
-            otherUserName={otherUserData?.firstName ?? ''}
-            scrollToIndexOrOffset={scrollToIndexOrOffset}
-            selfId={selfUserId}
-          />
-          <Show when={optionsVisible}>
+          <Show when={!!data}>
+            <MessageList
+              ref={listRef}
+              avatarUrl={otherUserData?.profilePicUrl ?? ''}
+              chatRoomId={chatRoomId}
+              conversationId={data?.currentConversationId ?? ''}
+              lastMessage={data?.lastMessageDetails}
+              lastReadTime={otherUserData?.lastReadTime ?? 0}
+              otherUserName={otherUserData?.firstName ?? ''}
+              scrollToIndexOrOffset={scrollToIndexOrOffset}
+              selfId={selfUserId}
+            />
+          </Show>
+          <Show
+            when={
+              !!data?.lastMessageDetails &&
+              data?.lastMessageDetails?.senderId != 0
+            }
+          >
+            <LottieView
+              autoPlay
+              source={require('@lottie/ai-chat/ai-typing.json')}
+              style={{
+                height: 32,
+                width: 155,
+                alignSelf: 'center',
+              }}
+            />
+          </Show>
+          <Show when={suggestionVisible}>
             <View
               style={{
-                left: 20,
-                width: 20,
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                paddingHorizontal: 20,
+                bottom: 0,
+                justifyContent: 'center',
+                alignItems: 'center',
               }}
             >
-              <Bubble isSentBySelf={false} type="text">
-                <LottieView
-                  autoPlay
-                  resizeMode="cover"
-                  source={require('@lottie/ai-chat/text-generation.json')}
-                  style={{
-                    height: 30,
-                    width: 50,
-                  }}
-                />
-              </Bubble>
-            </View>
-          </Show>
-          <Show when={optionsVisible}>
-            <View>
-              <FlatList
-                horizontal
-                data={['Need a pick-up line?', 'why am I still single?']}
-                contentContainerStyle={{
-                  paddingLeft: 16,
-                }}
-                renderItem={({ item }) => {
-                  return (
-                    <View
-                      style={{
-                        marginRight: 12,
-                      }}
-                    >
-                      <Chip isSelected={false} label={item} />
-                    </View>
-                  );
-                }}
+              <PromptSuggestionBox
+                chatroomId={chatRoomId}
+                conversationId={data?.currentConversationId}
+                image={otherUserData?.profilePicUrl}
+                selfUserId={selfUserId}
+                type={data?.botType}
+                onSendQuestion={() => setSuggestionVisible(false)}
               />
             </View>
           </Show>
+          <Show when={optionsVisible}>
+            <QuickQuestionList
+              botType={data?.botType}
+              chatroomId={chatRoomId}
+              conversationId={data?.currentConversationId}
+              selfUserId={selfUserId}
+            />
+          </Show>
           <InputBox
             isBotChatroom
+            botType={data?.botType ?? ''}
             chatRoomId={chatRoomId}
+            conversationId={data?.currentConversationId ?? ''}
             selfUserId={selfData?.userId ?? 0}
+            onSendMessage={onSendMessage}
           />
         </KeyboardAdjustableFrame>
         <BottomModal ref={bottomModalRef}>
           <MoreOptionsBottomSheet
+            botType={data?.botType}
             clearChat={clearChat}
-            submitFeedback={onPressSubmitFeedback}
             onPressChangePersona={onPressChangePersona}
           />
         </BottomModal>
         <BottomSheet ref={personaSelectionSheetRef}>
-          <PersonaSelectionSheet />
+          <PersonaSelectionSheet
+            currentPersona={currentPersona}
+            onChangePersona={onChangePersona}
+          />
         </BottomSheet>
       </View>
-      <View
+      <LinearGradient
+        colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
+        end={{ x: 0, y: 1 }}
+        start={{ x: 0, y: 0 }}
         style={{
-          top: Math.max(40, top),
-          left: 20,
+          top: 0,
+          paddingTop: Math.max(40, top),
+          paddingLeft: 20,
+          paddingBottom: 16,
           flexDirection: 'row',
           gap: 12,
           alignItems: 'center',
           width: '100%',
           position: 'absolute',
+          backgroundColor: colors.common.white,
         }}
       >
         <TopNavIconButton
           icon={<CrossIcon color={colors.primary.yaleBlue} />}
           onPress={onPressBack}
         />
-        <FastImage
-          source={{ uri: avatarUrl }}
-          style={{
-            aspectRatio: 1 / 1,
-            borderRadius: borderRadii.full,
-            //flex: 1,
-            height: dimensions[9],
-            width: 36,
-          }}
-        />
-        <OutlinedText>{name}</OutlinedText>
+        <Pressable onPress={onPressChangePersona}>
+          <FastImage
+            source={{ uri: avatarUrl }}
+            style={{
+              aspectRatio: 1 / 1,
+              borderRadius: borderRadii.full,
+              //flex: 1,
+              height: dimensions[9],
+              width: 36,
+            }}
+          />
+        </Pressable>
+        <Pressable onPress={onPressChangePersona}>
+          <OutlinedText>{name}</OutlinedText>
+        </Pressable>
+        <Show when={data?.botType != 'cupid'}>
+          <Pressable
+            style={{
+              transform: [{ rotate: '90deg' }],
+            }}
+            onPress={onPressChangePersona}
+          >
+            <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={3} />
+          </Pressable>
+        </Show>
         <View
           style={{
-            transform: [{ rotate: '90deg' }],
+            flex: 1,
           }}
-        >
-          <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={3} />
-        </View>
+        />
         <Pressable
           style={{
             transform: [{ rotate: '90deg' }],
-            position: 'absolute',
+
             right: 32,
           }}
           onPress={onPressMenu}
@@ -249,7 +324,23 @@ const AIChatScreen = ({ navigation }: Props) => {
             size={dimensions[5]}
           />
         </Pressable>
-      </View>
+      </LinearGradient>
+      <Animated.View // Special animatable View
+        style={{
+          position: 'absolute',
+          top: 90,
+          left: 20,
+          opacity: fadeAnim, // Bind opacity to animated value
+        }}
+      >
+        <FastImage
+          source={require('@images/ai-bot-screen/persona-tooltip.webp')}
+          style={{
+            height: 45,
+            width: 179,
+          }}
+        />
+      </Animated.View>
     </ScreenFrame>
   );
 };

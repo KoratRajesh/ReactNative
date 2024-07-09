@@ -1,19 +1,18 @@
-import { FC } from 'react';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { WavyTopContainer } from '@components';
+import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
+import { FC } from 'react';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
-import BotIcon from '../BotIcon';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
+import type { HomeScreenRoute } from '../../types';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
-import type { HomeScreenRoute } from '../../types';
+import { WavyTopContainer } from '@components';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useAIBotFeatureQuery } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
@@ -25,6 +24,7 @@ const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
 const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
+  const { data } = useAIBotFeatureQuery({});
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
@@ -52,9 +52,31 @@ const TabBar = ({ navigation, state }: Props) => {
         canPreventDefault: true,
       });
       if (route.name === 'AIBot') {
-        navigation.navigate('AIBot');
-      }
-      if (!isActive && !event.defaultPrevented) {
+        const type = data?.chatroomDetails.chatroomType ?? '';
+
+        if (type === 'cupid') {
+          if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+            navigation.navigate('AIBot', {
+              screen: 'AIChatScreen',
+              params: {
+                chatroomId: data?.chatroomDetails.chatroomMeta[type].chatroomId,
+              },
+            });
+          } else {
+            navigation.navigate('AIBot');
+          }
+        } else if (data?.chatroomDetails.chatroomMeta['roast']?.chatroomId) {
+          navigation.navigate('AIBot', {
+            screen: 'PersonaSelectionScreen',
+          });
+        } else {
+          navigation.navigate('AIBot');
+        }
+        return;
+        // if (data?.chatroomDetails.chatroomType[type].chatroomId) {
+
+        // } else navigation.navigate('AIBot');
+      } else if (!isActive && !event.defaultPrevented) {
         /**
          * The `merge: true` option makes sure that the params inside the tab screen are
          * preserved.
@@ -88,7 +110,7 @@ const TabBar = ({ navigation, state }: Props) => {
       </Pressable>
     );
   });
-  if (state.index === 2) {
+  if (state.index === 2 && data?.isFeatureEnabled) {
     return null;
   }
   return (

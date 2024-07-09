@@ -1,36 +1,32 @@
-import { useCallback, useRef } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-
 import {
   ChatGestureDetector,
   TimeTag,
   UserSentMessage,
 } from '../../../../components';
-import { StyledText } from '@components';
-
-import { useReplyDetailsDispatcher } from '../../../../providers';
-
-import styles from './styles';
-
+import { Message as ChatMessage, UserSentMessage as UMessage } from '@types';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import type {
   NavigationProp,
   Props,
   UserSentMessageWithGestureProps,
 } from './types';
-import { colors } from '@foundation';
-import FastImage from 'react-native-fast-image';
-
-import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useCallback, useRef } from 'react';
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
-import { Message as ChatMessage, UserSentMessage as UMessage } from '@types';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
+
+import FastImage from 'react-native-fast-image';
+import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { InfiniteData } from '@tanstack/react-query';
-import { updateMessageInPages } from '@hooks/chatData/utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import { QueryKeyGenerator } from '@utils';
+import { StyledText } from '@components';
 import { addOrUpdateMessageToRealm } from '@db';
+import { colors } from '@foundation';
+import styles from './styles';
+import { updateMessageInPages } from '@hooks/chatData/utils';
+import { useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
+import { useReplyDetailsDispatcher } from '../../../../providers';
 
 const Message = ({
   data,
@@ -155,6 +151,7 @@ const UserSentMessageWithGesture = ({
   matchProfilePhoto,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
+  // const botNavigation = useNavigation<BotNavigationProp>();
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
   const { mutateAsync: aiBotMutate } = useSendAIBotMessageMutation();

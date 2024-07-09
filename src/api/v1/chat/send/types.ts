@@ -1,5 +1,3 @@
-import type { EmptyObject } from 'type-fest';
-
 import type {
   AskAQuestionMessage,
   IceBreakerMessage,
@@ -7,6 +5,8 @@ import type {
   ReactionValue,
   UserSentMessage,
 } from '@types';
+
+import type { EmptyObject } from 'type-fest';
 
 /********************** SEND MESSAGE API **********************/
 
@@ -37,6 +37,8 @@ interface SendMessageAPIRawPayload {
   }>;
   meta_type?: MetaTypeRaw;
   type: ContentTypeRaw | MetaTypeRaw;
+  conversation_id?: string;
+  bot_type?: string;
 }
 
 type SendMessageAPIPayload = {
@@ -45,6 +47,8 @@ type SendMessageAPIPayload = {
   chatRoomId: string;
   message: SendMessageAPIMessage;
   isRetry?: boolean;
+  conversationId?: string;
+  botType?: string;
 };
 
 type SendMessageAPIResponse = {

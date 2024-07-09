@@ -1,32 +1,37 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import firestore from '@react-native-firebase/firestore';
-import Constants from 'expo-constants';
-
-import { useSignInStatus } from '../auth';
-// import { useQueryClient } from '@providers';
-
-import { transformRawChatRoom } from './utils';
+import type { ChatRoom, CustomerSupportChatRoom } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
-import type { ChatRoom, ChatRoomRaw, CustomerSupportChatRoom } from '@types';
+import Constants from 'expo-constants';
+import firestore from '@react-native-firebase/firestore';
+import { transformAIRawChatroom } from './utils';
 import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
+import { useSignInStatus } from '../auth';
+
+// import { useQueryClient } from '@providers';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type NonCustSupChatRoom = Exclude<ChatRoom, CustomerSupportChatRoom>;
+export type AIChatroom = Omit<
+  Exclude<ChatRoom, CustomerSupportChatRoom>,
+  'type'
+> & {
+  currentConversationId: string;
+  botType: string;
+};
 
 interface Options<TData>
   extends Omit<
-    UseQueryOptions<NonCustSupChatRoom, unknown, TData, string[]>,
+    UseQueryOptions<AIChatroom, unknown, TData, string[]>,
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
   roomId: string;
-  select?: (data: NonCustSupChatRoom) => TData;
+  select?: (data: AIChatroom) => TData;
 }
 
-const useAIChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
+const useAIChatRoomDetailsQuery = <T = AIChatroom>({
   roomId,
   onError,
   ...options
@@ -37,6 +42,7 @@ const useAIChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
   const chatRoomDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.ChatRoom(roomId),
     queryFn: async () => {
+      console.log(roomId);
       const snapshot = await firestore()
         .collection('ai-chatrooms')
         .doc(roomId)
@@ -46,23 +52,11 @@ const useAIChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
         throw new Error('No chatroom found');
       }
 
-      const chatRoomRaw = snapshot.data() as ChatRoomRaw;
-      if (!chatRoomRaw) return;
+      const chatRoomRaw = snapshot.data();
+      console.log('raw chatroom', chatRoomRaw);
+      if (!chatRoomRaw) return {};
 
-      switch (chatRoomRaw.doc_type) {
-        case 'BFF_MATCH':
-          return transformRawChatRoom(chatRoomRaw, 'FRIEND');
-        case 'GOLDEN_MATCH':
-          return transformRawChatRoom(chatRoomRaw, 'GOLDEN_MATCH');
-        case 'MATCH':
-          return transformRawChatRoom(chatRoomRaw, 'MATCH');
-        case 'OUTREACH':
-          return transformRawChatRoom(chatRoomRaw, 'OUTREACH');
-        case 'EXTERNAL':
-          return transformRawChatRoom(chatRoomRaw, 'OUTREACH');
-        default:
-          return transformRawChatRoom(chatRoomRaw, 'MATCH');
-      }
+      return transformAIRawChatroom(chatRoomRaw);
     },
     enabled: isSignedIn,
     retry: REQUEST_RETRY_COUNT,
@@ -96,25 +90,9 @@ const useAIChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
     const snapshot = firestore().collection('ai-chatrooms').doc(roomId);
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
-      const chatRoomRaw = doc.data() as ChatRoomRaw;
+      const chatRoomRaw = doc.data();
       if (!chatRoomRaw) return;
-      let newData = null as ChatRoom | null;
-      switch (chatRoomRaw.doc_type) {
-        case 'BFF_MATCH':
-          newData = transformRawChatRoom(chatRoomRaw, 'FRIEND');
-          break;
-        case 'GOLDEN_MATCH':
-          newData = transformRawChatRoom(chatRoomRaw, 'GOLDEN_MATCH');
-          break;
-        case 'MATCH':
-          newData = transformRawChatRoom(chatRoomRaw, 'MATCH');
-          break;
-        case 'OUTREACH':
-          newData = transformRawChatRoom(chatRoomRaw, 'OUTREACH');
-          break;
-        default:
-          newData = transformRawChatRoom(chatRoomRaw, 'EXTERNAL');
-      }
+      const newData = transformAIRawChatroom(chatRoomRaw);
 
       if (newData) {
         queryClient.setQueryData(QueryKeyGenerator.ChatRoom(roomId), newData);

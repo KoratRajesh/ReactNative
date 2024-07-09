@@ -1,41 +1,43 @@
-import {
-  InfiniteData,
-  useMutation,
-  UseMutationOptions,
-} from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-import { useAuth } from '../auth';
-
-import { sendMessage, uploadImageToCloudinary, uploadImageToS3 } from '@api';
-import {
-  addNewMessageToPages,
-  deleteMessageFromPages,
-  findMessageInPages,
-  updateMessageInPages,
-} from './utils';
-import { Logger, QueryKeyGenerator } from '@utils';
+import * as Haptics from 'expo-haptics';
 
 import type { DBMessage, Message } from '@types';
-
-import * as Haptics from 'expo-haptics';
-import Toast from 'react-native-toast-message';
-
+import {
+  InfiniteData,
+  UseMutationOptions,
+  useMutation,
+} from '@tanstack/react-query';
+import { Logger, QueryKeyGenerator } from '@utils';
 import {
   addMessageToRealm,
   addOrUpdateMessageToRealm,
   deleteMessageFromRealm,
   getRealmMessageById,
 } from '@db';
-import { useRealm } from '@realm/react';
+import {
+  addNewMessageToPages,
+  deleteMessageFromPages,
+  findMessageInPages,
+  updateMessageInPages,
+} from './utils';
+import {
+  sendMessageToBot,
+  uploadImageToCloudinary,
+  uploadImageToS3,
+} from '@api';
+
+import Constants from 'expo-constants';
+import Toast from 'react-native-toast-message';
+import { useAuth } from '../auth';
 import { useFetchInitData } from '@hooks';
+import { useQueryClient } from '@providers';
+import { useRealm } from '@realm/react';
+
 // import { forceAddMessageToDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-type SendMessageApi = typeof sendMessage;
+type SendMessageApi = typeof sendMessageToBot;
 type ApiParams = Parameters<SendMessageApi>[0];
 type ApiReturnType = ReturnType<SendMessageApi>;
 type ApiMessageParam = ApiParams['message'];
@@ -45,6 +47,8 @@ type MutationArgs = {
   message: ApiMessageParam;
   isRetry?: boolean;
   isAutoResending?: boolean;
+  conversationId?: string;
+  botType?: string;
 };
 
 type Options = Omit<
@@ -62,20 +66,28 @@ const useSendAIBotMessageMutation = ({
   const { data: uploadSources } = useFetchInitData({
     select: (data) => data.awsUploadSources,
   });
+
   const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
   const realm = useRealm();
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, message, isRetry }) => {
+    mutationFn: async ({
+      chatRoomId,
+      message,
+      conversationId,
+      botType,
+      isRetry,
+    }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
-
+        console.log(parentMessageId);
         const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
-          QueryKeyGenerator.ChatMessages(chatRoomId)
+          QueryKeyGenerator.AIChatMessages(chatRoomId, conversationId ?? '')
         );
-        console.log('data', queryData);
+
         if (!queryData) return;
         const { messageIndex, pageIndex } = findMessageInPages(
           parentMessageId,
@@ -83,7 +95,7 @@ const useSendAIBotMessageMutation = ({
         );
         if (messageIndex !== -1 && pageIndex !== -1) {
           const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
-          console.log('parentMessageJson');
+
           const sender = parentMessageJSON['senderId'];
           if (
             parentMessageJSON.status === 'failed' ||
@@ -91,10 +103,12 @@ const useSendAIBotMessageMutation = ({
               (Date.now() - parentMessageJSON.createdAt) / 1000 > 15 &&
               sender === message.senderId)
           ) {
-            await sendMessage({
+            await sendMessageToBot({
               authToken,
               chatRoomId,
               message: parentMessageJSON,
+              botType,
+              conversationId: conversationId,
               isRetry: true,
             });
           }
@@ -121,9 +135,11 @@ const useSendAIBotMessageMutation = ({
             //        * reason, the image sending mechanism was designed to work for sending a single
             //        * image.
             //        */
-            return await sendMessage({
+            return await sendMessageToBot({
               authToken,
               chatRoomId,
+              botType,
+              conversationId,
               message: {
                 ...message,
                 content: [
@@ -144,9 +160,11 @@ const useSendAIBotMessageMutation = ({
               isRetry: isRetry,
             });
           }
-          return await sendMessage({
+          return await sendMessageToBot({
             authToken,
             chatRoomId,
+            conversationId,
+            botType,
             message,
             isRetry: isRetry,
           });
@@ -175,9 +193,11 @@ const useSendAIBotMessageMutation = ({
          * reason, the image sending mechanism was designed to work for sending a single
          * image.
          */
-        return await sendMessage({
+        return await sendMessageToBot({
           authToken,
           chatRoomId,
+          conversationId,
+          botType,
           message: {
             ...message,
             content: [
@@ -201,16 +221,25 @@ const useSendAIBotMessageMutation = ({
         return;
       }
 
-      return await sendMessage({
+      return await sendMessageToBot({
         authToken,
         chatRoomId,
+        botType,
         message,
+        conversationId: conversationId,
         isRetry: isRetry,
       });
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onMutate: async ({ chatRoomId, message, isAutoResending, isRetry }) => {
+    onMutate: async ({
+      chatRoomId,
+      message,
+      conversationId,
+      isAutoResending,
+      isRetry,
+      botType,
+    }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       if (isAutoResending) {
         message.sendStatus = 'autoResending';
@@ -226,7 +255,7 @@ const useSendAIBotMessageMutation = ({
         addMessageToRealm({
           realm,
           message: {
-            chatMessage: JSON.stringify(message),
+            chatMessage: JSON.stringify({ ...message, conversationId }),
             chatroomId: chatRoomId,
             createdAt: message.createdAt,
             messageId: message.messageId,
@@ -239,7 +268,7 @@ const useSendAIBotMessageMutation = ({
         addOrUpdateMessageToRealm({
           realm,
           message: {
-            chatMessage: JSON.stringify(message),
+            chatMessage: JSON.stringify({ ...message, conversationId }),
             chatroomId: chatRoomId,
             createdAt: message.createdAt,
             messageId: message.messageId,
@@ -311,10 +340,13 @@ const useSendAIBotMessageMutation = ({
         }
       }, 15000);
       if (onMutate) {
-        onMutate({ chatRoomId, message });
+        onMutate({ chatRoomId, message, conversationId, botType });
       }
     },
-    onSuccess: async (data, { chatRoomId, message }) => {
+    onSuccess: async (
+      data,
+      { chatRoomId, message, conversationId, botType }
+    ) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       if (data) {
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
@@ -330,15 +362,19 @@ const useSendAIBotMessageMutation = ({
               const messagePayload = JSON.parse(
                 parentMessage.chatMessage as string
               ) as Message;
-              await sendMessage({
+              await sendMessageToBot({
                 authToken,
                 chatRoomId: chatRoomId,
                 message: messagePayload,
+                conversationId,
+                botType,
               });
-              await sendMessage({
+              await sendMessageToBot({
                 authToken,
                 chatRoomId: chatRoomId,
                 message: message,
+                conversationId,
+                botType,
               });
               return;
             } else {
@@ -382,7 +418,11 @@ const useSendAIBotMessageMutation = ({
       //   messagesRef: undefined,
       // });
     },
-    onError: async (error, { chatRoomId, message }, context) => {
+    onError: async (
+      error,
+      { chatRoomId, message, conversationId, botType },
+      context
+    ) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       message.sendStatus = 'failed';
@@ -427,7 +467,11 @@ const useSendAIBotMessageMutation = ({
 
       Logger.error({ error: error as Error });
       if (onError) {
-        onError(error, { chatRoomId, message }, context);
+        onError(
+          error,
+          { chatRoomId, message, conversationId, botType },
+          context
+        );
       }
     },
     ...options,

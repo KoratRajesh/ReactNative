@@ -1,10 +1,19 @@
+import { Pressable, View } from 'react-native';
 import { Radio, StyledText } from '@components';
-
 import { colors, dimensions } from '@foundation';
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 
-const PersonaSelectionSheet = () => {
+import FastImage from 'react-native-fast-image';
+import { useAIBotFeatureQuery } from '@hooks';
+
+const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
+  const onPressTile = (persona) => {
+    if (persona !== currentPersona) {
+      onChangePersona(persona);
+    }
+  };
+
+  const { data } = useAIBotFeatureQuery({});
+
   return (
     <View
       style={{
@@ -22,25 +31,32 @@ const PersonaSelectionSheet = () => {
           width: dimensions[20],
         }}
       />
-      <StyledText variant="h3">Select your Cupid persona</StyledText>
-      <View
+      <StyledText variant="h3">Set the personality of Schmooze AI</StyledText>
+      <Pressable
         style={{
           borderRadius: 12,
           backgroundColor: colors.common.white,
-          paddingRight: 20,
+          paddingHorizontal: 20,
+          paddingVertical: 12,
           overflow: 'hidden',
           gap: 12,
           alignItems: 'center',
           flexDirection: 'row',
-          borderColor: colors.others.blueL3,
+          borderColor:
+            currentPersona === 'roast'
+              ? colors.primary.yaleBlue
+              : colors.others.blueL3,
           borderWidth: 2,
         }}
+        onPress={() => onPressTile('roast')}
       >
         <FastImage
-          source={require('@images/ai-bot-screen/roast-image.webp')}
+          source={{
+            uri: data?.chatroomDetails.chatroomMeta['roast']?.image,
+          }}
           style={{
-            height: 100,
-            aspectRatio: 112 / 100,
+            height: 52,
+            aspectRatio: 1,
           }}
         />
         <View
@@ -68,26 +84,34 @@ const PersonaSelectionSheet = () => {
             reply
           </StyledText>
         </View>
-        <Radio isSelected={false} />
-      </View>
-      <View
+        <Radio isSelected={currentPersona === 'roast'} />
+      </Pressable>
+      <Pressable
         style={{
           borderRadius: 12,
           backgroundColor: colors.common.white,
-          paddingRight: 20,
+
+          paddingVertical: 12,
+          paddingHorizontal: 20,
           overflow: 'hidden',
           gap: 12,
           alignItems: 'center',
           flexDirection: 'row',
           borderWidth: 2,
-          borderColor: colors.primary.yaleBlue,
+          borderColor:
+            currentPersona === 'rant'
+              ? colors.primary.yaleBlue
+              : colors.others.blueL3,
         }}
+        onPress={() => onPressTile('rant')}
       >
         <FastImage
-          source={require('@images/ai-bot-screen/roast-image.webp')}
+          source={{
+            uri: data?.chatroomDetails.chatroomMeta['rant']?.image,
+          }}
           style={{
-            height: 100,
-            aspectRatio: 112 / 100,
+            height: 52,
+            aspectRatio: 1,
           }}
         />
         <View
@@ -113,8 +137,8 @@ const PersonaSelectionSheet = () => {
             Get support and advice with our empathetic therapist
           </StyledText>
         </View>
-        <Radio isSelected />
-      </View>
+        <Radio isSelected={currentPersona === 'rant'} />
+      </Pressable>
     </View>
   );
 };

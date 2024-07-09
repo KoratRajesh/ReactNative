@@ -30,3 +30,4 @@ export * from './useSendCSMessageMutation';
 export * from './useSendMessageMutation';
 export * from './useUnreactToMessageMutation';
 export * from './useChatUnreadQuery';
+export * from './useAIChatroomDetailsQuery';

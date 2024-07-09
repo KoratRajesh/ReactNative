@@ -1,6 +1,7 @@
+import { AskAQuestionRaw, IceBreakerRaw, ReactionRaw } from '../MessageMeta';
+
 import { MatchUserActionsRaw } from '@api/v3/matches/types';
 import { MediaRaw } from '../Content';
-import { AskAQuestionRaw, IceBreakerRaw, ReactionRaw } from '../MessageMeta';
 
 interface MessageBaseRaw {
   /** @description Epoch timestamp at which the message was sent by the user. */
@@ -27,6 +28,7 @@ interface MessageBaseRaw {
 
   /** @description Epoch timestamp at which the message was updated by the user. */
   updated_at: number;
+  conversation_id?: string;
 }
 
 interface PromptMessageRaw extends MessageBaseRaw {
