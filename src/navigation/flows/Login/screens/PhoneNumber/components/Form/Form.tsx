@@ -19,6 +19,10 @@ import type { Props } from './types';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { LoginFormRef } from '../../types';
+import {
+  signInFirebaseWithApple,
+  signInFirebaseWithGoogle,
+} from '@hooks/auth/useAuth/utils';
 
 const NUMBER_LENGTH = 10;
 
@@ -198,12 +202,13 @@ const Form = forwardRef<LoginFormRef, Props>(
     const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
     const signInWithApple = useAuth((auth) => auth.signInWithApple);
     const signInUserWithGoogle = async () => {
+      const userDetails = await signInFirebaseWithGoogle();
       AnalyticsManager.logEvent({
         eventType: EventEnum.LoginScreen,
         eventName: 'Google Auto Login',
       });
       try {
-        await signInWithGoogle();
+        await signInWithGoogle(userDetails);
       } catch (error) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.Login,
@@ -219,12 +224,13 @@ const Form = forwardRef<LoginFormRef, Props>(
     };
 
     const signInUserWithApple = async () => {
+      const userDetails = await signInFirebaseWithApple();
       AnalyticsManager.logEvent({
         eventType: EventEnum.LoginScreen,
         eventName: 'Apple Login Button',
       });
       try {
-        await signInWithApple();
+        await signInWithApple(userDetails);
       } catch (error) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.Login,

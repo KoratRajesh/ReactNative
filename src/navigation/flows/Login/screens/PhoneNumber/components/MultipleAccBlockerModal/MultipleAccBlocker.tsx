@@ -16,6 +16,10 @@ import { useAuth, useDeleteConnectedAccounts } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Logger } from '@utils';
 import { useCallback } from 'react';
+import {
+  signInFirebaseWithApple,
+  signInFirebaseWithGoogle,
+} from '@hooks/auth/useAuth/utils';
 
 const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -27,7 +31,8 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
       eventName: 'Apple Login Button',
     });
     try {
-      await signInWithApple();
+      const userDetails = await signInFirebaseWithApple();
+      await signInWithApple(userDetails);
     } catch (error) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,
@@ -40,12 +45,13 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   }, [signInWithApple]);
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
   const signInUserWithGoogle = useCallback(async () => {
+    const userDetails = await signInFirebaseWithGoogle();
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Google Login Button',
     });
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(userDetails);
     } catch (error) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,

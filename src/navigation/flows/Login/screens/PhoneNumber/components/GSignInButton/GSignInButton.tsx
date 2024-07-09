@@ -15,9 +15,14 @@ import { innerShadows } from '@foundation';
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Props } from './types';
+import { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { signInFirebaseWithGoogle } from '@hooks/auth/useAuth/utils';
 
 const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [userDetails, setUserDetails] = useState<FirebaseAuthTypes.User | null>(
+    null
+  );
 
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
 
@@ -35,18 +40,15 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   });
 
   const checkForConnectedAccounts = async () => {
-    await GoogleSignin.hasPlayServices();
-    const userInfo = await GoogleSignin.signIn();
-    if (!userInfo) return;
-    const {
-      user: { email },
-    } = userInfo;
+    const userInfo = await signInFirebaseWithGoogle();
+    setUserDetails(userInfo);
+    if (!userInfo || !userInfo.email) return;
     const isBlockerFlowEnabled = remoteConfig().getBoolean(
       'is_connected_account_blocker_enabled'
     );
     if (isBlockerFlowEnabled) {
       await fetchConnectedAccounts({
-        provider_meta: email,
+        provider_meta: userInfo.email,
       });
     } else {
       signInUserWithGoogle();
@@ -58,9 +60,10 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
       eventType: EventEnum.LoginScreen,
       eventName: 'Google Login Button',
     });
+    if (!userDetails) return;
     try {
       setIsLoading(true);
-      await signInWithGoogle();
+      await signInWithGoogle(userDetails);
     } catch (error) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,

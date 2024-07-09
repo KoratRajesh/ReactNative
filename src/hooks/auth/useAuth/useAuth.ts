@@ -1,11 +1,7 @@
 import { create } from 'zustand';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 
-import {
-  signInFirebaseWithGoogle,
-  signInToServer,
-  signInWithCustomToken,
-} from './utils';
+import { signInToServer, signInWithCustomToken } from './utils';
 import {
   deleteAccount,
   getUserProfile,
@@ -306,8 +302,7 @@ const useAuth = create<Auth>((set, get) => ({
       }
     }
   },
-  signInWithGoogle: async () => {
-    const userDetails = await signInFirebaseWithGoogle();
+  signInWithGoogle: async (userDetails: FirebaseAuthTypes.User) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',

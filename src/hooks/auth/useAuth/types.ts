@@ -86,7 +86,7 @@ export interface Auth {
    *
    * @public
    */
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (user: FirebaseAuthTypes.User) => Promise<void>;
 
   /**
    * Signs in to Firebase using Apple Sign-in and fetches new auth token from the server.
