@@ -63,15 +63,15 @@ const IntroScreen = ({ navigation }: Props) => {
         }}
       >
         <FastImage
-          resizeMode="contain"
+          resizeMode="cover"
           source={
             data?.chatroomDetails.chatroomType === 'cupid'
-              ? require('@images/ai-bot-screen/cupid-intro.webp')
-              : require('@images/ai-bot-screen/rant-roast-intro.webp')
+              ? require('@images/ai-bot-screen/cupid-intro.png')
+              : require('@images/ai-bot-screen/rant-roast-intro.png')
           }
           style={{
             width: '100%',
-            aspectRatio: 3 / 4,
+            aspectRatio: 1503 / 1644,
           }}
         />
         <FastImage

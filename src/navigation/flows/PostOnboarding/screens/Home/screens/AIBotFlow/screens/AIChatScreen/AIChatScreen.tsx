@@ -25,6 +25,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { useAIBotFeatureQuery, useAIChatRoomDetailsQuery } from '@hooks';
 import { useEffect, useRef, useState } from 'react';
 
+import { Alert } from 'react-native';
 import { ChatRoomUser } from '@types';
 import FastImage from 'react-native-fast-image';
 import { InputBox } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components';
@@ -111,11 +112,31 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     };
   }, []);
   const clearChat = async () => {
-    await firestore().collection('ai-chatrooms').doc(chatRoomId).update({
-      current_conversation_id: Crypto.randomUUID(),
-      last_message_details: null,
-    });
     bottomModalRef.current?.dismiss();
+    Alert.alert(
+      'Are you sure you want to clear the chat?',
+      'This will delete all messages',
+      [
+        {
+          onPress: () => {},
+          style: 'cancel',
+          text: 'Cancel',
+        },
+        {
+          onPress: async () => {
+            await firestore()
+              .collection('ai-chatrooms')
+              .doc(chatRoomId)
+              .update({
+                current_conversation_id: Crypto.randomUUID(),
+                last_message_details: null,
+              });
+          },
+          style: 'cancel',
+          text: 'Confirm',
+        },
+      ]
+    );
   };
 
   // const onPressSubmitFeedback = () => {};
