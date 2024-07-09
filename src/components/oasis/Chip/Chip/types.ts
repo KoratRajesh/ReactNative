@@ -1,8 +1,9 @@
-import type { ReactElement } from 'react';
 import type { AccessibilityProps, ColorValue } from 'react-native';
 
-import type colorSchemes from './colorSchemes';
 import type { IconProps } from '../../Icon';
+import type { ReactElement } from 'react';
+import type colorSchemes from './colorSchemes';
+import { textVariants } from '@foundation';
 
 export interface Props extends AccessibilityProps {
   colorScheme?: keyof typeof colorSchemes;
@@ -15,6 +16,7 @@ export interface Props extends AccessibilityProps {
   onChange?: (isSelected: boolean) => void;
   onPress?: () => void;
   onIconPress?: () => void;
+  textVariant?: keyof typeof textVariants;
   size?: 'sm' | 'md';
 }
 

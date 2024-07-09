@@ -1,0 +1,112 @@
+import { Chip, StyledText } from '@components';
+import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  useAIPromptsQuery,
+  useSendAIBotMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+
+import FastImage from 'react-native-fast-image';
+import { View } from 'react-native';
+import { createTextMessage } from '@utils';
+
+const PromptSuggestionBox = ({
+  type,
+  image,
+  conversationId,
+  chatroomId,
+  onSendQuestion,
+  selfUserId,
+}) => {
+  const { data } = useAIPromptsQuery({});
+  const { mutate } = useSendAIBotMessageMutation({});
+  const { data: userProfile } = useUserDetailsQuery();
+  const botMap = {
+    cupid: 'How can I make your day better?',
+    roast:
+      'Ready to get roasted, here are some suggestions, you can ask anything..',
+    rant: 'Have something to vent about? I’m here to listen and help you through with care and advice',
+  };
+
+  const renderedOptions = data?.topic_prompts?.[type]?.map((a) => {
+    return (
+      <Chip
+        key={a.topic}
+        isDisabled={false}
+        isSelected={false}
+        label={a.topic}
+        size="sm"
+        textVariant="c1-m"
+        onPress={() => {
+          onSendQuestion();
+          console.log('on press');
+          const message = createTextMessage({
+            content: a.question,
+            senderId: selfUserId,
+            type: 'text',
+          });
+          mutate({
+            chatRoomId: chatroomId,
+            message,
+            botType: type,
+            conversationId,
+          });
+        }}
+      />
+    );
+  });
+  return (
+    <View
+      style={{
+        backgroundColor: colors.common.white,
+        borderRadius: 20,
+        gap: 8,
+        padding: 20,
+        alignItems: 'center',
+        borderWidth: 1.2,
+        borderColor: colors.divider.dividerWhiteDiv,
+      }}
+    >
+      <FastImage
+        source={{ uri: image }}
+        style={{
+          height: 80,
+          width: 80,
+          backgroundColor: colors.common.transparent,
+          borderRadius: borderRadii.full,
+          marginBottom: 12,
+        }}
+      />
+      <StyledText
+        variant="h1"
+        style={{
+          textAlign: 'center',
+        }}
+      >{`Hi ${userProfile?.firstName}`}</StyledText>
+      <StyledText
+        variant="b2-m"
+        style={{
+          textAlign: 'center',
+          color: colors.typography.onyx,
+          marginBottom: 12,
+        }}
+      >
+        {botMap[type]}
+      </StyledText>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: dimensions[3],
+          alignContent: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {renderedOptions}
+      </View>
+    </View>
+  );
+};
+
+export default PromptSuggestionBox;

@@ -1,41 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  BottomTabNavigationOptions,
-  createBottomTabNavigator,
-} from '@react-navigation/bottom-tabs';
-
 /**
  * TODO: Move the screen components from `screens` directory to `tabs` and rename every
  * screen from XXScreen to XXTabScreen.
  */
 import {
+  AIBotFlow,
   ChatListScreen,
   MemeSwipeScreen,
   SchmoozedYouMatchesScreen,
 } from './screens';
-
-import { TabBar, TabBarProps } from './components';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-
 import {
-  InterventionQueryData,
-  useAuth,
-  useChatListQuery,
-  useInterventionDataQuery,
-  useUserDetailsQuery,
-  useFetchInitData,
-  useInitDataMutation,
-} from '@hooks';
-
-import styles from './styles';
-
-import type { HomeScreenTabParamList, Props } from './types';
-import { useIsFocused } from '@react-navigation/native';
+  BottomTabNavigationOptions,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 import {
   ChatInterventionContent,
   EditProfileIntervention,
@@ -43,20 +26,35 @@ import {
   RatingReviewAnswerContent,
   RatingReviewInterventionContent,
 } from '../../interventions';
-import { Modal } from 'react-native';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
-import { useLocation } from '@navigation/flows/Blockers/hooks';
 import {
   EmailSuccessSheet,
   ForceVerificationModal,
+  MailNotificationPromptSheet,
   ReferredModal,
   SecureEmailSheet,
-  MailNotificationPromptSheet,
 } from '../../components';
-import { PauseModeModal } from '@navigation/flows/Common';
+import type { HomeScreenTabParamList, Props } from './types';
+import {
+  InterventionQueryData,
+  useAIBotFeatureQuery,
+  useAuth,
+  useChatListQuery,
+  useFetchInitData,
+  useInitDataMutation,
+  useInterventionDataQuery,
+  useUserDetailsQuery,
+} from '@hooks';
+import { TabBar, TabBarProps } from './components';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { InitData } from '@types';
+import { Modal } from 'react-native';
+import { PauseModeModal } from '@navigation/flows/Common';
+import { QueryKeyGenerator } from '@utils';
+import styles from './styles';
+import { useIsFocused } from '@react-navigation/native';
+import { useLocation } from '@navigation/flows/Blockers/hooks';
+import { useQueryClient } from '@providers';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -91,6 +89,7 @@ const HomeScreen = ({ navigation }: Props) => {
   });
 
   const { data: user } = useUserDetailsQuery();
+  const { data: aiBotData } = useAIBotFeatureQuery({});
   const { mutateAsync } = useInitDataMutation({});
 
   useEffect(() => {
@@ -384,25 +383,63 @@ const HomeScreen = ({ navigation }: Props) => {
     <>
       <BottomSheetProvider>
         <ScreenFrame>
-          <HomeScreenTabs.Navigator
-            initialRouteName="MemeSwipe"
-            sceneContainerStyle={styles.wrapper}
-            screenOptions={tabBarOptions}
-            tabBar={(props) => (
-              <TabBar {...(props as unknown as TabBarProps)} />
-            )}
-          >
-            {/* TODO: Add screen for other tabs */}
-            <HomeScreenTabs.Screen
-              component={MemeSwipeScreen}
-              name="MemeSwipe"
-            />
-            <HomeScreenTabs.Screen
-              component={SchmoozedYouMatchesScreen}
-              name="SchmoozedYouMatches"
-            />
-            <HomeScreenTabs.Screen component={ChatListScreen} name="ChatList" />
-          </HomeScreenTabs.Navigator>
+          {aiBotData?.isFeatureEnabled ?? false ? (
+            <HomeScreenTabs.Navigator
+              initialRouteName="MemeSwipe"
+              sceneContainerStyle={styles.wrapper}
+              screenOptions={tabBarOptions}
+              tabBar={(props) => (
+                <TabBar {...(props as unknown as TabBarProps)} />
+              )}
+            >
+              {/* TODO: Add screen for other tabs */}
+              <HomeScreenTabs.Screen
+                component={MemeSwipeScreen}
+                name="MemeSwipe"
+              />
+              <HomeScreenTabs.Screen
+                component={SchmoozedYouMatchesScreen}
+                name="SchmoozedYouMatches"
+              />
+
+              <HomeScreenTabs.Screen
+                component={AIBotFlow}
+                name="AIBot"
+                options={{
+                  tabBarStyle: { display: 'none' },
+                }}
+              />
+
+              <HomeScreenTabs.Screen
+                component={ChatListScreen}
+                name="ChatList"
+              />
+            </HomeScreenTabs.Navigator>
+          ) : (
+            <HomeScreenTabs.Navigator
+              initialRouteName="MemeSwipe"
+              sceneContainerStyle={styles.wrapper}
+              screenOptions={tabBarOptions}
+              tabBar={(props) => (
+                <TabBar {...(props as unknown as TabBarProps)} />
+              )}
+            >
+              {/* TODO: Add screen for other tabs */}
+              <HomeScreenTabs.Screen
+                component={MemeSwipeScreen}
+                name="MemeSwipe"
+              />
+              <HomeScreenTabs.Screen
+                component={SchmoozedYouMatchesScreen}
+                name="SchmoozedYouMatches"
+              />
+
+              <HomeScreenTabs.Screen
+                component={ChatListScreen}
+                name="ChatList"
+              />
+            </HomeScreenTabs.Navigator>
+          )}
         </ScreenFrame>
         <BottomSheet
           ref={notificationInterventionRef}

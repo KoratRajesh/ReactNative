@@ -46,6 +46,7 @@ const transformRawMessage = ({
     isDeleted: rawMessage.is_deleted,
     messageId: rawMessage.message_id,
     sendStatus: 'sent',
+    conversationId: rawMessage.conversation_id,
     updatedAt: rawMessage.updated_at,
   } satisfies Omit<MessageBase, 'type'>;
 
@@ -109,8 +110,10 @@ const transformRawMessage = ({
         senderId: rawMessage.sender,
         type: 'text',
         content: rawMessage.content.text ?? '',
-        reactions: rawMessage.meta.reactions
-          ? transformReactions(rawMessage.meta.reactions)
+        reactions: rawMessage.meta
+          ? rawMessage.meta.reactions
+            ? transformReactions(rawMessage.meta.reactions)
+            : []
           : [],
       } satisfies TextMessage;
     }
@@ -320,7 +323,8 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
 };
 
 const transformReactions = (rawReactionList: ReactionRaw[]) => {
-  const parsedReactions: Reaction[] = rawReactionList.map((reactionData) => {
+  if (!rawReactionList) return [];
+  const parsedReactions: Reaction[] = rawReactionList?.map((reactionData) => {
     return {
       reactedAt: reactionData.reacted_at,
       reaction: reactionData.reaction,
