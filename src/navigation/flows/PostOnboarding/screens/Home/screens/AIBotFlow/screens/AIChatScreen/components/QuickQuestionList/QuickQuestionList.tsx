@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { FlatList, View } from 'react-native';
 import { useAIPromptsQuery, useSendAIBotMessageMutation } from '@hooks';
 import { useEffect, useState } from 'react';
@@ -40,6 +41,14 @@ const QuickQuestionList = ({
   };
 
   const onPressQuestion = (question: string) => {
+    AnalyticsManager.logEvent({
+      eventName: 'Send Quick Question',
+      eventType: EventEnum.AIChatScreen,
+      properties: {
+        question,
+        botType,
+      },
+    });
     const message = createTextMessage({
       content: question,
       senderId: selfUserId,

@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Chip, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import {
@@ -39,6 +40,14 @@ const PromptSuggestionBox = ({
         textVariant="c1-m"
         onPress={() => {
           onSendQuestion();
+          AnalyticsManager.logEvent({
+            eventName: 'Send Prompt',
+            eventType: EventEnum.AIChatScreen,
+            properties: {
+              topic: a.topic,
+              botType: type,
+            },
+          });
           console.log('on press');
           const message = createTextMessage({
             content: a.question,
