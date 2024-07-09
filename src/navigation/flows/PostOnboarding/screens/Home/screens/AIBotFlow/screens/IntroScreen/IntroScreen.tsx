@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, ScreenFrame, StyledText } from '@components';
 import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
 
@@ -19,7 +20,14 @@ const IntroScreen = ({ navigation }: Props) => {
   const { mutateAsync, isLoading } = useAICreateChatroomMutation({});
   const onPressWelcome = async () => {
     const type = data?.chatroomDetails.chatroomType;
-    console.log('hello', type);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIChat,
+      eventName: 'Welcome In Button',
+      properties: {
+        type_of_chat: type,
+      },
+    });
+
     if (type === 'cupid') {
       if (data?.chatroomDetails.chatroomMeta.cupid?.chatroomId) {
         console.log('hello');

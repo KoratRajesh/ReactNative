@@ -7,6 +7,7 @@ export interface Props {
   selfId: number;
   avatarUrl: string;
   lastReadTime: number;
+  botType: string;
   conversationId: string;
   scrollToIndexOrOffset: ({
     index,

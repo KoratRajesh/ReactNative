@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
 import { Radio, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
@@ -10,6 +11,11 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
     if (persona !== currentPersona) {
       onChangePersona(persona);
     }
+    AnalyticsManager.logEvent({
+      eventName: 'Change Persona',
+      eventType: EventEnum.AIChatScreen,
+      properties: { new_persona: persona, old_persona: currentPersona },
+    });
   };
 
   const { data } = useAIBotFeatureQuery({});

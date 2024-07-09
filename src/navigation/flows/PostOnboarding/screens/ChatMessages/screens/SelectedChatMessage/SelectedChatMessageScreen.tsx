@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import {
   AskCupidMenuOption,
@@ -71,6 +72,10 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   };
 
   const copyMessage = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIChatScreen,
+      eventName: 'Message Selected : Copy Option',
+    });
     if (typeof message.content === 'string')
       Clipboard.setString(message.content);
     dismissScreen();

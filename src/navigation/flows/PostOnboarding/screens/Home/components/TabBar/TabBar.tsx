@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
 
 import BotIcon from '../BotIcon';
@@ -53,7 +54,13 @@ const TabBar = ({ navigation, state }: Props) => {
       });
       if (route.name === 'AIBot') {
         const type = data?.chatroomDetails.chatroomType ?? '';
-
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIChat,
+          eventName: 'Tab Clicked',
+          properties: {
+            type_of_chat: type,
+          },
+        });
         if (type === 'cupid') {
           if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
             navigation.navigate('AIBot', {

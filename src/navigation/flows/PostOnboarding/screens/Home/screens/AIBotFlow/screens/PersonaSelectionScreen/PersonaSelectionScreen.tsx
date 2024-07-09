@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   ChatIcon,
@@ -31,6 +32,11 @@ const PersonaSelectionScreen = ({ navigation }) => {
   };
 
   const onPressOption = async (option: string) => {
+    AnalyticsManager.logEvent({
+      eventName: 'Select Persona',
+      eventType: EventEnum.AIChatScreen,
+      properties: { persona: option },
+    });
     if (data?.chatroomDetails.chatroomMeta[option]) {
       navigation.navigate('AIChatScreen', {
         chatroomId: data.chatroomDetails.chatroomMeta[option].chatroomId,

@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -29,6 +30,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       chatRoomId,
       // lastMessage,
       otherUserName,
+      botType,
       selfId,
       avatarUrl,
       conversationId,
@@ -108,6 +110,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
 
         const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
         const onPressFeedback = () => {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.AIChatScreen,
+            eventName: 'Message Selected : Report Option',
+            properties: {
+              chatroom_id: chatRoomId,
+              type_of_chat: botType,
+            },
+          });
           feedbackMessageId.current = jsonMessage.messageId;
           feedbackBottomSheetRef.current?.present();
         };
@@ -422,6 +432,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         otherUserName,
         onRetry,
         onPressReply,
+        botType,
       ]
     );
     const keyExtractor = (item) => {

@@ -1,5 +1,6 @@
 import * as Crypto from 'expo-crypto';
 
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
   FlatList,
@@ -138,6 +139,14 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     }
   }, []);
   const clearChat = async () => {
+    AnalyticsManager.logEvent({
+      eventName: 'More Options : Clear Chat',
+      eventType: EventEnum.AIChatScreen,
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+      },
+    });
     bottomModalRef.current?.dismiss();
     Alert.alert(
       'Are you sure you want to clear the chat?',
@@ -170,8 +179,17 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   // const onPressSubmitFeedback = () => {};
 
-  const onPressChangePersona = () => {
+  const onPressChangePersona = (type: 'top bar' | 'menu') => {
     if (data?.botType === 'cupid') return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIChatScreen,
+      eventName: 'Change Persona',
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+        flow: type,
+      },
+    });
     Keyboard.dismiss();
     bottomModalRef.current?.dismiss();
     personaSelectionSheetRef.current?.present();
@@ -235,6 +253,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             <MessageList
               ref={listRef}
               avatarUrl={otherUserData?.profilePicUrl ?? ''}
+              botType={data?.botType ?? ''}
               chatRoomId={chatRoomId}
               conversationId={data?.currentConversationId ?? ''}
               lastMessage={data?.lastMessageDetails}
@@ -287,7 +306,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               />
             </View>
           </Show>
-          <Show when={optionsVisible ? !!data?.lastMessageDetails : null}>
+          <Show when={optionsVisible ? !!data?.lastMessageDetails : false}>
             <QuickQuestionList
               botType={data?.botType}
               chatroomId={chatRoomId}
@@ -308,7 +327,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           <MoreOptionsBottomSheet
             botType={data?.botType}
             clearChat={clearChat}
-            onPressChangePersona={onPressChangePersona}
+            onPressChangePersona={() => {
+              onPressChangePersona('menu');
+            }}
           />
         </BottomModal>
         <BottomSheet ref={personaSelectionSheetRef}>
@@ -339,7 +360,11 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           icon={<CrossIcon color={colors.primary.yaleBlue} />}
           onPress={onPressBack}
         />
-        <Pressable onPress={onPressChangePersona}>
+        <Pressable
+          onPress={() => {
+            onPressChangePersona('top bar');
+          }}
+        >
           <FastImage
             source={{ uri: avatarUrl }}
             style={{
@@ -351,7 +376,11 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             }}
           />
         </Pressable>
-        <Pressable onPress={onPressChangePersona}>
+        <Pressable
+          onPress={() => {
+            onPressChangePersona('top bar');
+          }}
+        >
           <OutlinedText>{name}</OutlinedText>
         </Pressable>
         <Show when={data?.botType != 'cupid'}>
@@ -359,7 +388,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             style={{
               transform: [{ rotate: '90deg' }],
             }}
-            onPress={onPressChangePersona}
+            onPress={() => {
+              onPressChangePersona('top bar');
+            }}
           >
             <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={3} />
           </Pressable>
