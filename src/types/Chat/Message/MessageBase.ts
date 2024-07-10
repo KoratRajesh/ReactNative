@@ -1,5 +1,4 @@
 import type { CamelCasedPropertiesDeep } from 'type-fest';
-
 import type { MessageRaw } from './MessageRaw';
 
 type BaseAttributesRaw = Pick<
@@ -13,6 +12,7 @@ interface MessageBase extends BaseAttributes {
   showSeen?: boolean;
   seenAt?: number;
   showDelivered?: boolean;
+  conversationId?: string;
   type:
     | 'askAQuestion'
     | 'dateStamp'

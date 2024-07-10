@@ -1,4 +1,4 @@
-import { isValidElement, useRef, useState } from 'react';
+import { isValidElement, useEffect, useRef, useState } from 'react';
 import {
   NativeSyntheticEvent,
   Platform,
@@ -16,6 +16,7 @@ import { colors, innerShadows } from '@foundation';
 
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
+import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 
 const ChatInputBox = ({
   children,
@@ -37,6 +38,12 @@ const ChatInputBox = ({
       onFocus(event);
     }
   };
+  const [replyDetails] = useReply();
+  useEffect(() => {
+    if (replyDetails.message) {
+      textInputRef.current?.focus();
+    }
+  }, [replyDetails]);
   const blurHandler = (
     event: NativeSyntheticEvent<TextInputFocusEventData>
   ) => {

@@ -16,6 +16,8 @@ export { default as useIgnoreCatfishMutation } from './useIgnoreCatfishMutation'
 export { default as useActivateChatroomReadReceiptMutation } from './useActivateChatroomReadReceiptMutation';
 export { default as useWeMetMutation } from './useWeMetMutation';
 export { default as useHideReadReceiptContainerMutation } from './useHideReadReceiptContainerMutation';
+export { default as useAIChatRoomDetailsQuery } from './useAIChatroomDetailsQuery';
+export { default as useSendAIBotMessageMutation } from './useSendAIBotMessageMutation';
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';
 export * from './useCSChatRoomIdQuery';
@@ -28,3 +30,4 @@ export * from './useSendCSMessageMutation';
 export * from './useSendMessageMutation';
 export * from './useUnreactToMessageMutation';
 export * from './useChatUnreadQuery';
+export * from './useAIChatroomDetailsQuery';

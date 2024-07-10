@@ -227,4 +227,6 @@ export enum EventEnum {
   WeMetLikeToSeeAgain = 'We Met = Like to see again Prompt',
   WeMetPauseAccount = 'We Met - Pause Account Prompt',
   WemetIfYouMeet = 'We Met - If you meet Prompt',
+  AIChat = 'AI Chat',
+  AIChatScreen = 'AI Chat Screen',
 }

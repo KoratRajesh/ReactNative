@@ -53,11 +53,13 @@ const BaseButton = ({
   });
 
   const labelStyle = {
-    color:
-      textColor ?? isDisabled
-        ? colors['disabledContentColor']
-        : colors['contentColor'],
+    color: textColor
+      ? textColor
+      : isDisabled
+      ? colors['disabledContentColor']
+      : colors['contentColor'],
   };
+  console.log(labelStyle);
   // TODO: Add design-accurate spinner
   const renderedIcon = isLoading ? (
     <ActivityIndicator

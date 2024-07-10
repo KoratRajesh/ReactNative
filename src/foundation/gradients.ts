@@ -18,6 +18,7 @@ const gradients = {
   lightBlue: ['#EDF6FF', '#B5DDF7'],
   premiumGradient: ['#0C6267', '#05252C'],
   superlikeGradient: ['#E9B53C', '#FBD885'],
+  chatbotNavGradient: ['#C1DFF2', '#D6EFE9', '#F8FFF2'],
 };
 
 export default gradients;

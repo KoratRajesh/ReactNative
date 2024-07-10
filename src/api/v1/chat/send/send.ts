@@ -1,11 +1,3 @@
-import {
-  getRawContentType,
-  getRawMetaType,
-  parseContent,
-  parseMeta,
-} from './utils';
-import { fetcher, getHeaders } from '../../../utils';
-
 import type {
   SendMessageAPIPayload,
   SendMessageAPIRawPayload,
@@ -14,6 +6,13 @@ import type {
   SendReactionAPIRawPayload,
   SendReactionAPIResponse,
 } from './types';
+import { fetcher, getHeaders } from '../../../utils';
+import {
+  getRawContentType,
+  getRawMetaType,
+  parseContent,
+  parseMeta,
+} from './utils';
 
 const PATH_PREFIX = '/v1/chat/send';
 

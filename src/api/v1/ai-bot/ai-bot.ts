@@ -1,0 +1,225 @@
+import {
+  SendMessageAPIPayload,
+  SendMessageAPIRawPayload,
+  SendMessageAPIResponse,
+} from '../chat/send/types';
+import { fetcher, getHeaders } from '@api/utils';
+import {
+  getRawContentType,
+  getRawMetaType,
+  parseContent,
+  parseMeta,
+} from '../chat/send/utils';
+
+import { AIChatroomRawResponse } from './types';
+
+const BASE_PATH = `/ai-bot/v1`;
+const sendMessageToBot = async ({
+  abortSignal,
+  authToken,
+  chatRoomId,
+  conversationId,
+  message,
+  isRetry,
+  botType,
+}: SendMessageAPIPayload) => {
+  const contentType = getRawContentType(message.type);
+  const metaType = getRawMetaType(message.type);
+
+  const payload: SendMessageAPIRawPayload = {
+    chatroom_id: chatRoomId,
+    content: parseContent(message),
+    content_type: contentType,
+    message_id: message.messageId,
+    meta: parseMeta(message),
+    meta_type: metaType,
+    type: metaType ?? contentType,
+    conversation_id: conversationId,
+    bot_type: botType,
+  };
+  console.log(payload, 'sss');
+  if (isRetry) {
+    payload['created_at'] = message.createdAt;
+    payload['updated_at'] = Date.now();
+  }
+
+  const { success, data } = await fetcher<SendMessageAPIResponse>(
+    `${BASE_PATH}/chat/send`,
+    {
+      body: JSON.stringify(payload),
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+      signal: abortSignal,
+    }
+  );
+
+  if (!success) {
+    throw new Error(
+      `
+      Failed to send message in chatroom ${chatRoomId}:
+      ${JSON.stringify(message)}
+      `
+    );
+  }
+  if (data) {
+    return data;
+  }
+};
+
+const sendAnswerReaction = () => {};
+
+const sendFeedback = async ({
+  chatroomId,
+  messageId,
+  feedbackText,
+  authToken,
+}) => {
+  const response = await fetcher<{ success: boolean }>(
+    `${BASE_PATH}/chat/send/feedback`,
+    {
+      body: JSON.stringify({
+        chatroom_id: chatroomId,
+        message_id: messageId,
+        feedback_text: feedbackText,
+      }),
+      headers: getHeaders({ authToken: authToken }),
+      method: 'POST',
+    }
+  );
+  return response;
+};
+
+const regenerateMessage = async ({
+  authToken,
+  messageId,
+}: {
+  authToken: string;
+  messageId: string;
+}) => {
+  const response = await fetcher<{ success: string }>(
+    `${BASE_PATH}/regenerate`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        message_id: messageId,
+      }),
+    }
+  );
+  return response;
+};
+
+const clearConversation = async ({
+  chatroomId,
+  authToken,
+}: {
+  chatroomId: string;
+  authToken: string;
+}) => {
+  const response = await fetcher<{ success: boolean }>(
+    `${BASE_PATH}/clear/${chatroomId}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response;
+};
+
+const createAIBotChatroom = async ({ authToken }: { authToken: string }) => {
+  const { data } = await fetcher<AIChatroomRawResponse>(
+    `${BASE_PATH}/init/create`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  console.log('received data', data);
+  return mapResponseToData({ data });
+};
+
+const initBotApi = async ({ authToken }: { authToken: string }) => {
+  const { data } = await fetcher<AIChatroomRawResponse>(`${BASE_PATH}/init/`, {
+    method: 'GET',
+    headers: getHeaders({ authToken }),
+  });
+
+  return mapResponseToData({ data });
+};
+
+const mapResponseToData = ({
+  data,
+}: {
+  data: AIChatroomRawResponse['data'];
+}) => {
+  return {
+    data: {
+      isFeatureEnabled: data.is_feature_enabled,
+      chatroomDetails: {
+        chatroomType: data.chatroom_details
+          ? data.chatroom_details.chatroom_type
+          : '',
+        chatroomMeta: data.chatroom_details?.chatroom_meta
+          ? {
+              cupid: data.chatroom_details.chatroom_meta.cupid
+                ? {
+                    chatroomId: data.chatroom_details.chatroom_meta.cupid
+                      ? data.chatroom_details.chatroom_meta.cupid.chatroom_id
+                      : '',
+                    image: data.chatroom_details.chatroom_meta.cupid.image,
+                  }
+                : {},
+              roast: data.chatroom_details.chatroom_meta.roast
+                ? {
+                    chatroomId: data.chatroom_details.chatroom_meta.roast
+                      ? data.chatroom_details.chatroom_meta.roast.chatroom_id
+                      : '',
+                    image: data.chatroom_details.chatroom_meta.roast.image,
+                  }
+                : {},
+              rant: data.chatroom_details.chatroom_meta.rant
+                ? {
+                    chatroomId: data.chatroom_details.chatroom_meta.rant
+                      ? data.chatroom_details.chatroom_meta.rant.chatroom_id
+                      : '',
+                    image: data.chatroom_details.chatroom_meta.rant.image,
+                  }
+                : {},
+            }
+          : {},
+      },
+    },
+  };
+};
+
+const getPrompts = async ({ authToken }) => {
+  const { data } = await fetcher<{
+    data: {
+      topic_prompts: {
+        roast: { topic: string; question: string }[];
+        rant: { topic: string; question: string }[];
+        cupid: { topic: string; question: string }[];
+      };
+      questions: {
+        roast: string[];
+        rant: string[];
+        cupid: string[];
+      };
+    };
+  }>(`${BASE_PATH}/init/prompts/`, {
+    method: 'GET',
+    headers: getHeaders({ authToken }),
+  });
+  return data;
+};
+
+export {
+  sendFeedback,
+  sendMessageToBot,
+  sendAnswerReaction,
+  regenerateMessage,
+  getPrompts,
+  clearConversation,
+  createAIBotChatroom,
+  initBotApi,
+};

@@ -1,28 +1,31 @@
-import { FC } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Platform, Pressable, View, ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { WavyTopContainer } from '@components';
+import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
+import { FC } from 'react';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
+import type { HomeScreenRoute } from '../../types';
 import type { Props } from './types';
 import type { TabBarIconProps } from '../types';
-import type { HomeScreenRoute } from '../../types';
+import { WavyTopContainer } from '@components';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useAIBotFeatureQuery } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
   MemeSwipe: FaceIcon,
   SchmoozedYouMatches: HeartIcon,
+  AIBot: BotIcon,
 } as const;
 
 const BUTTON_HEIGHT = dimensions[8];
 
 const TabBar = ({ navigation, state }: Props) => {
+  const { data } = useAIBotFeatureQuery({});
   const { bottom } = useSafeAreaInsets();
   const footerStyle: ViewStyle = {
     ...styles.tabBar,
@@ -49,12 +52,43 @@ const TabBar = ({ navigation, state }: Props) => {
         target: route.key,
         canPreventDefault: true,
       });
+      if (route.name === 'AIBot') {
+        const type = data?.chatroomDetails.chatroomType ?? '';
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIChat,
+          eventName: 'Tab Clicked',
+          properties: {
+            type_of_chat: type,
+          },
+        });
+        if (type === 'cupid') {
+          if (data?.chatroomDetails.chatroomMeta['cupid']?.chatroomId) {
+            navigation.navigate('AIBot', {
+              screen: 'AIChatScreen',
+              params: {
+                chatroomId: data?.chatroomDetails.chatroomMeta[type].chatroomId,
+              },
+            });
+          } else {
+            navigation.navigate('AIBot');
+          }
+        } else if (data?.chatroomDetails.chatroomMeta['roast']?.chatroomId) {
+          navigation.navigate('AIBot', {
+            screen: 'PersonaSelectionScreen',
+          });
+        } else {
+          navigation.navigate('AIBot');
+        }
+        return;
+        // if (data?.chatroomDetails.chatroomType[type].chatroomId) {
 
-      if (!isActive && !event.defaultPrevented) {
+        // } else navigation.navigate('AIBot');
+      } else if (!isActive && !event.defaultPrevented) {
         /**
          * The `merge: true` option makes sure that the params inside the tab screen are
          * preserved.
          */
+
         navigation.navigate({
           name: route.name,
           merge: true,
@@ -83,7 +117,9 @@ const TabBar = ({ navigation, state }: Props) => {
       </Pressable>
     );
   });
-
+  if (state.index === 2 && data?.isFeatureEnabled) {
+    return null;
+  }
   return (
     <WavyTopContainer style={footerStyle} variant="experimental">
       <View style={styles.iconsWrapper}>{renderedTabIcons}</View>

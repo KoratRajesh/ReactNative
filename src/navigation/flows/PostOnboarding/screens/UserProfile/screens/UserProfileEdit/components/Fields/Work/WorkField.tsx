@@ -1,7 +1,3 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
-import { Keyboard, Pressable, View } from 'react-native';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-
 import {
   BaseButton,
   BottomModal,
@@ -10,19 +6,18 @@ import {
   BottomSheetRef,
   StyledText,
 } from '@components';
-
-import TextArea from '../../TextArea';
-
-import { useToast } from '@providers';
+import { Keyboard, Pressable, View } from 'react-native';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
-import styles from './styles';
-
+import { BasicDetailsTile } from '../../BasicDetailsTile';
 import type { BottomSheetContentProps } from './types';
 import type { FieldRef } from '../types';
-import { BasicDetailsTile } from '../../BasicDetailsTile';
-
+import TextArea from '../../TextArea';
 import { colors } from '@foundation';
+import styles from './styles';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { useToast } from '@providers';
 
 const WorkField = forwardRef<FieldRef>((props, ref) => {
   const { data: workplace = '' } = useUserDetailsQuery({
