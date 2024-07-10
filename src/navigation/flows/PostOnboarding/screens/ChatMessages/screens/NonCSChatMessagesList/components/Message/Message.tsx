@@ -222,13 +222,13 @@ const UserSentMessageWithGesture = ({
 
   const onRetry = useCallback(async () => {
     if (isBotChatroom) {
-      await mutateAsync({
+      await aiBotMutate({
         chatRoomId: chatRoomId,
         message: message,
         isRetry: true,
       });
     } else {
-      aiBotMutate({
+      mutateAsync({
         chatRoomId: chatRoomId,
         message: message,
         isRetry: true,
