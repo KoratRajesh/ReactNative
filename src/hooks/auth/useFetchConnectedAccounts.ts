@@ -20,7 +20,7 @@ const useFetchConnectedAccounts = ({
   ...options
 }: Options) => {
   const mutation = useMutation({
-    mutationFn: async ({ provider_meta }) => {
+    mutationFn: async ({ provider_meta, is_apple_login }) => {
       const { deviceKey } = await getDeviceKey();
       const remoteSecret = remoteConfig()
         .getString('encryption_secret')
@@ -32,6 +32,7 @@ const useFetchConnectedAccounts = ({
       });
       return getConnectedAccounts({
         provider_meta,
+        is_apple_login,
         encrypted_device_id: enc.toString(),
       });
     },

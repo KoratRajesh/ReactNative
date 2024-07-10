@@ -81,6 +81,7 @@ export type DeleteConnectedAccountsResponse = {
 export type GetConnectedAccountsPayload = {
   encrypted_device_id: string;
   provider_meta: string;
+  is_apple_login: boolean;
 };
 export type GetConnectedAccountsResponse = {
   success: boolean;

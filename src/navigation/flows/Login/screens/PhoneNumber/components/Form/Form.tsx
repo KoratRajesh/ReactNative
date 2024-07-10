@@ -165,6 +165,7 @@ const Form = forwardRef<LoginFormRef, Props>(
         }`;
         await fetchConnectedAccounts({
           provider_meta: providerMeta,
+          is_apple_login: false,
         });
       } else {
         saveNumber();

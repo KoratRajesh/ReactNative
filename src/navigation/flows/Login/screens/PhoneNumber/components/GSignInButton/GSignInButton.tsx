@@ -49,6 +49,7 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
     if (isBlockerFlowEnabled) {
       await fetchConnectedAccounts({
         provider_meta: userInfo.email,
+        is_apple_login: false,
       });
     } else {
       signInUserWithGoogle();

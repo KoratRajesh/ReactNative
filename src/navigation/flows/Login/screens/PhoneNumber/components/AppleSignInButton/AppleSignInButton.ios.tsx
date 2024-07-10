@@ -14,9 +14,11 @@ import { Logger } from '@utils';
 
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Props } from './types';
+import { AppleUserDetails, Props } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+
 const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
+  const [userInfo, setUserInfo] = useState<AppleUserDetails | null>(null);
   const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
     onMutate: () => setIsLoading(true),
     onSuccess: (data) => {
@@ -33,13 +35,16 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const checkForConnectedAccounts = async () => {
     const userDetails = await signInFirebaseWithApple();
     if (!userDetails) return;
-    const { appleIdToken } = userDetails;
+    setUserInfo(userDetails);
+    const { firebaseUser } = userDetails;
+    const idToken = await firebaseUser.getIdToken();
     const isBlockerFlowEnabled = remoteConfig().getBoolean(
       'is_connected_account_blocker_enabled'
     );
     if (isBlockerFlowEnabled) {
       await fetchConnectedAccounts({
-        provider_meta: appleIdToken,
+        provider_meta: idToken,
+        is_apple_login: true,
       });
     } else {
       signInUserWithApple();
@@ -54,9 +59,9 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
       eventName: 'Apple Login Button',
     });
     try {
+      if (!userInfo) return;
       setIsLoading(true);
-      const userDetails = await signInFirebaseWithApple();
-      await signInWithApple(userDetails);
+      await signInWithApple(userInfo);
     } catch (error) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,

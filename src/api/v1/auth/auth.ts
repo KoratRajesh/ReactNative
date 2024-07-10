@@ -184,6 +184,7 @@ const deleteConnectedAccounts = async ({
 const getConnectedAccounts = async ({
   encrypted_device_id,
   provider_meta,
+  is_apple_login,
 }: GetConnectedAccountsPayload) => {
   const { data } = await fetcher<GetConnectedAccountsResponse>(
     `${PATH_PREFIX}/connected-accounts`,
@@ -193,12 +194,8 @@ const getConnectedAccounts = async ({
       body: JSON.stringify({
         encrypted_device_id,
         provider_meta,
+        is_apple_login,
       }),
-      // body: JSON.stringify({
-      //   provider_meta: '+919878787981',
-      //   encrypted_device_id:
-      //     '+xSr2Yqvt9iG2NYqiGsZuXGgxdajLnFtk/fkaUvQ2+Am8UGdSs2ImMpPcVkD0tg9',
-      // }),
     }
   );
 

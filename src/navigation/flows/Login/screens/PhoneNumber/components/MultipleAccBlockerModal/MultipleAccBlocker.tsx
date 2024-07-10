@@ -28,7 +28,7 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
   const signInUserWithApple = useCallback(async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
-      eventName: 'Apple Login Button',
+      eventName: 'Apple Login Button blocker',
     });
     try {
       const userDetails = await signInFirebaseWithApple();
@@ -48,7 +48,7 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
     const userDetails = await signInFirebaseWithGoogle();
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
-      eventName: 'Google Login Button',
+      eventName: 'Google Login Button blocker',
     });
     try {
       await signInWithGoogle(userDetails);
@@ -103,7 +103,7 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
     const userIds = data.map((profile) => profile.userId);
     AnalyticsManager.logEvent({
       eventType: EventEnum.MultipleAccountBlocker,
-      eventName: 'Login',
+      eventName: 'Delete',
       properties: {
         device_id: AnalyticsManager.deviceKey,
         user_ids: userIds,
