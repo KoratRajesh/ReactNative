@@ -14,7 +14,6 @@ import { AIBotFlowStackParamList } from '../../types';
 import { CompositeScreenProps } from '@react-navigation/native';
 import FastImage from 'react-native-fast-image';
 import { HomeScreenTabParamList } from '../../../../types';
-import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -113,7 +112,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
             alignItems: 'center',
             flexDirection: 'row',
             borderWidth: 1.2,
-            paddingVertical: 12,
+            paddingVertical: 16,
             borderColor: colors.divider.dividerWhiteDiv,
           }}
           onPress={() => onPressOption('roast')}
@@ -162,7 +161,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
             gap: 12,
             alignItems: 'center',
             flexDirection: 'row',
-            paddingVertical: 12,
+            paddingVertical: 16,
             borderWidth: 1.2,
             borderColor: colors.divider.dividerWhiteDiv,
           }}
@@ -203,10 +202,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
           <ChatIcon />
         </Pressable>
       </View>
-      <LinearGradient
-        colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
-        end={{ x: 0, y: 1 }}
-        start={{ x: 0, y: 0 }}
+      <View
         style={{
           position: 'absolute',
           top: 0,
@@ -222,7 +218,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
           size="md"
           onPress={navigateBack}
         />
-      </LinearGradient>
+      </View>
     </ScreenFrame>
   );
 };
