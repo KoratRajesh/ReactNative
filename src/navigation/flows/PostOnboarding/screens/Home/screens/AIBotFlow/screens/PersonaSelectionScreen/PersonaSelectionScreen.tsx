@@ -67,7 +67,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
           justifyContent: 'center',
           flex: 1,
           paddingHorizontal: 20,
-          gap: 12,
+          gap: 20,
         }}
       >
         <FastImage
@@ -97,6 +97,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
             color: colors.typography.vampireBlack,
             marginTop: 12,
             textAlign: 'center',
+            marginBottom: 8,
           }}
         >
           Set the personality of Schmooze AI
@@ -113,6 +114,7 @@ const PersonaSelectionScreen = ({ navigation }) => {
             flexDirection: 'row',
             borderWidth: 1.2,
             paddingVertical: 16,
+
             borderColor: colors.divider.dividerWhiteDiv,
           }}
           onPress={() => onPressOption('roast')}
