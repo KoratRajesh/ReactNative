@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
-
+import remoteConfig from '@react-native-firebase/remote-config';
 import { BaseButton, Show, StyledText, TextField } from '@components';
 import CountryCodeText from '../CountryCodeText';
 import { useOTPConfirmationSetter } from '../../../../providers';
-import { useAuth, useWelcomeApiQuery, useWelcomeApiMutation } from '@hooks';
+import {
+  useAuth,
+  useWelcomeApiQuery,
+  useWelcomeApiMutation,
+  useFetchConnectedAccounts,
+} from '@hooks';
 
 import { getDeviceKey, Logger } from '@utils';
 
@@ -13,240 +18,314 @@ import styles from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { LoginFormRef } from '../../types';
+import {
+  signInFirebaseWithApple,
+  signInFirebaseWithGoogle,
+} from '@hooks/auth/useAuth/utils';
 
 const NUMBER_LENGTH = 10;
 
-const Form = ({ onSubmit }: Props) => {
-  const [number, setNumber] = useState('');
-  const { data } = useWelcomeApiQuery({});
-  const [signingInData, setSigningInData] = useState<{
-    isSavingNumber: boolean;
-    errorMessage: string | null;
-  }>({
-    isSavingNumber: false,
-    errorMessage: null,
-  });
-  const { mutate } = useWelcomeApiMutation({});
-  const setOtpConfirmation = useOTPConfirmationSetter();
-  const sendCustomOtp = useAuth((auth) => auth.sendCustomOtp);
+const Form = forwardRef<LoginFormRef, Props>(
+  ({ onSubmit, navigateToConnectedAccounts }, ref) => {
+    const [number, setNumber] = useState('');
+    const { data } = useWelcomeApiQuery({});
+    console.log(number, { s: data?.countryCode });
 
-  const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
-
-  const saveNumber = async (phoneNumber?: string) => {
-    const { deviceKey } = await getDeviceKey();
-    mutate({
-      phoneNumber: `+${data?.countryCode ?? '+91'}${
-        phoneNumber ? phoneNumber : number
-      }`,
-      deviceKey,
-      platformName: Platform.OS,
+    const [signingInData, setSigningInData] = useState<{
+      isSavingNumber: boolean;
+      errorMessage: string | null;
+    }>({
+      isSavingNumber: false,
+      errorMessage: null,
     });
-    if (onSubmit) {
-      try {
-        setSigningInData((oldData) => ({ ...oldData, isSavingNumber: true }));
-        if (data?.countryCode ?? '+91' === '+91') {
-          const result = await sendCustomOtp(
-            '+91' + (phoneNumber ? phoneNumber : number),
-            0
-          );
-          if (!result.data.send_otp_via_firebase) {
-            setOtpConfirmation(null);
-            onSubmit(phoneNumber ? phoneNumber : number);
-          } else if (result.data.send_otp_via_firebase) {
-            const confirmation = await sendFirebaseOtp({
-              number: phoneNumber ? phoneNumber : number,
-              countryCode: data?.countryCode ?? '+91',
-              isResendAttempt: false,
-            });
-
-            setOtpConfirmation(confirmation);
-            onSubmit(phoneNumber ? phoneNumber : number);
-          }
+    const [isLoading, setIsLoading] = useState(false);
+    const { mutate } = useWelcomeApiMutation({
+      onSuccess: () => {
+        setIsLoading(false);
+      },
+    });
+    const { mutate: fetchConnectedAccounts } = useFetchConnectedAccounts({
+      onMutate: () => setIsLoading(true),
+      onSuccess: (data) => {
+        if (data.length > 0) {
+          setIsLoading(false);
+          navigateToConnectedAccounts(data);
         } else {
-          const confirmation = await sendFirebaseOtp({
-            number: phoneNumber ? phoneNumber : number,
-            countryCode: data?.countryCode ?? '+91',
-            isResendAttempt: false,
-          });
-          setOtpConfirmation(confirmation);
-          onSubmit(phoneNumber ? phoneNumber : number);
+          saveNumber();
         }
-      } catch (error) {
-        try {
-          const errorMessage =
-            JSON.parse(error.message).error.error_reason ??
-            'Failed! Please try again';
+      },
+    });
+    const setOtpConfirmation = useOTPConfirmationSetter();
+    const sendCustomOtp = useAuth((auth) => auth.sendCustomOtp);
 
-          setSigningInData((oldData) => ({
-            ...oldData,
-            errorMessage: errorMessage,
-          }));
-          Logger.error({
-            error: new Error(
-              `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
-                phoneNumber ? phoneNumber : number
-              }`
-            ),
-          });
-        } catch (e) {
-          setSigningInData((oldData) => ({
-            ...oldData,
-            errorMessage: error.message,
-          }));
-          Logger.error({
-            error: new Error(
-              `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
-                phoneNumber ? phoneNumber : number
-              }`
-            ),
-          });
+    const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
+
+    const saveNumber = useCallback(
+      async (phoneNumber?: string) => {
+        const { deviceKey } = await getDeviceKey();
+        const providerMeta = `+${data?.countryCode ?? '+91'}${
+          phoneNumber ? phoneNumber : number
+        }`;
+        console.log({ providerMeta });
+        mutate({
+          phoneNumber: providerMeta,
+          deviceKey,
+          platformName: Platform.OS,
+        });
+        if (onSubmit) {
+          try {
+            setSigningInData((oldData) => ({
+              ...oldData,
+              isSavingNumber: true,
+            }));
+            if (data?.countryCode ?? '+91' === '+91') {
+              const result = await sendCustomOtp(
+                '+91' + (phoneNumber ? phoneNumber : number),
+                0
+              );
+              if (!result.data.send_otp_via_firebase) {
+                setOtpConfirmation(null);
+                onSubmit(phoneNumber ? phoneNumber : number);
+              } else if (result.data.send_otp_via_firebase) {
+                const confirmation = await sendFirebaseOtp({
+                  number: phoneNumber ? phoneNumber : number,
+                  countryCode: data?.countryCode ?? '+91',
+                  isResendAttempt: false,
+                });
+
+                setOtpConfirmation(confirmation);
+                onSubmit(phoneNumber ? phoneNumber : number);
+              }
+            } else {
+              const confirmation = await sendFirebaseOtp({
+                number: phoneNumber ? phoneNumber : number,
+                countryCode: data?.countryCode ?? '+91',
+                isResendAttempt: false,
+              });
+              setOtpConfirmation(confirmation);
+              onSubmit(phoneNumber ? phoneNumber : number);
+            }
+          } catch (error) {
+            try {
+              const errorMessage =
+                JSON.parse(error.message).error.error_reason ??
+                'Failed! Please try again';
+
+              setSigningInData((oldData) => ({
+                ...oldData,
+                errorMessage: errorMessage,
+              }));
+              Logger.error({
+                error: new Error(
+                  `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
+                    phoneNumber ? phoneNumber : number
+                  }`
+                ),
+              });
+            } catch (e) {
+              setSigningInData((oldData) => ({
+                ...oldData,
+                errorMessage: error.message,
+              }));
+              Logger.error({
+                error: new Error(
+                  `Failed to send OTP to number ${data?.countryCode ?? '+91'}-${
+                    phoneNumber ? phoneNumber : number
+                  }`
+                ),
+              });
+            }
+          } finally {
+            setSigningInData((oldData) => ({
+              ...oldData,
+              isSavingNumber: false,
+            }));
+          }
         }
-      } finally {
-        setSigningInData((oldData) => ({ ...oldData, isSavingNumber: false }));
-      }
-    }
-  };
-
-  const removeSpecialCharactersAndNumbers = (string): string => {
-    const regex = /[`~!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
-
-    return string.replace(regex, '');
-  };
-
-  const inputChangeHandler = (newNumber: string) => {
-    const cleanedNumber = removeSpecialCharactersAndNumbers(newNumber).replace(
-      / /g,
-      ''
+      },
+      [
+        data?.countryCode,
+        mutate,
+        number,
+        onSubmit,
+        sendCustomOtp,
+        sendFirebaseOtp,
+        setOtpConfirmation,
+      ]
     );
 
-    const regex = /[`~!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
-    if (regex.test(newNumber) && newNumber.length > 10)
-      setNumber(cleanedNumber.slice(-10));
-    else setNumber(cleanedNumber.substring(0, NUMBER_LENGTH));
-    // setNumber(newNumber.replace(/ /g, '').slice(0, NUMBER_LENGTH));
-    setSigningInData((oldData) => {
-      if (oldData.errorMessage) {
-        return {
-          errorMessage: null,
-          isSavingNumber: oldData.isSavingNumber,
-        };
+    const onFetchConnectedAccounts = async (phoneNumber?: string) => {
+      const isBlockerFlowEnabled = remoteConfig().getBoolean(
+        'is_connected_account_blocker_enabled'
+      );
+      if (isBlockerFlowEnabled) {
+        const providerMeta = `${data?.countryCode ?? '+91'}${
+          phoneNumber ? phoneNumber : number
+        }`;
+        await fetchConnectedAccounts({
+          provider_meta: providerMeta,
+          is_apple_login: false,
+        });
+      } else {
+        saveNumber();
       }
+    };
 
-      return oldData;
-    });
-  };
+    const removeSpecialCharactersAndNumbers = (string): string => {
+      const regex = /[`~!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
 
-  const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
-  const signInWithApple = useAuth((auth) => auth.signInWithApple);
-  const signInUserWithGoogle = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.LoginScreen,
-      eventName: 'Google Auto Login',
-    });
-    try {
-      await signInWithGoogle();
-    } catch (error) {
+      return string.replace(regex, '');
+    };
+
+    const inputChangeHandler = (newNumber: string) => {
+      const cleanedNumber = removeSpecialCharactersAndNumbers(
+        newNumber
+      ).replace(/ /g, '');
+
+      const regex = /[`~!@#$%^&*()_|+\-=?;:'", .<>{}[\]\\/]/gi;
+      if (regex.test(newNumber) && newNumber.length > 10)
+        setNumber(cleanedNumber.slice(-10));
+      else setNumber(cleanedNumber.substring(0, NUMBER_LENGTH));
+      // setNumber(newNumber.replace(/ /g, '').slice(0, NUMBER_LENGTH));
+      setSigningInData((oldData) => {
+        if (oldData.errorMessage) {
+          return {
+            errorMessage: null,
+            isSavingNumber: oldData.isSavingNumber,
+          };
+        }
+
+        return oldData;
+      });
+    };
+
+    const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
+    const signInWithApple = useAuth((auth) => auth.signInWithApple);
+    const signInUserWithGoogle = async () => {
+      const userDetails = await signInFirebaseWithGoogle();
       AnalyticsManager.logEvent({
-        eventType: EventEnum.Login,
-        eventName: 'Firebase Auth Failed',
-        properties: {
-          error: error.toString(),
-        },
+        eventType: EventEnum.LoginScreen,
+        eventName: 'Google Auto Login',
       });
-      Logger.error({
-        error: new Error('Failed to sign in with Google'),
-      });
-    }
-  };
+      try {
+        await signInWithGoogle(userDetails);
+      } catch (error) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Login,
+          eventName: 'Firebase Auth Failed',
+          properties: {
+            error: error.toString(),
+          },
+        });
+        Logger.error({
+          error: new Error('Failed to sign in with Google'),
+        });
+      }
+    };
 
-  const signInUserWithApple = async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.LoginScreen,
-      eventName: 'Apple Login Button',
-    });
-    try {
-      await signInWithApple();
-    } catch (error) {
+    const signInUserWithApple = async () => {
+      const userDetails = await signInFirebaseWithApple();
       AnalyticsManager.logEvent({
-        eventType: EventEnum.Login,
-        eventName: 'Firebase Auth Failed',
+        eventType: EventEnum.LoginScreen,
+        eventName: 'Apple Login Button',
       });
-      Logger.error({
-        error: new Error('Failed to sign in with Apple'),
-      });
-    }
-  };
+      try {
+        await signInWithApple(userDetails);
+      } catch (error) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Login,
+          eventName: 'Firebase Auth Failed',
+        });
+        Logger.error({
+          error: new Error('Failed to sign in with Apple'),
+        });
+      }
+    };
 
-  const autoPopulate = () => {
-    switch (data?.providerMethod) {
-      case 'firebase_google.com':
-        signInUserWithGoogle();
-        break;
-      case 'firebase_custom_phone':
-      case 'firebase_phone':
-        setNumber(data.providerMeta?.substring(3) ?? '');
-        saveNumber(data.providerMeta?.substring(3));
+    const autoPopulate = () => {
+      switch (data?.providerMethod) {
+        case 'firebase_google.com':
+          signInUserWithGoogle();
+          break;
+        case 'firebase_custom_phone':
+        case 'firebase_phone':
+          setNumber(data.providerMeta?.substring(3) ?? '');
+          onFetchConnectedAccounts(data.providerMeta?.substring(3));
 
-        break;
-      case 'firebase_apple.com':
-        signInUserWithApple();
-    }
-  };
+          break;
+        case 'firebase_apple.com':
+          signInUserWithApple();
+      }
+    };
 
-  return (
-    <View style={styles.wrapper}>
-      <View style={styles.contentWrapper}>
-        <Show when={!!data?.providerMeta}>
-          <Pressable style={styles.loginInfoWrapper} onPress={autoPopulate}>
-            <StyledText
-              variant="b2-m"
-              style={{
-                color: colors.typography.onyx,
-              }}
-            >
-              {`Last Logged in using: `}
-              <StyledText style={styles.textWrapper} variant="b2-m">
-                {[
-                  'firebase_google.com',
-                  'firebase_custom_phone',
-                  'firebase_phone',
-                ].includes(data?.providerMethod ?? '')
-                  ? data?.providerMeta
-                  : 'Apple Login'}
+    useImperativeHandle(
+      ref,
+      () => {
+        return {
+          saveNumber: saveNumber,
+        };
+      },
+      [saveNumber]
+    );
+
+    return (
+      <View style={styles.wrapper}>
+        <View style={styles.contentWrapper}>
+          <Show when={!!data?.providerMeta}>
+            <Pressable style={styles.loginInfoWrapper} onPress={autoPopulate}>
+              <StyledText
+                variant="b2-m"
+                style={{
+                  color: colors.typography.onyx,
+                }}
+              >
+                {`Last Logged in using: `}
+                <StyledText style={styles.textWrapper} variant="b2-m">
+                  {[
+                    'firebase_google.com',
+                    'firebase_custom_phone',
+                    'firebase_phone',
+                  ].includes(data?.providerMethod ?? '')
+                    ? data?.providerMeta
+                    : 'Apple Login'}
+                </StyledText>
               </StyledText>
-            </StyledText>
-          </Pressable>
-        </Show>
-        <StyledText variant="h4">Login or sign up</StyledText>
-        <TextField
-          dataDetectorTypes="phoneNumber"
-          icon={<CountryCodeText />}
-          invalidFeedbackText={signingInData.errorMessage ?? undefined}
-          isInvalid={!!signingInData.errorMessage}
-          keyboardType="phone-pad"
-          placeholder="Enter mobile number"
-          textContentType="telephoneNumber"
-          value={number}
-          variant="experimental"
-          onChangeText={inputChangeHandler}
-          onSubmitEditing={() => {
-            saveNumber();
+            </Pressable>
+          </Show>
+          <StyledText variant="h4">Login or sign up</StyledText>
+          <TextField
+            dataDetectorTypes="phoneNumber"
+            icon={<CountryCodeText />}
+            invalidFeedbackText={signingInData.errorMessage ?? undefined}
+            isInvalid={!!signingInData.errorMessage}
+            keyboardType="phone-pad"
+            placeholder="Enter mobile number"
+            textContentType="telephoneNumber"
+            value={number}
+            variant="experimental"
+            onChangeText={inputChangeHandler}
+            onSubmitEditing={() => {
+              onFetchConnectedAccounts();
+            }}
+          />
+        </View>
+
+        <BaseButton
+          isLoading={signingInData.isSavingNumber || isLoading}
+          label="Continue"
+          isDisabled={
+            number.length !== NUMBER_LENGTH ||
+            signingInData.isSavingNumber ||
+            isLoading
+          }
+          onPress={() => {
+            onFetchConnectedAccounts();
           }}
         />
       </View>
-
-      <BaseButton
-        isLoading={signingInData.isSavingNumber}
-        label="Continue"
-        isDisabled={
-          number.length !== NUMBER_LENGTH || signingInData.isSavingNumber
-        }
-        onPress={() => {
-          saveNumber();
-        }}
-      />
-    </View>
-  );
-};
+    );
+  }
+);
 
 export default Form;

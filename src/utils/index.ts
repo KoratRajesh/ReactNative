@@ -14,6 +14,7 @@ export { default as parseLastMessageTime } from './parseLastMessageTime';
 export { default as QueryKeyGenerator } from './QueryKeyGenerator';
 export { default as Queue } from './Queue';
 export { default as truncateDecimal } from './truncateDecimal';
+export { default as truncateText } from './truncateText';
 export { default as validateNonEmptyUserField } from './validateNonEmptyUserField';
 export { default as capitalizeFirstLetter } from './capitalizeFirstLetter';
 export { default as generateUniqueList } from './generateUniqueList';

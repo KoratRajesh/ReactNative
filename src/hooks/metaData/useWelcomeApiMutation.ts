@@ -16,7 +16,7 @@ type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
   'mutationFn'
 >;
-const useWelcomeApiMutation = ({ onError, ...options }: Options) => {
+const useWelcomeApiMutation = ({ onSuccess, onError, ...options }: Options) => {
   const mutation = useMutation({
     mutationFn: async ({ trackingData, phoneNumber, appsflyerId }) => {
       const { deviceKey } = await getDeviceKey();
@@ -29,7 +29,10 @@ const useWelcomeApiMutation = ({ onError, ...options }: Options) => {
         platformName: Platform.OS,
       });
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables, context) => {
+      if (onSuccess) {
+        onSuccess(data, variables, context);
+      }
       return data.countryCode;
     },
     onError(error, variables, context) {

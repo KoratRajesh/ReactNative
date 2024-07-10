@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
-
+import remoteConfig from '@react-native-firebase/remote-config';
 import FastImage from 'react-native-fast-image';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import { InnerShadowView, Show } from '@components';
 
-import { useAuth } from '@hooks';
+import { useAuth, useFetchConnectedAccounts } from '@hooks';
 
 import { Logger } from '@utils';
 
@@ -13,19 +14,57 @@ import { innerShadows } from '@foundation';
 
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Props } from './types';
+import { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { signInFirebaseWithGoogle } from '@hooks/auth/useAuth/utils';
 
-const GSignInButton = () => {
+const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [userDetails, setUserDetails] = useState<FirebaseAuthTypes.User | null>(
+    null
+  );
 
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
+
+  const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
+    onMutate: () => setIsLoading(true),
+    onSuccess: (data) => {
+      if (data.length > 0) {
+        setIsLoading(false);
+        GoogleSignin.signOut();
+        navigateToConnectedAccounts(data);
+      } else {
+        signInUserWithGoogle();
+      }
+    },
+  });
+
+  const checkForConnectedAccounts = async () => {
+    const userInfo = await signInFirebaseWithGoogle();
+    setUserDetails(userInfo);
+    if (!userInfo || !userInfo.email) return;
+    const isBlockerFlowEnabled = remoteConfig().getBoolean(
+      'is_connected_account_blocker_enabled'
+    );
+    if (isBlockerFlowEnabled) {
+      await fetchConnectedAccounts({
+        provider_meta: userInfo.email,
+        is_apple_login: false,
+      });
+    } else {
+      signInUserWithGoogle();
+    }
+  };
+
   const signInUserWithGoogle = async () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Google Login Button',
     });
+    if (!userDetails) return;
     try {
       setIsLoading(true);
-      await signInWithGoogle();
+      await signInWithGoogle(userDetails);
     } catch (error) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,
@@ -43,7 +82,7 @@ const GSignInButton = () => {
   };
 
   return (
-    <Pressable onPress={signInUserWithGoogle}>
+    <Pressable onPress={checkForConnectedAccounts}>
       <InnerShadowView shadowOffset={innerShadows['xs']} style={styles.wrapper}>
         <Show fallback={<ActivityIndicator />} when={!isLoading}>
           <FastImage

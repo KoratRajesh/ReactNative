@@ -3,14 +3,19 @@ import { getDeviceKey } from '@utils';
 import { fetcher, getHeaders } from '../../utils';
 import * as Application from 'expo-application';
 import {
+  DeleteConnectedAccountsPayload,
+  DeleteConnectedAccountsResponse,
   DeleteUserPayload,
   DeleteUserResponse,
+  GetConnectedAccountsPayload,
+  GetConnectedAccountsResponse,
   SignInPayload,
   SignInRawPayload,
   SignInResponse,
   SignOutPayload,
   SignOutResponse,
 } from './types';
+import { transformConnectedAccount } from './utils';
 
 const PATH_PREFIX = '/v1/auth';
 
@@ -146,4 +151,63 @@ const verifyOtp = async ({ otp, phoneNumber }) => {
   return response;
 };
 
-export { signIn, signOut, deleteUser, verifyOtp, sendOtp };
+const deleteConnectedAccounts = async ({
+  encrypted_device_id,
+  data: payload,
+}: DeleteConnectedAccountsPayload) => {
+  const rawPayload = payload.map((item) => {
+    return {
+      user_id: item.user_id,
+      payload: {
+        event: item.payload.event,
+        reason: item.payload.reason,
+        reason_more_text: item.payload.reasonMoreText,
+      },
+    };
+  });
+
+  const { success } = await fetcher<DeleteConnectedAccountsResponse>(
+    `${PATH_PREFIX}/delete/connected-accounts`,
+    {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({
+        encrypted_device_id,
+        data: rawPayload,
+      }),
+    }
+  );
+
+  return success;
+};
+
+const getConnectedAccounts = async ({
+  encrypted_device_id,
+  provider_meta,
+  is_apple_login,
+}: GetConnectedAccountsPayload) => {
+  const { data } = await fetcher<GetConnectedAccountsResponse>(
+    `${PATH_PREFIX}/connected-accounts`,
+    {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({
+        encrypted_device_id,
+        provider_meta,
+        is_apple_login,
+      }),
+    }
+  );
+
+  return data.map((profile) => transformConnectedAccount(profile));
+};
+
+export {
+  deleteConnectedAccounts,
+  deleteUser,
+  getConnectedAccounts,
+  sendOtp,
+  signIn,
+  signOut,
+  verifyOtp,
+};
