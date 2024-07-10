@@ -24,7 +24,7 @@ const PromptSuggestionBox = ({
   const botMap = {
     cupid: 'How can I make your day better?',
     roast:
-      'Ready to get roasted, here are some suggestions, you can ask anything..',
+      'Ready to get roasted? Here are some suggestions, but you can ask anything..',
     rant: 'Have something to vent about? I’m here to listen and help you through with care and advice',
   };
 
@@ -61,7 +61,9 @@ const PromptSuggestionBox = ({
         backgroundColor: colors.common.white,
         borderRadius: 20,
         gap: 8,
-        padding: 20,
+        paddingHorizontal: 16,
+        paddingTop: 20,
+        paddingBottom: 24,
         alignItems: 'center',
         borderWidth: 1.2,
         borderColor: colors.divider.dividerWhiteDiv,
@@ -88,7 +90,7 @@ const PromptSuggestionBox = ({
         style={{
           textAlign: 'center',
           color: colors.typography.onyx,
-          marginBottom: 12,
+          marginBottom: 20,
         }}
       >
         {botMap[type]}

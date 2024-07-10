@@ -345,7 +345,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         start={{ x: 0, y: 0.5 }}
         style={{
           top: 0,
-          paddingTop: Math.max(40, top),
+          paddingTop: Math.max(60, top),
           paddingLeft: 20,
           paddingBottom: 16,
           flexDirection: 'row',
