@@ -36,7 +36,7 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { ChatRoomUser, UserProfile, Message as ChatMessage } from '@types';
+import { ChatRoomUser, Message as ChatMessage } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   useArchiveChatRoomMutation,
@@ -65,8 +65,6 @@ import {
   WeMetQuestionSheet,
 } from '@navigation/flows/Common';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import { FlatList } from 'react-native-gesture-handler';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
@@ -139,13 +137,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const name = otherUserData?.firstName ?? '';
   const avatarUrl = otherUserData?.profilePicUrl ?? '';
   const [canBuyReadReceipt, setCanBuyReadReceipt] = useState(false);
-  const queryClient = useQueryClient();
-
-  const queryData = queryClient.getQueryData<UserProfile>(
-    QueryKeyGenerator.SelfUser()
-  );
-
-  const gender = queryData?.gender;
 
   const isReadReceiptEnabled =
     data &&
@@ -153,13 +144,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     selfUserId in data.activatedReadReceipts &&
     data.activatedReadReceipts[selfUserId] === true;
 
-  const isSupportedGenderForReadReceipt =
-    gender === 'Male' || gender == 'Non-Binary';
   const showReadReceiptContainer =
     !!data &&
     canBuyReadReceipt &&
     !data?.shownReadReceiptPrompt?.includes(selfUserId) &&
-    isSupportedGenderForReadReceipt &&
     !!data?.lastMessageDetails &&
     !isReadReceiptEnabled;
 

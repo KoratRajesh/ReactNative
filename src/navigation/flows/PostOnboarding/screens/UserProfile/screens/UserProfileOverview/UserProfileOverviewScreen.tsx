@@ -66,7 +66,7 @@ const PREMIUM_MAP: PremiumMap = [
     key: 'SUBSCRIPTION',
   },
   {
-    title: 'Superlikes',
+    title: 'Supervibes',
     icon: require('@images/user-profile/SuperlikeCircle.webp'),
     key: 'SUPERLIKE',
   },
