@@ -7,5 +7,9 @@ export type LoginFlowStackParamList = {
   PhoneNumber: undefined;
   OTP: { phoneNumber: string };
   FUE: undefined;
-  MultipleAccBlocker: { data: ConnectedProfile[] };
+  MultipleAccBlocker: {
+    data: ConnectedProfile[];
+    currentProviderMeta: string;
+    onSelectUser: (userLoginMethod: string) => void;
+  };
 };

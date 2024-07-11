@@ -32,7 +32,7 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
       if (data.length > 0) {
         setIsLoading(false);
         GoogleSignin.signOut();
-        navigateToConnectedAccounts(data);
+        navigateToConnectedAccounts(data, userDetails?.email ?? '');
       } else {
         signInUserWithGoogle();
       }

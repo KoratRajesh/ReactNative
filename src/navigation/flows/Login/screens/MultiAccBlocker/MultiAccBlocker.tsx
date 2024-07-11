@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -5,7 +6,6 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
@@ -20,8 +20,11 @@ import {
   signInFirebaseWithApple,
   signInFirebaseWithGoogle,
 } from '@hooks/auth/useAuth/utils';
+import Toast from 'react-native-toast-message';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
-const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
+const MultiAccBlocker = ({ navigation, route }: Props) => {
+  const { currentProviderMeta, data, onSelectUser } = route.params;
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
@@ -44,36 +47,52 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
     }
   }, [signInWithApple]);
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
-  const signInUserWithGoogle = useCallback(async () => {
-    const userDetails = await signInFirebaseWithGoogle();
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.LoginScreen,
-      eventName: 'Google Login Button blocker',
-    });
-    try {
-      await signInWithGoogle(userDetails);
-    } catch (error) {
+
+  const signInUserWithGoogle = useCallback(
+    async (userLoginMethod: string) => {
+      const userDetails = await signInFirebaseWithGoogle();
+      if (userLoginMethod !== currentProviderMeta) {
+        Toast.show({
+          type: 'warningToast',
+          text1: 'You cannot login with the same account',
+          position: 'bottom',
+        });
+        await GoogleSignin.signOut();
+        return;
+      }
       AnalyticsManager.logEvent({
-        eventType: EventEnum.Login,
-        eventName: 'Firebase Auth Failed',
-        properties: {
-          error: error.toString(),
-        },
+        eventType: EventEnum.LoginScreen,
+        eventName: 'Google Login Button blocker',
       });
-      Logger.error({
-        error: new Error('Failed to sign in with Google'),
-      });
-    }
-  }, [signInWithGoogle]);
+      try {
+        await signInWithGoogle(userDetails);
+      } catch (error) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Login,
+          eventName: 'Firebase Auth Failed',
+          properties: {
+            error: error.toString(),
+          },
+        });
+        Logger.error({
+          error: new Error('Failed to sign in with Google'),
+        });
+      }
+    },
+    [currentProviderMeta, signInWithGoogle]
+  );
+
   const { mutate, isLoading } = useDeleteConnectedAccounts({
     onSuccess: () => {
-      onClose();
+      navigateToPrevScreen();
     },
   });
 
-  const navigateToPrevScreen = () => {
-    onClose();
-  };
+  const navigateToPrevScreen = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  }, [navigation]);
   const onPressProfile = useCallback(
     async (userLoginMethod: string, userId: number) => {
       AnalyticsManager.logEvent({
@@ -88,16 +107,22 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
       const isPhoneNumber = phoneRegex.test(userLoginMethod);
       const isAppleId = userLoginMethod.toLowerCase().includes('apple');
       if (isPhoneNumber) {
+        navigateToPrevScreen();
         onSelectUser(userLoginMethod);
       } else if (isAppleId) {
         await signInUserWithApple();
         // apple auth
       } else {
         // google auth
-        await signInUserWithGoogle();
+        await signInUserWithGoogle(userLoginMethod);
       }
     },
-    [onSelectUser, signInUserWithApple, signInUserWithGoogle]
+    [
+      navigateToPrevScreen,
+      onSelectUser,
+      signInUserWithApple,
+      signInUserWithGoogle,
+    ]
   );
   const onPressDeleteAll = useCallback(async () => {
     const userIds = data.map((profile) => profile.userId);
@@ -131,52 +156,43 @@ const MultipleAccModal = ({ data, onClose, onSelectUser }: Props) => {
             onPress={navigateToPrevScreen}
           />
         </View>
-        <View style={styles.innerWrapper}>
-          <View style={styles.contentWrapper}>
-            <View style={styles.upperWrapper}>
-              <View style={styles.textWrapper}>
-                <StyledText style={styles.text} variant="h3">
-                  Delete existing accounts to create a new account
-                </StyledText>
-                <StyledText
-                  style={[styles.text, { color: colors.typography.onyx }]}
-                  variant="h4"
-                >
-                  You have {data.length} active profiles
-                </StyledText>
-              </View>
-              <FlatList
-                horizontal
-                contentContainerStyle={styles.list}
-                data={data}
-                showsHorizontalScrollIndicator={false}
-                renderItem={({ item }) => (
-                  <ProfileCard
-                    profile={item}
-                    onPressLogin={() =>
-                      onPressProfile(item.userLoginMethod, item.userId)
-                    }
-                  />
-                )}
-              />
-            </View>
-            <View style={styles.bottomWrapper}>
-              <StyledText style={styles.text} variant="b2-m">
-                Your existing accounts must be deleted before creating new one
-                from this device
-              </StyledText>
-              <BaseButton
-                isDisabled={isLoading}
-                isLoading={isLoading}
-                label="Delete all active profiles"
-                onPress={onPressDeleteAll}
-              />
-            </View>
+        <View style={styles.upperWrapper}>
+          <View style={styles.textWrapper}>
+            <StyledText variant="h3">
+              Delete existing accounts to create a new account
+            </StyledText>
+            <StyledText style={{ color: colors.typography.onyx }} variant="h4">
+              You have {data.length} active profiles
+            </StyledText>
           </View>
+          <FlatList
+            contentContainerStyle={styles.list}
+            data={data}
+            renderItem={({ item }) => (
+              <ProfileCard
+                profile={item}
+                onPressLogin={() =>
+                  onPressProfile(item.userLoginMethod, item.userId)
+                }
+              />
+            )}
+          />
         </View>
+      </View>
+      <View style={styles.bottomWrapper}>
+        <StyledText style={styles.text} variant="b2-m">
+          Your existing accounts must be deleted before creating new one from
+          this device
+        </StyledText>
+        <BaseButton
+          isDisabled={isLoading}
+          isLoading={isLoading}
+          label="Delete all active profiles"
+          onPress={onPressDeleteAll}
+        />
       </View>
     </ScreenFrame>
   );
 };
 
-export default MultipleAccModal;
+export default MultiAccBlocker;

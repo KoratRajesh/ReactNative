@@ -1,4 +1,4 @@
-import { Modal, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 
@@ -13,37 +13,21 @@ import {
   TextButton,
   TextDivider,
 } from '@components';
-import {
-  AppleSignInButton,
-  Form,
-  GSignInButton,
-  MultipleAccBlockerModal,
-} from './components';
+import { AppleSignInButton, Form, GSignInButton } from './components';
 
 import styles from './styles';
 import { dimensions, gradients } from '@foundation';
 
-import type { ConnectedAccModalData, LoginFormRef, Props } from './types';
+import type { LoginFormRef, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { ConnectedProfile } from '@api/v1/auth/types';
 
 const PhoneNumberScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const formRef = useRef<LoginFormRef>(null);
   const headerStyle = { paddingTop: Math.max(top, dimensions[14]) };
-  const [connectedAccModalData, setConnectedAccModalData] =
-    useState<ConnectedAccModalData>({
-      isVisible: false,
-      data: [],
-    });
-  const closeModal = () => {
-    setConnectedAccModalData({
-      isVisible: false,
-      data: [],
-    });
-  };
   const navigateToOTPScreen = (phoneNumber: string) => {
     navigation.navigate('OTP', { phoneNumber });
     AnalyticsManager.logEvent({
@@ -51,8 +35,14 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
       eventName: 'Phone Number Entered',
     });
   };
+  const onSelectUser = (userLoginMethod: string) => {
+    formRef.current?.saveNumber(userLoginMethod.slice(3));
+  };
 
-  const navigateToConnectedAccounts = (data: ConnectedProfile[]) => {
+  const navigateToConnectedAccounts = (
+    data: ConnectedProfile[],
+    providerMeta: string
+  ) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MultipleAccountBlocker,
       eventName: 'Appeared',
@@ -60,92 +50,76 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
         device_id: AnalyticsManager.deviceKey,
       },
     });
-    setConnectedAccModalData({
+    navigation.navigate('MultipleAccBlocker', {
+      currentProviderMeta: providerMeta,
       data,
-      isVisible: true,
+      onSelectUser,
     });
   };
 
   AnalyticsManager.startRecording();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const onSelectUser = (userLoginMethod: string) => {
-    closeModal();
-    formRef.current?.saveNumber(userLoginMethod.slice(3));
-  };
   return (
-    <>
-      <BottomSheetProvider>
-        <ScreenFrame screenName="Phone number screen">
-          <LinearGradient
-            colors={gradients.darkBlue}
-            style={[styles.header, headerStyle]}
-          >
-            <FastImage
-              source={require('@images/common/doodle-white.webp')}
-              style={styles.headerDoodle}
-            />
-            <FastImage
-              source={require('@images/phone-number-screen/doge.webp')}
-              style={styles.doge}
-            />
-            <View>
-              <StyledText style={styles.title} variant="h-ultra">
-                Swipe memes,
-              </StyledText>
-              <StyledText style={styles.title} variant="h-ultra">
-                not people
-              </StyledText>
-            </View>
-          </LinearGradient>
-          <ScrollView
-            contentContainerStyle={styles.contentWrapper}
-            keyboardShouldPersistTaps="handled"
-          >
-            <Form
-              ref={formRef}
-              navigateToConnectedAccounts={navigateToConnectedAccounts}
-              onSubmit={navigateToOTPScreen}
-            />
+    <BottomSheetProvider>
+      <ScreenFrame screenName="Phone number screen">
+        <LinearGradient
+          colors={gradients.darkBlue}
+          style={[styles.header, headerStyle]}
+        >
+          <FastImage
+            source={require('@images/common/doodle-white.webp')}
+            style={styles.headerDoodle}
+          />
+          <FastImage
+            source={require('@images/phone-number-screen/doge.webp')}
+            style={styles.doge}
+          />
+          <View>
+            <StyledText style={styles.title} variant="h-ultra">
+              Swipe memes,
+            </StyledText>
+            <StyledText style={styles.title} variant="h-ultra">
+              not people
+            </StyledText>
+          </View>
+        </LinearGradient>
+        <ScrollView
+          contentContainerStyle={styles.contentWrapper}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Form
+            ref={formRef}
+            navigateToConnectedAccounts={navigateToConnectedAccounts}
+            onSubmit={navigateToOTPScreen}
+          />
 
-            <TextDivider text="or continue with" variant="blue" />
-            <View style={styles.socialButtonsWrapper}>
-              <GSignInButton
-                navigateToConnectedAccounts={navigateToConnectedAccounts}
-              />
-              <AppleSignInButton
-                navigateToConnectedAccounts={navigateToConnectedAccounts}
-              />
-            </View>
-          </ScrollView>
-          <View style={styles.safetyText}>
-            <TextButton
-              label="Your login information is private"
-              size="md"
-              onPress={() => bottomSheetRef.current?.present()}
+          <TextDivider text="or continue with" variant="blue" />
+          <View style={styles.socialButtonsWrapper}>
+            <GSignInButton
+              navigateToConnectedAccounts={navigateToConnectedAccounts}
+            />
+            <AppleSignInButton
+              navigateToConnectedAccounts={navigateToConnectedAccounts}
             />
           </View>
-          <SafetyBottomSheet
-            ref={bottomSheetRef}
-            body="It will be associated with your Schmooze profile. We never share this with anyone and it won’t be on your profile."
-            title="How do we use login information?"
-            onClose={() => {
-              bottomSheetRef.current?.dismiss();
-            }}
+        </ScrollView>
+        <View style={styles.safetyText}>
+          <TextButton
+            label="Your login information is private"
+            size="md"
+            onPress={() => bottomSheetRef.current?.present()}
           />
-        </ScreenFrame>
-      </BottomSheetProvider>
-      <Modal
-        animationType="slide"
-        transparent={false}
-        visible={connectedAccModalData.isVisible}
-      >
-        <MultipleAccBlockerModal
-          data={connectedAccModalData.data}
-          onClose={closeModal}
-          onSelectUser={onSelectUser}
+        </View>
+        <SafetyBottomSheet
+          ref={bottomSheetRef}
+          body="It will be associated with your Schmooze profile. We never share this with anyone and it won’t be on your profile."
+          title="How do we use login information?"
+          onClose={() => {
+            bottomSheetRef.current?.dismiss();
+          }}
         />
-      </Modal>
-    </>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 

@@ -22,7 +22,7 @@ const ProfileCard = ({ profile, onPressLogin }: Props) => {
           {truncateText(profile.userLoginMethod, 15)}
         </StyledText>
       </View>
-      <View style={{ alignItems: 'center' }}>
+      <View style={{ alignItems: 'center', marginLeft: 'auto' }}>
         <TextButton
           icon={<ArrowIcon size={dimensions[4]} />}
           iconPosition="right"
