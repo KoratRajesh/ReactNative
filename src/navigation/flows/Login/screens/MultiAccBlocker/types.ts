@@ -10,5 +10,4 @@ export type Props = NativeStackScreenProps<
 export type ConnectedAccModalData = {
   data: ConnectedProfile[];
   isVisible: boolean;
-  currentProviderMeta: string;
 };

@@ -1,11 +1,13 @@
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 import {
   BackWithShaftIcon,
   BaseButton,
+  LoadingModal,
   ScreenFrame,
   StyledText,
   TopNavIconButton,
 } from '@components';
+import auth from '@react-native-firebase/auth';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
@@ -15,7 +17,7 @@ import { Props } from './types';
 import { useAuth, useDeleteConnectedAccounts } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Logger } from '@utils';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   signInFirebaseWithApple,
   signInFirebaseWithGoogle,
@@ -24,8 +26,9 @@ import Toast from 'react-native-toast-message';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 const MultiAccBlocker = ({ navigation, route }: Props) => {
-  const { currentProviderMeta, data, onSelectUser } = route.params;
+  const { data, onSelectUser } = route.params;
   const { top } = useSafeAreaInsets();
+  const [isLocalLoading, setIsLocalLoading] = useState(false);
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
   const signInUserWithApple = useCallback(async () => {
@@ -48,16 +51,22 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
   }, [signInWithApple]);
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
 
+  const localSignout = useCallback(async () => {
+    await GoogleSignin.signOut();
+    await auth().signOut();
+  }, []);
+
   const signInUserWithGoogle = useCallback(
     async (userLoginMethod: string) => {
+      setIsLocalLoading(true);
       const userDetails = await signInFirebaseWithGoogle();
-      if (userLoginMethod !== currentProviderMeta) {
+      if (userDetails.email !== userLoginMethod) {
         Toast.show({
           type: 'warningToast',
-          text1: 'You cannot login with the same account',
-          position: 'bottom',
+          text1: 'You cannot login with another account',
         });
-        await GoogleSignin.signOut();
+        await localSignout();
+        setIsLocalLoading(false);
         return;
       }
       AnalyticsManager.logEvent({
@@ -67,6 +76,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       try {
         await signInWithGoogle(userDetails);
       } catch (error) {
+        setIsLocalLoading(false);
         AnalyticsManager.logEvent({
           eventType: EventEnum.Login,
           eventName: 'Firebase Auth Failed',
@@ -79,7 +89,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         });
       }
     },
-    [currentProviderMeta, signInWithGoogle]
+    [localSignout, signInWithGoogle]
   );
 
   const { mutate, isLoading } = useDeleteConnectedAccounts({
@@ -93,6 +103,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   }, [navigation]);
+
   const onPressProfile = useCallback(
     async (userLoginMethod: string, userId: number) => {
       AnalyticsManager.logEvent({
@@ -103,18 +114,15 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           user_id: userId,
         },
       });
-      const phoneRegex = /^\+?[1-9]\d{1,14}$/; // E.164 format for international phone numbers
-      const isPhoneNumber = phoneRegex.test(userLoginMethod);
       const isAppleId = userLoginMethod.toLowerCase().includes('apple');
-      if (isPhoneNumber) {
-        navigateToPrevScreen();
-        onSelectUser(userLoginMethod);
+      const isEmail = userLoginMethod.includes('@');
+      if (isEmail) {
+        await signInUserWithGoogle(userLoginMethod);
       } else if (isAppleId) {
         await signInUserWithApple();
-        // apple auth
       } else {
-        // google auth
-        await signInUserWithGoogle(userLoginMethod);
+        navigateToPrevScreen();
+        onSelectUser(userLoginMethod);
       }
     },
     [
@@ -147,6 +155,11 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     });
     await mutate({ data: payload });
   }, [data, mutate]);
+
+  useEffect(() => {
+    localSignout();
+  }, [localSignout]);
+
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -191,6 +204,13 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           onPress={onPressDeleteAll}
         />
       </View>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={isLoading || isLocalLoading}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };

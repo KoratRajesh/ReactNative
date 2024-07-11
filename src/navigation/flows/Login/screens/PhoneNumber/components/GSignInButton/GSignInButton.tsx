@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable } from 'react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
 import FastImage from 'react-native-fast-image';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import { InnerShadowView, Show } from '@components';
 
@@ -28,11 +27,10 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
 
   const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
     onMutate: () => setIsLoading(true),
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       if (data.length > 0) {
         setIsLoading(false);
-        GoogleSignin.signOut();
-        navigateToConnectedAccounts(data, userDetails?.email ?? '');
+        navigateToConnectedAccounts(data);
       } else {
         signInUserWithGoogle();
       }

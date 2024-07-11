@@ -9,7 +9,6 @@ export type LoginFlowStackParamList = {
   FUE: undefined;
   MultipleAccBlocker: {
     data: ConnectedProfile[];
-    currentProviderMeta: string;
     onSelectUser: (userLoginMethod: string) => void;
   };
 };
