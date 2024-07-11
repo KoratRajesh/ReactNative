@@ -30,7 +30,6 @@ const Form = forwardRef<LoginFormRef, Props>(
   ({ onSubmit, navigateToConnectedAccounts }, ref) => {
     const [number, setNumber] = useState('');
     const { data } = useWelcomeApiQuery({});
-    console.log(number, { s: data?.countryCode });
 
     const [signingInData, setSigningInData] = useState<{
       isSavingNumber: boolean;
@@ -67,7 +66,6 @@ const Form = forwardRef<LoginFormRef, Props>(
         const providerMeta = `+${data?.countryCode ?? '+91'}${
           phoneNumber ? phoneNumber : number
         }`;
-        console.log({ providerMeta });
         mutate({
           phoneNumber: providerMeta,
           deviceKey,
