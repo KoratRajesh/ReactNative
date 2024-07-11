@@ -83,7 +83,6 @@ const useSendAIBotMessageMutation = ({
 
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
-        console.log(parentMessageId);
         const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
           QueryKeyGenerator.AIChatMessages(chatRoomId, conversationId ?? '')
         );
@@ -351,7 +350,6 @@ const useSendAIBotMessageMutation = ({
       if (data) {
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
           if (message.type === 'mediaReply' || message.type === 'textReply') {
-            console.log('message retring');
             const parentMessageId = message.reply.messageId;
             const parentMessage = getRealmMessageById({
               realm,

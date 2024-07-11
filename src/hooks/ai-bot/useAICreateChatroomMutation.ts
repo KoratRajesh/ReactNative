@@ -31,7 +31,6 @@ const useAICreateChatroomMutation = ({ onError, ...options }: Options) => {
       const queryData = {
         ...data.data,
       };
-      console.log('successfully created', queryData);
       client.setQueryData(QueryKeyGenerator.AIBotData(), () => {
         return queryData;
       });

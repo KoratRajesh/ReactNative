@@ -6,7 +6,6 @@ const transformAIRawChatroom = (rawChatRoom) => {
   const parsedLastMessage = rawChatRoom.last_message_details
     ? transformRawMessage({ rawMessage: rawChatRoom.last_message_details })
     : null;
-  console.log(parsedLastMessage);
   const parsedData = {
     chatRoomId: rawChatRoom.chatroom_id,
     createdOn: rawChatRoom.created_on,

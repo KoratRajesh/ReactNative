@@ -197,9 +197,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   const onSendMessage = () => {
     setSuggestionVisible(false);
-    console.log(data?.lastMessageDetails);
     if (!data?.lastMessageDetails && data?.botType != 'cupid') {
-      console.log('playing animation');
       Animated.timing(fadeAnim, {
         toValue: 1,
         duration: 500,
@@ -223,7 +221,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     setCurrentPersona(persona);
     personaSelectionSheetRef.current?.dismiss();
   };
-  console.log(currentPersona, 'persona');
   const onPressMenu = () => {
     bottomModalRef.current?.present();
   };

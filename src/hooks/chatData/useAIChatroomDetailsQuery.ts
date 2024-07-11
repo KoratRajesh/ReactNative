@@ -42,7 +42,6 @@ const useAIChatRoomDetailsQuery = <T = AIChatroom>({
   const chatRoomDetailsQuery = useQuery({
     queryKey: QueryKeyGenerator.ChatRoom(roomId),
     queryFn: async () => {
-      console.log(roomId);
       const snapshot = await firestore()
         .collection('ai-chatrooms')
         .doc(roomId)
@@ -53,7 +52,6 @@ const useAIChatRoomDetailsQuery = <T = AIChatroom>({
       }
 
       const chatRoomRaw = snapshot.data();
-      console.log('raw chatroom', chatRoomRaw);
       if (!chatRoomRaw) return {};
 
       return transformAIRawChatroom(chatRoomRaw);

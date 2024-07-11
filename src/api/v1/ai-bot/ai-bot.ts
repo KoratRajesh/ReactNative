@@ -37,7 +37,6 @@ const sendMessageToBot = async ({
     conversation_id: conversationId,
     bot_type: botType,
   };
-  console.log(payload, 'sss');
   if (isRetry) {
     payload['created_at'] = message.createdAt;
     payload['updated_at'] = Date.now();
@@ -134,7 +133,6 @@ const createAIBotChatroom = async ({ authToken }: { authToken: string }) => {
       headers: getHeaders({ authToken }),
     }
   );
-  console.log('received data', data);
   return mapResponseToData({ data });
 };
 
