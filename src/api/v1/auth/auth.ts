@@ -185,17 +185,23 @@ const getConnectedAccounts = async ({
   encrypted_device_id,
   provider_meta,
   is_apple_login,
+  apple_id_token,
 }: GetConnectedAccountsPayload) => {
+  const payload = {
+    encrypted_device_id,
+    provider_meta,
+    is_apple_login,
+  };
+
+  if (apple_id_token) {
+    payload['apple_id_token'] = apple_id_token;
+  }
   const { data } = await fetcher<GetConnectedAccountsResponse>(
     `${PATH_PREFIX}/connected-accounts`,
     {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify({
-        encrypted_device_id,
-        provider_meta,
-        is_apple_login,
-      }),
+      body: JSON.stringify(payload),
     }
   );
 

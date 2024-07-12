@@ -36,7 +36,7 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
     const userDetails = await signInFirebaseWithApple();
     if (!userDetails) return;
     setUserInfo(userDetails);
-    const { firebaseUser } = userDetails;
+    const { firebaseUser, appleIdToken } = userDetails;
     const idToken = await firebaseUser.getIdToken();
     const isBlockerFlowEnabled = remoteConfig().getBoolean(
       'is_connected_account_blocker_enabled'
@@ -45,6 +45,7 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
       await fetchConnectedAccounts({
         provider_meta: idToken,
         is_apple_login: true,
+        apple_id_token: appleIdToken,
       });
     } else {
       signInUserWithApple();
