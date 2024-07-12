@@ -85,6 +85,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         await localSignout();
         setConnectedProfiles(data);
       } else {
+        setIsLocalLoading(false);
         callback();
       }
     },
@@ -93,7 +94,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
 
   const signInUserWithGoogle = useCallback(
     async (userLoginMethod: string) => {
-      setIsLocalLoading(true);
+      setIsLocalLoading(false);
       const userDetails = await signInFirebaseWithGoogle();
       if (userDetails.email !== userLoginMethod) {
         Toast.show({
@@ -111,7 +112,6 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       try {
         await signInWithGoogle(userDetails);
       } catch (error) {
-        setIsLocalLoading(false);
         AnalyticsManager.logEvent({
           eventType: EventEnum.Login,
           eventName: 'Firebase Auth Failed',
@@ -170,6 +170,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         );
       } else {
         await checkForConnectedAccounts(userLoginMethod, false, async () => {
+          setIsLocalLoading(false);
           navigateToPrevScreen();
           onSelectUser(userLoginMethod);
         });
@@ -210,7 +211,6 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
   useEffect(() => {
     localSignout();
   }, [localSignout]);
-
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
