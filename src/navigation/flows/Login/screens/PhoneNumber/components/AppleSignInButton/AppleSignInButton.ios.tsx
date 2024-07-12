@@ -27,7 +27,8 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
         GoogleSignin.signOut();
         navigateToConnectedAccounts(data);
       } else {
-        signInUserWithApple();
+        if (!userInfo) return;
+        signInUserWithApple(userInfo);
       }
     },
   });
@@ -48,21 +49,22 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
         apple_id_token: appleIdToken,
       });
     } else {
-      signInUserWithApple();
+      signInUserWithApple(userDetails);
     }
   };
 
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
 
-  const signInUserWithApple = async () => {
+  const signInUserWithApple = async (localInfo: AppleUserDetails) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Apple Login Button',
     });
+
+    if (!localInfo) return;
     try {
-      if (!userInfo) return;
       setIsLoading(true);
-      await signInWithApple(userInfo);
+      await signInWithApple(localInfo);
     } catch (error) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,

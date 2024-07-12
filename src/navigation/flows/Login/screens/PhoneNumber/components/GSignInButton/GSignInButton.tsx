@@ -32,37 +32,40 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
         setIsLoading(false);
         navigateToConnectedAccounts(data);
       } else {
-        signInUserWithGoogle();
+        if (!userDetails) return;
+        signInUserWithGoogle(userDetails);
       }
     },
   });
 
   const checkForConnectedAccounts = async () => {
-    const userInfo = await signInFirebaseWithGoogle();
-    setUserDetails(userInfo);
-    if (!userInfo || !userInfo.email) return;
     const isBlockerFlowEnabled = remoteConfig().getBoolean(
       'is_connected_account_blocker_enabled'
     );
+    const userInfo = await signInFirebaseWithGoogle();
+    setUserDetails(userInfo);
+    console.log(isBlockerFlowEnabled, userInfo);
+    if (!userInfo || !userInfo.email) return;
     if (isBlockerFlowEnabled) {
       await fetchConnectedAccounts({
         provider_meta: userInfo.email,
         is_apple_login: false,
       });
     } else {
-      signInUserWithGoogle();
+      setTimeout(() => {
+        signInUserWithGoogle(userInfo);
+      }, 100);
     }
   };
 
-  const signInUserWithGoogle = async () => {
+  const signInUserWithGoogle = async (localInfo: FirebaseAuthTypes.User) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Google Login Button',
     });
-    if (!userDetails) return;
     try {
       setIsLoading(true);
-      await signInWithGoogle(userDetails);
+      await signInWithGoogle(localInfo);
     } catch (error) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,
