@@ -42,7 +42,7 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
     const isBlockerFlowEnabled = remoteConfig().getBoolean(
       'is_connected_account_blocker_enabled'
     );
-    if (!isBlockerFlowEnabled) {
+    if (isBlockerFlowEnabled) {
       await fetchConnectedAccounts({
         provider_meta: idToken,
         is_apple_login: true,
