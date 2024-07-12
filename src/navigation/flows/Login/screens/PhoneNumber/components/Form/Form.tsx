@@ -158,7 +158,7 @@ const Form = forwardRef<LoginFormRef, Props>(
       const isBlockerFlowEnabled = remoteConfig().getBoolean(
         'is_connected_account_blocker_enabled'
       );
-      if (isBlockerFlowEnabled) {
+      if (!isBlockerFlowEnabled) {
         const providerMeta = `${data?.countryCode ?? '+91'}${
           phoneNumber ? phoneNumber : number
         }`;

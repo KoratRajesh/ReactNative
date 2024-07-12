@@ -14,7 +14,11 @@ import { colors, dimensions } from '@foundation';
 import { FlatList } from 'react-native-gesture-handler';
 import { ProfileCard } from './components';
 import { Props } from './types';
-import { useAuth, useDeleteConnectedAccounts } from '@hooks';
+import {
+  useAuth,
+  useDeleteConnectedAccounts,
+  useFetchConnectedAccounts,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Logger } from '@utils';
 import { useCallback, useEffect, useState } from 'react';
@@ -24,37 +28,68 @@ import {
 } from '@hooks/auth/useAuth/utils';
 import Toast from 'react-native-toast-message';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { AppleUserDetails } from '../PhoneNumber/components/AppleSignInButton/types';
 
 const MultiAccBlocker = ({ navigation, route }: Props) => {
   const { data, onSelectUser } = route.params;
+  const [connectedProfiles, setConnectedProfiles] = useState(route.params.data);
   const { top } = useSafeAreaInsets();
   const [isLocalLoading, setIsLocalLoading] = useState(false);
+  const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({});
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
-  const signInUserWithApple = useCallback(async () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.LoginScreen,
-      eventName: 'Apple Login Button blocker',
-    });
-    try {
-      const userDetails = await signInFirebaseWithApple();
-      await signInWithApple(userDetails);
-    } catch (error) {
+  const signInUserWithApple = useCallback(
+    async (userDetails: AppleUserDetails) => {
       AnalyticsManager.logEvent({
-        eventType: EventEnum.Login,
-        eventName: 'Firebase Auth Failed',
+        eventType: EventEnum.LoginScreen,
+        eventName: 'Apple Login Button blocker',
       });
-      Logger.error({
-        error: new Error('Failed to sign in with Apple'),
-      });
-    }
-  }, [signInWithApple]);
+      try {
+        await signInWithApple(userDetails);
+      } catch (error) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.Login,
+          eventName: 'Firebase Auth Failed',
+        });
+        Logger.error({
+          error: new Error('Failed to sign in with Apple'),
+        });
+      }
+    },
+    [signInWithApple]
+  );
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
 
   const localSignout = useCallback(async () => {
     await GoogleSignin.signOut();
     await auth().signOut();
   }, []);
+
+  const checkForConnectedAccounts = useCallback(
+    async (
+      providerMeta: string,
+      isAppleLogin: boolean,
+      callback: () => Promise<void>,
+      appleIdToken?: string
+    ) => {
+      const payload = {
+        provider_meta: providerMeta,
+        is_apple_login: isAppleLogin,
+      };
+      if (appleIdToken) {
+        payload['apple_id_token'] = appleIdToken;
+      }
+      const data = await fetchConnectedAccounts(payload);
+      if (data.length > 0) {
+        setIsLocalLoading(false);
+        await localSignout();
+        setConnectedProfiles(data);
+      } else {
+        callback();
+      }
+    },
+    [fetchConnectedAccounts, localSignout]
+  );
 
   const signInUserWithGoogle = useCallback(
     async (userLoginMethod: string) => {
@@ -106,6 +141,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
 
   const onPressProfile = useCallback(
     async (userLoginMethod: string, userId: number) => {
+      setIsLocalLoading(true);
       AnalyticsManager.logEvent({
         eventType: EventEnum.MultipleAccountBlocker,
         eventName: 'Login',
@@ -117,15 +153,30 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       const isAppleId = userLoginMethod.toLowerCase().includes('apple');
       const isEmail = userLoginMethod.includes('@');
       if (isEmail) {
-        await signInUserWithGoogle(userLoginMethod);
+        await checkForConnectedAccounts(
+          userLoginMethod,
+          false,
+          async () => await signInUserWithGoogle(userLoginMethod)
+        );
       } else if (isAppleId) {
-        await signInUserWithApple();
+        const userDetails = await signInFirebaseWithApple();
+        if (!userDetails) return;
+        const idToken = await userDetails.firebaseUser.getIdToken();
+        await checkForConnectedAccounts(
+          idToken,
+          true,
+          async () => await signInUserWithApple(userDetails),
+          userDetails.appleIdToken
+        );
       } else {
-        navigateToPrevScreen();
-        onSelectUser(userLoginMethod);
+        await checkForConnectedAccounts(userLoginMethod, false, async () => {
+          navigateToPrevScreen();
+          onSelectUser(userLoginMethod);
+        });
       }
     },
     [
+      checkForConnectedAccounts,
       navigateToPrevScreen,
       onSelectUser,
       signInUserWithApple,
@@ -180,7 +231,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           </View>
           <FlatList
             contentContainerStyle={styles.list}
-            data={data}
+            data={connectedProfiles}
             renderItem={({ item }) => (
               <ProfileCard
                 profile={item}

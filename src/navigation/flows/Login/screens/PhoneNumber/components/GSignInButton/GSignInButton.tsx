@@ -44,9 +44,8 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
     );
     const userInfo = await signInFirebaseWithGoogle();
     setUserDetails(userInfo);
-    console.log(isBlockerFlowEnabled, userInfo);
     if (!userInfo || !userInfo.email) return;
-    if (isBlockerFlowEnabled) {
+    if (!isBlockerFlowEnabled) {
       await fetchConnectedAccounts({
         provider_meta: userInfo.email,
         is_apple_login: false,
