@@ -90,7 +90,6 @@ const HomeScreen = ({ navigation }: Props) => {
 
   const { data: user } = useUserDetailsQuery();
   const { data: aiBotData } = useAIBotFeatureQuery({});
-  console.log(JSON.stringify(aiBotData, null, 2));
   const { mutateAsync } = useInitDataMutation({});
 
   useEffect(() => {
