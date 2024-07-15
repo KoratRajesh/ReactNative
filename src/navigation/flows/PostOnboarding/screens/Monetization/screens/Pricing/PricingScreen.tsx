@@ -40,11 +40,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
-import {
-  getPopularPlanIds,
-  getUniqueSkus,
-  sortPlansByPopularity,
-} from './utils';
+import { getPopularPlanIds, getUniqueSkus } from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
@@ -358,20 +354,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (!data) return [];
     const listToReturn: SKU[][] = [];
 
-    listToReturn.push(
-      sortPlansByPopularity(
-        data.data['SUBSCRIPTION'].sort(
-          (a, b) => a.baseplans[0].price - b.baseplans[0].price
-        )
-      )
-    );
+    listToReturn.push(data.data['SUBSCRIPTION']);
 
-    listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
-    listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
-    listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
+    listToReturn.push(data.data['SUPERLIKE']);
+    listToReturn.push(data.data['COMPLIMENT']);
+    listToReturn.push(data.data['TWO_X_MEMES']);
 
     if (userAppConfig && userAppConfig.firstChatroomId !== 'NA') {
-      listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
+      listToReturn.push(data.data['READ_RECEIPT']);
     }
 
     return listToReturn;
@@ -387,6 +377,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       : -1;
   }, [orderedList, route.params.groupType]);
 
+  // Set initial index for buying a particular item [compliment,read-receipt etc]
   useEffect(() => {
     if (initialIndex >= 0) {
       setIndex(initialIndex);
@@ -489,13 +480,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     selectedPlans,
     startLoading,
   ]);
-
-  // useEffect(() => {
-  //   if (selectedPlans[index])
-  //     logPurchaseScreenEvents('Scroll through Options', {
-  //       groupType: selectedPlans[index].sku.groupType,
-  //     });
-  // }, [index, logPurchaseScreenEvents, selectedPlans]);
 
   const buttonLabel = useMemo(() => {
     if (selectedPlans[index]?.isDisabled) {

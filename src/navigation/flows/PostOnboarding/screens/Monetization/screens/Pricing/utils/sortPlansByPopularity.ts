@@ -1,25 +1,24 @@
-import { SKU } from '@types';
+import { Baseplan } from '@types';
 
 /**
  * Sorts plans by popularity
  * @param {SKU[]} items - list of plans to sort
  * @returns {SKU[]} - sorted list of plans
  */
-const sortPlansByPopularity = (items: SKU[]): SKU[] => {
+const sortPlansByPopularity = (baseplans: Baseplan[]): Baseplan[] => {
   // Find the popular plan
-  const popularPlan = items.find((plan) => plan.baseplans[0].isPopular);
-  // If there is no popular plan then no need to sort
-  if (!popularPlan) {
-    return items;
+  const index = baseplans.findIndex((plan) => plan.isPopular);
+  // If the item is not found or it's already the second item, return the array as is
+  if (index === -1 || index === 1) {
+    return baseplans;
   }
+
   // Find the index of the popular plan
-  const popularPlanIndex = items.indexOf(popularPlan);
-  // Remove the popular plan from the list
-  const removedPlan = items.splice(popularPlanIndex, 1)[0];
-  // Insert the popular plan at the second position
-  items.splice(1, 0, removedPlan);
-  // Return the sorted list of plans
-  return items;
+  // Remove the item from the array
+  const [item] = baseplans.splice(index, 1);
+  baseplans.splice(1, 0, item);
+
+  return baseplans;
 };
 
 export default sortPlansByPopularity;

@@ -1,7 +1,7 @@
 import { Show, StyledText, TextDivider } from '@components';
 import { dimensions, gradients } from '@foundation';
 import { useFetchProducts, useFetchReferralCard } from '@hooks';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import ConsumableCard from '../ConsumableCard';
 import FastImage from 'react-native-fast-image';
@@ -14,6 +14,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { sortPlansByPopularity } from '../../utils';
 
 const selectionText = {
   SUBSCRIPTION: 'Select a subscription',
@@ -29,10 +30,14 @@ const PricingItem = ({
   selectedState,
   presentInviteSheet,
 }: Props) => {
-  const baseplans = sku.flatMap((item) => item.baseplans);
   const { data: products } = useFetchProducts();
+  const baseplans = useMemo(() => {
+    const baseplans = sku.flatMap((item) => item.baseplans);
+    return sortPlansByPopularity(baseplans);
+  }, [sku]);
   const { data: referralData } = useFetchReferralCard();
   const [premiumHeight, setPremiumHeight] = useState(190);
+  const carouselRef = useRef<ScrollView>(null);
 
   const type = sku[0].type;
   const groupType = sku[0].groupType;
@@ -132,6 +137,7 @@ const PricingItem = ({
             <StyledText variant="h4">{selectionText[groupType]}</StyledText>
           </View>
           <ScrollView
+            ref={carouselRef}
             bounces
             horizontal
             contentContainerStyle={styles.pricingWrapper}
