@@ -14,7 +14,6 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { sortPlansByPopularity } from '../../utils';
 
 const selectionText = {
   SUBSCRIPTION: 'Select a subscription',
@@ -33,7 +32,7 @@ const PricingItem = ({
   const { data: products } = useFetchProducts();
   const baseplans = useMemo(() => {
     const baseplans = sku.flatMap((item) => item.baseplans);
-    return sortPlansByPopularity(baseplans);
+    return baseplans;
   }, [sku]);
   const { data: referralData } = useFetchReferralCard();
   const [premiumHeight, setPremiumHeight] = useState(190);
