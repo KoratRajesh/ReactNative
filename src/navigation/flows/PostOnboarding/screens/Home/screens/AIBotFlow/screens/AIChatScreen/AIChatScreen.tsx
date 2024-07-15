@@ -30,6 +30,7 @@ import {
   PersonaSelectionSheet,
   PromptSuggestionBox,
   QuickQuestionList,
+  InputBox,
 } from './components';
 import { borderRadii, colors, dimensions } from '@foundation';
 import { useAIBotFeatureQuery, useAIChatRoomDetailsQuery } from '@hooks';
@@ -38,7 +39,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { ChatRoomUser } from '@types';
 import FastImage from 'react-native-fast-image';
-import { InputBox } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
@@ -278,18 +278,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             />
           </Show>
           <Show when={suggestionVisible}>
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                paddingHorizontal: 20,
-                bottom: 0,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
+            <View style={styles.promptSuggestionWrapper}>
               <PromptSuggestionBox
                 chatroomId={chatRoomId}
                 conversationId={data?.currentConversationId}
@@ -340,18 +329,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
         end={{ x: 1, y: 0.5 }}
         start={{ x: 0, y: 0.5 }}
-        style={{
-          top: 0,
-          paddingTop: Math.max(60, top),
-          paddingLeft: 20,
-          paddingBottom: 16,
-          flexDirection: 'row',
-          gap: 12,
-          alignItems: 'center',
-          width: '100%',
-          position: 'absolute',
-          backgroundColor: colors.common.white,
-        }}
+        style={[styles.gradient, { paddingTop: Math.max(60, top) }]}
       >
         <TopNavIconButton
           icon={<CrossIcon color={colors.primary.yaleBlue} />}

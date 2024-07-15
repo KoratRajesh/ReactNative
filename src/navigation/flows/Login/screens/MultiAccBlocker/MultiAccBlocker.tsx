@@ -47,9 +47,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       });
       try {
         await signInWithApple(userDetails);
-        setIsLocalLoading(false);
       } catch (error) {
-        setIsLocalLoading(false);
         AnalyticsManager.logEvent({
           eventType: EventEnum.Login,
           eventName: 'Firebase Auth Failed',
@@ -162,6 +160,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           async () => await signInUserWithGoogle(userLoginMethod)
         );
       } else if (isAppleId) {
+        setIsLocalLoading(false);
         const userDetails = await signInFirebaseWithApple();
         if (!userDetails) return;
         const idToken = await userDetails.firebaseUser.getIdToken();
