@@ -75,7 +75,7 @@ const NotificationsTile = () => {
       description="So you know when you get a new match or chat"
       icon={<NotificationIcon size={dimensions[5]} />}
       isEnabled={isEnabled}
-      title="Notifications"
+      title="App Notifications"
       onChange={changeNotificationPreference}
     />
   );

@@ -28,7 +28,8 @@ const styles = StyleSheet.create({
     width: Dimensions.get('screen').width,
   },
   wrapper: {
-    backgroundColor: colors.background.arcticBlue,
+    // backgroundColor: colors.background.arcticBlue,
+    backgroundColor: colors.red,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: 8,
   },

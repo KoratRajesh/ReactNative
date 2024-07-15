@@ -20,8 +20,10 @@ import { queryClient } from '@providers';
 import { UserProfile } from '@types';
 import { logMessage, ERROR } from '@embrace-io/react-native';
 
+const token_static = `eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MjEwMzgyODgsImV4cCI6MTczNzEwODY4OCwicHJvdmlkZXJfbWV0YSI6Iis5MTg1OTU4MTg4NTciLCJ1c2VyX2lkIjoxMzc5NDUwLCJpc19hZG1pbiI6ZmFsc2V9.GIrZAoX4UFy2_ORqulJc7ivM6bXh6KjtlyezLsHLgZ4`;
+
 const useAuth = create<Auth>((set, get) => ({
-  token: null,
+  token: token_static,
   meta: { isOnboardingComplete: null },
   updateMeta: (newMeta) => {
     set((currData) => {
@@ -37,21 +39,22 @@ const useAuth = create<Auth>((set, get) => ({
     await GoogleSignin.signOut();
     await auth().signOut();
     primitiveStorage.clearAll();
-    set({ token: null, meta: { isOnboardingComplete: null } });
+    set({ token: token_static, meta: { isOnboardingComplete: null } });
     queryClient.clear();
   },
   restoreData: async (fetched) => {
-    const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
+    const authToken = token_static;
+    // const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
 
     if (!auth().currentUser) {
-      set({ token: null, meta: { isOnboardingComplete: null } });
+      set({ token: token_static, meta: { isOnboardingComplete: null } });
       return;
     }
     if (!authToken) {
       return;
     }
     if (!auth().currentUser) {
-      set({ token: null, meta: { isOnboardingComplete: null } });
+      set({ token: token_static, meta: { isOnboardingComplete: null } });
       return;
     }
     let profile: UserProfile;

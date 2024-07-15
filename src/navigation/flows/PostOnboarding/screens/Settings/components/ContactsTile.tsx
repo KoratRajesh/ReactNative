@@ -64,7 +64,7 @@ const ContactsTile = () => {
 
   return (
     <Tile
-      description="So you can connect with friends already on Schmooze"
+      description="To connect with friends already on Schmooze"
       icon={<ContactIcon size={dimensions[5]} />}
       isEnabled={isEnabled}
       title="Contacts"
