@@ -14,7 +14,7 @@ import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const IntroScreen = ({ navigation }: Props) => {
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const { data } = useAIBotFeatureQuery({});
   const cient = useQueryClient();
   const { mutateAsync, isLoading } = useAICreateChatroomMutation({});
@@ -30,17 +30,11 @@ const IntroScreen = ({ navigation }: Props) => {
 
     if (type === 'cupid') {
       if (data?.chatroomDetails.chatroomMeta.cupid?.chatroomId) {
-        console.log('hello');
         navigation.replace('AIChatScreen', {
           chatroomId: data?.chatroomDetails.chatroomMeta.cupid?.chatroomId,
         });
       } else {
         await mutateAsync({});
-
-        console.log(
-          data?.chatroomDetails?.chatroomMeta.cupid?.chatroomId ?? '',
-          'chatroomId'
-        );
         const aiData = cient.getQueryData<AIFeatureData>(
           QueryKeyGenerator.AIBotData()
         );
@@ -64,10 +58,8 @@ const IntroScreen = ({ navigation }: Props) => {
       <View
         style={{
           flex: 1,
-          paddingBottom: bottom + 20,
           gap: 12,
-          justifyContent: 'flex-end',
-          alignItems: 'center',
+          paddingTop: top + 20,
         }}
       >
         <FastImage
@@ -85,6 +77,8 @@ const IntroScreen = ({ navigation }: Props) => {
                 : 1125 / 1371,
           }}
         />
+      </View>
+      <View style={{ alignItems: 'center', paddingBottom: bottom + 20 }}>
         <FastImage
           source={require('@images/ai-bot-screen/ai-bot-icon-square.webp')}
           style={{
