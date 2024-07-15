@@ -1,7 +1,7 @@
 import { Show, StyledText, TextDivider } from '@components';
 import { dimensions, gradients } from '@foundation';
 import { useFetchProducts, useFetchReferralCard } from '@hooks';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import ConsumableCard from '../ConsumableCard';
 import FastImage from 'react-native-fast-image';
@@ -37,7 +37,6 @@ const PricingItem = ({
   }, [sku]);
   const { data: referralData } = useFetchReferralCard();
   const [premiumHeight, setPremiumHeight] = useState(190);
-  const carouselRef = useRef<ScrollView>(null);
 
   const type = sku[0].type;
   const groupType = sku[0].groupType;
@@ -137,7 +136,6 @@ const PricingItem = ({
             <StyledText variant="h4">{selectionText[groupType]}</StyledText>
           </View>
           <ScrollView
-            ref={carouselRef}
             bounces
             horizontal
             contentContainerStyle={styles.pricingWrapper}
