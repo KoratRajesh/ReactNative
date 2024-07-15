@@ -40,6 +40,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
   const signInUserWithApple = useCallback(
     async (userDetails: AppleUserDetails) => {
+      setIsLocalLoading(false);
       AnalyticsManager.logEvent({
         eventType: EventEnum.LoginScreen,
         eventName: 'Apple Login Button blocker',
