@@ -47,7 +47,9 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       });
       try {
         await signInWithApple(userDetails);
+        setIsLocalLoading(false);
       } catch (error) {
+        setIsLocalLoading(false);
         AnalyticsManager.logEvent({
           eventType: EventEnum.Login,
           eventName: 'Firebase Auth Failed',

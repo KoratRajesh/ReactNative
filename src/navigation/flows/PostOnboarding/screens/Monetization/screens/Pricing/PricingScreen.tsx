@@ -40,7 +40,11 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { Baseplan, SKU } from '@types';
-import { getPopularPlanIds, getUniqueSkus } from './utils';
+import {
+  getPopularPlanIds,
+  getUniqueSkus,
+  sortPlansByPopularity,
+} from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
@@ -354,14 +358,14 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (!data) return [];
     const listToReturn: SKU[][] = [];
 
-    listToReturn.push(data.data['SUBSCRIPTION']);
+    listToReturn.push(sortPlansByPopularity(data.data['SUBSCRIPTION']));
 
-    listToReturn.push(data.data['SUPERLIKE']);
-    listToReturn.push(data.data['COMPLIMENT']);
-    listToReturn.push(data.data['TWO_X_MEMES']);
+    listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
+    listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
+    listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
 
     if (userAppConfig && userAppConfig.firstChatroomId !== 'NA') {
-      listToReturn.push(data.data['READ_RECEIPT']);
+      listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
     }
 
     return listToReturn;
