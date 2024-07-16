@@ -31,6 +31,7 @@ const InputBox = ({
   isBotChatroom,
   conversationId,
   onSendMessage,
+  onPressGift,
   botType,
 }: Props) => {
   const [replyDetails, dispatchReply] = useReply();
@@ -99,12 +100,12 @@ const InputBox = ({
 
   return (
     <View style={[styles.wrapper, styles.row]}>
-      <View style={styles.giftWrapper}>
+      <Pressable style={styles.giftWrapper} onPress={onPressGift}>
         <FastImage
-          source={require('@images/ai-bot-screen/bluesmall.png')}
+          source={require('@images/ai-bot-screen/gift-icon.webp')}
           style={styles.giftIcon}
         />
-      </View>
+      </Pressable>
       <View style={styles.inputWrapper}>
         <ChatInputBox
           otherRenderedMessageOptions={

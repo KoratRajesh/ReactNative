@@ -32,8 +32,9 @@ import {
   PromptSuggestionBox,
   QuickQuestionList,
   InputBox,
+  AIPurchaseSheet,
 } from './components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useAIBotFeatureQuery, useAIChatRoomDetailsQuery } from '@hooks';
 import { useEffect, useRef, useState } from 'react';
 
@@ -52,7 +53,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const AIChatScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const onPressBack = () => {
-    navigation.goBack();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   const [chatRoomId, setChatRoomId] = useState(route.params.chatroomId);
@@ -76,7 +79,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   );
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [fadeAnim, setFadeAnim] = useState(new Animated.Value(0)); // Initial value for opacity: 0
+  const fadeAnim = useRef(new Animated.Value(0));
   const [showLoading, setShowLoading] = useState(false);
   // useEffect(() => {
 
@@ -89,11 +92,10 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     otherChatroomUser && otherChatroomUser.length > 0
       ? otherChatroomUser[0]
       : null;
-  // const selfUserData = userList?.filter(
-  //   (user) => user.userId === selfData?.userId
-  // ) as ChatRoomUser[];
+
   const bottomModalRef = useRef<BottomModalRef>(null);
   const personaSelectionSheetRef = useRef<BottomSheetRef>(null);
+  const purchasesSheetRef = useRef<BottomSheetRef>(null);
 
   const scrollToIndexOrOffset = ({ index, offset }) => {
     if (index) listRef.current?.scrollToIndex({ index, animated: true });
@@ -199,13 +201,13 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const onSendMessage = () => {
     setSuggestionVisible(false);
     if (!data?.lastMessageDetails && data?.botType != 'cupid') {
-      Animated.timing(fadeAnim, {
+      Animated.timing(fadeAnim.current, {
         toValue: 1,
         duration: 500,
         useNativeDriver: true,
       }).start(() => {
         setTimeout(() => {
-          Animated.timing(fadeAnim, {
+          Animated.timing(fadeAnim.current, {
             toValue: 0,
             duration: 2000,
             useNativeDriver: true,
@@ -224,6 +226,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   };
   const onPressMenu = () => {
     bottomModalRef.current?.present();
+  };
+  const onPressGift = () => {
+    purchasesSheetRef.current?.present();
   };
 
   return (
@@ -259,11 +264,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               autoPlay
               resizeMode="contain"
               source={require('@lottie/ai-chat/ai-typing.json')}
-              style={{
-                height: 32,
-                width: 160,
-                alignSelf: 'center',
-              }}
+              style={styles.aiTyping}
             />
           </Show>
           <Show when={suggestionVisible}>
@@ -295,6 +296,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             chatRoomId={chatRoomId}
             conversationId={data?.currentConversationId ?? ''}
             selfUserId={selfData?.userId ?? 0}
+            onPressGift={onPressGift}
             onSendMessage={onSendMessage}
           />
         </KeyboardAdjustableFrame>
@@ -313,6 +315,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             onChangePersona={onChangePersona}
           />
         </BottomSheet>
+        <BottomSheet ref={purchasesSheetRef}>
+          <AIPurchaseSheet />
+        </BottomSheet>
       </View>
       <LinearGradient
         colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
@@ -325,53 +330,25 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           onPress={onPressBack}
         />
         <Pressable
+          style={styles.avatarHeader}
           onPress={() => {
             onPressChangePersona('top bar');
           }}
         >
-          <FastImage
-            source={{ uri: avatarUrl }}
-            style={{
-              aspectRatio: 1 / 1,
-              borderRadius: borderRadii.full,
-              //flex: 1,
-              height: dimensions[9],
-              width: 36,
-            }}
-          />
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            onPressChangePersona('top bar');
-          }}
-        >
+          <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
           <OutlinedText>{name}</OutlinedText>
+          <Show when={data?.botType != 'cupid'}>
+            <View
+              style={{
+                transform: [{ rotate: '90deg' }],
+              }}
+            >
+              <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={3} />
+            </View>
+          </Show>
         </Pressable>
-        <Show when={data?.botType != 'cupid'}>
-          <Pressable
-            style={{
-              transform: [{ rotate: '90deg' }],
-            }}
-            onPress={() => {
-              onPressChangePersona('top bar');
-            }}
-          >
-            <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={3} />
-          </Pressable>
-        </Show>
-        <View
-          style={{
-            flex: 1,
-          }}
-        />
-        <Pressable
-          style={{
-            transform: [{ rotate: '90deg' }],
-            width: dimensions[7],
-            right: 16,
-          }}
-          onPress={onPressMenu}
-        >
+        <View style={{ flex: 1 }} />
+        <Pressable style={styles.menu} onPress={onPressMenu}>
           <MenuHorizontalIcon
             color={colors.primary.yaleBlue}
             size={dimensions[5]}
@@ -379,12 +356,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         </Pressable>
       </LinearGradient>
       <Animated.View // Special animatable View
-        style={{
-          position: 'absolute',
-          top: 80,
-          left: 40,
-          opacity: fadeAnim, // Bind opacity to animated value
-        }}
+        style={[styles.tooltip, { opacity: fadeAnim.current }]}
       >
         <FastImage
           source={require('@images/ai-bot-screen/persona-tooltip.webp')}

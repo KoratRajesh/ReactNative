@@ -15,6 +15,7 @@ export interface Props {
   botType?: string;
   leftIcon?: ReactNode;
   onSendMessage?: () => void;
+  onPressGift?: () => void;
 }
 
 export interface GifSendButtonProps extends Props {

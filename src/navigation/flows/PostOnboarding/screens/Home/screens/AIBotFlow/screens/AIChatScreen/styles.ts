@@ -1,7 +1,24 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  aiTyping: {
+    alignSelf: 'center',
+    height: 32,
+    width: 160,
+  },
+  avatar: {
+    aspectRatio: 1 / 1,
+    borderRadius: borderRadii.full,
+    height: dimensions[9],
+    width: 36,
+  },
+  avatarHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    paddingRight: 8,
+  },
   gradient: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
@@ -14,6 +31,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   keyboardFrame: { gap: dimensions[2] },
+  menu: {
+    padding: 4,
+    transform: [{ rotate: '90deg' }],
+  },
   promptSuggestionWrapper: {
     alignItems: 'center',
     bottom: 0,
@@ -23,6 +44,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     top: 0,
+  },
+  tooltip: {
+    left: 40,
+    position: 'absolute',
+    top: 98,
   },
 });
 
