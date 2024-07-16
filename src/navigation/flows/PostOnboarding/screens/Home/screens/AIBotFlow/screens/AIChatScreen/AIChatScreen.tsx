@@ -8,6 +8,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  StyleSheet,
   View,
 } from 'react-native';
 import {
@@ -230,21 +231,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       <FastImage
         resizeMode="cover"
         source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: 0,
-          bottom: 0,
-        }}
+        style={StyleSheet.absoluteFillObject}
       />
-
-      <View
-        style={{
-          flex: 1,
-          bottom: 20,
-        }}
-      >
+      <View style={{ flex: 1 }}>
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
           <Show when={!!data}>
             <MessageList

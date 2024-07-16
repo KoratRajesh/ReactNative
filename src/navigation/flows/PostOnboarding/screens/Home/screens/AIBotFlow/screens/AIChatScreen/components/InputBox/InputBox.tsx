@@ -7,14 +7,13 @@ import {
 import { Show } from '@components';
 import { Keyboard, Pressable, View } from 'react-native';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
-import { dimensions, gridSystem } from '@foundation';
+import { gridSystem } from '@foundation';
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import { createTextMessage } from '@utils';
 import styles from './styles';
 import { useEffect } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
 import {
@@ -24,7 +23,6 @@ import {
 import { ImageSendButton } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
-const MIN_BOTTOM_PADDING = dimensions[5];
 
 const InputBox = ({
   chatRoomId,
@@ -35,13 +33,9 @@ const InputBox = ({
   onSendMessage,
   botType,
 }: Props) => {
-  const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
-  const wrapperStyle = {
-    paddingBottom: Math.min(MIN_BOTTOM_PADDING, bottom),
-  };
 
   const { mutate } = useSendMessageMutation({
     onMutate: clearReply,
@@ -104,25 +98,33 @@ const InputBox = ({
   ) : null;
 
   return (
-    <View style={[wrapperStyle, styles.wrapper]}>
-      <ChatInputBox
-        otherRenderedMessageOptions={
-          <View style={styles.imageIconWrapper}>
-            <ImageSendButton onSend={sendImage} />
-            <Show when={!isBotChatroom}>
-              <GifSendButton
-                chatRoomId={chatRoomId}
-                reply={replyDetails.message}
-                selfUserId={selfUserId}
-                onSend={mutate}
-              />
-            </Show>
-          </View>
-        }
-        onSend={sendMessage}
-      >
-        {renderedReplyTag}
-      </ChatInputBox>
+    <View style={[styles.wrapper, styles.row]}>
+      <View style={styles.giftWrapper}>
+        <FastImage
+          source={require('@images/ai-bot-screen/bluesmall.png')}
+          style={styles.giftIcon}
+        />
+      </View>
+      <View style={styles.inputWrapper}>
+        <ChatInputBox
+          otherRenderedMessageOptions={
+            <View style={styles.imageIconWrapper}>
+              <ImageSendButton onSend={sendImage} />
+              <Show when={!isBotChatroom}>
+                <GifSendButton
+                  chatRoomId={chatRoomId}
+                  reply={replyDetails.message}
+                  selfUserId={selfUserId}
+                  onSend={mutate}
+                />
+              </Show>
+            </View>
+          }
+          onSend={sendMessage}
+        >
+          {renderedReplyTag}
+        </ChatInputBox>
+      </View>
     </View>
   );
 };
