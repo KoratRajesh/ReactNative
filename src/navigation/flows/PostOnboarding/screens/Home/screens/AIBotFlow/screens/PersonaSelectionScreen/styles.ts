@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -44,9 +44,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
+  logoWrapper: {
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    borderRadius: borderRadii['full'],
+    overflow: 'hidden',
+    padding: dimensions[2],
+  },
   optionLogo: {
     aspectRatio: 1,
-    height: 52,
+    height: dimensions[9],
   },
   personaSetter: {
     color: colors.typography.vampireBlack,

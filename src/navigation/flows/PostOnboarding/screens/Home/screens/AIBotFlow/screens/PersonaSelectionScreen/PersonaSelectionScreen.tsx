@@ -63,12 +63,14 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
           style={styles.aiOptionWrapper}
           onPress={() => onPressOption('roast')}
         >
-          <FastImage
-            style={styles.optionLogo}
-            source={{
-              uri: data?.chatroomDetails.chatroomMeta['roast']?.image,
-            }}
-          />
+          <View style={styles.logoWrapper}>
+            <FastImage
+              style={styles.optionLogo}
+              source={{
+                uri: data?.chatroomDetails.chatroomMeta['roast']?.image,
+              }}
+            />
+          </View>
           <View style={styles.textWrapper}>
             <StyledText
               style={{ color: colors.typography.vampireBlack }}
@@ -89,10 +91,14 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
           style={styles.aiOptionWrapper}
           onPress={() => onPressOption('rant')}
         >
-          <FastImage
-            source={{ uri: data?.chatroomDetails.chatroomMeta['rant']?.image }}
-            style={styles.optionLogo}
-          />
+          <View style={styles.logoWrapper}>
+            <FastImage
+              style={styles.optionLogo}
+              source={{
+                uri: data?.chatroomDetails.chatroomMeta['rant']?.image,
+              }}
+            />
+          </View>
           <View style={styles.textWrapper}>
             <StyledText
               style={{ color: colors.typography.vampireBlack }}

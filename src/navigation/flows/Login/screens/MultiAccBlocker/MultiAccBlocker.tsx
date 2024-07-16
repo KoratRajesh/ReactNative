@@ -1,4 +1,4 @@
-import { Modal, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -7,28 +7,29 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import auth from '@react-native-firebase/auth';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Modal, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { FlatList } from 'react-native-gesture-handler';
-import { ProfileCard } from './components';
-import { Props } from './types';
+import {
+  signInFirebaseWithApple,
+  signInFirebaseWithGoogle,
+} from '@hooks/auth/useAuth/utils';
 import {
   useAuth,
   useDeleteConnectedAccounts,
   useFetchConnectedAccounts,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { Logger } from '@utils';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  signInFirebaseWithApple,
-  signInFirebaseWithGoogle,
-} from '@hooks/auth/useAuth/utils';
-import Toast from 'react-native-toast-message';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+
 import { AppleUserDetails } from '../PhoneNumber/components/AppleSignInButton/types';
+import { FlatList } from 'react-native-gesture-handler';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { Logger } from '@utils';
+import { ProfileCard } from './components';
+import { Props } from './types';
+import Toast from 'react-native-toast-message';
+import auth from '@react-native-firebase/auth';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MultiAccBlocker = ({ navigation, route }: Props) => {
   const { data, onSelectUser } = route.params;

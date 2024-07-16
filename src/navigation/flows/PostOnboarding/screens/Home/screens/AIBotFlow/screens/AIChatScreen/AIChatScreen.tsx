@@ -110,37 +110,25 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const [optionsVisible, setOptionsVisible] = useState(true);
 
   useEffect(() => {
-    const listener = Keyboard.addListener('keyboardWillShow', () => {
-      setOptionsVisible(false);
-    });
-    const hideKeyboardListener = Keyboard.addListener(
-      'keyboardWillHide',
-      () => {
-        setOptionsVisible(true);
-      }
-    );
+    const showKeyboard = () => setOptionsVisible(false);
+    const hideKeyboard = () => setOptionsVisible(true);
+
+    let showListener, hideListener;
+
+    if (Platform.OS === 'ios') {
+      showListener = Keyboard.addListener('keyboardWillShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardWillHide', hideKeyboard);
+    } else if (Platform.OS === 'android') {
+      showListener = Keyboard.addListener('keyboardDidShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardDidHide', hideKeyboard);
+    }
+
     return () => {
-      listener.remove();
-      hideKeyboardListener.remove();
+      if (showListener) showListener.remove();
+      if (hideListener) hideListener.remove();
     };
   }, []);
-  useEffect(() => {
-    if (Platform.OS === 'android') {
-      const listener = Keyboard.addListener('keyboardDidShow', () => {
-        setOptionsVisible(false);
-      });
-      const hideKeyboardListener = Keyboard.addListener(
-        'keyboardDidHide',
-        () => {
-          setOptionsVisible(true);
-        }
-      );
-      return () => {
-        listener.remove();
-        hideKeyboardListener.remove();
-      };
-    }
-  }, []);
+
   const clearChat = async () => {
     AnalyticsManager.logEvent({
       eventName: 'More Options : Clear Chat',

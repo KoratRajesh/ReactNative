@@ -42,12 +42,18 @@ export interface StoreRaw {
   consumable: SKURaw[];
   subscription: SKURaw[];
 }
-
+enum VisibleOn {
+  CUPID_AI = 'CUPID_AI',
+  RANT_AI = 'RANT_AI',
+  ROAST_AI = 'ROAST_AI',
+  PURCHASE_SCREEN = 'PURCHASE_SCREEN',
+}
 export interface SKURaw {
   sku_id: string;
   type: 'CONSUMABLE' | 'NON_CONSUMABLE' | 'SUBSCRIPTION';
   available_on: string;
   group_type: PurchasableGroupTypes;
+  visible_on: VisibleOn[];
   baseplans: BaseplanRaw[];
   card_meta?: {
     text: string;
