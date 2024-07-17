@@ -13,6 +13,7 @@ export interface Props {
   isBotChatroom?: boolean;
   conversationId?: string;
   botType?: string;
+  isGiftEnabled?: boolean;
   leftIcon?: ReactNode;
   onSendMessage?: () => void;
   onPressGift?: () => void;

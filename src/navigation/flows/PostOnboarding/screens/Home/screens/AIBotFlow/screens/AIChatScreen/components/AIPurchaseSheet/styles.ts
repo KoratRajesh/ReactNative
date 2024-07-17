@@ -13,12 +13,17 @@ const styles = StyleSheet.create({
     width: dimensions[20],
   },
   img: { aspectRatio: 1, height: 48 },
-  imgWrapper: {
+  plan: {
+    alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: borderRadii['full'],
-    padding: 12,
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: dimensions[3],
+    borderWidth: 1.2,
+    gap: dimensions[2],
+    paddingBottom: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[3],
   },
-  plan: { alignItems: 'center', gap: dimensions[2] },
   planWrapper: {
     flexDirection: 'row',
     justifyContent: 'space-between',

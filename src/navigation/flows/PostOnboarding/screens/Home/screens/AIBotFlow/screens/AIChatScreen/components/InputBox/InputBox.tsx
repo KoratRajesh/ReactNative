@@ -33,6 +33,7 @@ const InputBox = ({
   onSendMessage,
   onPressGift,
   botType,
+  isGiftEnabled,
 }: Props) => {
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
@@ -100,12 +101,14 @@ const InputBox = ({
 
   return (
     <View style={[styles.wrapper, styles.row]}>
-      <Pressable style={styles.giftWrapper} onPress={onPressGift}>
-        <FastImage
-          source={require('@images/ai-bot-screen/gift-icon.webp')}
-          style={styles.giftIcon}
-        />
-      </Pressable>
+      <Show when={isGiftEnabled ?? false}>
+        <Pressable style={styles.giftWrapper} onPress={onPressGift}>
+          <FastImage
+            source={require('@images/ai-bot-screen/gift-icon.webp')}
+            style={styles.giftIcon}
+          />
+        </Pressable>
+      </Show>
       <View style={styles.inputWrapper}>
         <ChatInputBox
           otherRenderedMessageOptions={

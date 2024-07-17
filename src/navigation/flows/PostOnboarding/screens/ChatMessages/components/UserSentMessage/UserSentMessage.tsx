@@ -101,15 +101,13 @@ const UserSentMessage = forwardRef<View, Props>(
               <>
                 <FastImage
                   resizeMode="contain"
+                  source={{ uri: message.meta.aiGift.itemUrl }}
                   style={{ height: 100, aspectRatio: 1 }}
-                  source={{
-                    uri: 'https://res.cloudinary.com/schmooze/image/upload/v1721220837/Candle_fkprmk.png',
-                  }}
                 />
                 <View style={{ marginLeft: 'auto' }}>
                   <Bubble
                     isSentBySelf={message.senderId === selfUserId}
-                    maxWidth={64}
+                    maxWidth={80}
                     type="aiGift"
                   >
                     <StyledText variant="c1-m">{time}</StyledText>

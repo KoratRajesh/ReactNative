@@ -1,4 +1,9 @@
-import { AIChatScreen, IntroScreen, PersonaSelectionScreen } from './screens';
+import {
+  AIChatScreen,
+  IntroScreen,
+  PersonaSelectionScreen,
+  AIConsumedProductsScreen,
+} from './screens';
 
 import type { AIBotFlowStackParamList } from './types';
 import { ReplyProvider } from '../../../ChatMessages/providers';
@@ -21,6 +26,11 @@ const AIBotFlow = () => {
           name="PersonaSelectionScreen"
         />
         <AIBotStack.Screen component={AIChatScreen} name="AIChatScreen" />
+        <AIBotStack.Screen
+          component={AIConsumedProductsScreen}
+          name="AIConsumedProducts"
+        />
+
         <AIBotStack.Screen
           component={SelectedChatMessageScreen}
           name="SelectedChatMessage"

@@ -290,8 +290,16 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressAllGifts = useCallback(() => {
+    if (!data) return;
+    bottomModalRef.current?.dismiss();
     // navigate to gifts screen with chatroom type
-  }, []);
+    navigation.navigate('AIConsumedProducts', {
+      botType: data?.botType as 'cupid' | 'roast' | 'rant',
+      onPressBuy: () => {
+        purchasesSheetRef.current?.present();
+      },
+    });
+  }, [data, navigation]);
 
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
@@ -357,6 +365,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             botType={data?.botType ?? ''}
             chatRoomId={chatRoomId}
             conversationId={data?.currentConversationId ?? ''}
+            isGiftEnabled={data?.isGiftEnabled ?? false}
             selfUserId={selfData?.userId ?? 0}
             onPressGift={onPressGift}
             onSendMessage={onSendMessage}

@@ -138,6 +138,10 @@ interface ReplyMessageRaw extends MessageBaseRaw {
   type: 'reply';
 }
 
+interface AIGiftNudgeRaw extends MessageBaseRaw {
+  type: 'ai_gift_nudge';
+}
+
 interface HumorMatchMessageRaw extends MessageBaseRaw {
   type: 'humor_match_card';
 }
@@ -231,6 +235,7 @@ type MessageRaw =
   | MatchUserActionMessageRaw
   | BFFMessageRaw
   | AIGiftMessageRaw
+  | AIGiftNudgeRaw
   | LinkActionMessageRaw;
 
 export type { MessageRaw };

@@ -232,6 +232,12 @@ const transformRawMessage = ({
         },
       };
 
+    case 'ai_gift_nudge':
+      return {
+        ...parsedCommonData,
+        type: 'aiGiftNudge',
+      };
+
     case 'match_user_actions':
       return {
         ...parsedCommonData,

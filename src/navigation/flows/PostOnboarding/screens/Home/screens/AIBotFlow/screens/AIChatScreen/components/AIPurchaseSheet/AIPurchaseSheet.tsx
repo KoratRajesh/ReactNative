@@ -4,7 +4,7 @@ import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
 import { colors } from '@foundation';
-import { useFetchProducts } from '@hooks';
+import { useFetchInitData, useFetchProducts } from '@hooks';
 import { Baseplan, SKU, VisibleOn } from '@types';
 
 import styles from './styles';
@@ -18,12 +18,6 @@ const personaVisibleOnMap = {
   cupid: 'CUPID_AI',
 };
 
-const textMap = {
-  cupid: 'You could buy me anything but how about the crown I deserve? 🤌🏻',
-  rant: 'Buy me tissues in case I cry with you? 🥺',
-  roast: "Too moody to stick to chai but there's more you can gift me 👉👈",
-};
-
 const AIPurchaseSheet = ({
   currentPersona,
   onPurchaseFailure,
@@ -31,6 +25,10 @@ const AIPurchaseSheet = ({
   onPurchaseSuccess,
 }: Props) => {
   const { data: productsData } = useFetchProducts({});
+
+  const { data: aiBotData } = useFetchInitData({
+    select: (data) => data.aiBotData,
+  });
 
   const [currentPlan, setCurrentPlan] = useState<Baseplan>();
 
@@ -94,12 +92,10 @@ const AIPurchaseSheet = ({
         style={styles.plan}
         onPress={() => startPurchase(plan)}
       >
-        <View style={styles.imgWrapper}>
-          <FastImage
-            source={{ uri: plan.itemDescUrl ?? '' }}
-            style={styles.img}
-          />
-        </View>
+        <FastImage
+          source={{ uri: plan.itemDescUrl ?? '' }}
+          style={styles.img}
+        />
         <View style={styles.chip}>
           <StyledText
             style={styles.pricetext}
@@ -121,7 +117,7 @@ const AIPurchaseSheet = ({
           Take a Moment to Recharge
         </StyledText>
         <StyledText style={[styles.text, { color: colors.typography.onyx }]}>
-          {textMap[currentPersona] ?? ''}
+          {aiBotData?.purchaseSheetTextMap[currentPersona] ?? ''}
         </StyledText>
       </View>
       <View style={styles.planWrapper}>{renderedProducts}</View>

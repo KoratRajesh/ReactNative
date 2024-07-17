@@ -37,6 +37,10 @@ interface ReplyTextMessage extends Omit<TextMessage, 'type'> {
   type: 'textReply';
 }
 
+interface AIGiftNudge extends MessageBase {
+  type: 'aiGiftNudge';
+}
+
 interface AIGiftMessage extends MessageBase {
   senderId: number;
   type: 'aiGift';
@@ -96,4 +100,5 @@ export type {
   UserSentMessage,
   MatchUserActionMessage,
   LinkActionMessage,
+  AIGiftNudge,
 };
