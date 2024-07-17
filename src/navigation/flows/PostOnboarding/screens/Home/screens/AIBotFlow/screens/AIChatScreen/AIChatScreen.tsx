@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-
+import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
@@ -35,11 +35,15 @@ import {
   AIPurchaseSheet,
 } from './components';
 import { colors, dimensions } from '@foundation';
-import { useAIBotFeatureQuery, useAIChatRoomDetailsQuery } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import {
+  useAIBotFeatureQuery,
+  useAIChatRoomDetailsQuery,
+  useSendAIBotMessageMutation,
+} from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Alert } from 'react-native';
-import { ChatRoomUser } from '@types';
+import { ChatRoomUser, PurchasableGroupTypes } from '@types';
 import FastImage from 'react-native-fast-image';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -49,8 +53,19 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  PaymentErrorModal,
+  PaymentSuccessModal,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { createAiGiftMessage } from './utils';
 
 const AIChatScreen = ({ navigation, route }: Props) => {
+  // Reference to the success animation
+  const successLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the error animation
+  const errorLottieRef = useRef<AnimatedLottieView>(null);
+
   const { top } = useSafeAreaInsets();
   const onPressBack = () => {
     if (navigation.canGoBack()) {
@@ -59,14 +74,14 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   };
 
   const [chatRoomId, setChatRoomId] = useState(route.params.chatroomId);
+  const { mutate: aiBotMutate } = useSendAIBotMessageMutation();
 
   const { data } = useAIChatRoomDetailsQuery({ roomId: chatRoomId });
 
   const { data: aiBotData } = useAIBotFeatureQuery({});
+  const [currentPersona, setCurrentPersona] = useState(data?.botType);
 
   const listRef = useRef<FlatList>(null);
-
-  const [currentPersona, setCurrentPersona] = useState(data?.botType);
 
   useEffect(() => {
     setCurrentPersona(data?.botType);
@@ -78,12 +93,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     !data?.lastMessageDetails
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const fadeAnim = useRef(new Animated.Value(0));
   const [showLoading, setShowLoading] = useState(false);
-  // useEffect(() => {
-
-  // }, [data?.lastMessageDetails, fadeAnim]);
 
   const otherChatroomUser = userList?.filter(
     (user) => user.userId !== selfData?.userId
@@ -96,6 +107,16 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const bottomModalRef = useRef<BottomModalRef>(null);
   const personaSelectionSheetRef = useRef<BottomSheetRef>(null);
   const purchasesSheetRef = useRef<BottomSheetRef>(null);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorCode, setErrorCode] = useState<string>();
+  console.log({ errorCode });
+  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
+  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+  const closeSuccessModal = useCallback(
+    () => setSuccessModalVisivle(false),
+    []
+  );
 
   const scrollToIndexOrOffset = ({ index, offset }) => {
     if (index) listRef.current?.scrollToIndex({ index, animated: true });
@@ -168,8 +189,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  // const onPressSubmitFeedback = () => {};
-
   const onPressChangePersona = (type: 'top bar' | 'menu') => {
     if (data?.botType === 'cupid') return;
     AnalyticsManager.logEvent({
@@ -217,6 +236,42 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   };
   const onPressGift = () => {
     purchasesSheetRef.current?.present();
+  };
+
+  const onPurchaseFailure = (
+    error: string,
+    pending: boolean,
+    errorCode: string
+  ) => {
+    setShowLoading(false);
+    setErrorCode(errorCode);
+    setErrorMessage(error);
+    setErrorModalVisivle(true);
+  };
+
+  const sendGiftMessage = async (groupType: PurchasableGroupTypes) => {
+    purchasesSheetRef.current?.dismiss();
+    const message = createAiGiftMessage(groupType, selfUserId);
+    onSendMessage();
+    aiBotMutate({
+      chatRoomId,
+      message,
+      conversationId: data?.currentConversationId ?? '',
+      botType: data?.botType ?? '',
+    });
+  };
+
+  const onPurchaseSuccess = async (groupType: PurchasableGroupTypes | '') => {
+    if (!groupType) return;
+    setShowLoading(false);
+    openSuccessModal();
+    console.log(groupType);
+    await sendGiftMessage(groupType);
+  };
+
+  const onPurchaseStart = () => {
+    purchasesSheetRef.current?.dismiss();
+    setShowLoading(true);
   };
 
   return (
@@ -304,7 +359,12 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
         <BottomSheet ref={purchasesSheetRef}>
-          <AIPurchaseSheet />
+          <AIPurchaseSheet
+            currentPersona={currentPersona ?? ''}
+            onPurchaseFailure={onPurchaseFailure}
+            onPurchaseStart={onPurchaseStart}
+            onPurchaseSuccess={onPurchaseSuccess}
+          />
         </BottomSheet>
       </View>
       <LinearGradient
@@ -356,6 +416,31 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       </Animated.View>
       <Modal transparent visible={showLoading}>
         <LoadingModal />
+      </Modal>
+
+      {/* error modal */}
+      <PaymentErrorModal
+        ref={errorLottieRef}
+        errorMessage={errorMessage as string}
+        isModalVisible={errorModalVisivle}
+        label="Retry"
+        onShow={() => errorLottieRef.current?.play()}
+        onClose={() => {
+          setErrorModalVisivle(false);
+        }}
+      />
+
+      {/* success modal */}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={successModalVisivle}
+        onShow={() => successLottieRef.current?.play()}
+      >
+        <PaymentSuccessModal
+          ref={successLottieRef}
+          onAnimationFinish={closeSuccessModal}
+        />
       </Modal>
     </ScreenFrame>
   );

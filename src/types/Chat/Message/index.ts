@@ -11,6 +11,7 @@ export {
   UserSentMessage,
   MatchUserActionMessage,
   LinkActionMessage,
+  AIGiftMessage,
 } from './UserSentMessage';
 
 export * from './DBMessage';

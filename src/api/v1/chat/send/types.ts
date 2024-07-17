@@ -1,4 +1,5 @@
 import type {
+  AIGiftMessage,
   AskAQuestionMessage,
   IceBreakerMessage,
   MediaRaw,
@@ -11,12 +12,13 @@ import type { EmptyObject } from 'type-fest';
 /********************** SEND MESSAGE API **********************/
 
 type ContentTypeRaw = 'media' | 'text' | 'NA';
-type MetaTypeRaw = 'ask_a_question' | 'icebreaker' | 'reply';
+type MetaTypeRaw = 'ask_a_question' | 'icebreaker' | 'reply' | 'ai_gift';
 
 type SendMessageAPIMessage =
   | UserSentMessage
   | AskAQuestionMessage
-  | IceBreakerMessage;
+  | IceBreakerMessage
+  | AIGiftMessage;
 
 interface SendMessageAPIRawPayload {
   chatroom_id: string;
@@ -34,6 +36,10 @@ interface SendMessageAPIRawPayload {
       image_url?: string;
     };
     reply: { parent_message_id: string };
+    ai_gift: {
+      item_group_type: string;
+      item_url: string;
+    };
   }>;
   meta_type?: MetaTypeRaw;
   type: ContentTypeRaw | MetaTypeRaw;
