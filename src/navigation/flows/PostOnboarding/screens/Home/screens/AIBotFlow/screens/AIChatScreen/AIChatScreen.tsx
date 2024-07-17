@@ -281,7 +281,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     if (!groupType) return;
     setShowLoading(false);
     openSuccessModal();
-    console.log(groupType);
     await sendGiftMessage(groupType);
   };
 
@@ -289,6 +288,10 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     purchasesSheetRef.current?.dismiss();
     setShowLoading(true);
   };
+
+  const onPressAllGifts = useCallback(() => {
+    // navigate to gifts screen with chatroom type
+  }, []);
 
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
@@ -363,6 +366,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           <MoreOptionsBottomSheet
             botType={data?.botType}
             clearChat={clearChat}
+            onPressAllGifts={onPressAllGifts}
             onPressChangePersona={() => {
               onPressChangePersona('menu');
             }}

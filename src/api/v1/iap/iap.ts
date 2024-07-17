@@ -53,7 +53,6 @@ const verifyPurchasePlaystore = async ({
     },
     API_ORIGIN
   );
-  console.log(JSON.stringify(data));
   return {
     success: data.success,
     status: data.data.status,
