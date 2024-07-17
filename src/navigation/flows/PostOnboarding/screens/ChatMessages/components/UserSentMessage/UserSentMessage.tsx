@@ -30,6 +30,7 @@ const UserSentMessage = forwardRef<View, Props>(
     ref
   ) => {
     const [isResending, setIsResending] = useState(false);
+    const showBubble = message.type !== 'aiGift';
 
     const isSentBySelf = message.senderId === selfUserId;
     const givenDate = new Date(message.createdAt);
@@ -93,139 +94,169 @@ const UserSentMessage = forwardRef<View, Props>(
 
     return (
       <Pressable ref={ref} onPress={navigateToMediaScreen}>
-        <Bubble
-          isSentBySelf={message.senderId === selfUserId}
-          type={message.type}
+        <Show
+          when={showBubble}
+          fallback={
+            message.type === 'aiGift' ? (
+              <>
+                <FastImage
+                  resizeMode="contain"
+                  style={{ height: 100, aspectRatio: 1 }}
+                  source={{
+                    uri: 'https://res.cloudinary.com/schmooze/image/upload/v1721220837/Candle_fkprmk.png',
+                  }}
+                />
+                <View style={{ marginLeft: 'auto' }}>
+                  <Bubble
+                    isSentBySelf={message.senderId === selfUserId}
+                    maxWidth={64}
+                    type="aiGift"
+                  >
+                    <StyledText variant="c1-m">{time}</StyledText>
+                  </Bubble>
+                </View>
+              </>
+            ) : null
+          }
         >
-          <BubbleContent
-            matchProfilePhoto={matchProfilePhoto}
-            message={message}
-            otherUserName={otherUserName}
-            selfId={selfUserId}
-            onGenerateLinkPreview={onGenerateLinkPreview}
-            onPressReply={onPressReply!}
-          />
-          {(message.type === 'media' || message.type === 'mediaReply') &&
-          message.content[0].type === 'gif' ? (
-            <View
-              style={{
-                padding: 4,
-                position: 'absolute',
-                bottom: 12,
-                left: 12,
-                borderRadius: 20,
-                backgroundColor: colors.common.black + convertBase100ToHex(40),
-              }}
-            >
-              <StyledText
-                variant="c1-m"
+          <Bubble
+            isSentBySelf={message.senderId === selfUserId}
+            type={message.type}
+          >
+            <BubbleContent
+              matchProfilePhoto={matchProfilePhoto}
+              message={message}
+              otherUserName={otherUserName}
+              selfId={selfUserId}
+              onGenerateLinkPreview={onGenerateLinkPreview}
+              onPressReply={onPressReply!}
+            />
+            {(message.type === 'media' || message.type === 'mediaReply') &&
+            message.content[0].type === 'gif' ? (
+              <View
                 style={{
-                  color: colors.common.white,
+                  padding: 4,
+                  position: 'absolute',
+                  bottom: 12,
+                  left: 12,
+                  borderRadius: 20,
+                  backgroundColor:
+                    colors.common.black + convertBase100ToHex(40),
                 }}
               >
-                GIF
-              </StyledText>
-            </View>
-          ) : null}
-          {message.type === 'media' || message.type === 'mediaReply' ? (
-            <View
-              style={{
-                padding: 4,
-                position: 'absolute',
-                bottom: 12,
-                right: 12,
-                borderRadius: 20,
-                backgroundColor: colors.common.black + convertBase100ToHex(40),
-              }}
-            >
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    color: colors.common.white,
+                  }}
+                >
+                  GIF
+                </StyledText>
+              </View>
+            ) : null}
+            {message.type === 'media' || message.type === 'mediaReply' ? (
+              <View
+                style={{
+                  padding: 4,
+                  position: 'absolute',
+                  bottom: 12,
+                  right: 12,
+                  borderRadius: 20,
+                  backgroundColor:
+                    colors.common.black + convertBase100ToHex(40),
+                }}
+              >
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    color: colors.common.white,
+                  }}
+                >
+                  {time}
+                </StyledText>
+              </View>
+            ) : null}
+            {message.type !== 'media' && message.type !== 'mediaReply' ? (
               <StyledText
                 variant="c1-m"
                 style={{
-                  color: colors.common.white,
+                  color:
+                    message.senderId !== selfUserId
+                      ? TIME_COLOR
+                      : colors.typography.tDisabled,
+                  marginTop: 4,
+                  alignSelf: 'flex-end',
                 }}
               >
                 {time}
               </StyledText>
-            </View>
-          ) : null}
-          {message.type !== 'media' && message.type !== 'mediaReply' ? (
-            <StyledText
-              variant="c1-m"
-              style={{
-                color:
-                  message.senderId !== selfUserId
-                    ? TIME_COLOR
-                    : colors.typography.tDisabled,
-                marginTop: 4,
-                alignSelf: 'flex-end',
-              }}
-            >
-              {time}
-            </StyledText>
-          ) : null}
+            ) : null}
 
-          {message.type === 'clickableLink' ? (
-            <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
+            {message.type === 'clickableLink' ? (
               <View
-                style={{
-                  flex: 1,
-                  height: 1,
-                  marginVertical: 4,
-                  backgroundColor:
-                    selfUserId === message.senderId
-                      ? colors.typography.tDisabled
-                      : colors.greenShades.matchRecCard,
-                }}
-              />
-              <View
-                style={{
-                  justifyContent: 'center',
-                  flexDirection: 'row',
-                  gap: dimensions[1],
-                  alignItems: 'center',
-                }}
+                style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
               >
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/chat-screen/linkIcon.webp')}
+                <View
                   style={{
-                    height: dimensions[3],
-                    width: dimensions[3],
+                    flex: 1,
+                    height: 1,
+                    marginVertical: 4,
+                    backgroundColor:
+                      selfUserId === message.senderId
+                        ? colors.typography.tDisabled
+                        : colors.greenShades.matchRecCard,
                   }}
                 />
-                <Pressable
-                  onPress={() => {
-                    const { linkUrl } = message.meta;
-                    switch (linkUrl) {
-                      case 'inviteFriends://':
-                        onClickAppAction('openReferral');
-                        break;
-                      case 'completeProfile://':
-                        onClickAppAction('completeProfile');
-                        break;
-                      case 'verifyProfile://':
-                        onClickAppAction('verifyProfile');
-                        break;
-                      default:
-                        navigation.navigate('WebView', {
-                          url: message.meta.linkUrl,
-                          successUrl: message.meta.successUrl,
-                        });
-                    }
+                <View
+                  style={{
+                    justifyContent: 'center',
+                    flexDirection: 'row',
+                    gap: dimensions[1],
+                    alignItems: 'center',
                   }}
                 >
-                  <StyledText
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/chat-screen/linkIcon.webp')}
                     style={{
-                      color: colors.primary.yaleBlue,
+                      height: dimensions[3],
+                      width: dimensions[3],
+                    }}
+                  />
+                  <Pressable
+                    onPress={() => {
+                      const { linkUrl } = message.meta;
+                      switch (linkUrl) {
+                        case 'inviteFriends://':
+                          onClickAppAction('openReferral');
+                          break;
+                        case 'completeProfile://':
+                          onClickAppAction('completeProfile');
+                          break;
+                        case 'verifyProfile://':
+                          onClickAppAction('verifyProfile');
+                          break;
+                        default:
+                          navigation.navigate('WebView', {
+                            url: message.meta.linkUrl,
+                            successUrl: message.meta.successUrl,
+                          });
+                      }
                     }}
                   >
-                    {message.meta.linkText}
-                  </StyledText>
-                </Pressable>
+                    <StyledText
+                      style={{
+                        color: colors.primary.yaleBlue,
+                      }}
+                    >
+                      {message.meta.linkText}
+                    </StyledText>
+                  </Pressable>
+                </View>
               </View>
-            </View>
-          ) : null}
-        </Bubble>
+            ) : null}
+          </Bubble>
+        </Show>
 
         <Show when={hasReaction}>
           <View

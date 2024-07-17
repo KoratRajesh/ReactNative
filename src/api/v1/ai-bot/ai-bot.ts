@@ -42,7 +42,6 @@ const sendMessageToBot = async ({
     payload['updated_at'] = Date.now();
   }
   const body = JSON.stringify(payload);
-  console.log(body);
 
   const { success, data } = await fetcher<SendMessageAPIResponse>(
     `${BASE_PATH}/chat/send`,

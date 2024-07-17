@@ -36,6 +36,7 @@ import {
 } from './components';
 import { colors, dimensions } from '@foundation';
 import {
+  useFetchInitData,
   useAIBotFeatureQuery,
   useAIChatRoomDetailsQuery,
   useSendAIBotMessageMutation,
@@ -59,7 +60,20 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { createAiGiftMessage } from './utils';
 
+const groupTypeMap = {
+  TEA: 'tea',
+  CANDLE: 'candle',
+  CROWN: 'crown',
+  NOTEBOOK: 'notebook',
+  THUGLIFE_SPECS: 'thuglifeSpecs',
+  TISSUE_BOX: 'tissueBox',
+  CHOCOLATE: 'chocolate',
+};
+
 const AIChatScreen = ({ navigation, route }: Props) => {
+  const { data: aiBotStaticData } = useFetchInitData({
+    select: (data) => data.aiBotData,
+  });
   // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -251,7 +265,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   const sendGiftMessage = async (groupType: PurchasableGroupTypes) => {
     purchasesSheetRef.current?.dismiss();
-    const message = createAiGiftMessage(groupType, selfUserId);
+    const itemUrl: string =
+      aiBotStaticData?.giftUrlMap[groupTypeMap[groupType]] ?? '';
+    const message = createAiGiftMessage(groupType, selfUserId, itemUrl);
     onSendMessage();
     aiBotMutate({
       chatRoomId,

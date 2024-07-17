@@ -3,7 +3,8 @@ import * as Crypto from 'expo-crypto';
 
 const createAiGiftMessage = (
   itemGroupType: string,
-  senderId: number
+  senderId: number,
+  itemUrl: string
 ): AIGiftMessage => {
   const currentDate = Date.now();
   return {
@@ -17,7 +18,7 @@ const createAiGiftMessage = (
     meta: {
       aiGift: {
         itemGroupType: itemGroupType,
-        itemUrl: '',
+        itemUrl,
       },
     },
     senderId,
