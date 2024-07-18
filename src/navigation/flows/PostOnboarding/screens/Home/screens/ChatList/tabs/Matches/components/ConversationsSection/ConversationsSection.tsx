@@ -53,6 +53,7 @@ import { useRealm } from '@realm/react';
 import ComplimentPrompt from '../ComplimentPrompt';
 import Toast from 'react-native-toast-message';
 import { FlashList } from '@shopify/flash-list';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
@@ -229,6 +230,16 @@ const ConversationsSection = ({
     const isMessageSentBySelf = lastMessage?.senderId === userId;
 
     const navigateToChatScreen = () => {
+      if (matchUser?.userId === 18868) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.ChatsScreen,
+          eventName: 'Chatroom opened - Schmooze boo',
+          properties: {
+            chatroomId: chatRoomDetails.chatRoomId,
+            userId: userId,
+          },
+        });
+      }
       lastReadMutate({
         chatRoomId: chatRoomDetails.chatRoomId,
         isCustomerSupport: false,
