@@ -1,18 +1,16 @@
-import { cloneElement, isValidElement, useState } from 'react';
-import { ColorValue, Pressable } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-
-import StyledText from '../../StyledText';
-
-import styles from './styles';
-import colorSchemes from './colorSchemes';
+import { ColorValue, Pressable } from 'react-native';
 import { borderWidths, colors, dimensions, outerShadows } from '@foundation';
+import { cloneElement, isValidElement, useState } from 'react';
 
 import type { Props } from './types';
+import StyledText from '../../StyledText';
+import colorSchemes from './colorSchemes';
+import styles from './styles';
 
 const Chip = ({
   icon,
@@ -26,6 +24,7 @@ const Chip = ({
   onChange,
   onIconPress,
   onPress,
+  textVariant,
   ...props
 }: Props) => {
   const [isPressed, setIsPressed] = useState(false);
@@ -91,7 +90,7 @@ const Chip = ({
     };
   });
 
-  let contentColor: ColorValue = colors.typography.vampireBlack;
+  let contentColor: ColorValue = colors.typography.onyx;
   if (isSelected) {
     contentColor = colorSchemes[colorScheme].contentColor;
   }
@@ -122,7 +121,10 @@ const Chip = ({
         >
           {renderedIcon}
         </Pressable>
-        <StyledText style={textStyle} variant="b2-m">
+        <StyledText
+          style={textStyle}
+          variant={textVariant ? textVariant : 'b2-m'}
+        >
           {label}
         </StyledText>
       </Animated.View>

@@ -5,7 +5,9 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     borderRadius: borderRadii.sm,
+    gap: dimensions[2],
     justifyContent: 'center',
+    paddingBottom: dimensions[3],
   },
   image: {
     aspectRatio: 1 / 1,
@@ -15,8 +17,6 @@ const styles = StyleSheet.create({
   },
   pressable: { flex: 1 },
   text: {
-    paddingBottom: dimensions[2.5],
-    paddingTop: dimensions[1],
     textAlign: 'left',
   },
 });

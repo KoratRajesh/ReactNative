@@ -326,6 +326,13 @@ type SaveUserProfileAPI = (payload: SaveUserProfileAPIPayload) => Promise<{
   profileCompletionPercentage: number;
 }>;
 
+export interface ToggleEmailNotificationStatusApiPayload extends BasePayload {
+  payload: {
+    alt_email?: string;
+    is_notification_on: boolean;
+  };
+}
+
 export interface SaveAltEmailApiPayload extends BasePayload {
   payload: {
     alt_email?: string;

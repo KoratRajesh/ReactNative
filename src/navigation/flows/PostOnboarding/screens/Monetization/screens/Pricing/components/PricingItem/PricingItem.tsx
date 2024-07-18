@@ -29,8 +29,11 @@ const PricingItem = ({
   selectedState,
   presentInviteSheet,
 }: Props) => {
-  const baseplans = sku.flatMap((item) => item.baseplans);
   const { data: products } = useFetchProducts();
+  const baseplans = useMemo(() => {
+    const baseplans = sku.flatMap((item) => item.baseplans);
+    return baseplans;
+  }, [sku]);
   const { data: referralData } = useFetchReferralCard();
   const [premiumHeight, setPremiumHeight] = useState(190);
 

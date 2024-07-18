@@ -8,6 +8,7 @@ import {
   SaveAltEmailApiPayload,
   SaveUserProfileAPI,
   SaveUserProfileAPIResponse,
+  ToggleEmailNotificationStatusApiPayload,
   UserProfileRawData,
 } from './types';
 import { OtherProfileRaw } from '@types';
@@ -63,6 +64,22 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   };
 };
 
+const toggleEmailNotificationStatus = async ({
+  authToken,
+  payload,
+}: ToggleEmailNotificationStatusApiPayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/email-notifications/toggle-status`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+    }
+  );
+
+  return success;
+};
+
 const saveAltEmail = async ({ authToken, payload }: SaveAltEmailApiPayload) => {
   const { success } = await fetcher<{ success: boolean }>(
     `${PATH_PREFIX}/email-notifications`,
@@ -76,4 +93,10 @@ const saveAltEmail = async ({ authToken, payload }: SaveAltEmailApiPayload) => {
   return success;
 };
 
-export { getOtherUserProfile, getUserProfile, saveUserProfile, saveAltEmail };
+export {
+  getOtherUserProfile,
+  getUserProfile,
+  saveUserProfile,
+  saveAltEmail,
+  toggleEmailNotificationStatus,
+};

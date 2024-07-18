@@ -1,4 +1,5 @@
 import type { PlatformOSType } from 'react-native';
+import { DeleteAccountPayload } from '../../v2/auth/types';
 
 export interface SignInPayload {
   /**
@@ -66,3 +67,40 @@ export interface DeleteUserPayload {
 export interface DeleteUserResponse {
   success: boolean;
 }
+
+export type DeleteConnectedAccountsPayload = {
+  data: {
+    user_id: number;
+    payload: Omit<DeleteAccountPayload, 'authToken'>;
+  }[];
+  encrypted_device_id: string;
+};
+export type DeleteConnectedAccountsResponse = {
+  success: boolean;
+};
+export type GetConnectedAccountsPayload = {
+  encrypted_device_id: string;
+  provider_meta: string;
+  is_apple_login: boolean;
+  apple_id_token?: string;
+};
+export type GetConnectedAccountsResponse = {
+  success: boolean;
+  data: ConnectedProfileRaw[];
+};
+
+export interface ConnectedProfileRaw {
+  photo_url: string;
+  user_login_method: string;
+  first_name: string;
+  dob_ts: string | null;
+  user_id: number;
+}
+
+export type ConnectedProfile = {
+  photoUrl: string;
+  userId: number;
+  userLoginMethod: string;
+  firstName: string;
+  dob: Date;
+};

@@ -74,6 +74,9 @@ export enum EventEnum {
   //Match Widget
   MatchWidget = 'Match Widget',
 
+  // MultipleAccountBlocker
+  MultipleAccountBlocker = 'Multiple Account Blocker',
+
   // Invite your Crush Screen
   InviteYourCrushScreen = 'Invite Your Crush Screen',
   InviteCrushPopup = 'Invite Crush Popup',
@@ -224,4 +227,6 @@ export enum EventEnum {
   WeMetLikeToSeeAgain = 'We Met = Like to see again Prompt',
   WeMetPauseAccount = 'We Met - Pause Account Prompt',
   WemetIfYouMeet = 'We Met - If you meet Prompt',
+  AIChat = 'AI Chat',
+  AIChatScreen = 'AI Chat Screen',
 }

@@ -1,36 +1,32 @@
-import { useCallback, useRef } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-
 import {
   ChatGestureDetector,
   TimeTag,
   UserSentMessage,
 } from '../../../../components';
-import { StyledText } from '@components';
-
-import { useReplyDetailsDispatcher } from '../../../../providers';
-
-import styles from './styles';
-
+import { Message as ChatMessage, UserSentMessage as UMessage } from '@types';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import type {
   NavigationProp,
   Props,
   UserSentMessageWithGestureProps,
 } from './types';
-import { colors } from '@foundation';
-import FastImage from 'react-native-fast-image';
+import { useCallback, useRef } from 'react';
+import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
+import FastImage from 'react-native-fast-image';
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useSendMessageMutation } from '@hooks';
-import { Message as ChatMessage, UserSentMessage as UMessage } from '@types';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
 import { InfiniteData } from '@tanstack/react-query';
-import { updateMessageInPages } from '@hooks/chatData/utils';
+import { LinearGradient } from 'expo-linear-gradient';
+import { QueryKeyGenerator } from '@utils';
+import { StyledText } from '@components';
 import { addOrUpdateMessageToRealm } from '@db';
+import { colors } from '@foundation';
+import styles from './styles';
+import { updateMessageInPages } from '@hooks/chatData/utils';
+import { useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
+import { useReplyDetailsDispatcher } from '../../../../providers';
 
 const Message = ({
   data,
@@ -39,6 +35,8 @@ const Message = ({
   selfUserId,
   isDeletedChatroom,
   onPressReply,
+  isAIBotChatroom,
+  onPressFeedback,
   ...props
 }: Props) => {
   // TODO: Handle other type cases.
@@ -52,11 +50,13 @@ const Message = ({
     case 'clickableLink':
       return (
         <UserSentMessageWithGesture
+          isBotChatroom={isAIBotChatroom}
           message={data}
           selfUserId={selfUserId}
           {...props}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
+          onPressFeedback={onPressFeedback}
           onPressReply={onPressReply}
           onGenerateLinkPreview={() => {
             console.log('link');
@@ -149,11 +149,15 @@ const UserSentMessageWithGesture = ({
   isDeletedChatroom,
   onClickAppAction,
   onPressReply,
+  onPressFeedback,
+  isBotChatroom,
   matchProfilePhoto,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
+  // const botNavigation = useNavigation<BotNavigationProp>();
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
+  const { mutateAsync: aiBotMutate } = useSendAIBotMessageMutation();
   const queryClient = useQueryClient();
   const realm = useRealm();
   const longPressHandler = useCallback(() => {
@@ -165,15 +169,24 @@ const UserSentMessageWithGesture = ({
             chatRoomId,
             message,
             otherUserName,
+            isAIBotChatroom: isBotChatroom,
             coordinates: {
               pageX,
               pageY,
             },
+            onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
           });
         });
       }
     }, 300);
-  }, [chatRoomId, message, navigation, otherUserName]);
+  }, [
+    chatRoomId,
+    isBotChatroom,
+    message,
+    navigation,
+    onPressFeedback,
+    otherUserName,
+  ]);
 
   const onGenerateLinkPreview = useCallback(
     (message: UMessage) => {
@@ -208,12 +221,20 @@ const UserSentMessageWithGesture = ({
   const dispatchReply = useReplyDetailsDispatcher();
 
   const onRetry = useCallback(async () => {
-    await mutateAsync({
-      chatRoomId: chatRoomId,
-      message: message,
-      isRetry: true,
-    });
-  }, [chatRoomId, message, mutateAsync]);
+    if (isBotChatroom) {
+      await aiBotMutate({
+        chatRoomId: chatRoomId,
+        message: message,
+        isRetry: true,
+      });
+    } else {
+      mutateAsync({
+        chatRoomId: chatRoomId,
+        message: message,
+        isRetry: true,
+      });
+    }
+  }, [aiBotMutate, chatRoomId, isBotChatroom, message, mutateAsync]);
 
   const setReply = useCallback(() => {
     dispatchReply({
@@ -237,6 +258,7 @@ const UserSentMessageWithGesture = ({
 
   return (
     <ChatGestureDetector
+      isAIBotChatroom={isBotChatroom}
       style={wrapperStyle}
       onLongPress={onLongPress}
       onSwipe={onSwipe}

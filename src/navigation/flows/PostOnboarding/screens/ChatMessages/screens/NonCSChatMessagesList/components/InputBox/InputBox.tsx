@@ -1,36 +1,40 @@
-import { useEffect } from 'react';
-import { Keyboard, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import {
+  ChatInputBox,
+  ChatInputBoxReplyTag,
+} from '../../../../../../components';
+import type { GifSendButtonProps, Props } from './types';
 import {
   GiphyDialog,
   GiphyDialogEvent,
   GiphyDialogMediaSelectEventHandler,
 } from '@giphy/react-native-sdk';
+import { Show } from '@components';
+import { Keyboard, Pressable, View } from 'react-native';
+import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import { colors, dimensions, gridSystem } from '@foundation';
+import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
-import { IconButton, ThunderBoltIcon } from '@components';
+import FastImage from 'react-native-fast-image';
 import { ImageSendButton } from '../../../../components';
-import {
-  ChatInputBox,
-  ChatInputBoxReplyTag,
-} from '../../../../../../components';
-
-import { useSendMessageMutation } from '@hooks';
-import { useReply } from '../../../../providers';
-
 import { createMediaMessage } from '../../../../utils';
 import { createTextMessage } from '@utils';
-
 import styles from './styles';
-import { dimensions, gridSystem } from '@foundation';
-
-import type { GifSendButtonProps, Props } from './types';
-import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import { useEffect } from 'react';
+import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
+const InputBox = ({
+  chatRoomId,
+  selfUserId,
+  scrollToBottom,
+  isBotChatroom,
+  conversationId,
+  onSendMessage,
+  botType,
+}: Props) => {
   const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
@@ -40,6 +44,9 @@ const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
   };
 
   const { mutate } = useSendMessageMutation({
+    onMutate: clearReply,
+  });
+  const { mutate: aiBotMutate } = useSendAIBotMessageMutation({
     onMutate: clearReply,
   });
   const sendMessage = (messageText: string) => {
@@ -55,8 +62,10 @@ const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
           senderId: selfUserId,
           type: 'text',
         });
-
-    mutate({ chatRoomId, message });
+    if (isBotChatroom) {
+      if (onSendMessage) onSendMessage();
+      aiBotMutate({ chatRoomId, message, conversationId, botType });
+    } else mutate({ chatRoomId, message });
     if (scrollToBottom) {
       scrollToBottom();
     }
@@ -77,8 +86,10 @@ const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,
         });
-
-    mutate({ chatRoomId, message });
+    if (isBotChatroom) {
+      if (onSendMessage) onSendMessage();
+      aiBotMutate({ chatRoomId, message, conversationId });
+    } else mutate({ chatRoomId, message });
   };
 
   const renderedReplyTag = hasReply ? (
@@ -93,24 +104,25 @@ const InputBox = ({ chatRoomId, selfUserId, scrollToBottom }: Props) => {
   ) : null;
 
   return (
-    <View style={[styles.wrapper, wrapperStyle]}>
+    <View
+      style={[
+        styles.wrapper,
+        wrapperStyle,
+        isBotChatroom ? { backgroundColor: colors.common.white } : {},
+      ]}
+    >
       <ChatInputBox
-        leftSlot={
-          <IconButton
-            colorScheme="green"
-            icon={<ThunderBoltIcon size={dimensions[4]} />}
-            size="md"
-          />
-        }
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
             <ImageSendButton onSend={sendImage} />
-            <GifSendButton
-              chatRoomId={chatRoomId}
-              reply={replyDetails.message}
-              selfUserId={selfUserId}
-              onSend={mutate}
-            />
+            <Show when={!isBotChatroom}>
+              <GifSendButton
+                chatRoomId={chatRoomId}
+                reply={replyDetails.message}
+                selfUserId={selfUserId}
+                onSend={mutate}
+              />
+            </Show>
           </View>
         }
         onSend={sendMessage}

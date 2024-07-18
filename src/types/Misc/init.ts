@@ -3,6 +3,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 
 interface Init_Raw {
   is_offers_flow_enabled: boolean;
+  is_connected_account_blocker_enabled: boolean;
   show_price_while_purchase: boolean;
   has_signed_up_via_email: boolean;
   ask_a_question_prompts: string[];

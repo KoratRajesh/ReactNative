@@ -3,6 +3,8 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    isConnectedAccountBlockerEnabled:
+      rawData.is_connected_account_blocker_enabled ?? false,
     showPriceWhilePurchase: rawData.show_price_while_purchase ?? false,
     isOffersFlowEnabled: rawData.is_offers_flow_enabled ?? true,
     hasSignedUpViaEmail: rawData.has_signed_up_via_email,

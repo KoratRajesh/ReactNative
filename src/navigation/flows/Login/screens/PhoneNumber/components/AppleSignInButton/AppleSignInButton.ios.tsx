@@ -5,25 +5,66 @@ import FastImage from 'react-native-fast-image';
 
 import { Show } from '@components';
 
-import { useAuth } from '@hooks';
+import { useAuth, useFetchConnectedAccounts } from '@hooks';
+import { signInFirebaseWithApple } from '@hooks/auth/useAuth/utils';
+
+import remoteConfig from '@react-native-firebase/remote-config';
 
 import { Logger } from '@utils';
 
 import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { AppleUserDetails, Props } from './types';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
-const AppleSignInButton = () => {
+const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
+  const [userInfo, setUserInfo] = useState<AppleUserDetails | null>(null);
+  const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
+    onMutate: () => setIsLoading(true),
+    onSuccess: (data) => {
+      if (data.length > 0) {
+        setIsLoading(false);
+        GoogleSignin.signOut();
+        navigateToConnectedAccounts(data);
+      } else {
+        if (!userInfo) return;
+        signInUserWithApple(userInfo);
+      }
+    },
+  });
   const [isLoading, setIsLoading] = useState(false);
+  const checkForConnectedAccounts = async () => {
+    const userDetails = await signInFirebaseWithApple();
+    if (!userDetails) return;
+    setUserInfo(userDetails);
+    const { firebaseUser, appleIdToken } = userDetails;
+    const idToken = await firebaseUser.getIdToken();
+    const isBlockerFlowEnabled = remoteConfig().getBoolean(
+      'is_connected_account_blocker_enabled'
+    );
+    if (isBlockerFlowEnabled) {
+      await fetchConnectedAccounts({
+        provider_meta: idToken,
+        is_apple_login: true,
+        apple_id_token: appleIdToken,
+      });
+    } else {
+      signInUserWithApple(userDetails);
+    }
+  };
 
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
-  const signInUserWithApple = async () => {
+
+  const signInUserWithApple = async (localInfo: AppleUserDetails) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Apple Login Button',
     });
+
+    if (!localInfo) return;
     try {
       setIsLoading(true);
-      await signInWithApple();
+      await signInWithApple(localInfo);
     } catch (error) {
       AnalyticsManager.logEvent({
         eventType: EventEnum.Login,
@@ -38,7 +79,7 @@ const AppleSignInButton = () => {
   };
 
   return (
-    <Pressable style={styles.wrapper} onPress={signInUserWithApple}>
+    <Pressable style={styles.wrapper} onPress={checkForConnectedAccounts}>
       <Show fallback={<ActivityIndicator />} when={!isLoading}>
         <FastImage
           source={require('@images/phone-number-screen/apple-logo.webp')}

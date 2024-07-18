@@ -25,6 +25,8 @@ type InternalChatMessagesScreenStackParamList = {
     };
     message: UserSentMessage;
     otherUserName: string;
+    isAIBotChatroom?: boolean;
+    onPressFeedback?: () => void;
   };
   WebView: {
     url: string;

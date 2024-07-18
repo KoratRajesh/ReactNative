@@ -13,9 +13,9 @@ import StyledText from '../StyledText/StyledText';
 import type { Props } from './types';
 
 const imageSources = {
-  Female: require('@assets/images/common/femaleAvatar.webp'),
-  Male: require('@assets/images/common/maleAvatar.webp'),
-  'Non-Binary': require('@assets/images/common/non-binaryAvatar.webp'),
+  Female: require('@assets/images/common/female-avatar.webp'),
+  Male: require('@assets/images/common/male-avatar.webp'),
+  'Non-Binary': require('@assets/images/common/non-binary-avatar.webp'),
 };
 const GenderCard = ({ gender, onChange, isSelected }: Props) => {
   const imageSource = imageSources[gender];
@@ -43,11 +43,7 @@ const GenderCard = ({ gender, onChange, isSelected }: Props) => {
   return (
     <Pressable style={styles.pressable} onPress={pressHandler}>
       <Animated.View style={[styles.container, contentWrapperStyles]}>
-        <FastImage
-          resizeMode="contain"
-          source={imageSource}
-          style={styles.image}
-        />
+        <FastImage source={imageSource} style={styles.image} />
         <StyledText style={styles.text} variant="b2-m">
           {gender}
         </StyledText>

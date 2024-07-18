@@ -18,19 +18,38 @@ import { AppleSignInButton, Form, GSignInButton } from './components';
 import styles from './styles';
 import { dimensions, gradients } from '@foundation';
 
-import type { Props } from './types';
+import type { LoginFormRef, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { SafetyBottomSheet } from '@navigation/flows';
 import { useRef } from 'react';
+import { ConnectedProfile } from '@api/v1/auth/types';
 
 const PhoneNumberScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
+  const formRef = useRef<LoginFormRef>(null);
   const headerStyle = { paddingTop: Math.max(top, dimensions[14]) };
   const navigateToOTPScreen = (phoneNumber: string) => {
     navigation.navigate('OTP', { phoneNumber });
     AnalyticsManager.logEvent({
       eventType: EventEnum.LoginScreen,
       eventName: 'Phone Number Entered',
+    });
+  };
+  const onSelectUser = (userLoginMethod: string) => {
+    formRef.current?.saveNumber(userLoginMethod.slice(3));
+  };
+
+  const navigateToConnectedAccounts = (data: ConnectedProfile[]) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MultipleAccountBlocker,
+      eventName: 'Appeared',
+      properties: {
+        device_id: AnalyticsManager.deviceKey,
+      },
+    });
+    navigation.navigate('MultipleAccBlocker', {
+      data,
+      onSelectUser,
     });
   };
 
@@ -44,7 +63,6 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
           style={[styles.header, headerStyle]}
         >
           <FastImage
-            // resizeMode="repeat"
             source={require('@images/common/doodle-white.webp')}
             style={styles.headerDoodle}
           />
@@ -65,12 +83,20 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
           contentContainerStyle={styles.contentWrapper}
           keyboardShouldPersistTaps="handled"
         >
-          <Form onSubmit={navigateToOTPScreen} />
+          <Form
+            ref={formRef}
+            navigateToConnectedAccounts={navigateToConnectedAccounts}
+            onSubmit={navigateToOTPScreen}
+          />
 
           <TextDivider text="or continue with" variant="blue" />
           <View style={styles.socialButtonsWrapper}>
-            <GSignInButton />
-            <AppleSignInButton />
+            <GSignInButton
+              navigateToConnectedAccounts={navigateToConnectedAccounts}
+            />
+            <AppleSignInButton
+              navigateToConnectedAccounts={navigateToConnectedAccounts}
+            />
           </View>
         </ScrollView>
         <View style={styles.safetyText}>

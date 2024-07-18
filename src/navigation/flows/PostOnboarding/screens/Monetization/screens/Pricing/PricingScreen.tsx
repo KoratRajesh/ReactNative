@@ -358,13 +358,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
     if (!data) return [];
     const listToReturn: SKU[][] = [];
 
-    listToReturn.push(
-      sortPlansByPopularity(
-        data.data['SUBSCRIPTION'].sort(
-          (a, b) => a.baseplans[0].price - b.baseplans[0].price
-        )
-      )
-    );
+    listToReturn.push(sortPlansByPopularity(data.data['SUBSCRIPTION']));
 
     listToReturn.push(sortPlansByPopularity(data.data['SUPERLIKE']));
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
@@ -387,6 +381,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       : -1;
   }, [orderedList, route.params.groupType]);
 
+  // Set initial index for buying a particular item [compliment,read-receipt etc]
   useEffect(() => {
     if (initialIndex >= 0) {
       setIndex(initialIndex);
@@ -489,13 +484,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     selectedPlans,
     startLoading,
   ]);
-
-  // useEffect(() => {
-  //   if (selectedPlans[index])
-  //     logPurchaseScreenEvents('Scroll through Options', {
-  //       groupType: selectedPlans[index].sku.groupType,
-  //     });
-  // }, [index, logPurchaseScreenEvents, selectedPlans]);
 
   const buttonLabel = useMemo(() => {
     if (selectedPlans[index]?.isDisabled) {

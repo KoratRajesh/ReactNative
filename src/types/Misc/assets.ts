@@ -53,6 +53,9 @@ export interface OtherAssets {
   flyingDodge: string;
   leaves: string;
   profile_bg: string;
+  meme_preference: string;
+  match_preference: string;
+  profile_setup: string;
 }
 export interface MetaLinks {
   mediaServerUrl: string;

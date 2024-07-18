@@ -6,3 +6,9 @@ export type Props = NativeStackScreenProps<
   LoginFlowStackParamList,
   'PhoneNumber'
 >;
+
+export type LoginFormRef = {
+  saveNumber: (phoneNumber?: string) => Promise<void>;
+};
+
+export type PhoneNumberNavProp = Props['navigation'];

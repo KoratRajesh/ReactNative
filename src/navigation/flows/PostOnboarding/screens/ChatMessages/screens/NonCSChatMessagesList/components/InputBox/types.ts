@@ -4,11 +4,17 @@ import type {
   ReplyMediaMessage,
   UserSentMessage,
 } from '@types';
+import { ReactNode } from 'react';
 
 export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
   selfUserId: number;
   scrollToBottom?: () => void;
+  isBotChatroom?: boolean;
+  conversationId?: string;
+  botType?: string;
+  leftIcon?: ReactNode;
+  onSendMessage?: () => void;
 }
 
 export interface GifSendButtonProps extends Props {
