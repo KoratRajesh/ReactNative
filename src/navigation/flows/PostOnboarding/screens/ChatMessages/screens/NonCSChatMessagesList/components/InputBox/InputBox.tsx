@@ -8,7 +8,7 @@ import {
   GiphyDialogEvent,
   GiphyDialogMediaSelectEventHandler,
 } from '@giphy/react-native-sdk';
-import { Show } from '@components';
+import { IconButton, Show, ThunderBoltIcon } from '@components';
 import { Keyboard, Pressable, View } from 'react-native';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
 import { colors, dimensions, gridSystem } from '@foundation';
@@ -112,6 +112,13 @@ const InputBox = ({
       ]}
     >
       <ChatInputBox
+        leftSlot={
+          <IconButton
+            colorScheme="green"
+            icon={<ThunderBoltIcon size={dimensions[4]} />}
+            size="md"
+          />
+        }
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
             <ImageSendButton onSend={sendImage} />

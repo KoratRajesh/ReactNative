@@ -837,7 +837,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               >
                 <View
                   style={{
-                    backgroundColor: colors.background.arcticBlue,
+                    backgroundColor: colors.background.tidalGreen,
                     marginBottom: 4,
                   }}
                 >

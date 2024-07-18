@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-
+import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
@@ -8,6 +8,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  StyleSheet,
   View,
 } from 'react-native';
 import {
@@ -30,15 +31,21 @@ import {
   PersonaSelectionSheet,
   PromptSuggestionBox,
   QuickQuestionList,
+  InputBox,
+  AIPurchaseSheet,
 } from './components';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { useAIBotFeatureQuery, useAIChatRoomDetailsQuery } from '@hooks';
-import { useEffect, useRef, useState } from 'react';
+import { colors, dimensions } from '@foundation';
+import {
+  useFetchInitData,
+  useAIBotFeatureQuery,
+  useAIChatRoomDetailsQuery,
+  useSendAIBotMessageMutation,
+} from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Alert } from 'react-native';
-import { ChatRoomUser } from '@types';
+import { ChatRoomUser, PurchasableGroupTypes } from '@types';
 import FastImage from 'react-native-fast-image';
-import { InputBox } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
@@ -47,22 +54,48 @@ import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  PaymentErrorModal,
+  PaymentSuccessModal,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
+import { createAiGiftMessage } from './utils';
+
+const groupTypeMap = {
+  TEA: 'tea',
+  CANDLE: 'candle',
+  CROWN: 'crown',
+  NOTEBOOK: 'notebook',
+  THUGLIFE_SPECS: 'thuglifeSpecs',
+  TISSUE_BOX: 'tissueBox',
+  CHOCOLATE: 'chocolate',
+};
 
 const AIChatScreen = ({ navigation, route }: Props) => {
+  const { data: aiBotStaticData } = useFetchInitData({
+    select: (data) => data.aiBotData,
+  });
+  // Reference to the success animation
+  const successLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the error animation
+  const errorLottieRef = useRef<AnimatedLottieView>(null);
+
   const { top } = useSafeAreaInsets();
   const onPressBack = () => {
-    navigation.goBack();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   const [chatRoomId, setChatRoomId] = useState(route.params.chatroomId);
+  const { mutate: aiBotMutate } = useSendAIBotMessageMutation();
 
   const { data } = useAIChatRoomDetailsQuery({ roomId: chatRoomId });
 
   const { data: aiBotData } = useAIBotFeatureQuery({});
+  const [currentPersona, setCurrentPersona] = useState(data?.botType);
 
   const listRef = useRef<FlatList>(null);
-
-  const [currentPersona, setCurrentPersona] = useState(data?.botType);
 
   useEffect(() => {
     setCurrentPersona(data?.botType);
@@ -74,12 +107,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     !data?.lastMessageDetails
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [fadeAnim, setFadeAnim] = useState(new Animated.Value(0)); // Initial value for opacity: 0
+  const fadeAnim = useRef(new Animated.Value(0));
   const [showLoading, setShowLoading] = useState(false);
-  // useEffect(() => {
-
-  // }, [data?.lastMessageDetails, fadeAnim]);
 
   const otherChatroomUser = userList?.filter(
     (user) => user.userId !== selfData?.userId
@@ -88,11 +117,20 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     otherChatroomUser && otherChatroomUser.length > 0
       ? otherChatroomUser[0]
       : null;
-  // const selfUserData = userList?.filter(
-  //   (user) => user.userId === selfData?.userId
-  // ) as ChatRoomUser[];
+
   const bottomModalRef = useRef<BottomModalRef>(null);
   const personaSelectionSheetRef = useRef<BottomSheetRef>(null);
+  const purchasesSheetRef = useRef<BottomSheetRef>(null);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorCode, setErrorCode] = useState<string>();
+  console.log({ errorCode });
+  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
+  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+  const closeSuccessModal = useCallback(
+    () => setSuccessModalVisivle(false),
+    []
+  );
 
   const scrollToIndexOrOffset = ({ index, offset }) => {
     if (index) listRef.current?.scrollToIndex({ index, animated: true });
@@ -107,37 +145,25 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const [optionsVisible, setOptionsVisible] = useState(true);
 
   useEffect(() => {
-    const listener = Keyboard.addListener('keyboardWillShow', () => {
-      setOptionsVisible(false);
-    });
-    const hideKeyboardListener = Keyboard.addListener(
-      'keyboardWillHide',
-      () => {
-        setOptionsVisible(true);
-      }
-    );
+    const showKeyboard = () => setOptionsVisible(false);
+    const hideKeyboard = () => setOptionsVisible(true);
+
+    let showListener, hideListener;
+
+    if (Platform.OS === 'ios') {
+      showListener = Keyboard.addListener('keyboardWillShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardWillHide', hideKeyboard);
+    } else if (Platform.OS === 'android') {
+      showListener = Keyboard.addListener('keyboardDidShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardDidHide', hideKeyboard);
+    }
+
     return () => {
-      listener.remove();
-      hideKeyboardListener.remove();
+      if (showListener) showListener.remove();
+      if (hideListener) hideListener.remove();
     };
   }, []);
-  useEffect(() => {
-    if (Platform.OS === 'android') {
-      const listener = Keyboard.addListener('keyboardDidShow', () => {
-        setOptionsVisible(false);
-      });
-      const hideKeyboardListener = Keyboard.addListener(
-        'keyboardDidHide',
-        () => {
-          setOptionsVisible(true);
-        }
-      );
-      return () => {
-        listener.remove();
-        hideKeyboardListener.remove();
-      };
-    }
-  }, []);
+
   const clearChat = async () => {
     AnalyticsManager.logEvent({
       eventName: 'More Options : Clear Chat',
@@ -177,8 +203,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  // const onPressSubmitFeedback = () => {};
-
   const onPressChangePersona = (type: 'top bar' | 'menu') => {
     if (data?.botType === 'cupid') return;
     AnalyticsManager.logEvent({
@@ -198,13 +222,13 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const onSendMessage = () => {
     setSuggestionVisible(false);
     if (!data?.lastMessageDetails && data?.botType != 'cupid') {
-      Animated.timing(fadeAnim, {
+      Animated.timing(fadeAnim.current, {
         toValue: 1,
         duration: 500,
         useNativeDriver: true,
       }).start(() => {
         setTimeout(() => {
-          Animated.timing(fadeAnim, {
+          Animated.timing(fadeAnim.current, {
             toValue: 0,
             duration: 2000,
             useNativeDriver: true,
@@ -224,27 +248,67 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const onPressMenu = () => {
     bottomModalRef.current?.present();
   };
+  const onPressGift = () => {
+    purchasesSheetRef.current?.present();
+  };
+
+  const onPurchaseFailure = (
+    error: string,
+    pending: boolean,
+    errorCode: string
+  ) => {
+    setShowLoading(false);
+    setErrorCode(errorCode);
+    setErrorMessage(error);
+    setErrorModalVisivle(true);
+  };
+
+  const sendGiftMessage = async (groupType: PurchasableGroupTypes) => {
+    purchasesSheetRef.current?.dismiss();
+    const itemUrl: string =
+      aiBotStaticData?.giftUrlMap[groupTypeMap[groupType]] ?? '';
+    const message = createAiGiftMessage(groupType, selfUserId, itemUrl);
+    onSendMessage();
+    aiBotMutate({
+      chatRoomId,
+      message,
+      conversationId: data?.currentConversationId ?? '',
+      botType: data?.botType ?? '',
+    });
+  };
+
+  const onPurchaseSuccess = async (groupType: PurchasableGroupTypes | '') => {
+    if (!groupType) return;
+    setShowLoading(false);
+    openSuccessModal();
+    await sendGiftMessage(groupType);
+  };
+
+  const onPurchaseStart = () => {
+    purchasesSheetRef.current?.dismiss();
+    setShowLoading(true);
+  };
+
+  const onPressAllGifts = useCallback(() => {
+    if (!data) return;
+    bottomModalRef.current?.dismiss();
+    // navigate to gifts screen with chatroom type
+    navigation.navigate('AIConsumedProducts', {
+      botType: data?.botType as 'cupid' | 'roast' | 'rant',
+      onPressBuy: () => {
+        purchasesSheetRef.current?.present();
+      },
+    });
+  }, [data, navigation]);
 
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
       <FastImage
         resizeMode="cover"
         source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          top: 0,
-          bottom: 0,
-        }}
+        style={StyleSheet.absoluteFillObject}
       />
-
-      <View
-        style={{
-          flex: 1,
-          bottom: 20,
-        }}
-      >
+      <View style={{ flex: 1 }}>
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
           <Show when={!!data}>
             <MessageList
@@ -270,26 +334,11 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               autoPlay
               resizeMode="contain"
               source={require('@lottie/ai-chat/ai-typing.json')}
-              style={{
-                height: 32,
-                width: 160,
-                alignSelf: 'center',
-              }}
+              style={styles.aiTyping}
             />
           </Show>
           <Show when={suggestionVisible}>
-            <View
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                paddingHorizontal: 20,
-                bottom: 0,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
+            <View style={styles.promptSuggestionWrapper}>
               <PromptSuggestionBox
                 chatroomId={chatRoomId}
                 conversationId={data?.currentConversationId}
@@ -316,7 +365,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             botType={data?.botType ?? ''}
             chatRoomId={chatRoomId}
             conversationId={data?.currentConversationId ?? ''}
+            isGiftEnabled={data?.isGiftEnabled ?? false}
             selfUserId={selfData?.userId ?? 0}
+            onPressGift={onPressGift}
             onSendMessage={onSendMessage}
           />
         </KeyboardAdjustableFrame>
@@ -324,6 +375,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           <MoreOptionsBottomSheet
             botType={data?.botType}
             clearChat={clearChat}
+            onPressAllGifts={onPressAllGifts}
             onPressChangePersona={() => {
               onPressChangePersona('menu');
             }}
@@ -335,76 +387,45 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             onChangePersona={onChangePersona}
           />
         </BottomSheet>
+        <BottomSheet ref={purchasesSheetRef}>
+          <AIPurchaseSheet
+            currentPersona={currentPersona ?? ''}
+            onPurchaseFailure={onPurchaseFailure}
+            onPurchaseStart={onPurchaseStart}
+            onPurchaseSuccess={onPurchaseSuccess}
+          />
+        </BottomSheet>
       </View>
       <LinearGradient
         colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
         end={{ x: 1, y: 0.5 }}
         start={{ x: 0, y: 0.5 }}
-        style={{
-          top: 0,
-          paddingTop: Math.max(60, top),
-          paddingLeft: 20,
-          paddingBottom: 16,
-          flexDirection: 'row',
-          gap: 12,
-          alignItems: 'center',
-          width: '100%',
-          position: 'absolute',
-          backgroundColor: colors.common.white,
-        }}
+        style={[styles.gradient, { paddingTop: Math.max(60, top) }]}
       >
         <TopNavIconButton
           icon={<CrossIcon color={colors.primary.yaleBlue} />}
           onPress={onPressBack}
         />
         <Pressable
+          style={styles.avatarHeader}
           onPress={() => {
             onPressChangePersona('top bar');
           }}
         >
-          <FastImage
-            source={{ uri: avatarUrl }}
-            style={{
-              aspectRatio: 1 / 1,
-              borderRadius: borderRadii.full,
-              //flex: 1,
-              height: dimensions[9],
-              width: 36,
-            }}
-          />
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            onPressChangePersona('top bar');
-          }}
-        >
+          <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
           <OutlinedText>{name}</OutlinedText>
+          <Show when={data?.botType != 'cupid'}>
+            <View
+              style={{
+                transform: [{ rotate: '90deg' }],
+              }}
+            >
+              <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={3} />
+            </View>
+          </Show>
         </Pressable>
-        <Show when={data?.botType != 'cupid'}>
-          <Pressable
-            style={{
-              transform: [{ rotate: '90deg' }],
-            }}
-            onPress={() => {
-              onPressChangePersona('top bar');
-            }}
-          >
-            <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={3} />
-          </Pressable>
-        </Show>
-        <View
-          style={{
-            flex: 1,
-          }}
-        />
-        <Pressable
-          style={{
-            transform: [{ rotate: '90deg' }],
-            width: dimensions[7],
-            right: 16,
-          }}
-          onPress={onPressMenu}
-        >
+        <View style={{ flex: 1 }} />
+        <Pressable style={styles.menu} onPress={onPressMenu}>
           <MenuHorizontalIcon
             color={colors.primary.yaleBlue}
             size={dimensions[5]}
@@ -412,12 +433,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         </Pressable>
       </LinearGradient>
       <Animated.View // Special animatable View
-        style={{
-          position: 'absolute',
-          top: 80,
-          left: 40,
-          opacity: fadeAnim, // Bind opacity to animated value
-        }}
+        style={[styles.tooltip, { opacity: fadeAnim.current }]}
       >
         <FastImage
           source={require('@images/ai-bot-screen/persona-tooltip.webp')}
@@ -429,6 +445,31 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       </Animated.View>
       <Modal transparent visible={showLoading}>
         <LoadingModal />
+      </Modal>
+
+      {/* error modal */}
+      <PaymentErrorModal
+        ref={errorLottieRef}
+        errorMessage={errorMessage as string}
+        isModalVisible={errorModalVisivle}
+        label="Retry"
+        onShow={() => errorLottieRef.current?.play()}
+        onClose={() => {
+          setErrorModalVisivle(false);
+        }}
+      />
+
+      {/* success modal */}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={successModalVisivle}
+        onShow={() => successLottieRef.current?.play()}
+      >
+        <PaymentSuccessModal
+          ref={successLottieRef}
+          onAnimationFinish={closeSuccessModal}
+        />
       </Modal>
     </ScreenFrame>
   );

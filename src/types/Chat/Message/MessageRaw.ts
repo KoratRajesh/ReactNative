@@ -138,6 +138,10 @@ interface ReplyMessageRaw extends MessageBaseRaw {
   type: 'reply';
 }
 
+interface AIGiftNudgeRaw extends MessageBaseRaw {
+  type: 'ai_gift_nudge';
+}
+
 interface HumorMatchMessageRaw extends MessageBaseRaw {
   type: 'humor_match_card';
 }
@@ -196,6 +200,16 @@ interface MatchUserActionMessageRaw extends MessageBaseRaw {
   };
 }
 
+interface AIGiftMessageRaw extends MessageBaseRaw {
+  type: 'ai_gift';
+  meta: {
+    ai_gift: {
+      item_url: string;
+      item_group_type: string; // group type in caps
+    };
+  };
+}
+
 interface LinkActionMessageRaw extends MessageBaseRaw {
   type: 'clickable_link';
   meta: {
@@ -220,6 +234,8 @@ type MessageRaw =
   | MatchCompatibilityMessageRaw
   | MatchUserActionMessageRaw
   | BFFMessageRaw
+  | AIGiftMessageRaw
+  | AIGiftNudgeRaw
   | LinkActionMessageRaw;
 
 export type { MessageRaw };
