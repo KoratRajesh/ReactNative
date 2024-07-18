@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   giftIcon: { aspectRatio: 1, height: 44 },
   giftsWrapper: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 16,
   },
   header: {
     flexDirection: 'row',
@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
     borderWidth: 1.2,
+    flex: 1,
     gap: dimensions[2],
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[4],

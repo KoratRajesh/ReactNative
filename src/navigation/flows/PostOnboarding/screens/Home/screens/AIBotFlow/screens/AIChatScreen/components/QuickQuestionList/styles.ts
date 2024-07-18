@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   list: {
-    paddingLeft: 16,
+    paddingLeft: 0,
     paddingRight: 20,
   },
 });

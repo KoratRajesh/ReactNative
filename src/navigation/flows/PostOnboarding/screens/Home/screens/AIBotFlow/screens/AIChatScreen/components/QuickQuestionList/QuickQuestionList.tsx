@@ -80,8 +80,16 @@ const QuickQuestionList = ({
   };
 
   return (
-    <View style={{ flexDirection: 'row', marginLeft: 20 }}>
-      <TopNavIconButton icon={<ShuffleIcon />} onPress={shuffleItems} />
+    <View
+      style={{ flexDirection: 'row', marginLeft: 20, alignItems: 'center' }}
+    >
+      <View style={{ paddingRight: 8 }}>
+        <TopNavIconButton
+          icon={<ShuffleIcon />}
+          size="md"
+          onPress={shuffleItems}
+        />
+      </View>
       <FlatList
         horizontal
         contentContainerStyle={styles.list}

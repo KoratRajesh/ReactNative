@@ -21,7 +21,7 @@ const GiftMessage = ({ content }: Props) => {
   const stringToRender = useMemo(() => {
     const words = content.trim().split(/\s+/);
     const result = words.slice(0, -1).join(' ');
-    return result;
+    return result + ' ';
   }, [content]);
 
   return (

@@ -835,12 +835,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   )
                 }
               >
-                <View
-                  style={{
-                    backgroundColor: colors.background.tidalGreen,
-                    marginBottom: 4,
-                  }}
-                >
+                <View style={{ marginBottom: 4 }}>
                   <Show when={showReadReceiptContainer}>
                     <ReadReceiptContainer
                       onPressCrossIcon={onPressReadReceiptCross}

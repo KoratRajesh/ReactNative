@@ -3,7 +3,6 @@ import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
-import { colors } from '@foundation';
 import { useFetchInitData, useFetchProducts } from '@hooks';
 import { Baseplan, SKU, VisibleOn } from '@types';
 
@@ -63,7 +62,11 @@ const AIPurchaseSheet = ({
 
   const baseplans = useMemo(() => {
     if (!chatroomProducts) return [];
-    return chatroomProducts.map((product) => product.baseplans).flat();
+    const allPlans = chatroomProducts
+      .map((product) => product.baseplans)
+      .flat()
+      .sort((a, b) => a.price - b.price);
+    return allPlans;
   }, [chatroomProducts]);
 
   const getGroupTypeFromSkuId = useCallback(
@@ -87,7 +90,6 @@ const AIPurchaseSheet = ({
       onPurchaseStart();
       setCurrentPlan(plan);
       setTimeout(() => {
-        console.log(plan.skuId);
         initiatePurchase(plan.skuId);
       }, 100);
     },
@@ -123,9 +125,6 @@ const AIPurchaseSheet = ({
           style={styles.giftIcon}
         />
         <StyledText style={styles.text} variant="h3">
-          Take a Moment to Recharge
-        </StyledText>
-        <StyledText style={[styles.text, { color: colors.typography.onyx }]}>
           {aiBotData?.purchaseSheetTextMap[currentPersona] ?? ''}
         </StyledText>
       </View>

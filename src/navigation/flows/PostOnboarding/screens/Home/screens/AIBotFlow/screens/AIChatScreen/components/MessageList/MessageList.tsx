@@ -9,7 +9,7 @@ import {
   StyledText,
 } from '@components';
 import { Message as ChatMessage, DBMessage } from '@types';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, View, ViewStyle } from 'react-native';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -142,7 +142,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         highlightIndex: number;
         selfId: number;
         jsonMessage: ChatMessage;
-      }) => {
+      }): ViewStyle => {
         const messageWrapperStyle = {
           width: '100%',
           backgroundColor:
@@ -227,6 +227,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         if (isNewDay) {
           return (
             <Pressable
+              disabled={jsonMessage.type !== 'aiGiftNudge'}
               style={messageWrapperStyle}
               onPress={() => onPressMessage(jsonMessage.type)}
             >
@@ -352,6 +353,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         }
         return (
           <Pressable
+            disabled={jsonMessage.type !== 'aiGiftNudge'}
             style={messageWrapperStyle}
             onPress={() => onPressMessage(jsonMessage.type)}
           >
