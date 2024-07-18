@@ -346,6 +346,9 @@ const useSendAIBotMessageMutation = ({
       data,
       { chatRoomId, message, conversationId, botType }
     ) => {
+      if (message.type === 'aiGift') {
+        queryClient.invalidateQueries(QueryKeyGenerator.AIConsumedProducts());
+      }
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       if (data) {
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
