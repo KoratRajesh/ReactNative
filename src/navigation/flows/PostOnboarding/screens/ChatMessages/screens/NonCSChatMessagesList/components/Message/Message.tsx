@@ -43,7 +43,7 @@ const Message = ({
   // TODO: Handle other type cases.
   switch (data.type) {
     case 'aiGiftNudge':
-      return <GiftMessage content={data.content.text ?? ''} />;
+      return <GiftMessage content={data?.content?.text ?? ''} />;
     case 'dateStamp':
       return <TimeTag timestamp={data.time} />;
     case 'media':
