@@ -1,4 +1,3 @@
-import { Pressable, StyleSheet, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
@@ -7,19 +6,28 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
 
+import { AIBotFlowStackParamList } from '../../types';
+import { CompositeScreenProps } from '@react-navigation/native';
 import FastImage from 'react-native-fast-image';
-import styles from './styles';
-import { Props } from './types';
+import { HomeScreenTabParamList } from '../../../../types';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const PersonaSelectionScreen = ({ navigation }: Props) => {
+export type Props = CompositeScreenProps<
+  NativeStackScreenProps<AIBotFlowStackParamList, 'PersonaSelectionScreen'>,
+  NativeStackScreenProps<HomeScreenTabParamList>
+>;
+
+const PersonaSelectionScreen = ({ navigation }) => {
+  const { top } = useSafeAreaInsets();
   const { data } = useAIBotFeatureQuery({});
-
   const { mutateAsync } = useAICreateChatroomMutation({});
   const navigateBack = () => {
-    navigation.goBack();
+    navigation.navigate('Home', { screen: 'MemeSwipe' });
   };
 
   const onPressOption = async (option: string) => {
@@ -29,12 +37,12 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
       properties: { persona: option },
     });
     if (data?.chatroomDetails.chatroomMeta[option]) {
-      navigation.replace('AIChatScreen', {
+      navigation.navigate('AIChatScreen', {
         chatroomId: data.chatroomDetails.chatroomMeta[option].chatroomId,
       });
     } else {
       await mutateAsync({});
-      navigation.replace('AIChatScreen', {
+      navigation.navigate('AIChatScreen', {
         chatroomId: data?.chatroomDetails.chatroomMeta[option].chatroomId,
       });
     }
@@ -44,43 +52,102 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
       <FastImage
         resizeMode="cover"
         source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
-        style={StyleSheet.absoluteFillObject}
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
+        }}
       />
-      <View style={styles.botIconWrapper}>
+      <View
+        style={{
+          alignContent: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flex: 1,
+          paddingHorizontal: 20,
+          gap: 20,
+        }}
+      >
         <FastImage
           source={require('@images/ai-bot-screen/ai-bot-icon.webp')}
-          style={styles.botIcon}
+          style={{
+            height: 80,
+            width: 80,
+            overflow: 'visible',
+          }}
         >
-          <View style={styles.beta}>
+          <View
+            style={{
+              position: 'absolute',
+              bottom: -14,
+              alignSelf: 'center',
+              backgroundColor: colors.semantics.cosmicYellowYellow_1,
+              padding: 4,
+              borderRadius: 16,
+            }}
+          >
             <StyledText variant="c1-m">BETA</StyledText>
           </View>
         </FastImage>
-        <StyledText style={styles.personaSetter} variant="h3">
+        <StyledText
+          variant="h3"
+          style={{
+            color: colors.typography.vampireBlack,
+            marginTop: 12,
+            textAlign: 'center',
+            marginBottom: 8,
+          }}
+        >
           Set the personality of Schmooze AI
         </StyledText>
 
         <Pressable
-          style={styles.aiOptionWrapper}
+          style={{
+            borderRadius: 12,
+            backgroundColor: colors.common.white,
+            paddingHorizontal: 12,
+            overflow: 'hidden',
+            gap: 12,
+            alignItems: 'center',
+            flexDirection: 'row',
+            borderWidth: 1.2,
+            paddingVertical: 16,
+
+            borderColor: colors.divider.dividerWhiteDiv,
+          }}
           onPress={() => onPressOption('roast')}
         >
-          <View style={styles.logoWrapper}>
-            <FastImage
-              style={styles.optionLogo}
-              source={{
-                uri: data?.chatroomDetails.chatroomMeta['roast']?.image,
-              }}
-            />
-          </View>
-          <View style={styles.textWrapper}>
+          <FastImage
+            source={{
+              uri: data?.chatroomDetails.chatroomMeta['roast']?.image,
+            }}
+            style={{
+              height: 52,
+              aspectRatio: 1,
+            }}
+          />
+          <View
+            style={{
+              flex: 1,
+              gap: 4,
+              justifyContent: 'center',
+            }}
+          >
             <StyledText
-              style={{ color: colors.typography.vampireBlack }}
               variant="h4"
+              style={{
+                color: colors.typography.vampireBlack,
+              }}
             >
               Roast AI
             </StyledText>
             <StyledText
-              style={{ color: colors.typography.onyx }}
               variant="c1-m"
+              style={{
+                color: colors.typography.onyx,
+              }}
             >
               The AI behaves like a standup comedian designed to roast you
             </StyledText>
@@ -88,27 +155,47 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
           <ChatIcon />
         </Pressable>
         <Pressable
-          style={styles.aiOptionWrapper}
+          style={{
+            borderRadius: 12,
+            backgroundColor: colors.common.white,
+            paddingHorizontal: 12,
+            overflow: 'hidden',
+            gap: 12,
+            alignItems: 'center',
+            flexDirection: 'row',
+            paddingVertical: 16,
+            borderWidth: 1.2,
+            borderColor: colors.divider.dividerWhiteDiv,
+          }}
           onPress={() => onPressOption('rant')}
         >
-          <View style={styles.logoWrapper}>
-            <FastImage
-              style={styles.optionLogo}
-              source={{
-                uri: data?.chatroomDetails.chatroomMeta['rant']?.image,
-              }}
-            />
-          </View>
-          <View style={styles.textWrapper}>
+          <FastImage
+            source={{ uri: data?.chatroomDetails.chatroomMeta['rant']?.image }}
+            style={{
+              height: 52,
+              aspectRatio: 1,
+            }}
+          />
+          <View
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+              gap: 4,
+            }}
+          >
             <StyledText
-              style={{ color: colors.typography.vampireBlack }}
               variant="h4"
+              style={{
+                color: colors.typography.vampireBlack,
+              }}
             >
               Rant AI
             </StyledText>
             <StyledText
-              style={{ color: colors.typography.onyx }}
               variant="c1-m"
+              style={{
+                color: colors.typography.onyx,
+              }}
             >
               Rant your heart-out, get support and advice with our empathetic
               therapist
@@ -117,7 +204,17 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
           <ChatIcon />
         </Pressable>
       </View>
-      <View style={styles.backBtn}>
+      <View
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          paddingTop: Math.max(40, top),
+          paddingLeft: 20,
+          paddingBottom: 20,
+        }}
+      >
         <TopNavIconButton
           icon={<BackWithShaftIcon size={dimensions[4]} />}
           size="md"

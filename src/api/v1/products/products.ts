@@ -7,13 +7,11 @@ import {
   FetchOfferProductsResponse,
   FetchProductsResponse,
   SaveOfferInteractionPayload,
-  FetchConsumedAIProductsResponse,
 } from './types';
 import {
   transformAvailableItemsData,
   transformProductData,
   transformOfferProducts,
-  transformConsumedAIProducts,
 } from './utils';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
@@ -93,30 +91,6 @@ const fetchAvailableItems = async ({ authToken }: BaseFetchPayload) => {
 };
 
 /**
- * Fetches consumption of ai products asynchronously.
- *
- * @param {BaseFetchPayload} authToken - The authentication token.
- * @return {{ success: boolean, data: AvailableItemRaw }} - An object containing the success status and available item data.
- */
-const fetchConsumedAIProducts = async ({ authToken }: BaseFetchPayload) => {
-  const { data } = await fetcher<FetchConsumedAIProductsResponse>(
-    `${PATH_PREFIX}/consumption/ai-gifts`,
-    {
-      method: 'GET',
-      headers: getHeaders({ authToken }),
-    },
-    API_ORIGIN
-  );
-  return {
-    data: {
-      rant: transformConsumedAIProducts(data.rant),
-      roast: transformConsumedAIProducts(data.roast),
-      cupid: transformConsumedAIProducts(data.cupid),
-    },
-  };
-};
-
-/**
  * Cancels a subscription asynchronously.
  *
  * @param {CancelSubscriptionPayload} authToken - The authentication token.
@@ -176,5 +150,4 @@ export {
   fetchAvailableItems,
   fetchOfferProducts,
   saveOfferInteraction,
-  fetchConsumedAIProducts,
 };

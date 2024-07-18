@@ -37,24 +37,6 @@ interface ReplyTextMessage extends Omit<TextMessage, 'type'> {
   type: 'textReply';
 }
 
-interface AIGiftNudge extends MessageBase {
-  type: 'aiGiftNudge';
-}
-
-interface AIGiftMessage extends MessageBase {
-  senderId: number;
-  type: 'aiGift';
-  meta: {
-    aiGift: {
-      itemUrl: string;
-      itemGroupType: string;
-    };
-  };
-  reactions: Reaction[];
-  // reply: TextMessage;
-  content: string;
-}
-
 interface MatchUserActionMessage extends MessageBase {
   senderId: number;
   type: 'matchUserAction';
@@ -86,7 +68,6 @@ type UserSentMessage =
   | MediaMessage
   | ReplyMediaMessage
   | TextMessage
-  | AIGiftMessage
   | ReplyTextMessage
   | MatchUserActionMessage
   | LinkActionMessage;
@@ -96,9 +77,7 @@ export type {
   ReplyMediaMessage,
   ReplyTextMessage,
   TextMessage,
-  AIGiftMessage,
   UserSentMessage,
   MatchUserActionMessage,
   LinkActionMessage,
-  AIGiftNudge,
 };

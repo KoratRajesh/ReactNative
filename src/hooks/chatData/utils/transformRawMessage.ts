@@ -51,23 +51,6 @@ const transformRawMessage = ({
   } satisfies Omit<MessageBase, 'type'>;
 
   switch (rawMessage.type) {
-    case 'ai_gift': {
-      const aiGiftDataRaw = rawMessage.meta.ai_gift;
-      const { item_group_type, item_url } = aiGiftDataRaw;
-      return {
-        ...parsedCommonData,
-        senderId: rawMessage.sender,
-        type: 'aiGift',
-        content: item_group_type,
-        meta: {
-          aiGift: {
-            itemGroupType: item_group_type,
-            itemUrl: item_url,
-          },
-        },
-        reactions: [],
-      };
-    }
     case 'ask_a_question': {
       const askAQuestionDataRaw = rawMessage.meta.ask_a_question;
 
@@ -230,12 +213,6 @@ const transformRawMessage = ({
         meta: {
           bffMatchCard: rawMessage.meta.bff_match_card,
         },
-      };
-
-    case 'ai_gift_nudge':
-      return {
-        ...parsedCommonData,
-        type: 'aiGiftNudge',
       };
 
     case 'match_user_actions':

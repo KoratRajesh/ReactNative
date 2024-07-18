@@ -13,10 +13,6 @@ type AIBotFlowStackParamList = {
     chatroomId: string;
   };
   SelectedChatMessage: undefined;
-  AIConsumedProducts: {
-    botType: 'cupid' | 'roast' | 'rant';
-    onPressBuy: () => void;
-  };
 };
 
 export { AIBotFlowRoute };

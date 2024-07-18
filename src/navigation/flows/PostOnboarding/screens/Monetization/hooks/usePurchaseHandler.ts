@@ -66,7 +66,7 @@ const errorMessages: Record<ErrorCode, string> = {
 
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
-  flow: 'offer' | 'normal' | 'ai',
+  flow: 'offer' | 'normal',
   onSuccess?: () => void,
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {

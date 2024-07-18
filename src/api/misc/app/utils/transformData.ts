@@ -3,18 +3,6 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
-    aiBotData: {
-      giftUrlMap: {
-        candle: rawData.ai_bot_data.gift_url_map.CANDLE,
-        chocolate: rawData.ai_bot_data.gift_url_map.CHOCOLATE,
-        crown: rawData.ai_bot_data.gift_url_map.CROWN,
-        notebook: rawData.ai_bot_data.gift_url_map.NOTEBOOK,
-        tea: rawData.ai_bot_data.gift_url_map.TEA,
-        thuglifeSpecs: rawData.ai_bot_data.gift_url_map.THUGLIFE_SPECS,
-        tissueBox: rawData.ai_bot_data.gift_url_map.TISSUE_BOX,
-      },
-      purchaseSheetTextMap: rawData.ai_bot_data.purchase_sheet_text_map,
-    },
     isConnectedAccountBlockerEnabled:
       rawData.is_connected_account_blocker_enabled ?? false,
     showPriceWhilePurchase: rawData.show_price_while_purchase ?? false,

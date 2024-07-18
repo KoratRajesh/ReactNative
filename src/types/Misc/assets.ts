@@ -24,7 +24,6 @@ export interface GifAssets {
 }
 
 export interface LottieAssets {
-  floating_gift: string;
   'publish-on-memeverse': string;
   'publish-to-my-profile': string;
   its_a_match: string;

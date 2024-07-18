@@ -1,24 +1,14 @@
-import { DeleteIcon, Divider, Show, StyledText } from '@components';
+import { DeleteIcon, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-import { colors } from '@foundation';
+import { colors, stroke } from '@foundation';
 
 import FastImage from 'react-native-fast-image';
-import { Props } from './types';
-import { useFetchAIConsumedProducts } from '@hooks';
-import { useMemo } from 'react';
 
 const MoreOptionsBottomSheet = ({
   onPressChangePersona,
-  onPressAllGifts,
   clearChat,
   botType,
-}: Props) => {
-  const { data } = useFetchAIConsumedProducts();
-  const consumedItems = useMemo(() => {
-    if (!data || !botType) return [];
-    const items = data[botType as 'cupid' | 'rant' | 'roast'];
-    return items;
-  }, [botType, data]);
+}) => {
   return (
     <View
       style={{
@@ -27,40 +17,28 @@ const MoreOptionsBottomSheet = ({
       }}
     >
       <Show when={botType != 'cupid'}>
-        <>
-          <OptionTile
-            text={'Change persona'}
-            icon={
-              <FastImage
-                source={require('@images/ai-bot-screen/persona-icon.webp')}
-                style={{
-                  height: 16,
-                  width: 16,
-                }}
-              />
-            }
-            onPress={onPressChangePersona}
-          />
-          <Divider color={colors.divider.dividerWhiteDiv} />
-        </>
+        <OptionTile
+          text={'Change persona'}
+          icon={
+            <FastImage
+              source={require('@images/ai-bot-screen/persona-icon.webp')}
+              style={{
+                height: 16,
+                width: 16,
+              }}
+            />
+          }
+          onPress={onPressChangePersona}
+        />
       </Show>
-      <Show when={consumedItems.length > 0}>
-        <>
-          <OptionTile
-            text={'All Gifts'}
-            icon={
-              <FastImage
-                source={require('@images/ai-bot-screen/reward.webp')}
-                style={{
-                  height: 16,
-                  width: 16,
-                }}
-              />
-            }
-            onPress={onPressAllGifts}
-          />
-          <Divider color={colors.divider.dividerWhiteDiv} />
-        </>
+      <Show when={botType != 'cupid'}>
+        <View
+          style={{
+            backgroundColor: colors.divider.dividerWhiteDiv,
+            width: '100%',
+            height: stroke['md'],
+          }}
+        />
       </Show>
       <OptionTile
         text={'Clear all chats'}

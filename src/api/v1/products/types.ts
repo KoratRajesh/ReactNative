@@ -1,5 +1,4 @@
 import { OfferProductsRaw, ProductsRaw, PurchasableGroupTypes } from '@types';
-import { CamelCasedPropertiesDeep } from 'type-fest';
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION';
 export type BaseFetchPayload = {
   authToken: string;
@@ -80,24 +79,6 @@ export type FetchAvailableItemsResponse = {
   data: AvailableItemRaw;
 };
 
-export type FetchConsumedAIProductsResponse = {
-  success: boolean;
-  data: AIProductsConsumption;
-};
-
-export type AIProductsConsumption = {
-  rant: AIConsumptionDataRaw[];
-  roast: AIConsumptionDataRaw[];
-  cupid: AIConsumptionDataRaw[];
-};
-
-export interface AIConsumptionDataRaw {
-  item_id: number;
-  count: number;
-  item_name: string;
-  item_url: string;
-}
-
 export type SaveOfferInteractionPayload = BaseFetchPayload & {
   payload: {
     flow: IOfferFlow;
@@ -111,5 +92,3 @@ export type SaveOfferInteractionPayload = BaseFetchPayload & {
     };
   };
 };
-
-export type AIConsumptionData = CamelCasedPropertiesDeep<AIConsumptionDataRaw>;

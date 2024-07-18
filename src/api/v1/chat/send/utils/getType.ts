@@ -22,8 +22,6 @@ const getRawMetaType = (
   type: SendMessageAPIMessage['type']
 ): MetaTypeRaw | undefined => {
   switch (type) {
-    case 'aiGift':
-      return 'ai_gift';
     case 'askAQuestion':
       return 'ask_a_question';
     case 'iceBreaker':

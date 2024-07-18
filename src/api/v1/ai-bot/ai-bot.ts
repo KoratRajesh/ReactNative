@@ -41,12 +41,11 @@ const sendMessageToBot = async ({
     payload['created_at'] = message.createdAt;
     payload['updated_at'] = Date.now();
   }
-  const body = JSON.stringify(payload);
 
   const { success, data } = await fetcher<SendMessageAPIResponse>(
     `${BASE_PATH}/chat/send`,
     {
-      body,
+      body: JSON.stringify(payload),
       headers: getHeaders({ authToken }),
       method: 'POST',
       signal: abortSignal,
