@@ -59,6 +59,7 @@ import {
   PaymentSuccessModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { createAiGiftMessage } from './utils';
+import { AiInputRef } from './components/InputBox/types';
 
 const groupTypeMap = {
   TEA: 'tea',
@@ -137,6 +138,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     else if (offset)
       listRef.current?.scrollToOffset({ offset, animated: true });
   };
+
+  const textInputRef = useRef<AiInputRef>(null);
 
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
@@ -249,6 +252,14 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     bottomModalRef.current?.present();
   };
   const onPressGift = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIGiftOption,
+      eventName: 'Bottom gift option',
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+      },
+    });
     purchasesSheetRef.current?.present();
   };
 
@@ -296,10 +307,30 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     navigation.navigate('AIConsumedProducts', {
       botType: data?.botType as 'cupid' | 'roast' | 'rant',
       onPressBuy: () => {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.AIChat,
+          eventName: 'More options: All gifts',
+          properties: {
+            chatroom_id: chatRoomId,
+            type_of_chat: data?.botType,
+          },
+        });
         purchasesSheetRef.current?.present();
       },
     });
-  }, [data, navigation]);
+  }, [chatRoomId, data, navigation]);
+
+  const manuallyFocusInput = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIChat,
+      eventName: 'Use brain button',
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+      },
+    });
+    textInputRef.current?.focus();
+  };
 
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
@@ -357,10 +388,12 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               botType={data?.botType}
               chatroomId={chatRoomId}
               conversationId={data?.currentConversationId}
+              manuallyFocusInput={manuallyFocusInput}
               selfUserId={selfUserId}
             />
           </Show>
           <InputBox
+            ref={textInputRef}
             isBotChatroom
             botType={data?.botType ?? ''}
             chatRoomId={chatRoomId}

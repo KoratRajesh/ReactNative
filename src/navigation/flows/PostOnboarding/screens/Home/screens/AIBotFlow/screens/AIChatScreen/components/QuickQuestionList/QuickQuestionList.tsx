@@ -1,44 +1,43 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { FlatList, View } from 'react-native';
 import { useAIPromptsQuery, useSendAIBotMessageMutation } from '@hooks';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 
-import { Chip } from '@components';
+import { Chip, ShuffleIcon, TopNavIconButton } from '@components';
 import { createTextMessage } from '@utils';
+import styles from './styles';
+
+const extraChip = 'Use your brain!!🤌🏻';
 
 const QuickQuestionList = ({
   botType,
   chatroomId,
   conversationId,
   selfUserId,
+  manuallyFocusInput,
 }) => {
   const { data: promptsData } = useAIPromptsQuery({});
   const { mutate } = useSendAIBotMessageMutation({});
-  const [randomQuestions, setRandomQuestions] = useState([] as string[]);
 
-  useEffect(() => {
-    if (randomQuestions.length === 0 && botType)
-      setRandomQuestions(
-        getRandomPrompts(promptsData?.questions[botType ?? 'roast'], 4)
-      );
-  }, [botType, promptsData?.questions, randomQuestions.length]);
-  const getRandomPrompts = (array, numItems) => {
-    // Check if the array has enough elements
-    if (array.length < numItems) {
-      return [];
-    }
+  const [index, setIndex] = useState(0);
+  const questions = useMemo(() => {
+    return promptsData?.questions[botType ?? 'roast'] || [];
+  }, [botType, promptsData?.questions]);
 
-    const result = [] as string[];
-    const tempArray = [...array];
-
-    for (let i = 0; i < numItems; i++) {
-      const randomIndex = Math.floor(Math.random() * tempArray.length);
-      result.push(tempArray[randomIndex]);
-      tempArray.splice(randomIndex, 1);
-    }
-
-    return result;
+  const shuffleItems = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Shuffle button',
+      eventType: EventEnum.AIChatScreen,
+      properties: {
+        botType,
+      },
+    });
+    setIndex((prevIndex) => (prevIndex + 4) % questions.length);
   };
+
+  const shuffledItems = useMemo(() => {
+    return questions.slice(index, index + 4);
+  }, [index, questions]);
 
   const onPressQuestion = (question: string) => {
     AnalyticsManager.logEvent({
@@ -61,36 +60,41 @@ const QuickQuestionList = ({
       conversationId,
     });
   };
+
+  const renderedItem = ({ item }) => {
+    const isExtraChip = item === extraChip;
+    return (
+      <View style={{ marginRight: 6 }}>
+        <Chip
+          colorScheme={isExtraChip ? 'yaleBlue' : 'blue'}
+          isSelected={isExtraChip}
+          label={item}
+          size="md"
+          textVariant="c1-m"
+          onPress={
+            isExtraChip ? manuallyFocusInput : () => onPressQuestion(item)
+          }
+        />
+      </View>
+    );
+  };
+
   return (
-    <View>
+    <View style={{ flexDirection: 'row', marginLeft: 20 }}>
+      <TopNavIconButton icon={<ShuffleIcon />} onPress={shuffleItems} />
       <FlatList
         horizontal
-        data={[...randomQuestions]}
+        contentContainerStyle={styles.list}
+        data={[...shuffledItems, extraChip]}
+        renderItem={renderedItem}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          paddingLeft: 16,
-          paddingRight: 20,
-        }}
-        renderItem={({ item }) => {
-          return (
-            <View
-              style={{
-                marginRight: 6,
-              }}
-            >
-              <Chip
-                isSelected={false}
-                label={item}
-                size="md"
-                textVariant="c1-m"
-                onPress={() => onPressQuestion(item)}
-              />
-            </View>
-          );
-        }}
       />
     </View>
   );
 };
 
 export default QuickQuestionList;
+
+{
+  /**/
+}

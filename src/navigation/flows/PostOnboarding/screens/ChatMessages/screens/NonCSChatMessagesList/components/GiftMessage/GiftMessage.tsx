@@ -4,10 +4,18 @@ import AnimatedLottieView from 'lottie-react-native';
 import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { useAppAssets } from '@hooks';
+import { useEffect } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
 const GiftMessage = () => {
   const { data: floating_gift = '' } = useAppAssets({
     select: (data) => data.lotties.floating_gift,
   });
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIGiftOption,
+      eventName: 'Floating option appeared',
+    });
+  }, []);
   return (
     <View style={styles.wrapper}>
       <View style={styles.row}>

@@ -90,7 +90,6 @@ const useAIChatRoomDetailsQuery = <T = AIChatroom>({
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const chatRoomRaw = doc.data();
-      console.log(JSON.stringify(chatRoomRaw));
       if (!chatRoomRaw) return;
       const newData = transformAIRawChatroom(chatRoomRaw);
 

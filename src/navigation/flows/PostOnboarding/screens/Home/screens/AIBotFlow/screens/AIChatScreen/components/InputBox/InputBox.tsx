@@ -1,4 +1,4 @@
-import type { GifSendButtonProps, Props } from './types';
+import type { AiInputRef, GifSendButtonProps, Props } from './types';
 import {
   GiphyDialog,
   GiphyDialogEvent,
@@ -13,7 +13,7 @@ import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 import FastImage from 'react-native-fast-image';
 import { createTextMessage } from '@utils';
 import styles from './styles';
-import { useEffect } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
 import {
@@ -21,117 +21,135 @@ import {
   ChatInputBoxReplyTag,
 } from '@navigation/flows/PostOnboarding/components';
 import { ImageSendButton } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
-const InputBox = ({
-  chatRoomId,
-  selfUserId,
-  scrollToBottom,
-  isBotChatroom,
-  conversationId,
-  onSendMessage,
-  onPressGift,
-  botType,
-  isGiftEnabled,
-}: Props) => {
-  const [replyDetails, dispatchReply] = useReply();
-  const hasReply = Object.keys(replyDetails).length > 0;
-  const clearReply = () => dispatchReply({ type: 'clear' });
+const InputBox = forwardRef<AiInputRef, Props>(
+  (
+    {
+      chatRoomId,
+      selfUserId,
+      scrollToBottom,
+      isBotChatroom,
+      conversationId,
+      onSendMessage,
+      onPressGift,
+      botType,
+      isGiftEnabled,
+    },
+    ref
+  ) => {
+    const [replyDetails, dispatchReply] = useReply();
+    const textInputRef = useRef<ChatInputboxRef>(null);
+    const hasReply = Object.keys(replyDetails).length > 0;
+    const clearReply = () => dispatchReply({ type: 'clear' });
 
-  const { mutate } = useSendMessageMutation({
-    onMutate: clearReply,
-  });
-  const { mutate: aiBotMutate } = useSendAIBotMessageMutation({
-    onMutate: clearReply,
-  });
-  const sendMessage = (messageText: string) => {
-    const message = hasReply
-      ? createTextMessage({
-          content: messageText,
-          senderId: selfUserId,
-          type: 'textReply',
-          reply: replyDetails.message as TextMessage | MediaMessage,
-        })
-      : createTextMessage({
-          content: messageText,
-          senderId: selfUserId,
-          type: 'text',
-        });
-    if (isBotChatroom) {
-      if (onSendMessage) onSendMessage();
-      aiBotMutate({ chatRoomId, message, conversationId, botType });
-    } else mutate({ chatRoomId, message });
-    if (scrollToBottom) {
-      scrollToBottom();
-    }
-  };
+    const { mutate } = useSendMessageMutation({
+      onMutate: clearReply,
+    });
+    const { mutate: aiBotMutate } = useSendAIBotMessageMutation({
+      onMutate: clearReply,
+    });
+    const sendMessage = (messageText: string) => {
+      const message = hasReply
+        ? createTextMessage({
+            content: messageText,
+            senderId: selfUserId,
+            type: 'textReply',
+            reply: replyDetails.message as TextMessage | MediaMessage,
+          })
+        : createTextMessage({
+            content: messageText,
+            senderId: selfUserId,
+            type: 'text',
+          });
+      if (isBotChatroom) {
+        if (onSendMessage) onSendMessage();
+        aiBotMutate({ chatRoomId, message, conversationId, botType });
+      } else mutate({ chatRoomId, message });
+      if (scrollToBottom) {
+        scrollToBottom();
+      }
+    };
 
-  const sendImage = (localImagePath: string) => {
-    const message = replyDetails.message
-      ? createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
-          senderId: selfUserId,
-          type: 'mediaReply',
-          reply: replyDetails.message as TextMessage | MediaMessage,
-          width: CHAT_BUBBLE_WIDTH,
-        })
-      : createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
-          senderId: selfUserId,
-          type: 'media',
-          width: CHAT_BUBBLE_WIDTH,
-        });
-    if (isBotChatroom) {
-      if (onSendMessage) onSendMessage();
-      aiBotMutate({ chatRoomId, message, conversationId });
-    } else mutate({ chatRoomId, message });
-  };
+    const sendImage = (localImagePath: string) => {
+      const message = replyDetails.message
+        ? createMediaMessage({
+            content: [{ url: localImagePath, type: 'image' }],
+            senderId: selfUserId,
+            type: 'mediaReply',
+            reply: replyDetails.message as TextMessage | MediaMessage,
+            width: CHAT_BUBBLE_WIDTH,
+          })
+        : createMediaMessage({
+            content: [{ url: localImagePath, type: 'image' }],
+            senderId: selfUserId,
+            type: 'media',
+            width: CHAT_BUBBLE_WIDTH,
+          });
+      if (isBotChatroom) {
+        if (onSendMessage) onSendMessage();
+        aiBotMutate({ chatRoomId, message, conversationId });
+      } else mutate({ chatRoomId, message });
+    };
 
-  const renderedReplyTag = hasReply ? (
-    <View style={styles.replyAndDividerWrapper}>
-      <ChatInputBoxReplyTag
-        reply={replyDetails?.message as UserSentMessage}
-        senderName={replyDetails?.senderName as string}
-        onClear={clearReply}
-      />
-      <View style={styles.divider} />
-    </View>
-  ) : null;
-
-  return (
-    <View style={[styles.wrapper, styles.row]}>
-      <Show when={isGiftEnabled ?? false}>
-        <Pressable style={styles.giftWrapper} onPress={onPressGift}>
-          <FastImage
-            source={require('@images/ai-bot-screen/gift-icon.webp')}
-            style={styles.giftIcon}
-          />
-        </Pressable>
-      </Show>
-      <View style={styles.inputWrapper}>
-        <ChatInputBox
-          otherRenderedMessageOptions={
-            <View style={styles.imageIconWrapper}>
-              <ImageSendButton onSend={sendImage} />
-              <Show when={!isBotChatroom}>
-                <GifSendButton
-                  chatRoomId={chatRoomId}
-                  reply={replyDetails.message}
-                  selfUserId={selfUserId}
-                  onSend={mutate}
-                />
-              </Show>
-            </View>
-          }
-          onSend={sendMessage}
-        >
-          {renderedReplyTag}
-        </ChatInputBox>
+    const renderedReplyTag = hasReply ? (
+      <View style={styles.replyAndDividerWrapper}>
+        <ChatInputBoxReplyTag
+          reply={replyDetails?.message as UserSentMessage}
+          senderName={replyDetails?.senderName as string}
+          onClear={clearReply}
+        />
+        <View style={styles.divider} />
       </View>
-    </View>
-  );
-};
+    ) : null;
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        focus: () => {
+          textInputRef.current?.focus();
+        },
+      }),
+      []
+    );
+
+    return (
+      <View style={[styles.wrapper, styles.row]}>
+        <Show when={isGiftEnabled ?? false}>
+          <Pressable style={styles.giftWrapper} onPress={onPressGift}>
+            <FastImage
+              source={require('@images/ai-bot-screen/gift-icon.webp')}
+              style={styles.giftIcon}
+            />
+          </Pressable>
+        </Show>
+        <View style={styles.inputWrapper}>
+          <ChatInputBox
+            ref={textInputRef}
+            otherRenderedMessageOptions={
+              <View style={styles.imageIconWrapper}>
+                <ImageSendButton onSend={sendImage} />
+                <Show when={!isBotChatroom}>
+                  <GifSendButton
+                    chatRoomId={chatRoomId}
+                    reply={replyDetails.message}
+                    selfUserId={selfUserId}
+                    onSend={mutate}
+                  />
+                </Show>
+              </View>
+            }
+            onSend={sendMessage}
+          >
+            {renderedReplyTag}
+          </ChatInputBox>
+        </View>
+      </View>
+    );
+  }
+);
 
 const GifSendButton = ({
   chatRoomId,
