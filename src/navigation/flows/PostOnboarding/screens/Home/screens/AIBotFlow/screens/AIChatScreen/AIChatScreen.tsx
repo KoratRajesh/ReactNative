@@ -250,14 +250,16 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   };
   const onPressMenu = () => {
     bottomModalRef.current?.present();
+    Keyboard.dismiss();
   };
-  const onPressGift = () => {
+  const onPressGift = (flow: 'floating' | 'bottom') => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIGiftOption,
-      eventName: 'Bottom gift option',
+      eventName: 'Gift option pressed',
       properties: {
         chatroom_id: chatRoomId,
         type_of_chat: data?.botType,
+        flow,
       },
     });
     purchasesSheetRef.current?.present();
@@ -353,6 +355,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              onPressGift={() => onPressGift('floating')}
             />
           </Show>
           <Show
@@ -400,7 +403,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             conversationId={data?.currentConversationId ?? ''}
             isGiftEnabled={data?.isGiftEnabled ?? false}
             selfUserId={selfData?.userId ?? 0}
-            onPressGift={onPressGift}
+            onPressGift={() => onPressGift('bottom')}
             onSendMessage={onSendMessage}
           />
         </KeyboardAdjustableFrame>
