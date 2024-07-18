@@ -9,7 +9,7 @@ import {
   StyledText,
 } from '@components';
 import { Message as ChatMessage, DBMessage } from '@types';
-import { FlatList, View } from 'react-native';
+import { FlatList, Pressable, View, ViewStyle } from 'react-native';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -36,6 +36,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       conversationId,
       // lastReadTime,
       scrollToIndexOrOffset,
+      onPressGift,
     },
     listRef
   ) => {
@@ -102,6 +103,86 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       });
       return () => filteredObjects.removeAllListeners();
     }, [chatRoomId, conversationId, realm]);
+
+    const categorizeTimeDifference = useCallback((timestamp) => {
+      const now = Date.now(); // Current time in milliseconds
+      const differenceInSeconds = Math.floor((now - timestamp) / 1000); // Convert timestamp to milliseconds and calculate difference in seconds
+      const diffMinutes = Math.floor(differenceInSeconds / 60);
+      const diffHours = Math.floor(diffMinutes / 60);
+      const diffDays = Math.floor(diffHours / 24);
+      const diffMonths = Math.floor(diffDays / 30.44);
+      const diffYears = Math.floor(diffDays / 365.25);
+      if (differenceInSeconds < 60) {
+        return 'Seen now';
+      } else if (differenceInSeconds < 3600) {
+        // 60 minutes
+        return `Seen ${diffMinutes}m ago`;
+      } else if (differenceInSeconds < 86400) {
+        // 24 hours
+        return `Seen ${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;
+      } else if (differenceInSeconds < 2592000) {
+        // 30 days
+        return `Seen ${diffDays} ${diffDays > 1 ? `days` : 'day'} ago`;
+      } else if (differenceInSeconds < 31536000) {
+        // 12 months
+        return `Seen ${diffMonths} ${diffMonths > 1 ? 'months' : 'month'} ago`;
+      } else {
+        return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
+      }
+    }, []);
+
+    const getMessageWrapperStyle = useCallback(
+      ({
+        index,
+        highlightIndex,
+        selfId,
+        jsonMessage,
+      }: {
+        index: number;
+        highlightIndex: number;
+        selfId: number;
+        jsonMessage: ChatMessage;
+      }): ViewStyle => {
+        const messageWrapperStyle = {
+          width: '100%',
+          backgroundColor:
+            index === highlightIndex
+              ? colors.common.black + convertBase100ToHex(16)
+              : colors.common.transparent,
+          paddingLeft:
+            ![
+              'askAQuestion',
+              'matchCompatibility',
+              'dateStamp',
+              'bffMatch',
+            ].includes(jsonMessage.type) && jsonMessage.senderId !== selfId
+              ? 12
+              : 0,
+          paddingRight:
+            ![
+              'askAQuestion',
+              'matchCompatibility',
+              'dateStamp',
+              'bffMatch',
+            ].includes(jsonMessage.type) && jsonMessage.senderId === selfId
+              ? 12
+              : 0,
+          gap: 8,
+          marginTop: 12,
+        };
+        return messageWrapperStyle;
+      },
+      []
+    );
+
+    const onPressMessage = useCallback(
+      (type: string) => {
+        if (type !== 'aiGiftNudge') return;
+        onPressGift();
+      },
+      [onPressGift]
+    );
+
     const renderItem = useCallback(
       ({ item, index }: { item: DBMessage; index: number }) => {
         const pressReply = () => {
@@ -121,69 +202,17 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           feedbackMessageId.current = jsonMessage.messageId;
           feedbackBottomSheetRef.current?.present();
         };
-        const messageWrapperStyle = {
-          width: '100%',
-          backgroundColor:
-            index === highlightIndex
-              ? colors.common.black + convertBase100ToHex(16)
-              : colors.common.transparent,
-          paddingLeft: ![
-            'askAQuestion',
-            'matchCompatibility',
-            'dateStamp',
-            'bffMatch',
-          ].includes(jsonMessage.type)
-            ? jsonMessage.senderId != selfId
-              ? 12
-              : 0
-            : 0,
-          paddingRight: ![
-            'askAQuestion',
-            'matchCompatibility',
-            'dateStamp',
-            'bffMatch',
-          ].includes(jsonMessage.type)
-            ? jsonMessage.senderId === selfId
-              ? 12
-              : 0
-            : 0,
-          gap: 8,
-          marginTop: 12,
-        };
+        const messageWrapperStyle = getMessageWrapperStyle({
+          index,
+          highlightIndex,
+          selfId,
+          jsonMessage,
+        });
         const parentMessageId =
           jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply'
             ? jsonMessage.reply.messageId
             : '';
         const isDateStamp = item.type === 'dateStamp';
-
-        const categorizeTimeDifference = (timestamp) => {
-          const now = Date.now(); // Current time in milliseconds
-          const differenceInSeconds = Math.floor((now - timestamp) / 1000); // Convert timestamp to milliseconds and calculate difference in seconds
-          const diffMinutes = Math.floor(differenceInSeconds / 60);
-          const diffHours = Math.floor(diffMinutes / 60);
-          const diffDays = Math.floor(diffHours / 24);
-          const diffMonths = Math.floor(diffDays / 30.44);
-          const diffYears = Math.floor(diffDays / 365.25);
-          if (differenceInSeconds < 60) {
-            return 'Seen now';
-          } else if (differenceInSeconds < 3600) {
-            // 60 minutes
-            return `Seen ${diffMinutes}m ago`;
-          } else if (differenceInSeconds < 86400) {
-            // 24 hours
-            return `Seen ${diffHours} ${diffHours > 1 ? `hrs` : 'hr'} ago`;
-          } else if (differenceInSeconds < 2592000) {
-            // 30 days
-            return `Seen ${diffDays} ${diffDays > 1 ? `days` : 'day'} ago`;
-          } else if (differenceInSeconds < 31536000) {
-            // 12 months
-            return `Seen ${diffMonths} ${
-              diffMonths > 1 ? 'months' : 'month'
-            } ago`;
-          } else {
-            return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
-          }
-        };
 
         // Check if the current message is on a different day than the previous one
         const isNewDay =
@@ -194,39 +223,14 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               messages[index + 1]?.createdAt ?? 0
             )) ||
           item.type === 'matchCompatibility';
-        // if ('senderId' in jsonMessage) {
-        //   if (index === 0) {
-        //     if (
-        //       lastReadTime > jsonMessage.createdAt &&
-        //       jsonMessage.senderId === selfId &&
-        //       !markedSeenRef.current &&
-        //       !hasOtherUserSentMessage.current &&
-        //       isReadReceiptEnabled
-        //     ) {
-        //       jsonMessage.showSeen = true;
-        //       jsonMessage.seenAt = lastReadTime;
-        //       markedSeenRef.current = true;
-        //     }
-        //   } else if (index != 0) {
-        //     if (
-        //       jsonMessage.senderId === selfId &&
-        //       !markedSeenRef.current &&
-        //       !hasOtherUserSentMessage.current
-        //     ) {
-        //       const time = jsonMessage.createdAt;
 
-        //       const hasNotReadNextMessage = lastReadTime > time;
-        //       if (hasNotReadNextMessage && isReadReceiptEnabled) {
-        //         jsonMessage.showSeen = true;
-        //         jsonMessage.seenAt = lastReadTime;
-        //         markedSeenRef.current = true;
-        //       }
-        //     }
-        //   }
-        // }
         if (isNewDay) {
           return (
-            <View style={messageWrapperStyle}>
+            <Pressable
+              disabled={jsonMessage.type !== 'aiGiftNudge'}
+              style={messageWrapperStyle}
+              onPress={() => onPressMessage(jsonMessage.type)}
+            >
               <Show
                 when={
                   'showDelivered' in jsonMessage &&
@@ -344,11 +348,15 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onPressReply={pressReply}
                 onRetry={onRetry}
               />
-            </View>
+            </Pressable>
           );
         }
         return (
-          <View style={messageWrapperStyle}>
+          <Pressable
+            disabled={jsonMessage.type !== 'aiGiftNudge'}
+            style={messageWrapperStyle}
+            onPress={() => onPressMessage(jsonMessage.type)}
+          >
             <Message
               isAIBotChatroom
               avatarUrl={avatarUrl}
@@ -419,10 +427,11 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 </StyledText>
               </View>
             </Show>
-          </View>
+          </Pressable>
         );
       },
       [
+        getMessageWrapperStyle,
         highlightIndex,
         selfId,
         messages,
@@ -431,8 +440,10 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         isDeleted,
         otherUserName,
         onRetry,
+        categorizeTimeDifference,
         onPressReply,
         botType,
+        onPressMessage,
       ]
     );
     const keyExtractor = (item) => {

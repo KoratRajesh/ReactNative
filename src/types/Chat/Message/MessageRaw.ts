@@ -140,6 +140,7 @@ interface ReplyMessageRaw extends MessageBaseRaw {
 
 interface AIGiftNudgeRaw extends MessageBaseRaw {
   type: 'ai_gift_nudge';
+  content: { text: string | null };
 }
 
 interface HumorMatchMessageRaw extends MessageBaseRaw {

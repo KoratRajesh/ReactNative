@@ -236,6 +236,7 @@ const transformRawMessage = ({
       return {
         ...parsedCommonData,
         type: 'aiGiftNudge',
+        content: rawMessage.content,
       };
 
     case 'match_user_actions':

@@ -39,6 +39,7 @@ interface ReplyTextMessage extends Omit<TextMessage, 'type'> {
 
 interface AIGiftNudge extends MessageBase {
   type: 'aiGiftNudge';
+  content: { text: string | null };
 }
 
 interface AIGiftMessage extends MessageBase {

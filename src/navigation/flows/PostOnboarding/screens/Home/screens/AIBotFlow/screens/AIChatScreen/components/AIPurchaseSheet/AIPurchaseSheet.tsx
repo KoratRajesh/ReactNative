@@ -3,7 +3,6 @@ import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import { StyledText } from '@components';
-import { colors } from '@foundation';
 import { useFetchInitData, useFetchProducts } from '@hooks';
 import { Baseplan, SKU, VisibleOn } from '@types';
 
@@ -11,6 +10,7 @@ import styles from './styles';
 import { Props } from './types';
 import { getProducts } from 'react-native-iap';
 import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const personaVisibleOnMap = {
   rant: 'RANT_AI',
@@ -62,7 +62,11 @@ const AIPurchaseSheet = ({
 
   const baseplans = useMemo(() => {
     if (!chatroomProducts) return [];
-    return chatroomProducts.map((product) => product.baseplans).flat();
+    const allPlans = chatroomProducts
+      .map((product) => product.baseplans)
+      .flat()
+      .sort((a, b) => a.price - b.price);
+    return allPlans;
   }, [chatroomProducts]);
 
   const getGroupTypeFromSkuId = useCallback(
@@ -75,14 +79,21 @@ const AIPurchaseSheet = ({
   );
   const startPurchase = useCallback(
     async (plan: Baseplan) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIGiftOptionBottomSheet,
+        eventName: 'Purchase option selected',
+        properties: {
+          ai_gift_option: plan.id,
+          type_of_chat: currentPersona,
+        },
+      });
       onPurchaseStart();
       setCurrentPlan(plan);
       setTimeout(() => {
-        console.log(plan.skuId);
         initiatePurchase(plan.skuId);
       }, 100);
     },
-    [initiatePurchase, onPurchaseStart]
+    [currentPersona, initiatePurchase, onPurchaseStart]
   );
 
   const renderedProducts = baseplans.map((plan) => {
@@ -114,9 +125,6 @@ const AIPurchaseSheet = ({
           style={styles.giftIcon}
         />
         <StyledText style={styles.text} variant="h3">
-          Take a Moment to Recharge
-        </StyledText>
-        <StyledText style={[styles.text, { color: colors.typography.onyx }]}>
           {aiBotData?.purchaseSheetTextMap[currentPersona] ?? ''}
         </StyledText>
       </View>

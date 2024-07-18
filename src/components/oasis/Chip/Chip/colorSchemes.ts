@@ -18,6 +18,11 @@ const colorSchemes = {
     borderColor: colors.common.transparent,
     contentColor: colors.typography.vampireBlack,
   },
+  yaleBlue: {
+    backgroundColor: colors.primary.yaleBlue,
+    borderColor: colors.common.transparent,
+    contentColor: colors.common.white,
+  },
 } as const satisfies Record<string, ColorValues>;
 
 export default colorSchemes;

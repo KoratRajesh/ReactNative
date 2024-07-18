@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFetchAIConsumedProducts } from '@hooks';
 import {
   BackWithShaftIcon,
-  BaseButton,
   OutlinedText,
   ScreenFrame,
   StyledText,
@@ -16,6 +15,12 @@ import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
+
+const textMap = {
+  cupid: 'CupidAI',
+  rant: 'RantAI',
+  roast: 'RoastAI',
+};
 
 const AIConsumedProductsScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -34,11 +39,6 @@ const AIConsumedProductsScreen = ({ navigation, route }: Props) => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
-
-  const onPressBuy = () => {
-    navigateBack();
-    route.params.onPressBuy();
   };
 
   const renderedProducts = consumedItems.map((plan) => {
@@ -66,9 +66,10 @@ const AIConsumedProductsScreen = ({ navigation, route }: Props) => {
           <OutlinedText>All gifts</OutlinedText>
         </View>
         <View style={styles.innerWrapper}>
-          <StyledText>All gift purchases to RoastAI</StyledText>
+          <StyledText>
+            All gift purchases to {textMap[route.params.botType]}
+          </StyledText>
           <View style={styles.giftsWrapper}>{renderedProducts}</View>
-          <BaseButton label="Get more gifts" onPress={onPressBuy} />
         </View>
       </View>
     </ScreenFrame>

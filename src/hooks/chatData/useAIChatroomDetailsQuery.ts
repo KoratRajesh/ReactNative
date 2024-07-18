@@ -21,6 +21,7 @@ export type AIChatroom = Omit<
   currentConversationId: string;
   botType: string;
   isGiftEnabled: boolean;
+  lastMessageSender?: number;
 };
 
 interface Options<TData>
@@ -90,7 +91,6 @@ const useAIChatRoomDetailsQuery = <T = AIChatroom>({
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const chatRoomRaw = doc.data();
-      console.log(JSON.stringify(chatRoomRaw));
       if (!chatRoomRaw) return;
       const newData = transformAIRawChatroom(chatRoomRaw);
 

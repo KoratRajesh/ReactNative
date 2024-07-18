@@ -26,3 +26,7 @@ export interface GifSendButtonProps extends Props {
     message: MediaMessage | ReplyMediaMessage;
   }) => void;
 }
+
+export type AiInputRef = {
+  focus: () => void;
+};

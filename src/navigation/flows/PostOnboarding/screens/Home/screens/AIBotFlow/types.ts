@@ -15,7 +15,6 @@ type AIBotFlowStackParamList = {
   SelectedChatMessage: undefined;
   AIConsumedProducts: {
     botType: 'cupid' | 'roast' | 'rant';
-    onPressBuy: () => void;
   };
 };
 

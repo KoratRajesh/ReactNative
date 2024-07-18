@@ -59,6 +59,7 @@ import {
   PaymentSuccessModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { createAiGiftMessage } from './utils';
+import { AiInputRef } from './components/InputBox/types';
 
 const groupTypeMap = {
   TEA: 'tea',
@@ -123,7 +124,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const purchasesSheetRef = useRef<BottomSheetRef>(null);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
-  console.log({ errorCode });
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
@@ -137,6 +137,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     else if (offset)
       listRef.current?.scrollToOffset({ offset, animated: true });
   };
+
+  const textInputRef = useRef<AiInputRef>(null);
 
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
@@ -246,9 +248,22 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     personaSelectionSheetRef.current?.dismiss();
   };
   const onPressMenu = () => {
-    bottomModalRef.current?.present();
+    Keyboard.dismiss();
+    setTimeout(() => {
+      bottomModalRef.current?.present();
+    }, 10);
   };
-  const onPressGift = () => {
+  const onPressGift = (flow: 'floating' | 'bottom') => {
+    Keyboard.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIGiftOption,
+      eventName: 'Gift option pressed',
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+        flow,
+      },
+    });
     purchasesSheetRef.current?.present();
   };
 
@@ -258,9 +273,22 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     errorCode: string
   ) => {
     setShowLoading(false);
+    if (errorCode === 'E_USER_CANCELLED') {
+      purchasesSheetRef.current?.present();
+      return;
+    }
     setErrorCode(errorCode);
     setErrorMessage(error);
     setErrorModalVisivle(true);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIGiftOption,
+      eventName: 'Payment Failure appeared',
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+        errorCode,
+      },
+    });
   };
 
   const sendGiftMessage = async (groupType: PurchasableGroupTypes) => {
@@ -282,6 +310,15 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     setShowLoading(false);
     openSuccessModal();
     await sendGiftMessage(groupType);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIGiftOption,
+      eventName: 'Payment Success appeared',
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+        errorCode,
+      },
+    });
   };
 
   const onPurchaseStart = () => {
@@ -292,14 +329,22 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const onPressAllGifts = useCallback(() => {
     if (!data) return;
     bottomModalRef.current?.dismiss();
-    // navigate to gifts screen with chatroom type
     navigation.navigate('AIConsumedProducts', {
       botType: data?.botType as 'cupid' | 'roast' | 'rant',
-      onPressBuy: () => {
-        purchasesSheetRef.current?.present();
-      },
     });
   }, [data, navigation]);
+
+  const manuallyFocusInput = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIChat,
+      eventName: 'Use brain button',
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+      },
+    });
+    textInputRef.current?.focus();
+  };
 
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
@@ -322,13 +367,11 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              onPressGift={() => onPressGift('floating')}
             />
           </Show>
           <Show
-            when={
-              !!data?.lastMessageDetails &&
-              data?.lastMessageDetails?.senderId != 0
-            }
+            when={!!data?.lastMessageDetails && data?.lastMessageSender !== 0}
           >
             <LottieView
               autoPlay
@@ -357,17 +400,19 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               botType={data?.botType}
               chatroomId={chatRoomId}
               conversationId={data?.currentConversationId}
+              manuallyFocusInput={manuallyFocusInput}
               selfUserId={selfUserId}
             />
           </Show>
           <InputBox
+            ref={textInputRef}
             isBotChatroom
             botType={data?.botType ?? ''}
             chatRoomId={chatRoomId}
             conversationId={data?.currentConversationId ?? ''}
             isGiftEnabled={data?.isGiftEnabled ?? false}
             selfUserId={selfData?.userId ?? 0}
-            onPressGift={onPressGift}
+            onPressGift={() => onPressGift('bottom')}
             onSendMessage={onSendMessage}
           />
         </KeyboardAdjustableFrame>
@@ -400,7 +445,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
         end={{ x: 1, y: 0.5 }}
         start={{ x: 0, y: 0.5 }}
-        style={[styles.gradient, { paddingTop: Math.max(60, top) }]}
+        style={[styles.gradient, { paddingTop: Math.max(48, top) }]}
       >
         <TopNavIconButton
           icon={<CrossIcon color={colors.primary.yaleBlue} />}

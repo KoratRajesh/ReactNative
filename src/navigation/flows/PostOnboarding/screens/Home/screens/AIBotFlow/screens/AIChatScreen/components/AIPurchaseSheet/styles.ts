@@ -10,7 +10,7 @@ const styles = StyleSheet.create({
   },
   giftIcon: {
     aspectRatio: 1,
-    width: dimensions[20],
+    width: dimensions[15],
   },
   img: { aspectRatio: 1, height: 48 },
   plan: {
@@ -19,15 +19,14 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
     borderWidth: 1.2,
+    flex: 1,
     gap: dimensions[2],
     paddingBottom: dimensions[5],
-    paddingHorizontal: dimensions[4],
     paddingTop: dimensions[3],
   },
   planWrapper: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    gap: 24,
   },
   pricetext: { color: colors.common.white },
   text: { flex: 1, textAlign: 'center' },

@@ -20,6 +20,9 @@ const transformAIRawChatroom = (rawChatRoom) => {
     isClosed: rawChatRoom.is_closed,
     botType: rawChatRoom.bot_type,
     lastMessageDetails: parsedLastMessage,
+    lastMessageSender: rawChatRoom.last_message_details
+      ? rawChatRoom.last_message_details.sender
+      : -1,
   };
 
   return parsedData;
