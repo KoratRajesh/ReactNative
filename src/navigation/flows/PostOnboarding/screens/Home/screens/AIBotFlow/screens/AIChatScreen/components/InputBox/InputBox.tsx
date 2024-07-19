@@ -90,7 +90,7 @@ const InputBox = forwardRef<AiInputRef, Props>(
           });
       if (isBotChatroom) {
         if (onSendMessage) onSendMessage();
-        aiBotMutate({ chatRoomId, message, conversationId });
+        aiBotMutate({ chatRoomId, message, conversationId, botType });
       } else mutate({ chatRoomId, message });
     };
 
