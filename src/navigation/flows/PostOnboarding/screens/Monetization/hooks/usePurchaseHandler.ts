@@ -287,6 +287,7 @@ const usePurchaseHandler = (
       );
       // });
     } else {
+      if (flow === 'ai') return;
       // TODO: implement for ios
       purchaseSubscriptionRef.current = purchaseUpdatedListener((purchase) =>
         handlePayment(purchase)
@@ -305,7 +306,7 @@ const usePurchaseHandler = (
         purchaseErrorSubscriptionRef.current = null;
       }
     };
-  }, [handlePayment, handlePaymentError]);
+  }, [flow, handlePayment, handlePaymentError]);
 
   const initiatePurchase = async (skuId: string) => {
     console.log('reached initiate purchase', selectedPlan);
@@ -319,7 +320,13 @@ const usePurchaseHandler = (
       });
     } else if (Platform.OS === 'ios') {
       try {
-        await requestPurchase({ appAccountToken: userUuid, ...itemSkus });
+        const purchase = await requestPurchase({
+          appAccountToken: userUuid,
+          ...itemSkus,
+        });
+        if (purchase && flow == 'ai') {
+          handlePayment(purchase as ProductPurchase);
+        }
       } catch (e) {
         handlePaymentError(e);
       }
