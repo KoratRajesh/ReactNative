@@ -3,13 +3,8 @@ import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  OutlinedText,
-  PreferenceIcon,
-  Show,
-  TopNavIconButton,
-} from '@components';
-import { colors, dimensions } from '@foundation';
+import { Show } from '@components';
+import { dimensions } from '@foundation';
 import {
   useReactedMatchesCache,
   useSchmoozedYouMatches,
@@ -21,10 +16,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 import type { Props } from './types';
 
-import { HeaderProfileButton } from '../../components';
 import {
   CountBadge,
   FirstComplimentModal,
+  Header,
   IncognitoInfoCard,
   MatchItem,
   MoreMatchesCard,
@@ -168,48 +163,89 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     [navigateToMatchScreen]
   );
 
+  // Use useMemo to memoize the computed dataToRender value
   const dataToRender = useMemo(() => {
+    // If the matchList length is greater than MATCHES_PER_PAGE, process the list
     if (matchList.length > MATCHES_PER_PAGE) {
+      // Extract the first N matches from matchList
       const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
 
+      // Get the rest of the matches beyond the first N matches
       const restOfMatches = matchList.slice(MATCHES_PER_PAGE);
 
+      // Sort the rest of the matches based on the score in ascending order
       const sortedList = [...restOfMatches].sort((a, b) => a.score - b.score);
 
+      // Combine the first N matches and the sorted rest of the matches,
+      // then slice the combined list to keep only the first MATCHES_PER_PAGE items
+      // Finally, map the items to extract only the matchSuggestion property
       return [...firstNMatches, ...sortedList]
         .slice(0, MATCHES_PER_PAGE)
         .map((item) => item.matchSuggestion);
     } else {
+      // If the matchList length is less than or equal to MATCHES_PER_PAGE,
+      // directly map the list to extract only the matchSuggestion property
       return matchList.map((item) => item.matchSuggestion);
     }
+    // Recompute dataToRender only when matchList changes
   }, [matchList]);
 
+  const [complimentsToRender, othersToRender] = useMemo(() => {
+    const compliments: MatchProfile[] = [];
+    const others: MatchProfile[] = [];
+
+    dataToRender.forEach((item) => {
+      if (item.matchUserActions.compliments.length > 0) {
+        compliments.push(item);
+      } else {
+        others.push(item);
+      }
+    });
+
+    return [
+      compliments.slice(0, 4), // Limit compliments to the first 4 items
+      others,
+    ];
+  }, [dataToRender]);
+  // useEffect hook to handle side effects related to compliment matches
   useEffect(() => {
+    // If showComplimentModal is false or matchList is empty, do nothing and return early
     if (!showComplimentModal || matchList.length === 0) {
       return;
     }
 
+    // Extract the first N matches from matchList
     const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
 
+    // Initialize a variable to store the match with a compliment
     let complimentMatch: {
       matchSuggestion: MatchProfile;
       score: number;
     } | null = null;
+
+    // Initialize a variable to store the index of the match with a compliment
     let index = -1;
 
+    // Iterate over the first N matches to find a match with compliments
     for (let i = 0; i < firstNMatches.length; i++) {
       const item = firstNMatches[i];
+      // Check if the current match has any compliments
       if (item.matchSuggestion.matchUserActions.compliments.length > 0) {
+        // If found, set complimentMatch and index
         complimentMatch = item;
         index = i;
-        break;
+        break; // Exit the loop as soon as a match with a compliment is found
       }
     }
 
+    // If a match with a compliment is found, update the state and show the compliment modal
     if (complimentMatch !== null) {
+      // Update the state with the found compliment match and its index
       setComplimentMatch({ complimentMatch, index });
+      // Set the compliment modal to visible
       setComplimentModalVisible(true);
     }
+    // The effect depends on matchList and showComplimentModal
   }, [matchList, showComplimentModal]);
 
   const onCloseModal = useCallback(() => {
@@ -232,22 +268,10 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   return (
     <>
       <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.header}>
-          <HeaderProfileButton onPress={goToProfileScreen} />
-          <View style={styles.headingWrapper}>
-            <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
-          </View>
-          <TopNavIconButton
-            size="md"
-            icon={
-              <PreferenceIcon
-                color={colors.primary.yaleBlue}
-                size={dimensions[4]}
-              />
-            }
-            onPress={goToSettingsScreen}
-          />
-        </View>
+        <Header
+          goToProfileScreen={goToProfileScreen}
+          goToSettingsScreen={goToSettingsScreen}
+        />
         <Show when={!!data}>
           <Show
             fallback={<NoSchmoozedYouMatchesLayer />}
@@ -260,7 +284,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <FlashList
                 ListFooterComponent={renderFooter}
                 contentContainerStyle={{ paddingHorizontal: 12 }}
-                data={dataToRender}
+                data={[...complimentsToRender, ...othersToRender]}
                 estimatedItemSize={20}
                 numColumns={2}
                 renderItem={renderMatch}
