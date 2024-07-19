@@ -54,6 +54,7 @@ export const skuTransformer = (sku: SKURaw[]) => {
   const transformedData: SKU[] = sku.map((item) => ({
     groupType: item.group_type,
     availableOn: item.available_on,
+    visibleOn: item.visible_on,
     type: item.type,
     skuId: item.sku_id,
     baseplans: baseplanTransformer(item.baseplans),

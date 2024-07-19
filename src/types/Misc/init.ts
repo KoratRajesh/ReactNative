@@ -128,6 +128,22 @@ interface Init_Raw {
   is_underage_flow_active: boolean;
   send_session_time_tracking_event_to_backend: boolean;
   send_session_time_tracking_event_to_mixpanel: boolean;
+  ai_bot_data: {
+    purchase_sheet_text_map: {
+      cupid: string;
+      rant: string;
+      roast: string;
+    };
+    gift_url_map: {
+      CANDLE: string;
+      CHOCOLATE: string;
+      CROWN: string;
+      NOTEBOOK: string;
+      TEA: string;
+      THUGLIFE_SPECS: string;
+      TISSUE_BOX: string;
+    };
+  };
 }
 
 interface UgcPublishSection {

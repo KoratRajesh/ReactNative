@@ -13,12 +13,16 @@ const transformAIRawChatroom = (rawChatRoom) => {
     userIds: rawChatRoom.user_ids,
     userList: transformUserList(rawChatRoom.users),
     archived: rawChatRoom.archived ?? [],
+    isGiftEnabled: rawChatRoom.is_gift_enabled ?? false,
     currentConversationId: rawChatRoom.current_conversation_id,
     invisibleToUserIds: rawChatRoom.invisible_to_user_ids ?? [],
     isDeleted: rawChatRoom.is_deleted ?? false,
     isClosed: rawChatRoom.is_closed,
     botType: rawChatRoom.bot_type,
     lastMessageDetails: parsedLastMessage,
+    lastMessageSender: rawChatRoom.last_message_details
+      ? rawChatRoom.last_message_details.sender
+      : -1,
   };
 
   return parsedData;

@@ -20,6 +20,8 @@ export type AIChatroom = Omit<
 > & {
   currentConversationId: string;
   botType: string;
+  isGiftEnabled: boolean;
+  lastMessageSender?: number;
 };
 
 interface Options<TData>

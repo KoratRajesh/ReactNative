@@ -7,3 +7,7 @@ export interface Props extends TextInputProps {
   otherRenderedMessageOptions?: ReactElement;
   onSend: (message: string) => void;
 }
+
+export type ChatInputboxRef = {
+  focus: () => void;
+};

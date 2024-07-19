@@ -27,6 +27,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { useReplyDetailsDispatcher } from '../../../../providers';
+import GiftMessage from '../GiftMessage';
 
 const Message = ({
   data,
@@ -41,12 +42,15 @@ const Message = ({
 }: Props) => {
   // TODO: Handle other type cases.
   switch (data.type) {
+    case 'aiGiftNudge':
+      return <GiftMessage content={data?.content?.text ?? ''} />;
     case 'dateStamp':
       return <TimeTag timestamp={data.time} />;
     case 'media':
     case 'mediaReply':
     case 'text':
     case 'textReply':
+    case 'aiGift':
     case 'clickableLink':
       return (
         <UserSentMessageWithGesture
