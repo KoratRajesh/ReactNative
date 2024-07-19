@@ -1,4 +1,4 @@
-import { dimensions, gridSystem } from '@foundation';
+import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -7,18 +7,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
     zIndex: 2,
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: dimensions[3],
-    justifyContent: 'space-between',
-    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    width: '100%',
-  },
-  headingWrapper: {
-    flex: 1,
-    justifyContent: 'center',
   },
   lottie: {
     alignSelf: 'center',
