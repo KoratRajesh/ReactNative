@@ -59,7 +59,7 @@ const PriceCard = ({
   }, [validityCount]);
 
   const discountToRender = useMemo(() => {
-    return plan.discountPercentage ? `SAVE ${plan.discountPercentage}%` : '...';
+    return plan.discountPercentage ? `SAVE ${plan.discountPercentage}%` : '';
   }, [plan.discountPercentage]);
 
   const priceToRender = useMemo(() => {
