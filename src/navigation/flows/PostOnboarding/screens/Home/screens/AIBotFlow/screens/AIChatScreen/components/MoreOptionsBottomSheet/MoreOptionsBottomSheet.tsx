@@ -44,7 +44,7 @@ const MoreOptionsBottomSheet = ({
           <Divider color={colors.divider.dividerWhiteDiv} />
         </>
       </Show>
-      <Show when={consumedItems.length > 0}>
+      <Show when={consumedItems.some((item) => item.count > 0)}>
         <>
           <OptionTile
             text={'All Gifts'}
