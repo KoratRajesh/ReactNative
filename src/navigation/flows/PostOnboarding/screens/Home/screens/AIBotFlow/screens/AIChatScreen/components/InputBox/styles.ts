@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.background.white,
+    marginBottom: 8,
     paddingBottom: dimensions[3],
     paddingHorizontal: dimensions[5],
     paddingTop: 8,

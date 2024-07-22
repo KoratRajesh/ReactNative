@@ -328,11 +328,19 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   const onPressAllGifts = useCallback(() => {
     if (!data) return;
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.AIGiftOption,
+      eventName: 'All gift option pressed',
+      properties: {
+        chatroom_id: chatRoomId,
+        type_of_chat: data?.botType,
+      },
+    });
     bottomModalRef.current?.dismiss();
     navigation.navigate('AIConsumedProducts', {
       botType: data?.botType as 'cupid' | 'roast' | 'rant',
     });
-  }, [data, navigation]);
+  }, [chatRoomId, data, navigation]);
 
   const manuallyFocusInput = () => {
     AnalyticsManager.logEvent({
