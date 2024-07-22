@@ -72,6 +72,11 @@ const groupTypeMap = {
   CHOCOLATE: 'chocolate',
 };
 
+const itemsMap = {
+  rant: ['notebook', 'tissueBox', 'candle'],
+  roast: ['tea', 'crown', 'thuglifeSpecs'],
+};
+
 const AIChatScreen = ({ navigation, route }: Props) => {
   const { data: aiBotStaticData } = useFetchInitData({
     select: (data) => data.aiBotData,
@@ -124,7 +129,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       : null;
 
   const bottomModalRef = useRef<BottomModalRef>(null);
-  const checkAvailableItemsRef = useRef<boolean>(true);
+  const handledAvailableItemsRef = useRef<boolean>(false);
   const personaSelectionSheetRef = useRef<BottomSheetRef>(null);
   const purchasesSheetRef = useRef<BottomSheetRef>(null);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -210,21 +215,25 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     );
   };
 
-  const onPressChangePersona = (type: 'top bar' | 'menu') => {
-    if (data?.botType === 'cupid') return;
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AIChatScreen,
-      eventName: 'Change Persona',
-      properties: {
-        chatroom_id: chatRoomId,
-        type_of_chat: data?.botType,
-        flow: type,
-      },
-    });
-    Keyboard.dismiss();
-    bottomModalRef.current?.dismiss();
-    personaSelectionSheetRef.current?.present();
-  };
+  const onPressChangePersona = useCallback(
+    (type: 'top bar' | 'menu') => {
+      if (data?.botType === 'cupid') return;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIChatScreen,
+        eventName: 'Change Persona',
+        properties: {
+          chatroom_id: chatRoomId,
+          type_of_chat: data?.botType,
+          flow: type,
+        },
+      });
+      handledAvailableItemsRef.current = false;
+      Keyboard.dismiss();
+      bottomModalRef.current?.dismiss();
+      personaSelectionSheetRef.current?.present();
+    },
+    [chatRoomId, data?.botType]
+  );
 
   const onSendMessage = useCallback(() => {
     setSuggestionVisible(false);
@@ -298,6 +307,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   const sendGiftMessage = useCallback(
     async (groupType: PurchasableGroupTypes) => {
+      if (!data?.botType) return;
       purchasesSheetRef.current?.dismiss();
       const itemUrl: string =
         aiBotStaticData?.giftUrlMap[groupTypeMap[groupType]] ?? '';
@@ -371,11 +381,15 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   }, [chatRoomId, data?.botType]);
 
   const checkForUnusedGifts = useCallback(async () => {
-    console.log('hello there');
+    if (!data?.botType) return;
+    if (handledAvailableItemsRef.current) return;
+    const items: string[] = itemsMap[data?.botType];
+    if (!items) return;
     const typesToCheck = Object.values(groupTypeMap);
     const availableItemsData = availableItems?.itemsAvailable;
     if (!availableItemsData) return;
     for (const type of typesToCheck) {
+      if (!items.includes(type)) continue;
       if (availableItemsData[type] > 0) {
         const key = Object.keys(groupTypeMap).find(
           (key) => groupTypeMap[key] === type
@@ -386,12 +400,12 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         }
       }
     }
-  }, [availableItems?.itemsAvailable, sendGiftMessage]);
+    handledAvailableItemsRef.current = true;
+  }, [availableItems?.itemsAvailable, data?.botType, sendGiftMessage]);
 
   useEffect(() => {
-    if (!checkAvailableItemsRef.current) return;
+    console.log('checkForUnusedGifts', checkForUnusedGifts);
     checkForUnusedGifts();
-    checkAvailableItemsRef.current = false;
   }, [checkForUnusedGifts]);
 
   return (
@@ -419,7 +433,11 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             />
           </Show>
           <Show
-            when={!!data?.lastMessageDetails && data?.lastMessageSender !== 0}
+            when={
+              !!data?.lastMessageDetails &&
+              !!data?.lastMessageSender &&
+              data?.lastMessageSender !== 0
+            }
           >
             <LottieView
               autoPlay
