@@ -2,7 +2,7 @@ import { borderRadii, colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  lock: { height: 24, width: 20 },
+  lock: { height: dimensions[6], width: dimensions[5] },
   lockWrapper: {
     alignItems: 'center',
     alignSelf: 'center',
@@ -13,7 +13,6 @@ const styles = StyleSheet.create({
   },
   onyxText: { color: colors.typography.onyx },
   text: { textAlign: 'center' },
-
   textView: {
     flexDirection: 'column',
     gap: dimensions[1],
@@ -23,8 +22,9 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[5],
     flex: 1,
     gap: dimensions[4],
-    marginBottom: 20,
-    marginTop: 60,
+    marginBottom: dimensions[5],
+    marginHorizontal: dimensions[3],
+    marginTop: dimensions[7],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },

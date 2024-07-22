@@ -1,1 +1,1 @@
-export { default } from './ScmScreen';
+export { default } from './SchmoozedYouScreen';

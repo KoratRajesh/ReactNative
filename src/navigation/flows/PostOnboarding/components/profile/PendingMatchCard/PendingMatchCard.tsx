@@ -266,9 +266,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               onReportPress={onReportPress}
             />
           </ScrollView>
-          <View style={styles.scrollIndicatorWrapper}>
-            <ScrollIndicator scrollPercentProgress={scrollPercent} />
-          </View>
+          <Show when={variant === 'green'}>
+            <View style={styles.scrollIndicatorWrapper}>
+              <ScrollIndicator scrollPercentProgress={scrollPercent} />
+            </View>
+          </Show>
           <Show
             when={variant == 'blue'}
             fallback={

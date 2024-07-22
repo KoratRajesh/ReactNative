@@ -2,6 +2,11 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  countWrapper: {
+    marginBottom: dimensions[2],
+    marginTop: dimensions[4],
+    paddingHorizontal: dimensions[5],
+  },
   firstMatchTipWrapper: {
     bottom: 20,
     position: 'absolute',
@@ -15,11 +20,14 @@ const styles = StyleSheet.create({
   },
   sectionContainer: {
     flexDirection: 'row',
-    gap: 8,
+  },
+  sectionHeader: {
+    marginBottom: dimensions[1],
+    marginLeft: dimensions[3],
+    marginTop: dimensions[4],
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[3],
   },
 });
 

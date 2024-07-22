@@ -1,9 +1,8 @@
-import { FlashList } from '@shopify/flash-list';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Show } from '@components';
+import { Show, StyledText } from '@components';
 import { dimensions } from '@foundation';
 import {
   useReactedMatchesCache,
@@ -39,6 +38,7 @@ import {
 import styles from './sstyles';
 
 const MATCHES_PER_PAGE = 12;
+const NUM_COLS = 2;
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
   targetMatchId: number
@@ -107,27 +107,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const goToProfileScreen = () => {
+  const goToProfileScreen = useCallback(() => {
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
     });
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FeedScreen,
-    //   eventName: 'Profile Button',
-    //   properties: {
-    //     screen: 'Schmoozed you',
-    //   },
-    // });
-  };
+  }, [navigation]);
 
-  const goToSettingsScreen = () => {
+  const goToSettingsScreen = useCallback(() => {
     navigation.navigate('Settings', { scrollToPauseAccount: false });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',
     });
-  };
+  }, [navigation]);
 
   const navigateToMatchScreen = useCallback(
     (item, index) => {
@@ -154,12 +147,25 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     } else return null;
   };
 
-  const renderMatch = useCallback(
-    ({ item, index }) => (
-      <Pressable onPress={() => navigateToMatchScreen(item, index)}>
-        <MatchItem item={item} />
-      </Pressable>
-    ),
+  const renderSection = useCallback(
+    ({ section, index }) => {
+      if (index % NUM_COLS !== 0) return null;
+
+      const items: JSX.Element[] = [];
+
+      for (let i = index; i < NUM_COLS + index; i++) {
+        if (i >= section.data.length) break;
+        items.push(
+          <Pressable
+            onPress={() => navigateToMatchScreen(section.data[i], index)}
+          >
+            <MatchItem item={section.data[i]} />
+          </Pressable>
+        );
+      }
+
+      return <View style={styles.sectionContainer}>{items}</View>;
+    },
     [navigateToMatchScreen]
   );
 
@@ -190,7 +196,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     // Recompute dataToRender only when matchList changes
   }, [matchList]);
 
-  const [complimentsToRender, othersToRender] = useMemo(() => {
+  const sections = useMemo(() => {
     const compliments: MatchProfile[] = [];
     const others: MatchProfile[] = [];
 
@@ -203,10 +209,17 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     });
 
     return [
-      compliments.slice(0, 4), // Limit compliments to the first 4 items
-      others,
+      {
+        title: 'Complimented you',
+        data: compliments.slice(0, 4), // Limit compliments to the first 4 items
+      },
+      {
+        title: 'Liked you',
+        data: others,
+      },
     ];
   }, [dataToRender]);
+
   // useEffect hook to handle side effects related to compliment matches
   useEffect(() => {
     // If showComplimentModal is false or matchList is empty, do nothing and return early
@@ -278,22 +291,25 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             when={hasMatches || isFetchingNextPage}
           >
             <>
-              <View style={{ paddingHorizontal: 20 }}>
+              <View style={styles.countWrapper}>
                 <CountBadge count={totalCount ?? 0} />
               </View>
-              <FlashList
+              <SectionList
                 ListFooterComponent={renderFooter}
                 contentContainerStyle={{ paddingHorizontal: 12 }}
-                data={[...complimentsToRender, ...othersToRender]}
-                estimatedItemSize={20}
-                numColumns={2}
-                renderItem={renderMatch}
+                renderItem={renderSection}
+                sections={sections}
                 showsVerticalScrollIndicator={false}
                 ListHeaderComponent={
                   <Show when={!!incognitoStatus}>
                     <IncognitoInfoCard />
                   </Show>
                 }
+                renderSectionHeader={({ section: { title } }) => (
+                  <StyledText style={styles.sectionHeader} variant="h4">
+                    {title}
+                  </StyledText>
+                )}
               />
               <View style={styles.firstMatchTipWrapper}>
                 <FirstMatchTip />
