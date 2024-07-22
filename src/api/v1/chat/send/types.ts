@@ -61,6 +61,26 @@ type SendMessageAPIResponse = {
   success: boolean;
   data: {
     msg_failure_reason: string;
+    purchased_items_details?: {
+      items_allocated: {
+        thuglife_specs: number;
+        crown: number;
+        tea: number;
+        candle: number;
+        notebook: number;
+        tissue_box: number;
+        chocolate: number;
+      };
+      items_available: {
+        thuglife_specs: number;
+        crown: number;
+        tea: number;
+        candle: number;
+        notebook: number;
+        tissue_box: number;
+        chocolate: number;
+      };
+    };
   };
 };
 

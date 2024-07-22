@@ -40,6 +40,7 @@ import {
   useAIBotFeatureQuery,
   useAIChatRoomDetailsQuery,
   useSendAIBotMessageMutation,
+  useFetchAvailableItems,
 } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -75,6 +76,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const { data: aiBotStaticData } = useFetchInitData({
     select: (data) => data.aiBotData,
   });
+
+  const { data: availableItems } = useFetchAvailableItems({});
+
   // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -120,6 +124,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       : null;
 
   const bottomModalRef = useRef<BottomModalRef>(null);
+  const checkAvailableItemsRef = useRef<boolean>(true);
   const personaSelectionSheetRef = useRef<BottomSheetRef>(null);
   const purchasesSheetRef = useRef<BottomSheetRef>(null);
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -221,7 +226,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     personaSelectionSheetRef.current?.present();
   };
 
-  const onSendMessage = () => {
+  const onSendMessage = useCallback(() => {
     setSuggestionVisible(false);
     if (!data?.lastMessageDetails && data?.botType != 'cupid') {
       Animated.timing(fadeAnim.current, {
@@ -238,7 +243,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         }, 3000);
       });
     }
-  };
+  }, [data?.botType, data?.lastMessageDetails]);
 
   const onChangePersona = (persona: string) => {
     const newChatroomId =
@@ -291,19 +296,30 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     });
   };
 
-  const sendGiftMessage = async (groupType: PurchasableGroupTypes) => {
-    purchasesSheetRef.current?.dismiss();
-    const itemUrl: string =
-      aiBotStaticData?.giftUrlMap[groupTypeMap[groupType]] ?? '';
-    const message = createAiGiftMessage(groupType, selfUserId, itemUrl);
-    onSendMessage();
-    aiBotMutate({
+  const sendGiftMessage = useCallback(
+    async (groupType: PurchasableGroupTypes) => {
+      purchasesSheetRef.current?.dismiss();
+      const itemUrl: string =
+        aiBotStaticData?.giftUrlMap[groupTypeMap[groupType]] ?? '';
+      const message = createAiGiftMessage(groupType, selfUserId, itemUrl);
+      onSendMessage();
+      aiBotMutate({
+        chatRoomId,
+        message,
+        conversationId: data?.currentConversationId ?? '',
+        botType: data?.botType ?? '',
+      });
+    },
+    [
+      aiBotMutate,
+      aiBotStaticData?.giftUrlMap,
       chatRoomId,
-      message,
-      conversationId: data?.currentConversationId ?? '',
-      botType: data?.botType ?? '',
-    });
-  };
+      data?.botType,
+      data?.currentConversationId,
+      onSendMessage,
+      selfUserId,
+    ]
+  );
 
   const onPurchaseSuccess = async (groupType: PurchasableGroupTypes | '') => {
     if (!groupType) return;
@@ -342,7 +358,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     });
   }, [chatRoomId, data, navigation]);
 
-  const manuallyFocusInput = () => {
+  const manuallyFocusInput = useCallback(() => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AIChat,
       eventName: 'Use brain button',
@@ -352,7 +368,31 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       },
     });
     textInputRef.current?.focus();
-  };
+  }, [chatRoomId, data?.botType]);
+
+  const checkForUnusedGifts = useCallback(async () => {
+    console.log('hello there');
+    const typesToCheck = Object.values(groupTypeMap);
+    const availableItemsData = availableItems?.itemsAvailable;
+    if (!availableItemsData) return;
+    for (const type of typesToCheck) {
+      if (availableItemsData[type] > 0) {
+        const key = Object.keys(groupTypeMap).find(
+          (key) => groupTypeMap[key] === type
+        );
+        if (key) {
+          console.log('key', key);
+          await sendGiftMessage(key as PurchasableGroupTypes);
+        }
+      }
+    }
+  }, [availableItems?.itemsAvailable, sendGiftMessage]);
+
+  useEffect(() => {
+    if (!checkAvailableItemsRef.current) return;
+    checkForUnusedGifts();
+    checkAvailableItemsRef.current = false;
+  }, [checkForUnusedGifts]);
 
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
