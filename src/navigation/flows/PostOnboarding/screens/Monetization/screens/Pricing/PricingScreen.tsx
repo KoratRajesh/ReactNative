@@ -583,7 +583,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
               <View>
                 {selectedPlans[index] && Platform.OS === 'android' ? (
                   <Pressable onPress={openTermsOfUseModal}>
-                    <StyledText style={styles.termsText} variant="b2-m">
+                    <StyledText style={styles.termsText} variant="c1-m">
                       Terms of use
                     </StyledText>
                   </Pressable>

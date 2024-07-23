@@ -19,12 +19,26 @@ export type AvailableItemRaw = {
     superlike: number;
     two_x_memes: number;
     read_receipt: number;
+    candle: number;
+    chocolate: number;
+    crown: number;
+    notebook: number;
+    tea: number;
+    thuglife_specs: number;
+    tissue_box: number;
   };
   items_available: {
     superlike: number;
     compliment: number;
     two_x_memes: number;
     read_receipt: number;
+    candle: number;
+    chocolate: number;
+    crown: number;
+    notebook: number;
+    tea: number;
+    thuglife_specs: number;
+    tissue_box: number;
   };
   premium_details: {
     validity_type: string;
@@ -45,12 +59,26 @@ export type AvailableItems = {
     superlike: number;
     twoXMemes: number;
     readReceipt: number;
+    candle: number;
+    chocolate: number;
+    crown: number;
+    notebook: number;
+    tea: number;
+    thuglifeSpecs: number;
+    tissueBox: number;
   };
   itemsAvailable: {
     superlike: number;
     compliment: number;
     twoXMemes: number;
     readReceipt: number;
+    candle: number;
+    chocolate: number;
+    crown: number;
+    notebook: number;
+    tea: number;
+    thuglifeSpecs: number;
+    tissueBox: number;
   };
   premiumDetails: {
     validityType: string;

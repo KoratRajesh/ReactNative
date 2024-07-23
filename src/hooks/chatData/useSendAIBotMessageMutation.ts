@@ -20,6 +20,7 @@ import {
   updateMessageInPages,
 } from './utils';
 import {
+  fetchAvailableItems,
   sendMessageToBot,
   uploadImageToCloudinary,
   uploadImageToS3,
@@ -41,6 +42,8 @@ type SendMessageApi = typeof sendMessageToBot;
 type ApiParams = Parameters<SendMessageApi>[0];
 type ApiReturnType = ReturnType<SendMessageApi>;
 type ApiMessageParam = ApiParams['message'];
+
+type FetchItemsApiResponse = Awaited<ReturnType<typeof fetchAvailableItems>>;
 
 type MutationArgs = {
   chatRoomId: ApiParams['chatRoomId'];
@@ -348,6 +351,23 @@ const useSendAIBotMessageMutation = ({
     ) => {
       if (message.type === 'aiGift') {
         queryClient.invalidateQueries(QueryKeyGenerator.AIConsumedProducts());
+      }
+      if (data?.purchased_items_details) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.AvailableItems(),
+          (oldData: FetchItemsApiResponse) => {
+            return {
+              ...oldData,
+              data: {
+                ...oldData.data,
+                itemsAvailable: {
+                  ...oldData.data.itemsAvailable,
+                  ...data.purchased_items_details?.items_available,
+                },
+              },
+            };
+          }
+        );
       }
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
       if (data) {
