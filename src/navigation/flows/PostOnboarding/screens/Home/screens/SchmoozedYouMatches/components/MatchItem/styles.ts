@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: dimensions[3],
     overflow: 'hidden',
   },
-  complimentHeight: { height: dimensions[16] },
+  complimentHeight: { height: dimensions[16.5] },
   detailWrapper: { flexDirection: 'column' },
   flashText: { color: colors.monoVariants.chillGrey_5 },
   matchAction: {

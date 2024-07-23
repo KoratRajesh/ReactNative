@@ -104,6 +104,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return result;
   }, [data, reactedMatchesCache]);
 
+  console.log(matchList.length);
+
   const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
@@ -168,35 +170,39 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     },
     [navigateToMatchScreen]
   );
-
-  // Use useMemo to memoize the computed dataToRender value
   const dataToRender = useMemo(() => {
-    // If the matchList length is greater than MATCHES_PER_PAGE, process the list
-    if (matchList.length > MATCHES_PER_PAGE) {
-      // Extract the first N matches from matchList
-      const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
+    const MATCHES_PER_PAGE = 12;
 
-      // Get the rest of the matches beyond the first N matches
-      const restOfMatches = matchList.slice(MATCHES_PER_PAGE);
+    // Divide the entire matchList into compliments and others
+    const compliments: { matchSuggestion: MatchProfile; score: number }[] = [];
+    const others: { matchSuggestion: MatchProfile; score: number }[] = [];
 
-      // Sort the rest of the matches based on the score in ascending order
-      const sortedList = [...restOfMatches].sort((a, b) => a.score - b.score);
+    matchList.forEach((item) => {
+      if (item.matchSuggestion.matchUserActions.compliments.length > 0) {
+        compliments.push(item);
+      } else {
+        others.push(item);
+      }
+    });
 
-      // Combine the first N matches and the sorted rest of the matches,
-      // then slice the combined list to keep only the first MATCHES_PER_PAGE items
-      // Finally, map the items to extract only the matchSuggestion property
-      return [...firstNMatches, ...sortedList]
-        .slice(0, MATCHES_PER_PAGE)
-        .map((item) => item.matchSuggestion);
-    } else {
-      // If the matchList length is less than or equal to MATCHES_PER_PAGE,
-      // directly map the list to extract only the matchSuggestion property
-      return matchList.map((item) => item.matchSuggestion);
-    }
-    // Recompute dataToRender only when matchList changes
+    // Sort the others based on score in ascending order
+    const sortedOthers = others.sort((a, b) => a.score - b.score);
+
+    // Combine compliments (up to 4) with sorted others to form the final list
+    const finalList = [
+      ...compliments.slice(0, 4), // Limit compliments to the first 4 items
+      ...sortedOthers.slice(
+        0,
+        MATCHES_PER_PAGE - Math.min(compliments.length, 4)
+      ), // Fill the rest with sorted others
+    ];
+
+    // Extract matchSuggestion property from each item
+    return finalList.map((item) => item.matchSuggestion);
   }, [matchList]);
 
   const sections = useMemo(() => {
+    // Recreate the compliments and others arrays based on dataToRender
     const compliments: MatchProfile[] = [];
     const others: MatchProfile[] = [];
 
@@ -207,18 +213,26 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         others.push(item);
       }
     });
+    const results: { title: string; data: MatchProfile[] }[] = [];
 
-    return [
-      {
+    if (compliments.length > 0) {
+      results.push({
         title: 'Complimented you',
-        data: compliments.slice(0, 4), // Limit compliments to the first 4 items
-      },
-      {
+        data: compliments,
+      });
+    }
+
+    if (others.length > 0) {
+      results.push({
         title: 'Liked you',
         data: others,
-      },
-    ];
+      });
+    }
+
+    return results;
   }, [dataToRender]);
+
+  console.log(sections.length);
 
   // useEffect hook to handle side effects related to compliment matches
   useEffect(() => {
@@ -300,6 +314,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                 renderItem={renderSection}
                 sections={sections}
                 showsVerticalScrollIndicator={false}
+                stickySectionHeadersEnabled={false}
                 ListHeaderComponent={
                   <Show when={!!incognitoStatus}>
                     <IncognitoInfoCard />

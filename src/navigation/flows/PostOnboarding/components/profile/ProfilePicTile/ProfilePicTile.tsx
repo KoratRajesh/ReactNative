@@ -161,7 +161,7 @@ const ProfilePicTile = ({
         />
       </Show>
       <Show when={!!compliment}>
-        <View style={{ bottom: 20 }}>
+        <View style={{ bottom: 20, elevation: -1 }}>
           <ComplimentCard compliment={compliment!} />
         </View>
       </Show>
