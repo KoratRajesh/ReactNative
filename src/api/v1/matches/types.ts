@@ -23,7 +23,7 @@ interface ReactToMatchData {
   screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
   matchReaction: MatchReaction;
   popularProfileNudgeMeta?: {
-    nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA'; // The action for which the user was nudged
+    nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
     userAction: 'SKIPPED' | 'REACTED' | 'NA'; // If reacted through nudge, send action accordingly, otherwise send SKIPPED
     nudgePrompted: boolean; // If the user has been prompted for nudge
   };

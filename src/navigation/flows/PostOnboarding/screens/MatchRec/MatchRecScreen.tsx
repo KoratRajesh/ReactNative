@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Keyboard, View } from 'react-native';
+import { Dimensions, Keyboard, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
@@ -116,9 +116,9 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const [localMatchData, setLocalMatchData] = useState<MatchProfile>();
   const [nudgePrompted, setNudgePrompted] = useState(false);
 
-  const popularModalRef = useRef<BottomModalRef>(null);
-  const openPopularModal = () => popularModalRef.current?.present();
-  const closePopularModal = () => popularModalRef.current?.dismiss();
+  const [isPopularModalVisible, setIsPopularModalVisible] = useState(false);
+  const openPopularModal = () => setIsPopularModalVisible(true);
+  const closePopularModal = () => setIsPopularModalVisible(false);
 
   const selfProfilePhoto = useMemo(() => {
     if (!localMatchData) return '';
@@ -227,6 +227,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   };
 
   const onReportPress = () => reportOptionsRef.current?.present();
+  console.log(localMatchData?.otherUserProfile.popularProfileMeta);
 
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
@@ -392,22 +393,25 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     if (localMatchData) {
       closePopularModal();
       setTimeout(() => {
-        if (
-          localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ===
-          'COMPLIMENT'
-        ) {
-          navigation.navigate('Compliment', {
-            index: 0,
-            section: 'PHOTO_DUMP',
-            flow: 'popular-nudge',
-            nudgePrompted,
-          });
-        } else {
-          pengingMatchRef.current?.supervibeMatch();
-        }
+        pengingMatchRef.current?.supervibeMatch();
       }, 100);
     }
   };
+
+  const navigateToCompliment = useCallback(() => {
+    if (!config) return;
+    if (localMatchData) {
+      closePopularModal();
+      setTimeout(() => {
+        navigation.navigate('Compliment', {
+          index: 0,
+          section: 'PHOTO_DUMP',
+          flow: 'popular-nudge',
+          nudgePrompted,
+        });
+      }, 100);
+    }
+  }, [config, localMatchData, navigation, nudgePrompted]);
 
   const handleComplimentNudge = useCallback(() => {
     if (!localComplimentMeta?.nudgeMatchIds) return;
@@ -567,32 +571,29 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
             />
           </Show>
         </View>
-        <BottomModal ref={popularModalRef}>
+        <Modal transparent animationType="fade" visible={isPopularModalVisible}>
           <PopularProfileModal
             uri={selfProfilePhoto}
             userId={localMatchData?.otherUserProfile.userId ?? 0}
-            flow={
-              localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ??
-              'COMPLIMENT'
-            }
             metaText={{
               body:
                 localMatchData?.otherUserProfile.popularProfileMeta.body ?? '',
               header:
                 localMatchData?.otherUserProfile.popularProfileMeta.nudgeFor ===
-                'COMPLIMENT'
-                  ? 'Compliment and stand out'
-                  : 'Supervibe and stand out',
+                'SUPERLIKE'
+                  ? 'Supervibe and stand out'
+                  : 'Compliment and stand out',
             }}
+            onPressCompliment={navigateToCompliment}
             onPressSupervibe={navigateToSupervibe}
-            onPressSchmooze={() => {
+            onDismiss={() => {
               closePopularModal();
               setTimeout(() => {
                 reactToMatch('schmooze', 'popular-modal');
               }, 100);
             }}
           />
-        </BottomModal>
+        </Modal>
       </ScreenFrame>
       <BottomSheet
         ref={ugcRef}

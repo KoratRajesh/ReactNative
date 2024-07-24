@@ -1,5 +1,7 @@
+import { SharedValue } from 'react-native-reanimated';
+
 export type Props = {
-  isModalVisible: boolean;
+  opacity: SharedValue<number>;
   onClose: () => void;
   onSchmoozePress: () => void;
   onSupervibePress: () => void;

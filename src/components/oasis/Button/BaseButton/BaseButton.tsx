@@ -6,8 +6,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Show, StyledText } from '@components';
 import { AnimatedIconColorProvider } from '@providers';
+import Show from '../../Show';
+import StyledText from '../../StyledText';
 
 import { useBouncyButtonAnimation, useDisabledAnimation } from '../shared';
 
@@ -15,6 +16,7 @@ import styles from './styles';
 
 import type { ButtonBackgroundProps, Props } from './types';
 import colorSchemes from './scheme';
+import { dimensions } from '@foundation';
 
 const BaseButton = ({
   icon,
@@ -41,6 +43,23 @@ const BaseButton = ({
     const bounceFactor = (1 - bounceAnimation.value) / 4;
     return {
       transform: [{ translateX: bounceFactor }, { translateY: bounceFactor }],
+    };
+  });
+
+  const borderStyles = useAnimatedStyle(() => {
+    const borderWidth = colors['borderWidth'];
+    const borderColor = colors['borderColor'];
+    const borderMap = {
+      sm: dimensions[5],
+      md: dimensions[4],
+      lg: dimensions[4],
+      xs: dimensions[4],
+    };
+    if (borderWidth === 0) return {};
+    return {
+      borderWidth,
+      borderColor,
+      borderRadius: borderMap[size],
     };
   });
 
@@ -89,11 +108,13 @@ const BaseButton = ({
           style={[
             styles.row,
             contentWrapperStyle,
+
             {
               flexDirection: iconPosition === 'left' ? 'row' : 'row-reverse',
               gap: size === 'xs' ? 4 : 8,
               paddingHorizontal: size === 'xs' ? 8 : 20,
             },
+            borderStyles,
           ]}
         >
           <AnimatedIconColorProvider colorValue={animatedContentColor}>

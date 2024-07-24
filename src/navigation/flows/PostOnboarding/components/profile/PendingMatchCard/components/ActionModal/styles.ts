@@ -1,36 +1,22 @@
-import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
-
+import { dimensions } from '@foundation';
+import { StyleSheet, Dimensions } from 'react-native';
+const height = Dimensions.get('screen').height;
 const styles = StyleSheet.create({
-  actionItem: {
+  btnWrapper: {
+    alignItems: 'flex-end',
+    alignSelf: 'center',
     flexDirection: 'row',
-    gap: dimensions[3],
+    gap: 32,
   },
-  actionView: {
-    backgroundColor: colors.common.white,
-    borderRadius: dimensions[3],
-    bottom: dimensions[26],
-    gap: dimensions[3.5],
-    paddingHorizontal: dimensions[5],
-    paddingVertical: dimensions[5],
-    position: 'absolute',
-    right: dimensions[4],
-  },
-  background: { flex: 1 },
-  backgroundWrapper: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: colors.common.black,
-    opacity: 0.75,
-  },
-  closeButton: {
-    bottom: 0,
-    position: 'absolute',
-  },
-  icon: { aspectRatio: 1, height: dimensions[5] },
+  icon: { aspectRatio: 1, height: dimensions[20] },
+  superbiveIcon: { aspectRatio: 1, height: dimensions[23] },
   wrapper: {
-    flex: 1,
-    gap: dimensions[7],
-    justifyContent: 'center',
+    bottom: 0,
+    height: height * 0.3,
+    justifyContent: 'flex-end',
+    paddingBottom: 32,
+    position: 'absolute',
+    width: '100%',
   },
 });
 
