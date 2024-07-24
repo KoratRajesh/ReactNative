@@ -39,6 +39,7 @@ import styles from './sstyles';
 
 const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
+const COMPLIMENT_SLOTS = 4;
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
   targetMatchId: number
@@ -188,14 +189,26 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     // Sort the others based on score in ascending order
     const sortedOthers = others.sort((a, b) => a.score - b.score);
 
-    // Combine compliments (up to 4) with sorted others to form the final list
-    const finalList = [
-      ...compliments.slice(0, 4), // Limit compliments to the first 4 items
+    // Combine compliments (up to COMPLIMENT_SLOTS) with sorted others to form the initial list
+    let finalList = [
+      ...compliments.slice(0, COMPLIMENT_SLOTS), // Limit compliments to the first COMPLIMENT_SLOTS items
       ...sortedOthers.slice(
         0,
-        MATCHES_PER_PAGE - Math.min(compliments.length, 4)
+        MATCHES_PER_PAGE - Math.min(compliments.length, COMPLIMENT_SLOTS)
       ), // Fill the rest with sorted others
     ];
+
+    // If the final list is less than 12 items, add more compliments if available
+    if (finalList.length < MATCHES_PER_PAGE) {
+      const remainingSlots = MATCHES_PER_PAGE - finalList.length;
+      finalList = [
+        ...finalList,
+        ...compliments.slice(
+          COMPLIMENT_SLOTS,
+          COMPLIMENT_SLOTS + remainingSlots
+        ),
+      ];
+    }
 
     // Extract matchSuggestion property from each item
     return finalList.map((item) => item.matchSuggestion);
@@ -231,8 +244,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
     return results;
   }, [dataToRender]);
-
-  console.log(sections.length);
 
   // useEffect hook to handle side effects related to compliment matches
   useEffect(() => {
