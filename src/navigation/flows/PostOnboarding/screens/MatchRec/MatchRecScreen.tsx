@@ -55,6 +55,9 @@ import {
 } from '../ChatMessages/screens/NonCSChatMessagesList/components';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import ReportProfileSheets, {
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -110,6 +113,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const verifiedRef = useRef<BottomSheetRef>(null);
   const reportOptionsRef = useRef<BottomSheetRef>(null);
   const otherReportOptionsRef = useRef<BottomSheetRef>(null);
+  const reportProfileRef = useRef<ReportSheetRef>(null);
   const queryClient = useQueryClient();
   const pengingMatchRef = useRef<PendingMatchRef>(null);
   const complimentNudgeRef = useRef<BottomModalRef>(null);
@@ -229,7 +233,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     }
   };
 
-  const onReportPress = () => reportOptionsRef.current?.present();
+  const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
@@ -646,6 +650,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
 
+      <ReportProfileSheets ref={reportProfileRef} />
       <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
         <OtherOptionsSheet
           onPressBack={() => otherReportOptionsRef.current?.dismiss()}
