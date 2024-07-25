@@ -233,7 +233,7 @@ const ConversationsSection = ({
       if (matchUser?.userId === 18868) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.ChatsScreen,
-          eventName: 'Chatroom opened - Schmooze boo',
+          eventName: 'Chatroom opened - Schmooze stories',
           properties: {
             chatroomId: chatRoomDetails.chatRoomId,
             userId: userId,
