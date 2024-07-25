@@ -20,6 +20,20 @@ const getAppAssets = async () => {
 };
 
 /**
+ * Retrieves the report reasons from the server.
+ *
+ * @param {Types.BasePayload} options - The options for retrieving the report reasons.
+ * @param {string} options.authToken - The authentication token for accessing the server.
+ * @return {Promise<Types.ReportReasonsResponse>} The report reasons retrieved from the server.
+ */
+const getReportReasons = async () => {
+  const { data } = await fetcher<Types.ReportReasonsResponse>(
+    `${PATH_PREFIX}/config/report-reasons`
+  );
+  return data;
+};
+
+/**
  * Retrieves initialization data from the server.
  *
  * @param {GetInitPayload} options - The options for retrieving the initialization data.
@@ -56,4 +70,4 @@ const updateInitData = async ({
   return data;
 };
 
-export { getInitData, updateInitData, getAppAssets };
+export { getInitData, updateInitData, getAppAssets, getReportReasons };

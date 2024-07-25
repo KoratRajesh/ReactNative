@@ -26,6 +26,7 @@ import {
   useLocalComplimentData,
   useUserDetailsQuery,
   LocalComplimentData,
+  useFetchReportReasons,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -60,6 +61,8 @@ const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
+  // this hook is just called here just to fetch the reports data to avoid lag in the report options sheet
+  useFetchReportReasons();
   const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -227,7 +230,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   };
 
   const onReportPress = () => reportOptionsRef.current?.present();
-  console.log(localMatchData?.otherUserProfile.popularProfileMeta);
 
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
