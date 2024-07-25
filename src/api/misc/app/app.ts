@@ -26,9 +26,12 @@ const getAppAssets = async () => {
  * @param {string} options.authToken - The authentication token for accessing the server.
  * @return {Promise<Types.ReportReasonsResponse>} The report reasons retrieved from the server.
  */
-const getReportReasons = async () => {
+const getReportReasons = async ({ authToken }: Types.BasePayload) => {
   const { data } = await fetcher<Types.ReportReasonsResponse>(
-    `${PATH_PREFIX}/config/report-reasons`
+    `${PATH_PREFIX}/config/report-profile`,
+    {
+      headers: getHeaders({ authToken }),
+    }
   );
   return data;
 };

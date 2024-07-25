@@ -4,6 +4,7 @@ import { getReportReasons } from '@api';
 
 import { Logger, QueryKeyGenerator } from '@utils';
 import { ReportReason } from '@types';
+import { useAuth, useSignInStatus } from '../auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -20,14 +21,19 @@ const useFetchReportReasons = <T = ReportReason[]>({
   onError,
   ...options
 }: Options<T> = {}) => {
+  const authToken = useAuth((auth) => auth.token);
+  const { isSignedIn } = useSignInStatus();
+  if (!authToken) {
+    throw new Error('User not authenticated');
+  }
   const initQuery = useQuery({
     queryKey: QueryKeyGenerator.ReportReasonsData(),
     queryFn: async () => {
-      const data = await getReportReasons();
+      const data = await getReportReasons({ authToken });
       return data;
     },
     cacheTime: Infinity,
-    enabled: true,
+    enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: REQUEST_RETRY_COUNT,
