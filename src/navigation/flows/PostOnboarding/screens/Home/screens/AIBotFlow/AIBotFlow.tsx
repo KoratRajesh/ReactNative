@@ -10,6 +10,7 @@ import { ReplyProvider } from '../../../ChatMessages/providers';
 import { SelectedChatMessageScreen } from '../../../ChatMessages/screens';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import navigatorOptions from '@navigation/flows/navigatorOptions';
+import { AnalyticsManager } from '@managers';
 
 const AIBotStack = createNativeStackNavigator<AIBotFlowStackParamList>();
 
@@ -19,6 +20,14 @@ const AIBotFlow = () => {
       <AIBotStack.Navigator
         initialRouteName="IntroScreen"
         screenOptions={navigatorOptions}
+        screenListeners={{
+          focus: () => {
+            AnalyticsManager.startRecording();
+          },
+          blur: () => {
+            AnalyticsManager.stopRecording();
+          },
+        }}
       >
         <AIBotStack.Screen component={IntroScreen} name="IntroScreen" />
         <AIBotStack.Screen

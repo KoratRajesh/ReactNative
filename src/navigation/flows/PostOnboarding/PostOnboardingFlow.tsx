@@ -111,7 +111,7 @@ import {
   getPendingPurchasesIOS,
   initConnection,
 } from 'react-native-iap';
-import { initialize, setCustomUserId } from 'react-native-clarity';
+import { setCustomUserId } from 'react-native-clarity';
 import {
   updateSchmoozedYouMatches,
   useFetchApiFromIntervention,
@@ -474,15 +474,6 @@ const PostOnboardingFlow = () => {
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
 
   const devcycleClient = useDevCycleClient();
-
-  useEffect(() => {
-    if (user?.allowUxCamRecording) {
-      AnalyticsManager.startRecording();
-    } else if (user?.allowClarityRecording) {
-      initialize('j7sxqxevi0');
-    }
-    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
-  }, [navigation, user?.allowClarityRecording, user?.allowUxCamRecording]);
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
@@ -1099,6 +1090,7 @@ const PostOnboardingFlow = () => {
         });
       }
     });
+    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
     return unsubscribe;
   }, []);
 
