@@ -1,78 +1,88 @@
-import { View, Modal, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
+import { useCallback, useMemo } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
-import { StyledText, Divider, Show } from '@components';
-import { colors } from '@foundation';
+import Reanimated, {
+  Easing,
+  useAnimatedStyle,
+  ZoomIn,
+} from 'react-native-reanimated';
+
 import { styles } from './styles';
 import type { Props } from './types';
-import { Fab } from '..';
-import { useSharedValue } from 'react-native-reanimated';
-import { Fragment, useMemo } from 'react';
+
+const gradientColors = [
+  'rgba(0, 0, 0, 0)',
+  'rgba(0, 0, 0, 0.5)',
+  'rgba(0, 0, 0, 0.7)',
+  'rgba(0, 0, 0, 0.9)',
+  'rgba(0, 0, 0, 1)',
+];
+
+const AnimatedGradient = Reanimated.createAnimatedComponent(LinearGradient);
 
 const ActionModal = ({
-  isModalVisible,
   onClose,
   onSchmoozePress,
   onSnoozePress,
   onSupervibePress,
+  opacity,
 }: Props) => {
-  const opacity = useSharedValue(1);
-
+  const actionModalStyle = useAnimatedStyle(() => {
+    return {
+      display: opacity.value === 0 ? 'none' : 'flex',
+      opacity: opacity.value,
+    };
+  }, []);
   const actionData = useMemo(() => {
     return [
       {
-        title: 'Schmooze',
-        icon: require('@images/common/SchmoozeNew.webp'),
-        functionCall: onSchmoozePress,
+        key: 'Snooze',
+        icon: require('@images/match-recommendation-screen/snooze.webp'),
+        functionCall: onSnoozePress,
       },
       {
-        title: 'Supervibe',
-        icon: require('@images/match-recommendation-screen/SuperlikeBlue.webp'),
+        key: 'Supervibe',
+        icon: require('@images/match-recommendation-screen/super.webp'),
         functionCall: onSupervibePress,
       },
       {
-        title: 'Snooze',
-        icon: require('@images/common/snooze.webp'),
-        functionCall: onSnoozePress,
+        key: 'Schmooze',
+        icon: require('@images/match-recommendation-screen/schmooze.webp'),
+        functionCall: onSchmoozePress,
       },
     ];
   }, [onSnoozePress, onSchmoozePress, onSupervibePress]);
 
+  const onPressButton = useCallback(
+    (fn: () => void) => {
+      onClose();
+      setTimeout(() => {
+        fn();
+      }, 0);
+    },
+    [onClose]
+  );
+
   return (
-    <Modal transparent animationType="fade" visible={isModalVisible}>
-      <View style={styles.wrapper}>
-        <Pressable style={styles.backgroundWrapper} onPress={onClose} />
-        <View style={styles.closeButton}>
-          <Fab
-            isModalVisible
-            floatingButtonOpacity={opacity}
-            onModalPress={onClose}
-          />
-        </View>
-        <View style={styles.actionView}>
-          {actionData.map(({ title, icon, functionCall }, index) => (
-            <Fragment key={title}>
-              <Pressable
-                style={styles.actionItem}
-                onPress={() => {
-                  onClose();
-                  setTimeout(() => {
-                    functionCall();
-                  }, 0);
-                }}
-              >
-                <View>
-                  <FastImage source={icon} style={styles.icon} />
-                </View>
-                <StyledText variant="b1-m">{title}</StyledText>
-              </Pressable>
-              <Show when={index !== actionData.length - 1}>
-                <Divider color={colors.divider.dividerWhiteDiv} />
-              </Show>
-            </Fragment>
-          ))}
-        </View>
-      </View>
-    </Modal>
+    <AnimatedGradient
+      colors={gradientColors}
+      style={[styles.wrapper, actionModalStyle]}
+    >
+      <Reanimated.View
+        entering={ZoomIn.duration(200).easing(Easing.inOut(Easing.ease))}
+        style={styles.btnWrapper}
+      >
+        {actionData.map(({ key, icon, functionCall }) => (
+          <Pressable key={key} onPress={() => onPressButton(functionCall)}>
+            <FastImage
+              source={icon}
+              style={key === 'Supervibe' ? styles.superbiveIcon : styles.icon}
+            />
+          </Pressable>
+        ))}
+      </Reanimated.View>
+    </AnimatedGradient>
   );
 };
 

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AccessibilityProps, ColorValue } from 'react-native';
+import colorSchemes from './scheme';
 
 type ButtonSize = 'sm' | 'md' | 'lg' | 'xs';
 
@@ -11,7 +12,7 @@ interface BaseProps extends AccessibilityProps {
   size?: ButtonSize;
   testID?: string;
   onPress?: () => void;
-  variant?: 'blue' | 'offWhite' | 'gradientBlue';
+  variant?: keyof typeof colorSchemes;
   iconPosition?: 'right' | 'left';
   textColor?: ColorValue;
 }
