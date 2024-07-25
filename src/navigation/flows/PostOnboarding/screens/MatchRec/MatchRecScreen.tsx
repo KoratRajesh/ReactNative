@@ -227,7 +227,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   };
 
   const onReportPress = () => reportOptionsRef.current?.present();
-  console.log(localMatchData?.otherUserProfile.popularProfileMeta);
 
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
