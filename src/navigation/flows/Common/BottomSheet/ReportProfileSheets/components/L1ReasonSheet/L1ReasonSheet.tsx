@@ -1,17 +1,20 @@
 import { Pressable, View } from 'react-native';
-import styles from './styles';
+import { Fragment } from 'react';
+
 import { Divider, Show, StyledText } from '@components';
 import { useFetchReportReasons } from '@hooks';
 import { colors } from '@foundation';
-import { Fragment } from 'react';
 
-const L1ReasonSheet = () => {
+import styles from './styles';
+import type { Props } from './types';
+
+const L1ReasonSheet = ({ onPress }: Props) => {
   const { data: l1Reasons = [] } = useFetchReportReasons();
   const renderedReasons = l1Reasons.map((reason, index) => {
     const isLast = index === l1Reasons.length - 1;
     return (
       <Fragment key={reason.title}>
-        <Pressable style={styles.listItem}>
+        <Pressable style={styles.listItem} onPress={() => onPress(reason)}>
           <StyledText style={styles.text}>{reason.title}</StyledText>
         </Pressable>
         <Show when={!isLast}>
