@@ -238,9 +238,17 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       }
       if (localMatchData && flow === 'normal' && type === 'schmooze') {
         if (
-          localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
+          !localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
         ) {
           setNudgePrompted(true);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.PopularProfile,
+            eventName: 'Appeared',
+            properties: {
+              type,
+              user_id: localMatchData.otherUserProfile.userId,
+            },
+          });
           openPopularModal();
           return;
         }

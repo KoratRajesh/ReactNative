@@ -57,12 +57,7 @@ const PopularProfileModal = ({
             {body}
           </StyledText>
         </View>
-        <View
-          style={[
-            styles.section,
-            { flexDirection: 'row', alignSelf: 'center' },
-          ]}
-        >
+        <View style={[styles.section, styles.btnWrapper]}>
           <BaseButton
             label={assetMap['SUPERLIKE']['label']}
             size="md"

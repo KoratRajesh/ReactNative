@@ -60,7 +60,7 @@ export enum EventEnum {
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',
 
-  PopularProfile = 'Popular Profile',
+  PopularProfile = 'Popular Profile V3',
 
   //login flow
   LoginScreen = 'Login Screen',
@@ -68,7 +68,7 @@ export enum EventEnum {
   Login = 'Login',
 
   // match rec
-  MatchRecCard = 'Match Rec Card',
+  MatchRecCard = 'Match Rec Card V3',
   MatchSuccessScreen = 'Match Success Screen',
 
   //Match Widget
