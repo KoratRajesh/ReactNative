@@ -341,6 +341,7 @@ const config: ExpoConfig = {
     fbAccessToken:
       'EAAhsO9CmEB8BO5EqGgOakK066rVJ44nLSxcyeZAJYILEFhg5lX0Tuat212DBeGnW0r3KSFm87RE2ZCJYX90kwIs7yOUZB5iXLvZCImOOxIll5z5sFbX6yI3QSnKWAcuVNkp7mfG3ncaUebzRJLEzo56Q6NIE0XqoICIHpx16fesBkPqXKWFPYClCIxVguZAetYwZDZD',
     snapAppId: 'e41fe7bc-f5a2-426e-8027-51366a6b850e',
+    devCycleKey: 'dvc_client_e3528fde_49dc_4e61_874f_526f91f3ee3a_e393b15',
   },
 };
 
