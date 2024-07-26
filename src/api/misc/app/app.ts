@@ -1,4 +1,4 @@
-import { transformData } from './utils';
+import { transformData, transformReportReasons } from './utils';
 import { fetcher, getHeaders } from '../../utils';
 
 import * as Types from './types';
@@ -33,7 +33,7 @@ const getReportReasons = async ({ authToken }: Types.BasePayload) => {
       headers: getHeaders({ authToken }),
     }
   );
-  return data;
+  return transformReportReasons(data);
 };
 
 /**

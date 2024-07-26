@@ -210,29 +210,33 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     },
   });
 
-  const reportProfile = (reason: string) => {
-    if (reason == 'Other') {
-      otherReportOptionsRef.current?.present();
-    } else {
-      if (matchProfileData) {
-        AnalyticsManager.logEvent({
-          eventType: EventEnum.MatchRecCard,
-          eventName: 'Report Profile',
-          properties: {
-            otherUserId: matchProfileData.otherUserProfile.userId,
-            reason,
-          },
+  const reportProfile = useCallback(
+    (reason: string) => {
+      if (reason == 'Other') {
+        otherReportOptionsRef.current?.present();
+      } else {
+        if (matchProfileData) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.MatchRecCard,
+            eventName: 'Report Profile',
+            properties: {
+              otherUserId: matchProfileData.otherUserProfile.userId,
+              reason,
+            },
+          });
+        }
+        unmatchMutate({
+          userId: localMatchData?.otherUserProfile.userId ?? -1,
+          isReport: true,
+          reportReason: reason,
+          reportedFromFlow: 'match',
         });
       }
-      unmatchMutate({
-        userId: localMatchData?.otherUserProfile.userId ?? -1,
-        isReport: true,
-        reportReason: reason,
-        reportedFromFlow: 'match',
-      });
-    }
-  };
+    },
+    [localMatchData?.otherUserProfile.userId, matchProfileData, unmatchMutate]
+  );
 
+  // const onReportPress = () => otherReportOptionsRef.current?.present();
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const reactToMatch = useCallback(
@@ -650,7 +654,11 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
 
-      <ReportProfileSheets ref={reportProfileRef} />
+      <ReportProfileSheets
+        ref={reportProfileRef}
+        flow="match"
+        reportProfile={reportProfile}
+      />
       <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
         <OtherOptionsSheet
           onPressBack={() => otherReportOptionsRef.current?.dismiss()}

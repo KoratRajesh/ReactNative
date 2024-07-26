@@ -3,21 +3,23 @@ import Constants from 'expo-constants';
 import { getReportReasons } from '@api';
 
 import { Logger, QueryKeyGenerator } from '@utils';
-import { ReportReason } from '@types';
 import { useAuth, useSignInStatus } from '../auth';
+
+type APIResponse = Awaited<ReturnType<typeof getReportReasons>>;
+type QueryData = APIResponse;
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 interface Options<TData>
   extends Omit<
-    UseQueryOptions<ReportReason[], unknown, TData>,
+    UseQueryOptions<QueryData, unknown, TData>,
     'queryKey' | 'queryFn' | 'cacheTime' | 'select'
   > {
-  select?: (data: ReportReason[]) => TData;
+  select?: (data: QueryData) => TData;
 }
 
-const useFetchReportReasons = <T = ReportReason[]>({
+const useFetchReportReasons = <T = QueryData>({
   onError,
   ...options
 }: Options<T> = {}) => {
