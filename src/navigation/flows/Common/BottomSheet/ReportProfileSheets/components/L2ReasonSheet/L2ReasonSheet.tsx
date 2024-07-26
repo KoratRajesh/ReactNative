@@ -32,7 +32,10 @@ const L1ReasonSheet = ({
     return l1Reason.l2Reasons.filter((item) => item.flow.includes(flow));
   }, [flow, l1Reason]);
 
-  const isDisabled = !selectedItem;
+  const showReasons = l2Reasons.length > 0;
+  const buttonLabel = showReasons ? 'Block Profile' : 'Report Profile';
+
+  const isDisabled = !selectedItem && showReasons;
 
   const onClickReason = useCallback(
     (reason: L2Reason) => {
@@ -96,14 +99,30 @@ const L1ReasonSheet = ({
         />
         <View>
           <StyledText variant="h4">{l1Reason?.title ?? ''}</StyledText>
-          <StyledText variant="c1-m">{l1Reason?.description ?? ''}</StyledText>
+          <Show when={showReasons}>
+            <StyledText style={{ flex: 1 }} variant="c1-m">
+              {l1Reason?.description ?? ''}
+            </StyledText>
+          </Show>
         </View>
       </View>
-      <View>{renderedReasons}</View>
+      <Show
+        when={showReasons}
+        fallback={
+          <View style={styles.infoTextWrapper}>
+            <StyledText variant="h4">{l1Reason?.subTitle ?? ''}</StyledText>
+            <StyledText style={styles.infoText} variant="b1">
+              {l1Reason?.description ?? ''}
+            </StyledText>
+          </View>
+        }
+      >
+        <View>{renderedReasons}</View>
+      </Show>
       <BaseButton
         isDisabled={isDisabled}
         isLoading={isLoading}
-        label="Report Profile"
+        label={buttonLabel}
         icon={
           <ReportIcon
             fillColor={colors.common.transparent}

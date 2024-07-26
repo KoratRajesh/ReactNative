@@ -1,5 +1,6 @@
-import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
+
+import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   header: {
@@ -12,6 +13,11 @@ const styles = StyleSheet.create({
   },
   headerTextWrapper: {
     gap: dimensions[1],
+  },
+  infoText: { flex: 1, textAlign: 'center' },
+  infoTextWrapper: {
+    alignItems: 'center',
+    gap: dimensions[3],
   },
   listItem: {
     flexDirection: 'row',

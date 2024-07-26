@@ -7,6 +7,7 @@ import { colors } from '@foundation';
 
 import styles from './styles';
 import type { Props } from './types';
+import FastImage from 'react-native-fast-image';
 
 const L1ReasonSheet = ({ onPress }: Props) => {
   const { data: l1Reasons = [] } = useFetchReportReasons();
@@ -15,6 +16,7 @@ const L1ReasonSheet = ({ onPress }: Props) => {
     return (
       <Fragment key={reason.title}>
         <Pressable style={styles.listItem} onPress={() => onPress(reason)}>
+          <FastImage source={{ uri: reason.iconUrl }} style={styles.icon} />
           <StyledText style={styles.text}>{reason.title}</StyledText>
         </Pressable>
         <Show when={!isLast}>

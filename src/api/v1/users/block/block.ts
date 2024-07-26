@@ -9,7 +9,7 @@ const blockAndReportUser = async ({
   reportReason,
   reportedFromFlow,
   authToken,
-  abortSignal,
+  reportSubReason,
 }: BlockReportPayload) => {
   let rawPayload = {};
 
@@ -17,6 +17,7 @@ const blockAndReportUser = async ({
     rawPayload = {
       is_report: isReport,
       report_reason: reportReason,
+      report_sub_reason: reportSubReason,
       reported_from_flow: reportedFromFlow,
     };
   }
@@ -27,7 +28,6 @@ const blockAndReportUser = async ({
       body: JSON.stringify(rawPayload),
       headers: getHeaders({ authToken }),
       method: 'POST',
-      signal: abortSignal,
     }
   );
   return { success };

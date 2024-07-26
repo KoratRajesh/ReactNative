@@ -9,6 +9,7 @@ export type L2Reason = {
 
 export type ReportReasonRaw = {
   title: string;
+  sub_title?: string;
   description: string;
   icon_url: string;
   l2_reasons: L2Reason[];
