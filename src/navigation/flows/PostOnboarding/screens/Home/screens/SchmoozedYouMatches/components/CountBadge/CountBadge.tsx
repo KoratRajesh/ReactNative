@@ -7,10 +7,16 @@ import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CountBadge = ({ count }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const openBottomSheet = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Count badge click',
+      eventType: EventEnum.SchmoozedYouScreen,
+      properties: { count },
+    });
     if (bottomSheetRef.current) {
       bottomSheetRef.current.present();
     }
@@ -19,7 +25,6 @@ const CountBadge = ({ count }: Props) => {
   return (
     <>
       <Pressable style={styles.wrapper} onPress={openBottomSheet}>
-        <StyledText variant="c1">❤️</StyledText>
         <StyledText variant="b2-m">
           {count <= 12 ? count : '12+'} {count != 1 ? 'people' : 'person'} liked
           you

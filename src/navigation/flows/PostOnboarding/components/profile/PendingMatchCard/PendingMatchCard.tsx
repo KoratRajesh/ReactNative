@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
@@ -36,8 +36,6 @@ import { PaymentInvoiceModal } from '../../monetization';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { PurchasableGroupTypes } from '@types';
-
-const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -259,7 +257,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
 
     return (
-      <AnimatedPressable style={styles.wrapper} onPress={hideActionModal}>
+      <Reanimated.View style={styles.wrapper}>
         <LinearGradient colors={gradientColors}>
           <ScrollView
             ref={scrollRef}
@@ -283,9 +281,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               onReportPress={onReportPress}
             />
           </ScrollView>
-          <View style={styles.scrollIndicatorWrapper}>
-            <ScrollIndicator scrollPercentProgress={scrollPercent} />
-          </View>
+          <Show when={variant === 'green'}>
+            <View style={styles.scrollIndicatorWrapper}>
+              <ScrollIndicator scrollPercentProgress={scrollPercent} />
+            </View>
+          </Show>
           <Show
             when={variant == 'blue'}
             fallback={
@@ -330,7 +330,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             />
           </Modal>
         </LinearGradient>
-      </AnimatedPressable>
+      </Reanimated.View>
     );
   }
 );

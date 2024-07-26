@@ -404,7 +404,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   }, [availableItems?.itemsAvailable, data?.botType, sendGiftMessage]);
 
   useEffect(() => {
-    console.log('checkForUnusedGifts', checkForUnusedGifts);
     checkForUnusedGifts();
   }, [checkForUnusedGifts]);
 

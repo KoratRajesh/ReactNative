@@ -24,29 +24,18 @@ const MatchItem = ({ item }: Props) => {
   const gradientColors = isCrushMatch
     ? [colors.semantics.aquaGreen, colors.semantics.aquaGreen]
     : isSuperliked
-    ? gradients.superlikeGradient
+    ? gradients.extraDarkBlue
     : [colors.common.white, colors.common.white];
 
   return (
     <View style={styles.wrapper}>
-      <Show when={hasUserAction}>
-        <View style={styles.matchActionWrapper}>
-          <MatchAction
-            compliment={compliment}
-            crushText={crushText}
-            gradientColors={gradientColors}
-            isCrushMatch={isCrushMatch}
-            isSuperLiked={isSuperliked}
-          />
-        </View>
-      </Show>
-      <View style={{ flex: 1 }}>
+      <View style={[{ flex: 1 }, hasUserAction ? null : styles.bottomRadius]}>
         <FastImage
           source={{ uri: item.otherUserProfile.userMedia[0].photoUrl }}
           style={[
             styles.media,
-            styles.bottomRadius,
-            !hasUserAction ? styles.topRadius : null,
+            styles.topRadius,
+            hasUserAction ? null : styles.bottomRadius,
           ]}
         />
         <View style={styles.metaDataWrapper}>
@@ -58,6 +47,17 @@ const MatchItem = ({ item }: Props) => {
           />
         </View>
       </View>
+      <Show when={hasUserAction}>
+        <View style={styles.matchActionWrapper}>
+          <MatchAction
+            compliment={compliment}
+            crushText={crushText}
+            gradientColors={gradientColors}
+            isCrushMatch={isCrushMatch}
+            isSuperLiked={isSuperliked}
+          />
+        </View>
+      </Show>
     </View>
   );
 };
@@ -72,18 +72,37 @@ const MatchAction = ({
   const matchActionAsset = isCrushMatch
     ? null
     : isSuperLiked
-    ? require('@images/match-recommendation-screen/SuperlikeBlue.webp')
+    ? require('@images/common/YellowStar.webp')
     : require('@images/match-recommendation-screen/blueThunder.webp');
   return (
-    <LinearGradient colors={gradientColors} style={styles.topRadius}>
-      <View style={styles.matchAction}>
-        <Show when={!isCrushMatch}>
+    <LinearGradient colors={gradientColors} style={styles.bottomRadius}>
+      <Show when={compliment.length > 0}>
+        <FastImage
+          source={require('@images/schmoozed-you-matches-screen/iceBreaker.webp')}
+          style={styles.thunder}
+        />
+      </Show>
+      <View
+        style={[
+          styles.matchAction,
+          isSuperLiked ? styles.superlikePadding : null,
+          compliment.length > 0 ? styles.complimentHeight : null,
+        ]}
+      >
+        <Show when={isSuperLiked}>
           <FastImage
             source={matchActionAsset}
             style={styles.matchActionImage}
           />
         </Show>
-        <StyledText numberOfLines={1} style={{ flex: 1 }} variant="b2-m">
+        <StyledText
+          numberOfLines={3}
+          variant="b2-m"
+          style={[
+            { flex: 1 },
+            isSuperLiked ? { color: colors.common.white } : null,
+          ]}
+        >
           {isCrushMatch
             ? crushText
             : isSuperLiked

@@ -12,7 +12,7 @@ import { Toast as LocalToast, toastConfig } from '@components';
 import App from './src/App';
 import messaging from '@react-native-firebase/messaging'; // FirebaseMessagingTypes,
 
-import { QueryProvider, ToastProvider } from '@providers';
+import { DevCycleProvider, QueryProvider, ToastProvider } from '@providers';
 import { RealmProvider } from '@realm/react';
 
 import { ChatMessageMedia, Chatroom, Message } from '@db/realm';
@@ -31,29 +31,31 @@ messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {
   return (
-    <QueryProvider>
-      <RealmProvider
-        closeOnUnmount={false}
-        deleteRealmIfMigrationNeeded={__DEV__}
-        schema={[Message, Chatroom, ChatMessageMedia]}
-        schemaVersion={2}
-      >
-        <SafeAreaProvider>
-          <KeyboardProvider statusBarTranslucent>
-            <PortalProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <StrictMode>
-                  <ToastProvider toastComponent={LocalToast}>
-                    <App />
-                    <Toast config={toastConfig} />
-                  </ToastProvider>
-                </StrictMode>
-              </GestureHandlerRootView>
-            </PortalProvider>
-          </KeyboardProvider>
-        </SafeAreaProvider>
-      </RealmProvider>
-    </QueryProvider>
+    <DevCycleProvider>
+      <QueryProvider>
+        <RealmProvider
+          closeOnUnmount={false}
+          deleteRealmIfMigrationNeeded={__DEV__}
+          schema={[Message, Chatroom, ChatMessageMedia]}
+          schemaVersion={2}
+        >
+          <SafeAreaProvider>
+            <KeyboardProvider statusBarTranslucent>
+              <PortalProvider>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <StrictMode>
+                    <ToastProvider toastComponent={LocalToast}>
+                      <App />
+                      <Toast config={toastConfig} />
+                    </ToastProvider>
+                  </StrictMode>
+                </GestureHandlerRootView>
+              </PortalProvider>
+            </KeyboardProvider>
+          </SafeAreaProvider>
+        </RealmProvider>
+      </QueryProvider>
+    </DevCycleProvider>
   );
 };
 

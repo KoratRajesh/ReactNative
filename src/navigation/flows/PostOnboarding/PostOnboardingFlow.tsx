@@ -111,12 +111,14 @@ import {
   getPendingPurchasesIOS,
   initConnection,
 } from 'react-native-iap';
-import { initialize, setCustomUserId } from 'react-native-clarity';
+import { setCustomUserId } from 'react-native-clarity';
 import {
   updateSchmoozedYouMatches,
   useFetchApiFromIntervention,
 } from './utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
@@ -471,14 +473,7 @@ const PostOnboardingFlow = () => {
 
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
 
-  useEffect(() => {
-    if (user?.allowUxCamRecording) {
-      AnalyticsManager.startRecording();
-    } else if (user?.allowClarityRecording) {
-      initialize('j7sxqxevi0');
-    }
-    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
-  }, [navigation, user?.allowClarityRecording, user?.allowUxCamRecording]);
+  const devcycleClient = useDevCycleClient();
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
@@ -488,28 +483,12 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
       setCustomUserId((user?.userId ?? -1).toString());
+      devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
     }
-  }, [user?.firstName, user?.userId]);
+  }, [devcycleClient, user?.firstName, user?.userId]);
 
   useEffect(() => {
     checkInstalledApps();
-    // InstallerPackageName.getInstallerPackageName(async (response) => {
-    //   if (Platform.OS === 'android') {
-    //     const hasChecked = await keychainStorage.getItemAsync(
-    //       'checkedInstalledPlatform'
-    //     );
-    //     if (!hasChecked) {
-    //       keychainStorage.setItemAsync('checkedInstalledPlatform', 'true');
-    //       AnalyticsManager.logEvent({
-    //         eventType: EventEnum.AppInfo,
-    //         eventName: 'Installer App',
-    //         properties: {
-    //           name: response,
-    //         },
-    //       });
-    //     }
-    //   }
-    // });
     ContactsManager.syncContactsIfChanged(authToken ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config]);
@@ -628,10 +607,6 @@ const PostOnboardingFlow = () => {
               !(route.name === 'Home' && route.state?.index == 1) &&
               !notShowSuccessToast.includes(route.name)
             ) {
-              // AnalyticsManager.logEvent({
-              //   eventType: EventEnum.SchmoozedYouSnackbar,
-              //   eventName: 'appeared',
-              // });
               Toast.show({
                 props: {
                   profilePicUrl:
@@ -640,10 +615,6 @@ const PostOnboardingFlow = () => {
                   name: schmoozedYouMatchList[0].matchSuggestion
                     .otherUserProfile.firstName,
                   onPressView: () => {
-                    // AnalyticsManager.logEvent({
-                    //   eventType: EventEnum.SchmoozedYouSnackbar,
-                    //   eventName: 'clicked view profile',
-                    // });
                     onPressToastViewProfile();
                   },
                 },
@@ -1119,6 +1090,7 @@ const PostOnboardingFlow = () => {
         });
       }
     });
+    primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
     return unsubscribe;
   }, []);
 

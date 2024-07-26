@@ -252,6 +252,14 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
         ) {
           setNudgePrompted(true);
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.PopularProfile,
+            eventName: 'Appeared',
+            properties: {
+              type,
+              user_id: localMatchData.otherUserProfile.userId,
+            },
+          });
           openPopularModal();
           return;
         }

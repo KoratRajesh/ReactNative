@@ -8,6 +8,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.black,
     opacity: 0.75,
   },
+  btnWrapper: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    marginHorizontal: 20,
+  },
   flashIcon: { height: 24, width: 20 },
   gradient: {
     alignItems: 'center',

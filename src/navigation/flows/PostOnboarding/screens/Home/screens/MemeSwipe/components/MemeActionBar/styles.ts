@@ -27,6 +27,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     // overflow: 'hidden',
   },
+  flatBtnWrapper: {
+    alignItems: 'center',
+    backgroundColor: bg_color,
+    borderRadius: dimensions[3],
+    flexDirection: 'row',
+    gap: dimensions[1.5],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[2],
+  },
 });
 
 export default styles;

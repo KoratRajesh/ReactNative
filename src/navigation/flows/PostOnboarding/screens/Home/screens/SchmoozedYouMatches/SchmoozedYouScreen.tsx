@@ -1,15 +1,9 @@
-import { FlashList } from '@shopify/flash-list';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  OutlinedText,
-  PreferenceIcon,
-  Show,
-  TopNavIconButton,
-} from '@components';
-import { colors, dimensions } from '@foundation';
+import { Show, StyledText } from '@components';
+import { dimensions } from '@foundation';
 import {
   useReactedMatchesCache,
   useSchmoozedYouMatches,
@@ -21,10 +15,10 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 import type { Props } from './types';
 
-import { HeaderProfileButton } from '../../components';
 import {
   CountBadge,
   FirstComplimentModal,
+  Header,
   IncognitoInfoCard,
   MatchItem,
   MoreMatchesCard,
@@ -44,6 +38,8 @@ import {
 import styles from './sstyles';
 
 const MATCHES_PER_PAGE = 12;
+const NUM_COLS = 2;
+const COMPLIMENT_SLOTS = 4;
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
   targetMatchId: number
@@ -109,30 +105,25 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return result;
   }, [data, reactedMatchesCache]);
 
+  console.log(matchList.length);
+
   const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const goToProfileScreen = () => {
+  const goToProfileScreen = useCallback(() => {
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
     });
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FeedScreen,
-    //   eventName: 'Profile Button',
-    //   properties: {
-    //     screen: 'Schmoozed you',
-    //   },
-    // });
-  };
+  }, [navigation]);
 
-  const goToSettingsScreen = () => {
+  const goToSettingsScreen = useCallback(() => {
     navigation.navigate('Settings', { scrollToPauseAccount: false });
     AnalyticsManager.logEvent({
       eventType: EventEnum.SchmoozedYouScreen,
       eventName: 'Preferences screen',
     });
-  };
+  }, [navigation]);
 
   const navigateToMatchScreen = useCallback(
     (item, index) => {
@@ -159,57 +150,140 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     } else return null;
   };
 
-  const renderMatch = useCallback(
-    ({ item, index }) => (
-      <Pressable onPress={() => navigateToMatchScreen(item, index)}>
-        <MatchItem item={item} />
-      </Pressable>
-    ),
+  const renderSection = useCallback(
+    ({ section, index }) => {
+      if (index % NUM_COLS !== 0) return null;
+
+      const items: JSX.Element[] = [];
+
+      for (let i = index; i < NUM_COLS + index; i++) {
+        if (i >= section.data.length) break;
+        items.push(
+          <Pressable
+            onPress={() => navigateToMatchScreen(section.data[i], index)}
+          >
+            <MatchItem item={section.data[i]} />
+          </Pressable>
+        );
+      }
+
+      return <View style={styles.sectionContainer}>{items}</View>;
+    },
     [navigateToMatchScreen]
   );
-
   const dataToRender = useMemo(() => {
-    if (matchList.length > MATCHES_PER_PAGE) {
-      const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
+    const MATCHES_PER_PAGE = 12;
 
-      const restOfMatches = matchList.slice(MATCHES_PER_PAGE);
+    // Divide the entire matchList into compliments and others
+    const compliments: { matchSuggestion: MatchProfile; score: number }[] = [];
+    const others: { matchSuggestion: MatchProfile; score: number }[] = [];
 
-      const sortedList = [...restOfMatches].sort((a, b) => a.score - b.score);
+    matchList.forEach((item) => {
+      if (item.matchSuggestion.matchUserActions.compliments.length > 0) {
+        compliments.push(item);
+      } else {
+        others.push(item);
+      }
+    });
 
-      return [...firstNMatches, ...sortedList]
-        .slice(0, MATCHES_PER_PAGE)
-        .map((item) => item.matchSuggestion);
-    } else {
-      return matchList.map((item) => item.matchSuggestion);
+    // Sort the others based on score in ascending order
+    const sortedOthers = others.sort((a, b) => a.score - b.score);
+
+    // Combine compliments (up to COMPLIMENT_SLOTS) with sorted others to form the initial list
+    let finalList = [
+      ...compliments.slice(0, COMPLIMENT_SLOTS), // Limit compliments to the first COMPLIMENT_SLOTS items
+      ...sortedOthers.slice(
+        0,
+        MATCHES_PER_PAGE - Math.min(compliments.length, COMPLIMENT_SLOTS)
+      ), // Fill the rest with sorted others
+    ];
+
+    // If the final list is less than 12 items, add more compliments if available
+    if (finalList.length < MATCHES_PER_PAGE) {
+      const remainingSlots = MATCHES_PER_PAGE - finalList.length;
+      finalList = [
+        ...finalList,
+        ...compliments.slice(
+          COMPLIMENT_SLOTS,
+          COMPLIMENT_SLOTS + remainingSlots
+        ),
+      ];
     }
+
+    // Extract matchSuggestion property from each item
+    return finalList.map((item) => item.matchSuggestion);
   }, [matchList]);
 
+  const sections = useMemo(() => {
+    // Recreate the compliments and others arrays based on dataToRender
+    const compliments: MatchProfile[] = [];
+    const others: MatchProfile[] = [];
+
+    dataToRender.forEach((item) => {
+      if (item.matchUserActions.compliments.length > 0) {
+        compliments.push(item);
+      } else {
+        others.push(item);
+      }
+    });
+    const results: { title: string; data: MatchProfile[] }[] = [];
+
+    if (compliments.length > 0) {
+      results.push({
+        title: 'Complimented you',
+        data: compliments,
+      });
+    }
+
+    if (others.length > 0) {
+      results.push({
+        title: 'Liked you',
+        data: others,
+      });
+    }
+
+    return results;
+  }, [dataToRender]);
+
+  // useEffect hook to handle side effects related to compliment matches
   useEffect(() => {
+    // If showComplimentModal is false or matchList is empty, do nothing and return early
     if (!showComplimentModal || matchList.length === 0) {
       return;
     }
 
+    // Extract the first N matches from matchList
     const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
 
+    // Initialize a variable to store the match with a compliment
     let complimentMatch: {
       matchSuggestion: MatchProfile;
       score: number;
     } | null = null;
+
+    // Initialize a variable to store the index of the match with a compliment
     let index = -1;
 
+    // Iterate over the first N matches to find a match with compliments
     for (let i = 0; i < firstNMatches.length; i++) {
       const item = firstNMatches[i];
+      // Check if the current match has any compliments
       if (item.matchSuggestion.matchUserActions.compliments.length > 0) {
+        // If found, set complimentMatch and index
         complimentMatch = item;
         index = i;
-        break;
+        break; // Exit the loop as soon as a match with a compliment is found
       }
     }
 
+    // If a match with a compliment is found, update the state and show the compliment modal
     if (complimentMatch !== null) {
+      // Update the state with the found compliment match and its index
       setComplimentMatch({ complimentMatch, index });
+      // Set the compliment modal to visible
       setComplimentModalVisible(true);
     }
+    // The effect depends on matchList and showComplimentModal
   }, [matchList, showComplimentModal]);
 
   const onCloseModal = useCallback(() => {
@@ -232,44 +306,36 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   return (
     <>
       <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.header}>
-          <HeaderProfileButton onPress={goToProfileScreen} />
-          <View style={styles.headingWrapper}>
-            <OutlinedText variant="h2-pro">Schmoozed you</OutlinedText>
-          </View>
-          <TopNavIconButton
-            size="md"
-            icon={
-              <PreferenceIcon
-                color={colors.primary.yaleBlue}
-                size={dimensions[4]}
-              />
-            }
-            onPress={goToSettingsScreen}
-          />
-        </View>
+        <Header
+          goToProfileScreen={goToProfileScreen}
+          goToSettingsScreen={goToSettingsScreen}
+        />
         <Show when={!!data}>
           <Show
             fallback={<NoSchmoozedYouMatchesLayer />}
             when={hasMatches || isFetchingNextPage}
           >
             <>
-              <View style={{ paddingHorizontal: 20 }}>
+              <View style={styles.countWrapper}>
                 <CountBadge count={totalCount ?? 0} />
               </View>
-              <FlashList
+              <SectionList
                 ListFooterComponent={renderFooter}
                 contentContainerStyle={{ paddingHorizontal: 12 }}
-                data={dataToRender}
-                estimatedItemSize={20}
-                numColumns={2}
-                renderItem={renderMatch}
+                renderItem={renderSection}
+                sections={sections}
                 showsVerticalScrollIndicator={false}
+                stickySectionHeadersEnabled={false}
                 ListHeaderComponent={
                   <Show when={!!incognitoStatus}>
                     <IncognitoInfoCard />
                   </Show>
                 }
+                renderSectionHeader={({ section: { title } }) => (
+                  <StyledText style={styles.sectionHeader} variant="h4">
+                    {title}
+                  </StyledText>
+                )}
               />
               <View style={styles.firstMatchTipWrapper}>
                 <FirstMatchTip />
