@@ -8,8 +8,7 @@ import Reanimated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { colors, dimensions } from '@foundation';
-import { CrossIcon, Show } from '@components';
+import { dimensions } from '@foundation';
 
 import { styles } from './styles';
 import type { Props } from './types';
@@ -19,11 +18,7 @@ const icons = [
   require('@images/match-recommendation-screen/Superlike.webp'),
 ];
 
-const FAB = ({
-  floatingButtonOpacity,
-  isModalVisible,
-  onModalPress,
-}: Props) => {
+const FAB = ({ floatingButtonOpacity, onModalPress }: Props) => {
   const carouselRef = useRef<ICarouselInstance>(null);
   const widthValue = useSharedValue(60);
   const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
@@ -45,29 +40,22 @@ const FAB = ({
         colors={['#0D476E', '#042337']}
         style={styles.linearGradient}
       >
-        <Show
-          when={!isModalVisible}
-          fallback={
-            <CrossIcon color={colors.common.white} size={dimensions[8]} />
-          }
-        >
-          <Carousel
-            ref={carouselRef}
-            autoPlay
-            loop
-            vertical
-            data={icons}
-            height={dimensions[8]}
-            scrollAnimationDuration={1000}
-            style={{ top: 14 }}
-            width={dimensions[15]}
-            renderItem={({ item }) => {
-              return (
-                <FastImage source={item} style={styles.floatingButtonIcon} />
-              );
-            }}
-          />
-        </Show>
+        <Carousel
+          ref={carouselRef}
+          autoPlay
+          loop
+          vertical
+          data={icons}
+          height={dimensions[8]}
+          scrollAnimationDuration={1000}
+          style={{ top: 14 }}
+          width={dimensions[15]}
+          renderItem={({ item }) => {
+            return (
+              <FastImage source={item} style={styles.floatingButtonIcon} />
+            );
+          }}
+        />
       </LinearGradient>
     </AnimatedPressable>
   );

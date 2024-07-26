@@ -1,8 +1,8 @@
-import { View, Image, StyleSheet } from 'react-native';
+import { View, Image, StyleSheet, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import FastImage from 'react-native-fast-image';
 
-import { BaseButton, StyledText, TextButton, UptrendIcon } from '@components';
+import { BaseButton, StyledText, UptrendIcon } from '@components';
 import { colors } from '@foundation';
 
 import styles from './styles';
@@ -10,68 +10,77 @@ import { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 const assetMap = {
   COMPLIMENT: {
-    label: 'Send a Compliment',
+    label: 'Compliment',
     icon: require('@images/common/Thunder3D.webp'),
   },
   SUPERLIKE: {
-    label: 'Send a Supervibe',
+    label: 'Supervibe',
     icon: require('@images/common/YellowStar.webp'),
   },
 };
 
 const PopularProfileModal = ({
+  onPressCompliment,
   onPressSupervibe,
-  onPressSchmooze,
   uri,
+  onDismiss,
   userId,
-  flow,
   metaText: { header, body },
 }: Props) => {
-  const onActionButtonPress = () => {
+  const onActionButtonPress = (action: 'superlike' | 'compliment') => {
+    console.log({ action });
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
-      eventName: flow,
+      eventName: action,
       properties: { userId },
     });
-    onPressSupervibe();
-  };
 
-  const onSchmoozePress = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.PopularProfile,
-      eventName: 'Schmooze',
-      properties: { userId },
-    });
-    onPressSchmooze();
+    if (action === 'superlike') {
+      onPressSupervibe();
+    } else {
+      onPressCompliment();
+    }
   };
 
   return (
-    <View style={styles.innerWrapper}>
-      <ProfileImage uri={uri} />
-      <View style={{ gap: 4 }}>
-        <StyledText style={styles.text} variant="h2">
-          {header}
-        </StyledText>
-        <StyledText
-          style={{ color: colors.typography.onyx, textAlign: 'center' }}
-        >
-          {body}
-        </StyledText>
-      </View>
-      <View style={[styles.section, { alignItems: 'center' }]}>
-        <BaseButton
-          label={assetMap[flow]['label']}
-          size="lg"
-          icon={
-            <FastImage
-              source={assetMap[flow]['icon']}
-              style={styles.flashIcon}
-            />
-          }
-          onPress={onActionButtonPress}
-        />
-        <View style={styles.textButton}>
-          <TextButton label="Send Schmooze anyway" onPress={onSchmoozePress} />
+    <View style={styles.wrapper}>
+      <Pressable style={styles.bgWrapper} onPress={onDismiss} />
+      <View style={styles.innerWrapper}>
+        <ProfileImage uri={uri} />
+        <View style={{ gap: 4 }}>
+          <StyledText style={styles.text} variant="h2">
+            {header}
+          </StyledText>
+          <StyledText
+            style={{ color: colors.typography.onyx, textAlign: 'center' }}
+          >
+            {body}
+          </StyledText>
+        </View>
+        <View style={[styles.section, styles.btnWrapper]}>
+          <BaseButton
+            label={assetMap['SUPERLIKE']['label']}
+            size="md"
+            variant="outline"
+            icon={
+              <FastImage
+                source={assetMap['SUPERLIKE']['icon']}
+                style={styles.flashIcon}
+              />
+            }
+            onPress={() => onActionButtonPress('superlike')}
+          />
+          <BaseButton
+            label={assetMap['COMPLIMENT']['label']}
+            size="md"
+            icon={
+              <FastImage
+                source={assetMap['COMPLIMENT']['icon']}
+                style={styles.flashIcon}
+              />
+            }
+            onPress={() => onActionButtonPress('compliment')}
+          />
         </View>
       </View>
     </View>
@@ -83,12 +92,15 @@ export default PopularProfileModal;
 const ProfileImage = ({ uri }: { uri: string }) => (
   <View style={styles.image}>
     <View style={styles.iconWrapper}>
-      <LinearGradient colors={['#459B6C', '#2B6345']} style={styles.gradient}>
-        <UptrendIcon color={colors.common.white} size={16} strokeWidth={2} />
-        <StyledText
-          style={{ color: colors.greenShades.matchRecCard }}
-          variant="b2-m"
-        >
+      <LinearGradient
+        style={styles.gradient}
+        colors={[
+          colors.semantics.cosmicYellowYellow_2,
+          colors.semantics.cosmicYellowYellow_2,
+        ]}
+      >
+        <UptrendIcon color={colors.common.black} size={16} strokeWidth={2} />
+        <StyledText style={{ color: colors.common.black }} variant="b2-m">
           Popular
         </StyledText>
       </LinearGradient>

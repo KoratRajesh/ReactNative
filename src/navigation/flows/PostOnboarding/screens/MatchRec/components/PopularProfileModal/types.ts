@@ -1,8 +1,8 @@
 export type Props = {
   onPressSupervibe: () => void;
-  onPressSchmooze: () => void;
+  onPressCompliment: () => void;
+  onDismiss: () => void;
   uri: string;
-  flow: 'COMPLIMENT' | 'SUPERLIKE';
   userId: number;
   metaText: {
     header: string;

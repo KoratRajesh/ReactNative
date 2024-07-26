@@ -7,8 +7,23 @@ export type ColorSchemeColors = {
   disabledBackgroundColor: string;
   loaderColor: string;
   disabledLoaderColor: string;
+  borderColor: string;
+  borderWidth: number;
 };
 const colorSchemes = {
+  outline: {
+    backgroundGradientColor: [
+      colors.primary.blueShadesBlue_10,
+      colors.primary.blueShadesBlue_10,
+    ] as string[],
+    contentColor: colors.primary.yaleBlue,
+    disabledContentColor: colors.typography.blueDisabled,
+    disabledBackgroundColor: colors.primary.blueShadesBlue_10,
+    loaderColor: colors.common.black,
+    disabledLoaderColor: colors.primary.yaleBlue,
+    borderColor: colors.primary.yaleBlue,
+    borderWidth: 1.6,
+  },
   blue: {
     backgroundGradientColor: [
       colors.primary.yaleBlue,
@@ -19,6 +34,8 @@ const colorSchemes = {
     disabledBackgroundColor: colors.primary.blueShadesBlue_10,
     loaderColor: colors.common.white,
     disabledLoaderColor: colors.primary.yaleBlue,
+    borderColor: colors.common.transparent,
+    borderWidth: 0,
   },
   gradientBlue: {
     backgroundGradientColor: gradients.extraDarkBlue as string[],
@@ -27,6 +44,8 @@ const colorSchemes = {
     disabledBackgroundColor: colors.primary.blueShadesBlue_10,
     loaderColor: colors.common.white,
     disabledLoaderColor: colors.primary.yaleBlue,
+    borderColor: colors.common.transparent,
+    borderWidth: 0,
   },
   offWhite: {
     backgroundGradientColor: [
@@ -38,6 +57,8 @@ const colorSchemes = {
     disabledBackgroundColor: '#D6DCE1',
     disabledLoaderColor: colors.primary.yaleBlue,
     loaderColor: colors.primary.yaleBlue,
+    borderColor: colors.common.transparent,
+    borderWidth: 0,
   },
 } as const satisfies Record<string, ColorSchemeColors>;
 

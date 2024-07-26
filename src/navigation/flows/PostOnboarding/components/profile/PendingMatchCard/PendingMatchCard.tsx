@@ -51,7 +51,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     },
     ref
   ) => {
-    const [isModalVisible, setIsModalVisible] = useState(false);
     const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
     // const [showGuide, setShowGuide] = useState(false);
 
@@ -82,6 +81,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const { data: purchasedItemsDetails } = useFetchAvailableItems();
 
     const floatingButtonOpacity = useSharedValue(1);
+    const actionModalOpacity = useSharedValue(0);
+    const showActionModal = () => {
+      actionModalOpacity.value = 1;
+    };
+    const hideActionModal = () => {
+      actionModalOpacity.value = withTiming(0, { duration: 100 });
+    };
+
     const { scrollPercent, updateScrollPercent } = useScrollPercent({
       onUpdate: (percent) => {
         const isVisible = percent < 85;
@@ -115,7 +122,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         });
       }
-      setIsModalVisible(false);
+      hideActionModal();
       if (switchToCustomState) {
         primitiveStorage.set(
           MetaInfoStorageKeys.TempMatchCountSnapshot,
@@ -145,7 +152,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         // });
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
-      setIsModalVisible(false);
+      hideActionModal();
       onAction('snooze');
     };
 
@@ -212,6 +219,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         opacity: floatingButtonOpacity.value,
       };
     });
+    const actionModalStyle = useAnimatedStyle(() => {
+      return {
+        display: actionModalOpacity.value === 0 ? 'none' : 'flex',
+        opacity: actionModalOpacity.value,
+      };
+    }, []);
 
     const onCloseActionModal = () => {
       // AnalyticsManager.logEvent({
@@ -219,7 +232,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       //   eventName: 'Close Reaction Options Button',
       //   properties: commonMixPanelProperties,
       // });
-      setIsModalVisible(false);
+      hideActionModal();
     };
 
     // const onPressGuideModal = () => {
@@ -253,6 +266,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}
+            onScrollBeginDrag={hideActionModal}
+            onTouchStart={hideActionModal}
           >
             <CardContent
               data={data}
@@ -266,16 +281,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               onReportPress={onReportPress}
             />
           </ScrollView>
-          <View style={styles.scrollIndicatorWrapper}>
-            <ScrollIndicator scrollPercentProgress={scrollPercent} />
-          </View>
+          <Show when={variant === 'green'}>
+            <View style={styles.scrollIndicatorWrapper}>
+              <ScrollIndicator scrollPercentProgress={scrollPercent} />
+            </View>
+          </Show>
           <Show
             when={variant == 'blue'}
             fallback={
               <Fab
                 floatingButtonOpacity={floatingButtonOpacity}
-                isModalVisible={isModalVisible}
-                onModalPress={() => setIsModalVisible(true)}
+                onModalPress={showActionModal}
               />
             }
           >
@@ -293,13 +309,15 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               />
             </Reanimated.View>
           </Show>
-          <ActionModal
-            isModalVisible={isModalVisible}
-            onClose={onCloseActionModal}
-            onSchmoozePress={() => schmoozeMatch(true)}
-            onSnoozePress={() => snoozeMatch(true)}
-            onSupervibePress={() => superVibeMatch(true)}
-          />
+          <Reanimated.View style={actionModalStyle}>
+            <ActionModal
+              opacity={actionModalOpacity}
+              onClose={onCloseActionModal}
+              onSchmoozePress={() => schmoozeMatch(true)}
+              onSnoozePress={() => snoozeMatch(true)}
+              onSupervibePress={() => superVibeMatch(true)}
+            />
+          </Reanimated.View>
           <Modal
             transparent
             animationType="fade"

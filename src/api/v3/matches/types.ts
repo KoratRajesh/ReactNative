@@ -180,7 +180,7 @@ export interface OtherUserProfileRaw {
   popular_profile_meta: {
     is_popular_profile: boolean;
     body: string;
-    nudge_for: 'COMPLIMENT' | 'SUPERLIKE';
+    nudge_for: 'COMPLIMENT' | 'SUPERLIKE' | 'ALL';
   };
   compliment_buy_drop_off_nudge_meta?: {
     should_nudge: boolean;
