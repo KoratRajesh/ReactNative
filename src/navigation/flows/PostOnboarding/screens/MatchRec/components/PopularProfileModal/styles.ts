@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   btnWrapper: {
     alignSelf: 'center',
     flexDirection: 'row',
-    paddingHorizontal: 20,
+    marginHorizontal: 20,
   },
   flashIcon: { height: 24, width: 20 },
   gradient: {

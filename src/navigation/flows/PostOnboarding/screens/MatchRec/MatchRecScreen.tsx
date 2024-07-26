@@ -238,7 +238,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       }
       if (localMatchData && flow === 'normal' && type === 'schmooze') {
         if (
-          !localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
+          localMatchData.otherUserProfile.popularProfileMeta.isPopularProfile
         ) {
           setNudgePrompted(true);
           AnalyticsManager.logEvent({
