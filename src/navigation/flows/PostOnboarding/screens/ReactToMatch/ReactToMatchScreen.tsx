@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -24,16 +24,14 @@ import { MatchReaction } from '@types';
 import { QueryKeyGenerator } from '@utils';
 
 import { PendingMatchCard } from '../../components';
-import {
-  OtherOptionsSheet,
-  ReportOptionsSheetContent,
-} from '../ChatMessages/screens/NonCSChatMessagesList/components';
 
 import { Header, MatchSuccessModal } from './components';
 import styles from './styles';
 import type { Props } from './types';
 import { UgcProfileSheet } from '../MatchRec/components';
 import { colors } from '@foundation';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import { ReportSheetRef } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -62,15 +60,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MatchRecCard,
-      eventName: 'Back button',
-      properties: {
-        index_of_match: route.params.indexOfMatch,
-        screen: 'SchmoozedYou',
-        other_user_id: localMatchData?.otherUserProfile?.userId,
-      },
-    });
   };
   const { mutate: initMutate } = useInitDataMutation();
   const actionRef = useRef<string>('');
@@ -101,20 +90,15 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     },
   });
 
-  const [hasReported, setHasReported] = useState(false);
   const ugcRef = useRef<BottomSheetRef>(null);
-  const reportOptionsRef = useRef<BottomSheetRef>(null);
-  const otherReportOptionsRef = useRef<BottomSheetRef>(null);
+  const reportProfileRef = useRef<ReportSheetRef>(null);
   const successMatchRef = useRef<BottomSheetRef>(null);
 
   const queryClient = useQueryClient();
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
-    onSuccess: () => {
+    onMutate: () => {
       const matchId = localMatchData.otherUserProfile.userId;
-
-      reportOptionsRef.current?.dismiss();
-      otherReportOptionsRef.current?.dismiss();
-
+      reportProfileRef.current?.dismissAll();
       queryClient.setQueryData<InfiniteData<SchmoozedYouQueryData>>(
         QueryKeyGenerator.SchmoozedYouMatches(),
         (data) => {
@@ -138,7 +122,10 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           }
         }
       );
-      setHasReported(true);
+      navigateToPrevScreen();
+      return true;
+    },
+    onSuccess: () => {
       Toast.show({
         type: 'successToast',
         text1: 'Profile reported',
@@ -162,28 +149,24 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   };
 
   const reportProfile = async (reason: string) => {
-    if (reason == 'Other') {
-      otherReportOptionsRef.current?.present();
-    } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MatchRecCard,
-        eventName: 'Report Profile',
-        properties: {
-          otherUserId: localMatchData.otherUserProfile.userId,
-          reason,
-          screen: 'SchmoozedYou',
-        },
-      });
-      await unmatchMutate({
-        userId: localMatchData.otherUserProfile.userId,
-        isReport: true,
-        reportReason: reason,
-        reportedFromFlow: 'match',
-      });
-    }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Report Profile',
+      properties: {
+        otherUserId: localMatchData.otherUserProfile.userId,
+        reason,
+        screen: 'SchmoozedYou',
+      },
+    });
+    await unmatchMutate({
+      userId: localMatchData.otherUserProfile.userId,
+      isReport: true,
+      reportReason: reason,
+      reportedFromFlow: 'match',
+    });
   };
 
-  const onReportPress = () => reportOptionsRef.current?.present();
+  const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const navigateToChatScreen = () => {
     navigation.navigate('ChatMessages', {
@@ -194,12 +177,6 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       },
     });
     successMatchRef.current?.dismiss();
-  };
-
-  const onDismissReportSheet = () => {
-    if (hasReported) {
-      navigateToPrevScreen();
-    }
   };
 
   const navigateToMatchProfile = () => {
@@ -245,18 +222,12 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
         <View />
       </BottomSheet>
 
-      <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
-        <OtherOptionsSheet
-          onPressBack={() => otherReportOptionsRef.current?.dismiss()}
-          onPressSubmit={reportProfile}
-        />
-      </BottomSheet>
-      <BottomSheet ref={reportOptionsRef} onDismiss={onDismissReportSheet}>
-        <ReportOptionsSheetContent
-          reportedFromFlow="match"
-          onReport={reportProfile}
-        />
-      </BottomSheet>
+      <ReportProfileSheets
+        ref={reportProfileRef}
+        flow="match"
+        reportProfile={reportProfile}
+      />
+
       <BottomSheet
         ref={successMatchRef}
         autoClose={false}

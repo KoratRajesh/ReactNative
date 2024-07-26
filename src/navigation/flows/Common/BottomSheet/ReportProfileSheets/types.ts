@@ -2,6 +2,7 @@ import { ReportFlowType } from '@types';
 
 export type ReportSheetRef = {
   openL1Sheet: () => void;
+  dismissAll: () => void;
 };
 
 export type Props = {

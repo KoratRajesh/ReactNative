@@ -18,11 +18,11 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
 
     const [selectedL1Reason, setSelectedL1Reason] = useState<ReportReason>();
 
-    // const closeAllSheets = useCallback(() => {
-    //   l1SheetRef.current?.dismiss();
-    //   l2SheetRef.current?.dismiss();
-    //   othersSheetRef.current?.dismiss();
-    // }, []);
+    const closeAllSheets = useCallback(() => {
+      l1SheetRef.current?.dismiss();
+      l2SheetRef.current?.dismiss();
+      othersSheetRef.current?.dismiss();
+    }, []);
 
     const openL1Sheet = useCallback(() => {
       // closeAllSheets();
@@ -59,8 +59,9 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
       ref,
       () => ({
         openL1Sheet,
+        dismissAll: closeAllSheets,
       }),
-      [openL1Sheet]
+      [closeAllSheets, openL1Sheet]
     );
     return (
       <>
@@ -82,7 +83,10 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
         <BottomSheet ref={othersSheetRef}>
           <OtherReasonSheet
             onPressBack={closeOthersSheet}
-            onPressSubmit={(reason) => console.log(reason)}
+            onPressSubmit={(reason) => {
+              reportProfile(reason);
+              closeOthersSheet();
+            }}
           />
         </BottomSheet>
       </>

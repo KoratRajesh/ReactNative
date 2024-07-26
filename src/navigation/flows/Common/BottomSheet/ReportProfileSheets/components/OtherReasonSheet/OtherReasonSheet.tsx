@@ -14,7 +14,7 @@ import type { Props } from './types';
 import { useState } from 'react';
 import TextArea from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/TextArea';
 
-const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
+const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   const [reason, setReason] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
@@ -72,4 +72,4 @@ const OtherOptionsSheet = ({ onPressBack, onPressSubmit }: Props) => {
   );
 };
 
-export default OtherOptionsSheet;
+export default OtherReasonsSheet;

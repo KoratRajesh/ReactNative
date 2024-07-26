@@ -20,7 +20,6 @@ import {
   InputBox,
   InstagramFollowContainer,
   MessageList,
-  ReportOptionsSheetContent,
   SchmoozeSafetyBox,
   UnmatchBottomSheetContent,
   ReadReceiptContainer,
@@ -53,7 +52,7 @@ import {
   useHideReadReceiptContainerMutation,
   useAppAssets,
 } from '@hooks';
-import { BottomMenuSheetContent, OtherOptionsSheet } from './components';
+import { BottomMenuSheetContent } from './components';
 import { useRef, useEffect, useState, useMemo } from 'react';
 import Toast from 'react-native-toast-message';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
@@ -62,10 +61,12 @@ import {
   MetFeedbackSheet,
   NotMetSheet,
   PauseAccountSheet,
+  ReportProfileSheets,
   WeMetQuestionSheet,
 } from '@navigation/flows/Common';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { FlatList } from 'react-native-gesture-handler';
+import { ReportSheetRef } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -89,11 +90,22 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const bottomMenuSheetRef = useRef<BottomModalRef>(null);
   const deletedBottomMenuSheetRef = useRef<BottomModalRef>(null);
   const unmatchSheetRef = useRef<BottomSheetRef>(null);
-  const reportOptionsRef = useRef<BottomSheetRef>(null);
-  const otherReportOptionsRef = useRef<BottomSheetRef>(null);
+  const reportProfileRef = useRef<ReportSheetRef>(null);
   const [showReadReceiptUnavailableModal, setShowReadReceiptUnavailableModal] =
     useState(false);
-  const { mutateAsync: unmatchMutate } = useBlockUserMutation();
+  const { mutateAsync: unmatchMutate } = useBlockUserMutation({
+    onMutate: () => {
+      bottomMenuSheetRef.current?.dismiss();
+      unmatchSheetRef.current?.dismiss();
+      deletedBottomMenuSheetRef.current?.dismiss();
+      setTimeout(() => {
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      }, 500);
+      return true;
+    },
+  });
 
   const { mutateAsync: activateReadReceipts } =
     useActivateChatroomReadReceiptMutation({});
@@ -272,7 +284,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
   const onPressReport = () => {
     bottomMenuSheetRef.current?.dismiss();
-    reportOptionsRef.current?.present();
+    reportProfileRef.current?.openL1Sheet();
   };
   const onPressUnmatch = () => {
     bottomMenuSheetRef.current?.dismiss();
@@ -299,9 +311,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       reportedFromFlow: 'chat',
     });
 
-    bottomMenuSheetRef.current?.dismiss();
-    unmatchSheetRef.current?.dismiss();
-    deletedBottomMenuSheetRef.current?.dismiss();
     Toast.show({
       type: 'successToast',
       text1: isDelete
@@ -309,9 +318,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         : `You unmatched ${otherUserData?.firstName ?? ''}`,
       text2: `You won't see this user again`,
     });
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
   };
 
   const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
@@ -528,9 +534,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       reportedFromFlow: 'catfish_alert',
       reportReason: '',
     });
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
   };
 
   const navigateToMatchProfileScreen = () => {
@@ -549,40 +552,28 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onReportCallback = async (reason) => {
-    if (reason == 'other') {
-      otherReportOptionsRef.current?.present();
-    } else {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.Chatroom,
-        eventName: 'Report Button',
-        properties: {
-          chatRoomId,
-          reason,
-        },
-      });
-      await unmatchMutate({
-        chatroomId: chatRoomId,
-        chatroomType: chatroomType,
-        userId: otherUserData?.userId ?? -1,
-        isReport: true,
-        roomType: roomType,
-        reportReason: reason,
-        reportedFromFlow: 'chat',
-      });
-
-      bottomMenuSheetRef.current?.dismiss();
-      reportOptionsRef.current?.dismiss();
-      Toast.show({
-        type: 'successToast',
-        text1: `You reported ${otherUserData?.firstName ?? ''}`,
-        text2: `We will review this profile`,
-      });
-      setTimeout(() => {
-        if (navigation.canGoBack()) {
-          navigation.goBack();
-        }
-      }, 1000);
-    }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Report Button',
+      properties: {
+        chatRoomId,
+        reason,
+      },
+    });
+    await unmatchMutate({
+      chatroomId: chatRoomId,
+      chatroomType: chatroomType,
+      userId: otherUserData?.userId ?? -1,
+      isReport: true,
+      roomType: roomType,
+      reportReason: reason,
+      reportedFromFlow: 'chat',
+    });
+    Toast.show({
+      type: 'successToast',
+      text1: `You reported ${otherUserData?.firstName ?? ''}`,
+      text2: `We will review this profile`,
+    });
   };
 
   const onClickIgnore = () => {
@@ -898,18 +889,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             }}
           />
         </BottomSheet>
-        <BottomSheet ref={otherReportOptionsRef}>
-          <OtherOptionsSheet
-            onPressBack={() => otherReportOptionsRef.current?.dismiss()}
-            onPressSubmit={onReportCallback}
-          />
-        </BottomSheet>
-        <BottomSheet ref={reportOptionsRef}>
-          <ReportOptionsSheetContent
-            reportedFromFlow="chat"
-            onReport={onReportCallback}
-          />
-        </BottomSheet>
+        <ReportProfileSheets
+          ref={reportProfileRef}
+          flow="chat"
+          reportProfile={onReportCallback}
+        />
       </ScreenFrame>
       <Modal
         transparent

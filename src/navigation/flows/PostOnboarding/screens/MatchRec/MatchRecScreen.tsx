@@ -49,10 +49,7 @@ import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import FastImage from 'react-native-fast-image';
 import { PendingMatchCard } from '../../components';
-import {
-  OtherOptionsSheet,
-  ReportOptionsSheetContent,
-} from '../ChatMessages/screens/NonCSChatMessagesList/components';
+
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import ReportProfileSheets, {
@@ -64,8 +61,9 @@ const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
-  // this hook is just called here just to fetch the reports data to avoid lag in the report options sheet
+  // Oh, look! Another hook, because fetching reports data elsewhere would just be too mainstream and lag-free, right?
   useFetchReportReasons();
+
   const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -111,8 +109,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
-  const reportOptionsRef = useRef<BottomSheetRef>(null);
-  const otherReportOptionsRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const queryClient = useQueryClient();
   const pengingMatchRef = useRef<PendingMatchRef>(null);
@@ -144,7 +140,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       });
     },
   });
-  const [hasReported, setHasReported] = useState(false);
+
   const [action, setAction] = useState<MatchReaction | ''>('');
 
   const navigateBack = useCallback(() => {
@@ -174,9 +170,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       Keyboard.dismiss();
-      otherReportOptionsRef.current?.dismiss();
-      reportOptionsRef.current?.dismiss();
-      setHasReported(true);
+      reportProfileRef.current?.dismissAll();
       const matchId = localMatchData?.otherUserProfile.userId;
       queryClient.setQueryData<PendingMatchQueryData>(
         QueryKeyGenerator.PendingMatches(),
@@ -199,6 +193,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           }
         }
       );
+      navigateToPrevScreen();
       return true;
     },
     onSuccess: () => {
@@ -212,31 +207,26 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const reportProfile = useCallback(
     (reason: string) => {
-      if (reason == 'Other') {
-        otherReportOptionsRef.current?.present();
-      } else {
-        if (matchProfileData) {
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.MatchRecCard,
-            eventName: 'Report Profile',
-            properties: {
-              otherUserId: matchProfileData.otherUserProfile.userId,
-              reason,
-            },
-          });
-        }
-        unmatchMutate({
-          userId: localMatchData?.otherUserProfile.userId ?? -1,
-          isReport: true,
-          reportReason: reason,
-          reportedFromFlow: 'match',
+      if (matchProfileData) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.MatchRecCard,
+          eventName: 'Report Profile',
+          properties: {
+            otherUserId: matchProfileData.otherUserProfile.userId,
+            reason,
+          },
         });
       }
+      unmatchMutate({
+        userId: localMatchData?.otherUserProfile.userId ?? -1,
+        isReport: true,
+        reportReason: reason,
+        reportedFromFlow: 'match',
+      });
     },
     [localMatchData?.otherUserProfile.userId, matchProfileData, unmatchMutate]
   );
 
-  // const onReportPress = () => otherReportOptionsRef.current?.present();
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const reactToMatch = useCallback(
@@ -386,11 +376,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     });
   }, [navigateBack, queryClient]);
 
-  const onDismissReportSheet = () => {
-    if (hasReported) {
-      navigateToPrevScreen();
-    }
-  };
   const onDismissSchmoozedYouSheet = useCallback(() => {
     setTimeout(() => {
       if (
@@ -667,18 +652,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         flow="match"
         reportProfile={reportProfile}
       />
-      <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
-        <OtherOptionsSheet
-          onPressBack={() => otherReportOptionsRef.current?.dismiss()}
-          onPressSubmit={reportProfile}
-        />
-      </BottomSheet>
-      <BottomSheet ref={reportOptionsRef} onDismiss={onDismissReportSheet}>
-        <ReportOptionsSheetContent
-          reportedFromFlow="match"
-          onReport={reportProfile}
-        />
-      </BottomSheet>
+
       <BottomModal
         ref={complimentNudgeRef}
         onDismiss={onDismissComplimentNudge}
