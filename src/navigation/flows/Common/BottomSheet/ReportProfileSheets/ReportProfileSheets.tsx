@@ -77,7 +77,7 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
       if (selectedL1Reason.l2Reasons.length <= 7) return undefined;
       return ['70%'];
     }, [selectedL1Reason]);
-    console.log({ snapPoints });
+
     return (
       <>
         <BottomSheet ref={l1SheetRef}>
