@@ -1,4 +1,3 @@
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -6,7 +5,6 @@ import {
   FlatList,
   View,
 } from 'react-native';
-
 import {
   BottomSheetRef,
   DeliveredIcon,
@@ -14,21 +12,18 @@ import {
   Show,
   StyledText,
 } from '@components';
-import Message from '../Message';
-
+import { Message as ChatMessage, DBMessage } from '@types';
+import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
 
-import styles from './styles';
-import { colors } from '@foundation';
-
-import type { Props } from './types';
-
-import { useUpdateLastReadTimeMutation } from '@hooks';
-
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import Message from '../Message';
+import type { Props } from './types';
+import { colors } from '@foundation';
+import styles from './styles';
 import { useRealm } from '@realm/react';
-import { DBMessage, Message as ChatMessage } from '@types';
-import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (

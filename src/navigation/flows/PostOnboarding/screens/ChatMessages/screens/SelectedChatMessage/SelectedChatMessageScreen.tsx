@@ -4,6 +4,7 @@ import {
   AskCupidMenuOption,
   CopyMenuOption,
   DeleteMenuOption,
+  ReactionContent,
   ReplyMenuOption,
   ReportMenuOption,
   ToggleLikeMenuOption,
@@ -97,6 +98,20 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       right: isSentBySelf ? 0 : undefined,
       top: isInsideTopArea ? '100%' : undefined,
       transform: [{ translateY: dimensions[2] * (isInsideTopArea ? 1 : -1) }],
+      position: 'absolute',
+      gap: 12,
+      flexDirection: 'column',
+    };
+  });
+
+  const aiMenuStyle = useAnimatedStyle(() => {
+    const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
+
+    return {
+      bottom: !isInsideTopArea ? '100%' : undefined,
+      right: isSentBySelf ? 0 : undefined,
+      top: isInsideTopArea ? '100%' : undefined,
+      transform: [{ translateY: dimensions[2] * (isInsideTopArea ? 1 : -1) }],
     };
   });
 
@@ -183,7 +198,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
         </Bubble>
 
         {isAIBotChatroom ? (
-          <Animated.View style={[styles.menu, menuStyle]}>
+          <Animated.View style={[styles.menu, aiMenuStyle]}>
             <AskCupidMenuOption
               message={message}
               messageSenderName={senderName}
@@ -198,35 +213,43 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             </Show>
           </Animated.View>
         ) : (
-          <Animated.View style={[styles.menu, menuStyle]}>
-            <Show
-              when={isSentBySelf}
-              fallback={
-                <ToggleLikeMenuOption
-                  chatRoomId={chatRoomId}
-                  isLiked={isLikedMessage}
-                  messageId={message.messageId}
-                  reactionId={reactionId}
-                  onToggle={dismissScreen}
-                />
-              }
-            >
-              <DeleteMenuOption
-                chatRoomId={chatRoomId}
-                messageId={message.messageId}
-                isNotSent={
-                  message.sendStatus === 'failed' ||
-                  message.sendStatus === 'sending'
-                }
-                onDelete={dismissScreen}
-              />
-            </Show>
-            <View style={styles.divider} />
-            <ReplyMenuOption
-              message={message}
-              messageSenderName={senderName}
-              onReply={dismissScreen}
+          <Animated.View style={menuStyle}>
+            <ReactionContent
+              chatroomId={chatRoomId}
+              messageId={message.messageId}
             />
+            <View style={styles.menu}>
+              <Show
+                when={isSentBySelf}
+                fallback={
+                  <ToggleLikeMenuOption
+                    chatRoomId={chatRoomId}
+                    isLiked={isLikedMessage}
+                    messageId={message.messageId}
+                    reactionId={reactionId}
+                    onToggle={dismissScreen}
+                  />
+                }
+              >
+                <DeleteMenuOption
+                  chatRoomId={chatRoomId}
+                  messageId={message.messageId}
+                  isNotSent={
+                    message.sendStatus === 'failed' ||
+                    message.sendStatus === 'sending'
+                  }
+                  onDelete={dismissScreen}
+                />
+              </Show>
+              <Show when={isSentBySelf}>
+                <View style={styles.divider} />
+              </Show>
+              <ReplyMenuOption
+                message={message}
+                messageSenderName={senderName}
+                onReply={dismissScreen}
+              />
+            </View>
           </Animated.View>
         )}
       </View>

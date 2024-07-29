@@ -1,5 +1,3 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
 import {
   CSChatMessagesListScreen,
   MessageMediaScreen,
@@ -7,12 +5,11 @@ import {
   SelectedChatMessageScreen,
 } from './screens';
 
-import { ReplyProvider } from './providers';
-
-import navigatorOptions from '../../../navigatorOptions';
-
 import type { InternalChatMessagesScreenStackParamList } from './types';
+import { ReplyProvider } from './providers';
 import { WebViewScreen } from '@navigation/flows';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import navigatorOptions from '../../../navigatorOptions';
 
 const ChatMessagesScreenStack =
   createNativeStackNavigator<InternalChatMessagesScreenStackParamList>();
@@ -42,7 +39,10 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={SelectedChatMessageScreen}
           name="SelectedChatMessage"
-          options={{ presentation: 'transparentModal', animation: 'fade' }}
+          options={{
+            animation: 'fade',
+            presentation: 'containedTransparentModal',
+          }}
         />
         <ChatMessagesScreenStack.Screen
           component={WebViewScreen}

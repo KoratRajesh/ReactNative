@@ -3,7 +3,6 @@ import type {
   AskAQuestionMessage,
   IceBreakerMessage,
   MediaRaw,
-  ReactionValue,
   UserSentMessage,
 } from '@types';
 
@@ -89,7 +88,7 @@ type SendMessageAPIResponse = {
 interface SendReactionAPIRawPayload {
   chatroom_id: string;
   message_id: string;
-  reaction: ReactionValue;
+  reaction: string;
   reference_meta: EmptyObject;
 }
 
@@ -98,7 +97,7 @@ type SendReactionAPIPayload = {
   authToken: string;
   chatRoomId: string;
   messageId: string;
-  reaction: ReactionValue;
+  reaction: string;
 };
 
 type SendReactionAPIResponse = { success: boolean };

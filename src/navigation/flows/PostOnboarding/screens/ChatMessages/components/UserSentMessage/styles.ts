@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 import { dimensions } from '@foundation';
 
 const REACTION_HEIGHT = dimensions[4.5];
