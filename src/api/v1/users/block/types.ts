@@ -5,5 +5,5 @@ export type BlockReportPayload = {
   isReport?: boolean;
   reportedFromFlow?: string;
   authToken: string;
-  abortSignal?: AbortSignal;
+  reportReasonMoreText?: string;
 };

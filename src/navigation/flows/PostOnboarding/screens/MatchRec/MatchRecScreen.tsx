@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Keyboard, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
 
 import {
   BottomModal,
@@ -26,7 +27,6 @@ import {
   useLocalComplimentData,
   useUserDetailsQuery,
   LocalComplimentData,
-  useFetchReportReasons,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -53,6 +53,7 @@ import { PendingMatchCard } from '../../components';
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
 import ReportProfileSheets, {
+  ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
@@ -61,8 +62,6 @@ const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
-  // Oh, look! Another hook, because fetching reports data elsewhere would just be too mainstream and lag-free, right?
-  useFetchReportReasons();
 
   const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
@@ -197,6 +196,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       return true;
     },
     onSuccess: () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'successToast',
         text1: 'Profile reported',
@@ -206,22 +206,24 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   });
 
   const reportProfile = useCallback(
-    (reason: string) => {
+    (data: ReportFnProps) => {
       if (matchProfileData) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: 'Report Profile',
           properties: {
             otherUserId: matchProfileData.otherUserProfile.userId,
-            reason,
+            ...{ ...data },
           },
         });
       }
       unmatchMutate({
         userId: localMatchData?.otherUserProfile.userId ?? -1,
         isReport: true,
-        reportReason: reason,
         reportedFromFlow: 'match',
+        reportReason: data.l1Reason,
+        reportSubReason: data.l2Reason,
+        reportReasonMoreText: data.otherReason,
       });
     },
     [localMatchData?.otherUserProfile.userId, matchProfileData, unmatchMutate]

@@ -6,6 +6,7 @@ const transformReportReasons = (
   return reportReasons.map((reportReason) => {
     return {
       description: reportReason.description,
+      flow: reportReason.flow,
       iconUrl: reportReason.icon_url,
       title: reportReason.title,
       subTitle: reportReason.sub_title ?? '',

@@ -16,6 +16,7 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import type { Props } from './types';
 import { L2Reason } from '@types';
+import { FlatList } from 'react-native-gesture-handler';
 
 const L1ReasonSheet = ({
   l1Reason,
@@ -33,7 +34,7 @@ const L1ReasonSheet = ({
   }, [flow, l1Reason]);
 
   const showReasons = l2Reasons.length > 0;
-  const buttonLabel = showReasons ? 'Block Profile' : 'Report Profile';
+  const buttonLabel = !showReasons ? 'Block Profile' : 'Report Profile';
 
   const isDisabled = !selectedItem && showReasons;
 
@@ -51,6 +52,7 @@ const L1ReasonSheet = ({
     if (!selectedItem) return;
     if (selectedItem.title.toLowerCase().includes('other')) {
       openOtherSheet();
+      return;
     }
     setIsLoading(true);
     try {
@@ -60,7 +62,7 @@ const L1ReasonSheet = ({
     }
   }, [onPressReport, openOtherSheet, selectedItem]);
 
-  const renderedReasons = l2Reasons.map((reason, index) => {
+  const renderedReasons = ({ item: reason, index }) => {
     const isLast = index === l2Reasons.length - 1;
     const isSelected = selectedItem?.title == reason.title;
     return (
@@ -88,24 +90,33 @@ const L1ReasonSheet = ({
         </Show>
       </Fragment>
     );
-  });
+  };
   return (
     <View style={styles.wrapper}>
-      <View style={styles.header}>
-        <TopNavIconButton
-          icon={<BackWithShaftIcon size={dimensions[3]} />}
-          size="sm"
-          onPress={onPressBack}
-        />
-        <View>
-          <StyledText variant="h4">{l1Reason?.title ?? ''}</StyledText>
-          <Show when={showReasons}>
-            <StyledText style={{ flex: 1 }} variant="c1-m">
-              {l1Reason?.description ?? ''}
-            </StyledText>
-          </Show>
+      <Show
+        when={!!l1Reason?.description}
+        fallback={
+          <StyledText variant="h4">
+            Why do you want to report this profile?
+          </StyledText>
+        }
+      >
+        <View style={styles.header}>
+          <TopNavIconButton
+            icon={<BackWithShaftIcon size={dimensions[3]} />}
+            size="sm"
+            onPress={onPressBack}
+          />
+          <View style={{ flex: 1, minHeight: 36 }}>
+            <StyledText variant="h4">{l1Reason?.title ?? ''}</StyledText>
+            <Show when={showReasons}>
+              <StyledText style={styles.description} variant="c1-m">
+                {l1Reason?.description ?? ''}
+              </StyledText>
+            </Show>
+          </View>
         </View>
-      </View>
+      </Show>
       <Show
         when={showReasons}
         fallback={
@@ -117,23 +128,31 @@ const L1ReasonSheet = ({
           </View>
         }
       >
-        <View>{renderedReasons}</View>
+        <FlatList
+          showsVerticalScrollIndicator
+          data={l2Reasons}
+          renderItem={renderedReasons}
+        />
       </Show>
-      <BaseButton
-        isDisabled={isDisabled}
-        isLoading={isLoading}
-        label={buttonLabel}
-        icon={
-          <ReportIcon
-            fillColor={colors.common.transparent}
-            size={dimensions[4]}
-            color={
-              !selectedItem ? colors.typography.tDisabled : colors.common.white
-            }
-          />
-        }
-        onPress={reportProfile}
-      />
+      <View style={l2Reasons.length > 7 ? styles.bottomBtnWrapper : null}>
+        <BaseButton
+          isDisabled={isDisabled}
+          isLoading={isLoading}
+          label={buttonLabel}
+          icon={
+            <ReportIcon
+              fillColor={colors.common.transparent}
+              size={dimensions[4]}
+              color={
+                isDisabled
+                  ? colors.typography.blueDisabled
+                  : colors.common.white
+              }
+            />
+          }
+          onPress={reportProfile}
+        />
+      </View>
     </View>
   );
 };

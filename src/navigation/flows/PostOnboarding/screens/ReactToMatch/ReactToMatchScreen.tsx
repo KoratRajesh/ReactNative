@@ -3,7 +3,7 @@ import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { InfiniteData } from '@tanstack/react-query';
-
+import * as Haptics from 'expo-haptics';
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -31,7 +31,10 @@ import type { Props } from './types';
 import { UgcProfileSheet } from '../MatchRec/components';
 import { colors } from '@foundation';
 import { ReportProfileSheets } from '@navigation/flows/Common';
-import { ReportSheetRef } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -126,6 +129,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       return true;
     },
     onSuccess: () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'successToast',
         text1: 'Profile reported',
@@ -148,20 +152,22 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     });
   };
 
-  const reportProfile = async (reason: string) => {
+  const reportProfile = async (data: ReportFnProps) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Report Profile',
       properties: {
         otherUserId: localMatchData.otherUserProfile.userId,
-        reason,
+        reason: data.l1Reason,
         screen: 'SchmoozedYou',
       },
     });
     await unmatchMutate({
       userId: localMatchData.otherUserProfile.userId,
       isReport: true,
-      reportReason: reason,
+      reportReason: data.l1Reason,
+      reportSubReason: data.l2Reason,
+      reportReasonMoreText: data.otherReason,
       reportedFromFlow: 'match',
     });
   };

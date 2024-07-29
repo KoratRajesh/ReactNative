@@ -1,5 +1,6 @@
 import { Keyboard, Modal, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
 import FastImage from 'react-native-fast-image';
 import {
   BottomModal,
@@ -66,7 +67,10 @@ import {
 } from '@navigation/flows/Common';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { FlatList } from 'react-native-gesture-handler';
-import { ReportSheetRef } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -551,13 +555,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const onReportCallback = async (reason) => {
+  const onReportCallback = async (data: ReportFnProps) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
       eventName: 'Report Button',
       properties: {
         chatRoomId,
-        reason,
+        reason: data.l1Reason,
       },
     });
     await unmatchMutate({
@@ -566,9 +570,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       userId: otherUserData?.userId ?? -1,
       isReport: true,
       roomType: roomType,
-      reportReason: reason,
+      reportReason: data.l1Reason,
+      reportSubReason: data.l2Reason,
+      reportReasonMoreText: data.otherReason,
       reportedFromFlow: 'chat',
     });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Toast.show({
       type: 'successToast',
       text1: `You reported ${otherUserData?.firstName ?? ''}`,

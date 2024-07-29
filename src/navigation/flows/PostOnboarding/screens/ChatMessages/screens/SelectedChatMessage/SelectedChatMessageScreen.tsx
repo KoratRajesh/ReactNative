@@ -194,7 +194,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             <CopyMenuOption onPressCopy={copyMessage} />
             <View style={styles.divider} />
             <Show when={!isSentBySelf}>
-              <ReportMenuOption onPressReport={reportResponse} />
+              <ReportMenuOption label="Report" onPressReport={reportResponse} />
             </Show>
           </Animated.View>
         ) : (
@@ -227,6 +227,13 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
               messageSenderName={senderName}
               onReply={dismissScreen}
             />
+            <View style={styles.divider} />
+            <Show when={!isSentBySelf}>
+              <ReportMenuOption
+                label="Report & unmatch"
+                onPressReport={reportResponse}
+              />
+            </Show>
           </Animated.View>
         )}
       </View>

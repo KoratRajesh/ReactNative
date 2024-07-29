@@ -39,14 +39,16 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
     <View style={styles.bottomSheetWrapper}>
       <View style={styles.titleWrapper}>
         <TopNavIconButton
-          icon={<BackWithShaftIcon size={dimensions[4]} />}
+          icon={<BackWithShaftIcon size={dimensions[3]} />}
           size="sm"
           onPress={onPressBack}
         />
         <StyledText variant="h4">Other reason</StyledText>
       </View>
       <TextArea
-        placeholder="Reason..."
+        autoFocus
+        placeholder="Write your reason..."
+        placeholderTextColor={colors.typography.tDisabled}
         onBlur={blurHandler}
         onChangeText={setReason}
         onFocus={focusHandler}
@@ -61,7 +63,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
               fillColor={colors.common.transparent}
               size={dimensions[4]}
               color={
-                !reason ? colors.typography.tDisabled : colors.common.white
+                !reason ? colors.typography.blueDisabled : colors.common.white
               }
             />
           </Show>

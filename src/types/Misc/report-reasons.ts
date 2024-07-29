@@ -1,6 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
-export type ReportFlowType = 'match' | 'chat';
+export type ReportFlowType = 'match' | 'chat' | 'message';
 
 export type L2Reason = {
   title: string;
@@ -9,6 +9,7 @@ export type L2Reason = {
 
 export type ReportReasonRaw = {
   title: string;
+  flow: ReportFlowType[];
   sub_title?: string;
   description: string;
   icon_url: string;

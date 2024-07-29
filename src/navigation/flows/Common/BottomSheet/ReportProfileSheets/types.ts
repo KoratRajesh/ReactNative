@@ -3,9 +3,16 @@ import { ReportFlowType } from '@types';
 export type ReportSheetRef = {
   openL1Sheet: () => void;
   dismissAll: () => void;
+  setL1ReasonFromTitle: (title: string) => void;
 };
 
 export type Props = {
   flow: ReportFlowType;
-  reportProfile: (reason: string) => void;
+  reportProfile: (data: ReportFnProps) => void;
+};
+
+export type ReportFnProps = {
+  l1Reason: string;
+  l2Reason?: string;
+  otherReason?: string;
 };

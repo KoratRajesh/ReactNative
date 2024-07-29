@@ -3,8 +3,11 @@ import { StyleSheet } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
+  bottomBtnWrapper: {
+    paddingBottom: dimensions[5],
+  },
+  description: { color: colors.typography.onyx },
   header: {
-    alignItems: 'center',
     backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: dimensions[2],
     flexDirection: 'row',
@@ -29,6 +32,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   wrapper: {
+    flex: 1,
     gap: dimensions[4],
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[3],
