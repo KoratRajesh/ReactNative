@@ -1,3 +1,5 @@
+import { BlockUserMeta } from '@api/v1/users/block/types';
+import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import type { DateStampMessage, Media, Message, UserSentMessage } from '@types';
 
 const ChatMessagesScreenRoutes = [
@@ -27,6 +29,7 @@ type InternalChatMessagesScreenStackParamList = {
     otherUserName: string;
     isAIBotChatroom?: boolean;
     onPressFeedback?: () => void;
+    onReportProfile?: (data: ReportFnProps, meta?: BlockUserMeta) => void;
   };
   WebView: {
     url: string;

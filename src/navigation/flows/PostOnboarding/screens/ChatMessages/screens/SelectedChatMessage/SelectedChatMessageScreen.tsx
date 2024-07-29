@@ -19,12 +19,19 @@ import type { Props } from './types';
 import type { Reaction } from '@types';
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
+import { useCallback, useRef } from 'react';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
   });
+  const reportProfileRef = useRef<ReportSheetRef>(null);
   const {
     chatRoomId,
     message,
@@ -88,6 +95,25 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const onPressReport = () => {
+    reportProfileRef.current?.setL1ReasonFromTitle(
+      'Why are you reporting this message?'
+    );
+  };
+
+  const onReportProfile = useCallback(
+    (data: ReportFnProps) => {
+      if (route.params.onReportProfile) {
+        route.params.onReportProfile(data, {
+          message_text:
+            typeof message.content === 'string' ? message.content : '',
+          messageId: message.messageId,
+        });
+      }
+    },
+    [message.content, message.messageId, route.params]
+  );
+
   const screenHeight = Dimensions.get('screen').height;
   const menuStyle = useAnimatedStyle(() => {
     const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
@@ -101,143 +127,155 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   });
 
   return (
-    <Pressable style={styles.wrapper} onPress={dismissScreen}>
-      <View
-        style={[
-          styles.messageWrapper,
-          isSentBySelf
-            ? styles.selfUserMessageWrapper
-            : styles.otherUserMessageWrapper,
-          messageWrapperStyle,
-        ]}
-      >
-        <Bubble isSentBySelf={isSentBySelf} type={message.type}>
-          <BubbleContent
-            message={message}
-            otherUserName={otherUserName}
-            selfId={userId}
-            onGenerateLinkPreview={() => {}}
-            onPressReply={() => {}}
-          />
-          <StyledText
-            variant="c1-m"
-            style={{
-              color:
-                message.senderId !== userId
-                  ? TIME_COLOR
-                  : colors.typography.tDisabled,
-              marginTop: 4,
-              alignSelf: 'flex-end',
-            }}
-          >
-            {time}
-          </StyledText>
-          {message.type === 'clickableLink' ? (
-            <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
+    <>
+      <Pressable style={styles.wrapper} onPress={dismissScreen}>
+        <View
+          style={[
+            styles.messageWrapper,
+            isSentBySelf
+              ? styles.selfUserMessageWrapper
+              : styles.otherUserMessageWrapper,
+            messageWrapperStyle,
+          ]}
+        >
+          <Bubble isSentBySelf={isSentBySelf} type={message.type}>
+            <BubbleContent
+              message={message}
+              otherUserName={otherUserName}
+              selfId={userId}
+              onGenerateLinkPreview={() => {}}
+              onPressReply={() => {}}
+            />
+            <StyledText
+              variant="c1-m"
+              style={{
+                color:
+                  message.senderId !== userId
+                    ? TIME_COLOR
+                    : colors.typography.tDisabled,
+                marginTop: 4,
+                alignSelf: 'flex-end',
+              }}
+            >
+              {time}
+            </StyledText>
+            {message.type === 'clickableLink' ? (
               <View
-                style={{
-                  width: '100%',
-                  height: 1,
-                  marginVertical: 4,
-                  backgroundColor:
-                    userId === message.senderId
-                      ? colors.typography.tDisabled
-                      : colors.greenShades.matchRecCard,
-                }}
-              />
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  gap: dimensions[1],
-                  alignItems: 'center',
-                }}
+                style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
               >
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/chat-screen/linkIcon.webp')}
+                <View
                   style={{
-                    height: dimensions[3],
-                    width: dimensions[3],
+                    width: '100%',
+                    height: 1,
+                    marginVertical: 4,
+                    backgroundColor:
+                      userId === message.senderId
+                        ? colors.typography.tDisabled
+                        : colors.greenShades.matchRecCard,
                   }}
                 />
-                <Pressable
-                  onPress={() => {
-                    navigation.navigate('WebView', {
-                      url: message.meta.linkUrl,
-                      successUrl: message.meta.successUrl,
-                    });
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    gap: dimensions[1],
+                    alignItems: 'center',
                   }}
                 >
-                  <StyledText
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/chat-screen/linkIcon.webp')}
                     style={{
-                      color: colors.primary.yaleBlue,
+                      height: dimensions[3],
+                      width: dimensions[3],
+                    }}
+                  />
+                  <Pressable
+                    onPress={() => {
+                      navigation.navigate('WebView', {
+                        url: message.meta.linkUrl,
+                        successUrl: message.meta.successUrl,
+                      });
                     }}
                   >
-                    {message.meta.linkText}
-                  </StyledText>
-                </Pressable>
+                    <StyledText
+                      style={{
+                        color: colors.primary.yaleBlue,
+                      }}
+                    >
+                      {message.meta.linkText}
+                    </StyledText>
+                  </Pressable>
+                </View>
               </View>
-            </View>
-          ) : null}
-        </Bubble>
+            ) : null}
+          </Bubble>
 
-        {isAIBotChatroom ? (
-          <Animated.View style={[styles.menu, menuStyle]}>
-            <AskCupidMenuOption
-              message={message}
-              messageSenderName={senderName}
-              onPressReply={askCupid}
-            />
-            <View style={styles.divider} />
+          {isAIBotChatroom ? (
+            <Animated.View style={[styles.menu, menuStyle]}>
+              <AskCupidMenuOption
+                message={message}
+                messageSenderName={senderName}
+                onPressReply={askCupid}
+              />
+              <View style={styles.divider} />
 
-            <CopyMenuOption onPressCopy={copyMessage} />
-            <View style={styles.divider} />
-            <Show when={!isSentBySelf}>
-              <ReportMenuOption label="Report" onPressReport={reportResponse} />
-            </Show>
-          </Animated.View>
-        ) : (
-          <Animated.View style={[styles.menu, menuStyle]}>
-            <Show
-              when={isSentBySelf}
-              fallback={
-                <ToggleLikeMenuOption
-                  chatRoomId={chatRoomId}
-                  isLiked={isLikedMessage}
-                  messageId={message.messageId}
-                  reactionId={reactionId}
-                  onToggle={dismissScreen}
+              <CopyMenuOption onPressCopy={copyMessage} />
+              <View style={styles.divider} />
+              <Show when={!isSentBySelf}>
+                <ReportMenuOption
+                  label="Report"
+                  onPressReport={reportResponse}
                 />
-              }
-            >
-              <DeleteMenuOption
-                chatRoomId={chatRoomId}
-                messageId={message.messageId}
-                isNotSent={
-                  message.sendStatus === 'failed' ||
-                  message.sendStatus === 'sending'
+              </Show>
+            </Animated.View>
+          ) : (
+            <Animated.View style={[styles.menu, menuStyle]}>
+              <Show
+                when={isSentBySelf}
+                fallback={
+                  <ToggleLikeMenuOption
+                    chatRoomId={chatRoomId}
+                    isLiked={isLikedMessage}
+                    messageId={message.messageId}
+                    reactionId={reactionId}
+                    onToggle={dismissScreen}
+                  />
                 }
-                onDelete={dismissScreen}
+              >
+                <DeleteMenuOption
+                  chatRoomId={chatRoomId}
+                  messageId={message.messageId}
+                  isNotSent={
+                    message.sendStatus === 'failed' ||
+                    message.sendStatus === 'sending'
+                  }
+                  onDelete={dismissScreen}
+                />
+              </Show>
+              <View style={styles.divider} />
+              <ReplyMenuOption
+                message={message}
+                messageSenderName={senderName}
+                onReply={dismissScreen}
               />
-            </Show>
-            <View style={styles.divider} />
-            <ReplyMenuOption
-              message={message}
-              messageSenderName={senderName}
-              onReply={dismissScreen}
-            />
-            <View style={styles.divider} />
-            <Show when={!isSentBySelf}>
-              <ReportMenuOption
-                label="Report & unmatch"
-                onPressReport={reportResponse}
-              />
-            </Show>
-          </Animated.View>
-        )}
-      </View>
-    </Pressable>
+              <View style={styles.divider} />
+              <Show when={!isSentBySelf}>
+                <ReportMenuOption
+                  label="Report & unmatch"
+                  onPressReport={onPressReport}
+                />
+              </Show>
+            </Animated.View>
+          )}
+        </View>
+      </Pressable>
+      <ReportProfileSheets
+        ref={reportProfileRef}
+        flow="message"
+        reportProfile={onReportProfile}
+      />
+    </>
   );
 };
 

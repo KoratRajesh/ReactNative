@@ -71,6 +71,7 @@ import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { BlockUserMeta } from '@api/v1/users/block/types';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -555,7 +556,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const onReportCallback = async (data: ReportFnProps) => {
+  const onReportCallback = async (
+    data: ReportFnProps,
+    flow: 'profile' | 'message',
+    metaData?: BlockUserMeta
+  ) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
       eventName: 'Report Button',
@@ -564,6 +569,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         reason: data.l1Reason,
       },
     });
+    const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
+    const meta = flow === 'message' ? metaData : undefined;
     await unmatchMutate({
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
@@ -573,7 +580,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       reportReason: data.l1Reason,
       reportSubReason: data.l2Reason,
       reportReasonMoreText: data.otherReason,
-      reportedFromFlow: 'chat',
+      reportedFromFlow,
+      meta,
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     Toast.show({
@@ -799,6 +807,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              onReportProfile={(data, meta) =>
+                onReportCallback(data, 'message', meta)
+              }
             />
             <Show when={otherUserData?.userId === 18868}>
               <InstagramFollowContainer />
@@ -899,7 +910,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <ReportProfileSheets
           ref={reportProfileRef}
           flow="chat"
-          reportProfile={onReportCallback}
+          reportProfile={(data) => onReportCallback(data, 'profile')}
         />
       </ScreenFrame>
       <Modal

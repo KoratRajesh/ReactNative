@@ -3,6 +3,8 @@ import type { InternalChatMessagesScreenStackParamList } from '../../types';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import type { UserSentMessage } from '@types';
+import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { BlockUserMeta } from '@api/v1/users/block/types';
 
 export interface Props {
   message: UserSentMessage;
@@ -15,6 +17,7 @@ export interface Props {
   onPressReply?: () => void;
   onPressFeedback?: () => void;
   isBotChatroom?: boolean;
+  onReportProfile?: (data: ReportFnProps, meta?: BlockUserMeta) => void;
 }
 
 export type NavigationProp = CompositeScreenProps<

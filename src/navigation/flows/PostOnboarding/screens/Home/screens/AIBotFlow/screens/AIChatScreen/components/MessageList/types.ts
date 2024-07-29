@@ -1,3 +1,5 @@
+import { BlockUserMeta } from '@api/v1/users/block/types';
+import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import type { ChatRoom, DateStampMessage, Message } from '@types';
 
 export interface Props {
@@ -9,6 +11,7 @@ export interface Props {
   lastReadTime: number;
   botType: string;
   onPressGift: () => void;
+  onReportProfile?: (data: ReportFnProps, meta?: BlockUserMeta) => void;
   conversationId: string;
   scrollToIndexOrOffset: ({
     index,

@@ -41,6 +41,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       lastReadTime,
       isReadReceiptEnabled,
       scrollToIndexOrOffset,
+      onReportProfile,
     },
     listRef
   ) => {
@@ -352,6 +353,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 }}
                 onClickAppAction={onClickAppAction}
                 onPressReply={pressReply}
+                onReportProfile={onReportProfile}
                 onRetry={onRetry}
               />
               <Message
@@ -363,6 +365,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 selfUserId={selfId}
                 onClickAppAction={onClickAppAction}
                 onPressReply={pressReply}
+                onReportProfile={onReportProfile}
                 onRetry={onRetry}
               />
             </View>
@@ -379,6 +382,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               selfUserId={selfId}
               onClickAppAction={onClickAppAction}
               onPressReply={pressReply}
+              onReportProfile={onReportProfile}
               onRetry={onRetry}
             />
             <Show
@@ -449,6 +453,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         chatRoomId,
         isDeleted,
         otherUserName,
+        onReportProfile,
         onPressReply,
         lastReadTime,
         isReadReceiptEnabled,
@@ -606,6 +611,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
                     selfUserId={selfId}
+                    onReportProfile={onReportProfile}
                     onClickAppAction={() => {
                       console.log('on retry');
                     }}

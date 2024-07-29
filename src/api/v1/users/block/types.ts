@@ -6,4 +6,10 @@ export type BlockReportPayload = {
   reportedFromFlow?: string;
   authToken: string;
   reportReasonMoreText?: string;
+  meta?: BlockUserMeta;
+};
+
+export type BlockUserMeta = {
+  messageId: string;
+  message_text: string;
 };

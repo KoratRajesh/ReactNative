@@ -50,6 +50,7 @@ const useBlockUserMutation = ({
       userId,
       reportSubReason,
       reportReasonMoreText,
+      meta,
     }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
@@ -63,6 +64,7 @@ const useBlockUserMutation = ({
         reportSubReason,
         userId,
         reportReasonMoreText,
+        meta,
       });
     },
     retry: REQUEST_RETRY_COUNT,

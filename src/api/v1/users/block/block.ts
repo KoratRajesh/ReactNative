@@ -11,6 +11,7 @@ const blockAndReportUser = async ({
   reportReasonMoreText,
   reportSubReason,
   userId,
+  meta,
 }: BlockReportPayload) => {
   let rawPayload = {};
 
@@ -21,6 +22,12 @@ const blockAndReportUser = async ({
       report_sub_reason: reportSubReason, // L2 Reason
       reported_from_flow: reportedFromFlow, // Flow
       report_reason_more_text: reportReasonMoreText, // Other Reason
+      meta: meta
+        ? {
+            message_id: meta.messageId,
+            message_text: meta.message_text,
+          }
+        : null,
     };
   }
 

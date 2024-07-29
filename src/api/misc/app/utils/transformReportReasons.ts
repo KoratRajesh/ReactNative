@@ -10,6 +10,7 @@ const transformReportReasons = (
       iconUrl: reportReason.icon_url,
       title: reportReason.title,
       subTitle: reportReason.sub_title ?? '',
+
       l2Reasons: reportReason.l2_reasons.map((l2Reason) => {
         return {
           title: l2Reason.title,

@@ -5,6 +5,8 @@ import type { InternalChatMessagesScreenStackParamList } from '../../../../types
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { PostOnboardingFlowStackParamList } from '@navigation/flows/PostOnboarding/types';
 import type { UserSentMessageProps } from '../../../../components';
+import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { BlockUserMeta } from '@api/v1/users/block/types';
 
 interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
@@ -18,6 +20,7 @@ interface Props {
   onRetry: () => Promise<void>;
   isAIBotChatroom?: boolean;
   onPressFeedback?: () => void;
+  onReportProfile?: (data: ReportFnProps, meta?: BlockUserMeta) => void;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {
