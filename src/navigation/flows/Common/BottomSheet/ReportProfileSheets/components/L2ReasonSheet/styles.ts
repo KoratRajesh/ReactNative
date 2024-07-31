@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
   },
   description: { color: colors.typography.onyx },
   header: {
+    alignItems: 'center',
     backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: dimensions[2],
     flexDirection: 'row',

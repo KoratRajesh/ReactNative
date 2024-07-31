@@ -1,6 +1,6 @@
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
-export type ReportFlowType = 'match' | 'chat' | 'message';
+export type ReportFlowType = 'match' | 'chat' | 'message' | 'scm_you_match';
 
 export type L2Reason = {
   title: string;

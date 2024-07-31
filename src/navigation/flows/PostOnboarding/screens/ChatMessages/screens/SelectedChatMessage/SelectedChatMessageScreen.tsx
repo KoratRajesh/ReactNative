@@ -104,14 +104,32 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const onReportProfile = useCallback(
     (data: ReportFnProps) => {
       if (route.params.onReportProfile) {
+        let content: string = '';
+        switch (message.type) {
+          case 'text':
+          case 'textReply':
+            content = message.content;
+            break;
+          case 'clickableLink':
+            content = message.meta.linkText;
+            break;
+          case 'media':
+          case 'mediaReply':
+            content = message.content[0].url;
+            break;
+          case 'matchUserAction':
+            content = message.meta.matchUserActions.compliments[0].message;
+            break;
+          default:
+            break;
+        }
         route.params.onReportProfile(data, {
-          message_text:
-            typeof message.content === 'string' ? message.content : '',
+          message_text: content ?? '',
           messageId: message.messageId,
         });
       }
     },
-    [message.content, message.messageId, route.params]
+    [message, route.params]
   );
 
   const screenHeight = Dimensions.get('screen').height;

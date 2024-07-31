@@ -33,7 +33,9 @@ const L1ReasonSheet = ({
     return l1Reason.l2Reasons.filter((item) => item.flow.includes(flow));
   }, [flow, l1Reason]);
 
+  // If there are no reasons, it means user wants to block ther other user
   const showReasons = l2Reasons.length > 0;
+
   const buttonLabel = !showReasons ? 'Block Profile' : 'Report Profile';
 
   const isDisabled = !selectedItem && showReasons;
@@ -48,21 +50,32 @@ const L1ReasonSheet = ({
     [openOtherSheet]
   );
 
-  const reportProfile = useCallback(async () => {
-    if (!selectedItem) return;
-    if (selectedItem.title.toLowerCase().includes('other')) {
-      openOtherSheet();
-      return;
-    }
-    setIsLoading(true);
-    try {
-      await onPressReport(selectedItem.title);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [onPressReport, openOtherSheet, selectedItem]);
+  const callReportMutation = useCallback(
+    async (reason: string, isReport: boolean) => {
+      setIsLoading(true);
+      try {
+        await onPressReport(reason, isReport);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [onPressReport]
+  );
 
-  const renderedReasons = ({ item: reason, index }) => {
+  const reportProfile = useCallback(async () => {
+    if (showReasons) {
+      if (!selectedItem) return;
+      if (selectedItem.title.toLowerCase().includes('other')) {
+        openOtherSheet();
+        return;
+      }
+      await callReportMutation(selectedItem.title, true);
+    } else {
+      await callReportMutation('Block Profile', false);
+    }
+  }, [callReportMutation, openOtherSheet, selectedItem, showReasons]);
+
+  const renderItem = ({ item: reason, index }) => {
     const isLast = index === l2Reasons.length - 1;
     const isSelected = selectedItem?.title == reason.title;
     return (
@@ -107,7 +120,7 @@ const L1ReasonSheet = ({
             size="sm"
             onPress={onPressBack}
           />
-          <View style={{ flex: 1, minHeight: 36 }}>
+          <View style={{ flex: 1 }}>
             <StyledText variant="h4">{l1Reason?.title ?? ''}</StyledText>
             <Show when={showReasons}>
               <StyledText style={styles.description} variant="c1-m">
@@ -131,7 +144,7 @@ const L1ReasonSheet = ({
         <FlatList
           showsVerticalScrollIndicator
           data={l2Reasons}
-          renderItem={renderedReasons}
+          renderItem={renderItem}
         />
       </Show>
       <View style={l2Reasons.length > 7 ? styles.bottomBtnWrapper : null}>

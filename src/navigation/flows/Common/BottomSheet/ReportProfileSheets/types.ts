@@ -15,4 +15,5 @@ export type ReportFnProps = {
   l1Reason: string;
   l2Reason?: string;
   otherReason?: string;
+  isReport?: boolean;
 };

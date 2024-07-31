@@ -5,5 +5,5 @@ export type Props = {
   flow: ReportFlowType;
   onPressBack: () => void;
   openOtherSheet: () => void;
-  onPressReport: (reason: string) => void;
+  onPressReport: (reason: string, isReport: boolean) => void;
 };

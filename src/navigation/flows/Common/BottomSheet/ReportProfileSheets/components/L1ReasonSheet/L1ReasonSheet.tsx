@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Fragment } from 'react';
+import { Fragment, useMemo } from 'react';
 
 import { Divider, Show, StyledText } from '@components';
 import { useFetchReportReasons } from '@hooks';
@@ -9,10 +9,16 @@ import styles from './styles';
 import type { Props } from './types';
 import FastImage from 'react-native-fast-image';
 
-const L1ReasonSheet = ({ onPress }: Props) => {
+const L1ReasonSheet = ({ flow, onPress }: Props) => {
   const { data: l1Reasons = [] } = useFetchReportReasons();
-  const renderedReasons = l1Reasons.map((reason, index) => {
-    const isLast = index === l1Reasons.length - 1;
+
+  const filteredReasons = useMemo(() => {
+    if (!l1Reasons) return [];
+    return l1Reasons.filter((reason) => reason.flow.includes(flow));
+  }, [flow, l1Reasons]);
+
+  const renderedReasons = filteredReasons.map((reason, index) => {
+    const isLast = index === filteredReasons.length - 1;
     return (
       <Fragment key={reason.title}>
         <Pressable style={styles.listItem} onPress={() => onPress(reason)}>

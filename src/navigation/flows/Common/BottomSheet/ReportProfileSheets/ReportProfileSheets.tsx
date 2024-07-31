@@ -81,7 +81,7 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
     return (
       <>
         <BottomSheet ref={l1SheetRef}>
-          <L1ReasonSheet onPress={onPressL1Reason} />
+          <L1ReasonSheet flow={flow} onPress={onPressL1Reason} />
         </BottomSheet>
         <BottomSheet ref={l2SheetRef} snapPoints={snapPoints}>
           <L2ReasonSheet
@@ -89,10 +89,11 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
             l1Reason={selectedL1Reason}
             openOtherSheet={openOthersSheet}
             onPressBack={closeL2Sheet}
-            onPressReport={(reason) => {
+            onPressReport={(reason, isReport) => {
               reportProfile({
                 l1Reason: selectedL1Reason?.title ?? '',
                 l2Reason: reason,
+                isReport,
               });
               closeL2Sheet();
             }}

@@ -30,7 +30,7 @@ const blockAndReportUser = async ({
         : null,
     };
   }
-
+  console.log(JSON.stringify(rawPayload));
   const { success } = await fetcher<{ success: boolean }>(
     `${PATH_PREFIX}/block/${userId}`,
     {

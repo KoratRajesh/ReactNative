@@ -213,13 +213,13 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           eventName: 'Report Profile',
           properties: {
             otherUserId: matchProfileData.otherUserProfile.userId,
-            ...{ ...data },
+            ...data,
           },
         });
       }
       unmatchMutate({
         userId: localMatchData?.otherUserProfile.userId ?? -1,
-        isReport: true,
+        isReport: data.isReport ?? true,
         reportedFromFlow: 'match',
         reportReason: data.l1Reason,
         reportSubReason: data.l2Reason,

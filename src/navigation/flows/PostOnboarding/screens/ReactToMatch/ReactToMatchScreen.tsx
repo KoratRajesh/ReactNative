@@ -164,11 +164,11 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     });
     await unmatchMutate({
       userId: localMatchData.otherUserProfile.userId,
-      isReport: true,
+      isReport: data.isReport ?? true,
       reportReason: data.l1Reason,
       reportSubReason: data.l2Reason,
       reportReasonMoreText: data.otherReason,
-      reportedFromFlow: 'match',
+      reportedFromFlow: 'scm_you_match',
     });
   };
 

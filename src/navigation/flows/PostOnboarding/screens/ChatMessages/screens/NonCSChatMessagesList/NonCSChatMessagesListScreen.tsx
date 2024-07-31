@@ -289,6 +289,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
   const onPressReport = () => {
     bottomMenuSheetRef.current?.dismiss();
+    deletedBottomMenuSheetRef.current?.dismiss();
     reportProfileRef.current?.openL1Sheet();
   };
   const onPressUnmatch = () => {
@@ -575,7 +576,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       chatroomId: chatRoomId,
       chatroomType: chatroomType,
       userId: otherUserData?.userId ?? -1,
-      isReport: true,
+      isReport: data.isReport ?? true,
       roomType: roomType,
       reportReason: data.l1Reason,
       reportSubReason: data.l2Reason,
@@ -892,6 +893,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <BottomModal ref={deletedBottomMenuSheetRef}>
           <DeletedBottomMenuSheetContent
             isArchived={data?.archived?.includes(selfUserId) ?? false}
+            onPressReport={onPressReport}
             onPressArchive={() => {
               onPressArchive('Bottom Sheet');
             }}
