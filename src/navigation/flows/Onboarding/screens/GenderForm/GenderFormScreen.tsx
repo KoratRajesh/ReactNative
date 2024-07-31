@@ -82,9 +82,13 @@ const GenderFormScreen = ({ navigation }: Props) => {
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
     });
+    const isOldUnderageAccount = false;
 
-    //TODO add conditional onboarding based on invite flow
-    navigation.navigate('AgeForm');
+    if (isOldUnderageAccount) {
+      navigation.navigate('AgeBlocker');
+    } else {
+      navigation.navigate('AgeForm');
+    }
     if (userAppConfig && !userAppConfig.adEvents['gender_event_sent']) {
       initMutate({
         adEvents: {

@@ -57,6 +57,7 @@ export interface OtherAssets {
   meme_preference: string;
   match_preference: string;
   profile_setup: string;
+  'underage-blocker': string;
 }
 export interface MetaLinks {
   mediaServerUrl: string;
