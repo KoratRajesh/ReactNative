@@ -80,7 +80,7 @@ import {
   useFetchProducts,
   useForceUpdateQuery,
   useInitDataMutation,
-  useNotificationChannelQuery,
+  // useNotificationChannelQuery,
   useNotificationReadMutation,
   usePendingMatches,
   useSchmoozedYouMatches,
@@ -133,7 +133,7 @@ import firestore from '@react-native-firebase/firestore';
 import messaging from '@react-native-firebase/messaging';
 // import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
-import notifee from '@notifee/react-native';
+import notifee, { AndroidChannel } from '@notifee/react-native';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useNavigation } from '@react-navigation/native';
@@ -150,6 +150,35 @@ const notShowSuccessToast = [
 ];
 
 const notShowAnyModal = ['MatchSuggestion'];
+type NotificationResponse = {
+  success: boolean;
+  data: {
+    channel_groups: {
+      id: string;
+      name: string;
+      channels: AndroidChannel[];
+    }[];
+  };
+};
+
+const channels: NotificationResponse = {
+  success: true,
+  data: {
+    channel_groups: [
+      {
+        id: 'we_wk_channel_group_1',
+        name: 'Webengage Channel Group 1',
+        channels: [
+          {
+            id: 'we_wk_group_channel_group_1',
+            name: 'Webengage Channel 1',
+            importance: 4,
+          },
+        ],
+      },
+    ],
+  },
+};
 
 const PostOnboardingFlow = () => {
   const authToken = useAuth((auth) => auth.token);
@@ -161,7 +190,7 @@ const PostOnboardingFlow = () => {
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });
-  const { data: notificationChannels } = useNotificationChannelQuery();
+  // const { data: notificationChannels } = useNotificationChannelQuery();
 
   useFetchProducts();
 
@@ -1267,11 +1296,12 @@ const PostOnboardingFlow = () => {
         }
         mutate({});
         try {
-          notificationChannels?.channelGroups.forEach(async (group) => {
-            await notifee.createChannelGroup({
+          channels.data.channel_groups.forEach(async (group) => {
+            const res = await notifee.createChannelGroup({
               id: group.id,
               name: group.name,
             });
+            console.log('starting notifee engine', { res });
             await notifee.createChannels(
               group.channels.map((channel) => {
                 return {
@@ -1309,14 +1339,7 @@ const PostOnboardingFlow = () => {
     return () => {
       listener.remove();
     };
-  }, [
-    authToken,
-    client,
-    config,
-    initMutate,
-    mutate,
-    notificationChannels?.channelGroups,
-  ]);
+  }, [authToken, client, config, initMutate, mutate]);
 
   useEffect(() => {
     mutate({});
@@ -1333,8 +1356,8 @@ const PostOnboardingFlow = () => {
   //   }
   // );
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
-    onClick(data) {
-      console.log(data);
+    onClick() {
+      // console.log(data);
     },
   });
 
@@ -1366,7 +1389,6 @@ const PostOnboardingFlow = () => {
             (prev: UserProfile) => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
-              console.log({ firebaseVerificationState });
               if (firebaseVerificationState) {
                 const positiveStates: VerificationState[] = ['VERIFIED'];
                 const negativeStates: VerificationState[] = [
