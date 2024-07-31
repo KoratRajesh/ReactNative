@@ -7,15 +7,12 @@ import {
   DeleteConnectedAccountsResponse,
   DeleteUserPayload,
   DeleteUserResponse,
-  GetConnectedAccountsPayload,
-  GetConnectedAccountsResponse,
   SignInPayload,
   SignInRawPayload,
   SignInResponse,
   SignOutPayload,
   SignOutResponse,
 } from './types';
-import { transformConnectedAccount } from './utils';
 
 const PATH_PREFIX = '/v1/auth';
 
@@ -181,37 +178,9 @@ const deleteConnectedAccounts = async ({
   return success;
 };
 
-const getConnectedAccounts = async ({
-  encrypted_device_id,
-  provider_meta,
-  is_apple_login,
-  apple_id_token,
-}: GetConnectedAccountsPayload) => {
-  const payload = {
-    encrypted_device_id,
-    provider_meta,
-    is_apple_login,
-  };
-
-  if (apple_id_token) {
-    payload['apple_id_token'] = apple_id_token;
-  }
-  const { data } = await fetcher<GetConnectedAccountsResponse>(
-    `${PATH_PREFIX}/connected-accounts`,
-    {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(payload),
-    }
-  );
-
-  return data.map((profile) => transformConnectedAccount(profile));
-};
-
 export {
   deleteConnectedAccounts,
   deleteUser,
-  getConnectedAccounts,
   sendOtp,
   signIn,
   signOut,

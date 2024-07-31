@@ -191,9 +191,7 @@ const RejectedPhotoUploadScreen = ({
           >
             {userData?.incognitoStatus
               ? 'Even to browse incognito, you need to add a real photo'
-              : profilePics.length === 1
-              ? 'Schmooze AI detected that your photo is not human!'
-              : 'Schmooze AI detected that your photos are not human!'}
+              : 'Your photo was rejected as your face is not clearly visible'}
           </StyledText>
           <StyledText
             variant="b1-m"
@@ -206,6 +204,13 @@ const RejectedPhotoUploadScreen = ({
               ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
               : 'Upload a photo with your face to get matches. It is essential to ensure a safe & genuine dating experience :)'}
           </StyledText>
+          <View
+            style={{
+              backgroundColor: colors.monoVariants.chillGrey_1,
+              borderRadius: dimensions[2],
+              padding: dimensions[2],
+            }}
+          />
           <View
             style={{
               width: '100%',

@@ -16,6 +16,8 @@ import { useUserDetailsMutation } from '@hooks';
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from '@tanstack/react-query';
 import { QueryKeyGenerator } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { OldUnderAgeDetails } from '@api/v1/auth/types';
 
 const NameGenderFormScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -62,15 +64,28 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
 
   const onProceed = async () => {
     const name = await validateAndRetrieveValue(nameFieldRef);
+    const underageDetails = primitiveStorage.getString(
+      MetaInfoStorageKeys.UnderageDetails
+    );
+    const parsedDetails: OldUnderAgeDetails = JSON.parse(
+      underageDetails ?? '{}'
+    );
+    const hasUnderageDetails =
+      Object.keys(parsedDetails).length > 0
+        ? parsedDetails.isOldUnderageAccount
+        : false;
 
     if (!name) {
       return;
     }
-    increaseProgress(1);
+    increaseProgress(hasUnderageDetails ? 2 : 1);
     await mutateAsync({
       firstName: name,
       isNameHidden: nameFieldRef.current?.isCheckboxSelected,
-      onboardingStatus: 'NAME',
+      onboardingStatus: hasUnderageDetails ? 'AGE' : 'NAME',
+      ...(hasUnderageDetails && {
+        dob: new Date(parsedDetails.previousDataTs),
+      }),
     });
     client.invalidateQueries(QueryKeyGenerator.SelfUser());
     //TODO add conditional onboarding based on invite flow

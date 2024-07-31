@@ -22,6 +22,8 @@ import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { checkInstalledApps } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { OldUnderAgeDetails } from '@api/v1/auth/types';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -82,9 +84,19 @@ const GenderFormScreen = ({ navigation }: Props) => {
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
     });
-    const isOldUnderageAccount = false;
+    const underageDetails = primitiveStorage.getString(
+      MetaInfoStorageKeys.UnderageDetails
+    );
+    const parsedDetails: OldUnderAgeDetails = JSON.parse(
+      underageDetails ?? '{}'
+    );
+    console.log(parsedDetails);
+    const hasUnderageDetails =
+      Object.keys(parsedDetails).length > 0
+        ? parsedDetails.isOldUnderageAccount
+        : false;
 
-    if (isOldUnderageAccount) {
+    if (hasUnderageDetails) {
       navigation.navigate('AgeBlocker');
     } else {
       navigation.navigate('AgeForm');

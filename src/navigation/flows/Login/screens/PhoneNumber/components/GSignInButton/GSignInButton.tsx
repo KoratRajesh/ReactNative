@@ -28,9 +28,9 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
     onMutate: () => setIsLoading(true),
     onSuccess: async (data) => {
-      if (data.length > 0) {
+      if (data.profiles.length > 0) {
         setIsLoading(false);
-        navigateToConnectedAccounts(data);
+        navigateToConnectedAccounts(data.profiles);
       } else {
         if (!userDetails) return;
         signInUserWithGoogle(userDetails);

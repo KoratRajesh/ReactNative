@@ -56,7 +56,7 @@ const useInit = () => {
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
 
-  useWelcomeApiQuery();
+  const { data } = useWelcomeApiQuery({});
   useAppAssets();
 
   const logAppEvents = async () => {
@@ -76,7 +76,9 @@ const useInit = () => {
     activateKeepAwakeAsync('app');
     logAppEvents();
     // initialize();
-    initialize();
+    if (data?.isEmbraceEnabled) {
+      initialize();
+    }
 
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
@@ -164,7 +166,7 @@ const useInit = () => {
     return () => {
       deactivateKeepAwake('app');
     };
-  }, [restoreData, client, authToken]);
+  }, [restoreData, client, authToken, data?.isEmbraceEnabled]);
 
   /**
    * Following effects perform all the remaining operations that can happen after the user

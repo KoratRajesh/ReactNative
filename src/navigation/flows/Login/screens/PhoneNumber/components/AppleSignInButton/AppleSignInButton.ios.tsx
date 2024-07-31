@@ -22,10 +22,10 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
     onMutate: () => setIsLoading(true),
     onSuccess: (data) => {
-      if (data.length > 0) {
+      if (data.profiles.length > 0) {
         setIsLoading(false);
         GoogleSignin.signOut();
-        navigateToConnectedAccounts(data);
+        navigateToConnectedAccounts(data.profiles);
       } else {
         if (!userInfo) return;
         signInUserWithApple(userInfo);

@@ -1,5 +1,10 @@
 import { fetcher, getHeaders } from '@api/utils';
 import { DeleteAccountPayload } from './types';
+import { transformConnectedAccount } from './utils';
+import {
+  GetConnectedAccountsPayload,
+  GetConnectedAccountsResponse,
+} from '../../v1/auth/types';
 
 const endPoint = '/v2/auth';
 
@@ -22,4 +27,46 @@ const deleteAccount = async ({
   return response;
 };
 
-export { deleteAccount };
+const getConnectedAccounts = async ({
+  encrypted_device_id,
+  provider_meta,
+  is_apple_login,
+  apple_id_token,
+}: GetConnectedAccountsPayload) => {
+  const payload = {
+    encrypted_device_id,
+    provider_meta,
+    is_apple_login,
+  };
+
+  if (apple_id_token) {
+    payload['apple_id_token'] = apple_id_token;
+  }
+  const { data } = await fetcher<GetConnectedAccountsResponse>(
+    `${endPoint}/connected-accounts`,
+    {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    }
+  );
+
+  return {
+    profiles: data.connected_profiles.map((profile) =>
+      transformConnectedAccount(profile)
+    ),
+    oldUnderageAccountDetails: data.old_underage_account_details
+      ? {
+          isOldUnderageAccount:
+            data.old_underage_account_details.is_old_underage_account ?? false,
+          previousDataTs:
+            data.old_underage_account_details.previous_dob_ts ?? '',
+        }
+      : {
+          isOldUnderageAccount: false,
+          previousDataTs: '',
+        },
+  };
+};
+
+export { deleteAccount, getConnectedAccounts };
