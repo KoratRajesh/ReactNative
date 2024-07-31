@@ -14,7 +14,7 @@ const OtherUserBubbleTooltip = () => {
       <Path
         d="M8.8 1c-2.9.5-5.3.5-7.3 0 1.5 2 3 5 7 5.5"
         stroke={COLOR}
-        strokeWidth={0.8}
+        strokeWidth={1.2}
       />
     </Svg>
   );

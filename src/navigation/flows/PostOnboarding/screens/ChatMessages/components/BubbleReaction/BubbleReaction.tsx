@@ -19,13 +19,16 @@ const BubbleReaction = ({ userSent, reaction }) => {
     reaction !== '+1' ? (
       <Pressable
         style={{
-          padding: 2,
+          padding: 3,
+          top: 6,
           borderRadius: borderRadii.full,
+          borderColor: colors.background.arcticBlue,
+          borderWidth: 1.2,
           backgroundColor: colors.common.white,
         }}
         onPress={onPressReaction}
       >
-        <StyledText variant="b2-b">
+        <StyledText variant="b2-m">
           {String.fromCodePoint('0x' + reaction)}
         </StyledText>
       </Pressable>

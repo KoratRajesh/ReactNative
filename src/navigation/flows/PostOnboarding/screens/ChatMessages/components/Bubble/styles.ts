@@ -1,8 +1,8 @@
-import { StyleSheet } from 'react-native';
-
 import { borderWidths, colors, dimensions, gridSystem } from '@foundation';
 
-const CARD_BORDER = borderWidths['thin'];
+import { StyleSheet } from 'react-native';
+
+const CARD_BORDER = borderWidths['normal'];
 const CARD_RADIUS = 16;
 // const CARD_PADDING = dimensions[1];
 const BORDER_COLOR = '#80a60f';
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     width: dimensions[2.5],
   },
   wrapper: {
-    borderColor: colors.typography.tDisabled,
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: CARD_RADIUS,
     borderWidth: CARD_BORDER,
     maxWidth: gridSystem.screenGrid.getWidthByColumns(5),

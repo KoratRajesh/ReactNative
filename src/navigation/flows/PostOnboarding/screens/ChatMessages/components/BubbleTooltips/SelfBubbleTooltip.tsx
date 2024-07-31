@@ -11,8 +11,8 @@ const SelfBubbleTooltip = () => {
       />
       <Path
         d="M1.1 1c2.9.5 5.4.5 7.4 0C7 3 5 6 1 6.5"
-        stroke={colors.typography.tDisabled}
-        strokeWidth={0.8}
+        stroke={colors.divider.dividerBlueDiv}
+        strokeWidth={1.2}
       />
     </Svg>
   );

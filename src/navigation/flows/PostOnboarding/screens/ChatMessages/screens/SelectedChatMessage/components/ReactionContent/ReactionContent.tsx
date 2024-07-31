@@ -5,18 +5,18 @@ import {
   PlusIcon,
   StyledText,
 } from '@components';
+import { Pressable, View } from 'react-native';
 import { borderRadii, colors } from '@foundation';
 
 import { Emoji } from 'rn-emoji-picker/dist/interfaces';
 import EmojiPicker from 'rn-emoji-picker';
-import { View } from 'react-native';
 import { emojis } from 'rn-emoji-picker/dist/data';
 import { useReactToMessageMutation } from '@hooks';
 import { useRef } from 'react';
 
-const ReactionContent = ({ chatroomId, messageId }) => {
+const ReactionContent = ({ chatroomId, messageId, onSendReaction }) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const defaultEmojis = ['❤️', '😂', '😭', '🤌🏼', '💀'];
+  const defaultEmojis = ['0x2764'];
 
   const onPressMore = () => {
     bottomSheetRef.current?.present();
@@ -29,10 +29,11 @@ const ReactionContent = ({ chatroomId, messageId }) => {
   const onSelectEmoji = (emoji: Emoji) => {
     console.log(emoji);
     bottomSheetRef.current?.dismiss();
+    onSendReaction();
     mutateLike({
       chatRoomId: chatroomId,
       messageId: messageId,
-      reaction: emoji.unified,
+      reaction: emoji.unified.split('-')[0],
     });
   };
   return (
@@ -43,15 +44,26 @@ const ReactionContent = ({ chatroomId, messageId }) => {
           borderRadius: borderRadii.full,
           flexDirection: 'row',
           backgroundColor: colors.common.white,
+          alignContent: 'center',
+          alignItems: 'center',
 
           gap: 4,
         }}
       >
         {defaultEmojis.map((a) => {
           return (
-            <StyledText key={a} variant="h1">
-              {a}
-            </StyledText>
+            <Pressable
+              key={a}
+              onPress={() => {
+                mutateLike({
+                  chatRoomId: chatroomId,
+                  messageId,
+                  reaction: a,
+                });
+              }}
+            >
+              <StyledText variant="h1">{String.fromCodePoint(a)}</StyledText>
+            </Pressable>
           );
         })}
         <IconButton
@@ -60,7 +72,7 @@ const ReactionContent = ({ chatroomId, messageId }) => {
           onPress={onPressMore}
         />
       </View>
-      <BottomSheet ref={bottomSheetRef} snapPoints={['60%']}>
+      <BottomSheet ref={bottomSheetRef} snapPoints={['90%']}>
         <EmojiPicker
           autoFocus={false} // autofocus search input
           darkMode={false} // to be or not to be, that is the question
@@ -70,7 +82,7 @@ const ReactionContent = ({ chatroomId, messageId }) => {
           //   onChangeRecent={setRecent} // callback to update recent storage - arr of emoji objs
           // backgroundColor={'#000'} // optional custom bg color
 
-          perLine={7} // # of emoji's per line
+          perLine={8} // # of emoji's per line
           //   recent={recent} // store of recently used emojis
           onSelect={(emoji) => onSelectEmoji(emoji)}
         />

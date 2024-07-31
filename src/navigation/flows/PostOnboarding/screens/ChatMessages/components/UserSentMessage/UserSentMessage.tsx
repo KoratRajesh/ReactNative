@@ -40,11 +40,7 @@ const UserSentMessage = forwardRef<View, Props>(
     const time =
       `${hour}:${minute}` + (givenDate.getHours() >= 12 ? ' pm' : ' am');
     const hasReaction = message.reactions.length > 0;
-    if (hasReaction) {
-      console.log(message.reactions);
-      if (message.reactions[0].reaction != '+1')
-        console.log(String.fromCodePoint('0x' + message.reactions[0].reaction));
-    }
+
     const navigation = useNavigation<NavigationProp>();
 
     const navigateToMediaScreen = () => {
@@ -257,7 +253,8 @@ const UserSentMessage = forwardRef<View, Props>(
           </Bubble>
         </Show>
 
-        {hasReaction ? <View
+        {hasReaction ? (
+          <View
             style={[
               styles.reactionWrapper,
               !isSentBySelf
@@ -269,7 +266,8 @@ const UserSentMessage = forwardRef<View, Props>(
               reaction={message.reactions[0].reaction}
               userSent={isSentBySelf}
             />
-          </View> : null}
+          </View>
+        ) : null}
         <Show when={message.sendStatus === 'failed' && !isResending}>
           <Pressable
             style={[

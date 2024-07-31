@@ -217,6 +217,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             <ReactionContent
               chatroomId={chatRoomId}
               messageId={message.messageId}
+              onSendReaction={() => {
+                navigation.goBack();
+              }}
             />
             <View style={styles.menu}>
               <Show
