@@ -17,7 +17,7 @@ import {
   BaseButton,
 } from '@components';
 
-import { useFetchAvailableItems } from '@hooks';
+import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { colors, dimensions, gradients } from '@foundation';
@@ -26,6 +26,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedRings from '../AnimatedRings';
 import TileFrame from '../TileFrame';
 import type { Props } from './types';
+import { getAge } from '@utils';
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const MatchSuccessModal = ({
@@ -35,12 +36,17 @@ const MatchSuccessModal = ({
   routeParams,
 }: Props) => {
   const { data: availableItems } = useFetchAvailableItems();
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob));
+  const isUnderage = age ? age < 18 : false;
 
   const background_gradient =
     routeParams.variant === 'blue'
       ? gradients.primaryBlue
       : [colors.background.tidalGreen, colors.background.tidalGreen];
-  const title = "IT'S A MATCH";
+  const title = isUnderage ? "It's a BFF" : "IT'S A MATCH";
 
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = {
@@ -164,7 +170,9 @@ const MatchSuccessModal = ({
 
           <View style={styles.contentWrapper}>
             <StyledText style={styles.caption} variant="h4">
-              {`Don't let your match slip away.\nDM ${matchName} now`}
+              {`Don't let your ${
+                isUnderage ? 'BFF' : 'match'
+              } slip away.\nDM ${matchName} now`}
             </StyledText>
 
             <View style={styles.timerWrapper}>

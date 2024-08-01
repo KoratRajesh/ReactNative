@@ -3,11 +3,12 @@ import { Pressable, View } from 'react-native';
 
 import { ArrowIcon, Show, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useSchmoozedYouMatches } from '@hooks';
+import { useSchmoozedYouMatches, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { Props } from './types';
 import AnimatedLottieView from 'lottie-react-native';
+import { getAge } from '@utils';
 
 const MatchGuideTip = ({
   navigateToMatchGuide,
@@ -43,11 +44,18 @@ const MatchGuide = ({
 }: {
   navigateToMatchGuide: () => void;
 }) => {
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob));
+  const isUnderage = age ? age < 18 : false;
   return (
     <Pressable style={styles.guideWrapper} onPress={navigateToMatchGuide}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <StyledText>❤️</StyledText>
-        <StyledText variant="b2-m">How do you match on Schmooze?</StyledText>
+        <StyledText variant="b2-m">
+          How do you {isUnderage ? 'find BFFs' : 'match'} on Schmooze?
+        </StyledText>
       </View>
       <ArrowIcon color={colors.primary.yaleBlue} />
     </Pressable>

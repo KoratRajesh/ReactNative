@@ -4,11 +4,19 @@ import AnimatedLottieView from 'lottie-react-native';
 import { StyledText } from '@components';
 
 import styles from './styles';
-import { useAppAssets } from '@hooks';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
 const PremiumNudge = () => {
   const { data: lottie } = useAppAssets({
     select: (data) => data.lotties['premium'],
   });
+
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob));
+  const isUnderage = age ? age < 18 : false;
+
   return (
     <View style={styles.wrapper}>
       <AnimatedLottieView
@@ -19,7 +27,8 @@ const PremiumNudge = () => {
         style={styles.memesImage}
       />
       <StyledText style={styles.cardDescription} variant="b2-m">
-        Get Premium and increase your chances of getting a match by up to 10x!
+        Get Premium and increase your chances of getting a{' '}
+        {isUnderage ? 'BFF' : 'match'} by up to 10x!
       </StyledText>
     </View>
   );
