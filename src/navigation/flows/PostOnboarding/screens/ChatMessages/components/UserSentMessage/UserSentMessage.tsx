@@ -90,7 +90,13 @@ const UserSentMessage = forwardRef<View, Props>(
     };
 
     return (
-      <Pressable ref={ref} onPress={navigateToMediaScreen}>
+      <Pressable
+        ref={ref}
+        style={{
+          marginTop: 6,
+        }}
+        onPress={navigateToMediaScreen}
+      >
         <Show
           when={showBubble}
           fallback={

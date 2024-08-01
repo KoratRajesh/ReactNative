@@ -1,19 +1,17 @@
 import {
   InfiniteData,
-  useMutation,
   UseMutationOptions,
+  useMutation,
 } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-import { useAuth } from '../auth';
-
-import { sendReaction } from '@api';
-import { findMessageInPages, updateMessageInPages } from './utils';
 import { Logger, QueryKeyGenerator } from '@utils';
-
 import type { Message, UserProfile } from '@types';
+import { findMessageInPages, updateMessageInPages } from './utils';
+
+import Constants from 'expo-constants';
 import { addOrUpdateMessageToRealm } from '@db';
+import { sendReaction } from '@api';
+import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 
 const REQUEST_RETRY_COUNT: number =
@@ -85,7 +83,7 @@ const useReactToMessageMutation = ({
               {
                 reactionId: localReactionId,
                 reactedAt: Date.now(),
-                reaction: '+1',
+                reaction: reaction,
                 sender: userDetails?.userId ?? -1,
               },
             ];
