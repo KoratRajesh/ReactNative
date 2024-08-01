@@ -14,7 +14,7 @@ export type UnderageScreenStackParamList = {
   MatchPreferences: undefined;
   MatchPreferencesInit: undefined;
   Profession: undefined;
-  PhotoUpload: { incognitoStatus: boolean };
+  PhotoUpload: { incognitoStatus: boolean; showPicker: boolean };
   Memevibe: undefined;
   MemeLanguage: undefined;
   ProfileEdit: undefined;

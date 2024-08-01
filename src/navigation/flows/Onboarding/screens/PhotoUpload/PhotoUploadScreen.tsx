@@ -47,6 +47,7 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
       navigateToMediaPicker={navigateToMediaPicker}
       navigateToNextScreen={navigateToNextScreen}
       navigateToRejectedPhotoUpload={navigateToRejectedPhotoUpload}
+      showPicker={route.params.showPicker}
     />
   );
 };

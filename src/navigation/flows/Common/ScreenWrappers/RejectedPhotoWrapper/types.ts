@@ -4,5 +4,5 @@ export type Props = {
   navigateToCSChat: (pic: string) => void;
   navigateToIncognito: () => void;
   navigateToNextScreen: (pic: string) => void;
-  navigateBack: () => void;
+  navigatePhotoUplaod: () => void;
 };

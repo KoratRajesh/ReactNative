@@ -18,12 +18,12 @@ import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
 import { QueryKeyGenerator } from '@utils';
 import { useEffect, useRef } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, Dimensions, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import styles from './styles';
 import { Props } from './types';
+import { ExtraQuestion } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/components';
 
 const RejectedPhotoBlocker = ({
   onClickChallengeDismiss,
@@ -51,6 +51,7 @@ const RejectedPhotoBlocker = ({
     AnalyticsManager.logEvent({
       eventType: EventEnum.RejectedFaceBlocker,
       eventName,
+      properties: { flow: 'post-onboarding' },
     });
   };
 
@@ -62,8 +63,6 @@ const RejectedPhotoBlocker = ({
 
   const client = useQueryClient();
   const canChallenge = user?.humanFaceReviewState === 'PARTIAL_HUMAN_FACE';
-
-  const { bottom } = useSafeAreaInsets();
 
   const { mutateAsync } = useChallengePhotoMutation({});
 
@@ -133,51 +132,69 @@ const RejectedPhotoBlocker = ({
 
   return (
     <ScreenFrame>
-      <View
-        style={{ flex: 1, alignContent: 'center', justifyContent: 'center' }}
-      >
+      <View style={{ paddingTop: 60, marginBottom: 40, flex: 1 }}>
         <View style={styles.cardWrapper}>
           <FastImage
             source={{
-              uri: user?.userMedia[0].photoUrl,
+              uri: user?.userMedia[0].photoUrl ?? '',
             }}
             style={{
               borderRadius: borderRadii['full'],
-              height: 160,
-              width: 160,
+              height: 120,
+              width: 120,
             }}
           />
           <FastImage
             source={require('@images/profile-verification-screen/warning.webp')}
-            style={styles.warningIcon}
+            style={{
+              position: 'absolute',
+              height: 24,
+              width: 24,
+              top: 110,
+              left: Dimensions.get('screen').width / 2 + 10,
+            }}
           />
-          <StyledText
-            variant="h3"
+          <View style={{ gap: 12 }}>
+            <StyledText style={{ textAlign: 'center' }} variant="h3">
+              {incognitoStatus
+                ? 'Even to browse incognito, you need to add a real photo'
+                : 'Your photo was rejected as your face is not clearly visible'}
+            </StyledText>
+            <StyledText
+              variant="b1-m"
+              style={{
+                textAlign: 'center',
+                color: colors.typography.onyx,
+              }}
+            >
+              {incognitoStatus
+                ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
+                : 'Please upload a different photo with your face clearly visible to continue.'}
+            </StyledText>
+          </View>
+          <View
             style={{
-              textAlign: 'center',
-              marginTop: 16,
+              backgroundColor: colors.monoVariants.chillGrey_1,
+              borderRadius: dimensions[2],
+              padding: dimensions[2],
+              gap: dimensions[1],
+              width: '100%',
             }}
           >
-            {incognitoStatus
-              ? 'Even to browse incognito, you need to add a real photo'
-              : user?.userMedia.length === 1
-              ? 'Schmooze AI detected that your photo is not human!'
-              : 'Schmooze AI detected that your photos are not human!'}
-          </StyledText>
-          <StyledText
-            variant="b1-m"
-            style={{
-              textAlign: 'center',
-            }}
-          >
-            {incognitoStatus
-              ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
-              : 'Upload a photo with your face to get matches. It is essential to ensure a safe & genuine dating experience :)'}
-          </StyledText>
+            <StyledText
+              style={{ color: colors.primary.yaleBlue, textAlign: 'center' }}
+              variant="b2-b"
+            >
+              Upload your photos bindass!
+            </StyledText>
+            <StyledText style={{ textAlign: 'center' }} variant="b2-m">
+              No one can take screenshots of photos or details you add to your
+              profile
+            </StyledText>
+          </View>
           <View
             style={{
               width: '100%',
-              marginTop: 16,
             }}
           >
             <BaseButton
@@ -192,7 +209,6 @@ const RejectedPhotoBlocker = ({
               style={{
                 height: 1.2,
                 width: '100%',
-                marginTop: 16,
                 backgroundColor: colors.divider.dividerBlueDiv,
               }}
             />
@@ -200,9 +216,9 @@ const RejectedPhotoBlocker = ({
           <Show when={canChallenge}>
             <View
               style={{
-                marginTop: 16,
                 backgroundColor: colors.primary.blueShadesBlue_10,
                 width: '100%',
+                marginTop: 16,
                 // width: Dimensions.get('screen').width - 40,
                 borderRadius: dimensions[3],
               }}
@@ -256,7 +272,6 @@ const RejectedPhotoBlocker = ({
         <Show when={!!isIncognitoEnabled && !incognitoStatus}>
           <View style={styles.incognitoText}>
             <TextButton
-              colorScheme="blue"
               icon={<ForwardIcon size={dimensions[2]} />}
               label="I don’t want everyone to see me"
               size="lg"
@@ -264,19 +279,13 @@ const RejectedPhotoBlocker = ({
             />
           </View>
         </Show>
-        <Pressable
-          style={[styles.csButton, { bottom: dimensions[3] + bottom }]}
-          onPress={navigateToCSChatRoom}
-        >
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/Onboarding/boo-bubble-white.webp')}
-            style={{
-              flex: 1,
-              height: dimensions[16],
-            }}
-          />
-        </Pressable>
+      </View>
+      <View style={{ paddingBottom: 32 }}>
+        <ExtraQuestion
+          isUnread
+          flow="post-onboarding"
+          navigateToCSChat={navigateToCSChatRoom}
+        />
       </View>
     </ScreenFrame>
   );

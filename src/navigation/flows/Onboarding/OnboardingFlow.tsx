@@ -147,6 +147,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             ) {
               navigation.navigate('PhotoUpload', {
                 incognitoStatus: userData?.incognitoStatus ?? false,
+                showPicker: false,
               });
             } else {
               navigation.dispatch(CommonActions.reset(state.state));
