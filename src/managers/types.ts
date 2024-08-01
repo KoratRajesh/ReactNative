@@ -161,7 +161,7 @@ export enum EventEnum {
   // Faq screen
   FaqScreen = 'FAQ Screen',
 
-  MatchesTab = 'Matches Tab',
+  MatchesTab = 'Matches Tab V3',
   // profile
 
   MyProfileScreen = 'My Profile Screen',
