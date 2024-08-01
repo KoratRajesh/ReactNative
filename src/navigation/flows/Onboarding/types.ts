@@ -74,7 +74,7 @@ export type OnboardingFlowStackParamList = {
   OnboardingInit: undefined;
   OnboardingLocation: undefined;
   Permissions: undefined;
-  PhotoUpload: { incognitoStatus: boolean };
+  PhotoUpload: { incognitoStatus: boolean; showPicker: boolean };
   Profession: undefined;
   RejectedPhotoUpload: {
     profilePics: string[];

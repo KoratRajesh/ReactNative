@@ -24,8 +24,11 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
       });
     }
   };
-  const navigateBack = () => {
-    if (navigation.canGoBack()) navigation.goBack();
+  const navigatePhotoUplaod = () => {
+    navigation.navigate('PhotoUpload', {
+      incognitoStatus: false,
+      showPicker: true,
+    });
   };
   const navigateToIncognito = () => {
     navigation.navigate('Incognito');
@@ -33,7 +36,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   return (
     <RejectedPhotoWrapper
       canChallenge={canChallenge}
-      navigateBack={navigateBack}
+      navigatePhotoUplaod={navigatePhotoUplaod}
       navigateToCSChat={navigateToCSChatRoom}
       navigateToIncognito={navigateToIncognito}
       navigateToNextScreen={navigateToNextScreen}

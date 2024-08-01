@@ -17,7 +17,6 @@ const styles = StyleSheet.create({
     gap: dimensions[3],
     justifyContent: 'center',
     padding: dimensions[5],
-    // top: Dimensions.get('screen').height / 4,
     width: Dimensions.get('screen').width - 40,
   },
   countContainer: {

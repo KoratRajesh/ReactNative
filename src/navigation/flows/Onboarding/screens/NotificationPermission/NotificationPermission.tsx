@@ -39,7 +39,10 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       eventName: 'Skip',
     });
     if (data && (getAge(data) ?? 0) < 18) {
-      navigation.navigate('PhotoUpload', { incognitoStatus: false });
+      navigation.navigate('PhotoUpload', {
+        incognitoStatus: false,
+        showPicker: false,
+      });
     } else {
       navigation.navigate('Profession');
     }
@@ -62,7 +65,10 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       isNotificationEnabled: status === 'GRANTED',
     });
     if (data && (getAge(data) ?? 0) < 18) {
-      navigation.navigate('PhotoUpload', { incognitoStatus: false });
+      navigation.navigate('PhotoUpload', {
+        incognitoStatus: false,
+        showPicker: false,
+      });
     } else {
       navigation.navigate('Profession');
     }

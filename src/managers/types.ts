@@ -97,7 +97,6 @@ export enum EventEnum {
   OnboardingPermissionsScreen = 'Onboarding Permissions Screen',
   OnboardingPlaylist = 'Onboarding Playlist',
   OnboardingBingelist = 'Onboarding Bingelist',
-  OnboardingReUpload = 'Onboarding Pictures Re-upload',
   OnboardingIncognito = 'Onboarding Incognito',
   OnboardingLocationBlocker = 'Onboarding Location Blocker',
   OnboardingNotification = 'Onboarding Notifications',
@@ -162,7 +161,7 @@ export enum EventEnum {
   // Faq screen
   FaqScreen = 'FAQ Screen',
 
-  MatchesTab = 'Matches Tab',
+  MatchesTab = 'Matches Tab V3',
   // profile
 
   MyProfileScreen = 'My Profile Screen',
@@ -207,7 +206,7 @@ export enum EventEnum {
   SchmoozedYouSnackbar = 'Schmoozed You Snackbar',
   EditProfileInterventionPrompt = 'Edit Profile Intervention Prompt',
   SchmoozedYouAutoOpen = 'Schmoozed You Auto Open',
-  RejectedFaceBlocker = 'Rejected Face Blocker',
+  RejectedFaceBlocker = 'Pictures re-upload',
   CustomEvent = '',
   PreLoginLocationScreen = 'Pre-Login Location Screen',
   LocationBlocker = 'Location Blocker Screen',

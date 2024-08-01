@@ -51,7 +51,7 @@ const getCountryCode = async ({
     countryCode: data.country_code,
     providerMeta: data.provider_meta,
     providerMethod: data.provider_method,
-    isEmbraceEnabled: data.is_embrace_enabled,
+    isEmbraceEnabled: data.is_embrace_enabled ?? false,
   };
 };
 

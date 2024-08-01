@@ -15,6 +15,7 @@ export type Props = {
     profilePics: string[]
   ) => void;
   incognitoStatus: boolean;
+  showPicker: boolean;
   flow: 'underage' | 'onboarding';
 };
 
