@@ -16,7 +16,14 @@ import { useRef } from 'react';
 
 const ReactionContent = ({ chatroomId, messageId, onSendReaction }) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
-  const defaultEmojis = ['0x2764'];
+  const defaultEmojis = [
+    '0x2764',
+    '0x1f602',
+    '0x1f62d',
+    '0x1f90c',
+    '0x1f480',
+    '0x1f975',
+  ];
 
   const onPressMore = () => {
     bottomSheetRef.current?.present();
@@ -60,6 +67,7 @@ const ReactionContent = ({ chatroomId, messageId, onSendReaction }) => {
                   messageId,
                   reaction: a,
                 });
+                onSendReaction();
               }}
             >
               <StyledText variant="h1">{String.fromCodePoint(a)}</StyledText>
