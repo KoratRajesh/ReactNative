@@ -72,6 +72,7 @@ const PhotoUploadScreen = ({
   navigateToNextScreen,
   navigateToRejectedPhotoUpload,
   navigateToCameraCapture,
+  showPicker,
   flow,
 }: Props) => {
   const queryClient = useQueryClient();
@@ -289,6 +290,7 @@ const PhotoUploadScreen = ({
     const unsubscribe = snapshot.onSnapshot(firebaseListener);
     return unsubscribe;
   }, [firebaseListener, userData?.userId]);
+
   const updatePhotoFromPicker = useCallback(
     async (image: string) => {
       updatePhoto({
@@ -689,6 +691,21 @@ const PhotoUploadScreen = ({
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incognitoStatus]);
+
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    if (showPicker) {
+      timeout = setTimeout(() => {
+        bottomSheetRef.current?.present();
+      }, 300);
+      setShowUserImages(true);
+    }
+    return () => {
+      clearTimeout(timeout);
+    };
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showPicker]);
 
   useEffect(() => {
     if (firstTimePhotoSetter.current && selectedPhotos.size > 0) {

@@ -14,7 +14,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: colors.common.white,
     borderRadius: 20,
-    gap: dimensions[3],
+    gap: dimensions[6],
     justifyContent: 'center',
     padding: dimensions[5],
     width: Dimensions.get('screen').width - 40,

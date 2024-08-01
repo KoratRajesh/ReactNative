@@ -5,11 +5,13 @@ const styles = StyleSheet.create({
   sheetsWrapper: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: 16,
+    borderRadius: dimensions[4],
     borderWidth: 1.2,
-    gap: 28,
-    marginHorizontal: 20,
-    padding: 16,
+    gap: dimensions[7],
+    marginHorizontal: dimensions[5],
+    paddingBottom: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[4],
   },
   unreadWrapper: {
     backgroundColor: colors.semantics.cinnamonRed,

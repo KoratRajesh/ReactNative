@@ -28,15 +28,15 @@ const L1Sheet = () => {
     <View
       style={{
         paddingHorizontal: dimensions[5],
-        paddingTop: dimensions[6],
-        paddingBottom: dimensions[3],
+        paddingTop: dimensions[5],
+        paddingBottom: dimensions[7],
         gap: dimensions[5],
       }}
     >
-      <StyledText variant="h3">
+      <StyledText style={{ textAlign: 'center' }} variant="h3">
         Your photo might be rejected because...
       </StyledText>
-      {renderedReasons}
+      <View style={{ gap: dimensions[3] }}>{renderedReasons}</View>
     </View>
   );
 };

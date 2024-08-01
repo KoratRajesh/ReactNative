@@ -27,8 +27,6 @@ const IncognitoScreen = ({ navigation }: Props) => {
         };
       }
     );
-
-    // navigation.navigate('PhotoUpload', { incognitoStatus: true });
   };
   return (
     <IncognitoWrapper

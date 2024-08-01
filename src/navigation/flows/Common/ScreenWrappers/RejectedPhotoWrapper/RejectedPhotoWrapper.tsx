@@ -38,7 +38,7 @@ const RejectedPhotoUploadScreen = ({
   navigateToCSChat,
   navigateToIncognito,
   navigateToNextScreen,
-  navigateBack,
+  navigatePhotoUplaod,
 }: Props) => {
   const { data: initData } = useFetchInitData({
     select: (data) => ({
@@ -72,10 +72,17 @@ const RejectedPhotoUploadScreen = ({
     (state) => state.increaseProgress
   );
 
-  const logEvent = (eventName: string) => {
+  const logEvent = (
+    eventName: string,
+    customProperties?: Record<string, string>
+  ) => {
     AnalyticsManager.logEvent({
       eventName: eventName,
-      eventType: EventEnum.OnboardingReUpload,
+      eventType: EventEnum.RejectedFaceBlocker,
+      properties: {
+        ...customProperties,
+        flow: 'onboarding',
+      },
     });
   };
 
@@ -83,7 +90,6 @@ const RejectedPhotoUploadScreen = ({
 
   const onPressIncognito = () => {
     navigateToIncognito();
-    // logEvent('Do not show click');
   };
   const onClickChallenge = () => {
     logEvent('Challenge Button');
@@ -153,12 +159,12 @@ const RejectedPhotoUploadScreen = ({
 
   const onClickUpload = () => {
     logEvent('Upload your photo');
-    navigateBack();
+    navigatePhotoUplaod();
   };
   return (
     <BottomSheetProvider>
       <ScreenFrame>
-        <View style={{ paddingTop: 60, marginBottom: 40 }}>
+        <View style={{ paddingTop: 60, marginBottom: 40, flex: 1 }}>
           <View style={styles.cardWrapper}>
             <FastImage
               source={{
@@ -166,42 +172,38 @@ const RejectedPhotoUploadScreen = ({
               }}
               style={{
                 borderRadius: borderRadii['full'],
-                height: 160,
-                width: 160,
+                height: 120,
+                width: 120,
               }}
             />
             <FastImage
               source={require('@images/profile-verification-screen/warning.webp')}
               style={{
                 position: 'absolute',
-                height: 32,
-                width: 32,
-                top: 140,
-                left: Dimensions.get('screen').width / 2 + 20,
+                height: 24,
+                width: 24,
+                top: 110,
+                left: Dimensions.get('screen').width / 2 + 10,
               }}
             />
-            <StyledText
-              variant="h3"
-              style={{
-                textAlign: 'center',
-                marginTop: 16,
-              }}
-            >
-              {userData?.incognitoStatus
-                ? 'Even to browse incognito, you need to add a real photo'
-                : 'Your photo was rejected as your face is not clearly visible'}
-            </StyledText>
-            <StyledText
-              variant="b1-m"
-              style={{
-                textAlign: 'center',
-                color: colors.typography.onyx,
-              }}
-            >
-              {userData?.incognitoStatus
-                ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
-                : 'Please upload a different photo with your face clearly visible to continue.'}
-            </StyledText>
+            <View style={{ gap: 12 }}>
+              <StyledText style={{ textAlign: 'center' }} variant="h3">
+                {userData?.incognitoStatus
+                  ? 'Even to browse incognito, you need to add a real photo'
+                  : 'Your photo was rejected as your face is not clearly visible'}
+              </StyledText>
+              <StyledText
+                variant="b1-m"
+                style={{
+                  textAlign: 'center',
+                  color: colors.typography.onyx,
+                }}
+              >
+                {userData?.incognitoStatus
+                  ? 'When you’re incognito, others can see your photo and profile ONLY if you like them first'
+                  : 'Please upload a different photo with your face clearly visible to continue.'}
+              </StyledText>
+            </View>
             <View
               style={{
                 backgroundColor: colors.monoVariants.chillGrey_1,
@@ -225,7 +227,6 @@ const RejectedPhotoUploadScreen = ({
             <View
               style={{
                 width: '100%',
-                marginTop: 16,
               }}
             >
               <BaseButton
@@ -313,10 +314,13 @@ const RejectedPhotoUploadScreen = ({
             </View>
           </Show>
         </View>
-        <ExtraQuestion
-          isUnread={isUnread}
-          navigateToCSChat={navigateToCSChatRoom}
-        />
+        <View style={{ paddingBottom: 32 }}>
+          <ExtraQuestion
+            flow="onboarding"
+            isUnread={isUnread}
+            navigateToCSChat={navigateToCSChatRoom}
+          />
+        </View>
         <Modal
           transparent
           animationType="fade"

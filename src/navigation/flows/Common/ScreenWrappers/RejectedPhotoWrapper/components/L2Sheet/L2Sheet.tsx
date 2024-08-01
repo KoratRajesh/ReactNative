@@ -31,6 +31,7 @@ const L2Sheet = () => {
       <View
         key={reason.title}
         style={{
+          alignItems: 'center',
           padding: 12,
           gap: 8,
           flexDirection: 'row',
@@ -43,7 +44,7 @@ const L2Sheet = () => {
           style={{ aspectRatio: 1, height: 80, borderRadius: 8 }}
         />
         <View style={{ gap: 8, flex: 1 }}>
-          <StyledText variant="b2-m">{reason.title}</StyledText>
+          <StyledText variant="b2-b">{reason.title}</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
             {reason.subTitle}
           </StyledText>
@@ -55,12 +56,14 @@ const L2Sheet = () => {
     <View
       style={{
         paddingHorizontal: dimensions[5],
-        paddingTop: dimensions[6],
-        paddingBottom: dimensions[3],
+        paddingTop: dimensions[5],
+        paddingBottom: dimensions[7],
         gap: dimensions[5],
       }}
     >
-      <StyledText variant="h3">Why should I upload my photo?</StyledText>
+      <StyledText style={{ textAlign: 'center' }} variant="h3">
+        Why should I upload my photo?
+      </StyledText>
       {renderedReasons}
     </View>
   );
