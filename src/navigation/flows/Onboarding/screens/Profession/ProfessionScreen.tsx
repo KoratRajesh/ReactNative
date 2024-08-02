@@ -57,6 +57,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
 
     navigation.navigate('PhotoUpload', {
       incognitoStatus: !!userData?.incognitoStatus,
+      showPicker: false,
     });
   };
 

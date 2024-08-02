@@ -47,10 +47,10 @@ const Form = forwardRef<LoginFormRef, Props>(
     const { mutate: fetchConnectedAccounts } = useFetchConnectedAccounts({
       onMutate: () => setIsLoading(true),
       onSuccess: (connectedData) => {
-        if (connectedData.length > 0) {
+        if (connectedData.profiles.length > 0) {
           console.log(connectedData);
           setIsLoading(false);
-          navigateToConnectedAccounts(connectedData);
+          navigateToConnectedAccounts(connectedData.profiles);
         } else {
           saveNumber();
         }

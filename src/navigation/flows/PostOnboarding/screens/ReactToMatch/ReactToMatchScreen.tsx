@@ -28,7 +28,7 @@ import { PendingMatchCard } from '../../components';
 import { Header, MatchSuccessModal } from './components';
 import styles from './styles';
 import type { Props } from './types';
-import { UgcProfileSheet } from '../MatchRec/components';
+import { UgcProfileSheet, VerifiedBottomSheet } from '../MatchRec/components';
 import { colors } from '@foundation';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import {
@@ -95,6 +95,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
+  const verifiedRef = useRef<BottomSheetRef>(null);
   const successMatchRef = useRef<BottomSheetRef>(null);
 
   const queryClient = useQueryClient();
@@ -151,6 +152,13 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       },
     });
   };
+  const openVerifiedSheet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Other User Verified Button',
+    });
+    verifiedRef.current?.present();
+  };
 
   const reportProfile = async (data: ReportFnProps) => {
     AnalyticsManager.logEvent({
@@ -203,10 +211,8 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
             data={localMatchData}
             isOnTop={false}
             openUgcSheet={() => ugcRef.current?.present()}
+            openVerifiedSheet={openVerifiedSheet}
             variant="blue"
-            openVerifiedSheet={() => {
-              //TODO ADD VERIFIED SHEET
-            }}
             onAction={fireReactMutation}
             onReportPress={onReportPress}
           />
@@ -256,6 +262,20 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
               localMatchData.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
             variant: 'blue',
             action: actionRef.current,
+          }}
+        />
+      </BottomSheet>
+
+      <BottomSheet ref={verifiedRef}>
+        <VerifiedBottomSheet
+          onPressVerify={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MatchRecCard,
+              eventName: 'Pressed verify from bottom sheet',
+            });
+            navigation.navigate('ProfileVerification', {
+              screen: 'PoseVerificationInstructions',
+            });
           }}
         />
       </BottomSheet>

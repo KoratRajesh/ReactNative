@@ -86,7 +86,18 @@ export type GetConnectedAccountsPayload = {
 };
 export type GetConnectedAccountsResponse = {
   success: boolean;
-  data: ConnectedProfileRaw[];
+  data: {
+    connected_profiles: ConnectedProfileRaw[];
+    old_underage_account_details?: {
+      is_old_underage_account?: boolean;
+      previous_dob_ts?: string;
+    };
+  };
+};
+
+export type OldUnderAgeDetails = {
+  isOldUnderageAccount: boolean;
+  previousDataTs: string;
 };
 
 export interface ConnectedProfileRaw {

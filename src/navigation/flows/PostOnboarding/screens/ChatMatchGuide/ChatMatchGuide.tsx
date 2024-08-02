@@ -16,16 +16,27 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import type { IAsset, Props } from './types';
 import { useMemo } from 'react';
+import { useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
 
 const gradientColors = ['#DAEEFC', '#FEFFFF'];
 
 const ChatMatchGuide = ({ navigation, route }: Props) => {
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob));
+  const isUnderage = age ? age < 18 : false;
   const assetsMap: IAsset[] = useMemo(() => {
     const { screen } = route.params;
     return [
       {
         title:
-          screen === 'chat' ? 'See compatible profiles' : 'Memes Interaction',
+          screen === 'chat'
+            ? isUnderage
+              ? 'See BFF suggestions'
+              : 'See compatible profiles'
+            : 'Memes Interaction',
         description:
           screen === 'chat'
             ? 'based on your meme-taste, after every few meme swipes.'
@@ -44,13 +55,13 @@ const ChatMatchGuide = ({ navigation, route }: Props) => {
         key: 'match',
       },
       {
-        title: 'It’s a match if you both Schmooze',
+        title: `It’s a ${isUnderage ? 'BFF' : 'match'} if you both Schmooze`,
         description: 'And then you can slide into their DMs',
         image: require('@images/chat-screen/chat_match_guide-3.webp'),
         key: 'schmooze',
       },
     ];
-  }, [route.params]);
+  }, [isUnderage, route.params]);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyles = { paddingTop: Math.max(top, 48) };

@@ -1,12 +1,18 @@
 import { StyledText } from '@components';
 import styles from './styles';
 import { colors } from '@foundation';
-import { useAppAssets } from '@hooks';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
 
 export const useSchmoozeAssets = () => {
   const { data: lottie } = useAppAssets({
     select: (data) => data.lotties.its_a_match,
   });
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob));
+  const isUnderage = age ? age < 18 : false;
   const assets = [
     {
       metaText: (
@@ -19,7 +25,7 @@ export const useSchmoozeAssets = () => {
       },
       title: (
         <StyledText style={styles.text} variant="h3">
-          It’s a match if you both Schmooze
+          It’s a {isUnderage ? 'BFF' : 'match'} if you both Schmooze
         </StyledText>
       ),
     },

@@ -16,20 +16,24 @@ import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { getAge } from '@utils';
 
 const MAX_CHATROOMS_VISIBLE = 10;
-const TABS = ['Matches', 'Friends'] as const;
 
 const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
   const { data: chatroomid } = useCSChatRoomIdQuery();
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({ dob: data.dob, userId: data.userId }),
     notifyOnChangeProps: ['data'],
   });
-  const tab = route.params?.tab ?? 'Matches';
+
+  const age = getAge(new Date(userData?.dob ?? ''));
+  const isUnderage = age ? age < 18 : false;
+  const TABS = [isUnderage ? 'BFF' : 'Matches', 'Friends'] as const;
+  const tab = route.params?.tab ?? isUnderage ? 'BFF' : 'Matches';
 
   useEffect(() => {
     if (tab) {
@@ -78,13 +82,13 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       if (chatroom) {
         const lastMessageDetails = chatroom.last_message_details;
         const users = chatroom.users;
-        const user = users?.find((user) => user.user_id === userId);
+        const user = users?.find((user) => user.user_id === userData?.userId);
         const lastReadTime = user?.last_read_time ?? 0;
 
         if (
           !!lastMessageDetails &&
           lastMessageDetails.created_at > lastReadTime &&
-          lastMessageDetails.sender_id !== userId
+          lastMessageDetails.sender_id !== userData?.userId
         ) {
           setIsUnread(true);
         } else {
@@ -95,7 +99,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     return () => {
       unsubscribe();
     };
-  }, [chatroomid, userId]);
+  }, [chatroomid, userData?.userId]);
 
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');

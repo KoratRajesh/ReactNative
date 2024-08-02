@@ -358,6 +358,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   }, [navigateBack, navigation, queryClient]);
 
   const openVerifiedSheet = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MatchRecCard,
+      eventName: 'Other User Verified Button',
+    });
     verifiedRef.current?.present();
   };
 
@@ -618,6 +622,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       <BottomSheet ref={verifiedRef}>
         <VerifiedBottomSheet
           onPressVerify={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.MatchRecCard,
+              eventName: 'Pressed verify from bottom sheet',
+            });
             navigation.navigate('ProfileVerification', {
               screen: 'PoseVerificationInstructions',
             });

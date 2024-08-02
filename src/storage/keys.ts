@@ -46,4 +46,5 @@ export enum MetaInfoStorageKeys {
   MatchRecCount = 'meta.matchRecCount',
   SessionTimeInfo = 'meta.sessionTimeInfo',
   SessionStartTime = 'meta.sessionStartTime',
+  UnderageDetails = 'meta.underageDetails',
 }

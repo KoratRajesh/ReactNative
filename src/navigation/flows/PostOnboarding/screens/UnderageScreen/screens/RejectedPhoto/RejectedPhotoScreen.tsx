@@ -19,7 +19,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   return (
     <RejectedPhotoWrapper
       canChallenge={canChallenge}
-      navigateBack={navigateBack}
+      navigatePhotoUplaod={navigateBack}
       navigateToCSChat={navigateToCSChatRoom}
       navigateToIncognito={navigateToIncognito}
       navigateToNextScreen={navigateToNextScreen}

@@ -13,6 +13,7 @@ const UnderageInitScreen = ({ navigation, route }: Props) => {
   const navigateToNextScreen = () => {
     navigation.navigate('PhotoUpload', {
       incognitoStatus: incognitoStatus ?? false,
+      showPicker: false,
     });
   };
   return (
