@@ -3,8 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
 import { dimensions } from '@foundation';
-import { useChatUnreadQuery, useUserDetailsQuery } from '@hooks';
-import { getAge } from '@utils';
+import { useChatUnreadQuery } from '@hooks';
 
 import { HeaderProfileButton } from '../../../../components';
 import TabBar from '../TabBar';
@@ -16,13 +15,7 @@ const Header = ({ selectedTab, changeSelectedTab }) => {
 
   const { data: unreadData } = useChatUnreadQuery();
 
-  const { data: dob = '' } = useUserDetailsQuery({
-    select: (data) => data.dob,
-  });
-
-  const age = getAge(new Date(dob ?? ''));
-  const isUnderage = age ? age < 18 : false;
-  const TABS = [isUnderage ? 'BFF' : 'Matches', 'Friends'] as const;
+  const TABS = ['Matches', 'Friends'] as const;
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
   };
