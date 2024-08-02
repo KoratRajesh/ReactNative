@@ -9,15 +9,24 @@ import styles from './styles';
 import { Props } from './types';
 import { useEffect, useState } from 'react';
 import { useRealm } from '@realm/react';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AgeBlocker = ({ navigation }: Props) => {
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
   const [isLoading, setIsLoading] = useState(false);
   const onPressContinue = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UnderageFlow,
+      eventName: 'Continue button',
+    });
     navigation.navigate('NotificationPermission');
   };
   const realm = useRealm();
   const onPressLogoutDelete = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UnderageFlow,
+      eventName: 'pressed delete',
+    });
     setIsLoading(true);
     await deleteAccountFromServer('UNDERAGE', realm);
     setIsLoading(false);
@@ -33,6 +42,13 @@ const AgeBlocker = ({ navigation }: Props) => {
     });
     return listener;
   }, [navigation]);
+
+  useEffect(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UnderageFlow,
+      eventName: 'Appeared blocker',
+    });
+  }, []);
 
   return (
     <ScreenFrame>
