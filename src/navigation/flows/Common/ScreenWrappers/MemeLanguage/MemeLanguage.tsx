@@ -52,6 +52,7 @@ const MemeLanguage = ({ onMutateSuccess, flow }: Props) => {
       };
       if (flow === 'onboarding') {
         uploadObj['onboardingStatus'] = 'MEMELANGUAGE';
+        uploadObj['isOnboarding'] = true;
       }
       mutate(uploadObj);
     }

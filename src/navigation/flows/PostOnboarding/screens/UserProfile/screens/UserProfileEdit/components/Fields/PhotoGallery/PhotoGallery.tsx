@@ -192,7 +192,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
       }) as UserMedia[];
       setIsLoading(true);
       const userMedia = isUpdate ? updateImageMap : imageMap;
-      const res = await mutateAsync({ userMedia });
+      const res = await mutateAsync({ userMedia, isOnboarding: false });
       setIsLoading(false);
       await postUpdateTask(res);
     },

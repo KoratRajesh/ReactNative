@@ -614,7 +614,10 @@ const PhotoUploadScreen = ({
         externalSource: image.externalSource,
       };
     }) as UserMedia[];
-    const response = await mutateAsync({ userMedia: imageMap });
+    const response = await mutateAsync({
+      userMedia: imageMap,
+      isOnboarding: true,
+    });
     let i = 0;
     while (i < imageMap.length) {
       const image = imageMap[i];
@@ -651,7 +654,10 @@ const PhotoUploadScreen = ({
       const profileImage = getProfilePhoto();
       navigateToNextScreen(profileImage);
       if (flow === 'onboarding') {
-        userMutation({ onboardingStatus: 'PROFILE_PHOTOS' });
+        userMutation({
+          onboardingStatus: 'PROFILE_PHOTOS',
+          isOnboarding: true,
+        });
       }
       AnalyticsManager.logEvent({
         eventType: EventEnum.OnboardingPictures,

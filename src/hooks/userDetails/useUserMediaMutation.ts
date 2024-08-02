@@ -12,6 +12,7 @@ type ApiReturnType = ReturnType<PoseVerification>;
 
 interface MutationArgs {
   userMedia: ApiParams['userMedia'];
+  isOnboarding: boolean;
 }
 
 type Options = Omit<
@@ -25,10 +26,11 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
     throw Error('not auth');
   }
   const mutation = useMutation({
-    mutationFn: async ({ userMedia }) => {
+    mutationFn: async ({ userMedia, isOnboarding }) => {
       return await uploadUserMedia({
         authToken: token,
         userMedia,
+        isOnboarding,
       });
     },
     onMutate: ({ userMedia }) => {

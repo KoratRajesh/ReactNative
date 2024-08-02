@@ -80,6 +80,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
     }
     increaseProgress(hasUnderageDetails ? 2 : 1);
     await mutateAsync({
+      isOnboarding: true,
       firstName: name,
       isNameHidden: nameFieldRef.current?.isCheckboxSelected,
       onboardingStatus: hasUnderageDetails ? 'AGE' : 'NAME',

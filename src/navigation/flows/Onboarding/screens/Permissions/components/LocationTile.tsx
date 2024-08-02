@@ -27,6 +27,7 @@ const LocationTile = () => {
         await userDetailsMutation.mutateAsync({
           locationLat: truncateDecimal(latitude, 6),
           locationLon: truncateDecimal(longitude, 6),
+          isOnboarding: true,
         });
       } else {
         await Linking.openSettings();

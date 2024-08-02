@@ -181,6 +181,7 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
             externalIds: artistIdList,
             externalSource: artistDataSource,
           },
+          isOnboarding: true,
         };
         if (flow == 'onboarding') {
           mutationObj['onboardingStatus'] = 'ARTISTS';

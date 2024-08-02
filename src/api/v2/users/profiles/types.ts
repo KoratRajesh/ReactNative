@@ -309,6 +309,7 @@ type SaveUserProfileAPIInputData = Nullable<
 
 interface SaveUserProfileAPIPayload extends BasePayload {
   userData: SaveUserProfileAPIInputData;
+  isOnboarding: boolean;
 }
 
 interface SaveUserProfileAPIResponse {
