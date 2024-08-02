@@ -10,14 +10,20 @@ import TipsCard from '../TipsCard';
 import { useContext } from 'react';
 import { IncognitoModalSetterContext } from '../../providers';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { getAge } from '@utils';
 
 const NoSchmoozedYouMatchesLayer = () => {
   const { mutateAsync } = useUserDetailsMutation({});
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
 
-  const { data: incognitoStatus } = useUserDetailsQuery({
-    select: (data) => data.incognitoStatus,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      incognitoStatus: data.incognitoStatus,
+      dob: data.dob,
+    }),
   });
+  const age = getAge(new Date(userData?.dob ?? ''));
+  const isUnderage = age ? age < 18 : false;
   const onPressOffIncognito = async () => {
     await mutateAsync({ incognitoStatus: false });
     if (setIncognitoModalState) setIncognitoModalState(true);
@@ -35,7 +41,9 @@ const NoSchmoozedYouMatchesLayer = () => {
           style={styles.likesYouImage}
         />
         <View style={styles.topSectionContent}>
-          <StyledText variant="h3">Likes you</StyledText>
+          <StyledText variant="h3">
+            {isUnderage ? 'New requests' : 'Likes you'}
+          </StyledText>
           <StyledText style={styles.topSectionDescription} variant="b2-m">
             When someone Schmooze-es your profile, you’ll find them here
           </StyledText>
@@ -45,7 +53,7 @@ const NoSchmoozedYouMatchesLayer = () => {
       <View style={styles.cardWrapper}>
         <Show
           fallback={<IncognitoCard onPressOffIncognito={onPressOffIncognito} />}
-          when={!incognitoStatus}
+          when={!userData?.incognitoStatus}
         >
           <TipsCard />
         </Show>

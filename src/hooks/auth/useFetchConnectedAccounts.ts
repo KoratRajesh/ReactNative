@@ -3,6 +3,7 @@ import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { getDeviceKey, Logger } from '@utils';
 import CryptoJS from 'crypto-js';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 type MemeShareApi = typeof getConnectedAccounts;
 type ApiParams = Parameters<MemeShareApi>[0];
@@ -39,6 +40,10 @@ const useFetchConnectedAccounts = ({
     },
     onSuccess: (data, variables, context) => {
       if (onSuccess) {
+        primitiveStorage.set(
+          MetaInfoStorageKeys.UnderageDetails,
+          JSON.stringify(data.oldUnderageAccountDetails)
+        );
         onSuccess(data, variables, context);
       }
     },

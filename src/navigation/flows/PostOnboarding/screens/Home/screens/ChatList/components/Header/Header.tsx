@@ -1,16 +1,28 @@
 import { View } from 'react-native';
-import { HeaderProfileButton } from '../../../../components';
+import { useNavigation } from '@react-navigation/native';
+
 import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
 import { dimensions } from '@foundation';
-import styles from './styles';
-import { useChatUnreadQuery } from '@hooks';
-import { useNavigation } from '@react-navigation/native';
-import { ChatListScreenNavigationProp } from '../../types';
+import { useChatUnreadQuery, useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
+
+import { HeaderProfileButton } from '../../../../components';
 import TabBar from '../TabBar';
-const TABS = ['Matches', 'Friends'] as const;
+import { ChatListScreenNavigationProp } from '../../types';
+import styles from './styles';
+
 const Header = ({ selectedTab, changeSelectedTab }) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
+
   const { data: unreadData } = useChatUnreadQuery();
+
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+
+  const age = getAge(new Date(dob ?? ''));
+  const isUnderage = age ? age < 18 : false;
+  const TABS = [isUnderage ? 'BFF' : 'Matches', 'Friends'] as const;
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
   };
@@ -19,13 +31,6 @@ const Header = ({ selectedTab, changeSelectedTab }) => {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
     });
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.FeedScreen,
-    //   eventName: 'Profile Button',
-    //   properties: {
-    //     screen: 'Chatlist screen',
-    //   },
-    // });
   };
   return (
     <>

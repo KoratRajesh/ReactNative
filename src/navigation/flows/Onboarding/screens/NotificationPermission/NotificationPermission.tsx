@@ -47,6 +47,11 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
       navigation.navigate('Profession');
     }
   };
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob));
+  const isUnderage = age ? age < 18 : false;
 
   const onPressAllow = async () => {
     AnalyticsManager.logEvent({
@@ -81,7 +86,9 @@ const NotificationPermissionScreen = ({ navigation }: Props) => {
     <ScreenFrame>
       <View style={wrapperStyle}>
         <StyledText variant="h1">
-          Don’t miss any matches or DMs, get notified!
+          {`Don't miss any ${
+            isUnderage ? 'BFFs' : 'matches'
+          } or DMs, get notified!`}
         </StyledText>
         <FastImage
           source={{ uri: notificationGif }}

@@ -22,6 +22,8 @@ import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { checkInstalledApps } from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { OldUnderAgeDetails } from '@api/v1/auth/types';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -31,6 +33,9 @@ const GenderFormScreen = ({ navigation }: Props) => {
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
+  });
+  const { data: isUnderageFlowActive } = useFetchInitData({
+    select: (data) => data.isUnderageFlowActive,
   });
   const { mutate: initMutate } = useInitDataMutation();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
@@ -82,9 +87,26 @@ const GenderFormScreen = ({ navigation }: Props) => {
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
     });
+    const underageDetails = primitiveStorage.getString(
+      MetaInfoStorageKeys.UnderageDetails
+    );
+    const parsedDetails: OldUnderAgeDetails = JSON.parse(
+      underageDetails ?? '{}'
+    );
+    const hasUnderageDetails =
+      Object.keys(parsedDetails).length > 0
+        ? parsedDetails.isOldUnderageAccount
+        : false;
 
-    //TODO add conditional onboarding based on invite flow
-    navigation.navigate('AgeForm');
+    if (hasUnderageDetails) {
+      if (isUnderageFlowActive ?? false) {
+        navigation.navigate('AgeBlocker');
+      } else {
+        navigation.navigate('UnderageBlockerScreen');
+      }
+    } else {
+      navigation.navigate('AgeForm');
+    }
     if (userAppConfig && !userAppConfig.adEvents['gender_event_sent']) {
       initMutate({
         adEvents: {

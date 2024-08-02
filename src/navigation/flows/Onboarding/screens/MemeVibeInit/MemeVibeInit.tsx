@@ -2,8 +2,15 @@ import { useCallback } from 'react';
 
 import type { Props } from './types';
 import { OnboardingIntro } from '../../components';
+import { useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
 
 const MemeVibeInit = ({ navigation }: Props) => {
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob));
+  const isUnderage = age ? age < 18 : false;
   const navigateToMemeVibe = useCallback(() => {
     navigation.navigate('MemeVibe');
   }, [navigation]);
@@ -12,7 +19,9 @@ const MemeVibeInit = ({ navigation }: Props) => {
     <OnboardingIntro
       imageType="meme_preference"
       isLoading={false}
-      text="Select your meme vibe for match recommendations"
+      text={`Select your meme vibe for ${
+        isUnderage ? 'BFF' : 'match'
+      } recommendations`}
       onPress={navigateToMemeVibe}
     />
   );

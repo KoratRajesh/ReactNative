@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
-import { DashedLine, StyledText } from '@components';
+import { DashedLine, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
 
@@ -12,11 +12,13 @@ import type { IconMap, Props } from './types';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../../../types';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import { getAge } from '@utils';
 
 const Header = ({ onPaymentSuccess }: Props) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
 
   const { data: userProfile } = useUserDetailsQuery();
+  const isUnderAge = (getAge(userProfile?.dob ?? new Date()) ?? 0) < 18;
 
   const { data: hasPremium = false } = useFetchAvailableItems({
     select: (data) => data.hasPremium,
@@ -138,31 +140,35 @@ const Header = ({ onPaymentSuccess }: Props) => {
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h4">Get the most out of Schmooze</StyledText>
-      <View style={styles.headerDivider}>
-        <DashedLine
-          axis="horizontal"
-          dashColor={colors.divider.dividerWhiteDiv}
-          dashThickness={2}
-        />
-      </View>
-      <View>
-        <View style={styles.iconRow}>
-          {iconsMap.map((icon) => (
-            <Pressable
-              key={icon.label}
-              style={styles.itemWrapper}
-              onPress={icon.onPress}
-            >
-              <View style={styles.iconWrapper}>
-                <FastImage source={icon.icon} style={styles.icon} />
-              </View>
-              <StyledText style={styles.text} variant="c1-m">
-                {icon.label}
-              </StyledText>
-            </Pressable>
-          ))}
-        </View>
-      </View>
+      <Show when={!isUnderAge}>
+        <>
+          <View style={styles.headerDivider}>
+            <DashedLine
+              axis="horizontal"
+              dashColor={colors.divider.dividerWhiteDiv}
+              dashThickness={2}
+            />
+          </View>
+          <View>
+            <View style={styles.iconRow}>
+              {iconsMap.map((icon) => (
+                <Pressable
+                  key={icon.label}
+                  style={styles.itemWrapper}
+                  onPress={icon.onPress}
+                >
+                  <View style={styles.iconWrapper}>
+                    <FastImage source={icon.icon} style={styles.icon} />
+                  </View>
+                  <StyledText style={styles.text} variant="c1-m">
+                    {icon.label}
+                  </StyledText>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </>
+      </Show>
     </View>
   );
 };

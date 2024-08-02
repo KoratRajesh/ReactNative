@@ -56,7 +56,7 @@ const useInit = () => {
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
 
-  const { data } = useWelcomeApiQuery();
+  const { data } = useWelcomeApiQuery({});
   useAppAssets();
 
   const logAppEvents = async () => {
