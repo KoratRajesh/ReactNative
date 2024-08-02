@@ -28,7 +28,6 @@ const PopularProfileModal = ({
   metaText: { header, body },
 }: Props) => {
   const onActionButtonPress = (action: 'superlike' | 'compliment') => {
-    console.log({ action });
     AnalyticsManager.logEvent({
       eventType: EventEnum.PopularProfile,
       eventName: action,

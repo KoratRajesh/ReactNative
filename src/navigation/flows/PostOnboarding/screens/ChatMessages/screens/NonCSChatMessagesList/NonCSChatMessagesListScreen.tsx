@@ -211,8 +211,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const checkRef = useRef(true);
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
-      // Prevent default behavior of leaving the screen
-      // console.log('before remove', e);
       if (
         e.data.action.type === 'GO_BACK' &&
         route.params.fromSchmoozedYou &&
@@ -788,15 +786,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           <KeyboardAdjustableFrame style={styles.keyboardFrame}>
             <FastImage
               source={require('@images/common/doodle-black.webp')}
-              style={{
-                position: 'absolute',
-                bottom: 10,
-                left: 0,
-                right: 0,
-                width: '100%',
-                top: 0,
-                opacity: 0.06,
-              }}
+              style={styles.doodle}
             />
             <MessageList
               ref={listRef}

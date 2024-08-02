@@ -119,6 +119,7 @@ const Message = ({
             matchProfilePhoto={avatarUrl}
             message={data}
             selfUserId={selfUserId}
+            onReportProfile={onReportProfile}
             {...props}
             otherUserName={otherUserName}
             onGenerateLinkPreview={() => {

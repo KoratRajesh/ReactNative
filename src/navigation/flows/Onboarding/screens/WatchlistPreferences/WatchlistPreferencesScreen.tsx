@@ -64,7 +64,6 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
               icon={<ForwardIcon size={20} />}
               isLoading={loading}
               size="xl"
-              onPress={() => console.log('void')}
             />
           </View>
           <StyledText>{watchlistLength} of 4 selected</StyledText>

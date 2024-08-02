@@ -103,6 +103,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
 
   const onReportProfile = useCallback(
     (data: ReportFnProps) => {
+      console.log(data, route.params.onReportProfile);
       if (route.params.onReportProfile) {
         let content: string = '';
         switch (message.type) {
@@ -123,7 +124,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           default:
             break;
         }
-        route.params.onReportProfile(data, {
+        console.log(data, {
           message_text: content ?? '',
           messageId: message.messageId,
         });

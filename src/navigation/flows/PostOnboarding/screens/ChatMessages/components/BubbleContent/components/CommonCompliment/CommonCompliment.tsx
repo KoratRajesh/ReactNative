@@ -7,7 +7,6 @@ import { Image } from 'react-native';
 import { Show } from '@components';
 
 const CommonCompliment = ({ assetAspectRatio, url, isVideo }: Props) => {
-  console.log(isVideo);
   return (
     <>
       <Image

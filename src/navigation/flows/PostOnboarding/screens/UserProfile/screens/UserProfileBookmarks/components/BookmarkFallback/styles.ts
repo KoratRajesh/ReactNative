@@ -1,7 +1,6 @@
 import { colors, gridSystem } from '@foundation';
 import { StyleSheet, Dimensions } from 'react-native';
 
-console.log(Dimensions.get('window').width);
 const screenWidth = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   button: {

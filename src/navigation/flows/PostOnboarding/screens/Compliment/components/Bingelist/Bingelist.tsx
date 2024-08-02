@@ -65,7 +65,6 @@ const Bingelist = ({ bingeList, index }: Props) => {
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
-    console.log({ timeout: 'timeout watchlist' });
     if (index > 0) {
       timeout = setTimeout(() => {
         flatlistRef.current?.scrollToOffset({

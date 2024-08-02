@@ -42,7 +42,6 @@ const useInitDataMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      console.log('updated init data', payload);
       const payloadObj = {
         ...prevData?.userAppConfig,
         ...payload,

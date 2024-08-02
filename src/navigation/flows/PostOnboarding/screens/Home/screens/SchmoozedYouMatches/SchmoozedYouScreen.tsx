@@ -105,8 +105,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return result;
   }, [data, reactedMatchesCache]);
 
-  console.log(matchList.length);
-
   const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
