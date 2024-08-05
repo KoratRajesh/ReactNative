@@ -124,11 +124,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   const navigateToMatchScreen = useCallback(
-    (item, index) => {
+    (index: number, item?: MatchProfile) => {
+      if (!item || index < 0) return;
       navigation.navigate('ReactToMatch', {
         item,
         indexOfMatch: index,
       });
+      const action =
+        item.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : item.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : 'Liked';
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchesTab,
         eventName: 'Match card',
@@ -136,6 +143,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           index_of_match: index,
           screen: 'SchmoozedYou',
           other_user_id: item.otherUserProfile.userId,
+          action,
         },
       });
     },
@@ -158,7 +166,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         if (i >= section.data.length) break;
         items.push(
           <Pressable
-            onPress={() => navigateToMatchScreen(section.data[i], index)}
+            onPress={() => navigateToMatchScreen(index, section.data[i])}
           >
             <MatchItem item={section.data[i]} />
           </Pressable>
@@ -345,8 +353,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                   }
                   navigateToMatchScreen={() => {
                     navigateToMatchScreen(
-                      complimentMatch?.complimentMatch?.matchSuggestion,
-                      complimentMatch?.index
+                      complimentMatch?.index ?? -1,
+                      complimentMatch?.complimentMatch?.matchSuggestion
                     );
                     onCloseModal();
                   }}

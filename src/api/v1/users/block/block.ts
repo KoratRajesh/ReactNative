@@ -32,12 +32,12 @@ const blockAndReportUser = async ({
   }
 
   // To handle the case when user wants to block the other user in new flow
-  // Need to optimize here
+  // Need to optimize
   if (!isReport && reportSubReason === 'Block Profile') {
     rawPayload = {
       is_report: isReport,
-      reportReason: reportReason,
-      reportSubReason: reportSubReason,
+      report_reason: reportReason,
+      report_sub_reason: reportSubReason,
       reported_from_flow: reportedFromFlow,
     };
   }
