@@ -116,7 +116,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
   };
 
   const onSubmit = async () => {
-    userMutation({ onboardingStatus: 'COMPLETED' });
+    userMutation({ onboardingStatus: 'COMPLETED', isOnboarding: true });
   };
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {

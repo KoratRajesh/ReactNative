@@ -106,7 +106,11 @@ const AgeFormScreen = ({ navigation }: Props) => {
             text: 'Confirm',
             onPress: async () => {
               increaseProgress();
-              await mutateAsync({ dob, onboardingStatus: 'AGE' });
+              await mutateAsync({
+                dob,
+                onboardingStatus: 'AGE',
+                isOnboarding: true,
+              });
               if (age && age < 18) {
                 if (config?.isUnderageFlowActive ?? false) {
                   navigation.navigate('AgeBlocker');

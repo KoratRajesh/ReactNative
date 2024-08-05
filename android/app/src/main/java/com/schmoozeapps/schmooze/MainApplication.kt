@@ -58,7 +58,7 @@ class MainApplication : Application(), ReactApplication {
     if (BuildConfig.DEBUG) {
       ReactNativeFlipper.initializeFlipper(this, reactNativeHost.reactInstanceManager)
     }
-    Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE);
+    // Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE);
     WebengageBridge.getInstance();
     val webEngageConfig = WebEngageConfig.Builder()
             .setWebEngageKey("in~~99199205")

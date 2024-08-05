@@ -81,6 +81,7 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
     };
     if (flow === 'onboarding') {
       uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
+      uploadObj['isOnboarding'] = true;
     }
     Alert.alert(
       `You want to match with ${genders.join(', ')} users?`,

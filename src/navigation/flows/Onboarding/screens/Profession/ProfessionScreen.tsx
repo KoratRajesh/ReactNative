@@ -53,6 +53,7 @@ const ProfessionScreen = ({ navigation }: Props) => {
       occupationalStatus: selectedProfession.toLowerCase(),
       ...basicDetails,
       onboardingStatus: 'OCCUPATION',
+      isOnboarding: true,
     });
 
     navigation.navigate('PhotoUpload', {

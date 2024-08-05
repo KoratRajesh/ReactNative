@@ -16,9 +16,10 @@ import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { getAge } from '@utils';
 
 const MAX_CHATROOMS_VISIBLE = 10;
+
+const TABS = ['Matches', 'Friends'] as const;
 
 const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -26,14 +27,10 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const { mutate } = useUpdateLastReadTimeMutation();
   const { data: chatroomid } = useCSChatRoomIdQuery();
   const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({ dob: data.dob, userId: data.userId }),
+    select: (data) => ({ userId: data.userId }),
     notifyOnChangeProps: ['data'],
   });
-
-  const age = getAge(new Date(userData?.dob ?? ''));
-  const isUnderage = age ? age < 18 : false;
-  const TABS = [isUnderage ? 'BFF' : 'Matches', 'Friends'] as const;
-  const tab = route.params?.tab ?? isUnderage ? 'BFF' : 'Matches';
+  const tab = route.params?.tab ?? 'Matches';
 
   useEffect(() => {
     if (tab) {

@@ -14,7 +14,7 @@ export const postLocationData = async ({
   payload,
 }: ApiTypes.UserLocationApiPayload) => {
   const { data } = await fetcher<ApiTypes.UserLocationApiResponse>(
-    `${PATH_PREFIX}/profiles/me/location`,
+    `${PATH_PREFIX}/profiles/me/location?onboarding=${payload.is_onboarding}`,
     {
       method: 'POST',
       headers: getHeaders({ authToken }),

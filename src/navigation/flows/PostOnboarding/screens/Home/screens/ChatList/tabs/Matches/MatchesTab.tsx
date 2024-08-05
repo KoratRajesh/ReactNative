@@ -1,6 +1,6 @@
 import { Divider, Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
-import { useChatListQuery } from '@hooks';
+import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal, RefreshControl, ScrollView, View } from 'react-native';
 
@@ -21,6 +21,7 @@ import ComplimentPrompt from './components/ComplimentPrompt';
 import { PurchasableGroupTypes } from '@types';
 import { useRealm } from '@realm/react';
 import { colors } from '@foundation';
+import { getAge } from '@utils';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -84,6 +85,12 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     chatListType: 'matchesAndOutreach',
     chatRoomType: 'empty',
   });
+
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob ?? ''));
+  const isUnderage = age ? age < 18 : false;
 
   const realm = useRealm();
 
@@ -157,7 +164,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
                   style={styles.image}
                 />
                 <StyledText style={styles.noMatchesText} variant="b2-m">
-                  No matches right now 😞
+                  No {isUnderage ? 'BFF' : 'matches'} right now 😞
                 </StyledText>
               </View>
               <Divider color={colors.divider.dividerBlueDiv} />

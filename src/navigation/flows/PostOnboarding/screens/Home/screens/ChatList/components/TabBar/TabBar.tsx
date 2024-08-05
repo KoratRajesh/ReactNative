@@ -7,7 +7,8 @@ import styles from './styles';
 
 import type { Props } from './types';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useChatUnreadQuery } from '@hooks';
+import { useChatUnreadQuery, useUserDetailsQuery } from '@hooks';
+import { getAge } from '@utils';
 
 const TabBar = <T extends string>({
   options,
@@ -19,6 +20,11 @@ const TabBar = <T extends string>({
   );
 
   const { data: unreadData } = useChatUnreadQuery();
+  const { data: dob = '' } = useUserDetailsQuery({
+    select: (data) => data.dob,
+  });
+  const age = getAge(new Date(dob));
+  const isUnderage = age ? age < 18 : false;
 
   useEffect(() => {
     setSelectedOption(initialValue ?? ('Matches' as T));
@@ -52,7 +58,7 @@ const TabBar = <T extends string>({
                 : { color: colors.typography.onyx }
             }
           >
-            {option}
+            {option === 'Matches' ? (isUnderage ? 'BFF' : 'Matches') : option}
           </StyledText>
           <Show
             when={unreadData?.isFriendUnread ? option === 'Friends' : false}

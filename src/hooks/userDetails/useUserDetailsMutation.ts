@@ -16,12 +16,14 @@ type SaveUserProfileAPI = typeof saveUserProfile;
 type ApiParams = Parameters<SaveUserProfileAPI>[0];
 type UserData = ApiParams['userData'];
 type ApiReturnType = ReturnType<SaveUserProfileAPI>;
-
+type UserDataWithOnboarding = UserData & {
+  isOnboarding?: boolean;
+};
 type Options = Omit<
   UseMutationOptions<
     Awaited<ApiReturnType>,
     unknown,
-    Nullable<UserData>,
+    Nullable<UserDataWithOnboarding>,
     UserProfile | undefined
   >,
   'mutationFn'
@@ -44,6 +46,7 @@ const useUserDetailsMutation = ({
       return saveUserProfile({
         authToken,
         userData,
+        isOnboarding: userData.isOnboarding ?? false,
       });
     },
     onMutate: (userData) => {

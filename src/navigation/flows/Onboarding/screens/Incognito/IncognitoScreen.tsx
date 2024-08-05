@@ -16,6 +16,7 @@ const IncognitoScreen = ({ navigation }: Props) => {
   const onPressIncognito = () => {
     mutateAsync({
       incognitoStatus: true,
+      isOnboarding: true,
     });
 
     client.setQueryData(

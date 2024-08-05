@@ -79,6 +79,7 @@ const Form = ({ onSubmit, flow }: Props) => {
       };
       if (flow === 'onboarding') {
         uploadObj['onboardingStatus'] = 'MEMEVIBE';
+        uploadObj['isOnboarding'] = true;
       }
 
       mutate(uploadObj, { onSuccess: onSubmit });

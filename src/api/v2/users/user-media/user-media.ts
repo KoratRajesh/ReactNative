@@ -8,6 +8,7 @@ const BASE_URL = '/v2/users/user-media';
 const uploadUserMedia = async ({
   userMedia,
   authToken,
+  isOnboarding,
 }: UploadMediaPayload) => {
   const response = await fetcher<{
     data: {
@@ -34,7 +35,7 @@ const uploadUserMedia = async ({
         }
       ];
     };
-  }>(`${BASE_URL}/gallery`, {
+  }>(`${BASE_URL}/gallery?onboarding=${isOnboarding}`, {
     method: 'POST',
     headers: getHeaders({ authToken }),
     body: JSON.stringify({

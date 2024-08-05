@@ -122,6 +122,7 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
         };
         if (flow == 'onboarding') {
           mutationObj['onboardingStatus'] = 'WATCHLIST';
+          mutationObj['isOnboarding'] = true;
         }
         mutate(mutationObj);
       },

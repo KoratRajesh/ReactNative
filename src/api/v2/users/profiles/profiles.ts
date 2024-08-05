@@ -46,15 +46,19 @@ const saveUserProfile: SaveUserProfileAPI = async ({
   abortSignal,
   authToken,
   userData,
+  isOnboarding,
 }) => {
   const payload = convertProfileDataToPayload(userData);
 
-  const data = await fetcher<SaveUserProfileAPIResponse>(`${PATH_PREFIX}/me`, {
-    method: 'POST',
-    headers: getHeaders({ authToken }),
-    body: JSON.stringify(payload),
-    signal: abortSignal,
-  });
+  const data = await fetcher<SaveUserProfileAPIResponse>(
+    `${PATH_PREFIX}/me?onboarding=${isOnboarding}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(payload),
+      signal: abortSignal,
+    }
+  );
 
   return {
     reviewState: mapValueToReviewState(data.review_state),

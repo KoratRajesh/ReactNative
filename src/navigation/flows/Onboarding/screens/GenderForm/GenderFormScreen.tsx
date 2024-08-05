@@ -84,6 +84,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
     }
     increaseProgress(1);
     await mutateAsync({
+      isOnboarding: true,
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
     });
