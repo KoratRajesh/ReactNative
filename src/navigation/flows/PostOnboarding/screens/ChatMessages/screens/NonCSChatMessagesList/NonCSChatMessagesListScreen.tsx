@@ -105,7 +105,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       deletedBottomMenuSheetRef.current?.dismiss();
       setTimeout(() => {
         if (navigation.canGoBack()) {
-          navigation.goBack();
+          if (route.params.fromSchmoozedYou) {
+            navigation.dispatch(StackActions.pop(2));
+          } else {
+            navigation.goBack();
+          }
         }
       }, 500);
       return true;

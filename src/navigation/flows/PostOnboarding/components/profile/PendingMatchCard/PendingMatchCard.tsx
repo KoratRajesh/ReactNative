@@ -135,7 +135,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const snoozeMatch = async (floatingButton: boolean) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.MatchRecCard,
-        eventName: 'Reaction Floating Action Button',
+        eventName: 'Snooze Button',
         properties: {
           ...commonMixPanelProperties,
           button: 'snooze',
