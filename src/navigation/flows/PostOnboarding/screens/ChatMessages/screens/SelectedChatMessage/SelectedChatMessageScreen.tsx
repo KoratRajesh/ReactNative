@@ -104,8 +104,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
 
   const onPressReport = useCallback(() => {
     if (!onReportProfile) return;
+    dismissScreen();
     onReportProfile(message.messageId);
-  }, [message.messageId, onReportProfile]);
+  }, [dismissScreen, message.messageId, onReportProfile]);
 
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>

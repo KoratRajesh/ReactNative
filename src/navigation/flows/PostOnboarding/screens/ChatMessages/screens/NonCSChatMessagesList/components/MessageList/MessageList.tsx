@@ -107,6 +107,13 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       roomId: chatRoomId,
     });
 
+    const openReportSheets = useCallback((messageId: string) => {
+      setCurrMessageId(messageId);
+      reportProfileRef.current?.setL1ReasonFromTitle(
+        'Why are you reporting this message?'
+      );
+    }, []);
+
     // const listFooterComponent = () => {
     //   const isLastMessageVisible = messagesList.length === 0 && !!lastMessage;
 
@@ -360,7 +367,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 }}
                 onClickAppAction={onClickAppAction}
                 onPressReply={pressReply}
-                onReportProfile={(messageId) => setCurrMessageId(messageId)}
+                onReportProfile={openReportSheets}
                 onRetry={onRetry}
               />
               <Message
@@ -372,7 +379,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 selfUserId={selfId}
                 onClickAppAction={onClickAppAction}
                 onPressReply={pressReply}
-                onReportProfile={(messageId) => setCurrMessageId(messageId)}
+                onReportProfile={openReportSheets}
                 onRetry={onRetry}
               />
             </View>
@@ -389,7 +396,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               selfUserId={selfId}
               onClickAppAction={onClickAppAction}
               onPressReply={pressReply}
-              onReportProfile={(messageId) => setCurrMessageId(messageId)}
+              onReportProfile={openReportSheets}
               onRetry={onRetry}
             />
             <Show
@@ -460,6 +467,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         chatRoomId,
         isDeleted,
         otherUserName,
+        openReportSheets,
         onPressReply,
         lastReadTime,
         isReadReceiptEnabled,
@@ -652,7 +660,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
                     selfUserId={selfId}
-                    onReportProfile={(messageId) => setCurrMessageId(messageId)}
+                    onReportProfile={openReportSheets}
                     onClickAppAction={() => {
                       console.log('on retry');
                     }}
