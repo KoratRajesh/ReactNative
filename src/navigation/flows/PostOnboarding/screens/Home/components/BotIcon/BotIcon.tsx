@@ -1,12 +1,52 @@
 import Svg, { Ellipse, Path } from 'react-native-svg';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { useEffect, useState } from 'react';
 
+import { QueryKeyGenerator } from '@utils';
 import { Show } from '@components';
+import { UserProfile } from '@types';
 import { View } from 'react-native';
+import firestore from '@react-native-firebase/firestore';
 import { useAIBotFeatureQuery } from '@hooks';
+import { useQueryClient } from '@providers';
 
 const BotIcon = () => {
   const { data } = useAIBotFeatureQuery({});
+  const client = useQueryClient();
+  const userId = client.getQueryData<UserProfile>(QueryKeyGenerator.SelfUser());
+  const [isUnread, setIsUnread] = useState(false);
+
+  useEffect(() => {
+    const query = firestore()
+      .collection('ai-chatrooms')
+      .where('user_ids', 'array-contains', userId);
+
+    const unsubscribe = query.onSnapshot((snapshot) => {
+      let unread = false;
+      snapshot.docChanges().forEach(async (changedSnapshot) => {
+        const chatroom = changedSnapshot.doc.data();
+        if (chatroom) {
+          const lastMessageDetails = chatroom.last_message_details;
+          const users = chatroom.users;
+          const user = users?.find((user) => user.user_id === userId);
+          const lastReadTime = user?.last_read_time ?? 0;
+
+          if (
+            !!lastMessageDetails &&
+            lastMessageDetails.created_at > lastReadTime &&
+            lastMessageDetails.sender_id !== userId
+          ) {
+            unread = true;
+          }
+        }
+      });
+      setIsUnread(unread);
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [userId]);
+
   return (
     <View>
       <Svg fill="none" height={24} viewBox="0 0 24 24" width={24}>
@@ -40,7 +80,7 @@ const BotIcon = () => {
             !(
               data?.chatroomDetails.chatroomMeta.cupid?.chatroomId ||
               data?.chatroomDetails.chatroomMeta.rant?.chatroomId
-            )
+            ) || isUnread
           }
         >
           <View
