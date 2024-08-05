@@ -18,7 +18,7 @@ import type { Props } from './types';
 import { L2Reason } from '@types';
 import { FlatList } from 'react-native-gesture-handler';
 
-const L1ReasonSheet = ({
+const L2ReasonSheet = ({
   l1Reason,
   flow,
   onPressBack,
@@ -170,4 +170,4 @@ const L1ReasonSheet = ({
   );
 };
 
-export default L1ReasonSheet;
+export default L2ReasonSheet;

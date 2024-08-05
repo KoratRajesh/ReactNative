@@ -30,7 +30,18 @@ const blockAndReportUser = async ({
         : null,
     };
   }
-  console.log(JSON.stringify(rawPayload));
+
+  // To handle the case when user wants to block the other user in new flow
+  // Need to optimize here
+  if (!isReport && reportSubReason === 'Block Profile') {
+    rawPayload = {
+      is_report: isReport,
+      reportReason: reportReason,
+      reportSubReason: reportSubReason,
+      reported_from_flow: reportedFromFlow,
+    };
+  }
+
   const { success } = await fetcher<{ success: boolean }>(
     `${PATH_PREFIX}/block/${userId}`,
     {

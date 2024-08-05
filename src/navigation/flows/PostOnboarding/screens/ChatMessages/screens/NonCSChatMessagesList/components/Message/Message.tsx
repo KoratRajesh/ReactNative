@@ -182,7 +182,7 @@ const UserSentMessageWithGesture = ({
               pageY,
             },
             onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
-            onReportProfile,
+            onReportProfile: onReportProfile,
           });
         });
       }

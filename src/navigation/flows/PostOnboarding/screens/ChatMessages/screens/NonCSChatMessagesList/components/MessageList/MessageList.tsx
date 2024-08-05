@@ -29,6 +29,11 @@ import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/c
 import { useRealm } from '@realm/react';
 import { DBMessage, Message as ChatMessage } from '@types';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
 const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
   (
@@ -49,6 +54,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       useChatMessagesQuery({
         chatRoomId,
       });
+    const reportProfileRef = useRef<ReportSheetRef>(null);
     const [appState, setAppState] = useState(AppState.currentState);
     const { mutate } = useUpdateLastReadTimeMutation();
     const [highlightIndex, setHighlightIndex] = useState(-1);
@@ -59,6 +65,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const hasMarkedDelivered = useRef(false);
 
     const [messages, setMessages] = useState([] as DBMessage[]);
+    const [currMessageId, setCurrMessageId] = useState('');
 
     useEffect(() => {
       const messageObject = realm.objects('Message');
@@ -353,7 +360,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 }}
                 onClickAppAction={onClickAppAction}
                 onPressReply={pressReply}
-                onReportProfile={onReportProfile}
+                onReportProfile={(messageId) => setCurrMessageId(messageId)}
                 onRetry={onRetry}
               />
               <Message
@@ -365,7 +372,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 selfUserId={selfId}
                 onClickAppAction={onClickAppAction}
                 onPressReply={pressReply}
-                onReportProfile={onReportProfile}
+                onReportProfile={(messageId) => setCurrMessageId(messageId)}
                 onRetry={onRetry}
               />
             </View>
@@ -382,7 +389,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               selfUserId={selfId}
               onClickAppAction={onClickAppAction}
               onPressReply={pressReply}
-              onReportProfile={onReportProfile}
+              onReportProfile={(messageId) => setCurrMessageId(messageId)}
               onRetry={onRetry}
             />
             <Show
@@ -453,7 +460,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         chatRoomId,
         isDeleted,
         otherUserName,
-        onReportProfile,
         onPressReply,
         lastReadTime,
         isReadReceiptEnabled,
@@ -470,6 +476,41 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         }
       }
     };
+
+    const reportProfile = useCallback(
+      (data: ReportFnProps) => {
+        const message = messages.find((msg) => msg.messageId === currMessageId);
+        if (!message || !currMessageId) return;
+        const jsonMessage = JSON.parse(message.chatMessage) as ChatMessage;
+        if (onReportProfile && jsonMessage) {
+          let content: string = '';
+          switch (jsonMessage.type) {
+            case 'text':
+            case 'textReply':
+              content = jsonMessage.content;
+              break;
+            case 'clickableLink':
+              content = jsonMessage.meta.linkText;
+              break;
+            case 'media':
+            case 'mediaReply':
+              content = jsonMessage.content[0].url;
+              break;
+            case 'matchUserAction':
+              content =
+                jsonMessage.meta.matchUserActions.compliments[0].message;
+              break;
+            default:
+              break;
+          }
+          onReportProfile(data, {
+            message_text: content ?? '',
+            messageId: message.messageId,
+          });
+        }
+      },
+      [currMessageId, messages, onReportProfile]
+    );
 
     useEffect(() => {
       const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -611,7 +652,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                     isDeletedChatroom={isDeleted ?? false}
                     otherUserName={otherUserName ?? ''}
                     selfUserId={selfId}
-                    onReportProfile={onReportProfile}
+                    onReportProfile={(messageId) => setCurrMessageId(messageId)}
                     onClickAppAction={() => {
                       console.log('on retry');
                     }}
@@ -625,6 +666,11 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
           </>
         </Show>
         <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
+        <ReportProfileSheets
+          ref={reportProfileRef}
+          flow="message"
+          reportProfile={reportProfile}
+        />
       </>
     );
   }

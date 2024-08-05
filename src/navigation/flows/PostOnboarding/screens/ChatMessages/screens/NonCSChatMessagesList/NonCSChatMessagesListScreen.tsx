@@ -617,7 +617,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     // await activateReadReceipts({ chatroomId: chatRoomId });
     setPaymentLabel(label);
     setShowPaymentModal(true);
-    // console.log(type);
     // Toast.show({
     //   type: 'successToast',
     //   text1: `Activated read receipts for this chatroom. ${
