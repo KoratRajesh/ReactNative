@@ -121,6 +121,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 
 import AnimatedLottieView from 'lottie-react-native';
+import remoteConfig from '@react-native-firebase/remote-config';
 import FastImage from 'react-native-fast-image';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import Monetization from './screens/Monetization';
@@ -1333,8 +1334,8 @@ const PostOnboardingFlow = () => {
   //   }
   // );
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
-    onClick(data) {
-      console.log(data);
+    onClick() {
+      return;
     },
   });
 
@@ -1366,7 +1367,6 @@ const PostOnboardingFlow = () => {
             (prev: UserProfile) => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
-              console.log({ firebaseVerificationState });
               if (firebaseVerificationState) {
                 const positiveStates: VerificationState[] = ['VERIFIED'];
                 const negativeStates: VerificationState[] = [
@@ -2176,7 +2176,9 @@ const PostOnboardingFlow = () => {
         enableDismissOnClose={false}
         enableHandlePanningGesture={false}
         enablePanDownToClose={false}
-        pressBehaviour="none"
+        pressBehaviour={
+          remoteConfig().getBoolean('isForceUpdateEnabled') ? 'none' : undefined
+        }
       >
         <ForceUpdateIntervention
           header={forceUpdate?.header ?? ''}

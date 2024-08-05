@@ -9,12 +9,10 @@ import {
   BaseButton,
   BottomSheet,
   BottomSheetRef,
-  ForwardIcon,
   ScreenFrame,
   ShareIcon,
   Show,
   StyledText,
-  TextButton,
 } from '@components';
 
 import { colors, dimensions } from '@foundation';
@@ -47,8 +45,23 @@ import {
 } from './utils';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PauseInfoModal } from '@navigation/flows/Common';
-import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import { usePurchaseHandler } from '../../hooks';
+
+const titleMap = [
+  { title: 'Schmooze Premium' },
+  {
+    title: 'Supervibes',
+  },
+  {
+    title: 'Compliments',
+  },
+  {
+    title: '2x memes',
+  },
+  {
+    title: 'Read receipts',
+  },
+];
 
 const PricingScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -70,9 +83,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   // Reference to the carousel component
   const carouselRef = useRef<ICarouselInstance>(null);
-
-  // Reference to the invite bottom sheet component
-  const inviteBottomSheetRef = useRef<BottomSheetRef>(null);
 
   // Reference to readReceipts bottom sheet component
   const readReceiptsBottomSheetRef = useRef<BottomSheetRef>(null);
@@ -158,31 +168,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     []
   );
 
-  const metaMap = useMemo(() => {
-    const list = [
-      { title: 'Schmooze Premium', textButton: '' },
-      {
-        title: 'Supervibes',
-        textButton: '★ Premium users get 5 supervibes per week',
-      },
-      {
-        title: 'Compliments',
-        textButton: '★ Premium users get 2 compliments per week',
-      },
-      {
-        title: '2x memes',
-        textButton: '★ Premium users get 2x memes daily',
-      },
-      {
-        title: 'Read receipts',
-        textButton: '',
-      },
-    ];
-    if (!data) return list;
-
-    return list;
-  }, [data]);
-
   const getMetricsFromLabel = useCallback((label: string) => {
     const metrics = label.split(' ');
     if (metrics[1] == 'Lifetime') {
@@ -193,6 +178,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, []);
 
   const sentEventRef = useRef(false);
+
+  const isPremiumNudgeVisible = useMemo(() => {
+    return !isCarouselSwipeable && !hasPremium && selectedPlans[index]
+      ? selectedPlans[index].sku.groupType !== 'READ_RECEIPT'
+      : false;
+  }, [hasPremium, index, isCarouselSwipeable, selectedPlans]);
 
   const sendEvents = useCallback(() => {
     if (
@@ -430,11 +421,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
     [getMetricsFromLabel, index, logPurchaseScreenEvents, selectedPlans]
   );
 
-  const presentInviteSheet = useCallback(() => {
-    logPurchaseScreenEvents('Invite Friends');
-    inviteBottomSheetRef.current?.present();
-  }, [logPurchaseScreenEvents]);
-
   const label = useMemo(() => {
     return selectedPlans
       ? selectedPlans[index]
@@ -485,6 +471,15 @@ const PricingScreen = ({ navigation, route }: Props) => {
     startLoading,
   ]);
 
+  const onPressPremiumNudge = useCallback(() => {
+    logPurchaseScreenEvents('Open Premium Purchase Screen V2', {
+      via: selectedPlans[index].sku.groupType,
+    });
+    setIsCarouselSwipeable(true);
+    carouselRef.current?.scrollTo({ index: 0 });
+    setIsCarouselSwipeable(true);
+  }, [index, logPurchaseScreenEvents, selectedPlans]);
+
   const buttonLabel = useMemo(() => {
     if (selectedPlans[index]?.isDisabled) {
       return 'Your plan is currently active';
@@ -516,11 +511,12 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
           renderItem={({ item }) => (
             <PricingItem
-              presentInviteSheet={presentInviteSheet}
+              isPremiumNudgeVisible={isPremiumNudgeVisible}
               selectedState={selectedPlans}
               setButtonLabel={onSelectPlan}
               setHeight={setHeight}
               sku={item}
+              onPressNudge={onPressPremiumNudge}
             />
           )}
           onProgressChange={(_, absoluteProgress: number) => {
@@ -536,7 +532,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
         <View style={[styles.header, wrapperStyles]}>
           <Header
             navigateToPrevScreen={navigateToPrevScreen}
-            title={metaMap[index].title}
+            title={titleMap[index].title}
           />
         </View>
         <Show when={isCarouselSwipeable}>
@@ -630,30 +626,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }
           onPress={onPressPurchase}
         />
-        <Show
-          when={
-            !isCarouselSwipeable && !hasPremium && selectedPlans[index]
-              ? selectedPlans[index].sku.groupType !== 'READ_RECEIPT'
-              : false
-          }
-        >
-          <View style={{ alignSelf: 'center' }}>
-            {/* Notes: 1. Show the button, only when premium not Bought */}
-            <TextButton
-              colorScheme="blue"
-              icon={index > 0 ? <ForwardIcon /> : null}
-              label={metaMap[index].textButton}
-              size="md"
-              onPress={() => {
-                logPurchaseScreenEvents('Open Premium Purchase Screen', {
-                  via: selectedPlans[index].sku.groupType,
-                });
-                setIsCarouselSwipeable(true);
-                carouselRef.current?.scrollTo({ index: 0 });
-              }}
-            />
-          </View>
-        </Show>
       </View>
 
       {/* pending modal */}
@@ -725,7 +697,6 @@ const PricingScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Modal>
-      <InviteConnectionsBottomSheet ref={inviteBottomSheetRef} showRewardCard />
 
       {selectedPlans[index] ? (
         <Modal transparent visible={termsOfUseVisible}>
