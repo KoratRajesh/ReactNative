@@ -17,6 +17,7 @@ import {
   ChatMessagesScreen,
   ComplimentScreen,
   DeleteScreen,
+  DiscountModalScreen,
   FAQScreen,
   HomeScreen,
   InviteYourCrush,
@@ -1947,6 +1948,11 @@ const PostOnboardingFlow = () => {
             name="EditArtistPreferences"
           />
           <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
+          <PostOnboardingFlowStack.Screen
+            component={DiscountModalScreen}
+            name="PremiumDiscount"
+            options={{ presentation: 'transparentModal', animation: 'fade' }}
+          />
           <PostOnboardingFlowStack.Screen
             component={Monetization}
             name="Monetization"

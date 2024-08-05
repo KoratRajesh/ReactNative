@@ -167,6 +167,7 @@ type PostOnboardingFlowStackParamList = {
   };
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
+  PremiumDiscount: undefined;
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Underage: NavigatorScreenParams<UnderageScreenStackParamList>;
