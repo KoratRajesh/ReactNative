@@ -70,7 +70,7 @@ public class MainApplication extends Application implements ReactApplication {
       // this app.
       DefaultNewArchitectureEntryPoint.load();
     }
-    Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE);
+    // Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE);
     // ReactNativeFlipper.initializeFlipper(this, getReactNativeHost().getReactInstanceManager());
     WebengageBridge.getInstance();
     WebEngageConfig webEngageConfig = new WebEngageConfig.Builder()
