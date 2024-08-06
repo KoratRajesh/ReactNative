@@ -34,7 +34,7 @@ export { default as UserProfileScreen } from './UserProfile';
 export { default as UnderageScreen } from './UnderageScreen';
 export { default as CameraCaptureScreen } from './CameraCapture';
 
-export { default as DiscountModalScreen } from './DiscountModal';
+export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
 
 export * from './AllChats';

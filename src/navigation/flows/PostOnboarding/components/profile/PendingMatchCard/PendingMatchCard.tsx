@@ -195,15 +195,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         ) {
           onAction('superlike');
         } else {
-          navigateToPricing('SUPERLIKE');
+          // navigateToPricing('SUPERLIKE');
+          navigate('PremiumDiscount');
         }
       },
-      [
-        commonMixPanelProperties,
-        navigateToPricing,
-        onAction,
-        purchasedItemsDetails,
-      ]
+      [commonMixPanelProperties, navigate, onAction, purchasedItemsDetails]
     );
 
     const scrollRef = useRef<ScrollView>(null);

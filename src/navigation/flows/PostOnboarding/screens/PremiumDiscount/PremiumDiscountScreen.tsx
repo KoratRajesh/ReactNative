@@ -4,7 +4,7 @@ import { OutlinedText } from '@components';
 import styles from './styles';
 import { Props } from './types';
 
-const DiscountModalScreen = ({ navigation }: Props) => {
+const PremiumDiscountScreen = ({ navigation }: Props) => {
   const dismissScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -13,10 +13,10 @@ const DiscountModalScreen = ({ navigation }: Props) => {
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
       <View style={styles.innerWrapper}>
-        <OutlinedText>Schmooze Premium</OutlinedText>
+        <OutlinedText style={styles.title}>Schmooze Premium</OutlinedText>
       </View>
     </Pressable>
   );
 };
 
-export default DiscountModalScreen;
+export default PremiumDiscountScreen;

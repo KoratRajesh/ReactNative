@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
   },
+  title: { alignSelf: 'center' },
   wrapper: {
     backgroundColor: colors.common.black + convertBase100ToHex(80),
     flex: 1,
