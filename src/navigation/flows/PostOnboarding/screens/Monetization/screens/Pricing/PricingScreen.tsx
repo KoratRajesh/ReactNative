@@ -125,7 +125,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const stopLoading = useCallback(() => setLoading(false), []);
 
   const [bulletYOffset, setBulletYOffset] = useState(0);
-  const [isPlanChanged, setIsPlanChanged] = useState(false);
+  // const [isPlanChanged, setIsPlanChanged] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
 
@@ -264,7 +264,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           setErrorModalVisivle(true);
         } else {
           purchaseTrackerRef.current = false;
-          setIsPlanChanged(false);
+          // setIsPlanChanged(false);
           setErrorModalVisivle(false);
           setErrorMessage(undefined);
           setErrorCode(undefined);
@@ -333,17 +333,31 @@ const PricingScreen = ({ navigation, route }: Props) => {
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
-      if (isPlanChanged) {
-        navOnSuccess();
-      } else {
-        const { groupType, isSwipeable } = route.params;
-        if (groupType === 'COMPLIMENT' && !isSwipeable) {
-          navOnSuccess();
-        }
-      }
+      // if (isPlanChanged) {
+      //   navOnSuccess();
+      // } else {
+      //   const { groupType, isSwipeable } = route.params;
+      //   if (!isSwipeable) {
+      //     if (groupType === 'COMPLIMENT') {
+      //       navOnSuccess();
+      //     } else {
+      //       queryClient.setQueryData(
+      //         QueryKeyGenerator.LocalPremiumInterventionData(),
+      //         (prev: LocalPremiumInterventionData) => {
+      //           return {
+      //             ...prev,
+      //             groupType: groupType,
+      //             showIntervention: true,
+      //           };
+      //         }
+      //       );
+      //     }
+      //   }
+      // }
+      navOnSuccess();
       navigation.goBack();
     }
-  }, [isPlanChanged, navOnSuccess, navigation, route.params]);
+  }, [navOnSuccess, navigation]);
 
   const orderedList: SKU[][] = useMemo(() => {
     if (!data) return [];
@@ -442,7 +456,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
   const onPressPurchase = useCallback(() => {
     const { sku, id } = selectedPlans[index];
     purchaseTrackerRef.current = true;
-    setIsPlanChanged(true);
+    // setIsPlanChanged(true);
     const { validityCount, validityType } = getMetricsFromLabel(
       selectedPlans[index].label
     );
@@ -637,7 +651,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
           logErrorEvents('Pending, okay button', {
             groupType: selectedPlans[index].sku.groupType,
           });
-          setIsPlanChanged(false);
+          // setIsPlanChanged(false);
           setPendingModalVisivle(false);
           setErrorMessage(undefined);
           setErrorCode(undefined);
@@ -657,7 +671,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
             reason: errorMessage as string,
             errorCode: errorCode ?? '',
           });
-          setIsPlanChanged(false);
+          // setIsPlanChanged(false);
           setErrorModalVisivle(false);
           setErrorMessage(undefined);
           setErrorCode(undefined);

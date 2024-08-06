@@ -84,6 +84,7 @@ export interface BaseplanRaw {
   is_disabled: boolean;
   price_per_unit_suffix?: string;
   item_desc_url?: string;
+  offers: BaseplanOfferRaw[];
 }
 
 export interface ItemRaw {
@@ -92,11 +93,21 @@ export interface ItemRaw {
   name: Omit<PurchasableGroupTypes, 'SUBSCRIPTION'>;
 }
 
+export type BaseplanOfferRaw = {
+  id: string;
+  price: number;
+  price_before_discount: number;
+  discount_percentage: number;
+  price_per_unit: number;
+  price_per_unit_before_discount: number;
+};
+
 export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
 export type OfferProducts = CamelCasedPropertiesDeep<OfferProductsRaw> & {
   hasOffers: boolean;
 };
 export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
+export type BaseplanOffer = CamelCasedPropertiesDeep<BaseplanOfferRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;
 export type CardMetaItem = CamelCasedPropertiesDeep<CardMetaItemRaw>;
 export type ProductCardMeta = CamelCasedPropertiesDeep<ProductCardMetaRaw>;

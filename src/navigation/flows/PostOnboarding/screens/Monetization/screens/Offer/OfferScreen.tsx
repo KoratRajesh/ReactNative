@@ -106,8 +106,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const [selectedDiscount, setSelectedDiscount] = useState(15);
   const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
   const [buttonLabel, setButtonLabel] = useState('');
-  const [loading, setLoading] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);

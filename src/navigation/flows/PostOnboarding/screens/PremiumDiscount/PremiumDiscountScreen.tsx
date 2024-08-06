@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 
 import {
   BaseButton,
@@ -7,53 +7,122 @@ import {
   OutlinedText,
   StyledText,
 } from '@components';
-import styles from './styles';
-import { Props } from './types';
-import FastImage from 'react-native-fast-image';
 import { colors, dimensions } from '@foundation';
-import { useCallback, useMemo, useState } from 'react';
+import { useFetchOfferProducts, useFetchProducts } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Baseplan } from '@types';
-import { PlanSection } from './components';
-import { useFetchProducts } from '@hooks';
+import AnimatedLottieView from 'lottie-react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import FastImage from 'react-native-fast-image';
+import { usePurchaseHandler } from '../Monetization/hooks';
 import {
   getPurchaseButtonLabel,
   sortPlansByPopularity,
 } from '../Monetization/screens/Pricing/utils';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { PlanSection } from './components';
+import styles from './styles';
+import { Props } from './types';
+import transformOfferbaseplan from './utils';
+import {
+  PaymentErrorModal,
+  PaymentPendingModal,
+  PaymentSuccessModal,
+} from '../Monetization/screens/Pricing/components';
+import { LoaderModal } from '../Home/components';
 
 const PremiumDiscountScreen = ({ navigation }: Props) => {
   const { data } = useFetchProducts();
+  const { data: offerProducts } = useFetchOfferProducts({});
+
+  // Reference to the success animation
+  const successLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the error animation
+  const errorLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the pending animation
+  const pendingLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to the loader animation
+  const loaderLottieRef = useRef<AnimatedLottieView>(null);
+
+  // Reference to check if the user has purchased
+  const purchasedRef = useRef(false);
 
   const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
   const [buttonLabel, setButtonLabel] = useState('');
+  const [loading, setLoading] = useState(false);
+  const startLoading = useCallback(() => setLoading(true), []);
+  const stopLoading = useCallback(() => setLoading(false), []);
+  const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
+  const [errorModalVisivle, setErrorModalVisivle] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorCode, setErrorCode] = useState<string>();
+
+  const [successModalVisivle, setSuccessModalVisivle] = useState(false);
+  const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
+  const closeSuccessModal = useCallback(
+    () => setSuccessModalVisivle(false),
+    []
+  );
 
   const baseplans: Baseplan[] = useMemo(() => {
-    if (!data) return [];
+    if (!data || !offerProducts) return [];
     const skus = sortPlansByPopularity(data.data['SUBSCRIPTION']);
+    const offerSkus = sortPlansByPopularity(offerProducts.data['SUBSCRIPTION']);
     const baseplans: Baseplan[] = [];
+
+    const setPopularPlan = (plan: Baseplan) => {
+      setSelectedBasePlan(plan);
+      const { label } = getPurchaseButtonLabel(plan, false, 'SUBSCRIPTION');
+      setButtonLabel(label);
+    };
+
     skus.forEach((sku) => {
       sku.baseplans.forEach((baseplan) => {
-        baseplans.push(baseplan);
-        // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
-        if (baseplan.isPopular) {
-          setSelectedBasePlan(baseplan);
-          const { label } = getPurchaseButtonLabel(
-            baseplan,
-            false,
-            'SUBSCRIPTION'
-          );
-          setButtonLabel(label);
+        const hasOffers = baseplan.offers.length > 0;
+        if (hasOffers) {
+          const planCopy = transformOfferbaseplan(baseplan);
+          baseplans.push(baseplan);
+          // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
+          if (planCopy.isPopular) {
+            setPopularPlan(planCopy);
+          }
         }
       });
     });
+
+    for (const sku of offerSkus) {
+      for (const plan of sku.baseplans) {
+        if (plan.validityType === 'LIFETIME') {
+          baseplans.push(plan);
+          if (plan.isPopular) {
+            setPopularPlan(plan);
+          }
+          break;
+        }
+      }
+    }
+
     return baseplans;
-  }, [data]);
+  }, [data, offerProducts]);
 
   const dismissScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
+
+  const logErrorEvents = useCallback(
+    (eventName: string, properties?: Record<string, string>) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PurchaseOfferFailedPopup,
+        eventName,
+        properties: properties ?? undefined,
+      });
+    },
+    []
+  );
 
   const logPurchaseScreenEvents = useCallback(
     (eventName: string, properties?: Record<string, string | number>) => {
@@ -90,6 +159,87 @@ const PremiumDiscountScreen = ({ navigation }: Props) => {
     },
     [getMetricsFromLabel, logPurchaseScreenEvents]
   );
+
+  const onError = useCallback(
+    (error: string, pending: boolean, errorCode: string) => {
+      stopLoading();
+      if (!error) return;
+      if (pending) {
+        setPendingModalVisivle(true);
+        logErrorEvents('Payment pending', {
+          groupType: 'SUBSCRIPTION',
+          reason: error ?? '',
+          errorCode,
+        });
+        purchasedRef.current = true;
+        return;
+      }
+
+      setErrorMessage(error);
+      setErrorCode(errorCode);
+      logErrorEvents('Appeared', {
+        groupType: 'SUBSCRIPTION',
+        reason: error ?? '',
+        errorCode,
+      });
+
+      if (errorCode !== 'E_USER_CANCELLED') {
+        setErrorModalVisivle(true);
+        purchasedRef.current = true;
+      } else {
+        setErrorModalVisivle(false);
+        setErrorMessage(undefined);
+        setErrorCode(undefined);
+      }
+    },
+    [logErrorEvents, stopLoading]
+  );
+  const onSuccessAnimationFinish = () => {
+    closeSuccessModal();
+  };
+
+  const onSuccess = useCallback(async () => {
+    purchasedRef.current = true;
+
+    stopLoading();
+    openSuccessModal();
+  }, [openSuccessModal, stopLoading]);
+
+  const { initiateSubscription } = usePurchaseHandler(
+    {
+      baseplanId: selectedBasePlan?.id ?? '',
+      skuId: selectedBasePlan?.skuId ?? '',
+      skuType: 'SUBSCRIPTION',
+    },
+    'offer',
+    onSuccess,
+    onError
+  );
+
+  const onPressPurchase = useCallback(() => {
+    const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
+
+    logPurchaseScreenEvents('Buy Button', {
+      groupType: 'SUBSCRIPTION',
+      validityCount,
+      validityType,
+      product_sku_id: selectedBasePlan?.skuId ?? '',
+      base_pkan_identifier: selectedBasePlan?.id ?? '',
+    });
+    startLoading();
+    initiateSubscription(
+      selectedBasePlan?.skuId ?? '',
+      selectedBasePlan?.id ?? ''
+    );
+  }, [
+    buttonLabel,
+    getMetricsFromLabel,
+    logPurchaseScreenEvents,
+    selectedBasePlan?.id,
+    selectedBasePlan?.skuId,
+    initiateSubscription,
+    startLoading,
+  ]);
 
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
@@ -136,10 +286,70 @@ const PremiumDiscountScreen = ({ navigation }: Props) => {
           </View>
           <PlanChip />
           <View style={{ marginHorizontal: dimensions[5] }}>
-            <BaseButton label={buttonLabel.split(' ').slice(0, -2).join(' ')} />
+            <BaseButton
+              isDisabled={loading || selectedBasePlan?.isDisabled}
+              isLoading={loading}
+              label={buttonLabel.split(' ').slice(0, -2).join(' ')}
+              onPress={onPressPurchase}
+            />
           </View>
         </View>
       </View>
+
+      {/* pending modal */}
+      <PaymentPendingModal
+        ref={pendingLottieRef}
+        isModalVisible={pendingModalVisivle}
+        onShow={() => pendingLottieRef.current?.play()}
+        onClose={() => {
+          logErrorEvents('Pending, okay button', {
+            groupType: 'SUBSCRIPTION',
+          });
+          setPendingModalVisivle(false);
+          setErrorMessage(undefined);
+        }}
+      />
+
+      {/* error modal */}
+      <PaymentErrorModal
+        ref={errorLottieRef}
+        errorMessage={errorMessage as string}
+        isModalVisible={errorModalVisivle}
+        label="Retry"
+        onShow={() => errorLottieRef.current?.play()}
+        onClose={() => {
+          logErrorEvents('Retry Button', {
+            groupType: 'SUBSCRIPTION',
+            reason: errorMessage as string,
+            errorCode: errorCode ?? '',
+          });
+          setErrorModalVisivle(false);
+          setErrorMessage(undefined);
+        }}
+      />
+
+      {/* success modal */}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={successModalVisivle}
+        onShow={() => successLottieRef.current?.play()}
+      >
+        <PaymentSuccessModal
+          ref={successLottieRef}
+          onAnimationFinish={onSuccessAnimationFinish}
+        />
+      </Modal>
+      {/* loader modal */}
+
+      <Modal
+        transparent
+        animationType="fade"
+        visible={loading}
+        onShow={() => loaderLottieRef.current?.play()}
+      >
+        <LoaderModal ref={loaderLottieRef} />
+      </Modal>
     </Pressable>
   );
 };

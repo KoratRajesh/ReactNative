@@ -67,16 +67,23 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [data.otherUserProfile.userId, variant]
     );
 
-    const onPaymentSuccess = (
-      type: PurchasableGroupTypes | '',
-      label: string,
-      didBuyAnything: boolean
-    ) => {
-      if (didBuyAnything) {
-        setType(type);
-        setInvoiceTitle(label);
-      }
-    };
+    const onPaymentSuccess = useCallback(
+      (
+        type: PurchasableGroupTypes | '',
+        label: string,
+        didBuyAnything: boolean
+      ) => {
+        if (didBuyAnything) {
+          setType(type);
+          setInvoiceTitle(label);
+        } else {
+          setTimeout(() => {
+            navigate('PremiumDiscount');
+          }, 1000);
+        }
+      },
+      [navigate]
+    );
 
     const { data: purchasedItemsDetails } = useFetchAvailableItems();
 
@@ -167,7 +174,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         });
       },
-      [navigate]
+      [navigate, onPaymentSuccess]
     );
 
     const superVibeMatch = useCallback(
@@ -195,11 +202,16 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         ) {
           onAction('superlike');
         } else {
-          // navigateToPricing('SUPERLIKE');
-          navigate('PremiumDiscount');
+          navigateToPricing('SUPERLIKE');
+          // navigate('PremiumDiscount');
         }
       },
-      [commonMixPanelProperties, navigate, onAction, purchasedItemsDetails]
+      [
+        commonMixPanelProperties,
+        navigateToPricing,
+        onAction,
+        purchasedItemsDetails,
+      ]
     );
 
     const scrollRef = useRef<ScrollView>(null);

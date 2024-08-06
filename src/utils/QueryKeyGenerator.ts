@@ -81,6 +81,7 @@ const QueryKeyGenerator = {
   // Misc
   ContactList: () => ['misc', 'contactList'],
   LocalComplimentData: () => ['misc', 'compliment', 'local'],
+  LocalPremiumInterventionData: () => ['misc', 'premium', 'nudge', 'local'],
   InitData: () => ['misc', 'init'],
   AppAssetsData: () => ['misc', 'app-assets'],
   MemeTaggingData: () => ['misc', 'memeTaggingData'],

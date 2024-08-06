@@ -304,11 +304,11 @@ const usePurchaseHandler = (
     console.log('reached initiate subscription');
     const { deviceKey } = await getDeviceKey();
     const subscriptions = await getSubscriptions({ skus: [skuId] });
+    console.log('subscriptions', JSON.stringify(subscriptions));
     if (subscriptions.length === 0) {
       logMessage('No subscriptions found', 'warning');
       return;
     }
-    console.log('subscriptions', subscriptions);
     if (Platform.OS === 'android') {
       const subscription = subscriptions[0] as SubscriptionAndroid;
       const offerToken = subscription.subscriptionOfferDetails.filter(

@@ -1,5 +1,7 @@
 import {
   Baseplan,
+  BaseplanOffer,
+  BaseplanOfferRaw,
   BaseplanRaw,
   ProductCardMeta,
   ProductCardMetaRaw,
@@ -21,6 +23,20 @@ const transformCardMeta = (meta?: ProductCardMetaRaw): ProductCardMeta => {
     return {
       itemDescUrl: '',
     };
+};
+
+const baseplanOfferTransformer = (
+  offers: BaseplanOfferRaw[]
+): BaseplanOffer[] => {
+  if (offers.length === 0) return [];
+  return offers.map((offer) => ({
+    discountPercentage: offer.discount_percentage,
+    id: offer.id,
+    price: offer.price,
+    priceBeforeDiscount: offer.price_before_discount,
+    pricePerUnit: offer.price_per_unit,
+    pricePerUnitBeforeDiscount: offer.price_per_unit_before_discount,
+  }));
 };
 
 const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
@@ -45,6 +61,7 @@ const baseplanTransformer = (baseplans: BaseplanRaw[]) => {
       label: baseplan.label,
       isDisabled: baseplan.is_disabled,
       itemDescUrl: baseplan.item_desc_url,
+      offers: baseplanOfferTransformer(baseplan.offers),
     };
   });
   return transformedPlans;

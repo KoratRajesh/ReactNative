@@ -195,6 +195,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setInvoiceTitle(label);
         setIsInvoiceModalVisible(true);
       } else {
+        setTimeout(() => {
+          navigation.navigate('PremiumDiscount');
+        }, 1000);
         queryClient.setQueryData<LocalComplimentData>(
           QueryKeyGenerator.LocalComplimentData(),
           (prev: LocalComplimentData) => {
@@ -210,7 +213,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         );
       }
     },
-    [queryClient, route.params.section]
+    [navigation, queryClient, route.params.section]
   );
 
   const reactToMatch = useCallback(

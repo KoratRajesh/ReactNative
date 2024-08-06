@@ -58,6 +58,11 @@ export interface OtherAssets {
   match_preference: string;
   profile_setup: string;
   'underage-blocker': string;
+  'two-x-men': string;
+  'two-x-women': string;
+  'two-x-nb': string;
+  'two-x-wave': string;
+  'two-x-exhausted': string;
 }
 export interface MetaLinks {
   mediaServerUrl: string;
