@@ -13,7 +13,9 @@ import { useQueryClient } from '@providers';
 const BotIcon = () => {
   const { data } = useAIBotFeatureQuery({});
   const client = useQueryClient();
-  const userId = client.getQueryData<UserProfile>(QueryKeyGenerator.SelfUser());
+  const userId = client.getQueryData<UserProfile>(
+    QueryKeyGenerator.SelfUser()
+  )?.userId;
   const [isUnread, setIsUnread] = useState(false);
 
   useEffect(() => {
