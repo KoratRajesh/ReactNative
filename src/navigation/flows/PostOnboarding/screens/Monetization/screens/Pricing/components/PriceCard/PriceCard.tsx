@@ -23,6 +23,7 @@ const PriceCard = ({
     isConsumable,
     groupType
   );
+
   const bottomBorderStyles: ViewStyle = useMemo(() => {
     return {
       backgroundColor: isSelected
@@ -32,6 +33,7 @@ const PriceCard = ({
       borderWidth: isSelected ? 1.2 : 0,
     };
   }, [isSelected]);
+
   const topBorderStyles: ViewStyle = useMemo(() => {
     return {
       borderColor: isSelected
@@ -42,6 +44,7 @@ const PriceCard = ({
       borderLeftWidth: 1.2,
     };
   }, [isSelected]);
+
   const topBgStyles: ViewStyle = useMemo(() => {
     return {
       backgroundColor: isSelected
@@ -66,9 +69,11 @@ const PriceCard = ({
     if (!plan.pricePerUnit) return `₹ ${plan.price}`;
     return plan.pricePerUnit >= 0 ? plan.pricePerUnit : plan.price;
   }, [plan.price, plan.pricePerUnit]);
+
   const suffixToRender = useMemo(() => {
     return plan.pricePerUnitSuffix ? '/' + plan.pricePerUnitSuffix : '';
   }, [plan.pricePerUnitSuffix]);
+
   const discountedPriceToRender = useMemo(() => {
     const arePricesDifferent = plan.priceBeforeDiscount !== plan.price;
     if (validityCount === 'inf' && arePricesDifferent) {
@@ -81,6 +86,7 @@ const PriceCard = ({
     plan.pricePerUnitBeforeDiscount,
     validityCount,
   ]);
+
   const discountedSuffixToRender = useMemo(() => {
     if (validityCount === 'inf') {
       return '';

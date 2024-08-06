@@ -103,8 +103,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
   // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
-  const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
   const [selectedDiscount, setSelectedDiscount] = useState(15);
+  const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
   const [buttonLabel, setButtonLabel] = useState('');
   const [loading, setLoading] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);

@@ -319,6 +319,7 @@ const usePurchaseHandler = (
         subscriptionOffers: [{ offerToken, sku: skuId }],
         obfuscatedAccountIdAndroid: deviceKey,
         obfuscatedProfileIdAndroid: userUuid,
+        isOfferPersonalized: true,
       });
     } else if (Platform.OS === 'ios') {
       await requestSubscription({
