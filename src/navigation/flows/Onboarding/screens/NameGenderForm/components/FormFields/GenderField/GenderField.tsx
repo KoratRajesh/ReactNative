@@ -19,8 +19,8 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
   (
     {
       defaultValue = '',
-      onChangeGender = (val) => {
-        console.log(val);
+      onChangeGender = () => {
+        return;
       },
     },
     ref

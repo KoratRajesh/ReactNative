@@ -38,6 +38,7 @@ const Message = ({
   onPressReply,
   isAIBotChatroom,
   onPressFeedback,
+  onReportProfile,
   ...props
 }: Props) => {
   // TODO: Handle other type cases.
@@ -62,6 +63,7 @@ const Message = ({
           otherUserName={otherUserName}
           onPressFeedback={onPressFeedback}
           onPressReply={onPressReply}
+          onReportProfile={onReportProfile}
           onGenerateLinkPreview={() => {
             console.log('link');
           }}
@@ -117,6 +119,7 @@ const Message = ({
             matchProfilePhoto={avatarUrl}
             message={data}
             selfUserId={selfUserId}
+            onReportProfile={onReportProfile}
             {...props}
             otherUserName={otherUserName}
             onGenerateLinkPreview={() => {
@@ -147,18 +150,18 @@ const Message = ({
 
 const UserSentMessageWithGesture = ({
   chatRoomId,
+  isBotChatroom,
+  isDeletedChatroom,
+  matchProfilePhoto,
   message,
+  onClickAppAction,
+  onPressFeedback,
+  onPressReply,
+  onReportProfile,
   otherUserName,
   selfUserId,
-  isDeletedChatroom,
-  onClickAppAction,
-  onPressReply,
-  onPressFeedback,
-  isBotChatroom,
-  matchProfilePhoto,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
-  // const botNavigation = useNavigation<BotNavigationProp>();
   const messageBubbleRef = useRef<View>(null);
   const { mutateAsync } = useSendMessageMutation();
   const { mutateAsync: aiBotMutate } = useSendAIBotMessageMutation();
@@ -179,6 +182,7 @@ const UserSentMessageWithGesture = ({
               pageY,
             },
             onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
+            onReportProfile: onReportProfile,
           });
         });
       }
@@ -189,6 +193,7 @@ const UserSentMessageWithGesture = ({
     message,
     navigation,
     onPressFeedback,
+    onReportProfile,
     otherUserName,
   ]);
 

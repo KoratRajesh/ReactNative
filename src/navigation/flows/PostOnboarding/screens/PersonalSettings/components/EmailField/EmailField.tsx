@@ -97,7 +97,6 @@ const EmailField = () => {
       });
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-        console.log('User cancelled the email flow');
         return;
       }
       throwError();

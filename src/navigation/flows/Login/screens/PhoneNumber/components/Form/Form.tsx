@@ -48,7 +48,6 @@ const Form = forwardRef<LoginFormRef, Props>(
       onMutate: () => setIsLoading(true),
       onSuccess: (connectedData) => {
         if (connectedData.profiles.length > 0) {
-          console.log(connectedData);
           setIsLoading(false);
           navigateToConnectedAccounts(connectedData.profiles);
         } else {

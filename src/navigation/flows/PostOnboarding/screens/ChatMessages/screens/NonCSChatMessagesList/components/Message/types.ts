@@ -18,6 +18,7 @@ interface Props {
   onRetry: () => Promise<void>;
   isAIBotChatroom?: boolean;
   onPressFeedback?: () => void;
+  onReportProfile?: (messageId: string) => void;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

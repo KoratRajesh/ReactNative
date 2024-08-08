@@ -82,7 +82,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
   const openDeleteModal = () => {
     showDeleteAlert({
       onCancel: () => {
-        console.log('canceled');
+        return;
       },
       onDelete: async () => {
         setIsDeleting(true);

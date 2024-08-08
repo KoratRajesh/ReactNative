@@ -314,6 +314,7 @@ const usePurchaseHandler = (
       const offerToken = subscription.subscriptionOfferDetails.filter(
         (item) => item.basePlanId === basePlanId
       )[0].offerToken;
+      console.log('offer token', offerToken, JSON.stringify(subscriptions));
       await requestSubscription({
         sku: skuId,
         subscriptionOffers: [{ offerToken, sku: skuId }],

@@ -1,7 +1,18 @@
-import { AppAssetsData, Init_Raw, UserAppConfig } from '@types';
+import {
+  AppAssetsData,
+  Init_Raw,
+  UserAppConfig,
+  ReportReasonRaw,
+} from '@types';
+
 export interface AppAssetsResponse {
   success: boolean;
   data: AppAssetsData;
+}
+
+export interface ReportReasonsResponse {
+  success: boolean;
+  data: ReportReasonRaw[];
 }
 
 export interface BasePayload {

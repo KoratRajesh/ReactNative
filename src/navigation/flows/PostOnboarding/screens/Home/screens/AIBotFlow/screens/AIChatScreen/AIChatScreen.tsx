@@ -1,5 +1,14 @@
 import * as Crypto from 'expo-crypto';
-import AnimatedLottieView from 'lottie-react-native';
+
+import {
+  AIPurchaseSheet,
+  InputBox,
+  MessageList,
+  MoreOptionsBottomSheet,
+  PersonaSelectionSheet,
+  PromptSuggestionBox,
+  QuickQuestionList,
+} from './components';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   Animated,
@@ -25,42 +34,34 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
+import { ChatRoomUser, PurchasableGroupTypes } from '@types';
 import {
-  MessageList,
-  MoreOptionsBottomSheet,
-  PersonaSelectionSheet,
-  PromptSuggestionBox,
-  QuickQuestionList,
-  InputBox,
-  AIPurchaseSheet,
-} from './components';
+  PaymentErrorModal,
+  PaymentSuccessModal,
+} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
 import { colors, dimensions } from '@foundation';
 import {
-  useFetchInitData,
   useAIBotFeatureQuery,
   useAIChatRoomDetailsQuery,
-  useSendAIBotMessageMutation,
   useFetchAvailableItems,
+  useFetchInitData,
+  useSendAIBotMessageMutation,
 } from '@hooks';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { AiInputRef } from './components/InputBox/types';
 import { Alert } from 'react-native';
-import { ChatRoomUser, PurchasableGroupTypes } from '@types';
+import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 import { Props } from './types';
+import { createAiGiftMessage } from './utils';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useBothUserDetails } from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  PaymentErrorModal,
-  PaymentSuccessModal,
-} from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-import { createAiGiftMessage } from './utils';
-import { AiInputRef } from './components/InputBox/types';
 
 const groupTypeMap = {
   TEA: 'tea',
@@ -109,7 +110,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     setCurrentPersona(data?.botType);
-    setSuggestionVisible(data && !data?.lastMessageDetails);
+    setSuggestionVisible(data ? !data?.lastMessageDetails : false);
   }, [data?.botType, data?.lastMessageDetails, data]);
 
   const { selfData, userList } = useBothUserDetails(chatRoomId);
@@ -214,6 +215,39 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       ]
     );
   };
+
+  const lastReadMutate = useCallback(async () => {
+    const chatRoomQuery = firestore()
+      .collection('ai-chatrooms')
+      .doc(chatRoomId);
+    const roomDataDoc = await chatRoomQuery.get();
+
+    const roomData = roomDataDoc.data();
+    if (!roomData) {
+      throw new Error(
+        'Last read time: failed to query chatroom from Firestore.'
+      );
+    }
+
+    const users = roomData.users;
+
+    const userIndex = users.findIndex(
+      (user) => user.user_id === selfData?.userId
+    );
+    if (userIndex === -1) {
+      throw new Error(
+        `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
+      );
+    }
+    const user = users[userIndex];
+    user.last_read_time = Date.now();
+
+    chatRoomQuery.set({ users: users }, { merge: true });
+  }, [chatRoomId, selfData?.userId]);
+
+  useEffect(() => {
+    lastReadMutate();
+  }, [lastReadMutate]);
 
   const onPressChangePersona = useCallback(
     (type: 'top bar' | 'menu') => {
@@ -395,7 +429,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           (key) => groupTypeMap[key] === type
         );
         if (key) {
-          console.log('key', key);
           await sendGiftMessage(key as PurchasableGroupTypes);
         }
       }

@@ -23,7 +23,6 @@ const Header = ({ text, navigateToPreviousScreen }: Props) => {
           icon={
             <CrossIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
           }
-          onPress={() => console.log('hey')}
         />
       </View>
     </View>

@@ -9,7 +9,13 @@ import {
   StyledText,
 } from '@components';
 import { Message as ChatMessage, DBMessage } from '@types';
-import { FlatList, Pressable, View, ViewStyle } from 'react-native';
+import {
+  DimensionValue,
+  FlatList,
+  Pressable,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -21,6 +27,7 @@ import { AIMessageFeedbackBottomSheet } from '@navigation/flows/PostOnboarding/s
 import Message from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/NonCSChatMessagesList/components/Message';
 import { Props } from './types';
 import { colors } from '@foundation';
+import firestore from '@react-native-firebase/firestore';
 import useAIChatMessagesQuery from '@hooks/chatData/useAIChatMessagesQuery/useAIChatMessagesQuery';
 import { useRealm } from '@realm/react';
 
@@ -50,12 +57,41 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const { mutateAsync } = useAIMessageFeedbackMutation({});
 
     const [messages, setMessages] = useState([] as DBMessage[]);
-    const onClickAppAction = (action: string) => {
-      console.log(action);
+    const onClickAppAction = () => {
+      return;
     };
     const onRetry = useCallback(async () => {
-      console.log('retry');
+      return;
     }, []);
+    const lastReadMutate = useCallback(async () => {
+      const chatRoomQuery = firestore()
+        .collection('ai-chatrooms')
+        .doc(chatRoomId);
+      const roomDataDoc = await chatRoomQuery.get();
+
+      const roomData = roomDataDoc.data();
+      if (!roomData) {
+        throw new Error(
+          'Last read time: failed to query chatroom from Firestore.'
+        );
+      }
+
+      const users = roomData.users;
+
+      const userIndex = users.findIndex((user) => user.user_id === selfId);
+      if (userIndex === -1) {
+        throw new Error(
+          `Failed to update last read time: user not found in chatroom. ${chatRoomId}`
+        );
+      }
+      const user = users[userIndex];
+      user.last_read_time = Date.now();
+
+      chatRoomQuery.set({ users: users }, { merge: true });
+    }, [chatRoomId, selfId]);
+    useEffect(() => {
+      lastReadMutate();
+    }, [lastReadMutate, messages]);
 
     const feedbackBottomSheetRef = useRef<BottomSheetRef>(null);
 
@@ -144,7 +180,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         jsonMessage: ChatMessage;
       }): ViewStyle => {
         const messageWrapperStyle = {
-          width: '100%',
+          width: '100%' as DimensionValue,
           backgroundColor:
             index === highlightIndex
               ? colors.common.black + convertBase100ToHex(16)

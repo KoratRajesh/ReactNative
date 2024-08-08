@@ -107,6 +107,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const schmoozeMatch = (floatingButton: boolean) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      const action =
+        data.matchUserActions.compliments.length > 0
+          ? 'Complimented'
+          : data.matchUserActions.isSuperliked
+          ? 'Supervibed'
+          : 'Liked';
       if (floatingButton) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
@@ -114,6 +120,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           properties: {
             otherUserId: data.otherUserProfile.userId,
             button: 'schmooze',
+            action,
             screen:
               variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
           },
@@ -124,6 +131,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           eventName: 'Schmooze Button',
           properties: {
             otherUserId: data.otherUserProfile.userId,
+            action,
             screen:
               variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
           },
@@ -140,6 +148,16 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     };
 
     const snoozeMatch = async (floatingButton: boolean) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MatchRecCard,
+        eventName: 'Snooze Button',
+        properties: {
+          ...commonMixPanelProperties,
+          button: 'snooze',
+          screen:
+            variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+        },
+      });
       if (floatingButton) {
         // AnalyticsManager.logEvent({
         //   eventType: EventEnum.MatchRecCard,

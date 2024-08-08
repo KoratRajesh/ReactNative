@@ -168,7 +168,6 @@ const BubbleContent = ({
       segments.push(
         <Pressable
           onPress={() => {
-            console.log(match);
             if (match.match(phoneRegex)) {
               Linking.openURL(`tel:${match}`);
             }

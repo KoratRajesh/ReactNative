@@ -21,7 +21,6 @@ const NotificationIntervention = ({
   const authToken = useAuth((auth) => auth.token);
 
   const updateNotificationPreference = useCallback(async () => {
-    console.log('updateNotificationPreference');
     try {
       if (authToken) {
         const status = await NotificationManager.getPermissionStatus();
