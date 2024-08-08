@@ -1,3 +1,10 @@
+import * as Haptics from 'expo-haptics';
+
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import type { ArtistsCopy, Props, SuggestionRef } from './types';
+import { Keyboard, View } from 'react-native';
+import { Show, ShuffleIcon, StyledText, TopNavIconButton } from '@components';
+import { colors, dimensions } from '@foundation';
 import {
   forwardRef,
   useCallback,
@@ -6,19 +13,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Keyboard, View } from 'react-native';
 
-import { Show, ShuffleIcon, StyledText, TopNavIconButton } from '@components';
-import { colors, dimensions } from '@foundation';
-import { useFetchInitData } from '@hooks';
-import * as Haptics from 'expo-haptics';
-import styles from './styles';
 import SuggestionItems from '../SuggestionItems';
-
-import type { ArtistsCopy, Props, SuggestionRef } from './types';
-import Toast from 'react-native-toast-message';
 import Tip from '@components/oasis/Tooltip/Tip';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Toast from 'react-native-toast-message';
+import styles from './styles';
+import { useFetchInitData } from '@hooks';
+
 const itemsPerPage = 4;
 
 const SuggestionContainer = forwardRef<SuggestionRef, Props>(
@@ -43,8 +44,12 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           ...item,
           isSelected: externalIds.includes(item.externalId),
         }));
-        setArtistsCopy(modifiedArtists);
-        setListToRender(modifiedArtists.slice(0, itemsPerPage));
+        const shuffled = modifiedArtists
+          .map((value) => ({ value, sort: Math.random() }))
+          .sort((a, b) => a.sort - b.sort)
+          .map(({ value }) => value);
+        setArtistsCopy(shuffled);
+        setListToRender(shuffled.slice(0, itemsPerPage));
         setDisplayIndex(itemsPerPage);
       }
     }, [artists, items]);

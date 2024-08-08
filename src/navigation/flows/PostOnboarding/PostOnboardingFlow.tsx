@@ -111,14 +111,11 @@ import {
   getPendingPurchasesIOS,
   initConnection,
 } from 'react-native-iap';
-import { setCustomUserId } from 'react-native-clarity';
 import {
   updateSchmoozedYouMatches,
   useFetchApiFromIntervention,
 } from './utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
@@ -134,8 +131,10 @@ import messaging from '@react-native-firebase/messaging';
 // import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 import notifee from '@notifee/react-native';
+import { setCustomUserId } from 'react-native-clarity';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
+import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 
@@ -894,6 +893,14 @@ const PostOnboardingFlow = () => {
             navigationCheckedforSchmoozedYou.current = true;
             handleChatRouting(message.data, false);
             break;
+          case 'ai-bot':
+            navigation.navigate('AIBot', {
+              screen: 'AIChatScreen',
+              params: {
+                chatroomId: message.data['chatroom_id'],
+              },
+            });
+            break;
           case 'purchased-items-refetch':
             if (showPaymentModalFromBackground.current) {
               handlePurchaseItemsRefetch(message);
@@ -916,6 +923,7 @@ const PostOnboardingFlow = () => {
       handleChatRouting,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
+      navigation,
       notificationMutate,
     ]
   );
@@ -958,6 +966,14 @@ const PostOnboardingFlow = () => {
             navigationCheckedforSchmoozedYou.current = false;
             await updateMatchesData();
             checkForSchmoozedYouMatches();
+            break;
+          case 'ai-bot':
+            navigation.navigate('AIBot', {
+              screen: 'AIChatScreen',
+              params: {
+                chatroomId: message.data['chatroom_id'],
+              },
+            });
         }
       }
     },
@@ -966,6 +982,7 @@ const PostOnboardingFlow = () => {
       handleChatRouting,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
+      navigation,
       notificationMutate,
       refetch,
       updateMatchesData,
