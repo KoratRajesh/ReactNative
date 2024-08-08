@@ -80,15 +80,22 @@ const LastMemeCard = ({ variant }: Props) => {
 
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
-    label: string
+    label: string,
+    didBuyAnything: boolean
   ) => {
-    setType(type);
-    setInvoiceTitle(label);
-    setIsInvoiceModalVisible(true);
-    queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
-    queryClient.invalidateQueries({
-      queryKey: QueryKeyGenerator.SwipeableMemes(),
-    });
+    if (didBuyAnything) {
+      setType(type);
+      setInvoiceTitle(label);
+      setIsInvoiceModalVisible(true);
+      queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SwipeableMemes(),
+      });
+    } else {
+      setTimeout(() => {
+        navigation.navigate('PremiumDiscount', { groupType: 'TWO_X_MEMES' });
+      }, 1000);
+    }
   };
 
   const onPressHandler = () => {
@@ -133,7 +140,7 @@ const LastMemeCard = ({ variant }: Props) => {
           </View>
           <View style={[styles.sectionWrapper, styles.bottomWrapper]}>
             <FastImage
-              source={require('@images/user-profile/2xMeme.webp')}
+              source={require('@images/user-profile/two-x-profile.webp')}
               style={styles.logo}
             />
             <View style={styles.bottomContentWrapper}>

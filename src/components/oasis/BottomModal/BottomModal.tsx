@@ -27,7 +27,13 @@ const BottomModal = forwardRef<BottomModalRef, Props>(
       dismiss();
     };
     return (
-      <Modal transparent animationType="fade" visible={isVisible} {...props}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isVisible}
+        {...props}
+      >
         <View style={styles.wrapper}>
           <Pressable style={styles.bgWrapper} onPress={onClose} />
           <View style={styles.innerWrapper}>{children}</View>

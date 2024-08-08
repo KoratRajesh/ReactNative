@@ -33,7 +33,7 @@ type SelectedPlan = {
 
 const usePurchaseHandler = (
   selectedPlan: SelectedPlan,
-  flow: 'offer' | 'normal' | 'ai',
+  flow: 'offer' | 'normal' | 'ai' | 'premium-discount',
   onSuccess?: () => void,
   onError?: (error: string, pending: boolean, errorCode: string) => void
 ) => {
@@ -300,33 +300,50 @@ const usePurchaseHandler = (
     }
   };
 
-  const initiateSubscription = async (skuId: string, basePlanId: string) => {
-    console.log('reached initiate subscription');
-    const { deviceKey } = await getDeviceKey();
-    const subscriptions = await getSubscriptions({ skus: [skuId] });
-    console.log('subscriptions', JSON.stringify(subscriptions));
-    if (subscriptions.length === 0) {
-      logMessage('No subscriptions found', 'warning');
-      return;
-    }
-    if (Platform.OS === 'android') {
-      const subscription = subscriptions[0] as SubscriptionAndroid;
-      const offerToken = subscription.subscriptionOfferDetails.filter(
-        (item) => item.basePlanId === basePlanId
-      )[0].offerToken;
-      console.log('offer token', offerToken, JSON.stringify(subscriptions));
-      await requestSubscription({
-        sku: skuId,
-        subscriptionOffers: [{ offerToken, sku: skuId }],
-        obfuscatedAccountIdAndroid: deviceKey,
-        obfuscatedProfileIdAndroid: userUuid,
-        isOfferPersonalized: true,
-      });
-    } else if (Platform.OS === 'ios') {
-      await requestSubscription({
-        sku: skuId,
-        appAccountToken: userUuid,
-      });
+  const initiateSubscription = async (
+    skuId: string,
+    basePlanId: string,
+    offerId?: string
+  ) => {
+    try {
+      const { deviceKey } = await getDeviceKey();
+      const subscriptions = await getSubscriptions({ skus: [skuId] });
+      if (subscriptions.length === 0) {
+        logMessage('No subscriptions found', 'warning');
+        return;
+      }
+      if (Platform.OS === 'android') {
+        const subscription = subscriptions[0] as SubscriptionAndroid;
+        const subscriptionItem = subscription.subscriptionOfferDetails.find(
+          (item) => item.basePlanId === basePlanId && item.offerId === offerId
+        );
+        let offerToken = '';
+        if (subscriptionItem) {
+          offerToken = subscriptionItem.offerToken;
+        }
+        await requestSubscription({
+          sku: skuId,
+          subscriptionOffers: [{ offerToken: offerToken ?? '', sku: skuId }],
+          obfuscatedAccountIdAndroid: deviceKey,
+          obfuscatedProfileIdAndroid: userUuid,
+          isOfferPersonalized: true,
+        });
+      } else if (Platform.OS === 'ios') {
+        await requestSubscription({
+          sku: skuId,
+          appAccountToken: userUuid,
+          withOffer: {
+            signature:
+              'MEQCIFOkjifXeZ5BBbC40L6VmkQ2eKUIb2dvkMF88Q23jAzCAiAaK+gEKDcalU320sM4H7WtHKvY9Bf6cYjcag8nI/UJTA==',
+            identifier: 'OFF_10_BP_SUB_AS_SUBSCRIPTION_W_1_v1713265834',
+            keyIdentifier: '63VW9HS62B',
+            nonce: '22af902b-281d-4119-935b-92d793438612',
+            timestamp: 1723122586168,
+          },
+        });
+      }
+    } catch (error) {
+      console.log('error', error);
     }
   };
   return { initiatePurchase, initiateSubscription };

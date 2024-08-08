@@ -30,7 +30,7 @@ import {
 } from '../Monetization/screens/Pricing/components';
 import { LoaderModal } from '../Home/components';
 
-const PremiumDiscountScreen = ({ navigation }: Props) => {
+const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data } = useFetchProducts();
   const { data: offerProducts } = useFetchOfferProducts({});
 
@@ -65,6 +65,58 @@ const PremiumDiscountScreen = ({ navigation }: Props) => {
     () => setSuccessModalVisivle(false),
     []
   );
+
+  const titleElement = useMemo(() => {
+    let title: JSX.Element | null = null;
+    switch (route.params.groupType) {
+      case 'TWO_X_MEMES':
+        title = (
+          <StyledText style={styles.text} variant="h4">
+            Premium users get{' '}
+            <StyledText
+              style={[styles.text, { color: colors.primary.blueShadesBlue_4 }]}
+              variant="h4"
+            >
+              2x profiles
+            </StyledText>{' '}
+            everyday
+          </StyledText>
+        );
+        break;
+      case 'SUPERLIKE':
+        title = (
+          <StyledText style={styles.text} variant="h4">
+            Premium users get{' '}
+            <StyledText
+              style={[styles.text, { color: colors.primary.blueShadesBlue_4 }]}
+              variant="h4"
+            >
+              5 supervibes
+            </StyledText>{' '}
+            per week
+          </StyledText>
+        );
+        break;
+      case 'COMPLIMENT':
+        title = (
+          <StyledText style={styles.text} variant="h4">
+            Premium users get up to{' '}
+            <StyledText
+              style={[styles.text, { color: colors.primary.blueShadesBlue_4 }]}
+              variant="h4"
+            >
+              2 compliments
+            </StyledText>{' '}
+            per week
+          </StyledText>
+        );
+        break;
+
+      default:
+        break;
+    }
+    return title;
+  }, [route.params.groupType]);
 
   const baseplans: Baseplan[] = useMemo(() => {
     if (!data || !offerProducts) return [];
@@ -196,6 +248,7 @@ const PremiumDiscountScreen = ({ navigation }: Props) => {
   );
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
+    dismissScreen();
   };
 
   const onSuccess = useCallback(async () => {
@@ -211,7 +264,7 @@ const PremiumDiscountScreen = ({ navigation }: Props) => {
       skuId: selectedBasePlan?.skuId ?? '',
       skuType: 'SUBSCRIPTION',
     },
-    'offer',
+    'premium-discount',
     onSuccess,
     onError
   );
@@ -229,21 +282,21 @@ const PremiumDiscountScreen = ({ navigation }: Props) => {
     startLoading();
     initiateSubscription(
       selectedBasePlan?.skuId ?? '',
-      selectedBasePlan?.id ?? ''
+      selectedBasePlan?.id ?? '',
+      selectedBasePlan?.offers[0].id ?? ''
     );
   }, [
     buttonLabel,
     getMetricsFromLabel,
     logPurchaseScreenEvents,
-    selectedBasePlan?.id,
-    selectedBasePlan?.skuId,
+    selectedBasePlan,
     initiateSubscription,
     startLoading,
   ]);
 
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
-      <View style={styles.innerWrapper}>
+      <Pressable style={styles.innerWrapper}>
         <View style={styles.topWrapper}>
           <OutlinedText style={styles.title}>Schmooze Premium</OutlinedText>
           <View style={styles.imageWrapper}>
@@ -261,16 +314,7 @@ const PremiumDiscountScreen = ({ navigation }: Props) => {
               />
             </View>
           </View>
-          <StyledText style={styles.text} variant="h4">
-            Premium users get{' '}
-            <StyledText
-              style={[styles.text, { color: colors.primary.blueShadesBlue_4 }]}
-              variant="h4"
-            >
-              2x profiles
-            </StyledText>{' '}
-            everyday
-          </StyledText>
+          {titleElement}
         </View>
         <Divider color={colors.divider.dividerWhiteDiv} />
         <View style={styles.bottomWrapper}>
@@ -294,7 +338,7 @@ const PremiumDiscountScreen = ({ navigation }: Props) => {
             />
           </View>
         </View>
-      </View>
+      </Pressable>
 
       {/* pending modal */}
       <PaymentPendingModal

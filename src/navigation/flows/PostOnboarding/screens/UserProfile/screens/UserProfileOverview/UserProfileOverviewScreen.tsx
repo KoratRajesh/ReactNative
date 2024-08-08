@@ -76,9 +76,9 @@ const PREMIUM_MAP: PremiumMap = [
     title: 'Compliments',
   },
   {
-    icon: require('@images/user-profile/2xMeme.webp'),
+    icon: require('@images/user-profile/two-x-profile.webp'),
     key: 'TWO_X_MEMES',
-    title: '2x memes',
+    title: '2x profiles',
   },
 ];
 const UserProfileOverviewScreen = ({ navigation, route }: Props) => {

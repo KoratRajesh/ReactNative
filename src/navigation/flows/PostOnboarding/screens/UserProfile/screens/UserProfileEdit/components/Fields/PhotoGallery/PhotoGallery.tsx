@@ -695,7 +695,10 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         }
         updatedUserMediaIds.add(key);
       }
-      const res = await mutateAsync({ userMedia: updatedUserMedia });
+      const res = await mutateAsync({
+        userMedia: updatedUserMedia,
+        isOnboarding: false,
+      });
       setIsRearranging(false);
       postUpdateTask(res);
     },

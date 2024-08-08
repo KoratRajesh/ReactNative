@@ -45,7 +45,13 @@ import {
   NotificationManager,
 } from '@managers';
 import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
-import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
+import {
+  BottomModalRef,
+  BottomModal,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+} from '@components';
 import {
   ChatRoom,
   ChatRoomRaw,
@@ -139,6 +145,7 @@ import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
+import { TwoXMemeIntervention } from './components';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -153,7 +160,10 @@ const notShowSuccessToast = [
 const notShowAnyModal = ['MatchSuggestion'];
 
 const PostOnboardingFlow = () => {
+  const twoXMemeModalRef = useRef<BottomModalRef>(null);
+
   const authToken = useAuth((auth) => auth.token);
+
   useAIPromptsQuery({});
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
@@ -418,6 +428,11 @@ const PostOnboardingFlow = () => {
     showModal: false,
     body1: '',
     body2: '',
+  });
+
+  const [twoXData, setTwoXData] = useState({
+    body1: '',
+    title: '',
   });
 
   const [externalChatroomData, setExternalChatroomData] = useState<{
@@ -1120,6 +1135,7 @@ const PostOnboardingFlow = () => {
   const handlePendingPurchases = useCallback(async () => {
     if (Platform.OS === 'ios') {
       getPendingPurchasesIOS().then(async (purchases) => {
+        console.log(purchases);
         if (purchases.length === 0) {
           return;
         }
@@ -1435,6 +1451,7 @@ const PostOnboardingFlow = () => {
       unsubscribe();
     };
   }, [client, navigation, user]);
+
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     const userId = user?.userId ?? 0;
@@ -1811,6 +1828,14 @@ const PostOnboardingFlow = () => {
                       title: interventionData.modal_meta.title,
                     },
                   },
+                });
+              }
+            } else if (interventionData.type === 'TWO_X_MEMES') {
+              if (interventionData.subtype === 'ACTIVATED') {
+                twoXMemeModalRef.current?.present();
+                setTwoXData({
+                  body1: interventionData.modal_meta.body_1,
+                  title: interventionData.modal_meta.title,
                 });
               }
             } else if (
@@ -2193,6 +2218,13 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
+      <BottomModal ref={twoXMemeModalRef}>
+        <TwoXMemeIntervention
+          body1={twoXData.body1}
+          title={twoXData.title}
+          onClose={() => twoXMemeModalRef.current?.dismiss()}
+        />
+      </BottomModal>
       <BottomSheet
         ref={forceUpdateRef}
         autoClose={false}

@@ -152,14 +152,14 @@ const UserPurchaseDetailsScreen = ({ navigation }: Props) => {
             </View>
             <View style={[styles.validityWrapper, styles.twoXValidity]}>
               <FastImage
-                source={require('@images/user-profile/2xMeme.webp')}
+                source={require('@images/user-profile/two-x-profile.webp')}
                 style={{ aspectRatio: 1, height: 32 }}
               />
               <StyledText
                 style={{ color: colors.typography.vampireBlack }}
                 variant="b2-b"
               >
-                2x memes everyday
+                2x profiles everyday
               </StyledText>
             </View>
           </View>

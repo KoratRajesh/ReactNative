@@ -196,7 +196,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setIsInvoiceModalVisible(true);
       } else {
         setTimeout(() => {
-          navigation.navigate('PremiumDiscount');
+          navigation.navigate('PremiumDiscount', { groupType: 'COMPLIMENT' });
         }, 1000);
         queryClient.setQueryData<LocalComplimentData>(
           QueryKeyGenerator.LocalComplimentData(),

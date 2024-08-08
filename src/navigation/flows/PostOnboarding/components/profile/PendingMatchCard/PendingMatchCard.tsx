@@ -78,7 +78,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setInvoiceTitle(label);
         } else {
           setTimeout(() => {
-            navigate('PremiumDiscount');
+            navigate('PremiumDiscount', { groupType: 'SUPERLIKE' });
           }, 1000);
         }
       },
@@ -221,7 +221,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           onAction('superlike');
         } else {
           navigateToPricing('SUPERLIKE');
-          // navigate('PremiumDiscount');
         }
       },
       [

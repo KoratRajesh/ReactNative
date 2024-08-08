@@ -56,7 +56,7 @@ const titleMap = [
     title: 'Compliments',
   },
   {
-    title: '2x memes',
+    title: '2x profiles',
   },
   {
     title: 'Read receipts',
