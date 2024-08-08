@@ -88,7 +88,7 @@ const RenderItem = ({
   //TODO handle blur
 
   return (
-    <Pressable style={styles.tileWrapper} onPress={() => console.log('popop')}>
+    <Pressable style={styles.tileWrapper}>
       <Show
         when={!hasBlurhash}
         fallback={

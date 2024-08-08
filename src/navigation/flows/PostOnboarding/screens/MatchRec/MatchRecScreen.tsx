@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dimensions, Keyboard, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import * as Haptics from 'expo-haptics';
 
 import {
   BottomModal,
@@ -48,18 +49,20 @@ import { MatchProfile } from '@api/v3/matches/types';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import FastImage from 'react-native-fast-image';
 import { PendingMatchCard } from '../../components';
-import {
-  OtherOptionsSheet,
-  ReportOptionsSheetContent,
-} from '../ChatMessages/screens/NonCSChatMessagesList/components';
+
 import { StackActions, useFocusEffect } from '@react-navigation/native';
 import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import ReportProfileSheets, {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
 const MatchSuggestionsScreen = ({ navigation }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
+
   const { top } = useSafeAreaInsets();
   const { width, height } = Dimensions.get('screen');
   const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -105,8 +108,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
-  const reportOptionsRef = useRef<BottomSheetRef>(null);
-  const otherReportOptionsRef = useRef<BottomSheetRef>(null);
+  const reportProfileRef = useRef<ReportSheetRef>(null);
   const queryClient = useQueryClient();
   const pengingMatchRef = useRef<PendingMatchRef>(null);
   const complimentNudgeRef = useRef<BottomModalRef>(null);
@@ -137,7 +139,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       });
     },
   });
-  const [hasReported, setHasReported] = useState(false);
+
   const [action, setAction] = useState<MatchReaction | ''>('');
 
   const navigateBack = useCallback(() => {
@@ -167,9 +169,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       Keyboard.dismiss();
-      otherReportOptionsRef.current?.dismiss();
-      reportOptionsRef.current?.dismiss();
-      setHasReported(true);
+      reportProfileRef.current?.dismissAll();
       const matchId = localMatchData?.otherUserProfile.userId;
       queryClient.setQueryData<PendingMatchQueryData>(
         QueryKeyGenerator.PendingMatches(),
@@ -192,9 +192,11 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           }
         }
       );
+      navigateToPrevScreen();
       return true;
     },
     onSuccess: () => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       Toast.show({
         type: 'successToast',
         text1: 'Profile reported',
@@ -203,30 +205,31 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     },
   });
 
-  const reportProfile = (reason: string) => {
-    if (reason == 'Other') {
-      otherReportOptionsRef.current?.present();
-    } else {
+  const reportProfile = useCallback(
+    (data: ReportFnProps) => {
       if (matchProfileData) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.MatchRecCard,
           eventName: 'Report Profile',
           properties: {
             otherUserId: matchProfileData.otherUserProfile.userId,
-            reason,
+            ...data,
           },
         });
       }
       unmatchMutate({
         userId: localMatchData?.otherUserProfile.userId ?? -1,
-        isReport: true,
-        reportReason: reason,
+        isReport: data.isReport ?? true,
         reportedFromFlow: 'match',
+        reportReason: data.l1Reason,
+        reportSubReason: data.l2Reason,
+        reportReasonMoreText: data.otherReason,
       });
-    }
-  };
+    },
+    [localMatchData?.otherUserProfile.userId, matchProfileData, unmatchMutate]
+  );
 
-  const onReportPress = () => reportOptionsRef.current?.present();
+  const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const reactToMatch = useCallback(
     async (type: MatchReaction, flow: 'normal' | 'popular-modal') => {
@@ -379,11 +382,6 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     });
   }, [navigateBack, queryClient]);
 
-  const onDismissReportSheet = () => {
-    if (hasReported) {
-      navigateToPrevScreen();
-    }
-  };
   const onDismissSchmoozedYouSheet = useCallback(() => {
     setTimeout(() => {
       if (
@@ -659,18 +657,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         />
       </BottomSheet>
 
-      <BottomSheet ref={otherReportOptionsRef} onDismiss={onDismissReportSheet}>
-        <OtherOptionsSheet
-          onPressBack={() => otherReportOptionsRef.current?.dismiss()}
-          onPressSubmit={reportProfile}
-        />
-      </BottomSheet>
-      <BottomSheet ref={reportOptionsRef} onDismiss={onDismissReportSheet}>
-        <ReportOptionsSheetContent
-          reportedFromFlow="match"
-          onReport={reportProfile}
-        />
-      </BottomSheet>
+      <ReportProfileSheets
+        ref={reportProfileRef}
+        flow="match"
+        reportProfile={reportProfile}
+      />
+
       <BottomModal
         ref={complimentNudgeRef}
         onDismiss={onDismissComplimentNudge}

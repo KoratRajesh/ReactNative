@@ -128,7 +128,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
             list={chatrooms}
             onTilePress={navigateToChatScreen}
             onRestoreSuccess={() => {
-              console.log('restored');
+              return;
             }}
           />
         </Show>

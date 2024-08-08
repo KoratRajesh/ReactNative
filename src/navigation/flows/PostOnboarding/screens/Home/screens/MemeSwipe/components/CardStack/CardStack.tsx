@@ -71,12 +71,12 @@ const CardStack = ({
     };
 
     switch (itemData.bucket) {
-      case 'exhaustion_prompt_for_purchase':
-      case 'two_x_memes_activated':
-      case 'two_x_memes_exhausted':
-      case 'user_per_day_exhaustion':
-      case 'exhaustion_with_enough_profiles':
-      case 'exhaustion_without_profiles':
+      case 'user_per_day_exhaustion': // -4
+      case 'exhaustion_prompt_for_purchase': // -7
+      case 'two_x_memes_activated': // -8
+      case 'two_x_memes_exhausted': // -9
+      case 'exhaustion_with_enough_profiles': // -12
+      case 'exhaustion_without_profiles': // -13
         renderedCard = (
           <LastMemeCard key={itemData.id} variant={itemData.bucket} />
         );

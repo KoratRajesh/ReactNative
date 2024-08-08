@@ -1,12 +1,17 @@
 import { colors, dimensions } from '@foundation';
-import MenuOption from '../MenuOption';
 import { ReportIcon } from '@components';
 
-const ReportMenuOption = ({ onPressReport }) => {
+import MenuOption from '../MenuOption';
+import type { Props } from './types';
+
+const ReportMenuOption = ({ onPressReport, label }: Props) => {
   return (
     <MenuOption
-      icon={<ReportIcon color={colors.common.black} size={dimensions[4]} />}
-      label={'Report'}
+      label={label}
+      labelColor={colors.semantics.cinnamonRed}
+      icon={
+        <ReportIcon color={colors.semantics.cinnamonRed} size={dimensions[4]} />
+      }
       onPress={onPressReport}
     />
   );

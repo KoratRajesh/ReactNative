@@ -21,7 +21,6 @@ const DeleteReasonsScreen = ({ navigation }: Props) => {
   const { data: deleteReasons } = useFetchInitData({
     select: (data) => data.deleteProfileWithUrls,
   });
-  console.log(deleteReasons);
   const wrapperStyle = {
     // paddingBottom: Math.max(dimensions[10], bottom),
     paddingTop: Math.max(top, dimensions[14]),

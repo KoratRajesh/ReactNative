@@ -48,7 +48,6 @@ const PromptSuggestionBox = ({
               botType: type,
             },
           });
-          console.log('on press');
           const message = createTextMessage({
             content: a.question,
             senderId: selfUserId,

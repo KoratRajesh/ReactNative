@@ -134,7 +134,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
   const openDeleteModal = () => {
     showDeleteAlert({
       onCancel: () => {
-        console.log('canceled');
+        return;
       },
       onDelete: async () => {
         setIsDeleting(true);

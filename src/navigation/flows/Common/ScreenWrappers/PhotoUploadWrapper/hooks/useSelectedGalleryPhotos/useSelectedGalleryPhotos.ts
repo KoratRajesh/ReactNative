@@ -10,7 +10,6 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
   );
 
   const addPhoto = (photoData: TransformedData, addOnTop?: boolean) => {
-    console.log({ addOnTop });
     if (addOnTop) {
       togglePhotoSelection({
         type: 'ADD_ON_TOP',
@@ -90,7 +89,6 @@ const useSelectedGalleryPhotos = (initialState?: TransformedData[]) => {
           'cloudinary' in photoData && photoData.status === 'success'
       )
       .map((photoData) => photoData);
-    console.log({ cloudinaryList: cloudinaryList.length });
 
     return cloudinaryList;
   };
@@ -168,7 +166,6 @@ const reducer = (
       if (!data) return state;
       const newMap = new Map([[key, data], ...state.selectedPhotos]);
       for (const [key, value] of newMap) {
-        console.log({ key, value });
         state.selectedPhotos.set(key, value);
       }
 

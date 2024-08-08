@@ -9,7 +9,13 @@ import {
   StyledText,
 } from '@components';
 import { Message as ChatMessage, DBMessage } from '@types';
-import { FlatList, Pressable, View, ViewStyle } from 'react-native';
+import {
+  DimensionValue,
+  FlatList,
+  Pressable,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -51,11 +57,11 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     const { mutateAsync } = useAIMessageFeedbackMutation({});
 
     const [messages, setMessages] = useState([] as DBMessage[]);
-    const onClickAppAction = (action: string) => {
-      console.log(action);
+    const onClickAppAction = () => {
+      return;
     };
     const onRetry = useCallback(async () => {
-      console.log('retry');
+      return;
     }, []);
     const lastReadMutate = useCallback(async () => {
       const chatRoomQuery = firestore()
@@ -174,7 +180,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         jsonMessage: ChatMessage;
       }): ViewStyle => {
         const messageWrapperStyle = {
-          width: '100%',
+          width: '100%' as DimensionValue,
           backgroundColor:
             index === highlightIndex
               ? colors.common.black + convertBase100ToHex(16)

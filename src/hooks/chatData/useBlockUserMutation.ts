@@ -43,7 +43,15 @@ const useBlockUserMutation = ({
   const queryClient = useQueryClient();
 
   const chatMessageMutation = useMutation({
-    mutationFn: ({ isReport, reportReason, reportedFromFlow, userId }) => {
+    mutationFn: ({
+      isReport,
+      reportReason,
+      reportedFromFlow,
+      userId,
+      reportSubReason,
+      reportReasonMoreText,
+      meta,
+    }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -53,7 +61,10 @@ const useBlockUserMutation = ({
         isReport,
         reportReason,
         reportedFromFlow,
+        reportSubReason,
         userId,
+        reportReasonMoreText,
+        meta,
       });
     },
     retry: REQUEST_RETRY_COUNT,

@@ -19,6 +19,7 @@ import type { Props } from './types';
 import type { Reaction } from '@types';
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
+import { useCallback } from 'react';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
@@ -32,6 +33,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     coordinates,
     isAIBotChatroom,
     onPressFeedback,
+    onReportProfile,
   } = route.params;
 
   const isSentBySelf = message.senderId === userId;
@@ -41,11 +43,11 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     left: coordinates.pageX,
   };
 
-  const dismissScreen = () => {
+  const dismissScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
+  }, [navigation]);
   const TIME_COLOR = '#a1b565';
   const givenDate = new Date(message.createdAt);
   let hour: string | number = givenDate.getHours();
@@ -99,6 +101,12 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       transform: [{ translateY: dimensions[2] * (isInsideTopArea ? 1 : -1) }],
     };
   });
+
+  const onPressReport = useCallback(() => {
+    if (!onReportProfile) return;
+    dismissScreen();
+    onReportProfile(message.messageId);
+  }, [dismissScreen, message.messageId, onReportProfile]);
 
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
@@ -194,7 +202,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             <CopyMenuOption onPressCopy={copyMessage} />
             <View style={styles.divider} />
             <Show when={!isSentBySelf}>
-              <ReportMenuOption onPressReport={reportResponse} />
+              <ReportMenuOption label="Report" onPressReport={reportResponse} />
             </Show>
           </Animated.View>
         ) : (
@@ -221,12 +229,23 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 onDelete={dismissScreen}
               />
             </Show>
-            <View style={styles.divider} />
-            <ReplyMenuOption
-              message={message}
-              messageSenderName={senderName}
-              onReply={dismissScreen}
-            />
+            <Show when={message.senderId !== 18868}>
+              <>
+                <View style={styles.divider} />
+                <ReplyMenuOption
+                  message={message}
+                  messageSenderName={senderName}
+                  onReply={dismissScreen}
+                />
+                <View style={styles.divider} />
+                <Show when={!isSentBySelf}>
+                  <ReportMenuOption
+                    label="Report & unmatch"
+                    onPressReport={onPressReport}
+                  />
+                </Show>
+              </>
+            </Show>
           </Animated.View>
         )}
       </View>

@@ -429,7 +429,6 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           (key) => groupTypeMap[key] === type
         );
         if (key) {
-          console.log('key', key);
           await sendGiftMessage(key as PurchasableGroupTypes);
         }
       }

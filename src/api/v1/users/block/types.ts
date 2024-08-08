@@ -1,8 +1,15 @@
 export type BlockReportPayload = {
   userId: number;
   reportReason?: string;
+  reportSubReason?: string;
   isReport?: boolean;
   reportedFromFlow?: string;
   authToken: string;
-  abortSignal?: AbortSignal;
+  reportReasonMoreText?: string;
+  meta?: BlockUserMeta;
+};
+
+export type BlockUserMeta = {
+  messageId: string;
+  message_text: string;
 };
