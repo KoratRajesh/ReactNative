@@ -1,4 +1,4 @@
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Platform, Pressable, View } from 'react-native';
 
 import {
   BaseButton,
@@ -8,11 +8,16 @@ import {
   StyledText,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { useFetchOfferProducts, useFetchProducts } from '@hooks';
+import {
+  useFetchOfferProducts,
+  useFetchProducts,
+  useOfferSignatureMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Baseplan } from '@types';
 import AnimatedLottieView from 'lottie-react-native';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FastImage from 'react-native-fast-image';
 import { usePurchaseHandler } from '../Monetization/hooks';
 import {
@@ -29,10 +34,17 @@ import {
   PaymentSuccessModal,
 } from '../Monetization/screens/Pricing/components';
 import { LoaderModal } from '../Home/components';
+import { OfferSignature, OfferSignatureResponse } from '@api/v1/iap/types';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data } = useFetchProducts();
   const { data: offerProducts } = useFetchOfferProducts({});
+  const { mutateAsync } = useOfferSignatureMutation({});
+  const { data: userUuid = '' } = useUserDetailsQuery({
+    select: (data) => data.userUuid,
+  });
+
+  const firstTimeRef = useRef(true);
 
   // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
@@ -58,6 +70,8 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
+  const [offerSignatures, setOfferSignatures] =
+    useState<OfferSignatureResponse['data']['signatureDetails']>();
 
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
@@ -164,6 +178,22 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+
+  const fetchOffers = useCallback(async () => {
+    const appToken = userUuid;
+    const planMap = baseplans.map((item) => ({
+      productId: item.skuId,
+      offerId: item.offers[0].id,
+    }));
+    const { data } = await mutateAsync({
+      offer_details: planMap.map((item) => ({
+        app_account_token: appToken,
+        offer_identifier: item.offerId,
+        product_sku_id: item.productId,
+      })),
+    });
+    setOfferSignatures(data.data.signatureDetails);
+  }, [baseplans, mutateAsync, userUuid]);
 
   const logErrorEvents = useCallback(
     (eventName: string, properties?: Record<string, string>) => {
@@ -279,20 +309,35 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       product_sku_id: selectedBasePlan?.skuId ?? '',
       base_pkan_identifier: selectedBasePlan?.id ?? '',
     });
+    let iosOfferDetails: OfferSignature | undefined = undefined;
+
+    if (Platform.OS === 'ios' && offerSignatures) {
+      iosOfferDetails = offerSignatures[selectedBasePlan?.offers[0].id ?? ''];
+    }
+
     startLoading();
     initiateSubscription(
       selectedBasePlan?.skuId ?? '',
       selectedBasePlan?.id ?? '',
-      selectedBasePlan?.offers[0].id ?? ''
+      selectedBasePlan?.offers[0].id ?? '',
+      iosOfferDetails
     );
   }, [
-    buttonLabel,
     getMetricsFromLabel,
+    buttonLabel,
     logPurchaseScreenEvents,
     selectedBasePlan,
-    initiateSubscription,
+    offerSignatures,
     startLoading,
+    initiateSubscription,
   ]);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios' && firstTimeRef.current) {
+      fetchOffers();
+      firstTimeRef.current = false;
+    }
+  }, [fetchOffers]);
 
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
@@ -410,7 +455,14 @@ const PlanChip = () => {
         />
       </View>
       <StyledText style={{ flex: 1 }} variant="b2-m">
-        Premium users are 10x more likely to get a matches
+        Premium users are{' '}
+        <StyledText
+          style={{ color: colors.primary.blueShadesBlue_4 }}
+          variant="b2-m"
+        >
+          10x more
+        </StyledText>{' '}
+        likely to get matches
       </StyledText>
     </View>
   );

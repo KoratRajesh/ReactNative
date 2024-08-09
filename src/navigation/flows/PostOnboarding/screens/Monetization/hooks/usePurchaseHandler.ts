@@ -24,6 +24,7 @@ import {
   useVerifyPurchasePlayStoreMutation,
 } from '@hooks';
 import { errorMessages } from './constants';
+import { OfferSignature } from '@api/v1/iap/types';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -303,7 +304,8 @@ const usePurchaseHandler = (
   const initiateSubscription = async (
     skuId: string,
     basePlanId: string,
-    offerId?: string
+    offerId?: string,
+    iosOfferDetails?: OfferSignature
   ) => {
     try {
       const { deviceKey } = await getDeviceKey();
@@ -332,14 +334,15 @@ const usePurchaseHandler = (
         await requestSubscription({
           sku: skuId,
           appAccountToken: userUuid,
-          withOffer: {
-            signature:
-              'MEQCIFOkjifXeZ5BBbC40L6VmkQ2eKUIb2dvkMF88Q23jAzCAiAaK+gEKDcalU320sM4H7WtHKvY9Bf6cYjcag8nI/UJTA==',
-            identifier: 'OFF_10_BP_SUB_AS_SUBSCRIPTION_W_1_v1713265834',
-            keyIdentifier: '63VW9HS62B',
-            nonce: '22af902b-281d-4119-935b-92d793438612',
-            timestamp: 1723122586168,
-          },
+          withOffer: iosOfferDetails
+            ? {
+                signature: iosOfferDetails.signature,
+                identifier: offerId ?? '',
+                keyIdentifier: iosOfferDetails.keyId,
+                nonce: iosOfferDetails.nonce,
+                timestamp: iosOfferDetails.timestamp,
+              }
+            : undefined,
         });
       }
     } catch (error) {

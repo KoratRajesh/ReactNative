@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   },
   bulbWrapper: {
     backgroundColor: colors.common.white,
-    borderRadius: 4,
+    borderRadius: dimensions[2],
     padding: dimensions[1],
   },
   chip: { alignSelf: 'center', position: 'absolute', top: -dimensions[3] },
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   infoWrapper: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderColor: colors.divider.dividerBlueDiv,
+    borderColor: colors.divider.dividerWhiteDiv,
     borderRadius: dimensions[3],
     borderWidth: 1.2,
     flexDirection: 'row',
