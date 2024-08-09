@@ -1,4 +1,5 @@
 import { MatchProfile } from '@api/v3/matches/types';
+import { SharedValue } from 'react-native-reanimated';
 
 export interface Props {
   data: MatchProfile;
@@ -7,6 +8,7 @@ export interface Props {
   snoozeMatch: () => void;
   superVibeMatch: () => void;
   openUgcSheet: () => void;
+  scrollPercent?: SharedValue<number>;
   openVerifiedSheet: () => void;
   profileNudgePrompted?: boolean;
   onReportPress?: () => void;

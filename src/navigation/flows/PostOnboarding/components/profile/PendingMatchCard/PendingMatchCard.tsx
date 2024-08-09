@@ -293,6 +293,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               openVerifiedSheet={openVerifiedSheet}
               profileNudgePrompted={profileNudgePrompted}
               schmoozeMatch={() => schmoozeMatch(false)}
+              scrollPercent={scrollPercent}
               snoozeMatch={() => snoozeMatch(false)}
               superVibeMatch={() => superVibeMatch(false)}
               variant={variant}

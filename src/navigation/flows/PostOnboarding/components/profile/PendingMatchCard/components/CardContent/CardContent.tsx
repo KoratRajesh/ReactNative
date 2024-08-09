@@ -46,6 +46,7 @@ const CardContent = ({
   superVibeMatch,
   openVerifiedSheet,
   onReportPress,
+  scrollPercent,
   profileNudgePrompted = false,
 }: Props) => {
   const {
@@ -117,6 +118,7 @@ const CardContent = ({
             isSuperLiked={isSuperliked}
             name={otherUserProfile.firstName}
             openUgcSheet={openUgcSheet}
+            scrollPercent={scrollPercent}
             variant={variant}
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
