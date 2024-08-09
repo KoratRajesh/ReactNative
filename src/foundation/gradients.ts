@@ -19,7 +19,7 @@ const gradients = {
   premiumGradient: ['#0C6267', '#05252C'],
   superlikeGradient: ['#E9B53C', '#FBD885'],
   chatbotNavGradient: ['#C1DFF2', '#D6EFE9', '#F8FFF2'],
-  twoXMemeCommonGradient: ['#196A62', '#0B2D2A', '#010302'],
+  twoXMemeCommonGradient: ['#010302', '#0B2D2A', '#196A62'],
   twoXMemeBlueGradient: ['#032730', '#0C475C'],
 };
 

@@ -19,16 +19,23 @@ const selectionText = {
   SUPERLIKE: {
     title: 'Select quantity',
     metaText: 'Premium users get 5 supervibes per week',
+    highlightedText: '5 supervibes',
   },
   COMPLIMENT: {
     title: 'Select quantity',
     metaText: 'Premium users get up to 2 compliments per week',
+    highlightedText: '2 compliments',
   },
   TWO_X_MEMES: {
     title: 'Select days',
     metaText: 'Premium users get 2x profiles everyday',
+    highlightedText: '2x profiles',
   },
-  READ_RECEIPT: { title: 'Select numbers of chatrooms', metaText: '' },
+  READ_RECEIPT: {
+    title: 'Select numbers of chatrooms',
+    metaText: '',
+    highlightedText: '',
+  },
 };
 const PricingItem = ({
   sku,
@@ -64,6 +71,7 @@ const PricingItem = ({
     return (
       <View key={item.id}>
         <PriceCard
+          flow="pricing"
           groupType={groupType}
           isSelected={isItemSelected}
           plan={item}
@@ -137,7 +145,8 @@ const PricingItem = ({
           <Show when={isPremiumNudgeVisible}>
             <Pressable style={styles.freeCardWrapper} onPress={onPressNudge}>
               <FreePremiumCard
-                key={selectionText[groupType]['metaText']}
+                // highlightedText={selectionText[groupType]['highlightedText']}
+                highlightedText={'5 supervibes'}
                 text={selectionText[groupType]['metaText']}
               />
             </Pressable>

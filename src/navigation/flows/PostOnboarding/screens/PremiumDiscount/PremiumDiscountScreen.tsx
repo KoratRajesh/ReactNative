@@ -34,7 +34,7 @@ import {
   PaymentSuccessModal,
 } from '../Monetization/screens/Pricing/components';
 import { LoaderModal } from '../Home/components';
-import { OfferSignature, OfferSignatureResponse } from '@api/v1/iap/types';
+import { OfferSignatureResponse } from '@api/v1/iap/types';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data } = useFetchProducts();
@@ -100,7 +100,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       case 'SUPERLIKE':
         title = (
           <StyledText style={styles.text} variant="h4">
-            Premium users get{' '}
+            Premium users get up to{' '}
             <StyledText
               style={[styles.text, { color: colors.primary.blueShadesBlue_4 }]}
               variant="h4"
@@ -298,38 +298,35 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     onSuccess,
     onError
   );
-
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
+    const skuId = selectedBasePlan?.skuId ?? '';
+    const basePlanId = selectedBasePlan?.id ?? '';
+    const offerId = selectedBasePlan?.offers?.[0]?.id ?? '';
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: 'SUBSCRIPTION',
       validityCount,
       validityType,
-      product_sku_id: selectedBasePlan?.skuId ?? '',
-      base_pkan_identifier: selectedBasePlan?.id ?? '',
+      product_sku_id: skuId,
+      base_pkan_identifier: basePlanId,
     });
-    let iosOfferDetails: OfferSignature | undefined = undefined;
 
-    if (Platform.OS === 'ios' && offerSignatures) {
-      iosOfferDetails = offerSignatures[selectedBasePlan?.offers[0].id ?? ''];
-    }
+    const iosOfferDetails =
+      Platform.OS === 'ios' && offerSignatures
+        ? offerSignatures[offerId]
+        : undefined;
 
     startLoading();
-    initiateSubscription(
-      selectedBasePlan?.skuId ?? '',
-      selectedBasePlan?.id ?? '',
-      selectedBasePlan?.offers[0].id ?? '',
-      iosOfferDetails
-    );
+    initiateSubscription(skuId, basePlanId, offerId, iosOfferDetails);
   }, [
-    getMetricsFromLabel,
     buttonLabel,
-    logPurchaseScreenEvents,
     selectedBasePlan,
     offerSignatures,
     startLoading,
     initiateSubscription,
+    getMetricsFromLabel,
+    logPurchaseScreenEvents,
   ]);
 
   useEffect(() => {

@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   bottomContentWrapper: {
     flex: 1,
-    gap: dimensions[8],
+    gap: dimensions[6],
     justifyContent: 'flex-end',
     paddingBottom: dimensions[8],
   },
@@ -12,7 +12,10 @@ const styles = StyleSheet.create({
     color: colors.common.white,
     textAlign: 'center',
   },
-  bottomWrapper: { paddingHorizontal: dimensions[5] },
+  bottomWrapper: {
+    justifyContent: 'flex-end',
+    paddingHorizontal: dimensions[5],
+  },
   contentWrapper: {
     flex: 1,
     gap: 32,
@@ -21,10 +24,9 @@ const styles = StyleSheet.create({
   genderImage: { flex: 1 },
   logo: {
     alignSelf: 'center',
-    aspectRatio: 112 / 100,
-    position: 'absolute',
-    top: -40,
-    width: 112,
+    aspectRatio: 100 / 112,
+    top: -72,
+    width: 100,
   },
   metaText: { color: colors.common.white, textAlign: 'center' },
   sectionWrapper: { flex: 0.5 },

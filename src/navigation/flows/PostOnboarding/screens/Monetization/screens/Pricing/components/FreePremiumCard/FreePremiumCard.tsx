@@ -9,10 +9,9 @@ import type { Props } from './types';
 
 const uri = '@images/user-profile/PremiumCrown.webp';
 
-const FreePremiumCard = ({ text }: Props) => {
+const FreePremiumCard = ({ highlightedText, text }: Props) => {
   const words = text.split(' ');
-  const i = words.indexOf('FREE');
-  const indexToHighlight = [i - 1, i, i + 1];
+  const wordsToHighlight = (highlightedText ?? '').split(' ');
 
   return (
     <View style={styles.wrapper}>
@@ -22,12 +21,12 @@ const FreePremiumCard = ({ text }: Props) => {
         style={styles.image}
       />
       <View style={{ flexDirection: 'row', flex: 1, flexWrap: 'wrap' }}>
-        {words.map((word, index) => (
+        {words.map((word) => (
           <StyledText
             key={word}
-            variant={indexToHighlight.includes(index) ? 'b2-b' : 'b2-m'}
+            variant={wordsToHighlight.includes(word) ? 'b2-b' : 'b2-m'}
             style={{
-              color: indexToHighlight.includes(index)
+              color: wordsToHighlight.includes(word)
                 ? colors.primary.yaleBlue
                 : colors.typography.onyx,
             }}

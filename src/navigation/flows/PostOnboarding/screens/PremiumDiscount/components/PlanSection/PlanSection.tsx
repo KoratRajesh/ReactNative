@@ -15,6 +15,7 @@ const PlanSection = ({ baseplans, selectedPlan, onClickPlan }: Props) => {
     return (
       <View key={item.id}>
         <PriceCard
+          flow="premium-discount"
           groupType={'SUBSCRIPTION'}
           isSelected={isItemSelected}
           plan={item}

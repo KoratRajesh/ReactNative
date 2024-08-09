@@ -2,12 +2,13 @@ import { Pressable, View, ViewStyle } from 'react-native';
 import { useCallback, useMemo } from 'react';
 
 import { Props } from './types';
-import { StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
 import { getPurchaseButtonLabel } from '../../utils';
 import styles from './styles';
 
 const PriceCard = ({
+  flow,
   isSelected,
   plan,
   setButtonLabel,
@@ -18,12 +19,13 @@ const PriceCard = ({
     return type === 'CONSUMABLE';
   }, [type]);
 
+  const isPremiumDiscount = flow === 'premium-discount';
+
   const { label, validityCount } = getPurchaseButtonLabel(
     plan,
     isConsumable,
     groupType
   );
-
   const bottomBorderStyles: ViewStyle = useMemo(() => {
     return {
       backgroundColor: isSelected
@@ -42,8 +44,9 @@ const PriceCard = ({
       borderTopWidth: 1.2,
       borderRightWidth: 1.2,
       borderLeftWidth: 1.2,
+      borderBottomWidth: isPremiumDiscount ? 1.2 : 0,
     };
-  }, [isSelected]);
+  }, [isPremiumDiscount, isSelected]);
 
   const topBgStyles: ViewStyle = useMemo(() => {
     return {
@@ -96,7 +99,13 @@ const PriceCard = ({
 
   return (
     <Pressable style={[styles.wrapper, topBgStyles]} onPress={onCardPress}>
-      <View style={[styles.topWrapper, topBorderStyles]}>
+      <View
+        style={[
+          styles.topWrapper,
+          topBorderStyles,
+          isPremiumDiscount ? styles.bottomBorderRadius : null,
+        ]}
+      >
         <View style={styles.textWrapper}>
           <StyledText variant="h2">{validityCountToRender}</StyledText>
           <StyledText style={styles.labelText} variant="b2-m">
@@ -128,16 +137,18 @@ const PriceCard = ({
           </View>
         </View>
       </View>
-      <View style={[styles.discountWrapper, bottomBorderStyles]}>
-        <StyledText
-          variant="c1-m"
-          style={{
-            color: isSelected ? colors.common.white : colors.common.black,
-          }}
-        >
-          {discountToRender}
-        </StyledText>
-      </View>
+      <Show when={!isPremiumDiscount}>
+        <View style={[styles.discountWrapper, bottomBorderStyles]}>
+          <StyledText
+            variant="c1-m"
+            style={{
+              color: isSelected ? colors.common.white : colors.common.black,
+            }}
+          >
+            {discountToRender}
+          </StyledText>
+        </View>
+      </Show>
     </Pressable>
   );
 };

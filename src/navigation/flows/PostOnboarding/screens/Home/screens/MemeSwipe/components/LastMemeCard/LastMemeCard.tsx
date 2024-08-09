@@ -26,12 +26,12 @@ import { QueryKeyGenerator } from '@utils';
 const MEMEDATA = {
   user_per_day_exhaustion: {
     title: "You're out of memes for today!",
-    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply and see 2x memes from today!`,
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
     gradientColors: gradients.twoXMemeCommonGradient,
   },
   exhaustion_prompt_for_purchase: {
     title: "You're out of memes for today!",
-    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply and see 2x memes from today!`,
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
     gradientColors: gradients.twoXMemeCommonGradient,
   },
   two_x_memes_exhausted: {
@@ -41,12 +41,12 @@ const MEMEDATA = {
   },
   exhaustion_without_profiles: {
     title: "You're out of memes for today!",
-    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply and see 2x memes from today!`,
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
     gradientColors: gradients.twoXMemeCommonGradient,
   },
   exhaustion_with_enough_profiles: {
-    title: 'You can swipe memes and see more profiles after 12 AM ⏰ again',
-    metaText: `You have finished swiping your supply of memes for the day`,
+    title: 'You’re out of profiles for today',
+    metaText: `You can swipe memes at 12 AM ⏰ again. Or double your meme supply from today!`,
     gradientColors: gradients.twoXMemeCommonGradient,
   },
 };
@@ -140,6 +140,7 @@ const LastMemeCard = ({ variant }: Props) => {
           </View>
           <View style={[styles.sectionWrapper, styles.bottomWrapper]}>
             <FastImage
+              resizeMode="contain"
               source={require('@images/user-profile/two-x-profile.webp')}
               style={styles.logo}
             />
