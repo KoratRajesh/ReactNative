@@ -1,6 +1,11 @@
 import { BaseButton, StyledText } from '@components';
 import { gradients } from '@foundation';
-import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useFetchInitData,
+  useFetchOfferLimits,
+  useUserDetailsQuery,
+} from '@hooks';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
@@ -14,7 +19,7 @@ import type { NavigationProp, Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
-import { PurchasableGroupTypes } from '@types';
+import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
 import { QueryKeyGenerator } from '@utils';
 
 /**
@@ -77,6 +82,7 @@ const LastMemeCard = ({ variant }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const [type, setType] = useState<PurchasableGroupTypes | ''>('');
   const [invoiceTitle, setInvoiceTitle] = useState('');
+  const { data: offerLimits } = useFetchOfferLimits();
 
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
@@ -92,9 +98,14 @@ const LastMemeCard = ({ variant }: Props) => {
         queryKey: QueryKeyGenerator.SwipeableMemes(),
       });
     } else {
-      setTimeout(() => {
-        navigation.navigate('PremiumDiscount', { groupType: 'TWO_X_MEMES' });
-      }, 1000);
+      if ((offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0) {
+        setTimeout(() => {
+          navigation.navigate('PremiumDiscount', {
+            groupType: 'TWO_X_MEMES',
+            fromScreen: OfferVisibleOn.MEME_SWIPE,
+          });
+        }, 1000);
+      }
     }
   };
 

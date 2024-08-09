@@ -19,7 +19,11 @@ import { CardContent, Fab } from './components';
 import * as Haptics from 'expo-haptics';
 import { FloatingButton, ScrollIndicator, Show } from '@components';
 
-import { useFetchAvailableItems, useScrollPercent } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchOfferLimits,
+  useScrollPercent,
+} from '@hooks';
 
 import styles from './styles';
 import { colors, gradients } from '@foundation';
@@ -35,7 +39,7 @@ import { PaymentInvoiceModal } from '../../monetization';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { PurchasableGroupTypes } from '@types';
+import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -59,6 +63,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
+    const { data: offerLimits } = useFetchOfferLimits();
+
     const commonMixPanelProperties = useMemo(
       () => ({
         otherUserId: data.otherUserProfile.userId,
@@ -77,12 +83,17 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setType(type);
           setInvoiceTitle(label);
         } else {
-          setTimeout(() => {
-            navigate('PremiumDiscount', { groupType: 'SUPERLIKE' });
-          }, 1000);
+          if ((offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0) {
+            setTimeout(() => {
+              navigate('PremiumDiscount', {
+                groupType: 'SUPERLIKE',
+                fromScreen: OfferVisibleOn.MATCH_REC,
+              });
+            }, 1000);
+          }
         }
       },
-      [navigate]
+      [navigate, offerLimits?.availableTriggerLimits?.premiumOffers]
     );
 
     const { data: purchasedItemsDetails } = useFetchAvailableItems();

@@ -55,6 +55,10 @@ export enum VisibleOn {
   ROAST_AI = 'ROAST_AI',
   PURCHASE_SCREEN = 'PURCHASE_SCREEN',
 }
+export enum OfferVisibleOn {
+  MATCH_REC = 'MATCH_REC',
+  MEME_SWIPE = 'MEME_SWIPE',
+}
 export interface SKURaw {
   sku_id: string;
   type: 'CONSUMABLE' | 'NON_CONSUMABLE' | 'SUBSCRIPTION';
@@ -95,6 +99,8 @@ export interface ItemRaw {
 
 export type BaseplanOfferRaw = {
   id: string;
+  visible_on: OfferVisibleOn[];
+  desc_url: string;
   price: number;
   price_before_discount: number;
   discount_percentage: number;

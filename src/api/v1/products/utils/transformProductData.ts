@@ -31,6 +31,8 @@ const baseplanOfferTransformer = (
   if (offers.length === 0) return [];
   return offers.map((offer) => ({
     discountPercentage: offer.discount_percentage,
+    descUrl: offer.desc_url,
+    visibleOn: offer.visible_on,
     id: offer.id,
     price: offer.price,
     priceBeforeDiscount: offer.price_before_discount,

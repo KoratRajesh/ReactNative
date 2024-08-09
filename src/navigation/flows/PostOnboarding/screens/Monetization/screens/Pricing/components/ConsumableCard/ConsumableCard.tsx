@@ -31,7 +31,11 @@ const cardData = {
 const ConsumableCard = ({ groupType }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <FastImage source={cardData[groupType].source} style={styles.image} />
+      <FastImage
+        resizeMode="contain"
+        source={cardData[groupType].source}
+        style={styles.image}
+      />
       <View style={styles.textView}>
         <StyledText style={styles.text} variant="h3">
           {cardData[groupType].title}

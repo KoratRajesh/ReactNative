@@ -19,6 +19,7 @@ import {
   useFetchInitData,
   useFetchOfferProducts,
   useLocalComplimentData,
+  useFetchOfferLimits,
 } from '@hooks';
 
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
@@ -27,7 +28,7 @@ import { ChipSection, RenderedCompliment } from './components';
 import { PaymentInvoiceModal } from '../../components';
 import ComplimentHeader from '../../components/profile/PendingMatchCard/components/ComplimentHeader';
 
-import { Compliment, PurchasableGroupTypes } from '@types';
+import { Compliment, OfferVisibleOn, PurchasableGroupTypes } from '@types';
 import { SectionType, type Props } from './types';
 
 import styles from './styles';
@@ -45,6 +46,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
   const [compliments, setCompliments] = useState<Compliment[]>();
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
   const queryClient = useQueryClient();
+  const { data: offerLimits } = useFetchOfferLimits();
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
@@ -195,25 +197,35 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setInvoiceTitle(label);
         setIsInvoiceModalVisible(true);
       } else {
-        setTimeout(() => {
-          navigation.navigate('PremiumDiscount', { groupType: 'COMPLIMENT' });
-        }, 1000);
-        queryClient.setQueryData<LocalComplimentData>(
-          QueryKeyGenerator.LocalComplimentData(),
-          (prev: LocalComplimentData) => {
-            return {
-              ...prev,
-              meta: {
-                ...prev.meta,
-                showComplimentNudge: true,
-                complimentSection: route.params.section,
-              },
-            };
-          }
-        );
+        if ((offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0) {
+          setTimeout(() => {
+            navigation.navigate('PremiumDiscount', {
+              groupType: 'COMPLIMENT',
+              fromScreen: OfferVisibleOn.MATCH_REC,
+            });
+          }, 1000);
+          queryClient.setQueryData<LocalComplimentData>(
+            QueryKeyGenerator.LocalComplimentData(),
+            (prev: LocalComplimentData) => {
+              return {
+                ...prev,
+                meta: {
+                  ...prev.meta,
+                  showComplimentNudge: true,
+                  complimentSection: route.params.section,
+                },
+              };
+            }
+          );
+        }
       }
     },
-    [navigation, queryClient, route.params.section]
+    [
+      navigation,
+      offerLimits?.availableTriggerLimits?.premiumOffers,
+      queryClient,
+      route.params.section,
+    ]
   );
 
   const reactToMatch = useCallback(

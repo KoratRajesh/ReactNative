@@ -44,6 +44,8 @@ const QueryKeyGenerator = {
   InstagramMedia: () => ['instagram', 'media'],
   ContactSuggestions: () => ['contact', 'suggestions'],
 
+  OfferLimits: () => ['offer', 'limits'],
+
   AlbumMedia: (albumName: string) => ['album', 'media', albumName],
   // User profile data sources
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],

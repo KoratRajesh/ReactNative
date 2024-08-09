@@ -11,6 +11,7 @@ import { colors, dimensions } from '@foundation';
 import {
   useFetchOfferProducts,
   useFetchProducts,
+  useOfferLimitMutation,
   useOfferSignatureMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -43,6 +44,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data: userUuid = '' } = useUserDetailsQuery({
     select: (data) => data.userUuid,
   });
+  const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
   const firstTimeRef = useRef(true);
 
@@ -133,6 +135,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   }, [route.params.groupType]);
 
   const baseplans: Baseplan[] = useMemo(() => {
+    const parentScreen = route.params.fromScreen;
     if (!data || !offerProducts) return [];
     const skus = sortPlansByPopularity(data.data['SUBSCRIPTION']);
     const offerSkus = sortPlansByPopularity(offerProducts.data['SUBSCRIPTION']);
@@ -147,12 +150,13 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     skus.forEach((sku) => {
       sku.baseplans.forEach((baseplan) => {
         const hasOffers = baseplan.offers.length > 0;
+
         if (hasOffers) {
-          const planCopy = transformOfferbaseplan(baseplan);
-          baseplans.push(baseplan);
+          const planCopies = transformOfferbaseplan(baseplan, parentScreen);
+          baseplans.push(...planCopies);
           // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
-          if (planCopy.isPopular) {
-            setPopularPlan(planCopy);
+          if (baseplan.isPopular) {
+            setPopularPlan(baseplan);
           }
         }
       });
@@ -171,7 +175,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     }
 
     return baseplans;
-  }, [data, offerProducts]);
+  }, [data, offerProducts, route.params.fromScreen]);
 
   const dismissScreen = () => {
     if (navigation.canGoBack()) {
@@ -179,14 +183,23 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const markOfferLimit = useCallback(async () => {
+    await markOfferAsReadMutation({
+      offer_group_name: 'PREMIUM_OFFERS',
+    });
+  }, [markOfferAsReadMutation]);
+
   const fetchOffers = useCallback(async () => {
     const appToken = userUuid;
-    const planMap = baseplans.map((item) => ({
-      productId: item.skuId,
-      offerId: item.offers[0].id,
-    }));
+    const planMap = baseplans.map((item) => {
+      const offers = item.offers;
+      return offers.map((offer) => ({
+        offerId: offer.id,
+        productId: item.skuId,
+      }));
+    });
     const { data } = await mutateAsync({
-      offer_details: planMap.map((item) => ({
+      offer_details: planMap.flat().map((item) => ({
         app_account_token: appToken,
         offer_identifier: item.offerId,
         product_sku_id: item.productId,
@@ -330,11 +343,13 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   ]);
 
   useEffect(() => {
-    if (Platform.OS === 'ios' && firstTimeRef.current) {
-      fetchOffers();
-      firstTimeRef.current = false;
+    if (firstTimeRef.current) {
+      markOfferLimit();
+      if (Platform.OS === 'ios') {
+        fetchOffers();
+      }
     }
-  }, [fetchOffers]);
+  }, [fetchOffers, markOfferLimit]);
 
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
