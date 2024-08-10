@@ -76,6 +76,7 @@ export interface BaseplanRaw {
   id: string;
   validity_type: string;
   validity_count?: number;
+  selectedOfferId?: string;
   price: number;
   price_per_unit?: number;
   price_per_unit_before_discount?: number;

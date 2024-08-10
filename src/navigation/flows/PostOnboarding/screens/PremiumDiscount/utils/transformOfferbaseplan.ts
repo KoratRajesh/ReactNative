@@ -15,6 +15,7 @@ const transformOfferbaseplan = (
         discountPercentage: offer.discountPercentage,
         pricePerUnit: offer.pricePerUnit,
         pricePerUnitBeforeDiscount: offer.pricePerUnitBeforeDiscount,
+        selectedOfferId: offer.id,
       });
     }
   }

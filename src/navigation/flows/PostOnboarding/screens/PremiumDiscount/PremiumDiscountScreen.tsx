@@ -315,7 +315,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
     const skuId = selectedBasePlan?.skuId ?? '';
     const basePlanId = selectedBasePlan?.id ?? '';
-    const offerId = selectedBasePlan?.offers?.[0]?.id ?? '';
+    const offerId = selectedBasePlan?.selectedOfferId ?? '';
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: 'SUBSCRIPTION',
@@ -331,15 +331,16 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         : undefined;
 
     startLoading();
+    console.log(skuId, basePlanId, offerId, iosOfferDetails);
     initiateSubscription(skuId, basePlanId, offerId, iosOfferDetails);
   }, [
+    getMetricsFromLabel,
     buttonLabel,
     selectedBasePlan,
+    logPurchaseScreenEvents,
     offerSignatures,
     startLoading,
     initiateSubscription,
-    getMetricsFromLabel,
-    logPurchaseScreenEvents,
   ]);
 
   useEffect(() => {
