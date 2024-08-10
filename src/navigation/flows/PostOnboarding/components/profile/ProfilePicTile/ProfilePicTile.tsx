@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useReducer, useRef, useState } from 'react';
 import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,11 +22,7 @@ import {
 import { Blurhash } from 'react-native-blurhash';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { useAppAssets } from '@hooks';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 
 const TRANSPARENT_COLORS = [
   colors.common.transparent,
@@ -56,8 +52,6 @@ const ProfilePicTile = ({
   const [isModalVisible, setIsModalVisible] = useState(false);
   const visibleGradient = isImageLoaded ? gradientColors : TRANSPARENT_COLORS;
   const supervibeSheetRef = useRef<BottomSheetRef>(null);
-  const topSectionHeight = useSharedValue(48);
-  const topSectionBottomMargin = useSharedValue(0);
 
   const crushSheetRef = useRef<BottomSheetRef>(null);
   const invitedCrushSheetRef = useRef<BottomSheetRef>(null);
@@ -79,30 +73,12 @@ const ProfilePicTile = ({
     select: (data) => data.other['ugc-fc-badge'],
   });
 
-  useEffect(() => {
-    // Start the animation after 1 second
-    setTimeout(() => {
-      topSectionHeight.value = withTiming(200, { duration: 1000 }); // Expand to 200px over 1 second
-      topSectionBottomMargin.value = withTiming(20, { duration: 1000 });
-    }, 1000);
-  }, [topSectionBottomMargin, topSectionHeight]);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      height: topSectionHeight.value,
-      marginBottom: topSectionBottomMargin.value,
-    };
-  });
-
   return (
     <View>
-      <Animated.View style={[styles.actionWrapper, animatedStyle]}>
-        <FastImage
-          source={require('@images/common/schmooze.webp')}
-          style={styles.actionIcon}
-        />
-        <StyledText variant="h4">Schmoozed you</StyledText>
-      </Animated.View>
+      <AnimatedPicTileHeader
+        compliment={compliment}
+        isSuperliked={isSuperLiked}
+      />
       <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
         <Show when={showUGCBadge}>
           <Pressable style={styles.ugcBadge} onPress={openUgcSheet}>
