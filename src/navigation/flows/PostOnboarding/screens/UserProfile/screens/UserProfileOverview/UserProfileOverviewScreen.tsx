@@ -168,11 +168,14 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const onPaymentSuccess = (
     groupType: PurchasableGroupTypes | '',
-    label: string
+    label: string,
+    didBuySomething: boolean
   ) => {
-    setType(groupType);
-    setInvoiceTitle(label);
-    setIsInvoiceModalVisible(true);
+    if (didBuySomething) {
+      setType(groupType);
+      setInvoiceTitle(label);
+      setIsInvoiceModalVisible(true);
+    }
   };
   const navigateToPricing = (groupType: PurchasableGroupTypes | 'ALL') => {
     AnalyticsManager.logEvent({

@@ -36,11 +36,14 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
 
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
-    label: string
+    label: string,
+    didBuySomething: boolean
   ) => {
-    setType(type);
-    setInvoiceTitle(label);
-    setIsInvoiceModalVisible(true);
+    if (didBuySomething) {
+      setType(type);
+      setInvoiceTitle(label);
+      setIsInvoiceModalVisible(true);
+    }
   };
 
   const navigateToMatchGuide = () => {
