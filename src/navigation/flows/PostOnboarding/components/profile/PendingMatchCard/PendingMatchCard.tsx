@@ -83,17 +83,21 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           setType(type);
           setInvoiceTitle(label);
         } else {
-          if ((offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0) {
+          if (
+            (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+            !offerLimits?.idsRef.has(data.otherUserProfile.userId)
+          ) {
             setTimeout(() => {
               navigate('PremiumDiscount', {
                 groupType: 'SUPERLIKE',
                 fromScreen: OfferVisibleOn.MATCH_REC,
+                matchId: data.otherUserProfile.userId,
               });
             }, 1000);
           }
         }
       },
-      [navigate, offerLimits?.availableTriggerLimits?.premiumOffers]
+      [data.otherUserProfile.userId, navigate, offerLimits]
     );
 
     const { data: purchasedItemsDetails } = useFetchAvailableItems();

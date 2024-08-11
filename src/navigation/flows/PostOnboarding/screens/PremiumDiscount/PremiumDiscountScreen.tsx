@@ -184,10 +184,13 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   };
 
   const markOfferLimit = useCallback(async () => {
-    await markOfferAsReadMutation({
-      offer_group_name: 'PREMIUM_OFFERS',
-    });
-  }, [markOfferAsReadMutation]);
+    if (route.params.matchId > 0) {
+      await markOfferAsReadMutation({
+        offer_group_name: 'PREMIUM_OFFERS',
+        matchId: route.params.matchId,
+      });
+    }
+  }, [markOfferAsReadMutation, route.params.matchId]);
 
   const fetchOffers = useCallback(async () => {
     const appToken = userUuid;

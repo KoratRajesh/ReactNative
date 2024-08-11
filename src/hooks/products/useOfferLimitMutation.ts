@@ -9,7 +9,9 @@ type MemeDeleteApi = typeof postOfferTriggerLimits;
 type ApiParams = Parameters<MemeDeleteApi>[0];
 type ApiReturnType = ReturnType<MemeDeleteApi>;
 
-type MutationArgs = Omit<ApiParams, 'authToken'>;
+type MutationArgs = Omit<ApiParams, 'authToken'> & {
+  matchId: number;
+};
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs>,
@@ -40,12 +42,16 @@ const useOfferLimitMutation = ({ onError, onSuccess, ...options }: Options) => {
         queryClient.setQueryData(
           QueryKeyGenerator.OfferLimits(),
           (prev: OfferLimitsData) => {
+            const newSet = new Set(prev.idsRef);
+            newSet.add(payload.matchId);
+
             return {
               ...prev,
               availableTriggerLimits: {
                 ...prev.availableTriggerLimits,
                 premiumOffers: prev.availableTriggerLimits.premiumOffers - 1,
               },
+              idsRef: newSet,
             };
           }
         );

@@ -170,6 +170,7 @@ type PostOnboardingFlowStackParamList = {
   PremiumDiscount: {
     groupType: PurchasableGroupTypes;
     fromScreen: OfferVisibleOn;
+    matchId: number;
   };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;

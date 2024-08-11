@@ -103,6 +103,7 @@ const LastMemeCard = ({ variant }: Props) => {
           navigation.navigate('PremiumDiscount', {
             groupType: 'TWO_X_MEMES',
             fromScreen: OfferVisibleOn.MEME_SWIPE,
+            matchId: -1,
           });
         }, 1000);
       }

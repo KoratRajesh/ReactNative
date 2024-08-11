@@ -197,11 +197,15 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
         setInvoiceTitle(label);
         setIsInvoiceModalVisible(true);
       } else {
-        if ((offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0) {
+        if (
+          (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+          !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1)
+        ) {
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
               groupType: 'COMPLIMENT',
               fromScreen: OfferVisibleOn.MATCH_REC,
+              matchId: localMatch?.otherUserProfile.userId ?? -1,
             });
           }, 1000);
           queryClient.setQueryData<LocalComplimentData>(
@@ -221,8 +225,9 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       }
     },
     [
+      localMatch?.otherUserProfile.userId,
       navigation,
-      offerLimits?.availableTriggerLimits?.premiumOffers,
+      offerLimits,
       queryClient,
       route.params.section,
     ]
