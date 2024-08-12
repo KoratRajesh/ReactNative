@@ -128,7 +128,7 @@ const LastMemeCard = ({ variant }: Props) => {
     } else {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
-        eventName: 'Get 2x memes',
+        eventName: 'Get 2x memes v2',
         properties: { variant },
       });
       navigation.navigate('Monetization', {

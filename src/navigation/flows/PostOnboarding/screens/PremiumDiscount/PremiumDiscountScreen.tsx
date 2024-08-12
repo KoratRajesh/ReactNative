@@ -372,6 +372,11 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     if (firstTimeRef.current) {
       markOfferLimit();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PremiumOfferScreen,
+        eventName: 'Screen Opened',
+      });
+
       if (Platform.OS === 'ios') {
         fetchOffers();
       }
