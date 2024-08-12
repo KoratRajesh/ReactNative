@@ -19,7 +19,6 @@ import { useQueryClient } from '@providers';
 const COMPLIMENT_MAX_LENGTH = 180;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-const TEXT_LIMIT = 180;
 export const textMap = {
   POV_MEMES: 'compatibility memes',
   PHOTO_DUMP: 'photo dump',
@@ -96,8 +95,10 @@ const Compliment = ({ onPressSend }: Props) => {
             textMap[localComplimentData?.currentCompliment.id ?? 'PHOTO_DUMP']
           }`}
         </StyledText>
-        <Show when={complimentText.length >= TEXT_LIMIT - 50}>
-          <StyledText>{TEXT_LIMIT - complimentText.length}</StyledText>
+        <Show when={complimentText.length >= COMPLIMENT_MAX_LENGTH - 50}>
+          <StyledText>
+            {COMPLIMENT_MAX_LENGTH - complimentText.length}
+          </StyledText>
         </Show>
       </AnimatedPressable>
       <View style={{ flexDirection: 'row' }}>

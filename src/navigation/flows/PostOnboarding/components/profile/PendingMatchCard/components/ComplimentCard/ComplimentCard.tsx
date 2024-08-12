@@ -4,31 +4,13 @@ import FastImage from 'react-native-fast-image';
 import { Show, StyledText } from '@components';
 import type { Props } from './types';
 import { colors } from '@foundation';
-const sectionMap = {
-  POV_MEMES: 'compatible meme',
-  PHOTO_DUMP: 'photo',
-  PROMPTS: 'prompt',
-  WATCHLIST: 'binge list',
-  ARTISTS: 'Playlist',
-  UGC_MEMES: 'meme',
-};
 
 const ComplimentCard = ({ compliment }: Props) => {
   const imageStyles = {
-    aspectRatio:
-      compliment.section === 'ARTISTS' || compliment.section === 'WATCHLIST'
-        ? 2 / 3
-        : 1,
+    aspectRatio: compliment.section === 'ARTISTS' ? 2 / 3 : 1,
   };
   return (
     <View style={styles.wrapper}>
-      <FastImage
-        source={require('@images/schmoozed-you-matches-screen/iceBreaker.webp')}
-        style={styles.iceBreaker}
-      />
-      <StyledText style={styles.title} variant="h4">
-        They complimented your {sectionMap[compliment.section]}
-      </StyledText>
       <Show when={compliment.section === 'PROMPTS'}>
         <View
           style={{
@@ -62,7 +44,8 @@ const ComplimentCard = ({ compliment }: Props) => {
           />
         </Show>
         <StyledText style={styles.complimentText} variant="b1-m">
-          {compliment.message}
+          {/* {compliment.message} */}
+          {`Study Design This study will employ a prospective, randomized controlled trial (RCT) design to evaluate the efficacy of jaw positioner appliances insa individuals with breathing. and`}
         </StyledText>
       </View>
     </View>

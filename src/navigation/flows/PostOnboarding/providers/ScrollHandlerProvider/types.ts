@@ -6,5 +6,8 @@ export interface Props {
 
 type VoidFn = () => void;
 
-export type ProviderValue = VoidFn | null;
+export type ProviderValue = {
+  collapseHeader: VoidFn;
+  expandHeader: VoidFn;
+} | null;
 export type ProviderSetter = Dispatch<SetStateAction<ProviderValue>> | null;

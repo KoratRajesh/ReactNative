@@ -15,10 +15,7 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
-import {
-  ComplimentCard,
-  ComplimentSection,
-} from '../PendingMatchCard/components';
+import { ComplimentSection } from '../PendingMatchCard/components';
 import { Blurhash } from 'react-native-blurhash';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { useAppAssets } from '@hooks';
@@ -165,11 +162,6 @@ const ProfilePicTile = ({
           section="PHOTO_DUMP"
           variant={variant}
         />
-      </Show>
-      <Show when={!!compliment}>
-        <View style={{ bottom: 20, elevation: -1 }}>
-          <ComplimentCard compliment={compliment!} />
-        </View>
       </Show>
       <Show when={isModalVisible}>
         <AnimatedModal

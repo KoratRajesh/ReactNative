@@ -8,7 +8,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Modal, View } from 'react-native';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  View,
+} from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
@@ -54,7 +59,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     },
     ref
   ) => {
+    const scrollRef = useRef<ScrollView>(null);
+
     const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+    const [yOffset, setYOffset] = useState(0);
+
     // const [showGuide, setShowGuide] = useState(false);
 
     const [type, setType] = useState<PurchasableGroupTypes | ''>('');
@@ -62,7 +71,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
-    const onScrollDragFn = useContext(ScrollHandlerProviderValueContext);
+    const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
 
     const commonMixPanelProperties = useMemo(
       () => ({
@@ -93,6 +102,27 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const hideActionModal = useCallback(() => {
       actionModalOpacity.value = withTiming(0, { duration: 100 });
     }, [actionModalOpacity]);
+    // const onScroll = (e) => {
+    //   if (focused) return;
+    //   const y = e.nativeEvent.contentOffset.y;
+    //   if (y > scrollValue && headerVisible && y > headerHeight / 2) {
+    //     Animated.spring(animation, {
+    //       toValue: 0,
+    //       useNativeDriver: true,
+    //       bounciness: 0,
+    //     }).start();
+    //     headerVisible = false;
+    //   }
+    //   if (y < scrollValue && !headerVisible) {
+    //     Animated.spring(animation, {
+    //       toValue: 1,
+    //       useNativeDriver: true,
+    //       bounciness: 0,
+    //     }).start();
+    //     headerVisible = true;
+    //   }
+    //   scrollValue = y;
+    // };
 
     const { scrollPercent, updateScrollPercent } = useScrollPercent({
       onUpdate: (percent) => {
@@ -229,8 +259,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       ]
     );
 
-    const scrollRef = useRef<ScrollView>(null);
-
     const gradientColors =
       variant === 'blue'
         ? gradients.primaryBlue
@@ -280,23 +308,39 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
 
     const onScrollBeginDrag = useCallback(() => {
-      if (onScrollDragFn) {
-        onScrollDragFn();
+      if (scrollFunctions?.collapseHeader) {
+        scrollFunctions.collapseHeader();
       }
       hideActionModal();
-    }, [hideActionModal, onScrollDragFn]);
+    }, [hideActionModal, scrollFunctions]);
+
+    const onScrollEndDrag = useCallback(
+      (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (!scrollFunctions?.expandHeader) return;
+        const currentOffset = e.nativeEvent.contentOffset.y;
+        const prevOffset = yOffset;
+        if (prevOffset > 0 && currentOffset === 0) {
+          if (scrollFunctions?.expandHeader) {
+            scrollFunctions.expandHeader();
+          }
+        }
+        setYOffset(currentOffset);
+      },
+      [scrollFunctions, yOffset]
+    );
 
     return (
       <Reanimated.View style={styles.wrapper}>
         <LinearGradient colors={gradientColors}>
           <ScrollView
             ref={scrollRef}
-            removeClippedSubviews
-            bounces={false}
+            bounces
+            scrollToOverflowEnabled
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}
             onScrollBeginDrag={onScrollBeginDrag}
+            onScrollEndDrag={onScrollEndDrag}
             onTouchStart={hideActionModal}
           >
             <CardContent
