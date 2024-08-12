@@ -94,7 +94,6 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
       <ScrollView
         horizontal
         contentContainerStyle={styles.scrollWrapper}
-        scrollEnabled={!hasPremium}
         showsHorizontalScrollIndicator={false}
         style={{ alignSelf: 'center' }}
       >
