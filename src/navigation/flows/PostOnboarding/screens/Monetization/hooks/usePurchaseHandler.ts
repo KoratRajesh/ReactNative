@@ -5,8 +5,8 @@ import {
   ProductPurchase,
   PurchaseError,
   SubscriptionAndroid,
+  SubscriptionOfferAndroid,
   SubscriptionPurchase,
-  // flushFailedPurchasesCachedAsPendingAndroid,
   getSubscriptions,
   purchaseErrorListener,
   purchaseUpdatedListener,
@@ -316,16 +316,23 @@ const usePurchaseHandler = (
       }
       if (Platform.OS === 'android') {
         const subscription = subscriptions[0] as SubscriptionAndroid;
-        const subscriptionItem = subscription.subscriptionOfferDetails.find(
-          (item) => item.basePlanId === basePlanId && item.offerId === offerId
-        );
+        let subscriptionItem: SubscriptionOfferAndroid | undefined;
+        if (offerId) {
+          subscriptionItem = subscription.subscriptionOfferDetails.find(
+            (item) => item.basePlanId === basePlanId && item.offerId === offerId
+          );
+        } else {
+          subscriptionItem = subscription.subscriptionOfferDetails.find(
+            (item) => item.basePlanId === basePlanId && item.offerId === null
+          );
+        }
         let offerToken = '';
         if (subscriptionItem) {
           offerToken = subscriptionItem.offerToken;
         }
         await requestSubscription({
           sku: skuId,
-          subscriptionOffers: [{ offerToken: offerToken ?? '', sku: skuId }],
+          subscriptionOffers: [{ offerToken: offerToken, sku: skuId }],
           obfuscatedAccountIdAndroid: deviceKey,
           obfuscatedProfileIdAndroid: userUuid,
           isOfferPersonalized: true,

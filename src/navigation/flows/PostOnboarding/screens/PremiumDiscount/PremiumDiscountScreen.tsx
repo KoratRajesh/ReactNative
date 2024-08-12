@@ -23,6 +23,7 @@ import FastImage from 'react-native-fast-image';
 import { usePurchaseHandler } from '../Monetization/hooks';
 import {
   getPurchaseButtonLabel,
+  getUniqueSkus,
   sortPlansByPopularity,
 } from '../Monetization/screens/Pricing/utils';
 import { PlanSection } from './components';
@@ -36,6 +37,7 @@ import {
 } from '../Monetization/screens/Pricing/components';
 import { LoaderModal } from '../Home/components';
 import { OfferSignatureResponse } from '@api/v1/iap/types';
+import { getProducts } from 'react-native-iap';
 
 const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const { data } = useFetchProducts();
@@ -304,7 +306,14 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     openSuccessModal();
   }, [openSuccessModal, stopLoading]);
 
-  const { initiateSubscription } = usePurchaseHandler(
+  useEffect(() => {
+    if (offerProducts) {
+      const uniqueSkus = getUniqueSkus(offerProducts.data);
+      getProducts({ skus: uniqueSkus.consumable });
+    }
+  }, [offerProducts]);
+
+  const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
       baseplanId: selectedBasePlan?.id ?? '',
       skuId: selectedBasePlan?.skuId ?? '',
@@ -333,9 +342,13 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
         ? offerSignatures[offerId]
         : undefined;
 
+    const isLifetime = validityType === 'Lifetime';
     startLoading();
-    console.log(skuId, basePlanId, offerId, iosOfferDetails);
-    initiateSubscription(skuId, basePlanId, offerId, iosOfferDetails);
+    if (isLifetime) {
+      initiatePurchase(skuId);
+    } else {
+      initiateSubscription(skuId, basePlanId, offerId, iosOfferDetails);
+    }
   }, [
     getMetricsFromLabel,
     buttonLabel,
@@ -343,6 +356,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     logPurchaseScreenEvents,
     offerSignatures,
     startLoading,
+    initiatePurchase,
     initiateSubscription,
   ]);
 
