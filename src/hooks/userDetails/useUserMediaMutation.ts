@@ -30,7 +30,7 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
       return await uploadUserMedia({
         authToken: token,
         userMedia,
-        isOnboarding,
+        isOnboarding: isOnboarding ?? false,
       });
     },
     onMutate: ({ userMedia }) => {

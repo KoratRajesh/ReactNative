@@ -1,6 +1,5 @@
-import { Show, StyledText, TextDivider } from '@components';
+import { Show, StyledText } from '@components';
 import { dimensions, gradients } from '@foundation';
-import { useFetchProducts, useFetchReferralCard } from '@hooks';
 import { useMemo, useState } from 'react';
 
 import ConsumableCard from '../ConsumableCard';
@@ -11,30 +10,46 @@ import PopularChip from '../PopularChip';
 import PriceCard from '../PriceCard';
 import type { Props } from './types';
 import { ScrollView } from 'react-native-gesture-handler';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const selectionText = {
-  SUBSCRIPTION: 'Select a subscription',
-  SUPERLIKE: 'Select quantity',
-  COMPLIMENT: 'Select quantity',
-  TWO_X_MEMES: 'Select days',
-  READ_RECEIPT: 'Select numbers of chatrooms',
+  SUBSCRIPTION: { title: 'Select a subscription', metaText: '' },
+  SUPERLIKE: {
+    title: 'Select quantity',
+    metaText: 'Premium users get 5 supervibes per week',
+    highlightedText: '5 supervibes',
+  },
+  COMPLIMENT: {
+    title: 'Select quantity',
+    metaText: 'Premium users get up to 2 compliments per week',
+    highlightedText: '2 compliments',
+  },
+  TWO_X_MEMES: {
+    title: 'Select days',
+    metaText: 'Premium users get 2x profiles everyday',
+    highlightedText: '2x profiles',
+  },
+  READ_RECEIPT: {
+    title: 'Select numbers of chatrooms',
+    metaText: '',
+    highlightedText: '',
+  },
 };
 const PricingItem = ({
   sku,
   setHeight,
   setButtonLabel,
   selectedState,
-  presentInviteSheet,
+  isPremiumNudgeVisible,
+  onPressNudge,
 }: Props) => {
-  const { data: products } = useFetchProducts();
   const baseplans = useMemo(() => {
     const baseplans = sku.flatMap((item) => item.baseplans);
     return baseplans;
   }, [sku]);
-  const { data: referralData } = useFetchReferralCard();
+
   const [premiumHeight, setPremiumHeight] = useState(190);
 
   const type = sku[0].type;
@@ -44,29 +59,11 @@ const PricingItem = ({
       ? gradients.tidalGradient
       : gradients.lightBlue;
 
-  const cardMetas = useMemo(() => {
-    if (!products) return [];
-    const freePremium = products.freePremiumData;
-    if (!freePremium[groupType]) return [];
-
-    return freePremium[groupType].map((item) => item.cardMeta);
-  }, [groupType, products]);
-
   const { top } = useSafeAreaInsets();
   const wrapperStyles = {
     paddingTop: Math.max(top, dimensions[24]),
     paddingBottom: 40,
   };
-
-  const maxReferralReached = useMemo(() => {
-    return (
-      (referralData?.progressBarDetails.invitedCount ?? 0) >=
-      (referralData?.progressBarDetails.maxCount ?? 0)
-    );
-  }, [
-    referralData?.progressBarDetails.invitedCount,
-    referralData?.progressBarDetails.maxCount,
-  ]);
 
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected = selectedState.some((plan) => plan.id === item.id);
@@ -74,6 +71,7 @@ const PricingItem = ({
     return (
       <View key={item.id}>
         <PriceCard
+          flow="pricing"
           groupType={groupType}
           isSelected={isItemSelected}
           plan={item}
@@ -132,7 +130,9 @@ const PricingItem = ({
       <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
         <View style={styles.innerWrapper}>
           <View style={{ paddingHorizontal: 20 }}>
-            <StyledText variant="h4">{selectionText[groupType]}</StyledText>
+            <StyledText variant="h4">
+              {selectionText[groupType]['title']}
+            </StyledText>
           </View>
           <ScrollView
             bounces
@@ -142,18 +142,14 @@ const PricingItem = ({
           >
             <View style={styles.plansWrapper}>{renderedPlans}</View>
           </ScrollView>
-          <Show when={cardMetas.length > 0 && !maxReferralReached}>
-            <View style={styles.freeCardWrapper}>
-              <TextDivider text="or" variant="white" />
-              {cardMetas.map((meta) => (
-                <FreePremiumCard
-                  key={meta?.text}
-                  text={meta?.text ?? ''}
-                  uri={meta?.iconUrl ?? ''}
-                  onPress={presentInviteSheet}
-                />
-              ))}
-            </View>
+          <Show when={isPremiumNudgeVisible}>
+            <Pressable style={styles.freeCardWrapper} onPress={onPressNudge}>
+              <FreePremiumCard
+                // highlightedText={selectionText[groupType]['highlightedText']}
+                highlightedText={'5 supervibes'}
+                text={selectionText[groupType]['metaText']}
+              />
+            </Pressable>
           </Show>
         </View>
       </ScrollView>

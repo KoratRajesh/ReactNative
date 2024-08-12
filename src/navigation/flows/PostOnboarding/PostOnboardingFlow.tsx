@@ -17,6 +17,7 @@ import {
   ChatMessagesScreen,
   ComplimentScreen,
   DeleteScreen,
+  DiscountModalScreen,
   FAQScreen,
   HomeScreen,
   InviteYourCrush,
@@ -44,7 +45,13 @@ import {
   NotificationManager,
 } from '@managers';
 import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
-import { BottomSheet, BottomSheetProvider, BottomSheetRef } from '@components';
+import {
+  BottomModalRef,
+  BottomModal,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+} from '@components';
 import {
   ChatRoom,
   ChatRoomRaw,
@@ -118,6 +125,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
+import remoteConfig from '@react-native-firebase/remote-config';
 import FastImage from 'react-native-fast-image';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import Monetization from './screens/Monetization';
@@ -137,6 +145,7 @@ import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
+import { TwoXMemeIntervention } from './components';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -151,7 +160,10 @@ const notShowSuccessToast = [
 const notShowAnyModal = ['MatchSuggestion'];
 
 const PostOnboardingFlow = () => {
+  const twoXMemeModalRef = useRef<BottomModalRef>(null);
+
   const authToken = useAuth((auth) => auth.token);
+
   useAIPromptsQuery({});
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
@@ -416,6 +428,11 @@ const PostOnboardingFlow = () => {
     showModal: false,
     body1: '',
     body2: '',
+  });
+
+  const [twoXData, setTwoXData] = useState({
+    body1: '',
+    title: '',
   });
 
   const [externalChatroomData, setExternalChatroomData] = useState<{
@@ -1358,8 +1375,8 @@ const PostOnboardingFlow = () => {
   //   }
   // );
   AnalyticsManager.registerWebEngageNotificationOnClickCallback({
-    onClick(data) {
-      console.log(data);
+    onClick() {
+      return;
     },
   });
 
@@ -1391,7 +1408,6 @@ const PostOnboardingFlow = () => {
             (prev: UserProfile) => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
-              console.log({ firebaseVerificationState });
               if (firebaseVerificationState) {
                 const positiveStates: VerificationState[] = ['VERIFIED'];
                 const negativeStates: VerificationState[] = [
@@ -1442,6 +1458,7 @@ const PostOnboardingFlow = () => {
       unsubscribe();
     };
   }, [client, navigation, user]);
+
   useEffect(() => {
     let timeout: NodeJS.Timeout;
     const userId = user?.userId ?? 0;
@@ -1820,6 +1837,14 @@ const PostOnboardingFlow = () => {
                   },
                 });
               }
+            } else if (interventionData.type === 'TWO_X_MEMES') {
+              if (interventionData.subtype === 'ACTIVATED') {
+                twoXMemeModalRef.current?.present();
+                setTwoXData({
+                  body1: interventionData.modal_meta.body_1,
+                  title: interventionData.modal_meta.title,
+                });
+              }
             } else if (
               interventionData.type === 'INVITE_YOUR_CRUSH' &&
               interventionData.subtype === 'CRUSH_JOINED'
@@ -1972,6 +1997,11 @@ const PostOnboardingFlow = () => {
             name="EditArtistPreferences"
           />
           <PostOnboardingFlowStack.Screen component={HomeScreen} name="Home" />
+          <PostOnboardingFlowStack.Screen
+            component={DiscountModalScreen}
+            name="PremiumDiscount"
+            options={{ presentation: 'transparentModal', animation: 'fade' }}
+          />
           <PostOnboardingFlowStack.Screen
             component={Monetization}
             name="Monetization"
@@ -2195,13 +2225,22 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
+      <BottomModal ref={twoXMemeModalRef}>
+        <TwoXMemeIntervention
+          body1={twoXData.body1}
+          title={twoXData.title}
+          onClose={() => twoXMemeModalRef.current?.dismiss()}
+        />
+      </BottomModal>
       <BottomSheet
         ref={forceUpdateRef}
         autoClose={false}
         enableDismissOnClose={false}
         enableHandlePanningGesture={false}
         enablePanDownToClose={false}
-        pressBehaviour="none"
+        pressBehaviour={
+          remoteConfig().getBoolean('isForceUpdateEnabled') ? 'none' : undefined
+        }
       >
         <ForceUpdateIntervention
           header={forceUpdate?.header ?? ''}

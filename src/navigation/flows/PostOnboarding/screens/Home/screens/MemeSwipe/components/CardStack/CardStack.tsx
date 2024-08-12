@@ -1,19 +1,20 @@
+import * as Haptics from 'expo-haptics';
 import { ReactNode, useRef } from 'react';
 import { Dimensions, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import MemeCard from '../MemeCard';
 import PromoCard from '../PromoCard';
 import Swipeable from '../Swipeable';
 
 import styles from './styles';
 
-import type { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 import type { MemeSwipeableItem } from '@types';
 import type { MemeSwipeAction } from '../../types';
-import LastMemeCard from '../LastMemeCard';
-import { AnalyticsManager, EventEnum } from '@managers';
 import { CompleteProfileCard } from '../CompleteProfileCard';
+import LastMemeCard from '../LastMemeCard';
 import PromoteReferralCard from '../PromoteReferralCard';
+import type { Props } from './types';
+import TwoXExhaustedCard from '../TwoXExhaustedCard';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -71,12 +72,13 @@ const CardStack = ({
     };
 
     switch (itemData.bucket) {
-      case 'user_per_day_exhaustion': // -4
-      case 'exhaustion_prompt_for_purchase': // -7
-      case 'two_x_memes_activated': // -8
-      case 'two_x_memes_exhausted': // -9
-      case 'exhaustion_with_enough_profiles': // -12
-      case 'exhaustion_without_profiles': // -13
+      case 'two_x_memes_exhausted':
+        renderedCard = <TwoXExhaustedCard />;
+        break;
+      case 'exhaustion_prompt_for_purchase':
+      case 'exhaustion_with_enough_profiles':
+      case 'exhaustion_without_profiles':
+      case 'user_per_day_exhaustion':
         renderedCard = (
           <LastMemeCard key={itemData.id} variant={itemData.bucket} />
         );

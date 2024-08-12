@@ -75,7 +75,6 @@ const useSendMessageMutation = ({
         const queryData = queryClient.getQueryData<InfiniteData<Message[]>>(
           QueryKeyGenerator.ChatMessages(chatRoomId)
         );
-        console.log('data', queryData);
         if (!queryData) return;
         const { messageIndex, pageIndex } = findMessageInPages(
           parentMessageId,
@@ -83,7 +82,6 @@ const useSendMessageMutation = ({
         );
         if (messageIndex !== -1 && pageIndex !== -1) {
           const parentMessageJSON = queryData.pages[pageIndex][messageIndex];
-          console.log('parentMessageJson');
           const sender = parentMessageJSON['senderId'];
           if (
             parentMessageJSON.status === 'failed' ||
