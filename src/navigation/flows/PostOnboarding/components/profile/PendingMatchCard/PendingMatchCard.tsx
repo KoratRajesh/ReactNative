@@ -1,6 +1,7 @@
 import {
   forwardRef,
   useCallback,
+  useContext,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -36,6 +37,8 @@ import { PaymentInvoiceModal } from '../../monetization';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
 import { PurchasableGroupTypes } from '@types';
+import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
+import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -58,6 +61,8 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const [invoiceTitle, setInvoiceTitle] = useState('');
 
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
+
+    const onScrollDragFn = useContext(ScrollHandlerProviderValueContext);
 
     const commonMixPanelProperties = useMemo(
       () => ({
@@ -85,9 +90,9 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const showActionModal = () => {
       actionModalOpacity.value = 1;
     };
-    const hideActionModal = () => {
+    const hideActionModal = useCallback(() => {
       actionModalOpacity.value = withTiming(0, { duration: 100 });
-    };
+    }, [actionModalOpacity]);
 
     const { scrollPercent, updateScrollPercent } = useScrollPercent({
       onUpdate: (percent) => {
@@ -274,6 +279,13 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [navigateToPricing, superVibeMatch]
     );
 
+    const onScrollBeginDrag = useCallback(() => {
+      if (onScrollDragFn) {
+        onScrollDragFn();
+      }
+      hideActionModal();
+    }, [hideActionModal, onScrollDragFn]);
+
     return (
       <Reanimated.View style={styles.wrapper}>
         <LinearGradient colors={gradientColors}>
@@ -284,7 +296,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}
-            onScrollBeginDrag={hideActionModal}
+            onScrollBeginDrag={onScrollBeginDrag}
             onTouchStart={hideActionModal}
           >
             <CardContent
@@ -354,4 +366,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   }
 );
 
-export default PendingMatchCard;
+const PendingMatchCardWithProvider = (props: Props) => {
+  return (
+    <ScrollHandlerProvider>
+      <PendingMatchCard {...props} />
+    </ScrollHandlerProvider>
+  );
+};
+
+export default PendingMatchCardWithProvider;

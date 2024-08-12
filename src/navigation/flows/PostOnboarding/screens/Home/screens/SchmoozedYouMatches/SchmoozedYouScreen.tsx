@@ -384,7 +384,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 const SchmoozedYouScreenWithContext = ({ ...props }: Props) => {
   return (
     <IncognitoModalProvider>
-      {/* <WhatsappHeader /> */}
+      {/* <AnimatedBox /> */}
       <SchmoozedYouScreen {...props} />
     </IncognitoModalProvider>
   );

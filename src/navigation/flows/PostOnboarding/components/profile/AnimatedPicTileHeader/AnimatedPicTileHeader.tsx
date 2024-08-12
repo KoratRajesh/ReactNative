@@ -8,15 +8,18 @@ import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
 
 import styles from './styles';
-import { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
+import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { Pressable, View } from 'react-native';
 import { colors } from '@foundation';
 import { Props } from './types';
+import { ScrollHandlerProviderSetterContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 
 const AnimatedPicTileHeader = ({ compliment, isSuperliked }: Props) => {
   const topSectionHeight = useSharedValue(0);
   const topSectionBottomMargin = useSharedValue(0);
   const topSectionOpacity = useSharedValue(0);
+
+  const setOnScrollDragFn = useContext(ScrollHandlerProviderSetterContext);
 
   const rootElementData = useMemo(() => {
     if (isSuperliked) {
@@ -37,20 +40,42 @@ const AnimatedPicTileHeader = ({ compliment, isSuperliked }: Props) => {
     }
   }, [compliment, isSuperliked]);
 
-  useEffect(() => {
-    // Start the animation after 1 second
-    setTimeout(() => {
-      topSectionHeight.value = withTiming(200, { duration: 1000 }); // Expand to 200px over 1 second
-      topSectionBottomMargin.value = withTiming(20, { duration: 1000 });
-      topSectionOpacity.value = withTiming(1, { duration: 1000 });
-    }, 1000);
+  const expandHeader = useCallback(() => {
+    topSectionHeight.value = withTiming(200, { duration: 1000 });
+    topSectionBottomMargin.value = withTiming(20, { duration: 1000 });
+    topSectionOpacity.value = withTiming(1, { duration: 1000 });
   }, [topSectionBottomMargin, topSectionHeight, topSectionOpacity]);
+
+  const collapseHeader = useCallback(() => {
+    if (!topSectionHeight.value) return;
+    topSectionHeight.value = withTiming(0, { duration: 1000 });
+    topSectionBottomMargin.value = withTiming(0, { duration: 1000 });
+    topSectionOpacity.value = withTiming(0, { duration: 1000 });
+  }, [topSectionBottomMargin, topSectionHeight, topSectionOpacity]);
+
+  const toggleHeader = useCallback(() => {
+    if (topSectionHeight.value) {
+      collapseHeader();
+    } else {
+      expandHeader();
+    }
+  }, [collapseHeader, expandHeader, topSectionHeight.value]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      expandHeader();
+    }, 1000);
+    if (setOnScrollDragFn) {
+      setOnScrollDragFn(() => collapseHeader);
+    }
+    return () => clearTimeout(timeout);
+  }, [setOnScrollDragFn, collapseHeader, expandHeader]);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
       opacity: topSectionOpacity.value,
       marginHorizontal: 16,
-      backgroundColor: colors.red,
+      backgroundColor: colors.greenShades.matchRecCard,
       height: topSectionHeight.value,
       marginBottom: topSectionBottomMargin.value,
     };
@@ -58,10 +83,10 @@ const AnimatedPicTileHeader = ({ compliment, isSuperliked }: Props) => {
 
   return (
     <View>
-      <View style={styles.actionWrapper}>
+      <Pressable style={styles.actionWrapper} onPress={toggleHeader}>
         <FastImage source={rootElementData.icon} style={styles.actionIcon} />
         <StyledText variant="h4">{rootElementData.text}</StyledText>
-      </View>
+      </Pressable>
       <Animated.View style={animatedStyle} />
     </View>
   );
