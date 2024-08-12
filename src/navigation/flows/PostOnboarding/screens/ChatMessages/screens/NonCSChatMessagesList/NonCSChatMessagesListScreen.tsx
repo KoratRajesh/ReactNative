@@ -1,7 +1,22 @@
-import { Keyboard, Modal, Platform, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import FastImage from 'react-native-fast-image';
+
+import {
+  AICoachFTE,
+  CoachBottomSheet,
+  DateSafetyModal,
+  DeletedBottomMenuSheetContent,
+  InputBox,
+  InstagramFollowContainer,
+  MessageList,
+  PickupLineBottomSheet,
+  ReadReceiptContainer,
+  ReadReceiptGuide,
+  SchmoozeSafetyBox,
+  UnavailableReadReceiptInfo,
+  UnmatchBottomSheetContent,
+  WeMetGuide,
+} from './components';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -15,49 +30,9 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import {
-  DeletedBottomMenuSheetContent,
-  DateSafetyModal,
-  InputBox,
-  InstagramFollowContainer,
-  MessageList,
-  SchmoozeSafetyBox,
-  UnmatchBottomSheetContent,
-  ReadReceiptContainer,
-  UnavailableReadReceiptInfo,
-  WeMetGuide,
-  ReadReceiptGuide,
-} from './components';
+import { Message as ChatMessage, ChatRoomUser } from '@types';
+import { Keyboard, Modal, Platform, View } from 'react-native';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
-
-import { useBothUserDetails } from './hooks';
-import firestore from '@react-native-firebase/firestore';
-import styles from './styles';
-import { colors, dimensions } from '@foundation';
-
-import type { Props } from './types';
-import { ChatRoomUser, Message as ChatMessage } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  useArchiveChatRoomMutation,
-  useBlockUserMutation,
-  useChatRoomDetailsQuery,
-  useIgnoreCatfishMutation,
-  useUpdateLastReadTimeMutation,
-  // useFetchInitData,
-  useInitDataMutation,
-  useActivateChatroomReadReceiptMutation,
-  useWeMetMutation,
-  useFetchInitData,
-  useFetchAvailableItems,
-  useHideReadReceiptContainerMutation,
-  useAppAssets,
-} from '@hooks';
-import { BottomMenuSheetContent } from './components';
-import { useRef, useEffect, useState, useMemo } from 'react';
-import Toast from 'react-native-toast-message';
-import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
-import { StackActions } from '@react-navigation/native';
 import {
   MetFeedbackSheet,
   NotMetSheet,
@@ -65,13 +40,40 @@ import {
   ReportProfileSheets,
   WeMetQuestionSheet,
 } from '@navigation/flows/Common';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { FlatList } from 'react-native-gesture-handler';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { colors, dimensions } from '@foundation';
+import {
+  useActivateChatroomReadReceiptMutation,
+  useAppAssets,
+  useArchiveChatRoomMutation,
+  useBlockUserMutation,
+  useChatRoomDetailsQuery,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useHideReadReceiptContainerMutation,
+  useIgnoreCatfishMutation,
+  useInitDataMutation,
+  useUpdateLastReadTimeMutation,
+  useWeMetMutation,
+} from '@hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
 import { BlockUserMeta } from '@api/v1/users/block/types';
+import { BottomMenuSheetContent } from './components';
+import FastImage from 'react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import type { Props } from './types';
+import { StackActions } from '@react-navigation/native';
+import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
+import Toast from 'react-native-toast-message';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useBothUserDetails } from './hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -98,6 +100,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const [showReadReceiptUnavailableModal, setShowReadReceiptUnavailableModal] =
     useState(false);
+
+  const coachBottomSheetRef = useRef<BottomSheetRef>(null);
+  const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
+  pickupLineBottomSheetRef?.current?.present();
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       bottomMenuSheetRef.current?.dismiss();
@@ -850,6 +856,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       navigateToCsChatroom={navigateToCsChatroom}
                     />
                   </Show>
+
                   <InputBox
                     chatRoomId={chatRoomId}
                     scrollToBottom={scrollToBottom}
@@ -993,6 +1000,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       <Modal transparent animationType="fade" visible={showLoadingModal}>
         <LoadingModal />
       </Modal>
+      <Modal transparent animationType="fade" visible={false}>
+        <AICoachFTE />
+      </Modal>
+      <BottomSheet ref={coachBottomSheetRef}>
+        <CoachBottomSheet />
+      </BottomSheet>
+      <BottomSheet ref={pickupLineBottomSheetRef}>
+        <PickupLineBottomSheet />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };

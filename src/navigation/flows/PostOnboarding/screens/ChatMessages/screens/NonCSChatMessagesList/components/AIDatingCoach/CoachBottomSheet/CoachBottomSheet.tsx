@@ -1,0 +1,41 @@
+import ChoiceTile from './ChoiceTile/ChoiceTile';
+import FastImage from 'react-native-fast-image';
+import { StyledText } from '@components';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+
+const CoachBottomSheet = () => {
+  return (
+    <View
+      style={{
+        width: '100%',
+        paddingHorizontal: 20,
+        alignItems: 'center',
+        gap: 8,
+      }}
+    >
+      <FastImage
+        source={require('@images/ai-chat-assistant/coach-image.webp')}
+        style={{
+          width: '100%',
+          aspectRatio: 335 / 200,
+        }}
+      />
+      <StyledText variant="h3">Dating coach</StyledText>
+      <StyledText
+        variant="b2-m"
+        style={{
+          textAlign: 'center',
+          color: colors.typography.onyx,
+        }}
+      >
+        Need a conversation starter? Ask our AI for help
+      </StyledText>
+      <ChoiceTile text={'❓ Ask me anything'} onPress={() => null} />
+      <ChoiceTile text={'💬 Give me a pickup line'} onPress={() => null} />
+      <ChoiceTile text={'🤔 What should i talk about?'} onPress={() => null} />
+    </View>
+  );
+};
+
+export default CoachBottomSheet;

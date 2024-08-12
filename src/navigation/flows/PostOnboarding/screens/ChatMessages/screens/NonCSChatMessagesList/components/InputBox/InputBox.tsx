@@ -11,7 +11,7 @@ import {
 import { IconButton, Show, ThunderBoltIcon } from '@components';
 import { Keyboard, Pressable, View } from 'react-native';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
-import { colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
@@ -21,10 +21,11 @@ import { createTextMessage } from '@utils';
 import styles from './styles';
 import { useEffect } from 'react';
 import { useReply } from '../../../../providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+// import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
-const MIN_BOTTOM_PADDING = dimensions[5];
+// const MIN_BOTTOM_PADDING = dimensions[5];
 
 const InputBox = ({
   chatRoomId,
@@ -35,12 +36,12 @@ const InputBox = ({
   onSendMessage,
   botType,
 }: Props) => {
-  const { bottom } = useSafeAreaInsets();
+  // const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
   const wrapperStyle = {
-    paddingBottom: Math.min(MIN_BOTTOM_PADDING, bottom),
+    paddingBottom: 0,
   };
 
   const { mutate } = useSendMessageMutation({
@@ -111,6 +112,27 @@ const InputBox = ({
         isBotChatroom ? { backgroundColor: colors.common.white } : {},
       ]}
     >
+      <View
+        style={{
+          height: 48,
+          width: 48,
+          borderRadius: borderRadii.full,
+          backgroundColor: colors.background.white,
+          alignContent: 'center',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: 1.4,
+          borderColor: colors.divider.dividerBlueDiv,
+        }}
+      >
+        <FastImage
+          source={require('@images/ai-bot-screen/ai-bot.webp')}
+          style={{
+            height: 24,
+            width: 24,
+          }}
+        />
+      </View>
       <ChatInputBox
         leftSlot={
           <IconButton

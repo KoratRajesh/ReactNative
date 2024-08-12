@@ -1,5 +1,4 @@
 import { Dimensions, StyleSheet } from 'react-native';
-
 import { colors, dimensions, gridSystem, stroke } from '@foundation';
 
 const styles = StyleSheet.create({
@@ -28,6 +27,9 @@ const styles = StyleSheet.create({
     width: Dimensions.get('screen').width,
   },
   wrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: 8,
   },
