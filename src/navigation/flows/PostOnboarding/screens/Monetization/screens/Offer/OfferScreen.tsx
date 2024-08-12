@@ -114,6 +114,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
+  const [successPurchaseLabel, setSuccessPurchaseLabel] = useState('');
 
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
@@ -336,6 +337,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
+    setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: route.params.groupType,
@@ -454,7 +456,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       </Modal>
       <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
         <PaymentInvoiceModal
-          title={`You bought ${buttonLabel.slice(4)}`}
+          title={successPurchaseLabel}
           type={route.params.groupType}
           onClose={() => {
             setIsInvoiceModalVisible(false);
