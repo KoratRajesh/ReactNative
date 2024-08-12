@@ -181,7 +181,7 @@ const LastMemeCard = ({ variant }: Props) => {
                 variant="offWhite"
                 label={
                   variant === 'exhaustion_with_enough_profiles'
-                    ? 'See more profiles today'
+                    ? 'Get 2x profiles'
                     : 'Get 2x Memes'
                 }
                 onPress={onPressHandler}
