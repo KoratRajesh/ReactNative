@@ -74,14 +74,18 @@ const InputBox = ({
   const sendImage = (localImagePath: string) => {
     const message = replyDetails.message
       ? createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
+          content: [
+            { url: localImagePath, type: 'image', localPath: localImagePath },
+          ],
           senderId: selfUserId,
           type: 'mediaReply',
           reply: replyDetails.message as TextMessage | MediaMessage,
           width: CHAT_BUBBLE_WIDTH,
         })
       : createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
+          content: [
+            { url: localImagePath, type: 'image', localPath: localImagePath },
+          ],
           senderId: selfUserId,
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,

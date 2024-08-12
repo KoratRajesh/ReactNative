@@ -1,30 +1,27 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { GiphyMediaView } from '@giphy/react-native-sdk';
-
-import Hyperlink from 'react-native-hyperlink';
-
-import BubbleReplyTag from '../BubbleReplyTag';
-import { PlayIcon, Show, StyledText } from '@components';
-
-import { getGifId } from '@utils';
-
-import styles from './styles';
-import { colors, dimensions, gridSystem } from '@foundation';
-import { getLinkPreview } from 'link-preview-js';
-import type { GifProps, Props } from './types';
+import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import type {
   Compliment,
   ComplimentSections,
   ReplyMediaMessage,
   ReplyTextMessage,
 } from '@types';
-import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
+import type { GifProps, Props } from './types';
+import { Image, Linking, Pressable, View } from 'react-native';
+import { PlayIcon, Show, StyledText } from '@components';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { colors, dimensions, gridSystem } from '@foundation';
+
+import BubbleReplyTag from '../BubbleReplyTag';
 import { CommonCompliment } from './components';
+import FastImage from 'react-native-fast-image';
+import { GiphyMediaView } from '@giphy/react-native-sdk';
+import Hyperlink from 'react-native-hyperlink';
+import { UpdateMode } from 'realm';
+import { getGifId } from '@utils';
+import { getLinkPreview } from 'link-preview-js';
+import styles from './styles';
 import { useAuth } from '@hooks';
 import { useRealm } from '@realm/react';
-import { UpdateMode } from 'realm';
 
 const getComplimentUrl = (
   version: number,
@@ -439,11 +436,74 @@ const BubbleContent = ({
             break;
           }
           case 'image': {
+            if (!messageContent.previewUrl.includes('http')) {
+              renderedMessage = (
+                <View>
+                  <Image
+                    blurRadius={25}
+                    resizeMode="cover"
+                    source={{
+                      uri:
+                        messageContent.previewUrl.length > 0 &&
+                        messageContent.previewUrl.includes('http')
+                          ? messageContent.previewUrl
+                          : messageContent.localPath,
+
+                      headers: {
+                        Authorization: authToken ?? '',
+                      },
+                    }}
+                    style={
+                      imageSize.height > 0 && aspectRatio != 0
+                        ? {
+                            width:
+                              imageSize.height > imageSize.width
+                                ? gridSystem.nestedGrid.getWidthByColumns(5)
+                                : gridSystem.nestedGrid.getWidthByColumns(5),
+                            height: Math.min(
+                              430,
+                              (imageSize.height > imageSize.width
+                                ? gridSystem.nestedGrid.getWidthByColumns(5)
+                                : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                                (1 / aspectRatio)
+                            ),
+                            overflow: 'hidden',
+                            borderRadius: 12,
+                          }
+                        : styles.media
+                    }
+                    onLoad={(event) => {
+                      setImageSize({
+                        height: event.nativeEvent.source.height,
+                        width: event.nativeEvent.source.width,
+                      });
+                      setAspectRatio(
+                        event.nativeEvent.source.width /
+                          event.nativeEvent.source.height
+                      );
+                      if (messageObject.length <= 0) {
+                        imageSizeRead.current = true;
+
+                        saveImageSizeToDb({
+                          height: event.nativeEvent.source.height,
+                          width: event.nativeEvent.source.width,
+                        });
+                      }
+                    }}
+                  />
+                </View>
+              );
+              break;
+            }
             renderedMessage = (
               <FastImage
                 resizeMode="cover"
                 source={{
-                  uri: messageContent.previewUrl,
+                  uri:
+                    messageContent.previewUrl.length > 0 &&
+                    messageContent.previewUrl.includes('http')
+                      ? messageContent.previewUrl
+                      : messageContent.localPath,
 
                   headers: {
                     Authorization: authToken ?? '',

@@ -1,35 +1,33 @@
-import {
-  InfiniteData,
-  useMutation,
-  UseMutationOptions,
-} from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-import { useAuth } from '../auth';
-
-import { sendMessage, uploadImageToCloudinary, uploadImageToS3 } from '@api';
-import {
-  addNewMessageToPages,
-  deleteMessageFromPages,
-  findMessageInPages,
-  updateMessageInPages,
-} from './utils';
-import { Logger, QueryKeyGenerator } from '@utils';
+import * as Haptics from 'expo-haptics';
 
 import type { DBMessage, Message } from '@types';
-
-import * as Haptics from 'expo-haptics';
-import Toast from 'react-native-toast-message';
-
+import {
+  InfiniteData,
+  UseMutationOptions,
+  useMutation,
+} from '@tanstack/react-query';
+import { Logger, QueryKeyGenerator } from '@utils';
 import {
   addMessageToRealm,
   addOrUpdateMessageToRealm,
   deleteMessageFromRealm,
   getRealmMessageById,
 } from '@db';
-import { useRealm } from '@realm/react';
+import {
+  addNewMessageToPages,
+  deleteMessageFromPages,
+  findMessageInPages,
+  updateMessageInPages,
+} from './utils';
+import { sendMessage, uploadImageToCloudinary, uploadImageToS3 } from '@api';
+
+import Constants from 'expo-constants';
+import Toast from 'react-native-toast-message';
+import { useAuth } from '../auth';
 import { useFetchInitData } from '@hooks';
+import { useQueryClient } from '@providers';
+import { useRealm } from '@realm/react';
+
 // import { forceAddMessageToDB } from './useChatListQuery';
 
 const REQUEST_RETRY_COUNT: number =
@@ -133,11 +131,13 @@ const useSendMessageMutation = ({
                         url: data?.url ?? '',
                         awsPublicId: data?.awsId,
                         thumbnailUrl: data?.url ?? '',
+                        localPath: localPath,
                       }
                     : {
                         ...message.content[0],
                         url: data?.url ?? '',
                         cloudinaryPublicId: data?.cloudinaryPublicId,
+                        localPath: localPath,
                       },
                 ],
               },
@@ -156,18 +156,18 @@ const useSendMessageMutation = ({
         (message.type === 'media' || message.type === 'mediaReply') &&
         message.content[0].type === 'image'
       ) {
-        const localPath = message.content[0].url;
+        const localPath = message.content[0].localPath;
 
         const data = awsUploadEnabled
           ? await uploadImageToS3({
               type: 'CHAT_IMAGE',
               // base64: '',
-              filePath: localPath,
+              filePath: localPath ? localPath : message.content[0].url,
             })
           : await uploadImageToCloudinary({
               type: 'CHAT_IMAGE',
               base64: '',
-              filePath: localPath,
+              filePath: localPath ? localPath : message.content[0].url,
             });
 
         /**
@@ -187,11 +187,13 @@ const useSendMessageMutation = ({
                     url: data?.url ?? '',
                     awsPublicId: data?.awsId,
                     thumbnailUrl: data?.url ?? '',
+                    localPath: localPath,
                   }
                 : {
                     ...message.content[0],
                     url: data?.url ?? '',
                     cloudinaryPublicId: data?.cloudinaryPublicId,
+                    localPath: localPath,
                   },
             ],
           },
