@@ -146,6 +146,7 @@ const PurchaseInfoModal = ({
               >
                 <View style={styles.itemInfoWrapper}>
                   <FastImage
+                    resizeMode="contain"
                     source={require('@images/user-profile/two-x-profile.webp')}
                     style={{
                       height: 32,
@@ -264,6 +265,7 @@ const PurchaseInfoModal = ({
               }}
             >
               <FastImage
+                resizeMode="contain"
                 source={require('@images/user-profile/two-x-profile.webp')}
                 style={{
                   height: 32,

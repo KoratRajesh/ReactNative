@@ -72,6 +72,7 @@ const PaymentInvoiceModal = ({
           style={styles.actionView}
         >
           <FastImage
+            resizeMode="contain"
             source={type !== '' ? metaData[type].source : ''}
             style={styles.lottie}
           />
