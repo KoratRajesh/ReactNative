@@ -24,7 +24,6 @@ import {
   useFetchAvailableItems,
   useFetchInitData,
   useFetchUgcProfile,
-  useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
@@ -90,11 +89,6 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
 
   const [reason, setReason] = useState('');
   const { data } = useFetchInitData({});
-
-  const { data: isWhitelistedUser } = useUserDetailsQuery({
-    select: (data) => data.isWhitelistedUser,
-    notifyOnChangeProps: ['data'],
-  });
 
   const { data: availableItems } = useFetchAvailableItems();
   const { data: user } = useFetchUgcProfile({
@@ -374,7 +368,26 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
             showsVerticalScrollIndicator={false}
             style={styles.listWrapper}
           >
-            <Show when={purchasedAnyItems}>
+            <Show
+              when={purchasedAnyItems}
+              fallback={
+                <ScrollView
+                  ref={paymentCardsRef}
+                  horizontal
+                  contentContainerStyle={styles.monetizationWrapper}
+                  showsHorizontalScrollIndicator={false}
+                >
+                  {PREMIUM_MAP.map((item) => (
+                    <MonetizationCard
+                      key={item.key}
+                      icon={item.icon}
+                      title={item.title}
+                      onPress={() => navigateToPricing(item.key)}
+                    />
+                  ))}
+                </ScrollView>
+              }
+            >
               <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
                 <PurchaseCard
                   navigateToSubscriptionDetails={onPressPremiumCard}
@@ -382,25 +395,7 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
                 />
               </View>
             </Show>
-            <Show when={isWhitelistedUser ?? true ? !purchasedAnyItems : false}>
-              <ScrollView
-                ref={paymentCardsRef}
-                horizontal
-                contentContainerStyle={styles.monetizationWrapper}
-                showsHorizontalScrollIndicator={false}
-              >
-                {PREMIUM_MAP.map((item) => (
-                  <MonetizationCard
-                    key={item.key}
-                    icon={item.icon}
-                    title={item.title}
-                    onPress={() => navigateToPricing(item.key)}
-                  />
-                ))}
-              </ScrollView>
-            </Show>
             {cardList}
-
             <FooterCard />
           </ScrollView>
         </View>
