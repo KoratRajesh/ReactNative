@@ -69,6 +69,8 @@ const PricingScreen = ({ navigation, route }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
+  const itemsFetchRef = useRef(false);
+
   // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
 
@@ -403,9 +405,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
   }, [orderedList]);
 
   useEffect(() => {
-    if (data) {
+    if (data && !itemsFetchRef.current) {
       const uniqueSkus = getUniqueSkus(data.data);
       getProducts({ skus: uniqueSkus.consumable });
+      itemsFetchRef.current = true;
     }
   }, [data]);
 
