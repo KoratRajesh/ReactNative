@@ -1135,7 +1135,6 @@ const PostOnboardingFlow = () => {
   const handlePendingPurchases = useCallback(async () => {
     if (Platform.OS === 'ios') {
       getPendingPurchasesIOS().then(async (purchases) => {
-        console.log(purchases);
         if (purchases.length === 0) {
           return;
         }

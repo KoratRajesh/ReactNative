@@ -323,43 +323,18 @@ const PricingScreen = ({ navigation, route }: Props) => {
     setBulletYOffset(height);
   };
 
-  const navOnSuccess = useCallback(() => {
-    if (route.params.onSuccess) {
-      route.params.onSuccess(
-        selectedPlans[index].sku.groupType,
-        `You bought ${selectedPlans[index].label.slice(4)}`,
-        purchaseTrackerRef.current
-      );
-    }
-  }, [index, route.params, selectedPlans]);
-
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
-      // if (isPlanChanged) {
-      //   navOnSuccess();
-      // } else {
-      //   const { groupType, isSwipeable } = route.params;
-      //   if (!isSwipeable) {
-      //     if (groupType === 'COMPLIMENT') {
-      //       navOnSuccess();
-      //     } else {
-      //       queryClient.setQueryData(
-      //         QueryKeyGenerator.LocalPremiumInterventionData(),
-      //         (prev: LocalPremiumInterventionData) => {
-      //           return {
-      //             ...prev,
-      //             groupType: groupType,
-      //             showIntervention: true,
-      //           };
-      //         }
-      //       );
-      //     }
-      //   }
-      // }
-      navOnSuccess();
+      if (route.params.onSuccess) {
+        route.params.onSuccess(
+          selectedPlans[index].sku.groupType,
+          `You bought ${selectedPlans[index].label.slice(4)}`,
+          purchaseTrackerRef.current
+        );
+      }
       navigation.goBack();
     }
-  }, [navOnSuccess, navigation]);
+  }, [index, navigation, route.params, selectedPlans]);
 
   const orderedList: SKU[][] = useMemo(() => {
     if (!data) return [];

@@ -171,6 +171,7 @@ type PostOnboardingFlowStackParamList = {
     groupType: PurchasableGroupTypes;
     fromScreen: OfferVisibleOn;
     matchId: number;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
   };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;

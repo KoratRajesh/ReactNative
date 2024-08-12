@@ -73,6 +73,22 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [data.otherUserProfile.userId, variant]
     );
 
+    const onOfferPaymentSuccess = useCallback(
+      (
+        type: PurchasableGroupTypes | '',
+        label: string,
+        didBuyAnything: boolean
+      ) => {
+        if (didBuyAnything) {
+          setType(type);
+          setInvoiceTitle(label);
+        }
+      },
+      []
+    );
+
+    const { data: purchasedItemsDetails } = useFetchAvailableItems();
+
     const onPaymentSuccess = useCallback(
       (
         type: PurchasableGroupTypes | '',
@@ -85,22 +101,28 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         } else {
           if (
             (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-            !offerLimits?.idsRef.has(data.otherUserProfile.userId)
+            !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
+            !purchasedItemsDetails?.hasPremium
           ) {
             setTimeout(() => {
               navigate('PremiumDiscount', {
                 groupType: 'SUPERLIKE',
                 fromScreen: OfferVisibleOn.MATCH_REC,
                 matchId: data.otherUserProfile.userId,
+                onSuccess: onOfferPaymentSuccess,
               });
             }, 1000);
           }
         }
       },
-      [data.otherUserProfile.userId, navigate, offerLimits]
+      [
+        data.otherUserProfile.userId,
+        navigate,
+        offerLimits,
+        onOfferPaymentSuccess,
+        purchasedItemsDetails?.hasPremium,
+      ]
     );
-
-    const { data: purchasedItemsDetails } = useFetchAvailableItems();
 
     const floatingButtonOpacity = useSharedValue(1);
     const actionModalOpacity = useSharedValue(0);

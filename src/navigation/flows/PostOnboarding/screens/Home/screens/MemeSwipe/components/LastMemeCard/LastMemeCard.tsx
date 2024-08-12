@@ -84,6 +84,17 @@ const LastMemeCard = ({ variant }: Props) => {
   const [invoiceTitle, setInvoiceTitle] = useState('');
   const { data: offerLimits } = useFetchOfferLimits();
 
+  const onOfferPaymentSuccess = (
+    type: PurchasableGroupTypes | '',
+    label: string,
+    didBuyAnything: boolean
+  ) => {
+    if (!didBuyAnything) return;
+    setIsInvoiceModalVisible(true);
+    setType(type);
+    setInvoiceTitle(label);
+  };
+
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
     label: string,
@@ -104,6 +115,7 @@ const LastMemeCard = ({ variant }: Props) => {
             groupType: 'TWO_X_MEMES',
             fromScreen: OfferVisibleOn.MEME_SWIPE,
             matchId: -1,
+            onSuccess: onOfferPaymentSuccess,
           });
         }, 1000);
       }

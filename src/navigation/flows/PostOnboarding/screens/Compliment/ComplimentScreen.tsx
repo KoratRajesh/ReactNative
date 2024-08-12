@@ -186,6 +186,21 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     []
   );
 
+  const onOfferPaymentSuccess = useCallback(
+    (
+      type: PurchasableGroupTypes | '',
+      label: string,
+      didBuyAnything: boolean
+    ) => {
+      if (didBuyAnything) {
+        setType(type);
+        setInvoiceTitle(label);
+        setIsInvoiceModalVisible(true);
+      }
+    },
+    []
+  );
+
   const onPaymentSuccess = useCallback(
     (
       type: PurchasableGroupTypes | '',
@@ -199,13 +214,15 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       } else {
         if (
           (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
-          !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1)
+          !offerLimits?.idsRef.has(localMatch?.otherUserProfile.userId ?? -1) &&
+          !availableItems?.hasPremium
         ) {
           setTimeout(() => {
             navigation.navigate('PremiumDiscount', {
               groupType: 'COMPLIMENT',
               fromScreen: OfferVisibleOn.MATCH_REC,
               matchId: localMatch?.otherUserProfile.userId ?? -1,
+              onSuccess: onOfferPaymentSuccess,
             });
           }, 1000);
           queryClient.setQueryData<LocalComplimentData>(
@@ -226,8 +243,10 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
     },
     [
       localMatch?.otherUserProfile.userId,
+      availableItems?.hasPremium,
       navigation,
       offerLimits,
+      onOfferPaymentSuccess,
       queryClient,
       route.params.section,
     ]

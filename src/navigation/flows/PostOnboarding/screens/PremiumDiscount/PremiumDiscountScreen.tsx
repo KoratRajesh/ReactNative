@@ -70,10 +70,12 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
+
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
+
   const [offerSignatures, setOfferSignatures] =
     useState<OfferSignatureResponse['data']['signatureDetails']>();
 
@@ -179,11 +181,18 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
     return baseplans;
   }, [data, offerProducts, route.params.fromScreen]);
 
-  const dismissScreen = () => {
+  const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
+      if (route.params.onSuccess) {
+        route.params.onSuccess(
+          'SUBSCRIPTION',
+          `You bought ${buttonLabel.slice(4)}`,
+          purchasedRef.current
+        );
+      }
       navigation.goBack();
     }
-  };
+  }, [buttonLabel, navigation, route.params]);
 
   const markOfferLimit = useCallback(async () => {
     if (route.params.matchId > 0) {
@@ -296,7 +305,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   );
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
-    dismissScreen();
+    navigateToPrevScreen();
   };
 
   const onSuccess = useCallback(async () => {
@@ -370,7 +379,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
   }, [fetchOffers, markOfferLimit]);
 
   return (
-    <Pressable style={styles.wrapper} onPress={dismissScreen}>
+    <Pressable style={styles.wrapper} onPress={navigateToPrevScreen}>
       <Pressable style={styles.innerWrapper}>
         <View style={styles.topWrapper}>
           <OutlinedText style={styles.title}>Schmooze Premium</OutlinedText>
