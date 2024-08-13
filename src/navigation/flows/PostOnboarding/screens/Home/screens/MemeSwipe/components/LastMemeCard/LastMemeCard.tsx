@@ -93,6 +93,10 @@ const LastMemeCard = ({ variant }: Props) => {
     setIsInvoiceModalVisible(true);
     setType(type);
     setInvoiceTitle(label);
+    queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
+    queryClient.invalidateQueries({
+      queryKey: QueryKeyGenerator.SwipeableMemes(),
+    });
   };
 
   const onPaymentSuccess = (
