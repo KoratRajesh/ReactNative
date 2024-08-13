@@ -12,14 +12,7 @@ const ComplimentCard = ({ compliment }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Show when={compliment.section === 'PROMPTS'}>
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: 4,
-            alignItems: 'center',
-            paddingRight: 16,
-          }}
-        >
+        <View style={styles.promptWrapper}>
           <FastImage
             resizeMode="contain"
             source={require('@images/common/quoteBlue.webp')}
@@ -44,8 +37,7 @@ const ComplimentCard = ({ compliment }: Props) => {
           />
         </Show>
         <StyledText style={styles.complimentText} variant="b1-m">
-          {/* {compliment.message} */}
-          {`Study Design This study will employ a prospective, randomized controlled trial (RCT) design to evaluate the efficacy of jaw positioner appliances insa individuals with breathing. and`}
+          {compliment.message}
         </StyledText>
       </View>
     </View>

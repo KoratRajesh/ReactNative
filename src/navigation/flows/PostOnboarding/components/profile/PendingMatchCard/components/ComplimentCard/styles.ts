@@ -15,8 +15,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[3],
   },
+  promptWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[1],
+    paddingRight: dimensions[4],
+  },
   wrapper: {
-    // backgroundColor: colors.primary.blueShadesBlue_10,
     flexDirection: 'column',
     gap: dimensions[3],
     paddingHorizontal: dimensions[3],

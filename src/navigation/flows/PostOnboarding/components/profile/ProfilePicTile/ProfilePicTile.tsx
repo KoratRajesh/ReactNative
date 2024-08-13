@@ -48,7 +48,6 @@ const ProfilePicTile = ({
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const visibleGradient = isImageLoaded ? gradientColors : TRANSPARENT_COLORS;
-  const supervibeSheetRef = useRef<BottomSheetRef>(null);
 
   const crushSheetRef = useRef<BottomSheetRef>(null);
   const invitedCrushSheetRef = useRef<BottomSheetRef>(null);
@@ -75,6 +74,8 @@ const ProfilePicTile = ({
       <AnimatedPicTileHeader
         compliment={compliment}
         isSuperliked={isSuperLiked}
+        name={name}
+        variant={variant}
       />
       <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
         <Show when={showUGCBadge}>
@@ -142,18 +143,6 @@ const ProfilePicTile = ({
           </Show>
           {children}
         </LinearGradient>
-        <Show when={isSuperLiked}>
-          <Pressable
-            style={styles.supervibeToolTip}
-            onPress={() => supervibeSheetRef.current?.present()}
-          >
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/match-recommendation-screen/SupervibeTooltip.webp')}
-              style={styles.tooltipImage}
-            />
-          </Pressable>
-        </Show>
       </View>
       <Show when={variant == 'green'}>
         <ComplimentSection
@@ -171,19 +160,7 @@ const ProfilePicTile = ({
           onClose={() => setIsModalVisible(false)}
         />
       </Show>
-      <BottomSheet ref={supervibeSheetRef}>
-        <View style={styles.supervibeSheet}>
-          <FastImage
-            source={require('@images/match-recommendation-screen/SupervibeBadge.webp')}
-            style={{ height: 138, aspectRatio: 1 }}
-          />
-          <StyledText style={{ textAlign: 'center' }} variant="b1-m">
-            {
-              "They're super into you! Schmooze them back and slide into their DMs now :)"
-            }
-          </StyledText>
-        </View>
-      </BottomSheet>
+
       <BottomSheet ref={crushSheetRef}>
         <View style={styles.crushSheet}>
           <FastImage

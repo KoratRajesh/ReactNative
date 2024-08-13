@@ -5,23 +5,31 @@ import Animated, {
 } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
 
-import { StyledText } from '@components';
+import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
 
 import styles from './styles';
-import { useCallback, useContext, useEffect, useMemo } from 'react';
-import { Pressable } from 'react-native';
-import { colors } from '@foundation';
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 import { Props } from './types';
 import { ScrollHandlerProviderSetterContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { ComplimentCard } from '../PendingMatchCard/components';
 
 const duration = 500;
 
-const AnimatedPicTileHeader = ({ compliment, isSuperliked }: Props) => {
+const AnimatedPicTileHeader = ({
+  compliment,
+  isSuperliked,
+  name,
+  variant,
+}: Props) => {
+  const isComplimented = useMemo(() => !!compliment, [compliment]);
+
   const topSectionHeight = useSharedValue(0);
   const topSectionBottomMargin = useSharedValue(0);
   const topSectionOpacity = useSharedValue(0);
   const topSectionHorizontalMargin = useSharedValue(16);
+
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const setOnScrollDragFn = useContext(ScrollHandlerProviderSetterContext);
 
@@ -71,14 +79,26 @@ const AnimatedPicTileHeader = ({ compliment, isSuperliked }: Props) => {
   ]);
 
   const toggleHeader = useCallback(() => {
+    if (!isComplimented) return;
     if (topSectionHeight.value) {
       collapseHeader();
     } else {
       expandHeader();
     }
-  }, [collapseHeader, expandHeader, topSectionHeight.value]);
+  }, [collapseHeader, expandHeader, isComplimented, topSectionHeight.value]);
+
+  const onPress = useCallback(() => {
+    if (isComplimented) {
+      toggleHeader();
+    } else {
+      if (bottomSheetRef.current) {
+        bottomSheetRef.current.present();
+      }
+    }
+  }, [isComplimented, toggleHeader]);
 
   useEffect(() => {
+    if (!isComplimented) return;
     setTimeout(() => {
       expandHeader();
     }, 200);
@@ -88,12 +108,11 @@ const AnimatedPicTileHeader = ({ compliment, isSuperliked }: Props) => {
         expandHeader,
       });
     }
-  }, [collapseHeader, expandHeader, setOnScrollDragFn]);
+  }, [collapseHeader, expandHeader, isComplimented, setOnScrollDragFn]);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
       opacity: topSectionOpacity.value,
-      backgroundColor: colors.greenShades.matchRecCard,
       height: topSectionHeight.value,
       marginBottom: topSectionBottomMargin.value,
     };
@@ -106,15 +125,45 @@ const AnimatedPicTileHeader = ({ compliment, isSuperliked }: Props) => {
   });
 
   return (
-    <Animated.View style={animatedMarginStyles}>
-      <Pressable style={styles.actionWrapper} onPress={toggleHeader}>
-        <FastImage source={rootElementData.icon} style={styles.actionIcon} />
-        <StyledText variant="h4">{rootElementData.text}</StyledText>
-      </Pressable>
-      <Animated.View style={animatedStyle}>
-        <ComplimentCard compliment={compliment!} />
+    <>
+      <Animated.View style={animatedMarginStyles}>
+        <Pressable
+          style={[
+            styles.actionWrapper,
+            variant === 'blue'
+              ? styles.actionWrapperBlue
+              : styles.actionWrapperGreen,
+          ]}
+          onPress={onPress}
+        >
+          <FastImage source={rootElementData.icon} style={styles.actionIcon} />
+          <StyledText variant="h4">{rootElementData.text}</StyledText>
+        </Pressable>
+        <Show when={isComplimented}>
+          <Animated.View style={animatedStyle}>
+            <ComplimentCard compliment={compliment!} />
+          </Animated.View>
+        </Show>
       </Animated.View>
-    </Animated.View>
+      <BottomSheet ref={bottomSheetRef}>
+        <View style={styles.bottomSheetContent}>
+          <FastImage
+            style={styles.schmoozedYouBadge}
+            source={
+              isSuperliked
+                ? require('@images/match-recommendation-screen/GreenSupervibe.webp')
+                : require('@images/match-recommendation-screen/schmoozeBadge.webp')
+            }
+          />
+          <View style={styles.bottomSheetTextWrapper}>
+            <StyledText style={styles.bottomSheetDescription} variant="b1-m">
+              {name} {isSuperliked ? 'Supervibed' : `Schmozed`} you. Schmooze
+              them back to connect instantly.
+            </StyledText>
+          </View>
+        </View>
+      </BottomSheet>
+    </>
   );
 };
 
