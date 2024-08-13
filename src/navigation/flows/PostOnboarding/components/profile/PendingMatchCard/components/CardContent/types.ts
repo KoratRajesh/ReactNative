@@ -4,6 +4,7 @@ import { SharedValue } from 'react-native-reanimated';
 export interface Props {
   data: MatchProfile;
   variant: 'blue' | 'green';
+  matchType: 'pending' | 'schmooze';
   schmoozeMatch: () => void;
   snoozeMatch: () => void;
   superVibeMatch: () => void;

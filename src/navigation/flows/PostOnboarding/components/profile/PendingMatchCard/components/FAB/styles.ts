@@ -12,9 +12,9 @@ const styles = StyleSheet.create({
     right: 20,
   },
   floatingButtonIcon: {
+    alignSelf: 'center',
     aspectRatio: 1 / 1,
     height: dimensions[8],
-    left: 14,
   },
   linearGradient: {
     alignItems: 'center',

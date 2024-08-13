@@ -121,7 +121,7 @@ type PostOnboardingFlowStackParamList = {
     variant: 'blue' | 'green';
     action: string;
   };
-  MatchSuggestion: undefined;
+  MatchSuggestion: { type: 'pending' | 'schmooze' };
   MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;

@@ -17,6 +17,7 @@ export interface Props {
   name: string;
   viewProfile?: boolean;
   variant: 'blue' | 'green';
+  matchType?: 'pending' | 'schmooze';
   onPressPhoto?: () => void;
   crushFlow?: boolean;
   crushDetails?: InviteYourCrushDetails | null;

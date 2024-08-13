@@ -23,7 +23,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 
 import { CardContent, Fab } from './components';
 import * as Haptics from 'expo-haptics';
-import { FloatingButton, ScrollIndicator, Show } from '@components';
+import { ScrollIndicator, Show } from '@components';
 
 import { useFetchAvailableItems, useScrollPercent } from '@hooks';
 
@@ -35,7 +35,6 @@ import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
 
-import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../monetization';
 
@@ -55,6 +54,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       openVerifiedSheet,
       onReportPress,
       switchToCustomState,
+      matchType,
       profileNudgePrompted = false,
     },
     ref
@@ -264,12 +264,6 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         ? gradients.primaryBlue
         : [colors.common.transparent, colors.common.transparent];
 
-    const floatingButtonStyle = useAnimatedStyle(() => {
-      return {
-        display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
-        opacity: floatingButtonOpacity.value,
-      };
-    });
     const actionModalStyle = useAnimatedStyle(() => {
       return {
         display: actionModalOpacity.value === 0 ? 'none' : 'flex',
@@ -345,6 +339,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           >
             <CardContent
               data={data}
+              matchType={matchType}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
               profileNudgePrompted={profileNudgePrompted}
@@ -361,29 +356,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               <ScrollIndicator scrollPercentProgress={scrollPercent} />
             </View>
           </Show>
-          <Show
-            when={variant == 'blue'}
-            fallback={
-              <Fab
-                floatingButtonOpacity={floatingButtonOpacity}
-                onModalPress={showActionModal}
-              />
-            }
-          >
-            <Reanimated.View
-              style={[styles.floatingButton, floatingButtonStyle]}
-            >
-              <FloatingButton
-                icon={
-                  <FastImage
-                    source={require('@images/common/SchmoozeNew.webp')}
-                    style={styles.floatingButtonIcon}
-                  />
-                }
-                onPress={() => schmoozeMatch(true)}
-              />
-            </Reanimated.View>
-          </Show>
+          <Fab
+            floatingButtonOpacity={floatingButtonOpacity}
+            onModalPress={showActionModal}
+          />
           <Reanimated.View style={actionModalStyle}>
             <ActionModal
               opacity={actionModalOpacity}
@@ -410,12 +386,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   }
 );
 
-const PendingMatchCardWithProvider = (props: Props) => {
-  return (
-    <ScrollHandlerProvider>
-      <PendingMatchCard {...props} />
-    </ScrollHandlerProvider>
-  );
-};
+const PendingMatchCardWithProvider = forwardRef<PendingMatchRef, Props>(
+  (props, ref) => {
+    return (
+      <ScrollHandlerProvider>
+        <PendingMatchCard ref={ref} {...props} />
+      </ScrollHandlerProvider>
+    );
+  }
+);
 
 export default PendingMatchCardWithProvider;

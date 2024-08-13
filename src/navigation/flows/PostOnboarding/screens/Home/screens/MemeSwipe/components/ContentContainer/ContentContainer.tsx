@@ -63,10 +63,12 @@ const ContentContainer = ({
     );
     if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
       if (config?.matchFUEShown) {
-        navigation.navigate('MatchSuggestion');
+        navigation.navigate('MatchSuggestion', { type: 'pending' });
       } else {
         navigation.navigate('MatchFUE');
       }
+    } else if (pendingMatches && pendingMatches.schmoozedYouList.length > 0) {
+      navigation.navigate('MatchSuggestion', { type: 'schmooze' });
     }
   }, [config?.matchFUEShown, navigation, queryClient]);
 

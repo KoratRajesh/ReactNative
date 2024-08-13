@@ -1,3 +1,5 @@
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import { Pressable, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -5,16 +7,25 @@ import Animated, {
 } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
 
-import { BottomSheet, BottomSheetRef, Show, StyledText } from '@components';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  Divider,
+  Show,
+  StyledText,
+} from '@components';
 
-import styles from './styles';
-import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
-import { Pressable, View } from 'react-native';
-import { Props } from './types';
 import { ScrollHandlerProviderSetterContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { ComplimentCard } from '../PendingMatchCard/components';
 
+import styles from './styles';
+import { Props } from './types';
+import { colors } from '@foundation';
+
 const duration = 500;
+const horizontalMargin = 16;
+
+const wordsPerLine = 6;
 
 const AnimatedPicTileHeader = ({
   compliment,
@@ -24,10 +35,17 @@ const AnimatedPicTileHeader = ({
 }: Props) => {
   const isComplimented = useMemo(() => !!compliment, [compliment]);
 
+  const estimatedHeight = useMemo(() => {
+    if (!isComplimented) return 0;
+    const words = compliment?.message.split(' ') || [];
+    const lines = Math.ceil(words.length / wordsPerLine);
+    return 40 + lines * 20;
+  }, [compliment?.message, isComplimented]);
+
   const topSectionHeight = useSharedValue(0);
   const topSectionBottomMargin = useSharedValue(0);
   const topSectionOpacity = useSharedValue(0);
-  const topSectionHorizontalMargin = useSharedValue(16);
+  const topSectionHorizontalMargin = useSharedValue(horizontalMargin);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
@@ -54,11 +72,12 @@ const AnimatedPicTileHeader = ({
 
   const expandHeader = useCallback(() => {
     if (topSectionHeight.value) return;
-    topSectionHeight.value = withTiming(160, { duration });
+    topSectionHeight.value = withTiming(estimatedHeight, { duration });
     topSectionBottomMargin.value = withTiming(20, { duration });
     topSectionOpacity.value = withTiming(1, { duration });
     topSectionHorizontalMargin.value = withTiming(0, { duration });
   }, [
+    estimatedHeight,
     topSectionBottomMargin,
     topSectionHeight,
     topSectionHorizontalMargin,
@@ -70,7 +89,9 @@ const AnimatedPicTileHeader = ({
     topSectionHeight.value = withTiming(0, { duration });
     topSectionBottomMargin.value = withTiming(0, { duration });
     topSectionOpacity.value = withTiming(0, { duration });
-    topSectionHorizontalMargin.value = withTiming(16, { duration });
+    topSectionHorizontalMargin.value = withTiming(horizontalMargin, {
+      duration,
+    });
   }, [
     topSectionBottomMargin,
     topSectionHeight,
@@ -114,6 +135,10 @@ const AnimatedPicTileHeader = ({
     return {
       opacity: topSectionOpacity.value,
       height: topSectionHeight.value,
+      backgroundColor:
+        variant === 'green'
+          ? colors.greenShades.matchRecCard
+          : colors.common.white,
       marginBottom: topSectionBottomMargin.value,
     };
   });
@@ -124,25 +149,33 @@ const AnimatedPicTileHeader = ({
     };
   });
 
+  const borderStyle = useMemo(
+    () =>
+      variant === 'blue' ? styles.actionWrapperBlue : styles.actionWrapperGreen,
+    [variant]
+  );
+
   return (
     <>
       <Animated.View style={animatedMarginStyles}>
         <Pressable
-          style={[
-            styles.actionWrapper,
-            variant === 'blue'
-              ? styles.actionWrapperBlue
-              : styles.actionWrapperGreen,
-          ]}
+          style={[styles.actionWrapper, borderStyle]}
           onPress={onPress}
         >
           <FastImage source={rootElementData.icon} style={styles.actionIcon} />
           <StyledText variant="h4">{rootElementData.text}</StyledText>
         </Pressable>
         <Show when={isComplimented}>
-          <Animated.View style={animatedStyle}>
-            <ComplimentCard compliment={compliment!} />
-          </Animated.View>
+          <>
+            <View style={styles.divider}>
+              <Divider color={colors.divider.dividerWhiteDiv} />
+            </View>
+            <Animated.View
+              style={[styles.complimentView, borderStyle, animatedStyle]}
+            >
+              <ComplimentCard compliment={compliment!} />
+            </Animated.View>
+          </>
         </Show>
       </Animated.View>
       <BottomSheet ref={bottomSheetRef}>

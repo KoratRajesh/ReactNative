@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   },
   image: {
     borderRadius: dimensions[1.5],
-    height: dimensions[11],
+    height: dimensions[16],
   },
   innerWrapper: {
     alignItems: 'center',
@@ -22,6 +22,7 @@ const styles = StyleSheet.create({
     paddingRight: dimensions[4],
   },
   wrapper: {
+    // backgroundColor: colors.red,
     flexDirection: 'column',
     gap: dimensions[3],
     paddingHorizontal: dimensions[3],

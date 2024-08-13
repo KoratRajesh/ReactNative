@@ -59,7 +59,7 @@ import ReportProfileSheets, {
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
-const MatchSuggestionsScreen = ({ navigation }: Props) => {
+const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
 
@@ -568,6 +568,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               ref={pengingMatchRef}
               isOnTop
               data={matchProfileData!}
+              matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
               profileNudgePrompted={nudgePrompted}

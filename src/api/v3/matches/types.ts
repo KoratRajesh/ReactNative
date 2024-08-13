@@ -17,6 +17,7 @@ export interface GetPendingMatchAPIResponse {
   data: {
     match_widget: MatchWidgetRaw;
     pending_matches: MatchRaw[];
+    schmoozed_you_matches: MatchRaw[];
     match_equation?: number[];
   };
 }

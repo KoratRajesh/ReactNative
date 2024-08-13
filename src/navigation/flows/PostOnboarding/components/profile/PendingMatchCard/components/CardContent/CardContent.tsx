@@ -39,14 +39,15 @@ export const ComplimentSectionContext =
   );
 const CardContent = ({
   data,
-  variant,
-  schmoozeMatch,
-  snoozeMatch,
-  openUgcSheet,
-  superVibeMatch,
-  openVerifiedSheet,
+  matchType,
   onReportPress,
+  openUgcSheet,
+  openVerifiedSheet,
+  schmoozeMatch,
   scrollPercent,
+  snoozeMatch,
+  superVibeMatch,
+  variant,
   profileNudgePrompted = false,
 }: Props) => {
   const {
@@ -116,6 +117,7 @@ const CardContent = ({
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
             isSuperLiked={isSuperliked}
+            matchType={matchType}
             name={otherUserProfile.firstName}
             openUgcSheet={openUgcSheet}
             scrollPercent={scrollPercent}

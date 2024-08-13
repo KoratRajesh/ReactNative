@@ -1,25 +1,14 @@
-import { useRef } from 'react';
 import { Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { LinearGradient } from 'expo-linear-gradient';
 import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-
-import { dimensions } from '@foundation';
-
 import { styles } from './styles';
 import type { Props } from './types';
 
-const icons = [
-  require('@images/common/schmooze.webp'),
-  require('@images/match-recommendation-screen/Superlike.webp'),
-];
-
 const FAB = ({ floatingButtonOpacity, onModalPress }: Props) => {
-  const carouselRef = useRef<ICarouselInstance>(null);
   const widthValue = useSharedValue(60);
   const AnimatedPressable = Reanimated.createAnimatedComponent(Pressable);
 
@@ -40,21 +29,9 @@ const FAB = ({ floatingButtonOpacity, onModalPress }: Props) => {
         colors={['#0D476E', '#042337']}
         style={styles.linearGradient}
       >
-        <Carousel
-          ref={carouselRef}
-          autoPlay
-          loop
-          vertical
-          data={icons}
-          height={dimensions[8]}
-          scrollAnimationDuration={1000}
-          style={{ top: 14 }}
-          width={dimensions[15]}
-          renderItem={({ item }) => {
-            return (
-              <FastImage source={item} style={styles.floatingButtonIcon} />
-            );
-          }}
+        <FastImage
+          source={require('@images/common/schmooze.webp')}
+          style={styles.floatingButtonIcon}
         />
       </LinearGradient>
     </AnimatedPressable>

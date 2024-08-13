@@ -42,6 +42,7 @@ const ProfilePicTile = ({
   variant,
   onPressPhoto,
   name,
+  matchType,
   crushFlow,
   crushDetails,
 }: Props) => {
@@ -71,12 +72,14 @@ const ProfilePicTile = ({
 
   return (
     <View>
-      <AnimatedPicTileHeader
-        compliment={compliment}
-        isSuperliked={isSuperLiked}
-        name={name}
-        variant={variant}
-      />
+      <Show when={matchType ? matchType === 'schmooze' : false}>
+        <AnimatedPicTileHeader
+          compliment={compliment}
+          isSuperliked={isSuperLiked}
+          name={name}
+          variant={variant}
+        />
+      </Show>
       <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
         <Show when={showUGCBadge}>
           <Pressable style={styles.ugcBadge} onPress={openUgcSheet}>

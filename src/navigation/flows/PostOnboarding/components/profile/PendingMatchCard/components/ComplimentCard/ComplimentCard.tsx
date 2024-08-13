@@ -7,7 +7,10 @@ import { colors } from '@foundation';
 
 const ComplimentCard = ({ compliment }: Props) => {
   const imageStyles = {
-    aspectRatio: compliment.section === 'ARTISTS' ? 2 / 3 : 1,
+    aspectRatio:
+      compliment.section === 'ARTISTS' || compliment.section === 'WATCHLIST'
+        ? 2 / 3
+        : 1,
   };
   return (
     <View style={styles.wrapper}>
@@ -38,6 +41,7 @@ const ComplimentCard = ({ compliment }: Props) => {
         </Show>
         <StyledText style={styles.complimentText} variant="b1-m">
           {compliment.message}
+          {/* Your profile photo is so fabulous that it should come with a warning label️bviubeviub vb;epubc ibiocube u Your profile photo is so fabulous that it should come with a warning label */}
         </StyledText>
       </View>
     </View>
