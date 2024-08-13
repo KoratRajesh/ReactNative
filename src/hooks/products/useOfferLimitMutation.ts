@@ -38,23 +38,23 @@ const useOfferLimitMutation = ({ onError, onSuccess, ...options }: Options) => {
       Logger.error({ error: error as Error });
     },
     onSuccess: (data, payload, context) => {
-      if (onSuccess) {
-        queryClient.setQueryData(
-          QueryKeyGenerator.OfferLimits(),
-          (prev: OfferLimitsData) => {
-            const newSet = new Set(prev.idsRef);
-            newSet.add(payload.matchId);
+      queryClient.setQueryData(
+        QueryKeyGenerator.OfferLimits(),
+        (prev: OfferLimitsData) => {
+          const newSet = new Set(prev.idsRef);
+          newSet.add(payload.matchId);
 
-            return {
-              ...prev,
-              availableTriggerLimits: {
-                ...prev.availableTriggerLimits,
-                premiumOffers: prev.availableTriggerLimits.premiumOffers - 1,
-              },
-              idsRef: newSet,
-            };
-          }
-        );
+          return {
+            ...prev,
+            availableTriggerLimits: {
+              ...prev.availableTriggerLimits,
+              premiumOffers: prev.availableTriggerLimits.premiumOffers - 1,
+            },
+            idsRef: newSet,
+          };
+        }
+      );
+      if (onSuccess) {
         onSuccess(data, payload, context);
       }
     },
