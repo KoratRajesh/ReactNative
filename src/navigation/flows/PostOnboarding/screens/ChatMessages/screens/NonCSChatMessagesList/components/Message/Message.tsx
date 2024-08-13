@@ -14,6 +14,7 @@ import { useCallback, useRef } from 'react';
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
+import GiftMessage from '../GiftMessage';
 import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { InfiniteData } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -27,7 +28,6 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { useReplyDetailsDispatcher } from '../../../../providers';
-import GiftMessage from '../GiftMessage';
 
 const Message = ({
   data,
@@ -237,7 +237,7 @@ const UserSentMessageWithGesture = ({
         isRetry: true,
       });
     } else {
-      mutateAsync({
+      await mutateAsync({
         chatRoomId: chatRoomId,
         message: message,
         isRetry: true,

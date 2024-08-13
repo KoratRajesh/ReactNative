@@ -1,3 +1,10 @@
+import {
+  ActivityIndicator,
+  Image,
+  Linking,
+  Pressable,
+  View,
+} from 'react-native';
 import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import type {
   Compliment,
@@ -6,7 +13,6 @@ import type {
   ReplyTextMessage,
 } from '@types';
 import type { GifProps, Props } from './types';
-import { Image, Linking, Pressable, View } from 'react-native';
 import { PlayIcon, Show, StyledText } from '@components';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { colors, dimensions, gridSystem } from '@foundation';
@@ -60,6 +66,8 @@ const BubbleContent = ({
   onGenerateLinkPreview,
   matchProfilePhoto,
   onPressReply,
+  onPressResend,
+  isMessageResending,
 }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
@@ -78,8 +86,15 @@ const BubbleContent = ({
 
   const imageSizeRead = useRef(false);
 
+  const [isResending, setIsResending] = useState(false);
+
   const [aspectRatio, setAspectRatio] = useState(0);
   const authToken = useAuth((auth) => auth.token);
+
+  useEffect(() => {
+    console.log('message resending', isMessageResending);
+    if (!isMessageResending) setIsResending(isMessageResending);
+  }, [isMessageResending]);
 
   useEffect(() => {
     if (message.type === 'text') {
@@ -462,10 +477,15 @@ const BubbleContent = ({
                                 : gridSystem.nestedGrid.getWidthByColumns(5),
                             height: Math.min(
                               430,
-                              (imageSize.height > imageSize.width
-                                ? gridSystem.nestedGrid.getWidthByColumns(5)
-                                : gridSystem.nestedGrid.getWidthByColumns(5)) *
-                                (1 / aspectRatio)
+                              Math.max(
+                                60,
+                                (imageSize.height > imageSize.width
+                                  ? gridSystem.nestedGrid.getWidthByColumns(5)
+                                  : gridSystem.nestedGrid.getWidthByColumns(
+                                      5
+                                    )) *
+                                  (1 / aspectRatio)
+                              )
                             ),
                             overflow: 'hidden',
                             borderRadius: 12,
@@ -491,6 +511,45 @@ const BubbleContent = ({
                       }
                     }}
                   />
+                  <Pressable
+                    style={{
+                      position: 'absolute',
+                      width: '100%',
+                      top:
+                        Math.min(
+                          430,
+                          Math.max(
+                            60,
+                            (imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                              (1 / aspectRatio)
+                          )
+                        ) /
+                          2 -
+                        12,
+                      alignItems: 'center',
+                    }}
+                    onPress={() => {
+                      if (onPressResend) {
+                        onPressResend();
+                      }
+                      setIsResending(true);
+                    }}
+                  >
+                    <Show
+                      fallback={<ActivityIndicator size={24} />}
+                      when={!isResending}
+                    >
+                      <FastImage
+                        source={require('@images/chat-screen/retry-send.webp')}
+                        style={{
+                          height: 24,
+                          width: 24,
+                        }}
+                      />
+                    </Show>
+                  </Pressable>
                 </View>
               );
               break;
@@ -518,10 +577,13 @@ const BubbleContent = ({
                             : gridSystem.nestedGrid.getWidthByColumns(5),
                         height: Math.min(
                           430,
-                          (imageSize.height > imageSize.width
-                            ? gridSystem.nestedGrid.getWidthByColumns(5)
-                            : gridSystem.nestedGrid.getWidthByColumns(5)) *
-                            (1 / aspectRatio)
+                          Math.max(
+                            60,
+                            (imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                              (1 / aspectRatio)
+                          )
                         ),
                         overflow: 'hidden',
                         borderRadius: 12,

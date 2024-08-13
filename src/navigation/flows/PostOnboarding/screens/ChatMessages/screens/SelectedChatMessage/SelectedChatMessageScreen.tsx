@@ -18,8 +18,8 @@ import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import type { Reaction } from '@types';
 import styles from './styles';
-import { useUserDetailsQuery } from '@hooks';
 import { useCallback } from 'react';
+import { useUserDetailsQuery } from '@hooks';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   const { data: userId = -1 } = useUserDetailsQuery({
@@ -121,6 +121,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       >
         <Bubble isSentBySelf={isSentBySelf} type={message.type}>
           <BubbleContent
+            isMessageResending={false}
             message={message}
             otherUserName={otherUserName}
             selfId={userId}

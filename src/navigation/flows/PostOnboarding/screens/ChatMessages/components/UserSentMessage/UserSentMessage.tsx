@@ -1,19 +1,16 @@
-import { forwardRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import type { NavigationProp, Props } from './types';
+import { Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { forwardRef, useState } from 'react';
 
 import Bubble from '../Bubble';
 import BubbleContent from '../BubbleContent';
 import BubbleReaction from '../BubbleReaction';
-import { Show, StyledText } from '@components';
-
-import styles from './styles';
-
-import type { NavigationProp, Props } from './types';
 import FastImage from 'react-native-fast-image';
-
-import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const UserSentMessage = forwardRef<View, Props>(
   (
@@ -122,12 +119,14 @@ const UserSentMessage = forwardRef<View, Props>(
             type={message.type}
           >
             <BubbleContent
+              isMessageResending={isResending}
               matchProfilePhoto={matchProfilePhoto}
               message={message}
               otherUserName={otherUserName}
               selfId={selfUserId}
               onGenerateLinkPreview={onGenerateLinkPreview}
               onPressReply={onPressReply!}
+              onPressResend={onPressResend}
             />
             {(message.type === 'media' || message.type === 'mediaReply') &&
             message.content[0].type === 'gif' ? (
@@ -268,7 +267,40 @@ const UserSentMessage = forwardRef<View, Props>(
             <BubbleReaction userSent={isSentBySelf} />
           </View>
         </Show>
-        <Show when={message.sendStatus === 'failed' && !isResending}>
+        <Show
+          when={
+            message.sendStatus === 'failed' &&
+            !isResending &&
+            (message.type == 'media' || message.type == 'mediaReply')
+          }
+        >
+          <StyledText
+            variant="c1-m"
+            style={{
+              color: colors.semantics.cinnamonRed,
+              textAlign: 'right',
+              top: 4,
+            }}
+          >
+            Failed to send.{' '}
+            <StyledText
+              variant="c1-m"
+              style={{
+                color: colors.typography.onyx,
+              }}
+            >
+              Tap to try again
+            </StyledText>
+          </StyledText>
+        </Show>
+        <Show
+          when={
+            message.sendStatus === 'failed' &&
+            !isResending &&
+            message.type != 'media' &&
+            message.type != 'mediaReply'
+          }
+        >
           <Pressable
             style={[
               styles.reactionWrapper,
@@ -287,7 +319,12 @@ const UserSentMessage = forwardRef<View, Props>(
             />
           </Pressable>
         </Show>
-        <Show when={isResending}>
+        <Show
+          when={
+            isResending &&
+            message.type != 'media' ? message.type != 'mediaReply' : null
+          }
+        >
           <Pressable
             style={[
               styles.reactionWrapper,
