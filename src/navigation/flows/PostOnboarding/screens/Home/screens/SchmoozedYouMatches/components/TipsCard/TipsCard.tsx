@@ -17,11 +17,14 @@ const TipsCard = () => {
 
   const onPaymentSuccess = (
     type: PurchasableGroupTypes | '',
-    label: string
+    label: string,
+    ifDidBuySomething: boolean
   ) => {
-    setType(type);
-    setInvoiceTitle(label);
-    setIsInvoiceModalVisible(true);
+    if (ifDidBuySomething) {
+      setType(type);
+      setInvoiceTitle(label);
+      setIsInvoiceModalVisible(true);
+    }
   };
 
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();

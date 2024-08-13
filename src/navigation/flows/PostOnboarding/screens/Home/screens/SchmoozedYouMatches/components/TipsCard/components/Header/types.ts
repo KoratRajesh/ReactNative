@@ -8,5 +8,9 @@ export type IconMap = {
 }[];
 
 export type Props = {
-  onPaymentSuccess: (type: string, label: string) => void;
+  onPaymentSuccess: (
+    type: string,
+    label: string,
+    didBuySomething: boolean
+  ) => void;
 };

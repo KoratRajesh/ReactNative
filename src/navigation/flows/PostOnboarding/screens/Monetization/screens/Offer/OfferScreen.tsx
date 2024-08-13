@@ -103,17 +103,18 @@ const OfferScreen = ({ navigation, route }: Props) => {
   // Reference to the loader animation
   const loaderLottieRef = useRef<AnimatedLottieView>(null);
 
-  const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
   const [selectedDiscount, setSelectedDiscount] = useState(15);
+  const [selectedBasePlan, setSelectedBasePlan] = useState<Baseplan>();
   const [buttonLabel, setButtonLabel] = useState('');
-  const [loading, setLoading] = useState(false);
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
   const startLoading = useCallback(() => setLoading(true), []);
   const stopLoading = useCallback(() => setLoading(false), []);
   const [pendingModalVisivle, setPendingModalVisivle] = useState(false);
   const [errorModalVisivle, setErrorModalVisivle] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [errorCode, setErrorCode] = useState<string>();
+  const [successPurchaseLabel, setSuccessPurchaseLabel] = useState('');
 
   const [successModalVisivle, setSuccessModalVisivle] = useState(false);
   const openSuccessModal = useCallback(() => setSuccessModalVisivle(true), []);
@@ -336,6 +337,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
 
   const onPressPurchase = useCallback(() => {
     const { validityCount, validityType } = getMetricsFromLabel(buttonLabel);
+    setSuccessPurchaseLabel(`You bought ${buttonLabel.slice(4)}`);
 
     logPurchaseScreenEvents('Buy Button', {
       groupType: route.params.groupType,
@@ -454,7 +456,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       </Modal>
       <Modal transparent animationType="fade" visible={isInvoiceModalVisible}>
         <PaymentInvoiceModal
-          title={`You bought ${buttonLabel.slice(4)}`}
+          title={successPurchaseLabel}
           type={route.params.groupType}
           onClose={() => {
             setIsInvoiceModalVisible(false);

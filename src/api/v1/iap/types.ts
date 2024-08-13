@@ -1,3 +1,6 @@
+import { CamelCasedPropertiesDeep } from 'type-fest';
+import { BaseSuccessResponse } from '../products/types';
+
 interface BaseAPIPayload {
   abortSignal?: AbortSignal;
   authToken: string;
@@ -84,6 +87,29 @@ interface VerifyPendingPurchaseResponse {
   };
 }
 
+interface OfferSignatureResponseRaw extends BaseSuccessResponse {
+  data: {
+    signature_details: Record<string, OfferSignatureRaw>;
+  };
+}
+
+type OfferSignaturePayload = BaseAPIPayload & {
+  offer_details: OfferDetail[];
+};
+
+type OfferDetail = {
+  app_account_token: string;
+  offer_identifier: string;
+  product_sku_id: string;
+};
+
+type OfferSignatureRaw = {
+  signature: string;
+  nonce: string;
+  timestamp: number;
+  key_id: string;
+};
+
 interface VerifyPurchaseResponse {
   success: boolean;
   data: {
@@ -93,12 +119,20 @@ interface VerifyPurchaseResponse {
   };
 }
 
+type OfferSignatureResponse =
+  CamelCasedPropertiesDeep<OfferSignatureResponseRaw>;
+type OfferSignature = CamelCasedPropertiesDeep<OfferSignatureRaw>;
+
 export {
-  VerifyPurchaseAppStorePayload,
-  VerifyPurchaseResponse,
   FinishTransactionResponse,
-  VerifyPurchasePlayStorePayload,
+  OfferSignatureResponse,
+  OfferSignatureResponseRaw,
+  OfferSignature,
+  OfferSignaturePayload,
   VerifyPendingPurchasePayload,
-  VerifyPendingPurchasesAndroidPayload,
   VerifyPendingPurchaseResponse,
+  VerifyPendingPurchasesAndroidPayload,
+  VerifyPurchaseAppStorePayload,
+  VerifyPurchasePlayStorePayload,
+  VerifyPurchaseResponse,
 };

@@ -4,6 +4,10 @@ import DesignSystem from '@utils/DesignSystem';
 import { StyleSheet } from 'react-native';
 const designSystem = new DesignSystem();
 const styles = StyleSheet.create({
+  bottomBorderRadius: {
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+  },
   discountWrapper: {
     alignItems: 'center',
     borderBottomLeftRadius: 12,
