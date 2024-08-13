@@ -13,7 +13,7 @@ import ImageListModal from '../../../../ImageListModal';
 import ComplimentSection from '../../ComplimentSection';
 import { colors, dimensions } from '@foundation';
 
-const BingeListField = ({ data, ownerName, variant }: Props) => {
+const BingeListField = ({ data, ownerName, variant, matchType }: Props) => {
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
   const modalTitle = `${ownerName}'s binge list`;
@@ -88,7 +88,7 @@ const BingeListField = ({ data, ownerName, variant }: Props) => {
         }))}
         onClose={closeModal}
       />
-      <Show when={variant == 'green'}>
+      <Show when={variant == 'green' && matchType === 'pending'}>
         <ComplimentSection
           borderRadius={16}
           section="WATCHLIST"

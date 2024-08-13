@@ -10,7 +10,13 @@ import type { Props } from './types';
 import { colors } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 // yo
-const PromptAnswerField = ({ answer, prompt, variant, index }: Props) => {
+const PromptAnswerField = ({
+  answer,
+  prompt,
+  variant,
+  index,
+  matchType,
+}: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -49,7 +55,7 @@ const PromptAnswerField = ({ answer, prompt, variant, index }: Props) => {
           {answer}
         </StyledText>
       </View>
-      <Show when={variant == 'green'}>
+      <Show when={variant == 'green' && matchType === 'pending'}>
         <ComplimentSection
           borderRadius={16}
           meta={{ index }}

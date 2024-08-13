@@ -147,7 +147,7 @@ const ProfilePicTile = ({
           {children}
         </LinearGradient>
       </View>
-      <Show when={variant == 'green'}>
+      <Show when={variant == 'green' && matchType === 'pending'}>
         <ComplimentSection
           borderRadius={dimensions[5]}
           meta={{ index: 0 }}

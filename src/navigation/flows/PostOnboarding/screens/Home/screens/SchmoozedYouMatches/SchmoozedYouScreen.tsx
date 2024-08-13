@@ -40,10 +40,12 @@ import styles from './sstyles';
 const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
 const COMPLIMENT_SLOTS = 4;
+
 const hasMatchId = (
   matchSet: Set<{ matchId: number; reaction: MatchReaction }>,
   targetMatchId: number
 ): boolean => {
+  if (!matchSet) return false;
   return [...matchSet].some(({ matchId }) => matchId === targetMatchId);
 };
 
@@ -62,9 +64,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     ? !userAppConfig.firstTimeComplimentModalShown
     : false;
 
-  const { data: reactedMatchesCache } = useReactedMatchesCache({
-    select: (data) => data.schmoozedYouMatches,
-  });
+  const { data: reactedMatchesCache } = useReactedMatchesCache({});
 
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
@@ -93,10 +93,13 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       page.schmoozedYouMatches.forEach((match) => {
         const identifier = match.matchSuggestion.otherUserProfile.userId;
         if (!uniqueMatches.has(identifier)) {
-          const setContainsMatchId = reactedMatchesCache
-            ? hasMatchId(reactedMatchesCache, identifier)
+          const scmSetContainsMatchId = reactedMatchesCache
+            ? hasMatchId(reactedMatchesCache?.schmoozedYouMatches, identifier)
             : false;
-          if (setContainsMatchId) return;
+          const scmU1RecSetContainsMatchId = reactedMatchesCache
+            ? hasMatchId(reactedMatchesCache?.pendingMatchScmYouRec, identifier)
+            : false;
+          if (scmSetContainsMatchId || scmU1RecSetContainsMatchId) return;
           uniqueMatches.add(identifier);
           result.push(match);
         }

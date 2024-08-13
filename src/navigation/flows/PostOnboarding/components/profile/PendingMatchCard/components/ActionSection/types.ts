@@ -5,4 +5,5 @@ export interface Props {
   onReportPress?: () => void;
   variant: 'blue' | 'green';
   fromGuideModal?: boolean;
+  matchType?: 'pending' | 'schmooze';
 }

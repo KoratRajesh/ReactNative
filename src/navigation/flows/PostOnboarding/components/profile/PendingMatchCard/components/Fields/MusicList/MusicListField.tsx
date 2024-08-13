@@ -12,7 +12,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { colors, dimensions } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 
-const MusicListField = ({ data, ownerName, variant }: Props) => {
+const MusicListField = ({ data, ownerName, variant, matchType }: Props) => {
   const modalTitle = `${ownerName}'s artists`;
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
     useModalDisclosure();
@@ -76,7 +76,7 @@ const MusicListField = ({ data, ownerName, variant }: Props) => {
         }))}
         onClose={closeModal}
       />
-      <Show when={variant == 'green'}>
+      <Show when={variant == 'green' && matchType === 'pending'}>
         <ComplimentSection
           borderRadius={16}
           section="ARTISTS"

@@ -151,6 +151,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             action,
             screen:
               variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+            matchType:
+              variant == 'blue'
+                ? 'schmoozed_you'
+                : matchType === 'pending'
+                ? 'match_rec'
+                : 'u1_match_rec',
           },
         });
       } else {
@@ -162,6 +168,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             action,
             screen:
               variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+            matchType:
+              variant == 'blue'
+                ? 'schmoozed_you'
+                : matchType === 'pending'
+                ? 'match_rec'
+                : 'u1_match_rec',
           },
         });
       }
@@ -184,6 +196,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           button: 'snooze',
           screen:
             variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+          matchType:
+            variant == 'blue'
+              ? 'schmoozed_you'
+              : matchType === 'pending'
+              ? 'match_rec'
+              : 'u1_match_rec',
         },
       });
       if (floatingButton) {
@@ -233,13 +251,27 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             properties: {
               ...commonMixPanelProperties,
               button: 'superlike',
+              matchType:
+                variant == 'blue'
+                  ? 'schmoozed_you'
+                  : matchType === 'pending'
+                  ? 'match_rec'
+                  : 'u1_match_rec',
             },
           });
         } else {
           AnalyticsManager.logEvent({
             eventType: EventEnum.MatchRecCard,
             eventName: 'Superlike Button',
-            properties: commonMixPanelProperties,
+            properties: {
+              ...commonMixPanelProperties,
+              matchType:
+                variant == 'blue'
+                  ? 'schmoozed_you'
+                  : matchType === 'pending'
+                  ? 'match_rec'
+                  : 'u1_match_rec',
+            },
           });
         }
         if (
@@ -253,9 +285,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       [
         commonMixPanelProperties,
+        matchType,
         navigateToPricing,
         onAction,
         purchasedItemsDetails,
+        variant,
       ]
     );
 
@@ -303,6 +337,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const onScrollBeginDrag = useCallback(() => {
       if (scrollFunctions?.collapseHeader) {
+        AnalyticsManager.logEvent({
+          eventName: 'Collapse Compliment Card',
+          eventType: EventEnum.MatchRecCard,
+          properties: { action: 'drag' },
+        });
         scrollFunctions.collapseHeader();
       }
       hideActionModal();
@@ -315,6 +354,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         const prevOffset = yOffset;
         if (prevOffset > 0 && currentOffset === 0) {
           if (scrollFunctions?.expandHeader) {
+            AnalyticsManager.logEvent({
+              eventName: 'Expand Compliment Card',
+              eventType: EventEnum.MatchRecCard,
+              properties: { action: 'drag' },
+            });
             scrollFunctions.expandHeader();
           }
         }
@@ -328,8 +372,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         <LinearGradient colors={gradientColors}>
           <ScrollView
             ref={scrollRef}
-            bounces
-            scrollToOverflowEnabled
+            bounces={false}
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}

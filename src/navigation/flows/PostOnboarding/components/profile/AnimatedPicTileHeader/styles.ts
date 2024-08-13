@@ -40,13 +40,19 @@ const styles = StyleSheet.create({
   complimentView: {
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
-    borderTopWidth: 0,
-    borderWidth: 1.2,
+    borderBottomWidth: 1.2,
+    borderLeftWidth: 1.2,
+    borderRightWidth: 1.2,
     justifyContent: 'center',
   },
-
   divider: {
     paddingHorizontal: 12,
+  },
+  heartDivider: {
+    alignSelf: 'center',
+    height: 4,
+    marginBottom: 12,
+    width: dimensions[40],
   },
 
   schmoozedYouBadge: {

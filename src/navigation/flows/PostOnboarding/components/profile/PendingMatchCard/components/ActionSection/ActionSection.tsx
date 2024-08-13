@@ -15,8 +15,9 @@ const ActionSection = ({
   onReportPress,
   variant,
   fromGuideModal,
+  matchType,
 }: Props) => {
-  const isAMatchRec = variant == 'green';
+  const isAMatchRec = variant == 'green' && matchType === 'pending';
   const borderColor =
     variant == 'green'
       ? colors.greenShades.matchRecCard

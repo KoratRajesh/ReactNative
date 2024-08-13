@@ -28,6 +28,7 @@ const HumorMatchCard = ({
   onSnapToItem,
   screen,
   version,
+  matchType,
 }: Props) => {
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
     select: (data) => data.excludeComplimentOnPovCardTypes,
@@ -180,7 +181,7 @@ const HumorMatchCard = ({
             setShowTapLottie(false);
           }}
         />
-        <Show when={variant == 'green'}>
+        <Show when={variant == 'green' && matchType === 'pending'}>
           <ComplimentSection
             borderRadius={12}
             section="POV_MEMES"

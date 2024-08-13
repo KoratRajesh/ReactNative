@@ -19,6 +19,10 @@ export type QueryData = {
     matchId: number;
     reaction: MatchReaction;
   }>;
+  pendingMatchScmYouRec: Set<{
+    matchId: number;
+    reaction: MatchReaction;
+  }>;
 };
 interface Options<TData>
   extends Omit<
@@ -43,6 +47,7 @@ const useReactedMatchesCache = <T = QueryData>(options?: Options<T>) => {
         return {
           pendingMatches: new Set(),
           schmoozedYouMatches: new Set(),
+          pendingMatchScmYouRec: new Set(),
         };
       }
     },

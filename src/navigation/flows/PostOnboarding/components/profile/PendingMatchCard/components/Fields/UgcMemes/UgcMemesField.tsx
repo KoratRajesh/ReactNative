@@ -47,6 +47,7 @@ const UgcMemesField = ({
   flow,
   totalCount,
   otherUserId,
+  matchType,
   profileNudgePrompted = false,
 }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -214,7 +215,7 @@ const UgcMemesField = ({
           onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
-      <Show when={variant == 'green'}>
+      <Show when={variant == 'green' && matchType === 'pending'}>
         <ComplimentSection
           borderRadius={16}
           meta={{ meme: data[currentIndex] }}

@@ -68,7 +68,7 @@ export enum EventEnum {
   Login = 'Login',
 
   // match rec
-  MatchRecCard = 'Match Rec Card V3',
+  MatchRecCard = 'Match Rec Card V4',
   MatchSuccessScreen = 'Match Success Screen',
 
   //Match Widget

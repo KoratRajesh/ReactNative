@@ -1,4 +1,11 @@
-import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -21,11 +28,12 @@ import { ComplimentCard } from '../PendingMatchCard/components';
 import styles from './styles';
 import { Props } from './types';
 import { colors } from '@foundation';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const duration = 500;
 const horizontalMargin = 16;
 
-const wordsPerLine = 6;
+const charPerLine = 32;
 
 const AnimatedPicTileHeader = ({
   compliment,
@@ -34,18 +42,19 @@ const AnimatedPicTileHeader = ({
   variant,
 }: Props) => {
   const isComplimented = useMemo(() => !!compliment, [compliment]);
-
   const estimatedHeight = useMemo(() => {
-    if (!isComplimented) return 0;
-    const words = compliment?.message.split(' ') || [];
-    const lines = Math.ceil(words.length / wordsPerLine);
-    return 40 + lines * 20;
+    if (!isComplimented || !compliment?.message) return 0;
+
+    const lines = Math.ceil(compliment.message.length / charPerLine);
+    return Math.min(160, 100 + (lines - 1) * 15);
   }, [compliment?.message, isComplimented]);
 
   const topSectionHeight = useSharedValue(0);
   const topSectionBottomMargin = useSharedValue(0);
   const topSectionOpacity = useSharedValue(0);
   const topSectionHorizontalMargin = useSharedValue(horizontalMargin);
+
+  const [isDividerVisible, setIsDividerVisible] = useState(false);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
@@ -60,7 +69,7 @@ const AnimatedPicTileHeader = ({
     } else if (compliment) {
       return {
         icon: require('@images/user-profile/ThunderCircle.webp'),
-        text: 'Complimented you',
+        text: 'Sent a compliment',
       };
     } else {
       return {
@@ -72,6 +81,7 @@ const AnimatedPicTileHeader = ({
 
   const expandHeader = useCallback(() => {
     if (topSectionHeight.value) return;
+    setIsDividerVisible(true);
     topSectionHeight.value = withTiming(estimatedHeight, { duration });
     topSectionBottomMargin.value = withTiming(20, { duration });
     topSectionOpacity.value = withTiming(1, { duration });
@@ -86,6 +96,7 @@ const AnimatedPicTileHeader = ({
 
   const collapseHeader = useCallback(() => {
     if (!topSectionHeight.value) return;
+    setIsDividerVisible(false);
     topSectionHeight.value = withTiming(0, { duration });
     topSectionBottomMargin.value = withTiming(0, { duration });
     topSectionOpacity.value = withTiming(0, { duration });
@@ -102,8 +113,18 @@ const AnimatedPicTileHeader = ({
   const toggleHeader = useCallback(() => {
     if (!isComplimented) return;
     if (topSectionHeight.value) {
+      AnalyticsManager.logEvent({
+        eventName: 'Collapse Compliment Card',
+        eventType: EventEnum.MatchRecCard,
+        properties: { action: 'touch' },
+      });
       collapseHeader();
     } else {
+      AnalyticsManager.logEvent({
+        eventName: 'Expand Compliment Card',
+        eventType: EventEnum.MatchRecCard,
+        properties: { action: 'touch' },
+      });
       expandHeader();
     }
   }, [collapseHeader, expandHeader, isComplimented, topSectionHeight.value]);
@@ -175,6 +196,16 @@ const AnimatedPicTileHeader = ({
             >
               <ComplimentCard compliment={compliment!} />
             </Animated.View>
+            <Show when={isDividerVisible}>
+              <FastImage
+                style={styles.heartDivider}
+                source={
+                  variant === 'blue'
+                    ? require('@images/match-recommendation-screen/heart-divider-blue.webp')
+                    : require('@images/match-recommendation-screen/heart-divider-green.webp')
+                }
+              />
+            </Show>
           </>
         </Show>
       </Animated.View>

@@ -4,4 +4,5 @@ export interface Props {
   data: Artist[];
   ownerName: string;
   variant: 'blue' | 'green';
+  matchType?: 'pending' | 'schmooze';
 }
