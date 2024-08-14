@@ -8,8 +8,11 @@ import { Dimensions, View } from 'react-native';
 
 import { AIResponseContainer } from '../DatingCoachResponseBottomSheet/Components';
 import { colors } from '@foundation';
+import { useState } from 'react';
 
 const PickupLineBottomSheet = ({ onPressBack, responses }) => {
+  const [selectedTone, setSelectedTone] = useState('FRIENDLY');
+  const data = responses[selectedTone];
   return (
     <View>
       <View
@@ -79,13 +82,18 @@ const PickupLineBottomSheet = ({ onPressBack, responses }) => {
               flexDirection: 'row',
             }}
           >
-            <Chip colorScheme="green" isSelected={false} label="Friendly" />
+            <Chip
+              colorScheme="green"
+              isSelected={false}
+              label="Friendly"
+              onPress={() => setSelectedTone('FRIENDLY')}
+            />
           </View>
         </View>
       </View>
       <AIResponseContainer
         currentIndex={0}
-        responses={responses}
+        responses={data}
         onPressUse={() => {}}
       />
     </View>

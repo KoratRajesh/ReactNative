@@ -12,19 +12,27 @@ import PickupLineBottomSheet from '../PickupLineBottomSheet';
 import { ReduceMotion } from 'react-native-reanimated';
 import { View } from 'react-native';
 import { forwardRef } from 'react';
+import { useChatroomAIFlirtDataQuery } from '@hooks';
 
 export type Props = {
   onPressPickupLineBottomSheetBack: () => void;
+  chatroomId: string;
+  sessionId: string;
 };
 
 const PickupLineBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
-  ({ onPressPickupLineBottomSheetBack }, ref) => {
+  ({ onPressPickupLineBottomSheetBack, chatroomId, sessionId }, ref) => {
     const {
       animatedHandleHeight,
       animatedSnapPoints,
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
+
+    const { data: flirtData } = useChatroomAIFlirtDataQuery({
+      chatroomId: chatroomId,
+      sessionId: sessionId,
+    });
 
     const animatedProps = {
       contentHeight: animatedContentHeight,
@@ -68,9 +76,7 @@ const PickupLineBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
             }}
           >
             <PickupLineBottomSheet
-              responses={[
-                `So your love language is playlists and holding hands? I guess we’re about to create a soundtrack for our 'Chai and Chill' adventure on the hills!`,
-              ]}
+              responses={flirtData}
               onPressBack={onPressPickupLineBottomSheetBack}
             />
           </View>

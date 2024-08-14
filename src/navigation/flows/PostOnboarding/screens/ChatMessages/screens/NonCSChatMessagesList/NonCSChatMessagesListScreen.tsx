@@ -50,6 +50,7 @@ import {
   useArchiveChatRoomMutation,
   useBlockUserMutation,
   useChatRoomDetailsQuery,
+  useChatroomAIFlirtDataQuery,
   useFetchAvailableItems,
   useFetchInitData,
   useHideReadReceiptContainerMutation,
@@ -90,6 +91,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
+
   const lastMessage = route.params.lastMessage;
   const [paymentLabel, setPaymentLabel] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -104,6 +106,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const coachBottomSheetRef = useRef<BottomSheetRef>(null);
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
 
+  const { data: flirtData } = useChatroomAIFlirtDataQuery({
+    chatroomId: chatRoomId,
+    sessionId: '',
+  });
+  console.log(flirtData);
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       bottomMenuSheetRef.current?.dismiss();
@@ -1032,6 +1039,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       </BottomSheet>
       <PickupLineBottomSheetWrapper
         ref={pickupLineBottomSheetRef}
+        chatroomId={''}
+        sessionId=""
         onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
       />
     </BottomSheetProvider>

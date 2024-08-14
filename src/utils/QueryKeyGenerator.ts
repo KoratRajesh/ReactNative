@@ -26,6 +26,14 @@ const QueryKeyGenerator = {
     conversationId,
   ],
 
+  AIFlirtData: (chatroomId: string, sessionId: string) => [
+    'ai',
+    'flirt',
+    'data',
+    chatroomId,
+    sessionId,
+  ],
+
   AIBotData: () => ['ai', 'bot', 'data'],
   AIPrompts: () => ['ai', 'prompts'],
   ChatUnreadData: () => ['chat', 'unread'],
