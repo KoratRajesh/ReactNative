@@ -1,11 +1,14 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
+import { Dimensions, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useAppAssets, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
+
+import FastImage from 'react-native-fast-image';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { getAge } from '@utils';
-import { Pressable, StyleSheet } from 'react-native';
-import { Dimensions, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ForceVerificationModal = ({
   navigateToVerification,
@@ -15,6 +18,16 @@ const ForceVerificationModal = ({
   const { data: catfishGif } = useAppAssets({
     select: (data) => data.gifs['catfish'],
   });
+
+  const signOutFromServer = useAuth((auth) => auth.signOut);
+
+  const onPressSignout = () => {
+    signOutFromServer();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.ForceVerifyProfilePrompt,
+      eventName: 'Pressed Sign Out',
+    });
+  };
 
   const onButtonPress = () => {
     if (data?.verificationState === 'REJECTED__FACE_NOT_MATCH') {
@@ -27,6 +40,8 @@ const ForceVerificationModal = ({
   const onPressEdit = () => {
     navigateToProfileEdit();
   };
+
+  const { top } = useSafeAreaInsets();
 
   return (
     <ScreenFrame>
@@ -156,6 +171,23 @@ const ForceVerificationModal = ({
             </StyledText>
           </Show>
         </View>
+        <Pressable
+          style={{
+            position: 'absolute',
+            top: Math.max(top, 24),
+            right: 24,
+          }}
+          onPress={onPressSignout}
+        >
+          <StyledText
+            variant="b1-m"
+            style={{
+              color: colors.primary.yaleBlue,
+            }}
+          >
+            Sign out
+          </StyledText>
+        </Pressable>
       </View>
     </ScreenFrame>
   );
