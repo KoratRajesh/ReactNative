@@ -8,7 +8,6 @@ import {
   InputBox,
   InstagramFollowContainer,
   MessageList,
-  PickupLineBottomSheet,
   ReadReceiptContainer,
   ReadReceiptGuide,
   SchmoozeSafetyBox,
@@ -66,6 +65,7 @@ import { BottomMenuSheetContent } from './components';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import PickupLineBottomSheetWrapper from './components/AIDatingCoach/PickupLineBottomSheetWrapper';
 import type { Props } from './types';
 import { StackActions } from '@react-navigation/native';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
@@ -103,7 +103,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const coachBottomSheetRef = useRef<BottomSheetRef>(null);
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
-  pickupLineBottomSheetRef?.current?.present();
+
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       bottomMenuSheetRef.current?.dismiss();
@@ -635,6 +635,26 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     // });
   };
 
+  const onPressPickupLineBottomSheetBack = () => {
+    pickupLineBottomSheetRef.current?.dismiss();
+    setTimeout(() => {
+      coachBottomSheetRef.current?.present();
+    }, 500);
+  };
+
+  const onPressAskMeAnything = () => {};
+
+  const onPressPickupLineOption = () => {
+    coachBottomSheetRef.current?.dismiss();
+    setTimeout(() => {
+      pickupLineBottomSheetRef.current?.present();
+    }, 500);
+  };
+
+  const onPressChatAssistant = () => {
+    coachBottomSheetRef.current?.present();
+  };
+
   const onPressActivateReadReceipt = async () => {
     setShowPaymentModal(false);
     if (isReadReceiptEnabled) return;
@@ -861,6 +881,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     chatRoomId={chatRoomId}
                     scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}
+                    onPressChatAssistant={onPressChatAssistant}
                   />
                 </View>
               </Show>
@@ -1004,11 +1025,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <AICoachFTE />
       </Modal>
       <BottomSheet ref={coachBottomSheetRef}>
-        <CoachBottomSheet />
+        <CoachBottomSheet
+          onPressAskMeAnything={onPressAskMeAnything}
+          onPressPickupLineOption={onPressPickupLineOption}
+        />
       </BottomSheet>
-      <BottomSheet ref={pickupLineBottomSheetRef}>
-        <PickupLineBottomSheet />
-      </BottomSheet>
+      <PickupLineBottomSheetWrapper
+        ref={pickupLineBottomSheetRef}
+        onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
+      />
     </BottomSheetProvider>
   );
 };

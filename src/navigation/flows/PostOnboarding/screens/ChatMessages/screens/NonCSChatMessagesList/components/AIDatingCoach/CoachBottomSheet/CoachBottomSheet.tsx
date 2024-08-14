@@ -4,7 +4,10 @@ import { StyledText } from '@components';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 
-const CoachBottomSheet = () => {
+const CoachBottomSheet = ({
+  onPressPickupLineOption,
+  onPressAskMeAnything,
+}) => {
   return (
     <View
       style={{
@@ -31,9 +34,12 @@ const CoachBottomSheet = () => {
       >
         Need a conversation starter? Ask our AI for help
       </StyledText>
-      <ChoiceTile text={'❓ Ask me anything'} onPress={() => null} />
-      <ChoiceTile text={'💬 Give me a pickup line'} onPress={() => null} />
-      <ChoiceTile text={'🤔 What should i talk about?'} onPress={() => null} />
+      <ChoiceTile text={'Ask me anything'} onPress={onPressAskMeAnything} />
+      <ChoiceTile
+        text={'Give me a pickup line'}
+        onPress={onPressPickupLineOption}
+      />
+      {/* <ChoiceTile text={'What should i talk about?'} onPress={() => null} /> */}
     </View>
   );
 };

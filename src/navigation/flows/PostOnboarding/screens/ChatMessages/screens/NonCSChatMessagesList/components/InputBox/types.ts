@@ -4,6 +4,7 @@ import type {
   ReplyMediaMessage,
   UserSentMessage,
 } from '@types';
+
 import { ReactNode } from 'react';
 
 export interface Props {
@@ -15,6 +16,7 @@ export interface Props {
   botType?: string;
   leftIcon?: ReactNode;
   onSendMessage?: () => void;
+  onPressChatAssistant?: () => void;
 }
 
 export interface GifSendButtonProps extends Props {

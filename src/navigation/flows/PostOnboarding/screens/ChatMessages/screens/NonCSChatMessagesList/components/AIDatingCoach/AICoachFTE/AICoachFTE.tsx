@@ -35,7 +35,7 @@ const AICoachFTE = () => {
         >
           <FastImage
             resizeMode="contain"
-            source={require('@images/ai-chat-assistant/assistant-ftue.webp')}
+            source={require('@images/ai-chat-assistant/genie-ftue.webp')}
             style={{
               aspectRatio: 335 / 183,
             }}
@@ -47,7 +47,7 @@ const AICoachFTE = () => {
               color: colors.typography.vampireBlack,
             }}
           >
-            {"Don't know what to say? Ask our AI dating coach"}
+            {'Not sure what to say? Ask our Genie dating assistant'}
           </StyledText>
         </View>
 

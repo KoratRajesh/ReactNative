@@ -6,9 +6,10 @@ import {
 } from '@components';
 import { Dimensions, View } from 'react-native';
 
+import { AIResponseContainer } from '../DatingCoachResponseBottomSheet/Components';
 import { colors } from '@foundation';
 
-const PickupLineBottomSheet = () => {
+const PickupLineBottomSheet = ({ onPressBack, responses }) => {
   return (
     <View>
       <View
@@ -17,9 +18,10 @@ const PickupLineBottomSheet = () => {
           paddingHorizontal: 20,
           gap: 12,
           alignItems: 'center',
+          marginBottom: 12,
         }}
       >
-        <TopNavIconButton icon={<BackWithShaftIcon />} />
+        <TopNavIconButton icon={<BackWithShaftIcon />} onPress={onPressBack} />
         <StyledText
           variant="h4"
           style={{
@@ -67,6 +69,7 @@ const PickupLineBottomSheet = () => {
             variant="b2-m"
             style={{
               color: colors.typography.vampireBlack,
+              marginBottom: 8,
             }}
           >
             Select the chat tone:
@@ -80,6 +83,11 @@ const PickupLineBottomSheet = () => {
           </View>
         </View>
       </View>
+      <AIResponseContainer
+        currentIndex={0}
+        responses={responses}
+        onPressUse={() => {}}
+      />
     </View>
   );
 };

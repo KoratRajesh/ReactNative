@@ -35,6 +35,7 @@ const InputBox = ({
   conversationId,
   onSendMessage,
   botType,
+  onPressChatAssistant,
 }: Props) => {
   // const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
@@ -112,7 +113,7 @@ const InputBox = ({
         isBotChatroom ? { backgroundColor: colors.common.white } : {},
       ]}
     >
-      <View
+      <Pressable
         style={{
           height: 48,
           width: 48,
@@ -124,6 +125,7 @@ const InputBox = ({
           borderWidth: 1.4,
           borderColor: colors.divider.dividerBlueDiv,
         }}
+        onPress={onPressChatAssistant}
       >
         <FastImage
           source={require('@images/ai-bot-screen/ai-bot.webp')}
@@ -132,7 +134,7 @@ const InputBox = ({
             width: 24,
           }}
         />
-      </View>
+      </Pressable>
       <ChatInputBox
         leftSlot={
           <IconButton
