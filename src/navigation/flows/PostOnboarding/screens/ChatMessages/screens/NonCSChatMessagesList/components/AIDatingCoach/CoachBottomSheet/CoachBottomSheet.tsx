@@ -6,7 +6,7 @@ import { colors } from '@foundation';
 
 const CoachBottomSheet = ({
   onPressPickupLineOption,
-  onPressAskMeAnything,
+  // onPressAskMeAnything,
 }) => {
   return (
     <View
@@ -24,7 +24,7 @@ const CoachBottomSheet = ({
           aspectRatio: 335 / 200,
         }}
       />
-      <StyledText variant="h3">Dating coach</StyledText>
+      <StyledText variant="h3">Genie</StyledText>
       <StyledText
         variant="b2-m"
         style={{
@@ -32,9 +32,9 @@ const CoachBottomSheet = ({
           color: colors.typography.onyx,
         }}
       >
-        Need a conversation starter? Ask our AI for help
+        Need a conversation starter? Ask genie for help
       </StyledText>
-      <ChoiceTile text={'Ask me anything'} onPress={onPressAskMeAnything} />
+      {/* <ChoiceTile text={'Ask me anything'} onPress={onPressAskMeAnything} /> */}
       <ChoiceTile
         text={'Give me a pickup line'}
         onPress={onPressPickupLineOption}

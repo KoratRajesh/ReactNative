@@ -19,7 +19,8 @@ const QueryKeyGenerator = {
     'chatMessages',
     chatRoomId,
   ],
-
+  PopulateChatInput: () => ['populate', 'chat', 'input'],
+  ChatAssistant: () => ['chat', 'assistant'],
   AIChatMessages: (chatRoomId: string, conversationId: string) => [
     'aiChatMessages',
     chatRoomId,

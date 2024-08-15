@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
+
 import type { TextInputProps } from 'react-native';
 
 export interface Props extends TextInputProps {
@@ -6,8 +7,10 @@ export interface Props extends TextInputProps {
   leftSlot?: ReactElement;
   otherRenderedMessageOptions?: ReactElement;
   onSend: (message: string) => void;
+  value?: string;
 }
 
 export type ChatInputboxRef = {
   focus: () => void;
+  setText: (text: string) => void;
 };

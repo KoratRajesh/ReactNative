@@ -18,10 +18,23 @@ export type Props = {
   onPressPickupLineBottomSheetBack: () => void;
   chatroomId: string;
   sessionId: string;
+  otherUserId: number;
+  dismissBottomSheet: () => void;
+  onDismiss: () => void;
 };
 
 const PickupLineBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
-  ({ onPressPickupLineBottomSheetBack, chatroomId, sessionId }, ref) => {
+  (
+    {
+      onPressPickupLineBottomSheetBack,
+      chatroomId,
+      sessionId,
+      otherUserId,
+      dismissBottomSheet,
+      onDismiss,
+    },
+    ref
+  ) => {
     const {
       animatedHandleHeight,
       animatedSnapPoints,
@@ -59,6 +72,7 @@ const PickupLineBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
           marginTop: dimensions[2],
           width: dimensions[15],
         }}
+        onDismiss={onDismiss}
         {...animatedProps}
         backgroundStyle={{
           backgroundColor: colors.common.white,
@@ -76,7 +90,11 @@ const PickupLineBottomSheetWrapper = forwardRef<BottomSheetRef, Props>(
             }}
           >
             <PickupLineBottomSheet
+              chatroomId={chatroomId}
+              dismissBottomSheet={dismissBottomSheet}
+              otherUserId={otherUserId}
               responses={flirtData}
+              sessionId={sessionId}
               onPressBack={onPressPickupLineBottomSheetBack}
             />
           </View>

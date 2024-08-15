@@ -1,11 +1,11 @@
 import { Pressable, View } from 'react-native';
-import { borderRadii, colors } from '@foundation';
 
 import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
+import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 
-const AICoachFTE = () => {
+const AICoachFTE = ({ onPressBot }) => {
   return (
     <Pressable
       style={{
@@ -45,6 +45,7 @@ const AICoachFTE = () => {
             style={{
               textAlign: 'center',
               color: colors.typography.vampireBlack,
+              padding: 8,
             }}
           >
             {'Not sure what to say? Ask our Genie dating assistant'}
@@ -63,27 +64,15 @@ const AICoachFTE = () => {
             borderTopColor: colors.common.white,
           }}
         />
-        <View
-          style={{
-            height: 48,
-            width: 48,
-            borderRadius: borderRadii.full,
-            backgroundColor: colors.background.white,
-            alignContent: 'center',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderWidth: 1.4,
-            borderColor: colors.divider.dividerBlueDiv,
-          }}
-        >
+        <Pressable onPress={onPressBot}>
           <FastImage
-            source={require('@images/ai-bot-screen/ai-bot.webp')}
+            source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
             style={{
-              height: 24,
-              width: 24,
+              height: 44,
+              width: 44,
             }}
           />
-        </View>
+        </Pressable>
       </View>
     </Pressable>
   );

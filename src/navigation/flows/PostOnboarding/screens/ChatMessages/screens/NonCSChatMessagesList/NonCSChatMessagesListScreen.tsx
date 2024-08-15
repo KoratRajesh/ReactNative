@@ -1,3 +1,4 @@
+import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
 import {
@@ -50,7 +51,6 @@ import {
   useArchiveChatRoomMutation,
   useBlockUserMutation,
   useChatRoomDetailsQuery,
-  useChatroomAIFlirtDataQuery,
   useFetchAvailableItems,
   useFetchInitData,
   useHideReadReceiptContainerMutation,
@@ -106,11 +106,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const coachBottomSheetRef = useRef<BottomSheetRef>(null);
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const { data: flirtData } = useChatroomAIFlirtDataQuery({
-    chatroomId: chatRoomId,
-    sessionId: '',
-  });
-  console.log(flirtData);
+  const [showAIFTUEModal, setShowAIFTUEModal] = useState(false);
+
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       bottomMenuSheetRef.current?.dismiss();
@@ -137,6 +134,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   // const { data: userAppConfig } = useFetchInitData({
   //   select: (data) => data.userAppConfig,
   // });
+
+  const [sessionId, setSessionId] = useState(Crypto.randomUUID());
 
   const { mutate: initDataMutate } = useInitDataMutation();
 
@@ -208,6 +207,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
   };
+
+  useEffect(() => {
+    if (userAppConfig && !userAppConfig?.chatAssistantFTUEShown) {
+      setShowAIFTUEModal(true);
+      initDataMutate({
+        chatAssistantFTUEShown: true,
+      });
+    }
+  }, [initDataMutate, userAppConfig]);
 
   useEffect(() => {
     const snapshot = firestore()
@@ -643,23 +651,49 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressPickupLineBottomSheetBack = () => {
+    resetSessionRef.current = false;
     pickupLineBottomSheetRef.current?.dismiss();
     setTimeout(() => {
       coachBottomSheetRef.current?.present();
-    }, 500);
+    }, 800);
+    setTimeout(() => {
+      resetSessionRef.current = true;
+    }, 1300);
   };
 
-  const onPressAskMeAnything = () => {};
+  // const onPressAskMeAnything = () => {};
+
+  const resetSessionRef = useRef(true);
 
   const onPressPickupLineOption = () => {
-    coachBottomSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Option Selected',
+      properties: {
+        chatRoomId,
+        dating_coach_flow: 'pickup_line',
+      },
+    });
+    resetSessionRef.current = false;
+    coachBottomSheetRef.current?.close();
     setTimeout(() => {
       pickupLineBottomSheetRef.current?.present();
-    }, 500);
+    }, 800);
+    setTimeout(() => {
+      resetSessionRef.current = true;
+    }, 1300);
   };
 
   const onPressChatAssistant = () => {
+    setShowAIFTUEModal(false);
     coachBottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Dating AI Coach Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
   };
 
   const onPressActivateReadReceipt = async () => {
@@ -1028,20 +1062,34 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       <Modal transparent animationType="fade" visible={showLoadingModal}>
         <LoadingModal />
       </Modal>
-      <Modal transparent animationType="fade" visible={false}>
-        <AICoachFTE />
+      <Modal transparent animationType="fade" visible={showAIFTUEModal}>
+        <AICoachFTE onPressBot={onPressChatAssistant} />
       </Modal>
-      <BottomSheet ref={coachBottomSheetRef}>
+      <BottomSheet
+        ref={coachBottomSheetRef}
+        onDismiss={() => {
+          console.log('dismissing');
+          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+        }}
+      >
         <CoachBottomSheet
-          onPressAskMeAnything={onPressAskMeAnything}
+          // onPressAskMeAnything={onPressAskMeAnything}
           onPressPickupLineOption={onPressPickupLineOption}
         />
       </BottomSheet>
       <PickupLineBottomSheetWrapper
         ref={pickupLineBottomSheetRef}
-        chatroomId={''}
-        sessionId=""
+        chatroomId={chatRoomId}
+        otherUserId={otherChatroomUser ? otherChatroomUser[0].userId : 0}
+        sessionId={sessionId}
+        dismissBottomSheet={() => {
+          pickupLineBottomSheetRef.current?.dismiss();
+          coachBottomSheetRef.current?.dismiss();
+        }}
         onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
+        onDismiss={() => {
+          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+        }}
       />
     </BottomSheetProvider>
   );

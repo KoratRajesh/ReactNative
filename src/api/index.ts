@@ -9,6 +9,7 @@ export * from './v1/products';
 export * from './v1/referral';
 export * from './v1/users';
 export * from './v1/ai-bot';
+export * from './v1/chat-assistant';
 export * from './v1/third-party';
 export * from './v2/tags';
 export * from './v2/users';

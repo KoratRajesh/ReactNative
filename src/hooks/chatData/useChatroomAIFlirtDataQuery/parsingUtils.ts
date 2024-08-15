@@ -38,26 +38,31 @@ const addResponseToMap = ({
   item: AIFlirtResponse;
   responseMap: Record<string, AIFlirtResponse[]>;
 }) => {
-  const list = responseMap[item.pickupLineTone];
-  if (!list) responseMap[item.pickupLineTone] = [];
+  const list = responseMap[item.pickupLineTone] || [];
+
+  const newList = [...list];
+
   const comparator = (a, b) => b.createdAt - a.createdAt;
 
-  // Find the correct position for the new item
   let left = 0;
-  let right = list.length;
+  let right = newList.length;
   while (left < right) {
     const mid = Math.floor((left + right) / 2);
-    if (comparator(item, list[mid].createdAt) > 0) {
+    if (comparator(item, newList[mid]) < 0) {
       right = mid;
     } else {
       left = mid + 1;
     }
   }
 
-  // Insert the new item at the found position
-  list.splice(left, 0, item);
+  newList.splice(left, 0, item);
 
-  responseMap[item.pickupLineTone] = list;
+  const newResponseMap = {
+    ...responseMap,
+    [item.pickupLineTone]: newList,
+  };
+
+  return newResponseMap;
 };
 
 const removeResponseFromMap = ({
@@ -83,22 +88,24 @@ const modifyResponseInMap = ({
   item: AIFlirtResponse;
   responseMap: Record<string, AIFlirtResponse[]>;
 }) => {
-  const list = responseMap[item.pickupLineTone];
-  if (!list) return [item];
+  const newMap = { ...responseMap };
 
-  list.forEach((a) => {
-    if (a.messageId === item.messageId) {
-      return {
-        ...item,
-      };
-    } else {
-      return a;
-    }
-  });
-  responseMap[item.pickupLineTone] = list;
-  return responseMap;
+  // Check if the list exists for the given pickupLineTone
+  const list = newMap[item.pickupLineTone] || [];
+
+  // Create a new list by mapping over the existing list and replacing the item if messageId matches
+  const updatedList = list.map((a) =>
+    a.messageId === item.messageId ? { ...item } : a
+  );
+
+  // Return the updated map with the modified list
+  const finalMap = {
+    ...newMap,
+    [item.pickupLineTone]: updatedList,
+  };
+
+  return finalMap;
 };
-
 export {
   getParsedResponses,
   addResponseToMap,

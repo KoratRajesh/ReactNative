@@ -132,9 +132,9 @@ const useChatroomAIFlirtDataQuery = ({
               >;
               const responseMap = addResponseToMap({
                 item: parsedResponse,
-                responseMap: currentData,
+                responseMap: currentData ?? {},
               });
-              queryClient.setQueryData(queryKey, responseMap);
+              queryClient.setQueryData(queryKey, { ...responseMap });
             } else if (changedSnapshot.type === 'modified') {
               const currentData = queryClient.getQueryData(queryKey) as Record<
                 string,
@@ -142,9 +142,9 @@ const useChatroomAIFlirtDataQuery = ({
               >;
               const responseMap = modifyResponseInMap({
                 item: parsedResponse,
-                responseMap: currentData,
+                responseMap: currentData ?? {},
               });
-              queryClient.setQueryData(queryKey, responseMap);
+              queryClient.setQueryData(queryKey, { ...responseMap });
             } else if (changedSnapshot.type === 'removed') {
               const currentData = queryClient.getQueryData(queryKey) as Record<
                 string,
@@ -152,7 +152,7 @@ const useChatroomAIFlirtDataQuery = ({
               >;
               const responseMap = removeResponseFromMap({
                 item: parsedResponse,
-                responseMap: currentData,
+                responseMap: currentData ?? {},
               });
               queryClient.setQueryData(queryKey, responseMap);
             }

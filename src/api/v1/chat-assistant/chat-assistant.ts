@@ -1,0 +1,48 @@
+import { fetcher, getHeaders } from '@api/utils';
+
+const BASE_PATH = `/ai-bot/v1/chat-assistant`;
+
+const generatePickupLine = async ({
+  chatroomId,
+  sessionId,
+  otherUserId,
+  pickupLineTone,
+  isRetry,
+  authToken,
+}: {
+  chatroomId: string;
+  sessionId: string;
+  otherUserId: string;
+  pickupLineTone: string;
+  isRetry: boolean;
+  authToken: string;
+}) => {
+  const response = await fetcher(`${BASE_PATH}/pickup-line/generate`, {
+    body: JSON.stringify({
+      chatroom_id: chatroomId,
+      session_id: sessionId,
+      other_user_id: otherUserId,
+      tone: pickupLineTone,
+      isRetry,
+    }),
+    method: 'POST',
+    headers: getHeaders({ authToken }),
+  });
+  return response;
+};
+
+const getChatAssistantFeatureDetails = async ({ authToken }) => {
+  const response = await fetcher<{
+    data: {
+      is_feature_enabled: boolean;
+    };
+  }>(`${BASE_PATH}/init`, {
+    method: 'GET',
+    headers: getHeaders({ authToken }),
+  });
+  return {
+    isFeatureEnabled: response.data.is_feature_enabled,
+  };
+};
+
+export { generatePickupLine, getChatAssistantFeatureDetails };

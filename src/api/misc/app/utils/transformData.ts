@@ -175,7 +175,8 @@ const transformInitData = (rawData: Init_Raw) => {
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
       hasRearrangedPhotos: rawData.user_app_config.hasRearrangedPhotos ?? false,
-
+      chatAssistantFTUEShown:
+        rawData.user_app_config.chatAssistantFTUEShown ?? false,
       verifyNudgeModalShown:
         rawData.user_app_config.verifyNudgeModalShown ?? false,
       ugcFtueShown: rawData.user_app_config.ugcFtueShown ?? false,

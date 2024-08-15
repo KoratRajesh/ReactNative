@@ -1,10 +1,40 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, RefreshIcon, StyledText } from '@components';
+import { Pressable, View } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
-import { View } from 'react-native';
+import { QueryKeyGenerator } from '@utils';
+import ResponseCountCarousel from '../ResponseCountCarousel';
 import { colors } from '@foundation';
+import { useQueryClient } from '@providers';
+import { useState } from 'react';
 
-const AIResponseContainer = ({ responses, onPressUse, currentIndex }) => {
+const AIResponseContainer = ({
+  responses,
+  onPressUse,
+  chatroomId,
+  sessionId,
+  onPressRefresh,
+}) => {
+  const queryClient = useQueryClient();
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const onPressCarousel = (direction: 'backward' | 'forward') => {
+    if (direction === 'backward') {
+      if (currentIndex > 0) {
+        setCurrentIndex((prev) => {
+          return prev - 1;
+        });
+      }
+    } else {
+      if (currentIndex < responses.length - 1) {
+        setCurrentIndex((prev) => {
+          return prev + 1;
+        });
+      }
+    }
+  };
   return (
     <View
       style={{
@@ -12,6 +42,7 @@ const AIResponseContainer = ({ responses, onPressUse, currentIndex }) => {
         marginTop: 16,
         padding: 12,
         paddingBottom: 40,
+        gap: 8,
       }}
     >
       <View
@@ -42,10 +73,45 @@ const AIResponseContainer = ({ responses, onPressUse, currentIndex }) => {
               color: colors.typography.tDisabled,
             }}
           >
-            Dating coach
+            Genie
           </StyledText>
         </View>
-        <StyledText>{responses[currentIndex]}</StyledText>
+
+        {responses.length > 0 ? (
+          <StyledText>
+            {responses[currentIndex].content.text.trim().replace(/"/g, '')}
+          </StyledText>
+        ) : // (
+        //   <Carousel
+        //     ref={ref}
+        //     data={responses}
+        //     style={{ height: 200 }}
+        //     loop={false}
+        //     vertical={false}
+        //     width={Dimensions.get('screen').width - 40}
+        //     panGestureHandlerProps={{
+        //       activeOffsetX: [-10, 10],
+        //     }}
+        //     renderItem={({ item }) => {
+        //       return (
+        //         <StyledText>
+        //           {item.content.text.trim().replace(/"/g, '')}
+        //         </StyledText>
+        //       );
+        //     }}
+        //     // onProgressChange={(_, absoluteProgress) => {
+        //     //   progressValue.value = absoluteProgress;
+        //     //   if (
+        //     //     ref.current &&
+        //     //     (absoluteProgress > 0.5 || ref.current?.getCurrentIndex() === 0)
+        //     //   ) {
+        //     //     setCurrentIndex(ref.current.getCurrentIndex());
+        //     //   }
+        //     // }}
+        //   />
+        // )
+        null}
+
         <View
           style={{
             width: '100%',
@@ -62,18 +128,55 @@ const AIResponseContainer = ({ responses, onPressUse, currentIndex }) => {
             alignItems: 'center',
           }}
         >
-          <View
+          <Pressable
             style={{
               flexDirection: 'row',
               gap: 8,
             }}
+            onPress={onPressRefresh}
           >
             <RefreshIcon color={colors.primary.yaleBlue} />
-            <StyledText>Refresh</StyledText>
-          </View>
-          <BaseButton label="Use this" size="sm" onPress={onPressUse} />
+            <StyledText>Retry</StyledText>
+          </Pressable>
+          <BaseButton
+            label="Use this"
+            size="sm"
+            onPress={() => {
+              onPressUse();
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.DatingCoachPopUp,
+                eventName: 'Use this',
+                properties: {
+                  sessionId,
+                  chatroomId,
+                  tone: responses[0].pickupLineTone,
+                  selectedResponse: responses[currentIndex].content.text
+                    .trim()
+                    .replace(/"/g, ''),
+                  dating_coach_flow: 'pickup_line',
+                },
+              });
+              setTimeout(() => {
+                queryClient.setQueryData(
+                  QueryKeyGenerator.PopulateChatInput(),
+                  () => {
+                    return {
+                      text: responses[currentIndex].content.text
+                        .trim()
+                        .replace(/"/g, ''),
+                    };
+                  }
+                );
+              }, 1000);
+            }}
+          />
         </View>
       </View>
+      <ResponseCountCarousel
+        currentIndex={currentIndex}
+        totalCount={responses.length}
+        onPress={onPressCarousel}
+      />
     </View>
   );
 };

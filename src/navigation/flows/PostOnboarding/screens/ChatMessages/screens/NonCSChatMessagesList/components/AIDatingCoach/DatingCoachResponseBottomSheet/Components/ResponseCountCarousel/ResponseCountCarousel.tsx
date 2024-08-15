@@ -2,7 +2,15 @@ import { BackIcon, ForwardIcon, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import { borderRadii, colors } from '@foundation';
 
-const ResponseCountCarousel = ({ totalCount, currentIndex, onPress }) => {
+const ResponseCountCarousel = ({
+  totalCount,
+  currentIndex,
+  onPress,
+}: {
+  totalCount: number;
+  currentIndex: number;
+  onPress: (direction: 'forward' | 'backward') => void;
+}) => {
   const onPressForward = () => {
     onPress('forward');
   };
@@ -17,7 +25,7 @@ const ResponseCountCarousel = ({ totalCount, currentIndex, onPress }) => {
         width: '100%',
         backgroundColor: colors.primary.blueShadesBlue_10,
         borderRadius: borderRadii.full,
-        padding: 20,
+        padding: 12,
         flexDirection: 'row',
         alignContent: 'center',
         alignItems: 'center',
@@ -38,7 +46,7 @@ const ResponseCountCarousel = ({ totalCount, currentIndex, onPress }) => {
       <Pressable onPress={onPressForward}>
         <ForwardIcon
           color={
-            currentIndex === totalCount
+            currentIndex + 1 === totalCount
               ? colors.divider.dividerBlueDiv
               : colors.primary.yaleBlue
           }
