@@ -53,6 +53,8 @@ const QueryKeyGenerator = {
   InstagramMedia: () => ['instagram', 'media'],
   ContactSuggestions: () => ['contact', 'suggestions'],
 
+  OfferLimits: () => ['offer', 'limits'],
+
   AlbumMedia: (albumName: string) => ['album', 'media', albumName],
   // User profile data sources
   ArtistSearch: (searchTerm: string) => ['profile', 'artistList', searchTerm],
@@ -90,6 +92,7 @@ const QueryKeyGenerator = {
   // Misc
   ContactList: () => ['misc', 'contactList'],
   LocalComplimentData: () => ['misc', 'compliment', 'local'],
+  LocalPremiumInterventionData: () => ['misc', 'premium', 'nudge', 'local'],
   InitData: () => ['misc', 'init'],
   AppAssetsData: () => ['misc', 'app-assets'],
   ReportReasonsData: () => ['misc', 'report-reasons'],

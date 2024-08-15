@@ -8,12 +8,17 @@ import {
   FetchProductsResponse,
   SaveOfferInteractionPayload,
   FetchConsumedAIProductsResponse,
+  FetchOfferLimitsPayload,
+  FetchOfferLimitsResponseRaw,
+  PostOfferLimitsPayload,
+  PostOfferLimitsResponse,
 } from './types';
 import {
   transformAvailableItemsData,
   transformProductData,
   transformOfferProducts,
   transformConsumedAIProducts,
+  transformOfferLimits,
 } from './utils';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
@@ -170,11 +175,62 @@ const saveOfferInteraction = async ({
     success: data.success,
   };
 };
+
+/**
+ * Retrieves the offer trigger limits.
+ *
+ * @param {FetchOfferLimitsPayload} options - The options for fetching offer limits.
+ * @param {string} options.authToken - The authentication token.
+ * @returns {Promise<{ success: boolean }>} - A promise that resolves to an object with a `success` property indicating the success status.
+ */
+const getOfferTriggerLimits = async ({
+  authToken,
+}: FetchOfferLimitsPayload) => {
+  const data = await fetcher<FetchOfferLimitsResponseRaw>(
+    `${PATH_PREFIX}/offers/trigger-limit`,
+    {
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+    data: transformOfferLimits(data.data),
+  };
+};
+
+/**
+ * Sends a POST request to trigger offer limits.
+ *
+ * @param authToken - The authentication token.
+ * @param offer_group_name - The name of the offer group.
+ * @returns A promise that resolves to an object with a `success` property indicating the success status.
+ */
+const postOfferTriggerLimits = async ({
+  authToken,
+  offer_group_name,
+}: PostOfferLimitsPayload) => {
+  const data = await fetcher<PostOfferLimitsResponse>(
+    `${PATH_PREFIX}/offers/trigger-limit`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ offer_group_name }),
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+  };
+};
+
 export {
   cancelSubscription,
   fetchAllProducts,
   fetchAvailableItems,
-  fetchOfferProducts,
-  saveOfferInteraction,
   fetchConsumedAIProducts,
+  fetchOfferProducts,
+  getOfferTriggerLimits,
+  postOfferTriggerLimits,
+  saveOfferInteraction,
 };

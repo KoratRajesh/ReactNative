@@ -29,7 +29,7 @@ const metaData = {
     metaText: `Tell them why you like them before you match`,
   },
   TWO_X_MEMES: {
-    source: require('@images/user-profile/2xMeme.webp'),
+    source: require('@images/user-profile/two-x-profile.webp'),
     metaText: `You have 1x more memes left to swipe!`,
   },
   SUBSCRIPTION: {
@@ -72,6 +72,7 @@ const PaymentInvoiceModal = ({
           style={styles.actionView}
         >
           <FastImage
+            resizeMode="contain"
             source={type !== '' ? metaData[type].source : ''}
             style={styles.lottie}
           />

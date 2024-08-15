@@ -46,7 +46,7 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
         id: 2,
         groupType: 'TWO_X_MEMES',
         label: twoXMemes,
-        source: require('@images/user-profile/2xMeme.webp'),
+        source: require('@images/user-profile/two-x-profile.webp'),
         isVisible: data.itemsAvailable.twoXMemes > 0,
       },
       {
@@ -94,7 +94,6 @@ const PurchaseCard = ({ navigateToSubscriptionDetails, onSuccess }) => {
       <ScrollView
         horizontal
         contentContainerStyle={styles.scrollWrapper}
-        scrollEnabled={!hasPremium}
         showsHorizontalScrollIndicator={false}
         style={{ alignSelf: 'center' }}
       >

@@ -7,8 +7,11 @@ import type {
   VerifyPendingPurchasePayload,
   VerifyPendingPurchaseResponse,
   VerifyPendingPurchasesAndroidPayload,
+  OfferSignaturePayload,
+  OfferSignatureResponseRaw,
 } from './types';
 import { transformAvailableItemsData } from '../products/utils';
+import { transformOfferDetails } from './utils';
 
 const API_ORIGIN = 'https://iron-bank.schmooze.tech';
 const PATH_PREFIX = '/v1/iap';
@@ -135,10 +138,30 @@ const verifyPendingPurchasesAndroid = async ({
   };
 };
 
+const fetchOfferSignatures = async ({
+  authToken,
+  offer_details,
+}: OfferSignaturePayload) => {
+  const data = await fetcher<OfferSignatureResponseRaw>(
+    `${PATH_PREFIX}/appstore/offers/signature`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ offer_details }),
+      headers: getHeaders({ authToken }),
+    },
+    API_ORIGIN
+  );
+  return {
+    success: data.success,
+    data: transformOfferDetails(data),
+  };
+};
+
 export {
   verifyPurchaseAppstore,
   finishTransaction,
   verifyPurchasePlaystore,
   verifyPendingPurchasesAndroid,
   verifyPendingPurchases,
+  fetchOfferSignatures,
 };

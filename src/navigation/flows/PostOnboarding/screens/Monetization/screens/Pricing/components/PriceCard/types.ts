@@ -6,4 +6,5 @@ export type Props = {
   setButtonLabel: (plan: Baseplan, label: string) => void;
   isSelected: boolean;
   groupType: PurchasableGroupTypes;
+  flow: 'pricing' | 'premium-discount';
 };

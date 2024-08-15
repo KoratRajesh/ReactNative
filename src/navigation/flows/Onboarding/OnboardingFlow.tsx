@@ -5,6 +5,7 @@ import {
   AgeFormScreen,
   AgeBlockerScreen,
   ArtistPreferencesScreen,
+  CameraCaptureScreen,
   CustomerSupportChat,
   GenderFormScreen,
   IncognitoScreen,
@@ -28,7 +29,6 @@ import {
   LocationBlockerScreen,
   UnderageBlockerScreen,
   NotificationPermissionScreen,
-  CameraCaptureScreen,
 } from './screens';
 
 import { FinishOnboardingProvider } from './providers';
