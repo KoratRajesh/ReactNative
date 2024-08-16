@@ -35,6 +35,7 @@ const getChatAssistantFeatureDetails = async ({ authToken }) => {
   const response = await fetcher<{
     data: {
       is_feature_enabled: boolean;
+      retry_count: number;
     };
   }>(`${BASE_PATH}/init`, {
     method: 'GET',
@@ -42,6 +43,7 @@ const getChatAssistantFeatureDetails = async ({ authToken }) => {
   });
   return {
     isFeatureEnabled: response.data.is_feature_enabled,
+    retryCount: response.data.retry_count,
   };
 };
 

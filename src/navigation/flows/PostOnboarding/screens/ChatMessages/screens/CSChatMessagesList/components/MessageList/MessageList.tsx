@@ -1,22 +1,18 @@
+import { useCSChatMessagesQuery, useUserDetailsQuery } from '@hooks';
+import { useEffect, useRef } from 'react';
+
+import { BottomSheetRef } from '@components';
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { FlashList } from '@shopify/flash-list';
-
-import UserSentMessageWithGesture from '../UserSentMessageWithGesture';
-import { TimeTag } from '../../../../components';
-
-import { useCSChatMessagesQuery, useUserDetailsQuery } from '@hooks';
-
-import { getCSMessageType } from '../../../../utils';
-
-import styles from './styles';
-import { gridSystem } from '@foundation';
-
-import type { Props } from './types';
-import { useUpdateLastReadTimeMutation } from '@hooks';
-import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
-import { BottomSheetRef } from '@components';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import type { Props } from './types';
+import { TimeTag } from '../../../../components';
+import UserSentMessageWithGesture from '../UserSentMessageWithGesture';
+import { View } from 'react-native';
+import { getCSMessageType } from '../../../../utils';
+import { gridSystem } from '@foundation';
+import styles from './styles';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -66,7 +62,11 @@ const MessageList = ({
     }
   };
   return (
-    <>
+    <View
+      style={{
+        flex: 1,
+      }}
+    >
       <FlashList
         inverted
         contentContainerStyle={styles.list}
@@ -102,7 +102,7 @@ const MessageList = ({
         onEndReached={fetchNextPage}
       />
       <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
-    </>
+    </View>
   );
 };
 

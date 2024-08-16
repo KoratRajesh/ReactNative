@@ -114,6 +114,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
           },
           setText: (text: string) => {
             setValue(text);
+            setIsTextEmpty(text.length === 0);
           },
         };
       },

@@ -1,13 +1,14 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, RefreshIcon, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import { QueryKeyGenerator } from '@utils';
 import ResponseCountCarousel from '../ResponseCountCarousel';
 import { colors } from '@foundation';
+import { useChatAssistantDetailsQuery } from '@hooks';
 import { useQueryClient } from '@providers';
-import { useState } from 'react';
 
 const AIResponseContainer = ({
   responses,
@@ -18,7 +19,15 @@ const AIResponseContainer = ({
 }) => {
   const queryClient = useQueryClient();
 
+  const { data } = useChatAssistantDetailsQuery();
+
   const [currentIndex, setCurrentIndex] = useState(0);
+  console.log(data, (data?.retryCount ?? 0) + 1 < responses.length);
+  useEffect(() => {
+    if (responses.length < currentIndex + 1) {
+      setCurrentIndex(0);
+    }
+  }, [currentIndex, responses.length]);
 
   const onPressCarousel = (direction: 'backward' | 'forward') => {
     if (direction === 'backward') {
@@ -77,7 +86,7 @@ const AIResponseContainer = ({
           </StyledText>
         </View>
 
-        {responses.length > 0 ? (
+        {responses.length > 0 && currentIndex < responses.length ? (
           <StyledText>
             {responses[currentIndex].content.text.trim().replace(/"/g, '')}
           </StyledText>
@@ -128,16 +137,18 @@ const AIResponseContainer = ({
             alignItems: 'center',
           }}
         >
-          <Pressable
-            style={{
-              flexDirection: 'row',
-              gap: 8,
-            }}
-            onPress={onPressRefresh}
-          >
-            <RefreshIcon color={colors.primary.yaleBlue} />
-            <StyledText>Retry</StyledText>
-          </Pressable>
+          {(data?.retryCount ?? 0) + 1 > responses.length ? (
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                gap: 8,
+              }}
+              onPress={onPressRefresh}
+            >
+              <RefreshIcon color={colors.primary.yaleBlue} />
+              <StyledText>Retry</StyledText>
+            </Pressable>
+          ) : null}
           <BaseButton
             label="Use this"
             size="sm"
