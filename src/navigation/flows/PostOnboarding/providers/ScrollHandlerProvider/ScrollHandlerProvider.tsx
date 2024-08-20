@@ -1,9 +1,14 @@
 import { createContext, useState } from 'react';
 
-import type { Props, ProviderSetter, ProviderValue } from './types';
+import type {
+  Props,
+  ScrollContextProviderSetter,
+  ProviderValue,
+} from './types';
 
 const ScrollHandlerProviderValueContext = createContext<ProviderValue>(null);
-const ScrollHandlerProviderSetterContext = createContext<ProviderSetter>(null);
+const ScrollHandlerProviderSetterContext =
+  createContext<ScrollContextProviderSetter>(null);
 
 const ScrollHandlerProvider = ({ children }: Props) => {
   const [confirmationValue, setConfirmationValue] =

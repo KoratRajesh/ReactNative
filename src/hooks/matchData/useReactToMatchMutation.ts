@@ -140,6 +140,7 @@ const useReactToMatchMutation = ({
           variables
         );
         updatePendingMatches(variables.matchId);
+        updateSchmoozedYouData(variables.matchId);
       } else if (variables.payload.screenType === 'SCHMOOZED_YOU') {
         updateMatchesCache('SCHMOOZED_YOU', 'schmoozedYouMatches', variables);
         // Filter the reacted match from the schmoozed you list

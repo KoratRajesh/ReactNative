@@ -11,5 +11,5 @@ export type Props = {
   variant?: 'shadow' | 'normal';
   analyticsFn?: (index: number, showModalFn?: boolean) => void;
   onSnapToIndex?: (index: number) => void;
-  parentVariant?: 'green' | 'blue';
+  showComplimentSection?: boolean;
 };

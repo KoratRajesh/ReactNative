@@ -8,6 +8,7 @@ import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
+
 const ActionSection = ({
   onSchmooze,
   onSnooze,

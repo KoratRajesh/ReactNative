@@ -10,4 +10,6 @@ export type ProviderValue = {
   collapseHeader: VoidFn;
   expandHeader: VoidFn;
 } | null;
-export type ProviderSetter = Dispatch<SetStateAction<ProviderValue>> | null;
+export type ScrollContextProviderSetter = Dispatch<
+  SetStateAction<ProviderValue>
+> | null;

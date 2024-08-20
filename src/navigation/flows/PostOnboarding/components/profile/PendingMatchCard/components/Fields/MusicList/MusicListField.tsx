@@ -47,13 +47,15 @@ const MusicListField = ({ data, ownerName, variant, matchType }: Props) => {
     borderBottomRightRadius: 16,
   };
 
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
+
   return (
     <View style={{ gap: 1.5 }}>
       <View
         style={[
           styles.contentWrapper,
           backgroundStyles,
-          variant == 'blue' ? bottomBorderStyles : null,
+          !showComplimentSection ? bottomBorderStyles : null,
         ]}
       >
         <StyledText style={styles.title} variant="h4">
@@ -76,7 +78,7 @@ const MusicListField = ({ data, ownerName, variant, matchType }: Props) => {
         }))}
         onClose={closeModal}
       />
-      <Show when={variant == 'green' && matchType === 'pending'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
           section="ARTISTS"

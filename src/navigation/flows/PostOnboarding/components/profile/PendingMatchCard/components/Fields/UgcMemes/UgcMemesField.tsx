@@ -123,6 +123,8 @@ const UgcMemesField = ({
     }
   };
 
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
+
   const renderItem = ({ item, index }) => {
     const isVideo = item.mediaType === 'video';
     return (
@@ -215,7 +217,7 @@ const UgcMemesField = ({
           onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
-      <Show when={variant == 'green' && matchType === 'pending'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
           meta={{ meme: data[currentIndex] }}

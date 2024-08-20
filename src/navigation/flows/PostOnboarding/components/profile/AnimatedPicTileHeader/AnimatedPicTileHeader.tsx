@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -13,6 +6,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import FastImage from 'react-native-fast-image';
+import AnimatedLottieView from 'lottie-react-native';
 
 import {
   BottomSheet,
@@ -27,8 +21,11 @@ import { ComplimentCard } from '../PendingMatchCard/components';
 
 import styles from './styles';
 import { Props } from './types';
+import { useHeaderAnimation, useIconAnimation } from './hooks';
+
 import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { useAppAssets } from '@hooks';
 
 const duration = 500;
 const horizontalMargin = 16;
@@ -41,6 +38,17 @@ const AnimatedPicTileHeader = ({
   name,
   variant,
 }: Props) => {
+  const { data: lotties } = useAppAssets({ select: (data) => data.lotties });
+
+  const lottieUri = useMemo(() => {
+    if (!lotties) return '';
+    if (variant === 'green') {
+      return lotties['green-shimmer'];
+    } else {
+      return lotties['yellow-shimmer'];
+    }
+  }, [lotties, variant]);
+
   const isComplimented = useMemo(() => !!compliment, [compliment]);
   const estimatedHeight = useMemo(() => {
     if (!isComplimented || !compliment?.message) return 0;
@@ -49,12 +57,16 @@ const AnimatedPicTileHeader = ({
     return Math.min(160, 100 + (lines - 1) * 15);
   }, [compliment?.message, isComplimented]);
 
+  const lottieRef = useRef<AnimatedLottieView>(null);
+
   const topSectionHeight = useSharedValue(0);
   const topSectionBottomMargin = useSharedValue(0);
   const topSectionOpacity = useSharedValue(0);
   const topSectionHorizontalMargin = useSharedValue(horizontalMargin);
+  const iconScale = useSharedValue(1);
 
   const [isDividerVisible, setIsDividerVisible] = useState(false);
+  const [lottieCount, setLottieCount] = useState(0);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
@@ -139,18 +151,28 @@ const AnimatedPicTileHeader = ({
     }
   }, [isComplimented, toggleHeader]);
 
-  useEffect(() => {
-    if (!isComplimented) return;
-    setTimeout(() => {
-      expandHeader();
-    }, 200);
-    if (setOnScrollDragFn) {
-      setOnScrollDragFn({
-        collapseHeader,
-        expandHeader,
-      });
-    }
-  }, [collapseHeader, expandHeader, isComplimented, setOnScrollDragFn]);
+  const expandIcon = useCallback(() => {
+    iconScale.value = withTiming(1.5, { duration });
+  }, [iconScale]);
+
+  const collapseIcon = useCallback(() => {
+    iconScale.value = withTiming(1, { duration });
+  }, [iconScale]);
+
+  useHeaderAnimation(
+    isComplimented,
+    collapseHeader,
+    expandHeader,
+    setOnScrollDragFn
+  );
+
+  useIconAnimation(isComplimented, expandIcon, collapseIcon);
+
+  const onAnimationFinish = useCallback(() => {
+    if (lottieCount == 1) return;
+    setLottieCount((count) => count + 1);
+    lottieRef.current?.play();
+  }, [lottieCount]);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
@@ -176,6 +198,12 @@ const AnimatedPicTileHeader = ({
     [variant]
   );
 
+  const iconScaleStyle = useAnimatedStyle(() => {
+    return {
+      transform: isComplimented ? undefined : [{ scale: iconScale.value }],
+    };
+  });
+
   return (
     <>
       <Animated.View style={animatedMarginStyles}>
@@ -183,14 +211,49 @@ const AnimatedPicTileHeader = ({
           style={[styles.actionWrapper, borderStyle]}
           onPress={onPress}
         >
-          <FastImage source={rootElementData.icon} style={styles.actionIcon} />
-          <StyledText variant="h4">{rootElementData.text}</StyledText>
+          <Show when={!isComplimented}>
+            <AnimatedLottieView
+              ref={lottieRef}
+              autoPlay
+              loop={false}
+              resizeMode="cover"
+              source={{ uri: lottieUri }}
+              speed={0.5}
+              style={styles.lottie}
+              onAnimationFinish={onAnimationFinish}
+            />
+          </Show>
+          <Animated.View style={iconScaleStyle}>
+            <FastImage
+              source={rootElementData.icon}
+              style={styles.actionIcon}
+            />
+          </Animated.View>
+          <StyledText
+            variant="h4"
+            style={{
+              color:
+                variant === 'green'
+                  ? colors.greenShades.gShadesGreen_3
+                  : colors.primary.yaleBlue,
+            }}
+          >
+            {rootElementData.text}
+          </StyledText>
         </Pressable>
         <Show when={isComplimented}>
           <>
-            <View style={styles.divider}>
-              <Divider color={colors.divider.dividerWhiteDiv} />
-            </View>
+            <Show when={isDividerVisible}>
+              <View style={styles.divider}>
+                <Divider
+                  color={
+                    variant === 'green'
+                      ? colors.greenShades.greenDull2
+                      : colors.divider.dividerWhiteDiv
+                  }
+                />
+              </View>
+            </Show>
             <Animated.View
               style={[styles.complimentView, borderStyle, animatedStyle]}
             >

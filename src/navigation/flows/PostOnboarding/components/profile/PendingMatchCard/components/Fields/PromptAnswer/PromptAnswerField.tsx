@@ -33,13 +33,15 @@ const PromptAnswerField = ({
     borderBottomRightRadius: 16,
   };
 
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
+
   return (
     <View style={{ gap: 1.5 }}>
       <View
         style={[
           styles.innerWrapper,
           backgroundStyles,
-          variant == 'blue' ? bottomBorderStyles : null,
+          !showComplimentSection ? bottomBorderStyles : null,
         ]}
       >
         <FastImage
@@ -55,7 +57,7 @@ const PromptAnswerField = ({
           {answer}
         </StyledText>
       </View>
-      <Show when={variant == 'green' && matchType === 'pending'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
           meta={{ index }}

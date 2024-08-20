@@ -52,6 +52,8 @@ const HumorMatchCard = ({
 
   const ref = useRef<ICarouselInstance>(null);
 
+  const showComplimentSection = variant === 'green' && matchType === 'pending';
+
   const onPressNext = () => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.MatchRecCard,
@@ -174,14 +176,14 @@ const HumorMatchCard = ({
           renderItem={renderItem}
           styles={[
             styles.wrapper,
-            variant === 'blue' ? styles.blueVariantBorder : null,
+            !showComplimentSection ? styles.blueVariantBorder : null,
           ]}
           onSnapToItem={snapToItem}
           onScrollStart={() => {
             setShowTapLottie(false);
           }}
         />
-        <Show when={variant == 'green' && matchType === 'pending'}>
+        <Show when={showComplimentSection}>
           <ComplimentSection
             borderRadius={12}
             section="POV_MEMES"

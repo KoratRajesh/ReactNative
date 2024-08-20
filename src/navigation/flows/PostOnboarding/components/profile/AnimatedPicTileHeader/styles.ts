@@ -6,12 +6,13 @@ const styles = StyleSheet.create({
   actionWrapper: {
     alignItems: 'center',
     borderBottomWidth: 0,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: dimensions[4],
+    borderTopRightRadius: dimensions[4],
     borderWidth: 1.2,
     flexDirection: 'row',
     gap: dimensions[2],
     justifyContent: 'center',
+    overflow: 'hidden',
     paddingVertical: 12,
   },
   actionWrapperBlue: {
@@ -38,8 +39,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   complimentView: {
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 16,
+    borderBottomLeftRadius: dimensions[4],
+    borderBottomRightRadius: dimensions[4],
     borderBottomWidth: 1.2,
     borderLeftWidth: 1.2,
     borderRightWidth: 1.2,
@@ -51,10 +52,15 @@ const styles = StyleSheet.create({
   heartDivider: {
     alignSelf: 'center',
     height: 4,
-    marginBottom: 12,
+    marginBottom: dimensions[5],
     width: dimensions[40],
   },
-
+  lottie: {
+    height: dimensions[15],
+    position: 'absolute',
+    width: '100%',
+    zIndex: 2,
+  },
   schmoozedYouBadge: {
     aspectRatio: 1 / 1,
     height: dimensions[25],

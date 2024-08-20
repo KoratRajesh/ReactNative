@@ -70,6 +70,8 @@ const ProfilePicTile = ({
     select: (data) => data.other['ugc-fc-badge'],
   });
 
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
+
   return (
     <View>
       <Show when={matchType ? matchType === 'schmooze' : false}>
@@ -112,7 +114,7 @@ const ProfilePicTile = ({
           colors={visibleGradient}
           style={[
             styles.gradient,
-            variant == 'blue' ? gradientBorderStyles : null,
+            showComplimentSection ? null : gradientBorderStyles,
           ]}
         >
           <Show
@@ -147,7 +149,7 @@ const ProfilePicTile = ({
           {children}
         </LinearGradient>
       </View>
-      <Show when={variant == 'green' && matchType === 'pending'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={dimensions[5]}
           meta={{ index: 0 }}

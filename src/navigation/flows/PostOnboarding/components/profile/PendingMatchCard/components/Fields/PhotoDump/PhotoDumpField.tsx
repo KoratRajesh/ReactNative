@@ -22,6 +22,8 @@ const PhotoDumpField = ({
     contentBlurhash: pic.contentBlurhash,
   }));
 
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
+
   const analyticsFn = (index: number, showModalFn = false) => {
     if (showModalFn) {
       // AnalyticsManager.logEvent({
@@ -59,11 +61,11 @@ const PhotoDumpField = ({
           imageHeight={(imageWidth * 4) / 3}
           imageWidth={imageWidth}
           modalTitle={modalTitle}
-          parentVariant={variant}
+          showComplimentSection={showComplimentSection}
           onSnapToIndex={onSnapToIndex}
         />
       </View>
-      <Show when={variant == 'green' && matchType === 'pending'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={12}
           section="PHOTO_DUMP"
