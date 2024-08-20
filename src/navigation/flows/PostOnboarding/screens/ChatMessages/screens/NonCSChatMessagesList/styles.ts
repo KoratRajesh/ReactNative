@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native';
+import { colors, dimensions, gridSystem } from '@foundation';
 
-import { dimensions, gridSystem } from '@foundation';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   doodle: {
@@ -11,6 +11,12 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
     width: '100%',
+  },
+  handle: {
+    backgroundColor: colors.primary.blueShadesBlue_9,
+    height: dimensions[1.5],
+    marginTop: dimensions[2],
+    width: dimensions[15],
   },
   headerWrapper: { paddingHorizontal: gridSystem.screenGrid.horizontalPadding },
   keyboardFrame: {

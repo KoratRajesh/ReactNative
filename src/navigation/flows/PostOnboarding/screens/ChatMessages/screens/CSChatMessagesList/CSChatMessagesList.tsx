@@ -1,17 +1,14 @@
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
-
-import { ScreenFrame, Show } from '@components';
 import { InputBox, MessageList } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
-
+import { ScreenFrame, Show } from '@components';
 import { useAppAssets, useCSChatRoomIdQuery } from '@hooks';
 
-import styles from './styles';
-import { dimensions } from '@foundation';
-
+import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const CSChatMessagesListScreen = ({ navigation }: Props) => {

@@ -1,0 +1,79 @@
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
+import Constants from 'expo-constants';
+import { Logger } from '@utils';
+import { generatePickupLine } from '@api';
+import { useAuth } from '../auth';
+
+const REQUEST_RETRY_COUNT: number =
+  Constants.expoConfig?.extra?.requestRetryCount;
+
+type GeneratePickupLine = typeof generatePickupLine;
+type ApiParams = Parameters<GeneratePickupLine>[0];
+type ApiReturnType = ReturnType<GeneratePickupLine>;
+
+type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'>;
+
+type Options = Omit<
+  UseMutationOptions<
+    Awaited<ApiReturnType>,
+    unknown,
+    MutationArgs,
+    ApiReturnType
+  >,
+  'mutationFn'
+>;
+
+const useGenerateAIFlirtMutation = ({
+  onError,
+  onMutate,
+  ...options
+}: Options = {}) => {
+  const authToken = useAuth((auth) => auth.token);
+
+  const chatMessageMutation = useMutation({
+    mutationFn: async ({
+      chatroomId,
+      isRetry,
+      otherUserId,
+      pickupLineTone,
+      sessionId,
+    }) => {
+      if (!authToken) {
+        throw new Error('User not authenticated!');
+      }
+
+      return await generatePickupLine({
+        authToken,
+        chatroomId,
+        isRetry,
+        otherUserId,
+        pickupLineTone,
+        sessionId,
+      });
+    },
+    retry: REQUEST_RETRY_COUNT,
+    retryDelay: (attempt) => attempt * 1000,
+    onMutate: async (variables) => {
+      if (onMutate) onMutate(variables);
+    },
+    onError: async (
+      error,
+      { chatroomId, isRetry, otherUserId, pickupLineTone, sessionId }
+    ) => {
+      Logger.error({ error: error as Error });
+      if (onError) {
+        onError(
+          error,
+          { chatroomId, isRetry, otherUserId, pickupLineTone, sessionId },
+          undefined
+        );
+      }
+    },
+    ...options,
+  });
+
+  return chatMessageMutation;
+};
+
+export default useGenerateAIFlirtMutation;

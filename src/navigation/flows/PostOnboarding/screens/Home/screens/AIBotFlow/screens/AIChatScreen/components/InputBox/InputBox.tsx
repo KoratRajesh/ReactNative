@@ -1,27 +1,27 @@
 import type { AiInputRef, GifSendButtonProps, Props } from './types';
 import {
+  ChatInputBox,
+  ChatInputBoxReplyTag,
+} from '@navigation/flows/PostOnboarding/components';
+import {
   GiphyDialog,
   GiphyDialogEvent,
   GiphyDialogMediaSelectEventHandler,
 } from '@giphy/react-native-sdk';
-import { Show } from '@components';
 import { Keyboard, Pressable, View } from 'react-native';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
-import { gridSystem } from '@foundation';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
-import FastImage from 'react-native-fast-image';
-import { createTextMessage } from '@utils';
-import styles from './styles';
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
-import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
-import {
-  ChatInputBox,
-  ChatInputBoxReplyTag,
-} from '@navigation/flows/PostOnboarding/components';
-import { ImageSendButton } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
+import FastImage from 'react-native-fast-image';
+import { ImageSendButton } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { Show } from '@components';
+import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
+import { createTextMessage } from '@utils';
+import { gridSystem } from '@foundation';
+import styles from './styles';
+import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 

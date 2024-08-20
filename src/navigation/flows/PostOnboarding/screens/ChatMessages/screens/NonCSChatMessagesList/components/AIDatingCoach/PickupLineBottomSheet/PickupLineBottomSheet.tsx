@@ -1,0 +1,178 @@
+import {
+  AIResponseContainer,
+  AIResponseLoadingContainer,
+} from '../DatingCoachResponseBottomSheet/Components';
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BackWithShaftIcon,
+  Chip,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import { Dimensions, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+
+import { FlatList } from 'react-native-gesture-handler';
+import { colors } from '@foundation';
+import { useGenerateAIFlirtMutation } from '@hooks';
+
+const PickupLineBottomSheet = ({
+  onPressBack,
+  responses,
+  chatroomId,
+  sessionId,
+  otherUserId,
+  dismissBottomSheet,
+}) => {
+  const [selectedTone, setSelectedTone] = useState('BOLD');
+  const data = useMemo(() => {
+    return responses ? responses[selectedTone] : [];
+  }, [responses, selectedTone]);
+
+  const tones = ['Bold', 'Humble', 'Cheesy', 'Playful'];
+
+  const onPressUse = () => {
+    dismissBottomSheet();
+  };
+
+  const { mutateAsync, isLoading } = useGenerateAIFlirtMutation();
+  useEffect(() => {
+    if (!data) {
+      mutateAsync({
+        chatroomId: chatroomId,
+        isRetry: false,
+        otherUserId,
+        pickupLineTone: selectedTone,
+        sessionId: sessionId,
+      });
+    }
+  }, [chatroomId, data, mutateAsync, otherUserId, selectedTone, sessionId]);
+
+  const onPressRefresh = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Retry Button',
+      properties: {
+        dating_coach_flow: 'pickup_line',
+      },
+    });
+    mutateAsync({
+      chatroomId,
+      isRetry: true,
+      otherUserId,
+      pickupLineTone: selectedTone,
+      sessionId,
+    });
+  };
+
+  return (
+    <View>
+      <View
+        style={{
+          flexDirection: 'row',
+          paddingHorizontal: 20,
+          gap: 12,
+          alignItems: 'center',
+          marginBottom: 12,
+        }}
+      >
+        <TopNavIconButton icon={<BackWithShaftIcon />} onPress={onPressBack} />
+        <StyledText
+          variant="h4"
+          style={{
+            color: colors.typography.vampireBlack,
+          }}
+        >
+          Genie
+        </StyledText>
+      </View>
+      <View
+        style={{
+          borderColor: colors.divider.dividerWhiteDiv,
+          borderWidth: 1.2,
+          width: Dimensions.get('screen').width - 40,
+          left: 20,
+          borderRadius: 12,
+        }}
+      >
+        <View
+          style={{
+            padding: 12,
+          }}
+        >
+          <StyledText
+            style={{
+              color: colors.primary.yaleBlue,
+            }}
+          >
+            Give me a pickup line
+          </StyledText>
+        </View>
+        <View
+          style={{
+            height: 1.2,
+            width: '100%',
+            backgroundColor: colors.divider.dividerBlueDiv,
+          }}
+        />
+        <View
+          style={{
+            padding: 12,
+          }}
+        >
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.typography.vampireBlack,
+              marginBottom: 8,
+            }}
+          >
+            Select the chat tone:
+          </StyledText>
+          <FlatList
+            horizontal
+            data={tones}
+            renderItem={({ item }: { item: string }) => {
+              return (
+                <View
+                  style={{
+                    marginRight: 4,
+                  }}
+                >
+                  <Chip
+                    colorScheme="green"
+                    isSelected={item.toUpperCase() === selectedTone}
+                    label={item}
+                    onPress={() => {
+                      AnalyticsManager.logEvent({
+                        eventName: 'Select Tone',
+                        eventType: EventEnum.DatingCoachPopUp,
+                        properties: {
+                          tone_selected: item,
+                        },
+                      });
+                      setSelectedTone(item.toUpperCase());
+                    }}
+                  />
+                </View>
+              );
+            }}
+          />
+        </View>
+      </View>
+      {data && !isLoading ? (
+        <AIResponseContainer
+          chatroomId={chatroomId}
+          responses={data}
+          sessionId={sessionId}
+          onPressRefresh={onPressRefresh}
+          onPressUse={onPressUse}
+        />
+      ) : (
+        <AIResponseLoadingContainer />
+      )}
+    </View>
+  );
+};
+
+export default PickupLineBottomSheet;

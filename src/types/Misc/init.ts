@@ -1,5 +1,5 @@
-import { MsUploadSources } from '../Profile';
 import { CamelCasedPropertiesDeep } from 'type-fest';
+import { MsUploadSources } from '../Profile';
 
 interface Init_Raw {
   is_offers_flow_enabled: boolean;
@@ -216,6 +216,7 @@ interface UserAppConfig {
   ugcPrivateSheetTextAppeared: boolean;
   ugcTncAccepted: boolean;
   verificationDisclaimerShown: boolean;
+  chatAssistantFTUEShown: boolean;
 }
 
 interface Chat {

@@ -19,6 +19,7 @@ const BotIcon = () => {
   const [isUnread, setIsUnread] = useState(false);
 
   useEffect(() => {
+    if (!userId) return;
     const query = firestore()
       .collection('ai-chatrooms')
       .where('user_ids', 'array-contains', userId);
