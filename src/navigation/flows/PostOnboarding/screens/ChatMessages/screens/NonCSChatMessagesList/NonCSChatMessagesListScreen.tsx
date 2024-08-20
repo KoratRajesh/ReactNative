@@ -1,7 +1,22 @@
-import { Keyboard, Modal, Platform, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
-import FastImage from 'react-native-fast-image';
+
+import {
+  AICoachFTE,
+  CoachBottomSheet,
+  DateSafetyModal,
+  DeletedBottomMenuSheetContent,
+  InputBox,
+  InstagramFollowContainer,
+  MessageList,
+  ReadReceiptContainer,
+  ReadReceiptGuide,
+  SchmoozeSafetyBox,
+  UnavailableReadReceiptInfo,
+  UnmatchBottomSheetContent,
+  WeMetGuide,
+} from './components';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -15,49 +30,9 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import {
-  DeletedBottomMenuSheetContent,
-  DateSafetyModal,
-  InputBox,
-  InstagramFollowContainer,
-  MessageList,
-  SchmoozeSafetyBox,
-  UnmatchBottomSheetContent,
-  ReadReceiptContainer,
-  UnavailableReadReceiptInfo,
-  WeMetGuide,
-  ReadReceiptGuide,
-} from './components';
+import { Message as ChatMessage, ChatRoomUser } from '@types';
+import { Keyboard, Modal, Platform, View } from 'react-native';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
-
-import { useBothUserDetails } from './hooks';
-import firestore from '@react-native-firebase/firestore';
-import styles from './styles';
-import { colors, dimensions } from '@foundation';
-
-import type { Props } from './types';
-import { ChatRoomUser, Message as ChatMessage } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import {
-  useArchiveChatRoomMutation,
-  useBlockUserMutation,
-  useChatRoomDetailsQuery,
-  useIgnoreCatfishMutation,
-  useUpdateLastReadTimeMutation,
-  // useFetchInitData,
-  useInitDataMutation,
-  useActivateChatroomReadReceiptMutation,
-  useWeMetMutation,
-  useFetchInitData,
-  useFetchAvailableItems,
-  useHideReadReceiptContainerMutation,
-  useAppAssets,
-} from '@hooks';
-import { BottomMenuSheetContent } from './components';
-import { useRef, useEffect, useState, useMemo } from 'react';
-import Toast from 'react-native-toast-message';
-import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
-import { StackActions } from '@react-navigation/native';
 import {
   MetFeedbackSheet,
   NotMetSheet,
@@ -65,13 +40,41 @@ import {
   ReportProfileSheets,
   WeMetQuestionSheet,
 } from '@navigation/flows/Common';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import { FlatList } from 'react-native-gesture-handler';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { colors, dimensions } from '@foundation';
+import {
+  useActivateChatroomReadReceiptMutation,
+  useAppAssets,
+  useArchiveChatRoomMutation,
+  useBlockUserMutation,
+  useChatRoomDetailsQuery,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useHideReadReceiptContainerMutation,
+  useIgnoreCatfishMutation,
+  useInitDataMutation,
+  useUpdateLastReadTimeMutation,
+  useWeMetMutation,
+} from '@hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
 import { BlockUserMeta } from '@api/v1/users/block/types';
+import { BottomMenuSheetContent } from './components';
+import FastImage from 'react-native-fast-image';
+import { FlatList } from 'react-native-gesture-handler';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import PickupLineBottomSheetWrapper from './components/AIDatingCoach/PickupLineBottomSheetWrapper';
+import type { Props } from './types';
+import { StackActions } from '@react-navigation/native';
+import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
+import Toast from 'react-native-toast-message';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useBothUserDetails } from './hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_BOTTOM_PADDING = dimensions[5];
 
@@ -88,6 +91,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const chatRoomId = route.params.chatRoomId;
+
   const lastMessage = route.params.lastMessage;
   const [paymentLabel, setPaymentLabel] = useState('');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -98,6 +102,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const [showReadReceiptUnavailableModal, setShowReadReceiptUnavailableModal] =
     useState(false);
+
+  const coachBottomSheetRef = useRef<BottomSheetRef>(null);
+  const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
+
+  const [showAIFTUEModal, setShowAIFTUEModal] = useState(false);
+
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       bottomMenuSheetRef.current?.dismiss();
@@ -124,6 +134,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   // const { data: userAppConfig } = useFetchInitData({
   //   select: (data) => data.userAppConfig,
   // });
+
+  const [sessionId, setSessionId] = useState(Crypto.randomUUID());
 
   const { mutate: initDataMutate } = useInitDataMutation();
 
@@ -195,6 +207,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
   };
+
+  useEffect(() => {
+    if (userAppConfig && !userAppConfig?.chatAssistantFTUEShown) {
+      setShowAIFTUEModal(true);
+      initDataMutate({
+        chatAssistantFTUEShown: true,
+      });
+    }
+  }, [initDataMutate, userAppConfig]);
 
   useEffect(() => {
     const snapshot = firestore()
@@ -632,6 +653,52 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     // });
   };
 
+  const onPressPickupLineBottomSheetBack = () => {
+    resetSessionRef.current = false;
+    pickupLineBottomSheetRef.current?.dismiss();
+    setTimeout(() => {
+      coachBottomSheetRef.current?.present();
+    }, 800);
+    setTimeout(() => {
+      resetSessionRef.current = true;
+    }, 1300);
+  };
+
+  // const onPressAskMeAnything = () => {};
+
+  const resetSessionRef = useRef(true);
+
+  const onPressPickupLineOption = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Option Selected',
+      properties: {
+        chatRoomId,
+        dating_coach_flow: 'pickup_line',
+      },
+    });
+    resetSessionRef.current = false;
+    coachBottomSheetRef.current?.close();
+    setTimeout(() => {
+      pickupLineBottomSheetRef.current?.present();
+    }, 800);
+    setTimeout(() => {
+      resetSessionRef.current = true;
+    }, 1300);
+  };
+
+  const onPressChatAssistant = () => {
+    setShowAIFTUEModal(false);
+    coachBottomSheetRef.current?.present();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Dating AI Coach Button',
+      properties: {
+        chatroomId: chatRoomId,
+      },
+    });
+  };
+
   const onPressActivateReadReceipt = async () => {
     setShowPaymentModal(false);
     if (isReadReceiptEnabled) return;
@@ -853,10 +920,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       navigateToCsChatroom={navigateToCsChatroom}
                     />
                   </Show>
+
                   <InputBox
                     chatRoomId={chatRoomId}
                     scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}
+                    onPressChatAssistant={onPressChatAssistant}
                   />
                 </View>
               </Show>
@@ -996,6 +1065,35 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       <Modal transparent animationType="fade" visible={showLoadingModal}>
         <LoadingModal />
       </Modal>
+      <Modal transparent animationType="fade" visible={showAIFTUEModal}>
+        <AICoachFTE onPressBot={onPressChatAssistant} />
+      </Modal>
+      <BottomSheet
+        ref={coachBottomSheetRef}
+        onDismiss={() => {
+          console.log('dismissing');
+          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+        }}
+      >
+        <CoachBottomSheet
+          // onPressAskMeAnything={onPressAskMeAnything}
+          onPressPickupLineOption={onPressPickupLineOption}
+        />
+      </BottomSheet>
+      <PickupLineBottomSheetWrapper
+        ref={pickupLineBottomSheetRef}
+        chatroomId={chatRoomId}
+        otherUserId={otherChatroomUser ? otherChatroomUser[0].userId : 0}
+        sessionId={sessionId}
+        dismissBottomSheet={() => {
+          pickupLineBottomSheetRef.current?.dismiss();
+          coachBottomSheetRef.current?.dismiss();
+        }}
+        onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
+        onDismiss={() => {
+          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+        }}
+      />
     </BottomSheetProvider>
   );
 };

@@ -1,31 +1,29 @@
-import { View } from 'react-native';
-
-import { ImageSendButton } from '../../../../components';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { ArrowIcon, BaseButton, Show } from '@components';
 import {
   ChatInputBox,
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
-
-import { useSendCSMessageMutation, useUserDetailsQuery } from '@hooks';
-import { useReply } from '../../../../providers';
-
-import { createMediaMessage } from '../../../../utils';
-import { createTextMessage, Logger } from '@utils';
-
-import styles from './styles';
-import { dimensions, gridSystem } from '@foundation';
-
-import type { Props } from './types';
+import { Logger, createTextMessage } from '@utils';
 import type {
   MatchUserActionMessage,
   MediaMessage,
   TextMessage,
   UserSentMessage,
 } from '@types';
-import { ArrowIcon, BaseButton, Show } from '@components';
-import { useNavigation } from '@react-navigation/native';
+import { dimensions, gridSystem } from '@foundation';
+import { useSendCSMessageMutation, useUserDetailsQuery } from '@hooks';
+
+import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
+import { ImageSendButton } from '../../../../components';
 import { NavigationProp } from '../../types';
-import { AnalyticsManager, EventEnum } from '@managers';
+import type { Props } from './types';
+import { View } from 'react-native';
+import { createMediaMessage } from '../../../../utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useRef } from 'react';
+import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
@@ -36,6 +34,7 @@ const InputBox = ({ chatRoomId }: Props) => {
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
   };
+  const textInputRef = useRef<ChatInputboxRef>(null);
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
@@ -158,17 +157,23 @@ const InputBox = ({ chatRoomId }: Props) => {
           />
         </View>
       </Show>
-
-      <ChatInputBox
-        otherRenderedMessageOptions={
-          <View style={styles.imageIconWrapper}>
-            <ImageSendButton onSend={sendImage} />
-          </View>
-        }
-        onSend={sendMessage}
+      <View
+        style={{
+          height: 48,
+        }}
       >
-        {renderedReplyTag}
-      </ChatInputBox>
+        <ChatInputBox
+          ref={textInputRef}
+          otherRenderedMessageOptions={
+            <View style={styles.imageIconWrapper}>
+              <ImageSendButton onSend={sendImage} />
+            </View>
+          }
+          onSend={sendMessage}
+        >
+          {renderedReplyTag}
+        </ChatInputBox>
+      </View>
     </View>
   );
 };

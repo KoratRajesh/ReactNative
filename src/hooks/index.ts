@@ -48,3 +48,7 @@ export {
   default as useTimeTrackerQuery,
   TimeTrackerQueryData,
 } from './useTimeTrackerQuery';
+
+export { default as usePopulateChatInputQuery } from './usePopulateChatInputQuery';
+
+export { default as useChatAssistantDetailsQuery } from './useChatAssistantDetailsQuery';

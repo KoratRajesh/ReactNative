@@ -1,11 +1,11 @@
-import { StyleSheet } from 'react-native';
-
 import {
   borderRadii,
   borderWidths,
   dimensions,
   textVariants,
 } from '@foundation';
+
+import { StyleSheet } from 'react-native';
 
 const MAX_LINES = 5;
 const INITIAL_FIELD_CHILD_HEIGHT = dimensions[8];
@@ -22,6 +22,7 @@ const styles = StyleSheet.create({
   box: {
     borderRadius: EMPTY_BOX_RADIUS,
     borderWidth: borderWidths['normal'],
+    flex: 1,
     paddingHorizontal: EMPTY_BOX_PADDING,
   },
   boxContent: {

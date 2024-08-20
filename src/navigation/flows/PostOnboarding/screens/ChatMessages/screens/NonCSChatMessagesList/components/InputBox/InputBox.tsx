@@ -9,22 +9,30 @@ import {
   GiphyDialogMediaSelectEventHandler,
 } from '@giphy/react-native-sdk';
 import { IconButton, Show, ThunderBoltIcon } from '@components';
-import { Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import { QueryKeyGenerator, createTextMessage } from '@utils';
 import { colors, dimensions, gridSystem } from '@foundation';
-import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
+import {
+  useChatAssistantDetailsQuery,
+  usePopulateChatInputQuery,
+  useSendAIBotMessageMutation,
+  useSendMessageMutation,
+} from '@hooks';
+import { useEffect, useRef, useState } from 'react';
 
+import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import FastImage from 'react-native-fast-image';
 import { ImageSendButton } from '../../../../components';
 import { createMediaMessage } from '../../../../utils';
-import { createTextMessage } from '@utils';
 import styles from './styles';
-import { useEffect } from 'react';
+import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+// import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
-const MIN_BOTTOM_PADDING = dimensions[5];
+// const MIN_BOTTOM_PADDING = dimensions[5];
 
 const InputBox = ({
   chatRoomId,
@@ -34,14 +42,31 @@ const InputBox = ({
   conversationId,
   onSendMessage,
   botType,
+  onPressChatAssistant,
 }: Props) => {
-  const { bottom } = useSafeAreaInsets();
+  // const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
+  const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(true);
+  const client = useQueryClient();
   const clearReply = () => dispatchReply({ type: 'clear' });
   const wrapperStyle = {
-    paddingBottom: Math.min(MIN_BOTTOM_PADDING, bottom),
+    paddingBottom: 0,
   };
+  const textInputRef = useRef<ChatInputboxRef>(null);
+  const { data } = usePopulateChatInputQuery();
+
+  const { data: featureDetails } = useChatAssistantDetailsQuery();
+
+  useEffect(() => {
+    if (data) {
+      textInputRef.current?.setText(data?.text);
+      client.setQueryData(QueryKeyGenerator.PopulateChatInput(), () => {
+        return null;
+      });
+      textInputRef.current?.focus();
+    }
+  }, [client, data]);
 
   const { mutate } = useSendMessageMutation({
     onMutate: clearReply,
@@ -92,6 +117,26 @@ const InputBox = ({
     } else mutate({ chatRoomId, message });
   };
 
+  useEffect(() => {
+    const showKeyboard = () => setIsAIAssistantVisible(false);
+    const hideKeyboard = () => setIsAIAssistantVisible(true);
+
+    let showListener, hideListener;
+
+    if (Platform.OS === 'ios') {
+      showListener = Keyboard.addListener('keyboardWillShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardWillHide', hideKeyboard);
+    } else if (Platform.OS === 'android') {
+      showListener = Keyboard.addListener('keyboardDidShow', showKeyboard);
+      hideListener = Keyboard.addListener('keyboardDidHide', hideKeyboard);
+    }
+
+    return () => {
+      if (showListener) showListener.remove();
+      if (hideListener) hideListener.remove();
+    };
+  }, []);
+
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>
       <ChatInputBoxReplyTag
@@ -111,7 +156,31 @@ const InputBox = ({
         isBotChatroom ? { backgroundColor: colors.common.white } : {},
       ]}
     >
+      <Show
+        when={
+          isAIAssistantVisible && featureDetails
+            ? featureDetails?.isFeatureEnabled
+            : false
+        }
+      >
+        <Pressable
+          style={{
+            height: 44,
+            width: 44,
+          }}
+          onPress={onPressChatAssistant}
+        >
+          <FastImage
+            source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
+            style={{
+              height: 44,
+              width: 44,
+            }}
+          />
+        </Pressable>
+      </Show>
       <ChatInputBox
+        ref={textInputRef}
         leftSlot={
           <IconButton
             colorScheme="green"

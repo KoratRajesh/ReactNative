@@ -1,11 +1,5 @@
-import {
-  forwardRef,
-  isValidElement,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
+import type { ChatInputboxRef, Props } from './types';
+import { InnerShadowView, Show } from '@components';
 import {
   NativeSyntheticEvent,
   Platform,
@@ -15,14 +9,18 @@ import {
   TextInputFocusEventData,
   View,
 } from 'react-native';
-
-import { InnerShadowView, Show } from '@components';
-
-import styles from './styles';
 import { colors, innerShadows } from '@foundation';
+import {
+  forwardRef,
+  isValidElement,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 
-import type { ChatInputboxRef, Props } from './types';
 import FastImage from 'react-native-fast-image';
+import styles from './styles';
 import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
 
 const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
@@ -35,11 +33,13 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
       onBlur,
       onChangeText,
       onFocus,
+
       ...props
     },
     ref
   ) => {
     const [isFocused, setIsFocused] = useState(false);
+    const [value, setValue] = useState('');
     const focusHandler = (
       event: NativeSyntheticEvent<TextInputFocusEventData>
     ) => {
@@ -79,6 +79,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
       e: NativeSyntheticEvent<TextInputChangeEventData>
     ): void => {
       textChangeHandler(e.nativeEvent.text);
+      setValue(e.nativeEvent.text);
       // Do something with the new value
     };
 
@@ -110,6 +111,10 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
         return {
           focus: () => {
             textInputRef.current?.focus();
+          },
+          setText: (text: string) => {
+            setValue(text);
+            setIsTextEmpty(text.length === 0);
           },
         };
       },
@@ -150,6 +155,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
               placeholder="Type a message..."
               placeholderTextColor={colors.typography.tDisabled}
               style={isFocused ? styles.input : styles.inputPlaceholder}
+              value={value}
               onChange={onChange}
               onEndEditing={blurHandler}
               onFocus={focusHandler}
