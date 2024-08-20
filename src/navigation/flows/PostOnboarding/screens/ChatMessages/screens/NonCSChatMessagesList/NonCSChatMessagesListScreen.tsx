@@ -617,10 +617,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     initDataMutate({ isDateSafetyModalShown: true });
   };
 
-  const onPaymentSuccess = async (type, label) => {
+  const onPaymentSuccess = async (type, label, didBuyAnything) => {
     // await activateReadReceipts({ chatroomId: chatRoomId });
-    setPaymentLabel(label);
-    setShowPaymentModal(true);
+
+    if (didBuyAnything) {
+      setPaymentLabel(label);
+      setShowPaymentModal(true);
+    }
     // Toast.show({
     //   type: 'successToast',
     //   text1: `Activated read receipts for this chatroom. ${

@@ -10,3 +10,4 @@ export * from './faq';
 export * from './email-security';
 
 export { default as FueWrapper } from './FueWrapper';
+export { default as TwoXMemeIntervention } from './TwoXMemeIntervention';

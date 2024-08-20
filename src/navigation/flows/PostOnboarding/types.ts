@@ -12,7 +12,7 @@ import type {
   InviteYourCrushStackParamList,
 } from './screens';
 
-import type { ChatRoom, PurchasableGroupTypes } from '@types';
+import type { ChatRoom, OfferVisibleOn, PurchasableGroupTypes } from '@types';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { SectionType } from './screens/Compliment/types';
@@ -167,6 +167,12 @@ type PostOnboardingFlowStackParamList = {
   };
   Shared: NavigatorScreenParams<SharedScreenStackParamList>;
   SingleMeme: { meme: ShareableItem; onNavigateBack?: (number) => void };
+  PremiumDiscount: {
+    groupType: PurchasableGroupTypes;
+    fromScreen: OfferVisibleOn;
+    matchId: number;
+    onSuccess?: (type: string, label: string, didBuyAnything?: boolean) => void;
+  };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
   Underage: NavigatorScreenParams<UnderageScreenStackParamList>;

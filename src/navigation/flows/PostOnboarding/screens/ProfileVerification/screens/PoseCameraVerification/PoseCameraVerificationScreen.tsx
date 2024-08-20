@@ -1,28 +1,29 @@
 import {
+  ActivityIndicator,
+  Dimensions,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { Camera, CameraType } from 'react-native-camera-kit';
+import {
   CrossIcon,
   ScreenFrame,
   Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { borderRadii, colors } from '@foundation';
-import { useVerificationPoseQuery } from '@hooks';
-import { useIsFocused } from '@react-navigation/native';
-import { convertBase100ToHex } from '@utils';
-import { useRef, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  Dimensions,
-  Pressable,
-  ActivityIndicator,
-  Platform,
-} from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { Camera, CameraType } from 'react-native-camera-kit';
-import { Props } from './types';
 import { ERROR, logMessage } from '@embrace-io/react-native';
+import { borderRadii, colors } from '@foundation';
+import { useRef, useState } from 'react';
+
+import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import { convertBase100ToHex } from '@utils';
 import styles from './styles';
+import { useIsFocused } from '@react-navigation/native';
+import { useVerificationPoseQuery } from '@hooks';
 
 const PoseCameraVerificationScreen = ({ navigation }: Props) => {
   const ref = useRef<Camera>(null);
@@ -94,6 +95,7 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
           <Camera
             ref={ref}
             cameraType={CameraType.Front}
+            flashMode="on"
             shutterPhotoSound={false}
             style={StyleSheet.absoluteFillObject}
             onError={(e) => {

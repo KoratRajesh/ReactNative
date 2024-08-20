@@ -25,7 +25,11 @@ import { CardContent, Fab } from './components';
 import * as Haptics from 'expo-haptics';
 import { ScrollIndicator, Show } from '@components';
 
-import { useFetchAvailableItems, useScrollPercent } from '@hooks';
+import {
+  useFetchAvailableItems,
+  useFetchOfferLimits,
+  useScrollPercent,
+} from '@hooks';
 
 import styles from './styles';
 import { colors, gradients } from '@foundation';
@@ -40,9 +44,9 @@ import { PaymentInvoiceModal } from '../../monetization';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
-import { PurchasableGroupTypes } from '@types';
 import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
 import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
+import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   (
@@ -72,6 +76,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
     const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
+    const { data: offerLimits } = useFetchOfferLimits();
 
     const commonMixPanelProperties = useMemo(
       () => ({
@@ -81,18 +86,56 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [data.otherUserProfile.userId, variant]
     );
 
-    const onPaymentSuccess = (
-      type: PurchasableGroupTypes | '',
-      label: string,
-      didBuyAnything: boolean
-    ) => {
-      if (didBuyAnything) {
-        setType(type);
-        setInvoiceTitle(label);
-      }
-    };
+    const onOfferPaymentSuccess = useCallback(
+      (
+        type: PurchasableGroupTypes | '',
+        label: string,
+        didBuyAnything: boolean
+      ) => {
+        if (didBuyAnything) {
+          setType(type);
+          setInvoiceTitle(label);
+        }
+      },
+      []
+    );
 
     const { data: purchasedItemsDetails } = useFetchAvailableItems();
+
+    const onPaymentSuccess = useCallback(
+      (
+        type: PurchasableGroupTypes | '',
+        label: string,
+        didBuyAnything: boolean
+      ) => {
+        if (didBuyAnything) {
+          setType(type);
+          setInvoiceTitle(label);
+        } else {
+          if (
+            (offerLimits?.availableTriggerLimits?.premiumOffers ?? 0) > 0 &&
+            !offerLimits?.idsRef.has(data.otherUserProfile.userId) &&
+            !purchasedItemsDetails?.hasPremium
+          ) {
+            setTimeout(() => {
+              navigate('PremiumDiscount', {
+                groupType: 'SUPERLIKE',
+                fromScreen: OfferVisibleOn.MATCH_REC,
+                matchId: data.otherUserProfile.userId,
+                onSuccess: onOfferPaymentSuccess,
+              });
+            }, 1000);
+          }
+        }
+      },
+      [
+        data.otherUserProfile.userId,
+        navigate,
+        offerLimits,
+        onOfferPaymentSuccess,
+        purchasedItemsDetails?.hasPremium,
+      ]
+    );
 
     const floatingButtonOpacity = useSharedValue(1);
     const actionModalOpacity = useSharedValue(0);
@@ -238,7 +281,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           },
         });
       },
-      [navigate]
+      [navigate, onPaymentSuccess]
     );
 
     const superVibeMatch = useCallback(

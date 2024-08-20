@@ -140,4 +140,25 @@ export type SaveOfferInteractionPayload = BaseFetchPayload & {
   };
 };
 
+export type FetchOfferLimitsPayload = BaseFetchPayload;
+
+export type PostOfferLimitsPayload = BaseFetchPayload & {
+  offer_group_name: OfferLimitName;
+};
+
+export type OfferLimitName = 'PREMIUM_OFFERS';
+
+export type PostOfferLimitsResponse = BaseSuccessResponse;
+
+export type FetchOfferLimitsResponseRaw = {
+  success: boolean;
+  data: {
+    available_trigger_limits: {
+      PREMIUM_OFFERS: number;
+    };
+  };
+};
+
 export type AIConsumptionData = CamelCasedPropertiesDeep<AIConsumptionDataRaw>;
+export type FetchOfferLimitsResponse =
+  CamelCasedPropertiesDeep<FetchOfferLimitsResponseRaw>;

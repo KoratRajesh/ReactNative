@@ -3,6 +3,7 @@ export { default as ContentContainer } from './ContentContainer';
 export { default as GradientOverlay } from './GradientOverlay';
 export { default as Header } from './Header';
 export { default as LastMemeCard } from './LastMemeCard';
+export { default as TwoXExhaustedCard } from './TwoXExhaustedCard';
 export { default as MatchWidget } from './MatchWidget';
 export { default as MatchWidgetVisibilityDetector } from './MatchWidgetVisibilityDetector';
 export { default as MemeLoadingFallback } from './MemeLoadingFallback';

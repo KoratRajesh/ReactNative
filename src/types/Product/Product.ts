@@ -55,6 +55,10 @@ export enum VisibleOn {
   ROAST_AI = 'ROAST_AI',
   PURCHASE_SCREEN = 'PURCHASE_SCREEN',
 }
+export enum OfferVisibleOn {
+  MATCH_REC = 'MATCH_REC',
+  MEME_SWIPE = 'MEME_SWIPE',
+}
 export interface SKURaw {
   sku_id: string;
   type: 'CONSUMABLE' | 'NON_CONSUMABLE' | 'SUBSCRIPTION';
@@ -72,6 +76,7 @@ export interface BaseplanRaw {
   id: string;
   validity_type: string;
   validity_count?: number;
+  selectedOfferId?: string;
   price: number;
   price_per_unit?: number;
   price_per_unit_before_discount?: number;
@@ -84,6 +89,7 @@ export interface BaseplanRaw {
   is_disabled: boolean;
   price_per_unit_suffix?: string;
   item_desc_url?: string;
+  offers: BaseplanOfferRaw[];
 }
 
 export interface ItemRaw {
@@ -92,11 +98,23 @@ export interface ItemRaw {
   name: Omit<PurchasableGroupTypes, 'SUBSCRIPTION'>;
 }
 
+export type BaseplanOfferRaw = {
+  id: string;
+  visible_on: OfferVisibleOn[];
+  desc_url: string;
+  price: number;
+  price_before_discount: number;
+  discount_percentage: number;
+  price_per_unit: number;
+  price_per_unit_before_discount: number;
+};
+
 export type Products = CamelCasedPropertiesDeep<ProductsRaw>;
 export type OfferProducts = CamelCasedPropertiesDeep<OfferProductsRaw> & {
   hasOffers: boolean;
 };
 export type Baseplan = CamelCasedPropertiesDeep<BaseplanRaw>;
+export type BaseplanOffer = CamelCasedPropertiesDeep<BaseplanOfferRaw>;
 export type SKU = CamelCasedPropertiesDeep<SKURaw>;
 export type CardMetaItem = CamelCasedPropertiesDeep<CardMetaItemRaw>;
 export type ProductCardMeta = CamelCasedPropertiesDeep<ProductCardMetaRaw>;
