@@ -1,8 +1,11 @@
 import { View } from 'react-native';
-import styles from './styles';
 import FastImage from 'react-native-fast-image';
-import { Show, StyledText } from '@components';
+import Animated, { FadeIn } from 'react-native-reanimated';
+
+import styles from './styles';
 import type { Props } from './types';
+
+import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
 const ComplimentCard = ({ compliment }: Props) => {
@@ -13,7 +16,7 @@ const ComplimentCard = ({ compliment }: Props) => {
         : 1,
   };
   return (
-    <View style={styles.wrapper}>
+    <Animated.View entering={FadeIn.delay(300)} style={styles.wrapper}>
       <Show when={compliment.section === 'PROMPTS'}>
         <View style={styles.promptWrapper}>
           <FastImage
@@ -41,10 +44,9 @@ const ComplimentCard = ({ compliment }: Props) => {
         </Show>
         <StyledText style={styles.complimentText} variant="b1-m">
           {compliment.message}
-          {/* Your profile photo is so fabulous that it should come with a warning label️bviubeviub vb;epubc ibiocube u Your profile photo is so fabulous that it should come with a warning label */}
         </StyledText>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
