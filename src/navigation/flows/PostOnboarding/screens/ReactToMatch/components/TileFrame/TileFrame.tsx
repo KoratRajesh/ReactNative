@@ -7,12 +7,12 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { dimensions } from '@foundation';
+
 import MatchTile from '../MatchTile';
 import SelfTile from '../SelfTile';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
-
 import type { Props } from './types';
 
 const TileFrame = ({
@@ -72,7 +72,7 @@ const TileFrame = ({
         />
       </Animated.View>
       <Animated.View style={secondTileStyle}>
-        <SelfTile />
+        <SelfTile variant={variant} />
       </Animated.View>
     </View>
   );

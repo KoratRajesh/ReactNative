@@ -410,6 +410,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [scrollFunctions, yOffset]
     );
 
+    const onPressFab = () => {
+      if (variant === 'blue') {
+        schmoozeMatch(true);
+        return;
+      }
+      showActionModal();
+    };
+
     return (
       <Reanimated.View style={styles.wrapper}>
         <LinearGradient colors={gradientColors}>
@@ -444,7 +452,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           </Show>
           <Fab
             floatingButtonOpacity={floatingButtonOpacity}
-            onModalPress={showActionModal}
+            onModalPress={onPressFab}
           />
           <Reanimated.View style={actionModalStyle}>
             <ActionModal
