@@ -50,13 +50,15 @@ const discovery = {
 
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userPlaylistMaxCount;
-const spotifyKeys = Constants.expoConfig?.extra?.spotifyKeys;
 
 const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
   ({ onSuccess, flow, handleCountChange }, ref) => {
     const setSearchTerm = useContext(SearchTermSetterContext);
     const { data: isSpotifyConnectEnabled } = useFetchInitData({
       select: (data) => data.isSpotifyConnectEnabled,
+    });
+    const { data: credentials } = useFetchInitData({
+      select: (data) => data.credentials,
     });
     const firstCheck = useRef(false);
     const suggestionRef = useRef<SuggestionRef>(null);
@@ -70,11 +72,10 @@ const ArtistPreferenceForm = forwardRef<ArtistPreferenceRef, Props>(
     });
 
     // AuthSession.startAsync()
-    const { clientId } = spotifyKeys;
     const [request, response, promptAsync] = AuthSession.useAuthRequest(
       {
         responseType: AuthSession.ResponseType.Code,
-        clientId: clientId,
+        clientId: credentials?.spotifyKeys.clientId ?? '',
         scopes: [
           'user-read-currently-playing',
           'user-read-recently-played',

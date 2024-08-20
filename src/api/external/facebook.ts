@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import DeviceInfo from 'react-native-device-info';
@@ -8,6 +7,7 @@ const sendFacebookConversionEvent = async ({
   hashedPhoneNo,
   hashedName,
   hashedGender,
+  fbAccessToken,
 }) => {
   const formData = new FormData();
   const phArray = [] as string[];
@@ -19,8 +19,6 @@ const sendFacebookConversionEvent = async ({
   if (hashedEmail) {
     emArray.push('"' + hashedEmail + '"');
   }
-
-  const fbAccessToken = Constants.expoConfig?.extra?.fbAccessToken;
 
   const timestampInSeconds = Math.floor(new Date().getTime() / 1000);
   const emString = emArray.join(',');
