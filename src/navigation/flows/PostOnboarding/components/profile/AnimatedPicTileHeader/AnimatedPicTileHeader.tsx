@@ -157,7 +157,7 @@ const AnimatedPicTileHeader = ({
   }, [isComplimented, toggleHeader]);
 
   const expandIcon = useCallback(() => {
-    iconScale.value = withTiming(1.75, { duration });
+    iconScale.value = withTiming(1.375, { duration });
   }, [iconScale]);
 
   const collapseIcon = useCallback(() => {
