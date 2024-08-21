@@ -18,9 +18,9 @@ const styles = StyleSheet.create({
   },
   image: { flex: 1 },
   imageWrapper: {
-    aspectRatio: 1,
+    aspectRatio: 2 / 3,
     borderRadius: 8,
-    height: 100,
+    height: 120,
     marginRight: 8,
     overflow: 'hidden',
   },
@@ -42,7 +42,6 @@ const styles = StyleSheet.create({
     height: 60,
   },
   storiesWrapper: {
-    alignSelf: 'center',
     flexDirection: 'column',
     gap: dimensions[1],
     marginLeft: dimensions[4],
