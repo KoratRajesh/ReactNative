@@ -6,7 +6,7 @@ import { colors } from '@foundation';
 
 const CoachBottomSheet = ({
   onPressPickupLineOption,
-  // onPressAskMeAnything,
+  onPressAskMeAnything,
 }) => {
   return (
     <View
@@ -43,7 +43,7 @@ const CoachBottomSheet = ({
       <ChoiceTile
         hasInputOption
         text={'Ask me anything'}
-        onPress={() => null}
+        onPress={onPressAskMeAnything}
       />
     </View>
   );

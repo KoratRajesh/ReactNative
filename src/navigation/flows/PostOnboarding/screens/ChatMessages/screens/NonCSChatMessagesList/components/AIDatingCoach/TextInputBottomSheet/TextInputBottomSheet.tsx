@@ -1,10 +1,26 @@
+import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 import FastImage from 'react-native-fast-image';
 import { StyledText } from '@components';
 import { View } from 'react-native';
+import styles from './styles';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 const TextInputBottomSheet = () => {
+  const onSendMessage = () => {};
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const focusHandler = () => {
+    shouldHandleKeyboardEvents.value = true;
+  };
+  const blurHandler = () => {
+    shouldHandleKeyboardEvents.value = false;
+  };
   return (
-    <View>
+    <View
+      style={{
+        alignContent: 'center',
+        alignItems: 'center',
+      }}
+    >
       <FastImage
         source={require('@images/ai-chat-assistant/coach-round-icon.webp')}
         style={{
@@ -13,7 +29,15 @@ const TextInputBottomSheet = () => {
           borderRadius: 30,
         }}
       />
-      <StyledText>Ask dating coach</StyledText>
+      <StyledText>Ask Genie</StyledText>
+      <View style={[styles.shadowWrapper, styles.wrapper]}>
+        <ChatInputBox
+          autoFocus
+          onBlur={blurHandler}
+          onFocus={focusHandler}
+          onSend={onSendMessage}
+        />
+      </View>
     </View>
   );
 };
