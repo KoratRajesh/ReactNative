@@ -36,10 +36,15 @@ const CoachBottomSheet = ({
       </StyledText>
       {/* <ChoiceTile text={'Ask me anything'} onPress={onPressAskMeAnything} /> */}
       <ChoiceTile
+        hasInputOption={false}
         text={'Give me a pickup line'}
         onPress={onPressPickupLineOption}
       />
-      {/* <ChoiceTile text={'What should i talk about?'} onPress={() => null} /> */}
+      <ChoiceTile
+        hasInputOption
+        text={'Ask me anything'}
+        onPress={() => null}
+      />
     </View>
   );
 };

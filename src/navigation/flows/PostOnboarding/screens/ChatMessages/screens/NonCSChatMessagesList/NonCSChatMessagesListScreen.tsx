@@ -9,9 +9,11 @@ import {
   InputBox,
   InstagramFollowContainer,
   MessageList,
+  PickupLineBottomSheetWrapper,
   ReadReceiptContainer,
   ReadReceiptGuide,
   SchmoozeSafetyBox,
+  TextInputBottomSheet,
   UnavailableReadReceiptInfo,
   UnmatchBottomSheetContent,
   WeMetGuide,
@@ -66,7 +68,6 @@ import { BottomMenuSheetContent } from './components';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import PickupLineBottomSheetWrapper from './components/AIDatingCoach/PickupLineBottomSheetWrapper';
 import type { Props } from './types';
 import { StackActions } from '@react-navigation/native';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
@@ -105,6 +106,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const coachBottomSheetRef = useRef<BottomSheetRef>(null);
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
+  const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
 
   const [showAIFTUEModal, setShowAIFTUEModal] = useState(false);
 
@@ -664,7 +666,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }, 1300);
   };
 
-  // const onPressAskMeAnything = () => {};
+  const onPressAskMeAnything = () => {
+    textInputBottomSheetRef.current?.present();
+  };
 
   const resetSessionRef = useRef(true);
 
@@ -1076,7 +1080,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         }}
       >
         <CoachBottomSheet
-          // onPressAskMeAnything={onPressAskMeAnything}
+          onPressAskMeAnything={onPressAskMeAnything}
           onPressPickupLineOption={onPressPickupLineOption}
         />
       </BottomSheet>
@@ -1094,6 +1098,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
         }}
       />
+      <BottomSheet ref={textInputBottomSheetRef}>
+        <TextInputBottomSheet />
+      </BottomSheet>
     </BottomSheetProvider>
   );
 };
