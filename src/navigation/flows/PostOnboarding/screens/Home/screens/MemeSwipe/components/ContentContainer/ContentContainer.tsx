@@ -57,16 +57,17 @@ const ContentContainer = ({
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+
   const checkAndNavigateToMatchRec = useCallback(() => {
     const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
     );
+    if (!config?.matchFUEShown) {
+      navigation.navigate('MatchFUE');
+      return;
+    }
     if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
-      if (config?.matchFUEShown) {
-        navigation.navigate('MatchSuggestion', { type: 'pending' });
-      } else {
-        navigation.navigate('MatchFUE');
-      }
+      navigation.navigate('MatchSuggestion', { type: 'pending' });
     } else if (pendingMatches && pendingMatches.schmoozedYouList.length > 0) {
       navigation.navigate('MatchSuggestion', { type: 'schmooze' });
     }

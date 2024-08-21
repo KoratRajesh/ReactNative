@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import styles from './styles';
 import type { Props } from './types';
@@ -8,15 +8,20 @@ import type { Props } from './types';
 import { Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
-const ComplimentCard = ({ compliment }: Props) => {
+const ComplimentCard = ({ compliment, contentOpacity }: Props) => {
   const imageStyles = {
     aspectRatio:
       compliment.section === 'ARTISTS' || compliment.section === 'WATCHLIST'
         ? 2 / 3
         : 1,
   };
+
+  const opacityStyles = useAnimatedStyle(() => {
+    return { opacity: contentOpacity.value };
+  }, []);
+
   return (
-    <Animated.View entering={FadeIn.delay(300)} style={styles.wrapper}>
+    <Animated.View style={[styles.wrapper, opacityStyles]}>
       <Show when={compliment.section === 'PROMPTS'}>
         <View style={styles.promptWrapper}>
           <FastImage

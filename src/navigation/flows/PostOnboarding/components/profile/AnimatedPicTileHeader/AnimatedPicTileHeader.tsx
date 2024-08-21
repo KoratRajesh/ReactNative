@@ -54,7 +54,7 @@ const AnimatedPicTileHeader = ({
     if (!isComplimented || !compliment?.message) return 0;
 
     const lines = Math.ceil(compliment.message.length / charPerLine);
-    return Math.min(160, 100 + (lines - 1) * 15);
+    return Math.min(160, 120 + (lines - 1) * 15);
   }, [compliment?.message, isComplimented]);
 
   const lottieRef = useRef<AnimatedLottieView>(null);
@@ -63,6 +63,7 @@ const AnimatedPicTileHeader = ({
   const topSectionBottomMargin = useSharedValue(0);
   const topSectionOpacity = useSharedValue(0);
   const topSectionHorizontalMargin = useSharedValue(horizontalMargin);
+  const contentOpacity = useSharedValue(0);
   const iconScale = useSharedValue(1);
 
   const [isDividerVisible, setIsDividerVisible] = useState(false);
@@ -98,7 +99,9 @@ const AnimatedPicTileHeader = ({
     topSectionBottomMargin.value = withTiming(20, { duration });
     topSectionOpacity.value = withTiming(1, { duration });
     topSectionHorizontalMargin.value = withTiming(0, { duration });
+    contentOpacity.value = withTiming(1, { duration: duration * 3 });
   }, [
+    contentOpacity,
     estimatedHeight,
     topSectionBottomMargin,
     topSectionHeight,
@@ -115,7 +118,9 @@ const AnimatedPicTileHeader = ({
     topSectionHorizontalMargin.value = withTiming(horizontalMargin, {
       duration,
     });
+    contentOpacity.value = withTiming(0, { duration: duration / 3 });
   }, [
+    contentOpacity,
     topSectionBottomMargin,
     topSectionHeight,
     topSectionHorizontalMargin,
@@ -244,20 +249,21 @@ const AnimatedPicTileHeader = ({
         <Show when={isComplimented}>
           <>
             <Show when={isDividerVisible}>
-              <View style={styles.divider}>
-                <Divider
-                  color={
-                    variant === 'green'
-                      ? colors.greenShades.greenDull2
-                      : colors.divider.dividerWhiteDiv
-                  }
-                />
-              </View>
+              <Divider
+                color={
+                  variant === 'green'
+                    ? colors.greenShades.greenDull2
+                    : colors.divider.dividerWhiteDiv
+                }
+              />
             </Show>
             <Animated.View
               style={[styles.complimentView, borderStyle, animatedStyle]}
             >
-              <ComplimentCard compliment={compliment!} />
+              <ComplimentCard
+                compliment={compliment!}
+                contentOpacity={contentOpacity}
+              />
             </Animated.View>
             <Show when={isDividerVisible}>
               <FastImage

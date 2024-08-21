@@ -71,9 +71,9 @@ const MatchScreenFUE = ({ navigation }: Props) => {
       QueryKeyGenerator.PendingMatches()
     );
     if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
-      navigation.replace('MatchSuggestion', { type: 'pending' });
-    } else {
-      navigation.replace('MatchSuggestion', { type: 'schmooze' });
+      navigation.navigate('MatchSuggestion', { type: 'pending' });
+    } else if (pendingMatches && pendingMatches.schmoozedYouList.length > 0) {
+      navigation.navigate('MatchSuggestion', { type: 'schmooze' });
     }
 
     mutateAsync({ matchFUEShown: true });

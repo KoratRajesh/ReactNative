@@ -46,9 +46,6 @@ const styles = StyleSheet.create({
     borderRightWidth: 1.2,
     justifyContent: 'center',
   },
-  divider: {
-    paddingHorizontal: 12,
-  },
   heartDivider: {
     alignSelf: 'center',
     height: 4,

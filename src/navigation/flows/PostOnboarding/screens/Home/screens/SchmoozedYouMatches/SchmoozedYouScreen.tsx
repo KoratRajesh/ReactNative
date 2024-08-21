@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { Modal, Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,8 +8,6 @@ import {
   useReactedMatchesCache,
   useSchmoozedYouMatches,
   useUserDetailsQuery,
-  useFetchInitData,
-  useInitDataMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -17,7 +15,6 @@ import type { Props } from './types';
 
 import {
   CountBadge,
-  FirstComplimentModal,
   Header,
   IncognitoInfoCard,
   MatchItem,
@@ -54,16 +51,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const { data, isFetchingNextPage } = useSchmoozedYouMatches();
 
-  const { mutate } = useInitDataMutation();
-
-  const { data: userAppConfig } = useFetchInitData({
-    select: (data) => data.userAppConfig,
-  });
-
-  const showComplimentModal = userAppConfig
-    ? !userAppConfig.firstTimeComplimentModalShown
-    : false;
-
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
 
   const { data: incognitoStatus } = useUserDetailsQuery({
@@ -71,15 +58,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   });
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
-
-  const [complimentModalVisible, setComplimentModalVisible] = useState(false);
-  const [complimentMatch, setComplimentMatch] = useState<{
-    complimentMatch: {
-      matchSuggestion: MatchProfile;
-      score: number;
-    } | null;
-    index: number;
-  }>();
 
   const hasMatches = data
     ? data.pages[0].schmoozedYouMatches.length > 0
@@ -254,53 +232,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     return results;
   }, [dataToRender]);
 
-  // useEffect hook to handle side effects related to compliment matches
-  useEffect(() => {
-    // If showComplimentModal is false or matchList is empty, do nothing and return early
-    if (!showComplimentModal || matchList.length === 0) {
-      return;
-    }
-
-    // Extract the first N matches from matchList
-    const firstNMatches = matchList.slice(0, MATCHES_PER_PAGE);
-
-    // Initialize a variable to store the match with a compliment
-    let complimentMatch: {
-      matchSuggestion: MatchProfile;
-      score: number;
-    } | null = null;
-
-    // Initialize a variable to store the index of the match with a compliment
-    let index = -1;
-
-    // Iterate over the first N matches to find a match with compliments
-    for (let i = 0; i < firstNMatches.length; i++) {
-      const item = firstNMatches[i];
-      // Check if the current match has any compliments
-      if (item.matchSuggestion.matchUserActions.compliments.length > 0) {
-        // If found, set complimentMatch and index
-        complimentMatch = item;
-        index = i;
-        break; // Exit the loop as soon as a match with a compliment is found
-      }
-    }
-
-    // If a match with a compliment is found, update the state and show the compliment modal
-    if (complimentMatch !== null) {
-      // Update the state with the found compliment match and its index
-      setComplimentMatch({ complimentMatch, index });
-      // Set the compliment modal to visible
-      setComplimentModalVisible(true);
-    }
-    // The effect depends on matchList and showComplimentModal
-  }, [matchList, showComplimentModal]);
-
-  const onCloseModal = useCallback(() => {
-    setComplimentModalVisible(false);
-    setComplimentMatch(undefined);
-    mutate({ firstTimeComplimentModalShown: true });
-  }, [mutate]);
-
   const hasCrushMatches = useMemo(() => {
     if (!data) return false;
     const firstMatch = data.pages[0].schmoozedYouMatches[0];
@@ -349,21 +280,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
               <View style={styles.firstMatchTipWrapper}>
                 <FirstMatchTip />
               </View>
-              <Modal transparent visible={complimentModalVisible}>
-                <FirstComplimentModal
-                  complimentMatch={
-                    complimentMatch?.complimentMatch?.matchSuggestion
-                  }
-                  navigateToMatchScreen={() => {
-                    navigateToMatchScreen(
-                      complimentMatch?.index ?? -1,
-                      complimentMatch?.complimentMatch?.matchSuggestion
-                    );
-                    onCloseModal();
-                  }}
-                  onClose={onCloseModal}
-                />
-              </Modal>
             </>
           </Show>
         </Show>
@@ -387,7 +303,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 const SchmoozedYouScreenWithContext = ({ ...props }: Props) => {
   return (
     <IncognitoModalProvider>
-      {/* <AnimatedBox /> */}
       <SchmoozedYouScreen {...props} />
     </IncognitoModalProvider>
   );

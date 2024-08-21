@@ -411,11 +411,11 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
 
     const onPressFab = () => {
-      if (variant === 'blue') {
-        schmoozeMatch(true);
+      if (variant === 'green' && matchType === 'pending') {
+        showActionModal();
         return;
       }
-      showActionModal();
+      schmoozeMatch(true);
     };
 
     return (

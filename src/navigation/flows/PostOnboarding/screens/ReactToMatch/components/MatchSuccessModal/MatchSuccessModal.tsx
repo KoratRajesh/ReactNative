@@ -106,6 +106,11 @@ const MatchSuccessModal = ({
     };
   }, [chatRoomId]);
 
+  const clockDir =
+    routeParams.variant === 'blue'
+      ? require('@images/common/alarm-clock.webp')
+      : require('@images/common/clock-green.webp');
+
   return (
     <ScreenFrame colors={background_gradient} screenName="Match Success screen">
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -187,10 +192,7 @@ const MatchSuccessModal = ({
                 },
               ]}
             >
-              <FastImage
-                source={require('@images/common/alarm-clock.webp')}
-                style={styles.timerIcon}
-              />
+              <FastImage source={clockDir} style={styles.timerIcon} />
               <StyledText
                 variant="b2-m"
                 style={
