@@ -148,8 +148,9 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   const [action, setAction] = useState<MatchReaction | ''>('');
 
   const navigateBack = useCallback(() => {
-    navigation.dispatch(StackActions.pop(1));
-  }, [navigation]);
+    const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
+    navigation.dispatch(StackActions.pop(stepsToGoBack));
+  }, [navigation, route.params.parent]);
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });

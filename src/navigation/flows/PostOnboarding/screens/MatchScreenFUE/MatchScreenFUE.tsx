@@ -70,10 +70,11 @@ const MatchScreenFUE = ({ navigation }: Props) => {
     const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
     );
+    const parent = 'match-fue';
     if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
-      navigation.navigate('MatchSuggestion', { type: 'pending' });
-    } else if (pendingMatches && pendingMatches.schmoozedYouList.length > 0) {
-      navigation.navigate('MatchSuggestion', { type: 'schmooze' });
+      navigation.navigate('MatchSuggestion', { type: 'pending', parent });
+    } else {
+      navigation.navigate('MatchSuggestion', { type: 'schmooze', parent });
     }
 
     mutateAsync({ matchFUEShown: true });
