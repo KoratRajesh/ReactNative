@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     width: dimensions[11],
   },
   innerWrapper: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
     gap: dimensions[3],
   },

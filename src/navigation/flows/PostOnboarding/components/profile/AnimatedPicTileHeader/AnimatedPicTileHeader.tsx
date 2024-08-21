@@ -157,7 +157,7 @@ const AnimatedPicTileHeader = ({
   }, [isComplimented, toggleHeader]);
 
   const expandIcon = useCallback(() => {
-    iconScale.value = withTiming(1.5, { duration });
+    iconScale.value = withTiming(1.75, { duration });
   }, [iconScale]);
 
   const collapseIcon = useCallback(() => {
@@ -223,28 +223,28 @@ const AnimatedPicTileHeader = ({
               loop={false}
               resizeMode="cover"
               source={{ uri: lottieUri }}
-              speed={0.5}
+              speed={0.75}
               style={styles.lottie}
               onAnimationFinish={onAnimationFinish}
             />
           </Show>
-          <Animated.View style={iconScaleStyle}>
+          <Animated.View style={[iconScaleStyle, styles.innerActionRow]}>
             <FastImage
               source={rootElementData.icon}
               style={styles.actionIcon}
             />
+            <StyledText
+              variant="h4"
+              style={{
+                color:
+                  variant === 'green'
+                    ? colors.greenShades.gShadesGreen_3
+                    : colors.primary.yaleBlue,
+              }}
+            >
+              {rootElementData.text}
+            </StyledText>
           </Animated.View>
-          <StyledText
-            variant="h4"
-            style={{
-              color:
-                variant === 'green'
-                  ? colors.greenShades.gShadesGreen_3
-                  : colors.primary.yaleBlue,
-            }}
-          >
-            {rootElementData.text}
-          </StyledText>
         </Pressable>
         <Show when={isComplimented}>
           <>

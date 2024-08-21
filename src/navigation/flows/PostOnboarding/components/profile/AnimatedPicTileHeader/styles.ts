@@ -44,13 +44,19 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1.2,
     borderLeftWidth: 1.2,
     borderRightWidth: 1.2,
-    justifyContent: 'center',
+    // justifyContent: 'center',
   },
   heartDivider: {
     alignSelf: 'center',
     height: 4,
     marginBottom: dimensions[5],
     width: dimensions[40],
+  },
+  innerActionRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[2],
+    justifyContent: 'center',
   },
   lottie: {
     height: dimensions[15],
