@@ -327,6 +327,7 @@ const ConversationsSection = ({
               key={matchUser.userId}
               ref={swipeableRef}
               containerStyle={{ paddingLeft: 20 }}
+              enabled={matchUser?.userId !== 18868}
               friction={1}
               layout={Layout}
               overshootFriction={1}
