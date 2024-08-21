@@ -14,7 +14,6 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import type { Props } from './types';
 
 import {
-  CountBadge,
   Header,
   IncognitoInfoCard,
   MatchItem,
@@ -85,8 +84,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     });
     return result;
   }, [data, reactedMatchesCache]);
-
-  const totalCount = useMemo(() => matchList.length, [matchList.length]);
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const goToProfileScreen = useCallback(() => {
@@ -256,9 +253,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
             when={hasMatches || isFetchingNextPage}
           >
             <>
-              <View style={styles.countWrapper}>
-                <CountBadge count={totalCount ?? 0} />
-              </View>
               <SectionList
                 ListFooterComponent={renderFooter}
                 contentContainerStyle={{ paddingHorizontal: 12 }}
