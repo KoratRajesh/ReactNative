@@ -27,6 +27,12 @@ interface Init_Raw {
     url: string;
     blurred_url: string;
   }[];
+  photo_assistant_data: {
+    title: string;
+    description: string;
+    url: string;
+    blurred_url: string;
+  }[];
   delete_profile: DeleteProfile;
   gender: string[];
   is_early_user_flow_enabled: boolean;

@@ -52,7 +52,8 @@ import {
   MenuSheetContent,
   PhotoPicker,
   PhotoRender,
-} from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/components';
+  PhotoAssistantModal,
+} from './components';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import {
   PhotoApprovalModal,
@@ -130,6 +131,7 @@ const PhotoUploadScreen = ({
   const menuSheetRef = useRef<BottomModalRef>(null);
   const firstTimeRef = useRef<boolean>(true);
   const firstTimePhotoSetter = useRef<boolean>(true);
+  const photoAssistantModalRef = useRef<BottomModalRef>(null);
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
   const [selectedPhoto, setSelectedPhoto] = useState<TransformedData>();
@@ -718,10 +720,13 @@ const PhotoUploadScreen = ({
       setShowUserImages(true);
       firstTimePhotoSetter.current = false;
     }
+    photoAssistantModalRef.current?.present();
   }, [selectedPhotos.size]);
 
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
+
+  console.log('PhotoUploadScreen render');
 
   return (
     <BottomSheetProvider>
@@ -854,6 +859,9 @@ const PhotoUploadScreen = ({
         >
           <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
+        <BottomModal ref={photoAssistantModalRef}>
+          <PhotoAssistantModal onPress={() => console.log('dsaasd')} />
+        </BottomModal>
       </ScreenFrame>
     </BottomSheetProvider>
   );

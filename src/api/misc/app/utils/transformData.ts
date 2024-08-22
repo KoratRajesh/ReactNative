@@ -118,6 +118,12 @@ const transformInitData = (rawData: Init_Raw) => {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
     awsUploadSources: rawData.aws_upload_sources,
+    photoAssistantData: rawData.photo_assistant_data.map((data) => ({
+      title: data.title,
+      description: data.description,
+      url: data.url,
+      blurredUrl: data.blurred_url,
+    })),
     dateSafelyData: rawData.date_safely_data.map((data) => ({
       title: data.title,
       description: data.description,
