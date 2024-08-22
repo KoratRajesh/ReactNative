@@ -31,6 +31,7 @@ const usePendingMatches = <T = QueryData>({
   const authToken = useAuth((auth) => auth.token);
 
   const pendingMatchIdsRef = useRef(new Set<number>());
+  const schmoozedYouMatchIdsRef = useRef(new Set<number>());
 
   const queryClient = useQueryClient();
   const pendingMatchQuery = useQuery({
@@ -39,9 +40,10 @@ const usePendingMatches = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
-      const { pendingMatchList, ...data } = await getPendingMatches({
-        authToken,
-      });
+      const { pendingMatchList, schmoozedYouList, ...data } =
+        await getPendingMatches({
+          authToken,
+        });
 
       primitiveStorage.set(MetaInfoStorageKeys.MatchFetchTimeStamp, Date.now());
       const oldData = queryClient.getQueryData<QueryData>(queryKey);
@@ -61,6 +63,21 @@ const usePendingMatches = <T = QueryData>({
       }
 
       const updatedPendingMatchList = [...(oldData?.pendingMatchList ?? [])];
+      const updatedSchmoozedYouList = [...(oldData?.schmoozedYouList ?? [])];
+
+      schmoozedYouList.forEach((matchData) => {
+        if (
+          !schmoozedYouMatchIdsRef.current.has(
+            matchData.otherUserProfile.userId
+          )
+        ) {
+          updatedSchmoozedYouList.push(matchData);
+          schmoozedYouMatchIdsRef.current.add(
+            matchData.otherUserProfile.userId
+          );
+        }
+      });
+
       // There are chances that the matches are already present in the list. So, we need to filter them out. And hence we maintain a set of userIds of the pending matches. If the userId is already present in the set, we don't add it to the list.
       pendingMatchList.forEach((matchData) => {
         if (
@@ -73,6 +90,7 @@ const usePendingMatches = <T = QueryData>({
       return {
         ...data,
         pendingMatchList: updatedPendingMatchList,
+        schmoozedYouList: updatedSchmoozedYouList,
       };
     },
     enabled: isSignedIn,

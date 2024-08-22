@@ -255,7 +255,7 @@ const usePurchaseHandler = (
       );
       // });
     } else {
-      if (flow === 'ai') return;
+      if (flow === 'ai' || flow == 'premium-discount') return;
       // TODO: implement for ios
       purchaseSubscriptionRef.current = purchaseUpdatedListener((purchase) =>
         handlePayment(purchase)
@@ -338,7 +338,7 @@ const usePurchaseHandler = (
           isOfferPersonalized: true,
         });
       } else if (Platform.OS === 'ios') {
-        await requestSubscription({
+        const res = await requestSubscription({
           sku: skuId,
           appAccountToken: userUuid,
           withOffer: iosOfferDetails
@@ -351,6 +351,9 @@ const usePurchaseHandler = (
               }
             : undefined,
         });
+        if (flow === 'premium-discount' && Platform.OS === 'ios') {
+          handlePayment(res as SubscriptionPurchase);
+        }
       }
     } catch (error) {
       console.log('error', error);

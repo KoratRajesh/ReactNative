@@ -2,6 +2,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 
 interface Init_Raw {
+  credentials: RemoteCredentials;
   is_offers_flow_enabled: boolean;
   is_connected_account_blocker_enabled: boolean;
   show_price_while_purchase: boolean;
@@ -253,6 +254,48 @@ interface ArtistRaw {
   thumbnail_url: string;
   title: string;
   external_id: string;
+}
+interface CloudinaryPresets {
+  chat: {
+    stag: string;
+    prod: string;
+  };
+  user_pics: {
+    stag: string;
+    prod: string;
+  };
+  user_memes: {
+    stag: string;
+    prod: string;
+  };
+}
+
+interface CloudinaryConfig {
+  cloudinary_presets: CloudinaryPresets;
+  cloud_name: string;
+  cloudinary_domain: string;
+}
+
+interface SpotifyKeys {
+  client_id: string;
+  client_secret: string;
+}
+
+interface GSignInWebClientId {
+  stag: string;
+  prod: string;
+}
+
+interface RemoteCredentials {
+  snapchat_token: string;
+  fb_access_token: string;
+  snap_app_id: string;
+  cloudinary: CloudinaryConfig;
+  spotify_keys: SpotifyKeys;
+  g_sign_in_web_client_id: GSignInWebClientId;
+  instagram_app_id: string;
+  tmdb_api_key: string;
+  ux_cam_app_key: string;
 }
 
 type InitData = CamelCasedPropertiesDeep<Init_Raw>;

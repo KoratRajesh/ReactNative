@@ -28,7 +28,7 @@ const InteractiveCarousel = ({
   paginationEnabled = true,
   variant = 'normal',
   onSnapToIndex,
-  parentVariant = 'green',
+  showComplimentSection = false,
 }: Props) => {
   const condition = paginationEnabled && data.length > 1;
   const ref = React.useRef<ICarouselInstance>(null);
@@ -47,8 +47,8 @@ const InteractiveCarousel = ({
   const containerStyles = {
     width: imageWidth,
     height: imageHeight,
-    borderBottomLeftRadius: parentVariant == 'blue' ? 12 : 0,
-    borderBottomRightRadius: parentVariant == 'blue' ? 12 : 0,
+    borderBottomLeftRadius: !showComplimentSection ? 16 : 0,
+    borderBottomRightRadius: !showComplimentSection ? 16 : 0,
   };
 
   const { isModalOpen, initialVisibleIndex, closeModal, openModal } =
@@ -137,7 +137,7 @@ const InteractiveCarousel = ({
                 end={[0, 1]}
                 locations={[0, 0.0727, 0.1197, 0.1627]}
                 start={[0, 0]}
-                style={{ ...StyleSheet.absoluteFillObject, borderRadius: 12 }}
+                style={{ ...StyleSheet.absoluteFillObject, borderRadius: 16 }}
                 colors={[
                   'rgba(0, 0, 0, 0.40)',
                   'rgba(0, 0, 0, 0.08)',
@@ -150,8 +150,8 @@ const InteractiveCarousel = ({
         }}
         style={{
           width: '100%',
-          borderTopLeftRadius: 12,
-          borderTopRightRadius: 12,
+          borderTopLeftRadius: 16,
+          borderTopRightRadius: 16,
         }}
         onSnapToItem={onSnapToItem}
         onProgressChange={(_, absoluteProgress) =>

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { PlatformList } from '@navigation/flows/PostOnboarding/screens/Home/screens/MemeSwipe/components/MemeShareSheet/components/PlatformSection/types';
 import {
   SHAREABLE_PLATFORM_LIST,
+  useFetchInitData,
   useFetchReferralCard,
   useUserDetailsQuery,
 } from '@hooks';
@@ -35,6 +36,10 @@ const ReferralBottomSheet = () => {
   const { data } = useUserDetailsQuery();
   const { data: progressBarDetails } = useFetchReferralCard({
     select: (data) => data.progressBarDetails,
+  });
+
+  const { data: credentials } = useFetchInitData({
+    select: (data) => data.credentials,
   });
 
   const { data: message } = useFetchReferralCard({
@@ -95,6 +100,7 @@ const ReferralBottomSheet = () => {
                   type: 'image',
                   isLocal: true,
                   message,
+                  instaAppId: credentials?.instagramAppId,
                 });
                 break;
               case 'Text':
@@ -150,7 +156,7 @@ const ReferralBottomSheet = () => {
         }
       );
     },
-    [data, message]
+    [credentials?.instagramAppId, data, message]
   );
 
   useEffect(() => {

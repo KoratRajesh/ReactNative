@@ -3,4 +3,5 @@ export interface Props {
   answer: string;
   variant: 'blue' | 'green';
   index: number;
+  matchType?: 'pending' | 'schmooze';
 }

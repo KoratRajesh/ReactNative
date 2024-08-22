@@ -1,13 +1,19 @@
 import {
   forwardRef,
   useCallback,
+  useContext,
   useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import { Modal, View } from 'react-native';
+import {
+  Modal,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  View,
+} from 'react-native';
 import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
@@ -17,7 +23,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 
 import { CardContent, Fab } from './components';
 import * as Haptics from 'expo-haptics';
-import { FloatingButton, ScrollIndicator, Show } from '@components';
+import { ScrollIndicator, Show } from '@components';
 
 import {
   useFetchAvailableItems,
@@ -33,12 +39,13 @@ import { AnalyticsManager, EventEnum, MemeSwipeCountManager } from '@managers';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActionModal } from './components';
 
-import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentInvoiceModal } from '../../monetization';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { ScrollHandlerProvider } from '@navigation/flows/PostOnboarding/providers';
+import { ScrollHandlerProviderValueContext } from '@navigation/flows/PostOnboarding/providers/ScrollHandlerProvider/ScrollHandlerProvider';
 import { OfferVisibleOn, PurchasableGroupTypes } from '@types';
 
 const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
@@ -51,11 +58,16 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       openVerifiedSheet,
       onReportPress,
       switchToCustomState,
+      matchType,
       profileNudgePrompted = false,
     },
     ref
   ) => {
+    const scrollRef = useRef<ScrollView>(null);
+
     const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
+    const [yOffset, setYOffset] = useState(0);
+
     // const [showGuide, setShowGuide] = useState(false);
 
     const [type, setType] = useState<PurchasableGroupTypes | ''>('');
@@ -63,6 +75,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
 
     const { navigate } = useNavigation<MatchSuggestionScreenNavigationProp>();
 
+    const scrollFunctions = useContext(ScrollHandlerProviderValueContext);
     const { data: offerLimits } = useFetchOfferLimits();
 
     const commonMixPanelProperties = useMemo(
@@ -129,9 +142,30 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     const showActionModal = () => {
       actionModalOpacity.value = 1;
     };
-    const hideActionModal = () => {
+    const hideActionModal = useCallback(() => {
       actionModalOpacity.value = withTiming(0, { duration: 100 });
-    };
+    }, [actionModalOpacity]);
+    // const onScroll = (e) => {
+    //   if (focused) return;
+    //   const y = e.nativeEvent.contentOffset.y;
+    //   if (y > scrollValue && headerVisible && y > headerHeight / 2) {
+    //     Animated.spring(animation, {
+    //       toValue: 0,
+    //       useNativeDriver: true,
+    //       bounciness: 0,
+    //     }).start();
+    //     headerVisible = false;
+    //   }
+    //   if (y < scrollValue && !headerVisible) {
+    //     Animated.spring(animation, {
+    //       toValue: 1,
+    //       useNativeDriver: true,
+    //       bounciness: 0,
+    //     }).start();
+    //     headerVisible = true;
+    //   }
+    //   scrollValue = y;
+    // };
 
     const { scrollPercent, updateScrollPercent } = useScrollPercent({
       onUpdate: (percent) => {
@@ -160,6 +194,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             action,
             screen:
               variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+            matchType:
+              variant == 'blue'
+                ? 'schmoozed_you'
+                : matchType === 'pending'
+                ? 'match_rec'
+                : 'u1_match_rec',
           },
         });
       } else {
@@ -171,6 +211,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             action,
             screen:
               variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+            matchType:
+              variant == 'blue'
+                ? 'schmoozed_you'
+                : matchType === 'pending'
+                ? 'match_rec'
+                : 'u1_match_rec',
           },
         });
       }
@@ -193,6 +239,12 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           button: 'snooze',
           screen:
             variant == 'blue' ? 'Schmoozed you screen' : 'MatchRec Screen',
+          matchType:
+            variant == 'blue'
+              ? 'schmoozed_you'
+              : matchType === 'pending'
+              ? 'match_rec'
+              : 'u1_match_rec',
         },
       });
       if (floatingButton) {
@@ -242,13 +294,27 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             properties: {
               ...commonMixPanelProperties,
               button: 'superlike',
+              matchType:
+                variant == 'blue'
+                  ? 'schmoozed_you'
+                  : matchType === 'pending'
+                  ? 'match_rec'
+                  : 'u1_match_rec',
             },
           });
         } else {
           AnalyticsManager.logEvent({
             eventType: EventEnum.MatchRecCard,
             eventName: 'Superlike Button',
-            properties: commonMixPanelProperties,
+            properties: {
+              ...commonMixPanelProperties,
+              matchType:
+                variant == 'blue'
+                  ? 'schmoozed_you'
+                  : matchType === 'pending'
+                  ? 'match_rec'
+                  : 'u1_match_rec',
+            },
           });
         }
         if (
@@ -262,25 +328,19 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       },
       [
         commonMixPanelProperties,
+        matchType,
         navigateToPricing,
         onAction,
         purchasedItemsDetails,
+        variant,
       ]
     );
-
-    const scrollRef = useRef<ScrollView>(null);
 
     const gradientColors =
       variant === 'blue'
         ? gradients.primaryBlue
         : [colors.common.transparent, colors.common.transparent];
 
-    const floatingButtonStyle = useAnimatedStyle(() => {
-      return {
-        display: floatingButtonOpacity.value === 0 ? 'none' : 'flex',
-        opacity: floatingButtonOpacity.value,
-      };
-    });
     const actionModalStyle = useAnimatedStyle(() => {
       return {
         display: actionModalOpacity.value === 0 ? 'none' : 'flex',
@@ -318,25 +378,67 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       [navigateToPricing, superVibeMatch]
     );
 
+    const onScrollBeginDrag = useCallback(() => {
+      if (scrollFunctions?.collapseHeader) {
+        AnalyticsManager.logEvent({
+          eventName: 'Collapse Compliment Card',
+          eventType: EventEnum.MatchRecCard,
+          properties: { action: 'drag' },
+        });
+        scrollFunctions.collapseHeader();
+      }
+      hideActionModal();
+    }, [hideActionModal, scrollFunctions]);
+
+    const onScrollEndDrag = useCallback(
+      (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (!scrollFunctions?.expandHeader) return;
+        const currentOffset = e.nativeEvent.contentOffset.y;
+        const prevOffset = yOffset;
+        if (prevOffset > 0 && currentOffset === 0) {
+          if (scrollFunctions?.expandHeader) {
+            AnalyticsManager.logEvent({
+              eventName: 'Expand Compliment Card',
+              eventType: EventEnum.MatchRecCard,
+              properties: { action: 'drag' },
+            });
+            scrollFunctions.expandHeader();
+          }
+        }
+        setYOffset(currentOffset);
+      },
+      [scrollFunctions, yOffset]
+    );
+
+    const onPressFab = () => {
+      if (variant === 'green' && matchType === 'pending') {
+        showActionModal();
+        return;
+      }
+      schmoozeMatch(true);
+    };
+
     return (
       <Reanimated.View style={styles.wrapper}>
         <LinearGradient colors={gradientColors}>
           <ScrollView
             ref={scrollRef}
-            removeClippedSubviews
             bounces={false}
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
             onScroll={updateScrollPercent}
-            onScrollBeginDrag={hideActionModal}
+            onScrollBeginDrag={onScrollBeginDrag}
+            onScrollEndDrag={onScrollEndDrag}
             onTouchStart={hideActionModal}
           >
             <CardContent
               data={data}
+              matchType={matchType}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
               profileNudgePrompted={profileNudgePrompted}
               schmoozeMatch={() => schmoozeMatch(false)}
+              scrollPercent={scrollPercent}
               snoozeMatch={() => snoozeMatch(false)}
               superVibeMatch={() => superVibeMatch(false)}
               variant={variant}
@@ -348,29 +450,10 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
               <ScrollIndicator scrollPercentProgress={scrollPercent} />
             </View>
           </Show>
-          <Show
-            when={variant == 'blue'}
-            fallback={
-              <Fab
-                floatingButtonOpacity={floatingButtonOpacity}
-                onModalPress={showActionModal}
-              />
-            }
-          >
-            <Reanimated.View
-              style={[styles.floatingButton, floatingButtonStyle]}
-            >
-              <FloatingButton
-                icon={
-                  <FastImage
-                    source={require('@images/common/SchmoozeNew.webp')}
-                    style={styles.floatingButtonIcon}
-                  />
-                }
-                onPress={() => schmoozeMatch(true)}
-              />
-            </Reanimated.View>
-          </Show>
+          <Fab
+            floatingButtonOpacity={floatingButtonOpacity}
+            onModalPress={onPressFab}
+          />
           <Reanimated.View style={actionModalStyle}>
             <ActionModal
               opacity={actionModalOpacity}
@@ -397,4 +480,14 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
   }
 );
 
-export default PendingMatchCard;
+const PendingMatchCardWithProvider = forwardRef<PendingMatchRef, Props>(
+  (props, ref) => {
+    return (
+      <ScrollHandlerProvider>
+        <PendingMatchCard ref={ref} {...props} />
+      </ScrollHandlerProvider>
+    );
+  }
+);
+
+export default PendingMatchCardWithProvider;

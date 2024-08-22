@@ -39,13 +39,15 @@ export const ComplimentSectionContext =
   );
 const CardContent = ({
   data,
-  variant,
-  schmoozeMatch,
-  snoozeMatch,
-  openUgcSheet,
-  superVibeMatch,
-  openVerifiedSheet,
+  matchType,
   onReportPress,
+  openUgcSheet,
+  openVerifiedSheet,
+  schmoozeMatch,
+  scrollPercent,
+  snoozeMatch,
+  superVibeMatch,
+  variant,
   profileNudgePrompted = false,
 }: Props) => {
   const {
@@ -115,8 +117,10 @@ const CardContent = ({
             crushDetails={inviteYourCrushDetails}
             crushFlow={!!inviteYourCrushDetails}
             isSuperLiked={isSuperliked}
+            matchType={matchType}
             name={otherUserProfile.firstName}
             openUgcSheet={openUgcSheet}
+            scrollPercent={scrollPercent}
             variant={variant}
             mediaDetails={{
               url: otherUserProfile.userMedia[0].photoUrl ?? '',
@@ -142,6 +146,7 @@ const CardContent = ({
               matchID={otherUserProfile.userId}
               matchName={otherUserProfile.firstName}
               matchProfilePhoto={otherUserProfile.userMedia[0].photoUrl ?? ''}
+              matchType={matchType}
               openUgcSheet={openUgcSheet}
               povDetails={matchCompatibility.pov}
               screen={variant == 'blue' ? 'MatchRec' : 'SchmoozedYou'}
@@ -167,6 +172,7 @@ const CardContent = ({
         <Show when={otherUserProfile.userMedia.length > 1}>
           <PaddedWrapper>
             <PhotoDumpField
+              matchType={matchType}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               variant={variant}
@@ -189,6 +195,7 @@ const CardContent = ({
             <PromptAnswerField
               answer={otherUserProfile.bioPromptResponses[0].response}
               index={0}
+              matchType={matchType}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               variant={variant}
             />
@@ -202,6 +209,7 @@ const CardContent = ({
             <UgcMemesField
               data={otherUserProfile.ugcUserData.profileUgcMemes.items}
               flow="match"
+              matchType={matchType}
               otherUserId={otherUserProfile.userId}
               ownerName={otherUserProfile.firstName}
               profileNudgePrompted={profileNudgePrompted}
@@ -217,6 +225,7 @@ const CardContent = ({
           <PaddedWrapper>
             <BingeListField
               data={otherUserProfile.watchlist}
+              matchType={matchType}
               ownerName={otherUserProfile.firstName}
               variant={variant}
             />
@@ -227,6 +236,7 @@ const CardContent = ({
           <PaddedWrapper>
             <MusicListField
               data={otherUserProfile.artists}
+              matchType={matchType}
               ownerName={otherUserProfile.firstName}
               variant={variant}
             />
@@ -255,6 +265,7 @@ const CardContent = ({
 
         <PaddedWrapper>
           <ActionSection
+            matchType={matchType}
             variant={variant}
             onReportPress={onReportPress}
             onSchmooze={schmoozeMatch}

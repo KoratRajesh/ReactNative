@@ -9,6 +9,7 @@ export interface Props {
   ownerName: string;
   variant: 'blue' | 'green';
   onSnapToIndex?: (index: number) => void;
+  matchType?: 'pending' | 'schmooze';
 }
 
 export type PaginationProps = {

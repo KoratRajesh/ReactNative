@@ -3,6 +3,32 @@ import { InitData, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    credentials: {
+      cloudinary: {
+        cloudinaryDomain: rawData.credentials.cloudinary.cloudinary_domain,
+        cloudinaryPresets: {
+          chat: rawData.credentials.cloudinary.cloudinary_presets.chat,
+          userMemes:
+            rawData.credentials.cloudinary.cloudinary_presets.user_memes,
+          userPics: rawData.credentials.cloudinary.cloudinary_presets.user_pics,
+        },
+        cloudName: rawData.credentials.cloudinary.cloud_name,
+      },
+      fbAccessToken: rawData.credentials.fb_access_token,
+      gSignInWebClientId: {
+        prod: rawData.credentials.g_sign_in_web_client_id.prod,
+        stag: rawData.credentials.g_sign_in_web_client_id.stag,
+      },
+      instagramAppId: rawData.credentials.instagram_app_id,
+      snapAppId: rawData.credentials.snap_app_id,
+      snapchatToken: rawData.credentials.snapchat_token,
+      spotifyKeys: {
+        clientId: rawData.credentials.spotify_keys.client_id,
+        clientSecret: rawData.credentials.spotify_keys.client_secret,
+      },
+      tmdbApiKey: rawData.credentials.tmdb_api_key,
+      uxCamAppKey: rawData.credentials.ux_cam_app_key,
+    },
     aiBotData: {
       giftUrlMap: {
         candle: rawData.ai_bot_data.gift_url_map.CANDLE,

@@ -26,6 +26,7 @@ export interface Props {
   count?: number;
   openUgcSheet: () => void;
   variant: 'green' | 'blue';
+  matchType: 'pending' | 'schmooze';
   openVerifiedSheet: () => void;
   onReportPress?: () => void;
 }

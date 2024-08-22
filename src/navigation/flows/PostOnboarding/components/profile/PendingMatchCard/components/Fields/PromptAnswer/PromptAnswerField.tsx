@@ -10,7 +10,13 @@ import type { Props } from './types';
 import { colors } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
 // yo
-const PromptAnswerField = ({ answer, prompt, variant, index }: Props) => {
+const PromptAnswerField = ({
+  answer,
+  prompt,
+  variant,
+  index,
+  matchType,
+}: Props) => {
   const backgroundStyles = {
     backgroundColor:
       variant === 'blue'
@@ -27,13 +33,15 @@ const PromptAnswerField = ({ answer, prompt, variant, index }: Props) => {
     borderBottomRightRadius: 16,
   };
 
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
+
   return (
     <View style={{ gap: 1.5 }}>
       <View
         style={[
           styles.innerWrapper,
           backgroundStyles,
-          variant == 'blue' ? bottomBorderStyles : null,
+          !showComplimentSection ? bottomBorderStyles : null,
         ]}
       >
         <FastImage
@@ -49,7 +57,7 @@ const PromptAnswerField = ({ answer, prompt, variant, index }: Props) => {
           {answer}
         </StyledText>
       </View>
-      <Show when={variant == 'green'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
           meta={{ index }}

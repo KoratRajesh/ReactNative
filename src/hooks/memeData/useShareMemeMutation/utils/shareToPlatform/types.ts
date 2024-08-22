@@ -4,6 +4,7 @@ export interface ShareMethodArgs {
   isLocal?: boolean;
   shareUrl?: string;
   message?: string;
+  instaAppId?: string;
 }
 
 export interface SMSShareMethodArgs extends ShareMethodArgs {

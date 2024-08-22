@@ -34,6 +34,8 @@ export interface LottieAssets {
   schmooze_snooze: string;
   premium: string;
   'fresh-start-loader': string;
+  'green-shimmer': string;
+  'yellow-shimmer': string;
 }
 
 export interface OtherAssets {

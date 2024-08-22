@@ -56,10 +56,11 @@ import ReportProfileSheets, {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { MatchSuccessModal } from '../ReactToMatch/components';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
-const MatchSuggestionsScreen = ({ navigation }: Props) => {
+const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   // this hook is just called here just to prepare the initial empty compliment data
   useLocalComplimentData();
 
@@ -78,7 +79,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const { data } = usePendingMatches({
     select: (data) => ({
-      matchList: data.pendingMatchList,
+      matchList:
+        route.params.type === 'pending'
+          ? data.pendingMatchList
+          : data.schmoozedYouList,
       matchWidget: data.matchWidget,
     }),
     notifyOnChangeProps: ['data'],
@@ -107,6 +111,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
 
   const ugcRef = useRef<BottomSheetRef>(null);
   const schmoozedYouRef = useRef<BottomSheetRef>(null);
+  const successMatchRef = useRef<BottomSheetRef>(null);
   const verifiedRef = useRef<BottomSheetRef>(null);
   const reportProfileRef = useRef<ReportSheetRef>(null);
   const queryClient = useQueryClient();
@@ -143,8 +148,9 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
   const [action, setAction] = useState<MatchReaction | ''>('');
 
   const navigateBack = useCallback(() => {
-    navigation.dispatch(StackActions.pop(1));
-  }, [navigation]);
+    const stepsToGoBack = route.params.parent === 'match-fue' ? 2 : 1;
+    navigation.dispatch(StackActions.pop(stepsToGoBack));
+  }, [navigation, route.params.parent]);
   const { data: hasOffers } = useFetchOfferProducts({
     select: (data) => data.hasOffers,
   });
@@ -214,6 +220,8 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           properties: {
             otherUserId: matchProfileData.otherUserProfile.userId,
             ...data,
+            matchType:
+              route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
           },
         });
       }
@@ -226,7 +234,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         reportReasonMoreText: data.otherReason,
       });
     },
-    [localMatchData?.otherUserProfile.userId, matchProfileData, unmatchMutate]
+    [
+      localMatchData?.otherUserProfile.userId,
+      matchProfileData,
+      route.params.type,
+      unmatchMutate,
+    ]
   );
 
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
@@ -264,18 +277,23 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           type
         );
         if (type !== 'snooze') {
-          const matchRecCount =
-            primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ?? 0;
-          if (matchRecCount > 2) {
-            setTimeout(() => {
-              updateInitData();
-            }, 2500);
+          if (route.params.type === 'pending') {
+            const matchRecCount =
+              primitiveStorage.getNumber(MetaInfoStorageKeys.MatchRecCount) ??
+              0;
+            if (matchRecCount > 2) {
+              setTimeout(() => {
+                updateInitData();
+              }, 2500);
+            }
+            primitiveStorage.set(
+              MetaInfoStorageKeys.MatchRecCount,
+              (matchRecCount ?? 0) + 1
+            );
+            schmoozedYouRef.current?.present();
+          } else {
+            successMatchRef.current?.present();
           }
-          schmoozedYouRef.current?.present();
-          primitiveStorage.set(
-            MetaInfoStorageKeys.MatchRecCount,
-            (matchRecCount ?? 0) + 1
-          );
         } else {
           updateInitData();
         }
@@ -285,7 +303,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
           matchId: matchProfileData.otherUserProfile.userId,
           payload: {
             matchReaction: type,
-            screenType: 'PENDING_MATCH',
+            screenType:
+              route.params.type === 'pending'
+                ? 'PENDING_MATCH'
+                : 'PENDING_MATCH_SCM_YOU_REC',
             complimentBuyDropOffNudgeMeta: { nudgeShown: nudgeShown ?? false },
             status: type,
             userActions: { isSuperliked: type === 'superlike' },
@@ -315,6 +336,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
       matchProfileData,
       mutate,
       nudgePrompted,
+      route.params.type,
       updateInitData,
     ]
   );
@@ -329,11 +351,13 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
         properties: {
           otherUserId: localMatchData.otherUserProfile.userId,
           screen: 'MatchRec Screen',
+          matchType:
+            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
         },
       });
     }
     ugcRef.current?.present();
-  }, [localMatchData]);
+  }, [localMatchData, route.params.type]);
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -361,6 +385,10 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MatchRecCard,
       eventName: 'Other User Verified Button',
+      properties: {
+        matchType:
+          route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+      },
     });
     verifiedRef.current?.present();
   };
@@ -512,6 +540,25 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
     );
   }, [localMatchData?.otherUserProfile.userId, queryClient]);
 
+  const navigateToMatchProfile = () => {
+    navigation.navigate('MatchProfile', {
+      chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
+      userId: localMatchData?.otherUserProfile.userId ?? -1,
+      from: 'schmoozedYou',
+    });
+  };
+
+  const navigateToChatScreen = () => {
+    navigation.navigate('ChatMessages', {
+      screen: 'NonCSChatMessagesList',
+      params: {
+        chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
+        fromSchmoozedYou: true,
+      },
+    });
+    successMatchRef.current?.dismiss();
+  };
+
   useEffect(() => {
     if (matchProfileData) {
       setLocalMatchData(matchProfileData);
@@ -568,6 +615,7 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               ref={pengingMatchRef}
               isOnTop
               data={matchProfileData!}
+              matchType={route.params.type}
               openUgcSheet={openUgcSheet}
               openVerifiedSheet={openVerifiedSheet}
               profileNudgePrompted={nudgePrompted}
@@ -625,6 +673,12 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
             AnalyticsManager.logEvent({
               eventType: EventEnum.MatchRecCard,
               eventName: 'Pressed verify from bottom sheet',
+              properties: {
+                matchType:
+                  route.params.type === 'pending'
+                    ? 'match_rec'
+                    : 'u1_match_rec',
+              },
             });
             navigation.navigate('ProfileVerification', {
               screen: 'PoseVerificationInstructions',
@@ -654,6 +708,32 @@ const MatchSuggestionsScreen = ({ navigation }: Props) => {
               ? navigateToSwipeMemes
               : undefined
           }
+        />
+      </BottomSheet>
+
+      <BottomSheet
+        ref={successMatchRef}
+        autoClose={false}
+        enablePanDownToClose={false}
+        handleIndicatorStyle={{ opacity: 0 }}
+        snapPoints={['100%']}
+        backgroundStyle={{
+          backgroundColor: colors.background.tidalGreen,
+        }}
+      >
+        <MatchSuccessModal
+          navigateToChatScreen={navigateToChatScreen}
+          navigateToMatchProfile={navigateToMatchProfile}
+          navigateToPrevScreen={navigateToPrevScreen}
+          routeParams={{
+            matchId: localMatchData?.otherUserProfile.userId ?? -1,
+            matchName: localMatchData?.otherUserProfile.firstName ?? '',
+            chatRoomId: localMatchData?.matchDetails.chatroomId ?? '',
+            matchProfilePicUrl:
+              localMatchData?.otherUserProfile.userMedia?.[0]?.photoUrl ?? '',
+            variant: 'green',
+            action,
+          }}
         />
       </BottomSheet>
 

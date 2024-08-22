@@ -7,15 +7,20 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { dimensions } from '@foundation';
+
 import MatchTile from '../MatchTile';
 import SelfTile from '../SelfTile';
 
 import styles from './styles';
-import { dimensions } from '@foundation';
-
 import type { Props } from './types';
 
-const TileFrame = ({ matchId, matchPicUrl, navigateToMatchProfile }: Props) => {
+const TileFrame = ({
+  matchId,
+  matchPicUrl,
+  navigateToMatchProfile,
+  variant,
+}: Props) => {
   const progress = useSharedValue(0);
   useEffect(() => {
     progress.value = withSpring(1);
@@ -63,10 +68,11 @@ const TileFrame = ({ matchId, matchPicUrl, navigateToMatchProfile }: Props) => {
           matchId={matchId}
           navigateToMatchProfile={navigateToMatchProfile}
           profilePicUrl={matchPicUrl}
+          variant={variant}
         />
       </Animated.View>
       <Animated.View style={secondTileStyle}>
-        <SelfTile />
+        <SelfTile variant={variant} />
       </Animated.View>
     </View>
   );
