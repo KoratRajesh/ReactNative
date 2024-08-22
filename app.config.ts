@@ -315,6 +315,8 @@ const config: ExpoConfig = {
     userPlaylistMaxCount: 4,
     userPromptAnswerMaxLength: 200,
     workMaxCharacter: 60,
+    gSignInWebClientId:
+      '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
 
     devCycleKey: 'dvc_client_e3528fde_49dc_4e61_874f_526f91f3ee3a_e393b15',
     cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
