@@ -23,6 +23,8 @@ const IS_STAGING = process.env.APP_VARIANT === 'staging';
 const APP_VERSION = '4.1.31';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
+const CLOUDINARY_CLOUD_NAME = 'schmooze';
+
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
 const ANDROID_BUNDLE_IDENTIFIER = IS_STAGING
@@ -315,28 +317,20 @@ const config: ExpoConfig = {
     workMaxCharacter: 60,
 
     devCycleKey: 'dvc_client_e3528fde_49dc_4e61_874f_526f91f3ee3a_e393b15',
+    cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
+    cloudinaryDomain: `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}`,
+    cloudinaryPresets: {
+      chat: IS_STAGING
+        ? 'nuzbipda-staging-chat-images'
+        : 'zjvwl1jn-chat-images',
+      userPics: IS_STAGING
+        ? 'nnrw2tr0-staging-user-profile-pics'
+        : 'rwzwfavz-user-profile-pics',
+      userMemes: IS_STAGING
+        ? 'lcfnksw5-staging-user-memes'
+        : 'jgppk1fx-user-memes',
+    },
   },
 };
 
 export default config;
-
-// const api_keys = {
-//   cloudinary: {
-//     cloudinaryPresets: {
-//       chat: {
-//         stag: 'nuzbipda-staging-chat-images',
-//         prod: 'zjvwl1jn-chat-images',
-//       },
-//       userPics: {
-//         stag: 'nnrw2tr0-staging-user-profile-pics',
-//         prod: 'rwzwfavz-user-profile-pics',
-//       },
-//       userMemes: {
-//         stag: 'lcfnksw5-staging-user-memes',
-//         prod: 'jgppk1fx-user-memes',
-//       },
-//     },
-//     cloudName: 'schmooze',
-//     cloudinaryDomain: 'https://api.cloudinary.com/v1_1/schmooze',
-//   },
-// };
