@@ -845,6 +845,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     }
                     onPress={() => {
                       Keyboard.dismiss();
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.Chatroom,
+                        eventName: 'More options button',
+                      });
                       setTimeout(() => {
                         isDeleted
                           ? deletedBottomMenuSheetRef.current?.present()

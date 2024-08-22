@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 
-import { Show } from '@components';
+import { InnerShadowView, Show } from '@components';
 
 import { useAuth, useFetchConnectedAccounts } from '@hooks';
 import { signInFirebaseWithApple } from '@hooks/auth/useAuth/utils';
@@ -16,6 +16,7 @@ import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppleUserDetails, Props } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { innerShadows } from '@foundation';
 
 const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const [userInfo, setUserInfo] = useState<AppleUserDetails | null>(null);
@@ -80,12 +81,14 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
 
   return (
     <Pressable style={styles.wrapper} onPress={checkForConnectedAccounts}>
-      <Show fallback={<ActivityIndicator />} when={!isLoading}>
-        <FastImage
-          source={require('@images/phone-number-screen/apple-logo.webp')}
-          style={styles.icon}
-        />
-      </Show>
+      <InnerShadowView shadowOffset={innerShadows['xs']} style={styles.wrapper}>
+        <Show fallback={<ActivityIndicator />} when={!isLoading}>
+          <FastImage
+            source={require('@images/phone-number-screen/apple-logo.webp')}
+            style={styles.icon}
+          />
+        </Show>
+      </InnerShadowView>
     </Pressable>
   );
 };

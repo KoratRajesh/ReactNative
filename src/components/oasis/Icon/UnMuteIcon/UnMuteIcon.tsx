@@ -4,15 +4,12 @@ import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
 import { ColorValue, View } from 'react-native';
-import { Show } from '@components';
 
 const MuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
-        <Show fallback={<View />} when={!!color}>
-          <IconPath color={color} fillColor={fillColor} />
-        </Show>
+        <IconPath color={color} fillColor={fillColor} />
       </Svg>
     </View>
   );

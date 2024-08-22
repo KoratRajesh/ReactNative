@@ -202,7 +202,6 @@ const ConversationsSection = ({
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
   const maxChatrooms = Math.min(maxVisibleCount, chatrooms.length);
-
   const renderItem = ({ item, index }) => {
     const chatRoomDetails = item;
 
@@ -281,6 +280,14 @@ const ConversationsSection = ({
       if (swipeableRef.current) {
         swipeableRef.current.close();
       }
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.ChatsScreen,
+        eventName: 'Chatroom archived button',
+        properties: {
+          chatroomId: chatRoomDetails.chatRoomId,
+          userId: userId,
+        },
+      });
       mutate({
         chatRoomId: chatRoomDetails.chatRoomId,
         chatRoomType: 'matchesAndOutreach',

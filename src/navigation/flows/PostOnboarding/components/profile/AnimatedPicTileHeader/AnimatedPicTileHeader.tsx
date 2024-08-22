@@ -168,7 +168,8 @@ const AnimatedPicTileHeader = ({
     isComplimented,
     collapseHeader,
     expandHeader,
-    setOnScrollDragFn
+    setOnScrollDragFn,
+    variant
   );
 
   useIconAnimation(isComplimented, expandIcon, collapseIcon);
@@ -230,6 +231,7 @@ const AnimatedPicTileHeader = ({
           </Show>
           <Animated.View style={[iconScaleStyle, styles.innerActionRow]}>
             <FastImage
+              resizeMode="contain"
               source={rootElementData.icon}
               style={styles.actionIcon}
             />
