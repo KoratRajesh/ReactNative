@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { borderRadii, dimensions } from '@foundation';
 
 const bg_color = 'rgba(0,0,0,0.80)';
 
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
   pressablePlay: {
     alignItems: 'center',
     aspectRatio: 1,
-    backgroundColor: colors.red,
+    backgroundColor: bg_color,
     borderRadius: borderRadii.full,
     height: dimensions[11],
     justifyContent: 'center',

@@ -129,7 +129,7 @@ const AnimatedPicTileHeader = ({
 
   const toggleHeader = useCallback(() => {
     if (!isComplimented) return;
-    if (topSectionHeight.value) {
+    if (isDividerVisible) {
       AnalyticsManager.logEvent({
         eventName: 'Collapse Compliment Card',
         eventType: EventEnum.MatchRecCard,
@@ -144,7 +144,7 @@ const AnimatedPicTileHeader = ({
       });
       expandHeader();
     }
-  }, [collapseHeader, expandHeader, isComplimented, topSectionHeight.value]);
+  }, [collapseHeader, expandHeader, isComplimented, isDividerVisible]);
 
   const onPress = useCallback(() => {
     if (isComplimented) {

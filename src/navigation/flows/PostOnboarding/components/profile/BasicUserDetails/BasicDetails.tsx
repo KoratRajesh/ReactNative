@@ -7,6 +7,7 @@ import { Show, StyledText } from '@components';
 import styles from './styles';
 
 import { Props } from './types';
+import { colors } from '@foundation';
 
 const BasicDetails = ({
   age,
@@ -15,14 +16,19 @@ const BasicDetails = ({
   pronouns,
   style,
   isVerified,
+  distance,
   onClickVerifiedBadge,
 }: Props) => {
-  const pronounsLabel = pronouns ? pronouns.join(', ') : null;
   const onPressVerify = () => {
     if (onClickVerifiedBadge) {
       onClickVerifiedBadge();
     }
   };
+
+  const renderedPronouns = pronouns?.map((item) => (
+    <PronounChip key={item} pronoun={item} />
+  ));
+
   return (
     <View style={[styles.wrapper, style]}>
       <View style={styles.namePronounsWrapper}>
@@ -43,9 +49,12 @@ const BasicDetails = ({
           </Show>
         </View>
         <Show when={!!pronouns && pronouns.length > 0}>
-          <StyledText style={styles.pronouns} variant="b2-m">
-            {pronounsLabel}
-          </StyledText>
+          <View style={styles.pronounWrapper}>
+            {renderedPronouns}
+            <Show when={distance ? distance <= 10 && distance >= 0 : false}>
+              <PronounChip pronoun={`< ${distance} km away`} />
+            </Show>
+          </View>
         </Show>
       </View>
 
@@ -55,3 +64,16 @@ const BasicDetails = ({
 };
 
 export default BasicDetails;
+
+const PronounChip = ({ pronoun }: { pronoun: string }) => {
+  return (
+    <View style={styles.buttonWrapper}>
+      <StyledText
+        style={{ color: colors.monoVariants.chillGrey_5 }}
+        variant="b2-m"
+      >
+        {pronoun}
+      </StyledText>
+    </View>
+  );
+};

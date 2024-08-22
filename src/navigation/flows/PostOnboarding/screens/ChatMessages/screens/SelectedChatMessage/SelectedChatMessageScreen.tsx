@@ -224,6 +224,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                         messageId: message.messageId,
                         senderId: message.senderId,
                         isSentBySelf,
+                        isLikedMessage,
                       },
                     });
                     dismissScreen();
