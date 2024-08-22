@@ -21,7 +21,13 @@ const ChoiceTile = ({ text, onPress }) => {
       }}
       onPress={onPress}
     >
-      <StyledText>{text}</StyledText>
+      <StyledText
+        style={{
+          color: colors.primary.yaleBlue,
+        }}
+      >
+        {text}
+      </StyledText>
       <IconButton
         colorScheme="blue"
         icon={

@@ -890,6 +890,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 <StyledText
                   style={{
                     alignSelf: 'center',
+                    backgroundColor: colors.background.arcticBlue,
+                    width: '100%',
+                    paddingTop: 12,
+                    textAlign: 'center',
                   }}
                 >
                   {!isDeleted

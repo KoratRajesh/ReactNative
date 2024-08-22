@@ -48,8 +48,8 @@ const AIResponseContainer = ({
     <View
       style={{
         backgroundColor: colors.background.arcticBlue,
-        marginTop: 16,
-        padding: 12,
+
+        padding: 20,
         paddingBottom: 40,
         gap: 8,
       }}
@@ -60,6 +60,8 @@ const AIResponseContainer = ({
           gap: 8,
           borderRadius: 16,
           backgroundColor: colors.common.white,
+          marginTop: 12,
+          marginBottom: 16,
         }}
       >
         <View
@@ -126,6 +128,7 @@ const AIResponseContainer = ({
             width: '100%',
             height: 1.2,
             backgroundColor: colors.divider.dividerWhiteDiv,
+            marginTop: 8,
           }}
         />
         <View
@@ -135,6 +138,8 @@ const AIResponseContainer = ({
             alignContent: 'center',
             justifyContent: 'flex-end',
             alignItems: 'center',
+            paddingTop: 4,
+            paddingBottom: 4,
           }}
         >
           {(data?.retryCount ?? 0) + 1 > responses.length ? (
@@ -146,7 +151,13 @@ const AIResponseContainer = ({
               onPress={onPressRefresh}
             >
               <RefreshIcon color={colors.primary.yaleBlue} />
-              <StyledText>Retry</StyledText>
+              <StyledText
+                style={{
+                  color: colors.primary.yaleBlue,
+                }}
+              >
+                Retry
+              </StyledText>
             </Pressable>
           ) : null}
           <BaseButton

@@ -25,7 +25,7 @@ const ResponseCountCarousel = ({
         width: '100%',
         backgroundColor: colors.primary.blueShadesBlue_10,
         borderRadius: borderRadii.full,
-        padding: 12,
+        padding: 8,
         flexDirection: 'row',
         alignContent: 'center',
         alignItems: 'center',

@@ -9,9 +9,8 @@ const AICoachFTE = ({ onPressBot }) => {
   return (
     <Pressable
       style={{
-        backgroundColor: colors.common.black + convertBase100ToHex(40),
+        backgroundColor: colors.common.black + convertBase100ToHex(72),
         flex: 1,
-        paddingHorizontal: 20,
       }}
     >
       <View
@@ -34,7 +33,7 @@ const AICoachFTE = ({ onPressBot }) => {
           }}
         >
           <FastImage
-            resizeMode="contain"
+            resizeMode="cover"
             source={require('@images/ai-chat-assistant/genie-ftue.webp')}
             style={{
               aspectRatio: 335 / 183,
@@ -64,7 +63,18 @@ const AICoachFTE = ({ onPressBot }) => {
             borderTopColor: colors.common.white,
           }}
         />
-        <Pressable onPress={onPressBot}>
+        <Pressable
+          style={{
+            alignContent: 'center',
+            alignItems: 'center',
+            backgroundColor: colors.background.arcticBlue,
+            borderRadius: 24,
+            height: 48,
+            justifyContent: 'center',
+            width: 48,
+          }}
+          onPress={onPressBot}
+        >
           <FastImage
             source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
             style={{
