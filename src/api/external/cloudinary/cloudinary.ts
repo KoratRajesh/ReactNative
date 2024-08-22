@@ -1,19 +1,18 @@
-import Constants from 'expo-constants';
-
 import { mapImageTypeToPreset } from './utils';
 
 import { UploadImageAPIOptions } from './types';
 import { InstagramMediaItem } from '@hooks';
-
-const CLOUDINARY_CLOUD_NAME: string =
-  Constants.expoConfig?.extra?.cloudinaryCloudName;
-const CLOUDINARY_DOMAIN: string = Constants.expoConfig?.extra?.cloudinaryDomain;
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { CloudinaryConfig } from '@types';
 
 const uploadImageToCloudinary = async ({
   abortSignal,
   type,
   filePath,
 }: UploadImageAPIOptions) => {
+  const precloudinaryData =
+    primitiveStorage.getString(MetaInfoStorageKeys.CloudinaryKeys) || '';
+  const parsedData: CloudinaryConfig = JSON.parse(precloudinaryData);
   const uriParts = filePath.split('.');
   const fileType = uriParts[uriParts.length - 1];
 
@@ -25,14 +24,14 @@ const uploadImageToCloudinary = async ({
   });
 
   formData.append('upload_preset', mapImageTypeToPreset(type));
-  formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
+  formData.append('cloud_name', parsedData.cloudName);
 
   const RETRY_COUNT = 3;
   let attempts = 0;
 
   while (attempts < RETRY_COUNT) {
     try {
-      const response = await fetch(`${CLOUDINARY_DOMAIN}/upload`, {
+      const response = await fetch(`${parsedData.cloudinaryDomain}/upload`, {
         method: 'POST',
         body: formData,
         signal: abortSignal,
@@ -65,18 +64,21 @@ const uploadInstagramImageToCloudinary = async ({
 }: {
   item: InstagramMediaItem;
 }) => {
+  const precloudinaryData =
+    primitiveStorage.getString(MetaInfoStorageKeys.CloudinaryKeys) || '';
+  const parsedData: CloudinaryConfig = JSON.parse(precloudinaryData);
   const formData = new FormData();
   formData.append('file', item.media_url);
 
   formData.append('upload_preset', mapImageTypeToPreset('USER_PIC'));
-  formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
+  formData.append('cloud_name', parsedData.cloudName);
 
   const RETRY_COUNT = 3;
   let attempts = 0;
 
   while (attempts < RETRY_COUNT) {
     try {
-      const response = await fetch(`${CLOUDINARY_DOMAIN}/upload`, {
+      const response = await fetch(`${parsedData.cloudinaryDomain}/upload`, {
         method: 'POST',
         body: formData,
       });
@@ -106,10 +108,13 @@ const uploadToCloudinaryWithProgress = async ({
   type,
   filePath,
 }: UploadImageAPIOptions) => {
+  const precloudinaryData =
+    primitiveStorage.getString(MetaInfoStorageKeys.CloudinaryKeys) || '';
+  const parsedData: CloudinaryConfig = JSON.parse(precloudinaryData);
   const xhr = new XMLHttpRequest();
   xhr.open(
     'POST',
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`,
+    `https://api.cloudinary.com/v1_1/${parsedData.cloudName}/upload`,
     true
   );
   xhr.setRequestHeader('Content-Type', 'multipart/form-data');
@@ -122,7 +127,7 @@ const uploadToCloudinaryWithProgress = async ({
   });
 
   formData.append('upload_preset', mapImageTypeToPreset(type));
-  formData.append('cloud_name', CLOUDINARY_CLOUD_NAME);
+  formData.append('cloud_name', parsedData.cloudName);
   xhr.upload.addEventListener(
     'progress',
     function (e) {

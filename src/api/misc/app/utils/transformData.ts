@@ -1,4 +1,4 @@
-import { InitData, Init_Raw } from '@types';
+import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
@@ -299,4 +299,25 @@ const transformInitData = (rawData: Init_Raw) => {
   return transformedData;
 };
 
-export default transformInitData;
+const transformPublicInitData = (
+  raw_data: InitDataPublicRaw
+): InitDataPublic => {
+  return {
+    credentials: {
+      appsflyer: {
+        keys: {
+          appId: raw_data.credentials.appsflyer.keys.app_id,
+          devKey: raw_data.credentials.appsflyer.keys.dev_key,
+          oneLinkId: raw_data.credentials.appsflyer.keys.one_link_id,
+        },
+        otherOptions: {
+          brandDomain:
+            raw_data.credentials.appsflyer.other_options.brand_domain,
+        },
+      },
+      gSignInWebClientId: raw_data.credentials.g_sign_in_web_client_id,
+    },
+  };
+};
+
+export { transformInitData, transformPublicInitData };

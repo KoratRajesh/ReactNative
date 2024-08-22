@@ -23,8 +23,6 @@ const IS_STAGING = process.env.APP_VARIANT === 'staging';
 const APP_VERSION = '4.1.31';
 const BUILD_VERSION = `${year}${month}${date}${hour}${minute}`;
 
-const CLOUDINARY_CLOUD_NAME = 'schmooze';
-
 const APP_NAME = IS_STAGING ? 'Schmooze (Staging)' : 'Schmooze';
 
 const ANDROID_BUNDLE_IDENTIFIER = IS_STAGING
@@ -279,12 +277,9 @@ const config: ExpoConfig = {
     appsFlyerOptions: {
       brandDomain: 'link.schmooze.tech',
       campaign: 'invite_friends',
-      giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
-      gSignInWebClientId: IS_STAGING
-        ? '875669912739-0lcv3j6sv1ajmbvqhq79c4oc1e0sihvv.apps.googleusercontent.com'
-        : '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
-      storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
     },
+    giphyApiKey: 'rrWF7aey5R32v999afu0bUx3Sp1e6a2Q',
+    storageEncryptionKey: IS_STAGING ? '8212F8EC59373' : 'FF5FD4295938E',
 
     // Data variables
     apiOrigin: IS_STAGING
@@ -297,12 +292,8 @@ const config: ExpoConfig = {
     countryName: 'IN',
     matchCardsMaxCount: 3,
     otpLength: 6,
-    privacyPolicyUrl: 'https://privacy-policy.schmooze.tech/',
-    faqUrl:
-      'https://schmooze.notion.site/Got-questions-8964f72fd55943fb9f292beca88fb4c3?pvs=4',
     renderedSwipeableMemesCount: 3,
     requestRetryCount: 3,
-    termsAndConditionsUrl: 'https://terms-of-use.schmooze.tech/',
     userBingeListMaxCount: 4,
     userMaxAge: 45,
     userMaxMatchDistance: 120,
@@ -315,23 +306,7 @@ const config: ExpoConfig = {
     userPlaylistMaxCount: 4,
     userPromptAnswerMaxLength: 200,
     workMaxCharacter: 60,
-    gSignInWebClientId:
-      '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
-
     devCycleKey: 'dvc_client_e3528fde_49dc_4e61_874f_526f91f3ee3a_e393b15',
-    cloudinaryCloudName: CLOUDINARY_CLOUD_NAME,
-    cloudinaryDomain: `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}`,
-    cloudinaryPresets: {
-      chat: IS_STAGING
-        ? 'nuzbipda-staging-chat-images'
-        : 'zjvwl1jn-chat-images',
-      userPics: IS_STAGING
-        ? 'nnrw2tr0-staging-user-profile-pics'
-        : 'rwzwfavz-user-profile-pics',
-      userMemes: IS_STAGING
-        ? 'lcfnksw5-staging-user-memes'
-        : 'jgppk1fx-user-memes',
-    },
   },
 };
 

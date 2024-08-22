@@ -1,18 +1,20 @@
-import Constants from 'expo-constants';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { CloudinaryConfig } from '@types';
 
-const cloudinaryPresets: Record<string, string> =
-  Constants.expoConfig?.extra?.cloudinaryPresets;
 export type Presets = 'USER_PIC' | 'CHAT_IMAGE' | 'USER_MEME';
 const mapImageTypeToPreset = (
   type: 'USER_PIC' | 'CHAT_IMAGE' | 'USER_MEME'
 ) => {
+  const precloudinaryData =
+    primitiveStorage.getString(MetaInfoStorageKeys.CloudinaryKeys) || '';
+  const parsedData: CloudinaryConfig = JSON.parse(precloudinaryData);
   switch (type) {
     case 'CHAT_IMAGE':
-      return cloudinaryPresets.chat;
+      return parsedData.cloudinaryPresets.chat.prod;
     case 'USER_PIC':
-      return cloudinaryPresets.userPics;
+      return parsedData.cloudinaryPresets.userPics.prod;
     case 'USER_MEME':
-      return cloudinaryPresets.userMemes;
+      return parsedData.cloudinaryPresets.userMemes.prod;
   }
 };
 
