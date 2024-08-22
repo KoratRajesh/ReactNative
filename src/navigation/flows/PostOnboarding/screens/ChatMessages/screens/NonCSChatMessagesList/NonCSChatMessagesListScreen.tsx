@@ -209,13 +209,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
-    if (userAppConfig && !userAppConfig?.chatAssistantFTUEShown) {
+    if (
+      userAppConfig &&
+      !userAppConfig?.chatAssistantFTUEShown &&
+      otherUserData &&
+      otherUserData.userId != 0 &&
+      otherUserData.userId != 18868
+    ) {
       setShowAIFTUEModal(true);
       initDataMutate({
         chatAssistantFTUEShown: true,
       });
     }
-  }, [initDataMutate, userAppConfig]);
+  }, [initDataMutate, otherUserData, userAppConfig]);
 
   useEffect(() => {
     const snapshot = firestore()
