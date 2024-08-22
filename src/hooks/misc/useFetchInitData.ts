@@ -5,6 +5,7 @@ import { getInitData } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
 import { useAuth, useSignInStatus } from '../auth';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -32,6 +33,9 @@ const useFetchInitData = <T = InitData>({
         throw new Error('User not authenticated');
       }
       const data = await getInitData({ authToken });
+      const cloudinaryData = data?.credentials.cloudinary ?? {};
+      const serializedData = JSON.stringify(cloudinaryData);
+      primitiveStorage.set(MetaInfoStorageKeys.CloudinaryKeys, serializedData);
       return data;
     },
     cacheTime: Infinity,

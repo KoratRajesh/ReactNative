@@ -3,6 +3,7 @@ import {
   Init_Raw,
   UserAppConfig,
   ReportReasonRaw,
+  InitDataPublicRaw,
 } from '@types';
 
 export interface AppAssetsResponse {
@@ -23,6 +24,11 @@ export interface UpdateInitPayload {
   authToken: string;
   payload: Nullable<Partial<UserAppConfig>>;
   updated_data: Nullable<Partial<UserAppConfig>>;
+}
+
+export interface PublicInitResponse {
+  success: boolean;
+  data: InitDataPublicRaw;
 }
 
 export interface InitResponse {

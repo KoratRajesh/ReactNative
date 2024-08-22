@@ -30,7 +30,7 @@ import {
 import { type InterventionQueryData } from './useInterventionData';
 
 import { initialize, logMessage } from '@embrace-io/react-native';
-import { useAppAssets } from './misc';
+import { useAppAssets, useFetchPublicInitData } from './misc';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -58,6 +58,7 @@ const useInit = () => {
 
   const { data } = useWelcomeApiQuery({});
   useAppAssets();
+  useFetchPublicInitData();
 
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;

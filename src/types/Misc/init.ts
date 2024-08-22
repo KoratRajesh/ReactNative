@@ -2,7 +2,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 
 interface Init_Raw {
-  credentials: RemoteCredentials;
+  credentials: RemoteCredentialsPrivate;
   is_offers_flow_enabled: boolean;
   is_connected_account_blocker_enabled: boolean;
   show_price_while_purchase: boolean;
@@ -276,7 +276,7 @@ interface CloudinaryPresets {
   };
 }
 
-interface CloudinaryConfig {
+interface CloudinaryConfigRaw {
   cloudinary_presets: CloudinaryPresets;
   cloud_name: string;
   cloudinary_domain: string;
@@ -292,11 +292,11 @@ interface GSignInWebClientId {
   prod: string;
 }
 
-interface RemoteCredentials {
+interface RemoteCredentialsPrivate {
   snapchat_token: string;
   fb_access_token: string;
   snap_app_id: string;
-  cloudinary: CloudinaryConfig;
+  cloudinary: CloudinaryConfigRaw;
   spotify_keys: SpotifyKeys;
   g_sign_in_web_client_id: GSignInWebClientId;
   instagram_app_id: string;
@@ -304,6 +304,36 @@ interface RemoteCredentials {
   ux_cam_app_key: string;
 }
 
-type InitData = CamelCasedPropertiesDeep<Init_Raw>;
+type RemoteCredentialsPublic = {
+  g_sign_in_web_client_id: {
+    stag: string;
+    prod: string;
+  };
+  appsflyer: {
+    keys: {
+      app_id: string;
+      dev_key: string;
+      one_link_id: string;
+    };
+    other_options: {
+      brand_domain: string;
+    };
+  };
+};
 
-export { InitData, Init_Raw, UserAppConfig };
+interface InitDataPublicRaw {
+  credentials: RemoteCredentialsPublic;
+}
+
+type InitData = CamelCasedPropertiesDeep<Init_Raw>;
+type InitDataPublic = CamelCasedPropertiesDeep<InitDataPublicRaw>;
+type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
+
+export {
+  InitData,
+  Init_Raw,
+  UserAppConfig,
+  InitDataPublic,
+  InitDataPublicRaw,
+  CloudinaryConfig,
+};
