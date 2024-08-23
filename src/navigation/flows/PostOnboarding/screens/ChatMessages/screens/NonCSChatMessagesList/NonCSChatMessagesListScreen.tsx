@@ -790,6 +790,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     select: (data) => data.other['new-contact-icon'],
   });
 
+  const onDismissAIModal = () => {
+    setShowAIFTUEModal(false);
+  };
+
   const readReceiptState = useMemo(() => {
     if (
       (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
@@ -1080,7 +1084,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <LoadingModal />
       </Modal>
       <Modal transparent animationType="fade" visible={showAIFTUEModal}>
-        <AICoachFTE onPressBot={onPressChatAssistant} />
+        <AICoachFTE
+          onDismiss={onDismissAIModal}
+          onPressBot={onPressChatAssistant}
+        />
       </Modal>
       <BottomSheet
         ref={coachBottomSheetRef}

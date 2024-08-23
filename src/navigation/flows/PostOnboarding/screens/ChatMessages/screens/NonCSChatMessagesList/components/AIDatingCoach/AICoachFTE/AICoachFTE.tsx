@@ -5,13 +5,14 @@ import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 
-const AICoachFTE = ({ onPressBot }) => {
+const AICoachFTE = ({ onPressBot, onDismiss }) => {
   return (
     <Pressable
       style={{
         backgroundColor: colors.common.black + convertBase100ToHex(72),
         flex: 1,
       }}
+      onPress={onDismiss}
     >
       <View
         style={{
