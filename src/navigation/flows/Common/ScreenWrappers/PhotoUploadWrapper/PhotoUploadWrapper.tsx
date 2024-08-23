@@ -43,8 +43,6 @@ import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { useQueryClient } from '@providers';
 import { ScrollView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
-import { getRandomImages } from './utils';
-import FastImage from 'react-native-fast-image';
 import { useIsFocused } from '@react-navigation/native';
 import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { styles } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/styles';
@@ -53,6 +51,7 @@ import {
   PhotoPicker,
   PhotoRender,
   PhotoAssistantModal,
+  UploadMetaContainer,
 } from './components';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import {
@@ -61,12 +60,7 @@ import {
 } from '@navigation/flows/Onboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
-import { useScreenCapture } from './useScreenCapture';
-const genderCamelcaseMap = {
-  Male: 'male',
-  Female: 'female',
-  'Non-Binary': 'nonBinary',
-};
+import Accordian from '@navigation/flows/PostOnboarding/components/faq/Accordian';
 
 const PhotoUploadScreen = ({
   incognitoStatus,
@@ -99,20 +93,6 @@ const PhotoUploadScreen = ({
     }),
   });
 
-  const metaInfoToRender = useMemo(() => {
-    if (!configData || !userData?.gender)
-      return {
-        images: [],
-        text: '',
-      };
-    return {
-      images: getRandomImages(configData.photoUploadPlaceholder.images, 2),
-      text: configData.photoUploadPlaceholder['text'][
-        genderCamelcaseMap[userData?.gender]
-      ],
-    };
-  }, [configData, userData?.gender]);
-
   useEffect(() => {
     if (isPaused) {
       Toast.show({
@@ -131,7 +111,7 @@ const PhotoUploadScreen = ({
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
   const firstTimeRef = useRef<boolean>(true);
-  const firstTimePhotoSetter = useRef<boolean>(true);
+  const firstPlusClickRef = useRef<boolean>(true);
   const photoAssistantModalRef = useRef<BottomModalRef>(null);
 
   const [operation, setOperation] = useState<'ADD' | 'UPDATE'>('ADD');
@@ -161,8 +141,6 @@ const PhotoUploadScreen = ({
     return photosData.selectedPhotos;
   }, [photosData]);
 
-  const [showUserImages, setShowUserImages] = useState(false);
-
   const [isInstagramScreenVisible, setIsInstagramScreenVisible] =
     useState(false);
   const [isIncognitoModalVisible, setIsIncognitoModalVisible] = useState(false);
@@ -174,7 +152,6 @@ const PhotoUploadScreen = ({
         status: 'loading',
         uuid: selectedPhoto?.uuid ?? '',
       });
-      setShowUserImages(true);
       // Upload image to cloudinary.
       try {
         const data = uploadToAws
@@ -223,7 +200,6 @@ const PhotoUploadScreen = ({
         status: 'loading',
         uuid,
       });
-      setShowUserImages(true);
       try {
         const data = uploadToAws
           ? await uploadImageToS3({
@@ -301,7 +277,6 @@ const PhotoUploadScreen = ({
         status: 'loading',
         uuid: selectedPhoto?.uuid ?? '',
       });
-      setShowUserImages(true);
       // Upload image to cloudinary.
       try {
         const data = uploadToAws
@@ -357,7 +332,6 @@ const PhotoUploadScreen = ({
 
             uuid,
           });
-          setShowUserImages(true);
           const item = uploadToAws
             ? await uploadImageToS3({
                 filePath: photo,
@@ -414,7 +388,6 @@ const PhotoUploadScreen = ({
                 };
               })
             );
-            setShowUserImages(true);
             const requests = photos.map((item) => {
               return uploadToAws
                 ? uploadImageToS3({
@@ -526,8 +499,14 @@ const PhotoUploadScreen = ({
   }, [hasPermission, openCameraPicker, operation, requestPermission]);
 
   const onPressPlusButton = () => {
+    if (firstPlusClickRef.current) {
+      photoAssistantModalRef.current?.present();
+      firstPlusClickRef.current = false;
+      return;
+    }
     bottomSheetRef.current?.present();
     setOperation('ADD');
+    return;
   };
   const onPressEditButton = (data) => {
     setSelectedPhoto(data);
@@ -566,7 +545,6 @@ const PhotoUploadScreen = ({
           };
         })
       );
-      setShowUserImages(true);
       const requests = list.map((item) => {
         return uploadInstagramImageToCloudinary({
           item,
@@ -691,7 +669,6 @@ const PhotoUploadScreen = ({
       timeout = setTimeout(() => {
         setIsIncognitoModalVisible(true);
       }, 300);
-      setShowUserImages(true);
       removeAllPhotos();
     }
     return () => {
@@ -707,7 +684,6 @@ const PhotoUploadScreen = ({
       timeout = setTimeout(() => {
         bottomSheetRef.current?.present();
       }, 300);
-      setShowUserImages(true);
     }
     return () => {
       clearTimeout(timeout);
@@ -716,20 +692,10 @@ const PhotoUploadScreen = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showPicker]);
 
-  useEffect(() => {
-    if (firstTimePhotoSetter.current && selectedPhotos.size > 0) {
-      setShowUserImages(true);
-      firstTimePhotoSetter.current = false;
-    }
-    photoAssistantModalRef.current?.present();
-  }, [selectedPhotos.size]);
-
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
 
   console.log('PhotoUploadScreen render');
-
-  useScreenCapture();
 
   return (
     <BottomSheetProvider>
@@ -749,63 +715,31 @@ const PhotoUploadScreen = ({
                 style={{ color: colors.typography.onyx }}
                 variant="b2-m"
               >
-                Add at least 1 photo to continue. You can change these photos
-                later
+                Choose photos that show you, your lifestyle, and what you love
+                doing! 🫰🏖️🍕🍷️
               </StyledText>
             </View>
-            <View style={styles.tagline}>
-              <Show when={!!userData}>
-                <Show
-                  when={userData?.gender === 'Male'}
-                  fallback={
-                    <>
-                      <View style={{ flexDirection: 'row' }}>
-                        <FastImage
-                          source={{ uri: metaInfoToRender.images[0] }}
-                          style={styles.avatar}
-                        />
-                        <FastImage
-                          source={{ uri: metaInfoToRender.images[1] }}
-                          style={[styles.avatar, { right: 7 }]}
-                        />
-                      </View>
-                      <StyledText style={{ flex: 1 }} variant="c1-m">
-                        {metaInfoToRender.text}
-                      </StyledText>
-                    </>
-                  }
-                >
-                  <StyledText style={{ flex: 1 }} variant="c1-m">
-                    {metaInfoToRender.text}
-                  </StyledText>
-                </Show>
-              </Show>
-            </View>
+            <PhotoRender
+              isOnboarding
+              selectedPhotos={selectedPhotos}
+              updatePhoto={onPressEditButton}
+              onPressPlusBotton={onPressPlusButton}
+            />
             <Show
-              when={!showUserImages}
-              fallback={
-                <PhotoRender
-                  isOnboarding
-                  selectedPhotos={selectedPhotos}
-                  updatePhoto={onPressEditButton}
-                  onPressPlusBotton={onPressPlusButton}
-                />
-              }
+              fallback={<UploadMetaContainer />}
+              when={selectedPhotos.size > 0}
             >
-              <PhotoPicker
-                cameraPress={cameraPress}
-                galleryPress={galleryPress}
-                onSelectPhoto={() => {
-                  setIsInstagramScreenVisible(true);
-                }}
+              <Accordian
+                body={configData?.photoUploadInfoHtml.body ?? ''}
+                screen="settings"
+                title={configData?.photoUploadInfoHtml.title ?? ''}
               />
             </Show>
           </ScrollView>
           <View style={styles.buttonWrapper}>
             <BaseButton
               isDisabled={isDisabled}
-              // eslint-disable-next-line react/jsx-no-leaked-render
-              isLoading={isLoading && !isPaused}
+              isLoading={isLoading ? !isPaused : false}
               label={'Continue'}
               onPress={onSubmit}
             />
@@ -863,7 +797,12 @@ const PhotoUploadScreen = ({
           <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
         <BottomModal ref={photoAssistantModalRef}>
-          <PhotoAssistantModal onPress={() => console.log('dsaasd')} />
+          <PhotoAssistantModal
+            onPress={() => {
+              photoAssistantModalRef.current?.dismiss();
+              onPressPlusButton();
+            }}
+          />
         </BottomModal>
       </ScreenFrame>
     </BottomSheetProvider>

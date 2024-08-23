@@ -3,6 +3,7 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    photoUploadInfoHtml: rawData.photo_upload_info_html,
     credentials: {
       cloudinary: {
         cloudinaryDomain: rawData.credentials.cloudinary.cloudinary_domain,

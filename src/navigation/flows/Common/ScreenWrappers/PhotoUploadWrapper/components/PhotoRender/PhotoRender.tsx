@@ -21,6 +21,7 @@ const PhotoRender = ({
   onPressPlusBotton,
   updatePhoto,
 }: Props) => {
+  console.log('PhotoRender', selectedPhotos);
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
@@ -30,7 +31,7 @@ const PhotoRender = ({
 
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length < 4) {
+    if (selectedPhotosArray.length < 5) {
       const transformedDataItem: TransformedData = {
         local: placeholderImage ?? '',
         status: 'initial',

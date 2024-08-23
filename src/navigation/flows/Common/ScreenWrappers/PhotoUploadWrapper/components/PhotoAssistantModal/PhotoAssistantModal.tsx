@@ -80,7 +80,11 @@ export default PhotoAssistantModal;
 const SingleCard = ({ data }: SingleCardProps) => {
   return (
     <View key={data.title} style={styles.itemWrapper}>
-      <FastImage source={{ uri: data.blurredUrl }} style={styles.blurImage} />
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: data.blurredUrl }}
+        style={styles.blurImage}
+      />
       <View style={styles.itemDataWrapper}>
         <FastImage source={{ uri: data.url }} style={styles.image} />
         <View style={styles.textWrapper}>

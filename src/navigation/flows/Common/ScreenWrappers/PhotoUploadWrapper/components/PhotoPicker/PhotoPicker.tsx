@@ -27,7 +27,7 @@ const PhotoPicker = ({
     backgroundColor: fromBottomSheet
       ? colors.monoVariants.chillGrey_1
       : colors.common.white,
-    borderWidth: fromBottomSheet ? 0 : 1.2,
+    borderWidth: 1.2,
   };
 
   return (

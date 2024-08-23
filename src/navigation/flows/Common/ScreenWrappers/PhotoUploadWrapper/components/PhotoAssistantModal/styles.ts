@@ -14,7 +14,6 @@ const styles = StyleSheet.create({
   grayText: { color: colors.typography.tDisabled },
   image: {
     aspectRatio: 1.55,
-    borderRadius: 12,
     width: '100%',
   },
   innerWrapper: {
