@@ -62,15 +62,19 @@ const ContentContainer = ({
     const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
     );
-    if (!config?.matchFUEShown) {
-      navigation.navigate('MatchFUE');
-      return;
-    }
     const parent = 'meme-swipe';
     if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
-      navigation.navigate('MatchSuggestion', { type: 'pending', parent });
+      if (!config?.matchFUEShown) {
+        navigation.navigate('MatchFUE');
+      } else {
+        navigation.navigate('MatchSuggestion', { type: 'pending', parent });
+      }
     } else if (pendingMatches && pendingMatches.schmoozedYouList.length > 0) {
-      navigation.navigate('MatchSuggestion', { type: 'schmooze', parent });
+      if (!config?.matchFUEShown) {
+        navigation.navigate('MatchFUE');
+      } else {
+        navigation.navigate('MatchSuggestion', { type: 'schmooze', parent });
+      }
     }
   }, [config?.matchFUEShown, navigation, queryClient]);
 
