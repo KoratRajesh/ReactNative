@@ -61,6 +61,7 @@ import {
 } from '@navigation/flows/Onboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { useScreenCapture } from './useScreenCapture';
 const genderCamelcaseMap = {
   Male: 'male',
   Female: 'female',
@@ -727,6 +728,8 @@ const PhotoUploadScreen = ({
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
 
   console.log('PhotoUploadScreen render');
+
+  useScreenCapture();
 
   return (
     <BottomSheetProvider>
