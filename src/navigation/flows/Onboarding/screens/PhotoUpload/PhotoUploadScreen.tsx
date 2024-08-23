@@ -38,12 +38,23 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const navigateToCameraCapture = (callback: (uri: string) => void) => {
     navigation.navigate('CameraCapture', { callback: callback });
   };
+  const navigateToCSChatRoom = (pic: string) => {
+    navigation.navigate('CustomerSupportChat', {
+      profilePic: pic,
+    });
+  };
+
+  const navigateToIncognito = () => {
+    navigation.navigate('Incognito');
+  };
 
   return (
     <PhotoUploadWrapper
       flow="onboarding"
       incognitoStatus={route.params.incognitoStatus}
+      navigateToCSChatRoom={navigateToCSChatRoom}
       navigateToCameraCapture={navigateToCameraCapture}
+      navigateToIncognito={navigateToIncognito}
       navigateToMediaPicker={navigateToMediaPicker}
       navigateToNextScreen={navigateToNextScreen}
       navigateToRejectedPhotoUpload={navigateToRejectedPhotoUpload}

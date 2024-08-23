@@ -1072,7 +1072,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <LoadingModal />
       </Modal>
       <Modal transparent animationType="fade" visible={showAIFTUEModal}>
-        <AICoachFTE onPressBot={onPressChatAssistant} />
+        <AICoachFTE
+          onClose={() => setShowAIFTUEModal(false)}
+          onPressBot={onPressChatAssistant}
+        />
       </Modal>
       <BottomSheet
         ref={coachBottomSheetRef}

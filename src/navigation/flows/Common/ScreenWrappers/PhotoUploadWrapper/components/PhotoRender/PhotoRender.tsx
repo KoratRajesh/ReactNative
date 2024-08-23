@@ -21,7 +21,6 @@ const PhotoRender = ({
   onPressPlusBotton,
   updatePhoto,
 }: Props) => {
-  console.log('PhotoRender', selectedPhotos);
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });

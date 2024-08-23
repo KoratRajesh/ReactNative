@@ -730,13 +730,21 @@ const PhotoUploadScreen = ({
               when={selectedPhotos.size > 0}
             >
               <Accordian
+                initiallyExpanded
                 body={configData?.photoUploadInfoHtml.body ?? ''}
+                containerStyle={styles.accordian}
                 screen="settings"
                 title={configData?.photoUploadInfoHtml.title ?? ''}
               />
             </Show>
           </ScrollView>
           <View style={styles.buttonWrapper}>
+            <StyledText
+              style={{ color: colors.primary.yaleBlue, textAlign: 'center' }}
+              variant="c1-m"
+            >
+              Your photo will be rejected if face is not seen clearly
+            </StyledText>
             <BaseButton
               isDisabled={isDisabled}
               isLoading={isLoading ? !isPaused : false}

@@ -1,6 +1,11 @@
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
+  accordian: {
+    backgroundColor: colors.common.white,
+    borderRadius: 12,
+    padding: 12,
+  },
   avatar: {
     aspectRatio: 1,
     borderColor: colors.common.white,
@@ -19,6 +24,7 @@ const styles = StyleSheet.create({
   buttonWrapper: {
     backgroundColor: colors.common.white,
     bottom: 0,
+    gap: dimensions[2],
     left: 0,
     minHeight: dimensions[13],
     paddingBottom: 32,

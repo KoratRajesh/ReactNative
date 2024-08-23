@@ -11,8 +11,13 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 const systemFont =
   Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
 
-const Accordian = ({ title, body }: Props) => {
-  const [expanded, setExpanded] = useState(false);
+const Accordian = ({
+  title,
+  body,
+  containerStyle,
+  initiallyExpanded = false,
+}: Props) => {
+  const [expanded, setExpanded] = useState(initiallyExpanded);
   const [degrees, setDegrees] = useState(90);
 
   const toggleExpand = () => {
@@ -26,7 +31,7 @@ const Accordian = ({ title, body }: Props) => {
   };
 
   return (
-    <View>
+    <View style={containerStyle}>
       <Pressable
         style={{
           flexDirection: 'row',

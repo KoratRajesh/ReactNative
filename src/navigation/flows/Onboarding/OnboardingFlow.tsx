@@ -357,7 +357,12 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           </ReplyProvider>
         </FinishOnboardingProvider>
       </ToastProvider>
-      <Modal transparent animationType="fade" visible={isStepModalVisible}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isStepModalVisible}
+      >
         <StepOnboardModal onClose={() => setIsStepModalVisible(false)} />
       </Modal>
     </>

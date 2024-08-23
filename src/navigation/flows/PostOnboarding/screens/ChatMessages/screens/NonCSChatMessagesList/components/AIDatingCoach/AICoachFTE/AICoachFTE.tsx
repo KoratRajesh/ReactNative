@@ -5,7 +5,7 @@ import { StyledText } from '@components';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 
-const AICoachFTE = ({ onPressBot }) => {
+const AICoachFTE = ({ onPressBot, onClose }) => {
   return (
     <Pressable
       style={{
@@ -13,6 +13,7 @@ const AICoachFTE = ({ onPressBot }) => {
         flex: 1,
         paddingHorizontal: 20,
       }}
+      onPress={onClose}
     >
       <View
         style={{
@@ -48,7 +49,7 @@ const AICoachFTE = ({ onPressBot }) => {
               padding: 8,
             }}
           >
-            {'Not sure what to say? Ask our Genie dating assistant'}
+            {'Not sure what to say? Ask Genie our dating assistant'}
           </StyledText>
         </View>
 
