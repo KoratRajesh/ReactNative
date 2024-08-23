@@ -26,7 +26,7 @@ const PhotoAssistantModal = ({ onPress }: Props) => {
     }
   }, []);
   const { data: dateSafelyData = [] } = useFetchInitData({
-    select: (data) => data.dateSafelyData,
+    select: (data) => data.photoAssistantData,
   });
 
   const renderItem = ({ item }) => {
