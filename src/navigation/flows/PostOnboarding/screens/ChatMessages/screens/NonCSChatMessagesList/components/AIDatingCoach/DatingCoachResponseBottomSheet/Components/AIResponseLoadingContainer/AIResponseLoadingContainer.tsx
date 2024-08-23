@@ -32,8 +32,8 @@ const AIResponseLoadingContainer = () => {
       >
         <ShimmerPlaceholder
           stopAutoRun
-          location={[0.0]}
-          shimmerColors={['#f8f8f8']}
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
@@ -47,8 +47,8 @@ const AIResponseLoadingContainer = () => {
 
         <ShimmerPlaceholder
           stopAutoRun
-          location={[0.0]}
-          shimmerColors={['#f8f8f8']}
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
@@ -59,8 +59,8 @@ const AIResponseLoadingContainer = () => {
         </ShimmerPlaceholder>
         <ShimmerPlaceholder
           stopAutoRun
-          location={[0.0]}
-          shimmerColors={['#f8f8f8']}
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
@@ -71,8 +71,8 @@ const AIResponseLoadingContainer = () => {
         </ShimmerPlaceholder>
         <ShimmerPlaceholder
           stopAutoRun
-          location={[0.0]}
-          shimmerColors={['#f8f8f8']}
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
@@ -84,8 +84,8 @@ const AIResponseLoadingContainer = () => {
 
         <ShimmerPlaceholder
           stopAutoRun
-          location={[0.0]}
-          shimmerColors={['#f8f8f8']}
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
