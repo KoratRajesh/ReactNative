@@ -1,5 +1,11 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BaseButton, RefreshIcon, StyledText } from '@components';
+import {
+  BaseButton,
+  RefreshIcon,
+  ReplyIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { Pressable, View } from 'react-native';
 import { useEffect, useState } from 'react';
 
@@ -16,6 +22,8 @@ const AIResponseContainer = ({
   chatroomId,
   sessionId,
   onPressRefresh,
+  onChangeIndex,
+  type,
 }) => {
   const queryClient = useQueryClient();
 
@@ -33,12 +41,14 @@ const AIResponseContainer = ({
     if (direction === 'backward') {
       if (currentIndex > 0) {
         setCurrentIndex((prev) => {
+          onChangeIndex(prev - 1);
           return prev - 1;
         });
       }
     } else {
       if (currentIndex < responses.length - 1) {
         setCurrentIndex((prev) => {
+          onChangeIndex(prev + 1);
           return prev + 1;
         });
       }
@@ -137,7 +147,8 @@ const AIResponseContainer = ({
             alignItems: 'center',
           }}
         >
-          {(data?.retryCount ?? 0) + 1 > responses.length ? (
+          {(data?.retryCount ?? 0) + 1 >
+          (type === 'pickup' ? responses.length : responses.length / 2) ? (
             <Pressable
               style={{
                 flexDirection: 'row',
@@ -145,8 +156,17 @@ const AIResponseContainer = ({
               }}
               onPress={onPressRefresh}
             >
-              <RefreshIcon color={colors.primary.yaleBlue} />
-              <StyledText>Retry</StyledText>
+              <Show
+                when={type === 'pickup'}
+                fallback={
+                  <ReplyIcon color={colors.primary.yaleBlue} strokeWidth={2} />
+                }
+              >
+                <RefreshIcon color={colors.primary.yaleBlue} />
+              </Show>
+              <StyledText>
+                {type !== 'pickup' ? 'Ask more' : 'Retry'}
+              </StyledText>
             </Pressable>
           ) : null}
           <BaseButton

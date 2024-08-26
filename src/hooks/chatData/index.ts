@@ -20,6 +20,8 @@ export { default as useAIChatRoomDetailsQuery } from './useAIChatroomDetailsQuer
 export { default as useSendAIBotMessageMutation } from './useSendAIBotMessageMutation';
 export { default as useChatroomAIFlirtDataQuery } from './useChatroomAIFlirtDataQuery';
 export { default as useGenerateAIFlirtMutation } from './useGenerateAIFlirtMutation';
+export { default as useAIChatAssistantMessagesQuery } from './useAIChatAssistantMessagesQuery';
+export { default as useAskAssistantMutation } from './useAskAssistantMutation';
 
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';

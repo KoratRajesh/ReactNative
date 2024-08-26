@@ -5,8 +5,11 @@ import { View } from 'react-native';
 import styles from './styles';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
-const TextInputBottomSheet = () => {
-  const onSendMessage = () => {};
+const TextInputBottomSheet = ({ onSendMessage }) => {
+  const onSend = (message: string) => {
+    onSendMessage(message);
+  };
+
   const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
   const focusHandler = () => {
     shouldHandleKeyboardEvents.value = true;
@@ -35,7 +38,7 @@ const TextInputBottomSheet = () => {
           autoFocus
           onBlur={blurHandler}
           onFocus={focusHandler}
-          onSend={onSendMessage}
+          onSend={onSend}
         />
       </View>
     </View>

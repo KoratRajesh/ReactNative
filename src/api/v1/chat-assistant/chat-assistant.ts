@@ -47,4 +47,43 @@ const getChatAssistantFeatureDetails = async ({ authToken }) => {
   };
 };
 
-export { generatePickupLine, getChatAssistantFeatureDetails };
+const sendAssistantQuestion = async ({
+  chatroomId,
+  sessionId,
+  otherUserId,
+  authToken,
+  content,
+  previousMessages,
+}: {
+  chatroomId: string;
+  sessionId: string;
+  otherUserId: number;
+  content: {
+    text: string;
+    image?: string;
+  };
+  authToken: string;
+  previousMessages: {
+    content: { text: string; image?: string };
+    sender: number;
+  }[];
+}) => {
+  const response = await fetcher(`${BASE_PATH}/ask-a-question/generate`, {
+    body: JSON.stringify({
+      chatroom_id: chatroomId,
+      session_id: sessionId,
+      other_user_id: otherUserId,
+      content,
+      previous_messages: previousMessages,
+    }),
+    method: 'POST',
+    headers: getHeaders({ authToken }),
+  });
+  return response;
+};
+
+export {
+  generatePickupLine,
+  getChatAssistantFeatureDetails,
+  sendAssistantQuestion,
+};

@@ -165,6 +165,8 @@ const PickupLineBottomSheet = ({
           chatroomId={chatroomId}
           responses={data}
           sessionId={sessionId}
+          type={'pickup'}
+          onChangeIndex={() => {}}
           onPressRefresh={onPressRefresh}
           onPressUse={onPressUse}
         />

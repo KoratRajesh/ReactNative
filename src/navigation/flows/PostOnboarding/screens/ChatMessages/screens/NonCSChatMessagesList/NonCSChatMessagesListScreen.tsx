@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
 import {
+  AIAssistantResponseBottomSheet,
   AICoachFTE,
   CoachBottomSheet,
   DateSafetyModal,
@@ -48,9 +49,11 @@ import {
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { colors, dimensions } from '@foundation';
 import {
+  useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
   useAppAssets,
   useArchiveChatRoomMutation,
+  useAskAssistantMutation,
   useBlockUserMutation,
   useChatRoomDetailsQuery,
   useFetchAvailableItems,
@@ -107,6 +110,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const coachBottomSheetRef = useRef<BottomSheetRef>(null);
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
+  const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
 
   const [showAIFTUEModal, setShowAIFTUEModal] = useState(false);
 
@@ -138,7 +142,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   // });
 
   const [sessionId, setSessionId] = useState(Crypto.randomUUID());
-
+  console.log('session id', sessionId);
   const { mutate: initDataMutate } = useInitDataMutation();
 
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
@@ -667,7 +671,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressAskMeAnything = () => {
-    textInputBottomSheetRef.current?.present();
+    coachBottomSheetRef.current?.close();
+    setTimeout(() => {
+      textInputBottomSheetRef.current?.present();
+    }, 800);
+    // aiAssistantResponseBottomSheetRef.current?.present();
   };
 
   const resetSessionRef = useRef(true);
@@ -765,6 +773,38 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const { mutate: aiAssistantMutate, isLoading } = useAskAssistantMutation();
+
+  const { data: aiAssistantResponse } = useAIChatAssistantMessagesQuery({
+    chatroomId: chatRoomId,
+    sessionId: sessionId,
+  });
+
+  const onSendAssistantMessage = (message: string) => {
+    aiAssistantMutate({
+      chatroomId: chatRoomId,
+      content: {
+        text: message,
+      },
+      sessionId,
+      otherUserId: otherUserData?.userId ?? 0,
+      previousMessages: aiAssistantResponse
+        ? aiAssistantResponse
+            ?.map((a) => {
+              return {
+                content: a.content,
+                sender: a.sender,
+              };
+            })
+            .reverse()
+        : [],
+    });
+    textInputBottomSheetRef.current?.dismiss();
+    Keyboard.dismiss();
+    setTimeout(() => {
+      aiAssistantResponseBottomSheetRef.current?.present();
+    }, 1000);
+  };
   const onPressGetReadReceipt = () => {
     logChatroomEvents({
       eventName: 'Get Read Receipts - Floating v2',
@@ -1099,8 +1139,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         }}
       />
       <BottomSheet ref={textInputBottomSheetRef}>
-        <TextInputBottomSheet />
+        <TextInputBottomSheet onSendMessage={onSendAssistantMessage} />
       </BottomSheet>
+
+      <AIAssistantResponseBottomSheet
+        ref={aiAssistantResponseBottomSheetRef}
+        chatroomId={chatRoomId}
+        isLoading={isLoading}
+        profilePicUrl={selfData?.userMedia[0].photoUrl ?? ''}
+        responses={aiAssistantResponse ?? []}
+        sessionId={sessionId}
+        onDismiss={() => {}}
+      />
     </BottomSheetProvider>
   );
 };
