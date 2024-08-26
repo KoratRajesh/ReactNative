@@ -698,8 +698,6 @@ const PhotoUploadScreen = ({
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
 
-  console.log('PhotoUploadScreen render');
-
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">

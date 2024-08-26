@@ -7,3 +7,9 @@ export type Props = {
   initiallyExpanded?: boolean;
   children: JSX.Element;
 };
+
+export type AccordianRef = {
+  toggleAccordian: () => void;
+  expandAccordian: () => void;
+  collapseAccordian: () => void;
+};
