@@ -27,6 +27,7 @@ import {
   useLocalComplimentData,
   useUserDetailsQuery,
   LocalComplimentData,
+  useScreenCapture,
 } from '@hooks';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
@@ -594,6 +595,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     });
     return listener;
   }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
+
+  useScreenCapture();
 
   return (
     <BottomSheetProvider>

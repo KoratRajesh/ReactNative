@@ -17,6 +17,7 @@ import {
   useInitDataMutation,
   useReactToMatchMutation,
   useSchmoozedYouMatches,
+  useScreenCapture,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
@@ -200,6 +201,9 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       from: 'schmoozedYou',
     });
   };
+
+  useScreenCapture();
+
   return (
     <BottomSheetProvider>
       <ScreenFrame>

@@ -1,8 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { FlatList } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
 
 import styles from './styles';
 import { BaseButton, StyledText } from '@components';
@@ -10,7 +8,7 @@ import { Props, SingleCardProps } from './types';
 import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
 import Pagination from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouMatches/components/TipsCard/components/TipsCarousel/Pagination';
-const AnimatedFlatlist = Animated.createAnimatedComponent(FlatList);
+import { FlatList } from 'react-native-gesture-handler';
 
 const PhotoAssistantModal = ({ onPress }: Props) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -25,7 +23,7 @@ const PhotoAssistantModal = ({ onPress }: Props) => {
       setActiveIndex(viewableItems[0].index);
     }
   }, []);
-  const { data: dateSafelyData = [] } = useFetchInitData({
+  const { data: photoAssistantData = [] } = useFetchInitData({
     select: (data) => data.photoAssistantData,
   });
 
@@ -34,42 +32,40 @@ const PhotoAssistantModal = ({ onPress }: Props) => {
   };
 
   return (
-    <View style={styles.innerWrapper}>
+    <View style={styles.wrapper}>
       <View style={styles.topWrapper}>
-        <View>
-          <StyledText style={styles.safelyTitle} variant="h3">
-            Choose the right photo
-          </StyledText>
-          <StyledText style={styles.grayText} variant="b2-m">
-            by Schmooze Security
-          </StyledText>
-        </View>
+        <StyledText style={styles.safelyTitle} variant="h3">
+          Date Safely
+        </StyledText>
+        <StyledText style={styles.grayText} variant="b2-m">
+          by Schmooze Security
+        </StyledText>
       </View>
-      <View style={styles.flatlistContainer}>
-        <AnimatedFlatlist
-          horizontal
-          contentContainerStyle={styles.scrollView}
-          data={dateSafelyData}
-          renderItem={renderItem}
-          showsHorizontalScrollIndicator={false}
-          viewabilityConfig={viewabilityConfig}
-          onViewableItemsChanged={onViewableItemsChanged}
-        />
-        <View style={styles.bulletWrapper}>
-          {Array.from({ length: dateSafelyData.length }, (_, k) => k).map(
-            (num, i) => (
-              <Pagination
-                key={num}
-                backgroundColor={colors.semantics.aquaGreen}
-                currentIndex={activeIndex}
-                index={i}
-              />
-            )
-          )}
-        </View>
-        <View style={{ marginHorizontal: 20 }}>
-          <BaseButton label="Continue" onPress={onPress} />
-        </View>
+
+      <FlatList
+        horizontal
+        contentContainerStyle={styles.scrollView}
+        data={photoAssistantData}
+        renderItem={renderItem}
+        showsHorizontalScrollIndicator={false}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
+      />
+
+      <View style={styles.bulletWrapper}>
+        {Array.from({ length: photoAssistantData.length }, (_, k) => k).map(
+          (num, i) => (
+            <Pagination
+              key={num}
+              backgroundColor={colors.primary.blueShadesBlue_4}
+              currentIndex={activeIndex}
+              index={i}
+            />
+          )
+        )}
+      </View>
+      <View style={{ marginHorizontal: 20, marginTop: 4 }}>
+        <BaseButton label="Continue" onPress={onPress} />
       </View>
     </View>
   );

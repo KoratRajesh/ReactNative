@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import * as ScreenCapture from 'expo-screen-capture';
 import { useIsFocused } from '@react-navigation/native';
 
-export const useScreenCapture = () => {
+const useScreenCapture = () => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
@@ -26,3 +26,5 @@ export const useScreenCapture = () => {
     };
   }, [isFocused]);
 };
+
+export default useScreenCapture;

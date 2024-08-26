@@ -1,21 +1,15 @@
 import { ArrowIcon, Show, StyledText } from '@components';
-import { GTMaruFont, colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { useState } from 'react';
-import { View, Pressable, Platform, Dimensions } from 'react-native';
+import { View, Pressable } from 'react-native';
 import type { Props } from './types';
-// import { AnalyticsManager, EventEnum } from '@managers';
-import RenderHTML from 'react-native-render-html';
-import styles from './styles';
 import Animated, { FadeIn } from 'react-native-reanimated';
-
-const systemFont =
-  Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
-
+const arrowSize = dimensions[4];
 const Accordian = ({
   title,
-  body,
   containerStyle,
   initiallyExpanded = false,
+  children,
 }: Props) => {
   const [expanded, setExpanded] = useState(initiallyExpanded);
   const [degrees, setDegrees] = useState(90);
@@ -35,18 +29,23 @@ const Accordian = ({
       <Pressable
         style={{
           flexDirection: 'row',
-          alignItems: 'center',
         }}
         onPress={toggleExpand}
       >
-        <StyledText style={{ flex: 1, marginRight: 12 }}>{title}</StyledText>
+        <StyledText style={{ flex: 1 }}>{title}</StyledText>
         <View
           style={{
             transform: [{ rotate: `${degrees}deg` }],
             alignItems: 'flex-end',
+            width: arrowSize,
+            aspectRatio: 1,
           }}
         >
-          <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={2} />
+          <ArrowIcon
+            color={colors.primary.yaleBlue}
+            size={arrowSize}
+            strokeWidth={2}
+          />
         </View>
       </Pressable>
       <Show when={expanded}>
@@ -54,18 +53,7 @@ const Accordian = ({
           entering={FadeIn.duration(250)}
           style={{ backgroundColor: colors.common.white }}
         >
-          <RenderHTML
-            baseStyle={{ color: colors.typography.onyx }}
-            contentWidth={Dimensions.get('screen').width}
-            systemFonts={systemFont}
-            source={{
-              html: body,
-            }}
-            tagsStyles={{
-              p: styles.text,
-              li: { fontFamily: GTMaruFont.Medium, margin: 4 },
-            }}
-          />
+          {children}
         </Animated.View>
       </Show>
     </View>

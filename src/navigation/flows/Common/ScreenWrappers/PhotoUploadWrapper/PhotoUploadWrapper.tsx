@@ -499,7 +499,7 @@ const PhotoUploadScreen = ({
   }, [hasPermission, openCameraPicker, operation, requestPermission]);
 
   const onPressPlusButton = () => {
-    if (firstPlusClickRef.current) {
+    if (firstPlusClickRef.current && selectedPhotos.size === 0) {
       photoAssistantModalRef.current?.present();
       firstPlusClickRef.current = false;
       return;
@@ -658,7 +658,10 @@ const PhotoUploadScreen = ({
 
       navigateToRejectedPhotoUpload(
         response.data.human_face_review_state === 'PARTIAL_HUMAN_FACE',
-        imageMap.map((im) => im.photoUrl)
+        imageMap.map((im) => im.photoUrl),
+        cameraPress,
+        galleryPress,
+        setOperation
       );
     }
   };
@@ -731,11 +734,19 @@ const PhotoUploadScreen = ({
             >
               <Accordian
                 initiallyExpanded
-                body={configData?.photoUploadInfoHtml.body ?? ''}
                 containerStyle={styles.accordian}
                 screen="settings"
-                title={configData?.photoUploadInfoHtml.title ?? ''}
-              />
+                title={configData?.photoUploadInfo?.title ?? ''}
+              >
+                <View style={styles.infoWrapper}>
+                  {configData?.photoUploadInfo?.points.map((item) => (
+                    <View key={item} style={styles.bulletWrapper}>
+                      <StyledText>{`\u2022`}</StyledText>
+                      <StyledText style={styles.bulletText}>{item}</StyledText>
+                    </View>
+                  ))}
+                </View>
+              </Accordian>
             </Show>
           </ScrollView>
           <View style={styles.buttonWrapper}>

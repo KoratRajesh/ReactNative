@@ -2,9 +2,9 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 
 interface Init_Raw {
-  photo_upload_info_html: {
+  photo_upload_info: {
     title: string;
-    body: string;
+    points: string[];
   };
   credentials: RemoteCredentialsPrivate;
   is_offers_flow_enabled: boolean;

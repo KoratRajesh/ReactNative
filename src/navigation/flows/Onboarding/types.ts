@@ -1,4 +1,5 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Dispatch, SetStateAction } from 'react';
 
 export interface Props {
   onComplete: () => void;
@@ -79,6 +80,9 @@ export type OnboardingFlowStackParamList = {
   RejectedPhotoUpload: {
     profilePics: string[];
     canChallenge: boolean;
+    onCameraPress: () => Promise<void>;
+    onGalleryPress: () => Promise<void>;
+    setOperation: Dispatch<SetStateAction<'ADD' | 'UPDATE'>>;
   };
   Schmoozer: { profilePic: string };
   WatchlistPreferences: undefined;

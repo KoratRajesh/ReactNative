@@ -1,6 +1,10 @@
 import {
   BaseButton,
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
   BottomSheetProvider,
+  BottomSheetRef,
   ForwardIcon,
   ScreenFrame,
   Show,
@@ -22,7 +26,7 @@ import { useQueryClient } from '@providers';
 import { UserProfile } from '@types';
 import { QueryKeyGenerator } from '@utils';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import firestore from '@react-native-firebase/firestore';
@@ -31,6 +35,10 @@ import { useIsFocused } from '@react-navigation/native';
 import { ExtraQuestion } from './components';
 import styles from './styles';
 import { Props } from './types';
+import {
+  PhotoAssistantModal,
+  PhotoPicker,
+} from '../PhotoUploadWrapper/components';
 
 const RejectedPhotoUploadScreen = ({
   canChallenge,
@@ -39,6 +47,9 @@ const RejectedPhotoUploadScreen = ({
   navigateToIncognito,
   navigateToNextScreen,
   navigatePhotoUplaod,
+  onCameraPress,
+  onGalleryPress,
+  setOperation,
 }: Props) => {
   const { data: initData } = useFetchInitData({
     select: (data) => ({
@@ -48,6 +59,10 @@ const RejectedPhotoUploadScreen = ({
   });
   const isFocused = useIsFocused();
   const [isModalVisible, setIsModalVisible] = useState(false);
+  const firstPlusClickRef = useRef(true);
+
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const photoAssistantModalRef = useRef<BottomModalRef>(null);
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -157,9 +172,20 @@ const RejectedPhotoUploadScreen = ({
     };
   }, [queryClient, userData?.humanFaceReviewState, userData?.userId]);
 
+  const onPressPlusButton = () => {
+    if (firstPlusClickRef.current) {
+      photoAssistantModalRef.current?.present();
+      firstPlusClickRef.current = false;
+      return;
+    }
+    bottomSheetRef.current?.present();
+    setOperation('ADD');
+    return;
+  };
+
   const onClickUpload = () => {
     logEvent('Upload your photo');
-    navigatePhotoUplaod();
+    photoAssistantModalRef.current?.present();
   };
   return (
     <BottomSheetProvider>
@@ -328,6 +354,30 @@ const RejectedPhotoUploadScreen = ({
         >
           <PhotoApprovalModal onSubmit={marchForward} />
         </Modal>
+        <BottomSheet ref={bottomSheetRef}>
+          <View style={styles.bottomSheet}>
+            <StyledText>Add Photos from</StyledText>
+            <PhotoPicker
+              fromBottomSheet
+              cameraPress={() => {
+                onCameraPress();
+                navigatePhotoUplaod();
+              }}
+              galleryPress={() => {
+                onGalleryPress();
+                navigatePhotoUplaod();
+              }}
+            />
+          </View>
+        </BottomSheet>
+        <BottomModal ref={photoAssistantModalRef}>
+          <PhotoAssistantModal
+            onPress={() => {
+              photoAssistantModalRef.current?.dismiss();
+              onPressPlusButton();
+            }}
+          />
+        </BottomModal>
       </ScreenFrame>
     </BottomSheetProvider>
   );

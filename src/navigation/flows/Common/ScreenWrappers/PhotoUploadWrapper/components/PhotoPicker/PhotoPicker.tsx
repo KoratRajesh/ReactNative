@@ -58,7 +58,9 @@ const PhotoPicker = ({
           isInstagramLinked={isInstagramLinked ?? false}
           onSelectPhoto={onSelectPhoto}
           onLoginSuccess={() => {
-            onSelectPhoto();
+            if (onSelectPhoto) {
+              onSelectPhoto();
+            }
           }}
         />
       </Show>

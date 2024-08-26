@@ -1,6 +1,7 @@
 import { useFetchInitData } from '@hooks';
 import type { Props } from './types';
 import { PhotoUploadWrapper } from '@navigation/flows/Common';
+import { Dispatch, SetStateAction } from 'react';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: configData } = useFetchInitData({});
@@ -18,11 +19,17 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   const navigateToRejectedPhotoUpload = (
     canChallenge: boolean,
-    profilePics: string[]
+    profilePics: string[],
+    onCameraPress: () => Promise<void>,
+    onGalleryPress: () => Promise<void>,
+    setOperation: Dispatch<SetStateAction<'ADD' | 'UPDATE'>>
   ) => {
     navigation.navigate('RejectedPhotoUpload', {
-      canChallenge,
+      canChallenge: canChallenge,
       profilePics,
+      onCameraPress,
+      onGalleryPress,
+      setOperation,
     });
   };
   const navigateToNextScreen = (pic: string) => {
@@ -38,23 +45,12 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const navigateToCameraCapture = (callback: (uri: string) => void) => {
     navigation.navigate('CameraCapture', { callback: callback });
   };
-  const navigateToCSChatRoom = (pic: string) => {
-    navigation.navigate('CustomerSupportChat', {
-      profilePic: pic,
-    });
-  };
-
-  const navigateToIncognito = () => {
-    navigation.navigate('Incognito');
-  };
 
   return (
     <PhotoUploadWrapper
       flow="onboarding"
       incognitoStatus={route.params.incognitoStatus}
-      navigateToCSChatRoom={navigateToCSChatRoom}
       navigateToCameraCapture={navigateToCameraCapture}
-      navigateToIncognito={navigateToIncognito}
       navigateToMediaPicker={navigateToMediaPicker}
       navigateToNextScreen={navigateToNextScreen}
       navigateToRejectedPhotoUpload={navigateToRejectedPhotoUpload}
