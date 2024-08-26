@@ -46,6 +46,7 @@ const transformSingleMatch = (match: MatchRaw): MatchProfile => {
         noteText: match_details.other_user_meta?.note_text,
       },
       otherUserStatus: match_details.other_user_status,
+      distance: match_details.distance ?? -1,
     },
     otherUserProfile: {
       artists: other_user_profile.artists?.map((artistRaw) => {

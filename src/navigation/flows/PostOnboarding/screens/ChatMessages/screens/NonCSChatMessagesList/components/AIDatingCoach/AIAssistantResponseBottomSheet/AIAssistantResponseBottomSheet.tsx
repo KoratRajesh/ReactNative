@@ -26,11 +26,20 @@ type Props = {
   responses?: ChatAssistantResponse[];
   isLoading: boolean;
   profilePicUrl: string;
+  onPressAskMore: () => void;
 };
 
 const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
   (
-    { chatroomId, sessionId, responses, onDismiss, isLoading, profilePicUrl },
+    {
+      chatroomId,
+      sessionId,
+      responses,
+      onDismiss,
+      isLoading,
+      profilePicUrl,
+      onPressAskMore,
+    },
     ref
   ) => {
     const {
@@ -96,23 +105,36 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
                 minWidth: 60,
                 alignSelf: 'flex-end',
                 marginRight: 12,
+                marginBottom: 8,
               }}
             >
               <View
                 style={{
                   width: '100%',
                   alignSelf: 'flex-end',
+                  flexDirection: 'row',
+                  gap: 4,
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                  alignItems: 'center',
                 }}
               >
                 <StyledText
-                  variant="c2-m"
+                  variant="c1-m"
                   style={{
                     color: colors.typography.tDisabled,
                   }}
                 >
                   You
                 </StyledText>
-                <FastImage source={{ uri: profilePicUrl }} />
+                <FastImage
+                  source={{ uri: profilePicUrl }}
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: 8,
+                  }}
+                />
               </View>
               <StyledText variant="b2-m">
                 {humanResponses.length === 0
@@ -129,7 +151,7 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
                 sessionId={sessionId}
                 type={'askAssistant'}
                 onChangeIndex={onChangeIndex}
-                onPressRefresh={() => {}}
+                onPressRefresh={onPressAskMore}
                 onPressUse={() => {}}
               />
             )}

@@ -1,43 +1,29 @@
 import { View } from 'react-native';
-import styles from './styles';
 import FastImage from 'react-native-fast-image';
-import { Show, StyledText } from '@components';
-import type { Props } from './types';
-import { colors } from '@foundation';
-const sectionMap = {
-  POV_MEMES: 'compatible meme',
-  PHOTO_DUMP: 'photo',
-  PROMPTS: 'prompt',
-  WATCHLIST: 'binge list',
-  ARTISTS: 'Playlist',
-  UGC_MEMES: 'meme',
-};
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-const ComplimentCard = ({ compliment }: Props) => {
+import styles from './styles';
+import type { Props } from './types';
+
+import { Show, StyledText } from '@components';
+import { colors } from '@foundation';
+
+const ComplimentCard = ({ compliment, contentOpacity }: Props) => {
   const imageStyles = {
     aspectRatio:
       compliment.section === 'ARTISTS' || compliment.section === 'WATCHLIST'
         ? 2 / 3
         : 1,
   };
+
+  const opacityStyles = useAnimatedStyle(() => {
+    return { opacity: contentOpacity.value };
+  }, []);
+
   return (
-    <View style={styles.wrapper}>
-      <FastImage
-        source={require('@images/schmoozed-you-matches-screen/iceBreaker.webp')}
-        style={styles.iceBreaker}
-      />
-      <StyledText style={styles.title} variant="h4">
-        They complimented your {sectionMap[compliment.section]}
-      </StyledText>
+    <Animated.View style={[styles.wrapper, opacityStyles]}>
       <Show when={compliment.section === 'PROMPTS'}>
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: 4,
-            alignItems: 'center',
-            paddingRight: 16,
-          }}
-        >
+        <View style={styles.promptWrapper}>
           <FastImage
             resizeMode="contain"
             source={require('@images/common/quoteBlue.webp')}
@@ -65,7 +51,7 @@ const ComplimentCard = ({ compliment }: Props) => {
           {compliment.message}
         </StyledText>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

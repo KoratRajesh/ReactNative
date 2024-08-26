@@ -20,6 +20,7 @@ const AIResponseLoadingContainer = () => {
       <View
         style={{
           padding: 12,
+          paddingVertical: 24,
           gap: 8,
           borderRadius: 16,
           backgroundColor: colors.common.white,
@@ -30,6 +31,24 @@ const AIResponseLoadingContainer = () => {
         }}
       >
         <ShimmerPlaceholder
+          stopAutoRun
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
+          visible={false}
+          shimmerStyle={{
+            borderRadius: 12,
+            width: '100%',
+            outerHeight: 1,
+            innerHeight: 1,
+          }}
+        >
+          <StyledText variant="c1-m">{`Hello how are you. are you okay`}</StyledText>
+        </ShimmerPlaceholder>
+
+        <ShimmerPlaceholder
+          stopAutoRun
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
@@ -39,6 +58,9 @@ const AIResponseLoadingContainer = () => {
           <StyledText>{`Hello how are you. are you okay`}</StyledText>
         </ShimmerPlaceholder>
         <ShimmerPlaceholder
+          stopAutoRun
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
@@ -48,6 +70,9 @@ const AIResponseLoadingContainer = () => {
           <StyledText>{`Hello how are you. are you okay`}</StyledText>
         </ShimmerPlaceholder>
         <ShimmerPlaceholder
+          stopAutoRun
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
@@ -56,32 +81,21 @@ const AIResponseLoadingContainer = () => {
         >
           <StyledText>{`Hello how are you. are you okay`}</StyledText>
         </ShimmerPlaceholder>
+
         <ShimmerPlaceholder
-          visible={false}
-          shimmerStyle={{
-            borderRadius: 12,
-            width: '100%',
-          }}
-        >
-          <StyledText>{`Hello how are you. are you okay`}</StyledText>
-        </ShimmerPlaceholder>
-        <ShimmerPlaceholder
-          visible={false}
-          shimmerStyle={{
-            borderRadius: 12,
-            width: '100%',
-          }}
-        >
-          <StyledText>{`Hello how are you. are you okay`}</StyledText>
-        </ShimmerPlaceholder>
-        <ShimmerPlaceholder
+          stopAutoRun
+          location={[0, 1]}
+          shimmerColors={['#f8f8f8', '#f8f8f8']}
           visible={false}
           shimmerStyle={{
             borderRadius: 12,
           }}
         >
-          <StyledText>{`Hello how are you. are you okay`}</StyledText>
+          <StyledText
+            style={{}}
+          >{`Hello how are you. are you okay`}</StyledText>
         </ShimmerPlaceholder>
+
         <View
           style={{
             position: 'absolute',
@@ -100,16 +114,16 @@ const AIResponseLoadingContainer = () => {
               x: 0,
             }}
             style={{
-              width: 120,
-              height: 75,
+              width: 160,
+              height: 85,
             }}
           >
             <LottieView
               autoPlay
               source={require('@lottie/ai-chat/genie-typing-new.json')}
               style={{
-                height: 75,
-                width: 140,
+                height: 85,
+                width: 160,
                 alignSelf: 'center',
                 backgroundColor: colors.common.transparent,
               }}

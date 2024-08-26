@@ -30,6 +30,7 @@ const colors = {
     onyx: '#5C6166',
     tDisabled: '#B0B0B0',
     blueDisabled: '#9CC3DE',
+    blueDisabled_2: '#7DAECE',
     typoWhite: '#FFFFFF',
   },
   divider: {

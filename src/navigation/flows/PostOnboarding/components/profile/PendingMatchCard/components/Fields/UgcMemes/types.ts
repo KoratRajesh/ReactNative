@@ -9,4 +9,5 @@ export interface Props {
   onSnapToIndex?: (index: number) => void;
   otherUserId: number;
   profileNudgePrompted?: boolean; // not related to ugc
+  matchType?: 'pending' | 'schmooze';
 }

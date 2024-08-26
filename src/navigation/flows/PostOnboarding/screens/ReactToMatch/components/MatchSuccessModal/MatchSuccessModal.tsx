@@ -106,6 +106,11 @@ const MatchSuccessModal = ({
     };
   }, [chatRoomId]);
 
+  const clockDir =
+    routeParams.variant === 'blue'
+      ? require('@images/common/alarm-clock.webp')
+      : require('@images/common/clock-green.webp');
+
   return (
     <ScreenFrame colors={background_gradient} screenName="Match Success screen">
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -160,11 +165,12 @@ const MatchSuccessModal = ({
         </Show>
 
         <View style={styles.innerWrapper}>
-          <AnimatedRings>
+          <AnimatedRings colorScheme={routeParams.variant}>
             <TileFrame
               matchId={matchId}
               matchPicUrl={matchProfilePicUrl}
               navigateToMatchProfile={navigateToMatchProfile}
+              variant={routeParams.variant}
             />
           </AnimatedRings>
 
@@ -175,12 +181,26 @@ const MatchSuccessModal = ({
               } slip away.\nDM ${matchName} now`}
             </StyledText>
 
-            <View style={styles.timerWrapper}>
-              <FastImage
-                source={require('@images/common/alarm-clock.webp')}
-                style={styles.timerIcon}
-              />
-              <StyledText style={styles.timerText} variant="b2-m">
+            <View
+              style={[
+                styles.timerWrapper,
+                {
+                  backgroundColor:
+                    routeParams.variant === 'green'
+                      ? colors.greenShades.matchRecCard
+                      : colors.common.white,
+                },
+              ]}
+            >
+              <FastImage source={clockDir} style={styles.timerIcon} />
+              <StyledText
+                variant="b2-m"
+                style={
+                  routeParams.variant === 'green'
+                    ? styles.timerTextgreen
+                    : styles.timerTextblue
+                }
+              >
                 48 hrs left!
               </StyledText>
             </View>

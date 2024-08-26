@@ -20,7 +20,7 @@ interface BaseAPIResponse {
 
 interface ReactToMatchData {
   status: MatchReaction;
-  screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
+  screenType: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
   matchReaction: MatchReaction;
   popularProfileNudgeMeta?: {
     nudgedFor: 'COMPLIMENT' | 'SUPERLIKE' | 'NA' | 'ALL'; // The action for which the user was nudged
@@ -47,7 +47,7 @@ interface ReactToMatchAPIRawPayload {
     compliments?: ComplimentRaw[];
     is_superliked?: boolean;
   };
-  screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH';
+  screen_type: 'SCHMOOZED_YOU' | 'PENDING_MATCH' | 'PENDING_MATCH_SCM_YOU_REC';
   match_reaction: MatchReaction;
   /*
    Only required in pending match reactions and not is schmoozed you reactions

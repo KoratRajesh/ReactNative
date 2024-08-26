@@ -15,6 +15,8 @@ import {
   shareToWhatsapp,
 } from './utils';
 
+import { useFetchInitData } from '../../misc';
+
 import { PLATFORM_LIST } from './platformData';
 import useShareShortcodeMutation from '../useShareUrlMutation';
 import { primitiveStorage, UserInfoStorageKeys } from '@storage';
@@ -39,6 +41,9 @@ type Options = Omit<
 
 const useShareMemeMutation = (options: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const { data: credentials } = useFetchInitData({
+    select: (data) => data.credentials,
+  });
   const { mutateAsync } = useShareShortcodeMutation({});
   const memeShareMutation = useMutation({
     mutationFn: async ({
@@ -92,6 +97,7 @@ const useShareMemeMutation = (options: Options = {}) => {
               type: contentType,
               url: contentUrl,
               shareUrl,
+              instaAppId: credentials?.instagramAppId,
             });
             break;
           case 'Instagram_Direct':

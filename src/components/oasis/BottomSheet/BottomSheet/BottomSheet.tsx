@@ -1,22 +1,20 @@
-import { forwardRef } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  ANIMATION_CONFIGS,
   BottomSheetModal,
   BottomSheetView,
-  ANIMATION_CONFIGS,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
+import type { Props, Ref } from './types';
 
 import Backdrop from '../Backdrop';
-
-import Show from '../../Show';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { Props, Ref } from './types';
-import { useBottomSheetBackHandler } from '@hooks';
 import { ReduceMotion } from 'react-native-reanimated';
+import Show from '../../Show';
+import { dimensions } from '@foundation';
+import { forwardRef } from 'react';
+import styles from './styles';
+import { useBottomSheetBackHandler } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const BOTTOM_SHEET_SNAP_POINTS = ['CONTENT_HEIGHT'];
 const animationConfig = {
   ...ANIMATION_CONFIGS,

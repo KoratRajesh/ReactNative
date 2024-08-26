@@ -215,13 +215,19 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
-    if (userAppConfig && !userAppConfig?.chatAssistantFTUEShown) {
+    if (
+      userAppConfig &&
+      !userAppConfig?.chatAssistantFTUEShown &&
+      otherUserData &&
+      otherUserData.userId != 0 &&
+      otherUserData.userId != 18868
+    ) {
       setShowAIFTUEModal(true);
       initDataMutate({
         chatAssistantFTUEShown: true,
       });
     }
-  }, [initDataMutate, userAppConfig]);
+  }, [initDataMutate, otherUserData, userAppConfig]);
 
   useEffect(() => {
     const snapshot = firestore()
@@ -828,6 +834,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     select: (data) => data.other['new-contact-icon'],
   });
 
+  const onDismissAIModal = () => {
+    setShowAIFTUEModal(false);
+  };
+
   const readReceiptState = useMemo(() => {
     if (
       (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
@@ -883,6 +893,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     }
                     onPress={() => {
                       Keyboard.dismiss();
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.Chatroom,
+                        eventName: 'More options button',
+                      });
                       setTimeout(() => {
                         isDeleted
                           ? deletedBottomMenuSheetRef.current?.present()
@@ -928,6 +942,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 <StyledText
                   style={{
                     alignSelf: 'center',
+                    backgroundColor: colors.background.arcticBlue,
+                    width: '100%',
+                    paddingTop: 12,
+                    textAlign: 'center',
                   }}
                 >
                   {!isDeleted
@@ -1110,7 +1128,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         <LoadingModal />
       </Modal>
       <Modal transparent animationType="fade" visible={showAIFTUEModal}>
-        <AICoachFTE onPressBot={onPressChatAssistant} />
+        <AICoachFTE
+          onDismiss={onDismissAIModal}
+          onPressBot={onPressChatAssistant}
+        />
       </Modal>
       <BottomSheet
         ref={coachBottomSheetRef}
@@ -1150,6 +1171,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         responses={aiAssistantResponse ?? []}
         sessionId={sessionId}
         onDismiss={() => {}}
+        onPressAskMore={() => {
+          textInputBottomSheetRef.current?.present();
+        }}
       />
     </BottomSheetProvider>
   );

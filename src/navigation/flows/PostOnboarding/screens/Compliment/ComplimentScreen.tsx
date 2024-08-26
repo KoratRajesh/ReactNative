@@ -337,7 +337,7 @@ const ComplimentScreen = ({ navigation, route }: Props) => {
       }
       reactToMatch({
         ...localComplimentData.currentCompliment.complimentData,
-        message,
+        message: message.replaceAll('\n', ' '),
       });
     },
     [localComplimentData, reactToMatch]

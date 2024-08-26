@@ -15,6 +15,7 @@ const CoachBottomSheet = ({
         paddingHorizontal: 20,
         alignItems: 'center',
         gap: 8,
+        marginTop: 12,
       }}
     >
       <FastImage
@@ -22,6 +23,7 @@ const CoachBottomSheet = ({
         style={{
           width: '100%',
           aspectRatio: 335 / 200,
+          marginBottom: 24,
         }}
       />
       <StyledText variant="h3">Genie</StyledText>
@@ -30,6 +32,7 @@ const CoachBottomSheet = ({
         style={{
           textAlign: 'center',
           color: colors.typography.onyx,
+          marginBottom: 24,
         }}
       >
         Need a conversation starter? Ask genie for help

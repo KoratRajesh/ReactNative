@@ -47,4 +47,6 @@ export enum MetaInfoStorageKeys {
   SessionTimeInfo = 'meta.sessionTimeInfo',
   SessionStartTime = 'meta.sessionStartTime',
   UnderageDetails = 'meta.underageDetails',
+  PublicKeys = 'meta.publicKeys',
+  CloudinaryKeys = 'meta.cloudinaryKeys',
 }

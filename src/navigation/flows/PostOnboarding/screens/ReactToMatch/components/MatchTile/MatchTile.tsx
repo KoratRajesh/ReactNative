@@ -14,6 +14,7 @@ const MatchTile = ({
   profilePicUrl,
   // matchId,
   navigateToMatchProfile,
+  variant,
 }: Props) => {
   const navigateToMatchProfileScreen = () => {
     // AnalyticsManager.logEvent({
@@ -28,7 +29,7 @@ const MatchTile = ({
 
   return (
     <Pressable style={styles.wrapper} onPress={navigateToMatchProfileScreen}>
-      <ImageTile url={profilePicUrl} />
+      <ImageTile url={profilePicUrl} variant={variant} />
       <Pressable
         style={styles.iconButton}
         onPress={navigateToMatchProfileScreen}

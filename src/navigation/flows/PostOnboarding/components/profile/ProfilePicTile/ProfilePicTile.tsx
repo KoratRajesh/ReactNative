@@ -15,23 +15,16 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 
 import type { Props } from './types';
-import {
-  ComplimentCard,
-  ComplimentSection,
-} from '../PendingMatchCard/components';
+import { ComplimentSection } from '../PendingMatchCard/components';
 import { Blurhash } from 'react-native-blurhash';
 import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/InviteYourCrush/screens/CrushList/components';
 import { useAppAssets } from '@hooks';
-
-const TRANSPARENT_COLORS = [
-  colors.common.transparent,
-  colors.common.transparent,
-];
+import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
-  'rgba(0, 0, 0, 0.6)',
-  'rgba(0, 0, 0, 0.9)',
+  'rgba(0, 0, 0, 0.7)',
+  'rgba(0, 0, 0, 1)',
 ];
 
 const ProfilePicTile = ({
@@ -44,13 +37,13 @@ const ProfilePicTile = ({
   variant,
   onPressPhoto,
   name,
+  matchType,
   crushFlow,
   crushDetails,
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const visibleGradient = isImageLoaded ? gradientColors : TRANSPARENT_COLORS;
-  const supervibeSheetRef = useRef<BottomSheetRef>(null);
+  const visibleGradient = gradientColors;
 
   const crushSheetRef = useRef<BottomSheetRef>(null);
   const invitedCrushSheetRef = useRef<BottomSheetRef>(null);
@@ -59,6 +52,7 @@ const ProfilePicTile = ({
     borderBottomLeftRadius: dimensions[5],
     borderBottomRightRadius: dimensions[5],
   };
+
   const onPress = () => {
     if (onPressPhoto) {
       onPressPhoto();
@@ -71,8 +65,18 @@ const ProfilePicTile = ({
     select: (data) => data.other['ugc-fc-badge'],
   });
 
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
+
   return (
     <View>
+      <Show when={matchType ? matchType === 'schmooze' : false}>
+        <AnimatedPicTileHeader
+          compliment={compliment}
+          isSuperliked={isSuperLiked}
+          name={name}
+          variant={variant}
+        />
+      </Show>
       <View style={[styles.wrapper, { marginBottom: isSuperLiked ? 20 : 0 }]}>
         <Show when={showUGCBadge}>
           <Pressable style={styles.ugcBadge} onPress={openUgcSheet}>
@@ -105,7 +109,7 @@ const ProfilePicTile = ({
           colors={visibleGradient}
           style={[
             styles.gradient,
-            variant == 'blue' ? gradientBorderStyles : null,
+            showComplimentSection ? null : gradientBorderStyles,
           ]}
         >
           <Show
@@ -139,31 +143,14 @@ const ProfilePicTile = ({
           </Show>
           {children}
         </LinearGradient>
-        <Show when={isSuperLiked}>
-          <Pressable
-            style={styles.supervibeToolTip}
-            onPress={() => supervibeSheetRef.current?.present()}
-          >
-            <FastImage
-              resizeMode="contain"
-              source={require('@images/match-recommendation-screen/SupervibeTooltip.webp')}
-              style={styles.tooltipImage}
-            />
-          </Pressable>
-        </Show>
       </View>
-      <Show when={variant == 'green'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={dimensions[5]}
           meta={{ index: 0 }}
           section="PHOTO_DUMP"
           variant={variant}
         />
-      </Show>
-      <Show when={!!compliment}>
-        <View style={{ bottom: 20, elevation: -1 }}>
-          <ComplimentCard compliment={compliment!} />
-        </View>
       </Show>
       <Show when={isModalVisible}>
         <AnimatedModal
@@ -173,19 +160,7 @@ const ProfilePicTile = ({
           onClose={() => setIsModalVisible(false)}
         />
       </Show>
-      <BottomSheet ref={supervibeSheetRef}>
-        <View style={styles.supervibeSheet}>
-          <FastImage
-            source={require('@images/match-recommendation-screen/SupervibeBadge.webp')}
-            style={{ height: 138, aspectRatio: 1 }}
-          />
-          <StyledText style={{ textAlign: 'center' }} variant="b1-m">
-            {
-              "They're super into you! Schmooze them back and slide into their DMs now :)"
-            }
-          </StyledText>
-        </View>
-      </BottomSheet>
+
       <BottomSheet ref={crushSheetRef}>
         <View style={styles.crushSheet}>
           <FastImage

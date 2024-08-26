@@ -11,9 +11,9 @@ import ComplimentSection from '../../ComplimentSection';
 const PhotoDumpField = ({
   data,
   ownerName,
-  // otherUserId,
   variant,
   onSnapToIndex,
+  matchType,
 }: Props) => {
   const modalTitle = `${ownerName}'s photo dump`;
   const imageWidth = Dimensions.get('screen').width - dimensions[10];
@@ -21,6 +21,8 @@ const PhotoDumpField = ({
     uri: pic.photoUrl,
     contentBlurhash: pic.contentBlurhash,
   }));
+
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
 
   const analyticsFn = (index: number, showModalFn = false) => {
     if (showModalFn) {
@@ -59,11 +61,11 @@ const PhotoDumpField = ({
           imageHeight={(imageWidth * 4) / 3}
           imageWidth={imageWidth}
           modalTitle={modalTitle}
-          parentVariant={variant}
+          showComplimentSection={showComplimentSection}
           onSnapToIndex={onSnapToIndex}
         />
       </View>
-      <Show when={variant == 'green'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={12}
           section="PHOTO_DUMP"

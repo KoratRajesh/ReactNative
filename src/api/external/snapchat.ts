@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 
@@ -8,17 +7,18 @@ interface SnapchatEventPayload {
   hashedPhoneNo?: string;
   eventName: string;
   hashedName: string;
+  snapchatToken: string;
+  snapAppId: string;
 }
 
-const snapchatToken = Constants.expoConfig?.extra?.snapchatToken;
-// const pixelId = Constants.expoConfig?.extra?.pixelId;
-const snapAppId = Constants.expoConfig?.extra?.snapAppId;
 const sendSnapchatConversionEvent = async ({
   timestamp,
   hashedEmail,
   hashedPhoneNo,
   eventName,
   hashedName,
+  snapAppId,
+  snapchatToken,
 }: SnapchatEventPayload) => {
   const osVersion = DeviceInfo.getSystemVersion();
   const response = await fetch(`https://tr.snapchat.com/v2/conversion`, {

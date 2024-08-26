@@ -3,7 +3,7 @@ import FastImage from 'react-native-fast-image';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { Divider, Show, StyledText } from '@components';
-import { newColors } from '@foundation';
+import { colors } from '@foundation';
 import { useAppAssets, useFetchInitData, useInitDataMutation } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -77,14 +77,17 @@ const InstagramExploreCard = () => {
           {renderedPosts}
         </ScrollView>
       </View>
-      <Divider color={newColors.divider.dividerWhiteDiv} />
+      <Divider color={colors.divider.dividerWhiteDiv} />
       <Pressable style={styles.footer} onPress={onPressFollow}>
         <FastImage
           source={require('@images/user-profile/insta-icon.webp')}
           style={styles.instaIcon}
         />
-        <StyledText style={{ color: newColors.primary.primaryYaleBlue }}>
-          Follow {data?.schmoozeInstaDetails.followerCount}
+        <StyledText style={{ color: colors.primary.yaleBlue }}>
+          Follow{' '}
+          <StyledText style={{ color: colors.typography.blueDisabled_2 }}>
+            {data?.schmoozeInstaDetails.followerCount}
+          </StyledText>
         </StyledText>
       </Pressable>
     </View>

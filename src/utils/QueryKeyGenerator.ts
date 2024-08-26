@@ -101,6 +101,7 @@ const QueryKeyGenerator = {
   LocalComplimentData: () => ['misc', 'compliment', 'local'],
   LocalPremiumInterventionData: () => ['misc', 'premium', 'nudge', 'local'],
   InitData: () => ['misc', 'init'],
+  PublicInitData: () => ['misc', 'init', 'public'],
   AppAssetsData: () => ['misc', 'app-assets'],
   ReportReasonsData: () => ['misc', 'report-reasons'],
   MemeTaggingData: () => ['misc', 'memeTaggingData'],

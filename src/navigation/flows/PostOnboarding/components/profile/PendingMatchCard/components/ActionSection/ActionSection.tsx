@@ -8,6 +8,7 @@ import styles from './styles';
 import { colors } from '@foundation';
 
 import type { Props } from './types';
+
 const ActionSection = ({
   onSchmooze,
   onSnooze,
@@ -15,8 +16,9 @@ const ActionSection = ({
   onReportPress,
   variant,
   fromGuideModal,
+  matchType,
 }: Props) => {
-  const isAMatchRec = variant == 'green';
+  const isAMatchRec = variant == 'green' && matchType === 'pending';
   const borderColor =
     variant == 'green'
       ? colors.greenShades.matchRecCard

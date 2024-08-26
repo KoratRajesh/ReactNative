@@ -28,6 +28,7 @@ const HumorMatchCard = ({
   onSnapToItem,
   screen,
   version,
+  matchType,
 }: Props) => {
   const { data: excludeComplimentOnPovCardTypes } = useFetchInitData({
     select: (data) => data.excludeComplimentOnPovCardTypes,
@@ -50,6 +51,8 @@ const HumorMatchCard = ({
     useModalDisclosure();
 
   const ref = useRef<ICarouselInstance>(null);
+
+  const showComplimentSection = variant === 'green' && matchType === 'pending';
 
   const onPressNext = () => {
     // AnalyticsManager.logEvent({
@@ -173,14 +176,14 @@ const HumorMatchCard = ({
           renderItem={renderItem}
           styles={[
             styles.wrapper,
-            variant === 'blue' ? styles.blueVariantBorder : null,
+            !showComplimentSection ? styles.blueVariantBorder : null,
           ]}
           onSnapToItem={snapToItem}
           onScrollStart={() => {
             setShowTapLottie(false);
           }}
         />
-        <Show when={variant == 'green'}>
+        <Show when={showComplimentSection}>
           <ComplimentSection
             borderRadius={12}
             section="POV_MEMES"

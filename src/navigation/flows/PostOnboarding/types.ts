@@ -121,7 +121,10 @@ type PostOnboardingFlowStackParamList = {
     variant: 'blue' | 'green';
     action: string;
   };
-  MatchSuggestion: undefined;
+  MatchSuggestion: {
+    type: 'pending' | 'schmooze';
+    parent: 'meme-swipe' | 'match-fue';
+  };
   MatchFUE: undefined;
   MediaPicker: {
     maxLimit: number;

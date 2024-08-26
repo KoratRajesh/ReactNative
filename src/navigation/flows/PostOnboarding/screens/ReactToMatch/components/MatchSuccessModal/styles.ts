@@ -33,10 +33,10 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     width: dimensions[4],
   },
-  timerText: { color: colors.primary.yaleBlue },
+  timerTextblue: { color: colors.primary.yaleBlue },
+  timerTextgreen: { color: colors.greenShades.gShadesGreen_3 },
   timerWrapper: {
     alignItems: 'center',
-    backgroundColor: colors.common.white,
     borderRadius: 20,
     flexDirection: 'row',
     gap: dimensions[2],

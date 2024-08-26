@@ -14,6 +14,7 @@ import { AnalyticsManager } from '@managers';
 
 import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
+import { ReactToMatchData } from '@api/v1/matches/types';
 
 type InfiniteQueryData = {
   pages: SchmoozedYouQueryData[];
@@ -40,6 +41,34 @@ const useReactToMatchMutation = ({
   const { data: userConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+
+  const updateMatchesCache = (
+    screenTypeKey: ReactToMatchData['screenType'],
+    matchKey: string,
+    variables: MutationArgs
+  ) => {
+    queryClient.setQueryData(
+      QueryKeyGenerator.ReactedMatchesCache(),
+      (prev: ReactedMatchesCacheQueryData) => {
+        const newMatch = {
+          matchId: variables.matchId,
+          reaction: variables.payload.status,
+        };
+
+        if (!prev) {
+          return {
+            [matchKey]: new Set([newMatch]),
+          };
+        }
+
+        return {
+          ...prev,
+          [matchKey]: new Set([...(prev[matchKey] || []), newMatch]),
+        };
+      }
+    );
+  };
+
   const updatePendingMatches = (matchId: number) => {
     const oldData = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
@@ -48,6 +77,9 @@ const useReactToMatchMutation = ({
     queryClient.setQueryData(QueryKeyGenerator.PendingMatches(), () => ({
       ...newData,
       pendingMatchList: oldData.pendingMatchList.filter(
+        (match) => match.otherUserProfile.userId !== matchId
+      ),
+      schmoozedYouList: oldData.schmoozedYouList.filter(
         (match) => match.otherUserProfile.userId !== matchId
       ),
     }));
@@ -99,83 +131,18 @@ const useReactToMatchMutation = ({
       }
 
       if (variables.payload.screenType === 'PENDING_MATCH') {
-        queryClient.setQueryData(
-          QueryKeyGenerator.ReactedMatchesCache(),
-          (prev: ReactedMatchesCacheQueryData) => {
-            if (!prev) {
-              return {
-                pendingMatches: new Set([
-                  {
-                    matchId: variables.matchId,
-                    reaction: variables.payload.status,
-                  },
-                ]),
-              };
-            }
-            if (prev.pendingMatches) {
-              return {
-                ...prev,
-                pendingMatches: new Set([
-                  ...prev.pendingMatches,
-                  {
-                    matchId: variables.matchId,
-                    reaction: variables.payload.status,
-                  },
-                ]),
-              };
-            } else {
-              return {
-                ...prev,
-                pendingMatches: new Set([
-                  {
-                    matchId: variables.matchId,
-                    reaction: variables.payload.status,
-                  },
-                ]),
-              };
-            }
-          }
+        updateMatchesCache('PENDING_MATCH', 'pendingMatches', variables);
+        updatePendingMatches(variables.matchId);
+      } else if (variables.payload.screenType === 'PENDING_MATCH_SCM_YOU_REC') {
+        updateMatchesCache(
+          'PENDING_MATCH_SCM_YOU_REC',
+          'pendingMatchScmYouRec',
+          variables
         );
         updatePendingMatches(variables.matchId);
+        updateSchmoozedYouData(variables.matchId);
       } else if (variables.payload.screenType === 'SCHMOOZED_YOU') {
-        queryClient.setQueryData(
-          QueryKeyGenerator.ReactedMatchesCache(),
-          (prev: ReactedMatchesCacheQueryData) => {
-            if (!prev) {
-              return {
-                schmoozedYouMatches: new Set([
-                  {
-                    matchId: variables.matchId,
-                    reaction: variables.payload.status,
-                  },
-                ]),
-              };
-            }
-            if (prev.schmoozedYouMatches) {
-              return {
-                ...prev,
-                schmoozedYouMatches: new Set([
-                  ...prev.schmoozedYouMatches,
-                  {
-                    matchId: variables.matchId,
-                    reaction: variables.payload.status,
-                  },
-                ]),
-              };
-            } else {
-              return {
-                ...prev,
-                schmoozedYouMatches: new Set([
-                  {
-                    matchId: variables.matchId,
-                    reaction: variables.payload.status,
-                  },
-                ]),
-              };
-            }
-          }
-        );
-
+        updateMatchesCache('SCHMOOZED_YOU', 'schmoozedYouMatches', variables);
         // Filter the reacted match from the schmoozed you list
         updateSchmoozedYouData(variables.matchId);
 

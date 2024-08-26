@@ -301,16 +301,16 @@ const MemeCard = ({
               }
             >
               <Show
-                when={!isMuted}
+                when={!!isMuted}
                 fallback={
-                  <UnMuteIcon
+                  <MuteIcon
                     color={colors.common.white}
                     fillColor={colors.common.white}
                     size={dimensions[6]}
                   />
                 }
               >
-                <MuteIcon
+                <UnMuteIcon
                   color={colors.common.white}
                   fillColor={colors.common.white}
                   size={dimensions[6]}

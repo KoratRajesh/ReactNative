@@ -2,6 +2,7 @@ import { LoadingModal } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
   SHAREABLE_PLATFORM_LIST,
+  useFetchInitData,
   useFetchReferralCard,
   useUserDetailsQuery,
 } from '@hooks';
@@ -28,6 +29,9 @@ import { FlatList } from 'react-native-gesture-handler';
 const SharePlatformList = () => {
   const { data: message } = useFetchReferralCard({
     select: (data) => data.shareMessage,
+  });
+  const { data: credentials } = useFetchInitData({
+    select: (data) => data.credentials,
   });
 
   const { data } = useUserDetailsQuery();
@@ -118,6 +122,7 @@ const SharePlatformList = () => {
                   type: 'image',
                   isLocal: true,
                   message,
+                  instaAppId: credentials?.instagramAppId,
                 });
                 break;
               case 'Text':
@@ -173,7 +178,7 @@ const SharePlatformList = () => {
         }
       );
     },
-    [appsFlyerOptions.brandDomain, data, message]
+    [appsFlyerOptions.brandDomain, credentials?.instagramAppId, data, message]
   );
   return (
     <>

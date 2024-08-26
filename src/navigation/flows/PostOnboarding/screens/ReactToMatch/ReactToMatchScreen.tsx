@@ -210,6 +210,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           <PendingMatchCard
             data={localMatchData}
             isOnTop={false}
+            matchType="schmooze"
             openUgcSheet={() => ugcRef.current?.present()}
             openVerifiedSheet={openVerifiedSheet}
             variant="blue"

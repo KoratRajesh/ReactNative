@@ -1,4 +1,8 @@
-import { transformData, transformReportReasons } from './utils';
+import {
+  transformReportReasons,
+  transformInitData,
+  transformPublicInitData,
+} from './utils';
 import { fetcher, getHeaders } from '../../utils';
 
 import * as Types from './types';
@@ -48,7 +52,22 @@ const getInitData = async ({ authToken }: Types.BasePayload) => {
     headers: getHeaders({ authToken }),
   });
 
-  return transformData(data);
+  return transformInitData(data);
+};
+
+/**
+ * Retrieves public initialization data from the server.
+ *
+ * @param {GetInitPayload} options - The options for retrieving the initialization data.
+ * @param {string} options.authToken - The authentication token for accessing the server.
+ * @return {Promise<PublicInitResponse>} The initialization data retrieved from the server.
+ */
+const getPublicInitData = async () => {
+  const { data } = await fetcher<Types.PublicInitResponse>(
+    `${PATH_PREFIX}/config/public`
+  );
+
+  return transformPublicInitData(data);
 };
 
 /**
@@ -73,4 +92,10 @@ const updateInitData = async ({
   return data;
 };
 
-export { getInitData, updateInitData, getAppAssets, getReportReasons };
+export {
+  getInitData,
+  updateInitData,
+  getAppAssets,
+  getReportReasons,
+  getPublicInitData,
+};

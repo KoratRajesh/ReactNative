@@ -1,5 +1,12 @@
 import { Pressable, View } from 'react-native';
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   BackWithShaftIcon,
@@ -27,6 +34,8 @@ const L2ReasonSheet = ({
 }: Props) => {
   const [selectedItem, setSelectedItem] = useState<L2Reason>();
   const [isLoading, setIsLoading] = useState(false);
+
+  const flatListRef = useRef<FlatList>(null);
 
   const l2Reasons = useMemo(() => {
     if (!l1Reason) return [];
@@ -104,6 +113,14 @@ const L2ReasonSheet = ({
       </Fragment>
     );
   };
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      flatListRef.current?.flashScrollIndicators();
+    }, 200);
+    return () => clearTimeout(timeout);
+  }, []);
+
   return (
     <View style={styles.wrapper}>
       <Show
@@ -142,6 +159,7 @@ const L2ReasonSheet = ({
         }
       >
         <FlatList
+          ref={flatListRef}
           showsVerticalScrollIndicator
           data={l2Reasons}
           renderItem={renderItem}

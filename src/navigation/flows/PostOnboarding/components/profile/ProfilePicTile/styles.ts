@@ -15,15 +15,10 @@ const styles = StyleSheet.create({
     height: 36,
     width: 173,
   },
-  crushTooltipWrapper: {
-    // left: 10,
-    // position: 'absolute',
-  },
+  crushTooltipWrapper: {},
 
   gradient: {
     alignItems: 'flex-start',
-    // borderBottomLeftRadius: dimensions[5],
-    // borderBottomRightRadius: dimensions[5],
     bottom: 0,
     left: 0,
     paddingBottom: dimensions[4],

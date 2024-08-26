@@ -5,7 +5,12 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { useAppAssets, useFetchInitData, useInitDataMutation } from '@hooks';
+import {
+  PendingMatchQueryData,
+  useAppAssets,
+  useFetchInitData,
+  useInitDataMutation,
+} from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { InitData } from '@types';
@@ -62,7 +67,15 @@ const MatchScreenFUE = ({ navigation }: Props) => {
   });
 
   const onSubmit = async () => {
-    navigation.replace('MatchSuggestion');
+    const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
+      QueryKeyGenerator.PendingMatches()
+    );
+    const parent = 'match-fue';
+    if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
+      navigation.navigate('MatchSuggestion', { type: 'pending', parent });
+    } else {
+      navigation.navigate('MatchSuggestion', { type: 'schmooze', parent });
+    }
 
     mutateAsync({ matchFUEShown: true });
     if (!userConfig) return;

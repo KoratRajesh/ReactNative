@@ -82,10 +82,10 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         payload['apple_id_token'] = appleIdToken;
       }
       const data = await fetchConnectedAccounts(payload);
-      if (data.length > 0) {
+      if (data.profiles.length > 0) {
         setIsLocalLoading(false);
         await localSignout();
-        setConnectedProfiles(data);
+        setConnectedProfiles(data.profiles);
       } else {
         setIsLocalLoading(false);
         callback();

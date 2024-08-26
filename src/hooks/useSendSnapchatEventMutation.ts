@@ -6,6 +6,7 @@ import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { UserProfile } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
 import * as Crypto from 'expo-crypto';
+import { useFetchInitData } from './misc';
 type SnapchatConversionEvent = typeof sendSnapchatConversionEvent;
 type ApiParams = Parameters<SnapchatConversionEvent>[0];
 type ApiReturnType = ReturnType<SnapchatConversionEvent>;
@@ -21,6 +22,9 @@ type Options = Omit<
 const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
   const token = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
+  const { data: creds } = useFetchInitData({
+    select: (data) => data.credentials,
+  });
 
   if (!token) {
     throw Error('not auth');
@@ -58,6 +62,8 @@ const useSendSnapchatMutation = ({ onError, ...options }: Options) => {
         hashedEmail: hashedEmail,
         hashedPhoneNo: hashedPhoneNo,
         hashedName,
+        snapAppId: creds?.snapAppId ?? '',
+        snapchatToken: creds?.snapchatToken ?? '',
       });
     },
     onError(error, variables, context) {

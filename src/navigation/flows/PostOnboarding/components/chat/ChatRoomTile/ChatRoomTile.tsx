@@ -1,14 +1,14 @@
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
-import { Show, StyledText, Tag } from '@components';
+import { PlayIcon, Show, StyledText, Tag } from '@components';
 
 // import { parseLastMessageTime } from '@utils';
 
 import styles from './styles';
 
 import type { MessageIconsRowProps, Props } from './types';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 const ChatRoomTile = ({
   // createdAtTimestamp,
@@ -58,7 +58,7 @@ const ChatRoomTile = ({
   // );
 
   if (isDeleted) {
-    lastMessageLabel = '... left the chat';
+    lastMessageLabel = 'left the chat';
   }
 
   let isTagVisible = false;
@@ -101,7 +101,7 @@ const ChatRoomTile = ({
       <View style={styles.detailsWrapper}>
         <View style={styles.nameMessageWrapper}>
           <StyledText style={styles.name} variant={'h4'}>
-            {otherUserId === 18868 ? 'Schmooze Stories' : name}
+            {otherUserId === 18868 ? 'Schmooze Boo' : name}
           </StyledText>
           <View style={styles.messageWrapper}>
             <Show when={!!lastMessageDetails}>
@@ -126,14 +126,31 @@ const ChatRoomTile = ({
         </View>
 
         <View style={styles.timeTagWrapper}>
-          <View style={isTagVisible ? null : styles.hiddenTagWrapper}>
-            <Tag
-              colorScheme={tagColor}
-              fontVariant="c1-m"
-              label={tagLabel}
-              size="md"
-            />
-          </View>
+          <Show
+            when={otherUserId !== 18868}
+            fallback={
+              <View
+                style={[
+                  styles.playIcon,
+                  isUnread ? null : styles.hiddenTagWrapper,
+                ]}
+              >
+                <PlayIcon
+                  color={colors.primary.yaleBlue}
+                  size={dimensions[4]}
+                />
+              </View>
+            }
+          >
+            <View style={isTagVisible ? null : styles.hiddenTagWrapper}>
+              <Tag
+                colorScheme={tagColor}
+                fontVariant="c1-m"
+                label={tagLabel}
+                size="md"
+              />
+            </View>
+          </Show>
         </View>
       </View>
     </View>

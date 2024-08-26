@@ -1,11 +1,13 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import auth from '@react-native-firebase/auth';
-import Constants from 'expo-constants';
+// import Constants from 'expo-constants';
 
-const GSIGN_IN_WEB_CLIENT_ID: string =
-  Constants.expoConfig?.extra?.gSignInWebClientId;
-
-GoogleSignin.configure({ webClientId: GSIGN_IN_WEB_CLIENT_ID });
+// const GSIGN_IN_WEB_CLIENT_ID: string =
+//   Constants.expoConfig?.extra?.gSignInWebClientId;
+GoogleSignin.configure({
+  webClientId:
+    '748286713278-8eudsui7fjihndprg1tf7d0p3bga4rm8.apps.googleusercontent.com',
+});
 
 const signInFirebaseWithGoogle = async () => {
   // Check if your device supports Google Play.

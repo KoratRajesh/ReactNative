@@ -42,6 +42,13 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: dimensions[1],
   },
+  playIcon: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[1],
+    top: -2,
+  },
   replyIcon: {
     aspectRatio: 1 / 1,
     marginRight: dimensions[1],

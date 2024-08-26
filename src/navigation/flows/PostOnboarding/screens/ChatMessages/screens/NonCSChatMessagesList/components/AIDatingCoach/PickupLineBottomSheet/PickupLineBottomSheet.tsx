@@ -10,11 +10,14 @@ import {
   TopNavIconButton,
 } from '@components';
 import { Dimensions, View } from 'react-native';
+import {
+  useChatAssistantDetailsQuery,
+  useGenerateAIFlirtMutation,
+} from '@hooks';
 import { useEffect, useMemo, useState } from 'react';
 
 import { FlatList } from 'react-native-gesture-handler';
 import { colors } from '@foundation';
-import { useGenerateAIFlirtMutation } from '@hooks';
 
 const PickupLineBottomSheet = ({
   onPressBack,
@@ -24,12 +27,17 @@ const PickupLineBottomSheet = ({
   otherUserId,
   dismissBottomSheet,
 }) => {
-  const [selectedTone, setSelectedTone] = useState('BOLD');
+  const { data: featureData } = useChatAssistantDetailsQuery();
+  const [selectedTone, setSelectedTone] = useState(
+    featureData ? featureData.pickupLineTones[0].toUpperCase() : 'CHEESY'
+  );
   const data = useMemo(() => {
     return responses ? responses[selectedTone] : [];
   }, [responses, selectedTone]);
 
-  const tones = ['Bold', 'Humble', 'Cheesy', 'Playful'];
+  const tones = featureData
+    ? featureData.pickupLineTones
+    : ['Cheesy', 'Playful', 'Bold', 'Humble'];
 
   const onPressUse = () => {
     dismissBottomSheet();
@@ -73,7 +81,7 @@ const PickupLineBottomSheet = ({
           paddingHorizontal: 20,
           gap: 12,
           alignItems: 'center',
-          marginBottom: 12,
+          marginBottom: 20,
         }}
       >
         <TopNavIconButton icon={<BackWithShaftIcon />} onPress={onPressBack} />
@@ -92,6 +100,7 @@ const PickupLineBottomSheet = ({
           borderWidth: 1.2,
           width: Dimensions.get('screen').width - 40,
           left: 20,
+          marginBottom: 24,
           borderRadius: 12,
         }}
       >
@@ -136,7 +145,7 @@ const PickupLineBottomSheet = ({
               return (
                 <View
                   style={{
-                    marginRight: 4,
+                    marginRight: 8,
                   }}
                 >
                   <Chip

@@ -57,15 +57,23 @@ const ContentContainer = ({
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
+
   const checkAndNavigateToMatchRec = useCallback(() => {
     const pendingMatches = queryClient.getQueryData<PendingMatchQueryData>(
       QueryKeyGenerator.PendingMatches()
     );
+    const parent = 'meme-swipe';
     if (pendingMatches && pendingMatches.pendingMatchList.length > 0) {
-      if (config?.matchFUEShown) {
-        navigation.navigate('MatchSuggestion');
-      } else {
+      if (!config?.matchFUEShown) {
         navigation.navigate('MatchFUE');
+      } else {
+        navigation.navigate('MatchSuggestion', { type: 'pending', parent });
+      }
+    } else if (pendingMatches && pendingMatches.schmoozedYouList.length > 0) {
+      if (!config?.matchFUEShown) {
+        navigation.navigate('MatchFUE');
+      } else {
+        navigation.navigate('MatchSuggestion', { type: 'schmooze', parent });
       }
     }
   }, [config?.matchFUEShown, navigation, queryClient]);

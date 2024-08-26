@@ -47,6 +47,7 @@ const UgcMemesField = ({
   flow,
   totalCount,
   otherUserId,
+  matchType,
   profileNudgePrompted = false,
 }: Props) => {
   const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
@@ -121,6 +122,8 @@ const UgcMemesField = ({
       presentAllMemesSheet();
     }
   };
+
+  const showComplimentSection = variant == 'green' && matchType === 'pending';
 
   const renderItem = ({ item, index }) => {
     const isVideo = item.mediaType === 'video';
@@ -214,7 +217,7 @@ const UgcMemesField = ({
           onViewableItemsChanged={onViewableItemsChanged}
         />
       </View>
-      <Show when={variant == 'green'}>
+      <Show when={showComplimentSection}>
         <ComplimentSection
           borderRadius={16}
           meta={{ meme: data[currentIndex] }}

@@ -2,6 +2,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 
 interface Init_Raw {
+  credentials: RemoteCredentialsPrivate;
   is_offers_flow_enabled: boolean;
   is_connected_account_blocker_enabled: boolean;
   show_price_while_purchase: boolean;
@@ -254,7 +255,79 @@ interface ArtistRaw {
   title: string;
   external_id: string;
 }
+interface CloudinaryPresets {
+  chat: {
+    stag: string;
+    prod: string;
+  };
+  user_pics: {
+    stag: string;
+    prod: string;
+  };
+  user_memes: {
+    stag: string;
+    prod: string;
+  };
+}
+
+interface CloudinaryConfigRaw {
+  cloudinary_presets: CloudinaryPresets;
+  cloud_name: string;
+  cloudinary_domain: string;
+}
+
+interface SpotifyKeys {
+  client_id: string;
+  client_secret: string;
+}
+
+interface GSignInWebClientId {
+  stag: string;
+  prod: string;
+}
+
+interface RemoteCredentialsPrivate {
+  snapchat_token: string;
+  fb_access_token: string;
+  snap_app_id: string;
+  cloudinary: CloudinaryConfigRaw;
+  spotify_keys: SpotifyKeys;
+  g_sign_in_web_client_id: GSignInWebClientId;
+  instagram_app_id: string;
+  tmdb_api_key: string;
+  ux_cam_app_key: string;
+}
+
+type RemoteCredentialsPublic = {
+  g_sign_in_web_client_id: {
+    stag: string;
+    prod: string;
+  };
+  appsflyer: {
+    keys: {
+      app_id: string;
+      dev_key: string;
+      one_link_id: string;
+    };
+    other_options: {
+      brand_domain: string;
+    };
+  };
+};
+
+interface InitDataPublicRaw {
+  credentials: RemoteCredentialsPublic;
+}
 
 type InitData = CamelCasedPropertiesDeep<Init_Raw>;
+type InitDataPublic = CamelCasedPropertiesDeep<InitDataPublicRaw>;
+type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
 
-export { InitData, Init_Raw, UserAppConfig };
+export {
+  InitData,
+  Init_Raw,
+  UserAppConfig,
+  InitDataPublic,
+  InitDataPublicRaw,
+  CloudinaryConfig,
+};

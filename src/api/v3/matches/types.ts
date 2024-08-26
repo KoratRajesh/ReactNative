@@ -17,6 +17,7 @@ export interface GetPendingMatchAPIResponse {
   data: {
     match_widget: MatchWidgetRaw;
     pending_matches: MatchRaw[];
+    schmoozed_you_matches: MatchRaw[];
     match_equation?: number[];
   };
 }
@@ -145,6 +146,7 @@ export interface MatchDetailsRaw {
   chatroom_id: string;
   other_user_status: boolean;
   other_user_meta: OtherUserMetaRaw;
+  distance?: number;
   location_text: string;
 }
 
