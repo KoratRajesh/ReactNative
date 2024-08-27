@@ -11237,6 +11237,11 @@ react-native-pager-view@6.2.3:
   resolved "https://registry.yarnpkg.com/react-native-pager-view/-/react-native-pager-view-6.2.3.tgz#698f6387fdf06cecc3d8d4792604419cb89cb775"
   integrity sha512-dqVpXWFtPNfD3D2QQQr8BP+ullS5MhjRJuF8Z/qml4QTILcrWaW8F5iAxKkQR3Jl0ikcEryG/+SQlNcwlo0Ggg==
 
+react-native-prevent-screenshot-ios-android@^1.1.0:
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/react-native-prevent-screenshot-ios-android/-/react-native-prevent-screenshot-ios-android-1.1.0.tgz#b72b273158301aa21e8a268ba04ce3d8394cd79c"
+  integrity sha512-pTUKsuj14WTwbNnYw9t19i1LHwqLTY5jVHNYX+JmHDorcEvzvTYwppm7T7oalNc18/3+sJP9efUcxUmW5UyEWA==
+
 react-native-reanimated-carousel@^3.5.1:
   version "3.5.1"
   resolved "https://registry.yarnpkg.com/react-native-reanimated-carousel/-/react-native-reanimated-carousel-3.5.1.tgz#3605b9959ffc0aa1c6b8b8736d98f91f46e36b17"
