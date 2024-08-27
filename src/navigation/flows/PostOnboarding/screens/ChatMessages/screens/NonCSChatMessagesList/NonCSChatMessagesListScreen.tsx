@@ -779,14 +779,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const { mutate: aiAssistantMutate, isLoading } = useAskAssistantMutation();
+  const { mutateAsync: aiAssistantMutate, isLoading } =
+    useAskAssistantMutation();
 
   const { data: aiAssistantResponse } = useAIChatAssistantMessagesQuery({
     chatroomId: chatRoomId,
     sessionId: sessionId,
   });
 
-  const onSendAssistantMessage = (message: string) => {
+  const onSendAssistantMessage = async (message: string) => {
     aiAssistantMutate({
       chatroomId: chatRoomId,
       content: {
@@ -1170,7 +1171,9 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         profilePicUrl={selfData?.userMedia[0].photoUrl ?? ''}
         responses={aiAssistantResponse ?? []}
         sessionId={sessionId}
-        onDismiss={() => {}}
+        onDismiss={() => {
+          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+        }}
         onPressAskMore={() => {
           textInputBottomSheetRef.current?.present();
         }}

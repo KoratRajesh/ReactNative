@@ -152,7 +152,7 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
                 type={'askAssistant'}
                 onChangeIndex={onChangeIndex}
                 onPressRefresh={onPressAskMore}
-                onPressUse={() => {}}
+                onPressUse={onDismiss}
               />
             )}
           </View>
