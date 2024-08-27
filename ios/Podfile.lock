@@ -2301,8 +2301,6 @@ PODS:
     - React-Core
   - react-native-clarity (1.0.1):
     - React-Core
-  - react-native-detector (0.2.3):
-    - React
   - react-native-get-random-values (1.8.0):
     - React-Core
   - react-native-in-app-review (4.3.3):
@@ -2702,7 +2700,6 @@ DEPENDENCIES:
   - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
   - react-native-clarity (from `../node_modules/react-native-clarity`)
-  - react-native-detector (from `../node_modules/react-native-detector`)
   - react-native-get-random-values (from `../node_modules/react-native-get-random-values`)
   - react-native-in-app-review (from `../node_modules/react-native-in-app-review`)
   - react-native-keyboard-controller (from `../node_modules/react-native-keyboard-controller`)
@@ -2959,8 +2956,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-blurhash"
   react-native-clarity:
     :path: "../node_modules/react-native-clarity"
-  react-native-detector:
-    :path: "../node_modules/react-native-detector"
   react-native-get-random-values:
     :path: "../node_modules/react-native-get-random-values"
   react-native-in-app-review:
@@ -3204,7 +3199,6 @@ SPEC CHECKSUMS:
   react-native-appsflyer: 37a0053df435bb76c330c5c15488dca29a3baa9b
   react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
   react-native-clarity: b97c545647afab08571fd278c0d010b6d424c37e
-  react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
   react-native-get-random-values: a6ea6a8a65dc93e96e24a11105b1a9c8cfe1d72a
   react-native-in-app-review: db8bb167a5f238e7ceca5c242d6b36ce8c4404a4
   react-native-keyboard-controller: 1f3edd899ceaacc052dfd90b1d46a7d273831344
