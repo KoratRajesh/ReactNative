@@ -1,17 +1,33 @@
 import { useEffect } from 'react';
-import * as ScreenCapture from 'expo-screen-capture';
 import { useIsFocused } from '@react-navigation/native';
+import {
+  enableSecureView,
+  disableSecureView,
+  forbidAndroidShare,
+  allowAndroidShare,
+} from 'react-native-prevent-screenshot-ios-android';
+import { Platform } from 'react-native';
 
 const useScreenCapture = () => {
   const isFocused = useIsFocused();
 
   useEffect(() => {
     const activate = async () => {
-      await ScreenCapture.preventScreenCaptureAsync();
+      if (Platform.OS === 'android') {
+        forbidAndroidShare(); //This function blocks the Screen share/Recording and taking screenshot for android devices.
+      }
+      if (Platform.OS == 'ios') {
+        enableSecureView(); //This function blocks the Screen share/Recording and taking screenshot for iOS devices.
+      }
     };
 
     const deactivate = async () => {
-      await ScreenCapture.allowScreenCaptureAsync();
+      if (Platform.OS === 'android') {
+        allowAndroidShare(); //This function allows to provide back the Screen share/Recording and screenshot functionality for android devices
+      }
+      if (Platform.OS == 'ios') {
+        disableSecureView(); //This function allows to provide back the Screen share/Recording and screenshot functionality for iOS devices
+      }
     };
 
     if (isFocused) {

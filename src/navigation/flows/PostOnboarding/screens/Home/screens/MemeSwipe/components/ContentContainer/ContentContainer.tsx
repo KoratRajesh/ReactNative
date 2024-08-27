@@ -19,7 +19,7 @@ import type { InitData, MemeSwipeableItem, PromoSwipeableItem } from '@types';
 import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AppState } from 'react-native';
-import { addScreenshotListener } from 'react-native-detector';
+import { addScreenshotListener } from 'expo-screen-capture';
 import { useMemeShareSheet } from '../../providers';
 import { MemeSwipeAction } from '../../types';
 import CardStack from '../CardStack';
@@ -123,7 +123,7 @@ const ContentContainer = ({
     };
     const unsubscribe = addScreenshotListener(userDidScreenshot);
     return () => {
-      unsubscribe();
+      unsubscribe.remove();
     };
   }, [data, screenshotMutate, isFocused, showMemeShareSheet]);
 
