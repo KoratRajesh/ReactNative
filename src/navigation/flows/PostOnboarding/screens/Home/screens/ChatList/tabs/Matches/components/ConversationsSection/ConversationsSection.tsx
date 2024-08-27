@@ -1,22 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Animated as RNAnimated,
-  Pressable,
-  View,
-} from 'react-native';
-import Animated, { Layout } from 'react-native-reanimated';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import {
-  ArchiveIcon,
-  DeleteIcon,
-  ForwardIcon,
-  Show,
-  StyledText,
-  TextButton,
-} from '@components';
+import { ForwardIcon, Show, StyledText, TextButton } from '@components';
 import ErrorFallback from '../ErrorFallback';
 import NoChatRoomFallback from '../NoChatRoomFallback';
 import {
@@ -24,18 +10,10 @@ import {
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
 
-import {
-  sortChatRoomList,
-  useAppAssets,
-  useArchiveChatRoomMutation,
-  useBlockUserMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-
-import { renderSwipeActionButton } from '../../../../../../../../utils';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import type { ChatRoom, Message, MessageRaw, UserSentMessage } from '@types';
@@ -51,17 +29,13 @@ import { InfiniteData } from '@tanstack/react-query';
 import { addMessagesToRealm } from '@db';
 import { useRealm } from '@realm/react';
 import ComplimentPrompt from '../ComplimentPrompt';
-import Toast from 'react-native-toast-message';
 import { FlashList } from '@shopify/flash-list';
 import { AnalyticsManager, EventEnum } from '@managers';
-
-const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
 const ConversationsSection = ({
   maxVisibleCount,
   navigateToCompliments,
 }: Props) => {
-  const { mutateAsync: unmatchMutate } = useBlockUserMutation();
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
@@ -184,20 +158,12 @@ const ConversationsSection = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatrooms]);
 
-  const swipeableRef = useRef<Swipeable>(null);
-
   const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable && chatrooms.length === 0;
   const isErrorWithNoData = !chatrooms;
   const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-
-  const { mutate } = useArchiveChatRoomMutation({
-    onSuccess: () => {
-      // refetchChatList();
-    },
-  });
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
 
@@ -252,110 +218,28 @@ const ConversationsSection = ({
       });
     };
 
-    const deleteChatRoom = async () => {
-      let otherUserId = matchUser?.userId;
-      if (!otherUserId) {
-        const otherUserData = chatRoomDetails?.userList.filter(
-          (user) => user.userId !== selfUser?.userId
-        );
-        if (otherUserData && otherUserData?.length > 0) {
-          otherUserId = otherUserData[0].userId;
-        }
-      }
-      Toast.show({
-        type: 'successToast',
-        text1: 'You deleted ' + matchUser?.firstName,
-      });
-
-      await unmatchMutate({
-        chatroomId: chatRoomDetails.chatRoomId,
-        chatroomType: 'matchesAndOutreach',
-        userId: otherUserId ?? -1,
-        isReport: false,
-        roomType: 'empty',
-        reportedFromFlow: 'chat',
-      });
-    };
-    const archiveChatRoom = () => {
-      if (swipeableRef.current) {
-        swipeableRef.current.close();
-      }
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ChatsScreen,
-        eventName: 'Chatroom archived button',
-        properties: {
-          chatroomId: chatRoomDetails.chatRoomId,
-          userId: userId,
-        },
-      });
-      mutate({
-        chatRoomId: chatRoomDetails.chatRoomId,
-        chatRoomType: 'matchesAndOutreach',
-        chatType: 'nonEmpty',
-      });
-    };
-
     const isDeleted =
       (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
       chatRoomDetails.isClosed;
-
-    const renderArchiveButton = (
-      _,
-      dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
-    ) => {
-      return renderSwipeActionButton({
-        dragAnimatedValue,
-        onPress: isDeleted ? deleteChatRoom : archiveChatRoom,
-        labelColor: isDeleted
-          ? colors.common.white
-          : colors.typography.vampireBlack,
-        IconComponent: isDeleted
-          ? () => (
-              <DeleteIcon
-                color={colors.common.white}
-                fillColor={colors.common.transparent}
-                size={dimensions[5]}
-                strokeWidth={2}
-              />
-            )
-          : ArchiveIcon,
-        label: isDeleted ? 'Delete' : 'Archive',
-        color: isDeleted
-          ? colors.semantics.cinnamonRed
-          : colors.semantics.cosmicYellowCosmicYellow,
-      });
-    };
 
     if (matchUser) {
       return (
         <>
           <Pressable style={styles.tileWrapper} onPress={navigateToChatScreen}>
-            <AnimatedSwipeable
-              key={matchUser.userId}
-              ref={swipeableRef}
-              containerStyle={{ paddingLeft: 20 }}
-              enabled={matchUser?.userId !== 18868}
-              friction={1}
-              layout={Layout}
-              overshootFriction={1}
-              renderRightActions={renderArchiveButton}
-            >
-              <ChatRoomTile
-                createdAtTimestamp={chatRoomDetails.createdOn}
-                isCatfish={isCatfish}
-                isDeleted={isDeleted}
-                isMessageSentBySelf={isMessageSentBySelf}
-                lastMessageDetails={lastMessage}
-                name={matchUser.firstName}
-                otherUserId={matchUser.userId}
-                profilePicUrl={isDeleted ? icon ?? '' : matchUser.profilePicUrl}
-                isUnread={
-                  (selfUser?.lastReadTime ?? 0) <
-                    (lastMessage?.createdAt ?? 0) &&
-                  lastMessage?.senderId != selfUser?.userId
-                }
-              />
-            </AnimatedSwipeable>
+            <ChatRoomTile
+              createdAtTimestamp={chatRoomDetails.createdOn}
+              isCatfish={isCatfish}
+              isDeleted={isDeleted}
+              isMessageSentBySelf={isMessageSentBySelf}
+              lastMessageDetails={lastMessage}
+              name={matchUser.firstName}
+              otherUserId={matchUser.userId}
+              profilePicUrl={isDeleted ? icon ?? '' : matchUser.profilePicUrl}
+              isUnread={
+                (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0) &&
+                lastMessage?.senderId != selfUser?.userId
+              }
+            />
           </Pressable>
           {hasDivider ? <ChatRoomTileDivider key={`divider-${index}`} /> : null}
         </>

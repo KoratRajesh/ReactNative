@@ -1,35 +1,15 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import {
-  Animated as RNAnimated,
-  Pressable,
-  View,
-  Dimensions,
-} from 'react-native';
-import Animated from 'react-native-reanimated';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { ReactNode, useEffect, useState } from 'react';
+import { Pressable, View, Dimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import {
-  ArchiveIcon,
-  ForwardIcon,
-  Show,
-  StyledText,
-  TextButton,
-} from '@components';
+import { ForwardIcon, Show, StyledText, TextButton } from '@components';
 import ErrorFallback from '../ErrorFallback';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
 
-import {
-  sortChatRoomList,
-  useAppAssets,
-  useArchiveChatRoomMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-
-import { renderSwipeActionButton } from '../../../../../../../../utils';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
 import { dimensions } from '@foundation';
@@ -42,7 +22,6 @@ import { useRealm } from '@realm/react';
 import MiniInviteCard from '../MiniInviteCard';
 import InviteFriendsCard from '../InviteFriendsCard';
 
-const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 const screenHeight = Dimensions.get('screen').height;
 
 const ConversationsSection = ({ maxVisibleCount }: Props) => {
@@ -93,17 +72,12 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
     // };
   }, [realm]);
 
-  const swipeableRef = useRef<Swipeable>(null);
-
   const isDataAvailable = !!chatrooms;
   const isListEmpty = isDataAvailable ? chatrooms.length === 0 : true;
   const isErrorWithNoData = !chatrooms;
   const hasMoreThan10Rooms = chatrooms ? chatrooms.length > 10 : false;
 
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const { mutate } = useArchiveChatRoomMutation({
-    onSuccess: () => {},
-  });
 
   const { mutate: lastReadMutate } = useUpdateLastReadTimeMutation();
   const renderedList: ReactNode[] = [];
@@ -148,63 +122,28 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
         });
       };
 
-      const archiveChatRoom = () => {
-        if (swipeableRef.current) swipeableRef.current.close();
-        mutate({
-          chatRoomId: chatRoomDetails.chatRoomId,
-          chatRoomType: 'friends',
-          chatType: 'nonEmpty',
-        });
-      };
-
-      const renderArchiveButton = (
-        _,
-        dragAnimatedValue: RNAnimated.AnimatedInterpolation<number | string>
-      ) => {
-        return renderSwipeActionButton({
-          dragAnimatedValue,
-          onPress: archiveChatRoom,
-          IconComponent: ArchiveIcon,
-          label: 'Archive',
-        });
-      };
-
       const isDeleted =
         (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
         chatRoomDetails.isClosed;
 
       if (friendUser) {
         renderedList.push(
-          <AnimatedSwipeable
-            key={friendUser.userId}
-            ref={swipeableRef}
-            friction={2}
-            overshootFriction={3}
-            renderRightActions={renderArchiveButton}
-          >
-            <Pressable
-              style={styles.tileWrapper}
-              onPress={navigateToChatScreen}
-            >
-              <ChatRoomTile
-                createdAtTimestamp={chatRoomDetails.createdOn}
-                isCatfish={isCatfish}
-                isDeleted={isDeleted}
-                isMessageSentBySelf={isMessageSentBySelf}
-                lastMessageDetails={lastMessage}
-                name={friendUser.firstName}
-                otherUserId={friendUser.userId}
-                isUnread={
-                  (selfUser?.lastReadTime ?? 0) <
-                    (lastMessage?.createdAt ?? 0) &&
-                  lastMessage?.senderId !== selfUser?.userId
-                }
-                profilePicUrl={
-                  isDeleted ? icon ?? '' : friendUser.profilePicUrl
-                }
-              />
-            </Pressable>
-          </AnimatedSwipeable>
+          <Pressable style={styles.tileWrapper} onPress={navigateToChatScreen}>
+            <ChatRoomTile
+              createdAtTimestamp={chatRoomDetails.createdOn}
+              isCatfish={isCatfish}
+              isDeleted={isDeleted}
+              isMessageSentBySelf={isMessageSentBySelf}
+              lastMessageDetails={lastMessage}
+              name={friendUser.firstName}
+              otherUserId={friendUser.userId}
+              profilePicUrl={isDeleted ? icon ?? '' : friendUser.profilePicUrl}
+              isUnread={
+                (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0) &&
+                lastMessage?.senderId !== selfUser?.userId
+              }
+            />
+          </Pressable>
         );
 
         if (hasDivider) {

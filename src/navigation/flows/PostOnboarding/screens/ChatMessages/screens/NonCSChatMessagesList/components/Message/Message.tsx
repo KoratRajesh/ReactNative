@@ -28,7 +28,6 @@ import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { useReplyDetailsDispatcher } from '../../../../providers';
 import GiftMessage from '../GiftMessage';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const Message = ({
   data,
@@ -169,16 +168,16 @@ const UserSentMessageWithGesture = ({
   const queryClient = useQueryClient();
   const realm = useRealm();
   const longPressHandler = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Long press on message',
-      properties: {
-        chatroomId: chatRoomId,
-        messageId: message.messageId,
-        senderId: message.senderId,
-        isSentBySelf: message.senderId === selfUserId,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.Chatroom,
+    //   eventName: 'Long press on message',
+    //   properties: {
+    //     chatroomId: chatRoomId,
+    //     messageId: message.messageId,
+    //     senderId: message.senderId,
+    //     isSentBySelf: message.senderId === selfUserId,
+    //   },
+    // });
     Keyboard.dismiss();
     setTimeout(() => {
       if (messageBubbleRef.current) {
@@ -206,7 +205,6 @@ const UserSentMessageWithGesture = ({
     onPressFeedback,
     onReportProfile,
     otherUserName,
-    selfUserId,
   ]);
 
   const onGenerateLinkPreview = useCallback(
@@ -258,22 +256,22 @@ const UserSentMessageWithGesture = ({
   }, [aiBotMutate, chatRoomId, isBotChatroom, message, mutateAsync]);
 
   const setReply = useCallback(() => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Swipe to reply',
-      properties: {
-        chatroomId: chatRoomId,
-        messageId: message.messageId,
-        senderId: message.senderId,
-        isSentBySelf,
-      },
-    });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.Chatroom,
+    //   eventName: 'Swipe to reply',
+    //   properties: {
+    //     chatroomId: chatRoomId,
+    //     messageId: message.messageId,
+    //     senderId: message.senderId,
+    //     isSentBySelf,
+    //   },
+    // });
     dispatchReply({
       message,
       senderName: isSentBySelf ? 'You' : otherUserName,
       type: 'setReply',
     });
-  }, [chatRoomId, message, dispatchReply, isSentBySelf, otherUserName]);
+  }, [message, dispatchReply, isSentBySelf, otherUserName]);
 
   const onLongPress = isDeletedChatroom
     ? () => console.log('deleted chatroom')
