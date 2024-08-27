@@ -69,7 +69,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
-  useFetchInitData();
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
