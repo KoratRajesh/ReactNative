@@ -1,6 +1,7 @@
 import { useFetchInitData } from '@hooks';
 import type { Props } from './types';
 import { PhotoUploadWrapper } from '@navigation/flows/Common';
+import { Dispatch, SetStateAction } from 'react';
 
 const PhotoUploadScreen = ({ navigation, route }: Props) => {
   const { data: configData } = useFetchInitData({});
@@ -18,11 +19,17 @@ const PhotoUploadScreen = ({ navigation, route }: Props) => {
 
   const navigateToRejectedPhotoUpload = (
     canChallenge: boolean,
-    profilePics: string[]
+    profilePics: string[],
+    onCameraPress: () => Promise<void>,
+    onGalleryPress: () => Promise<void>,
+    setOperation: Dispatch<SetStateAction<'ADD' | 'UPDATE'>>
   ) => {
     navigation.navigate('RejectedPhotoUpload', {
-      canChallenge,
+      canChallenge: canChallenge,
       profilePics,
+      onCameraPress,
+      onGalleryPress,
+      setOperation,
     });
   };
   const navigateToNextScreen = (pic: string) => {

@@ -7,7 +7,7 @@ import {
   TopNavIconButton,
 } from '@components';
 import { dimensions } from '@foundation';
-import { useVerificationPoseQuery } from '@hooks';
+import { useScreenCapture, useVerificationPoseQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -28,6 +28,7 @@ const instructions = [
 const PoseVerificationInstructions = ({ navigation }: Props) => {
   const { data } = useVerificationPoseQuery({});
   const client = useQueryClient();
+  useScreenCapture();
 
   client.invalidateQueries({ queryKey: QueryKeyGenerator.VerificationPose() });
   const navigateToPreviousScreen = () => {

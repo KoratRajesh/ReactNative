@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native-prevent-screenshot-ios-android/ios/PreventScreenshotIosAndroid.mm b/node_modules/react-native-prevent-screenshot-ios-android/ios/PreventScreenshotIosAndroid.mm
+index d132dbb..f7aeaef 100644
+--- a/node_modules/react-native-prevent-screenshot-ios-android/ios/PreventScreenshotIosAndroid.mm
++++ b/node_modules/react-native-prevent-screenshot-ios-android/ios/PreventScreenshotIosAndroid.mm
+@@ -114,7 +114,7 @@ -(void) addSecureTextFieldToView:(UIView *) view {
+     alignmentSetting.alignment = alignment;
+     secureField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:@"PlaceHolder Text" attributes:@{NSForegroundColorAttributeName: color,NSParagraphStyleAttributeName : alignmentSetting}];
+     secureField.adjustsFontSizeToFitWidth = true;
+-    secureField.placeholder = @"This action has been restricted by your app.";   
++    secureField.placeholder = @"Can't take screenshot of this page";   
+     [view sendSubviewToBack:secureField];
+     [view addSubview:secureField];
+     [view.layer.superlayer addSublayer:secureField.layer];

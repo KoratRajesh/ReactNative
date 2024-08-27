@@ -16,6 +16,7 @@ export * from './ai-bot';
 // Individual hooks
 export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';
 export { default as useInit } from './useInit';
+export { default as useScreenCapture } from './useScreenCapture';
 export { default as useKeyboardInsets } from './useKeyboardInsets';
 export { default as useModalDisclosure } from './useModalDisclosure';
 export { default as useRefreshOnScreenFocus } from './useRefreshOnScreenFocus';

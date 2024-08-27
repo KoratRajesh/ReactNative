@@ -1,11 +1,10 @@
+import { ColorValue, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
-import { ColorValue, View } from 'react-native';
 
-const MuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
+const UnMuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
@@ -25,30 +24,30 @@ const IconPath = ({
   return (
     <>
       <Path
-        d="M5.417 12.916l3.71 3.71c.63.63 1.707.184 1.707-.707v-4.325L5 6.25l-.416.417H2.5a.833.833 0 00-.833.833v4.583c0 .46.373.833.833.833h2.917z"
+        d="M6.284 13.826l3.71 3.71c.63.63 1.707.183 1.707-.708v-4.325L5.867 7.159l-.416.417H3.367a.833.833 0 00-.833.833v4.583c0 .46.373.834.833.834h2.917z"
         fill={fillColor}
         stroke={color}
         strokeWidth={1.33329}
       />
       <Path
-        d="M6.25 4.166L11.5 9.26V3.116c0-1.455-1.733-2.211-2.8-1.222L6.515 3.92l-.265.246z"
+        d="M7.117 5.076l5.25 5.094V4.025c0-1.455-1.733-2.211-2.8-1.222L7.382 4.83l-.265.246z"
         fill={fillColor}
       />
       <Path
-        d="M13.887 6.667c1.565 2.576 1.533 4.226 0 6.787"
-        stroke={fillColor}
+        d="M14.754 7.576c1.565 2.576 1.533 4.226 0 6.787"
+        stroke={color}
         strokeLinecap="round"
         strokeWidth={1.33329}
       />
       <Path
-        d="M16.62 4.574c2.586 3.927 2.525 6.114 0 10.019"
-        stroke={fillColor}
+        d="M17.486 5.483c2.587 3.927 2.526 6.114 0 10.019"
+        stroke={color}
         strokeLinecap="round"
         strokeWidth={1.16663}
       />
       <Path
-        d="M2 2.5l14.166 14.166"
-        stroke={fillColor}
+        d="M2.868 3.41l14.166 14.166"
+        stroke={color}
         strokeLinecap="round"
         strokeWidth={1.33331}
       />
@@ -56,4 +55,4 @@ const IconPath = ({
   );
 };
 
-export default MuteIcon;
+export default UnMuteIcon;

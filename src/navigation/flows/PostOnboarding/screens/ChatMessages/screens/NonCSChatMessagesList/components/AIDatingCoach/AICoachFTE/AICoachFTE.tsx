@@ -48,7 +48,7 @@ const AICoachFTE = ({ onPressBot, onDismiss }) => {
               padding: 8,
             }}
           >
-            {'Not sure what to say? Ask our Genie dating assistant'}
+            {'Not sure what to say? Ask Genie our dating assistant'}
           </StyledText>
         </View>
 

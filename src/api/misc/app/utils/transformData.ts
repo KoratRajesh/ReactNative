@@ -3,6 +3,7 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    photoUploadInfo: rawData.photo_upload_info,
     credentials: {
       cloudinary: {
         cloudinaryDomain: rawData.credentials.cloudinary.cloudinary_domain,
@@ -118,6 +119,12 @@ const transformInitData = (rawData: Init_Raw) => {
       poseVerification: rawData.ms_upload_sources.pose_verification,
     },
     awsUploadSources: rawData.aws_upload_sources,
+    photoAssistantData: rawData.photo_assistant_data.map((data) => ({
+      title: data.title,
+      description: data.description,
+      url: data.url,
+      blurredUrl: data.blurred_url,
+    })),
     dateSafelyData: rawData.date_safely_data.map((data) => ({
       title: data.title,
       description: data.description,

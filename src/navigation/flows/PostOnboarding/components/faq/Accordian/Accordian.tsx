@@ -1,70 +1,87 @@
 import { ArrowIcon, Show, StyledText } from '@components';
-import { GTMaruFont, colors } from '@foundation';
-import { useState } from 'react';
-import { View, Pressable, Platform, Dimensions } from 'react-native';
-import type { Props } from './types';
-// import { AnalyticsManager, EventEnum } from '@managers';
-import RenderHTML from 'react-native-render-html';
-import styles from './styles';
+import { colors, dimensions } from '@foundation';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
+import { View, Pressable } from 'react-native';
+import type { AccordianRef, Props } from './types';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-const systemFont =
-  Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
+const arrowSize = dimensions[4];
 
-const Accordian = ({ title, body }: Props) => {
-  const [expanded, setExpanded] = useState(false);
-  const [degrees, setDegrees] = useState(90);
+const Accordian = forwardRef<AccordianRef, Props>(
+  ({ title, containerStyle, initiallyExpanded = false, children }, ref) => {
+    const [expanded, setExpanded] = useState(initiallyExpanded);
+    const [degrees, setDegrees] = useState(90);
 
-  const toggleExpand = () => {
-    setExpanded(!expanded);
-    if (expanded) {
+    const toggleExpand = useCallback(() => {
+      setExpanded(!expanded);
+      if (expanded) {
+        setDegrees(90);
+      } else {
+        setDegrees(-90);
+      }
+    }, [expanded]);
+
+    const collapseAccordian = () => {
+      setExpanded(false);
       setDegrees(90);
-    } else {
-      // logEvents('Expand FAQ', { faq_title: title });
+    };
+    const expandAccordian = () => {
+      setExpanded(true);
       setDegrees(-90);
-    }
-  };
+    };
 
-  return (
-    <View>
-      <Pressable
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}
-        onPress={toggleExpand}
-      >
-        <StyledText style={{ flex: 1, marginRight: 12 }}>{title}</StyledText>
-        <View
+    useImperativeHandle(
+      ref,
+      () => {
+        return {
+          collapseAccordian,
+          expandAccordian,
+          toggleAccordian: toggleExpand,
+        };
+      },
+      [toggleExpand]
+    );
+
+    return (
+      <View style={containerStyle}>
+        <Pressable
           style={{
-            transform: [{ rotate: `${degrees}deg` }],
-            alignItems: 'flex-end',
+            flexDirection: 'row',
           }}
+          onPress={toggleExpand}
         >
-          <ArrowIcon color={colors.primary.yaleBlue} strokeWidth={2} />
-        </View>
-      </Pressable>
-      <Show when={expanded}>
-        <Animated.View
-          entering={FadeIn.duration(250)}
-          style={{ backgroundColor: colors.common.white }}
-        >
-          <RenderHTML
-            baseStyle={{ color: colors.typography.onyx }}
-            contentWidth={Dimensions.get('screen').width}
-            systemFonts={systemFont}
-            source={{
-              html: body,
+          <StyledText
+            style={{ flex: 1, marginRight: dimensions[1.5] }}
+            variant="b2-b"
+          >
+            {title}
+          </StyledText>
+          <View
+            style={{
+              transform: [{ rotate: `${degrees}deg` }],
+              alignItems: 'flex-end',
+              width: arrowSize,
+              aspectRatio: 1,
             }}
-            tagsStyles={{
-              p: styles.text,
-              li: { fontFamily: GTMaruFont.Medium, margin: 4 },
-            }}
-          />
-        </Animated.View>
-      </Show>
-    </View>
-  );
-};
+          >
+            <ArrowIcon
+              color={colors.primary.yaleBlue}
+              size={arrowSize}
+              strokeWidth={2}
+            />
+          </View>
+        </Pressable>
+        <Show when={expanded}>
+          <Animated.View
+            entering={FadeIn.duration(250)}
+            style={{ backgroundColor: colors.common.white }}
+          >
+            {children}
+          </Animated.View>
+        </Show>
+      </View>
+    );
+  }
+);
 
 export default Accordian;

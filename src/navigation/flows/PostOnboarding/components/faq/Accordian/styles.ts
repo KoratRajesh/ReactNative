@@ -6,8 +6,9 @@ const styles = StyleSheet.create({
     color: colors.typography.onyx,
     fontFamily: GTMaruFont.Medium,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 20,
     marginVertical: 6,
+    textAlign: 'left',
   },
 });
 

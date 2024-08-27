@@ -1,6 +1,11 @@
 import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
 import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
+  accordian: {
+    backgroundColor: colors.common.white,
+    borderRadius: 12,
+    padding: 16,
+  },
   avatar: {
     aspectRatio: 1,
     borderColor: colors.common.white,
@@ -16,9 +21,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[5],
     paddingTop: dimensions[5],
   },
+  bulletText: { color: colors.typography.onyx, flex: 1 },
+  bulletWrapper: { flexDirection: 'row', flex: 1, gap: dimensions[2] },
   buttonWrapper: {
     backgroundColor: colors.common.white,
+    borderTopColor: colors.monoVariants.chillGrey_1,
+    borderTopWidth: 1.2,
     bottom: 0,
+    gap: dimensions[2],
     left: 0,
     minHeight: dimensions[13],
     paddingBottom: 32,
@@ -33,10 +43,11 @@ const styles = StyleSheet.create({
     gap: dimensions[7],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
+  infoWrapper: { gap: dimensions[1], marginTop: dimensions[2] },
   innerWrapper: {
     flexDirection: 'column',
     gap: dimensions[6],
-    paddingBottom: dimensions[27],
+    paddingBottom: dimensions[34],
     paddingRight: 6,
   },
   metaText: {

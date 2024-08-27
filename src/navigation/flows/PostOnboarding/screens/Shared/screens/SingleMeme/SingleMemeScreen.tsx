@@ -15,7 +15,7 @@ import { useScreenshotMemeMutation } from '@hooks';
 import { MemeShareSheet } from '../../../Home/screens/MemeSwipe/components';
 import { Footer } from './components';
 import { useEffect, useRef } from 'react';
-import { addScreenshotListener } from 'react-native-detector';
+import { addScreenshotListener } from 'expo-screen-capture';
 import { AnalyticsManager } from '@managers';
 import SingleMeme from '../../../UGC/components/SingleMeme';
 
@@ -51,7 +51,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
     };
     const unsubscribe = addScreenshotListener(userDidScreenshot);
     return () => {
-      unsubscribe();
+      unsubscribe.remove();
     };
   }, [id, isFromFeed, screenshotMutate]);
 
@@ -106,6 +106,7 @@ const SingleMemeScreen = ({ navigation, route }: Props) => {
                     isFromFeed,
                     bookmarkId,
                     screen: route.params.meme.screen,
+                    shareThumbnailUrl: '',
                   }}
                 />
               </>

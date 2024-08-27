@@ -1,3 +1,5 @@
+import { Dispatch, SetStateAction } from 'react';
+
 export type Props = {
   navigateToNextScreen: (profileImage: string) => void;
   navigateToCameraCapture: (callback: (uri: string) => void) => void;
@@ -12,7 +14,10 @@ export type Props = {
   }) => void;
   navigateToRejectedPhotoUpload: (
     canChallenge: boolean,
-    profilePics: string[]
+    profilePics: string[],
+    onCameraPress: () => Promise<void>,
+    onGalelryPress: () => Promise<void>,
+    setOperation: Dispatch<SetStateAction<'ADD' | 'UPDATE'>>
   ) => void;
   incognitoStatus: boolean;
   showPicker: boolean;

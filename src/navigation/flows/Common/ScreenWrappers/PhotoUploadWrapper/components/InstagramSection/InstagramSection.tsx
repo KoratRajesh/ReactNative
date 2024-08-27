@@ -107,7 +107,9 @@ const InstagramSection = ({
           onLogin();
           // insRef.current?.show();
         } else {
-          onSelectPhoto();
+          if (onSelectPhoto) {
+            onSelectPhoto();
+          }
         }
       }}
     >
