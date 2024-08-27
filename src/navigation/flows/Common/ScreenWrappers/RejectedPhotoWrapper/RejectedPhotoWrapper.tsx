@@ -176,6 +176,7 @@ const RejectedPhotoUploadScreen = ({
     if (firstPlusClickRef.current) {
       photoAssistantModalRef.current?.present();
       firstPlusClickRef.current = false;
+      logEvent('Photo guide appeared');
       return;
     }
     bottomSheetRef.current?.present();

@@ -502,6 +502,10 @@ const PhotoUploadScreen = ({
     if (firstPlusClickRef.current && selectedPhotos.size === 0) {
       photoAssistantModalRef.current?.present();
       firstPlusClickRef.current = false;
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingPictures,
+        eventName: 'Photo guide appeared',
+      });
       return;
     }
     bottomSheetRef.current?.present();
