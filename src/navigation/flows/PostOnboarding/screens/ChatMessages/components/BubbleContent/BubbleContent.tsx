@@ -1,30 +1,28 @@
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { GiphyMediaView } from '@giphy/react-native-sdk';
-
-import Hyperlink from 'react-native-hyperlink';
-
-import BubbleReplyTag from '../BubbleReplyTag';
-import { PlayIcon, Show, StyledText } from '@components';
-
-import { getGifId } from '@utils';
-
-import styles from './styles';
-import { colors, dimensions, gridSystem } from '@foundation';
-import { getLinkPreview } from 'link-preview-js';
-import type { GifProps, Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
 import type {
   Compliment,
   ComplimentSections,
   ReplyMediaMessage,
   ReplyTextMessage,
 } from '@types';
-import { CommonInsightsFooter, GenericFooter } from '../PovFooter';
+import type { GifProps, Props } from './types';
+import { Linking, Pressable, View } from 'react-native';
+import { PlayIcon, Show, StyledText } from '@components';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { colors, dimensions, gridSystem } from '@foundation';
+
+import BubbleReplyTag from '../BubbleReplyTag';
 import { CommonCompliment } from './components';
+import FastImage from 'react-native-fast-image';
+import { GiphyMediaView } from '@giphy/react-native-sdk';
+import Hyperlink from 'react-native-hyperlink';
+import { UpdateMode } from 'realm';
+import { getGifId } from '@utils';
+import { getLinkPreview } from 'link-preview-js';
+import styles from './styles';
 import { useAuth } from '@hooks';
 import { useRealm } from '@realm/react';
-import { UpdateMode } from 'realm';
 
 const getComplimentUrl = (
   version: number,
@@ -217,6 +215,17 @@ const BubbleContent = ({
     });
   };
 
+  const onLinkClick = (url, text) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.Chatroom,
+      eventName: 'Message link clicked',
+      properties: {
+        url,
+        text,
+      },
+    });
+  };
+
   if (message.type === 'clickableLink') {
     renderedMessage = (
       <View
@@ -265,7 +274,11 @@ const BubbleContent = ({
           />
         ) : null}
         {message.content ? (
-          <Hyperlink linkDefault linkStyle={{ color: colors.primary.yaleBlue }}>
+          <Hyperlink
+            linkDefault
+            linkStyle={{ color: colors.primary.yaleBlue }}
+            onPress={onLinkClick}
+          >
             <StyledText
               variant="b2-m"
               style={[
@@ -409,6 +422,7 @@ const BubbleContent = ({
             <Hyperlink
               linkDefault
               linkStyle={{ color: colors.primary.yaleBlue }}
+              onPress={onLinkClick}
             >
               <StyledText
                 variant="b2-m"
