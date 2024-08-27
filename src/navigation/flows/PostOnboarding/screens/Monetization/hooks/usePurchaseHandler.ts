@@ -14,7 +14,6 @@ import {
 } from 'react-native-iap';
 
 import { getDeviceKey } from '@utils';
-import { logMessage } from '@embrace-io/react-native';
 import {
   useFetchOfferProducts,
   useFetchProducts,
@@ -310,10 +309,6 @@ const usePurchaseHandler = (
     try {
       const { deviceKey } = await getDeviceKey();
       const subscriptions = await getSubscriptions({ skus: [skuId] });
-      if (subscriptions.length === 0) {
-        logMessage('No subscriptions found', 'warning');
-        return;
-      }
       if (Platform.OS === 'android') {
         const subscription = subscriptions[0] as SubscriptionAndroid;
         let subscriptionItem: SubscriptionOfferAndroid | undefined;

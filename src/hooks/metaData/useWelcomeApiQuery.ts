@@ -29,7 +29,6 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
         countryCode: data.countryCode,
         providerMeta: data.providerMeta,
         providerMethod: data.providerMethod,
-        isEmbraceEnabled: data.isEmbraceEnabled,
       };
     },
     retry: REQUEST_RETRY_COUNT,

@@ -1,7 +1,6 @@
 import {
   ActivityIndicator,
   Dimensions,
-  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -14,7 +13,6 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { ERROR, logMessage } from '@embrace-io/react-native';
 import { borderRadii, colors } from '@foundation';
 import { useRef, useState } from 'react';
 
@@ -98,10 +96,6 @@ const PoseCameraVerificationScreen = ({ navigation }: Props) => {
             flashMode="on"
             shutterPhotoSound={false}
             style={StyleSheet.absoluteFillObject}
-            onError={(e) => {
-              if (Platform.OS === 'android')
-                logMessage(e.nativeEvent.errorMessage, ERROR, undefined);
-            }}
           />
         </Show>
       </View>

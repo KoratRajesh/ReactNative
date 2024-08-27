@@ -10,8 +10,6 @@ import { colors } from '@foundation';
 
 import DeepLinking from '@navigation/DeepLinking';
 
-import { endAppStartup } from '@embrace-io/react-native';
-
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
 
@@ -37,8 +35,6 @@ const App = () => {
   useEffect(() => {
     if (isInitComplete) {
       SplashScreen.hideAsync();
-
-      endAppStartup();
     }
   }, [isInitComplete]);
 

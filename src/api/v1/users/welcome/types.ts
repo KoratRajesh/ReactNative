@@ -30,6 +30,5 @@ export type GetCountryCodeRawResponse = {
     country_code: string;
     provider_meta?: string;
     provider_method?: string;
-    is_embrace_enabled?: boolean;
   };
 };

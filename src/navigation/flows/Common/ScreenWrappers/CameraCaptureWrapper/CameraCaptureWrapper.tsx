@@ -9,10 +9,9 @@ import { colors, dimensions } from '@foundation';
 import { useIsFocused } from '@react-navigation/native';
 import { convertBase100ToHex } from '@utils';
 import { useCallback, useRef, useState } from 'react';
-import { View, StyleSheet, Pressable, Platform, ViewStyle } from 'react-native';
+import { View, StyleSheet, Pressable, ViewStyle } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { Camera, CameraType } from 'react-native-camera-kit';
-import { ERROR, logMessage } from '@embrace-io/react-native';
 import { Props } from './types';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -97,10 +96,6 @@ const CameraCaptureWrapper = ({ navigateToPrevScreen, onTakePhoto }: Props) => {
                 resizeMode="contain"
                 shutterPhotoSound={false}
                 style={StyleSheet.absoluteFillObject}
-                onError={(e) => {
-                  if (Platform.OS === 'android')
-                    logMessage(e.nativeEvent.errorMessage, ERROR, undefined);
-                }}
               />
             </Show>
           </View>

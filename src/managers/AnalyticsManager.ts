@@ -17,10 +17,7 @@ import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 import analytics from '@react-native-firebase/analytics';
 import WebEngage from 'react-native-webengage';
-import {
-  getCurrentSessionId,
-  setUserIdentifier,
-} from '@embrace-io/react-native';
+
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
 const appsFlyerOptions: Record<string, string> =
@@ -55,7 +52,6 @@ class AnalyticsManager {
     user_id,
   }: AnalyticsUserProperties) => {
     this.mixpanel.identify(user_id.toString());
-    setUserIdentifier(user_id.toString());
     RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
     if (name) {
@@ -78,12 +74,6 @@ class AnalyticsManager {
     properties,
   }: MixpanelProperties) => {
     const { deviceKey } = await getDeviceKey();
-    let embraceSessionId = '';
-    try {
-      embraceSessionId = await getCurrentSessionId();
-    } catch (e) {
-      embraceSessionId = '';
-    }
     let uxCamUrl;
     try {
       uxCamUrl = (await RNUxcam.default.urlForCurrentSession()) ?? '';
@@ -98,7 +88,6 @@ class AnalyticsManager {
       sessionURL: uxCamUrl,
       device_key: deviceKey,
       deviceTimestamp: new Date().getTime(),
-      embraceSessionId,
       ...properties,
     };
     this.mixpanel.track(`${eventType} : ${eventName}`, combinedProperties);

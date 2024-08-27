@@ -5,7 +5,6 @@ import * as Linking from 'expo-linking';
 // import { Linking as RNLinking } from 'react-native';
 // import { PostOnboardingFlowRoute } from './flows';
 
-import { useEmbraceNavigationTracker } from '@react-native-embrace/react-navigation';
 import { AnalyticsManager } from '@managers';
 import {
   TimeTrackerQueryData,
@@ -42,8 +41,6 @@ const DeepLinking = ({ children }: Props) => {
   const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigationRef = useRef() as any;
-  // Pass the reference to Embrace's Hook
-  useEmbraceNavigationTracker(navigationRef);
   const appState = useRef(AppState.currentState);
   const { mutate } = useSessionDetailMutation({});
   const onReady = useCallback(() => {

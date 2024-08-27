@@ -139,7 +139,6 @@ import messaging from '@react-native-firebase/messaging';
 // import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 import notifee from '@notifee/react-native';
-import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
@@ -494,10 +493,8 @@ const PostOnboardingFlow = () => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
 
-      setUserIdentifier((user?.userId ?? 0).toString());
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
-      setCustomUserId((user?.userId ?? -1).toString());
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
     }
   }, [devcycleClient, user?.firstName, user?.userId]);

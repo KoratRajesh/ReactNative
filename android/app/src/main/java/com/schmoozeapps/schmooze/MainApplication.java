@@ -16,7 +16,6 @@ import expo.modules.ApplicationLifecycleDispatcher;
 import expo.modules.ReactNativeHostWrapper;
 
 import java.util.List;
-import io.embrace.android.embracesdk.Embrace;
 import com.webengage.sdk.android.WebEngageConfig;
 import com.webengage.WebengageBridge;
 import com.webengage.sdk.android.WebEngageActivityLifeCycleCallbacks;
@@ -63,14 +62,12 @@ public class MainApplication extends Application implements ReactApplication {
   @Override
   public void onCreate() {
     super.onCreate();
-    // Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE);
     SoLoader.init(this, /* native exopackage */ false);
     if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
       // If you opted-in for the New Architecture, we load the native entry point for
       // this app.
       DefaultNewArchitectureEntryPoint.load();
     }
-    // Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE);
     // ReactNativeFlipper.initializeFlipper(this, getReactNativeHost().getReactInstanceManager());
     WebengageBridge.getInstance();
     WebEngageConfig webEngageConfig = new WebEngageConfig.Builder()

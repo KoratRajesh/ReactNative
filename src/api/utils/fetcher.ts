@@ -1,7 +1,6 @@
 import { keychainStorage, StorageKeys } from '@storage';
 import Constants from 'expo-constants';
 import remoteConfig from '@react-native-firebase/remote-config';
-import { logMessage } from '@embrace-io/react-native';
 import getCommonHeaders from './getCommonHeaders';
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
 
@@ -14,7 +13,7 @@ const fetcher = async <TResponse>(
   try {
     baseUrl = remoteConfig().getString('baseUrl');
   } catch (e) {
-    logMessage('Remote config failed', 'error', { error: e });
+    console.log('Remote config failed', 'error', { error: e });
   }
   if (baseUrl === '' || !baseUrl || !baseUrl.includes('https://')) {
     baseUrl = API_ORIGIN;
