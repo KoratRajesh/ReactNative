@@ -1,13 +1,11 @@
-import { Animated, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Swipeable } from 'react-native-gesture-handler';
 import { FlashList } from '@shopify/flash-list';
 
 import {
   BackWithShaftIcon,
   BaseButton,
-  RestoreIcon,
   ScreenFrame,
   Show,
   StyledText,
@@ -15,17 +13,10 @@ import {
 } from '@components';
 import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
 
-import {
-  sortChatRoomList,
-  useAppAssets,
-  useArchiveChatRoomMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-
-import { renderSwipeActionButton } from '../../utils';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 
 import styles from './styles';
-import { colors, dimensions, gridSystem } from '@foundation';
+import { dimensions, gridSystem } from '@foundation';
 
 import type {
   EmptyChatsCardProps,
@@ -38,12 +29,10 @@ import type {
   Message,
   UserSentMessage,
 } from '@types';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useRealm } from '@realm/react';
-
-const AnimatedSwipeable = Animated.createAnimatedComponent(Swipeable);
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -161,11 +150,7 @@ const EmptyChatsCard = ({ onButtonPress }: EmptyChatsCardProps) => {
   );
 };
 
-const NonEmptyChatsCard = ({
-  list,
-  onTilePress,
-  onRestoreSuccess,
-}: NonEmptyChatsCardProps) => {
+const NonEmptyChatsCard = ({ list, onTilePress }: NonEmptyChatsCardProps) => {
   const { data: icon } = useAppAssets({
     select: (data) => data.other['new-contact-icon'],
   });
@@ -175,12 +160,6 @@ const NonEmptyChatsCard = ({
     notifyOnChangeProps: ['data'],
   });
 
-  const { mutate } = useArchiveChatRoomMutation({
-    onSuccess: () => {
-      onRestoreSuccess();
-    },
-  });
-  const swipeableRef = useRef<Swipeable>(null);
   const renderItem = ({ chatRoomDetails }: { chatRoomDetails: ChatRoom }) => {
     const otherUser = chatRoomDetails.userList.find((user) => {
       return user.userId !== userId;
@@ -213,67 +192,27 @@ const NonEmptyChatsCard = ({
       });
     };
 
-    const unarchiveChatRoom = () => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.ChatsArchivedScreen,
-        eventName: 'Restore Chat',
-        properties: { chatRoomId: chatRoomDetails.chatRoomId },
-      });
-      if (swipeableRef.current) swipeableRef.current.close();
-      mutate({
-        chatRoomId: chatRoomDetails.chatRoomId,
-        chatRoomType: 'archived',
-        chatType: 'both',
-        chatroomOriginalType: chatRoomDetails.type,
-        chatroomOriginalStatus: chatRoomDetails.lastMessageDetails
-          ? 'nonEmpty'
-          : 'empty',
-      });
-    };
-
-    const renderUnarchiveButton = (
-      _,
-      dragAnimatedValue: Animated.AnimatedInterpolation<number | string>
-    ) => {
-      return renderSwipeActionButton({
-        dragAnimatedValue,
-        color: colors.semantics.aquaGreen,
-        label: 'Restore',
-        IconComponent: () => <RestoreIcon color={colors.common.white} />,
-        onPress: unarchiveChatRoom,
-        labelColor: colors.common.white,
-      });
-    };
-
     const isDeleted =
       (chatRoomDetails.invisibleToUserIds?.length ?? 0) > 0 ||
       chatRoomDetails.isClosed;
     return (
-      <AnimatedSwipeable
-        ref={swipeableRef}
-        containerStyle={{ paddingLeft: 20 }}
-        friction={2}
-        overshootFriction={3}
-        renderRightActions={renderUnarchiveButton}
-      >
-        <Pressable onPress={pressHandler}>
-          <ChatRoomTile
-            createdAtTimestamp={chatRoomDetails.createdOn}
-            isDeleted={isDeleted}
-            isMessageSentBySelf={isMessageSentBySelf}
-            lastMessageDetails={lastMessage}
-            name={otherUser?.firstName ?? ''}
-            otherUserId={otherUser?.userId ?? 0}
-            isUnread={
-              (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0) &&
-              lastMessage?.senderId != selfUser?.userId
-            }
-            profilePicUrl={
-              isDeleted ? icon ?? '' : otherUser?.profilePicUrl ?? ''
-            }
-          />
-        </Pressable>
-      </AnimatedSwipeable>
+      <Pressable style={{ paddingLeft: 20 }} onPress={pressHandler}>
+        <ChatRoomTile
+          createdAtTimestamp={chatRoomDetails.createdOn}
+          isDeleted={isDeleted}
+          isMessageSentBySelf={isMessageSentBySelf}
+          lastMessageDetails={lastMessage}
+          name={otherUser?.firstName ?? ''}
+          otherUserId={otherUser?.userId ?? 0}
+          isUnread={
+            (selfUser?.lastReadTime ?? 0) < (lastMessage?.createdAt ?? 0) &&
+            lastMessage?.senderId != selfUser?.userId
+          }
+          profilePicUrl={
+            isDeleted ? icon ?? '' : otherUser?.profilePicUrl ?? ''
+          }
+        />
+      </Pressable>
     );
   };
 
