@@ -29,6 +29,7 @@ const colors = {
     vampireBlack: '#050505',
     onyx: '#5C6166',
     tDisabled: '#B0B0B0',
+    grayDisabled: '#E0E0E0',
     blueDisabled: '#9CC3DE',
     blueDisabled_2: '#7DAECE',
     typoWhite: '#FFFFFF',

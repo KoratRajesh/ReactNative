@@ -87,7 +87,10 @@ const SingleCard = ({ data }: SingleCardProps) => {
           <StyledText style={styles.whiteText} variant="h4">
             {data.title}
           </StyledText>
-          <StyledText style={styles.whiteText} variant="b2-m">
+          <StyledText
+            style={{ color: colors.typography.grayDisabled }}
+            variant="b2-m"
+          >
             {data.description}
           </StyledText>
         </View>
