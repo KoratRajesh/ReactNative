@@ -394,8 +394,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
       (e: NativeSyntheticEvent<NativeScrollEvent>) => {
         if (!scrollFunctions?.expandHeader) return;
         const currentOffset = e.nativeEvent.contentOffset.y;
-        const prevOffset = yOffset;
-        if (prevOffset > 0 && currentOffset === 0) {
+        if (yOffset == 0 && currentOffset <= 0) {
           if (scrollFunctions?.expandHeader) {
             AnalyticsManager.logEvent({
               eventName: 'Expand Compliment Card',
@@ -405,9 +404,15 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             scrollFunctions.expandHeader();
           }
         }
-        setYOffset(currentOffset);
       },
       [scrollFunctions, yOffset]
+    );
+
+    const onMomentumScrollEnd = useCallback(
+      (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        setYOffset(Math.max(e.nativeEvent.contentOffset.y, 0));
+      },
+      []
     );
 
     const onPressFab = () => {
@@ -426,6 +431,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
             bounces={false}
             scrollEventThrottle={8}
             showsVerticalScrollIndicator={false}
+            onMomentumScrollEnd={onMomentumScrollEnd}
             onScroll={updateScrollPercent}
             onScrollBeginDrag={onScrollBeginDrag}
             onScrollEndDrag={onScrollEndDrag}

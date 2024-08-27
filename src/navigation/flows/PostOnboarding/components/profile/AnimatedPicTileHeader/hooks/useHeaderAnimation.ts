@@ -5,12 +5,14 @@ const useHeaderAnimation = (
   isComplimented: boolean,
   collapseHeader: () => void,
   expandHeader: () => void,
-  setOnScrollDragFn: ScrollContextProviderSetter
+  setOnScrollDragFn: ScrollContextProviderSetter,
+  variant: 'blue' | 'green'
 ) => {
+  const extraTime = variant === 'blue' ? 0 : 500;
   useEffect(() => {
     if (!isComplimented) return;
 
-    const headerTimeout = setTimeout(expandHeader, 200);
+    const headerTimeout = setTimeout(expandHeader, 200 + extraTime);
 
     if (setOnScrollDragFn) {
       setOnScrollDragFn({
@@ -20,7 +22,13 @@ const useHeaderAnimation = (
     }
 
     return () => clearTimeout(headerTimeout);
-  }, [isComplimented, expandHeader, setOnScrollDragFn, collapseHeader]);
+  }, [
+    collapseHeader,
+    expandHeader,
+    extraTime,
+    isComplimented,
+    setOnScrollDragFn,
+  ]);
 };
 
 export default useHeaderAnimation;

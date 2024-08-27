@@ -9,4 +9,5 @@ export interface Props {
   style?: ViewStyle;
   isVerified: boolean;
   onClickVerifiedBadge?: () => void;
+  distance?: number;
 }

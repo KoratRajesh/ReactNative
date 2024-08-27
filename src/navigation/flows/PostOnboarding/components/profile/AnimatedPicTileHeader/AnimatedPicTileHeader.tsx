@@ -129,7 +129,7 @@ const AnimatedPicTileHeader = ({
 
   const toggleHeader = useCallback(() => {
     if (!isComplimented) return;
-    if (topSectionHeight.value) {
+    if (isDividerVisible) {
       AnalyticsManager.logEvent({
         eventName: 'Collapse Compliment Card',
         eventType: EventEnum.MatchRecCard,
@@ -144,7 +144,7 @@ const AnimatedPicTileHeader = ({
       });
       expandHeader();
     }
-  }, [collapseHeader, expandHeader, isComplimented, topSectionHeight.value]);
+  }, [collapseHeader, expandHeader, isComplimented, isDividerVisible]);
 
   const onPress = useCallback(() => {
     if (isComplimented) {
@@ -168,7 +168,8 @@ const AnimatedPicTileHeader = ({
     isComplimented,
     collapseHeader,
     expandHeader,
-    setOnScrollDragFn
+    setOnScrollDragFn,
+    variant
   );
 
   useIconAnimation(isComplimented, expandIcon, collapseIcon);
@@ -230,6 +231,7 @@ const AnimatedPicTileHeader = ({
           </Show>
           <Animated.View style={[iconScaleStyle, styles.innerActionRow]}>
             <FastImage
+              resizeMode="contain"
               source={rootElementData.icon}
               style={styles.actionIcon}
             />

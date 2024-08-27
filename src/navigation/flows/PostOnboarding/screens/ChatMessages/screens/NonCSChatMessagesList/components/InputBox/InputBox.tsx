@@ -153,7 +153,9 @@ const InputBox = ({
       style={[
         styles.wrapper,
         wrapperStyle,
-        isBotChatroom ? { backgroundColor: colors.common.white } : {},
+        isBotChatroom
+          ? { backgroundColor: colors.common.white }
+          : { backgroundColor: colors.background.arcticBlue },
       ]}
     >
       <Show

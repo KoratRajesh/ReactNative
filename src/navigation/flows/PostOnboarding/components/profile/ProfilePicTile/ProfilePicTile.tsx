@@ -21,15 +21,10 @@ import { InfoBottomSheet } from '@navigation/flows/PostOnboarding/screens/Invite
 import { useAppAssets } from '@hooks';
 import AnimatedPicTileHeader from '../AnimatedPicTileHeader';
 
-const TRANSPARENT_COLORS = [
-  colors.common.transparent,
-  colors.common.transparent,
-];
-
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
-  'rgba(0, 0, 0, 0.6)',
-  'rgba(0, 0, 0, 0.9)',
+  'rgba(0, 0, 0, 0.7)',
+  'rgba(0, 0, 0, 1)',
 ];
 
 const ProfilePicTile = ({
@@ -48,7 +43,7 @@ const ProfilePicTile = ({
 }: Props) => {
   const [isImageLoaded, markImageAsLoaded] = useReducer(() => true, false);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const visibleGradient = isImageLoaded ? gradientColors : TRANSPARENT_COLORS;
+  const visibleGradient = gradientColors;
 
   const crushSheetRef = useRef<BottomSheetRef>(null);
   const invitedCrushSheetRef = useRef<BottomSheetRef>(null);

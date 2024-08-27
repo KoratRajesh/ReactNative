@@ -790,6 +790,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     select: (data) => data.other['new-contact-icon'],
   });
 
+  const onDismissAIModal = () => {
+    setShowAIFTUEModal(false);
+  };
+
   const readReceiptState = useMemo(() => {
     if (
       (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
@@ -845,6 +849,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     }
                     onPress={() => {
                       Keyboard.dismiss();
+                      AnalyticsManager.logEvent({
+                        eventType: EventEnum.Chatroom,
+                        eventName: 'More options button',
+                      });
                       setTimeout(() => {
                         isDeleted
                           ? deletedBottomMenuSheetRef.current?.present()
@@ -890,6 +898,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                 <StyledText
                   style={{
                     alignSelf: 'center',
+                    backgroundColor: colors.background.arcticBlue,
+                    width: '100%',
+                    paddingTop: 12,
+                    textAlign: 'center',
                   }}
                 >
                   {!isDeleted
@@ -1073,7 +1085,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       </Modal>
       <Modal transparent animationType="fade" visible={showAIFTUEModal}>
         <AICoachFTE
-          onClose={() => setShowAIFTUEModal(false)}
+          onDismiss={onDismissAIModal}
           onPressBot={onPressChatAssistant}
         />
       </Modal>
