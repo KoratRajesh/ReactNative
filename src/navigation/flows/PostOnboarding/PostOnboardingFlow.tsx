@@ -139,7 +139,6 @@ import messaging from '@react-native-firebase/messaging';
 // import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 import notifee from '@notifee/react-native';
-import { initialize, setCustomUserId } from 'react-native-clarity';
 import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
@@ -1130,11 +1129,9 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.allowUxCamRecording) {
       AnalyticsManager.startRecording();
-    } else if (user?.allowClarityRecording) {
-      initialize('j7sxqxevi0');
     }
     primitiveStorage.set(StorageKeys.IsOnboardingComplete, true);
-  }, [user?.allowClarityRecording, user?.allowUxCamRecording]);
+  }, [user?.allowUxCamRecording]);
 
   useEffect(() => {
     checkForSchmoozedYouMatches(true);
