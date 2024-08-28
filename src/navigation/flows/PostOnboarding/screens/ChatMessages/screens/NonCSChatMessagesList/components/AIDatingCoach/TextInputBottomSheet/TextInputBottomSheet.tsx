@@ -18,7 +18,6 @@ const TextInputBottomSheet = ({ onSendMessage, onPressBack }) => {
         alignContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 20,
-        gap: 8,
       }}
     >
       <View
@@ -30,7 +29,7 @@ const TextInputBottomSheet = ({ onSendMessage, onPressBack }) => {
           alignContent: 'flex-start',
           justifyContent: 'flex-start',
           width: '100%',
-          marginBottom: 20,
+          position: 'absolute',
         }}
       >
         <TopNavIconButton icon={<BackWithShaftIcon />} onPress={onPressBack} />
@@ -41,10 +40,18 @@ const TextInputBottomSheet = ({ onSendMessage, onPressBack }) => {
           width: 44,
           height: 44,
           borderRadius: 22,
-          marginBottom: 4,
+          marginTop: 20,
+          marginBottom: 8,
         }}
       />
-      <StyledText variant="h3">Ask Genie</StyledText>
+      <StyledText
+        variant="h3"
+        style={{
+          marginBottom: 12,
+        }}
+      >
+        Ask Genie
+      </StyledText>
       {/* <View style={[styles.shadowWrapper, styles.wrapper]}>
         <ChatInputBox
           autoFocus

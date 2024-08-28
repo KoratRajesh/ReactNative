@@ -9,7 +9,7 @@ import {
 import { StyleSheet } from 'react-native';
 
 const TEXT_STYLE = textVariants['b1-m'];
-const NO_OF_LINES = 3;
+const NO_OF_LINES = 2;
 
 const styles = StyleSheet.create({
   iconView: {
@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     marginTop: 0,
     maxHeight: (NO_OF_LINES + 1) * TEXT_STYLE.lineHeight,
     minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
-    paddingTop: 19 - 19 * 0.75,
+    paddingTop: 0,
   },
   label: { color: colors.others.trexPurple },
   labelWrapper: {
@@ -33,8 +33,8 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
     gap: dimensions[4],
-    paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[3],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[2],
     width: '100%',
   },
 });

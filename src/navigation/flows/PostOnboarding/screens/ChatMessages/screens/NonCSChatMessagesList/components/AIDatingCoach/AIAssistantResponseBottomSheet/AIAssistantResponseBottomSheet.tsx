@@ -141,7 +141,7 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
               <StyledText variant="b2-m">
                 {humanResponses.length === 0
                   ? ''
-                  : humanResponses[currentIndex].content.text}
+                  : humanResponses[currentIndex].content.text.trim()}
               </StyledText>
             </Bubble>
             {isLoading ? (
