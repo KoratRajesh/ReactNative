@@ -24,7 +24,9 @@ const AIResponseContainer = ({
   onPressRefresh,
   onChangeIndex,
   type,
+  onRestartAIConversation,
 }) => {
+  console.log(responses.length, 'responses');
   const queryClient = useQueryClient();
 
   const { data } = useChatAssistantDetailsQuery();
@@ -152,8 +154,7 @@ const AIResponseContainer = ({
             paddingBottom: 4,
           }}
         >
-          {(data?.retryCount ?? 0) + 1 >
-          (type === 'pickup' ? responses.length : responses.length / 2) ? (
+          {(data?.retryCount ?? 0) + 1 > responses.length ? (
             <Pressable
               style={{
                 flexDirection: 'row',
@@ -167,14 +168,38 @@ const AIResponseContainer = ({
                   <ReplyIcon color={colors.primary.yaleBlue} strokeWidth={2} />
                 }
               >
-                <RefreshIcon color={colors.primary.yaleBlue} />
+                <Show when={currentIndex === 0}>
+                  <RefreshIcon color={colors.primary.yaleBlue} />
+                </Show>
               </Show>
               <StyledText
                 style={{
                   color: colors.primary.yaleBlue,
                 }}
               >
-                {type !== 'pickup' ? 'Ask more' : 'Retry'}
+                {type !== 'pickup'
+                  ? currentIndex === 0
+                    ? 'Ask more'
+                    : ''
+                  : 'Retry'}
+              </StyledText>
+            </Pressable>
+          ) : type !== 'pickup' ? (
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                gap: 8,
+                marginRight: 12,
+              }}
+              onPress={onRestartAIConversation}
+            >
+              <RefreshIcon color={colors.primary.yaleBlue} size={20} />
+              <StyledText
+                style={{
+                  color: colors.primary.yaleBlue,
+                }}
+              >
+                Restart
               </StyledText>
             </Pressable>
           ) : null}

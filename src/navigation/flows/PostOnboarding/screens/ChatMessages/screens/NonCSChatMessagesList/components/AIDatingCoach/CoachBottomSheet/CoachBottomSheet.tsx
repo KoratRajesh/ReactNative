@@ -19,7 +19,7 @@ const CoachBottomSheet = ({
       }}
     >
       <FastImage
-        source={require('@images/ai-chat-assistant/coach-image.webp')}
+        source={require('@images/ai-chat-assistant/genie-image.webp')}
         style={{
           width: '100%',
           aspectRatio: 335 / 200,

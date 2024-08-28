@@ -19,6 +19,7 @@ import {
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
+import { Alert, Keyboard, Modal, Platform, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -34,7 +35,6 @@ import {
   TopNavIconButton,
 } from '@components';
 import { Message as ChatMessage, ChatRoomUser } from '@types';
-import { Keyboard, Modal, Platform, View } from 'react-native';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 import {
   MetFeedbackSheet,
@@ -142,7 +142,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   // });
 
   const [sessionId, setSessionId] = useState(Crypto.randomUUID());
-  console.log('session id', sessionId);
+
+  const [aiAssistantSessionId, setAIAssistantSessionId] = useState(
+    Crypto.randomUUID()
+  );
+
   const { mutate: initDataMutate } = useInitDataMutation();
 
   const { mutate: ignoreMutate } = useIgnoreCatfishMutation();
@@ -784,7 +788,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const { data: aiAssistantResponse } = useAIChatAssistantMessagesQuery({
     chatroomId: chatRoomId,
-    sessionId: sessionId,
+    sessionId: aiAssistantSessionId,
   });
 
   const onSendAssistantMessage = async (message: string) => {
@@ -793,7 +797,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       content: {
         text: message,
       },
-      sessionId,
+      sessionId: aiAssistantSessionId,
       otherUserId: otherUserData?.userId ?? 0,
       previousMessages: aiAssistantResponse
         ? aiAssistantResponse
@@ -857,6 +861,22 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     purchasedItems?.itemsAvailable.readReceipt,
   ]);
 
+  const onRestartAIConversation = () => {
+    Alert.alert(
+      'Restart the Genie chat?',
+      'This AI chat history will be cleared permanently. You won’t be able to see it again.',
+      [
+        { text: 'Cancel' },
+        {
+          text: 'Restart',
+          onPress: () => {
+            setAIAssistantSessionId(Crypto.randomUUID());
+            textInputBottomSheetRef.current?.present();
+          },
+        },
+      ]
+    );
+  };
   // useEffect(() => {
   //   if (
   //     userAppConfig &&
@@ -1170,9 +1190,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         isLoading={isLoading}
         profilePicUrl={selfData?.userMedia[0].photoUrl ?? ''}
         responses={aiAssistantResponse ?? []}
-        sessionId={sessionId}
+        sessionId={aiAssistantSessionId}
+        onRestartAIConversation={onRestartAIConversation}
         onDismiss={() => {
-          if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+          aiAssistantResponseBottomSheetRef.current?.dismiss();
         }}
         onPressAskMore={() => {
           textInputBottomSheetRef.current?.present();

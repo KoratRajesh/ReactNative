@@ -35,7 +35,7 @@ const AICoachFTE = ({ onPressBot, onDismiss }) => {
         >
           <FastImage
             resizeMode="cover"
-            source={require('@images/ai-chat-assistant/genie-ftue.webp')}
+            source={require('@images/ai-chat-assistant/genie-ftue-new.webp')}
             style={{
               aspectRatio: 335 / 183,
             }}

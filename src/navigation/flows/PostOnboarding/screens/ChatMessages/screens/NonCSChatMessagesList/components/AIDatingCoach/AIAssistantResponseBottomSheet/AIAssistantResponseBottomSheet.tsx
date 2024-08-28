@@ -27,6 +27,7 @@ type Props = {
   isLoading: boolean;
   profilePicUrl: string;
   onPressAskMore: () => void;
+  onRestartAIConversation: () => void;
 };
 
 const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
@@ -39,6 +40,7 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
       isLoading,
       profilePicUrl,
       onPressAskMore,
+      onRestartAIConversation,
     },
     ref
   ) => {
@@ -153,6 +155,7 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
                 onChangeIndex={onChangeIndex}
                 onPressRefresh={onPressAskMore}
                 onPressUse={onDismiss}
+                onRestartAIConversation={onRestartAIConversation}
               />
             )}
           </View>
