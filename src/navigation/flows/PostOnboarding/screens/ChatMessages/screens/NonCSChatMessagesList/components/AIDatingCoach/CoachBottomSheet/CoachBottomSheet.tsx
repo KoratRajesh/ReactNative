@@ -6,43 +6,55 @@ import { colors } from '@foundation';
 
 const CoachBottomSheet = ({
   onPressPickupLineOption,
-  // onPressAskMeAnything,
+  onPressAskMeAnything,
 }) => {
   return (
     <View
       style={{
         width: '100%',
-        paddingHorizontal: 20,
+
         alignItems: 'center',
-        gap: 8,
+
         marginTop: 12,
       }}
     >
       <FastImage
-        source={require('@images/ai-chat-assistant/coach-image.webp')}
+        source={require('@images/ai-chat-assistant/genie-image.webp')}
         style={{
           width: '100%',
-          aspectRatio: 335 / 200,
-          marginBottom: 24,
+          aspectRatio: 1500 / 664,
         }}
       />
-      <StyledText variant="h3">Genie</StyledText>
+      <StyledText
+        variant="h3"
+        style={{
+          bottom: 24,
+        }}
+      >
+        Genie
+      </StyledText>
       <StyledText
         variant="b2-m"
         style={{
           textAlign: 'center',
           color: colors.typography.onyx,
           marginBottom: 24,
+          bottom: 12,
         }}
       >
         Need a conversation starter? Ask genie for help
       </StyledText>
       {/* <ChoiceTile text={'Ask me anything'} onPress={onPressAskMeAnything} /> */}
       <ChoiceTile
+        hasInputOption={false}
         text={'Give me a pickup line'}
         onPress={onPressPickupLineOption}
       />
-      {/* <ChoiceTile text={'What should i talk about?'} onPress={() => null} /> */}
+      <ChoiceTile
+        hasInputOption
+        text={'Ask me anything'}
+        onPress={onPressAskMeAnything}
+      />
     </View>
   );
 };

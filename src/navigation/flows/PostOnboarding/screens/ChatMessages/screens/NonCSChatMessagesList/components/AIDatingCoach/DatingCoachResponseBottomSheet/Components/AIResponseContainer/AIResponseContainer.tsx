@@ -1,5 +1,11 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { BaseButton, RefreshIcon, StyledText } from '@components';
+import {
+  BaseButton,
+  RefreshIcon,
+  ReplyIcon,
+  Show,
+  StyledText,
+} from '@components';
 import { Pressable, View } from 'react-native';
 import { useEffect, useState } from 'react';
 
@@ -16,7 +22,11 @@ const AIResponseContainer = ({
   chatroomId,
   sessionId,
   onPressRefresh,
+  onChangeIndex,
+  type,
+  onRestartAIConversation,
 }) => {
+  console.log(responses.length, 'responses');
   const queryClient = useQueryClient();
 
   const { data } = useChatAssistantDetailsQuery();
@@ -33,12 +43,14 @@ const AIResponseContainer = ({
     if (direction === 'backward') {
       if (currentIndex > 0) {
         setCurrentIndex((prev) => {
+          onChangeIndex(prev - 1);
           return prev - 1;
         });
       }
     } else {
       if (currentIndex < responses.length - 1) {
         setCurrentIndex((prev) => {
+          onChangeIndex(prev + 1);
           return prev + 1;
         });
       }
@@ -71,7 +83,7 @@ const AIResponseContainer = ({
           }}
         >
           <FastImage
-            source={require('@images/ai-chat-assistant/coach-round-icon.webp')}
+            source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
             style={{
               width: 16,
               height: 16,
@@ -150,13 +162,51 @@ const AIResponseContainer = ({
               }}
               onPress={onPressRefresh}
             >
-              <RefreshIcon color={colors.primary.yaleBlue} />
+              <Show
+                when={type === 'pickup'}
+                fallback={
+                  <Show when={currentIndex === 0}>
+                    <ReplyIcon
+                      color={colors.primary.yaleBlue}
+                      strokeWidth={2}
+                    />
+                  </Show>
+                }
+              >
+                <RefreshIcon color={colors.primary.yaleBlue} size={20} />
+              </Show>
               <StyledText
                 style={{
                   color: colors.primary.yaleBlue,
                 }}
               >
-                Retry
+                {type !== 'pickup'
+                  ? currentIndex === 0
+                    ? 'Ask more'
+                    : ''
+                  : 'Retry'}
+              </StyledText>
+            </Pressable>
+          ) : type !== 'pickup' ? (
+            <Pressable
+              style={{
+                flexDirection: 'row',
+                gap: 8,
+                marginRight: 12,
+              }}
+              onPress={() => {
+                onRestartAIConversation();
+                setCurrentIndex(0);
+                onChangeIndex(0);
+              }}
+            >
+              <RefreshIcon color={colors.primary.yaleBlue} size={20} />
+              <StyledText
+                style={{
+                  color: colors.primary.yaleBlue,
+                }}
+              >
+                Restart
               </StyledText>
             </Pressable>
           ) : null}
@@ -165,19 +215,35 @@ const AIResponseContainer = ({
             size="sm"
             onPress={() => {
               onPressUse();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.DatingCoachPopUp,
-                eventName: 'Use this',
-                properties: {
-                  sessionId,
-                  chatroomId,
-                  tone: responses[0].pickupLineTone,
-                  selectedResponse: responses[currentIndex].content.text
-                    .trim()
-                    .replace(/"/g, ''),
-                  dating_coach_flow: 'pickup_line',
-                },
-              });
+              if (type === 'pickup') {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.DatingCoachPopUp,
+                  eventName: 'Use this',
+                  properties: {
+                    sessionId,
+                    chatroomId,
+                    tone: responses[0].pickupLineTone,
+                    selectedResponse: responses[currentIndex].content.text
+                      .trim()
+                      .replace(/"/g, ''),
+                    dating_coach_flow: 'pickup_line',
+                  },
+                });
+              } else {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.DatingCoachPopUp,
+                  eventName: 'Use this',
+                  properties: {
+                    sessionId,
+                    chatroomId,
+
+                    selectedResponse: responses[currentIndex].content.text
+                      .trim()
+                      .replace(/"/g, ''),
+                    dating_coach_flow: 'ask_me_anything',
+                  },
+                });
+              }
               setTimeout(() => {
                 queryClient.setQueryData(
                   QueryKeyGenerator.PopulateChatInput(),
@@ -194,11 +260,13 @@ const AIResponseContainer = ({
           />
         </View>
       </View>
-      <ResponseCountCarousel
-        currentIndex={currentIndex}
-        totalCount={responses.length}
-        onPress={onPressCarousel}
-      />
+      <Show when={responses.length > 1}>
+        <ResponseCountCarousel
+          currentIndex={currentIndex}
+          totalCount={responses.length}
+          onPress={onPressCarousel}
+        />
+      </Show>
     </View>
   );
 };

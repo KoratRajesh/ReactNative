@@ -1,0 +1,42 @@
+import {
+  borderRadii,
+  borderWidths,
+  colors,
+  dimensions,
+  textVariants,
+} from '@foundation';
+
+import { StyleSheet } from 'react-native';
+
+const TEXT_STYLE = textVariants['b1-m'];
+const NO_OF_LINES = 2;
+
+const styles = StyleSheet.create({
+  iconView: {
+    alignItems: 'flex-end',
+  },
+  input: {
+    ...TEXT_STYLE,
+    marginTop: 0,
+    maxHeight: (NO_OF_LINES + 1) * TEXT_STYLE.lineHeight,
+    minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
+    paddingTop: 0,
+  },
+  label: { color: colors.others.trexPurple },
+  labelWrapper: {
+    backgroundColor: colors.common.white,
+    borderRadius: borderRadii['xs'],
+    paddingHorizontal: dimensions[3],
+    paddingVertical: dimensions[2],
+  },
+  wrapper: {
+    borderRadius: borderRadii['xs'],
+    borderWidth: borderWidths['thick'],
+    gap: dimensions[4],
+    paddingHorizontal: dimensions[2],
+    paddingVertical: dimensions[2],
+    width: '100%',
+  },
+});
+
+export default styles;

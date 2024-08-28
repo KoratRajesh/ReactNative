@@ -1,16 +1,12 @@
+import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import { ColorValue, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import Animated, { useAnimatedProps } from 'react-native-reanimated';
-
-import Show from '../../Show';
-
-import { useAnimatedIconColor } from '@providers';
-
-import { animatedIconPropAdapter } from '@utils';
-
 import { colors, dimensions, stroke } from '@foundation';
 
 import type { Props } from '../types';
+import Show from '../../Show';
+import { animatedIconPropAdapter } from '@utils';
+import { useAnimatedIconColor } from '@providers';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -83,7 +79,11 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `ReplyIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const ReplyIcon = ({ color, size = dimensions[4] }: Props) => {
+const ReplyIcon = ({
+  color,
+  size = dimensions[4],
+  strokeWidth = stroke['md'],
+}: Props) => {
   return (
     <View style={{ aspectRatio: 20 / 20, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
@@ -92,7 +92,7 @@ const ReplyIcon = ({ color, size = dimensions[4] }: Props) => {
           fill={colors.common.white}
         />
         <Show fallback={<AnimatedIconPaths />} when={!!color}>
-          <IconPaths color={color} />
+          <IconPaths color={color} strokeWidth={strokeWidth} />
         </Show>
       </Svg>
     </View>
@@ -101,21 +101,23 @@ const ReplyIcon = ({ color, size = dimensions[4] }: Props) => {
 
 const IconPaths = ({
   color = colors.typography.vampireBlack,
+  strokeWidth,
 }: {
   color?: ColorValue;
+  strokeWidth?: number;
 }) => {
   return (
     <>
       <Path
         d="M9.244 7.352c6.118.72 9.154 2.467 9.8 8.718.038.36-.385.568-.655.328-3.455-3.071-5.252-4.105-9.145-3.75v5.217a.403.403 0 0 1-.695.278l-7.411-7.765a.403.403 0 0 1-.003-.554l7.41-7.947a.403.403 0 0 1 .699.275v5.2Z"
         stroke={color}
-        strokeWidth={stroke['md']}
+        strokeWidth={strokeWidth}
       />
       <Path
         d="M9.244 7.352c6.118.72 9.154 2.467 9.8 8.718.038.36-.385.568-.655.328-3.455-3.071-5.252-4.105-9.145-3.75v5.217a.403.403 0 0 1-.695.278l-7.411-7.765a.403.403 0 0 1-.003-.554l7.41-7.947a.403.403 0 0 1 .699.275v5.2Z"
         stroke={color}
         strokeOpacity={0.2}
-        strokeWidth={stroke['md']}
+        strokeWidth={strokeWidth}
       />
     </>
   );

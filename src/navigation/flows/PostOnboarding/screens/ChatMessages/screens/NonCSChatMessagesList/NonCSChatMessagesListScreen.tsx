@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 
 import {
+  AIAssistantResponseBottomSheet,
   AICoachFTE,
   CoachBottomSheet,
   DateSafetyModal,
@@ -9,13 +10,16 @@ import {
   InputBox,
   InstagramFollowContainer,
   MessageList,
+  PickupLineBottomSheetWrapper,
   ReadReceiptContainer,
   ReadReceiptGuide,
   SchmoozeSafetyBox,
+  TextInputBottomSheet,
   UnavailableReadReceiptInfo,
   UnmatchBottomSheetContent,
   WeMetGuide,
 } from './components';
+import { Alert, Keyboard, Modal, Platform, View } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
@@ -31,7 +35,6 @@ import {
   TopNavIconButton,
 } from '@components';
 import { Message as ChatMessage, ChatRoomUser } from '@types';
-import { Keyboard, Modal, Platform, View } from 'react-native';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 import {
   MetFeedbackSheet,
@@ -46,9 +49,11 @@ import {
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { colors, dimensions } from '@foundation';
 import {
+  useAIChatAssistantMessagesQuery,
   useActivateChatroomReadReceiptMutation,
   useAppAssets,
   useArchiveChatRoomMutation,
+  useAskAssistantMutation,
   useBlockUserMutation,
   useChatRoomDetailsQuery,
   useFetchAvailableItems,
@@ -66,7 +71,6 @@ import { BottomMenuSheetContent } from './components';
 import FastImage from 'react-native-fast-image';
 import { FlatList } from 'react-native-gesture-handler';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
-import PickupLineBottomSheetWrapper from './components/AIDatingCoach/PickupLineBottomSheetWrapper';
 import type { Props } from './types';
 import { StackActions } from '@react-navigation/native';
 import SuspiciousActivityPrompt from './components/SuspiciousActivityPrompt/SuspiciousActivityPrompt';
@@ -105,6 +109,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
 
   const coachBottomSheetRef = useRef<BottomSheetRef>(null);
   const pickupLineBottomSheetRef = useRef<BottomSheetRef>(null);
+  const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
+  const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
 
   const [showAIFTUEModal, setShowAIFTUEModal] = useState(false);
 
@@ -136,6 +142,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   // });
 
   const [sessionId, setSessionId] = useState(Crypto.randomUUID());
+
+  const [aiAssistantSessionId, setAIAssistantSessionId] = useState(
+    Crypto.randomUUID()
+  );
 
   const { mutate: initDataMutate } = useInitDataMutation();
 
@@ -670,7 +680,21 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }, 1300);
   };
 
-  // const onPressAskMeAnything = () => {};
+  const onPressAskMeAnything = () => {
+    coachBottomSheetRef.current?.close();
+    setTimeout(() => {
+      textInputBottomSheetRef.current?.present();
+    }, 800);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Option Selected',
+      properties: {
+        chatRoomId,
+        dating_coach_flow: 'ask_me_anything',
+      },
+    });
+    // aiAssistantResponseBottomSheetRef.current?.present();
+  };
 
   const resetSessionRef = useRef(true);
 
@@ -767,6 +791,39 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  const { mutateAsync: aiAssistantMutate, isLoading } =
+    useAskAssistantMutation();
+
+  const { data: aiAssistantResponse } = useAIChatAssistantMessagesQuery({
+    chatroomId: chatRoomId,
+    sessionId: aiAssistantSessionId,
+  });
+
+  const onSendAssistantMessage = async (message: string) => {
+    aiAssistantMutate({
+      chatroomId: chatRoomId,
+      content: {
+        text: message,
+      },
+      sessionId: aiAssistantSessionId,
+      otherUserId: otherUserData?.userId ?? 0,
+      previousMessages: aiAssistantResponse
+        ? aiAssistantResponse
+            ?.map((a) => {
+              return {
+                content: a.content,
+                sender: a.sender,
+              };
+            })
+            .reverse()
+        : [],
+    });
+    textInputBottomSheetRef.current?.dismiss();
+    Keyboard.dismiss();
+    setTimeout(() => {
+      aiAssistantResponseBottomSheetRef.current?.present();
+    }, 1000);
+  };
   const onPressGetReadReceipt = () => {
     logChatroomEvents({
       eventName: 'Get Read Receipts - Floating v2',
@@ -812,6 +869,31 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     purchasedItems?.itemsAvailable.readReceipt,
   ]);
 
+  const onRestartAIConversation = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Restart button',
+      properties: {
+        chatroomId: chatRoomId,
+        sessionId: aiAssistantSessionId,
+        dating_coach_flow: 'ask_me_anything',
+      },
+    });
+    Alert.alert(
+      'Restart the Genie chat?',
+      'This AI chat history will be cleared permanently. You won’t be able to see it again.',
+      [
+        { text: 'Cancel' },
+        {
+          text: 'Restart',
+          onPress: () => {
+            setAIAssistantSessionId(Crypto.randomUUID());
+            textInputBottomSheetRef.current?.present();
+          },
+        },
+      ]
+    );
+  };
   // useEffect(() => {
   //   if (
   //     userAppConfig &&
@@ -1097,7 +1179,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         }}
       >
         <CoachBottomSheet
-          // onPressAskMeAnything={onPressAskMeAnything}
+          onPressAskMeAnything={onPressAskMeAnything}
           onPressPickupLineOption={onPressPickupLineOption}
         />
       </BottomSheet>
@@ -1113,6 +1195,45 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         onPressPickupLineBottomSheetBack={onPressPickupLineBottomSheetBack}
         onDismiss={() => {
           if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
+        }}
+      />
+      <BottomSheet ref={textInputBottomSheetRef}>
+        <TextInputBottomSheet
+          onSendMessage={onSendAssistantMessage}
+          onPressBack={() => {
+            Keyboard.dismiss();
+            setTimeout(() => {
+              setTimeout(() => {
+                coachBottomSheetRef.current?.present();
+              }, 600);
+              textInputBottomSheetRef.current?.dismiss();
+            }, 500);
+          }}
+        />
+      </BottomSheet>
+
+      <AIAssistantResponseBottomSheet
+        ref={aiAssistantResponseBottomSheetRef}
+        chatroomId={chatRoomId}
+        isLoading={isLoading}
+        profilePicUrl={selfData?.userMedia[0].photoUrl ?? ''}
+        responses={aiAssistantResponse ?? []}
+        sessionId={aiAssistantSessionId}
+        onRestartAIConversation={onRestartAIConversation}
+        onDismiss={() => {
+          aiAssistantResponseBottomSheetRef.current?.dismiss();
+        }}
+        onPressAskMore={() => {
+          textInputBottomSheetRef.current?.present();
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.DatingCoachPopUp,
+            eventName: 'Ask more',
+            properties: {
+              flow: 'ask_me_anything',
+              sessionId: aiAssistantSessionId,
+              chatroomId: chatRoomId,
+            },
+          });
         }}
       />
     </BottomSheetProvider>

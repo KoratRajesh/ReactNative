@@ -1,14 +1,17 @@
-import { colors } from '@foundation';
-import { ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+
+import { ColorValue } from 'react-native';
+import { colors } from '@foundation';
 
 const RefreshIcon = ({
   color = colors.common.white,
+  size = 16,
 }: {
   color?: ColorValue;
+  size?: number;
 }) => {
   return (
-    <Svg fill="none" height={17} viewBox="0 0 16 17" width={16}>
+    <Svg fill="none" height={size} viewBox="0 0 16 17" width={size}>
       <Path
         d="M4.952 2.68C3.114 3.73 1.904 5.747 1.904 8.015A6.095 6.095 0 008 14.11m3.047-.761c1.742-1.073 3.048-3.138 3.048-5.334A6.095 6.095 0 008 1.92"
         stroke={color}
