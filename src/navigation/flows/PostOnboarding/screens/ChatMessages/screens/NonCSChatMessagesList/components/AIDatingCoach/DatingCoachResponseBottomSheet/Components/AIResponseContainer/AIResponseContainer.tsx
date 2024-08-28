@@ -194,7 +194,11 @@ const AIResponseContainer = ({
                 gap: 8,
                 marginRight: 12,
               }}
-              onPress={onRestartAIConversation}
+              onPress={() => {
+                onRestartAIConversation();
+                setCurrentIndex(0);
+                onChangeIndex(0);
+              }}
             >
               <RefreshIcon color={colors.primary.yaleBlue} size={20} />
               <StyledText
