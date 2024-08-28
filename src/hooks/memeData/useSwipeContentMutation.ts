@@ -10,7 +10,6 @@ import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { SwipeableContentQueryData } from './useSwipeableContent';
 import type { MemeSwipeableItem } from '@types';
-import { logMessage } from '@embrace-io/react-native';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -120,7 +119,6 @@ const useSwipeContentMutation = ({ onError, onMutate }: Args = {}) => {
           `Failed to save interacton status for meme ${variables.memeId}`
         ),
       });
-      logMessage('failed post interaction', 'warning', { ...variables });
       if (onError) {
         onError(error, variables, context);
       }

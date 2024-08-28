@@ -9,7 +9,6 @@ import { GiphySDK } from '@giphy/react-native-sdk';
 import remoteConfig from '@react-native-firebase/remote-config';
 
 import { Audio } from 'expo-av';
-// import { initialize } from 'react-native-embrace';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { useAuth } from './auth';
@@ -29,7 +28,6 @@ import {
 
 import { type InterventionQueryData } from './useInterventionData';
 
-import { initialize, logMessage } from '@embrace-io/react-native';
 import { useAppAssets, useFetchPublicInitData } from './misc';
 
 const APPSFLYER_KEYS: Record<string, string> =
@@ -56,7 +54,7 @@ const useInit = () => {
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
 
-  const { data } = useWelcomeApiQuery({});
+  useWelcomeApiQuery();
   useAppAssets();
   useFetchPublicInitData();
 
@@ -76,10 +74,6 @@ const useInit = () => {
   useEffect(() => {
     activateKeepAwakeAsync('app');
     logAppEvents();
-    // initialize();
-    if (data?.isEmbraceEnabled) {
-      initialize();
-    }
 
     const loadCriticalContent = async () => {
       const fontLoadingPromise = loadFontsAsync({
@@ -114,7 +108,7 @@ const useInit = () => {
       try {
         remoteConfig().onConfigUpdated((event, error) => {
           if (error !== undefined) {
-            logMessage(error.message, 'error', error);
+            console.log(error.message, 'error', error);
           } else {
             // Activate the new config so it is in effect
             remoteConfig().activate();
@@ -167,7 +161,7 @@ const useInit = () => {
     return () => {
       deactivateKeepAwake('app');
     };
-  }, [restoreData, client, authToken, data?.isEmbraceEnabled]);
+  }, [authToken, client, restoreData]);
 
   /**
    * Following effects perform all the remaining operations that can happen after the user

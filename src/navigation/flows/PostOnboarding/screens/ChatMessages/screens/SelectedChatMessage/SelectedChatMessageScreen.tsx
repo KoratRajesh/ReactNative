@@ -216,17 +216,17 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   messageId={message.messageId}
                   reactionId={reactionId}
                   onToggle={() => {
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.Chatroom,
-                      eventName: 'Message Selected : Like Option',
-                      properties: {
-                        chatroomId: chatRoomId,
-                        messageId: message.messageId,
-                        senderId: message.senderId,
-                        isSentBySelf,
-                        isLikedMessage,
-                      },
-                    });
+                    // AnalyticsManager.logEvent({
+                    //   eventType: EventEnum.Chatroom,
+                    //   eventName: 'Message Selected : Like Option',
+                    //   properties: {
+                    //     chatroomId: chatRoomId,
+                    //     messageId: message.messageId,
+                    //     senderId: message.senderId,
+                    //     isSentBySelf,
+                    //     isLikedMessage,
+                    //   },
+                    // });
                     dismissScreen();
                   }}
                 />
@@ -240,16 +240,16 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   message.sendStatus === 'sending'
                 }
                 onDelete={() => {
-                  AnalyticsManager.logEvent({
-                    eventType: EventEnum.Chatroom,
-                    eventName: 'Message Selected : Delete Option',
-                    properties: {
-                      chatroomId: chatRoomId,
-                      messageId: message.messageId,
-                      senderId: message.senderId,
-                      isSentBySelf,
-                    },
-                  });
+                  // AnalyticsManager.logEvent({
+                  //   eventType: EventEnum.Chatroom,
+                  //   eventName: 'Message Selected : Delete Option',
+                  //   properties: {
+                  //     chatroomId: chatRoomId,
+                  //     messageId: message.messageId,
+                  //     senderId: message.senderId,
+                  //     isSentBySelf,
+                  //   },
+                  // });
                   dismissScreen();
                 }}
               />
@@ -261,16 +261,16 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   message={message}
                   messageSenderName={senderName}
                   onReply={() => {
-                    AnalyticsManager.logEvent({
-                      eventType: EventEnum.Chatroom,
-                      eventName: 'Message Selected : Reply Option',
-                      properties: {
-                        chatroomId: chatRoomId,
-                        messageId: message.messageId,
-                        senderId: message.senderId,
-                        isSentBySelf,
-                      },
-                    });
+                    // AnalyticsManager.logEvent({
+                    //   eventType: EventEnum.Chatroom,
+                    //   eventName: 'Message Selected : Reply Option',
+                    //   properties: {
+                    //     chatroomId: chatRoomId,
+                    //     messageId: message.messageId,
+                    //     senderId: message.senderId,
+                    //     isSentBySelf,
+                    //   },
+                    // });
                     dismissScreen();
                   }}
                 />
@@ -279,16 +279,16 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   <ReportMenuOption
                     label="Report & unmatch"
                     onPressReport={() => {
-                      AnalyticsManager.logEvent({
-                        eventType: EventEnum.Chatroom,
-                        eventName: 'Message Selected : Report Option',
-                        properties: {
-                          chatroomId: chatRoomId,
-                          messageId: message.messageId,
-                          senderId: message.senderId,
-                          isSentBySelf,
-                        },
-                      });
+                      // AnalyticsManager.logEvent({
+                      //   eventType: EventEnum.Chatroom,
+                      //   eventName: 'Message Selected : Report Option',
+                      //   properties: {
+                      //     chatroomId: chatRoomId,
+                      //     messageId: message.messageId,
+                      //     senderId: message.senderId,
+                      //     isSentBySelf,
+                      //   },
+                      // });
                       onPressReport();
                     }}
                   />

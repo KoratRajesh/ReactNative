@@ -1,5 +1,5 @@
+import { Dimensions, Pressable, View } from 'react-native';
 import { IconButton, StyledText } from '@components';
-import { Pressable, View } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
@@ -13,9 +13,10 @@ const ChoiceTile = ({ text, onPress, hasInputOption }) => {
         borderWidth: 1.2,
         backgroundColor: colors.common.white,
         flexDirection: 'column',
-        width: '100%',
+        width: Dimensions.get('screen').width - 40,
         gap: 8,
         padding: 12,
+        marginBottom: 12,
         // alignContent: 'center',
         // alignItems: 'center',
         // justifyContent: 'space-between',

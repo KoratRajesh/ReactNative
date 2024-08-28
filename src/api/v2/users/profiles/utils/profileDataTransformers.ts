@@ -130,7 +130,6 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     work: data.work,
     isWhitelistedUser: data.is_whitelisted_user,
     allowUxCamRecording: data.allow_ux_cam_recording ?? false,
-    allowClarityRecording: data.allow_clarity_recording ?? false,
     isProfileVerified: data.is_profile_verified,
     verificationState: data.verification_state,
     city: data.city,

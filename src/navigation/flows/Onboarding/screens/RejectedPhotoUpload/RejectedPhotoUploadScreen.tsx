@@ -3,6 +3,7 @@ import { Props } from './types';
 import { RejectedPhotoWrapper } from '@navigation/flows/Common';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
+  console.log(route.params.onGalleryPress);
   const { data: initData } = useFetchInitData({
     select: (data) => ({
       isIncognitoEnabled: data.isIncognitoEnabled,
@@ -27,7 +28,7 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const navigatePhotoUplaod = () => {
     navigation.navigate('PhotoUpload', {
       incognitoStatus: false,
-      showPicker: true,
+      showPicker: false,
     });
   };
   const navigateToIncognito = () => {
@@ -41,6 +42,9 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
       navigateToIncognito={navigateToIncognito}
       navigateToNextScreen={navigateToNextScreen}
       profilePics={profilePics}
+      setOperation={route.params.setOperation}
+      onCameraPress={route.params.onCameraPress}
+      onGalleryPress={route.params.onGalleryPress}
     />
   );
 };

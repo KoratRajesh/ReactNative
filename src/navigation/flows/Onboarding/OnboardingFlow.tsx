@@ -69,7 +69,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
   const { data: isMovieTvMusicEnabledInOnboarding } = useFetchInitData({
     select: (data) => data.isMovieTvMusicEnabledInOnboarding,
   });
-  useFetchInitData();
 
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
@@ -138,13 +137,17 @@ const OnboardingFlow = ({ onComplete }: Props) => {
             const lastRouteName =
               state.state.routes[state.state.routes.length - 1].name;
             increaseProgress(progressMap[lastRouteName] ?? 0);
+            console.log({ lastRouteName });
             setTimeout(() => {
               setIsStepModalVisible(true);
             }, 1000);
-            if (
-              lastRouteName === 'AlbumPicker' ||
-              lastRouteName === 'MediaPicker'
-            ) {
+            const routesToNavigateToPhotoUpload = [
+              'RejectedPhotoUpload',
+              'CameraCapture',
+              'MediaPicker',
+              'AlbumPicker',
+            ];
+            if (routesToNavigateToPhotoUpload.includes(lastRouteName)) {
               navigation.navigate('PhotoUpload', {
                 incognitoStatus: userData?.incognitoStatus ?? false,
                 showPicker: false,
@@ -357,7 +360,12 @@ const OnboardingFlow = ({ onComplete }: Props) => {
           </ReplyProvider>
         </FinishOnboardingProvider>
       </ToastProvider>
-      <Modal transparent animationType="fade" visible={isStepModalVisible}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isStepModalVisible}
+      >
         <StepOnboardModal onClose={() => setIsStepModalVisible(false)} />
       </Modal>
     </>

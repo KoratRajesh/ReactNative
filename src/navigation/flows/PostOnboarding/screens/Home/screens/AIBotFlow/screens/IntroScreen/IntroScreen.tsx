@@ -123,7 +123,7 @@ const IntroScreen = ({ navigation }: Props) => {
           <BaseButton
             isDisabled={isLoading}
             isLoading={isLoading}
-            label="Welcome in"
+            label="Welcome"
             textColor={colors.primary.yaleBlue}
             variant={'offWhite'}
             onPress={onPressWelcome}

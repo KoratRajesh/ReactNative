@@ -1,6 +1,5 @@
 #import <RNAppsFlyer.h>
 #import "AppDelegate.h"
-#import <Embrace/Embrace.h>
 
 #import <Firebase/Firebase.h>
 #import <WebEngage/WebEngage.h>
@@ -47,7 +46,6 @@ static NSString *const kRNConcurrentRoot = @"concurrentRoot";
 {
 
     self.webridge = [WEGWebEngageBridge new];
-  // [[Embrace sharedInstance] startWithLaunchOptions:launchOptions framework:EMBAppFrameworkReactNative];
 // @generated begin @react-native-firebase/app-didFinishLaunchingWithOptions - expo prebuild (DO NOT MODIFY) sync-ecd111c37e49fdd1ed6354203cd6b1e2a38cccda
 [FIRApp configure];
 // @generated end @react-native-firebase/app-didFinishLaunchingWithOptions

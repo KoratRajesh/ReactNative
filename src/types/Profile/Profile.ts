@@ -53,7 +53,6 @@ interface MatchProfile extends BaseProfile {
 interface UserProfile extends BaseProfile {
   activeChatroomCount: number;
   activeMatchesCount: number;
-  allowClarityRecording: boolean;
   allowUxCamRecording: boolean;
   city: string;
   emailNotificationMeta: {

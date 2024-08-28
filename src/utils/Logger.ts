@@ -1,5 +1,4 @@
 import crashlytics from '@react-native-firebase/crashlytics';
-import { addBreadcrumb } from '@embrace-io/react-native';
 type Service = null;
 
 interface ErrorArgs {
@@ -40,7 +39,6 @@ class Logger {
 
   public static error(args: ErrorArgs) {
     crashlytics().recordError(args.error);
-    addBreadcrumb(args.error ? args.error.toString() : '');
     //  Logger.getInstance().error(args);
   }
 

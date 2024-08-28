@@ -5,7 +5,6 @@ import { Tag } from '@components';
 import styles from './styles';
 
 import type { Props } from './types';
-import { logMessage } from '@embrace-io/react-native';
 
 const TimeTag = ({ timestamp }: Props) => {
   const formatDate = (timestamp: number) => {
@@ -39,7 +38,7 @@ const TimeTag = ({ timestamp }: Props) => {
   try {
     dateLabel = formatDate(timestamp);
   } catch (e) {
-    logMessage(e, 'error');
+    console.log(e, 'error');
   }
 
   return (

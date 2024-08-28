@@ -188,7 +188,6 @@ interface UserProfileRawData extends BaseUserProfileRawData {
   received_profile_completion_reward: boolean;
   is_reset_operation_pending: boolean;
   show_rating_card: boolean;
-  allow_clarity_recording: boolean;
   has_enabled_read_receipts: boolean;
 }
 

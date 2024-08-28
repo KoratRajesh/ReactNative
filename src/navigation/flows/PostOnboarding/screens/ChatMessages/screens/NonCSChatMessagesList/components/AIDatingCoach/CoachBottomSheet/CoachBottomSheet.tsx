@@ -12,9 +12,9 @@ const CoachBottomSheet = ({
     <View
       style={{
         width: '100%',
-        paddingHorizontal: 20,
+
         alignItems: 'center',
-        gap: 8,
+
         marginTop: 12,
       }}
     >
@@ -22,17 +22,24 @@ const CoachBottomSheet = ({
         source={require('@images/ai-chat-assistant/genie-image.webp')}
         style={{
           width: '100%',
-          aspectRatio: 335 / 200,
-          marginBottom: 24,
+          aspectRatio: 1500 / 664,
         }}
       />
-      <StyledText variant="h3">Genie</StyledText>
+      <StyledText
+        variant="h3"
+        style={{
+          bottom: 24,
+        }}
+      >
+        Genie
+      </StyledText>
       <StyledText
         variant="b2-m"
         style={{
           textAlign: 'center',
           color: colors.typography.onyx,
           marginBottom: 24,
+          bottom: 12,
         }}
       >
         Need a conversation starter? Ask genie for help

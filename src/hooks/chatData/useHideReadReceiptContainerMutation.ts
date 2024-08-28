@@ -7,7 +7,6 @@ import { useAuth } from '../auth';
 import { useUserDetailsQuery } from '../userDetails';
 
 import type { ChatRoom } from '@types';
-import { logMessage } from '@embrace-io/react-native';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -70,9 +69,6 @@ const useHideReadReceiptContainerMutation = ({ ...options }: Options = {}) => {
     },
     retry: REQUEST_RETRY_COUNT,
     retryDelay: (attempt) => attempt * 1000,
-    onError: (e: Error) => {
-      logMessage(e.toString(), 'error');
-    },
     ...options,
   });
 

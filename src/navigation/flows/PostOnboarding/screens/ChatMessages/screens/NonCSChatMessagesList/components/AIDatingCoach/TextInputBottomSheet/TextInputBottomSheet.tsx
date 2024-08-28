@@ -1,46 +1,67 @@
-import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
-import FastImage from 'react-native-fast-image';
-import { StyledText } from '@components';
-import { View } from 'react-native';
-import styles from './styles';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { BackWithShaftIcon, StyledText, TopNavIconButton } from '@components';
 
-const TextInputBottomSheet = ({ onSendMessage }) => {
+import FastImage from 'react-native-fast-image';
+import { TextArea } from './components';
+import { View } from 'react-native';
+import { useState } from 'react';
+
+const TextInputBottomSheet = ({ onSendMessage, onPressBack }) => {
   const onSend = (message: string) => {
     onSendMessage(message);
   };
 
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
-  const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
-  };
-  const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
-  };
+  const [text, setText] = useState('');
+
   return (
     <View
       style={{
         alignContent: 'center',
         alignItems: 'center',
+        paddingHorizontal: 20,
+        gap: 8,
       }}
     >
-      <FastImage
-        source={require('@images/ai-chat-assistant/coach-round-icon.webp')}
+      <View
         style={{
-          width: 60,
-          height: 60,
-          borderRadius: 30,
+          flexDirection: 'row',
+
+          gap: 12,
+          alignItems: 'flex-start',
+          alignContent: 'flex-start',
+          justifyContent: 'flex-start',
+          width: '100%',
+          marginBottom: 20,
+        }}
+      >
+        <TopNavIconButton icon={<BackWithShaftIcon />} onPress={onPressBack} />
+      </View>
+      <FastImage
+        source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          marginBottom: 4,
         }}
       />
-      <StyledText>Ask Genie</StyledText>
-      <View style={[styles.shadowWrapper, styles.wrapper]}>
+      <StyledText variant="h3">Ask Genie</StyledText>
+      {/* <View style={[styles.shadowWrapper, styles.wrapper]}>
         <ChatInputBox
           autoFocus
           onBlur={blurHandler}
           onFocus={focusHandler}
           onSend={onSend}
         />
-      </View>
+      </View> */}
+      <TextArea
+        autoFocus
+        showButton
+        isTextEmpty={text.length === 0}
+        onChangeText={setText}
+        onPress={() => {
+          onSend(text);
+        }}
+      />
     </View>
   );
 };

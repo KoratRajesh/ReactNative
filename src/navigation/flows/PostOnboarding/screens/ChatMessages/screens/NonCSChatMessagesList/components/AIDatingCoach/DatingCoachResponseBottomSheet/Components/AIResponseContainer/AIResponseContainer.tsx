@@ -83,7 +83,7 @@ const AIResponseContainer = ({
           }}
         >
           <FastImage
-            source={require('@images/ai-chat-assistant/coach-round-icon.webp')}
+            source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
             style={{
               width: 16,
               height: 16,
@@ -165,12 +165,15 @@ const AIResponseContainer = ({
               <Show
                 when={type === 'pickup'}
                 fallback={
-                  <ReplyIcon color={colors.primary.yaleBlue} strokeWidth={2} />
+                  <Show when={currentIndex === 0}>
+                    <ReplyIcon
+                      color={colors.primary.yaleBlue}
+                      strokeWidth={2}
+                    />
+                  </Show>
                 }
               >
-                <Show when={currentIndex === 0}>
-                  <RefreshIcon color={colors.primary.yaleBlue} />
-                </Show>
+                <RefreshIcon color={colors.primary.yaleBlue} size={20} />
               </Show>
               <StyledText
                 style={{
@@ -208,19 +211,35 @@ const AIResponseContainer = ({
             size="sm"
             onPress={() => {
               onPressUse();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.DatingCoachPopUp,
-                eventName: 'Use this',
-                properties: {
-                  sessionId,
-                  chatroomId,
-                  tone: responses[0].pickupLineTone,
-                  selectedResponse: responses[currentIndex].content.text
-                    .trim()
-                    .replace(/"/g, ''),
-                  dating_coach_flow: 'pickup_line',
-                },
-              });
+              if (type === 'pickup') {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.DatingCoachPopUp,
+                  eventName: 'Use this',
+                  properties: {
+                    sessionId,
+                    chatroomId,
+                    tone: responses[0].pickupLineTone,
+                    selectedResponse: responses[currentIndex].content.text
+                      .trim()
+                      .replace(/"/g, ''),
+                    dating_coach_flow: 'pickup_line',
+                  },
+                });
+              } else {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.DatingCoachPopUp,
+                  eventName: 'Use this',
+                  properties: {
+                    sessionId,
+                    chatroomId,
+
+                    selectedResponse: responses[currentIndex].content.text
+                      .trim()
+                      .replace(/"/g, ''),
+                    dating_coach_flow: 'ask_me_anything',
+                  },
+                });
+              }
               setTimeout(() => {
                 queryClient.setQueryData(
                   QueryKeyGenerator.PopulateChatInput(),
@@ -237,11 +256,13 @@ const AIResponseContainer = ({
           />
         </View>
       </View>
-      <ResponseCountCarousel
-        currentIndex={currentIndex}
-        totalCount={responses.length}
-        onPress={onPressCarousel}
-      />
+      <Show when={responses.length > 1}>
+        <ResponseCountCarousel
+          currentIndex={currentIndex}
+          totalCount={responses.length}
+          onPress={onPressCarousel}
+        />
+      </Show>
     </View>
   );
 };

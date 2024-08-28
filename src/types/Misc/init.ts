@@ -2,6 +2,10 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 
 interface Init_Raw {
+  photo_upload_info: {
+    title: string;
+    points: string[];
+  };
   credentials: RemoteCredentialsPrivate;
   is_offers_flow_enabled: boolean;
   is_connected_account_blocker_enabled: boolean;
@@ -22,6 +26,12 @@ interface Init_Raw {
     }[];
   };
   date_safely_data: {
+    title: string;
+    description: string;
+    url: string;
+    blurred_url: string;
+  }[];
+  photo_assistant_data: {
     title: string;
     description: string;
     url: string;

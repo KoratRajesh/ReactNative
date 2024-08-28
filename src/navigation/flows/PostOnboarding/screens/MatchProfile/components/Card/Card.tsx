@@ -2,7 +2,11 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { ScrollIndicator, Show } from '@components';
 
-import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
+import {
+  useOtherUserDetailsQuery,
+  useScreenCapture,
+  useScrollPercent,
+} from '@hooks';
 
 import { getAge } from '@utils';
 import { getHasData } from '../../utils';
@@ -30,6 +34,8 @@ import AnimatedLottieView from 'lottie-react-native';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
+
+  useScreenCapture();
 
   return (
     <Show

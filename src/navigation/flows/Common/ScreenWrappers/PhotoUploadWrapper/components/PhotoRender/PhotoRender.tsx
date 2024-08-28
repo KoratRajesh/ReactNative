@@ -30,7 +30,7 @@ const PhotoRender = ({
 
   const formatData = () => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length < 4) {
+    if (selectedPhotosArray.length < 5) {
       const transformedDataItem: TransformedData = {
         local: placeholderImage ?? '',
         status: 'initial',

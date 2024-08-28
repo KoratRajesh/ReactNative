@@ -8,6 +8,14 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     width: dimensions[5],
   },
+  bottomSheet: {
+    backgroundColor: colors.common.white,
+    flexDirection: 'column',
+    gap: dimensions[5],
+    paddingBottom: dimensions[10],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[5],
+  },
   buttonContainer: { flexDirection: 'column', gap: dimensions[3] },
   cardWrapper: {
     alignItems: 'center',

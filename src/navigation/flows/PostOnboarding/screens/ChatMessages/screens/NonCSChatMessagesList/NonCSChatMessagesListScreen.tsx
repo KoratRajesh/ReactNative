@@ -685,6 +685,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     setTimeout(() => {
       textInputBottomSheetRef.current?.present();
     }, 800);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Option Selected',
+      properties: {
+        chatRoomId,
+        dating_coach_flow: 'ask_me_anything',
+      },
+    });
     // aiAssistantResponseBottomSheetRef.current?.present();
   };
 
@@ -862,6 +870,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   ]);
 
   const onRestartAIConversation = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingCoachPopUp,
+      eventName: 'Restart button',
+      properties: {
+        chatroomId: chatRoomId,
+        sessionId: aiAssistantSessionId,
+        dating_coach_flow: 'ask_me_anything',
+      },
+    });
     Alert.alert(
       'Restart the Genie chat?',
       'This AI chat history will be cleared permanently. You won’t be able to see it again.',
@@ -1181,7 +1198,18 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         }}
       />
       <BottomSheet ref={textInputBottomSheetRef}>
-        <TextInputBottomSheet onSendMessage={onSendAssistantMessage} />
+        <TextInputBottomSheet
+          onSendMessage={onSendAssistantMessage}
+          onPressBack={() => {
+            Keyboard.dismiss();
+            setTimeout(() => {
+              setTimeout(() => {
+                coachBottomSheetRef.current?.present();
+              }, 600);
+              textInputBottomSheetRef.current?.dismiss();
+            }, 500);
+          }}
+        />
       </BottomSheet>
 
       <AIAssistantResponseBottomSheet
@@ -1197,6 +1225,15 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
         }}
         onPressAskMore={() => {
           textInputBottomSheetRef.current?.present();
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.DatingCoachPopUp,
+            eventName: 'Ask more',
+            properties: {
+              flow: 'ask_me_anything',
+              sessionId: aiAssistantSessionId,
+              chatroomId: chatRoomId,
+            },
+          });
         }}
       />
     </BottomSheetProvider>
