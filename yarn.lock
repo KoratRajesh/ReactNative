@@ -7037,11 +7037,6 @@ expo-notifications@~0.27.8:
     expo-constants "~15.4.0"
     fs-extra "^9.1.0"
 
-expo-screen-capture@~5.8.1:
-  version "5.8.1"
-  resolved "https://registry.yarnpkg.com/expo-screen-capture/-/expo-screen-capture-5.8.1.tgz#38fdf1523f461612cfc9be0ef36273611086421d"
-  integrity sha512-dWlU5botnVfxnF/CzerZzxmVH7lDXWNXQjPUKNHO8dKZv/N41Zjo7TuKbdYGMSUybJlXfi0nP/EU6JzXc2d2rw==
-
 expo-secure-store@~12.8.1:
   version "12.8.1"
   resolved "https://registry.yarnpkg.com/expo-secure-store/-/expo-secure-store-12.8.1.tgz#369a570702fa1dc0c49ea41a5ab18aca2a986d38"
@@ -11026,6 +11021,11 @@ react-native-camera-kit@^13.0.0:
   integrity sha512-fnkyivCG2xzS+14/doP8pCAYNafYaTyg5J0t+JJltJdgKSHf328OG44Rd+fnbbEOydZxgy/bcuLB24R0kCbynw==
   dependencies:
     lodash "^4.14.2"
+
+react-native-detector@^0.2.3:
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/react-native-detector/-/react-native-detector-0.2.3.tgz#6c940daa35c8ab673eaf1253c569df2a26eeb344"
+  integrity sha512-q0uMXKsK4hAYK5OKMJmMpPiHDyiXWV9Cvlrwbn51gdIoPApzWkK61pOW411gLn6KbeoUQnDqJoDIuIqi0m0TSg==
 
 react-native-device-info@^10.11.0:
   version "10.14.0"
