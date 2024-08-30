@@ -30,7 +30,7 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
     onSuccess: async (data) => {
       if (data.profiles.length > 0) {
         setIsLoading(false);
-        navigateToConnectedAccounts(data.profiles);
+        navigateToConnectedAccounts(data.profiles, userDetails?.email ?? '');
       } else {
         if (!userDetails) return;
         signInUserWithGoogle(userDetails);

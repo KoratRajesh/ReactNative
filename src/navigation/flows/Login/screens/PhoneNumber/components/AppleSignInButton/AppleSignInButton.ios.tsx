@@ -25,7 +25,10 @@ const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
       if (data.profiles.length > 0) {
         setIsLoading(false);
         GoogleSignin.signOut();
-        navigateToConnectedAccounts(data.profiles);
+        navigateToConnectedAccounts(
+          data.profiles,
+          userInfo?.appleIdToken ?? ''
+        );
       } else {
         if (!userInfo) return;
         signInUserWithApple(userInfo);

@@ -106,6 +106,7 @@ export interface ConnectedProfileRaw {
   first_name: string;
   dob_ts: string | null;
   user_id: number;
+  active_items: string[];
 }
 
 export type ConnectedProfile = {
@@ -114,4 +115,5 @@ export type ConnectedProfile = {
   userLoginMethod: string;
   firstName: string;
   dob: Date;
+  activeItems: string[];
 };

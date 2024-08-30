@@ -2,40 +2,53 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   BaseButton,
+  BottomModal,
+  BottomModalRef,
   LoadingModal,
   ScreenFrame,
   StyledText,
+  TextDivider,
   TopNavIconButton,
 } from '@components';
-import { Modal, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   signInFirebaseWithApple,
   signInFirebaseWithGoogle,
 } from '@hooks/auth/useAuth/utils';
 import {
+  useAppAssets,
   useAuth,
   useDeleteConnectedAccounts,
   useFetchConnectedAccounts,
 } from '@hooks';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AppleUserDetails } from '../PhoneNumber/components/AppleSignInButton/types';
 import { FlatList } from 'react-native-gesture-handler';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { Logger } from '@utils';
-import { ProfileCard } from './components';
+import { getAge, Logger, truncateText } from '@utils';
+import { DeleteConnectedAccModal, ProfileCard } from './components';
 import { Props } from './types';
 import Toast from 'react-native-toast-message';
 import auth from '@react-native-firebase/auth';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ConnectedProfile } from '@api/v1/auth/types';
 
 const MultiAccBlocker = ({ navigation, route }: Props) => {
-  const { data, onSelectUser } = route.params;
+  const deletionModalRef = useRef<BottomModalRef>(null);
+
+  const { data: otherAssets } = useAppAssets({ select: (data) => data.other });
+
+  const { data, onSelectUser, providerMeta } = route.params;
   const [connectedProfiles, setConnectedProfiles] = useState(route.params.data);
   const { top } = useSafeAreaInsets();
   const [isLocalLoading, setIsLocalLoading] = useState(false);
+  const [selectedProfile, setSelectedProfile] = useState<number>(
+    route.params.data[0]['userId']
+  );
+  const firstTimeRef = useRef<boolean>(true);
   const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({});
   const wrapperStyles = { paddingTop: Math.max(top, dimensions[12]) };
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
@@ -129,11 +142,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     [localSignout, signInWithGoogle]
   );
 
-  const { mutate, isLoading } = useDeleteConnectedAccounts({
-    onSuccess: () => {
-      navigateToPrevScreen();
-    },
-  });
+  const { mutate, isLoading } = useDeleteConnectedAccounts({});
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -187,33 +196,80 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       signInUserWithGoogle,
     ]
   );
-  const onPressDeleteAll = useCallback(async () => {
-    const userIds = data.map((profile) => profile.userId);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.MultipleAccountBlocker,
-      eventName: 'Delete',
-      properties: {
-        device_id: AnalyticsManager.deviceKey,
-        user_ids: userIds,
-      },
-    });
-    const event: 'SOFT_DELETE' | 'DELETE_FEEDBACK' | 'RESET' = 'SOFT_DELETE';
-    const payload = userIds.map((userId) => {
-      return {
-        user_id: userId,
-        payload: {
-          event,
-          reason: 'Connected account',
-          reasonMoreText: 'Deleting Connected accounts',
+  const deleteAccounts = useCallback(
+    async (userIds) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MultipleAccountBlocker,
+        eventName: 'Delete',
+        properties: {
+          device_id: AnalyticsManager.deviceKey,
+          user_ids: userIds,
         },
-      };
-    });
-    await mutate({ data: payload });
-  }, [data, mutate]);
+      });
+      const event: 'SOFT_DELETE' | 'DELETE_FEEDBACK' | 'RESET' = 'SOFT_DELETE';
+      const payload = userIds.map((userId) => {
+        return {
+          user_id: userId,
+          payload: {
+            event,
+            reason: 'Connected account',
+            reasonMoreText: 'Deleting Connected accounts',
+          },
+        };
+      });
+      await mutate({ data: payload });
+    },
+    [mutate]
+  );
+
+  const renderItem = ({ item }: { item: ConnectedProfile }) => {
+    const age = getAge(item.dob);
+    return (
+      <Pressable onPress={() => setSelectedProfile(item.userId)}>
+        <ProfileCard
+          isSelected={item.userId === selectedProfile}
+          photoUrl={item.photoUrl}
+          subtitle={`Login: ${truncateText(item.userLoginMethod, 40)}`}
+          title={`${item.firstName ?? '-'}, ${age}`}
+        />
+      </Pressable>
+    );
+  };
+
+  const presentDeleteModal = useCallback(() => {
+    deletionModalRef.current?.present();
+  }, []);
+
+  const onPressLoginContinue = useCallback(async () => {
+    deletionModalRef.current?.dismiss();
+    const usersToDelete = data.filter(
+      (item) => item.userId !== selectedProfile
+    );
+    if (usersToDelete.length > 0) {
+      await deleteAccounts(usersToDelete.map((item) => item.userId));
+    }
+    if (selectedProfile === -1) {
+      navigateToPrevScreen();
+      return;
+    }
+    const profile = data.find((item) => item.userId === selectedProfile);
+    if (!profile) return;
+    await onPressProfile(profile.userLoginMethod, profile.userId);
+  }, [
+    data,
+    deleteAccounts,
+    navigateToPrevScreen,
+    onPressProfile,
+    selectedProfile,
+  ]);
 
   useEffect(() => {
-    localSignout();
+    if (firstTimeRef.current) {
+      localSignout();
+      firstTimeRef.current = false;
+    }
   }, [localSignout]);
+
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
@@ -226,36 +282,47 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         <View style={styles.upperWrapper}>
           <View style={styles.textWrapper}>
             <StyledText variant="h3">
-              Delete existing accounts to create a new account
+              Looks like you have multiple accounts, you can{' '}
+              <StyledText
+                style={{ color: colors.primary.yaleBlue }}
+                variant="h3"
+              >
+                only keep one
+              </StyledText>
             </StyledText>
-            <StyledText style={{ color: colors.typography.onyx }} variant="h4">
-              You have {data.length} active profiles
+            <StyledText
+              style={{ color: colors.typography.onyx }}
+              variant="b2-m"
+            >
+              Select the account you want to use
             </StyledText>
           </View>
           <FlatList
             contentContainerStyle={styles.list}
             data={connectedProfiles}
-            renderItem={({ item }) => (
-              <ProfileCard
-                profile={item}
-                onPressLogin={() =>
-                  onPressProfile(item.userLoginMethod, item.userId)
-                }
-              />
-            )}
+            renderItem={renderItem}
           />
+          <TextDivider text="or" variant="blue" />
+          <Pressable onPress={() => setSelectedProfile(-1)}>
+            <ProfileCard
+              isSelected={selectedProfile === -1}
+              photoUrl={otherAssets?.['user-placeholder'] ?? ''}
+              subtitle={`Login: ${providerMeta}`}
+              title="Create a new account"
+            />
+          </Pressable>
         </View>
       </View>
       <View style={styles.bottomWrapper}>
-        <StyledText style={styles.text} variant="b2-m">
-          Your existing accounts must be deleted before creating new one from
-          this device
+        <StyledText style={styles.text} variant="c1-m">
+          You can only have 1 active account at a time. All the other accounts
+          will need to be deleted
         </StyledText>
         <BaseButton
           isDisabled={isLoading}
           isLoading={isLoading}
-          label="Delete all active profiles"
-          onPress={onPressDeleteAll}
+          label="Continue"
+          onPress={presentDeleteModal}
         />
       </View>
       <Modal
@@ -265,6 +332,24 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       >
         <LoadingModal />
       </Modal>
+      <BottomModal ref={deletionModalRef}>
+        <DeleteConnectedAccModal
+          selectedPtofile={selectedProfile}
+          photoUrl={
+            selectedProfile === -1
+              ? otherAssets?.['user-placeholder'] ?? ''
+              : data.find((item) => item.userId === selectedProfile)
+                  ?.photoUrl ?? ''
+          }
+          userLoginMethod={
+            selectedProfile === -1
+              ? providerMeta
+              : data.find((item) => item.userId === selectedProfile)
+                  ?.userLoginMethod ?? ''
+          }
+          onPressContinue={onPressLoginContinue}
+        />
+      </BottomModal>
     </ScreenFrame>
   );
 };
