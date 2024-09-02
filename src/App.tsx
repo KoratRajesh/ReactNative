@@ -1,14 +1,14 @@
-import { useEffect } from 'react';
-import { LogBox, StatusBar } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { Navigator } from '@navigation';
-import { Show } from '@components';
 
-import { useInit } from '@hooks';
-
-import { colors } from '@foundation';
+import { LogBox, StatusBar } from 'react-native';
 
 import DeepLinking from '@navigation/DeepLinking';
+import { Navigator } from '@navigation';
+import { Show } from '@components';
+import { colors } from '@foundation';
+import { endAppStartup } from '@embrace-io/react-native';
+import { useEffect } from 'react';
+import { useInit } from '@hooks';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -35,6 +35,7 @@ const App = () => {
   useEffect(() => {
     if (isInitComplete) {
       SplashScreen.hideAsync();
+      endAppStartup();
     }
   }, [isInitComplete]);
 
