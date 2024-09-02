@@ -1095,8 +1095,6 @@ PODS:
     - ExpoModulesCore
   - ExpoWebBrowser (12.8.2):
     - ExpoModulesCore
-  - EXScreenCapture (5.8.1):
-    - ExpoModulesCore
   - EXSplashScreen (0.26.5):
     - ExpoModulesCore
     - glog
@@ -2298,6 +2296,8 @@ PODS:
     - React
   - react-native-blurhash (1.1.11):
     - React-Core
+  - react-native-detector (0.2.3):
+    - React
   - react-native-get-random-values (1.8.0):
     - React-Core
   - react-native-in-app-review (4.3.3):
@@ -2657,7 +2657,6 @@ DEPENDENCIES:
   - ExpoSMS (from `../node_modules/expo-sms/ios`)
   - ExpoSystemUI (from `../node_modules/expo-system-ui/ios`)
   - ExpoWebBrowser (from `../node_modules/expo-web-browser/ios`)
-  - EXScreenCapture (from `../node_modules/expo-screen-capture/ios`)
   - EXSplashScreen (from `../node_modules/expo-splash-screen/ios`)
   - EXUpdatesInterface (from `../node_modules/expo-updates-interface/ios`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
@@ -2693,6 +2692,7 @@ DEPENDENCIES:
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
+  - react-native-detector (from `../node_modules/react-native-detector`)
   - react-native-get-random-values (from `../node_modules/react-native-get-random-values`)
   - react-native-in-app-review (from `../node_modules/react-native-in-app-review`)
   - react-native-keyboard-controller (from `../node_modules/react-native-keyboard-controller`)
@@ -2878,8 +2878,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-system-ui/ios"
   ExpoWebBrowser:
     :path: "../node_modules/expo-web-browser/ios"
-  EXScreenCapture:
-    :path: "../node_modules/expo-screen-capture/ios"
   EXSplashScreen:
     :path: "../node_modules/expo-splash-screen/ios"
   EXUpdatesInterface:
@@ -2945,6 +2943,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-appsflyer"
   react-native-blurhash:
     :path: "../node_modules/react-native-blurhash"
+  react-native-detector:
+    :path: "../node_modules/react-native-detector"
   react-native-get-random-values:
     :path: "../node_modules/react-native-get-random-values"
   react-native-in-app-review:
@@ -3112,7 +3112,6 @@ SPEC CHECKSUMS:
   ExpoSMS: 50236489ead8beaef1eb7a1be262e7f51169e34b
   ExpoSystemUI: 735278045c1a28de0018a300bb5abb3f9090652b
   ExpoWebBrowser: e31c97230ea93b51a2a74c6c2381b0d4fca5698c
-  EXScreenCapture: 7a491c16de021638078f50281d411e3352bb28c2
   EXSplashScreen: 0fabdcf746d29e7f8b8969879cb09125cdd365d2
   EXUpdatesInterface: 3e444e2093e25b7ca0999a7d8c16e8392dee70c3
   FBLazyVector: f64d1e2ea739b4d8f7e4740cde18089cd97fe864
@@ -3184,6 +3183,7 @@ SPEC CHECKSUMS:
   React-Mapbuffer: d81d930c1b7f4db284e1d721fe7fdc99230ca108
   react-native-appsflyer: 37a0053df435bb76c330c5c15488dca29a3baa9b
   react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
+  react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
   react-native-get-random-values: a6ea6a8a65dc93e96e24a11105b1a9c8cfe1d72a
   react-native-in-app-review: db8bb167a5f238e7ceca5c242d6b36ce8c4404a4
   react-native-keyboard-controller: 1f3edd899ceaacc052dfd90b1d46a7d273831344
