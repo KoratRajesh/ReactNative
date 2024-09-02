@@ -31,15 +31,13 @@ const ProfileCard = ({
       <View style={styles.picRow}>
         <FastImage source={{ uri: photoUrl }} style={styles.avatar} />
         <View style={styles.textWrapper}>
-          {/* {`${profile.firstName ?? '-'}, ${age}`} */}
-          {/* Login: {truncateText(profile.userLoginMethod, 40)} */}
           <StyledText>{title}</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
             {subtitle}
           </StyledText>
         </View>
       </View>
-      <Show when={!!activeItems}>
+      <Show when={activeItems ? activeItems.length > 0 : false}>
         <View style={styles.chipWrapper}>
           {activeItems?.map((chip) => (
             <MetaDataChip key={chip} isSelected={isSelected} text={chip} />

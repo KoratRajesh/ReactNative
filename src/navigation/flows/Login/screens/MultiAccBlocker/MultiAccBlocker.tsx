@@ -25,7 +25,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AppleUserDetails } from '../PhoneNumber/components/AppleSignInButton/types';
-import { FlatList } from 'react-native-gesture-handler';
+import { ScrollView } from 'react-native-gesture-handler';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { getAge, Logger, truncateText } from '@utils';
 import { DeleteConnectedAccModal, ProfileCard } from './components';
@@ -225,8 +225,12 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
   const renderItem = ({ item }: { item: ConnectedProfile }) => {
     const age = getAge(item.dob);
     return (
-      <Pressable onPress={() => setSelectedProfile(item.userId)}>
+      <Pressable
+        key={item.userId}
+        onPress={() => setSelectedProfile(item.userId)}
+      >
         <ProfileCard
+          activeItems={item.activeItems}
           isSelected={item.userId === selectedProfile}
           photoUrl={item.photoUrl}
           subtitle={`Login: ${truncateText(item.userLoginMethod, 40)}`}
@@ -263,6 +267,10 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     selectedProfile,
   ]);
 
+  const renderedAccounts = connectedProfiles.map((item) =>
+    renderItem({ item })
+  );
+
   useEffect(() => {
     if (firstTimeRef.current) {
       localSignout();
@@ -297,20 +305,21 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
               Select the account you want to use
             </StyledText>
           </View>
-          <FlatList
+          <ScrollView
             contentContainerStyle={styles.list}
-            data={connectedProfiles}
-            renderItem={renderItem}
-          />
-          <TextDivider text="or" variant="blue" />
-          <Pressable onPress={() => setSelectedProfile(-1)}>
-            <ProfileCard
-              isSelected={selectedProfile === -1}
-              photoUrl={otherAssets?.['user-placeholder'] ?? ''}
-              subtitle={`Login: ${providerMeta}`}
-              title="Create a new account"
-            />
-          </Pressable>
+            showsVerticalScrollIndicator={false}
+          >
+            {renderedAccounts}
+            <TextDivider text="or" variant="blue" />
+            <Pressable onPress={() => setSelectedProfile(-1)}>
+              <ProfileCard
+                isSelected={selectedProfile === -1}
+                photoUrl={otherAssets?.['user-placeholder'] ?? ''}
+                subtitle={`Login: ${providerMeta}`}
+                title="Create a new account"
+              />
+            </Pressable>
+          </ScrollView>
         </View>
       </View>
       <View style={styles.bottomWrapper}>
