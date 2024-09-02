@@ -70,11 +70,47 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     [signInWithApple]
   );
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
+  const { mutate, isLoading } = useDeleteConnectedAccounts({});
 
   const localSignout = useCallback(async () => {
     await GoogleSignin.signOut();
     await auth().signOut();
   }, []);
+
+  const deleteAccounts = useCallback(
+    async (userIds) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MultipleAccountBlocker,
+        eventName: 'Delete',
+        properties: {
+          device_id: AnalyticsManager.deviceKey,
+          user_ids: userIds,
+        },
+      });
+      const event: 'SOFT_DELETE' | 'DELETE_FEEDBACK' | 'RESET' = 'SOFT_DELETE';
+      const payload = userIds.map((userId) => {
+        return {
+          user_id: userId,
+          payload: {
+            event,
+            reason: 'Connected account',
+            reasonMoreText: 'Deleting Connected accounts',
+          },
+        };
+      });
+      await mutate({ data: payload });
+    },
+    [mutate]
+  );
+
+  const executeDelete = useCallback(async () => {
+    const usersToDelete = data.filter(
+      (item) => item.userId !== selectedProfile
+    );
+    if (usersToDelete.length > 0) {
+      await deleteAccounts(usersToDelete.map((item) => item.userId));
+    }
+  }, [data, deleteAccounts, selectedProfile]);
 
   const checkForConnectedAccounts = useCallback(
     async (
@@ -97,10 +133,11 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         setConnectedProfiles(data.profiles);
       } else {
         setIsLocalLoading(false);
+        executeDelete();
         callback();
       }
     },
-    [fetchConnectedAccounts, localSignout]
+    [executeDelete, fetchConnectedAccounts, localSignout]
   );
 
   const signInUserWithGoogle = useCallback(
@@ -137,8 +174,6 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     },
     [localSignout, signInWithGoogle]
   );
-
-  const { mutate, isLoading } = useDeleteConnectedAccounts({});
 
   const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -193,31 +228,6 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       signInUserWithGoogle,
     ]
   );
-  const deleteAccounts = useCallback(
-    async (userIds) => {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.MultipleAccountBlocker,
-        eventName: 'Delete',
-        properties: {
-          device_id: AnalyticsManager.deviceKey,
-          user_ids: userIds,
-        },
-      });
-      const event: 'SOFT_DELETE' | 'DELETE_FEEDBACK' | 'RESET' = 'SOFT_DELETE';
-      const payload = userIds.map((userId) => {
-        return {
-          user_id: userId,
-          payload: {
-            event,
-            reason: 'Connected account',
-            reasonMoreText: 'Deleting Connected accounts',
-          },
-        };
-      });
-      await mutate({ data: payload });
-    },
-    [mutate]
-  );
 
   const renderItem = ({ item }: { item: ConnectedProfile }) => {
     const age = getAge(item.dob);
@@ -241,14 +251,9 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
 
   const onPressLoginContinue = useCallback(async () => {
     deletionModalRef.current?.dismiss();
-    const usersToDelete = data.filter(
-      (item) => item.userId !== selectedProfile
-    );
-    if (usersToDelete.length > 0) {
-      await deleteAccounts(usersToDelete.map((item) => item.userId));
-    }
     if (selectedProfile === -1) {
       navigateToPrevScreen();
+      executeDelete();
       return;
     }
     const profile = data.find((item) => item.userId === selectedProfile);
@@ -256,7 +261,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     await onPressProfile(profile.userLoginMethod, profile.userId);
   }, [
     data,
-    deleteAccounts,
+    executeDelete,
     navigateToPrevScreen,
     onPressProfile,
     selectedProfile,
