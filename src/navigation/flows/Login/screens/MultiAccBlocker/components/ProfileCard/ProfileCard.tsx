@@ -14,8 +14,10 @@ const ProfileCard = ({
   isSelected,
   title,
   subtitle,
-  photoUrl,
   activeItems,
+  userId,
+  daysDifference,
+  source,
 }: Props) => {
   return (
     <View
@@ -24,18 +26,30 @@ const ProfileCard = ({
         isSelected ? styles.wrapperSelected : styles.wrapperUnselected,
       ]}
     >
-      <View style={styles.topInfo}>
-        <StyledText variant="c1">Created 30 days ago</StyledText>
-        <SelectionButton isSelected={isSelected} />
-      </View>
+      <Show when={userId !== -1}>
+        <View style={styles.topInfo}>
+          <StyledText variant="c1">
+            {`Created ${
+              daysDifference > 0 ? `${daysDifference} days ago` : 'today'
+            }`}
+          </StyledText>
+
+          <SelectionButton isSelected={isSelected} />
+        </View>
+      </Show>
       <View style={styles.picRow}>
-        <FastImage source={{ uri: photoUrl }} style={styles.avatar} />
+        <FastImage source={source} style={styles.avatar} />
         <View style={styles.textWrapper}>
           <StyledText>{title}</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
             {subtitle}
           </StyledText>
         </View>
+        <Show when={userId == -1}>
+          <View style={{ marginLeft: 'auto' }}>
+            <SelectionButton isSelected={isSelected} />
+          </View>
+        </Show>
       </View>
       <Show when={activeItems ? activeItems.length > 0 : false}>
         <View style={styles.chipWrapper}>

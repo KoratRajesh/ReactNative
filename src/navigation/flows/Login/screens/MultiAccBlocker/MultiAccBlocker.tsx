@@ -17,7 +17,6 @@ import {
   signInFirebaseWithGoogle,
 } from '@hooks/auth/useAuth/utils';
 import {
-  useAppAssets,
   useAuth,
   useDeleteConnectedAccounts,
   useFetchConnectedAccounts,
@@ -38,9 +37,6 @@ import { ConnectedProfile } from '@api/v1/auth/types';
 
 const MultiAccBlocker = ({ navigation, route }: Props) => {
   const deletionModalRef = useRef<BottomModalRef>(null);
-
-  const { data: otherAssets } = useAppAssets({ select: (data) => data.other });
-
   const { data, onSelectUser, providerMeta } = route.params;
   const [connectedProfiles, setConnectedProfiles] = useState(route.params.data);
   const { top } = useSafeAreaInsets();
@@ -181,6 +177,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           userDetails.appleIdToken
         );
       } else {
+        setIsLocalLoading(false);
         await checkForConnectedAccounts(userLoginMethod, false, async () => {
           setIsLocalLoading(false);
           navigateToPrevScreen();
@@ -231,18 +228,16 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       >
         <ProfileCard
           activeItems={item.activeItems}
+          daysDifference={item.daysDifference}
           isSelected={item.userId === selectedProfile}
-          photoUrl={item.photoUrl}
+          source={{ uri: item.photoUrl }}
           subtitle={`Login: ${truncateText(item.userLoginMethod, 40)}`}
           title={`${item.firstName ?? '-'}, ${age}`}
+          userId={item.userId}
         />
       </Pressable>
     );
   };
-
-  const presentDeleteModal = useCallback(() => {
-    deletionModalRef.current?.present();
-  }, []);
 
   const onPressLoginContinue = useCallback(async () => {
     deletionModalRef.current?.dismiss();
@@ -266,6 +261,14 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     onPressProfile,
     selectedProfile,
   ]);
+
+  const presentDeleteModal = useCallback(() => {
+    if (connectedProfiles.length > 1 || selectedProfile === -1) {
+      deletionModalRef.current?.present();
+      return;
+    }
+    onPressLoginContinue();
+  }, [connectedProfiles.length, onPressLoginContinue, selectedProfile]);
 
   const renderedAccounts = connectedProfiles.map((item) =>
     renderItem({ item })
@@ -313,10 +316,12 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
             <TextDivider text="or" variant="blue" />
             <Pressable onPress={() => setSelectedProfile(-1)}>
               <ProfileCard
+                daysDifference={-1}
                 isSelected={selectedProfile === -1}
-                photoUrl={otherAssets?.['user-placeholder'] ?? ''}
+                source={require('@images/common/user-white-placeholder.webp')}
                 subtitle={`Login: ${providerMeta}`}
                 title="Create a new account"
+                userId={-1}
               />
             </Pressable>
           </ScrollView>
@@ -344,11 +349,14 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       <BottomModal ref={deletionModalRef}>
         <DeleteConnectedAccModal
           selectedPtofile={selectedProfile}
-          photoUrl={
+          source={
             selectedProfile === -1
-              ? otherAssets?.['user-placeholder'] ?? ''
-              : data.find((item) => item.userId === selectedProfile)
-                  ?.photoUrl ?? ''
+              ? require('@images/common/user-white-placeholder.webp')
+              : {
+                  uri:
+                    data.find((item) => item.userId === selectedProfile)
+                      ?.photoUrl ?? '',
+                }
           }
           userLoginMethod={
             selectedProfile === -1

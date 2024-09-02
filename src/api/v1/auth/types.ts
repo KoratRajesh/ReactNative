@@ -107,6 +107,7 @@ export interface ConnectedProfileRaw {
   dob_ts: string | null;
   user_id: number;
   active_items: string[];
+  days_difference: number;
 }
 
 export type ConnectedProfile = {
@@ -116,4 +117,5 @@ export type ConnectedProfile = {
   firstName: string;
   dob: Date;
   activeItems: string[];
+  daysDifference: number;
 };

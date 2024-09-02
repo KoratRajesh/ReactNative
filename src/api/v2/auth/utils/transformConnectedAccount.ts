@@ -10,6 +10,7 @@ const transformConnectedAccount = (
     userId: data.user_id,
     userLoginMethod: data.user_login_method,
     activeItems: data.active_items,
+    daysDifference: data.days_difference ?? -1,
   };
 };
 

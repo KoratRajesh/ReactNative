@@ -6,7 +6,7 @@ import { BaseButton, DeleteIcon, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 const DeleteConnectedAccModal = ({
-  photoUrl,
+  source,
   userLoginMethod,
   onPressContinue,
   selectedPtofile,
@@ -14,11 +14,11 @@ const DeleteConnectedAccModal = ({
   return (
     <View style={styles.wrapper}>
       <View style={styles.accountDetailsWrapper}>
-        <FastImage source={{ uri: photoUrl }} style={styles.image} />
+        <FastImage source={source} style={styles.image} />
         <View style={styles.topTextWrapper}>
           <StyledText variant="b2-m">
             {selectedPtofile === -1
-              ? 'Create a new account'
+              ? 'Creating a new account'
               : 'You’ve selected this account'}
           </StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
