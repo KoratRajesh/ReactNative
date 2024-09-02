@@ -964,6 +964,7 @@ PODS:
   - BoringSSL-GRPC/Interface (0.0.32)
   - CocoaAsyncSocket (7.6.5)
   - DoubleConversion (1.1.6)
+  - EmbraceIO (5.25.2)
   - EXApplication (5.8.4):
     - ExpoModulesCore
   - EXAV (13.10.6):
@@ -1094,8 +1095,6 @@ PODS:
   - ExpoSystemUI (2.9.4):
     - ExpoModulesCore
   - ExpoWebBrowser (12.8.2):
-    - ExpoModulesCore
-  - EXScreenCapture (5.8.1):
     - ExpoModulesCore
   - EXSplashScreen (0.26.5):
     - ExpoModulesCore
@@ -2298,6 +2297,8 @@ PODS:
     - React
   - react-native-blurhash (1.1.11):
     - React-Core
+  - react-native-detector (0.2.3):
+    - React
   - react-native-get-random-values (1.8.0):
     - React-Core
   - react-native-in-app-review (4.3.3):
@@ -2524,6 +2525,9 @@ PODS:
     - React-Core
   - RNDeviceInfo (10.14.0):
     - React-Core
+  - RNEmbrace (1.1.1):
+    - EmbraceIO (= 5.25.2)
+    - React-Core
   - RNFastImage (8.6.3):
     - React-Core
     - SDWebImage (~> 5.18)
@@ -2657,7 +2661,6 @@ DEPENDENCIES:
   - ExpoSMS (from `../node_modules/expo-sms/ios`)
   - ExpoSystemUI (from `../node_modules/expo-system-ui/ios`)
   - ExpoWebBrowser (from `../node_modules/expo-web-browser/ios`)
-  - EXScreenCapture (from `../node_modules/expo-screen-capture/ios`)
   - EXSplashScreen (from `../node_modules/expo-splash-screen/ios`)
   - EXUpdatesInterface (from `../node_modules/expo-updates-interface/ios`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
@@ -2693,6 +2696,7 @@ DEPENDENCIES:
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
+  - react-native-detector (from `../node_modules/react-native-detector`)
   - react-native-get-random-values (from `../node_modules/react-native-get-random-values`)
   - react-native-in-app-review (from `../node_modules/react-native-in-app-review`)
   - react-native-keyboard-controller (from `../node_modules/react-native-keyboard-controller`)
@@ -2734,6 +2738,7 @@ DEPENDENCIES:
   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
+  - "RNEmbrace (from `../node_modules/@embrace-io/react-native`)"
   - RNFastImage (from `../node_modules/react-native-fast-image`)
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
@@ -2766,6 +2771,7 @@ SPEC REPOS:
     - AppsFlyerFramework
     - BoringSSL-GRPC
     - CocoaAsyncSocket
+    - EmbraceIO
     - Firebase
     - FirebaseABTesting
     - FirebaseAnalytics
@@ -2878,8 +2884,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/expo-system-ui/ios"
   ExpoWebBrowser:
     :path: "../node_modules/expo-web-browser/ios"
-  EXScreenCapture:
-    :path: "../node_modules/expo-screen-capture/ios"
   EXSplashScreen:
     :path: "../node_modules/expo-splash-screen/ios"
   EXUpdatesInterface:
@@ -2945,6 +2949,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-appsflyer"
   react-native-blurhash:
     :path: "../node_modules/react-native-blurhash"
+  react-native-detector:
+    :path: "../node_modules/react-native-detector"
   react-native-get-random-values:
     :path: "../node_modules/react-native-get-random-values"
   react-native-in-app-review:
@@ -3027,6 +3033,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-clipboard/clipboard"
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
+  RNEmbrace:
+    :path: "../node_modules/@embrace-io/react-native"
   RNFastImage:
     :path: "../node_modules/react-native-fast-image"
   RNFBAnalytics:
@@ -3082,6 +3090,7 @@ SPEC CHECKSUMS:
   BoringSSL-GRPC: 1e2348957acdbcad360b80a264a90799984b2ba6
   CocoaAsyncSocket: 065fd1e645c7abab64f7a6a2007a48038fdc6a99
   DoubleConversion: fea03f2699887d960129cc54bba7e52542b6f953
+  EmbraceIO: a29704b8ee0c83a52fb2416a8de422256c7e706c
   EXApplication: 16bcea16789221bd566e64b5ea2608cf7756b005
   EXAV: e4f6137431ddc4cb025895046bfefa9612025c35
   EXConstants: a5f6276e565d98f9eb4280f81241fc342d641590
@@ -3112,7 +3121,6 @@ SPEC CHECKSUMS:
   ExpoSMS: 50236489ead8beaef1eb7a1be262e7f51169e34b
   ExpoSystemUI: 735278045c1a28de0018a300bb5abb3f9090652b
   ExpoWebBrowser: e31c97230ea93b51a2a74c6c2381b0d4fca5698c
-  EXScreenCapture: 7a491c16de021638078f50281d411e3352bb28c2
   EXSplashScreen: 0fabdcf746d29e7f8b8969879cb09125cdd365d2
   EXUpdatesInterface: 3e444e2093e25b7ca0999a7d8c16e8392dee70c3
   FBLazyVector: f64d1e2ea739b4d8f7e4740cde18089cd97fe864
@@ -3184,6 +3192,7 @@ SPEC CHECKSUMS:
   React-Mapbuffer: d81d930c1b7f4db284e1d721fe7fdc99230ca108
   react-native-appsflyer: 37a0053df435bb76c330c5c15488dca29a3baa9b
   react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
+  react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
   react-native-get-random-values: a6ea6a8a65dc93e96e24a11105b1a9c8cfe1d72a
   react-native-in-app-review: db8bb167a5f238e7ceca5c242d6b36ce8c4404a4
   react-native-keyboard-controller: 1f3edd899ceaacc052dfd90b1d46a7d273831344
@@ -3226,6 +3235,7 @@ SPEC CHECKSUMS:
   RNCAsyncStorage: 618d03a5f52fbccb3d7010076bc54712844c18ef
   RNCClipboard: 0a720adef5ec193aa0e3de24c3977222c7e52a37
   RNDeviceInfo: 59344c19152c4b2b32283005f9737c5c64b42fba
+  RNEmbrace: 26063c48c7f0dd688f39af068fa546cbf76e2ba9
   RNFastImage: 6963f66b335bbc42ae147d0840e1c0d96a95498f
   RNFBAnalytics: bf7899a65d3a030221208b26ac96f935362c08ca
   RNFBApp: dd35ba8340b89c36e42c4c137915c01d3c792143

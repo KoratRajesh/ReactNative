@@ -1,6 +1,7 @@
 package com.schmoozeapps.schmooze
 
 import android.app.Application
+import io.embrace.android.embracesdk.Embrace
 import android.content.res.Configuration
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
@@ -46,6 +47,7 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    Embrace.getInstance().start(this, false, Embrace.AppFramework.REACT_NATIVE)
     SoLoader.init(this, false)
     if (!BuildConfig.REACT_NATIVE_UNSTABLE_USE_RUNTIME_SCHEDULER_ALWAYS) {
       ReactFeatureFlags.unstable_useRuntimeSchedulerAlways = false
