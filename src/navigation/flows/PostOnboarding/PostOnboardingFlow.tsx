@@ -46,8 +46,8 @@ import {
 } from '@managers';
 import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
 import {
-  BottomModalRef,
   BottomModal,
+  BottomModalRef,
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
@@ -125,13 +125,13 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AnimatedLottieView from 'lottie-react-native';
-import remoteConfig from '@react-native-firebase/remote-config';
 import FastImage from 'react-native-fast-image';
 import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import Monetization from './screens/Monetization';
 import NetInfo from '@react-native-community/netinfo';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
 import Toast from 'react-native-toast-message';
+import { TwoXMemeIntervention } from './components';
 import { VerificationState } from '@api/v2/users/profiles/types';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
@@ -139,11 +139,12 @@ import messaging from '@react-native-firebase/messaging';
 // import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 import notifee from '@notifee/react-native';
+import remoteConfig from '@react-native-firebase/remote-config';
+import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { TwoXMemeIntervention } from './components';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -494,7 +495,7 @@ const PostOnboardingFlow = () => {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
 
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
-
+      setUserIdentifier((user?.userId ?? 0).toString());
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
     }
   }, [devcycleClient, user?.firstName, user?.userId]);
