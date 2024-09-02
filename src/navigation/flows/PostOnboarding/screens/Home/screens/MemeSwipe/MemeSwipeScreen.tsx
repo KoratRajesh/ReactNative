@@ -274,6 +274,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const onPressReport = useCallback(() => {
     memeOptionsSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MemeBottomSheet,
+      eventName: 'Report meme button press',
+      properties: {
+        memeId: currentMeme?.id ?? -1,
+      },
+    });
     setTimeout(() => {
       queryClient.setQueryData(QueryKeyGenerator.MemeVideoPlay(), () => {
         return {
@@ -282,7 +289,7 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       });
       reportOptionsSheetRef.current?.present();
     }, 600);
-  }, [queryClient]);
+  }, [currentMeme?.id, queryClient]);
 
   return (
     <MemeShareSheetProvider SheetComponent={MemeShareSheet}>
