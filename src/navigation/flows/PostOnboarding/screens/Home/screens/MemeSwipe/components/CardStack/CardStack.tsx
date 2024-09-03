@@ -49,11 +49,19 @@ const CardStack = ({
     const isSwipeDisabled =
       memeExhaustBucketList.includes(itemData.bucket) || index != 0;
     let renderedCard: ReactNode;
-    const sharePressHandler = () => {
+    const sharePressHandler = (
+      showShareTextValue: boolean,
+      showBlackBgShare: boolean
+    ) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.FeedScreen,
         eventName: 'Share Button',
-        properties: { memeId: itemData.id, screen: 'Feed Screen' },
+        properties: {
+          memeId: itemData.id,
+          screen: 'Feed Screen',
+          showBlackBgShare,
+          showShareTextValue,
+        },
       });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       if (!itemData.isPromo) {

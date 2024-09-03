@@ -20,7 +20,10 @@ export interface Props {
   isFirst: boolean;
   swipeCutoffX: number;
   swipeCutoffY: number;
-  onSharePress: () => void;
+  onSharePress: (
+    showShareTextValue: boolean,
+    showBlackBgShare: boolean
+  ) => void;
   hideButtons?: boolean;
   onLongPress?: () => void;
   setTotalPlayBackTime: (time: number) => void;

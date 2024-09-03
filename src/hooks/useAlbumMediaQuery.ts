@@ -71,7 +71,6 @@ const useAlbumMediaQuery = ({ album }: { album: string }) => {
         //     onlyScaleDown: false,
         //   }
         // );
-        // console.log(resizedUri.uri);
 
         list.push(asset);
       }

@@ -14,9 +14,7 @@ import DeepLinking from '@navigation/DeepLinking';
 SplashScreen.preventAutoHideAsync();
 
 if (__DEV__) {
-  import('../reactotron.config').then(() =>
-    console.log('Reactotron Configured')
-  );
+  import('../reactotron.config');
 
   LogBox.ignoreLogs([
     'Warning: findNodeHandle is deprecated in StrictMode.',

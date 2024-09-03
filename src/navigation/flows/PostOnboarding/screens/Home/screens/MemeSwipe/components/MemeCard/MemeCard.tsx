@@ -32,6 +32,7 @@ import { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import ReAnimated from 'react-native-reanimated';
 import { Video } from 'expo-av';
 import { SwipeableContentQueryData } from '@hooks/memeData/useSwipeableContent';
+import { AnalyticsManager, EventEnum } from '@managers';
 const ANIMATION_CUTOFF = 10;
 
 /**
@@ -203,6 +204,10 @@ const MemeCard = ({
     updateBookmarkState,
   ]);
   const onReplayVideoPress = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Replay Button',
+    });
     if (videoRef.current) {
       videoRef.current.replayAsync();
     }

@@ -25,11 +25,10 @@ const MemeActionBar = ({
     ? { backgroundColor: colors.common.black }
     : null;
 
+  const onShare = () => onSharePress(showShareTextValue, showBlackBgShare);
+
   const shareBtn = (
-    <Pressable
-      style={[styles.flatBtnWrapper, blackBgStyles]}
-      onPress={onSharePress}
-    >
+    <Pressable style={[styles.flatBtnWrapper, blackBgStyles]} onPress={onShare}>
       <ShareIcon color={colors.common.white} size={dimensions[5]} />
       <StyledText style={{ color: colors.common.white }} variant="b1">
         Share
@@ -63,7 +62,7 @@ const MemeActionBar = ({
         <Show fallback={shareBtn} when={showShareTextValue}>
           <Pressable
             style={[styles.buttonWrapper, blackBgStyles]}
-            onPress={onSharePress}
+            onPress={onShare}
           >
             <ShareIcon color={colors.common.white} size={dimensions[5]} />
           </Pressable>

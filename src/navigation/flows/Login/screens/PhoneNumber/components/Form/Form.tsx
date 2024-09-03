@@ -49,7 +49,7 @@ const Form = forwardRef<LoginFormRef, Props>(
       onSuccess: (connectedData) => {
         if (connectedData.profiles.length > 0) {
           setIsLoading(false);
-          navigateToConnectedAccounts(connectedData.profiles);
+          navigateToConnectedAccounts(connectedData.profiles, number);
         } else {
           saveNumber();
         }

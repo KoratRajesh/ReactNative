@@ -39,7 +39,10 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
     formRef.current?.saveNumber(userLoginMethod.slice(3));
   };
 
-  const navigateToConnectedAccounts = (data: ConnectedProfile[]) => {
+  const navigateToConnectedAccounts = (
+    data: ConnectedProfile[],
+    providerMeta: string
+  ) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.MultipleAccountBlocker,
       eventName: 'Appeared',
@@ -48,7 +51,8 @@ const PhoneNumberScreen = ({ navigation }: Props) => {
       },
     });
     navigation.navigate('MultipleAccBlocker', {
-      data,
+      data: data,
+      providerMeta,
       onSelectUser,
     });
   };

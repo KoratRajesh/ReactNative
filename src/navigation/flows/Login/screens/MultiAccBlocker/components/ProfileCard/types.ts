@@ -1,6 +1,12 @@
-import { ConnectedProfile } from '@api/v1/auth/types';
+import { ImageRequireSource } from 'react-native';
+import { Source } from 'react-native-fast-image';
 
 export type Props = {
-  profile: ConnectedProfile;
-  onPressLogin: () => void;
+  isSelected: boolean;
+  title: string;
+  subtitle: string;
+  source?: Source | ImageRequireSource;
+  activeItems?: string[];
+  daysDifference: number;
+  userId: number;
 };

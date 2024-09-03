@@ -317,7 +317,6 @@ const useSendMessageMutation = ({
       if (data) {
         if (data.msg_failure_reason === 'PARENT_DOCUMENT_MISSING') {
           if (message.type === 'mediaReply' || message.type === 'textReply') {
-            console.log('message retring');
             const parentMessageId = message.reply.messageId;
             const parentMessage = getRealmMessageById({
               realm,
