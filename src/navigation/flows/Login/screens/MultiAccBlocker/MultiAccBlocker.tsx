@@ -4,13 +4,12 @@ import {
   BaseButton,
   BottomModal,
   BottomModalRef,
-  LoadingModal,
   ScreenFrame,
   StyledText,
   TextDivider,
   TopNavIconButton,
 } from '@components';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
   signInFirebaseWithApple,
@@ -40,7 +39,6 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
   const { data, onSelectUser, providerMeta } = route.params;
   const [connectedProfiles, setConnectedProfiles] = useState(route.params.data);
   const { top } = useSafeAreaInsets();
-  const [isLocalLoading, setIsLocalLoading] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState<number>(
     route.params.data[0]['userId']
   );
@@ -50,7 +48,6 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
   const signInWithApple = useAuth((auth) => auth.signInWithApple);
   const signInUserWithApple = useCallback(
     async (userDetails: AppleUserDetails) => {
-      setIsLocalLoading(false);
       AnalyticsManager.logEvent({
         eventType: EventEnum.LoginScreen,
         eventName: 'Apple Login Button blocker',
@@ -72,7 +69,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     [signInWithApple]
   );
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
-  const { mutate, isLoading } = useDeleteConnectedAccounts({});
+  const { mutateAsync } = useDeleteConnectedAccounts({});
 
   const localSignout = useCallback(async () => {
     await GoogleSignin.signOut();
@@ -100,9 +97,9 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           },
         };
       });
-      await mutate({ data: payload });
+      await mutateAsync({ data: payload });
     },
-    [mutate]
+    [mutateAsync]
   );
 
   const executeDelete = useCallback(async () => {
@@ -130,13 +127,12 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       }
       const data = await fetchConnectedAccounts(payload);
       if (data.profiles.length > 0) {
-        setIsLocalLoading(false);
         await localSignout();
         setConnectedProfiles(data.profiles);
       } else {
-        setIsLocalLoading(false);
         const loginSuccess = await callback();
         if (!loginSuccess) return;
+
         await executeDelete();
       }
     },
@@ -145,35 +141,37 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
 
   const signInUserWithGoogle = useCallback(
     async (userLoginMethod: string) => {
-      setIsLocalLoading(false);
-      const userDetails = await signInFirebaseWithGoogle();
-      if (userDetails.email !== userLoginMethod) {
-        Toast.show({
-          type: 'warningToast',
-          text1: 'You cannot login with another account',
-        });
-        await localSignout();
-        setIsLocalLoading(false);
-        return false;
-      }
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.LoginScreen,
-        eventName: 'Google Login Button blocker',
-      });
       try {
-        await signInWithGoogle(userDetails);
-        return true;
-      } catch (error) {
+        const userDetails = await signInFirebaseWithGoogle();
+        if (userDetails.email !== userLoginMethod) {
+          Toast.show({
+            type: 'warningToast',
+            text1: 'You cannot login with another account',
+          });
+          await localSignout();
+          return false;
+        }
         AnalyticsManager.logEvent({
-          eventType: EventEnum.Login,
-          eventName: 'Firebase Auth Failed',
-          properties: {
-            error: error.toString(),
-          },
+          eventType: EventEnum.LoginScreen,
+          eventName: 'Google Login Button blocker',
         });
-        Logger.error({
-          error: new Error('Failed to sign in with Google'),
-        });
+        try {
+          await signInWithGoogle(userDetails);
+          return true;
+        } catch (error) {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.Login,
+            eventName: 'Firebase Auth Failed',
+            properties: {
+              error: error.toString(),
+            },
+          });
+          Logger.error({
+            error: new Error('Failed to sign in with Google'),
+          });
+          return false;
+        }
+      } catch (error) {
         return false;
       }
     },
@@ -188,7 +186,6 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
 
   const onPressProfile = useCallback(
     async (userLoginMethod: string, userId: number) => {
-      setIsLocalLoading(true);
       AnalyticsManager.logEvent({
         eventType: EventEnum.MultipleAccountBlocker,
         eventName: 'Login',
@@ -200,13 +197,11 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       const isAppleId = userLoginMethod.toLowerCase().includes('apple');
       const isEmail = userLoginMethod.includes('@');
       if (isEmail) {
-        await checkForConnectedAccounts(
-          userLoginMethod,
-          false,
-          async () => await signInUserWithGoogle(userLoginMethod)
-        );
+        await checkForConnectedAccounts(userLoginMethod, false, async () => {
+          const res = await signInUserWithGoogle(userLoginMethod);
+          return res;
+        });
       } else if (isAppleId) {
-        setIsLocalLoading(false);
         const userDetails = await signInFirebaseWithApple();
         if (!userDetails) return;
         const idToken = await userDetails.firebaseUser.getIdToken();
@@ -217,9 +212,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           userDetails.appleIdToken
         );
       } else {
-        setIsLocalLoading(false);
         await checkForConnectedAccounts(userLoginMethod, false, async () => {
-          setIsLocalLoading(false);
           navigateToPrevScreen();
           onSelectUser(userLoginMethod);
           return true;
@@ -366,20 +359,8 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           You can only have 1 active account at a time. All the other accounts
           will need to be deleted
         </StyledText>
-        <BaseButton
-          isDisabled={isLoading}
-          isLoading={isLoading}
-          label="Continue"
-          onPress={presentDeleteModal}
-        />
+        <BaseButton label="Continue" onPress={presentDeleteModal} />
       </View>
-      <Modal
-        transparent
-        animationType="fade"
-        visible={isLoading || isLocalLoading}
-      >
-        <LoadingModal />
-      </Modal>
       <BottomModal ref={deletionModalRef}>
         <DeleteConnectedAccModal
           selectedPtofile={selectedProfile}
