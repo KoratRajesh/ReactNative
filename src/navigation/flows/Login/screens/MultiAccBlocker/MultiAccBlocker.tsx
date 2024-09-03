@@ -57,6 +57,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       });
       try {
         await signInWithApple(userDetails);
+        return true;
       } catch (error) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.Login,
@@ -65,6 +66,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         Logger.error({
           error: new Error('Failed to sign in with Apple'),
         });
+        return false;
       }
     },
     [signInWithApple]
@@ -116,7 +118,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
     async (
       providerMeta: string,
       isAppleLogin: boolean,
-      callback: () => Promise<void>,
+      callback: () => Promise<boolean>,
       appleIdToken?: string
     ) => {
       const payload = {
@@ -133,8 +135,9 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         setConnectedProfiles(data.profiles);
       } else {
         setIsLocalLoading(false);
-        executeDelete();
-        callback();
+        const loginSuccess = await callback();
+        if (!loginSuccess) return;
+        await executeDelete();
       }
     },
     [executeDelete, fetchConnectedAccounts, localSignout]
@@ -151,7 +154,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         });
         await localSignout();
         setIsLocalLoading(false);
-        return;
+        return false;
       }
       AnalyticsManager.logEvent({
         eventType: EventEnum.LoginScreen,
@@ -159,6 +162,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       });
       try {
         await signInWithGoogle(userDetails);
+        return true;
       } catch (error) {
         AnalyticsManager.logEvent({
           eventType: EventEnum.Login,
@@ -170,6 +174,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
         Logger.error({
           error: new Error('Failed to sign in with Google'),
         });
+        return false;
       }
     },
     [localSignout, signInWithGoogle]
@@ -217,6 +222,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           setIsLocalLoading(false);
           navigateToPrevScreen();
           onSelectUser(userLoginMethod);
+          return true;
         });
       }
     },
