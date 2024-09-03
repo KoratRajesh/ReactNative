@@ -232,10 +232,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
   const renderItem = ({ item }: { item: ConnectedProfile }) => {
     const age = getAge(item.dob);
     return (
-      <Pressable
-        key={item.userId}
-        onPress={() => setSelectedProfile(item.userId)}
-      >
+      <Pressable key={item.userId} onPress={() => onClickProfile(item.userId)}>
         <ProfileCard
           activeItems={item.activeItems}
           daysDifference={item.daysDifference}
@@ -250,6 +247,13 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
   };
 
   const onPressLoginContinue = useCallback(async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MultipleAccountBlocker,
+      eventName: 'Continue and Delete',
+      properties: {
+        device_id: AnalyticsManager.deviceKey,
+      },
+    });
     deletionModalRef.current?.dismiss();
     if (selectedProfile === -1) {
       navigateToPrevScreen();
@@ -269,6 +273,13 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
 
   const presentDeleteModal = useCallback(() => {
     if (connectedProfiles.length > 1 || selectedProfile === -1) {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.MultipleAccountBlocker,
+        eventName: 'Continue',
+        properties: {
+          device_id: AnalyticsManager.deviceKey,
+        },
+      });
       deletionModalRef.current?.present();
       return;
     }
@@ -285,6 +296,18 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
       firstTimeRef.current = false;
     }
   }, [localSignout]);
+
+  const onClickProfile = (id: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.MultipleAccountBlocker,
+      eventName: 'Select profile',
+      properties: {
+        device_id: AnalyticsManager.deviceKey,
+        user_id: id,
+      },
+    });
+    setSelectedProfile(id);
+  };
 
   return (
     <ScreenFrame>
@@ -319,7 +342,7 @@ const MultiAccBlocker = ({ navigation, route }: Props) => {
           >
             {renderedAccounts}
             <TextDivider text="or" variant="blue" />
-            <Pressable onPress={() => setSelectedProfile(-1)}>
+            <Pressable onPress={() => onClickProfile(-1)}>
               <ProfileCard
                 daysDifference={-1}
                 isSelected={selectedProfile === -1}
