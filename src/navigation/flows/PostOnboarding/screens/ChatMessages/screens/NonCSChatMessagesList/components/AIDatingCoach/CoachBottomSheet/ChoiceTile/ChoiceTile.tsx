@@ -4,12 +4,22 @@ import { IconButton, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
 
-const ChoiceTile = ({ text, onPress, hasInputOption }) => {
+const ChoiceTile = ({
+  text,
+  onPress,
+  hasInputOption,
+  extraText,
+}: {
+  text: string;
+  onPress: () => void;
+  hasInputOption: boolean;
+  extraText?: string;
+}) => {
   return (
     <Pressable
       style={{
-        borderRadius: 8,
-        borderColor: colors.divider.dividerBlueDiv,
+        borderRadius: 12,
+        borderColor: colors.divider.dividerWhiteDiv,
         borderWidth: 1.2,
         backgroundColor: colors.common.white,
         flexDirection: 'column',
@@ -32,7 +42,29 @@ const ChoiceTile = ({ text, onPress, hasInputOption }) => {
           width: '100%',
         }}
       >
-        <StyledText>{text}</StyledText>
+        <View
+          style={{
+            gap: 4,
+          }}
+        >
+          <StyledText
+            style={{
+              color: colors.primary.yaleBlue,
+            }}
+          >
+            {text}
+          </StyledText>
+          {extraText ? (
+            <StyledText
+              variant="c1-m"
+              style={{
+                color: colors.typography.tDisabled,
+              }}
+            >
+              {extraText}
+            </StyledText>
+          ) : null}
+        </View>
         <IconButton
           colorScheme="blue"
           icon={
