@@ -23,7 +23,6 @@ import { useChatMessagesQuery, useChatRoomDetailsQuery } from '@hooks';
 
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import Message from '../Message';
-import { PickupLineIntervention } from '../AIDatingCoach';
 import type { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import { colors } from '@foundation';
@@ -43,7 +42,6 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       isReadReceiptEnabled,
       scrollToIndexOrOffset,
       onReportProfile,
-      openPickupLineSheet,
     },
     listRef
   ) => {
@@ -322,9 +320,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onReportProfile={openReportSheets}
                 onRetry={onRetry}
               />
-              {jsonMessage.type === 'matchCompatibility' && !lastMessage ? (
+              {/* {jsonMessage.type === 'matchCompatibility' && !lastMessage ? (
                 <PickupLineIntervention onPress={openPickupLineSheet} />
-              ) : null}
+              ) : null} */}
               <Show
                 when={
                   'showDelivered' in jsonMessage &&
@@ -399,9 +397,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               onReportProfile={openReportSheets}
               onRetry={onRetry}
             />
-            {jsonMessage.type === 'matchCompatibility' && !lastMessage ? (
+            {/* {jsonMessage.type === 'matchCompatibility' && !lastMessage ? (
               <PickupLineIntervention onPress={openPickupLineSheet} />
-            ) : null}
+            ) : null} */}
             <Show
               when={
                 'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)
@@ -471,11 +469,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         isDeleted,
         otherUserName,
         openReportSheets,
-        lastMessage,
         onPressReply,
         lastReadTime,
         isReadReceiptEnabled,
-        openPickupLineSheet,
       ]
     );
     const keyExtractor = (item) => {

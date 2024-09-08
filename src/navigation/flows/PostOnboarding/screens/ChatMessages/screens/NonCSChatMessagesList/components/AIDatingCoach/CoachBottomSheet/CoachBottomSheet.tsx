@@ -25,19 +25,21 @@ const CoachBottomSheet = ({
 
         alignItems: 'center',
 
-        marginTop: 12,
+        marginTop: 4,
       }}
     >
       <View
         style={{
           flexDirection: 'row',
+          alignItems: 'center',
+          marginBottom: 16,
         }}
       >
         <FastImage
           source={require('@images/ai-chat-assistant/genie-girl.webp')}
           style={{
-            height: 113,
-            aspectRatio: 107 / 113,
+            height: 112,
+            aspectRatio: 104 / 112,
           }}
         />
         <FastImage
@@ -78,7 +80,7 @@ const CoachBottomSheet = ({
         />
         <ChoiceTile
           hasInputOption
-          text={'Ask me anything'}
+          text={'Anything else'}
           onPress={onPressAskMeAnything}
         />
       </View>

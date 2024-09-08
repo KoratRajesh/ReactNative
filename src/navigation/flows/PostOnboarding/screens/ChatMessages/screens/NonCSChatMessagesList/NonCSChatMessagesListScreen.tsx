@@ -6,7 +6,6 @@ import {
   CoachBottomSheet,
   DateSafetyModal,
   DeletedBottomMenuSheetContent,
-  GenieTooltip,
   InputBox,
   InstagramFollowContainer,
   MessageList,
@@ -64,7 +63,7 @@ import {
   useUpdateLastReadTimeMutation,
   useWeMetMutation,
 } from '@hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { BottomMenuSheetContent } from './components';
@@ -123,7 +122,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             navigation.dispatch(StackActions.pop(2));
           } else {
             navigation.goBack();
-            markSeenPickupLineNudge();
+            // markSeenPickupLineNudge();
           }
         }
       }, 500);
@@ -198,7 +197,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       chatRoomId: chatRoomId,
       isCustomerSupport: false,
     });
-    markSeenPickupLineNudge();
+    // markSeenPickupLineNudge();
     if (route.params.fromSchmoozedYou) {
       navigation.dispatch(StackActions.pop(2));
     } else {
@@ -207,30 +206,30 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       }
     }
   };
-  const markSeenPickupLineNudge = useCallback(async () => {
-    const chatRoomQuery = firestore()
-      .collection('chatrooms_v2')
-      .doc(chatRoomId);
-    const roomDataDoc = await chatRoomQuery.get();
+  // const markSeenPickupLineNudge = useCallback(async () => {
+  //   const chatRoomQuery = firestore()
+  //     .collection('chatrooms_v2')
+  //     .doc(chatRoomId);
+  //   const roomDataDoc = await chatRoomQuery.get();
 
-    const roomData = roomDataDoc.data();
-    if (!roomData) {
-      throw new Error(
-        'Last read time: failed to query chatroom from Firestore.'
-      );
-    }
+  //   const roomData = roomDataDoc.data();
+  //   if (!roomData) {
+  //     throw new Error(
+  //       'Last read time: failed to query chatroom from Firestore.'
+  //     );
+  //   }
 
-    const seenPickupLineNudge =
-      (roomData.seenPickupLineNudge as number[]) || [];
-    if (!seenPickupLineNudge.includes(selfUserId)) {
-      seenPickupLineNudge.push(selfUserId);
-    }
-    console.log(seenPickupLineNudge);
-    chatRoomQuery.set(
-      { seen_pickup_line_nudge: seenPickupLineNudge },
-      { merge: true }
-    );
-  }, [chatRoomId, selfUserId]);
+  //   const seenPickupLineNudge =
+  //     (roomData.seenPickupLineNudge as number[]) || [];
+  //   if (!seenPickupLineNudge.includes(selfUserId)) {
+  //     seenPickupLineNudge.push(selfUserId);
+  //   }
+  //   console.log(seenPickupLineNudge);
+  //   chatRoomQuery.set(
+  //     { seen_pickup_line_nudge: seenPickupLineNudge },
+  //     { merge: true }
+  //   );
+  // }, [chatRoomId, selfUserId]);
   console.log(data);
   const logChatroomEvents = ({ eventName }) => {
     AnalyticsManager.logEvent({
@@ -727,7 +726,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressChatAssistant = () => {
-    setShowAIFTUEModal(false);
+    // markSeenPickupLineNudge();
     coachBottomSheetRef.current?.present();
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
@@ -1035,7 +1034,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     selfUserId={selfUserId}
                     onPressChatAssistant={onPressChatAssistant}
                   />
-                  <Show
+                  {/* <Show
                     when={
                       (!data?.seenPickupLineNudge ||
                         !data?.seenPickupLineNudge.includes(selfUserId)) &&
@@ -1049,7 +1048,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                         coachBottomSheetRef.current?.present();
                       }}
                     />
-                  </Show>
+                  </Show> */}
                 </View>
               </Show>
             </Show>
