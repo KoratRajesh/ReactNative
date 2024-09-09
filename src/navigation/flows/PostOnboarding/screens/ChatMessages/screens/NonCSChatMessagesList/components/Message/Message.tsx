@@ -15,9 +15,9 @@ import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import GiftMessage from '../GiftMessage';
-import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { InfiniteData } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
+import POVCard from '../POVCard';
 import { QueryKeyGenerator } from '@utils';
 import { StyledText } from '@components';
 import { addOrUpdateMessageToRealm } from '@db';
@@ -130,7 +130,7 @@ const Message = ({
       }
     case 'matchCompatibility':
       return (
-        <HumorMatchCard
+        <POVCard
           humorScore={data.meta.matchCompatibilityCard.humorMatchPercentage}
           matchID={0}
           matchName={otherUserName}
