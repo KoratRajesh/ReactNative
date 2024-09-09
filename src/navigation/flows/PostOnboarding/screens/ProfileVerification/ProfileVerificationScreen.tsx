@@ -4,6 +4,7 @@ import {
   PhotoConfirmationScreen,
   PoseCameraVerificationScreen,
   PoseVerificationInstructionsScreen,
+  RekogVerificationScreen,
   VerificationTodosScreen,
 } from './screens';
 
@@ -31,6 +32,10 @@ const ProfileVerificationScreen = () => {
       <ProfileVerificationScreenStack.Screen
         component={PoseCameraVerificationScreen}
         name="VerificationInstructions"
+      />
+      <ProfileVerificationScreenStack.Screen
+        component={RekogVerificationScreen}
+        name="RekogVerification"
       />
 
       <ProfileVerificationScreenStack.Screen

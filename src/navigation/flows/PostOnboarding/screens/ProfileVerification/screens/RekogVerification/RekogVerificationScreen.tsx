@@ -1,0 +1,59 @@
+import { ScreenFrame } from '@components';
+import { ExpoLivenessDetectionView } from 'expo-liveness-detection';
+import { useEffect, useState } from 'react';
+import { Alert, Button, PermissionsAndroid, Text, View } from 'react-native';
+
+const URI = 'https://vhagar.schmooze.tech';
+
+const RekogVerificationScreen = () => {
+  const [sessionId, setSessionId] = useState('');
+  const [hasPermissions, setHasPermissions] = useState(false);
+  const requestPermissions = async () => {
+    const res = await PermissionsAndroid.request('android.permission.CAMERA');
+    setHasPermissions(res === 'granted');
+  };
+  const fetchResults = async (session: string) => {
+    setSessionId('');
+    fetch(`${URI}/liveness/results`, {
+      method: 'POST',
+      body: JSON.stringify({ session_id: session }),
+    }).then((res) => {
+      res.json().then((data) => {
+        Alert.alert('Success', JSON.stringify(data));
+      });
+    });
+  };
+  const startSession = () => {
+    fetch(`${URI}/liveness/session`).then((res) => {
+      res.json().then((data) => {
+        setSessionId(data.data.session_id);
+      });
+    });
+  };
+  useEffect(() => {
+    requestPermissions();
+  }, []);
+  return (
+    <ScreenFrame>
+      {sessionId.length > 0 && hasPermissions ? (
+        <View style={{ flex: 1 }}>
+          <Text>Session id: {sessionId}</Text>
+          <ExpoLivenessDetectionView
+            sessionId={sessionId}
+            style={{ flex: 1 }}
+            onError={(event) => console.log(JSON.stringify(event))}
+            onSuccess={(event) => fetchResults(event.nativeEvent.sessionId)}
+          />
+        </View>
+      ) : (
+        <View
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Button title="Start Session" onPress={startSession} />
+        </View>
+      )}
+    </ScreenFrame>
+  );
+};
+
+export default RekogVerificationScreen;

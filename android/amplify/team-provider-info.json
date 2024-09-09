@@ -1,0 +1,20 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-schmoozedetection-dev-10113-authRole",
+      "UnauthRoleArn": "arn:aws:iam::339712998318:role/amplify-schmoozedetection-dev-10113-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::339712998318:role/amplify-schmoozedetection-dev-10113-authRole",
+      "Region": "ap-south-1",
+      "DeploymentBucketName": "amplify-schmoozedetection-dev-10113-deployment",
+      "UnauthRoleName": "amplify-schmoozedetection-dev-10113-unauthRole",
+      "StackName": "amplify-schmoozedetection-dev-10113",
+      "StackId": "arn:aws:cloudformation:ap-south-1:339712998318:stack/amplify-schmoozedetection-dev-10113/84c126c0-6e73-11ef-afa7-065314482763",
+      "AmplifyAppId": "d1gl2bck8bzjw3"
+    },
+    "categories": {
+      "auth": {
+        "schmoozedetectionf34e82d8": {}
+      }
+    }
+  }
+}
