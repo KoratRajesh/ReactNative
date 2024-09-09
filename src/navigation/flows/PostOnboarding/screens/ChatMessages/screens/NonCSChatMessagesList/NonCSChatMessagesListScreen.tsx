@@ -597,10 +597,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       //   eventName: 'Profile Opened',
       //   properties: { otherUserId: otherUserData.userId, openedVia: from },
       // });
-      navigation.navigate('MatchProfile', {
-        chatRoomId,
-        userId: otherUserData.userId,
-      });
+      if (otherUserData.userId !== 18868)
+        navigation.navigate('MatchProfile', {
+          chatRoomId,
+          userId: otherUserData.userId,
+        });
     }
   };
 
