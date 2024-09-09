@@ -91,6 +91,7 @@ interface ChatRoomRaw {
   shown_read_receipt_prompt?: number[];
 
   is_closed: boolean;
+  seen_pickup_line_nudge?: number[];
 }
 
 export type { ChatRoomRaw };

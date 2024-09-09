@@ -114,7 +114,16 @@ const PickupLineBottomSheet = ({
               color: colors.primary.yaleBlue,
             }}
           >
-            Give me a pickup line
+            Starting a conversation
+          </StyledText>
+          <StyledText
+            variant="b2-m"
+            style={{
+              color: colors.typography.tDisabled,
+              marginTop: 4,
+            }}
+          >
+            with a pickup line
           </StyledText>
         </View>
         <View

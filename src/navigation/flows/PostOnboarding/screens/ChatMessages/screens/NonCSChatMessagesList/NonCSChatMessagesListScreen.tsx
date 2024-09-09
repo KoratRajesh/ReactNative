@@ -3,7 +3,6 @@ import * as Haptics from 'expo-haptics';
 
 import {
   AIAssistantResponseBottomSheet,
-  AICoachFTE,
   CoachBottomSheet,
   DateSafetyModal,
   DeletedBottomMenuSheetContent,
@@ -112,8 +111,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   const textInputBottomSheetRef = useRef<BottomSheetRef>(null);
   const aiAssistantResponseBottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const [showAIFTUEModal, setShowAIFTUEModal] = useState(false);
-
   const { mutateAsync: unmatchMutate } = useBlockUserMutation({
     onMutate: () => {
       bottomMenuSheetRef.current?.dismiss();
@@ -125,6 +122,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
             navigation.dispatch(StackActions.pop(2));
           } else {
             navigation.goBack();
+            // markSeenPickupLineNudge();
           }
         }
       }, 500);
@@ -199,6 +197,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       chatRoomId: chatRoomId,
       isCustomerSupport: false,
     });
+    // markSeenPickupLineNudge();
     if (route.params.fromSchmoozedYou) {
       navigation.dispatch(StackActions.pop(2));
     } else {
@@ -207,7 +206,31 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       }
     }
   };
+  // const markSeenPickupLineNudge = useCallback(async () => {
+  //   const chatRoomQuery = firestore()
+  //     .collection('chatrooms_v2')
+  //     .doc(chatRoomId);
+  //   const roomDataDoc = await chatRoomQuery.get();
 
+  //   const roomData = roomDataDoc.data();
+  //   if (!roomData) {
+  //     throw new Error(
+  //       'Last read time: failed to query chatroom from Firestore.'
+  //     );
+  //   }
+
+  //   const seenPickupLineNudge =
+  //     (roomData.seenPickupLineNudge as number[]) || [];
+  //   if (!seenPickupLineNudge.includes(selfUserId)) {
+  //     seenPickupLineNudge.push(selfUserId);
+  //   }
+  //   console.log(seenPickupLineNudge);
+  //   chatRoomQuery.set(
+  //     { seen_pickup_line_nudge: seenPickupLineNudge },
+  //     { merge: true }
+  //   );
+  // }, [chatRoomId, selfUserId]);
+  console.log(data);
   const logChatroomEvents = ({ eventName }) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
@@ -217,21 +240,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       },
     });
   };
-
-  useEffect(() => {
-    if (
-      userAppConfig &&
-      !userAppConfig?.chatAssistantFTUEShown &&
-      otherUserData &&
-      otherUserData.userId != 0 &&
-      otherUserData.userId != 18868
-    ) {
-      setShowAIFTUEModal(true);
-      initDataMutate({
-        chatAssistantFTUEShown: true,
-      });
-    }
-  }, [initDataMutate, otherUserData, userAppConfig]);
 
   useEffect(() => {
     const snapshot = firestore()
@@ -718,7 +726,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressChatAssistant = () => {
-    setShowAIFTUEModal(false);
+    // markSeenPickupLineNudge();
     coachBottomSheetRef.current?.present();
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
@@ -847,10 +855,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     select: (data) => data.other['new-contact-icon'],
   });
 
-  const onDismissAIModal = () => {
-    setShowAIFTUEModal(false);
-  };
-
   const readReceiptState = useMemo(() => {
     if (
       (purchasedItems?.itemsAvailable.readReceipt ?? 0) > 0 &&
@@ -967,10 +971,14 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               otherUserName={otherUserData?.firstName ?? ''}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              openPickupLineSheet={() => {
+                pickupLineBottomSheetRef.current?.present();
+              }}
               onReportProfile={(data, meta) =>
                 onReportCallback(data, 'message', meta)
               }
             />
+
             <Show when={otherUserData?.userId === 18868}>
               <InstagramFollowContainer />
             </Show>
@@ -1020,13 +1028,27 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       navigateToCsChatroom={navigateToCsChatroom}
                     />
                   </Show>
-
                   <InputBox
                     chatRoomId={chatRoomId}
                     scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}
                     onPressChatAssistant={onPressChatAssistant}
                   />
+                  {/* <Show
+                    when={
+                      (!data?.seenPickupLineNudge ||
+                        !data?.seenPickupLineNudge.includes(selfUserId)) &&
+                      !!lastMessage
+                    }
+                  >
+                    <GenieTooltip
+                      onDismiss={markSeenPickupLineNudge}
+                      onPress={() => {
+                        markSeenPickupLineNudge();
+                        coachBottomSheetRef.current?.present();
+                      }}
+                    />
+                  </Show> */}
                 </View>
               </Show>
             </Show>
@@ -1165,24 +1187,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       <Modal transparent animationType="fade" visible={showLoadingModal}>
         <LoadingModal />
       </Modal>
-      <Modal transparent animationType="fade" visible={showAIFTUEModal}>
-        <AICoachFTE
-          onDismiss={onDismissAIModal}
-          onPressBot={onPressChatAssistant}
-        />
-      </Modal>
-      <BottomSheet
+
+      <CoachBottomSheet
         ref={coachBottomSheetRef}
+        onPressAskMeAnything={onPressAskMeAnything}
+        onPressPickupLineOption={onPressPickupLineOption}
         onDismiss={() => {
-          console.log('dismissing');
           if (resetSessionRef.current) setSessionId(Crypto.randomUUID());
         }}
-      >
-        <CoachBottomSheet
-          onPressAskMeAnything={onPressAskMeAnything}
-          onPressPickupLineOption={onPressPickupLineOption}
-        />
-      </BottomSheet>
+      />
+
       <PickupLineBottomSheetWrapper
         ref={pickupLineBottomSheetRef}
         chatroomId={chatRoomId}

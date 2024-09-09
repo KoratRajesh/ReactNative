@@ -1,7 +1,6 @@
 import type { CamelCasedPropertiesDeep } from 'type-fest';
-
-import type { ChatRoomUser } from '../User';
 import type { ChatRoomRaw } from './ChatRoomRaw';
+import type { ChatRoomUser } from '../User';
 
 type CommonChatRoomAttributesRaw = Pick<
   ChatRoomRaw,
@@ -32,6 +31,7 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
   isClosed: boolean;
   activatedReadReceipts?: Map<string, boolean>;
   shownReadReceiptPrompt?: number[];
+  seenPickupLineNudge?: number[];
 }
 
 export type { ChatRoomBase };
