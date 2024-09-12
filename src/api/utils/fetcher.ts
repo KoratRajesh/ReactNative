@@ -25,7 +25,12 @@ const fetcher = async <TResponse>(
   const response = await fetch(apiPath, { ...config, headers: reqHeaders });
   const parsedResponse = await response.json();
 
-  if (response.status === 401 || response.status === 404) {
+  if (response.status === 401) {
+    primitiveStorage.set(StorageKeys.Is401Blocked, true);
+    throw new Error('Unauthorized');
+  }
+
+  if (response.status === 404) {
     throw new Error('Unauthorized');
   }
 
