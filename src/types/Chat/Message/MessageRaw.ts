@@ -226,6 +226,22 @@ interface LinkActionMessageRaw extends MessageBaseRaw {
   };
 }
 
+interface POVReplyMessageRaw extends MessageBaseRaw {
+  type: 'pov_reply';
+  meta: {
+    pov_reply: {
+      pov_message_id: string;
+      meme_index: number;
+      content_url: string;
+      prediction_text: string;
+    };
+  };
+  content: {
+    text: string | null;
+    media: MediaRaw[];
+  };
+}
+
 type MessageRaw =
   | HumorMatchMessageRaw
   | PromptMessageRaw
@@ -237,6 +253,7 @@ type MessageRaw =
   | BFFMessageRaw
   | AIGiftMessageRaw
   | AIGiftNudgeRaw
-  | LinkActionMessageRaw;
+  | LinkActionMessageRaw
+  | POVReplyMessageRaw;
 
 export type { MessageRaw };

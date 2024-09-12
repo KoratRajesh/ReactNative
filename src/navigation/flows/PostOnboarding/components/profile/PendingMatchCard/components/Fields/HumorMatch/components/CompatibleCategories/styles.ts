@@ -1,4 +1,5 @@
 import { colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const bg_color = 'rgba(255, 255, 255, 0.04)';

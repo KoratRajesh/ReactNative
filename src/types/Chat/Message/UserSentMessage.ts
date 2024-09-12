@@ -1,7 +1,7 @@
-import type { MessageBase } from './MessageBase';
-import type { Media } from '../Content';
-import type { Reaction } from '../MessageMeta';
 import { Compliment } from '@types';
+import type { Media } from '../Content';
+import type { MessageBase } from './MessageBase';
+import type { Reaction } from '../MessageMeta';
 
 interface MediaMessage extends MessageBase {
   content: Media[];
@@ -83,6 +83,19 @@ interface LinkActionMessage extends MessageBase {
   images: Media[];
 }
 
+interface POVReplyMessage extends MessageBase {
+  senderId: number;
+  type: 'povReply';
+  meta: {
+    povMessageId: string;
+    memeIndex: number;
+    contentUrl: string;
+    predictionText: string;
+  };
+  reactions: Reaction[];
+  content: string | Media[];
+}
+
 type UserSentMessage =
   | MediaMessage
   | ReplyMediaMessage
@@ -90,7 +103,8 @@ type UserSentMessage =
   | AIGiftMessage
   | ReplyTextMessage
   | MatchUserActionMessage
-  | LinkActionMessage;
+  | LinkActionMessage
+  | POVReplyMessage;
 
 export type {
   MediaMessage,
@@ -102,4 +116,5 @@ export type {
   MatchUserActionMessage,
   LinkActionMessage,
   AIGiftNudge,
+  POVReplyMessage,
 };

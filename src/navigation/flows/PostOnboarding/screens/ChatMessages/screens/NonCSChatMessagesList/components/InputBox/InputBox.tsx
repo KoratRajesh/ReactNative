@@ -25,6 +25,7 @@ import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/cha
 import FastImage from 'react-native-fast-image';
 import { ImageSendButton } from '../../../../components';
 import { createMediaMessage } from '../../../../utils';
+import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
@@ -75,6 +76,20 @@ const InputBox = ({
     onMutate: clearReply,
   });
   const sendMessage = (messageText: string) => {
+    if (hasReply && replyDetails.message.type === 'povReply') {
+      const message = createPovReplyMessage({
+        meta: { ...replyDetails.message.meta },
+        content: messageText,
+        senderId: selfUserId,
+      });
+
+      mutate({ chatRoomId, message });
+      if (scrollToBottom) {
+        scrollToBottom();
+      }
+
+      return;
+    }
     const message = hasReply
       ? createTextMessage({
           content: messageText,
@@ -97,6 +112,20 @@ const InputBox = ({
   };
 
   const sendImage = (localImagePath: string) => {
+    if (hasReply && replyDetails.message.type === 'povReply') {
+      const message = createPovReplyMessage({
+        meta: { ...replyDetails.message.meta },
+        content: [{ url: localImagePath, type: 'image' }],
+        senderId: selfUserId,
+      });
+
+      mutate({ chatRoomId, message });
+      if (scrollToBottom) {
+        scrollToBottom();
+      }
+
+      return;
+    }
     const message = replyDetails.message
       ? createMediaMessage({
           content: [{ url: localImagePath, type: 'image' }],
@@ -226,6 +255,18 @@ const GifSendButton = ({
 
       const components = media.data.url.split('-');
       const mediaId = components[components.length - 1];
+
+      if (reply && reply.type === 'povReply') {
+        const message = createPovReplyMessage({
+          meta: { ...reply.meta },
+          content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
+          senderId: selfUserId,
+        });
+
+        onSend({ message, chatRoomId });
+        return;
+      }
+
       const message = reply
         ? createMediaMessage({
             content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],

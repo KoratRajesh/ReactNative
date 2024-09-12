@@ -11,6 +11,15 @@ const parseMeta = (
           item_url: message.meta.aiGift.itemUrl,
         },
       };
+    case 'povReply':
+      return {
+        pov_reply: {
+          content_url: message.meta.contentUrl,
+          meme_index: message.meta.memeIndex,
+          pov_message_id: message.meta.povMessageId,
+          prediction_text: message.meta.predictionText,
+        },
+      };
     // TODO: Add ask a question and icebreaker.
     case 'iceBreaker': {
       switch (message.iceBreakerData.section) {

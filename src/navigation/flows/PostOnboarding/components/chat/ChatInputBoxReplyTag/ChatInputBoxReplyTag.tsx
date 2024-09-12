@@ -1,17 +1,14 @@
-import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import Constants from 'expo-constants';
-import { GiphyMediaView, GiphyRendition } from '@giphy/react-native-sdk';
-
 import { CrossIcon, Show, StyledText } from '@components';
-
-import { getGifId } from '@utils';
-
-import styles from './styles';
+import { GiphyMediaView, GiphyRendition } from '@giphy/react-native-sdk';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 
-import type { Props } from './types';
+import Constants from 'expo-constants';
+import FastImage from 'react-native-fast-image';
 import type { Media } from '@types';
+import type { Props } from './types';
+import { getGifId } from '@utils';
+import styles from './styles';
 
 const REPLY_CHAR_LIMIT: number =
   Constants.expoConfig?.extra?.chatMessageReplyTextLimit;
@@ -24,17 +21,24 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
     text = `${text.substring(0, REPLY_CHAR_LIMIT)}...`;
   }
   const mediaData =
-    !isText && reply.content.length > 0 ? (reply.content[0] as Media) : null;
+    !isText && reply.content.length > 0
+      ? (reply.content[0] as Media)
+      : reply.type === 'povReply'
+      ? { url: reply.meta.contentUrl, type: 'image' }
+      : null;
 
   let isGif = false;
   let gifId: string | null = null;
   let mediaUrl: string | null = null;
-  if (mediaData) {
+  if (mediaData && reply.type !== 'povReply') {
     mediaUrl = mediaData.url;
     if (mediaData.type === 'gif') {
       isGif = true;
       gifId = getGifId(mediaData.url);
     }
+  }
+  if (reply.type === 'povReply') {
+    mediaUrl = reply.meta.contentUrl;
   }
 
   return (

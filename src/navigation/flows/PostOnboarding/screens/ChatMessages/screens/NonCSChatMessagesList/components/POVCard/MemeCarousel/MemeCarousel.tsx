@@ -1,29 +1,85 @@
-import { FlatList, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 
+import { Blurhash } from 'react-native-blurhash';
 import FastImage from 'react-native-fast-image';
+import { Show } from '@components';
 // import { StyledText } from '@components';
 import { colors } from '@foundation';
 
-const MemeCarousel = ({ memes }) => {
-  console.log(
-    'memes',
-    memes.map((a) => a.contentUrl)
-  );
-  const renderMeme = ({ item }) => {
-    // if (item.contentType === 'image')
+const MemeCarousel = ({ memes, onPressMeme }) => {
+  const renderMeme = ({ item, index }) => {
+    const isVideo = item.contentType === 'video';
+
     return (
-      <FastImage
-        source={{
-          uri: item.contentUrl,
-        }}
+      <Pressable
         style={{
-          height: 52,
-          width: 52,
           marginRight: 8,
+          overflow: 'hidden',
           borderRadius: 8,
-          backgroundColor: colors.red,
+          borderColor: colors.divider.dividerWhiteDiv,
+          borderWidth: 1,
         }}
-      />
+        onPress={() => {
+          onPressMeme(index);
+        }}
+      >
+        <Show
+          when={!!item.contentBlurhash}
+          fallback={
+            <Image
+              blurRadius={50}
+              resizeMode="cover"
+              source={{ uri: item.thumbnailUrl ?? '' }}
+              style={{
+                ...StyleSheet.absoluteFillObject,
+                height: 52,
+                width: 52,
+                borderRadius: 8,
+              }}
+            />
+          }
+        >
+          <Blurhash
+            blurhash={item.contentBlurhash}
+            style={{
+              borderRadius: 8,
+              height: 52,
+              width: 52,
+              ...StyleSheet.absoluteFillObject,
+            }}
+          />
+        </Show>
+        <Show
+          when={!isVideo}
+          fallback={
+            <FastImage
+              source={{
+                uri: item.thumbnailUrl,
+              }}
+              style={{
+                height: 52,
+                width: 52,
+
+                borderRadius: 8,
+              }}
+            />
+          }
+        >
+          <FastImage
+            resizeMode="contain"
+            source={{
+              uri: item.contentUrl,
+            }}
+            style={{
+              height: 52,
+              width: 52,
+
+              borderRadius: 8,
+            }}
+          />
+        </Show>
+      </Pressable>
     );
   };
 

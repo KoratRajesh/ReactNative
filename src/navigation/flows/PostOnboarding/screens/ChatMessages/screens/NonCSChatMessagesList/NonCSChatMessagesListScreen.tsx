@@ -230,7 +230,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
   //     { merge: true }
   //   );
   // }, [chatRoomId, selfUserId]);
-  console.log(data);
+
   const logChatroomEvents = ({ eventName }) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,

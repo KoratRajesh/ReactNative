@@ -16,7 +16,9 @@ const CompatibleCategories = ({ card }: Props) => {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
+        alignContent: 'center',
         gap: 12,
+        height: 52,
         paddingHorizontal: 12,
       }}
     >

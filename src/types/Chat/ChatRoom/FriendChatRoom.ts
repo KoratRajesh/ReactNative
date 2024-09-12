@@ -1,13 +1,15 @@
-import type { ChatRoomBase } from './ChatRoomBase';
 import type {
   AskAQuestionMessage,
   IceBreakerMessage,
   MediaMessage,
   MemeDropMessage,
+  POVReplyMessage,
   ReplyMediaMessage,
   ReplyTextMessage,
   TextMessage,
 } from '../Message';
+
+import type { ChatRoomBase } from './ChatRoomBase';
 
 interface FriendChatRoom extends ChatRoomBase {
   type: 'FRIEND';
@@ -29,6 +31,7 @@ interface FriendChatRoom extends ChatRoomBase {
     | ReplyMediaMessage
     | TextMessage
     | ReplyTextMessage
+    | POVReplyMessage
     | null;
 }
 

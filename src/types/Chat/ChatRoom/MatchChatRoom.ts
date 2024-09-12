@@ -1,17 +1,18 @@
-import type { CamelCasedPropertiesDeep } from 'type-fest';
-
-import type { ChatRoomBase } from './ChatRoomBase';
-import type { ChatRoomRaw } from './ChatRoomRaw';
-import type { MatchReason } from '../../Match';
 import type {
   AskAQuestionMessage,
   IceBreakerMessage,
   MediaMessage,
   MemeDropMessage,
+  POVReplyMessage,
   ReplyMediaMessage,
   ReplyTextMessage,
   TextMessage,
 } from '../Message';
+
+import type { CamelCasedPropertiesDeep } from 'type-fest';
+import type { ChatRoomBase } from './ChatRoomBase';
+import type { ChatRoomRaw } from './ChatRoomRaw';
+import type { MatchReason } from '../../Match';
 
 type MatchChatRoomAttributesRaw = Pick<ChatRoomRaw, 'humor_match_percentage'>;
 type MatchChatRoomAttributes =
@@ -37,6 +38,7 @@ interface MatchChatRoom extends ChatRoomBase, MatchChatRoomAttributes {
     | ReplyMediaMessage
     | TextMessage
     | ReplyTextMessage
+    | POVReplyMessage
     | null;
 
   /**

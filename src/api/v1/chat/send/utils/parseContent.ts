@@ -43,6 +43,40 @@ const parseContent = (
         media: [],
         text: message.content,
       };
+    case 'povReply':
+      return {
+        text: typeof message.content === 'string' ? message.content : null,
+        media:
+          typeof message.content !== 'string'
+            ? message.content.map((mediaItem) => {
+                switch (mediaItem.type) {
+                  case 'gif':
+                    return {
+                      is_deleted: mediaItem.isDeleted,
+                      media_id: mediaItem.mediaId,
+                      type: mediaItem.type,
+                      url: mediaItem.url,
+                    };
+                  case 'image':
+                    return {
+                      is_deleted: mediaItem.isDeleted,
+                      type: mediaItem.type,
+                      url: mediaItem.url,
+                      cloudinary_public_id: mediaItem.cloudinaryPublicId,
+                      thumbnail_url: mediaItem.thumbnailUrl,
+                    };
+                  case 'video':
+                    return {
+                      caption: mediaItem.caption,
+                      media_id: mediaItem.mediaId,
+                      is_deleted: mediaItem.isDeleted,
+                      type: mediaItem.type,
+                      url: mediaItem.url,
+                    };
+                }
+              })
+            : [],
+      };
     default:
       return {
         media: [],

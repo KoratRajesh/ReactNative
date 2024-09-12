@@ -1,14 +1,12 @@
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-
+import type { MessageIconsRowProps, Props } from './types';
 import { PlayIcon, Show, StyledText, Tag } from '@components';
+import { colors, dimensions } from '@foundation';
 
-// import { parseLastMessageTime } from '@utils';
-
+import FastImage from 'react-native-fast-image';
+import { View } from 'react-native';
 import styles from './styles';
 
-import type { MessageIconsRowProps, Props } from './types';
-import { colors, dimensions } from '@foundation';
+// import { parseLastMessageTime } from '@utils';
 
 const ChatRoomTile = ({
   // createdAtTimestamp,
@@ -46,6 +44,16 @@ const ChatRoomTile = ({
           /(\r\n|\n|\r)/gm,
           ''
         );
+        break;
+      case 'povReply':
+        lastMessageLabel =
+          typeof lastMessageDetails.content === 'string'
+            ? lastMessageDetails.content.replace(/(\r\n|\n|\r)/gm, '')
+            : lastMessageDetails.content[0].type === 'gif'
+            ? 'GIF'
+            : lastMessageDetails.content[0].type === 'video'
+            ? 'Video'
+            : 'Photo';
         break;
     }
   }

@@ -306,6 +306,101 @@ const BubbleContent = ({
 
   if (message.content && message.content.length >= 0) {
     switch (message.type) {
+      case 'povReply':
+        renderedMessage =
+          typeof message.content === 'string' ? (
+            <View>
+              {typeof message.content === 'string' ? (
+                <Hyperlink
+                  linkDefault
+                  linkStyle={{ color: colors.primary.yaleBlue }}
+                  onPress={onLinkClick}
+                >
+                  <StyledText
+                    variant="b2-m"
+                    style={[
+                      styles.text,
+                      {
+                        // left: message.senderId === selfId ? 4 : -4,
+                        // right: message.senderId === selfId ? 0 : 4,
+                        alignSelf:
+                          message.senderId === selfId
+                            ? 'flex-start'
+                            : 'flex-start',
+                      },
+                    ]}
+                  >
+                    {highlightText(message.content)}
+                  </StyledText>
+                </Hyperlink>
+              ) : null}
+            </View>
+          ) : null;
+        if (typeof message.content !== 'string') {
+          const messageContent = message.content[0];
+          if (!messageContent) break;
+          switch (messageContent.type) {
+            case 'gif': {
+              const gifId = getGifId(messageContent.url);
+              renderedMessage = (
+                <Gif id={gifId} messageId={message.messageId} />
+              );
+              break;
+            }
+            case 'image': {
+              renderedMessage = (
+                <FastImage
+                  resizeMode="cover"
+                  source={{
+                    uri: messageContent.previewUrl,
+
+                    headers: {
+                      Authorization: authToken ?? '',
+                    },
+                  }}
+                  style={
+                    imageSize.height > 0 && aspectRatio != 0
+                      ? {
+                          width:
+                            imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5),
+                          height: Math.min(
+                            430,
+                            (imageSize.height > imageSize.width
+                              ? gridSystem.nestedGrid.getWidthByColumns(5)
+                              : gridSystem.nestedGrid.getWidthByColumns(5)) *
+                              (1 / aspectRatio)
+                          ),
+                          overflow: 'hidden',
+                          borderRadius: 12,
+                        }
+                      : styles.media
+                  }
+                  onLoad={(event) => {
+                    setImageSize({
+                      height: event.nativeEvent.height,
+                      width: event.nativeEvent.width,
+                    });
+                    setAspectRatio(
+                      event.nativeEvent.width / event.nativeEvent.height
+                    );
+                    if (messageObject.length <= 0) {
+                      imageSizeRead.current = true;
+
+                      saveImageSizeToDb({
+                        height: event.nativeEvent.height,
+                        width: event.nativeEvent.width,
+                      });
+                    }
+                  }}
+                />
+              );
+              break;
+            }
+          }
+        }
+        break;
       case 'text':
       case 'textReply': {
         renderedMessage = (
@@ -694,10 +789,15 @@ const BubbleContent = ({
   let repliedToMessageSenderName = '';
   const isReplyVisible =
     message.type === 'mediaReply' ||
-    (message.type === 'textReply' && !message.reply.isDeleted);
+    (message.type === 'textReply' && !message.reply.isDeleted) ||
+    message.type === 'povReply';
   if (isReplyVisible) {
     repliedToMessageSenderName =
-      message.reply.senderId === selfId ? 'You' : otherUserName;
+      message.type === 'povReply'
+        ? 'Schmooze'
+        : message.reply.senderId === selfId
+        ? 'You'
+        : otherUserName;
   }
 
   return (
@@ -710,8 +810,12 @@ const BubbleContent = ({
       <Show when={isReplyVisible}>
         <BubbleReplyTag
           isSentBySelf={isSentBySelf}
-          message={(message as ReplyMediaMessage | ReplyTextMessage).reply}
           senderName={repliedToMessageSenderName}
+          message={
+            message.type === 'povReply'
+              ? message
+              : (message as ReplyMediaMessage | ReplyTextMessage).reply
+          }
           onPressReply={onPressReply}
         />
       </Show>
