@@ -41,6 +41,7 @@ const Message = ({
   onReportProfile,
   ...props
 }: Props) => {
+  const navigation = useNavigation<NavigationProp>();
   // TODO: Handle other type cases.
   switch (data.type) {
     case 'aiGiftNudge':
@@ -53,6 +54,7 @@ const Message = ({
     case 'textReply':
     case 'aiGift':
     case 'clickableLink':
+    case 'povReply':
       return (
         <UserSentMessageWithGesture
           isBotChatroom={isAIBotChatroom}
@@ -139,6 +141,17 @@ const Message = ({
           screen="chat"
           variant="blue"
           version={data.meta.matchCompatibilityCard.version}
+          onOpenFullScreen={(index) => {
+            navigation.navigate('ChatMessages', {
+              screen: 'POVFullScreen',
+              params: {
+                data: data.meta.matchCompatibilityCard.pov,
+                matchProfilePhoto: avatarUrl,
+                version: data.meta.matchCompatibilityCard.version,
+                initialIndex: index,
+              },
+            });
+          }}
         />
       );
 

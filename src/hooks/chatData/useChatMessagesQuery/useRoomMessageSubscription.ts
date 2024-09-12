@@ -1,20 +1,18 @@
-import React, { useEffect } from 'react';
-import firestore from '@react-native-firebase/firestore';
-import { InfiniteData } from '@tanstack/react-query';
-
-import { useSignInStatus } from '../../auth';
-import { useQueryClient } from '@providers';
-
+import type { Message, MessageRaw } from '@types';
+import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
 import {
   deleteMessageFromPages,
   transformRawMessage,
   updateMessageInPages,
 } from '../utils';
-import { QueryKeyGenerator } from '@utils';
 
-import type { Message, MessageRaw } from '@types';
-import { addOrUpdateMessageToRealm, deleteMessageFromRealm } from '@db';
+import { InfiniteData } from '@tanstack/react-query';
+import { QueryKeyGenerator } from '@utils';
+import firestore from '@react-native-firebase/firestore';
+import { useEffect } from 'react';
+import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
+import { useSignInStatus } from '../../auth';
 
 /**
  * @description
@@ -22,11 +20,7 @@ import { useRealm } from '@realm/react';
  * update. All components consuming the query will be re-rendered on cache update.
  */
 const time = Date.now();
-const useRoomMessageSubscription = (
-  chatRoomId: string,
-
-  messagesRef: React.RefObject<Set<string>>
-) => {
+const useRoomMessageSubscription = (chatRoomId: string) => {
   const { isSignedIn } = useSignInStatus();
   const queryClient = useQueryClient();
   const realm = useRealm();
@@ -129,7 +123,7 @@ const useRoomMessageSubscription = (
         unsubscribe();
       };
     }
-  }, [chatRoomId, isSignedIn, queryClient, messagesRef, realm]);
+  }, [chatRoomId, isSignedIn, queryClient, realm]);
 };
 
 export default useRoomMessageSubscription;

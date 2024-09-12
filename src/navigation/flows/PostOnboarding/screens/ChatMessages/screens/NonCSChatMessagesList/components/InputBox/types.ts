@@ -1,6 +1,7 @@
 import type {
   ChatRoom,
   MediaMessage,
+  POVReplyMessage,
   ReplyMediaMessage,
   UserSentMessage,
 } from '@types';
@@ -23,6 +24,6 @@ export interface GifSendButtonProps extends Props {
   reply?: UserSentMessage;
   onSend: (data: {
     chatRoomId: ChatRoom['chatRoomId'];
-    message: MediaMessage | ReplyMediaMessage;
+    message: MediaMessage | ReplyMediaMessage | POVReplyMessage;
   }) => void;
 }

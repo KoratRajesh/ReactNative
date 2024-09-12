@@ -13,6 +13,7 @@ export {
   LinkActionMessage,
   AIGiftMessage,
   AIGiftNudge,
+  POVReplyMessage,
 } from './UserSentMessage';
 
 export * from './DBMessage';

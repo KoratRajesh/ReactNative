@@ -11,8 +11,13 @@ import type { EmptyObject } from 'type-fest';
 
 /********************** SEND MESSAGE API **********************/
 
-type ContentTypeRaw = 'media' | 'text' | 'NA';
-type MetaTypeRaw = 'ask_a_question' | 'icebreaker' | 'reply' | 'ai_gift';
+type ContentTypeRaw = 'media' | 'text' | 'NA' | 'pov_reply';
+type MetaTypeRaw =
+  | 'ask_a_question'
+  | 'icebreaker'
+  | 'reply'
+  | 'ai_gift'
+  | 'pov_reply';
 
 type SendMessageAPIMessage =
   | UserSentMessage
@@ -39,6 +44,12 @@ interface SendMessageAPIRawPayload {
     ai_gift: {
       item_group_type: string;
       item_url: string;
+    };
+    pov_reply: {
+      pov_message_id: string;
+      meme_index: number;
+      content_url: string;
+      prediction_text: string;
     };
   }>;
   meta_type?: MetaTypeRaw;

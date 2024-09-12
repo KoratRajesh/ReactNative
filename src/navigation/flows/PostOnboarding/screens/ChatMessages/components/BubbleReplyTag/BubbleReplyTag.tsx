@@ -1,20 +1,17 @@
-import { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import Constants from 'expo-constants';
 import {
   GiphyMediaView,
   GiphyRendition,
   ResizeMode,
 } from '@giphy/react-native-sdk';
-
+import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 
-import { getGifId } from '@utils';
-
-import styles from './styles';
-
+import Constants from 'expo-constants';
+import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
+import { ReactNode } from 'react';
+import { getGifId } from '@utils';
+import styles from './styles';
 
 const REPLY_CHAR_LIMIT: number =
   Constants.expoConfig?.extra?.chatMessageReplyTextLimit;
@@ -32,6 +29,85 @@ const BubbleReplyTag = ({
   let isGif = false;
   let isVideo = false;
   let gifId: string | null = null;
+
+  if (message.type === 'povReply') {
+    const text = message.meta.predictionText;
+    const imageUrl = message.meta.contentUrl;
+    renderedMessage = (
+      <View
+        style={{
+          flexDirection: 'row',
+          alignContent: 'center',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+
+            justifyContent: 'center',
+          }}
+        >
+          <StyledText style={styles.name} variant="b2-m">
+            {senderName}
+          </StyledText>
+
+          <StyledText numberOfLines={3} variant="b2-m">
+            {text as string}
+          </StyledText>
+        </View>
+        <FastImage
+          resizeMode="cover"
+          // recyclingKey={contentUrl}
+          style={styles.media}
+          source={{
+            uri: imageUrl ?? '',
+          }}
+        />
+      </View>
+    );
+    return (
+      <Pressable
+        style={[
+          styles.wrapper,
+          isSentBySelf
+            ? styles.selfBubbleWrapper
+            : styles.otherUserBubbleWrapper,
+          { padding: 8 },
+        ]}
+        onPress={onPressReply}
+      >
+        <View style={styles.textContentWrapper}>{renderedMessage}</View>
+        <Show when={!!contentUrl}>
+          <Show
+            when={!isGif}
+            fallback={
+              <View style={styles.media}>
+                <GiphyMediaView
+                  autoPlay
+                  media={{ id: gifId! }}
+                  renditionType={GiphyRendition.DownsizedStill}
+                  resizeMode={ResizeMode.Cover}
+                  style={styles.gif}
+                />
+                <View style={styles.gifCover} />
+              </View>
+            }
+          >
+            <FastImage
+              resizeMode="cover"
+              // recyclingKey={contentUrl}
+              style={styles.media}
+              source={{
+                uri: contentUrl ?? '',
+              }}
+            />
+          </Show>
+        </Show>
+      </Pressable>
+    );
+  }
 
   // TODO: Handle replies on icebreaker, meme drop, and ask a question.
   if (message.type === 'text') {
