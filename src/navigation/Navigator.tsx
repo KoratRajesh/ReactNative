@@ -14,7 +14,7 @@ import {
 } from '@hooks';
 import { primitiveStorage, StorageKeys } from '@storage';
 import { useEffect, useState } from 'react';
-import ProfileBlocker from './flows/Common/GlobalBlocker';
+import GlobalBlocker from './flows/Common/GlobalBlocker';
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
@@ -41,7 +41,7 @@ const Navigator = () => {
   }, []);
 
   return (
-    <Show fallback={<ProfileBlocker />} when={!isAssasinBlocked}>
+    <Show fallback={<GlobalBlocker />} when={!isAssasinBlocked}>
       <Show fallback={<LoginFlow />} when={isSignedIn}>
         <Show
           when={!isOnboardingComplete}
