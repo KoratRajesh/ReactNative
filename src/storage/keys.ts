@@ -4,6 +4,7 @@ export enum StorageKeys {
   DeviceKey = 'DeviceKey',
   FCMToken = 'FCMToken',
   IsBlacklisted = 'IsBlacklisted',
+  IsAssasinBlocked = 'IsAssasinBlocked',
   UserId = 'UserId',
   Contacts = 'Contacts',
   UserProfile = 'UserProfile',

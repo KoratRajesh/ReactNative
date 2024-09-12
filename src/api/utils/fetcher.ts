@@ -1,4 +1,4 @@
-import { keychainStorage, StorageKeys } from '@storage';
+import { keychainStorage, primitiveStorage, StorageKeys } from '@storage';
 import Constants from 'expo-constants';
 import remoteConfig from '@react-native-firebase/remote-config';
 import getCommonHeaders from './getCommonHeaders';
@@ -31,6 +31,7 @@ const fetcher = async <TResponse>(
 
   if (response.status === 403) {
     await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
+    primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
     //TODO: Add logout logic
     throw new Error('Blacklisted');
   }

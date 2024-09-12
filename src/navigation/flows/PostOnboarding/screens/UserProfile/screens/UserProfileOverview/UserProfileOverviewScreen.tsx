@@ -49,6 +49,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { CreateHandleBottomSheet } from './components';
 import styles from './styles';
 import type { PremiumMap, Props } from './types';
+import { fetcher } from '@api/utils';
 
 // Duration of each frame if the app is run in 60 FPS.
 const CARD_WIDTH = Dimensions.get('window').width * 0.8;
@@ -356,6 +357,25 @@ const UserProfileOverviewScreen = ({ navigation, route }: Props) => {
     navigation,
     user,
   ]);
+
+  const fetchBlocker = async () => {
+    const res = await fetcher(
+      '/blocker',
+      {},
+      'https://592e-49-207-235-98.ngrok-free.app'
+    );
+    console.log('res', res);
+  };
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      console.log('fetching blocker');
+      fetchBlocker();
+    }, 4000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
 
   return (
     <BottomSheetProvider>
