@@ -28,13 +28,15 @@ const Navigator = () => {
 
   const [isAssasinBlocked, setIsAssasinBlocked] = useState(false);
 
-  const signout = useAuth((state) => state.signOut);
+  const clearAuthData = useAuth((state) => state.clearAuthData);
 
-  const showBlockerToast = () => {
+  const showBlockerToast = (flow: 'assasin' | '401-blocked') => {
     Toast.show({
       type: 'warningToast',
       text1:
-        'Due to suspicious activity, you have been disabled from using this app.',
+        flow === 'assasin'
+          ? 'Due to suspicious activity, you have been disabled from using this app.'
+          : 'You have been logged out of the app.',
     });
   };
 
@@ -45,8 +47,8 @@ const Navigator = () => {
           const is401Blocked =
             primitiveStorage.getBoolean(StorageKeys.Is401Blocked) ?? false;
           if (is401Blocked) {
-            signout();
-            showBlockerToast();
+            clearAuthData();
+            showBlockerToast('401-blocked');
           }
           break;
         }
@@ -55,7 +57,7 @@ const Navigator = () => {
             primitiveStorage.getBoolean(StorageKeys.IsAssasinBlocked) ?? false;
           setIsAssasinBlocked(isAssasinBlocked);
           if (isAssasinBlocked) {
-            showBlockerToast();
+            showBlockerToast('assasin');
           }
           break;
         }
@@ -63,7 +65,7 @@ const Navigator = () => {
           break;
       }
     },
-    [signout]
+    [clearAuthData]
   );
 
   useEffect(() => {
