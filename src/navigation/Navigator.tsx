@@ -26,7 +26,9 @@ const Navigator = () => {
   const updateOnboardingStatus = useUpdateUserOnboardedStatus();
   const finishOnboarding = () => updateOnboardingStatus(true);
 
-  const [isAssasinBlocked, setIsAssasinBlocked] = useState(false);
+  const [isAssasinBlocked, setIsAssasinBlocked] = useState(
+    primitiveStorage.getBoolean(StorageKeys.IsAssasinBlocked) ?? false
+  );
 
   const clearAuthData = useAuth((state) => state.clearAuthData);
 

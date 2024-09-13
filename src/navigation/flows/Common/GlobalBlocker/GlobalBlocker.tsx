@@ -1,10 +1,16 @@
 import { useMemo } from 'react';
-import { Linking, Pressable, ViewStyle } from 'react-native';
+import { ViewStyle } from 'react-native';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { InfoIcon, OutlinedText, ScreenFrame, StyledText } from '@components';
+import {
+  InfoIcon,
+  LinkText,
+  OutlinedText,
+  ScreenFrame,
+  StyledText,
+} from '@components';
 import { colors, dimensions } from '@foundation';
 
 import styles from './styles';
@@ -21,10 +27,6 @@ const GlobalBlocker = () => {
     if (!metaUris) return fallback;
     return metaUris['tnc'];
   }, [metaUris]);
-
-  const onPressTermsOfUse = async () => {
-    await Linking.openURL(tncUri ?? '');
-  };
 
   const uri = useMemo(() => {
     const fallback =
@@ -57,11 +59,13 @@ const GlobalBlocker = () => {
                 It is important to us that Schmooze is a fun, safe, and real
                 space for everyone. Unfortunately, we found that you violated
                 our{' '}
-                <Pressable onPress={onPressTermsOfUse}>
-                  <StyledText style={{ color: colors.primary.yaleBlue }}>
-                    Terms of Use
-                  </StyledText>
-                </Pressable>{' '}
+                <LinkText
+                  style={{ color: colors.primary.yaleBlue }}
+                  url={tncUri}
+                  variant="b1-m"
+                >
+                  Terms of use{' '}
+                </LinkText>
                 and so we have made the decision to remove you from the Schmooze
                 Platform. You will no longer be able to access your Schmooze
                 profile or create new profiles in the future.
