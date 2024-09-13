@@ -42,7 +42,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
   const version = route.params.version;
   const initialIndex = route.params.initialIndex;
   const matchProfilePhoto = route.params.matchProfilePhoto;
-
+  const humorMatchPercentage = route.params.humorPercentage;
   const { data: profilePicture } = useUserDetailsQuery({
     select: (data) => data.userMedia[0],
     notifyOnChangeProps: ['data'],
@@ -65,7 +65,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
   const dispatchReply = useReplyDetailsDispatcher();
 
   const scrollToIndex = (index) => {
-    ref.current?.scrollTo({ index });
+    ref.current?.scrollTo({ index, animated: true });
   };
 
   const [play, setPlay] = useState(true);
@@ -78,74 +78,97 @@ const POVFullScreen = ({ navigation, route }: Props) => {
       setPlay(true);
     }
   };
+  const handleTap = (event) => {
+    const screenWidth = Dimensions.get('window').width;
+    const tapLocation = event.nativeEvent.locationX;
+    const halfScreenWidth = screenWidth / 2;
 
+    if (tapLocation <= halfScreenWidth) {
+      console.log('Left side tapped');
+      // Perform action for left side
+      if (currentIndex > 0) scrollToIndex(currentIndex - 1);
+    } else {
+      console.log('Right side tapped');
+      if (currentIndex < memes.length - 1) scrollToIndex(currentIndex + 1);
+      // Perform action for right side
+    }
+  };
   const wordsToHighlightInPov = ['bookmarked', 'related', 'liked', 'shared'];
   const renderItem = ({ item, index }) => {
     const isVideo = item.contentType === 'video';
     if (index === 0 && version === 2) {
       return (
-        <View
+        <Pressable
           style={{
             flex: 1,
-            alignContent: 'center',
-            justifyContent: 'center',
-            alignItems: 'center',
           }}
+          onPress={(event) => handleTap(event)}
         >
-          <FastImage
-            source={require('@images/match-recommendation-screen/humor-comp-gradient.webp')}
-            style={{
-              height: 40,
-              width: 260,
-              marginBottom: 20,
-            }}
-          />
           <View
             style={{
-              flexDirection: 'row',
+              flex: 1,
+              alignContent: 'center',
+              justifyContent: 'center',
+              alignItems: 'center',
             }}
           >
             <FastImage
-              source={{ uri: profilePicture?.photoUrl }}
+              source={require('@images/match-recommendation-screen/humor-comp-gradient.webp')}
               style={{
-                borderRadius: 20,
                 height: 40,
-                width: 40,
-                borderWidth: 2,
-                borderColor: colors.common.black,
+                width: 260,
+                marginBottom: 20,
               }}
             />
-            <FastImage
-              source={{ uri: matchProfilePhoto }}
+            <View
               style={{
-                borderRadius: 20,
-                height: 40,
-                width: 40,
-                borderWidth: 2,
-                right: 12,
-                borderColor: colors.common.black,
-              }}
-            />
-            <StyledText
-              variant="h1-pro"
-              style={{
-                color: colors.common.white,
+                flexDirection: 'row',
+                alignContent: 'center',
+                alignItems: 'center',
               }}
             >
-              97.4%
-            </StyledText>
+              <FastImage
+                source={{ uri: profilePicture?.photoUrl }}
+                style={{
+                  borderRadius: 20,
+                  height: 40,
+                  width: 40,
+                  borderWidth: 2,
+                  borderColor: colors.common.black,
+                }}
+              />
+              <FastImage
+                source={{ uri: matchProfilePhoto }}
+                style={{
+                  borderRadius: 20,
+                  height: 40,
+                  width: 40,
+                  borderWidth: 2,
+                  right: 12,
+                  borderColor: colors.common.black,
+                }}
+              />
+              <StyledText
+                variant="h1-pro"
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                {humorMatchPercentage} %
+              </StyledText>
+            </View>
+            <View
+              style={{
+                marginVertical: 40,
+              }}
+            >
+              <HeartDivider />
+            </View>
+            <View>
+              <CompatibleCategories cardDetails={item.cardDetails} />
+            </View>
           </View>
-          <View
-            style={{
-              marginVertical: 40,
-            }}
-          >
-            <HeartDivider />
-          </View>
-          <View>
-            <CompatibleCategories cardDetails={item.cardDetails} />
-          </View>
-        </View>
+        </Pressable>
       );
     }
     return (
@@ -155,164 +178,171 @@ const POVFullScreen = ({ navigation, route }: Props) => {
         onBegan={onLongPress}
         onHandlerStateChange={onLongPress}
       >
-        <View
+        <Pressable
           style={{
             flex: 1,
-            overflow: 'hidden',
-            borderRadius: 20,
-            alignContent: 'center',
-
-            justifyContent: 'center',
           }}
+          onPress={(event) => handleTap(event)}
         >
-          <Blurhash
-            blurhash={item.contentBlurhash}
+          <View
             style={{
-              position: 'absolute',
-              left: 20,
-              right: 20,
-              bottom: 190,
-              top: 90,
+              flex: 1,
               overflow: 'hidden',
-              borderRadius: 12,
+              borderRadius: 20,
+              alignContent: 'center',
+
+              justifyContent: 'center',
             }}
-          />
-          <Show
-            when={isVideo}
-            fallback={
-              <FastImage
-                resizeMode="contain"
-                source={{
-                  uri: item.contentUrl,
-                }}
+          >
+            <Blurhash
+              blurhash={item.contentBlurhash}
+              style={{
+                position: 'absolute',
+                left: 20,
+                right: 20,
+                bottom: 190,
+                top: 90,
+                overflow: 'hidden',
+                borderRadius: 12,
+              }}
+            />
+            <Show
+              when={isVideo}
+              fallback={
+                <FastImage
+                  resizeMode="contain"
+                  source={{
+                    uri: item.contentUrl,
+                  }}
+                  style={{
+                    flex: 1,
+
+                    marginTop: 60,
+                    borderRadius: 12,
+                    marginBottom: 40,
+                    marginHorizontal: 20,
+                  }}
+                />
+              }
+            >
+              <VideoContent
+                isLooping
+                isMuted={false}
+                resizeMode={ResizeMode.CONTAIN}
+                shouldPlay={index === currentIndex && play}
+                source={{ uri: convertToProxy(item.contentUrl) }}
                 style={{
                   flex: 1,
 
-                  marginTop: 60,
+                  marginTop: 90,
                   borderRadius: 12,
-                  marginBottom: 40,
+                  marginBottom: 70,
                   marginHorizontal: 20,
                 }}
               />
-            }
-          >
-            <VideoContent
-              isLooping
-              isMuted={false}
-              resizeMode={ResizeMode.CONTAIN}
-              shouldPlay={index === currentIndex && play}
-              source={{ uri: convertToProxy(item.contentUrl) }}
+            </Show>
+            <Pressable
               style={{
-                flex: 1,
-
-                marginTop: 90,
-                borderRadius: 12,
-                marginBottom: 70,
-                marginHorizontal: 20,
+                flexDirection: 'row',
+                gap: 8,
+                position: 'absolute',
+                bottom: 210,
+                alignSelf: 'center',
+                padding: 8,
+                borderRadius: 16,
+                backgroundColor: colors.common.black + convertBase100ToHex(44),
               }}
-            />
-          </Show>
-          <Pressable
-            style={{
-              flexDirection: 'row',
-              gap: 8,
-              position: 'absolute',
-              bottom: 210,
-              alignSelf: 'center',
-              padding: 8,
-              borderRadius: 16,
-              backgroundColor: colors.common.black + convertBase100ToHex(44),
-            }}
-            onPress={() => {
-              dispatchReply({
-                message: {
-                  type: 'povReply',
-                  content: 'Schmooze predicts',
-                  createdAt: Date.now(),
-                  isDeleted: false,
-                  messageId: '',
-                  meta: {
-                    memeIndex: index,
-                    povMessageId: 'pov_message_id',
-                    contentUrl: item.thumbnailUrl,
-                    predictionText:
-                      item.cardType === 'schmooze_predicts'
-                        ? item.cardDetails.schmoozePredicts?.prompt
-                        : item.cardDetails.commonInsights?.prompt,
+              onPress={() => {
+                dispatchReply({
+                  message: {
+                    type: 'povReply',
+                    content: 'Schmooze predicts',
+                    createdAt: Date.now(),
+                    isDeleted: false,
+                    messageId: '',
+                    meta: {
+                      memeIndex: index,
+                      povMessageId: 'pov_message_id',
+                      contentUrl: item.thumbnailUrl,
+                      predictionText:
+                        item.cardType === 'schmooze_predicts'
+                          ? item.cardDetails.schmoozePredicts?.prompt
+                          : item.cardDetails.commonInsights?.prompt,
+                    },
+                    reactions: [],
+                    senderId: 0,
+                    sendStatus: 'sent',
+                    updatedAt: Date.now(),
                   },
-                  reactions: [],
-                  senderId: 0,
-                  sendStatus: 'sent',
-                  updatedAt: Date.now(),
-                },
-                senderName: 'Schmooze',
-                type: 'setReply',
-              });
-              navigation.goBack();
-            }}
-          >
-            <ReplyIcon color={colors.common.white} />
-            <StyledText
-              style={{
-                color: colors.common.white,
+                  senderName: 'Schmooze',
+                  type: 'setReply',
+                });
+                navigation.goBack();
               }}
             >
-              Reply
-            </StyledText>
-          </Pressable>
-          {item.cardType === 'compatible_tags' ? null : (
-            <LinearGradient
-              colors={gradients.extraDarkBlue}
-              end={{ y: 1, x: 0.5 }}
-              start={{ x: 0.5, y: 0 }}
-              style={{
-                height: 120,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              {item.cardType === 'schmooze_predicts' ? (
-                <>
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.typography.blueDisabled,
-                    }}
-                  >
-                    {item.cardDetails.schmoozePredicts?.promptHeader ??
-                      'Schmooze Predicts'}
-                  </StyledText>
-                  <StyledText
-                    variant="b2-m"
-                    style={{
-                      color: colors.common.white,
-                      textAlign: 'center',
-                      paddingHorizontal: 20,
-                      marginTop: 4,
-                    }}
-                  >
-                    {item.cardDetails.schmoozePredicts?.prompt}
-                  </StyledText>
-                </>
-              ) : (
-                <View style={styles.innerInsights}>
-                  <FastImage
-                    source={{ uri: matchProfilePhoto }}
-                    style={styles.profilePicture}
-                  />
-                  <ColoredText
-                    highLightWords={wordsToHighlightInPov}
-                    text={item.cardDetails.commonInsights?.prompt ?? ''}
-                  />
-                  <FastImage
-                    source={{ uri: profilePicture?.photoUrl }}
-                    style={styles.profilePicture}
-                  />
-                </View>
-              )}
-            </LinearGradient>
-          )}
-        </View>
+              <ReplyIcon color={colors.common.white} />
+              <StyledText
+                style={{
+                  color: colors.common.white,
+                }}
+              >
+                Reply
+              </StyledText>
+            </Pressable>
+            {item.cardType === 'compatible_tags' ? null : (
+              <LinearGradient
+                colors={gradients.extraDarkBlue}
+                end={{ y: 1, x: 0.5 }}
+                start={{ x: 0.5, y: 0 }}
+                style={{
+                  height: 120,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                {item.cardType === 'schmooze_predicts' ? (
+                  <>
+                    <StyledText
+                      variant="b2-m"
+                      style={{
+                        color: colors.typography.blueDisabled,
+                      }}
+                    >
+                      {item.cardDetails.schmoozePredicts?.promptHeader ??
+                        'Schmooze Predicts'}
+                    </StyledText>
+                    <StyledText
+                      variant="b2-m"
+                      style={{
+                        color: colors.common.white,
+                        textAlign: 'center',
+                        paddingHorizontal: 20,
+                        marginTop: 4,
+                      }}
+                    >
+                      {item.cardDetails.schmoozePredicts?.prompt}
+                    </StyledText>
+                  </>
+                ) : (
+                  <View style={styles.innerInsights}>
+                    <FastImage
+                      source={{ uri: matchProfilePhoto }}
+                      style={styles.profilePicture}
+                    />
+                    <ColoredText
+                      highLightWords={wordsToHighlightInPov}
+                      text={item.cardDetails.commonInsights?.prompt ?? ''}
+                    />
+                    <FastImage
+                      source={{ uri: profilePicture?.photoUrl }}
+                      style={styles.profilePicture}
+                    />
+                  </View>
+                )}
+              </LinearGradient>
+            )}
+          </View>
+        </Pressable>
       </LongPressGestureHandler>
     );
   };

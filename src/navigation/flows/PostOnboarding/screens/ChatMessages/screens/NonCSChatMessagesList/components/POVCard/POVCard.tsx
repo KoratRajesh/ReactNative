@@ -1,7 +1,8 @@
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { Dimensions, Pressable, View } from 'react-native';
 import { OutlinedText, StyledText } from '@components';
+import { useEffect, useRef, useState } from 'react';
 
-import Carousel from 'react-native-reanimated-carousel';
 import CompatibleCategories from './CompatibleCategories';
 import FastImage from 'react-native-fast-image';
 import LottieView from 'lottie-react-native';
@@ -9,7 +10,6 @@ import MemeCarousel from './MemeCarousel';
 import { Props } from './types';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useState } from 'react';
 import { useUserDetailsQuery } from '@hooks';
 
 const POVCard = ({
@@ -24,13 +24,38 @@ const POVCard = ({
     notifyOnChangeProps: ['data'],
   });
 
+  const carouselRef = useRef<ICarouselInstance>(null);
+
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const compatibleTagsCard = povDetails.filter(
     (a) => a.cardType === 'compatible_tags'
   )[0];
 
+  const scrolledOneTime = useRef(false);
+
   const memes = povDetails.filter((a) => a.cardType !== 'compatible_tags');
+
+  useEffect(() => {
+    if (scrolledOneTime.current) return;
+    scrolledOneTime.current = true;
+    setTimeout(() => {
+      if (currentIndex === 0) {
+        carouselRef.current?.scrollTo({
+          index: 1,
+          animated: true,
+        });
+      }
+      setTimeout(() => {
+        if (currentIndex === 1) {
+          carouselRef.current?.scrollTo({
+            index: 0,
+            animated: true,
+          });
+        }
+      }, 4000);
+    }, 4000);
+  }, [currentIndex]);
 
   const renderItem = ({ index }) => {
     if (index === 0 && version == 2) {
@@ -74,6 +99,7 @@ const POVCard = ({
           : 'Top compatible memes are'}
       </StyledText>
       <Carousel
+        ref={carouselRef}
         data={version === 0 ? ['1'] : ['1', '2']}
         height={52}
         renderItem={renderItem}
