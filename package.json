@@ -77,7 +77,7 @@
     "expo-keep-awake": "~13.0.2",
     "expo-linear-gradient": "~13.0.2",
     "expo-linking": "~6.3.1",
-    "expo-liveness-detection": "^0.1.0",
+    "expo-liveness-detection": "^0.1.2",
     "expo-location": "~17.0.1",
     "expo-media-library": "~16.0.4",
     "expo-notifications": "~0.28.16",

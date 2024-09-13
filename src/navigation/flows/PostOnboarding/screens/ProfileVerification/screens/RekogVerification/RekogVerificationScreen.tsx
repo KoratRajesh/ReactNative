@@ -39,6 +39,8 @@ const RekogVerificationScreen = () => {
         <View style={{ flex: 1 }}>
           <Text>Session id: {sessionId}</Text>
           <ExpoLivenessDetectionView
+            awsRegion="ap-south-1"
+            disableStartView={false}
             sessionId={sessionId}
             style={{ flex: 1 }}
             onError={(event) => console.log(JSON.stringify(event))}
