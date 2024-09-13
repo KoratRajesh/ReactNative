@@ -43,7 +43,7 @@ const RekogVerificationScreen = () => {
             disableStartView={false}
             sessionId={sessionId}
             style={{ flex: 1 }}
-            onError={(event) => console.log(JSON.stringify(event))}
+            onError={(event) => console.log(event.nativeEvent)}
             onSuccess={(event) => fetchResults(event.nativeEvent.sessionId)}
           />
         </View>
