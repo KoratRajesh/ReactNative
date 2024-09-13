@@ -149,6 +149,8 @@ const Message = ({
                 matchProfilePhoto: avatarUrl,
                 version: data.meta.matchCompatibilityCard.version,
                 initialIndex: index,
+                humorPercentage:
+                  data.meta.matchCompatibilityCard.humorMatchPercentage,
               },
             });
           }}

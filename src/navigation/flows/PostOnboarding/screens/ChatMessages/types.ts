@@ -41,6 +41,7 @@ type InternalChatMessagesScreenStackParamList = {
     matchProfilePhoto: string;
     version: number;
     initialIndex?: number;
+    humorPercentage: string;
   };
 };
 
