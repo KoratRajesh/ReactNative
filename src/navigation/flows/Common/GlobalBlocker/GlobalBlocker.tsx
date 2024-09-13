@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ViewStyle } from 'react-native';
+import { Linking, Pressable, ViewStyle } from 'react-native';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,17 @@ const GlobalBlocker = () => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { data: otherAssets } = useAppAssets({ select: (data) => data.other });
+  const { data: metaUris } = useAppAssets({ select: (data) => data.meta });
+
+  const tncUri = useMemo(() => {
+    const fallback = 'https://terms-of-use.schmooze.tech/';
+    if (!metaUris) return fallback;
+    return metaUris['tnc'];
+  }, [metaUris]);
+
+  const onPressTermsOfUse = async () => {
+    await Linking.openURL(tncUri ?? '');
+  };
 
   const uri = useMemo(() => {
     const fallback =
@@ -26,7 +37,7 @@ const GlobalBlocker = () => {
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyle]}>
         <View style={styles.topText}>
-          <OutlinedText>Schmooze</OutlinedText>
+          <OutlinedText>SCHMOOZE</OutlinedText>
         </View>
         <View style={styles.innerWrapper}>
           <View style={styles.cardWrapper}>
@@ -43,7 +54,17 @@ const GlobalBlocker = () => {
                 style={[styles.textCenter, styles.textOnyx]}
                 variant="b1-m"
               >
-                {`It's important to us that Schmooze is a fun, safe, and real space for everyone. Unfortunately, we found that you violated our Terms of Use and so we've made the decision to remove you from the Schmooze Platform. \n\nYou will no longer be able to access your Schmooze profile or create new profiles in the future.`}
+                It is important to us that Schmooze is a fun, safe, and real
+                space for everyone. Unfortunately, we found that you violated
+                our{' '}
+                <Pressable onPress={onPressTermsOfUse}>
+                  <StyledText style={{ color: colors.primary.yaleBlue }}>
+                    Terms of Use
+                  </StyledText>
+                </Pressable>{' '}
+                and so we have made the decision to remove you from the Schmooze
+                Platform. You will no longer be able to access your Schmooze
+                profile or create new profiles in the future.
               </StyledText>
             </View>
           </View>
