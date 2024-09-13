@@ -18,6 +18,9 @@ const TextInputBottomSheet = ({ onSendMessage, onPressBack }) => {
         alignContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 20,
+        width: '100%',
+
+        gap: 12,
       }}
     >
       <View
@@ -25,45 +28,40 @@ const TextInputBottomSheet = ({ onSendMessage, onPressBack }) => {
           flexDirection: 'row',
 
           gap: 12,
-          alignItems: 'flex-start',
-          alignContent: 'flex-start',
+          alignContent: 'center',
+          alignItems: 'center',
           justifyContent: 'flex-start',
           width: '100%',
-          position: 'absolute',
         }}
       >
         <TopNavIconButton icon={<BackWithShaftIcon />} onPress={onPressBack} />
+        <FastImage
+          source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: 12,
+          }}
+        />
+
+        <StyledText variant="h4">Ask Genie</StyledText>
       </View>
-      <FastImage
-        source={require('@images/ai-chat-assistant/genie-chat-icon.webp')}
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          marginTop: 20,
-          marginBottom: 8,
-        }}
-      />
       <StyledText
-        variant="h3"
+        variant="b2-m"
         style={{
-          marginBottom: 12,
+          textAlign: 'left',
+          width: '100%',
+          marginVertical: 8,
         }}
       >
-        Ask Genie
+        For a clever reply or something else
       </StyledText>
-      {/* <View style={[styles.shadowWrapper, styles.wrapper]}>
-        <ChatInputBox
-          autoFocus
-          onBlur={blurHandler}
-          onFocus={focusHandler}
-          onSend={onSend}
-        />
-      </View> */}
+
       <TextArea
         autoFocus
         showButton
         isTextEmpty={text.length === 0}
+        placeholder={'Type your question here'}
         onChangeText={setText}
         onPress={() => {
           onSend(text);

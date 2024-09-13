@@ -3,6 +3,7 @@ import type { CamelCasedPropertiesDeep } from 'type-fest';
 interface ChatRoomUserRaw {
   first_name: string;
   last_read_time?: number;
+
   profile_pic_data: string;
   user_id: number;
   we_met_state?: string;

@@ -8,10 +8,15 @@ import {
 import { Show } from '@components';
 
 import {
+  useAuth,
   useOnboardingStatus,
   useSignInStatus,
   useUpdateUserOnboardedStatus,
 } from '@hooks';
+import { primitiveStorage, StorageKeys } from '@storage';
+import { useCallback, useEffect, useState } from 'react';
+import GlobalBlocker from './flows/Common/GlobalBlocker';
+import Toast from 'react-native-toast-message';
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
@@ -21,17 +26,71 @@ const Navigator = () => {
   const updateOnboardingStatus = useUpdateUserOnboardedStatus();
   const finishOnboarding = () => updateOnboardingStatus(true);
 
-  return (
-    <Show fallback={<LoginFlow />} when={isSignedIn}>
-      <Show
-        when={!isOnboardingComplete}
-        fallback={
-          <BlockersFlow>
-            <PostOnboardingFlow />
-          </BlockersFlow>
+  const [isAssasinBlocked, setIsAssasinBlocked] = useState(false);
+
+  const clearAuthData = useAuth((state) => state.clearAuthData);
+
+  const showBlockerToast = (flow: 'assasin' | '401-blocked') => {
+    Toast.show({
+      type: 'warningToast',
+      text1:
+        flow === 'assasin'
+          ? 'Due to suspicious activity, you have been disabled from using this app.'
+          : 'You have been logged out of the app.',
+    });
+  };
+
+  const onValueChangeListener = useCallback(
+    (key: string) => {
+      switch (key) {
+        case StorageKeys.Is401Blocked: {
+          const is401Blocked =
+            primitiveStorage.getBoolean(StorageKeys.Is401Blocked) ?? false;
+          if (is401Blocked) {
+            clearAuthData();
+            showBlockerToast('401-blocked');
+          }
+          break;
         }
-      >
-        <OnboardingFlow onComplete={finishOnboarding} />
+        case StorageKeys.IsAssasinBlocked: {
+          const isAssasinBlocked =
+            primitiveStorage.getBoolean(StorageKeys.IsAssasinBlocked) ?? false;
+          setIsAssasinBlocked(isAssasinBlocked);
+          if (isAssasinBlocked) {
+            showBlockerToast('assasin');
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    },
+    [clearAuthData]
+  );
+
+  useEffect(() => {
+    const listener = primitiveStorage.addOnValueChangedListener(
+      onValueChangeListener
+    );
+
+    return () => {
+      listener.remove();
+    };
+  }, [onValueChangeListener]);
+
+  return (
+    <Show fallback={<GlobalBlocker />} when={!isAssasinBlocked}>
+      <Show fallback={<LoginFlow />} when={isSignedIn}>
+        <Show
+          when={!isOnboardingComplete}
+          fallback={
+            <BlockersFlow>
+              <PostOnboardingFlow />
+            </BlockersFlow>
+          }
+        >
+          <OnboardingFlow onComplete={finishOnboarding} />
+        </Show>
       </Show>
     </Show>
   );

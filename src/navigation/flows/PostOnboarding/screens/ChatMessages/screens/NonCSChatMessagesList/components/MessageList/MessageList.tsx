@@ -320,6 +320,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 onReportProfile={openReportSheets}
                 onRetry={onRetry}
               />
+              {/* {jsonMessage.type === 'matchCompatibility' && !lastMessage ? (
+                <PickupLineIntervention onPress={openPickupLineSheet} />
+              ) : null} */}
               <Show
                 when={
                   'showDelivered' in jsonMessage &&
@@ -394,6 +397,9 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               onReportProfile={openReportSheets}
               onRetry={onRetry}
             />
+            {/* {jsonMessage.type === 'matchCompatibility' && !lastMessage ? (
+              <PickupLineIntervention onPress={openPickupLineSheet} />
+            ) : null} */}
             <Show
               when={
                 'showSeen' in jsonMessage && (jsonMessage.showSeen ?? false)

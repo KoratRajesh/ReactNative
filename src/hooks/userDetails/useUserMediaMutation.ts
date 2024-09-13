@@ -1,5 +1,7 @@
 import { uploadUserMedia } from '@api';
 import { useAuth } from '@hooks/auth';
+import { PhotoQuery } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
+import { TransformedData as PhotosData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 import { useQueryClient } from '@providers';
 
 import { useMutation, UseMutationOptions } from '@tanstack/react-query';
@@ -45,6 +47,25 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
       );
     },
     onSuccess: ({ data }) => {
+      queryClient.setQueryData(
+        QueryKeyGenerator.PhotoGallery(),
+        (prev: PhotoQuery) => {
+          if (!prev) return prev;
+          const newMap = new Map<string, PhotosData>();
+          data.user_gallery_media.forEach((item) => {
+            newMap.set(item.user_media_id.toString(), {
+              cloudinary: item.photo_url,
+              local: item.photo_url,
+              status: 'success',
+              uuid: item.user_media_id.toString(),
+              id: item.user_media_id,
+            });
+          });
+          return {
+            selectedPhotos: newMap,
+          };
+        }
+      );
       queryClient.setQueryData(
         QueryKeyGenerator.SelfUser(),
         (prev: UserProfile) => {

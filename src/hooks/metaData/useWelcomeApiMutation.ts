@@ -41,7 +41,6 @@ const useWelcomeApiMutation = ({ onSuccess, onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
     retryDelay: (attempt) => attempt * 1000,
     ...options,
   });
