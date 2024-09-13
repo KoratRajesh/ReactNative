@@ -1,7 +1,8 @@
 import { ScreenFrame } from '@components';
+import { colors } from '@foundation';
 import { ExpoLivenessDetectionView } from 'expo-liveness-detection';
 import { useEffect, useState } from 'react';
-import { Alert, Button, PermissionsAndroid, Text, View } from 'react-native';
+import { Alert, Button, PermissionsAndroid, View } from 'react-native';
 
 const URI = 'https://vhagar.schmooze.tech';
 
@@ -36,11 +37,10 @@ const RekogVerificationScreen = () => {
   return (
     <ScreenFrame>
       {sessionId.length > 0 && hasPermissions ? (
-        <View style={{ flex: 1 }}>
-          <Text>Session id: {sessionId}</Text>
+        <View style={{ flex: 1, backgroundColor: colors.red }}>
           <ExpoLivenessDetectionView
             awsRegion="ap-south-1"
-            disableStartView={false}
+            disableStartView={!false}
             sessionId={sessionId}
             style={{ flex: 1 }}
             onError={(event) => console.log(event.nativeEvent)}
