@@ -28,7 +28,7 @@ import {
 
 import { type InterventionQueryData } from './useInterventionData';
 
-import { useAppAssets, useFetchPublicInitData } from './misc';
+import { useAppAssets } from './misc';
 
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
@@ -54,9 +54,10 @@ const useInit = () => {
 
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
 
+  AnalyticsManager.initialize();
   useWelcomeApiQuery();
   useAppAssets();
-  useFetchPublicInitData();
+  // useFetchPublicInitData();
 
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;
@@ -174,7 +175,6 @@ const useInit = () => {
      * latest value of the token is `null`, the last saved value of token in storage is
      * deleted.
      */
-    AnalyticsManager.initialize();
 
     const unsubscribeTokenChange = useAuth.subscribe(
       ({ token }, { token: oldToken }) => {
