@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   ColoredText,
@@ -47,11 +48,12 @@ const POVFullScreen = ({ navigation, route }: Props) => {
   const humorMatchPercentage = route.params.humorPercentage;
   const povMessageId = route.params.povMessageId;
   const replyEnabled = route.params.replyEnabled;
+  const chatroomId = route.params.chatroomId;
   const { data: profilePicture } = useUserDetailsQuery({
     select: (data) => data.userMedia[0],
     notifyOnChangeProps: ['data'],
   });
-  console.log(JSON.stringify(memes));
+
   useEffect(() => {
     if (initialIndex >= 0 && memes[0].cardType === 'compatible_tags') {
       scrollToIndex(initialIndex + 1);
@@ -201,8 +203,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
               justifyContent: 'center',
             }}
           >
-            <Blurhash
-              blurhash={item.contentBlurhash}
+            <View
               style={{
                 position: 'absolute',
                 left: 20,
@@ -219,7 +220,9 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 overflow: 'hidden',
                 borderRadius: 12,
               }}
-            />
+            >
+              <Blurhash blurhash={item.contentBlurhash} style={{ flex: 1 }} />
+            </View>
             <Show
               when={isVideo}
               fallback={
@@ -307,6 +310,14 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                     colors.common.black + convertBase100ToHex(44),
                 }}
                 onPress={() => {
+                  AnalyticsManager.logEvent({
+                    eventName: 'POV V2 opened',
+                    eventType: EventEnum.ChatroomPOVV2Expanded,
+                    properties: {
+                      chatroom_id: chatroomId,
+                      post_id: item.postId ?? '',
+                    },
+                  });
                   dispatchReply({
                     message: {
                       type: 'povReply',

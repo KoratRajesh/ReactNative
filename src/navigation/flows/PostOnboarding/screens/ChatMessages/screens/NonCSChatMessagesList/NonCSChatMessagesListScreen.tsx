@@ -970,6 +970,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               openPickupLineSheet={() => {
                 Keyboard.dismiss();
                 pickupLineBottomSheetRef.current?.present();
+                AnalyticsManager.logEvent({
+                  eventName: 'Ask Genie - Floating action button',
+                  eventType: EventEnum.Chatroom,
+                  properties: {
+                    chatroom_id: chatRoomId,
+                  },
+                });
               }}
               onReportProfile={(data, meta) =>
                 onReportCallback(data, 'message', meta)
@@ -1035,9 +1042,10 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   />
                   <Show
                     when={
-                      (!data?.seenPickupLineNudge ||
-                        !data?.seenPickupLineNudge.includes(selfUserId)) &&
-                      !keyboardVisible
+                      !!data &&
+                      !data?.seenPickupLineNudge.includes(selfUserId) &&
+                      !keyboardVisible &&
+                      !data.lastMessageDetails
                     }
                   >
                     <GenieTooltip
@@ -1045,6 +1053,13 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                       onPress={() => {
                         markSeenPickupLineNudge();
                         coachBottomSheetRef.current?.present();
+                        AnalyticsManager.logEvent({
+                          eventName: 'Ask Genie - Tool tip button',
+                          eventType: EventEnum.Chatroom,
+                          properties: {
+                            chatroom_id: chatRoomId,
+                          },
+                        });
                       }}
                     />
                   </Show>
