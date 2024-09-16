@@ -18,6 +18,8 @@ export interface Props {
   leftIcon?: ReactNode;
   onSendMessage?: () => void;
   onPressChatAssistant?: () => void;
+  onShowKeyboard?: () => void;
+  onHideKeyboard?: () => void;
 }
 
 export interface GifSendButtonProps extends Props {

@@ -32,7 +32,7 @@ interface ReplyMediaMessage extends Omit<MediaMessage, 'type'> {
 }
 
 interface ReplyTextMessage extends Omit<TextMessage, 'type'> {
-  reply: TextMessage | MediaMessage | MatchUserActionMessage;
+  reply: TextMessage | MediaMessage | MatchUserActionMessage | POVReplyMessage;
   senderId: number;
   type: 'textReply';
 }

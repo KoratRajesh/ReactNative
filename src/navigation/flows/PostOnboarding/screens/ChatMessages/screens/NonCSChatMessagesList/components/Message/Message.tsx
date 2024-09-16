@@ -9,7 +9,13 @@ import {
   MatchCompatibilityMessage,
   UserSentMessage as UMessage,
 } from '@types';
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Dimensions,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import type {
   NavigationProp,
   Props,
@@ -83,7 +89,8 @@ const Message = ({
           style={{
             backgroundColor: colors.common.black,
             aspectRatio: 4,
-            width: '100%',
+            width: Dimensions.get('screen').width - 40,
+            left: 20,
             borderRadius: 16,
             alignItems: 'center',
           }}
@@ -149,6 +156,7 @@ const Message = ({
                 humorPercentage:
                   data.meta.matchCompatibilityCard.humorMatchPercentage,
                 povMessageId: data.messageId,
+                replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
               },
             });
           }}
@@ -173,6 +181,7 @@ const Message = ({
                   humorPercentage:
                     data.meta.matchCompatibilityCard.humorMatchPercentage,
                   povMessageId: data.messageId,
+                  replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
                 },
               });
             }}
@@ -282,7 +291,7 @@ const UserSentMessageWithGesture = ({
       realm,
       messageId,
     }) as DBMessage;
-
+    if (!povMessage) return;
     const povJson = JSON.parse(
       povMessage.chatMessage
     ) as MatchCompatibilityMessage;
@@ -293,6 +302,7 @@ const UserSentMessageWithGesture = ({
       povMessageId: messageId,
       version: povJson.meta.matchCompatibilityCard.version,
       initialIndex: index,
+      replyEnabled: povJson.meta.matchCompatibilityCard.replyEnabled,
     });
   };
 

@@ -46,16 +46,19 @@ const POVFullScreen = ({ navigation, route }: Props) => {
   const matchProfilePhoto = route.params.matchProfilePhoto;
   const humorMatchPercentage = route.params.humorPercentage;
   const povMessageId = route.params.povMessageId;
+  const replyEnabled = route.params.replyEnabled;
   const { data: profilePicture } = useUserDetailsQuery({
     select: (data) => data.userMedia[0],
     notifyOnChangeProps: ['data'],
   });
-
+  console.log(JSON.stringify(memes));
   useEffect(() => {
-    if (initialIndex >= 0) {
+    if (initialIndex >= 0 && memes[0].cardType === 'compatible_tags') {
       scrollToIndex(initialIndex + 1);
+    } else {
+      scrollToIndex(initialIndex);
     }
-  }, [initialIndex]);
+  }, [initialIndex, memes]);
 
   const progressValue = useSharedValue<number>(0);
   const ref = useRef<ICarouselInstance>(null);
@@ -204,15 +207,14 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 position: 'absolute',
                 left: 20,
                 right: 20,
-                bottom: (
-                  item.cardType === 'schmooze_predicts' &&
+                bottom:
+                  (item.cardType === 'schmooze_predicts' &&
                   item.cardDetails.schmoozePredicts?.prompt
                     ? 190
                     : item.cardType === 'common_insights' &&
-                      item.cardDetails.commonInsights?.prompt
-                )
-                  ? 190
-                  : 40,
+                      item.cardDetails.commonInsights?.prompt) || item.prompt
+                    ? 190
+                    : 40,
                 top: 90,
                 overflow: 'hidden',
                 borderRadius: 12,
@@ -284,65 +286,68 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 )}
               </Pressable>
             </Show>
-            <Pressable
-              style={{
-                flexDirection: 'row',
-                gap: 8,
-                position: 'absolute',
-                bottom: (
-                  item.cardType === 'schmooze_predicts' &&
-                  item.cardDetails.schmoozePredicts?.prompt
-                    ? 210
-                    : item.cardType === 'common_insights' &&
-                      item.cardDetails.commonInsights?.prompt
-                )
-                  ? 210
-                  : 60,
-                alignSelf: 'center',
-                padding: 8,
-                borderRadius: 16,
-                backgroundColor: colors.common.black + convertBase100ToHex(44),
-              }}
-              onPress={() => {
-                dispatchReply({
-                  message: {
-                    type: 'povReply',
-                    content: 'Schmooze predicts',
-                    createdAt: Date.now(),
-                    isDeleted: false,
-                    messageId: '',
-                    meta: {
-                      memeIndex: index - 1,
-                      povMessageId: povMessageId,
-                      contentUrl: item.thumbnailUrl,
-                      predictionText:
-                        item.cardType === 'schmooze_predicts'
-                          ? item.cardDetails.schmoozePredicts?.prompt
-                          : item.cardDetails.commonInsights?.prompt,
-                    },
-                    reactions: [],
-                    senderId: 0,
-                    sendStatus: 'sending',
-                    updatedAt: Date.now(),
-                  },
-                  senderName: 'Schmooze',
-                  type: 'setReply',
-                });
-                navigation.goBack();
-              }}
-            >
-              <ReplyIcon color={colors.common.white} />
-              <StyledText
+            <Show when={replyEnabled}>
+              <Pressable
                 style={{
-                  color: colors.common.white,
+                  flexDirection: 'row',
+                  gap: 8,
+                  position: 'absolute',
+                  bottom:
+                    (item.cardType === 'schmooze_predicts' &&
+                    item.cardDetails.schmoozePredicts?.prompt
+                      ? 210
+                      : item.cardType === 'common_insights' &&
+                        item.cardDetails.commonInsights?.prompt) || item.prompt
+                      ? 210
+                      : 60,
+                  alignSelf: 'center',
+                  padding: 8,
+                  borderRadius: 16,
+                  backgroundColor:
+                    colors.common.black + convertBase100ToHex(44),
+                }}
+                onPress={() => {
+                  dispatchReply({
+                    message: {
+                      type: 'povReply',
+                      content: 'Schmooze predicts',
+                      createdAt: Date.now(),
+                      isDeleted: false,
+                      messageId: '',
+                      meta: {
+                        memeIndex: index - 1,
+                        povMessageId: povMessageId,
+                        contentUrl: item.thumbnailUrl,
+                        predictionText:
+                          item.cardType === 'schmooze_predicts'
+                            ? item.cardDetails.schmoozePredicts?.prompt
+                            : item.cardDetails.commonInsights?.prompt,
+                      },
+                      reactions: [],
+                      senderId: 0,
+                      sendStatus: 'sending',
+                      updatedAt: Date.now(),
+                    },
+                    senderName: 'Schmooze',
+                    type: 'setReply',
+                  });
+                  navigation.goBack();
                 }}
               >
-                Reply
-              </StyledText>
-            </Pressable>
+                <ReplyIcon color={colors.common.white} />
+                <StyledText
+                  style={{
+                    color: colors.common.white,
+                  }}
+                >
+                  Reply
+                </StyledText>
+              </Pressable>
+            </Show>
             {item.cardType === 'compatible_tags' ||
             (!item.cardDetails.schmoozePredicts?.prompt &&
-              !item.cardDetails.commonInsights?.prompt) ? null : (
+              !item.cardDetails.commonInsights?.prompt &&
+              !item.prompt) ? null : (
               <LinearGradient
                 colors={gradients.extraDarkBlue}
                 end={{ y: 1, x: 0.5 }}
@@ -353,7 +358,22 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                   alignItems: 'center',
                 }}
               >
-                {item.cardType === 'schmooze_predicts' ? (
+                {item.cardType === null ? (
+                  <View style={styles.innerInsights}>
+                    <FastImage
+                      source={{ uri: matchProfilePhoto }}
+                      style={styles.profilePicture}
+                    />
+                    <ColoredText
+                      highLightWords={wordsToHighlightInPov}
+                      text={item.prompt ?? ''}
+                    />
+                    <FastImage
+                      source={{ uri: profilePicture?.photoUrl }}
+                      style={styles.profilePicture}
+                    />
+                  </View>
+                ) : item.cardType === 'schmooze_predicts' ? (
                   <>
                     <StyledText
                       variant="b2-m"
