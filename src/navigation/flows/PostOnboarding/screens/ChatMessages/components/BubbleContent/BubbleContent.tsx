@@ -61,6 +61,7 @@ const BubbleContent = ({
   onGenerateLinkPreview,
   matchProfilePhoto,
   onPressReply,
+  onPressPOVReply,
 }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
@@ -799,7 +800,13 @@ const BubbleContent = ({
         ? 'You'
         : otherUserName;
   }
-
+  const onPressReplyPOV = () => {
+    console.log('onPress detected');
+    if (message.type !== 'povReply') return;
+    const povMessageId =
+      message.type === 'povReply' ? message.meta.povMessageId : '';
+    onPressPOVReply(povMessageId, message.meta.memeIndex);
+  };
   return (
     <View
       style={[
@@ -816,6 +823,7 @@ const BubbleContent = ({
               ? message
               : (message as ReplyMediaMessage | ReplyTextMessage).reply
           }
+          onPressPOVReply={onPressReplyPOV}
           onPressReply={onPressReply}
         />
       </Show>

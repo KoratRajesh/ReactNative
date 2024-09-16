@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native';
-
 import { dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   list: {
-    // paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    flexGrow: 1,
+    justifyContent: 'flex-end',
     paddingTop: dimensions[3],
   },
   spinnerWrapper: { marginVertical: dimensions[1] },

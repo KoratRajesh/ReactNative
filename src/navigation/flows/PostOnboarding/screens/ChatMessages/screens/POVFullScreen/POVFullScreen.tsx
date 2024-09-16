@@ -2,6 +2,8 @@ import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import {
   ColoredText,
   CrossIcon,
+  PauseIcon,
+  PlayIcon,
   ReplyIcon,
   ScreenFrame,
   Show,
@@ -18,6 +20,7 @@ import {
 } from 'react-native-gesture-handler';
 import { colors, dimensions, gradients } from '@foundation';
 import { useEffect, useRef, useState } from 'react';
+import { useUserDetailsQuery, useVideoPlayQuery } from '@hooks';
 
 import { Blurhash } from 'react-native-blurhash';
 import { CompatibleCategories } from './components';
@@ -32,7 +35,6 @@ import { convertBase100ToHex } from '@utils';
 import convertToProxy from 'react-native-video-cache';
 import { useReplyDetailsDispatcher } from '../../providers';
 import { useSharedValue } from 'react-native-reanimated';
-import { useUserDetailsQuery } from '@hooks';
 
 const screenWidth = Dimensions.get('window').width;
 const POVFullScreen = ({ navigation, route }: Props) => {
@@ -43,13 +45,14 @@ const POVFullScreen = ({ navigation, route }: Props) => {
   const initialIndex = route.params.initialIndex;
   const matchProfilePhoto = route.params.matchProfilePhoto;
   const humorMatchPercentage = route.params.humorPercentage;
+  const povMessageId = route.params.povMessageId;
   const { data: profilePicture } = useUserDetailsQuery({
     select: (data) => data.userMedia[0],
     notifyOnChangeProps: ['data'],
   });
 
   useEffect(() => {
-    if (initialIndex) {
+    if (initialIndex >= 0) {
       scrollToIndex(initialIndex + 1);
     }
   }, [initialIndex]);
@@ -65,7 +68,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
   const dispatchReply = useReplyDetailsDispatcher();
 
   const scrollToIndex = (index) => {
-    ref.current?.scrollTo({ index, animated: true });
+    ref.current?.scrollTo({ index, animated: true, count: 0 });
   };
 
   const [play, setPlay] = useState(true);
@@ -78,17 +81,18 @@ const POVFullScreen = ({ navigation, route }: Props) => {
       setPlay(true);
     }
   };
+  const { data: isMuted } = useVideoPlayQuery({
+    select: (data) => data.isMuted,
+  });
   const handleTap = (event) => {
     const screenWidth = Dimensions.get('window').width;
     const tapLocation = event.nativeEvent.locationX;
     const halfScreenWidth = screenWidth / 2;
 
     if (tapLocation <= halfScreenWidth) {
-      console.log('Left side tapped');
       // Perform action for left side
       if (currentIndex > 0) scrollToIndex(currentIndex - 1);
     } else {
-      console.log('Right side tapped');
       if (currentIndex < memes.length - 1) scrollToIndex(currentIndex + 1);
       // Perform action for right side
     }
@@ -200,7 +204,15 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 position: 'absolute',
                 left: 20,
                 right: 20,
-                bottom: 190,
+                bottom: (
+                  item.cardType === 'schmooze_predicts' &&
+                  item.cardDetails.schmoozePredicts?.prompt
+                    ? 190
+                    : item.cardType === 'common_insights' &&
+                      item.cardDetails.commonInsights?.prompt
+                )
+                  ? 190
+                  : 40,
                 top: 90,
                 overflow: 'hidden',
                 borderRadius: 12,
@@ -227,7 +239,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
             >
               <VideoContent
                 isLooping
-                isMuted={false}
+                isMuted={isMuted}
                 resizeMode={ResizeMode.CONTAIN}
                 shouldPlay={index === currentIndex && play}
                 source={{ uri: convertToProxy(item.contentUrl) }}
@@ -241,12 +253,51 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 }}
               />
             </Show>
+            <Show when={isVideo}>
+              <Pressable
+                style={{
+                  position: 'absolute',
+                  top: 110,
+                  right: 40,
+                  height: 32,
+                  borderRadius: 16,
+                  width: 32,
+                  backgroundColor:
+                    colors.common.black + convertBase100ToHex(44),
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+                onPress={() => {
+                  setPlay((isplaying) => {
+                    return !isplaying;
+                  });
+                }}
+              >
+                {play ? (
+                  <PauseIcon />
+                ) : (
+                  <PlayIcon
+                    color={colors.common.white}
+                    fillColor={colors.common.white}
+                  />
+                )}
+              </Pressable>
+            </Show>
             <Pressable
               style={{
                 flexDirection: 'row',
                 gap: 8,
                 position: 'absolute',
-                bottom: 210,
+                bottom: (
+                  item.cardType === 'schmooze_predicts' &&
+                  item.cardDetails.schmoozePredicts?.prompt
+                    ? 210
+                    : item.cardType === 'common_insights' &&
+                      item.cardDetails.commonInsights?.prompt
+                )
+                  ? 210
+                  : 60,
                 alignSelf: 'center',
                 padding: 8,
                 borderRadius: 16,
@@ -261,8 +312,8 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                     isDeleted: false,
                     messageId: '',
                     meta: {
-                      memeIndex: index,
-                      povMessageId: 'pov_message_id',
+                      memeIndex: index - 1,
+                      povMessageId: povMessageId,
                       contentUrl: item.thumbnailUrl,
                       predictionText:
                         item.cardType === 'schmooze_predicts'
@@ -271,7 +322,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                     },
                     reactions: [],
                     senderId: 0,
-                    sendStatus: 'sent',
+                    sendStatus: 'sending',
                     updatedAt: Date.now(),
                   },
                   senderName: 'Schmooze',
@@ -289,7 +340,9 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 Reply
               </StyledText>
             </Pressable>
-            {item.cardType === 'compatible_tags' ? null : (
+            {item.cardType === 'compatible_tags' ||
+            (!item.cardDetails.schmoozePredicts?.prompt &&
+              !item.cardDetails.commonInsights?.prompt) ? null : (
               <LinearGradient
                 colors={gradients.extraDarkBlue}
                 end={{ y: 1, x: 0.5 }}

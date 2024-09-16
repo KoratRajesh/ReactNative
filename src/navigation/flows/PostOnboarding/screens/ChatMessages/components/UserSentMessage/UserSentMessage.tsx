@@ -23,6 +23,7 @@ const UserSentMessage = forwardRef<View, Props>(
       onGenerateLinkPreview,
       matchProfilePhoto,
       onPressReply,
+      onPressPOVReply,
     },
     ref
   ) => {
@@ -124,6 +125,7 @@ const UserSentMessage = forwardRef<View, Props>(
               otherUserName={otherUserName}
               selfId={selfUserId}
               onGenerateLinkPreview={onGenerateLinkPreview}
+              onPressPOVReply={onPressPOVReply!}
               onPressReply={onPressReply!}
             />
             {(message.type === 'media' || message.type === 'mediaReply') &&

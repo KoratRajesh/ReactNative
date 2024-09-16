@@ -14,4 +14,5 @@ export interface Props {
     | MatchUserActionMessage
     | POVReplyMessage;
   onPressReply: () => void;
+  onPressPOVReply: () => void;
 }

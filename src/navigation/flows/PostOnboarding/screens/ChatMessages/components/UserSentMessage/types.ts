@@ -16,6 +16,7 @@ export interface Props {
   onPressFeedback?: () => void;
   isBotChatroom?: boolean;
   onReportProfile?: (messageId: string) => void;
+  onPressPOVReply?: (povMessageId: string, index: number) => void;
 }
 
 export type NavigationProp = CompositeScreenProps<
