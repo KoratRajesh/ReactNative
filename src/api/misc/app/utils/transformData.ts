@@ -54,6 +54,21 @@ const transformInitData = (rawData: Init_Raw) => {
         iconUrl: item.icon_url,
         text: item.text,
       })),
+      livenessData: {
+        photoSensitivityWarning: {
+          ...rawData.profile_verification_placeholder.liveness_data
+            .photo_sensitivity_warning,
+          brightnessIconUrl:
+            rawData.profile_verification_placeholder.liveness_data
+              .photo_sensitivity_warning.brightness_icon_url ?? '',
+          dangerIconUrl:
+            rawData.profile_verification_placeholder.liveness_data
+              .photo_sensitivity_warning.danger_icon_url ?? '',
+        },
+        verificationChecklist:
+          rawData.profile_verification_placeholder.liveness_data
+            .verification_checklist ?? [],
+      },
     },
     allUgcRelatedConfigs: {
       generateBlurhash:

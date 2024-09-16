@@ -4,3 +4,4 @@ export { default as PoseVerificationInstructionsScreen } from './PoseVerificatio
 export { default as PhotoConfirmationScreen } from './PhotoConfirmation';
 export { default as PoseCameraVerificationScreen } from './PoseCameraVerification';
 export { default as RekogVerificationScreen } from './RekogVerification';
+export { default as RekogVerificationInitScreen } from './RekogVerificationInit';

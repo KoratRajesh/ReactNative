@@ -6,6 +6,7 @@ import {
   PoseVerificationInstructionsScreen,
   RekogVerificationScreen,
   VerificationTodosScreen,
+  RekogVerificationInitScreen,
 } from './screens';
 
 import type { ProfileVerificationScreenStackParamList } from './types';
@@ -32,6 +33,10 @@ const ProfileVerificationScreen = () => {
       <ProfileVerificationScreenStack.Screen
         component={PoseCameraVerificationScreen}
         name="VerificationInstructions"
+      />
+      <ProfileVerificationScreenStack.Screen
+        component={RekogVerificationInitScreen}
+        name="RekogVerificationInit"
       />
       <ProfileVerificationScreenStack.Screen
         component={RekogVerificationScreen}

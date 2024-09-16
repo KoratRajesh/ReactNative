@@ -20,9 +20,9 @@ import { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
 
 const instructions = [
-  'Your face must be clearly visible',
-  'You must be copying the pose exactly, including the hand gesture',
-  'Ensure your face matches one of the photos in your profile',
+  'Maximize your screens brightness.',
+  'Don’t cover your face with a mask or sunglasses.',
+  'Move to a well-lit place that is not in direct sunlight.',
 ];
 
 const PoseVerificationInstructions = ({ navigation }: Props) => {
@@ -44,36 +44,35 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
+  const navigateToVerification = () =>
+    navigation.navigate('RekogVerificationInit');
+
   const onPress = async () => {
     AnalyticsManager.logEvent({
       eventName: 'Verify Me Button',
       eventType: EventEnum.VerificationScreen,
     });
-    if (!hasPermission) {
-      const status = await requestPermission();
-      if (!status) {
-        Alert.alert(
-          'This feature requires camera access',
-          'In phone settings, tap Schmooze and turn on camera',
-          [
-            {
-              text: 'Not now',
-            },
-            {
-              text: 'Open Settings',
-              onPress: () => {
-                Linking.openSettings();
-              },
-            },
-          ]
-        );
-      } else {
-        navigation.navigate('PoseCameraVerification');
-      }
-    } else {
-      navigation.navigate('PoseCameraVerification');
+
+    if (hasPermission) {
+      return navigateToVerification();
     }
+
+    const status = await requestPermission();
+    if (!status) {
+      return Alert.alert(
+        'This feature requires camera access',
+        'In phone settings, tap Schmooze and turn on camera',
+        [
+          { text: 'Not now' },
+          { text: 'Open Settings', onPress: Linking.openSettings },
+        ]
+      );
+    }
+
+    navigateToVerification();
+    return;
   };
+
   const renderBulletList = ({ item }) => {
     return (
       <StyledText

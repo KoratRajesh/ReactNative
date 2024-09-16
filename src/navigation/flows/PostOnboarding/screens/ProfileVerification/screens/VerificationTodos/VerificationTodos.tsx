@@ -46,7 +46,7 @@ const VerificationTodos = ({ navigation }: Props) => {
         eventName: 'Submit Button',
         eventType: EventEnum.VerificationTodos,
       });
-      navigation.replace('RekogVerification');
+      navigation.replace('PoseVerificationInstructions');
     }
   };
 

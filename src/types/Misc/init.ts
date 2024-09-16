@@ -24,6 +24,10 @@ interface Init_Raw {
       icon_url: string;
       text: string;
     }[];
+    liveness_data: {
+      photo_sensitivity_warning: PhotoSensitivityWarningRaw;
+      verification_checklist: string[];
+    };
   };
   date_safely_data: {
     title: string;
@@ -323,6 +327,14 @@ type RemoteCredentialsPublic = {
       brand_domain: string;
     };
   };
+};
+
+type PhotoSensitivityWarningRaw = {
+  title: string;
+  subtitle: string;
+  description: string;
+  brightness_icon_url: string;
+  danger_icon_url: string;
 };
 
 interface InitDataPublicRaw {

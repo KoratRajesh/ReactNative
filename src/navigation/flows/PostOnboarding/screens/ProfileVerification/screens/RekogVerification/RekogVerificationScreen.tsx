@@ -3,16 +3,19 @@ import { colors } from '@foundation';
 import { ExpoLivenessDetectionView } from 'expo-liveness-detection';
 import { useEffect, useState } from 'react';
 import { Alert, Button, PermissionsAndroid, View } from 'react-native';
+import { Props } from './types';
 
 const URI = 'https://vhagar.schmooze.tech';
 
-const RekogVerificationScreen = () => {
+const RekogVerificationScreen = ({ navigation }: Props) => {
   const [sessionId, setSessionId] = useState('');
   const [hasPermissions, setHasPermissions] = useState(false);
+
   const requestPermissions = async () => {
     const res = await PermissionsAndroid.request('android.permission.CAMERA');
     setHasPermissions(res === 'granted');
   };
+
   const fetchResults = async (session: string) => {
     setSessionId('');
     fetch(`${URI}/liveness/results`, {
@@ -24,6 +27,17 @@ const RekogVerificationScreen = () => {
       });
     });
   };
+
+  const handleError = (error: string) => {
+    const cancellationKeyWords = ['cancelled', 'canceled', 'cancel'];
+    if (cancellationKeyWords.some((word) => error.includes(word))) {
+      navigation.goBack();
+      Alert.alert('Error', 'Verification process was cancelled');
+      return;
+    }
+    Alert.alert('Error', error);
+  };
+
   const startSession = () => {
     fetch(`${URI}/liveness/session`).then((res) => {
       res.json().then((data) => {
@@ -31,9 +45,11 @@ const RekogVerificationScreen = () => {
       });
     });
   };
+
   useEffect(() => {
     requestPermissions();
   }, []);
+
   return (
     <ScreenFrame>
       {sessionId.length > 0 && hasPermissions ? (
@@ -43,7 +59,7 @@ const RekogVerificationScreen = () => {
             disableStartView={!false}
             sessionId={sessionId}
             style={{ flex: 1 }}
-            onError={(event) => console.log(event.nativeEvent)}
+            onError={(event) => handleError(event.nativeEvent.error)}
             onSuccess={(event) => fetchResults(event.nativeEvent.sessionId)}
           />
         </View>
