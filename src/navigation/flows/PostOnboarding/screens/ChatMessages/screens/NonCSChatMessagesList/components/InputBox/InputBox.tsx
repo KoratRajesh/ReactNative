@@ -83,7 +83,6 @@ const InputBox = ({
     onMutate: clearReply,
   });
   const sendMessage = (messageText: string) => {
-    console.log(replyDetails.message.sendStatus, 'send status');
     if (
       hasReply &&
       replyDetails.message.type === 'povReply' &&
