@@ -1037,7 +1037,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     when={
                       (!data?.seenPickupLineNudge ||
                         !data?.seenPickupLineNudge.includes(selfUserId)) &&
-                      !!data?.lastMessageDetails &&
                       !keyboardVisible
                     }
                   >
