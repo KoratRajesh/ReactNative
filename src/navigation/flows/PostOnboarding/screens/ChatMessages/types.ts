@@ -40,8 +40,9 @@ type InternalChatMessagesScreenStackParamList = {
     data: IPov[];
     matchProfilePhoto: string;
     version: number;
-    initialIndex?: number;
+    initialIndex: number;
     humorPercentage: string;
+    povMessageId: string;
   };
 };
 

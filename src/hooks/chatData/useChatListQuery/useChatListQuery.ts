@@ -199,7 +199,6 @@ function useChatListQuery({
                     updatedRoomRaw,
                     'MATCH'
                   );
-                  console.log('transformed chatroom', transformedChatroom);
                   break;
                 case 'OUTREACH':
                   transformedChatroom = transformRawChatRoom(

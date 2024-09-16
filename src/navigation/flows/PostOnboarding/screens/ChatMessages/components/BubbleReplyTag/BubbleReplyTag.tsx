@@ -23,6 +23,7 @@ const BubbleReplyTag = ({
   message,
   senderName,
   onPressReply,
+  onPressPOVReply,
 }: Props) => {
   let renderedMessage: ReactNode | null = null;
   let contentUrl: string | null = null;
@@ -33,39 +34,43 @@ const BubbleReplyTag = ({
   if (message.type === 'povReply') {
     const text = message.meta.predictionText;
     const imageUrl = message.meta.contentUrl;
+
     renderedMessage = (
-      <View
-        style={{
-          flexDirection: 'row',
-          alignContent: 'center',
-          alignItems: 'center',
-          gap: 12,
-        }}
-      >
+      <Pressable onPress={onPressPOVReply}>
         <View
           style={{
-            flex: 1,
-
-            justifyContent: 'center',
+            flexDirection: 'row',
+            alignContent: 'center',
+            alignItems: 'center',
+            gap: 12,
           }}
         >
-          <StyledText style={styles.name} variant="b2-m">
-            {senderName}
-          </StyledText>
+          <View
+            style={{
+              flex: 1,
 
-          <StyledText numberOfLines={3} variant="b2-m">
-            {text as string}
-          </StyledText>
+              justifyContent: 'center',
+            }}
+          >
+            <StyledText style={styles.name} variant="b2-m">
+              {senderName}
+            </StyledText>
+
+            <StyledText numberOfLines={3} variant="b2-m">
+              {text as string}
+            </StyledText>
+          </View>
+
+          <FastImage
+            resizeMode="cover"
+            // recyclingKey={contentUrl}
+            style={styles.media}
+            source={{
+              uri: imageUrl ?? '',
+            }}
+          />
         </View>
-        <FastImage
-          resizeMode="cover"
-          // recyclingKey={contentUrl}
-          style={styles.media}
-          source={{
-            uri: imageUrl ?? '',
-          }}
-        />
-      </View>
+      </Pressable>
     );
     return (
       <Pressable

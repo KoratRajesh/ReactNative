@@ -37,7 +37,7 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
       gifId = getGifId(mediaData.url);
     }
   }
-  if (reply.type === 'povReply') {
+  if (reply.type === 'povReply' && reply.sendStatus === 'sending') {
     mediaUrl = reply.meta.contentUrl;
   }
 

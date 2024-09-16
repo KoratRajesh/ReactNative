@@ -76,7 +76,11 @@ const InputBox = ({
     onMutate: clearReply,
   });
   const sendMessage = (messageText: string) => {
-    if (hasReply && replyDetails.message.type === 'povReply') {
+    if (
+      hasReply &&
+      replyDetails.message.type === 'povReply' &&
+      replyDetails.message.sendStatus === 'sending'
+    ) {
       const message = createPovReplyMessage({
         meta: { ...replyDetails.message.meta },
         content: messageText,
@@ -112,7 +116,11 @@ const InputBox = ({
   };
 
   const sendImage = (localImagePath: string) => {
-    if (hasReply && replyDetails.message.type === 'povReply') {
+    if (
+      hasReply &&
+      replyDetails.message.type === 'povReply' &&
+      replyDetails.message.sendStatus === 'sending'
+    ) {
       const message = createPovReplyMessage({
         meta: { ...replyDetails.message.meta },
         content: [{ url: localImagePath, type: 'image' }],
@@ -256,7 +264,11 @@ const GifSendButton = ({
       const components = media.data.url.split('-');
       const mediaId = components[components.length - 1];
 
-      if (reply && reply.type === 'povReply') {
+      if (
+        reply &&
+        reply.type === 'povReply' &&
+        reply.sendStatus === 'sending'
+      ) {
         const message = createPovReplyMessage({
           meta: { ...reply.meta },
           content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],

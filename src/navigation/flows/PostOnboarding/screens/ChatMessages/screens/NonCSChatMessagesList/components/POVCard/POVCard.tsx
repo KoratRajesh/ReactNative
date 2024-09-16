@@ -7,6 +7,7 @@ import CompatibleCategories from './CompatibleCategories';
 import FastImage from 'react-native-fast-image';
 import LottieView from 'lottie-react-native';
 import MemeCarousel from './MemeCarousel';
+import Pagination from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components/Pagination';
 import { Props } from './types';
 import { colors } from '@foundation';
 import styles from './styles';
@@ -38,7 +39,7 @@ const POVCard = ({
 
   useEffect(() => {
     if (scrolledOneTime.current) return;
-    scrolledOneTime.current = true;
+
     setTimeout(() => {
       if (currentIndex === 0) {
         carouselRef.current?.scrollTo({
@@ -47,6 +48,7 @@ const POVCard = ({
         });
       }
       setTimeout(() => {
+        scrolledOneTime.current = true;
         if (currentIndex === 1) {
           carouselRef.current?.scrollTo({
             index: 0,
@@ -107,6 +109,25 @@ const POVCard = ({
         width={Dimensions.get('screen').width - 40}
         onSnapToItem={(index) => setCurrentIndex(index)}
       />
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 4,
+          alignContent: 'center',
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginTop: 8,
+        }}
+      >
+        {Array.from({ length: 2 }, (_, k) => k).map((num, i) => (
+          <Pagination
+            key={num}
+            backgroundColor={colors.primary.yaleBlue}
+            currentIndex={currentIndex}
+            index={i}
+          />
+        ))}
+      </View>
       <View style={styles.divider} />
       <Pressable
         onPress={() => {
