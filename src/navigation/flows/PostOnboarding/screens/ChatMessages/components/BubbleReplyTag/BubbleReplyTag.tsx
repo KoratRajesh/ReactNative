@@ -24,6 +24,7 @@ const BubbleReplyTag = ({
   senderName,
   onPressReply,
   onPressPOVReply,
+  parentMessageType,
 }: Props) => {
   let renderedMessage: ReactNode | null = null;
   let contentUrl: string | null = null;
@@ -31,7 +32,10 @@ const BubbleReplyTag = ({
   let isVideo = false;
   let gifId: string | null = null;
 
-  if (message.type === 'povReply') {
+  if (
+    message.type === 'povReply' &&
+    !['text', 'textReply', 'media', 'mediaReply'].includes(parentMessageType)
+  ) {
     const text = message.meta.predictionText;
     const imageUrl = message.meta.contentUrl;
 
@@ -173,6 +177,56 @@ const BubbleReplyTag = ({
         {text}
       </StyledText>
     );
+  } else if (message.type === 'povReply') {
+    const isText = typeof message.content === 'string';
+    if (isText) {
+      const text = message.content;
+
+      renderedMessage = (
+        <StyledText numberOfLines={3} style={styles.text} variant="b2-m">
+          {text}
+        </StyledText>
+      );
+    } else {
+      contentUrl = message.content[0].url;
+
+      if (message.content[0].type === 'gif') {
+        isGif = true;
+        gifId = getGifId(contentUrl);
+      } else if (message.content[0].type === 'video') {
+        isVideo = true;
+        contentUrl = message.content[0].thumbnailUrl;
+      }
+      const label = isGif ? 'GIF' : isVideo ? 'Video' : 'Photo';
+      renderedMessage = (
+        <View style={styles.mediaMessage}>
+          <Show
+            when={isGif}
+            fallback={
+              isVideo ? (
+                <FastImage
+                  source={require('@images/common/video-icon.webp')}
+                  style={styles.mediaReplyIcon}
+                />
+              ) : (
+                <FastImage
+                  source={require('@images/common/image-icon.webp')}
+                  style={styles.mediaReplyIcon}
+                />
+              )
+            }
+          >
+            <FastImage
+              source={require('@images/common/video-icon.webp')}
+              style={styles.mediaReplyIcon}
+            />
+          </Show>
+          <StyledText style={styles.mediaMessageText} variant="c1-m">
+            {label}
+          </StyledText>
+        </View>
+      );
+    }
   }
 
   return (

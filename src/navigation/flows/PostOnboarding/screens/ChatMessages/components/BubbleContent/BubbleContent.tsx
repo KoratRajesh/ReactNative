@@ -817,6 +817,7 @@ const BubbleContent = ({
       <Show when={isReplyVisible}>
         <BubbleReplyTag
           isSentBySelf={isSentBySelf}
+          parentMessageType={message.type}
           senderName={repliedToMessageSenderName}
           message={
             message.type === 'povReply'

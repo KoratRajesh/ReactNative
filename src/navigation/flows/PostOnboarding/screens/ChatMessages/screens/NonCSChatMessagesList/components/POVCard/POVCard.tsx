@@ -103,6 +103,7 @@ const POVCard = ({
       <Carousel
         ref={carouselRef}
         data={version === 0 ? ['1'] : ['1', '2']}
+        enabled={version !== 0}
         height={52}
         renderItem={renderItem}
         vertical={false}
@@ -119,14 +120,16 @@ const POVCard = ({
           marginTop: 8,
         }}
       >
-        {Array.from({ length: 2 }, (_, k) => k).map((num, i) => (
-          <Pagination
-            key={num}
-            backgroundColor={colors.primary.yaleBlue}
-            currentIndex={currentIndex}
-            index={i}
-          />
-        ))}
+        {Array.from({ length: version === 0 ? 1 : 2 }, (_, k) => k).map(
+          (num, i) => (
+            <Pagination
+              key={num}
+              backgroundColor={colors.primary.yaleBlue}
+              currentIndex={currentIndex}
+              index={i}
+            />
+          )
+        )}
       </View>
       <View style={styles.divider} />
       <Pressable

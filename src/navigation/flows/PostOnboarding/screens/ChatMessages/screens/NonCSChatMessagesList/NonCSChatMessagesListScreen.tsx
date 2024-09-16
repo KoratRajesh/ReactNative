@@ -221,11 +221,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
     }
 
     const seenPickupLineNudge =
-      (roomData.seenPickupLineNudge as number[]) || [];
+      (roomData.seen_pickup_line_nudge as number[]) || [];
     if (!seenPickupLineNudge.includes(selfUserId)) {
       seenPickupLineNudge.push(selfUserId);
     }
-    console.log(seenPickupLineNudge);
+
     chatRoomQuery.set(
       { seen_pickup_line_nudge: seenPickupLineNudge },
       { merge: true }
@@ -900,22 +900,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       ]
     );
   };
-  // useEffect(() => {
-  //   if (
-  //     userAppConfig &&
-  //     !userAppConfig?.isDateSafetyModalShown &&
-  //     otherUserData?.userId &&
-  //     otherUserData?.userId !== 18868
-  //   ) {
-  //     setTimeout(() => {
-  //       setIsDateSafetyModalVisible(true);
-  //     }, 50);
-  //   }
-  // }, [
-  //   otherUserData?.userId,
-  //   userAppConfig,
-  //   userAppConfig?.isDateSafetyModalShown,
-  // ]);
+
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  const onHideKeyboard = () => {
+    setKeyboardVisible(false);
+  };
+
+  const onShowKeyboard = () => {
+    setKeyboardVisible(true);
+  };
 
   return (
     <BottomSheetProvider>
@@ -974,6 +968,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
               openPickupLineSheet={() => {
+                Keyboard.dismiss();
                 pickupLineBottomSheetRef.current?.present();
               }}
               onReportProfile={(data, meta) =>
@@ -1034,13 +1029,16 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     chatRoomId={chatRoomId}
                     scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}
+                    onHideKeyboard={onHideKeyboard}
                     onPressChatAssistant={onPressChatAssistant}
+                    onShowKeyboard={onShowKeyboard}
                   />
                   <Show
                     when={
                       (!data?.seenPickupLineNudge ||
                         !data?.seenPickupLineNudge.includes(selfUserId)) &&
-                      !!lastMessage
+                      !!data?.lastMessageDetails &&
+                      !keyboardVisible
                     }
                   >
                     <GenieTooltip

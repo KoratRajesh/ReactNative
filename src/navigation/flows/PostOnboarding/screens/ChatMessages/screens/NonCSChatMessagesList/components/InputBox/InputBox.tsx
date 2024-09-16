@@ -10,7 +10,12 @@ import {
 } from '@giphy/react-native-sdk';
 import { IconButton, Show, ThunderBoltIcon } from '@components';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
-import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import type {
+  MediaMessage,
+  POVReplyMessage,
+  TextMessage,
+  UserSentMessage,
+} from '@types';
 import { QueryKeyGenerator, createTextMessage } from '@utils';
 import { colors, dimensions, gridSystem } from '@foundation';
 import {
@@ -44,6 +49,8 @@ const InputBox = ({
   onSendMessage,
   botType,
   onPressChatAssistant,
+  onShowKeyboard,
+  onHideKeyboard,
 }: Props) => {
   // const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
@@ -76,6 +83,7 @@ const InputBox = ({
     onMutate: clearReply,
   });
   const sendMessage = (messageText: string) => {
+    console.log(replyDetails.message.sendStatus, 'send status');
     if (
       hasReply &&
       replyDetails.message.type === 'povReply' &&
@@ -99,13 +107,17 @@ const InputBox = ({
           content: messageText,
           senderId: selfUserId,
           type: 'textReply',
-          reply: replyDetails.message as TextMessage | MediaMessage,
+          reply: replyDetails.message as
+            | TextMessage
+            | MediaMessage
+            | POVReplyMessage,
         })
       : createTextMessage({
           content: messageText,
           senderId: selfUserId,
           type: 'text',
         });
+    console.log(message, 'message');
     if (isBotChatroom) {
       if (onSendMessage) onSendMessage();
       aiBotMutate({ chatRoomId, message, conversationId, botType });
@@ -155,8 +167,14 @@ const InputBox = ({
   };
 
   useEffect(() => {
-    const showKeyboard = () => setIsAIAssistantVisible(false);
-    const hideKeyboard = () => setIsAIAssistantVisible(true);
+    const showKeyboard = () => {
+      setIsAIAssistantVisible(false);
+      if (onShowKeyboard) onShowKeyboard();
+    };
+    const hideKeyboard = () => {
+      setIsAIAssistantVisible(true);
+      if (onHideKeyboard) onHideKeyboard();
+    };
 
     let showListener, hideListener;
 
@@ -172,7 +190,7 @@ const InputBox = ({
       if (showListener) showListener.remove();
       if (hideListener) hideListener.remove();
     };
-  }, []);
+  }, [onHideKeyboard, onShowKeyboard]);
 
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>

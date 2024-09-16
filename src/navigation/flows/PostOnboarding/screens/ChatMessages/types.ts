@@ -43,6 +43,7 @@ type InternalChatMessagesScreenStackParamList = {
     initialIndex: number;
     humorPercentage: string;
     povMessageId: string;
+    replyEnabled: boolean;
   };
 };
 

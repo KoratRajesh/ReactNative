@@ -180,6 +180,7 @@ interface MatchCompatibilityMessageRaw extends MessageBaseRaw {
       }[];
       version: number;
       humor_match_percentage: string;
+      reply_enabled: boolean;
     };
   };
   type: 'match_compatibility_card';

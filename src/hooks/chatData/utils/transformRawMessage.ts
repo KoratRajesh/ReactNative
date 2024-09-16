@@ -218,6 +218,8 @@ const transformRawMessage = ({
               type: raw.type,
             })),
             version: rawMessage.meta.match_compatibility_card.version ?? 0,
+            replyEnabled:
+              rawMessage.meta.match_compatibility_card.reply_enabled ?? false,
             humorMatchPercentage:
               rawMessage.meta.match_compatibility_card.humor_match_percentage,
           },

@@ -56,7 +56,7 @@ function transformRawChatRoom(
     isClosed: rawChatRoom.is_closed,
     activatedReadReceipts: rawChatRoom.activated_read_receipts,
     shownReadReceiptPrompt: rawChatRoom.shown_read_receipt_prompt,
-    seenPickupLineNudge: rawChatRoom.seen_pickup_line_nudge,
+    seenPickupLineNudge: rawChatRoom.seen_pickup_line_nudge ?? [],
   } satisfies Omit<ChatRoomBase, 'type'>;
 
   const parsedLastMessage = rawChatRoom.last_message_details

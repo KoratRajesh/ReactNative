@@ -13,6 +13,7 @@ export interface Props {
     | MediaMessage
     | MatchUserActionMessage
     | POVReplyMessage;
+  parentMessageType: string;
   onPressReply: () => void;
   onPressPOVReply: () => void;
 }
