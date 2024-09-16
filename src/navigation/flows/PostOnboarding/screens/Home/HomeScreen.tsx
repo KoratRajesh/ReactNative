@@ -116,12 +116,12 @@ const HomeScreen = ({ navigation }: Props) => {
       );
     } else {
       setShowForceVerifyModal(false);
-      queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (prev: VideoPlayQueryData) => {
-          return { ...prev, isMuted: false };
-        }
-      );
+      // queryClient.setQueryData(
+      //   QueryKeyGenerator.MemeVideoPlay(),
+      //   (prev: VideoPlayQueryData) => {
+      //     return { ...prev, isMuted: false };
+      //   }
+      // );
     }
   }, [
     isFocused,
