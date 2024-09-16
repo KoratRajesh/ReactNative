@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ChatGestureDetector,
   TimeTag,
@@ -49,6 +50,7 @@ const Message = ({
   onPressReply,
   isAIBotChatroom,
   onPressFeedback,
+  chatRoomId,
   onReportProfile,
   ...props
 }: Props) => {
@@ -146,6 +148,13 @@ const Message = ({
       return (
         <Pressable
           onPress={() => {
+            AnalyticsManager.logEvent({
+              eventName: 'POV V2 opened',
+              eventType: EventEnum.Chatroom,
+              properties: {
+                chatroom_id: chatRoomId,
+              },
+            });
             navigation.navigate('ChatMessages', {
               screen: 'POVFullScreen',
               params: {
@@ -157,6 +166,7 @@ const Message = ({
                   data.meta.matchCompatibilityCard.humorMatchPercentage,
                 povMessageId: data.messageId,
                 replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
+                chatroomId: chatRoomId,
               },
             });
           }}
@@ -182,6 +192,7 @@ const Message = ({
                     data.meta.matchCompatibilityCard.humorMatchPercentage,
                   povMessageId: data.messageId,
                   replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
+                  chatroomId: chatRoomId,
                 },
               });
             }}
@@ -303,6 +314,7 @@ const UserSentMessageWithGesture = ({
       version: povJson.meta.matchCompatibilityCard.version,
       initialIndex: index,
       replyEnabled: povJson.meta.matchCompatibilityCard.replyEnabled,
+      chatroomId: chatRoomId,
     });
   };
 

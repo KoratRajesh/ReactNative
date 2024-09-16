@@ -44,6 +44,7 @@ type InternalChatMessagesScreenStackParamList = {
     humorPercentage: string;
     povMessageId: string;
     replyEnabled: boolean;
+    chatroomId: string;
   };
 };
 
