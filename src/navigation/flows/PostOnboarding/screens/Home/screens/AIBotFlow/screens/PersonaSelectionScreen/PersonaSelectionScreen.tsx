@@ -177,8 +177,8 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
               style={{ color: colors.typography.onyx }}
               variant="c1-m"
             >
-              Rant your heart-out, get support and advice with our empathetic
-              therapist
+              This is your personal diary so share your deepest secrets and see
+              what it shares back
             </StyledText>
           </View>
           <View>
