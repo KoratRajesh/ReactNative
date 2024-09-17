@@ -70,6 +70,7 @@ const Message = ({
     case 'povReply':
       return (
         <UserSentMessageWithGesture
+          chatRoomId={chatRoomId}
           isBotChatroom={isAIBotChatroom}
           message={data}
           selfUserId={selfUserId}
@@ -131,6 +132,7 @@ const Message = ({
       } else {
         return (
           <UserSentMessageWithGesture
+            chatRoomId={chatRoomId}
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
