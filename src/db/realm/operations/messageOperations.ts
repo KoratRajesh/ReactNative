@@ -1,5 +1,6 @@
-import { DBMessage } from '@types';
 import { Realm, UpdateMode } from 'realm';
+
+import { DBMessage } from '@types';
 
 const addOrUpdateMessageToRealm = ({
   realm,

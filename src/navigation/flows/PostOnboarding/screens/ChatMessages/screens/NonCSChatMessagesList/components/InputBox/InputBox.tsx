@@ -10,7 +10,12 @@ import {
 } from '@giphy/react-native-sdk';
 import { IconButton, Show, ThunderBoltIcon } from '@components';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
-import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import type {
+  MediaMessage,
+  POVReplyMessage,
+  TextMessage,
+  UserSentMessage,
+} from '@types';
 import { QueryKeyGenerator, createTextMessage } from '@utils';
 import { colors, dimensions, gridSystem } from '@foundation';
 import {
@@ -25,6 +30,7 @@ import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/cha
 import FastImage from 'react-native-fast-image';
 import { ImageSendButton } from '../../../../components';
 import { createMediaMessage } from '../../../../utils';
+import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
@@ -43,6 +49,8 @@ const InputBox = ({
   onSendMessage,
   botType,
   onPressChatAssistant,
+  onShowKeyboard,
+  onHideKeyboard,
 }: Props) => {
   // const { bottom } = useSafeAreaInsets();
   const [replyDetails, dispatchReply] = useReply();
@@ -75,18 +83,40 @@ const InputBox = ({
     onMutate: clearReply,
   });
   const sendMessage = (messageText: string) => {
+    if (
+      hasReply &&
+      replyDetails.message.type === 'povReply' &&
+      replyDetails.message.sendStatus === 'sending'
+    ) {
+      const message = createPovReplyMessage({
+        meta: { ...replyDetails.message.meta },
+        content: messageText,
+        senderId: selfUserId,
+      });
+
+      mutate({ chatRoomId, message });
+      if (scrollToBottom) {
+        scrollToBottom();
+      }
+
+      return;
+    }
     const message = hasReply
       ? createTextMessage({
           content: messageText,
           senderId: selfUserId,
           type: 'textReply',
-          reply: replyDetails.message as TextMessage | MediaMessage,
+          reply: replyDetails.message as
+            | TextMessage
+            | MediaMessage
+            | POVReplyMessage,
         })
       : createTextMessage({
           content: messageText,
           senderId: selfUserId,
           type: 'text',
         });
+    console.log(message, 'message');
     if (isBotChatroom) {
       if (onSendMessage) onSendMessage();
       aiBotMutate({ chatRoomId, message, conversationId, botType });
@@ -97,6 +127,24 @@ const InputBox = ({
   };
 
   const sendImage = (localImagePath: string) => {
+    if (
+      hasReply &&
+      replyDetails.message.type === 'povReply' &&
+      replyDetails.message.sendStatus === 'sending'
+    ) {
+      const message = createPovReplyMessage({
+        meta: { ...replyDetails.message.meta },
+        content: [{ url: localImagePath, type: 'image' }],
+        senderId: selfUserId,
+      });
+
+      mutate({ chatRoomId, message });
+      if (scrollToBottom) {
+        scrollToBottom();
+      }
+
+      return;
+    }
     const message = replyDetails.message
       ? createMediaMessage({
           content: [{ url: localImagePath, type: 'image' }],
@@ -118,8 +166,14 @@ const InputBox = ({
   };
 
   useEffect(() => {
-    const showKeyboard = () => setIsAIAssistantVisible(false);
-    const hideKeyboard = () => setIsAIAssistantVisible(true);
+    const showKeyboard = () => {
+      setIsAIAssistantVisible(false);
+      if (onShowKeyboard) onShowKeyboard();
+    };
+    const hideKeyboard = () => {
+      setIsAIAssistantVisible(true);
+      if (onHideKeyboard) onHideKeyboard();
+    };
 
     let showListener, hideListener;
 
@@ -135,7 +189,7 @@ const InputBox = ({
       if (showListener) showListener.remove();
       if (hideListener) hideListener.remove();
     };
-  }, []);
+  }, [onHideKeyboard, onShowKeyboard]);
 
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>
@@ -226,6 +280,22 @@ const GifSendButton = ({
 
       const components = media.data.url.split('-');
       const mediaId = components[components.length - 1];
+
+      if (
+        reply &&
+        reply.type === 'povReply' &&
+        reply.sendStatus === 'sending'
+      ) {
+        const message = createPovReplyMessage({
+          meta: { ...reply.meta },
+          content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
+          senderId: selfUserId,
+        });
+
+        onSend({ message, chatRoomId });
+        return;
+      }
+
       const message = reply
         ? createMediaMessage({
             content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],

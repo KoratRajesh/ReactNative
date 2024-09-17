@@ -1,7 +1,8 @@
+import type { AskAQuestion, IceBreaker } from '../MessageMeta';
+
+import { Compliment } from '@types';
 import type { Media } from '../Content';
 import type { MessageBase } from './MessageBase';
-import type { AskAQuestion, IceBreaker } from '../MessageMeta';
-import { Compliment } from '@types';
 
 interface AskAQuestionMessage extends MessageBase {
   content: AskAQuestion;
@@ -54,6 +55,7 @@ interface MatchCompatibilityMessage extends MessageBase {
       }[];
       version: number;
       humorMatchPercentage: string;
+      replyEnabled: boolean;
     };
   };
 }

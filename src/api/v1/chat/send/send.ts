@@ -23,7 +23,12 @@ const sendMessage = async ({
   message,
   isRetry,
 }: SendMessageAPIPayload) => {
-  const contentType = getRawContentType(message.type);
+  const contentType =
+    message.type === 'povReply'
+      ? typeof message.content === 'string'
+        ? 'text'
+        : 'media'
+      : getRawContentType(message.type);
   const metaType = getRawMetaType(message.type);
 
   const payload: SendMessageAPIRawPayload = {

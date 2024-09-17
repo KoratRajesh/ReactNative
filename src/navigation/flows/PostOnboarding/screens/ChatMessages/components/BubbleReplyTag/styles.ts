@@ -1,7 +1,3 @@
-import { StyleSheet } from 'react-native';
-
-import { convertBase100ToHex } from '@utils';
-
 import {
   borderRadii,
   borderWidths,
@@ -9,6 +5,9 @@ import {
   dimensions,
   gridSystem,
 } from '@foundation';
+
+import { StyleSheet } from 'react-native';
+import { convertBase100ToHex } from '@utils';
 
 const OUTER_CARD_PADDING = dimensions[2];
 
@@ -29,7 +28,6 @@ const styles = StyleSheet.create({
   mediaMessage: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: dimensions[1],
   },
   mediaMessageText: { color: colors.typography.onyx },
   mediaReplyIcon: {

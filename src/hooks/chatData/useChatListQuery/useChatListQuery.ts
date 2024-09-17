@@ -1,20 +1,3 @@
-import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useSignInStatus } from '../../auth';
-import { useUserDetailsQuery } from '../../userDetails';
-import { useQueryClient } from '@providers';
-
-import { Logger, QueryKeyGenerator } from '@utils';
-import {
-  createFirestoreQuery,
-  getParsedChatList,
-  parseMnOChatRoom,
-  sortChatRoomList,
-} from './utils';
-import { reorderChatRoom, transformRawChatRoom } from '../utils';
-
 import type {
   ArchivedQueryArgs,
   ArchivedQueryResult,
@@ -27,13 +10,27 @@ import type {
   MnOQueryResult,
 } from './types';
 import type { ChatRoom, ChatRoomRaw, FriendChatRoom } from '@types';
-
+import { Logger, QueryKeyGenerator } from '@utils';
 import {
   addChatroomToRealm,
   addChatroomsToRealm,
   deleteChatroomFromRealm,
 } from '@db';
+import {
+  createFirestoreQuery,
+  getParsedChatList,
+  parseMnOChatRoom,
+  sortChatRoomList,
+} from './utils';
+import { reorderChatRoom, transformRawChatRoom } from '../utils';
+
+import Constants from 'expo-constants';
+import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
+import { useSignInStatus } from '../../auth';
+import { useUserDetailsQuery } from '../../userDetails';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;

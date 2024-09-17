@@ -1,26 +1,38 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ChatGestureDetector,
   TimeTag,
   UserSentMessage,
 } from '../../../../components';
-import { Message as ChatMessage, UserSentMessage as UMessage } from '@types';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import {
+  Message as ChatMessage,
+  DBMessage,
+  MatchCompatibilityMessage,
+  UserSentMessage as UMessage,
+} from '@types';
+import {
+  Dimensions,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import type {
   NavigationProp,
   Props,
   UserSentMessageWithGestureProps,
 } from './types';
+import { addOrUpdateMessageToRealm, getRealmMessageById } from '@db';
 import { useCallback, useRef } from 'react';
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import GiftMessage from '../GiftMessage';
-import { HumorMatchCard } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
 import { InfiniteData } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
+import POVCard from '../POVCard';
 import { QueryKeyGenerator } from '@utils';
 import { StyledText } from '@components';
-import { addOrUpdateMessageToRealm } from '@db';
 import { colors } from '@foundation';
 import styles from './styles';
 import { updateMessageInPages } from '@hooks/chatData/utils';
@@ -38,9 +50,11 @@ const Message = ({
   onPressReply,
   isAIBotChatroom,
   onPressFeedback,
+  chatRoomId,
   onReportProfile,
   ...props
 }: Props) => {
+  const navigation = useNavigation<NavigationProp>();
   // TODO: Handle other type cases.
   switch (data.type) {
     case 'aiGiftNudge':
@@ -53,8 +67,10 @@ const Message = ({
     case 'textReply':
     case 'aiGift':
     case 'clickableLink':
+    case 'povReply':
       return (
         <UserSentMessageWithGesture
+          chatRoomId={chatRoomId}
           isBotChatroom={isAIBotChatroom}
           message={data}
           selfUserId={selfUserId}
@@ -76,7 +92,8 @@ const Message = ({
           style={{
             backgroundColor: colors.common.black,
             aspectRatio: 4,
-            width: '100%',
+            width: Dimensions.get('screen').width - 40,
+            left: 20,
             borderRadius: 16,
             alignItems: 'center',
           }}
@@ -115,6 +132,7 @@ const Message = ({
       } else {
         return (
           <UserSentMessageWithGesture
+            chatRoomId={chatRoomId}
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
@@ -130,16 +148,58 @@ const Message = ({
       }
     case 'matchCompatibility':
       return (
-        <HumorMatchCard
-          humorScore={data.meta.matchCompatibilityCard.humorMatchPercentage}
-          matchID={0}
-          matchName={otherUserName}
-          matchProfilePhoto={avatarUrl}
-          povDetails={data.meta.matchCompatibilityCard.pov}
-          screen="chat"
-          variant="blue"
-          version={data.meta.matchCompatibilityCard.version}
-        />
+        <Pressable
+          onPress={() => {
+            AnalyticsManager.logEvent({
+              eventName: 'POV V2 opened',
+              eventType: EventEnum.Chatroom,
+              properties: {
+                chatroom_id: chatRoomId,
+              },
+            });
+            navigation.navigate('ChatMessages', {
+              screen: 'POVFullScreen',
+              params: {
+                data: data.meta.matchCompatibilityCard.pov,
+                matchProfilePhoto: avatarUrl,
+                version: data.meta.matchCompatibilityCard.version,
+                initialIndex: -1,
+                humorPercentage:
+                  data.meta.matchCompatibilityCard.humorMatchPercentage,
+                povMessageId: data.messageId,
+                replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
+                chatroomId: chatRoomId,
+              },
+            });
+          }}
+        >
+          <POVCard
+            humorScore={data.meta.matchCompatibilityCard.humorMatchPercentage}
+            matchID={0}
+            matchName={otherUserName}
+            matchProfilePhoto={avatarUrl}
+            povDetails={data.meta.matchCompatibilityCard.pov}
+            screen="chat"
+            variant="blue"
+            version={data.meta.matchCompatibilityCard.version}
+            onOpenFullScreen={(index) => {
+              navigation.navigate('ChatMessages', {
+                screen: 'POVFullScreen',
+                params: {
+                  data: data.meta.matchCompatibilityCard.pov,
+                  matchProfilePhoto: avatarUrl,
+                  version: data.meta.matchCompatibilityCard.version,
+                  initialIndex: index ?? -1,
+                  humorPercentage:
+                    data.meta.matchCompatibilityCard.humorMatchPercentage,
+                  povMessageId: data.messageId,
+                  replyEnabled: data.meta.matchCompatibilityCard.replyEnabled,
+                  chatroomId: chatRoomId,
+                },
+              });
+            }}
+          />
+        </Pressable>
       );
 
     default:
@@ -239,6 +299,27 @@ const UserSentMessageWithGesture = ({
   const isSentBySelf = message.senderId === selfUserId;
   const dispatchReply = useReplyDetailsDispatcher();
 
+  const onPressPOVReply = (messageId: string, index: number) => {
+    const povMessage = getRealmMessageById({
+      realm,
+      messageId,
+    }) as DBMessage;
+    if (!povMessage) return;
+    const povJson = JSON.parse(
+      povMessage.chatMessage
+    ) as MatchCompatibilityMessage;
+    navigation.navigate('POVFullScreen', {
+      data: povJson.meta.matchCompatibilityCard.pov,
+      humorPercentage: povJson.meta.matchCompatibilityCard.humorMatchPercentage,
+      matchProfilePhoto: matchProfilePhoto ?? '',
+      povMessageId: messageId,
+      version: povJson.meta.matchCompatibilityCard.version,
+      initialIndex: index,
+      replyEnabled: povJson.meta.matchCompatibilityCard.replyEnabled,
+      chatroomId: chatRoomId,
+    });
+  };
+
   const onRetry = useCallback(async () => {
     if (isBotChatroom) {
       await aiBotMutate({
@@ -300,6 +381,7 @@ const UserSentMessageWithGesture = ({
         selfUserId={selfUserId}
         onClickAppAction={onClickAppAction}
         onGenerateLinkPreview={onGenerateLinkPreview}
+        onPressPOVReply={onPressPOVReply}
         onPressReply={onPressReply}
         onRetry={onRetry}
       />

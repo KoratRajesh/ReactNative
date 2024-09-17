@@ -1,19 +1,16 @@
-import { forwardRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import type { NavigationProp, Props } from './types';
+import { Show, StyledText } from '@components';
+import { colors, dimensions } from '@foundation';
+import { forwardRef, useState } from 'react';
 
 import Bubble from '../Bubble';
 import BubbleContent from '../BubbleContent';
 import BubbleReaction from '../BubbleReaction';
-import { Show, StyledText } from '@components';
-
-import styles from './styles';
-
-import type { NavigationProp, Props } from './types';
 import FastImage from 'react-native-fast-image';
-
-import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const UserSentMessage = forwardRef<View, Props>(
   (
@@ -26,6 +23,7 @@ const UserSentMessage = forwardRef<View, Props>(
       onGenerateLinkPreview,
       matchProfilePhoto,
       onPressReply,
+      onPressPOVReply,
     },
     ref
   ) => {
@@ -127,6 +125,7 @@ const UserSentMessage = forwardRef<View, Props>(
               otherUserName={otherUserName}
               selfId={selfUserId}
               onGenerateLinkPreview={onGenerateLinkPreview}
+              onPressPOVReply={onPressPOVReply!}
               onPressReply={onPressReply!}
             />
             {(message.type === 'media' || message.type === 'mediaReply') &&

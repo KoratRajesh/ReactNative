@@ -1,36 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-
-import { ForwardIcon, Show, StyledText, TextButton } from '@components';
-import ErrorFallback from '../ErrorFallback';
-import NoChatRoomFallback from '../NoChatRoomFallback';
+import { AnalyticsManager, EventEnum } from '@managers';
+import type { ChatRoom, Message, MessageRaw, UserSentMessage } from '@types';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
-
+import { ForwardIcon, Show, StyledText, TextButton } from '@components';
 import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
+import { useEffect, useRef, useState } from 'react';
 
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { Props } from './types';
-import type { ChatRoom, Message, MessageRaw, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
-
-import { useUpdateLastReadTimeMutation } from '@hooks';
-import { queryClient } from '@providers';
-import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
-
-import { QueryKeyGenerator } from '@utils';
-import { transformRawMessage } from '@hooks/chatData/utils';
-import { InfiniteData } from '@tanstack/react-query';
-import { addMessagesToRealm } from '@db';
-import { useRealm } from '@realm/react';
 import ComplimentPrompt from '../ComplimentPrompt';
+import ErrorFallback from '../ErrorFallback';
 import { FlashList } from '@shopify/flash-list';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { InfiniteData } from '@tanstack/react-query';
+import NoChatRoomFallback from '../NoChatRoomFallback';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { addMessagesToRealm } from '@db';
+import { createSingleReadQuery } from '@hooks/chatData/useChatMessagesQuery/utils';
+import { dimensions } from '@foundation';
+import { queryClient } from '@providers';
+import styles from './styles';
+import { transformRawMessage } from '@hooks/chatData/utils';
+import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const ConversationsSection = ({
   maxVisibleCount,
@@ -187,6 +182,7 @@ const ConversationsSection = ({
         case 'mediaReply':
         case 'text':
         case 'textReply':
+        case 'povReply':
           lastMessage = chatRoomDetails.lastMessageDetails;
       }
     }

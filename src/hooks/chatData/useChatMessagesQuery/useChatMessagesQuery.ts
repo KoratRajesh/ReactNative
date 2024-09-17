@@ -1,22 +1,18 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useSignInStatus } from '../../auth';
-import useRoomMessageSubscription from './useRoomMessageSubscription';
-
-import { createSingleReadQuery } from './utils';
-import { transformRawMessage } from '../utils';
+import type { DBMessage, Message, MessageRaw, UserSentMessage } from '@types';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import type { Args } from './types';
-import type { Message, MessageRaw, UserSentMessage, DBMessage } from '@types';
-
+import Constants from 'expo-constants';
 import { addMessagesToRealm } from '@db';
-// import * as Crypto from 'expo-crypto';
-import { useRef } from 'react';
-
+import { createSingleReadQuery } from './utils';
+import { transformRawMessage } from '../utils';
+import { useInfiniteQuery } from '@tanstack/react-query';
 // import useChatRoomDetailsQuery from '../useChatRoomDetailsQuery';
 import { useRealm } from '@realm/react';
+// import * as Crypto from 'expo-crypto';
+import { useRef } from 'react';
+import useRoomMessageSubscription from './useRoomMessageSubscription';
+import { useSignInStatus } from '../../auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -213,7 +209,7 @@ const useChatMessagesQuery = ({ chatRoomId }: Args) => {
     },
   });
 
-  useRoomMessageSubscription(chatRoomId, messagesRef);
+  useRoomMessageSubscription(chatRoomId);
 
   return chatMessagesQuery;
 };

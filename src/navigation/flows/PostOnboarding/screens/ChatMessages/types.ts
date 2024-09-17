@@ -1,11 +1,14 @@
 import type { DateStampMessage, Media, Message, UserSentMessage } from '@types';
 
+import { IPov } from '@api/v3/matches/types';
+
 const ChatMessagesScreenRoutes = [
   'CSChatMessagesList',
   'MessageMedia',
   'NonCSChatMessagesList',
   'SelectedChatMessage',
   'WebView',
+  'POVFullScreen',
 ] as const;
 type ChatMessagesScreenRoute = typeof ChatMessagesScreenRoutes[number];
 
@@ -33,6 +36,16 @@ type InternalChatMessagesScreenStackParamList = {
     url: string;
     successUrl?: string;
   };
+  POVFullScreen: {
+    data: IPov[];
+    matchProfilePhoto: string;
+    version: number;
+    initialIndex: number;
+    humorPercentage: string;
+    povMessageId: string;
+    replyEnabled: boolean;
+    chatroomId: string;
+  };
 };
 
 /**
@@ -41,7 +54,7 @@ type InternalChatMessagesScreenStackParamList = {
  */
 type ChatMessagesScreenStackParamList = Pick<
   InternalChatMessagesScreenStackParamList,
-  'CSChatMessagesList' | 'NonCSChatMessagesList'
+  'CSChatMessagesList' | 'NonCSChatMessagesList' | 'POVFullScreen'
 >;
 
 export type {

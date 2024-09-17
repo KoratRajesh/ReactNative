@@ -31,6 +31,8 @@ const getRawMetaType = (
     case 'mediaReply':
     case 'textReply':
       return 'reply';
+    case 'povReply':
+      return 'pov_reply';
     default:
       return;
   }

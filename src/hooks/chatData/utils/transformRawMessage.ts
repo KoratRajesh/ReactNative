@@ -218,6 +218,8 @@ const transformRawMessage = ({
               type: raw.type,
             })),
             version: rawMessage.meta.match_compatibility_card.version ?? 0,
+            replyEnabled:
+              rawMessage.meta.match_compatibility_card.reply_enabled ?? false,
             humorMatchPercentage:
               rawMessage.meta.match_compatibility_card.humor_match_percentage,
           },
@@ -274,6 +276,22 @@ const transformRawMessage = ({
         images: transformMedia(rawMessage.content.media),
         reactions: [],
       } satisfies LinkActionMessage;
+    case 'pov_reply':
+      return {
+        ...parsedCommonData,
+        type: 'povReply',
+        meta: {
+          contentUrl: rawMessage.meta.pov_reply.content_url,
+          memeIndex: rawMessage.meta.pov_reply.meme_index,
+          povMessageId: rawMessage.meta.pov_reply.pov_message_id,
+          predictionText: rawMessage.meta.pov_reply.prediction_text,
+        },
+        senderId: rawMessage.sender,
+        content: rawMessage.content.text
+          ? rawMessage.content.text
+          : transformMedia(rawMessage.content.media),
+        reactions: [],
+      };
     default:
       return null;
   }
