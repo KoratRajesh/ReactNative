@@ -478,6 +478,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       ]
     );
     const keyExtractor = (item) => {
+      if (!item) return '';
       if (item.type === 'dateStamp') {
         return item.messageId;
       } else {
