@@ -1,23 +1,22 @@
 import {
   InfiniteData,
-  useMutation,
   UseMutationOptions,
+  useMutation,
 } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-import { useAuth } from '../auth';
-
-import { sendReaction } from '@api';
-import { findMessageInPages, updateMessageInPages } from './utils';
-import { Logger, QueryKeyGenerator } from '@utils';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import type { Message, UserProfile } from '@types';
-import { addOrUpdateMessageToRealm } from '@db';
-import { useRealm } from '@realm/react';
+import { findMessageInPages, updateMessageInPages } from './utils';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { addOrUpdateMessageToRealm } from '@db';
+import { sendReaction } from '@api';
+import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
+import { useRealm } from '@realm/react';
 
 type SendReactionApi = typeof sendReaction;
 type ApiParams = Parameters<SendReactionApi>[0];
@@ -51,8 +50,12 @@ const useReactToMessageMutation = ({
         reaction,
       });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async ({ chatRoomId, messageId, reaction }) => {
       const query = QueryKeyGenerator.ChatMessages(chatRoomId);
 

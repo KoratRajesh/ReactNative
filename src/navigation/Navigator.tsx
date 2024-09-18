@@ -4,18 +4,17 @@ import {
   OnboardingFlow,
   PostOnboardingFlow,
 } from './flows';
-
-import { Show } from '@components';
-
+import { StorageKeys, primitiveStorage } from '@storage';
 import {
   useAuth,
   useOnboardingStatus,
   useSignInStatus,
   useUpdateUserOnboardedStatus,
 } from '@hooks';
-import { primitiveStorage, StorageKeys } from '@storage';
 import { useCallback, useEffect, useState } from 'react';
+
 import GlobalBlocker from './flows/Common/GlobalBlocker';
+import { Show } from '@components';
 import Toast from 'react-native-toast-message';
 
 const Navigator = () => {

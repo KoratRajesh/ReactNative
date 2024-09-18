@@ -1,28 +1,26 @@
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { BaseButton, Show, StyledText, TextField } from '@components';
-import CountryCodeText from '../CountryCodeText';
-import { useOTPConfirmationSetter } from '../../../../providers';
-import {
-  useAuth,
-  useWelcomeApiQuery,
-  useWelcomeApiMutation,
-  useFetchConnectedAccounts,
-} from '@hooks';
-
-import { getDeviceKey, Logger } from '@utils';
-
-import styles from './styles';
-
-import type { Props } from './types';
-import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { LoginFormRef } from '../../types';
+import { BaseButton, Show, StyledText, TextField } from '@components';
+import { Logger, getDeviceKey } from '@utils';
+import { Platform, Pressable, View } from 'react-native';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import {
   signInFirebaseWithApple,
   signInFirebaseWithGoogle,
 } from '@hooks/auth/useAuth/utils';
+import {
+  useAuth,
+  useFetchConnectedAccounts,
+  useWelcomeApiMutation,
+  useWelcomeApiQuery,
+} from '@hooks';
+
+import CountryCodeText from '../CountryCodeText';
+import { LoginFormRef } from '../../types';
+import type { Props } from './types';
+import { colors } from '@foundation';
+import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
+import { useOTPConfirmationSetter } from '../../../../providers';
 
 const NUMBER_LENGTH = 10;
 

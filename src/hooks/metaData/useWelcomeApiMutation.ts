@@ -1,7 +1,13 @@
-import { getCountryCode } from '@api';
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { getDeviceKey, Logger } from '@utils';
+import {
+  Logger,
+  getDeviceKey,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { Platform } from 'react-native';
+import { getCountryCode } from '@api';
 
 type MemeShareApi = typeof getCountryCode;
 type ApiParams = Parameters<MemeShareApi>[0];
@@ -21,7 +27,7 @@ const useWelcomeApiMutation = ({ onSuccess, onError, ...options }: Options) => {
     mutationFn: async ({ trackingData, phoneNumber, appsflyerId }) => {
       const { deviceKey } = await getDeviceKey();
 
-      return getCountryCode({
+      return await getCountryCode({
         deviceKey,
         phoneNumber,
         trackingData,
@@ -41,8 +47,12 @@ const useWelcomeApiMutation = ({ onSuccess, onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

@@ -1,7 +1,8 @@
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
 // uploadMemes
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { toggleMemePublishSections } from '@api';
-import { Logger } from '@utils';
 import { useAuth } from '../auth';
 
 type ToggleApi = typeof toggleMemePublishSections;
@@ -48,8 +49,12 @@ const useTogglePublishSectionMutation = ({
       }
       Logger.error({ error: error as Error });
     },
-    retry: 3,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

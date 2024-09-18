@@ -6,7 +6,12 @@ import {
   UseMutationOptions,
   useMutation,
 } from '@tanstack/react-query';
-import { Logger, QueryKeyGenerator } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import {
   addMessageToRealm,
   addOrUpdateMessageToRealm,
@@ -26,7 +31,6 @@ import {
   uploadImageToS3,
 } from '@api';
 
-import Constants from 'expo-constants';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../auth';
 import { useFetchInitData } from '@hooks';
@@ -34,9 +38,6 @@ import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 
 // import { forceAddMessageToDB } from './useChatListQuery';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type SendMessageApi = typeof sendMessageToBot;
 type ApiParams = Parameters<SendMessageApi>[0];
@@ -232,8 +233,12 @@ const useSendAIBotMessageMutation = ({
         isRetry: isRetry,
       });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async ({
       chatRoomId,
       message,

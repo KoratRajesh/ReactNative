@@ -1,16 +1,16 @@
-import { fetcher, getHeaders } from '../../utils';
-import { transformAvailableItemsData } from '../products/utils';
-
 import type {
   GetMatchEquationAPIPayload,
   GetMatchEquationAPIResponse,
+  InviteCrushAPIResponse,
   InvitedCrushAPIRawResponse,
   ReactToMatchAPIPayload,
   ReactToMatchAPIRawPayload,
   ReactToMatchAPIResponse,
-  InviteCrushAPIResponse,
 } from './types';
 import { crushDataTransformer, transformMatchReactionData } from './utils';
+import { fetcher, getHeaders } from '../../utils';
+
+import { transformAvailableItemsData } from '../products/utils';
 
 const PATH_PREFIX = '/v1/matches';
 

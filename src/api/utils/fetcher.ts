@@ -1,7 +1,10 @@
-import { keychainStorage, primitiveStorage, StorageKeys } from '@storage';
+import { NetworkError, NetworkErrorHandler } from '@utils';
+import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
+
 import Constants from 'expo-constants';
-import remoteConfig from '@react-native-firebase/remote-config';
 import getCommonHeaders from './getCommonHeaders';
+import remoteConfig from '@react-native-firebase/remote-config';
+
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
 
 const fetcher = async <TResponse>(
@@ -18,36 +21,33 @@ const fetcher = async <TResponse>(
   if (baseUrl === '' || !baseUrl || !baseUrl.includes('https://')) {
     baseUrl = API_ORIGIN;
   }
+  baseUrl = 'https://vhagar.schmooze.tech';
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
   const reqHeaders = { ...getCommonHeaders(), ...(config?.headers || {}) };
 
   const response = await fetch(apiPath, { ...config, headers: reqHeaders });
+  const responseHeaders = response.headers;
   const parsedResponse = await response.json();
 
-  if (response.status === 401) {
+  const statusCode = response.status;
+  const extraInfo = {};
+  if (responseHeaders.has('retry-after')) {
+    extraInfo['cause'] = `retry-after-${responseHeaders.get('retry-after')}}`;
+  }
+  if (response.ok) return parsedResponse as TResponse;
+
+  const errorCodeMapping =
+    NetworkErrorHandler.ErrorCodeMapping[statusCode] ?? NetworkError.NoAction;
+
+  if (errorCodeMapping === NetworkError.Logout) {
     primitiveStorage.set(StorageKeys.Is401Blocked, true);
-    throw new Error('Unauthorized');
-  }
-
-  if (response.status === 404) {
-    throw new Error('Unauthorized');
-  }
-
-  if (response.status === 403) {
+  } else if (errorCodeMapping === NetworkError.Blacklisted) {
     await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
     primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
-    //TODO: Add logout logic
-    throw new Error('Blacklisted');
   }
-
-  if (!response.ok) {
-    const readableLlogs = JSON.stringify(parsedResponse, null, 2);
-    console.log(`failed api ${apiPath}`, readableLlogs);
-    throw new Error(readableLlogs);
-  }
-
-  return parsedResponse as TResponse;
+  console.log('error code mapping', errorCodeMapping);
+  throw new Error(errorCodeMapping, extraInfo);
 };
 
 export default fetcher;

@@ -1,10 +1,16 @@
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 // updateUgcProfile
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { updateUgcProfile } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-import { useAuth } from '../auth';
-import { queryClient } from '@providers';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { UgcProfileQueryData } from './useFetchUgcProfile';
+import { queryClient } from '@providers';
+import { updateUgcProfile } from '@api';
+import { useAuth } from '../auth';
 
 type MemeUploadApi = typeof updateUgcProfile;
 type ApiParams = Parameters<MemeUploadApi>[0];
@@ -51,8 +57,12 @@ const useUgcProfileMutation = ({ onSuccess, onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

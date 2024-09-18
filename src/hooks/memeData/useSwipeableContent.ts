@@ -1,16 +1,15 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
-import { useQueryClient } from '@providers';
 
 import { getSwipeableContent } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-
-import { MemeSwipeableItem, PromoSwipeableItem } from '@types';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { useQueryClient } from '@providers';
 
 type SwipeableItem = MemeSwipeableItem | PromoSwipeableItem;
 
@@ -94,7 +93,12 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
     enabled: isSignedIn,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: (error: Error) => {
       if (error.message === 'Unauthorized') {
         clearAuthData();

@@ -1,8 +1,8 @@
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { deleteAccount } from '@api';
 import { useAuth } from '../auth';
-
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { Logger } from '@utils';
 
 type ResetAccount = typeof deleteAccount;
 type ApiReturnType = ReturnType<ResetAccount>;
@@ -36,8 +36,12 @@ const useDeleteAccountMutation = ({ onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 3,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

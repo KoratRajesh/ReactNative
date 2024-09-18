@@ -1,12 +1,17 @@
-import { uploadUserMedia } from '@api';
-import { useAuth } from '@hooks/auth';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { PhotoQuery } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { TransformedData as PhotosData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
-import { useQueryClient } from '@providers';
-
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { UserProfile } from '@types';
-import { Logger, QueryKeyGenerator } from '@utils';
+import { uploadUserMedia } from '@api';
+import { useAuth } from '@hooks/auth';
+import { useQueryClient } from '@providers';
 
 type PoseVerification = typeof uploadUserMedia;
 type ApiParams = Parameters<PoseVerification>[0];
@@ -101,8 +106,12 @@ const useUserMediaMutation = ({ onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

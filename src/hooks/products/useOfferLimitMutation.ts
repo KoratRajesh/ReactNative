@@ -1,9 +1,15 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
+import { OfferLimitsData } from './useFetchOfferLimits';
 import { postOfferTriggerLimits } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-import { OfferLimitsData } from './useFetchOfferLimits';
 
 type MemeDeleteApi = typeof postOfferTriggerLimits;
 type ApiParams = Parameters<MemeDeleteApi>[0];
@@ -58,8 +64,12 @@ const useOfferLimitMutation = ({ onError, onSuccess, ...options }: Options) => {
         onSuccess(data, payload, context);
       }
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

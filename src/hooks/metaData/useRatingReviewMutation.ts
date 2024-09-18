@@ -1,7 +1,8 @@
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { sendRatingReviewData } from '@api';
 import { useAuth } from '@hooks/auth';
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { Logger } from '@utils';
 
 type MemeShareApi = typeof sendRatingReviewData;
 type ApiParams = Parameters<MemeShareApi>[0];
@@ -34,8 +35,12 @@ const useRatingReviewMutation = ({ onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

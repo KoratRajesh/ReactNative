@@ -1,9 +1,16 @@
+import {
+  Logger,
+  QueryKeyGenerator,
+  getDeviceKey,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
+import { Platform } from 'react-native';
+import { UserProfile } from '@types';
 import { onAppOpenAttribution } from '@api';
 import { useQueryClient } from '@providers';
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { UserProfile } from '@types';
-import { getDeviceKey, Logger, QueryKeyGenerator } from '@utils';
-import { Platform } from 'react-native';
 
 type AppOpenAttributionAPI = typeof onAppOpenAttribution;
 type ApiParams = Parameters<AppOpenAttributionAPI>[0];
@@ -48,8 +55,12 @@ const useAppOpenAttributionMutation = ({ onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;
