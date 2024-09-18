@@ -4,6 +4,7 @@ const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
     photoUploadInfo: rawData.photo_upload_info,
+    isRekogFaceLivenessEnabled: rawData.is_rekog_face_liveness_enabled ?? false,
     credentials: {
       cloudinary: {
         cloudinaryDomain: rawData.credentials.cloudinary.cloudinary_domain,
@@ -68,6 +69,12 @@ const transformInitData = (rawData: Init_Raw) => {
         verificationChecklist:
           rawData.profile_verification_placeholder.liveness_data
             .verification_checklist ?? [],
+        goodFitWarning:
+          rawData.profile_verification_placeholder.liveness_data
+            .good_fit_warning,
+        tooFarWarning:
+          rawData.profile_verification_placeholder.liveness_data
+            .too_far_warning,
       },
     },
     allUgcRelatedConfigs: {

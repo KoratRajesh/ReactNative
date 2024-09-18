@@ -21,7 +21,6 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     margin: BORDER_WIDTH,
     paddingHorizontal: dimensions[3],
-    paddingVertical: dimensions[2],
   },
   tipWrapper: { position: 'absolute' },
   topTipWrapper: {
@@ -31,7 +30,6 @@ const styles = StyleSheet.create({
   wrapper: {
     alignSelf: 'flex-start',
     borderRadius: OUTER_RADIUS,
-    maxWidth: dimensions[60],
     minWidth: dimensions[40],
     overflow: 'visible',
   },

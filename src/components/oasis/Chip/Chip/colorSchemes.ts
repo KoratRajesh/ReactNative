@@ -8,6 +8,16 @@ const colorSchemes = {
     borderColor: colors.greenShades.greenDull1,
     contentColor: colors.common.black,
   },
+  successGreen: {
+    backgroundColor: colors.semantics.aquaGreenGreen_2,
+    borderColor: colors.common.transparent,
+    contentColor: colors.semantics.aquaGreen,
+  },
+  warningRed: {
+    backgroundColor: colors.semantics.cinnamonRedRed_2,
+    borderColor: colors.common.transparent,
+    contentColor: colors.semantics.cinnamonRed,
+  },
   blue: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.divider.dividerBlueDiv,

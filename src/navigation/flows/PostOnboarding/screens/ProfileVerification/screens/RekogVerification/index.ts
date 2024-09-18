@@ -1,1 +1,1 @@
-export { default } from './RekogVerificationScreen';
+export { default } from './RekogVerification';

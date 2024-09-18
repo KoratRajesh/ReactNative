@@ -50,6 +50,13 @@ const styles = StyleSheet.create({
     height: 300,
     width: 225,
   },
+  verificationIcon: {
+    aspectRatio: 1,
+    bottom: 8,
+    height: 24,
+    position: 'absolute',
+    right: 8,
+  },
   wrapper: {
     alignItems: 'center',
     flexDirection: 'column',

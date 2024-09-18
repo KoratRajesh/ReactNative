@@ -4,9 +4,8 @@ import {
   PhotoConfirmationScreen,
   PoseCameraVerificationScreen,
   PoseVerificationInstructionsScreen,
-  RekogVerificationScreen,
   VerificationTodosScreen,
-  RekogVerificationInitScreen,
+  RekogVerificationScreen,
 } from './screens';
 
 import type { ProfileVerificationScreenStackParamList } from './types';
@@ -35,12 +34,9 @@ const ProfileVerificationScreen = () => {
         name="VerificationInstructions"
       />
       <ProfileVerificationScreenStack.Screen
-        component={RekogVerificationInitScreen}
-        name="RekogVerificationInit"
-      />
-      <ProfileVerificationScreenStack.Screen
         component={RekogVerificationScreen}
         name="RekogVerification"
+        options={{ gestureEnabled: false }}
       />
 
       <ProfileVerificationScreenStack.Screen

@@ -10,6 +10,8 @@ export interface Props {
   label?: string;
   tipPosition?: 'down' | 'up';
   tipXOffset?: number;
+  size?: 'sm' | 'lg';
+  textCentered?: boolean;
 }
 
 export interface TipProps {

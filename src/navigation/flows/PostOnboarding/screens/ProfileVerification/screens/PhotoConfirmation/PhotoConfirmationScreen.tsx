@@ -12,6 +12,7 @@ import {
   ArrowIcon,
   LoadingModal,
   RestoreIcon,
+  Tooltip,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -23,7 +24,15 @@ import {
   useVerificationPoseQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Alert, FlatList, Linking, Modal, Pressable, View } from 'react-native';
+import {
+  Alert,
+  Dimensions,
+  FlatList,
+  Linking,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -40,6 +49,8 @@ const reviewInstructions = [
   'Schmooze will compare this photo with\n   your profile photo',
   `We’ll keep your photo and scans to verify\n  your photos in the future`,
 ];
+
+const width = Dimensions.get('window').width;
 
 const instructions = [
   'Your face must be clearly visible',
@@ -279,17 +290,16 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           <OutlinedText>Photo Verification</OutlinedText>
         </View>
 
-        <FastImage
-          resizeMode="contain"
-          source={
+        <Tooltip
+          textCentered
+          colorScheme="green"
+          size="lg"
+          tipXOffset={width / 2 - 40}
+          label={
             isRejectedPose
-              ? require('@images/profile-verification-screen/rejected-pose-tooltip.webp')
-              : require('@images/profile-verification-screen/confirm-image-tooltip.webp')
+              ? "Oops... Pose didn't match"
+              : 'Happy with your photo?'
           }
-          style={{
-            width: '80%',
-            height: 60,
-          }}
         />
         <Show when={!isRejectedPose}>
           <StyledText
