@@ -220,13 +220,16 @@ const Card = forwardRef<EditCardRef, Props>(
     };
 
     const onPressVerificationTile = () => {
-      // routeToProfileVerification();
-      // return;
       const retryVerificationAfterTs = user?.retryVerificationAfterTs ?? 0;
-      const isVerificationOnHault = retryVerificationAfterTs > Date.now();
+      const isVerificationOnHault =
+        retryVerificationAfterTs > Date.now() &&
+        ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(
+          user?.verificationState ?? ''
+        );
       if (isVerificationOnHault) {
         console.log('retryVerificationAfterTs', user?.retryVerificationAfterTs);
-        // open modal
+
+        return;
       } else if (user?.hasAnySuccessfulProfileVerification) {
         faceUnmatchRef.current?.present();
       } else if (user?.verificationState === 'REJECTED__POSE_NOT_MATCH') {

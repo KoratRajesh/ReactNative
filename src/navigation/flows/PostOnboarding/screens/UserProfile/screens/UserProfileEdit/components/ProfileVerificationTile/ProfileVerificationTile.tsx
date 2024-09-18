@@ -51,10 +51,9 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
 
   const retryVerificationIcon = iconMap['NA'];
 
-  // const isVerificationOnHault =
-  //   retryVerificationAfterTs > Date.now() &&
-  //   ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(user?.verificationState ?? '');
-  const isVerificationOnHault = retryVerificationAfterTs > Date.now();
+  const isVerificationOnHault =
+    retryVerificationAfterTs > Date.now() &&
+    ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state);
 
   const retryVerificationIconText = useMemo(() => {
     const diffMs = retryVerificationAfterTs - Date.now();
