@@ -57,6 +57,8 @@ const QueryKeyGenerator = {
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
   BookmarkData: () => ['bookmark', 'users'],
   VerificationPose: () => ['verification', 'pose'],
+  RekogSessionId: () => ['rekog', 'session-id'],
+  RekogResults: () => ['rekog', 'results'],
   InstagramMedia: () => ['instagram', 'media'],
   ContactSuggestions: () => ['contact', 'suggestions'],
 
