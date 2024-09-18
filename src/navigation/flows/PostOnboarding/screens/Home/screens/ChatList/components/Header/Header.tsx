@@ -3,28 +3,37 @@ import { useNavigation } from '@react-navigation/native';
 
 import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
 import { dimensions } from '@foundation';
-import { useChatUnreadQuery } from '@hooks';
+import { useChatUnreadQuery, useUserDetailsQuery } from '@hooks';
 
 import { HeaderProfileButton } from '../../../../components';
 import TabBar from '../TabBar';
 import { ChatListScreenNavigationProp } from '../../types';
 import styles from './styles';
+import { getChatTabs } from '../../tabs';
 
 const Header = ({ selectedTab, changeSelectedTab }) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({ gender: data.gender }),
+    notifyOnChangeProps: ['data'],
+  });
+
   const { data: unreadData } = useChatUnreadQuery();
 
-  const TABS = ['Matches', 'Friends'] as const;
+  const TABS = getChatTabs(userData?.gender === 'Female');
+
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
   };
+
   const navigateToProfileScreen = () => {
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
     });
   };
+
   return (
     <>
       <View style={styles.header}>

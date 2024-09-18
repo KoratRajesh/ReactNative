@@ -4,7 +4,7 @@ import FastImage from 'react-native-fast-image';
 import firestore from '@react-native-firebase/firestore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FriendsTab, MatchesTab } from './tabs';
+import { FriendsTab, getChatTabs, MatchesTab } from './tabs';
 
 import { Header } from './components';
 import { Show, BaseButton, StyledText } from '@components';
@@ -19,18 +19,17 @@ import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
-const TABS = ['Matches', 'Friends'] as const;
-
 const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { mutate } = useUpdateLastReadTimeMutation();
   const { data: chatroomid } = useCSChatRoomIdQuery();
   const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({ userId: data.userId }),
+    select: (data) => ({ userId: data.userId, gender: data.gender }),
     notifyOnChangeProps: ['data'],
   });
   const tab = route.params?.tab ?? 'Matches';
+  const TABS = getChatTabs(userData?.gender === 'Female');
 
   useEffect(() => {
     if (tab) {
