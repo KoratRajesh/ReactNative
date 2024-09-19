@@ -5,17 +5,15 @@ const styles = StyleSheet.create({
   background: {
     ...StyleSheet.absoluteFillObject,
   },
-  itemWrapper: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
+  itemWrapper: { justifyContent: 'center', paddingHorizontal: 20 },
   paginationContainer: {
     alignSelf: 'center',
     flexDirection: 'row',
     gap: 8,
-    position: 'absolute',
-    top: dimensions[12],
+    paddingTop: dimensions[12],
   },
   wrapper: {
     flex: 1,
-    justifyContent: 'center',
   },
 });
 
