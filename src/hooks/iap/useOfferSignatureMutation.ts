@@ -1,6 +1,7 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { fetchOfferSignatures } from '@api';
-import { Logger } from '@utils';
 import { useAuth } from '../auth';
 
 type LocationApi = typeof fetchOfferSignatures;
@@ -37,8 +38,12 @@ const useOfferSignatureMutation = ({ onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

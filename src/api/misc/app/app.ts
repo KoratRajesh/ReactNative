@@ -1,11 +1,11 @@
+import * as Types from './types';
+
+import { fetcher, getHeaders } from '../../utils';
 import {
-  transformReportReasons,
   transformInitData,
   transformPublicInitData,
+  transformReportReasons,
 } from './utils';
-import { fetcher, getHeaders } from '../../utils';
-
-import * as Types from './types';
 
 const PATH_PREFIX = '/app';
 

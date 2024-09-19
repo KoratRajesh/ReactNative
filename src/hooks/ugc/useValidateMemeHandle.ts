@@ -1,14 +1,14 @@
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 // searchHandleName
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { searchHandleName } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type BaseOptions = Omit<
   UseQueryOptions<
@@ -79,7 +79,12 @@ const useValidateMemeHandle = ({ query, onError, ...options }: Options) => {
     enabled: isSignedIn && query.length > 0,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: (error) => {
       if (onError) {
         onError(error);

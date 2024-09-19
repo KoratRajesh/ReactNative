@@ -1,12 +1,13 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { getTopSuggestions } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from './auth';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { getTopSuggestions } from '@api';
 
 type ApiReturnType = ReturnType<typeof getTopSuggestions>;
 type Suggestions = Awaited<ApiReturnType>['data'];
@@ -32,7 +33,12 @@ const useContactsDiscoveryQuery = ({ onError, ...options }: BaseOptions) => {
     cacheTime: Infinity,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: (error) => {
       if (onError) {
         onError(error);

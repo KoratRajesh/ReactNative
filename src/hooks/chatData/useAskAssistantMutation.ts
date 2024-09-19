@@ -1,12 +1,8 @@
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
-import Constants from 'expo-constants';
-import { Logger } from '@utils';
 import { sendAssistantQuestion } from '@api';
 import { useAuth } from '../auth';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type SendAssistantQuestion = typeof sendAssistantQuestion;
 type ApiParams = Parameters<SendAssistantQuestion>[0];
@@ -55,8 +51,12 @@ const useGenerateAIFlirtMutation = ({
         sessionId,
       });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async (variables) => {
       if (onMutate) onMutate(variables);
     },

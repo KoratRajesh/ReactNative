@@ -1,6 +1,10 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { fetchAvailableItems, reactToMatch } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
+import { InitData, UserAppConfig } from '@types';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import {
   PendingMatchQueryData,
   useAuth,
@@ -8,13 +12,14 @@ import {
   useInitDataMutation,
   useUserDetailsQuery,
 } from '@hooks';
-import { useQueryClient } from '@providers';
-import { InitData, UserAppConfig } from '@types';
-import { AnalyticsManager } from '@managers';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import { fetchAvailableItems, reactToMatch } from '@api';
 
-import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
-import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
+import { AnalyticsManager } from '@managers';
 import { ReactToMatchData } from '@api/v1/matches/types';
+import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
+import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
+import { useQueryClient } from '@providers';
 
 type InfiniteQueryData = {
   pages: SchmoozedYouQueryData[];
@@ -276,8 +281,12 @@ const useReactToMatchMutation = ({
         exact: true,
       });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

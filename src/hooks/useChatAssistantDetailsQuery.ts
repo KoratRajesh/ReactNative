@@ -1,12 +1,16 @@
-import { Logger, QueryKeyGenerator } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from './auth';
 
-import Constants from 'expo-constants';
 import { getChatAssistantFeatureDetails } from '@api';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+// const REQUEST_RETRY_COUNT: number =
+//   Constants.expoConfig?.extra?.requestRetryCount;
 
 type APIResponse = Awaited<ReturnType<typeof getChatAssistantFeatureDetails>>;
 type QueryData = APIResponse;
@@ -40,7 +44,12 @@ const useChatAssistantDetailsQuery = <T = QueryData>({
     enabled: isSignedIn,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: Infinity,
     cacheTime: Infinity,
     onError: (error) => {

@@ -1,6 +1,7 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { saveOfferInteraction } from '@api';
-import { Logger } from '@utils';
 import { useAuth } from '../auth';
 
 type OfferInteractApi = typeof saveOfferInteraction;
@@ -41,8 +42,12 @@ const useSaveOfferInteractionMutation = ({
         onSuccess(data, payload, context);
       }
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

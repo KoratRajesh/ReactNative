@@ -1,17 +1,15 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-import { useAuth } from '../auth';
-
-import { blockAndReportUser } from '@api';
-
-import { Logger, QueryKeyGenerator } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { ChatRoom } from '@types';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { blockAndReportUser } from '@api';
+import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
 
 type BlockUserApi = typeof blockAndReportUser;
 type ApiParams = Parameters<BlockUserApi>[0];
@@ -43,7 +41,7 @@ const useBlockUserMutation = ({
   const queryClient = useQueryClient();
 
   const chatMessageMutation = useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       isReport,
       reportReason,
       reportedFromFlow,
@@ -56,7 +54,7 @@ const useBlockUserMutation = ({
         throw new Error('User not authenticated!');
       }
 
-      return blockAndReportUser({
+      return await blockAndReportUser({
         authToken,
         isReport,
         reportReason,
@@ -67,8 +65,12 @@ const useBlockUserMutation = ({
         meta,
       });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async (variables) => {
       if (
         variables.chatroomId &&

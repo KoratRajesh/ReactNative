@@ -1,10 +1,11 @@
-import { fetcher, getHeaders } from '@api/utils';
-import { DeleteAccountPayload } from './types';
-import { transformConnectedAccount } from './utils';
 import {
   GetConnectedAccountsPayload,
   GetConnectedAccountsResponse,
 } from '../../v1/auth/types';
+import { fetcher, getHeaders } from '@api/utils';
+
+import { DeleteAccountPayload } from './types';
+import { transformConnectedAccount } from './utils';
 
 const endPoint = '/v2/auth';
 

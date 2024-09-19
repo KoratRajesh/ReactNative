@@ -1,7 +1,3 @@
-import { fetcher, getHeaders } from '../../../utils';
-import { convertProfileDataToPayload, convertResToProfileData } from './utils';
-import { mapValueToReviewState } from '@utils';
-
 import {
   GetOtherUserProfileAPI,
   GetUserProfileAPI,
@@ -11,7 +7,11 @@ import {
   ToggleEmailNotificationStatusApiPayload,
   UserProfileRawData,
 } from './types';
+import { convertProfileDataToPayload, convertResToProfileData } from './utils';
+import { fetcher, getHeaders } from '../../../utils';
+
 import { OtherProfileRaw } from '@types';
+import { mapValueToReviewState } from '@utils';
 import transformOtherProfile from './utils/otherProfileTransformer';
 
 const PATH_PREFIX = '/v3/users/profiles';

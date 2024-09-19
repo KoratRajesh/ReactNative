@@ -146,6 +146,9 @@ const QueryKeyGenerator = {
   //instagram
   InstagramToken: () => ['instagram', 'token'],
   InstagramSecret: () => ['instagram', 'secret'],
+
+  TestErrorCode: () => ['Test', 'Error', 'Code'],
+  ErrorCodeActions: () => ['Error', 'Code', 'Actions'],
 } as const;
 
 export default QueryKeyGenerator;

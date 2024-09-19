@@ -1,15 +1,10 @@
-import { useRef } from 'react';
 import { InfiniteData, useInfiniteQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import { QueryKeyGenerator, retryCondition, retryDelayCondition } from '@utils';
 import { useAuth, useSignInStatus } from '../auth';
-import { useQueryClient } from '@providers';
 
 import { getSchmoozedYouMatches } from '@api';
-import { QueryKeyGenerator } from '@utils';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { useQueryClient } from '@providers';
+import { useRef } from 'react';
 
 const LIMIT = 20;
 
@@ -81,7 +76,12 @@ const useSchmoozedYouMatches = () => {
     cacheTime: Infinity,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
   });
   return matchSuggestionQuery;
 };

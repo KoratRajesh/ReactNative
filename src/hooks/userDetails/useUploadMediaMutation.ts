@@ -1,9 +1,9 @@
-import { uploadImageToServer } from '@api/media-server';
-import { useFetchInitData } from '@hooks';
-import { useAuth } from '@hooks/auth';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
 import { Logger } from '@utils';
+import { uploadImageToServer } from '@api/media-server';
+import { useAuth } from '@hooks/auth';
+import { useFetchInitData } from '@hooks';
 
 type UploadToMsServer = typeof uploadImageToServer;
 type ApiReturnType = ReturnType<UploadToMsServer>;
@@ -31,7 +31,7 @@ const useUploadMediaMutation = ({ onError, ...options }: Options) => {
       const uploadToS3Server = awsUploadSources
         ? awsUploadSources['pose_verification']
         : false;
-      return uploadImageToServer({
+      return await uploadImageToServer({
         authToken: token,
         filePath,
         type: 'USER_PIC',

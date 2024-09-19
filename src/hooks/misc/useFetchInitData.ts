@@ -1,14 +1,15 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-import { getInitData } from '@api';
-
-import { Logger, QueryKeyGenerator } from '@utils';
-import { InitData } from '@types';
-import { useAuth, useSignInStatus } from '../auth';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { useAuth, useSignInStatus } from '../auth';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { InitData } from '@types';
+import { getInitData } from '@api';
 
 interface Options<TData>
   extends Omit<
@@ -42,7 +43,12 @@ const useFetchInitData = <T = InitData>({
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: Infinity,
     onError: (error: Error) => {
       if (onError) {
