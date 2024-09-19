@@ -40,7 +40,7 @@ class MainApplication : Application(), ReactApplication {
           )
 
   override val reactHost: ReactHost
-    get() = ReactNativeHostWrapper.createReactHost(applicationContext, reactNativeHost)
+    get() = getDefaultReactHost(this.applicationContext, reactNativeHost)
 
 
   override fun onCreate() {
