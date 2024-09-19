@@ -17,7 +17,7 @@ const disablePressStates = new Set([
   'UNDER_REVIEW',
   'UNDER_REVIEW__FACE_NOT_MATCH',
   'UNDER_REVIEW__POSE_NOT_MATCH',
-  // 'VERIFIED',
+  'VERIFIED',
 ]);
 
 const iconMap = {
