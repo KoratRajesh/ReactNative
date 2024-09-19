@@ -96,7 +96,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       unsubscribe();
     };
   }, [chatroomid, userData?.userId]);
-
+  // https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
