@@ -162,8 +162,8 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
               color: colors.typography.onyx,
             }}
           >
-            Rant your heart-out, get support and advice with our empathetic
-            therapist
+            This is your personal diary so share your deepest secrets and see
+            what it shares back
           </StyledText>
         </View>
         <Radio isSelected={currentPersona === 'rant'} />

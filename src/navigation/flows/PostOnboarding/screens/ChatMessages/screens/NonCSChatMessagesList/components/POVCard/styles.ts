@@ -1,0 +1,46 @@
+import { Dimensions, StyleSheet } from 'react-native';
+
+import { colors } from '@foundation';
+
+const styles = StyleSheet.create({
+  card: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.common.white,
+    borderRadius: 16,
+    justifyContent: 'center',
+    left: 20,
+    overflow: 'hidden',
+    paddingBottom: 12,
+    width: Dimensions.get('screen').width - 40,
+  },
+  divider: {
+    backgroundColor: colors.divider.dividerWhiteDiv,
+    height: 1.2,
+    marginVertical: 12,
+    width: '100%',
+  },
+  header: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    flexDirection: 'row',
+
+    justifyContent: 'center',
+    paddingVertical: 12,
+    width: '100%',
+  },
+  lottie: {
+    height: 14,
+    width: 144,
+  },
+  photoAvatar: {
+    borderColor: colors.divider.dividerWhiteDiv,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    height: 24,
+    width: 24,
+  },
+});
+
+export default styles;

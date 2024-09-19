@@ -1,18 +1,16 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
 import {
   CSChatMessagesListScreen,
   MessageMediaScreen,
   NonCSChatMessagesListScreen,
+  POVFullScreen,
   SelectedChatMessageScreen,
 } from './screens';
 
-import { ReplyProvider } from './providers';
-
-import navigatorOptions from '../../../navigatorOptions';
-
 import type { InternalChatMessagesScreenStackParamList } from './types';
+import { ReplyProvider } from './providers';
 import { WebViewScreen } from '@navigation/flows';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import navigatorOptions from '../../../navigatorOptions';
 
 const ChatMessagesScreenStack =
   createNativeStackNavigator<InternalChatMessagesScreenStackParamList>();
@@ -47,6 +45,10 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={WebViewScreen}
           name="WebView"
+        />
+        <ChatMessagesScreenStack.Screen
+          component={POVFullScreen}
+          name="POVFullScreen"
         />
       </ChatMessagesScreenStack.Navigator>
     </ReplyProvider>

@@ -1,26 +1,23 @@
-import { ReactNode, useEffect, useState } from 'react';
-import { Pressable, View, Dimensions } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-
-import { ForwardIcon, Show, StyledText, TextButton } from '@components';
-import ErrorFallback from '../ErrorFallback';
+import type { ChatRoom, UserSentMessage } from '@types';
 import {
   ChatRoomTile,
   ChatRoomTileDivider,
 } from '../../../../../../../../components';
-
+import { Dimensions, Pressable, View } from 'react-native';
+import { ForwardIcon, Show, StyledText, TextButton } from '@components';
+import { ReactNode, useEffect, useState } from 'react';
 import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { Props } from './types';
-import type { ChatRoom, UserSentMessage } from '@types';
 import type { ChatListScreenNavigationProp } from '../../../../types';
-import { useUpdateLastReadTimeMutation } from '@hooks';
-import { useRealm } from '@realm/react';
-import MiniInviteCard from '../MiniInviteCard';
+import ErrorFallback from '../ErrorFallback';
 import InviteFriendsCard from '../InviteFriendsCard';
+import MiniInviteCard from '../MiniInviteCard';
+import type { Props } from './types';
+import { dimensions } from '@foundation';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
+import { useUpdateLastReadTimeMutation } from '@hooks';
 
 const screenHeight = Dimensions.get('screen').height;
 
@@ -101,6 +98,7 @@ const ConversationsSection = ({ maxVisibleCount }: Props) => {
           case 'mediaReply':
           case 'text':
           case 'textReply':
+          case 'povReply':
             lastMessage = chatRoomDetails.lastMessageDetails;
         }
       }

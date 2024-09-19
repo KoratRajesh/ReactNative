@@ -56,7 +56,7 @@ const useAIChatAssistantMessagesQuery = ({
       const responseList = getParsedResponses({
         rawCollection: collectionSnapshot,
       });
-      console.log('response list', responseList);
+
       return responseList;
     },
     // initialData: getInitialDataFromDB(

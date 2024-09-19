@@ -1,10 +1,11 @@
 import { Pressable, View } from 'react-native';
-import styles from './styles';
-import FastImage from 'react-native-fast-image';
-import CompatibleCategories from '../CompatibleCategories';
-import { Show } from '@components';
+
 import AnimatedLottieView from 'lottie-react-native';
+import CompatibleCategories from '../CompatibleCategories';
+import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+import { Show } from '@components';
+import styles from './styles';
 
 const FirstCard = ({
   onPressNext,

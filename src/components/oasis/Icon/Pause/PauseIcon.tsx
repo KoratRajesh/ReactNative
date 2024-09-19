@@ -1,7 +1,8 @@
-import { colors } from '@foundation';
 import Svg, { Path } from 'react-native-svg';
 
-const PauseIcon = ({ color = colors.white, size = 16 }) => {
+import { colors } from '@foundation';
+
+const PauseIcon = ({ color = colors.common.white, size = 16 }) => {
   return (
     <Svg fill="none" height={size} viewBox="0 0 20 20" width={size}>
       <Path

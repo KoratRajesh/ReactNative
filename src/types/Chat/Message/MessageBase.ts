@@ -27,7 +27,8 @@ interface MessageBase extends BaseAttributes {
     | 'clickableLink'
     | 'aiGift'
     | 'aiGiftNudge'
-    | 'bffMatch';
+    | 'bffMatch'
+    | 'povReply';
 }
 
 export type { MessageBase };

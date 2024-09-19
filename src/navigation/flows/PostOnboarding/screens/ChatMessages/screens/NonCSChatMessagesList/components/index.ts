@@ -11,3 +11,4 @@ export { default as UnavailableReadReceiptInfo } from './UnavailableReadReceiptI
 export { default as WeMetGuide } from './WeMetGuide';
 export { default as ReadReceiptGuide } from './ReadReceiptGuide';
 export * from './AIDatingCoach';
+export { default as POVCard } from './POVCard';

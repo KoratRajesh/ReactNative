@@ -35,7 +35,7 @@ const addResponseToList = ({
   responseList: ChatAssistantResponse[];
 }) => {
   const list = responseList || [];
-  console.log(responseList);
+
   const newList = [...list];
 
   const comparator = (a, b) => b.createdAt - a.createdAt;

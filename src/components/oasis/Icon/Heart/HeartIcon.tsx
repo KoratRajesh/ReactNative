@@ -1,16 +1,12 @@
-import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
-
-import Show from '../../Show';
-
-import { useAnimatedIconColor } from '@providers';
-
-import { animatedIconPropAdapter } from '@utils';
-
+import type { AnimatedPathProps, PathProps, Props } from './types';
+import Svg, { Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 
-import type { AnimatedPathProps, PathProps, Props } from './types';
+import Show from '../../Show';
+import { View } from 'react-native';
+import { animatedIconPropAdapter } from '@utils';
+import { useAnimatedIconColor } from '@providers';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -83,19 +79,23 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
  * In the above example, the `HeartIcon` icon will be `pink` in color irrespective of
  * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
  */
-const HeartIcon = ({ color, isFilled, size = dimensions[4] }: Props) => {
-  const fillColor = isFilled
+const HeartIcon = ({
+  color,
+  isFilled,
+  size = dimensions[4],
+  fillColor,
+}: Props) => {
+  const fColor = fillColor
+    ? fillColor
+    : isFilled
     ? colors.semantics.cinnamonRed
     : colors.common.white;
 
   return (
     <View style={{ aspectRatio: 20 / 20, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
-        <Show
-          fallback={<AnimatedIconPath fillColor={fillColor} />}
-          when={!!color}
-        >
-          <IconPath color={color} fillColor={fillColor} />
+        <Show fallback={<AnimatedIconPath fillColor={fColor} />} when={!!color}>
+          <IconPath color={color} fillColor={fColor} />
         </Show>
       </Svg>
     </View>
