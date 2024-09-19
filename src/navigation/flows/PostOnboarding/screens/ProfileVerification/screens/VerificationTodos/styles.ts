@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   background: {
     ...StyleSheet.absoluteFillObject,
   },
-  itemWrapper: { justifyContent: 'center', paddingHorizontal: 20 },
+  itemWrapper: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
   paginationContainer: {
     alignSelf: 'center',
     flexDirection: 'row',

@@ -21,7 +21,7 @@ const fetcher = async <TResponse>(
   if (baseUrl === '' || !baseUrl || !baseUrl.includes('https://')) {
     baseUrl = API_ORIGIN;
   }
-  baseUrl = 'https://vhagar.schmooze.tech';
+  baseUrl = 'https://drogon.schmooze.tech';
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
   const reqHeaders = { ...getCommonHeaders(), ...(config?.headers || {}) };
