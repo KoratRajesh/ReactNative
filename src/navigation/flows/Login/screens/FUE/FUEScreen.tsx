@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { useRealm } from '@realm/react';
 import { useAppAssets } from '@hooks';
+import { getLinkPreview } from 'link-preview-js';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -93,6 +94,20 @@ const FUEScreen = ({ navigation }: Props) => {
       new Date().getTime()
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    getLinkPreview('https://www.youtube.com/watch?v=OSCQ9vw6m14', {
+      headers: {
+        'user-agent': 'googlebot',
+      },
+    })
+      .then((data) => {
+        console.log('data', data);
+      })
+      .catch((error) => {
+        console.log('error', error);
+      });
   }, []);
 
   return (
