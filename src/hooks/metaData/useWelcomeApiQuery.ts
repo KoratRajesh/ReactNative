@@ -1,12 +1,14 @@
+import {
+  Logger,
+  QueryKeyGenerator,
+  getDeviceKey,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+
 import { Platform } from 'react-native';
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
 import { getCountryCode } from '@api';
-import { getDeviceKey, Logger, QueryKeyGenerator } from '@utils';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type ApiReturnType = Awaited<ReturnType<typeof getCountryCode>>;
 type BaseOptions = Omit<
@@ -31,7 +33,13 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
         providerMethod: data.providerMethod,
       };
     },
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      console.log('count', count);
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: (error) => {
       if (onError) {
         onError(error);

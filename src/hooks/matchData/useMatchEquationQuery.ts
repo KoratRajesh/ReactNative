@@ -1,14 +1,14 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getMatchEquation } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
 import { MemeSwipeCountManager } from '@managers';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { getMatchEquation } from '@api';
 
 type APIResponse = Awaited<ReturnType<typeof getMatchEquation>>;
 type QueryData = APIResponse;
@@ -42,7 +42,12 @@ const useMatchEquationQuery = <T = QueryData>({
     enabled: isSignedIn,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: Infinity,
     cacheTime: Infinity,
     onError: (error) => {

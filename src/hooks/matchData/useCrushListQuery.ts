@@ -1,13 +1,9 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import { QueryKeyGenerator, retryCondition, retryDelayCondition } from '@utils';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getInvitedCrushes } from '@api';
-import { QueryKeyGenerator } from '@utils';
+import { useInfiniteQuery } from '@tanstack/react-query';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 const LIMIT = 10;
 type FetchInvitedCrushedAPI = typeof getInvitedCrushes;
 type CrushesData = Awaited<ReturnType<FetchInvitedCrushedAPI>>;
@@ -45,7 +41,12 @@ const useCrushListQuery = () => {
     cacheTime: Infinity,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
   });
 
   return listQuery;

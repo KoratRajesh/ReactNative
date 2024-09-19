@@ -1,7 +1,13 @@
-import { deleteConnectedAccounts } from '@api';
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { getDeviceKey, Logger } from '@utils';
+import {
+  Logger,
+  getDeviceKey,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import CryptoJS from 'crypto-js';
+import { deleteConnectedAccounts } from '@api';
 import remoteConfig from '@react-native-firebase/remote-config';
 
 type MemeShareApi = typeof deleteConnectedAccounts;
@@ -46,8 +52,12 @@ const useDeleteConnectedAccounts = ({
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

@@ -1,7 +1,7 @@
-import { create } from 'zustand';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { Logger, getDeviceKey } from '@utils';
+import { StorageKeys, primitiveStorage } from '@storage';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
-
-import { signInToServer, signInWithCustomToken } from './utils';
 import {
   deleteAccount,
   getUserProfile,
@@ -9,15 +9,15 @@ import {
   signOut,
   verifyOtp,
 } from '@api';
-import { primitiveStorage, StorageKeys } from '@storage';
-import crashlytics from '@react-native-firebase/crashlytics';
+import { signInToServer, signInWithCustomToken } from './utils';
+
 import { Auth } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { getDeviceKey, Logger } from '@utils';
 import Toast from 'react-native-toast-message';
-import { queryClient } from '@providers';
 import { UserProfile } from '@types';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { create } from 'zustand';
+import { queryClient } from '@providers';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,

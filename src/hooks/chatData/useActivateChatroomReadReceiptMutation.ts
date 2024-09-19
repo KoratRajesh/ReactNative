@@ -1,16 +1,15 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
+import { ActivateReadReceiptRawResponse, activateReadReceipt } from '@api';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
-import { useAuth } from '../auth';
-
-import { activateReadReceipt, ActivateReadReceiptRawResponse } from '@api';
-
-import { Logger, QueryKeyGenerator } from '@utils';
-import { useQueryClient } from '@providers';
 import { AvailableItemsQueryData } from '@hooks';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
 
 type ActivateReadReceiptAPI = typeof activateReadReceipt;
 type ApiParams = Parameters<ActivateReadReceiptAPI>[0];
@@ -42,8 +41,12 @@ const useActivateChatroomReadReceiptMutation = ({
       });
       return response;
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async () => {
       return true;
     },

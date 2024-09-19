@@ -1,13 +1,9 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import { QueryKeyGenerator, retryCondition, retryDelayCondition } from '@utils';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { fetchBookmarks } from '@api';
-import { QueryKeyGenerator } from '@utils';
+import { useInfiniteQuery } from '@tanstack/react-query';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 const LIMIT = 10;
 type FetchBookmarkAPI = typeof fetchBookmarks;
 type BookmarksData = Awaited<ReturnType<FetchBookmarkAPI>>;
@@ -42,7 +38,12 @@ const useBookmarkQuery = () => {
     cacheTime: Infinity,
     refetchOnReconnect: false,
     refetchOnWindowFocus: 'always',
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
   });
 
   return bookamrkQuery;

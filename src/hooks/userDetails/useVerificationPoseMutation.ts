@@ -1,10 +1,15 @@
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
+import { UserProfile } from '@types';
 import { postPoseChallengePhoto } from '@api';
 import { useAuth } from '@hooks/auth';
 import { useQueryClient } from '@providers';
-
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { UserProfile } from '@types';
-import { Logger, QueryKeyGenerator } from '@utils';
 
 type PoseVerification = typeof postPoseChallengePhoto;
 type ApiParams = Parameters<PoseVerification>[0];
@@ -58,8 +63,12 @@ const useVerificationPoseMutation = ({ onError, ...options }: Options) => {
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

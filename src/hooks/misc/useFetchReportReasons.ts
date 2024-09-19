@@ -1,15 +1,16 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-import { getReportReasons } from '@api';
-
-import { Logger, QueryKeyGenerator } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
+
+import { getReportReasons } from '@api';
 
 type APIResponse = Awaited<ReturnType<typeof getReportReasons>>;
 type QueryData = APIResponse;
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 interface Options<TData>
   extends Omit<
@@ -38,7 +39,12 @@ const useFetchReportReasons = <T = QueryData>({
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: Infinity,
     onError: (error: Error) => {
       if (onError) {

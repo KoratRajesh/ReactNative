@@ -1,13 +1,13 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getInstagramAccessToken } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type BaseOptions = Omit<
   UseQueryOptions<string, unknown, string, string[]>,
@@ -36,7 +36,12 @@ const useInstagramTokenQuery = ({ onError, ...options }: BaseOptions) => {
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     keepPreviousData: true,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: Infinity,
     cacheTime: Infinity,
     onError: (error) => {

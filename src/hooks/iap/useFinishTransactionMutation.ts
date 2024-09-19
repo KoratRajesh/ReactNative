@@ -1,7 +1,8 @@
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
 // FinishTransactionResponse
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
 import { finishTransaction } from '@api';
-import { Logger } from '@utils';
 import { useAuth } from '../auth';
 
 type MemeDeleteApi = typeof finishTransaction;
@@ -43,8 +44,12 @@ const useFinishTransactionMutation = ({
         onSuccess(data, payload, context);
       }
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

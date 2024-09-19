@@ -1,11 +1,10 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useAuth, useSignInStatus } from '../auth';
-
-import { fetchTopArtists } from '@api';
 import { Logger, QueryKeyGenerator } from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+import { useAuth, useSignInStatus } from '../auth';
+
+import Constants from 'expo-constants';
+import { fetchTopArtists } from '@api';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;

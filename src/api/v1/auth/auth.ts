@@ -1,7 +1,6 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import { getDeviceKey } from '@utils';
-import { fetcher, getHeaders } from '../../utils';
 import * as Application from 'expo-application';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   DeleteConnectedAccountsPayload,
   DeleteConnectedAccountsResponse,
@@ -13,6 +12,9 @@ import {
   SignOutPayload,
   SignOutResponse,
 } from './types';
+import { fetcher, getHeaders } from '../../utils';
+
+import { getDeviceKey } from '@utils';
 
 const PATH_PREFIX = '/v1/auth';
 

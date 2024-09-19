@@ -1,17 +1,15 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { getCSChatRoomId } from '@api';
-
-import { Logger, QueryKeyGenerator } from '@utils';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-
 import type { ChatRoom } from '@types';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { getCSChatRoomId } from '@api';
 
 type ChatRoomId = ChatRoom['chatRoomId'];
 interface Options<TData>
@@ -51,7 +49,12 @@ const useCSChatRoomIdQuery = <T = ChatRoomId>({
     enabled: isSignedIn,
     refetchOnReconnect: true,
     staleTime: Infinity,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     placeholderData: () =>
       primitiveStorage.getString(MetaInfoStorageKeys.CSChatRoomId),
     onError: (error) => {

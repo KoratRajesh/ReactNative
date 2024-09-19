@@ -1,23 +1,22 @@
 import {
   InfiniteData,
-  useMutation,
   UseMutationOptions,
+  useMutation,
 } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-import { useAuth } from '../auth';
-
-import { deleteMessage } from '@api';
-import { deleteMessageFromPages } from './utils';
-import { Logger, QueryKeyGenerator } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { addMessageToRealm, deleteMessageFromRealm } from '@db';
 
 import type { Message } from '@types';
-import { addMessageToRealm, deleteMessageFromRealm } from '@db';
+import { deleteMessage } from '@api';
+import { deleteMessageFromPages } from './utils';
+import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type DeleteMessageApi = typeof deleteMessage;
 type ApiParams = Parameters<DeleteMessageApi>[0];
@@ -51,8 +50,12 @@ const useDeleteMessageMutation = ({
         checkMessageExists,
       });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async ({ chatRoomId, messageId }) => {
       deleteMessageFromRealm({ realm, messageId });
 

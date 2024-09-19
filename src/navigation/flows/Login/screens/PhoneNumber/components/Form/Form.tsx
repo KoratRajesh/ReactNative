@@ -1,28 +1,27 @@
-import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
-import remoteConfig from '@react-native-firebase/remote-config';
-import { BaseButton, Show, StyledText, TextField } from '@components';
-import CountryCodeText from '../CountryCodeText';
-import { useOTPConfirmationSetter } from '../../../../providers';
-import {
-  useAuth,
-  useWelcomeApiQuery,
-  useWelcomeApiMutation,
-  useFetchConnectedAccounts,
-} from '@hooks';
-
-import { getDeviceKey, Logger } from '@utils';
-
-import styles from './styles';
-
-import type { Props } from './types';
-import { colors } from '@foundation';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { LoginFormRef } from '../../types';
+import { BaseButton, Show, StyledText, TextField } from '@components';
+import { Logger, getDeviceKey } from '@utils';
+import { Platform, Pressable, View } from 'react-native';
+import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import {
   signInFirebaseWithApple,
   signInFirebaseWithGoogle,
 } from '@hooks/auth/useAuth/utils';
+import {
+  useAuth,
+  useFetchConnectedAccounts,
+  useSendOtpMutation,
+  useWelcomeApiMutation,
+  useWelcomeApiQuery,
+} from '@hooks';
+
+import CountryCodeText from '../CountryCodeText';
+import { LoginFormRef } from '../../types';
+import type { Props } from './types';
+import { colors } from '@foundation';
+import remoteConfig from '@react-native-firebase/remote-config';
+import styles from './styles';
+import { useOTPConfirmationSetter } from '../../../../providers';
 
 const NUMBER_LENGTH = 10;
 
@@ -56,8 +55,8 @@ const Form = forwardRef<LoginFormRef, Props>(
       },
     });
     const setOtpConfirmation = useOTPConfirmationSetter();
-    const sendCustomOtp = useAuth((auth) => auth.sendCustomOtp);
 
+    const { mutateAsync } = useSendOtpMutation({});
     const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
 
     const saveNumber = useCallback(
@@ -78,10 +77,10 @@ const Form = forwardRef<LoginFormRef, Props>(
               isSavingNumber: true,
             }));
             if (data?.countryCode ?? '+91' === '+91') {
-              const result = await sendCustomOtp(
-                '+91' + (phoneNumber ? phoneNumber : number),
-                0
-              );
+              const result = await mutateAsync({
+                phoneNumber: '+91' + (phoneNumber ? phoneNumber : number),
+                attempt: 0,
+              });
               if (!result.data.send_otp_via_firebase) {
                 setOtpConfirmation(null);
                 onSubmit(phoneNumber ? phoneNumber : number);
@@ -145,9 +144,9 @@ const Form = forwardRef<LoginFormRef, Props>(
       [
         data?.countryCode,
         mutate,
+        mutateAsync,
         number,
         onSubmit,
-        sendCustomOtp,
         sendFirebaseOtp,
         setOtpConfirmation,
       ]

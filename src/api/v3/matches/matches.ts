@@ -1,6 +1,3 @@
-import { transformMatchList, transformWidgetState } from './utils';
-import { fetcher, getHeaders } from '../../utils';
-
 import type {
   GetAllMatchesAPIPayload,
   GetAllMatchesAPIResponse,
@@ -9,6 +6,9 @@ import type {
   GetSchmoozedYouAPIPayload,
   GetSchmoozedYouAPIResponse,
 } from './types';
+import { fetcher, getHeaders } from '../../utils';
+import { transformMatchList, transformWidgetState } from './utils';
+
 import { transformSchmoozedYouData } from './utils/transformSchmoozedYouData';
 
 const PATH_PREFIX = '/v4/matches';

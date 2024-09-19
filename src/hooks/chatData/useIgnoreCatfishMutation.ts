@@ -1,14 +1,8 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useAuth } from '../auth';
-
-import { Logger } from '@utils';
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import ignoreSuspiciousPrompt from '@api/v1/chat/ignoreSuspiciousPrompt';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { useAuth } from '../auth';
 
 type IgnoreSuspiciousPrompt = typeof ignoreSuspiciousPrompt;
 type ApiParams = Parameters<IgnoreSuspiciousPrompt>[0];
@@ -39,8 +33,12 @@ const useIgnoreCatfishMutation = ({
         authToken,
       });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async (variables) => {
       //   await removeChatroomFromDb({
       //     database,
