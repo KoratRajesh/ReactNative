@@ -26,6 +26,7 @@ import { LivenessView, PhotoSensitivityInfo } from './components';
 
 import styles from './styles';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const RekogVerification = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
@@ -61,6 +62,15 @@ const RekogVerification = ({ navigation }: Props) => {
 
   const fetchResults = useCallback(
     async (error?: string) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationScreen,
+        eventName: 'Verification Completed',
+        properties: {
+          success: !error,
+          sessionId,
+          error,
+        },
+      });
       setSessionId('');
       setIsLoading(true);
       mutate({ errorText: error, sessionId });
@@ -75,6 +85,10 @@ const RekogVerification = ({ navigation }: Props) => {
   );
 
   const onPress = async () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Start Verification',
+      eventType: EventEnum.VerificationScreen,
+    });
     const { data } = await fetchSessionId();
     if (!data) return;
     setSessionId(data.sessionId);

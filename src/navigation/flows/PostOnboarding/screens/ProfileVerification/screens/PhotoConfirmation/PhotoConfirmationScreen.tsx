@@ -158,6 +158,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         eventName: 'Retake my photo',
         properties: {
           rejected: true,
+          isRekogFaceLivenessEnabled,
         },
       });
 
@@ -188,6 +189,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
         eventName: 'Submit for Verification',
+        properties: { isRekogFaceLivenessEnabled },
       });
 
       setLoading(true);
@@ -205,6 +207,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         eventName: `Pic Uploaded - ${
           uploadedFromMediaServer ? 'Media-server' : 'Cloudinary'
         }`,
+        properties: { isRekogFaceLivenessEnabled },
       });
 
       await mutateAsync({
@@ -218,6 +221,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
         eventName: 'Verification Process Completed',
+        properties: { isRekogFaceLivenessEnabled },
       });
 
       const { routes } = navigation.getState();
@@ -257,6 +261,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.VerificationScreen,
       eventName: 'Retake my photo',
+      properties: { isRekogFaceLivenessEnabled },
     });
     if (isRekogFaceLivenessEnabled) {
       navigation.replace('RekogVerification');
@@ -274,6 +279,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           AnalyticsManager.logEvent({
             eventType: EventEnum.VerificationDropoffPrompt,
             eventName: 'Appeared',
+            properties: { isRekogFaceLivenessEnabled },
           });
           return;
         }
@@ -283,6 +289,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   }, [
     canShowNudgeNodal,
     initData?.userConfig.verifyNudgeModalShown,
+    isRekogFaceLivenessEnabled,
     navigation,
   ]);
   return (
@@ -438,6 +445,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.VerificationScreen,
                     eventName: 'Retake my photo',
+                    properties: { isRekogFaceLivenessEnabled },
                   });
                   navigation.replace('PoseCameraVerification');
                 }}

@@ -13,6 +13,7 @@ import { colors } from '@foundation';
 import { useFetchInitData } from '@hooks';
 
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PhotoSensitivityInfo = () => {
   const { data: profileVerificationPlaceholder } = useFetchInitData({
@@ -22,7 +23,13 @@ const PhotoSensitivityInfo = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
 
   const onPress = () => bottomSheetRef.current?.present();
-  const dismissSheet = () => bottomSheetRef.current?.dismiss();
+  const dismissSheet = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Photo sensitivity - got it',
+      eventType: EventEnum.VerificationScreen,
+    });
+    bottomSheetRef.current?.dismiss();
+  };
 
   const warningData =
     profileVerificationPlaceholder?.livenessData.photoSensitivityWarning;

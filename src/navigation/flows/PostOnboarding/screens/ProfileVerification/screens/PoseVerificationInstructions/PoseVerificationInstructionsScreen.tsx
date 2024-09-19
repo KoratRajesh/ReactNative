@@ -71,6 +71,9 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
     AnalyticsManager.logEvent({
       eventName: 'Verify Me Button',
       eventType: EventEnum.VerificationScreen,
+      properties: {
+        isRekogFaceLivenessEnabled: initData?.isRekogFaceLivenessEnabled,
+      },
     });
 
     if (hasPermission) {
