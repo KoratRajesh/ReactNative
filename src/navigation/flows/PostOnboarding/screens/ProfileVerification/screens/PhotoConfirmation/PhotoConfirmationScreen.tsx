@@ -44,6 +44,7 @@ import { VerifyNudgeModal } from './components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
+import { RekogGuidelines } from '../VerificationTodos/components';
 
 const reviewInstructions = [
   'Schmooze will compare this photo with\n   your profile photo',
@@ -78,6 +79,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     select: (data) => ({
       msUploadSources: data.msUploadSources,
       userConfig: data.userAppConfig,
+      isRekogFaceLivenessEnabled: data.isRekogFaceLivenessEnabled,
     }),
   });
   const { mutateAsync: uploadMediaMutation } = useUploadMediaMutation({});
@@ -95,6 +97,8 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const [nudgeModalVisible, setNudgeModalVisible] = useState(false);
   const { data } = useVerificationPoseQuery({});
   const { photoPath, isRejectedPose } = route.params;
+  const isRekogFaceLivenessEnabled =
+    initData?.isRekogFaceLivenessEnabled ?? false;
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
@@ -136,6 +140,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   }, [queryClient]);
 
   const onSubmit = useCallback(async () => {
+    if (isRekogFaceLivenessEnabled) {
+      navigation.replace('RekogVerification');
+      return;
+    }
     const uploadToMsServer = initData
       ? initData.msUploadSources.poseVerification
       : false;
@@ -235,6 +243,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     hasPermission,
     initData,
     isRejectedPose,
+    isRekogFaceLivenessEnabled,
     mutateAsync,
     navigation,
     openVerifyModal,
@@ -249,7 +258,11 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       eventType: EventEnum.VerificationScreen,
       eventName: 'Retake my photo',
     });
-    navigation.replace('PoseCameraVerification');
+    if (isRekogFaceLivenessEnabled) {
+      navigation.replace('RekogVerification');
+    } else {
+      navigation.replace('PoseCameraVerification');
+    }
   };
 
   useEffect(() => {
@@ -297,63 +310,75 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           tipXOffset={width / 2 - 40}
           label={
             isRejectedPose
-              ? "Oops... Pose didn't match"
+              ? isRekogFaceLivenessEnabled
+                ? 'Oops.. Your face was not clear'
+                : "Oops... Pose didn't match"
               : 'Happy with your photo?'
           }
         />
-        <Show when={!isRejectedPose}>
-          <StyledText
-            style={{
-              textAlign: 'center',
-            }}
-          >
-            Make sure your pose is as similar as possible to the original photo
-          </StyledText>
-        </Show>
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: dimensions[4],
-            paddingHorizontal: 20,
-          }}
+        <Show
+          fallback={<RekogGuidelines parent="instructions" />}
+          when={!isRekogFaceLivenessEnabled}
         >
-          <FastImage
-            source={{
-              uri: data ?? '',
-            }}
-            style={{
-              width: '50%',
-              aspectRatio: 0.75,
-              borderRadius: 16,
-            }}
-          />
-          <View
-            style={[
-              styles.userImageWrapper,
-              {
-                borderColor: isRejectedPose
-                  ? colors.semantics.cinnamonRed
-                  : colors.background.tidalGreen,
-              },
-            ]}
-          >
-            <FastImage
-              source={{
-                uri: isRejectedPose ? profile?.poseChallengeLog.url : photoPath,
-              }}
+          <>
+            <Show when={!isRejectedPose}>
+              <StyledText
+                style={{
+                  textAlign: 'center',
+                }}
+              >
+                Make sure your pose is as similar as possible to the original
+                photo
+              </StyledText>
+            </Show>
+            <View
               style={{
-                flex: 1,
+                flexDirection: 'row',
+                gap: dimensions[4],
+                paddingHorizontal: 20,
               }}
-            />
-            <View style={styles.userImageBg} />
-            {isRejectedPose ? (
+            >
               <FastImage
-                source={require('@images/profile-verification-screen/warning.webp')}
-                style={styles.warning}
+                source={{
+                  uri: data ?? '',
+                }}
+                style={{
+                  width: '50%',
+                  aspectRatio: 0.75,
+                  borderRadius: 16,
+                }}
               />
-            ) : null}
-          </View>
-        </View>
+              <View
+                style={[
+                  styles.userImageWrapper,
+                  {
+                    borderColor: isRejectedPose
+                      ? colors.semantics.cinnamonRed
+                      : colors.background.tidalGreen,
+                  },
+                ]}
+              >
+                <FastImage
+                  source={{
+                    uri: isRejectedPose
+                      ? profile?.poseChallengeLog.url
+                      : photoPath,
+                  }}
+                  style={{
+                    flex: 1,
+                  }}
+                />
+                <View style={styles.userImageBg} />
+                {isRejectedPose ? (
+                  <FastImage
+                    source={require('@images/profile-verification-screen/warning.webp')}
+                    style={styles.warning}
+                  />
+                ) : null}
+              </View>
+            </View>
+          </>
+        </Show>
         <View style={styles.instructionWrapper}>
           <Show when={isRejectedPose}>
             <FastImage
@@ -389,7 +414,11 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               )
             }
             label={
-              isRejectedPose ? 'Retake my photo' : 'Submit for verification'
+              isRejectedPose
+                ? isRekogFaceLivenessEnabled
+                  ? 'Try again'
+                  : 'Retake my photo'
+                : 'Submit for verification'
             }
             onPress={onSubmit}
           />

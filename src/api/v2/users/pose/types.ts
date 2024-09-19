@@ -23,6 +23,7 @@ export type VerificationResponse = {
 
 export type FetchSessionResultsPayload = {
   authToken: string;
+  errorText?: string;
   sessionId: string;
 };
 

@@ -227,8 +227,6 @@ const Card = forwardRef<EditCardRef, Props>(
           user?.verificationState ?? ''
         );
       if (isVerificationOnHault) {
-        console.log('retryVerificationAfterTs', user?.retryVerificationAfterTs);
-
         return;
       } else if (user?.hasAnySuccessfulProfileVerification) {
         faceUnmatchRef.current?.present();

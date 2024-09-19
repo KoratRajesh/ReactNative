@@ -1,13 +1,13 @@
 import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, CameraType } from 'react-native-camera-kit';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import {
   RekogSessionIdData,
-  useFetchRekogResults,
+  useRekogResultsMutation,
   useFetchRekogSession,
 } from '@hooks';
 import {
@@ -35,17 +35,14 @@ const RekogVerification = ({ navigation }: Props) => {
   const { refetch: fetchSessionId } = useFetchRekogSession({
     enabled: false,
   });
-  const { refetch: fetchSessionResults } = useFetchRekogResults({
-    enabled: false,
-    sessionId: sessionId ?? '',
-  });
+  const { mutate } = useRekogResultsMutation({});
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
   };
-  const resetSession = (goBack = false) => {
+  const resetSession = () => {
     queryClient.setQueryData(
       QueryKeyGenerator.RekogSessionId(),
       (prev: RekogSessionIdData) => {
@@ -55,9 +52,6 @@ const RekogVerification = ({ navigation }: Props) => {
         };
       }
     );
-    if (navigation.canGoBack() && goBack) {
-      navigation.goBack();
-    }
   };
 
   const { top } = useSafeAreaInsets();
@@ -65,32 +59,39 @@ const RekogVerification = ({ navigation }: Props) => {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const fetchResults = async () => {
+  const fetchResults = async (error?: string) => {
+    console.log('fetchResults', { error });
     setIsLoading(true);
-    await fetchSessionResults();
+    mutate({ errorText: error, sessionId });
     setIsLoading(false);
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { incognitoStatus: false, openCompletetionModal: false },
     });
-    resetSession(false);
-  };
-
-  const handleError = (error: string) => {
-    console.log(error);
-    fetchResults();
-    resetSession(true);
+    resetSession();
   };
 
   const onPress = async () => {
     const { data } = await fetchSessionId();
-    console.log(data);
     if (!data) return;
     setSessionId(data.sessionId);
   };
 
   const livenessViewEnabled = sessionId.length > 0;
-  // console.log('livenessViewEnabled', sessionId);
+
+  useEffect(() => {
+    console.log('livenessViewEnabled effect', livenessViewEnabled);
+    const listener = navigation.addListener('beforeRemove', (e) => {
+      console.log(JSON.stringify(e.data.action));
+      // console.log(JSON.stringify(e.defaultPrevented));
+      // console.log(JSON.stringify(e.target));
+      // console.log(JSON.stringify(e.type));
+      // e.preventDefault();
+    });
+    return () => listener();
+  }, [navigation, livenessViewEnabled]);
+
+  console.log('sessionId', sessionId);
 
   return (
     <BottomSheetProvider>
@@ -133,7 +134,7 @@ const RekogVerification = ({ navigation }: Props) => {
             </View>
           ) : (
             <LivenessView
-              handleError={(error) => handleError(error)}
+              handleError={(error) => fetchResults(error)}
               handleSuccess={() => fetchResults()}
               sessionId={sessionId}
             />

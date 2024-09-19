@@ -47,11 +47,11 @@ const VerifyNudgeModal = ({ onClose, onSubmit }: Props) => {
             style={[styles.text, { color: colors.common.black }]}
             variant="h3"
           >
-            Get upto{' '}
+            Verified profiles are trusted more and get upto{' '}
             <StyledText style={{ color: colors.primary.yaleBlue }} variant="h3">
               3x more
             </StyledText>{' '}
-            likes by verifying your photo
+            likes
           </StyledText>
           <StyledText style={styles.text} variant="b2-m">
             Verified users prefer to connect with other verified profiles and

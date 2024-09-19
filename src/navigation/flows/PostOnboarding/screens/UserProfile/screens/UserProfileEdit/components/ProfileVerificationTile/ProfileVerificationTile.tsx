@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ArrowIcon, Show, StyledText, TextButton } from '@components';
 import { HelperBtnProps, Props } from './types';
-import { useUserDetailsQuery } from '@hooks';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { useMemo } from 'react';
 
@@ -44,6 +44,9 @@ const ctaText = {
 
 const ProfileVerificationTile = ({ onPress }: Props) => {
   const { data } = useUserDetailsQuery();
+  const { data: isRekogFaceLivenessEnabled = false } = useFetchInitData({
+    select: (data) => data.isRekogFaceLivenessEnabled,
+  });
 
   const state = data?.verificationState ?? 'NA';
 
@@ -59,17 +62,10 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
     const diffMs = retryVerificationAfterTs - Date.now();
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    const text = `You have exceeded the limit of photo attempts allowed after ${
-      diffHours > 0 ? `${diffHours} hrs` : `${diffMinutes} mins`
-    }. Try again later`;
+    const diffText = diffHours > 0 ? `${diffHours} hrs` : `${diffMinutes} mins`;
+    const text = `Your attempt to verify your photo has failed, please try again after ${diffText}`;
     return text;
   }, [retryVerificationAfterTs]);
-
-  console.log(
-    'ProfileVerificationTile',
-    retryVerificationAfterTs,
-    isVerificationOnHault
-  );
 
   const onPressContainer = () => {
     if (disablePressStates.has(state)) return;
@@ -95,26 +91,31 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
         >
           <StyledText variant="h4">{ctaText[state]}</StyledText>
         </Show>
-        <Show
-          when={rejectedStates.has(state)}
-          fallback={
-            <Show when={state == 'NA'}>
-              <HelperButton label={'Verify'} onPress={onPress} />
-            </Show>
-          }
-        >
-          <HelperButton label={'Retry'} onPress={onPress} />
+        <Show when={!isVerificationOnHault}>
+          <Show
+            when={rejectedStates.has(state)}
+            fallback={
+              <Show when={state == 'NA'}>
+                <HelperButton label={'Verify'} onPress={onPress} />
+              </Show>
+            }
+          >
+            <HelperButton label={'Retry'} onPress={onPress} />
+          </Show>
         </Show>
       </View>
       <Show
         when={
-          state === 'REJECTED__POSE_NOT_MATCH' ||
-          state === 'REJECTED__FACE_NOT_MATCH'
+          (state === 'REJECTED__POSE_NOT_MATCH' ||
+            state === 'REJECTED__FACE_NOT_MATCH') &&
+          !isVerificationOnHault
         }
       >
         <StyledText style={styles.helperText} variant="b2-m">
           {state === 'REJECTED__POSE_NOT_MATCH'
-            ? 'Copy the pose correctly and make sure your face is clearly visible'
+            ? isRekogFaceLivenessEnabled
+              ? 'Fill the oval with your face and make sure your face is clearly visible'
+              : 'Copy the pose correctly and make sure your face is clearly visible'
             : 'Upload a profile photo that shows your face clearly before you retry verification'}
         </StyledText>
       </Show>

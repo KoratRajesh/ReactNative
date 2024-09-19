@@ -36,3 +36,7 @@
 
 -dontwarn kotlinx.parcelize.Parcelize
 -keep class io.realm.react.**
+
+# EXPO 51 changes, remove the following two rules if downgrading to 50
+-keep class okhttp3.internal.publicsuffix.PublicSuffixDatabase
+-keepnames class okhttp3.internal.publicsuffix.PublicSuffixDatabase

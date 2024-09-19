@@ -61,12 +61,15 @@ const fetchLivenessSessionId = async ({ authToken }: FetchSessionIdPayload) => {
 
 const fetchLivenessResults = async ({
   authToken,
+  errorText,
   sessionId,
 }: FetchSessionResultsPayload) => {
   const { data } = await fetcher<VerificationResponse>(
     `${LIVENESS_URL}/${sessionId}/results`,
     {
+      method: 'POST',
       headers: getHeaders({ authToken }),
+      body: JSON.stringify({ error_text: errorText }),
     }
   );
 

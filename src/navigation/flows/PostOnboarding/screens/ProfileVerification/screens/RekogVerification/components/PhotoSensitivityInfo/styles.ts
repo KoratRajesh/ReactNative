@@ -21,6 +21,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   infoIcon: {
+    alignSelf: 'flex-start',
     transform: [{ scaleY: -1 }],
   },
   textCenter: { textAlign: 'center' },

@@ -151,7 +151,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
             style={styles.instructionImage}
           />
           <View>
-            <StyledText variant="h4">For Successful verification</StyledText>
+            <StyledText variant="h4">Verification checklist</StyledText>
             <FlatList
               renderItem={renderBulletList}
               data={
