@@ -83,7 +83,7 @@ const Tooltip = ({
             <Show when={!!headingIcon}>{headingIcon!}</Show>
             <StyledText
               style={contentStyle}
-              variant={size == 'lg' ? 'h3' : 'b2-m'}
+              variant={size == 'lg' ? 'h4' : 'b2-m'}
             >
               {label}
             </StyledText>

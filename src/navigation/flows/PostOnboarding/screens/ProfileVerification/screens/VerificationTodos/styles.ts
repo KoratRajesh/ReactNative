@@ -10,10 +10,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     gap: 8,
-    paddingTop: dimensions[12],
+    position: 'absolute',
+    top: dimensions[12],
   },
   wrapper: {
     flex: 1,
+    justifyContent: 'center',
   },
 });
 
