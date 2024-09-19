@@ -26,15 +26,10 @@ type Options = Omit<
 >;
 
 const useSendOtpMutation = ({ ...options }: Options = {}) => {
-  const authToken = useAuth((auth) => auth.token);
-
   const clearAuthData = useAuth((auth) => auth.clearAuthData);
   const sendCustomOtp = useAuth((auth) => auth.sendCustomOtp);
   const useOTPMutation = useMutation({
     mutationFn: async ({ phoneNumber, attempt }) => {
-      if (!authToken) {
-        throw Error('no auth token');
-      }
       return await sendCustomOtp(phoneNumber, attempt);
     },
 

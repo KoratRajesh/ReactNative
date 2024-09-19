@@ -10,6 +10,7 @@ import {
 import {
   useAuth,
   useFetchConnectedAccounts,
+  useSendOtpMutation,
   useWelcomeApiMutation,
   useWelcomeApiQuery,
 } from '@hooks';
@@ -54,8 +55,8 @@ const Form = forwardRef<LoginFormRef, Props>(
       },
     });
     const setOtpConfirmation = useOTPConfirmationSetter();
-    const sendCustomOtp = useAuth((auth) => auth.sendCustomOtp);
 
+    const { mutateAsync } = useSendOtpMutation({});
     const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
 
     const saveNumber = useCallback(
@@ -76,10 +77,10 @@ const Form = forwardRef<LoginFormRef, Props>(
               isSavingNumber: true,
             }));
             if (data?.countryCode ?? '+91' === '+91') {
-              const result = await sendCustomOtp(
-                '+91' + (phoneNumber ? phoneNumber : number),
-                0
-              );
+              const result = await mutateAsync({
+                phoneNumber: '+91' + (phoneNumber ? phoneNumber : number),
+                attempt: 0,
+              });
               if (!result.data.send_otp_via_firebase) {
                 setOtpConfirmation(null);
                 onSubmit(phoneNumber ? phoneNumber : number);
@@ -143,9 +144,9 @@ const Form = forwardRef<LoginFormRef, Props>(
       [
         data?.countryCode,
         mutate,
+        mutateAsync,
         number,
         onSubmit,
-        sendCustomOtp,
         sendFirebaseOtp,
         setOtpConfirmation,
       ]

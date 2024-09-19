@@ -1,23 +1,23 @@
-import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
-import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
 
-import OTPInput from '../OTPInput';
-import ResendOTPField from '../ResendOTPField';
-import { BaseButton } from '@components';
-
-import { useAuth, useWelcomeApiQuery } from '@hooks';
-
-import { Logger } from '@utils';
-
-import styles from './styles';
-
-import { useOTPConfirmationValue } from '../../../../providers';
-
-import type { Props } from './types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Platform, View } from 'react-native';
+import {
+  useAuth,
+  useSignInWithCustomOTPMutation,
+  useWelcomeApiQuery,
+} from '@hooks';
+import { useEffect, useState } from 'react';
+
+import { BaseButton } from '@components';
+import Constants from 'expo-constants';
+import { Logger } from '@utils';
+import OTPInput from '../OTPInput';
+import type { Props } from './types';
+import ResendOTPField from '../ResendOTPField';
+import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
+import { useOTPConfirmationValue } from '../../../../providers';
 import { useOtpVerify } from 'react-native-otp-verify';
 
 const OTP_LENGTH: number = Constants.expoConfig?.extra?.otpLength;
@@ -46,8 +46,8 @@ const Form = ({ phoneNumber }: Props) => {
     return () => stopListener();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const signInWithCustomOTP = useAuth((auth) => auth.signInWithCustomOTP);
 
+  const { mutateAsync } = useSignInWithCustomOTPMutation({});
   const signInWithFirebaseOtp = useAuth((auth) => auth.signInWithOtp);
   const verifyOTPAndSignIn = async (autoOtp?: string) => {
     try {
@@ -58,10 +58,10 @@ const Form = ({ phoneNumber }: Props) => {
       if (autoOtp?.length === OTP_LENGTH || otp.length === OTP_LENGTH) {
         setSigningInData((oldData) => ({ ...oldData, isSigningIn: true }));
         if (!confirmationValue) {
-          await signInWithCustomOTP(
-            autoOtp?.length === 6 ? autoOtp : otp,
-            phoneNumber
-          );
+          await mutateAsync({
+            otp: autoOtp?.length === 6 ? autoOtp : otp,
+            phoneNumber,
+          });
         } else {
           if (confirmationValue)
             await signInWithFirebaseOtp(otp, confirmationValue);
