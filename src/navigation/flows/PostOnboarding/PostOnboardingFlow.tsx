@@ -1402,7 +1402,11 @@ const PostOnboardingFlow = () => {
             (prev: UserProfile) => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
-              if (firebaseVerificationState) {
+
+              if (
+                firebaseVerificationState &&
+                keyName != 'retryVerificationAfterTs'
+              ) {
                 const positiveStates: VerificationState[] = ['VERIFIED'];
                 const negativeStates: VerificationState[] = [
                   'REJECTED',
