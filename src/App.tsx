@@ -1,14 +1,14 @@
-import { useEffect } from 'react';
-import { LogBox, StatusBar } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { Navigator } from '@navigation';
-import { Show } from '@components';
+import * as Updates from 'expo-updates';
 
-import { useInit } from '@hooks';
-
-import { colors } from '@foundation';
+import { LogBox, StatusBar } from 'react-native';
 
 import DeepLinking from '@navigation/DeepLinking';
+import { Navigator } from '@navigation';
+import { Show } from '@components';
+import { colors } from '@foundation';
+import { useEffect } from 'react';
+import { useInit } from '@hooks';
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
@@ -27,12 +27,26 @@ if (__DEV__) {
 }
 
 const App = () => {
+  const onFetchUpdateAsync = async () => {
+    try {
+      const update = await Updates.checkForUpdateAsync();
+
+      if (update.isAvailable) {
+        await Updates.fetchUpdateAsync();
+        await Updates.reloadAsync();
+      }
+    } catch (error) {
+      // You can also add an alert() to see the error message in case of an error when fetching updates.
+      alert(`Error fetching latest Expo update: ${error}`);
+    }
+  };
   const isInitComplete = useInit();
 
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {
       SplashScreen.hideAsync();
+      onFetchUpdateAsync();
     }
   }, [isInitComplete]);
 

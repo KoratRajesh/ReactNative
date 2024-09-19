@@ -9,8 +9,10 @@
     <key>EXUpdatesLaunchWaitMs</key>
     <integer>0</integer>
     <key>EXUpdatesSDKVersion</key>
-    <string>48.0.0</string>
+    <string>50.0.20</string>
+     <key>EXUpdatesRuntimeVersion</key>
+    <string>1.0.0</string>
     <key>EXUpdatesURL</key>
-    <string>https://exp.host/@schmooze/schmooze</string>
+    <string>https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c</string>
   </dict>
 </plist>
