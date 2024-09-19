@@ -113,7 +113,6 @@ const RekogVerification = ({ navigation }: Props) => {
     };
   }, [navigation, fetchResults, sessionId]);
 
-  console.log('RekogVerification rendered');
   return (
     <BottomSheetProvider>
       <ScreenFrame>
