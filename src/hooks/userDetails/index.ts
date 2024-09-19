@@ -39,3 +39,4 @@ export { default as useMatchLocationMutation } from './useMatchLocationMutation'
 
 export { default as useSessionDetailMutation } from './useSessionDetailMutation';
 export { default as useToggleEmailNotification } from './useToggleEmailNotification';
+export { default as useViewProfileMutation } from './useViewProfileMutation';
