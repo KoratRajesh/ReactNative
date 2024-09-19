@@ -1,7 +1,7 @@
-import { Modal, View } from 'react-native';
+import { AppState, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, CameraType } from 'react-native-camera-kit';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
@@ -42,7 +42,7 @@ const RekogVerification = ({ navigation }: Props) => {
       navigation.goBack();
     }
   };
-  const resetSession = () => {
+  const resetSession = useCallback(() => {
     queryClient.setQueryData(
       QueryKeyGenerator.RekogSessionId(),
       (prev: RekogSessionIdData) => {
@@ -52,24 +52,27 @@ const RekogVerification = ({ navigation }: Props) => {
         };
       }
     );
-  };
+  }, [queryClient]);
 
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(top, dimensions[12]),
   };
 
-  const fetchResults = async (error?: string) => {
-    console.log('fetchResults', { error });
-    setIsLoading(true);
-    mutate({ errorText: error, sessionId });
-    setIsLoading(false);
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-      params: { incognitoStatus: false, openCompletetionModal: false },
-    });
-    resetSession();
-  };
+  const fetchResults = useCallback(
+    async (error?: string) => {
+      setSessionId('');
+      setIsLoading(true);
+      mutate({ errorText: error, sessionId });
+      setIsLoading(false);
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { incognitoStatus: false, openCompletetionModal: false },
+      });
+      resetSession();
+    },
+    [mutate, navigation, resetSession, sessionId]
+  );
 
   const onPress = async () => {
     const { data } = await fetchSessionId();
@@ -80,19 +83,23 @@ const RekogVerification = ({ navigation }: Props) => {
   const livenessViewEnabled = sessionId.length > 0;
 
   useEffect(() => {
-    console.log('livenessViewEnabled effect', livenessViewEnabled);
-    const listener = navigation.addListener('beforeRemove', (e) => {
-      console.log(JSON.stringify(e.data.action));
-      // console.log(JSON.stringify(e.defaultPrevented));
-      // console.log(JSON.stringify(e.target));
-      // console.log(JSON.stringify(e.type));
-      // e.preventDefault();
+    const navListener = navigation.addListener('beforeRemove', (e) => {
+      if (e.data.action.type === 'GO_BACK' && sessionId.length > 0) {
+        fetchResults('User pressed back button');
+      }
     });
-    return () => listener();
-  }, [navigation, livenessViewEnabled]);
+    const appListener = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'background' && sessionId.length > 0) {
+        fetchResults('User sent app to background');
+      }
+    });
+    return () => {
+      navListener();
+      appListener.remove();
+    };
+  }, [navigation, fetchResults, sessionId]);
 
-  console.log('sessionId', sessionId);
-
+  console.log('RekogVerification rendered');
   return (
     <BottomSheetProvider>
       <ScreenFrame>
