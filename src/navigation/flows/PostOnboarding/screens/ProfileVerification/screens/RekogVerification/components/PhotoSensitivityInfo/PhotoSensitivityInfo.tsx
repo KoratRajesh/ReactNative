@@ -42,10 +42,12 @@ const PhotoSensitivityInfo = () => {
             source={{ uri: warningData?.brightnessIconUrl ?? '' }}
             style={styles.brightnessIcon}
           />
-          <StyledText>{warningData?.title ?? ''}</StyledText>
+          <StyledText variant="h4">{warningData?.title ?? ''}</StyledText>
         </View>
         <View style={styles.info}>
-          <StyledText variant="b2-m">{warningData?.subtitle ?? ''}</StyledText>
+          <StyledText style={[{ flex: 1 }, styles.textOnyx]} variant="b2-m">
+            {warningData?.subtitle ?? ''}
+          </StyledText>
           <View style={styles.infoIcon}>
             <InfoIcon color={colors.primary.yaleBlue} />
           </View>

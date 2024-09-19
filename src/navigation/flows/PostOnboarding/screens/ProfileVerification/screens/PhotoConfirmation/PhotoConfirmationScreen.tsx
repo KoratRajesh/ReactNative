@@ -80,6 +80,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       msUploadSources: data.msUploadSources,
       userConfig: data.userAppConfig,
       isRekogFaceLivenessEnabled: data.isRekogFaceLivenessEnabled,
+      profileVerificationPlaceholder: data.profileVerificationPlaceholder,
     }),
   });
   const { mutateAsync: uploadMediaMutation } = useUploadMediaMutation({});
@@ -309,83 +310,85 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           />
           <OutlinedText>Photo Verification</OutlinedText>
         </View>
-
-        <Tooltip
-          textCentered
-          colorScheme="green"
-          size="lg"
-          tipXOffset={width / 2 - 40}
-          label={
-            isRejectedPose
-              ? isRekogFaceLivenessEnabled
-                ? 'Oops.. Your face was not clear'
-                : "Oops... Pose didn't match"
-              : 'Happy with your photo?'
-          }
-        />
-        <Show
-          fallback={<RekogGuidelines parent="instructions" />}
-          when={!isRekogFaceLivenessEnabled}
-        >
-          <>
-            <Show when={!isRejectedPose}>
-              <StyledText
-                style={{
-                  textAlign: 'center',
-                }}
-              >
-                Make sure your pose is as similar as possible to the original
-                photo
-              </StyledText>
-            </Show>
-            <View
-              style={{
-                flexDirection: 'row',
-                gap: dimensions[4],
-                paddingHorizontal: 20,
-              }}
-            >
-              <FastImage
-                source={{
-                  uri: data ?? '',
-                }}
-                style={{
-                  width: '50%',
-                  aspectRatio: 0.75,
-                  borderRadius: 16,
-                }}
-              />
+        <View style={{ width: '100%', gap: 8 }}>
+          <Tooltip
+            textCentered
+            colorScheme="green"
+            size="lg"
+            textVariant="h4"
+            tipXOffset={width / 2 - 40}
+            label={
+              isRejectedPose
+                ? isRekogFaceLivenessEnabled
+                  ? 'Oops.. Your face was not clear'
+                  : "Oops... Pose didn't match"
+                : 'Happy with your photo?'
+            }
+          />
+          <Show
+            fallback={<RekogGuidelines parent="instructions" />}
+            when={!isRekogFaceLivenessEnabled}
+          >
+            <>
+              <Show when={!isRejectedPose}>
+                <StyledText
+                  style={{
+                    textAlign: 'center',
+                  }}
+                >
+                  Make sure your pose is as similar as possible to the original
+                  photo
+                </StyledText>
+              </Show>
               <View
-                style={[
-                  styles.userImageWrapper,
-                  {
-                    borderColor: isRejectedPose
-                      ? colors.semantics.cinnamonRed
-                      : colors.background.tidalGreen,
-                  },
-                ]}
+                style={{
+                  flexDirection: 'row',
+                  gap: dimensions[4],
+                  paddingHorizontal: 20,
+                }}
               >
                 <FastImage
                   source={{
-                    uri: isRejectedPose
-                      ? profile?.poseChallengeLog.url
-                      : photoPath,
+                    uri: data ?? '',
                   }}
                   style={{
-                    flex: 1,
+                    width: '50%',
+                    aspectRatio: 0.75,
+                    borderRadius: 16,
                   }}
                 />
-                <View style={styles.userImageBg} />
-                {isRejectedPose ? (
+                <View
+                  style={[
+                    styles.userImageWrapper,
+                    {
+                      borderColor: isRejectedPose
+                        ? colors.semantics.cinnamonRed
+                        : colors.background.tidalGreen,
+                    },
+                  ]}
+                >
                   <FastImage
-                    source={require('@images/profile-verification-screen/warning.webp')}
-                    style={styles.warning}
+                    source={{
+                      uri: isRejectedPose
+                        ? profile?.poseChallengeLog.url
+                        : photoPath,
+                    }}
+                    style={{
+                      flex: 1,
+                    }}
                   />
-                ) : null}
+                  <View style={styles.userImageBg} />
+                  {isRejectedPose ? (
+                    <FastImage
+                      source={require('@images/profile-verification-screen/warning.webp')}
+                      style={styles.warning}
+                    />
+                  ) : null}
+                </View>
               </View>
-            </View>
-          </>
-        </Show>
+            </>
+          </Show>
+        </View>
         <View style={styles.instructionWrapper}>
           <Show when={isRejectedPose}>
             <FastImage
@@ -397,8 +400,13 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           <View>
             <StyledText variant="h4">{instructionsToRender.header}</StyledText>
             <FlatList
-              data={instructionsToRender.instructions}
               renderItem={renderBulletList}
+              data={
+                initData?.isRekogFaceLivenessEnabled
+                  ? initData?.profileVerificationPlaceholder.livenessData
+                      .verificationChecklist
+                  : instructionsToRender.instructions
+              }
             />
             <Pressable style={styles.policyWrapper} onPress={openPrivacyPolicy}>
               <StyledText

@@ -35,10 +35,11 @@ const styles = StyleSheet.create({
   tickWrapper: { backgroundColor: colors.semantics.aquaGreen },
   wrapper: {
     borderRadius: dimensions[5],
-    gap: dimensions[6],
+    gap: dimensions[9],
     paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[3],
     paddingTop: dimensions[4],
+    width: '100%',
   },
 });
 

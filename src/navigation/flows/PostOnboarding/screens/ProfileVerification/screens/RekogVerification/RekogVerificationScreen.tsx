@@ -135,7 +135,8 @@ const RekogVerification = ({ navigation }: Props) => {
                       colorScheme="green"
                       label="Center your face"
                       size="lg"
-                      tipXOffset={75}
+                      textVariant="h3"
+                      tipXOffset={84}
                     />
                   </View>
                   <View style={styles.cameraView}>

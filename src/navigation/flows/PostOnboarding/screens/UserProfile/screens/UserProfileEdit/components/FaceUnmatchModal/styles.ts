@@ -6,16 +6,16 @@ const width = Dimensions.get('window').width;
 const styles = StyleSheet.create({
   danger: {
     aspectRatio: 1,
-    bottom: 10,
-    height: 20,
+    bottom: 0,
+    height: 24,
     position: 'absolute',
-    right: width / 4 + 10,
+    right: width / 4 + 24,
   },
   image: {
     alignSelf: 'center',
     aspectRatio: 1,
     borderRadius: borderRadii.full,
-    height: 120,
+    height: 80,
   },
   infoIcon: { transform: [{ scaleY: -1 }] },
   text: {

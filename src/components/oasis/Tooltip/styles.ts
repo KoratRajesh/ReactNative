@@ -7,8 +7,8 @@ const BORDER_WIDTH = borderWidths['thicker'];
 
 const styles = StyleSheet.create({
   bottomTipWrapper: {
+    bottom: -12,
     flex: 2,
-    top: '97.5%',
     transform: [{ translateY: -BORDER_WIDTH }],
   },
   headingWrapper: {
@@ -22,6 +22,10 @@ const styles = StyleSheet.create({
     gap: dimensions[1],
     margin: BORDER_WIDTH,
     paddingHorizontal: dimensions[3],
+  },
+  tipImage: {
+    height: dimensions[4],
+    width: dimensions[4],
   },
   tipWrapper: { position: 'absolute' },
   topTipWrapper: {

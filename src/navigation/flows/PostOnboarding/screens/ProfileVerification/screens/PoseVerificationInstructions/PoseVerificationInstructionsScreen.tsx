@@ -121,6 +121,7 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
           textCentered
           colorScheme="green"
           size="lg"
+          textVariant="h4"
           tipXOffset={width / 2 - 40}
           label={
             initData?.isRekogFaceLivenessEnabled

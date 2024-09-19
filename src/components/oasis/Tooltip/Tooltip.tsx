@@ -11,6 +11,7 @@ import { dimensions, innerShadows } from '@foundation';
 import type { Props } from './types';
 import { LinearGradient } from 'expo-linear-gradient';
 import { InnerShadowView } from '../ShadowView';
+import FastImage from 'react-native-fast-image';
 
 const TIP_SIZE = dimensions[4.5];
 
@@ -23,6 +24,7 @@ const Tooltip = ({
   size = 'sm',
   tipXOffset = dimensions[4],
   textCentered = false,
+  textVariant = 'h4',
 }: Props) => {
   const { backgroundColors, contentColor, tipColor } =
     colorSchemes[colorScheme];
@@ -50,16 +52,6 @@ const Tooltip = ({
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <View
-        style={[
-          styles.tipWrapper,
-          tipWrapperStyle,
-          tipPosition === 'up' ? styles.topTipWrapper : styles.bottomTipWrapper,
-        ]}
-      >
-        <Tip color={tipColor} size={TIP_SIZE} />
-      </View>
-
       <InnerShadowView
         shadowOffset={innerShadows['xs']}
         style={{ ...styles.innerWrapper, ...shadowStyle, ...innerStyles }}
@@ -81,15 +73,29 @@ const Tooltip = ({
           </Show>
           <View style={styles.headingWrapper}>
             <Show when={!!headingIcon}>{headingIcon!}</Show>
-            <StyledText
-              style={contentStyle}
-              variant={size == 'lg' ? 'h4' : 'b2-m'}
-            >
+            <StyledText style={contentStyle} variant={textVariant ?? 'b2-m'}>
               {label}
             </StyledText>
           </View>
         </LinearGradient>
       </InnerShadowView>
+      <View
+        style={[
+          styles.tipWrapper,
+          tipWrapperStyle,
+          tipPosition === 'up' ? styles.topTipWrapper : styles.bottomTipWrapper,
+        ]}
+      >
+        <Show
+          fallback={<Tip color={tipColor} size={TIP_SIZE} />}
+          when={colorScheme === 'green'}
+        >
+          <FastImage
+            source={require('@images/profile-verification-screen/tip-green.webp')}
+            style={styles.tipImage}
+          />
+        </Show>
+      </View>
     </View>
   );
 };
