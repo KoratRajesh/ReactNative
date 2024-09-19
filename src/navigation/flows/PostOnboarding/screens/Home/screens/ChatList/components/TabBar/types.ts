@@ -1,5 +1,7 @@
-export interface Props<T extends string> {
-  initialValue?: T;
-  options: readonly T[];
-  onChange?: (value: T) => void;
+import { IChatTab } from '../Header/types';
+
+export interface Props {
+  initialValue?: IChatTab;
+  options: readonly IChatTab[];
+  onChange?: (value: IChatTab) => void;
 }

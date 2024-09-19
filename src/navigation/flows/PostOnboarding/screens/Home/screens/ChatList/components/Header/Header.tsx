@@ -10,8 +10,9 @@ import TabBar from '../TabBar';
 import { ChatListScreenNavigationProp } from '../../types';
 import styles from './styles';
 import { getChatTabs } from '../../tabs';
+import { Props } from './types';
 
-const Header = ({ selectedTab, changeSelectedTab }) => {
+const Header = ({ selectedTab, changeSelectedTab }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { data: userData } = useUserDetailsQuery({

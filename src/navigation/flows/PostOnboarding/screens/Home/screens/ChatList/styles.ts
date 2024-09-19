@@ -31,6 +31,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  helpIcon: {
+    height: 16,
+    width: 16,
+  },
   unreadIndicator: {
     alignContent: 'center',
     alignItems: 'center',
@@ -44,6 +48,10 @@ const styles = StyleSheet.create({
     right: dimensions[0],
     top: -dimensions[2],
     width: dimensions[3.5] + 3.6,
+  },
+  unreadText: {
+    alignSelf: 'center',
+    color: colors.common.white,
   },
   wrapper: {
     flex: 1,

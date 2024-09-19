@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import firestore from '@react-native-firebase/firestore';
@@ -100,19 +100,32 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
+  const renderedTab: ReactNode = useMemo(() => {
+    switch (selectedTab) {
+      case 'Matches':
+        return <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />;
+      case 'Friends':
+        return <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />;
+      case 'Community':
+        return <View style={{ flex: 1, backgroundColor: colors.red }} />;
+
+      default:
+        break;
+    }
+  }, [selectedTab]);
+  console.log(TABS, selectedTab);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <Header changeSelectedTab={changeSelectedTab} selectedTab={selectedTab} />
+      <Header
+        selectedTab={selectedTab}
+        changeSelectedTab={(tab) => {
+          changeSelectedTab(tab);
+          console.log(tab);
+        }}
+      />
       <View style={styles.cardContentWrapper}>
-        <Show
-          when={selectedTab === 'Matches'}
-          fallback={
-            <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-          }
-        >
-          <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-        </Show>
+        {renderedTab}
         <Show when={selectedTab === 'Matches'}>
           <View style={styles.csButton}>
             <BaseButton
@@ -121,23 +134,14 @@ const ChatListScreen = ({ navigation, route }: Props) => {
               icon={
                 <FastImage
                   source={require('@images/chat-list-screen/help-icon.webp')}
-                  style={{
-                    height: 16,
-                    width: 16,
-                  }}
+                  style={styles.helpIcon}
                 />
               }
               onPress={navigateToCSChatRoom}
             />
             <Show when={isUnread}>
               <View style={styles.unreadIndicator}>
-                <StyledText
-                  variant="c2-m"
-                  style={{
-                    alignSelf: 'center',
-                    color: colors.common.white,
-                  }}
-                >
+                <StyledText style={styles.unreadText} variant="c2-m">
                   1
                 </StyledText>
               </View>

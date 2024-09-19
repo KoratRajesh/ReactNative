@@ -9,6 +9,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingBottom: dimensions[3],
   },
+  onyxText: { color: colors.typography.onyx },
   selectedChipBar: {
     backgroundColor: colors.primary.yaleBlue,
     borderRadius: borderRadii['2xl'],
@@ -18,6 +19,18 @@ const styles = StyleSheet.create({
     width: dimensions[25],
   },
   selectedChipText: { color: colors.primary.yaleBlue },
+  singleTabWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  unreadIcon: {
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderRadius: borderRadii['full'],
+    height: dimensions[2],
+    top: 1,
+    width: dimensions[2],
+  },
   wrapper: {
     flexDirection: 'row',
     gap: dimensions[3],
