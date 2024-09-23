@@ -1,0 +1,50 @@
+import { borderRadii, colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  avatar: {
+    aspectRatio: 1,
+    borderColor: colors.common.white,
+    borderRadius: borderRadii.full,
+    borderWidth: 2,
+    height: dimensions[10],
+  },
+  avatarRow: {
+    flexDirection: 'row',
+  },
+  bottomTextWrapper: {
+    gap: dimensions[1],
+  },
+  bottomWrapper: {
+    gap: dimensions[6],
+    paddingHorizontal: dimensions[4],
+    paddingVertical: dimensions[5],
+  },
+  memberStats: {
+    alignItems: 'center',
+    backgroundColor: colors.monoVariants.chillGrey_1,
+    borderRadius: borderRadii.full,
+    flexDirection: 'row',
+    gap: dimensions[1],
+    paddingHorizontal: dimensions[1.5],
+    paddingVertical: dimensions[1],
+  },
+  memberText: { color: colors.semantics.aquaGreen },
+  onyxText: {
+    color: colors.typography.onyx,
+  },
+  statsWrapper: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: dimensions[3],
+    justifyContent: 'space-between',
+  },
+  wrapper: {
+    backgroundColor: colors.common.white,
+    borderRadius: dimensions[4],
+    maxHeight: 500,
+    overflow: 'hidden',
+  },
+});
+
+export default styles;

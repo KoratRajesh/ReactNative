@@ -4,13 +4,13 @@ import FastImage from 'react-native-fast-image';
 import firestore from '@react-native-firebase/firestore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FriendsTab, getChatTabs, MatchesTab } from './tabs';
+import { CommunityTab, FriendsTab, getChatTabs, MatchesTab } from './tabs';
 
 import { Header } from './components';
 import { Show, BaseButton, StyledText } from '@components';
 
 import styles from './styles';
-import { colors, dimensions } from '@foundation';
+import { dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { useUpdateLastReadTimeMutation } from '@hooks';
@@ -40,8 +40,8 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const [isUnread, setIsUnread] = useState(false);
 
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
-  const changeSelectedTab = (tab: string) => {
-    if (tab === 'Matches' || tab === 'Friends') {
+  const changeSelectedTab = (tab: typeof TABS[number]) => {
+    if (tab === 'Matches' || tab === 'Friends' || tab === 'Community') {
       if (tab == 'Friends') {
         AnalyticsManager.logEvent({
           eventType: EventEnum.ChatsScreenFriends,
@@ -96,7 +96,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       unsubscribe();
     };
   }, [chatroomid, userData?.userId]);
-  // https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp
+
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
@@ -107,23 +107,16 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       case 'Friends':
         return <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />;
       case 'Community':
-        return <View style={{ flex: 1, backgroundColor: colors.red }} />;
+        return <CommunityTab />;
 
       default:
         break;
     }
   }, [selectedTab]);
-  console.log(TABS, selectedTab);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <Header
-        selectedTab={selectedTab}
-        changeSelectedTab={(tab) => {
-          changeSelectedTab(tab);
-          console.log(tab);
-        }}
-      />
+      <Header changeSelectedTab={changeSelectedTab} selectedTab={selectedTab} />
       <View style={styles.cardContentWrapper}>
         {renderedTab}
         <Show when={selectedTab === 'Matches'}>
