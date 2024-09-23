@@ -166,7 +166,7 @@ export enum EventEnum {
   // profile
 
   MyProfileScreen = 'My Profile Screen',
-  VerificationScreen = 'Verification Screen',
+  VerificationScreen = 'Verification Screen V2',
   VerificationTodos = 'Verification Todos',
   VerificationDropoffPrompt = 'Verification Dropoff Prompt',
   VerificationFailedPrompt = 'Verification Failed Prompt',

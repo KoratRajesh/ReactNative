@@ -3,21 +3,28 @@ import {
   BaseButton,
   OutlinedText,
   ScreenFrame,
+  Show,
   StyledText,
+  Tooltip,
   TopNavIconButton,
 } from '@components';
 import { dimensions } from '@foundation';
-import { useScreenCapture, useVerificationPoseQuery } from '@hooks';
+import {
+  useScreenCapture,
+  useVerificationPoseQuery,
+  useFetchInitData,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { Alert, Linking, View } from 'react-native';
+import { Alert, Linking, View, Dimensions } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCameraPermission } from 'react-native-vision-camera';
 import styles from './styles';
 import { Props } from './types';
 import { FlatList } from 'react-native-gesture-handler';
+import { RekogGuidelines } from '../VerificationTodos/components';
 
 const instructions = [
   'Your face must be clearly visible',
@@ -25,9 +32,17 @@ const instructions = [
   'Ensure your face matches one of the photos in your profile',
 ];
 
+const width = Dimensions.get('window').width;
+
 const PoseVerificationInstructions = ({ navigation }: Props) => {
   const { data } = useVerificationPoseQuery({});
   const client = useQueryClient();
+  const { data: initData } = useFetchInitData({
+    select: (data) => ({
+      profileVerificationPlaceholder: data.profileVerificationPlaceholder,
+      isRekogFaceLivenessEnabled: data.isRekogFaceLivenessEnabled,
+    }),
+  });
   useScreenCapture();
 
   client.invalidateQueries({ queryKey: QueryKeyGenerator.VerificationPose() });
@@ -44,36 +59,43 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
-  const onPress = async () => {
-    AnalyticsManager.logEvent({
-      eventName: 'Verify Me Button',
-      eventType: EventEnum.VerificationScreen,
-    });
-    if (!hasPermission) {
-      const status = await requestPermission();
-      if (!status) {
-        Alert.alert(
-          'This feature requires camera access',
-          'In phone settings, tap Schmooze and turn on camera',
-          [
-            {
-              text: 'Not now',
-            },
-            {
-              text: 'Open Settings',
-              onPress: () => {
-                Linking.openSettings();
-              },
-            },
-          ]
-        );
-      } else {
-        navigation.navigate('PoseCameraVerification');
-      }
+  const navigateToVerification = () => {
+    if (initData?.isRekogFaceLivenessEnabled) {
+      navigation.navigate('RekogVerification');
     } else {
       navigation.navigate('PoseCameraVerification');
     }
   };
+
+  const onPress = async () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Verify Me Button',
+      eventType: EventEnum.VerificationScreen,
+      properties: {
+        isRekogFaceLivenessEnabled: initData?.isRekogFaceLivenessEnabled,
+      },
+    });
+
+    if (hasPermission) {
+      return navigateToVerification();
+    }
+
+    const status = await requestPermission();
+    if (!status) {
+      return Alert.alert(
+        'This feature requires camera access',
+        'In phone settings, tap Schmooze and turn on camera',
+        [
+          { text: 'Not now' },
+          { text: 'Open Settings', onPress: Linking.openSettings },
+        ]
+      );
+    }
+
+    navigateToVerification();
+    return;
+  };
+
   const renderBulletList = ({ item }) => {
     return (
       <StyledText
@@ -95,34 +117,37 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
           />
           <OutlinedText>Photo Verification</OutlinedText>
         </View>
-        <FastImage
-          resizeMode="contain"
-          source={require('@images/profile-verification-screen/verify-instruction-tooltip.webp')}
-          style={{
-            width: '80%',
-            height: 60,
-          }}
+        <Tooltip
+          textCentered
+          colorScheme="green"
+          size="lg"
+          textVariant="h4"
+          tipXOffset={width / 2 - 40}
+          label={
+            initData?.isRekogFaceLivenessEnabled
+              ? 'Make sure your face fits the oval properly as shown here'
+              : 'Copy this pose and take a photo'
+          }
         />
-        <View>
-          <FastImage
-            resizeMode="contain"
-            style={styles.poseImage}
-            source={{
-              uri: data ?? '',
-            }}
-          />
-          <FastImage
-            resizeMode="contain"
-            source={require('@images/profile-verification-screen/verified-icon.webp')}
-            style={{
-              height: 24,
-              aspectRatio: 1,
-              position: 'absolute',
-              bottom: 8,
-              right: 8,
-            }}
-          />
-        </View>
+        <Show
+          when={initData?.isRekogFaceLivenessEnabled ?? false}
+          fallback={
+            <View>
+              <FastImage
+                resizeMode="contain"
+                source={{ uri: data ?? '' }}
+                style={styles.poseImage}
+              />
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/profile-verification-screen/verified-icon.webp')}
+                style={styles.verificationIcon}
+              />
+            </View>
+          }
+        >
+          <RekogGuidelines parent="instructions" />
+        </Show>
         <View style={styles.instructionWrapper}>
           <FastImage
             resizeMode="contain"
@@ -130,15 +155,25 @@ const PoseVerificationInstructions = ({ navigation }: Props) => {
             style={styles.instructionImage}
           />
           <View>
-            <StyledText variant="h4">For Successful verification</StyledText>
-            <FlatList data={instructions} renderItem={renderBulletList} />
+            <StyledText variant="h4">Verification checklist</StyledText>
+            <FlatList
+              renderItem={renderBulletList}
+              data={
+                initData?.isRekogFaceLivenessEnabled
+                  ? initData?.profileVerificationPlaceholder.livenessData
+                      .verificationChecklist
+                  : instructions
+              }
+            />
           </View>
         </View>
 
         <View style={styles.buttonWrapper}>
-          <StyledText style={{ textAlign: 'center' }} variant="c1-m">
-            🔒 This photo will only be used for verification
-          </StyledText>
+          <Show when={!initData?.isRekogFaceLivenessEnabled}>
+            <StyledText style={{ textAlign: 'center' }} variant="c1-m">
+              🔒 This photo will only be used for verification
+            </StyledText>
+          </Show>
           <BaseButton label={`I'm ready`} onPress={onPress} />
         </View>
       </View>

@@ -23,6 +23,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     flexDirection: 'row',
     gap: dimensions[3],
+    paddingBottom: dimensions[2],
   },
   instructionImage: {
     borderTopRightRadius: borderRadii['sm'],

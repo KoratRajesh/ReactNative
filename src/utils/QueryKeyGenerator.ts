@@ -57,6 +57,8 @@ const QueryKeyGenerator = {
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
   BookmarkData: () => ['bookmark', 'users'],
   VerificationPose: () => ['verification', 'pose'],
+  RekogSessionId: () => ['rekog', 'session-id'],
+  RekogResults: () => ['rekog', 'results'],
   InstagramMedia: () => ['instagram', 'media'],
   ContactSuggestions: () => ['contact', 'suggestions'],
 
@@ -104,6 +106,7 @@ const QueryKeyGenerator = {
   PublicInitData: () => ['misc', 'init', 'public'],
   AppAssetsData: () => ['misc', 'app-assets'],
   ReportReasonsData: () => ['misc', 'report-reasons'],
+  LinkPreviewMeta: () => ['link-preview', 'meta'],
   MemeTaggingData: () => ['misc', 'memeTaggingData'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
   Intervention: () => ['intervention'],

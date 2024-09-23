@@ -71,6 +71,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
   const userMedia = transformRawDataToUserMedia(data.user_media ?? []);
 
   return {
+    retryVerificationAfterTs: data.retry_verification_after_ts ?? 0,
     emailNotificationMeta: data.email_notification_meta
       ? {
           altEmail: data.email_notification_meta.alt_email ?? '',

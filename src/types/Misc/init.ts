@@ -2,6 +2,7 @@ import { CamelCasedPropertiesDeep } from 'type-fest';
 import { MsUploadSources } from '../Profile';
 
 interface Init_Raw {
+  is_rekog_face_liveness_enabled: boolean;
   photo_upload_info: {
     title: string;
     points: string[];
@@ -24,6 +25,18 @@ interface Init_Raw {
       icon_url: string;
       text: string;
     }[];
+    liveness_data: {
+      photo_sensitivity_warning: PhotoSensitivityWarningRaw;
+      verification_checklist: string[];
+      too_far_warning: {
+        title: string;
+        uri: string;
+      };
+      good_fit_warning: {
+        title: string;
+        uri: string;
+      };
+    };
   };
   date_safely_data: {
     title: string;
@@ -323,6 +336,14 @@ type RemoteCredentialsPublic = {
       brand_domain: string;
     };
   };
+};
+
+type PhotoSensitivityWarningRaw = {
+  title: string;
+  subtitle: string;
+  description: string;
+  brightness_icon_url: string;
+  danger_icon_url: string;
 };
 
 interface InitDataPublicRaw {

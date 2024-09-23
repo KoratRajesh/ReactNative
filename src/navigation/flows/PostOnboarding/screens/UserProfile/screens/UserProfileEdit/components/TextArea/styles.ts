@@ -13,9 +13,8 @@ const NO_OF_LINES = 4;
 const styles = StyleSheet.create({
   input: {
     ...TEXT_STYLE,
+    height: NO_OF_LINES * TEXT_STYLE.lineHeight,
     marginTop: 0,
-    maxHeight: (NO_OF_LINES + 1) * TEXT_STYLE.lineHeight,
-    minHeight: NO_OF_LINES * TEXT_STYLE.lineHeight,
     paddingTop: 19 - 19 * 0.75,
   },
   wrapper: {

@@ -1,8 +1,14 @@
 import { fetcher, getHeaders } from '@api/utils';
-import { PhotoPoseArgs } from './types';
-import { VerificationState } from '../profiles/types';
+import {
+  FetchSessionIdPayload,
+  FetchSessionIdResponse,
+  FetchSessionResultsPayload,
+  PhotoPoseArgs,
+  VerificationResponse,
+} from './types';
 
 const URL = '/v2/users/pose-challenge';
+const LIVENESS_URL = '/v2/users/liveness-challenge';
 const getPoseChallengeImage = async ({ authToken }) => {
   const response = await fetcher<{ data: { url: string } }>(URL, {
     headers: getHeaders({ authToken }),
@@ -25,20 +31,54 @@ const postPoseChallengePhoto = async ({
     url: url_meta,
     cloudinary_public_id: upload_id,
   };
-  const response = await fetcher<{
-    data: {
-      pose_challenge_log: {
-        url: string;
-        pose_challenge_state: 'REJECTED' | 'NA' | 'UNDER_REVIEW' | 'VERIFIED';
-      };
-      profile_verification_state: VerificationState;
-    };
-  }>(uploadToMsServer ? MS_API : URL, {
-    method: 'POST',
-    headers: getHeaders({ authToken }),
-    body: JSON.stringify(uploadToMsServer ? msBody : apiBody),
-  });
+  const response = await fetcher<VerificationResponse>(
+    uploadToMsServer ? MS_API : URL,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify(uploadToMsServer ? msBody : apiBody),
+    }
+  );
   return response;
 };
 
-export { postPoseChallengePhoto, getPoseChallengeImage };
+const fetchLivenessSessionId = async ({ authToken }: FetchSessionIdPayload) => {
+  const { data } = await fetcher<FetchSessionIdResponse>(
+    `${LIVENESS_URL}/session-id`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+
+  if (!data.session_id) {
+    throw new Error('Failed to fetch session id');
+  }
+
+  return {
+    sessionId: data.session_id ?? '',
+  };
+};
+
+const fetchLivenessResults = async ({
+  authToken,
+  errorText,
+  sessionId,
+}: FetchSessionResultsPayload) => {
+  const { data } = await fetcher<VerificationResponse>(
+    `${LIVENESS_URL}/${sessionId}/results`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({ error_text: errorText }),
+    }
+  );
+
+  return data;
+};
+
+export {
+  fetchLivenessResults,
+  fetchLivenessSessionId,
+  getPoseChallengeImage,
+  postPoseChallengePhoto,
+};

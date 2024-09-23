@@ -12,6 +12,7 @@ export type ProfileVerificationScreenStackParamList = {
   PoseVerificationInstructions: undefined;
   PoseCameraVerification: undefined;
   VerificationTodos: undefined;
+  RekogVerification: undefined;
   PhotoConfirmation: {
     photoPath: string;
     isRejectedPose: boolean;

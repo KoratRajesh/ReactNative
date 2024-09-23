@@ -50,6 +50,7 @@ const colors = {
     gShadesGreen_6: '#D6FF5A',
     gShadesGreen_7: '#E1FF87',
     gShadesGreen_8: '#F5FFD6',
+    greenBorderDark: '#1A3239',
   },
   monoVariants: {
     chillGrey_1: '#F5F5F5',

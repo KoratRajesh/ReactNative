@@ -137,6 +137,7 @@ interface UserProfileRawData extends BaseUserProfileRawData {
     is_notification_on: boolean;
     alt_email: string;
   };
+  retry_verification_after_ts: number;
   active_chatroom_count: number;
   profile_completion_percentage: number;
   incognito_status: boolean;
