@@ -42,3 +42,4 @@ export { default as useToggleEmailNotification } from './useToggleEmailNotificat
 export { default as useFetchRekogSession } from './useFetchRekogSession';
 export * from './useFetchRekogSession';
 export { default as useRekogResultsMutation } from './useRekogResultsMutation';
+export { default as useViewProfileMutation } from './useViewProfileMutation';

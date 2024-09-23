@@ -1,9 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dimensions, Keyboard, Modal, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomModal,
   BottomModalRef,
@@ -14,27 +11,6 @@ import {
   ScreenFrame,
   Show,
 } from '@components';
-
-import {
-  PendingMatchQueryData,
-  useBlockUserMutation,
-  useFetchInitData,
-  useInitDataMutation,
-  usePendingMatches,
-  useReactToMatchMutation,
-  useFetchAvailableItems,
-  useFetchOfferProducts,
-  useLocalComplimentData,
-  useUserDetailsQuery,
-  LocalComplimentData,
-  useScreenCapture,
-} from '@hooks';
-
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { colors, dimensions } from '@foundation';
-import type { InitData, Interest, MatchReaction } from '@types';
-import styles from './styles';
-
 import {
   ComplimentNudgeSheet,
   PopularProfileModal,
@@ -42,22 +18,44 @@ import {
   UgcProfileSheet,
   VerifiedBottomSheet,
 } from './components';
-import type { Props, MatchWidget } from './types';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { MatchProfile } from '@api/v3/matches/types';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import FastImage from 'react-native-fast-image';
-import { PendingMatchCard } from '../../components';
-
-import { StackActions, useFocusEffect } from '@react-navigation/native';
-import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import { Dimensions, Keyboard, Modal, View } from 'react-native';
+import type { InitData, Interest, MatchReaction } from '@types';
+import {
+  LocalComplimentData,
+  PendingMatchQueryData,
+  useBlockUserMutation,
+  useFetchAvailableItems,
+  useFetchInitData,
+  useFetchOfferProducts,
+  useInitDataMutation,
+  useLocalComplimentData,
+  usePendingMatches,
+  useReactToMatchMutation,
+  useScreenCapture,
+  useUserDetailsQuery,
+  useViewProfileMutation,
+} from '@hooks';
+import type { MatchWidget, Props } from './types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import ReportProfileSheets, {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import { StackActions, useFocusEffect } from '@react-navigation/native';
+import { colors, dimensions } from '@foundation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import FastImage from 'react-native-fast-image';
+import { MatchProfile } from '@api/v3/matches/types';
 import { MatchSuccessModal } from '../ReactToMatch/components';
+import { PendingMatchCard } from '../../components';
+import { PendingMatchRef } from '../../components/profile/PendingMatchCard/types';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const BACKGROUND = [colors.background.tidalGreen, colors.background.tidalGreen];
 
@@ -77,6 +75,8 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   });
 
   const { data: userDetails } = useUserDetailsQuery({});
+
+  const { mutate: viewProfileMutate } = useViewProfileMutation({});
 
   const { data } = usePendingMatches({
     select: (data) => ({
@@ -565,6 +565,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
       setLocalMatchData(matchProfileData);
     }
   }, [matchProfileData]);
+
+  useEffect(() => {
+    if (matchProfileData)
+      viewProfileMutate({
+        otherUserId: matchProfileData?.otherUserProfile.userId,
+        payload: {
+          flow_name:
+            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+        },
+      });
+  }, [matchProfileData, route.params.type, viewProfileMutate]);
 
   useFocusEffect(() => {
     handleComplimentNudge();

@@ -35,7 +35,6 @@ const getErrorForStatusCode = (status: number) => {
 };
 
 const retryCondition = (count: number, error: Error): boolean => {
-  console.log('count', count);
   switch (error.message) {
     case NetworkError.NoAction:
       return false;
