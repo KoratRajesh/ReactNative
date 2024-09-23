@@ -3,8 +3,6 @@ import { AppState, Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
-import remoteConfig from '@react-native-firebase/remote-config';
-import CryptoJS from 'crypto-js';
 import { BottomSheetRef, BottomSheet } from '@components';
 import {
   ContentContainer,
@@ -47,18 +45,16 @@ import { RejectedVerificationModal } from './components';
 
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { getLinkPreview } from 'link-preview-js';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
-
-const id = '115fdfff3451b6d6';
-const remoteSecret = remoteConfig().getString('encryption_secret').toString();
-const key = CryptoJS.enc.Utf8.parse(remoteSecret);
-const data = { device_id: id };
-const enc = CryptoJS.AES.encrypt(JSON.stringify(data), key, {
-  mode: CryptoJS.mode.ECB,
-});
-console.log(enc.toString());
+const preview = () => {
+  const uri =
+    'https://www.instagram.com/p/DAPydKay-HX/?utm_source=ig_web_copy_link';
+  getLinkPreview(uri).then((data) => console.log(data));
+};
+console.log('previeww', preview());
 // TODO: remove this context provider later
 
 const MemeSwipeScreen = ({ navigation }: Props) => {
