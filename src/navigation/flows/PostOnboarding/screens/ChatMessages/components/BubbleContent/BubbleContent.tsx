@@ -9,7 +9,7 @@ import type {
 import type { GifProps, Props } from './types';
 import { Linking, Pressable, View } from 'react-native';
 import { PlayIcon, Show, StyledText } from '@components';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { colors, dimensions, gridSystem } from '@foundation';
 
 import BubbleReplyTag from '../BubbleReplyTag';
@@ -19,9 +19,8 @@ import { GiphyMediaView } from '@giphy/react-native-sdk';
 import Hyperlink from 'react-native-hyperlink';
 import { UpdateMode } from 'realm';
 import { getGifId } from '@utils';
-import { getLinkPreview } from 'link-preview-js';
 import styles from './styles';
-import { useAuth } from '@hooks';
+import { useAuth, useLinkPreviewData } from '@hooks';
 import { useRealm } from '@realm/react';
 
 const getComplimentUrl = (
@@ -83,6 +82,32 @@ const BubbleContent = ({
   const [aspectRatio, setAspectRatio] = useState(0);
   const authToken = useAuth((auth) => auth.token);
 
+  const { fetchLinkPreviewData } = useLinkPreviewData();
+
+  const fetchPreview = useCallback(async () => {
+    if (message.type !== 'text') return;
+    try {
+      const previewData = await fetchLinkPreviewData(message);
+      if (!previewData) return;
+      setLinkPreviewData({
+        linkDesc: previewData.description,
+        linkFavicon: previewData.favicon,
+        linkImg: previewData.image,
+        linkTitle: previewData.title,
+        siteName: previewData.siteName,
+        url: previewData.url,
+      });
+
+      const newMessage = {
+        ...message,
+        linkPreviewInfo: linkPreviewData,
+      };
+      onGenerateLinkPreview(newMessage);
+    } catch (error) {
+      setLinkPreviewData(undefined);
+    }
+  }, [fetchLinkPreviewData, linkPreviewData, message, onGenerateLinkPreview]);
+
   useEffect(() => {
     if (message.type === 'text') {
       if (message.linkPreviewInfo) {
@@ -96,43 +121,7 @@ const BubbleContent = ({
           siteName: previewData.siteName,
         });
       } else {
-        getLinkPreview(message.content, {
-          headers: {
-            'user-agent': 'googlebot',
-          },
-        })
-          .then((data) => {
-            const linkPreviewData = {
-              url: data.url,
-              linkTitle: data.title ? data.title : undefined,
-              siteName: data.siteName,
-              linkDesc: data.description ? data.description : undefined,
-              linkImg:
-                data.images && data.images.length > 0
-                  ? data.images.find(function (element) {
-                      return (
-                        element.includes('.png') ||
-                        element.includes('.jpg') ||
-                        element.includes('.jpeg')
-                      );
-                    })
-                  : undefined,
-              linkFavicon:
-                data.favicons && data.favicons.length > 0
-                  ? data.favicons[data.favicons.length - 1]
-                  : undefined,
-            };
-            setLinkPreviewData(linkPreviewData);
-            const newMessage = {
-              ...message,
-              linkPreviewInfo: linkPreviewData,
-            };
-
-            onGenerateLinkPreview(newMessage);
-          })
-          .catch(() => {
-            setLinkPreviewData(undefined);
-          });
+        fetchPreview();
       }
     } else {
       setLinkPreviewData(undefined);
