@@ -1406,7 +1406,7 @@ const PostOnboardingFlow = () => {
 
               if (
                 firebaseVerificationState &&
-                !keysToExclude.includes(keyVal)
+                !keysToExclude.includes(keyName)
               ) {
                 const positiveStates: VerificationState[] = ['VERIFIED'];
                 const negativeStates: VerificationState[] = [

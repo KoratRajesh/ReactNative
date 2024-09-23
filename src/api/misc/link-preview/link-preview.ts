@@ -11,6 +11,7 @@ const getLinkPreviewMeta = async ({
   authToken,
   url,
 }: Types.FetchPreviewDataPayload) => {
+  console.log('getLinkPreviewMeta', url);
   const { data } = await fetcher<Types.FetchPreviewDataResponse>(
     `/link-preview-metadata?text=${url}`,
     {
@@ -18,10 +19,13 @@ const getLinkPreviewMeta = async ({
     }
   );
   if (!data) return;
-  const { site_name, ...rest } = data;
   return {
-    ...rest,
-    siteName: site_name,
+    url: data.url,
+    linkTitle: data.title,
+    siteName: data.site_name,
+    linkDesc: data.description,
+    linkImg: data.image,
+    linkFavicon: data.favicon ?? undefined,
   };
 };
 

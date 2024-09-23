@@ -1,11 +1,28 @@
+import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import { getLinkPreviewMeta } from '@api';
-import { useAuth } from '../auth';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UserSentMessage } from '@types';
-import { useRef } from 'react';
+
+import { useAuth } from '../auth';
 
 type SaveUserProfileAPI = typeof getLinkPreviewMeta;
 type APIResponse = Awaited<ReturnType<SaveUserProfileAPI>>;
 type QueryData = APIResponse;
+
+interface Options<TData>
+  extends Omit<
+    UseQueryOptions<QueryData, unknown, TData>,
+    'queryKey' | 'queryFn' | 'cacheTime' | 'select'
+  > {
+  select?: (data: QueryData) => TData;
+  message: UserSentMessage;
+  onGenerateLinkPreview: (message: UserSentMessage) => void;
+}
 
 const getFirstUrl = (text: string): string => {
   const urlRegex = /(https?:\/\/(?:[-\w]+\.)+[a-zA-Z]{2,}(?:\/[^\s]*)?)/;
@@ -13,65 +30,70 @@ const getFirstUrl = (text: string): string => {
   return url ? url[0] : '';
 };
 
-const useLinkPreviewData = () => {
+const useLinkPreviewData = <T = QueryData>({
+  onError,
+  message,
+  onGenerateLinkPreview,
+  ...options
+}: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
   if (!authToken) {
     throw new Error('User not authenticated');
   }
-  const linkMapRef = useRef(new Map<string, QueryData>());
 
-  const fetchLinkPreviewData = async (message: UserSentMessage) => {
-    if (!linkMapRef.current.has(message.messageId)) {
-      if (!(typeof message.content === 'string')) return;
+  const query = useQuery({
+    queryKey: QueryKeyGenerator.LinkPreviewMeta(message.messageId),
+    queryFn: async () => {
+      if (message.type !== 'text') return;
+      if (message.linkPreviewInfo) {
+        const linkPreviewData = {
+          ...message.linkPreviewInfo,
+          linkFavicon: message.linkPreviewInfo.linkFavicon ?? '',
+        };
+        const newMessage = {
+          ...message,
+          linkPreviewInfo: linkPreviewData,
+        };
+        onGenerateLinkPreview(newMessage);
+        return linkPreviewData;
+      }
       const url = getFirstUrl(message.content);
       if (!url) return;
       const data = await getLinkPreviewMeta({
         authToken,
         url,
       });
-      linkMapRef.current.set(message.messageId, data);
-    }
+      const newMessage = {
+        ...message,
+        linkPreviewInfo: data,
+      };
+      onGenerateLinkPreview(newMessage);
+      return data;
+    },
+    cacheTime: Infinity,
+    enabled: true,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
+    staleTime: Infinity,
+    onError: (error: Error) => {
+      if (onError) {
+        onError(error);
+      }
 
-    return linkMapRef.current.get(message.messageId);
-  };
+      Logger.error({
+        error: new Error('Failed to fetch self init data'),
+      });
+    },
+    ...options,
+  });
 
-  return { fetchLinkPreviewData };
-
-  // const query = useQuery({
-  //   queryKey: QueryKeyGenerator.LinkPreviewMeta(),
-  //   queryFn: async () => {
-  //     if (!linkMapRef.current.has(message.messageId)) {
-  //       if (!(typeof message.content === 'string')) return;
-  //       const url = getFirstUrl(message.content);
-  //       if (!url) return;
-  //       const data = await getLinkPreviewMeta({
-  //         authToken,
-  //         url,
-  //       });
-  //       linkMapRef.current.set(message.messageId, data);
-  //     }
-
-  //     return linkMapRef.current.get(message.messageId);
-  //   },
-  //   cacheTime: Infinity,
-  //   enabled: false,
-  //   refetchOnReconnect: true,
-  //   refetchOnWindowFocus: true,
-  //   retry: REQUEST_RETRY_COUNT,
-  //   staleTime: Infinity,
-  //   onError: (error: Error) => {
-  //     if (onError) {
-  //       onError(error);
-  //     }
-
-  //     Logger.error({
-  //       error: new Error('Failed to fetch self init data'),
-  //     });
-  //   },
-  //   ...options,
-  // });
-
-  // return query;
+  return query;
 };
 
 export default useLinkPreviewData;
