@@ -12,60 +12,60 @@
         "buildType": "apk"
       }
     },
-    "staging:simulator": {
-      "extends": "staging",
-      "distribution": "internal",
-      "ios": {
-        "simulator": true
-      },
-      "channel": "staging:simulator"
-    },
-    "staging:dev": {
-      "extends": "staging",
-      "distribution": "internal",
-      "developmentClient": true,
-      "channel": "staging:dev"
-    },
-    "staging:dev:simulator": {
-      "extends": "staging:dev",
-      "ios": {
-        "simulator": true
-      },
-      "channel": "staging:dev:simulator"
-    },
+    // "staging:simulator": {
+    //   "extends": "staging",
+    //   "distribution": "internal",
+    //   "ios": {
+    //     "simulator": true
+    //   },
+    //   "channel": "staging:simulator"
+    // },
+    // "staging:dev": {
+    //   "extends": "staging",
+    //   "distribution": "internal",
+    //   "developmentClient": true,
+    //   "channel": "staging:dev"
+    // },
+    // "staging:dev:simulator": {
+    //   "extends": "staging:dev",
+    //   "ios": {
+    //     "simulator": true
+    //   },
+    //   "channel": "staging:dev:simulator"
+    // },
     "production": {
       "channel": "production",
       "env": {
         "APP_VARIANT": "production"
       }
-    },
-    "production:preview": {
-      "extends": "production",
-      "channel": "preview",
-      "android": {
-        "buildType": "apk"
-      }
-    },
-    "production:simulator": {
-      "extends": "production:preview",
-      "ios": {
-        "simulator": true
-      },
-      "channel": "production:simulator"
-    },
-    "production:dev": {
-      "extends": "production:preview",
-      "distribution": "internal",
-      "developmentClient": true,
-      "channel": "production:dev"
-    },
-    "production:dev:simulator": {
-      "extends": "production:dev",
-      "ios": {
-        "simulator": true
-      },
-      "channel": "production:dev:simulator"
     }
+    // "production:preview": {
+    //   "extends": "production",
+    //   "channel": "preview",
+    //   "android": {
+    //     "buildType": "apk"
+    //   }
+    // },
+    // "production:simulator": {
+    //   "extends": "production:preview",
+    //   "ios": {
+    //     "simulator": true
+    //   },
+    //   "channel": "production:simulator"
+    // },
+    // "production:dev": {
+    //   "extends": "production:preview",
+    //   "distribution": "internal",
+    //   "developmentClient": true,
+    //   "channel": "production:dev"
+    // },
+    // "production:dev:simulator": {
+    //   "extends": "production:dev",
+    //   "ios": {
+    //     "simulator": true
+    //   },
+    //   "channel": "production:dev:simulator"
+    // }
   },
   "submit": {
     "production": {},
