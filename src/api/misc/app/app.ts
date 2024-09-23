@@ -60,7 +60,7 @@ const getInitData = async ({ authToken }: Types.BasePayload) => {
  *
  * @param {GetInitPayload} options - The options for retrieving the initialization data.
  * @param {string} options.authToken - The authentication token for accessing the server.
- * @return {Promise<PublicInitResponse>} The initialization data retrieved from the server.
+ * @return {Promise<Types.PublicInitResponse>} The initialization data retrieved from the server.
  */
 const getPublicInitData = async () => {
   const { data } = await fetcher<Types.PublicInitResponse>(
