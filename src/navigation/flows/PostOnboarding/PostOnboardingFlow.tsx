@@ -1402,10 +1402,11 @@ const PostOnboardingFlow = () => {
             (prev: UserProfile) => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
+              const keysToExclude = ['retryVerificationAfterTs', 'gender'];
 
               if (
                 firebaseVerificationState &&
-                keyName != 'retryVerificationAfterTs'
+                !keysToExclude.includes(keyVal)
               ) {
                 const positiveStates: VerificationState[] = ['VERIFIED'];
                 const negativeStates: VerificationState[] = [
