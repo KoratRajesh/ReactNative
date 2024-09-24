@@ -1,9 +1,10 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
+import { Logger, QueryKeyGenerator } from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+
+import { AppAssetsData } from '@types';
 import Constants from 'expo-constants';
 import { getAppAssets } from '@api';
-
-import { Logger, QueryKeyGenerator } from '@utils';
-import { AppAssetsData } from '@types';
+import { useAuth } from '@hooks/auth';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -20,10 +21,14 @@ const useAppAssets = <T = AppAssetsData>({
   onError,
   ...options
 }: Options<T> = {}) => {
+  const authToken = useAuth((auth) => auth.token);
   const initQuery = useQuery({
     queryKey: QueryKeyGenerator.AppAssetsData(),
     queryFn: async () => {
-      const data = await getAppAssets();
+      if (!authToken) {
+        throw new Error('no auth token');
+      }
+      const data = await getAppAssets({ authToken });
       return data;
     },
     cacheTime: Infinity,
