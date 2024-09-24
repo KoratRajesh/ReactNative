@@ -41,20 +41,11 @@ import type { MemeSwipeableItem } from '@types';
 
 import { useIsFocused } from '@react-navigation/native';
 
-import { RejectedVerificationModal } from './components';
-
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { getLinkPreview } from 'link-preview-js';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
-const preview = () => {
-  const uri =
-    'https://www.instagram.com/p/DAPydKay-HX/?utm_source=ig_web_copy_link';
-  getLinkPreview(uri).then((data) => console.log(data));
-};
-console.log('previeww', preview());
 // TODO: remove this context provider later
 
 const MemeSwipeScreen = ({ navigation }: Props) => {
@@ -157,7 +148,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
     if (appState.current.match(/inactive|background/) && status === 'active') {
       appState.current = status;
       trackingTime.current = new Date();
-      // console.log('invalidate');
       // if (new Date().getTime() - backgroundTime.getTime() > 1000 * 60 * 2) {
       //   queryClient.setQueryData(QueryKeyGenerator.SwipeableMemes(), null);
       //   queryClient.invalidateQueries({
@@ -187,8 +177,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
 
   const { data: user } = useUserDetailsQuery();
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
   useEffect(() => {
     if (!user || !config) return;
 
@@ -204,7 +192,13 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
         eventType: EventEnum.VerificationFailedPrompt,
         eventName: 'Appeared',
       });
-      setIsModalOpen(true);
+      navigation.navigate('ProfileVerification', {
+        screen: 'PhotoConfirmation',
+        params: {
+          isRejectedPose: true,
+          photoPath: user.poseChallengeLog.url ?? '',
+        },
+      });
     }
     if (
       ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
@@ -378,36 +372,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
-      <Modal transparent animationType="fade" visible={isModalOpen}>
-        <RejectedVerificationModal
-          onClickEdit={() => {
-            setIsModalOpen(false);
-            setTimeout(() => {
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.VerificationFailedPrompt,
-                eventName: 'Upload Photos Button',
-              });
-              navigation.navigate('UserProfile', {
-                screen: 'UserProfileEdit',
-                params: { incognitoStatus: false },
-              });
-            }, 500);
-          }}
-          onClickVerify={() => {
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.VerificationFailedPrompt,
-              eventName: 'Retry Verification Button',
-            });
-            setIsModalOpen(false);
-            navigation.navigate('ProfileVerification', {
-              screen: 'PoseVerificationInstructions',
-            });
-          }}
-          onClose={() => {
-            setIsModalOpen(false);
-          }}
-        />
-      </Modal>
       <Modal
         animationType="fade"
         visible={isBlockerModalVisible ? isFocused : false}

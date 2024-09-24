@@ -1,14 +1,8 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useAuth } from '../auth';
-
-import { Logger } from '@utils';
+import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { sendWeMetState } from '@api';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { useAuth } from '../auth';
 
 type SendWeMetState = typeof sendWeMetState;
 type ApiParams = Parameters<SendWeMetState>[0];
@@ -38,8 +32,12 @@ const useWeMetMutation = ({ onError, onMutate, ...options }: Options = {}) => {
         source,
       });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async (variables) => {
       if (onMutate) {
         onMutate(variables);

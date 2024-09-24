@@ -1,19 +1,18 @@
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-import firestore from '@react-native-firebase/firestore';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
+import type { ChatRoom } from '@types';
+import firestore from '@react-native-firebase/firestore';
+import { reorderChatRoom } from './utils';
+import { sortChatRoomList } from './useChatListQuery';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 import { useUserDetailsQuery } from '../userDetails';
-
-import { Logger, QueryKeyGenerator } from '@utils';
-import { reorderChatRoom } from './utils';
-
-import type { ChatRoom } from '@types';
-import { sortChatRoomList } from './useChatListQuery';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type MutationArgs = {
   chatRoomId: ChatRoom['chatRoomId'];
@@ -87,8 +86,12 @@ const useArchiveChatRoomMutation = ({
         }
       }
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async ({
       chatRoomId,
       chatRoomType,

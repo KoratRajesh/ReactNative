@@ -1,9 +1,5 @@
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
-
-import { useAuth } from '../../auth';
-
-import { saveShareMemeInteraction, saveUgcShareMemeInteraction } from '@api';
-
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 import {
   openNativeShareSheet,
   shareAsSMS,
@@ -14,12 +10,13 @@ import {
   shareToTwitter,
   shareToWhatsapp,
 } from './utils';
-
-import { useFetchInitData } from '../../misc';
+import { retryCondition, retryDelayCondition } from '@utils';
+import { saveShareMemeInteraction, saveUgcShareMemeInteraction } from '@api';
 
 import { PLATFORM_LIST } from './platformData';
+import { useAuth } from '../../auth';
+import { useFetchInitData } from '../../misc';
 import useShareShortcodeMutation from '../useShareUrlMutation';
-import { primitiveStorage, UserInfoStorageKeys } from '@storage';
 
 type MemeShareApi = typeof saveShareMemeInteraction;
 type ApiParams = Parameters<MemeShareApi>[0];
@@ -150,8 +147,12 @@ const useShareMemeMutation = (options: Options = {}) => {
         await saveShareMemeInteraction(payload);
       }
     },
-    retry: 0,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
 

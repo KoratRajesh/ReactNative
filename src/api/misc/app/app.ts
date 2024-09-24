@@ -1,11 +1,11 @@
+import * as Types from './types';
+
+import { fetcher, getHeaders } from '../../utils';
 import {
-  transformReportReasons,
   transformInitData,
   transformPublicInitData,
+  transformReportReasons,
 } from './utils';
-import { fetcher, getHeaders } from '../../utils';
-
-import * as Types from './types';
 
 const PATH_PREFIX = '/app';
 
@@ -60,7 +60,7 @@ const getInitData = async ({ authToken }: Types.BasePayload) => {
  *
  * @param {GetInitPayload} options - The options for retrieving the initialization data.
  * @param {string} options.authToken - The authentication token for accessing the server.
- * @return {Promise<PublicInitResponse>} The initialization data retrieved from the server.
+ * @return {Promise<Types.PublicInitResponse>} The initialization data retrieved from the server.
  */
 const getPublicInitData = async () => {
   const { data } = await fetcher<Types.PublicInitResponse>(

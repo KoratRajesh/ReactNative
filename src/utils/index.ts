@@ -27,3 +27,4 @@ export * from './cloudinary';
 export * from './matchAlgo';
 export * from './media';
 export * from './areObjectsEqual';
+export * from './networkErrorMapping';

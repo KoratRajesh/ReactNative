@@ -57,6 +57,8 @@ const QueryKeyGenerator = {
   SelfUserMemeSeeds: () => ['users', 'self', 'seeds'],
   BookmarkData: () => ['bookmark', 'users'],
   VerificationPose: () => ['verification', 'pose'],
+  RekogSessionId: () => ['rekog', 'session-id'],
+  RekogResults: () => ['rekog', 'results'],
   InstagramMedia: () => ['instagram', 'media'],
   ContactSuggestions: () => ['contact', 'suggestions'],
 
@@ -104,7 +106,7 @@ const QueryKeyGenerator = {
   PublicInitData: () => ['misc', 'init', 'public'],
   AppAssetsData: () => ['misc', 'app-assets'],
   ReportReasonsData: () => ['misc', 'report-reasons'],
-  LinkPreviewMeta: () => ['link-preview', 'meta'],
+  LinkPreviewMeta: (messageId) => ['link-preview', 'meta', messageId],
   MemeTaggingData: () => ['misc', 'memeTaggingData'],
   ContactSearch: (searchTerm: string) => ['misc', 'contactList', searchTerm],
   Intervention: () => ['intervention'],
@@ -145,6 +147,9 @@ const QueryKeyGenerator = {
   //instagram
   InstagramToken: () => ['instagram', 'token'],
   InstagramSecret: () => ['instagram', 'secret'],
+
+  TestErrorCode: () => ['Test', 'Error', 'Code'],
+  ErrorCodeActions: () => ['Error', 'Code', 'Actions'],
 } as const;
 
 export default QueryKeyGenerator;

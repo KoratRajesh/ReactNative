@@ -1,13 +1,13 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useAuth } from '../auth';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
 import { fetchUgcProfile } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { useAuth } from '../auth';
 
 type ApiReturnType = Awaited<ReturnType<typeof fetchUgcProfile>>;
 
@@ -41,7 +41,12 @@ const useFetchUgcProfile = <T = ApiReturnType>({
     refetchOnWindowFocus: true,
     cacheTime: 1000 * 60 * 5,
     staleTime: Infinity,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: (error) => {
       if (onError) {
         onError(error);

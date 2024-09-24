@@ -1,12 +1,15 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
 import * as Application from 'expo-application';
-import { getForceUpdateVersion } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-import { useAuth } from '../auth';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+
+import { getForceUpdateVersion } from '@api';
+import { useAuth } from '../auth';
 
 type QueryResult = {
   show: boolean;
@@ -40,7 +43,12 @@ const useForceUpdateQuery = ({ onError, ...options }: BaseOptions = {}) => {
         return { show: false, header: data.header, moreText: data.more_text };
       }
     },
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: (error) => {
       if (onError) {
         onError(error);

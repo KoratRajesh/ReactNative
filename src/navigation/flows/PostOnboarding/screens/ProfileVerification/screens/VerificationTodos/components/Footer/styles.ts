@@ -3,11 +3,12 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   wrapper: {
+    bottom: dimensions[5],
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    paddingBottom: dimensions[8],
     paddingHorizontal: dimensions[5],
-    paddingTop: dimensions[3],
+    position: 'absolute',
+    right: 0,
   },
 });
 

@@ -11,5 +11,4 @@ export { default as MemeReasonBottomSheet } from './MemeReasonBottomSheet';
 export { default as MemeShareSheet } from './MemeShareSheet';
 export { default as MoreOptionsBottomSheet } from './MoreOptionsBottomSheet';
 export { default as PromoteReferralCard } from './PromoteReferralCard';
-export { default as RejectedVerificationModal } from './RejectedVerificationModal';
 export { default as ReportPostBottomSheet } from './ReportPostBottomSheet';

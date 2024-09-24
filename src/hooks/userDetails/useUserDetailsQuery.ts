@@ -1,20 +1,20 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { ReviewState, UserProfile } from '@types';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
+import Constants from 'expo-constants';
 import { getUserProfile } from '@api';
-
-import { Logger, QueryKeyGenerator } from '@utils';
-
-import { ReviewState, UserProfile } from '@types';
 
 const USER_MATCH_MIN_AGE: number = Constants.expoConfig?.extra?.userMinAge;
 const USER_MATCH_MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 const USER_MATCH_MAX_DIST: number =
   Constants.expoConfig?.extra?.userMaxMatchDistance;
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 interface Options<TData>
   extends Omit<
@@ -47,7 +47,12 @@ const useUserDetailsQuery = <T = UserProfile>({
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: Infinity,
     placeholderData: getUserDataFromStorage,
     onError: (error: Error) => {

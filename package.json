@@ -29,6 +29,7 @@
     "test": "jest",
     "update:staging": "APP_VARIANT=staging eas update --channel staging",
     "update:prod": "APP_VARIANT=production eas update --channel production",
+    "open:android": "open -a \"Android Studio\" android",
     "postinstall": "patch-package"
   },
   "dependencies": {
@@ -77,6 +78,7 @@
     "expo-keep-awake": "~12.8.2",
     "expo-linear-gradient": "~12.7.2",
     "expo-linking": "~6.2.2",
+    "expo-liveness-detection": "^0.1.2",
     "expo-location": "~16.5.4",
     "expo-media-library": "~15.9.1",
     "expo-notifications": "~0.27.8",
@@ -84,7 +86,6 @@
     "expo-sms": "~11.7.1",
     "expo-splash-screen": "~0.26.4",
     "expo-system-ui": "~2.9.3",
-    "link-preview-js": "^3.0.5",
     "lottie-react-native": "6.5.1",
     "mixpanel-react-native": "^2.3.0",
     "patch-package": "^7.0.0",

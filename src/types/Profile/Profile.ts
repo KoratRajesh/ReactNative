@@ -90,6 +90,7 @@ interface UserProfile extends BaseProfile {
   poseChallengeState: string;
   profileCompletionPercentage?: number;
   receivedProfileCompletionReward: boolean;
+  retryVerificationAfterTs: number;
   reviewState: ReviewState;
   shouldForceVerify: boolean;
   showBadPhotoBlocker?: boolean;

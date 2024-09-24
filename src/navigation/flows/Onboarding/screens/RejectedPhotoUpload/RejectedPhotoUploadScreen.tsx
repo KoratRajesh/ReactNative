@@ -3,7 +3,6 @@ import { Props } from './types';
 import { RejectedPhotoWrapper } from '@navigation/flows/Common';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
-  console.log(route.params.onGalleryPress);
   const { data: initData } = useFetchInitData({
     select: (data) => ({
       isIncognitoEnabled: data.isIncognitoEnabled,

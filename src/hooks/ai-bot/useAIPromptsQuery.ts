@@ -1,12 +1,13 @@
-import { Logger, QueryKeyGenerator } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import Constants from 'expo-constants';
 import { getPrompts } from '@api';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type ApiReturnType = ReturnType<typeof getPrompts>;
 export type AIFeatureData = Awaited<ApiReturnType>;
@@ -33,7 +34,12 @@ const useAIPromptsQuery = ({ ...options }: BaseOptions) => {
     cacheTime: Infinity,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: () => {
       Logger.error({
         error: new Error('Failed to ai data'),
