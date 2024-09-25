@@ -31,7 +31,7 @@ const UserHandleSheets = forwardRef<EditHandleRef>((_, ref) => {
   return (
     <>
       <BottomSheet ref={editHandleRef}>
-        <UserEditHandleSheet />
+        <UserEditHandleSheet onSuccess={() => console.log('hooray')} />
       </BottomSheet>
       <BottomSheet ref={handleInfoRef}>
         <UserHandleInfoSheet onPressEdit={presentEditHandleSheet} />

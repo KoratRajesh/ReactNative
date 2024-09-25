@@ -9,3 +9,4 @@ export { default as GestureSheet } from './GestureSheet';
 
 export * from './BottomSheet';
 export * from './WavyBottomSheet';
+export * from './GestureSheet';

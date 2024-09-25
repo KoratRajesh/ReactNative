@@ -12,7 +12,6 @@ const Bubble = ({ children, isSentBySelf, style, maxWidth, type }: Props) => {
     <View
       style={[
         styles.wrapper,
-        // { overflow: 'hidden' },
         isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper,
         style,
         { padding: type == 'media' || type == 'mediaReply' ? 4 : 8 },

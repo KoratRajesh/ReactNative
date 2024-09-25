@@ -2,6 +2,11 @@ import { colors, dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  chipsWrapper: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: dimensions[3],
+  },
   header: {
     gap: dimensions[2],
   },
@@ -16,6 +21,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[1],
+  },
+  inputWrapper: {
+    gap: dimensions[5],
+  },
+  saveButton: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  saveText: { color: colors.primary.yaleBlue },
+  suggestionContainer: { gap: dimensions[2] },
+  verticalDivider: {
+    backgroundColor: colors.divider.dividerBlueDiv,
+    height: 24,
+    width: 1.2,
   },
   wrapper: {
     gap: 16,

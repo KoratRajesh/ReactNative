@@ -1,4 +1,5 @@
 import {
+  CommunityChatScreen,
   CSChatMessagesListScreen,
   MessageMediaScreen,
   NonCSChatMessagesListScreen,
@@ -49,6 +50,10 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={POVFullScreen}
           name="POVFullScreen"
+        />
+        <ChatMessagesScreenStack.Screen
+          component={CommunityChatScreen}
+          name="CommunityChat"
         />
       </ChatMessagesScreenStack.Navigator>
     </ReplyProvider>

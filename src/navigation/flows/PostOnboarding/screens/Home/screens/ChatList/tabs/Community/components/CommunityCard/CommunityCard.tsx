@@ -5,6 +5,8 @@ import { BaseButton, StyledText, UptrendIcon } from '@components';
 import { useFetchInitData } from '@hooks';
 import { useMemo } from 'react';
 import { colors, dimensions } from '@foundation';
+import { useNavigation } from '@react-navigation/native';
+import { ChatListScreenNavigationProp } from '../../../../types';
 
 const uri =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';
@@ -18,6 +20,12 @@ const getNthCircleStyle = (n: number): ImageStyle => {
 
 const CommunityCard = () => {
   const { data } = useFetchInitData();
+
+  const navigation = useNavigation<ChatListScreenNavigationProp>();
+
+  const onPressJoin = () => {
+    navigation.navigate('ChatMessages', { screen: 'CommunityChat' });
+  };
 
   const photos = useMemo(() => {
     if (!data) return [];
@@ -58,7 +66,7 @@ const CommunityCard = () => {
             </StyledText>
           </View>
         </View>
-        <BaseButton label="Join now" />
+        <BaseButton label="Join now" onPress={onPressJoin} />
       </View>
     </View>
   );

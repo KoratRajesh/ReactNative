@@ -13,6 +13,7 @@ const ChatMessagesScreenRoutes = [
 type ChatMessagesScreenRoute = typeof ChatMessagesScreenRoutes[number];
 
 type InternalChatMessagesScreenStackParamList = {
+  CommunityChat: undefined;
   CSChatMessagesList: undefined;
   MessageMedia: { media: Media<'image'> | Media<'video'> };
   NonCSChatMessagesList: {
@@ -54,7 +55,10 @@ type InternalChatMessagesScreenStackParamList = {
  */
 type ChatMessagesScreenStackParamList = Pick<
   InternalChatMessagesScreenStackParamList,
-  'CSChatMessagesList' | 'NonCSChatMessagesList' | 'POVFullScreen'
+  | 'CSChatMessagesList'
+  | 'NonCSChatMessagesList'
+  | 'POVFullScreen'
+  | 'CommunityChat'
 >;
 
 export type {

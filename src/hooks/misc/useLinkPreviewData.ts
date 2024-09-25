@@ -44,7 +44,7 @@ const useLinkPreviewData = <T = QueryData>({
   const query = useQuery({
     queryKey: QueryKeyGenerator.LinkPreviewMeta(message.messageId),
     queryFn: async () => {
-      if (message.type !== 'text') return;
+      if (message.type !== 'text') return null;
       if (message.linkPreviewInfo) {
         const linkPreviewData = {
           ...message.linkPreviewInfo,
@@ -58,7 +58,7 @@ const useLinkPreviewData = <T = QueryData>({
         return linkPreviewData;
       }
       const url = getFirstUrl(message.content);
-      if (!url) return;
+      if (!url) return null;
       const data = await getLinkPreviewMeta({
         authToken,
         url,

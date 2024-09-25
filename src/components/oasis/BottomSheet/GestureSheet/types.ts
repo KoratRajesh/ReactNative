@@ -6,3 +6,8 @@ export type Props = {
   handlerContainerBackgroundColor?: ColorValue;
   onHeightChange?: (height: number) => void;
 };
+
+export type GestureSheetRef = {
+  expand: () => void;
+  collapse: () => void;
+};

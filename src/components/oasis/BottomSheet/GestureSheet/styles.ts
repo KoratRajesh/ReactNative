@@ -1,41 +1,28 @@
-import { colors, dimensions } from '@foundation';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  bottomSheet: {
+  dragBar: {
+    borderRadius: 12,
+    height: 6,
+    width: 80,
+  },
+  dragbarContainer: {
+    alignItems: 'center',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    elevation: 2,
+    height: 40,
+    justifyContent: 'center',
+    width: '100%',
+  },
+  sheetContainer: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    bottom: 0,
+    elevation: 20,
     position: 'absolute',
     width: '100%',
-    ...Platform.select({
-      android: { elevation: 3 },
-      ios: {
-        shadowColor: colors.common.black,
-        shadowOpacity: 1,
-        shadowRadius: 6,
-        shadowOffset: {
-          width: 2,
-          height: 2,
-        },
-      },
-    }),
-    backgroundColor: colors.red,
-    borderTopLeftRadius: dimensions[8],
-    borderTopRightRadius: dimensions[8],
-  },
-  container: {
-    flex: 1,
-  },
-  dragHandle: {
-    backgroundColor: colors.divider.dividerBlueDiv,
-    borderRadius: 10,
-    height: 6,
-    width: 100,
-  },
-  draggableArea: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    height: 32,
-    justifyContent: 'center',
-    width: 132,
   },
 });
+
 export default styles;
