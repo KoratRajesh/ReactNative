@@ -1,13 +1,13 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getAppAvailabilityStatus } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type ApiReturnType = Awaited<ReturnType<typeof getAppAvailabilityStatus>>;
 
@@ -38,7 +38,12 @@ const useAppAvailabilityStatusQuery = ({
       return data;
     },
     enabled: isSignedIn,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: (error) => {
       if (onError) {
         onError(error);

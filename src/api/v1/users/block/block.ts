@@ -1,4 +1,5 @@
 import { fetcher, getHeaders } from '@api/utils';
+
 import { BlockReportPayload } from './types';
 
 const PATH_PREFIX = '/v2/users';

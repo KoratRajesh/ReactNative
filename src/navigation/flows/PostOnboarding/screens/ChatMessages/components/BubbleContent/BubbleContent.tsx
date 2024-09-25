@@ -19,9 +19,8 @@ import { GiphyMediaView } from '@giphy/react-native-sdk';
 import Hyperlink from 'react-native-hyperlink';
 import { UpdateMode } from 'realm';
 import { getGifId } from '@utils';
-import { getLinkPreview } from 'link-preview-js';
 import styles from './styles';
-import { useAuth } from '@hooks';
+import { useAuth, useLinkPreviewData } from '@hooks';
 import { useRealm } from '@realm/react';
 
 const getComplimentUrl = (
@@ -65,14 +64,6 @@ const BubbleContent = ({
 }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
-  const [linkPreviewData, setLinkPreviewData] = useState<{
-    url: string;
-    linkTitle: string;
-    siteName: string;
-    linkDesc: string;
-    linkImg: string;
-    linkFavicon: string | undefined;
-  }>();
 
   const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
     { height: 0, width: 0 }
@@ -83,62 +74,10 @@ const BubbleContent = ({
   const [aspectRatio, setAspectRatio] = useState(0);
   const authToken = useAuth((auth) => auth.token);
 
-  useEffect(() => {
-    if (message.type === 'text') {
-      if (message.linkPreviewInfo) {
-        const previewData = message.linkPreviewInfo;
-        setLinkPreviewData({
-          url: previewData.url,
-          linkDesc: previewData.linkDesc,
-          linkFavicon: previewData.linkFavicon,
-          linkImg: previewData.linkImg,
-          linkTitle: previewData.linkTitle,
-          siteName: previewData.siteName,
-        });
-      } else {
-        getLinkPreview(message.content, {
-          headers: {
-            'user-agent': 'googlebot',
-          },
-        })
-          .then((data) => {
-            const linkPreviewData = {
-              url: data.url,
-              linkTitle: data.title ? data.title : undefined,
-              siteName: data.siteName,
-              linkDesc: data.description ? data.description : undefined,
-              linkImg:
-                data.images && data.images.length > 0
-                  ? data.images.find(function (element) {
-                      return (
-                        element.includes('.png') ||
-                        element.includes('.jpg') ||
-                        element.includes('.jpeg')
-                      );
-                    })
-                  : undefined,
-              linkFavicon:
-                data.favicons && data.favicons.length > 0
-                  ? data.favicons[data.favicons.length - 1]
-                  : undefined,
-            };
-            setLinkPreviewData(linkPreviewData);
-            const newMessage = {
-              ...message,
-              linkPreviewInfo: linkPreviewData,
-            };
-
-            onGenerateLinkPreview(newMessage);
-          })
-          .catch(() => {
-            setLinkPreviewData(undefined);
-          });
-      }
-    } else {
-      setLinkPreviewData(undefined);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onGenerateLinkPreview]);
+  const { data: linkData } = useLinkPreviewData({
+    message,
+    onGenerateLinkPreview,
+  });
 
   // Function to split and highlight text
   const highlightText = (text: string) => {
@@ -404,6 +343,7 @@ const BubbleContent = ({
         break;
       case 'text':
       case 'textReply': {
+        const linkPreviewData = linkData;
         renderedMessage = (
           <>
             {message.type === 'text' ? (

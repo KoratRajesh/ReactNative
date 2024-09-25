@@ -1,20 +1,19 @@
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { BaseButton, StyledText } from '@components';
 
-import { useAuth } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { BaseButton, StyledText } from '@components';
+import { useAuth, useSendOtpMutation } from '@hooks';
+import { useEffect, useState } from 'react';
 
 import { Logger } from '@utils';
-
-import styles from './styles';
-
 import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
+import { View } from 'react-native';
+import styles from './styles';
 
 const ResendOTPField = ({ countryCode, phoneNumber, isFirebase }: Props) => {
   const [countdown, setCountdown] = useState(0);
-  const sendOtp = useAuth((auth) => auth.sendCustomOtp);
+
+  const { mutateAsync } = useSendOtpMutation({});
   const [attempt, setAttempt] = useState(1);
   const sendFirebaseOtp = useAuth((auth) => auth.sendOtpForNumber);
 
@@ -53,7 +52,7 @@ const ResendOTPField = ({ countryCode, phoneNumber, isFirebase }: Props) => {
       }, 1000);
       if (countryCode === '+91') {
         if (!isFirebase) {
-          await sendOtp('+91' + phoneNumber, attempt);
+          await mutateAsync({ phoneNumber: '+91' + phoneNumber, attempt });
           setAttempt((prev) => {
             return prev + 1;
           });

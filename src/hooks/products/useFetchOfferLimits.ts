@@ -1,14 +1,14 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getOfferTriggerLimits } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 type APIResponse = Awaited<ReturnType<typeof getOfferTriggerLimits>>;
 export type QueryData = APIResponse['data'] & { idsRef: Set<number> };
@@ -45,7 +45,12 @@ const useFetchAIConsumedProducts = <T = QueryData>({
     enabled: isSignedIn,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: Infinity,
     cacheTime: Infinity,
     onError: (error) => {

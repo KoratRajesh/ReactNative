@@ -1,13 +1,14 @@
-import { Logger, QueryKeyGenerator } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
 import { AppAssetsData } from '@types';
-import Constants from 'expo-constants';
 import { getAppAssets } from '@api';
 import { useAuth } from '@hooks/auth';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 
 interface Options<TData>
   extends Omit<
@@ -35,7 +36,13 @@ const useAppAssets = <T = AppAssetsData>({
     enabled: true,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      console.log('count is', count, error);
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: Infinity,
     onError: (error: Error) => {
       if (onError) {

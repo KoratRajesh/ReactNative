@@ -12,6 +12,7 @@ import {
   ArrowIcon,
   LoadingModal,
   RestoreIcon,
+  Tooltip,
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import {
@@ -23,7 +24,15 @@ import {
   useVerificationPoseQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { Alert, FlatList, Linking, Modal, Pressable, View } from 'react-native';
+import {
+  Alert,
+  Dimensions,
+  FlatList,
+  Linking,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -35,11 +44,14 @@ import { VerifyNudgeModal } from './components';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { UserProfile } from '@types';
+import { RekogGuidelines } from '../VerificationTodos/components';
 
 const reviewInstructions = [
   'Schmooze will compare this photo with\n   your profile photo',
   `We’ll keep your photo and scans to verify\n  your photos in the future`,
 ];
+
+const width = Dimensions.get('window').width;
 
 const instructions = [
   'Your face must be clearly visible',
@@ -67,6 +79,8 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     select: (data) => ({
       msUploadSources: data.msUploadSources,
       userConfig: data.userAppConfig,
+      isRekogFaceLivenessEnabled: data.isRekogFaceLivenessEnabled,
+      profileVerificationPlaceholder: data.profileVerificationPlaceholder,
     }),
   });
   const { mutateAsync: uploadMediaMutation } = useUploadMediaMutation({});
@@ -84,6 +98,8 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   const [nudgeModalVisible, setNudgeModalVisible] = useState(false);
   const { data } = useVerificationPoseQuery({});
   const { photoPath, isRejectedPose } = route.params;
+  const isRekogFaceLivenessEnabled =
+    initData?.isRekogFaceLivenessEnabled ?? false;
   const { bottom, top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(dimensions[10], bottom),
@@ -125,6 +141,10 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   }, [queryClient]);
 
   const onSubmit = useCallback(async () => {
+    if (isRekogFaceLivenessEnabled) {
+      navigation.replace('RekogVerification');
+      return;
+    }
     const uploadToMsServer = initData
       ? initData.msUploadSources.poseVerification
       : false;
@@ -139,6 +159,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         eventName: 'Retake my photo',
         properties: {
           rejected: true,
+          isRekogFaceLivenessEnabled,
         },
       });
 
@@ -169,6 +190,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
         eventName: 'Submit for Verification',
+        properties: { isRekogFaceLivenessEnabled },
       });
 
       setLoading(true);
@@ -186,6 +208,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
         eventName: `Pic Uploaded - ${
           uploadedFromMediaServer ? 'Media-server' : 'Cloudinary'
         }`,
+        properties: { isRekogFaceLivenessEnabled },
       });
 
       await mutateAsync({
@@ -199,6 +222,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
       AnalyticsManager.logEvent({
         eventType: EventEnum.VerificationScreen,
         eventName: 'Verification Process Completed',
+        properties: { isRekogFaceLivenessEnabled },
       });
 
       const { routes } = navigation.getState();
@@ -224,6 +248,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     hasPermission,
     initData,
     isRejectedPose,
+    isRekogFaceLivenessEnabled,
     mutateAsync,
     navigation,
     openVerifyModal,
@@ -237,8 +262,13 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.VerificationScreen,
       eventName: 'Retake my photo',
+      properties: { isRekogFaceLivenessEnabled },
     });
-    navigation.replace('PoseCameraVerification');
+    if (isRekogFaceLivenessEnabled) {
+      navigation.replace('RekogVerification');
+    } else {
+      navigation.replace('PoseCameraVerification');
+    }
   };
 
   useEffect(() => {
@@ -250,6 +280,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           AnalyticsManager.logEvent({
             eventType: EventEnum.VerificationDropoffPrompt,
             eventName: 'Appeared',
+            properties: { isRekogFaceLivenessEnabled },
           });
           return;
         }
@@ -259,6 +290,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
   }, [
     canShowNudgeNodal,
     initData?.userConfig.verifyNudgeModalShown,
+    isRekogFaceLivenessEnabled,
     navigation,
   ]);
   return (
@@ -278,71 +310,84 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           />
           <OutlinedText>Photo Verification</OutlinedText>
         </View>
-
-        <FastImage
-          resizeMode="contain"
-          source={
-            isRejectedPose
-              ? require('@images/profile-verification-screen/rejected-pose-tooltip.webp')
-              : require('@images/profile-verification-screen/confirm-image-tooltip.webp')
-          }
-          style={{
-            width: '80%',
-            height: 60,
-          }}
-        />
-        <Show when={!isRejectedPose}>
-          <StyledText
-            style={{
-              textAlign: 'center',
-            }}
-          >
-            Make sure your pose is as similar as possible to the original photo
-          </StyledText>
-        </Show>
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: dimensions[4],
-            paddingHorizontal: 20,
-          }}
-        >
-          <FastImage
-            source={{
-              uri: data ?? '',
-            }}
-            style={{
-              width: '50%',
-              aspectRatio: 0.75,
-              borderRadius: 16,
-            }}
+        <View style={{ width: '100%', gap: 8 }}>
+          <Tooltip
+            textCentered
+            colorScheme="green"
+            size="lg"
+            textVariant="h4"
+            tipXOffset={width / 2 - 40}
+            label={
+              isRejectedPose
+                ? isRekogFaceLivenessEnabled
+                  ? 'Oops.. Your face was not clear'
+                  : "Oops... Pose didn't match"
+                : 'Happy with your photo?'
+            }
           />
-          <View
-            style={[
-              styles.userImageWrapper,
-              {
-                borderColor: isRejectedPose
-                  ? colors.semantics.cinnamonRed
-                  : colors.background.tidalGreen,
-              },
-            ]}
+          <Show
+            fallback={<RekogGuidelines parent="instructions" />}
+            when={!isRekogFaceLivenessEnabled}
           >
-            <FastImage
-              source={{
-                uri: isRejectedPose ? profile?.poseChallengeLog.url : photoPath,
-              }}
-              style={{
-                flex: 1,
-              }}
-            />
-            <View style={styles.userImageBg} />
-            {isRejectedPose ? (
-              <FastImage
-                source={require('@images/profile-verification-screen/warning.webp')}
-                style={styles.warning}
-              />
-            ) : null}
-          </View>
+            <>
+              <Show when={!isRejectedPose}>
+                <StyledText
+                  style={{
+                    textAlign: 'center',
+                  }}
+                >
+                  Make sure your pose is as similar as possible to the original
+                  photo
+                </StyledText>
+              </Show>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  gap: dimensions[4],
+                  paddingHorizontal: 20,
+                }}
+              >
+                <FastImage
+                  source={{
+                    uri: data ?? '',
+                  }}
+                  style={{
+                    width: '50%',
+                    aspectRatio: 0.75,
+                    borderRadius: 16,
+                  }}
+                />
+                <View
+                  style={[
+                    styles.userImageWrapper,
+                    {
+                      borderColor: isRejectedPose
+                        ? colors.semantics.cinnamonRed
+                        : colors.background.tidalGreen,
+                    },
+                  ]}
+                >
+                  <FastImage
+                    source={{
+                      uri: isRejectedPose
+                        ? profile?.poseChallengeLog.url
+                        : photoPath,
+                    }}
+                    style={{
+                      flex: 1,
+                    }}
+                  />
+                  <View style={styles.userImageBg} />
+                  {isRejectedPose ? (
+                    <FastImage
+                      source={require('@images/profile-verification-screen/warning.webp')}
+                      style={styles.warning}
+                    />
+                  ) : null}
+                </View>
+              </View>
+            </>
+          </Show>
         </View>
         <View style={styles.instructionWrapper}>
           <Show when={isRejectedPose}>
@@ -355,8 +400,13 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           <View>
             <StyledText variant="h4">{instructionsToRender.header}</StyledText>
             <FlatList
-              data={instructionsToRender.instructions}
               renderItem={renderBulletList}
+              data={
+                initData?.isRekogFaceLivenessEnabled
+                  ? initData?.profileVerificationPlaceholder.livenessData
+                      .verificationChecklist
+                  : instructionsToRender.instructions
+              }
             />
             <Pressable style={styles.policyWrapper} onPress={openPrivacyPolicy}>
               <StyledText
@@ -379,7 +429,11 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
               )
             }
             label={
-              isRejectedPose ? 'Retake my photo' : 'Submit for verification'
+              isRejectedPose
+                ? isRekogFaceLivenessEnabled
+                  ? 'Try again'
+                  : 'Retake my photo'
+                : 'Submit for verification'
             }
             onPress={onSubmit}
           />
@@ -399,6 +453,7 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
                   AnalyticsManager.logEvent({
                     eventType: EventEnum.VerificationScreen,
                     eventName: 'Retake my photo',
+                    properties: { isRekogFaceLivenessEnabled },
                   });
                   navigation.replace('PoseCameraVerification');
                 }}

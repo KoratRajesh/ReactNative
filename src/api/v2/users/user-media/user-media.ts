@@ -1,7 +1,8 @@
 import { fetcher, getHeaders } from '@api/utils';
+
+import { HumanFaceReviewState } from '@types';
 import { UploadMediaPayload } from './types';
 import { VerificationState } from '../profiles/types';
-import { HumanFaceReviewState } from '@types';
 
 const BASE_URL = '/v2/users/user-media';
 

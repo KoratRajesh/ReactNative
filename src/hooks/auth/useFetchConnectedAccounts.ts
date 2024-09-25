@@ -1,9 +1,15 @@
-import { getConnectedAccounts } from '@api';
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { getDeviceKey, Logger } from '@utils';
-import CryptoJS from 'crypto-js';
-import remoteConfig from '@react-native-firebase/remote-config';
+import {
+  Logger,
+  getDeviceKey,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
+import CryptoJS from 'crypto-js';
+import { getConnectedAccounts } from '@api';
+import remoteConfig from '@react-native-firebase/remote-config';
 
 type MemeShareApi = typeof getConnectedAccounts;
 type ApiParams = Parameters<MemeShareApi>[0];
@@ -53,8 +59,12 @@ const useFetchConnectedAccounts = ({
       }
       Logger.error({ error: error as Error });
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

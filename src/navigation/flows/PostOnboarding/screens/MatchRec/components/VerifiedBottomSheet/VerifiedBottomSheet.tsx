@@ -14,7 +14,7 @@ const VerifiedBottomSheet = ({ onPressVerify }) => {
         autoPlay
         loop
         cacheComposition={false}
-        source={require('@lottie/profile-verification/verify.json')}
+        source={require('@lottie/profile-verification/get-verified.json')}
         style={{
           height: dimensions[20],
           width: dimensions[20],

@@ -1,21 +1,21 @@
 import {
   InfiniteData,
-  useMutation,
   UseMutationOptions,
+  useMutation,
 } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-import { useAuth } from '../auth';
-import { CSChatRoomMessage } from './useCSChatMessagesQuery';
-
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { sendCSMessage, uploadImageToCloudinary, uploadImageToS3 } from '@api';
-import { addNewMessageToPages } from './utils';
-import { Logger, QueryKeyGenerator } from '@utils';
-import { useFetchInitData } from '@hooks';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { CSChatRoomMessage } from './useCSChatMessagesQuery';
+import { addNewMessageToPages } from './utils';
+import { useAuth } from '../auth';
+import { useFetchInitData } from '@hooks';
+import { useQueryClient } from '@providers';
 
 type SendCSMessageApi = typeof sendCSMessage;
 type ApiParams = Parameters<SendCSMessageApi>[0];
@@ -103,8 +103,12 @@ const useSendCSMessageMutation = ({
         sentFrom,
       });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onMutate: async ({ chatRoomId, message, sentFrom }) => {
       const query = QueryKeyGenerator.CSChatMessages(chatRoomId);
       queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(

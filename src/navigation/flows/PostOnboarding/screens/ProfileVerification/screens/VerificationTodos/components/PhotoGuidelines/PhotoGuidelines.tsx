@@ -3,14 +3,18 @@ import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import styles from './styles';
-import { Divider, StyledText } from '@components';
+import { Divider, Show, StyledText } from '@components';
 import { useFetchInitData } from '@hooks';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
+import RekogGuidelines from '../RekogGuidelines';
 
 const PhotoGuidelines = () => {
   const { data: profileVerificationPlaceholder } = useFetchInitData({
     select: (data) => data.profileVerificationPlaceholder,
+  });
+  const { data: isRekogFaceLivenessEnabled = false } = useFetchInitData({
+    select: (data) => data.isRekogFaceLivenessEnabled,
   });
   const images = useMemo(() => {
     if (!profileVerificationPlaceholder) return [];
@@ -19,18 +23,23 @@ const PhotoGuidelines = () => {
   }, [profileVerificationPlaceholder]);
   return (
     <View style={styles.wrapper}>
-      <View style={styles.topWrapper}>
-        <StyledText style={styles.header} variant="h3">
-          ✅ Copy the pose exactly
-        </StyledText>
-        <FastImage source={{ uri: images[0].url }} style={styles.topImage} />
-      </View>
+      <Show
+        fallback={<RekogGuidelines parent="todos" />}
+        when={!isRekogFaceLivenessEnabled}
+      >
+        <View style={styles.topWrapper}>
+          <StyledText style={styles.header} variant="h3">
+            ✅ Copy the pose exactly
+          </StyledText>
+          <FastImage source={{ uri: images[0].url }} style={styles.topImage} />
+        </View>
+      </Show>
       <Divider
         color={colors.divider.dividerBlueDiv + convertBase100ToHex(32)}
       />
       <View style={styles.bottomWrapper}>
         <StyledText style={styles.header} variant="h3">
-          🚫 Avoid photos like these
+          🚫 Avoid {isRekogFaceLivenessEnabled ? 'posing' : 'photos'} like these
         </StyledText>
         <View style={styles.imageRow}>
           {images.slice(1).map((image) => (

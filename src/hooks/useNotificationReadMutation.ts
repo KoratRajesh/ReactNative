@@ -1,10 +1,12 @@
 // updateInitData
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-// import Constants from 'expo-constants';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import { retryCondition, retryDelayCondition } from '@utils';
 
 import type { InitData } from '@types';
-import { useAuth } from './auth';
 import { sendNotificationReadReceipt } from '@api';
+import { useAuth } from './auth';
+
+// import Constants from 'expo-constants';
 
 // const REQUEST_RETRY_COUNT: number =
 // Constants.expoConfig?.extra?.requestRetryCount;
@@ -35,13 +37,18 @@ const useNotificationReadMutation = ({ ...options }: Options = {}) => {
       });
     },
 
-    retry: 2,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onError: (error: Error) => {
       if (error.message === 'Unauthorized') {
         clearAuthData();
       }
     },
-    retryDelay: (attempt) => attempt * 1000,
+
     ...options,
   });
 

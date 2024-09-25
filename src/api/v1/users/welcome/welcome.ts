@@ -1,13 +1,14 @@
 import * as Application from 'expo-application';
 
-import { fetcher, getHeaders } from '../../../utils';
-
 import type {
   GetCountryCodePayload,
   GetCountryCodeRawPayload,
   GetCountryCodeRawResponse,
 } from './types';
+import { fetcher, getHeaders } from '../../../utils';
+
 import DeviceInfo from 'react-native-device-info';
+
 const PATH_PREFIX = `/v2/users/welcome`;
 
 const getCountryCode = async ({

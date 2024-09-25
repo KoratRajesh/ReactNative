@@ -1,12 +1,9 @@
-import Constants from 'expo-constants';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
-
-import { useAuth } from '../auth';
+import { retryCondition, retryDelayCondition } from '@utils';
 
 import { screenShotMemeInteraction } from '@api';
+import { useAuth } from '../auth';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 type ScreenshotMemeInteractionAPI = typeof screenShotMemeInteraction;
 type ApiParams = Parameters<ScreenshotMemeInteractionAPI>[0];
 
@@ -37,9 +34,12 @@ const useScreenshotMemeMutation = ({
       screenShotMemeInteraction({ memeId, viewType, authToken });
       return true;
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
-
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     onSuccess: (data, variables, context) => {
       if (onSuccess) onSuccess(data, variables, context);
     },

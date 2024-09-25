@@ -1,7 +1,13 @@
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 // verifyPendingPurchases
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { fetchAvailableItems, verifyPendingPurchasesAndroid } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
+
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
 
@@ -56,8 +62,12 @@ const useVerifyPendingAndroidPurchasesMutation = ({
         onSuccess(data, payload, context);
       }
     },
-    retry: 2,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     ...options,
   });
   return mutation;

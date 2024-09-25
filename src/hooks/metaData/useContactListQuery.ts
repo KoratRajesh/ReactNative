@@ -1,13 +1,15 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-
 import { Contact, ContactsManager } from '@managers';
-import { Logger, QueryKeyGenerator } from '@utils';
-import { useSignInStatus } from '@hooks/auth';
-import Constants from 'expo-constants';
-const PAGE_SIZE = 10;
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useSignInStatus } from '@hooks/auth';
+
+const PAGE_SIZE = 10;
 
 const useContactListQuery = ({ query }: { query: string }) => {
   const { isSignedIn } = useSignInStatus();
@@ -37,7 +39,12 @@ const useContactListQuery = ({ query }: { query: string }) => {
     enabled: isSignedIn && query.length >= 0,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
-    retry: REQUEST_RETRY_COUNT,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
     staleTime: 0,
     cacheTime: 0,
     onError: () => {

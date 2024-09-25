@@ -1,13 +1,13 @@
-import Constants from 'expo-constants';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+import { downloadUgcMemeInteraction, saveDownloadMemeInteraction } from '@api';
+import {
+  retryCondition,
+  retryDelayCondition,
+  saveMediaToGallery,
+} from '@utils';
 
 import { useAuth } from '../auth';
 
-import { downloadUgcMemeInteraction, saveDownloadMemeInteraction } from '@api';
-import { saveMediaToGallery } from '@utils';
-
-const REQUEST_RETRY_COUNT: number =
-  Constants.expoConfig?.extra?.requestRetryCount;
 type SaveDownloadMemeInteractionApi = typeof saveDownloadMemeInteraction;
 type ApiParams = Parameters<SaveDownloadMemeInteractionApi>[0];
 
@@ -44,8 +44,12 @@ const useDownloadMemeMutation = ({
       }
       return await saveMediaToGallery({ type: contentType, url: contentUrl });
     },
-    retry: REQUEST_RETRY_COUNT,
-    retryDelay: (attempt) => attempt * 1000,
+    retry: (count: number, error: Error) => {
+      return retryCondition(count, error);
+    },
+    retryDelay: (failureCount: number, error: Error) => {
+      return retryDelayCondition(failureCount, error);
+    },
 
     onSuccess: (data, variables, context) => {
       const id = variables.memeId;

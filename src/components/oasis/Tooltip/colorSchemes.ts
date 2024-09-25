@@ -6,6 +6,14 @@ const colorSchemes = {
     tipColor: colors.common.black,
     contentColor: colors.common.white,
   },
+  green: {
+    backgroundColors: [
+      colors.background.tidalGreen,
+      colors.background.tidalGreen,
+    ],
+    tipColor: colors.background.tidalGreen,
+    contentColor: colors.primary.yaleBlue,
+  },
 };
 
 export default colorSchemes;

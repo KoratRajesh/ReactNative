@@ -15,7 +15,7 @@ const FaceUnmatchModal = ({ onSubmit, profilePhoto }: Props) => {
           style={styles.image}
         />
         <FastImage
-          source={require('@images/profile-verification-screen/warning.webp')}
+          source={require('@images/profile-verification-screen/warning-border.webp')}
           style={styles.danger}
         />
       </View>
@@ -27,8 +27,8 @@ const FaceUnmatchModal = ({ onSubmit, profilePhoto }: Props) => {
           style={[styles.text, { color: colors.typography.onyx }]}
           variant="b2-m"
         >
-          Ensure your face is clearly visible in one of the photos in your
-          profile
+          Your verification photo did not match with any photo in your profile.
+          Please add a photo showing your face clearly and try again.
         </StyledText>
       </View>
       <View style={styles.tipWrapper}>

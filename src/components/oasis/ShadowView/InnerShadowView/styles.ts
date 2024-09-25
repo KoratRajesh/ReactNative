@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   darkOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.common.black,
-    opacity: 0.12,
+    opacity: 0.16,
   },
   wrapper: {
     borderColor: colors.common.black,

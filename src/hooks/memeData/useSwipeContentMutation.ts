@@ -1,15 +1,12 @@
-import Constants from 'expo-constants';
-
-import { useQueryClient } from '@providers';
-import { useAuth } from '../auth';
-import useFireAndForgetMutation from '../useFireAndForgetMutation';
-
-import { saveMemeStatus } from '@api';
-
 import { Logger, QueryKeyGenerator } from '@utils';
 
-import type { SwipeableContentQueryData } from './useSwipeableContent';
+import Constants from 'expo-constants';
 import type { MemeSwipeableItem } from '@types';
+import type { SwipeableContentQueryData } from './useSwipeableContent';
+import { saveMemeStatus } from '@api';
+import { useAuth } from '../auth';
+import useFireAndForgetMutation from '../useFireAndForgetMutation';
+import { useQueryClient } from '@providers';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;

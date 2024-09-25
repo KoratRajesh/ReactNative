@@ -1,10 +1,10 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-import { getPublicInitData } from '@api';
-
 import { Logger, QueryKeyGenerator } from '@utils';
-import { InitDataPublic } from '@types';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+
+import Constants from 'expo-constants';
+import { InitDataPublic } from '@types';
+import { getPublicInitData } from '@api';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;

@@ -1,12 +1,14 @@
-import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
-import { fetcher, getHeaders } from '../../utils';
 import * as ApiTypes from './types';
+
+import { fetcher, getHeaders } from '../../utils';
 import {
   transformMemeverseUgcMemes,
   transformProfileUgcMemes,
   transformUgcProfile,
   transformUgcTags,
 } from './utils';
+
+import { matchUgcMemesTransformer } from '@api/v2/users/profiles/utils';
 
 const PATH_PREFIX = '/v3/ugc';
 
