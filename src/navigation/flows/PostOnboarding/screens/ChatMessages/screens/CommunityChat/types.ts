@@ -12,6 +12,6 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
 
-type NavigationProp = Props['navigation'];
+type CommunityChatNavProp = Props['navigation'];
 
-export type { NavigationProp, Props };
+export type { CommunityChatNavProp, Props };

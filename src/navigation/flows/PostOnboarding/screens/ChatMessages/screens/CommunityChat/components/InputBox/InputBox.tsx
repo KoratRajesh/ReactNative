@@ -21,11 +21,14 @@ import styles from './styles';
 import { useRef } from 'react';
 import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// import { useNavigation } from '@react-navigation/native';
+// import { CommunityChatNavProp } from '../../types';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const InputBox = ({ chatRoomId }: Props) => {
+  // const navigation = useNavigation<CommunityChatNavProp>();
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -115,6 +118,10 @@ const InputBox = ({ chatRoomId }: Props) => {
 
     mutate({ chatRoomId, message, sentFrom: 'CHATROOM' });
   };
+
+  // const onPressImageSend = (imagepath: string) => {
+  //   navigation.navigate('MediaCaption', { localImage: imagepath });
+  // };
 
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>

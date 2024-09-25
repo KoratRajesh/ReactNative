@@ -21,6 +21,7 @@ const gradients = {
   chatbotNavGradient: ['#C1DFF2', '#D6EFE9', '#F8FFF2'],
   twoXMemeCommonGradient: ['#010302', '#0B2D2A', '#196A62'],
   twoXMemeBlueGradient: ['#032730', '#0C475C'],
+  primaryBlack: [colors.common.black, colors.common.black],
 };
 
 export default gradients;

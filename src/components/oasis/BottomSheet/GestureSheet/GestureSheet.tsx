@@ -12,8 +12,8 @@ import type { GestureSheetRef, Props } from './types';
 import styles from './styles';
 
 const screenHeight = Dimensions.get('window').height;
-const sheetMaxHeight = screenHeight * 0.93;
-const sheetMinHeight = screenHeight * 0.75;
+const sheetMaxHeight = screenHeight - 52;
+const sheetMinHeight = screenHeight - 224;
 
 const MAX_Y = sheetMinHeight - sheetMaxHeight;
 const MIN_Y = 0;

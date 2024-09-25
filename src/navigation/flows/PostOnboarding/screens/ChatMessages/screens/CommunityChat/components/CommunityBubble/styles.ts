@@ -39,13 +39,14 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 0,
   },
   tooltipContainer: {
-    gap: 20,
     zIndex: 4,
   },
   userImage: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,
     height: dimensions[4],
+    left: -2,
+    top: -4,
   },
   usernameContainer: {
     alignItems: 'center',

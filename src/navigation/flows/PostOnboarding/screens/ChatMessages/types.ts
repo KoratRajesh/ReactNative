@@ -13,8 +13,8 @@ const ChatMessagesScreenRoutes = [
 type ChatMessagesScreenRoute = typeof ChatMessagesScreenRoutes[number];
 
 type InternalChatMessagesScreenStackParamList = {
-  CommunityChat: undefined;
-  MediaCaption: undefined;
+  CommunityChat;
+  MediaCaption: { localImage: string };
   CSChatMessagesList: undefined;
   MessageMedia: { media: Media<'image'> | Media<'video'> };
   NonCSChatMessagesList: {

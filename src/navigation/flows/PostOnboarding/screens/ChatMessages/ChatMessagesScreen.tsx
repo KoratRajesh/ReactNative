@@ -1,6 +1,7 @@
 import {
   CommunityChatScreen,
   CSChatMessagesListScreen,
+  MediaCaptionScreen,
   MessageMediaScreen,
   NonCSChatMessagesListScreen,
   POVFullScreen,
@@ -24,7 +25,7 @@ const ChatMessagesScreen = () => {
         screenOptions={navigatorOptions}
       >
         <ChatMessagesScreenStack.Screen
-          component={CSChatMessagesListScreen}
+          component={MediaCaptionScreen}
           name="MediaCaption"
         />
         <ChatMessagesScreenStack.Screen
