@@ -1,0 +1,71 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, ViewStyle } from 'react-native';
+
+import { GestureSheet, GestureSheetRef, ScreenFrame } from '@components';
+import { colors, dimensions, gradients } from '@foundation';
+
+import styles from './styles';
+import { Props } from './types';
+import { Header, MoreOptionsSheets, UserHandleSheets } from './components';
+import { type MoreOptionsRef } from './components/MoreOptionsSheets';
+import { type EditHandleRef } from './components/UserHandleSheets';
+import { useRef } from 'react';
+
+// const screenHeight = Dimensions.get('window').height;
+// const sheetMaxHeight = screenHeight * 0.93;
+// const sheetMinHeight = screenHeight * 0.75;
+
+const CommunityChatScreen = ({ navigation }: Props) => {
+  const moreOptionsRef = useRef<MoreOptionsRef>(null);
+  const gestureSheetRef = useRef<GestureSheetRef>(null);
+  const userHandleSheetRef = useRef<EditHandleRef>(null);
+
+  const { top } = useSafeAreaInsets();
+  const wrapperStyles: ViewStyle = {
+    paddingTop: Math.max(dimensions[12], top),
+  };
+  const collapseSheet = () => {
+    gestureSheetRef.current?.collapse();
+  };
+  // const expandSheet = () => {
+  //   gestureSheetRef.current?.expand();
+  // };
+
+  const navigateToPrevScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+  };
+  const onHeightChange = () => {
+    // const fheight = height + 21;
+  };
+
+  return (
+    <ScreenFrame colors={gradients.extraDarkBlue}>
+      <View style={[styles.wrapper, wrapperStyles]}>
+        <Header
+          navigateToPrevScreen={navigateToPrevScreen}
+          smallHeaderOpacity={1}
+          onPressMoreOptions={() => {
+            // moreOptionsRef.current?.presentMoreOptions();
+            userHandleSheetRef.current?.presentHandleInfoSheet();
+          }}
+        />
+        <GestureSheet
+          ref={gestureSheetRef}
+          handlerBackgroundColor={colors.divider.dividerBlueDiv}
+          handlerContainerBackgroundColor={colors.background.arcticBlue}
+          onHeightChange={onHeightChange}
+        >
+          <ScreenFrame>
+            <View />
+          </ScreenFrame>
+        </GestureSheet>
+      </View>
+      <MoreOptionsSheets ref={moreOptionsRef} collapseSheet={collapseSheet} />
+      <UserHandleSheets ref={userHandleSheetRef} />
+    </ScreenFrame>
+  );
+};
+
+export default CommunityChatScreen;
