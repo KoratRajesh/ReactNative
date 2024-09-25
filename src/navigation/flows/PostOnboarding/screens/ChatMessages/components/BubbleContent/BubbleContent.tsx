@@ -11,6 +11,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { PlayIcon, Show, StyledText } from '@components';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { colors, dimensions, gridSystem } from '@foundation';
+import { useAuth, useLinkPreviewData } from '@hooks';
 
 import BubbleReplyTag from '../BubbleReplyTag';
 import { CommonCompliment } from './components';
@@ -20,7 +21,6 @@ import Hyperlink from 'react-native-hyperlink';
 import { UpdateMode } from 'realm';
 import { getGifId } from '@utils';
 import styles from './styles';
-import { useAuth, useLinkPreviewData } from '@hooks';
 import { useRealm } from '@realm/react';
 
 const getComplimentUrl = (
@@ -155,7 +155,7 @@ const BubbleContent = ({
     });
   };
 
-  const onLinkClick = (url, text) => {
+  const onLinkClick = async (url, text) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.Chatroom,
       eventName: 'Message link clicked',
@@ -164,6 +164,7 @@ const BubbleContent = ({
         text,
       },
     });
+    await Linking.openURL(url);
   };
 
   if (message.type === 'clickableLink') {
@@ -215,7 +216,7 @@ const BubbleContent = ({
         ) : null}
         {message.content ? (
           <Hyperlink
-            linkDefault
+            // linkDefault
             linkStyle={{ color: colors.primary.yaleBlue }}
             onPress={onLinkClick}
           >
@@ -252,7 +253,7 @@ const BubbleContent = ({
             <View>
               {typeof message.content === 'string' ? (
                 <Hyperlink
-                  linkDefault
+                  // linkDefault
                   linkStyle={{ color: colors.primary.yaleBlue }}
                   onPress={onLinkClick}
                 >
@@ -353,7 +354,16 @@ const BubbleContent = ({
                     gap: 8,
                   }}
                   onPress={() => {
-                    if (linkPreviewData) Linking.openURL(linkPreviewData?.url);
+                    if (linkPreviewData) {
+                      Linking.openURL(linkPreviewData?.url);
+                      AnalyticsManager.logEvent({
+                        eventName: 'Message link clicked',
+                        eventType: EventEnum.Chatroom,
+                        properties: {
+                          link: linkPreviewData.url ?? '',
+                        },
+                      });
+                    }
                   }}
                 >
                   {linkPreviewData?.linkImg ? (
@@ -456,7 +466,7 @@ const BubbleContent = ({
               </Show>
             ) : null}
             <Hyperlink
-              linkDefault
+              // linkDefault
               linkStyle={{ color: colors.primary.yaleBlue }}
               onPress={onLinkClick}
             >
