@@ -1,18 +1,18 @@
 import { BaseButton, LinkText, ScreenFrame, StyledText } from '@components';
 import { Dimensions, View } from 'react-native';
-import styles from './styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dimensions } from '@foundation';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
 import FastImage from 'react-native-fast-image';
 // import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 // import { Pagination } from './components';
 // import { useRef, useState } from 'react';
 import type { Props } from './types';
-import { useQueryClient } from '@providers';
+import { dimensions } from '@foundation';
+import styles from './styles';
 import { useEffect } from 'react';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
-import { useAppAssets } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const screenWidth = Dimensions.get('screen').width;
 
@@ -38,13 +38,6 @@ const screenWidth = Dimensions.get('screen').width;
 // const screenWidth = Dimensions.get('screen').width;
 
 const FUEScreen = ({ navigation }: Props) => {
-  const { data: assets } = useAppAssets({
-    select: (data) => ({
-      flyingDodge: data.other.flyingDodge,
-      tnc: data.meta.tnc,
-      privacyPolicy: data.meta.privacyPolicy,
-    }),
-  });
   // const [index, setIndex] = useState(0);
 
   const { top } = useSafeAreaInsets();
@@ -113,7 +106,7 @@ const FUEScreen = ({ navigation }: Props) => {
           By clicking you accept our{' '}
           <LinkText
             style={{ textDecorationLine: 'underline' }}
-            url={assets?.tnc ?? ''}
+            url={'https://terms-of-use.schmooze.tech/'}
             variant="b2-m"
           >
             Terms
@@ -121,7 +114,7 @@ const FUEScreen = ({ navigation }: Props) => {
           {` & `}
           <LinkText
             style={{ textDecorationLine: 'underline' }}
-            url={assets?.privacyPolicy ?? ''}
+            url={'https://privacy-policy.schmooze.tech'}
             variant="b2-m"
           >
             Privacy policy

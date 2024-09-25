@@ -28,8 +28,6 @@ import {
 
 import { type InterventionQueryData } from './useInterventionData';
 
-import { useAppAssets } from './misc';
-
 const APPSFLYER_KEYS: Record<string, string> =
   Constants.expoConfig?.extra?.appsflyerKeys;
 const GIPHY_API_KEY: string = Constants.expoConfig?.extra?.giphyApiKey;
@@ -56,7 +54,7 @@ const useInit = () => {
 
   AnalyticsManager.initialize();
   useWelcomeApiQuery();
-  useAppAssets();
+  // useAppAssets();
   // useFetchPublicInitData();
 
   const logAppEvents = async () => {

@@ -8,6 +8,7 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
 import { AppAssetsData } from '@types';
 import { getAppAssets } from '@api';
+import { useAuth } from '@hooks/auth';
 
 interface Options<TData>
   extends Omit<
@@ -21,10 +22,14 @@ const useAppAssets = <T = AppAssetsData>({
   onError,
   ...options
 }: Options<T> = {}) => {
+  const authToken = useAuth((auth) => auth.token);
   const initQuery = useQuery({
     queryKey: QueryKeyGenerator.AppAssetsData(),
     queryFn: async () => {
-      const data = await getAppAssets();
+      if (!authToken) {
+        throw new Error('no auth token');
+      }
+      const data = await getAppAssets({ authToken });
       return data;
     },
     cacheTime: Infinity,
