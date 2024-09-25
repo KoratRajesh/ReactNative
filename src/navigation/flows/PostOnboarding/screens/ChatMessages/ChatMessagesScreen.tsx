@@ -25,6 +25,10 @@ const ChatMessagesScreen = () => {
       >
         <ChatMessagesScreenStack.Screen
           component={CSChatMessagesListScreen}
+          name="MediaCaption"
+        />
+        <ChatMessagesScreenStack.Screen
+          component={CSChatMessagesListScreen}
           name="CSChatMessagesList"
         />
         <ChatMessagesScreenStack.Screen

@@ -6,7 +6,12 @@ import { colors, dimensions, gradients } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
-import { Header, MoreOptionsSheets, UserHandleSheets } from './components';
+import {
+  Header,
+  MoreOptionsSheets,
+  UserHandleSheets,
+  ChatInterface,
+} from './components';
 import { type MoreOptionsRef } from './components/MoreOptionsSheets';
 import { type EditHandleRef } from './components/UserHandleSheets';
 import { useRef } from 'react';
@@ -47,8 +52,8 @@ const CommunityChatScreen = ({ navigation }: Props) => {
           navigateToPrevScreen={navigateToPrevScreen}
           smallHeaderOpacity={1}
           onPressMoreOptions={() => {
-            // moreOptionsRef.current?.presentMoreOptions();
-            userHandleSheetRef.current?.presentHandleInfoSheet();
+            moreOptionsRef.current?.presentMoreOptions();
+            // userHandleSheetRef.current?.presentHandleInfoSheet();
           }}
         />
         <GestureSheet
@@ -58,7 +63,7 @@ const CommunityChatScreen = ({ navigation }: Props) => {
           onHeightChange={onHeightChange}
         >
           <ScreenFrame>
-            <View />
+            <ChatInterface />
           </ScreenFrame>
         </GestureSheet>
       </View>

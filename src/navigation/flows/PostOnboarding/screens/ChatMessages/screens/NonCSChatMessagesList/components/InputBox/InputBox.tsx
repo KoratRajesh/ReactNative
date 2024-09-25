@@ -2,12 +2,8 @@ import {
   ChatInputBox,
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
-import type { GifSendButtonProps, Props } from './types';
-import {
-  GiphyDialog,
-  GiphyDialogEvent,
-  GiphyDialogMediaSelectEventHandler,
-} from '@giphy/react-native-sdk';
+import type { Props } from './types';
+
 import { IconButton, Show, ThunderBoltIcon } from '@components';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type {
@@ -28,7 +24,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import FastImage from 'react-native-fast-image';
-import { ImageSendButton } from '../../../../components';
+import { GifSendButton, ImageSendButton } from '../../../../components';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
@@ -262,80 +258,6 @@ const InputBox = ({
         {renderedReplyTag}
       </ChatInputBox>
     </View>
-  );
-};
-
-const GifSendButton = ({
-  chatRoomId,
-  reply,
-  selfUserId,
-  onSend,
-}: GifSendButtonProps) => {
-  // Handling GIFs selection in GiphyDialog
-  useEffect(() => {
-    const gifSelectHandler: GiphyDialogMediaSelectEventHandler = ({
-      media,
-    }) => {
-      GiphyDialog.hide();
-
-      const components = media.data.url.split('-');
-      const mediaId = components[components.length - 1];
-
-      if (
-        reply &&
-        reply.type === 'povReply' &&
-        reply.sendStatus === 'sending'
-      ) {
-        const message = createPovReplyMessage({
-          meta: { ...reply.meta },
-          content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
-          senderId: selfUserId,
-        });
-
-        onSend({ message, chatRoomId });
-        return;
-      }
-
-      const message = reply
-        ? createMediaMessage({
-            content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
-            senderId: selfUserId,
-            type: 'mediaReply',
-            reply: reply as TextMessage | MediaMessage,
-            width: CHAT_BUBBLE_WIDTH,
-          })
-        : createMediaMessage({
-            content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
-            senderId: selfUserId,
-            type: 'media',
-            width: CHAT_BUBBLE_WIDTH,
-          });
-
-      onSend({ message, chatRoomId });
-    };
-
-    const listener = GiphyDialog.addListener(
-      GiphyDialogEvent.MediaSelected,
-      gifSelectHandler
-    );
-
-    return listener.remove;
-  }, [chatRoomId, reply, selfUserId, onSend]);
-
-  return (
-    <Pressable
-      onPress={() => {
-        Keyboard.dismiss();
-        setTimeout(() => {
-          GiphyDialog.show();
-        }, 300);
-      }}
-    >
-      <FastImage
-        source={require('@images/chat-screen/gif-icon.webp')}
-        style={styles.imageIcon}
-      />
-    </Pressable>
   );
 };
 
