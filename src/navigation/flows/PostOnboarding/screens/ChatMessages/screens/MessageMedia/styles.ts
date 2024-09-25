@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { colors, dimensions, gridSystem } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   headerWrapper: {
@@ -19,6 +20,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
+  },
+  videoControlWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.typography.vampireBlack + convertBase100ToHex(40),
+    bottom: 0,
+    flexDirection: 'row',
+    height: 80,
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    position: 'absolute',
+    width: '100%',
   },
   wrapper: {
     backgroundColor: colors.typography.vampireBlack,

@@ -19,7 +19,6 @@ import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { useRef, useState } from 'react';
-import { convertBase100ToHex } from '@utils';
 
 import { useAuth } from '@hooks';
 
@@ -122,37 +121,14 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         />
       </View>
       {isVideo ? (
-        <View
-          style={{
-            position: 'absolute',
-            justifyContent: 'center',
-            alignItems: 'center',
-            bottom: 0,
-            paddingHorizontal: 12,
-            height: 80,
-            flexDirection: 'row',
-            backgroundColor:
-              colors.typography.vampireBlack + convertBase100ToHex(40),
-            width: '100%',
-          }}
-        >
-          <Pressable
-            style={{
-              padding: 8,
-            }}
-            onPress={onPressIcon}
-          >
+        <View style={styles.videoControlWrapper}>
+          <Pressable style={{ padding: 8 }} onPress={onPressIcon}>
             {isPlaying ? (
               <PauseIcon color={colors.common.white} />
             ) : (
               <PlayIcon color={colors.common.white} />
             )}
           </Pressable>
-          <View
-            style={{
-              flex: 1,
-            }}
-          />
           <Pressable onPress={() => setIsMuted(!isMuted)}>
             {!isMuted ? (
               <UnMuteIcon
