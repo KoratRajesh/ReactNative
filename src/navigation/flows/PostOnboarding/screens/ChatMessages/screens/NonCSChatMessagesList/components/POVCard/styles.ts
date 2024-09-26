@@ -31,8 +31,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   lottie: {
-    height: 14,
-    width: 144,
+    height: 20,
+    width: 150,
   },
   photoAvatar: {
     borderColor: colors.divider.dividerWhiteDiv,

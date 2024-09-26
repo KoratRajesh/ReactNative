@@ -197,7 +197,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
             style={{
               flex: 1,
               overflow: 'hidden',
-              borderRadius: 20,
+              borderRadius: 16,
               alignContent: 'center',
 
               justifyContent: 'center',
@@ -211,14 +211,14 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                 bottom:
                   (item.cardType === 'schmooze_predicts' &&
                   item.cardDetails.schmoozePredicts?.prompt
-                    ? 190
+                    ? 150
                     : item.cardType === 'common_insights' &&
                       item.cardDetails.commonInsights?.prompt) || item.prompt
-                    ? 190
+                    ? 150
                     : 40,
                 top: 90,
                 overflow: 'hidden',
-                borderRadius: 12,
+                borderRadius: 16,
               }}
             >
               <Blurhash blurhash={item.contentBlurhash} style={{ flex: 1 }} />
@@ -272,6 +272,7 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                   alignContent: 'center',
                   justifyContent: 'center',
                   alignItems: 'center',
+                  paddingLeft: play ? 0 : 2,
                 }}
                 onPress={() => {
                   setPlay((isplaying) => {
@@ -298,10 +299,10 @@ const POVFullScreen = ({ navigation, route }: Props) => {
                   bottom:
                     (item.cardType === 'schmooze_predicts' &&
                     item.cardDetails.schmoozePredicts?.prompt
-                      ? 210
+                      ? 162
                       : item.cardType === 'common_insights' &&
                         item.cardDetails.commonInsights?.prompt) || item.prompt
-                      ? 210
+                      ? 162
                       : 60,
                   alignSelf: 'center',
                   padding: 8,
@@ -510,7 +511,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-  profilePicture: { borderRadius: 8, height: 40, width: 40 },
+  profilePicture: { borderRadius: 8, height: 44, width: 44 },
 
   wrapper: {
     flex: 1,
