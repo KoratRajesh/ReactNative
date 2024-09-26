@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import NetInfo from '@react-native-community/netinfo';
 import {
-  AgeFormScreen,
   AgeBlockerScreen,
+  AgeFormScreen,
   ArtistPreferencesScreen,
   CameraCaptureScreen,
   CustomerSupportChat,
   GenderFormScreen,
   IncognitoScreen,
+  LocationBlockerScreen,
   MatchPreferencesInitScreen,
   MatchPreferencesScreen,
   MemeLanguageScreen,
@@ -18,6 +16,7 @@ import {
   MemeVibeScreen,
   NameGenderFormScreen,
   NewCityLocationScreen,
+  NotificationPermissionScreen,
   OnboardingInitScreen,
   OnboardingLocationScreen,
   PermissionsScreen,
@@ -25,36 +24,34 @@ import {
   ProfessionScreen,
   RejectedPhotoUploadScreen,
   SchmoozerScreen,
-  WatchlistPreferencesScreen,
-  LocationBlockerScreen,
   UnderageBlockerScreen,
-  NotificationPermissionScreen,
+  WatchlistPreferencesScreen,
 } from './screens';
-
-import { FinishOnboardingProvider } from './providers';
-
-import { useProfileProgress } from './hooks';
-
-import navigatorOptions from '../navigatorOptions';
-
-import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
-import { ToastProvider } from '@providers';
-import { Toast } from '@components';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
-import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, Linking, Modal } from 'react-native';
-import { progressMap } from './hooks/progressMap';
 import {
   CommonActions,
   EventArg,
   useNavigation,
 } from '@react-navigation/native';
+import { NavigationProp, OnboardingFlowStackParamList, Props } from './types';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { FinishOnboardingProvider } from './providers';
+import NetInfo from '@react-native-community/netinfo';
 import { default as RNToast } from 'react-native-toast-message';
+import { ReplyProvider } from '../PostOnboarding/screens/ChatMessages/providers';
 import { StepOnboardModal } from './components';
+import { Toast } from '@components';
+import { ToastProvider } from '@providers';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import navigatorOptions from '../navigatorOptions';
+import { preloadImages } from '@utils';
+import { progressMap } from './hooks/progressMap';
+import { useProfileProgress } from './hooks';
 
 const OnboardingFlowStack =
   createNativeStackNavigator<OnboardingFlowStackParamList>();
@@ -106,17 +103,33 @@ const OnboardingFlow = ({ onComplete }: Props) => {
     initializeProgress(0, stepsCount);
   }, [initializeProgress, isMovieTvMusicEnabledInOnboarding]);
 
-  // useEffect(() => {
-  //   if (!gifs) return;
-  //   preloadImages(
-  //     [
-  //       gifs['dating-min.gif'],
-  //       gifs['meme-vibe-min.gif'],
-  //       gifs['onboarding-hi-min.gif'],
-  //     ],
-  //     'high'
-  //   );
-  // }, [gifs]);
+  const { data: assets } = useAppAssets();
+
+  useEffect(() => {
+    if (!assets) return;
+    preloadImages(
+      [
+        assets.gifs['age-blocker'],
+        assets.gifs['meme-vibe-min'],
+        assets.gifs['onboarding-hi-min'],
+        assets.gifs['working'],
+        assets.gifs['studying'],
+        assets.gifs['notification'],
+        assets.gifs['dating-min'],
+        assets.gifs['people'],
+        assets.gifs['underage-denied'],
+        assets.gifs['waiting'],
+        assets.other['underage-blocker'],
+        assets.other['match_preference'],
+        assets.other['meme_preference'],
+        assets.other['user-placeholder'],
+        assets.other['music-loading'],
+        assets.other['movies-loading'],
+        assets.other['user-placeholder'],
+      ],
+      'high'
+    );
+  }, [assets]);
 
   useEffect(() => {
     const restoreState = async () => {

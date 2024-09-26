@@ -1,9 +1,3 @@
-import { useMemo } from 'react';
-import { ViewStyle } from 'react-native';
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import {
   InfoIcon,
   LinkText,
@@ -13,27 +7,20 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
+import FastImage from 'react-native-fast-image';
+import { View } from 'react-native';
+import { ViewStyle } from 'react-native';
 import styles from './styles';
-import { useAppAssets } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const GlobalBlocker = () => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const { data: otherAssets } = useAppAssets({ select: (data) => data.other });
-  const { data: metaUris } = useAppAssets({ select: (data) => data.meta });
 
-  const tncUri = useMemo(() => {
-    const fallback = 'https://terms-of-use.schmooze.tech/';
-    if (!metaUris) return fallback;
-    return metaUris['tnc'];
-  }, [metaUris]);
+  const tncUri = 'https://terms-of-use.schmooze.tech/';
 
-  const uri = useMemo(() => {
-    const fallback =
-      'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/other/app-blocker-logo.webp';
-    if (!otherAssets) return fallback;
-    return otherAssets['app-blocker-logo'];
-  }, [otherAssets]);
+  const uri =
+    'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/other/app-blocker-logo.webp';
 
   return (
     <ScreenFrame>

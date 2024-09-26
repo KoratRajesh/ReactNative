@@ -1,5 +1,5 @@
-import { colors } from '@foundation';
 import { StyleSheet } from 'react-native';
+import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
   cross: { alignSelf: 'center' },

@@ -6,7 +6,7 @@ import { colors } from '@foundation';
 
 const PickupLineIntervention = ({ onPress }) => {
   return (
-    <View style={{ width: '100%', gap: 8 }}>
+    <View style={{ width: '100%', gap: 12, marginTop: 4 }}>
       <FastImage
         source={require('@images/ai-chat-assistant/pickupcard-divider.webp')}
         style={{

@@ -1,9 +1,3 @@
-import { useEffect } from 'react';
-import { StyleSheet, View, Dimensions, Platform } from 'react-native';
-import {
-  PanGestureHandler,
-  PinchGestureHandler,
-} from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
   useAnimatedGestureHandler,
@@ -12,12 +6,18 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { Dimensions, Platform, StyleSheet, View } from 'react-native';
+import {
+  PanGestureHandler,
+  PinchGestureHandler,
+} from 'react-native-gesture-handler';
 
 import { Props } from './types';
-import { manipulateAsync } from 'expo-image-manipulator';
+import ViewShot from 'react-native-view-shot';
 import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
-import ViewShot from 'react-native-view-shot';
+import { manipulateAsync } from 'expo-image-manipulator';
+import { useEffect } from 'react';
 
 const InstagramLikeImageCropper = (props: Props) => {
   const {

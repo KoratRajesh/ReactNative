@@ -1,0 +1,20 @@
+
+diff --git a/node_modules/expo-image-manipulator/android/src/main/java/expo/modules/imagemanipulator/ImageManipulatorModule.kt b/node_modules/expo-image-manipulator/android/src/main/java/expo/modules/imagemanipulator/ImageManipulatorModule.kt
+index d1420bb..039253b 100644
+--- a/node_modules/expo-image-manipulator/android/src/main/java/expo/modules/imagemanipulator/ImageManipulatorModule.kt
++++ b/node_modules/expo-image-manipulator/android/src/main/java/expo/modules/imagemanipulator/ImageManipulatorModule.kt
+@@ -41,6 +41,7 @@ class ImageManipulatorModule : Module() {
+   }
+ 
+   private fun runActions(bitmap: Bitmap, actions: Actions, saveOptions: SaveOptions, promise: Promise) {
++    try {
+     val resultBitmap = actions.actions.fold(bitmap) { acc, action -> action.run(acc) }
+     val path = FileUtils.generateRandomOutputPath(context, saveOptions.compressFormat)
+     val compression = (saveOptions.compress * 100).toInt()
+@@ -65,5 +66,6 @@ class ImageManipulatorModule : Module() {
+         base64 = base64String
+       )
+     )
++    }catch(e:Exception){}
+   }
+ }

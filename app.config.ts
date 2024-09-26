@@ -53,13 +53,11 @@ const config: ExpoConfig = {
   version: APP_VERSION,
 
   // OTA Update
-  // updates: {
-  //   fallbackToCacheTimeout: 30000,
-  //   url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
-  // },
-  // runtimeVersion: {
-  //   policy: 'appVersion',
-  // },
+  updates: {
+    fallbackToCacheTimeout: 30000,
+    url: 'https://u.expo.dev/06d4d554-1fe8-4c25-85fd-59d09938130c',
+  },
+  runtimeVersion: '4.4.17',
   // Device Properties
   orientation: 'portrait',
   userInterfaceStyle: 'light',
@@ -273,6 +271,9 @@ const config: ExpoConfig = {
       appId: '1551217274',
       devKey: 'sgS8abVHhAeHMXafzVAzXT',
       oneLinkId: 'q0DU',
+    },
+    eas: {
+      projectId: '06d4d554-1fe8-4c25-85fd-59d09938130c',
     },
     appsFlyerOptions: {
       brandDomain: 'link.schmooze.tech',

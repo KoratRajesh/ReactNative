@@ -40,25 +40,24 @@ const GenieTooltip = ({ onDismiss, onPress }) => {
             height: 80,
             aspectRatio: 200 / 80,
           }}
-        >
-          <Pressable
-            style={{
-              position: 'absolute',
-              right: -4,
-              top: -4,
-              justifyContent: 'center',
-              alignContent: 'center',
-              height: 24,
-              width: 24,
-              borderRadius: 12,
-              alignItems: 'center',
-              backgroundColor: colors.common.black,
-            }}
-            onPress={onDismiss}
-          >
-            <CrossIcon color={colors.common.white} size={16} />
-          </Pressable>
-        </FastImage>
+        />
+      </Pressable>
+      <Pressable
+        style={{
+          position: 'absolute',
+          right: -4,
+          top: -4,
+          justifyContent: 'center',
+          alignContent: 'center',
+          height: 24,
+          width: 24,
+          borderRadius: 12,
+          alignItems: 'center',
+          backgroundColor: colors.common.black,
+        }}
+        onPress={onDismiss}
+      >
+        <CrossIcon color={colors.common.white} size={16} />
       </Pressable>
       <View
         style={{

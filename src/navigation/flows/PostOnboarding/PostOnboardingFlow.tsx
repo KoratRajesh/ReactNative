@@ -1792,6 +1792,12 @@ const PostOnboardingFlow = () => {
               AnalyticsManager.registerAppsflyerEventForAttribution(
                 interventionData.subtype
               );
+            } else if (interventionData.type === 'FIRST_INSTALL') {
+              AnalyticsManager.registerAdsEvent('first_install');
+              facebookMutate({ eventName: 'first_install' });
+              AnalyticsManager.registerAppsflyerEventForAttribution(
+                'first_install'
+              );
             } else if (
               isOffersFlowEnabled &&
               hasOffers &&

@@ -194,7 +194,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               ? 12
               : 0
             : 0,
-          gap: 8,
+          gap: 12,
           marginTop: 12,
         };
         const parentMessageId =

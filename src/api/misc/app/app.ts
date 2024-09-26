@@ -16,9 +16,10 @@ const PATH_PREFIX = '/app';
  * @param {string} options.authToken - The authentication token for accessing the server.
  * @return {Promise<Types.AppAssetsResponse>} The app assets retrieved from the server.
  */
-const getAppAssets = async () => {
+const getAppAssets = async ({ authToken }) => {
   const { data } = await fetcher<Types.AppAssetsResponse>(
-    `${PATH_PREFIX}/assets`
+    `/v2${PATH_PREFIX}/assets`,
+    { headers: getHeaders({ authToken }) }
   );
   return data;
 };
