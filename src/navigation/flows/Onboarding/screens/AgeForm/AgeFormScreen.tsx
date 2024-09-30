@@ -112,13 +112,12 @@ const AgeFormScreen = ({ navigation }: Props) => {
                 isOnboarding: true,
               });
               if (age && age < 18) {
-                if (config?.isUnderageFlowActive ?? false) {
-                  navigation.navigate('AgeBlocker', {
-                    dobTs: dob.toISOString(),
-                  });
-                } else {
-                  navigation.navigate('UnderageBlockerScreen');
-                }
+                const isUnderageFlowActive =
+                  config?.isUnderageFlowActive ?? false;
+                navigation.navigate('AgeBlocker', {
+                  dobTs: dob.toISOString(),
+                  isUnderageFlowActive,
+                });
               } else {
                 navigation.navigate('NotificationPermission');
               }

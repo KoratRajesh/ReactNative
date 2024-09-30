@@ -4,6 +4,7 @@
     "experimentalDecorators": true,
     "skipLibCheck": true,
     "baseUrl": "./src/",
+    "jsx": "react-jsx",
     "strictNullChecks": true,
     "paths": {
       "@api": ["./api"],

@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -15,6 +15,7 @@ import {
   ScreenFrame,
   Show,
   StyledText,
+  TextButton,
   TextInput,
 } from '@components';
 
@@ -30,6 +31,7 @@ const AgeBlocker = ({ navigation, route }: Props) => {
   });
 
   const realm = useRealm();
+  const isUnderageFlowActive = route.params.isUnderageFlowActive;
 
   const isEmailMatch = useCallback((email: string) => {
     const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
@@ -68,6 +70,14 @@ const AgeBlocker = ({ navigation, route }: Props) => {
     realm,
     userLoginMethod,
   ]);
+
+  const onPressContinue = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.UnderageFlow,
+      eventName: 'Continue button',
+    });
+    navigation.navigate('NotificationPermission');
+  };
 
   const eighteenthBirthday = useMemo(() => {
     const birthDate = new Date(route.params.dobTs ?? Date.now());
@@ -127,15 +137,24 @@ const AgeBlocker = ({ navigation, route }: Props) => {
                 <StyledText style={styles.helperText}>
                   {`Regulations don't allow dating for users who are under 18.`}
                 </StyledText>
-                <StyledText style={styles.helperText}>
-                  Share your email ID with us and we will send you a birthday
-                  wish and welcome you back on{' '}
-                  <StyledText style={{ color: colors.primary.yaleBlue }}>
-                    {eighteenthBirthday}! 🫶
+                <Show
+                  when={!isUnderageFlowActive}
+                  fallback={
+                    <StyledText>
+                      But we can still find you friends under 18
+                    </StyledText>
+                  }
+                >
+                  <StyledText style={styles.helperText}>
+                    Share your email ID with us and we will send you a birthday
+                    wish and welcome you back on{' '}
+                    <StyledText style={{ color: colors.primary.yaleBlue }}>
+                      {eighteenthBirthday}! 🫶
+                    </StyledText>
                   </StyledText>
-                </StyledText>
+                </Show>
               </View>
-              <Show when={!hasLoggedInViaEmail}>
+              <Show when={!hasLoggedInViaEmail && !isUnderageFlowActive}>
                 <TextInput
                   placeholder="Add your email ID"
                   onChangeText={setEmail}
@@ -145,9 +164,32 @@ const AgeBlocker = ({ navigation, route }: Props) => {
             <BaseButton
               isDisabled={isLoading}
               isLoading={isLoading}
-              label="Sign out & delete"
-              onPress={onPressLogoutDelete}
+              label={
+                isUnderageFlowActive
+                  ? 'Find friends under 18'
+                  : 'Sign out & delete'
+              }
+              onPress={
+                isUnderageFlowActive ? onPressContinue : onPressLogoutDelete
+              }
             />
+            <Show when={isUnderageFlowActive}>
+              <View style={{ alignSelf: 'center' }}>
+                <TextButton
+                  iconPosition="left"
+                  label={!isLoading ? 'Logout & delete' : 'Deleting...'}
+                  icon={
+                    isLoading ? (
+                      <ActivityIndicator
+                        color={colors.primary.yaleBlue}
+                        size={'small'}
+                      />
+                    ) : null
+                  }
+                  onPress={onPressLogoutDelete}
+                />
+              </View>
+            </Show>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
