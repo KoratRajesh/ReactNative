@@ -48,6 +48,12 @@ const transformRawMessage = ({
     sendStatus: 'sent',
     conversationId: rawMessage.conversation_id,
     updatedAt: rawMessage.updated_at,
+    senderMeta: rawMessage.sender_meta
+      ? {
+          handle: rawMessage.sender_meta.handle,
+          profilePhoto: rawMessage.sender_meta.profile_profile,
+        }
+      : undefined,
   } satisfies Omit<MessageBase, 'type'>;
 
   switch (rawMessage.type) {

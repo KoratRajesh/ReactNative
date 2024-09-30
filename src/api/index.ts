@@ -19,3 +19,4 @@ export * from './v3/ugc';
 export * from './v3/users';
 export * from './external';
 export * from './misc';
+export * from './v1/communities';

@@ -1,7 +1,5 @@
-import { View } from 'react-native';
-
 import { StyledText } from '@components';
-
+import { View } from 'react-native';
 import styles from './styles';
 
 const options = [

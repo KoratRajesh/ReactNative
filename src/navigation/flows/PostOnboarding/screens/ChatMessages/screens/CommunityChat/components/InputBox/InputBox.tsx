@@ -2,6 +2,7 @@ import {
   ChatInputBox,
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
+import { GifSendButton, ImageSendButton } from '../../../../components';
 import { Logger, createTextMessage } from '@utils';
 import type {
   MatchUserActionMessage,
@@ -10,10 +11,9 @@ import type {
   UserSentMessage,
 } from '@types';
 import { dimensions, gridSystem } from '@foundation';
-import { useSendCSMessageMutation, useUserDetailsQuery } from '@hooks';
+import { useSendCommunityMessageMutation, useUserDetailsQuery } from '@hooks';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import { GifSendButton, ImageSendButton } from '../../../../components';
 import type { Props } from './types';
 import { View } from 'react-native';
 import { createMediaMessage } from '../../../../utils';
@@ -21,14 +21,11 @@ import styles from './styles';
 import { useRef } from 'react';
 import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-// import { useNavigation } from '@react-navigation/native';
-// import { CommunityChatNavProp } from '../../types';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
 
 const InputBox = ({ chatRoomId }: Props) => {
-  // const navigation = useNavigation<CommunityChatNavProp>();
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -38,47 +35,42 @@ const InputBox = ({ chatRoomId }: Props) => {
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
 
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
+  const { data } = useUserDetailsQuery({
+    select: (data) => ({
+      userId: data.userId,
+      handleName: data.communityHandleName,
+      profilePhoto: data.userMedia[0].photoUrl,
+    }),
     notifyOnChangeProps: ['data'],
   });
 
-  const { mutate } = useSendCSMessageMutation({ onMutate: clearReply });
+  const { mutate } = useSendCommunityMessageMutation({ onMutate: clearReply });
   const sendMessage = (messageText: string) => {
-    if (!chatRoomId) {
-      const error = new Error(
-        'Cannot send message since CS chat room ID is not available.'
-      );
-      Logger.error({ error });
-
-      // throw error;
-    }
-
-    if (!userId) {
-      const error = new Error(
-        'Cannot send message since self user ID is not available.'
-      );
-      Logger.error({ error });
-      // throw error;
-    }
-
     const message = hasReply
       ? createTextMessage({
           content: messageText,
-          senderId: userId ?? 0,
+          senderId: data?.userId ?? 0,
           type: 'textReply',
           reply: replyDetails.message as
             | TextMessage
             | MediaMessage
             | MatchUserActionMessage,
+          senderMeta: {
+            handle: data?.handleName ?? '',
+            profilePhoto: data?.profilePhoto ?? '',
+          },
         })
       : createTextMessage({
           content: messageText,
-          senderId: userId ?? 0,
+          senderId: data?.userId ?? 0,
           type: 'text',
+          senderMeta: {
+            handle: data?.handleName ?? '',
+            profilePhoto: data?.profilePhoto ?? '',
+          },
         });
 
-    mutate({ chatRoomId: chatRoomId ?? '', message, sentFrom: 'CHATROOM' });
+    mutate({ chatRoomId: chatRoomId ?? '', message });
   };
 
   const sendImage = (localImagePath: string) => {
@@ -90,7 +82,7 @@ const InputBox = ({ chatRoomId }: Props) => {
       throw error;
     }
 
-    if (!userId) {
+    if (!data?.userId) {
       const error = new Error(
         'Cannot send message since self user ID is not available.'
       );
@@ -101,22 +93,30 @@ const InputBox = ({ chatRoomId }: Props) => {
     const message = replyDetails.message
       ? createMediaMessage({
           content: [{ url: localImagePath, type: 'image' }],
-          senderId: userId,
+          senderId: data.userId,
           type: 'mediaReply',
           reply: replyDetails.message as
             | TextMessage
             | MediaMessage
             | MatchUserActionMessage,
           width: CHAT_BUBBLE_WIDTH,
+          senderMeta: {
+            handle: data?.handleName ?? '',
+            profilePhoto: data?.profilePhoto ?? '',
+          },
         })
       : createMediaMessage({
           content: [{ url: localImagePath, type: 'image' }],
-          senderId: userId,
+          senderId: data.userId,
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,
+          senderMeta: {
+            handle: data?.handleName ?? '',
+            profilePhoto: data?.profilePhoto ?? '',
+          },
         });
 
-    mutate({ chatRoomId, message, sentFrom: 'CHATROOM' });
+    mutate({ chatRoomId, message });
   };
 
   // const onPressImageSend = (imagepath: string) => {
@@ -145,7 +145,7 @@ const InputBox = ({ chatRoomId }: Props) => {
               <GifSendButton
                 chatRoomId={chatRoomId ?? ''}
                 reply={replyDetails.message}
-                selfUserId={123}
+                selfUserId={data?.userId ?? 0}
                 onSend={(data) => console.log(JSON.stringify(data))}
               />
             </View>

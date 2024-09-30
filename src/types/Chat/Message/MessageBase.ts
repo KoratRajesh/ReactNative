@@ -29,6 +29,10 @@ interface MessageBase extends BaseAttributes {
     | 'aiGiftNudge'
     | 'bffMatch'
     | 'povReply';
+  senderMeta?: {
+    handle: string;
+    profilePhoto: string;
+  };
 }
 
 export type { MessageBase };

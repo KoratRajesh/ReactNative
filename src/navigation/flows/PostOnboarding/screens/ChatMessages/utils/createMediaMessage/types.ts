@@ -8,9 +8,10 @@ type BaseArgs = {
   width: number;
 };
 
-type MediaMessageArgs = BaseArgs & Pick<MediaMessage, 'senderId' | 'type'>;
+type MediaMessageArgs = BaseArgs &
+  Pick<MediaMessage, 'senderId' | 'type' | 'senderMeta'>;
 type ReplyMediaMessageArgs = BaseArgs &
-  Pick<ReplyMediaMessage, 'reply' | 'senderId' | 'type'>;
+  Pick<ReplyMediaMessage, 'reply' | 'senderId' | 'type' | 'senderMeta'>;
 
 type Args = MediaMessageArgs | ReplyMediaMessageArgs;
 

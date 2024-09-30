@@ -11,7 +11,6 @@ import FastImage from 'react-native-fast-image';
 import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import CommunityBubble from '../../screens/CommunityChat/components/CommunityBubble/CommunityBubble';
 
 const UserSentMessage = forwardRef<View, Props>(
   (
@@ -116,11 +115,11 @@ const UserSentMessage = forwardRef<View, Props>(
             ) : null
           }
         >
-          <CommunityBubble
-            isVerified
+          <Bubble
+            // isVerified
             isSentBySelf={message.senderId === selfUserId}
             type={message.type}
-            username="lumosMaximaL"
+            // username="lumosMaximaL"
           >
             <BubbleContent
               matchProfilePhoto={matchProfilePhoto}
@@ -255,7 +254,7 @@ const UserSentMessage = forwardRef<View, Props>(
                 </View>
               </View>
             ) : null}
-          </CommunityBubble>
+          </Bubble>
         </Show>
 
         <Show when={hasReaction}>

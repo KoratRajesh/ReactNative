@@ -29,6 +29,10 @@ interface MessageBaseRaw {
   /** @description Epoch timestamp at which the message was updated by the user. */
   updated_at: number;
   conversation_id?: string;
+  sender_meta?: {
+    handle: string;
+    profile_profile: string;
+  };
 }
 
 interface PromptMessageRaw extends MessageBaseRaw {

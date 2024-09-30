@@ -109,6 +109,38 @@ const viewProfile = async ({ authToken, payload, otherUserId }) => {
   return success;
 };
 
+const checkHandleAvailable = async ({ handleName, authToken }) => {
+  const response = await fetcher<{
+    data: {
+      is_available: boolean;
+    };
+  }>(`${PATH_PREFIX}/community-handle-name/available?q=${handleName}`, {
+    headers: getHeaders({ authToken }),
+  });
+  return response.data;
+};
+
+const submitHandleName = async ({ handleName, authToken }) => {
+  const response = await fetcher<{ data: { success: boolean } }>(
+    `${PATH_PREFIX}/community-handle-name`,
+    {
+      body: JSON.stringify({ community_handle_name: handleName }),
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response;
+};
+
+const getHandleNameSuggestions = async ({ authToken }) => {
+  const response = await fetcher<{ data: { suggestions: string[] } }>(
+    `${PATH_PREFIX}/community-handle-name/suggestions`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response.data;
+};
 export {
   getOtherUserProfile,
   getUserProfile,
@@ -116,4 +148,7 @@ export {
   saveAltEmail,
   toggleEmailNotificationStatus,
   viewProfile,
+  checkHandleAvailable,
+  submitHandleName,
+  getHandleNameSuggestions,
 };

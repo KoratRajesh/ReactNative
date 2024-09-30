@@ -1,12 +1,16 @@
+import { BaseButton, StyledText, UptrendIcon } from '@components';
+import {
+  Community,
+  useJoinCommunityMutation,
+  useJoinedCommunitiesQuery,
+} from '@hooks';
+import FastImage, { ImageStyle } from 'react-native-fast-image';
+import { colors, dimensions } from '@foundation';
+
+import { ChatListScreenNavigationProp } from '../../../../types';
 import { View } from 'react-native';
 import styles from './styles';
-import FastImage, { ImageStyle } from 'react-native-fast-image';
-import { BaseButton, StyledText, UptrendIcon } from '@components';
-import { useFetchInitData } from '@hooks';
-import { useMemo } from 'react';
-import { colors, dimensions } from '@foundation';
 import { useNavigation } from '@react-navigation/native';
-import { ChatListScreenNavigationProp } from '../../../../types';
 
 const uri =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';
@@ -18,37 +22,41 @@ const getNthCircleStyle = (n: number): ImageStyle => {
   };
 };
 
-const CommunityCard = () => {
-  const { data } = useFetchInitData();
-
+const CommunityCard = ({ communityData }: { communityData: Community }) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
+  const { mutate } = useJoinCommunityMutation({});
+  const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
 
+  console.log('joined commundities', joinedCommunities);
   const onPressJoin = () => {
-    navigation.navigate('ChatMessages', { screen: 'CommunityChat' });
+    mutate({ communityIdentifier: communityData.chatroomIdentifier });
+    navigation.navigate('ChatMessages', {
+      screen: 'CommunityChat',
+      params: {
+        chatroomId: communityData.chatroomId,
+      },
+    });
   };
-
-  const photos = useMemo(() => {
-    if (!data) return [];
-    const photos = data?.photoUploadPlaceholder;
-    return photos.images;
-  }, [data]);
 
   return (
     <View style={styles.wrapper}>
       <View style={{}}>
-        <FastImage source={{ uri }} style={{ width: '100%', height: 193 }} />
+        <FastImage
+          resizeMode="contain"
+          source={{ uri }}
+          style={{ width: '100%', aspectRatio: 335 / 193 }}
+        />
       </View>
       <View style={styles.bottomWrapper}>
         <View style={styles.bottomTextWrapper}>
-          <StyledText variant="h3">Beauty, Brains, and Beyond</StyledText>
+          <StyledText variant="h3">{communityData.title}</StyledText>
           <StyledText style={styles.onyxText} variant="b2-m">
-            An anonymous community for the women of Schmooze - share stories,
-            seek advice, or just gossip about dating life, self-care, and more!
+            {communityData.description}
           </StyledText>
         </View>
         <View style={styles.statsWrapper}>
           <View style={styles.avatarRow}>
-            {photos.map((photo, index) => {
+            {communityData.userPhotos.map((photo, index) => {
               const avatarStyles = getNthCircleStyle(index);
               return (
                 <FastImage
@@ -62,11 +70,19 @@ const CommunityCard = () => {
           <View style={styles.memberStats}>
             <UptrendIcon color={colors.semantics.aquaGreen} />
             <StyledText style={styles.memberText} variant="c1-m">
-              183 active women
+              {communityData.activeCount}
             </StyledText>
           </View>
         </View>
-        <BaseButton label="Join now" onPress={onPressJoin} />
+        <BaseButton
+          label={
+            joinedCommunities &&
+            joinedCommunities[communityData.chatroomIdentifier]
+              ? 'View group'
+              : 'Join Now'
+          }
+          onPress={onPressJoin}
+        />
       </View>
     </View>
   );

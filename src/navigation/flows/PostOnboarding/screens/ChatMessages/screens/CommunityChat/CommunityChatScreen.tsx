@@ -20,11 +20,11 @@ import { useRef } from 'react';
 // const sheetMaxHeight = screenHeight * 0.93;
 // const sheetMinHeight = screenHeight * 0.75;
 
-const CommunityChatScreen = ({ navigation }: Props) => {
+const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
   const gestureSheetRef = useRef<GestureSheetRef>(null);
   const userHandleSheetRef = useRef<EditHandleRef>(null);
-
+  const { chatroomId } = route.params;
   const { top } = useSafeAreaInsets();
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(dimensions[12], top),
@@ -32,6 +32,8 @@ const CommunityChatScreen = ({ navigation }: Props) => {
   const collapseSheet = () => {
     gestureSheetRef.current?.collapse();
   };
+
+  userHandleSheetRef.current?.presentEditHandleSheet();
   // const expandSheet = () => {
   //   gestureSheetRef.current?.expand();
   // };
@@ -63,7 +65,7 @@ const CommunityChatScreen = ({ navigation }: Props) => {
           onHeightChange={onHeightChange}
         >
           <ScreenFrame>
-            <ChatInterface />
+            <ChatInterface chatroomId={chatroomId} navigation={navigation} />
           </ScreenFrame>
         </GestureSheet>
       </View>

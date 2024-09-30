@@ -1,9 +1,7 @@
+import { BottomSheet, BottomSheetRef } from '@components';
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 
-import { BottomSheet, BottomSheetRef } from '@components';
-
 import { EditHandleRef } from './types';
-
 import UserEditHandleSheet from '../UserEditHandleSheet';
 import UserHandleInfoSheet from '../UserHandleInfoSheet';
 
@@ -27,6 +25,8 @@ const UserHandleSheets = forwardRef<EditHandleRef>((_, ref) => {
     }),
     []
   );
+
+  editHandleRef.current?.present();
 
   return (
     <>

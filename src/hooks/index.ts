@@ -13,6 +13,7 @@ export * from './referral';
 export * from './third-party';
 export * from './notifications';
 export * from './ai-bot';
+export * from './communities';
 // Individual hooks
 export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';
 export { default as useInit } from './useInit';

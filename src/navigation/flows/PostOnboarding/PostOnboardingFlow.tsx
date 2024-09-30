@@ -81,6 +81,7 @@ import {
   InterventionQueryData,
   useAIPromptsQuery,
   useAuth,
+  useAvailableCommunitiesQuery,
   useFetchAvailableItems,
   useFetchInitData,
   useFetchOfferProducts,
@@ -161,7 +162,7 @@ const PostOnboardingFlow = () => {
   const twoXMemeModalRef = useRef<BottomModalRef>(null);
 
   const authToken = useAuth((auth) => auth.token);
-
+  useAvailableCommunitiesQuery({});
   useAIPromptsQuery({});
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
@@ -1391,7 +1392,13 @@ const PostOnboardingFlow = () => {
       for (const keyVal in data) {
         const dataValue = data[keyVal];
         const keyName = camalize(keyVal);
-
+        if (keyVal === 'communities_joined') {
+          client.setQueryData(QueryKeyGenerator.JoinedCommunities(), () => {
+            return {
+              ...dataValue,
+            };
+          });
+        }
         if (
           keyName in user &&
           dataValue != user[camalize(keyVal)] &&

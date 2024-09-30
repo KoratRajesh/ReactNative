@@ -19,6 +19,11 @@ const QueryKeyGenerator = {
     'chatMessages',
     chatRoomId,
   ],
+  CommunityChatMessages: (chatroomId: string) => [
+    'Community',
+    'ChatMessages',
+    chatroomId,
+  ],
   PopulateChatInput: () => ['populate', 'chat', 'input'],
   ChatAssistant: () => ['chat', 'assistant'],
   AIChatMessages: (chatRoomId: string, conversationId: string) => [
@@ -150,6 +155,10 @@ const QueryKeyGenerator = {
 
   TestErrorCode: () => ['Test', 'Error', 'Code'],
   ErrorCodeActions: () => ['Error', 'Code', 'Actions'],
+  AvailableCommunities: () => ['Available', 'Communities'],
+  HandleNameSuggestions: () => ['Handle', 'Name', 'Suggestions'],
+  CommunityInfo: () => ['Community', 'Info'],
+  JoinedCommunities: () => ['Joined', 'Communities'],
 } as const;
 
 export default QueryKeyGenerator;
