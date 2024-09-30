@@ -17,7 +17,7 @@ import { MoreOptionsRef, Props } from './types';
 
 import MoreOptionsModal from '../MoreOptionsModal';
 import CommunityGuidelinesSheet from '../CommunityGuidelinesSheet';
-import NotificationSheet from '../NotificationSheet';
+import CommunityNotificationSheet from '../CommunityNotificationSheet';
 
 const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
   ({ collapseSheet }, ref) => {
@@ -70,7 +70,7 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
     return (
       <>
         <BottomSheet ref={notificationSheetRef}>
-          <NotificationSheet />
+          <CommunityNotificationSheet />
         </BottomSheet>
         <BottomSheet ref={guidelinesRef}>
           <CommunityGuidelinesSheet />

@@ -4,6 +4,7 @@ import { Divider, Show, StyledText, Switch } from '@components';
 import { colors } from '@foundation';
 
 import styles from './styles';
+import { Props } from './types';
 
 const options = [
   'New messages in Community',
@@ -11,7 +12,7 @@ const options = [
   'Replies on your messages',
 ];
 
-const MoreOptionsModal = () => {
+const CommunityNotificationSheet = ({ showHeader = false }: Props) => {
   const renderedOptions = options.map((option, index) => {
     const isLast = index === options.length - 1;
     return (
@@ -31,7 +32,14 @@ const MoreOptionsModal = () => {
       </View>
     );
   });
-  return <View style={styles.wrapper}>{renderedOptions}</View>;
+  return (
+    <View style={styles.wrapper}>
+      <Show when={showHeader}>
+        <StyledText variant="h4">Manage community notifications</StyledText>
+      </Show>
+      {renderedOptions}
+    </View>
+  );
 };
 
-export default MoreOptionsModal;
+export default CommunityNotificationSheet;

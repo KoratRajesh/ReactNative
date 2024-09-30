@@ -1,15 +1,16 @@
 import { View } from 'react-native';
+import { useMemo } from 'react';
 
 import { Divider, Show } from '@components';
+import { colors } from '@foundation';
+import { useUserDetailsQuery } from '@hooks';
 
 import ContactsTile from '../ContactsTile';
 import NotificationsTile from '../NotificationsTile';
 import MediaStorageTile from '../MediaTile';
+import CommunityNotificationTile from '../CommunityNotificationTile';
 import styles from './styles';
-import { colors } from '@foundation';
 import EmailNotificationTile from '../EmailNotificationTile';
-import { useUserDetailsQuery } from '@hooks';
-import { useMemo } from 'react';
 
 const PermissionsCard = () => {
   const { data } = useUserDetailsQuery({
@@ -25,6 +26,7 @@ const PermissionsCard = () => {
       !!data.emailNotificationMeta.altEmail
     );
   }, [data]);
+  const showCommuntiyTile = true;
   return (
     <View style={styles.wrapper}>
       <NotificationsTile />
@@ -32,6 +34,12 @@ const PermissionsCard = () => {
       <Show when={showEmailTile}>
         <>
           <EmailNotificationTile />
+          <Divider color={colors.divider.dividerWhiteDiv} />
+        </>
+      </Show>
+      <Show when={showCommuntiyTile}>
+        <>
+          <CommunityNotificationTile />
           <Divider color={colors.divider.dividerWhiteDiv} />
         </>
       </Show>

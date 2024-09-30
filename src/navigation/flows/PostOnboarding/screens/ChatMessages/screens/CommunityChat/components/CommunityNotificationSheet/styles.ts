@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1 },
   wrapper: {
+    gap: 20,
     padding: 20,
   },
 });

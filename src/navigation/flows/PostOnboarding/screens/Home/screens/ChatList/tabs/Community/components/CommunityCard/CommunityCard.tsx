@@ -40,7 +40,7 @@ const CommunityCard = ({ communityData }: { communityData: Community }) => {
 
   return (
     <View style={styles.wrapper}>
-      <View style={{}}>
+      <View>
         <FastImage
           resizeMode="contain"
           source={{ uri }}
