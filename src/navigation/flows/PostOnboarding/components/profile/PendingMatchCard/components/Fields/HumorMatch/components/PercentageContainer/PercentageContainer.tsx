@@ -44,6 +44,7 @@ const PercentageContainer = ({
         style={styles.backgroundImage}
       />
       <FastImage
+        resizeMode="contain"
         source={assetMap[variant].compatibilityImage}
         style={styles.compatibilityImage}
       />
