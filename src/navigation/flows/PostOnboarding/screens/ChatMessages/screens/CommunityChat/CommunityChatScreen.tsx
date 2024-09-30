@@ -48,6 +48,9 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const presentEditSheet = () => {
     userHandleSheetRef.current?.presentHandleInfoSheet();
   };
+  const openEditHandleSheet = () => {
+    userHandleSheetRef.current?.presentEditHandleSheet();
+  };
 
   useEffect(() => {
     presentEditSheet();
@@ -76,7 +79,11 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           </ScreenFrame>
         </GestureSheet>
       </View>
-      <MoreOptionsSheets ref={moreOptionsRef} collapseSheet={collapseSheet} />
+      <MoreOptionsSheets
+        ref={moreOptionsRef}
+        collapseSheet={collapseSheet}
+        openEditHandleSheet={openEditHandleSheet}
+      />
       <UserHandleSheets ref={userHandleSheetRef} />
     </ScreenFrame>
   );

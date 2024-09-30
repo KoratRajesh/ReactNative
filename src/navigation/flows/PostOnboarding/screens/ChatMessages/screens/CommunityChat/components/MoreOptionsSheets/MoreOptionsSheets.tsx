@@ -20,7 +20,7 @@ import CommunityGuidelinesSheet from '../CommunityGuidelinesSheet';
 import CommunityNotificationSheet from '../CommunityNotificationSheet';
 
 const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
-  ({ collapseSheet }, ref) => {
+  ({ collapseSheet, openEditHandleSheet }, ref) => {
     const bottomModalRef = useRef<BottomModalRef>(null);
     const guidelinesRef = useRef<BottomSheetRef>(null);
     const notificationSheetRef = useRef<BottomSheetRef>(null);
@@ -51,6 +51,13 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
       }, 0);
     }, []);
 
+    const onPressEditHandle = useCallback(() => {
+      dismissModal();
+      setTimeout(() => {
+        openEditHandleSheet();
+      }, 0);
+    }, [openEditHandleSheet]);
+
     const onPressGuidelines = useCallback(() => {
       dismissModal();
       setTimeout(() => {
@@ -61,11 +68,17 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
     const moreOptionsModalOptions = useMemo(() => {
       const options = [
         { title: 'Group Details', onPress: onPressGroupDetails },
+        { title: 'Edit Handle', onPress: onPressEditHandle },
         { title: 'Manage Notifications', onPress: onPressNotifications },
         { title: 'Community Guidelines', onPress: onPressGuidelines },
       ];
       return options;
-    }, [onPressGroupDetails, onPressGuidelines, onPressNotifications]);
+    }, [
+      onPressEditHandle,
+      onPressGroupDetails,
+      onPressGuidelines,
+      onPressNotifications,
+    ]);
 
     return (
       <>
