@@ -113,7 +113,9 @@ const AgeFormScreen = ({ navigation }: Props) => {
               });
               if (age && age < 18) {
                 if (config?.isUnderageFlowActive ?? false) {
-                  navigation.navigate('AgeBlocker');
+                  navigation.navigate('AgeBlocker', {
+                    dobTs: dob.toISOString(),
+                  });
                 } else {
                   navigation.navigate('UnderageBlockerScreen');
                 }

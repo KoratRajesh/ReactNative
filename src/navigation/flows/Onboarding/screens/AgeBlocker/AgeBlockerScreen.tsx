@@ -1,36 +1,84 @@
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ScrollView } from 'react-native-gesture-handler';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import Toast from 'react-native-toast-message';
+import { useRealm } from '@realm/react';
 
-import { BaseButton, ScreenFrame, StyledText, TextButton } from '@components';
+import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
-import { useAppAssets, useAuth } from '@hooks';
+import {
+  BaseButton,
+  ScreenFrame,
+  Show,
+  StyledText,
+  TextInput,
+} from '@components';
 
 import styles from './styles';
 import { Props } from './types';
-import { useEffect, useState } from 'react';
-import { useRealm } from '@realm/react';
-import { AnalyticsManager, EventEnum } from '@managers';
 
-const AgeBlocker = ({ navigation }: Props) => {
+const AgeBlocker = ({ navigation, route }: Props) => {
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
   const [isLoading, setIsLoading] = useState(false);
-  const onPressContinue = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UnderageFlow,
-      eventName: 'Continue button',
-    });
-    navigation.navigate('NotificationPermission');
-  };
+  const [email, setEmail] = useState('');
+  const { data: userLoginMethod = '' } = useUserDetailsQuery({
+    select: (data) => data.userLoginMethod,
+  });
+
   const realm = useRealm();
-  const onPressLogoutDelete = async () => {
+
+  const isEmailMatch = useCallback((email: string) => {
+    const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
+    return emailRegex.test(email);
+  }, []);
+
+  const hasLoggedInViaEmail = useMemo(() => {
+    return isEmailMatch(userLoginMethod);
+  }, [isEmailMatch, userLoginMethod]);
+
+  const onPressLogoutDelete = useCallback(async () => {
+    setIsLoading(true);
     AnalyticsManager.logEvent({
       eventType: EventEnum.UnderageFlow,
       eventName: 'pressed delete',
     });
-    setIsLoading(true);
-    await deleteAccountFromServer('UNDERAGE', realm);
+    const emailMatch = isEmailMatch(email);
+    if (!emailMatch) {
+      setIsLoading(false);
+      Toast.show({
+        type: 'warningToast',
+        text1: 'Please enter a valid email address',
+      });
+      return;
+    }
+    await deleteAccountFromServer(
+      `UNDERAGE__email_${hasLoggedInViaEmail ? userLoginMethod : email}`,
+      realm
+    );
     setIsLoading(false);
-  };
+  }, [
+    deleteAccountFromServer,
+    email,
+    hasLoggedInViaEmail,
+    isEmailMatch,
+    realm,
+    userLoginMethod,
+  ]);
+
+  const eighteenthBirthday = useMemo(() => {
+    const birthDate = new Date(route.params.dobTs ?? Date.now());
+    const futureDate = new Date(birthDate);
+    futureDate.setFullYear(birthDate.getFullYear() + 18);
+
+    const day = String(futureDate.getDate()).padStart(2, '0');
+    const month = String(futureDate.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+    const year = futureDate.getFullYear();
+
+    return `${day}/${month}/${year}`;
+  }, [route.params.dobTs]);
 
   const { data: ageBlocker } = useAppAssets({
     select: (data) => data.other['underage-blocker'],
@@ -52,47 +100,56 @@ const AgeBlocker = ({ navigation }: Props) => {
 
   return (
     <ScreenFrame>
-      <View style={styles.wrapper}>
-        <View style={styles.cardWrapper}>
-          <FastImage
-            resizeMode="contain"
-            source={{ uri: ageBlocker }}
-            style={styles.gif}
-          />
-          <View style={{ gap: 12, alignItems: 'center' }}>
-            <StyledText style={{ textAlign: 'center' }} variant="h3">
-              Looks like you are under 18
-            </StyledText>
-            <StyledText
-              style={{ textAlign: 'center', color: colors.typography.onyx }}
-            >
-              Regulations don’t allow dating. But we can still find you friends
-              under 18
-            </StyledText>
-          </View>
-          <View style={styles.btnWrapper}>
-            <BaseButton
-              label="Find friends under 18"
-              onPress={onPressContinue}
+      <KeyboardAvoidingView
+        enabled
+        behavior="padding"
+        keyboardVerticalOffset={100}
+        style={{ flex: 1 }}
+      >
+        <ScrollView
+          contentContainerStyle={styles.wrapper}
+          keyboardDismissMode="none"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.cardWrapper}>
+            <FastImage
+              resizeMode="contain"
+              source={{ uri: ageBlocker }}
+              style={styles.gif}
             />
-            <View style={{ alignSelf: 'center' }}>
-              <TextButton
-                iconPosition="left"
-                label={!isLoading ? 'Logout & delete' : 'Deleting...'}
-                icon={
-                  isLoading ? (
-                    <ActivityIndicator
-                      color={colors.primary.yaleBlue}
-                      size={'small'}
-                    />
-                  ) : null
-                }
-                onPress={onPressLogoutDelete}
-              />
+            <View style={{ gap: 12, alignItems: 'center' }}>
+              <StyledText style={{ textAlign: 'center' }} variant="h3">
+                Looks like you are under 18
+              </StyledText>
+              <View style={{ gap: 16 }}>
+                <StyledText style={styles.helperText}>
+                  {`Regulations don't allow dating for users who are under 18.`}
+                </StyledText>
+                <StyledText style={styles.helperText}>
+                  Share your email ID with us and we will send you a birthday
+                  wish and welcome you back on{' '}
+                  <StyledText style={{ color: colors.primary.yaleBlue }}>
+                    {eighteenthBirthday}! 🫶
+                  </StyledText>
+                </StyledText>
+              </View>
+              <Show when={!hasLoggedInViaEmail}>
+                <TextInput
+                  placeholder="Add your email ID"
+                  onChangeText={setEmail}
+                />
+              </Show>
             </View>
+            <BaseButton
+              isDisabled={isLoading}
+              isLoading={isLoading}
+              label="Sign out & delete"
+              onPress={onPressLogoutDelete}
+            />
           </View>
-        </View>
-      </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenFrame>
   );
 };

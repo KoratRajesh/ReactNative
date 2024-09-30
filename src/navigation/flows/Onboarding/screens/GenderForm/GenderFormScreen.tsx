@@ -101,7 +101,9 @@ const GenderFormScreen = ({ navigation }: Props) => {
 
     if (hasUnderageDetails) {
       if (isUnderageFlowActive ?? false) {
-        navigation.navigate('AgeBlocker');
+        navigation.navigate('AgeBlocker', {
+          dobTs: parsedDetails.previousDataTs,
+        });
       } else {
         navigation.navigate('UnderageBlockerScreen');
       }
