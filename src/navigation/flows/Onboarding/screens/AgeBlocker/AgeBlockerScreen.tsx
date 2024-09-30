@@ -11,6 +11,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
 import {
   BaseButton,
+  LinkText,
   ScreenFrame,
   Show,
   StyledText,
@@ -150,6 +151,15 @@ const AgeBlocker = ({ navigation, route }: Props) => {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <View style={styles.tnc}>
+        <LinkText
+          style={{ color: colors.primary.yaleBlue }}
+          url={'https://terms-of-use.schmooze.tech/'}
+          variant="b2-m"
+        >
+          Terms of Use
+        </LinkText>
+      </View>
     </ScreenFrame>
   );
 };

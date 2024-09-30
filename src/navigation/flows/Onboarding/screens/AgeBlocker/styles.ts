@@ -12,6 +12,11 @@ const styles = StyleSheet.create({
   helperText: { color: colors.typography.onyx, textAlign: 'center' },
   text: { alignSelf: 'center' },
   titleWrapper: { gap: dimensions[4] },
+  tnc: {
+    alignSelf: 'center',
+    paddingBottom: 32,
+    paddingHorizontal: 20,
+  },
   wrapper: {
     flex: 1,
     gap: dimensions[6],
