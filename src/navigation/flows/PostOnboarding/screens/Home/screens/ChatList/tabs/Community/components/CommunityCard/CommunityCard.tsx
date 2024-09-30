@@ -1,9 +1,5 @@
 import { BaseButton, StyledText, UptrendIcon } from '@components';
-import {
-  Community,
-  useJoinCommunityMutation,
-  useJoinedCommunitiesQuery,
-} from '@hooks';
+import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';
 import FastImage, { ImageStyle } from 'react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 
@@ -11,6 +7,7 @@ import { ChatListScreenNavigationProp } from '../../../../types';
 import { View } from 'react-native';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import { Props } from './types';
 
 const uri =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';
@@ -22,7 +19,7 @@ const getNthCircleStyle = (n: number): ImageStyle => {
   };
 };
 
-const CommunityCard = ({ communityData }: { communityData: Community }) => {
+const CommunityCard = ({ communityData }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutate } = useJoinCommunityMutation({});
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});

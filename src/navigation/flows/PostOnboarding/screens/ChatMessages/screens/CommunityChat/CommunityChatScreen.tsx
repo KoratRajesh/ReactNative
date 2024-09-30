@@ -14,7 +14,7 @@ import {
 } from './components';
 import { type MoreOptionsRef } from './components/MoreOptionsSheets';
 import { type EditHandleRef } from './components/UserHandleSheets';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 // const screenHeight = Dimensions.get('window').height;
 // const sheetMaxHeight = screenHeight * 0.93;
@@ -33,7 +33,6 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     gestureSheetRef.current?.collapse();
   };
 
-  userHandleSheetRef.current?.presentEditHandleSheet();
   // const expandSheet = () => {
   //   gestureSheetRef.current?.expand();
   // };
@@ -46,6 +45,14 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const onHeightChange = () => {
     // const fheight = height + 21;
   };
+  const presentEditSheet = () => {
+    userHandleSheetRef.current?.presentHandleInfoSheet();
+  };
+
+  useEffect(() => {
+    presentEditSheet();
+    console.log('presentEditSheet');
+  }, []);
 
   return (
     <ScreenFrame colors={gradients.extraDarkBlue}>

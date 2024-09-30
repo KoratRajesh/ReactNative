@@ -42,7 +42,7 @@ const ChatInterface = ({
   const renderItem = ({ item }: { item: Message; index: number }) => {
     return (
       <View>
-        <StyledText>{item.messageId}</StyledText>
+        <StyledText>{item.type}</StyledText>
       </View>
     );
   };
