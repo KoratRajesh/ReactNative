@@ -24,12 +24,16 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
   const gestureSheetRef = useRef<GestureSheetRef>(null);
   const userHandleSheetRef = useRef<EditHandleRef>(null);
+
   const heightAnimated = useSharedValue(0);
+
   const { chatroomId } = route.params;
+
   const { top } = useSafeAreaInsets();
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(dimensions[12], top),
   };
+
   const collapseSheet = () => {
     gestureSheetRef.current?.collapse();
   };
@@ -44,12 +48,13 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     }
   };
   const onHeightChange = (height: number) => {
-    console.log('height', height);
-    heightAnimated.value = height;
+    heightAnimated.value = -1 * height;
   };
+
   // const presentEditSheet = () => {
   //   userHandleSheetRef.current?.presentHandleInfoSheet();
   // };
+
   const openEditHandleSheet = () => {
     userHandleSheetRef.current?.presentEditHandleSheet();
   };

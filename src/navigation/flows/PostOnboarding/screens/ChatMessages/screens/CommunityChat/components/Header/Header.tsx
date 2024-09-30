@@ -9,18 +9,33 @@ import { View, Pressable } from 'react-native';
 import { Props } from './types';
 import styles from './styles';
 import FastImage from 'react-native-fast-image';
+import Animated, {
+  interpolate,
+  useDerivedValue,
+} from 'react-native-reanimated';
+
 const uri =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';
-
+const headerHeight = 128;
+const headerFinalHeight = 20;
+console.log(headerHeight, headerFinalHeight);
 const Header = ({
   navigateToPrevScreen,
   onPressMoreOptions,
   smallHeaderOpacity,
   headerHeight,
 }: Props) => {
-  console.log('headerHeight', headerHeight);
+  const mappedValue = useDerivedValue(() => {
+    // Map sharedValue from [0, -172] to [20, 128]
+    const inputRange = [-172, 0];
+    const outputRange = [128, 20];
+
+    // Interpolating the value
+    return interpolate(headerHeight.value, inputRange, outputRange);
+  });
+
   return (
-    <View style={styles.header}>
+    <Animated.View style={[styles.header, { height: mappedValue }]}>
       <View style={styles.smallHeader}>
         <TopNavIconButton
           icon={
@@ -46,7 +61,10 @@ const Header = ({
           />
         </Pressable>
       </View>
-      <View style={styles.largeHeader}>
+      <View
+        style={styles.largeHeader}
+        onLayout={(e) => console.log(e.nativeEvent.layout.height)}
+      >
         <CommunityLogo size="lg" />
         <View style={styles.textHeader}>
           <StyledText style={styles.title} variant="h3">
@@ -58,7 +76,7 @@ const Header = ({
           </StyledText>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
