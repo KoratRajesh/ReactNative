@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     opacity: 0.1,
   },
-  compatibilityImage: { height: 42, width: 260 },
+  compatibilityImage: { aspectRatio: 4.9, height: dimensions[11] },
   humorScoreWrapper: {
     alignItems: 'center',
     flexDirection: 'row',
