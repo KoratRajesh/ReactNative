@@ -1,6 +1,7 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSharedValue } from 'react-native-reanimated';
 import { View, ViewStyle } from 'react-native';
-
+import { useRef } from 'react';
 import { GestureSheet, GestureSheetRef, ScreenFrame } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 
@@ -14,7 +15,6 @@ import {
 } from './components';
 import { type MoreOptionsRef } from './components/MoreOptionsSheets';
 import { type EditHandleRef } from './components/UserHandleSheets';
-import { useEffect, useRef } from 'react';
 
 // const screenHeight = Dimensions.get('window').height;
 // const sheetMaxHeight = screenHeight * 0.93;
@@ -24,6 +24,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
   const gestureSheetRef = useRef<GestureSheetRef>(null);
   const userHandleSheetRef = useRef<EditHandleRef>(null);
+  const heightAnimated = useSharedValue(0);
   const { chatroomId } = route.params;
   const { top } = useSafeAreaInsets();
   const wrapperStyles: ViewStyle = {
@@ -42,25 +43,22 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
-  const onHeightChange = () => {
-    // const fheight = height + 21;
+  const onHeightChange = (height: number) => {
+    console.log('height', height);
+    heightAnimated.value = height;
   };
-  const presentEditSheet = () => {
-    userHandleSheetRef.current?.presentHandleInfoSheet();
-  };
+  // const presentEditSheet = () => {
+  //   userHandleSheetRef.current?.presentHandleInfoSheet();
+  // };
   const openEditHandleSheet = () => {
     userHandleSheetRef.current?.presentEditHandleSheet();
   };
-
-  useEffect(() => {
-    presentEditSheet();
-    console.log('presentEditSheet');
-  }, []);
 
   return (
     <ScreenFrame colors={gradients.extraDarkBlue}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <Header
+          headerHeight={heightAnimated}
           navigateToPrevScreen={navigateToPrevScreen}
           smallHeaderOpacity={1}
           onPressMoreOptions={() => {

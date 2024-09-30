@@ -16,7 +16,9 @@ const Header = ({
   navigateToPrevScreen,
   onPressMoreOptions,
   smallHeaderOpacity,
+  headerHeight,
 }: Props) => {
+  console.log('headerHeight', headerHeight);
   return (
     <View style={styles.header}>
       <View style={styles.smallHeader}>
