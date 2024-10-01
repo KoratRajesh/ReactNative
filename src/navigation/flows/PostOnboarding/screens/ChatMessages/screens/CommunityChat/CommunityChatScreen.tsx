@@ -15,10 +15,6 @@ import {
 import { type MoreOptionsRef } from './components/MoreOptionsSheets';
 import { type EditHandleRef } from './components/UserHandleSheets';
 
-// const screenHeight = Dimensions.get('window').height;
-// const sheetMaxHeight = screenHeight * 0.93;
-// const sheetMinHeight = screenHeight * 0.75;
-
 const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
   const gestureSheetRef = useRef<GestureSheetRef>(null);
@@ -48,7 +44,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     }
   };
   const onHeightChange = (height: number) => {
-    const range = [-172, 0];
+    const range = [-162, 0];
     if (height < range[0]) {
       sheetRef.setValue(range[0]);
     } else if (height > range[1]) {

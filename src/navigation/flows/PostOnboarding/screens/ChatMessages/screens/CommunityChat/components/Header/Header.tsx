@@ -44,16 +44,7 @@ const Header = ({
     };
   }, [animatedHeight, height]);
 
-  /**
-   * descOpacity
-   * scale name
-   * scale image
-   * translate name
-   * translate image
-   */
-
   const descriptionStyles = useAnimatedStyle(() => {
-    // return {};
     return {
       opacity: interpolate(animatedHeight.value, [40, 200], [0, 1]),
       transform: [
@@ -65,8 +56,12 @@ const Header = ({
   }, []);
 
   const titleStyles = useAnimatedStyle(() => {
-    // return {};
     return {
+      opacity: interpolate(
+        animatedHeight.value,
+        [40, 80, 120, 200],
+        [1, 0, 0, 1]
+      ),
       transform: [
         {
           translateX: interpolate(animatedHeight.value, [40, 200], [0, -4]),
@@ -81,9 +76,7 @@ const Header = ({
     };
   }, []);
   const imageStyles = useAnimatedStyle(() => {
-    // return {};
     return {
-      // opacity: interpolate(animatedHeight.value, [40, 200], [1, 0]),
       transform: [
         {
           translateX: interpolate(
