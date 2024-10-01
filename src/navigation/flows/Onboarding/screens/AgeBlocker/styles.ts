@@ -10,6 +10,20 @@ const styles = StyleSheet.create({
   },
   gif: { alignSelf: 'center', height: dimensions[29], width: dimensions[23] },
   helperText: { color: colors.typography.onyx, textAlign: 'center' },
+  input: {
+    borderColor: colors.divider.dividerBlueDiv,
+    borderRadius: dimensions[2],
+    borderWidth: 1.2,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    width: '100%',
+  },
+  inputPlaceholder: {
+    color: colors.typography.tDisabled,
+  },
+  inputText: {
+    color: colors.typography.vampireBlack,
+  },
   text: { alignSelf: 'center' },
   titleWrapper: { gap: dimensions[4] },
   tnc: {

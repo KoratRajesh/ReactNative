@@ -1,9 +1,6 @@
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView } from 'react-native-gesture-handler';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import Toast from 'react-native-toast-message';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRealm } from '@realm/react';
 
 import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
@@ -11,18 +8,22 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
 import {
   BaseButton,
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
   LinkText,
   ScreenFrame,
   Show,
   StyledText,
   TextButton,
-  TextInput,
 } from '@components';
 
 import styles from './styles';
 import { Props } from './types';
+import { BlockerEmailSheet } from './components';
 
 const AgeBlocker = ({ navigation, route }: Props) => {
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
@@ -48,15 +49,7 @@ const AgeBlocker = ({ navigation, route }: Props) => {
       eventType: EventEnum.UnderageFlow,
       eventName: 'pressed delete',
     });
-    const emailMatch = isEmailMatch(email);
-    if (!emailMatch) {
-      setIsLoading(false);
-      Toast.show({
-        type: 'warningToast',
-        text1: 'Please enter a valid email address',
-      });
-      return;
-    }
+
     await deleteAccountFromServer(
       `UNDERAGE__email_${hasLoggedInViaEmail ? userLoginMethod : email}`,
       realm
@@ -66,7 +59,6 @@ const AgeBlocker = ({ navigation, route }: Props) => {
     deleteAccountFromServer,
     email,
     hasLoggedInViaEmail,
-    isEmailMatch,
     realm,
     userLoginMethod,
   ]);
@@ -94,6 +86,15 @@ const AgeBlocker = ({ navigation, route }: Props) => {
   const { data: ageBlocker } = useAppAssets({
     select: (data) => data.other['underage-blocker'],
   });
+  const onFocus = () => {
+    console.log('onFocus');
+    Keyboard.dismiss();
+    bottomSheetRef.current?.present();
+  };
+  const onSaveEmail = (email: string) => {
+    setEmail(email);
+    bottomSheetRef.current?.dismiss();
+  };
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
@@ -108,21 +109,10 @@ const AgeBlocker = ({ navigation, route }: Props) => {
       eventName: 'Appeared blocker',
     });
   }, []);
-
   return (
-    <ScreenFrame>
-      <KeyboardAvoidingView
-        enabled
-        behavior="padding"
-        keyboardVerticalOffset={100}
-        style={{ flex: 1 }}
-      >
-        <ScrollView
-          contentContainerStyle={styles.wrapper}
-          keyboardDismissMode="none"
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+    <BottomSheetProvider>
+      <ScreenFrame>
+        <View style={styles.wrapper}>
           <View style={styles.cardWrapper}>
             <FastImage
               resizeMode="contain"
@@ -155,10 +145,17 @@ const AgeBlocker = ({ navigation, route }: Props) => {
                 </Show>
               </View>
               <Show when={!hasLoggedInViaEmail && !isUnderageFlowActive}>
-                <TextInput
-                  placeholder="Add your email ID"
-                  onChangeText={setEmail}
-                />
+                <Pressable style={styles.input} onPress={onFocus}>
+                  <StyledText
+                    style={
+                      email.length > 0
+                        ? styles.inputText
+                        : styles.inputPlaceholder
+                    }
+                  >
+                    {email.length > 0 ? email : 'Add your email ID'}
+                  </StyledText>
+                </Pressable>
               </Show>
             </View>
             <BaseButton
@@ -191,18 +188,21 @@ const AgeBlocker = ({ navigation, route }: Props) => {
               </View>
             </Show>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-      <View style={styles.tnc}>
-        <LinkText
-          style={{ color: colors.primary.yaleBlue }}
-          url={'https://terms-of-use.schmooze.tech/'}
-          variant="b2-m"
-        >
-          Terms of Use
-        </LinkText>
-      </View>
-    </ScreenFrame>
+        </View>
+        <View style={styles.tnc}>
+          <LinkText
+            style={{ color: colors.primary.yaleBlue }}
+            url={'https://terms-of-use.schmooze.tech/'}
+            variant="b2-m"
+          >
+            Terms of Use
+          </LinkText>
+        </View>
+        <BottomSheet ref={bottomSheetRef}>
+          <BlockerEmailSheet email={email} onSave={onSaveEmail} />
+        </BottomSheet>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 
