@@ -132,7 +132,11 @@ const InputBox = ({ chatRoomId, navigation }: Props) => {
     <View style={styles.replyAndDividerWrapper}>
       <ChatInputBoxReplyTag
         reply={replyDetails?.message as UserSentMessage}
-        senderName={replyDetails?.senderName as string}
+        senderName={
+          replyDetails.message.senderId === data?.userId
+            ? 'You'
+            : replyDetails.message.senderMeta?.handle ?? ''
+        }
         onClear={clearReply}
       />
       <View style={styles.divider} />
@@ -141,29 +145,34 @@ const InputBox = ({ chatRoomId, navigation }: Props) => {
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
-      <View
-        style={{
-          height: hasReply ? 92 : 48,
-        }}
+      <ChatInputBox
+        ref={textInputRef}
+        otherRenderedMessageOptions={
+          <View style={styles.imageIconWrapper}>
+            <ImageSendButton onSend={onPressImageSend} />
+            <GifSendButton
+              chatRoomId={chatRoomId ?? ''}
+              reply={replyDetails.message}
+              selfUserId={data?.userId ?? 0}
+              onSend={(messageData) => {
+                mutate({
+                  message: {
+                    ...messageData.message,
+                    senderMeta: {
+                      handle: data?.handleName ?? '',
+                      profilePhoto: data?.profilePhoto ?? '',
+                    },
+                  },
+                  chatRoomId: messageData.chatRoomId,
+                });
+              }}
+            />
+          </View>
+        }
+        onSend={sendMessage}
       >
-        <ChatInputBox
-          ref={textInputRef}
-          otherRenderedMessageOptions={
-            <View style={styles.imageIconWrapper}>
-              <ImageSendButton onSend={onPressImageSend} />
-              <GifSendButton
-                chatRoomId={chatRoomId ?? ''}
-                reply={replyDetails.message}
-                selfUserId={data?.userId ?? 0}
-                onSend={(data) => console.log(JSON.stringify(data))}
-              />
-            </View>
-          }
-          onSend={sendMessage}
-        >
-          {renderedReplyTag}
-        </ChatInputBox>
-      </View>
+        {renderedReplyTag}
+      </ChatInputBox>
     </View>
   );
 };

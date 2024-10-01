@@ -5,7 +5,7 @@ type ReactionValue = typeof ReactionValues[number];
 
 interface ReactionRaw {
   reacted_at: number;
-  reaction: ReactionValue;
+  reaction: string;
   reaction_id: number;
   sender: number;
 }

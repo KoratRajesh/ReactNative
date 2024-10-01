@@ -7,6 +7,7 @@ import { Show, StyledText } from '@components';
 
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
+import { colors } from '@foundation';
 import styles from './styles';
 
 const CommunityBubble = ({
@@ -40,7 +41,11 @@ const CommunityBubble = ({
           maxWidth ? { maxWidth } : null,
         ]}
       >
-        <UsernameContainer isVerified={isVerified} username={username} />
+        <UsernameContainer
+          isSentBySelf={isSentBySelf}
+          isVerified={isVerified}
+          username={username}
+        />
         {children}
       </View>
     </View>
@@ -52,10 +57,20 @@ export default CommunityBubble;
 const UsernameContainer = ({
   isVerified,
   username,
+  isSentBySelf,
 }: UsernameContainerProps) => {
   return (
     <View style={styles.usernameContainer}>
-      <StyledText variant="c1-m">{username}</StyledText>
+      <StyledText
+        variant="c1-m"
+        style={{
+          color: isSentBySelf
+            ? colors.typography.onyx
+            : colors.greenShades.gShadesGreen_4,
+        }}
+      >
+        {username}
+      </StyledText>
       <Show when={isVerified}>
         <FastImage
           source={require('@images/profile-verification-screen/verified-icon.webp')}

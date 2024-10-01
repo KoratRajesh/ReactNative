@@ -21,12 +21,19 @@ const getNthCircleStyle = (n: number): ImageStyle => {
 
 const CommunityCard = ({ communityData }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const { mutate } = useJoinCommunityMutation({});
+  const { mutateAsync, isLoading } = useJoinCommunityMutation({});
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
 
-  console.log('joined commundities', joinedCommunities);
-  const onPressJoin = () => {
-    mutate({ communityIdentifier: communityData.chatroomIdentifier });
+  const onPressJoin = async () => {
+    if (
+      !(
+        joinedCommunities && joinedCommunities[communityData.chatroomIdentifier]
+      )
+    ) {
+      await mutateAsync({
+        communityIdentifier: communityData.chatroomIdentifier,
+      });
+    }
     navigation.navigate('ChatMessages', {
       screen: 'CommunityChat',
       params: {
@@ -73,9 +80,12 @@ const CommunityCard = ({ communityData }: Props) => {
           </View>
         </View>
         <BaseButton
+          isLoading={isLoading}
           label={
-            joinedCommunities &&
-            joinedCommunities[communityData.chatroomIdentifier]
+            isLoading
+              ? 'Joining...'
+              : joinedCommunities &&
+                joinedCommunities[communityData.chatroomIdentifier]
               ? 'View group'
               : 'Join Now'
           }

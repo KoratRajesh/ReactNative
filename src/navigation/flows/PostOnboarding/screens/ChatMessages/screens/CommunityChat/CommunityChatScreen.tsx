@@ -1,7 +1,13 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, View, ViewStyle } from 'react-native';
 import { useEffect, useRef } from 'react';
-import { GestureSheet, GestureSheetRef, ScreenFrame } from '@components';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  GestureSheet,
+  GestureSheetRef,
+  ScreenFrame,
+} from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 
 import styles from './styles';
@@ -15,6 +21,15 @@ import {
 import { type MoreOptionsRef } from './components/MoreOptionsSheets';
 import { type EditHandleRef } from './components/UserHandleSheets';
 
+import { ReactionListBottomSheet } from '../../components';
+import { useReactionSheetQuery, useUserDetailsQuery } from '@hooks';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+
+// const screenHeight = Dimensions.get('window').height;
+// const sheetMaxHeight = screenHeight * 0.93;
+// const sheetMinHeight = screenHeight * 0.75;
+
 const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
   const gestureSheetRef = useRef<GestureSheetRef>(null);
@@ -23,9 +38,27 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const sheetRef = useRef(new Animated.Value(0)).current;
   const firstTimeRef = useRef(true);
 
-
   const { chatroomId, chatroomIdentifier } = route.params;
   const { top } = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+
+  const { data: reactionData } = useReactionSheetQuery();
+
+  useEffect(() => {
+    if (reactionData && reactionData?.reactions.length > 0) {
+      reactionBottomSheetRef.current?.present();
+    } else {
+      reactionBottomSheetRef.current?.dismiss();
+    }
+  }, [reactionData]);
+  const { data } = useUserDetailsQuery({
+    select: (data) => ({
+      userId: data.userId,
+      profilePhoto: data.userMedia[0].photoUrl,
+    }),
+  });
+
+  const reactionBottomSheetRef = useRef<BottomSheetRef>(null);
 
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(dimensions[12], top),
@@ -92,13 +125,11 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           handlerContainerBackgroundColor={colors.background.arcticBlue}
           onHeightChange={onHeightChange}
         >
-          <ScreenFrame>
-            <ChatInterface
-              chatroomId={chatroomId}
-              chatroomIdentifier={chatroomIdentifier}
-              navigation={navigation}
-            />
-          </ScreenFrame>
+          <ChatInterface
+            chatroomId={chatroomId}
+            chatroomIdentifier={chatroomIdentifier}
+            navigation={navigation}
+          />
         </GestureSheet>
       </View>
       <MoreOptionsSheets
@@ -107,6 +138,27 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
         openEditHandleSheet={openEditHandleSheet}
       />
       <UserHandleSheets ref={userHandleSheetRef} />
+      <BottomSheet
+        ref={reactionBottomSheetRef}
+        onDismiss={() => {
+          queryClient.setQueryData(QueryKeyGenerator.ReactionSheet(), () => {
+            return {
+              reactions: [],
+            };
+          });
+        }}
+      >
+        <ReactionListBottomSheet
+          chatroomId={chatroomId}
+          messageId={reactionData?.messageId ?? ''}
+          profilePhoto={data?.profilePhoto ?? ''}
+          reactions={reactionData?.reactions ?? []}
+          selfUserId={data?.userId ?? 0}
+          onDismiss={() => {
+            reactionBottomSheetRef.current?.dismiss();
+          }}
+        />
+      </BottomSheet>
     </ScreenFrame>
   );
 };

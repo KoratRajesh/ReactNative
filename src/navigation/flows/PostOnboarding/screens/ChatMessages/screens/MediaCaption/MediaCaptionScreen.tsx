@@ -1,6 +1,7 @@
 import { IconButton, ScreenFrame, SendIcon } from '@components';
 import { View, ViewStyle } from 'react-native';
 import { colors, dimensions, gradients } from '@foundation';
+import { useRef, useState } from 'react';
 
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
@@ -9,12 +10,13 @@ import { Header } from './components';
 import { KeyboardAdjustableFrame } from '../../components';
 import type { Props } from './types';
 import styles from './styles';
-import { useRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MediaCaptionScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const textInputRef = useRef<ChatInputboxRef>(null);
+
+  const [text, setText] = useState('');
 
   const { onSubmitCaption } = route.params;
   const wrapperStyles: ViewStyle = {
@@ -41,10 +43,12 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
             <View style={styles.inputRow}>
               <ChatInputBox
                 ref={textInputRef}
+                hideSendButton
+                otherRenderedMessageOptions={<View />}
                 placeholder="Add a caption..."
-                onSend={(message) => {
-                  onSubmitCaption(message);
-                  navigateToPrevScreen();
+                onSend={() => {}}
+                onChangeText={(newText) => {
+                  setText(newText);
                 }}
               />
               <IconButton
@@ -56,6 +60,10 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
                     size={dimensions[6]}
                   />
                 }
+                onPress={() => {
+                  onSubmitCaption(text);
+                  navigateToPrevScreen();
+                }}
               />
             </View>
           </View>

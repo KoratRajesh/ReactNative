@@ -778,8 +778,16 @@ const BubbleContent = ({
         />
       </Show>
       {renderedMessage}
-      {typeof message.content !== 'string' ? (
-        <StyledText>{message.content[0].caption}</StyledText>
+      {typeof message.content !== 'string' &&
+      message.content.length > 0 &&
+      message.content[0].caption ? (
+        <StyledText
+          style={{
+            padding: 4,
+          }}
+        >
+          {message.content[0].caption}
+        </StyledText>
       ) : null}
     </View>
   );

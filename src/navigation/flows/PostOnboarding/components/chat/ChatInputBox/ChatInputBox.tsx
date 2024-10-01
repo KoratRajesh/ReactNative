@@ -33,7 +33,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
       onBlur,
       onChangeText,
       onFocus,
-
+      hideSendButton,
       ...props
     },
     ref
@@ -171,17 +171,21 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
           </View>
 
           {/* Right side icons */}
-          <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
-            <Pressable style={styles.sendButton} onPress={sendTextMessage}>
-              <FastImage
-                source={require('@images/chat-screen/sendbutton.webp')}
-                style={{
-                  width: 24,
-                  height: 24,
-                }}
-              />
-            </Pressable>
-          </Show>
+          {hideSendButton ? (
+            <View />
+          ) : (
+            <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
+              <Pressable style={styles.sendButton} onPress={sendTextMessage}>
+                <FastImage
+                  source={require('@images/chat-screen/sendbutton.webp')}
+                  style={{
+                    width: 24,
+                    height: 24,
+                  }}
+                />
+              </Pressable>
+            </Show>
+          )}
         </View>
       </InnerShadowView>
     );

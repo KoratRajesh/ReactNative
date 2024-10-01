@@ -1,7 +1,7 @@
 export const getChatTabs = (
-  isFemale: boolean
+  showCommunityTab: boolean
 ): ('Matches' | 'Friends' | 'Community')[] => {
-  return !isFemale
+  return showCommunityTab
     ? ['Matches', 'Friends', 'Community']
     : ['Matches', 'Friends'];
 };

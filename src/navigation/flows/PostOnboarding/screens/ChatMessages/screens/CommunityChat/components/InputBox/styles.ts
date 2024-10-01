@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     backgroundColor: colors.background.arcticBlue,
-    flexDirection: 'column',
+    flexDirection: 'row',
     gap: 16,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[3],

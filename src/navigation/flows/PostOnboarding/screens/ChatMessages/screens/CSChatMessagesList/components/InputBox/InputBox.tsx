@@ -116,7 +116,7 @@ const InputBox = ({ chatRoomId }: Props) => {
           width: CHAT_BUBBLE_WIDTH,
         })
       : createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
+          content: [{ url: localImagePath, type: 'image', caption: '' }],
           senderId: userId,
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,

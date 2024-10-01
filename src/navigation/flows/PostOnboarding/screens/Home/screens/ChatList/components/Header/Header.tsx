@@ -1,5 +1,5 @@
 import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
-import { useChatUnreadQuery, useUserDetailsQuery } from '@hooks';
+import { useAvailableCommunitiesQuery, useChatUnreadQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../types';
 import { HeaderProfileButton } from '../../../../components';
@@ -14,14 +14,9 @@ import { useNavigation } from '@react-navigation/native';
 const Header = ({ selectedTab, changeSelectedTab }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
-  const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({ gender: data.gender }),
-    notifyOnChangeProps: ['data'],
-  });
-
   const { data: unreadData } = useChatUnreadQuery();
-
-  const TABS = getChatTabs(userData?.gender === 'Female');
+  const { data: communityData } = useAvailableCommunitiesQuery({});
+  const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
 
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');

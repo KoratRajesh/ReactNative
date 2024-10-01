@@ -380,6 +380,7 @@ const UserSentMessageWithGesture = ({
     >
       <UserSentMessage
         ref={messageBubbleRef}
+        chatRoomId={chatRoomId}
         isCommunityChat={isCommunityChat}
         matchProfilePhoto={matchProfilePhoto}
         message={message}

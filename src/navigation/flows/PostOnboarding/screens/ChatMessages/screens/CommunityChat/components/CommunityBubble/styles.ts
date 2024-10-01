@@ -1,5 +1,3 @@
-import { StyleSheet } from 'react-native';
-
 import {
   borderRadii,
   borderWidths,
@@ -7,6 +5,8 @@ import {
   dimensions,
   gridSystem,
 } from '@foundation';
+
+import { StyleSheet } from 'react-native';
 
 const CARD_BORDER = borderWidths['normal'];
 const CARD_RADIUS = 16;
@@ -49,6 +49,7 @@ const styles = StyleSheet.create({
     top: -4,
   },
   usernameContainer: {
+    alignContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
     gap: dimensions[1],

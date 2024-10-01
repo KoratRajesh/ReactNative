@@ -1,6 +1,6 @@
 import {
-  CommunityChatScreen,
   CSChatMessagesListScreen,
+  CommunityChatScreen,
   MediaCaptionScreen,
   MessageMediaScreen,
   NonCSChatMessagesListScreen,
@@ -46,7 +46,10 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={SelectedChatMessageScreen}
           name="SelectedChatMessage"
-          options={{ presentation: 'transparentModal', animation: 'fade' }}
+          options={{
+            animation: 'fade',
+            presentation: 'containedTransparentModal',
+          }}
         />
         <ChatMessagesScreenStack.Screen
           component={WebViewScreen}

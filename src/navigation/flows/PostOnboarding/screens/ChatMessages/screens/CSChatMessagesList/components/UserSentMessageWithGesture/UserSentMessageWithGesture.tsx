@@ -29,6 +29,7 @@ const Message = ({
       }}
     >
       <UserSentMessage
+        chatRoomId={''}
         message={data}
         otherUserName={otherUserName}
         selfUserId={selfUserId}

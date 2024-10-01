@@ -4,6 +4,13 @@ const QueryKeyGenerator = {
   // Chat data
   CSChatRoomId: () => ['chatMeta', 'customerSupport'],
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
+  CommunityMessageReactions: (chatroomId, messageId) => [
+    'community',
+    'reactions',
+    chatroomId,
+    messageId,
+  ],
+  ReactionSheet: () => ['reaction', 'sheet'],
   AllChatRoomList: () => ['chatRoom', 'list'],
   ChatRoomList: (
     listType: 'archived' | 'matchesAndOutreach' | 'friends' | 'deleted',

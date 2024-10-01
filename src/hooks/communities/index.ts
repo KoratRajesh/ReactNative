@@ -10,5 +10,7 @@ export { default as useCheckHandleAvailability } from './useCheckHandleAvailabil
 export { default as useSendCommunityReactionMutation } from './useSendCommunityReactionMutation';
 export { default as useUpdateCommunityReactionMutation } from './useUpdateCommunityReactionMutation';
 export { default as useDeleteCommunityReactionMutation } from './useDeleteCommunityReactionMutation';
+export { default as useCommunityMessageReactionQuery } from './useCommunityMessageReactionQuery';
+
 export { Community } from './useGetCommunityInfo';
 export { JoinedCommunitiesQueryData } from './useJoinedCommunitiesQuery';

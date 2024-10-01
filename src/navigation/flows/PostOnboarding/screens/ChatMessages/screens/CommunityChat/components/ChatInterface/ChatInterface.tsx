@@ -179,30 +179,32 @@ const ChatInterface = ({
         }}
       >
         <KeyboardAdjustableFrame>
-          <FlatList
-            inverted
-            data={messages}
-            renderItem={renderItem}
-            contentContainerStyle={{
-              flexGrow: 1,
-              justifyContent: 'flex-end',
-              paddingBottom: 0,
-              paddingTop: dimensions[3],
-            }}
-            onScroll={(event) => {
-              if (
-                isclosetobottom({
-                  contentoffset: event.nativeEvent.contentOffset,
-                  contentsize: event.nativeEvent.contentSize,
-                  layoutmeasurement: event.nativeEvent.layoutMeasurement,
-                })
-              ) {
-                if (!isFetching && hasNextPage) {
-                  fetchNextPage();
+          {messages.length > 0 ? (
+            <FlatList
+              inverted
+              data={messages}
+              renderItem={renderItem}
+              contentContainerStyle={{
+                flexGrow: 1,
+                justifyContent: 'flex-end',
+                paddingBottom: 0,
+                paddingTop: dimensions[3],
+              }}
+              onScroll={(event) => {
+                if (
+                  isclosetobottom({
+                    contentoffset: event.nativeEvent.contentOffset,
+                    contentsize: event.nativeEvent.contentSize,
+                    layoutmeasurement: event.nativeEvent.layoutMeasurement,
+                  })
+                ) {
+                  if (!isFetching && hasNextPage) {
+                    fetchNextPage();
+                  }
                 }
-              }
-            }}
-          />
+              }}
+            />
+          ) : null}
           <Show
             when={userDetails?.verificationState === 'VERIFIED'}
             fallback={

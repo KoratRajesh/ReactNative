@@ -4,9 +4,9 @@ import {
   AskCupidMenuOption,
   CopyMenuOption,
   DeleteMenuOption,
+  ReactionContent,
   ReplyMenuOption,
   ReportMenuOption,
-  ToggleLikeMenuOption,
 } from './components';
 import { Bubble, BubbleContent } from '../../components';
 import { Dimensions, Pressable, View } from 'react-native';
@@ -18,6 +18,7 @@ import CommunityBubble from '../CommunityChat/components/CommunityBubble/Communi
 import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import type { Reaction } from '@types';
+import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import { useCallback } from 'react';
 import { useUserDetailsQuery } from '@hooks';
@@ -62,6 +63,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
 
   let isLikedMessage = false;
   let reactionId: Reaction['reactionId'] | null = null;
+  console.log(reactionId);
   if (!isSentBySelf) {
     message.reactions.forEach((reaction) => {
       isLikedMessage = reaction.sender === userId;
@@ -101,6 +103,9 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       right: isSentBySelf ? 0 : undefined,
       top: isInsideTopArea ? '100%' : undefined,
       transform: [{ translateY: dimensions[2] * (isInsideTopArea ? 1 : -1) }],
+      position: 'absolute',
+      gap: 12,
+      flexDirection: 'column',
     };
   });
 
@@ -137,19 +142,44 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
               onPressPOVReply={() => {}}
               onPressReply={() => {}}
             />
-            <StyledText
-              variant="c1-m"
-              style={{
-                color:
-                  message.senderId !== userId
-                    ? TIME_COLOR
-                    : colors.typography.tDisabled,
-                marginTop: 4,
-                alignSelf: 'flex-end',
-              }}
-            >
-              {time}
-            </StyledText>
+
+            {message.type === 'media' || message.type === 'mediaReply' ? (
+              <View
+                style={{
+                  padding: 4,
+                  position: 'absolute',
+                  bottom: 12,
+                  right: 12,
+                  borderRadius: 20,
+                  backgroundColor:
+                    colors.common.black + convertBase100ToHex(40),
+                }}
+              >
+                <StyledText
+                  variant="c1-m"
+                  style={{
+                    color: colors.common.white,
+                  }}
+                >
+                  {time}
+                </StyledText>
+              </View>
+            ) : null}
+            {message.type !== 'media' && message.type !== 'mediaReply' ? (
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color:
+                    message.senderId !== userId
+                      ? TIME_COLOR
+                      : colors.typography.tDisabled,
+                  marginTop: 4,
+                  alignSelf: 'flex-end',
+                }}
+              >
+                {time}
+              </StyledText>
+            ) : null}
             {message.type === 'clickableLink' ? (
               <View
                 style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
@@ -293,64 +323,30 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             </Show>
           </Animated.View>
         ) : (
-          <Animated.View style={[styles.menu, menuStyle]}>
-            <Show
-              when={isSentBySelf}
-              fallback={
-                <ToggleLikeMenuOption
-                  chatRoomId={chatRoomId}
-                  isLiked={isLikedMessage}
-                  messageId={message.messageId}
-                  reactionId={reactionId}
-                  onToggle={() => {
-                    // AnalyticsManager.logEvent({
-                    //   eventType: EventEnum.Chatroom,
-                    //   eventName: 'Message Selected : Like Option',
-                    //   properties: {
-                    //     chatroomId: chatRoomId,
-                    //     messageId: message.messageId,
-                    //     senderId: message.senderId,
-                    //     isSentBySelf,
-                    //     isLikedMessage,
-                    //   },
-                    // });
-                    dismissScreen();
-                  }}
-                />
-              }
-            >
-              <DeleteMenuOption
-                chatRoomId={chatRoomId}
+          <Animated.View style={menuStyle}>
+            {!isSentBySelf ? (
+              <ReactionContent
+                chatroomId={chatRoomId}
+                isCommunityMessage={isCommunityChat}
                 messageId={message.messageId}
-                isNotSent={
-                  message.sendStatus === 'failed' ||
-                  message.sendStatus === 'sending'
-                }
-                onDelete={() => {
-                  // AnalyticsManager.logEvent({
-                  //   eventType: EventEnum.Chatroom,
-                  //   eventName: 'Message Selected : Delete Option',
-                  //   properties: {
-                  //     chatroomId: chatRoomId,
-                  //     messageId: message.messageId,
-                  //     senderId: message.senderId,
-                  //     isSentBySelf,
-                  //   },
-                  // });
-                  dismissScreen();
+                onSendReaction={() => {
+                  navigation.goBack();
                 }}
               />
-            </Show>
-            <Show when={message.senderId !== 18868}>
-              <>
-                <View style={styles.divider} />
-                <ReplyMenuOption
-                  message={message}
-                  messageSenderName={senderName}
-                  onReply={() => {
+            ) : null}
+            <View style={styles.menu}>
+              <Show when={isSentBySelf}>
+                <DeleteMenuOption
+                  chatRoomId={chatRoomId}
+                  messageId={message.messageId}
+                  isNotSent={
+                    message.sendStatus === 'failed' ||
+                    message.sendStatus === 'sending'
+                  }
+                  onDelete={() => {
                     // AnalyticsManager.logEvent({
                     //   eventType: EventEnum.Chatroom,
-                    //   eventName: 'Message Selected : Reply Option',
+                    //   eventName: 'Message Selected : Delete Option',
                     //   properties: {
                     //     chatroomId: chatRoomId,
                     //     messageId: message.messageId,
@@ -361,14 +357,17 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                     dismissScreen();
                   }}
                 />
-                <View style={styles.divider} />
-                <Show when={!isSentBySelf}>
-                  <ReportMenuOption
-                    label="Report & unmatch"
-                    onPressReport={() => {
+              </Show>
+              <Show when={message.senderId !== 18868}>
+                <>
+                  <View style={styles.divider} />
+                  <ReplyMenuOption
+                    message={message}
+                    messageSenderName={senderName}
+                    onReply={() => {
                       // AnalyticsManager.logEvent({
                       //   eventType: EventEnum.Chatroom,
-                      //   eventName: 'Message Selected : Report Option',
+                      //   eventName: 'Message Selected : Reply Option',
                       //   properties: {
                       //     chatroomId: chatRoomId,
                       //     messageId: message.messageId,
@@ -376,12 +375,31 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                       //     isSentBySelf,
                       //   },
                       // });
-                      onPressReport();
+                      dismissScreen();
                     }}
                   />
-                </Show>
-              </>
-            </Show>
+                  <View style={styles.divider} />
+                  <Show when={!isSentBySelf}>
+                    <ReportMenuOption
+                      label="Report & unmatch"
+                      onPressReport={() => {
+                        // AnalyticsManager.logEvent({
+                        //   eventType: EventEnum.Chatroom,
+                        //   eventName: 'Message Selected : Report Option',
+                        //   properties: {
+                        //     chatroomId: chatRoomId,
+                        //     messageId: message.messageId,
+                        //     senderId: message.senderId,
+                        //     isSentBySelf,
+                        //   },
+                        // });
+                        onPressReport();
+                      }}
+                    />
+                  </Show>
+                </>
+              </Show>
+            </View>
           </Animated.View>
         )}
       </View>

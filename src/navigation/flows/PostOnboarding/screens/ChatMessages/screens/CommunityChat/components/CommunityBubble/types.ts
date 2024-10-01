@@ -17,4 +17,5 @@ export interface Props {
 export type UsernameContainerProps = {
   username: string;
   isVerified: boolean;
+  isSentBySelf: boolean;
 };

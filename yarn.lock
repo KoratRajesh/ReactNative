@@ -11733,6 +11733,11 @@ rimraf@~2.6.2:
   dependencies:
     glob "^7.1.3"
 
+rn-emoji-picker@^1.1.6:
+  version "1.1.6"
+  resolved "https://registry.yarnpkg.com/rn-emoji-picker/-/rn-emoji-picker-1.1.6.tgz#416f4aa7be2d291b2cd73378cdd3e669b3598743"
+  integrity sha512-131WCwJ/KsH/m4Z35VOVO80q3RrbItPsve15hdSn7EHLLmAFgp5koxkfRusvjc5Z5wLeF8Bw5EJT7RKkBWou0w==
+
 rn-fetch-blob@^0.12.0:
   version "0.12.0"
   resolved "https://registry.yarnpkg.com/rn-fetch-blob/-/rn-fetch-blob-0.12.0.tgz#ec610d2f9b3f1065556b58ab9c106eeb256f3cba"
