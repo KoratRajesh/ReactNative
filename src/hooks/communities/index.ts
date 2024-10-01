@@ -7,5 +7,8 @@ export { default as useSendCommunityMessageMutation } from './useSendCommunityMe
 export { default as useHandleNameSuggestionsQuery } from './useHandleNameSuggestionsQuery';
 export { default as useSubmitHandleNameMutation } from './useSubmitHandleNameMutation';
 export { default as useCheckHandleAvailability } from './useCheckHandleAvailability';
+export { default as useSendCommunityReactionMutation } from './useSendCommunityReactionMutation';
+export { default as useUpdateCommunityReactionMutation } from './useUpdateCommunityReactionMutation';
+export { default as useDeleteCommunityReactionMutation } from './useDeleteCommunityReactionMutation';
 export { Community } from './useGetCommunityInfo';
 export { JoinedCommunitiesQueryData } from './useJoinedCommunitiesQuery';

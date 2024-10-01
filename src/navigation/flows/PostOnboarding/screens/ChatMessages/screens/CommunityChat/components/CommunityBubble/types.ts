@@ -1,6 +1,7 @@
-import { UserSentMessage } from '@types';
-import type { ReactNode } from 'react';
 import type { DimensionValue, ViewStyle } from 'react-native';
+
+import type { ReactNode } from 'react';
+import { UserSentMessage } from '@types';
 
 export interface Props {
   children: ReactNode;
@@ -10,6 +11,7 @@ export interface Props {
   type: UserSentMessage['type'];
   username: string;
   isVerified: boolean;
+  userPhoto: string;
 }
 
 export type UsernameContainerProps = {

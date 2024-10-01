@@ -54,7 +54,7 @@ const sendMessageToCommunity = async ({
         : 'media'
       : getRawContentType(message.type);
   const metaType = getRawMetaType(message.type);
-
+  console.log('sender meta', message.senderMeta);
   const payload = {
     chatroom_id: chatRoomId,
     content: parseContent(message),
@@ -74,6 +74,7 @@ const sendMessageToCommunity = async ({
     payload['created_at'] = message.createdAt;
     payload['updated_at'] = Date.now();
   }
+  console.log('payload', JSON.stringify(payload));
   const response = await fetcher<{ data: { success: boolean } }>(
     `${BASE_URL}/chat/send`,
     {
@@ -85,4 +86,77 @@ const sendMessageToCommunity = async ({
   return response;
 };
 
-export { joinCommunity, getAvailableCommunities, sendMessageToCommunity };
+const sendReactionForCommunityMessage = async ({
+  chatroomId,
+  messageId,
+  reaction,
+  reactionId,
+  authToken,
+}) => {
+  const response = await fetcher<{ data: { success: boolean } }>(
+    `${BASE_URL}/reaction/send`,
+    {
+      body: JSON.stringify({
+        chatroom_id: chatroomId,
+        message_id: messageId,
+        reaction,
+        reaction_id: reactionId,
+      }),
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response.data;
+};
+
+const deleteReactionForCommunityMessage = async ({
+  chatroomId,
+  messageId,
+  reactionId,
+  authToken,
+}) => {
+  const response = await fetcher<{ data: { success: boolean } }>(
+    `${BASE_URL}/reaction/delete`,
+    {
+      body: JSON.stringify({
+        chatroom_id: chatroomId,
+        message_id: messageId,
+        reaction_id: reactionId,
+      }),
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response.data;
+};
+
+const updateReactionForCommunityMessage = async ({
+  chatroomId,
+  messageId,
+  reaction,
+  reactionId,
+  authToken,
+}) => {
+  const response = await fetcher<{ data: { success: boolean } }>(
+    `${BASE_URL}/reaction/update`,
+    {
+      body: JSON.stringify({
+        chatroom_id: chatroomId,
+        message_id: messageId,
+        reaction,
+        reaction_id: reactionId,
+      }),
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response.data;
+};
+
+export {
+  joinCommunity,
+  getAvailableCommunities,
+  sendMessageToCommunity,
+  sendReactionForCommunityMessage,
+  updateReactionForCommunityMessage,
+  deleteReactionForCommunityMessage,
+};

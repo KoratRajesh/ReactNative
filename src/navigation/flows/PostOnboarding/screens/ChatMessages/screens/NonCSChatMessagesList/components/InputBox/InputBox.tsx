@@ -2,8 +2,7 @@ import {
   ChatInputBox,
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
-import type { Props } from './types';
-
+import { GifSendButton, ImageSendButton } from '../../../../components';
 import { IconButton, Show, ThunderBoltIcon } from '@components';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type {
@@ -24,7 +23,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import FastImage from 'react-native-fast-image';
-import { GifSendButton, ImageSendButton } from '../../../../components';
+import type { Props } from './types';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
@@ -112,7 +111,7 @@ const InputBox = ({
           senderId: selfUserId,
           type: 'text',
         });
-    console.log(message, 'message');
+
     if (isBotChatroom) {
       if (onSendMessage) onSendMessage();
       aiBotMutate({ chatRoomId, message, conversationId, botType });

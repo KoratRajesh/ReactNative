@@ -19,6 +19,7 @@ interface Props {
   isAIBotChatroom?: boolean;
   onPressFeedback?: () => void;
   onReportProfile?: (messageId: string) => void;
+  isCommunityChat?: boolean;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {

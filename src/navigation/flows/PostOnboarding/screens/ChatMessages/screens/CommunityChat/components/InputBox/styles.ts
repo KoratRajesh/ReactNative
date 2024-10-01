@@ -1,6 +1,6 @@
 import { Dimensions, StyleSheet } from 'react-native';
-
 import { colors, dimensions, gridSystem, stroke } from '@foundation';
+
 const styles = StyleSheet.create({
   buttonWrapper: { marginLeft: 'auto' },
   divider: {

@@ -1,7 +1,6 @@
 import { fetcher, getHeaders } from '@api/utils';
 
 const getErrorCode = async ({ authToken }: { authToken: string }) => {
-  console.log('error code');
   const response = await fetcher<{ data: { success: boolean } }>(
     `/test/error-codes`,
     {
@@ -19,7 +18,7 @@ const getNetworkErrorMapping = async () => {
       method: 'GET',
     }
   );
-  console.log(response.data);
+
   return response.data;
 };
 export { getErrorCode, getNetworkErrorMapping };

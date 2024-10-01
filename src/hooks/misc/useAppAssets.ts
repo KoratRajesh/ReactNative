@@ -37,7 +37,6 @@ const useAppAssets = <T = AppAssetsData>({
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     retry: (count: number, error: Error) => {
-      console.log('count is', count, error);
       return retryCondition(count, error);
     },
     retryDelay: (failureCount: number, error: Error) => {

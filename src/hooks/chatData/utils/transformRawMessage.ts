@@ -51,7 +51,7 @@ const transformRawMessage = ({
     senderMeta: rawMessage.sender_meta
       ? {
           handle: rawMessage.sender_meta.handle,
-          profilePhoto: rawMessage.sender_meta.profile_profile,
+          profilePhoto: rawMessage.sender_meta.profile_photo,
         }
       : undefined,
   } satisfies Omit<MessageBase, 'type'>;
@@ -348,6 +348,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         cloudinaryPublicId: data.cloudinary_public_id,
         awsPublicId: data.aws_public_id,
         thumbnailUrl: data.url,
+        caption: data.caption,
         previewUrl: mediaPreviewWidth
           ? getScaledImage({
               imageUrl: data.url,

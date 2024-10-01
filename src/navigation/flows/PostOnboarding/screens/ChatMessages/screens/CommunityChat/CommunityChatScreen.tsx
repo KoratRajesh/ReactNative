@@ -23,9 +23,10 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const sheetRef = useRef(new Animated.Value(0)).current;
   const firstTimeRef = useRef(true);
 
-  const { chatroomId } = route.params;
 
+  const { chatroomId, chatroomIdentifier } = route.params;
   const { top } = useSafeAreaInsets();
+
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(dimensions[12], top),
   };
@@ -92,7 +93,11 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           onHeightChange={onHeightChange}
         >
           <ScreenFrame>
-            <ChatInterface chatroomId={chatroomId} navigation={navigation} />
+            <ChatInterface
+              chatroomId={chatroomId}
+              chatroomIdentifier={chatroomIdentifier}
+              navigation={navigation}
+            />
           </ScreenFrame>
         </GestureSheet>
       </View>

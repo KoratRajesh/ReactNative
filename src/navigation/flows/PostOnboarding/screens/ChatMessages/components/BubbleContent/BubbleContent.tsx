@@ -751,7 +751,6 @@ const BubbleContent = ({
         : otherUserName;
   }
   const onPressReplyPOV = () => {
-    console.log('onPress detected');
     if (message.type !== 'povReply') return;
     const povMessageId =
       message.type === 'povReply' ? message.meta.povMessageId : '';
@@ -779,6 +778,9 @@ const BubbleContent = ({
         />
       </Show>
       {renderedMessage}
+      {typeof message.content !== 'string' ? (
+        <StyledText>{message.content[0].caption}</StyledText>
+      ) : null}
     </View>
   );
 };

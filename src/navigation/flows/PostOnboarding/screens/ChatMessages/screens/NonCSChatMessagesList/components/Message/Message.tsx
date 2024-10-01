@@ -52,6 +52,7 @@ const Message = ({
   onPressFeedback,
   chatRoomId,
   onReportProfile,
+  isCommunityChat,
   ...props
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
@@ -72,6 +73,7 @@ const Message = ({
         <UserSentMessageWithGesture
           chatRoomId={chatRoomId}
           isBotChatroom={isAIBotChatroom}
+          isCommunityChat={isCommunityChat}
           message={data}
           selfUserId={selfUserId}
           {...props}
@@ -220,6 +222,7 @@ const UserSentMessageWithGesture = ({
   onReportProfile,
   otherUserName,
   selfUserId,
+  isCommunityChat,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -253,6 +256,7 @@ const UserSentMessageWithGesture = ({
             },
             onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
             onReportProfile: onReportProfile,
+            isCommunityChat,
           });
         });
       }
@@ -260,6 +264,7 @@ const UserSentMessageWithGesture = ({
   }, [
     chatRoomId,
     isBotChatroom,
+    isCommunityChat,
     message,
     navigation,
     onPressFeedback,
@@ -375,6 +380,7 @@ const UserSentMessageWithGesture = ({
     >
       <UserSentMessage
         ref={messageBubbleRef}
+        isCommunityChat={isCommunityChat}
         matchProfilePhoto={matchProfilePhoto}
         message={message}
         otherUserName={otherUserName}

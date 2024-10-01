@@ -7,6 +7,7 @@ interface ImageRaw {
   cloudinary_public_id?: string;
   aws_public_id?: string;
   thumbnail_url: string;
+  caption?: string;
 }
 
 interface GifRaw {
@@ -15,6 +16,7 @@ interface GifRaw {
   type: 'gif';
   url: string;
   thumbnail_url: string;
+  caption?: string;
 }
 
 interface VideoRaw {

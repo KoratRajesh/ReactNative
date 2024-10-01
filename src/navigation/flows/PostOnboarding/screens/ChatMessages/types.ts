@@ -13,8 +13,8 @@ const ChatMessagesScreenRoutes = [
 type ChatMessagesScreenRoute = typeof ChatMessagesScreenRoutes[number];
 
 type InternalChatMessagesScreenStackParamList = {
-  CommunityChat: { chatroomId: string };
-  MediaCaption: { localImage: string };
+  CommunityChat: { chatroomId: string; chatroomIdentifier: string };
+  MediaCaption: { localImage: string; onSubmitCaption: (text: string) => void };
   CSChatMessagesList: undefined;
   MessageMedia: { media: Media<'image'> | Media<'video'> };
   NonCSChatMessagesList: {
@@ -33,6 +33,7 @@ type InternalChatMessagesScreenStackParamList = {
     isAIBotChatroom?: boolean;
     onPressFeedback?: () => void;
     onReportProfile?: (mesasgeId: string) => void;
+    isCommunityChat?: boolean;
   };
   WebView: {
     url: string;

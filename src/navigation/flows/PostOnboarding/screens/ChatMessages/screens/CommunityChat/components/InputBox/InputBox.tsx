@@ -25,7 +25,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const InputBox = ({ chatRoomId }: Props) => {
+const InputBox = ({ chatRoomId, navigation }: Props) => {
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -73,7 +73,7 @@ const InputBox = ({ chatRoomId }: Props) => {
     mutate({ chatRoomId: chatRoomId ?? '', message });
   };
 
-  const sendImage = (localImagePath: string) => {
+  const sendImage = (localImagePath: string, caption?: string) => {
     if (!chatRoomId) {
       const error = new Error(
         'Cannot send message since CS chat room ID is not available.'
@@ -92,7 +92,7 @@ const InputBox = ({ chatRoomId }: Props) => {
 
     const message = replyDetails.message
       ? createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
+          content: [{ url: localImagePath, type: 'image', caption }],
           senderId: data.userId,
           type: 'mediaReply',
           reply: replyDetails.message as
@@ -106,7 +106,7 @@ const InputBox = ({ chatRoomId }: Props) => {
           },
         })
       : createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
+          content: [{ url: localImagePath, type: 'image', caption }],
           senderId: data.userId,
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,
@@ -119,9 +119,14 @@ const InputBox = ({ chatRoomId }: Props) => {
     mutate({ chatRoomId, message });
   };
 
-  // const onPressImageSend = (imagepath: string) => {
-  //   navigation.navigate('MediaCaption', { localImage: imagepath });
-  // };
+  const onPressImageSend = (imagepath: string) => {
+    navigation.navigate('MediaCaption', {
+      localImage: imagepath,
+      onSubmitCaption: (caption) => {
+        sendImage(imagepath, caption);
+      },
+    });
+  };
 
   const renderedReplyTag = hasReply ? (
     <View style={styles.replyAndDividerWrapper}>
@@ -135,13 +140,17 @@ const InputBox = ({ chatRoomId }: Props) => {
   ) : null;
 
   return (
-    <View style={[styles.wrapper, styles.shadowWrapper, wrapperStyle]}>
-      <View style={{ height: 48 }}>
+    <View style={[styles.wrapper, wrapperStyle]}>
+      <View
+        style={{
+          height: hasReply ? 92 : 48,
+        }}
+      >
         <ChatInputBox
           ref={textInputRef}
           otherRenderedMessageOptions={
             <View style={styles.imageIconWrapper}>
-              <ImageSendButton onSend={sendImage} />
+              <ImageSendButton onSend={onPressImageSend} />
               <GifSendButton
                 chatRoomId={chatRoomId ?? ''}
                 reply={replyDetails.message}

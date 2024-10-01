@@ -253,7 +253,7 @@ const useSendCommunityMessageMutation = ({
       return retryDelayCondition(failureCount, error);
     },
     onMutate: async ({ chatRoomId, message, isAutoResending, isRetry }) => {
-      const query = QueryKeyGenerator.ChatMessages(chatRoomId);
+      const query = QueryKeyGenerator.CommunityChatMessages(chatRoomId);
       if (isAutoResending) {
         message.sendStatus = 'autoResending';
         message.updatedAt = message.updatedAt + 10;

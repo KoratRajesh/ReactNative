@@ -31,7 +31,7 @@ interface MessageBaseRaw {
   conversation_id?: string;
   sender_meta?: {
     handle: string;
-    profile_profile: string;
+    profile_photo: string;
   };
 }
 

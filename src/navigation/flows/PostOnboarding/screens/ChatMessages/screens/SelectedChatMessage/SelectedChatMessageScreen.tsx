@@ -14,6 +14,7 @@ import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 import Clipboard from '@react-native-clipboard/clipboard';
+import CommunityBubble from '../CommunityChat/components/CommunityBubble/CommunityBubble';
 import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import type { Reaction } from '@types';
@@ -34,6 +35,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     isAIBotChatroom,
     onPressFeedback,
     onReportProfile,
+    isCommunityChat,
   } = route.params;
 
   const isSentBySelf = message.senderId === userId;
@@ -119,77 +121,161 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           messageWrapperStyle,
         ]}
       >
-        <Bubble isSentBySelf={isSentBySelf} type={message.type}>
-          <BubbleContent
-            message={message}
-            otherUserName={otherUserName}
-            selfId={userId}
-            onGenerateLinkPreview={() => {}}
-            onPressPOVReply={() => {}}
-            onPressReply={() => {}}
-          />
-          <StyledText
-            variant="c1-m"
-            style={{
-              color:
-                message.senderId !== userId
-                  ? TIME_COLOR
-                  : colors.typography.tDisabled,
-              marginTop: 4,
-              alignSelf: 'flex-end',
-            }}
+        {isCommunityChat ? (
+          <CommunityBubble
+            isVerified
+            isSentBySelf={isSentBySelf}
+            type={message.type}
+            userPhoto={message.senderMeta?.profilePhoto ?? ''}
+            username={message.senderMeta?.handle ?? ''}
           >
-            {time}
-          </StyledText>
-          {message.type === 'clickableLink' ? (
-            <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
+            <BubbleContent
+              message={message}
+              otherUserName={otherUserName}
+              selfId={userId}
+              onGenerateLinkPreview={() => {}}
+              onPressPOVReply={() => {}}
+              onPressReply={() => {}}
+            />
+            <StyledText
+              variant="c1-m"
+              style={{
+                color:
+                  message.senderId !== userId
+                    ? TIME_COLOR
+                    : colors.typography.tDisabled,
+                marginTop: 4,
+                alignSelf: 'flex-end',
+              }}
+            >
+              {time}
+            </StyledText>
+            {message.type === 'clickableLink' ? (
               <View
-                style={{
-                  width: '100%',
-                  height: 1,
-                  marginVertical: 4,
-                  backgroundColor:
-                    userId === message.senderId
-                      ? colors.typography.tDisabled
-                      : colors.greenShades.matchRecCard,
-                }}
-              />
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  gap: dimensions[1],
-                  alignItems: 'center',
-                }}
+                style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
               >
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/chat-screen/linkIcon.webp')}
+                <View
                   style={{
-                    height: dimensions[3],
-                    width: dimensions[3],
+                    width: '100%',
+                    height: 1,
+                    marginVertical: 4,
+                    backgroundColor:
+                      userId === message.senderId
+                        ? colors.typography.tDisabled
+                        : colors.greenShades.matchRecCard,
                   }}
                 />
-                <Pressable
-                  onPress={() => {
-                    navigation.navigate('WebView', {
-                      url: message.meta.linkUrl,
-                      successUrl: message.meta.successUrl,
-                    });
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    gap: dimensions[1],
+                    alignItems: 'center',
                   }}
                 >
-                  <StyledText
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/chat-screen/linkIcon.webp')}
                     style={{
-                      color: colors.primary.yaleBlue,
+                      height: dimensions[3],
+                      width: dimensions[3],
+                    }}
+                  />
+                  <Pressable
+                    onPress={() => {
+                      navigation.navigate('WebView', {
+                        url: message.meta.linkUrl,
+                        successUrl: message.meta.successUrl,
+                      });
                     }}
                   >
-                    {message.meta.linkText}
-                  </StyledText>
-                </Pressable>
+                    <StyledText
+                      style={{
+                        color: colors.primary.yaleBlue,
+                      }}
+                    >
+                      {message.meta.linkText}
+                    </StyledText>
+                  </Pressable>
+                </View>
               </View>
-            </View>
-          ) : null}
-        </Bubble>
+            ) : null}
+          </CommunityBubble>
+        ) : (
+          <Bubble isSentBySelf={isSentBySelf} type={message.type}>
+            <BubbleContent
+              message={message}
+              otherUserName={otherUserName}
+              selfId={userId}
+              onGenerateLinkPreview={() => {}}
+              onPressPOVReply={() => {}}
+              onPressReply={() => {}}
+            />
+            <StyledText
+              variant="c1-m"
+              style={{
+                color:
+                  message.senderId !== userId
+                    ? TIME_COLOR
+                    : colors.typography.tDisabled,
+                marginTop: 4,
+                alignSelf: 'flex-end',
+              }}
+            >
+              {time}
+            </StyledText>
+            {message.type === 'clickableLink' ? (
+              <View
+                style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
+              >
+                <View
+                  style={{
+                    width: '100%',
+                    height: 1,
+                    marginVertical: 4,
+                    backgroundColor:
+                      userId === message.senderId
+                        ? colors.typography.tDisabled
+                        : colors.greenShades.matchRecCard,
+                  }}
+                />
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    gap: dimensions[1],
+                    alignItems: 'center',
+                  }}
+                >
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/chat-screen/linkIcon.webp')}
+                    style={{
+                      height: dimensions[3],
+                      width: dimensions[3],
+                    }}
+                  />
+                  <Pressable
+                    onPress={() => {
+                      navigation.navigate('WebView', {
+                        url: message.meta.linkUrl,
+                        successUrl: message.meta.successUrl,
+                      });
+                    }}
+                  >
+                    <StyledText
+                      style={{
+                        color: colors.primary.yaleBlue,
+                      }}
+                    >
+                      {message.meta.linkText}
+                    </StyledText>
+                  </Pressable>
+                </View>
+              </View>
+            ) : null}
+          </Bubble>
+        )}
 
         {isAIBotChatroom ? (
           <Animated.View style={[styles.menu, menuStyle]}>

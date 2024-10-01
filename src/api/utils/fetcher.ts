@@ -46,7 +46,7 @@ const fetcher = async <TResponse>(
     await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
     primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
   }
-  console.log('error code mapping', errorCodeMapping);
+
   throw new Error(errorCodeMapping, extraInfo);
 };
 

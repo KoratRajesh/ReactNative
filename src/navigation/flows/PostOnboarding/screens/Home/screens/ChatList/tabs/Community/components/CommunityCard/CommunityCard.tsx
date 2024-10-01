@@ -31,6 +31,7 @@ const CommunityCard = ({ communityData }: Props) => {
       screen: 'CommunityChat',
       params: {
         chatroomId: communityData.chatroomId,
+        chatroomIdentifier: communityData.chatroomIdentifier,
       },
     });
   };

@@ -1,16 +1,15 @@
-import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-
 import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
-import { dimensions } from '@foundation';
 import { useChatUnreadQuery, useUserDetailsQuery } from '@hooks';
 
-import { HeaderProfileButton } from '../../../../components';
-import TabBar from '../TabBar';
 import { ChatListScreenNavigationProp } from '../../types';
-import styles from './styles';
-import { getChatTabs } from '../../tabs';
+import { HeaderProfileButton } from '../../../../components';
 import { Props } from './types';
+import TabBar from '../TabBar';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import { getChatTabs } from '../../tabs';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const Header = ({ selectedTab, changeSelectedTab }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();

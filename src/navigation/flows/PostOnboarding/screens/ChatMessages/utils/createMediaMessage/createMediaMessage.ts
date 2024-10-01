@@ -24,6 +24,7 @@ function createMediaMessage(data: Args): MediaMessage | ReplyMediaMessage {
       return {
         ...mediaItem,
         type: 'image',
+        caption: mediaItem.caption,
         isDeleted: false,
         previewUrl: getScaledImage({
           imageUrl: mediaItem.url,

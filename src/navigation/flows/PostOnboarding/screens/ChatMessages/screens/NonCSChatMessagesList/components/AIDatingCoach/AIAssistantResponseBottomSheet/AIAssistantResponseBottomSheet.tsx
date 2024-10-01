@@ -57,7 +57,7 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
       contentHeight: animatedContentHeight,
       handleHeight: animatedHandleHeight,
     };
-    console.log(responses);
+
     const aiResponses = responses?.filter((a) => a.sender === 0);
     const humanResponses = responses?.filter((a) => a.sender !== 0) || [];
 
