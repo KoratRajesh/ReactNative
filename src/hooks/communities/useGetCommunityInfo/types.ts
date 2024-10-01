@@ -1,4 +1,4 @@
-import { CamelCasedPropertiesDeep } from 'type-fest';
+import { Message, MessageRaw } from '@types';
 
 export type CommunityRaw = {
   active_count: string;
@@ -7,6 +7,15 @@ export type CommunityRaw = {
   description: string;
   title: string;
   user_photos: string[];
+  last_message_details?: MessageRaw;
 };
 
-export type Community = CamelCasedPropertiesDeep<CommunityRaw>;
+export type Community = {
+  activeCount: string;
+  chatroomId: string;
+  chatroomIdentifier: string;
+  description: string;
+  title: string;
+  userPhotos: string[];
+  lastMessageDetails?: Message | null;
+};
