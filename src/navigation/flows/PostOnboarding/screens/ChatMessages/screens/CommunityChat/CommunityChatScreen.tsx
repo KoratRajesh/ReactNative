@@ -48,7 +48,14 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     }
   };
   const onHeightChange = (height: number) => {
-    sheetRef.setValue(height);
+    const range = [-172, 0];
+    if (height < range[0]) {
+      sheetRef.setValue(range[0]);
+    } else if (height > range[1]) {
+      sheetRef.setValue(range[1]);
+    } else {
+      sheetRef.setValue(height);
+    }
   };
 
   // const presentEditSheet = () => {
@@ -77,7 +84,6 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
         <Header
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
-          smallHeaderOpacity={1}
           onPressMoreOptions={() => {
             moreOptionsRef.current?.presentMoreOptions();
             // userHandleSheetRef.current?.presentHandleInfoSheet();

@@ -24,22 +24,20 @@ const uri =
 const Header = ({
   navigateToPrevScreen,
   onPressMoreOptions,
-  smallHeaderOpacity,
   height,
 }: Props) => {
   const animatedHeight = useSharedValue(0);
 
   const animatedStyles = useAnimatedStyle(
     () => ({
-      height: animatedHeight.value,
+      // height: animatedHeight.value,
     }),
     []
   );
 
   useEffect(() => {
     const listener = height.addListener(({ value }) => {
-      console.log(value);
-      animatedHeight.value = interpolate(value, [-172, 0], [40, 200]);
+      animatedHeight.value = interpolate(value, [-162, 0], [40, 200]);
     });
     return () => {
       height.removeListener(listener);
@@ -55,6 +53,7 @@ const Header = ({
    */
 
   const descriptionStyles = useAnimatedStyle(() => {
+    // return {};
     return {
       opacity: interpolate(animatedHeight.value, [40, 200], [0, 1]),
       transform: [
@@ -66,6 +65,7 @@ const Header = ({
   }, []);
 
   const titleStyles = useAnimatedStyle(() => {
+    // return {};
     return {
       transform: [
         {
@@ -81,6 +81,7 @@ const Header = ({
     };
   }, []);
   const imageStyles = useAnimatedStyle(() => {
+    // return {};
     return {
       // opacity: interpolate(animatedHeight.value, [40, 200], [1, 0]),
       transform: [
@@ -113,9 +114,7 @@ const Header = ({
           }
           onPress={navigateToPrevScreen}
         />
-        <View
-          style={[styles.smallTitleContainer, { opacity: smallHeaderOpacity }]}
-        >
+        <View style={styles.smallTitleContainer}>
           <CommunityLogo style={imageStyles} />
           <AnimatedText style={[styles.title, titleStyles]} variant="h4">
             Beauty, Brains, and Beyond

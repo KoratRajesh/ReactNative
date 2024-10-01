@@ -11,11 +11,12 @@ import { colors } from '@foundation';
 import type { GestureSheetRef, Props } from './types';
 import styles from './styles';
 
-const screenHeight = Dimensions.get('window').height;
-const sheetMaxHeight = screenHeight - 52;
-const sheetMinHeight = screenHeight - 224;
+const screenHeight = Dimensions.get('screen').height;
+const sheetMaxHeight = screenHeight - 96;
+const sheetMinHeight = screenHeight - 210 - 48;
+console.log({ sheetMaxHeight, sheetMinHeight });
 
-const MAX_Y = sheetMinHeight - sheetMaxHeight;
+const MAX_Y = -162;
 const MIN_Y = 0;
 
 const THRESHOLD = 60;
@@ -100,6 +101,7 @@ const GestureSheet = forwardRef<GestureSheetRef, Props>(
         sheetRef.removeListener(listener);
       };
     }, [onHeightChange, sheetRef]);
+
     const expandSheet = useCallback(() => {
       console.log('expandSheet');
       autoSpring(MAX_Y);
