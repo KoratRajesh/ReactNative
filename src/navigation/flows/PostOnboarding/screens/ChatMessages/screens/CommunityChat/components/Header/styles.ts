@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
   logo: {
     aspectRatio: 1,
     borderRadius: borderRadii.full,
+    height: dimensions[8],
   },
   menu: {
     marginLeft: 'auto',

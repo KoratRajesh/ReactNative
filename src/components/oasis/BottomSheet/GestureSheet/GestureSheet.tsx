@@ -31,7 +31,7 @@ const GestureSheet = forwardRef<GestureSheetRef, Props>(
     ref
   ) => {
     const lastRef = useRef(0);
-    const sheetRef = useRef(new Animated.Value(MAX_Y)).current;
+    const sheetRef = useRef(new Animated.Value(0)).current;
     const panResponder = useRef(
       PanResponder.create({
         onMoveShouldSetPanResponder: () => true,

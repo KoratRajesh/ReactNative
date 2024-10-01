@@ -26,8 +26,6 @@ const UserHandleSheets = forwardRef<EditHandleRef>((_, ref) => {
     []
   );
 
-  editHandleRef.current?.present();
-
   return (
     <>
       <BottomSheet ref={editHandleRef}>

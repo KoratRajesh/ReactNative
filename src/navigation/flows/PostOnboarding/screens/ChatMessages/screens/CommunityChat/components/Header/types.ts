@@ -1,7 +1,7 @@
-import { SharedValue } from 'react-native-reanimated';
+import { Animated } from 'react-native';
 export type Props = {
   navigateToPrevScreen: () => void;
   onPressMoreOptions: () => void;
   smallHeaderOpacity: number;
-  headerHeight: SharedValue<number>;
+  height: Animated.Value;
 };

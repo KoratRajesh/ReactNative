@@ -1,7 +1,6 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSharedValue } from 'react-native-reanimated';
-import { View, ViewStyle } from 'react-native';
-import { useRef } from 'react';
+import { Animated, View, ViewStyle } from 'react-native';
+import { useEffect, useRef } from 'react';
 import { GestureSheet, GestureSheetRef, ScreenFrame } from '@components';
 import { colors, dimensions, gradients } from '@foundation';
 
@@ -25,7 +24,8 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const gestureSheetRef = useRef<GestureSheetRef>(null);
   const userHandleSheetRef = useRef<EditHandleRef>(null);
 
-  const heightAnimated = useSharedValue(0);
+  const sheetRef = useRef(new Animated.Value(0)).current;
+  const firstTimeRef = useRef(true);
 
   const { chatroomId } = route.params;
 
@@ -38,9 +38,9 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     gestureSheetRef.current?.collapse();
   };
 
-  // const expandSheet = () => {
-  //   gestureSheetRef.current?.expand();
-  // };
+  const expandSheet = () => {
+    gestureSheetRef.current?.expand();
+  };
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -48,7 +48,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     }
   };
   const onHeightChange = (height: number) => {
-    heightAnimated.value = -1 * height;
+    sheetRef.setValue(height);
   };
 
   // const presentEditSheet = () => {
@@ -59,11 +59,23 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     userHandleSheetRef.current?.presentEditHandleSheet();
   };
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (firstTimeRef.current) {
+        expandSheet();
+        firstTimeRef.current = false;
+      }
+    }, 0);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, []);
+
   return (
     <ScreenFrame colors={gradients.extraDarkBlue}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <Header
-          headerHeight={heightAnimated}
+          height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
           smallHeaderOpacity={1}
           onPressMoreOptions={() => {
