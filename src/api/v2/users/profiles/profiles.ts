@@ -117,19 +117,21 @@ const checkHandleAvailable = async ({ handleName, authToken }) => {
   }>(`${PATH_PREFIX}/community-handle-name/available?q=${handleName}`, {
     headers: getHeaders({ authToken }),
   });
-  return response.data;
+  return { isAvailable: response.data.is_available };
 };
 
 const submitHandleName = async ({ handleName, authToken }) => {
-  const response = await fetcher<{ data: { success: boolean } }>(
-    `${PATH_PREFIX}/community-handle-name`,
-    {
-      body: JSON.stringify({ community_handle_name: handleName }),
-      method: 'POST',
-      headers: getHeaders({ authToken }),
-    }
-  );
-  return response;
+  const response = await fetcher<{
+    data: { success: boolean; is_updated: boolean };
+  }>(`${PATH_PREFIX}/community-handle-name`, {
+    body: JSON.stringify({ community_handle_name: handleName }),
+    method: 'POST',
+    headers: getHeaders({ authToken }),
+  });
+  return {
+    success: response.data.success,
+    isUpdated: response.data.is_updated,
+  };
 };
 
 const getHandleNameSuggestions = async ({ authToken }) => {
@@ -141,6 +143,7 @@ const getHandleNameSuggestions = async ({ authToken }) => {
   );
   return response.data;
 };
+
 export {
   getOtherUserProfile,
   getUserProfile,

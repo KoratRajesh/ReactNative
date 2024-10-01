@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
   },
   inputWrapper: {
     gap: dimensions[5],
+    width: '100%',
   },
   saveButton: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   saveText: { color: colors.primary.yaleBlue },

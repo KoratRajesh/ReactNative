@@ -157,6 +157,12 @@ const QueryKeyGenerator = {
   ErrorCodeActions: () => ['Error', 'Code', 'Actions'],
   AvailableCommunities: () => ['Available', 'Communities'],
   HandleNameSuggestions: () => ['Handle', 'Name', 'Suggestions'],
+  HandleNameAvailability: (handle) => [
+    'Handle',
+    'Name',
+    'Availability',
+    handle,
+  ],
   CommunityInfo: () => ['Community', 'Info'],
   JoinedCommunities: () => ['Joined', 'Communities'],
 } as const;

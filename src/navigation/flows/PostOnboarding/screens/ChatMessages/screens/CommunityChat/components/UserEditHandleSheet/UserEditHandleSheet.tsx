@@ -1,24 +1,39 @@
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, View, TextInput as RNTextinput } from 'react-native';
+import { useRef, useState } from 'react';
+import {
+  Pressable,
+  View,
+  TextInput as RNTextinput,
+  ActivityIndicator,
+} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
-import { Chip, StyledText, TextField } from '@components';
+import { Chip, Show, StyledText, TextField } from '@components';
+import {
+  useHandleNameSuggestionsQuery,
+  useCheckHandleAvailability,
+  useSubmitHandleNameMutation,
+} from 'hooks';
 
 import styles from './styles';
 import { Props } from './types';
+import { debounce } from '@utils';
+import { colors } from '@foundation';
 
-const suggestions = [
-  'Voldemort',
-  'Bellatrix Lestrange',
-  'Lucius Malfoy',
-  'Dolores Umbridge',
-  'Peter Pettigrew',
-];
-
-const UserEditHandleSheet = ({ onSuccess, handle }: Props) => {
+const UserEditHandleSheet = ({ closeSheet, handle }: Props) => {
   const [name, setName] = useState('');
+  const [localState, setLocalState] = useState('');
   const [selectedChip, setSelectedChip] = useState('');
+
+  const debouncedSetter = debounce('community-handle', setName, 500);
+
+  const { data: suggestionData } = useHandleNameSuggestionsQuery({});
+  const { data: availabilityData } = useCheckHandleAvailability({
+    query: name,
+  });
+  const { mutate, isLoading } = useSubmitHandleNameMutation({
+    onSuccess: () => closeSheet(),
+  });
 
   const inputRef = useRef<RNTextinput>(null);
 
@@ -33,9 +48,20 @@ const UserEditHandleSheet = ({ onSuccess, handle }: Props) => {
   };
   const onPressChip = (item: string) => {
     setSelectedChip(item);
-    setName(item);
+    setLocalState(item);
+    debouncedSetter(item);
   };
-  const renderedChips = suggestions.map((item) => (
+  const onChangeText = (item: string) => {
+    setLocalState(item);
+    debouncedSetter(item);
+  };
+  const onPressSave = () => {
+    if (availabilityData?.isValid) {
+      mutate({ handleName: name });
+    }
+  };
+
+  const renderedChips = suggestionData?.suggestions.map((item) => (
     <Chip
       key={item}
       isSelected={item === selectedChip}
@@ -43,15 +69,6 @@ const UserEditHandleSheet = ({ onSuccess, handle }: Props) => {
       onPress={() => onPressChip(item)}
     />
   ));
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 200);
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, []);
 
   return (
     <View style={styles.wrapper}>
@@ -71,18 +88,19 @@ const UserEditHandleSheet = ({ onSuccess, handle }: Props) => {
       <View style={styles.inputWrapper}>
         <TextField
           ref={inputRef}
+          autoFocus
           autoCapitalize="none"
           defaultValue={handle}
-          icon={<SaveButton onSuccess={onSuccess} />}
+          icon={<SaveButton isLoading={isLoading} onSuccess={onPressSave} />}
           iconPosition="right"
-          invalidFeedbackText={''}
-          isInvalid={!true}
+          invalidFeedbackText={availabilityData?.reason ?? ''}
+          isInvalid={!(availabilityData?.isValid ?? true)}
           maxLength={20}
           placeholder="Your handle"
-          value={name}
+          value={localState}
           variant="experimental"
           onBlur={blurHandler}
-          onChangeText={setName}
+          onChangeText={onChangeText}
           onFocus={focusHandler}
         />
         <View style={styles.suggestionContainer}>
@@ -96,11 +114,24 @@ const UserEditHandleSheet = ({ onSuccess, handle }: Props) => {
 
 export default UserEditHandleSheet;
 
-const SaveButton = ({ onSuccess }: { onSuccess: () => void }) => {
+const SaveButton = ({
+  onSuccess,
+  isLoading,
+}: {
+  onSuccess: () => void;
+  isLoading: boolean;
+}) => {
   return (
     <Pressable style={styles.saveButton} onPress={onSuccess}>
       <View style={styles.verticalDivider} />
-      <StyledText style={styles.saveText}>Save</StyledText>
+      <Show
+        when={!isLoading}
+        fallback={
+          <ActivityIndicator color={colors.primary.yaleBlue} size={'small'} />
+        }
+      >
+        <StyledText style={styles.saveText}>Save</StyledText>
+      </Show>
     </Pressable>
   );
 };

@@ -6,5 +6,6 @@ export { default as useCommunityMessagesQuery } from './useCommunityMessagesQuer
 export { default as useSendCommunityMessageMutation } from './useSendCommunityMessageMutation';
 export { default as useHandleNameSuggestionsQuery } from './useHandleNameSuggestionsQuery';
 export { default as useSubmitHandleNameMutation } from './useSubmitHandleNameMutation';
+export { default as useCheckHandleAvailability } from './useCheckHandleAvailability';
 export { Community } from './useGetCommunityInfo';
 export { JoinedCommunitiesQueryData } from './useJoinedCommunitiesQuery';

@@ -9,6 +9,10 @@ const UserHandleSheets = forwardRef<EditHandleRef>((_, ref) => {
   const handleInfoRef = useRef<BottomSheetRef>(null);
   const editHandleRef = useRef<BottomSheetRef>(null);
 
+  const dismissEditHandleSheet = () => {
+    editHandleRef.current?.dismiss();
+  };
+
   const presentEditHandleSheet = () => {
     editHandleRef.current?.present();
   };
@@ -29,7 +33,7 @@ const UserHandleSheets = forwardRef<EditHandleRef>((_, ref) => {
   return (
     <>
       <BottomSheet ref={editHandleRef}>
-        <UserEditHandleSheet onSuccess={() => console.log('hooray')} />
+        <UserEditHandleSheet closeSheet={dismissEditHandleSheet} />
       </BottomSheet>
       <BottomSheet ref={handleInfoRef}>
         <UserHandleInfoSheet onPressEdit={presentEditHandleSheet} />

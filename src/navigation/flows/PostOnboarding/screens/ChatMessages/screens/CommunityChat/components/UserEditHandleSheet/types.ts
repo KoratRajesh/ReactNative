@@ -1,4 +1,4 @@
 export type Props = {
-  onSuccess: () => void;
+  closeSheet: () => void;
   handle?: string;
 };

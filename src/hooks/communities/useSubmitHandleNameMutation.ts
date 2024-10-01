@@ -1,8 +1,14 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { submitHandleName } from '@api';
 import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
 
 type SubmitHandleName = typeof submitHandleName;
 type ApiParams = Parameters<SubmitHandleName>[0];
@@ -18,11 +24,13 @@ type Options = Omit<
 const useSubmitHandleNameMutation = ({
   onError,
   onMutate,
+  onSuccess,
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
 
-  const submitHandleName = useMutation({
+  const submitHandleNameMutation = useMutation({
     mutationFn: async ({ handleName }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
@@ -46,6 +54,21 @@ const useSubmitHandleNameMutation = ({
 
       return true;
     },
+    onSuccess: (data, variables, context) => {
+      if (data.isUpdated) {
+        queryClient.setQueryData(
+          QueryKeyGenerator.HandleNameAvailability(variables.handleName),
+          {
+            isValid: false,
+            reason: 'This username is already taken',
+          }
+        );
+      }
+
+      if (onSuccess) {
+        onSuccess(data, variables, context);
+      }
+    },
     onError: (error, data, deletedMessages) => {
       Logger.error({ error: error as Error });
       if (onError) {
@@ -55,7 +78,7 @@ const useSubmitHandleNameMutation = ({
     ...options,
   });
 
-  return submitHandleName;
+  return submitHandleNameMutation;
 };
 
 export default useSubmitHandleNameMutation;
