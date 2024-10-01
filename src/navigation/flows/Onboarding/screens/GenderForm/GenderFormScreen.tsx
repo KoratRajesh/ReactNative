@@ -34,7 +34,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
   });
-  const { data: isUnderageFlowActive } = useFetchInitData({
+  const { data: isUnderageFlowActive = false } = useFetchInitData({
     select: (data) => data.isUnderageFlowActive,
   });
   const { mutate: initMutate } = useInitDataMutation();
@@ -100,11 +100,10 @@ const GenderFormScreen = ({ navigation }: Props) => {
         : false;
 
     if (hasUnderageDetails) {
-      if (isUnderageFlowActive ?? false) {
-        navigation.navigate('AgeBlocker');
-      } else {
-        navigation.navigate('UnderageBlockerScreen');
-      }
+      navigation.navigate('AgeBlocker', {
+        dobTs: parsedDetails.previousDataTs,
+        isUnderageFlowActive,
+      });
     } else {
       navigation.navigate('AgeForm');
     }

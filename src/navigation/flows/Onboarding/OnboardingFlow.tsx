@@ -24,7 +24,6 @@ import {
   ProfessionScreen,
   RejectedPhotoUploadScreen,
   SchmoozerScreen,
-  UnderageBlockerScreen,
   WatchlistPreferencesScreen,
 } from './screens';
 import { AlbumPickerScreen, MediaPicker } from '../Common';
@@ -356,11 +355,7 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                 name="MemeSwipeFUE"
                 options={{ gestureEnabled: false }}
               />
-              <OnboardingFlowStack.Screen
-                component={UnderageBlockerScreen}
-                name="UnderageBlockerScreen"
-                options={{ gestureEnabled: false }}
-              />
+
               <OnboardingFlowStack.Screen
                 component={NotificationPermissionScreen}
                 name="NotificationPermission"
