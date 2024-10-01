@@ -13,10 +13,9 @@ import styles from './styles';
 
 const screenHeight = Dimensions.get('screen').height;
 const sheetMaxHeight = screenHeight - 96;
-const sheetMinHeight = screenHeight - 210 - 48;
-console.log({ sheetMaxHeight, sheetMinHeight });
+const sheetMinHeight = screenHeight - 96 - 162;
 
-const MAX_Y = -162;
+const MAX_Y = sheetMinHeight - sheetMaxHeight;
 const MIN_Y = 0;
 
 const THRESHOLD = 60;
