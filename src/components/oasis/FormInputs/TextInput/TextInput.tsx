@@ -100,12 +100,7 @@ const TextInput = forwardRef<RNTextInput, Props>(
 
     return (
       <AnimatedPressable
-        style={[
-          styles.wrapper,
-          variant === 'experimental' ? styles.experimentalWrapper : null,
-          wrapperStyle,
-          style,
-        ]}
+        style={[styles.wrapper, wrapperStyle, style]}
         onPress={focusInput}
       >
         {icon}
