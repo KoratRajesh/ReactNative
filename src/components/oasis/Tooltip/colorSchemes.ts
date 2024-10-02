@@ -14,6 +14,14 @@ const colorSchemes = {
     tipColor: colors.background.tidalGreen,
     contentColor: colors.primary.yaleBlue,
   },
+  tidalGreen: {
+    backgroundColors: [
+      colors.background.tidalGreen,
+      colors.background.tidalGreen,
+    ],
+    tipColor: colors.background.tidalGreen,
+    contentColor: colors.typography.vampireBlack,
+  },
 };
 
 export default colorSchemes;

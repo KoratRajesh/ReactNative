@@ -5,15 +5,25 @@ import {
   TopNavIconButton,
 } from '@components';
 import { colors, dimensions } from '@foundation';
-import { View, Pressable, Image, ImageStyle, Dimensions } from 'react-native';
-import { Props } from './types';
-import styles from './styles';
+
+import { useState, useEffect, useRef } from 'react';
+import {
+  Dimensions,
+  Image,
+  ImageStyle,
+  Modal,
+  Pressable,
+  View,
+} from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { useEffect } from 'react';
+import EditInfoModal from '../EditInfoModal';
+import styles from './styles';
+import { Props } from './types';
+
 const AnimatedImage = Animated.createAnimatedComponent(Image);
 const AnimatedText = Animated.createAnimatedComponent(StyledText);
 const width = Dimensions.get('screen').width;
@@ -27,13 +37,8 @@ const Header = ({
   height,
 }: Props) => {
   const animatedHeight = useSharedValue(0);
-
-  const animatedStyles = useAnimatedStyle(
-    () => ({
-      // height: animatedHeight.value,
-    }),
-    []
-  );
+  const modalViewRef = useRef<View>(null);
+  const [isEditModalVisible, setIsEditModalVisible] = useState(false);
 
   useEffect(() => {
     const listener = height.addListener(({ value }) => {
@@ -95,51 +100,72 @@ const Header = ({
     };
   }, []);
 
+  // const openModal = () => setIsEditModalVisible(true);
+  const closeModal = () => setIsEditModalVisible(false);
+  const onPressMenuInModal = () => {
+    closeModal();
+    setTimeout(() => {
+      onPressMoreOptions();
+    }, 10);
+  };
+
   return (
-    <Animated.View style={[styles.header, animatedStyles]}>
-      <View style={styles.smallHeader}>
-        <TopNavIconButton
-          icon={
-            <BackWithShaftIcon
-              color={colors.primary.yaleBlue}
-              size={dimensions[6]}
-            />
-          }
-          onPress={navigateToPrevScreen}
-        />
-        <View style={styles.smallTitleContainer}>
-          <CommunityLogo style={imageStyles} />
-          <AnimatedText style={[styles.title, titleStyles]} variant="h4">
-            Beauty, Brains, and Beyond
-          </AnimatedText>
-        </View>
-        <Pressable style={styles.menu} onPress={onPressMoreOptions}>
-          <MenuHorizontalIcon
-            color={colors.common.white}
-            size={dimensions[5]}
+    <>
+      <Animated.View style={styles.header}>
+        <View style={styles.smallHeader}>
+          <TopNavIconButton
+            icon={
+              <BackWithShaftIcon
+                color={colors.primary.yaleBlue}
+                size={dimensions[6]}
+              />
+            }
+            onPress={navigateToPrevScreen}
           />
-        </Pressable>
-      </View>
-      <AnimatedText
-        style={[styles.description, descriptionStyles]}
-        variant="b2"
-      >
-        Be anonymous and share stories, seek advice, or just gossip about dating
-        life, self-care, and more!
-      </AnimatedText>
-      {/* <View style={styles.largeHeader}>
-        <CommunityLogo style={imageStyles} />
-        <View style={styles.textHeader}>
-          <StyledText style={styles.title} variant="h3">
-            Beauty, Brains, and Beyond
-          </StyledText>
-          <StyledText style={styles.description} variant="b2">
-            Be anonymous and share stories, seek advice, or just gossip about
-            dating life, self-care, and more!
-          </StyledText>
+          <View style={styles.smallTitleContainer}>
+            <CommunityLogo style={imageStyles} />
+            <AnimatedText style={[styles.title, titleStyles]} variant="h4">
+              Beauty, Brains, and Beyond
+            </AnimatedText>
+          </View>
+          <Pressable
+            ref={modalViewRef}
+            style={styles.menu}
+            onPress={onPressMoreOptions}
+          >
+            <MenuHorizontalIcon
+              color={colors.common.white}
+              size={dimensions[5]}
+            />
+          </Pressable>
         </View>
-      </View> */}
-    </Animated.View>
+        <AnimatedText
+          style={[styles.description, descriptionStyles]}
+          variant="b2"
+        >
+          Be anonymous and share stories, seek advice, or just gossip about
+          dating life, self-care, and more!
+        </AnimatedText>
+        {/* <View style={styles.largeHeader}>
+      <CommunityLogo style={imageStyles} />
+      <View style={styles.textHeader}>
+        <StyledText style={styles.title} variant="h3">
+          Beauty, Brains, and Beyond
+        </StyledText>
+        <StyledText style={styles.description} variant="b2">
+          Be anonymous and share stories, seek advice, or just gossip about
+          dating life, self-care, and more!
+        </StyledText>
+      </View>
+    </View> */}
+      </Animated.View>
+      <Modal statusBarTranslucent transparent visible={isEditModalVisible}>
+        <EditInfoModal
+          onClose={closeModal}
+          onPressMenuInModal={onPressMenuInModal}
+        />
+      </Modal>
+    </>
   );
 };
 

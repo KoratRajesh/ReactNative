@@ -92,12 +92,7 @@ const AIAssistantResponseBottomSheet = forwardRef<BottomSheetRef, Props>(
           backgroundColor: colors.common.white,
         }}
       >
-        <BottomSheetView
-          style={{
-            flex: 1,
-          }}
-          onLayout={handleContentLayout}
-        >
+        <BottomSheetView style={{ flex: 1 }} onLayout={handleContentLayout}>
           <View>
             <Bubble
               isSentBySelf

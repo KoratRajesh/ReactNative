@@ -17,6 +17,7 @@ import {
   MoreOptionsSheets,
   UserHandleSheets,
   ChatInterface,
+  VerificationSheet,
 } from './components';
 import { type MoreOptionsRef } from './components/MoreOptionsSheets';
 import { type EditHandleRef } from './components/UserHandleSheets';
@@ -34,6 +35,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
   const gestureSheetRef = useRef<GestureSheetRef>(null);
   const userHandleSheetRef = useRef<EditHandleRef>(null);
+  const verificationSheetRef = useRef<BottomSheetRef>(null);
 
   const sheetRef = useRef(new Animated.Value(0)).current;
   const firstTimeRef = useRef(true);
@@ -77,6 +79,14 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
       navigation.goBack();
     }
   };
+  const onPressVerify = () => {
+    verificationSheetRef.current?.dismiss();
+    setTimeout(() => {
+      navigation.navigate('ProfileVerification', {
+        screen: 'VerificationTodos',
+      });
+    }, 10);
+  };
   const onHeightChange = (height: number) => {
     const range = [-162, 0];
     if (height < range[0]) {
@@ -115,8 +125,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
           onPressMoreOptions={() => {
-            moreOptionsRef.current?.presentMoreOptions();
-            // userHandleSheetRef.current?.presentHandleInfoSheet();
+            verificationSheetRef.current?.present();
           }}
         />
         <GestureSheet
@@ -128,7 +137,6 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           <ChatInterface
             chatroomId={chatroomId}
             chatroomIdentifier={chatroomIdentifier}
-            navigation={navigation}
           />
         </GestureSheet>
       </View>
@@ -158,6 +166,13 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
             reactionBottomSheetRef.current?.dismiss();
           }}
         />
+      </BottomSheet>
+      <BottomSheet
+        ref={verificationSheetRef}
+        handleComponent={null}
+        handleHeight={0}
+      >
+        <VerificationSheet onPressVerify={onPressVerify} />
       </BottomSheet>
     </ScreenFrame>
   );
