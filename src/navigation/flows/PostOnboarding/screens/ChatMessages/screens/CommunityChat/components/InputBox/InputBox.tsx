@@ -19,15 +19,15 @@ import {
 } from '@hooks';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
+import { CommunityChatNavProp } from '../../types';
 import type { Props } from './types';
 import { View } from 'react-native';
 import { createMediaMessage } from '../../../../utils';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import { CommunityChatNavProp } from '../../types';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
@@ -58,11 +58,10 @@ const InputBox = ({ chatRoomId, presentEditSheet }: Props) => {
 
   const { mutate } = useSendCommunityMessageMutation({
     onMutate: () => {
-      const hasTextedBefore =
-        userAppConfig?.communityMessageSentMap[chatRoomId ?? ''] ?? false;
+      const hasTextedBefore = userAppConfig?.communityMessageSent ?? false;
       if (!hasTextedBefore) {
         presentEditSheet();
-        initMutate({ communityMessageSentMap: { [chatRoomId ?? '']: true } });
+        initMutate({ communityMessageSent: true });
       }
 
       clearReply();

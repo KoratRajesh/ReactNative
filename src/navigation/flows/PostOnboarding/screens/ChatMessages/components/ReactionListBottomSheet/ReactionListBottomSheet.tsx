@@ -73,55 +73,59 @@ const ReactionListBottomSheet = ({
         gap: 8,
       }}
     >
-      <Show when={reactedByUser.length > 0}>
-        <Pressable
-          style={{
-            flexDirection: 'row',
-            gap: 8,
-            alignItems: 'center',
-          }}
-          onPress={() => {
-            mutateAsync({
-              chatroomId,
-              messageId,
-              reactionId: reactedByUser[0].reactionId,
-            });
-            onDismiss();
-          }}
-        >
-          <FastImage
-            source={{
-              uri: profilePhoto,
-            }}
+      {reactedByUser.length > 0 ? (
+        <Show when={reactedByUser.length > 0}>
+          <Pressable
             style={{
-              width: 40,
-              height: 40,
-              borderRadius: borderRadii.full,
+              flexDirection: 'row',
+              gap: 8,
+              alignItems: 'center',
             }}
-          />
-          <View>
-            <StyledText variant="h4">You</StyledText>
-            <StyledText
-              variant="c1-m"
-              style={{
-                color: colors.typography.onyx,
+            onPress={() => {
+              mutateAsync({
+                chatroomId,
+                messageId,
+                reactionId: reactedByUser[0].reactionId,
+              });
+              onDismiss();
+            }}
+          >
+            <FastImage
+              source={{
+                uri: profilePhoto,
               }}
-            >
-              Tap to remove
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: borderRadii.full,
+              }}
+            />
+            <View>
+              <StyledText variant="h4">You</StyledText>
+              <StyledText
+                variant="c1-m"
+                style={{
+                  color: colors.typography.onyx,
+                }}
+              >
+                Tap to remove
+              </StyledText>
+            </View>
+            <View
+              style={{
+                flex: 1,
+              }}
+            />
+            <StyledText style={{}}>
+              {!reactedByUser[0].reaction.includes('0x')
+                ? String.fromCodePoint(
+                    parseInt('0x' + reactedByUser[0].reaction)
+                  )
+                : String.fromCodePoint(parseInt(reactedByUser[0].reaction))}
             </StyledText>
-          </View>
-          <View
-            style={{
-              flex: 1,
-            }}
-          />
-          <StyledText style={{}}>
-            {!reactedByUser[0].reaction.includes('0x')
-              ? String.fromCodePoint(parseInt('0x' + reactedByUser[0].reaction))
-              : String.fromCodePoint(parseInt(reactedByUser[0].reaction))}
-          </StyledText>
-        </Pressable>
-      </Show>
+          </Pressable>
+        </Show>
+      ) : null}
       <Show when={reactions.length > 0}>
         <StyledText variant="h4">Reactions</StyledText>
       </Show>

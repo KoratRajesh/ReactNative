@@ -11,6 +11,7 @@ export interface Props {
   type: UserSentMessage['type'];
   username: string;
   isVerified: boolean;
+  showDetails: boolean;
   userPhoto: string;
 }
 

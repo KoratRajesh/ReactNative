@@ -125,42 +125,20 @@ const UserSentMessage = forwardRef<View, Props>(
               </StyledText>
             </View>
           ) : null}
-          {message.type === 'media' || message.type === 'mediaReply' ? (
-            <View
-              style={{
-                padding: 4,
-                position: 'absolute',
-                bottom: 12,
-                right: 12,
-                borderRadius: 20,
-                backgroundColor: colors.common.black + convertBase100ToHex(40),
-              }}
-            >
-              <StyledText
-                variant="c1-m"
-                style={{
-                  color: colors.common.white,
-                }}
-              >
-                {time}
-              </StyledText>
-            </View>
-          ) : null}
-          {message.type !== 'media' && message.type !== 'mediaReply' ? (
-            <StyledText
-              variant="c1-m"
-              style={{
-                color:
-                  message.senderId !== selfUserId
-                    ? TIME_COLOR
-                    : colors.typography.tDisabled,
-                marginTop: 4,
-                alignSelf: 'flex-end',
-              }}
-            >
-              {time}
-            </StyledText>
-          ) : null}
+          <StyledText
+            variant="c1-m"
+            style={{
+              color:
+                message.senderId !== selfUserId
+                  ? TIME_COLOR
+                  : colors.typography.tDisabled,
+              marginTop: 4,
+              alignSelf: 'flex-end',
+            }}
+          >
+            {time}
+          </StyledText>
+
           {message.type === 'clickableLink' ? (
             <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
               <View
@@ -267,6 +245,7 @@ const UserSentMessage = forwardRef<View, Props>(
           {isCommunityChat ? (
             <CommunityBubble
               isVerified
+              showDetails
               isSentBySelf={message.senderId === selfUserId}
               type={message.type}
               userPhoto={message.senderMeta?.profilePhoto ?? ''}
@@ -275,14 +254,16 @@ const UserSentMessage = forwardRef<View, Props>(
               {commonComponent()}
             </CommunityBubble>
           ) : (
-            <Bubble
-              // isVerified
+            <CommunityBubble
+              isVerified
               isSentBySelf={message.senderId === selfUserId}
+              showDetails={false}
               type={message.type}
-              // username="lumosMaximaL"
+              userPhoto={message.senderMeta?.profilePhoto ?? ''}
+              username="lumosMaximaL"
             >
               {commonComponent()}
-            </Bubble>
+            </CommunityBubble>
           )}
         </Show>
 

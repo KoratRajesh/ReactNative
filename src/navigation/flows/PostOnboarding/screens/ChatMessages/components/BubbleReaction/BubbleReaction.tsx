@@ -59,7 +59,11 @@ const BubbleReaction = ({
       {trimmedReactions.map((a) => {
         return (
           <StyledText key={a.reactionId}>
-            {String.fromCodePoint(parseInt(a.reaction))}
+            {String.fromCodePoint(
+              parseInt(
+                a.reaction.includes('0x') ? a.reaction : '0x' + a.reaction
+              )
+            )}
           </StyledText>
         );
       })}

@@ -8,17 +8,16 @@ import {
   ReplyMenuOption,
   ReportMenuOption,
 } from './components';
-import { Bubble, BubbleContent } from '../../components';
 import { Dimensions, Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
+import { BubbleContent } from '../../components';
 import Clipboard from '@react-native-clipboard/clipboard';
 import CommunityBubble from '../CommunityChat/components/CommunityBubble/CommunityBubble';
 import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import type { Reaction } from '@types';
-import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import { useCallback } from 'react';
 import { useUserDetailsQuery } from '@hooks';
@@ -115,6 +114,85 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     onReportProfile(message.messageId);
   }, [dismissScreen, message.messageId, onReportProfile]);
 
+  const commonComponent = () => {
+    return (
+      <>
+        <BubbleContent
+          message={message}
+          otherUserName={otherUserName}
+          selfId={userId}
+          onGenerateLinkPreview={() => {}}
+          onPressPOVReply={() => {}}
+          onPressReply={() => {}}
+        />
+
+        {message.type !== 'media' && message.type !== 'mediaReply' ? (
+          <StyledText
+            variant="c1-m"
+            style={{
+              color:
+                message.senderId !== userId
+                  ? TIME_COLOR
+                  : colors.typography.tDisabled,
+              marginTop: 4,
+              alignSelf: 'flex-end',
+            }}
+          >
+            {time}
+          </StyledText>
+        ) : null}
+        {message.type === 'clickableLink' ? (
+          <View style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}>
+            <View
+              style={{
+                width: '100%',
+                height: 1,
+                marginVertical: 4,
+                backgroundColor:
+                  userId === message.senderId
+                    ? colors.typography.tDisabled
+                    : colors.greenShades.matchRecCard,
+              }}
+            />
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'center',
+                gap: dimensions[1],
+                alignItems: 'center',
+              }}
+            >
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/chat-screen/linkIcon.webp')}
+                style={{
+                  height: dimensions[3],
+                  width: dimensions[3],
+                }}
+              />
+              <Pressable
+                onPress={() => {
+                  navigation.navigate('WebView', {
+                    url: message.meta.linkUrl,
+                    successUrl: message.meta.successUrl,
+                  });
+                }}
+              >
+                <StyledText
+                  style={{
+                    color: colors.primary.yaleBlue,
+                  }}
+                >
+                  {message.meta.linkText}
+                </StyledText>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+      </>
+    );
+  };
+
   return (
     <Pressable style={styles.wrapper} onPress={dismissScreen}>
       <View
@@ -126,186 +204,16 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           messageWrapperStyle,
         ]}
       >
-        {isCommunityChat ? (
-          <CommunityBubble
-            isVerified
-            isSentBySelf={isSentBySelf}
-            type={message.type}
-            userPhoto={message.senderMeta?.profilePhoto ?? ''}
-            username={message.senderMeta?.handle ?? ''}
-          >
-            <BubbleContent
-              message={message}
-              otherUserName={otherUserName}
-              selfId={userId}
-              onGenerateLinkPreview={() => {}}
-              onPressPOVReply={() => {}}
-              onPressReply={() => {}}
-            />
-
-            {message.type === 'media' || message.type === 'mediaReply' ? (
-              <View
-                style={{
-                  padding: 4,
-                  position: 'absolute',
-                  bottom: 12,
-                  right: 12,
-                  borderRadius: 20,
-                  backgroundColor:
-                    colors.common.black + convertBase100ToHex(40),
-                }}
-              >
-                <StyledText
-                  variant="c1-m"
-                  style={{
-                    color: colors.common.white,
-                  }}
-                >
-                  {time}
-                </StyledText>
-              </View>
-            ) : null}
-            {message.type !== 'media' && message.type !== 'mediaReply' ? (
-              <StyledText
-                variant="c1-m"
-                style={{
-                  color:
-                    message.senderId !== userId
-                      ? TIME_COLOR
-                      : colors.typography.tDisabled,
-                  marginTop: 4,
-                  alignSelf: 'flex-end',
-                }}
-              >
-                {time}
-              </StyledText>
-            ) : null}
-            {message.type === 'clickableLink' ? (
-              <View
-                style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
-              >
-                <View
-                  style={{
-                    width: '100%',
-                    height: 1,
-                    marginVertical: 4,
-                    backgroundColor:
-                      userId === message.senderId
-                        ? colors.typography.tDisabled
-                        : colors.greenShades.matchRecCard,
-                  }}
-                />
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    gap: dimensions[1],
-                    alignItems: 'center',
-                  }}
-                >
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/chat-screen/linkIcon.webp')}
-                    style={{
-                      height: dimensions[3],
-                      width: dimensions[3],
-                    }}
-                  />
-                  <Pressable
-                    onPress={() => {
-                      navigation.navigate('WebView', {
-                        url: message.meta.linkUrl,
-                        successUrl: message.meta.successUrl,
-                      });
-                    }}
-                  >
-                    <StyledText
-                      style={{
-                        color: colors.primary.yaleBlue,
-                      }}
-                    >
-                      {message.meta.linkText}
-                    </StyledText>
-                  </Pressable>
-                </View>
-              </View>
-            ) : null}
-          </CommunityBubble>
-        ) : (
-          <Bubble isSentBySelf={isSentBySelf} type={message.type}>
-            <BubbleContent
-              message={message}
-              otherUserName={otherUserName}
-              selfId={userId}
-              onGenerateLinkPreview={() => {}}
-              onPressPOVReply={() => {}}
-              onPressReply={() => {}}
-            />
-            <StyledText
-              variant="c1-m"
-              style={{
-                color:
-                  message.senderId !== userId
-                    ? TIME_COLOR
-                    : colors.typography.tDisabled,
-                marginTop: 4,
-                alignSelf: 'flex-end',
-              }}
-            >
-              {time}
-            </StyledText>
-            {message.type === 'clickableLink' ? (
-              <View
-                style={{ flex: 1, overflow: 'visible', gap: dimensions[2] }}
-              >
-                <View
-                  style={{
-                    width: '100%',
-                    height: 1,
-                    marginVertical: 4,
-                    backgroundColor:
-                      userId === message.senderId
-                        ? colors.typography.tDisabled
-                        : colors.greenShades.matchRecCard,
-                  }}
-                />
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    gap: dimensions[1],
-                    alignItems: 'center',
-                  }}
-                >
-                  <FastImage
-                    resizeMode="contain"
-                    source={require('@images/chat-screen/linkIcon.webp')}
-                    style={{
-                      height: dimensions[3],
-                      width: dimensions[3],
-                    }}
-                  />
-                  <Pressable
-                    onPress={() => {
-                      navigation.navigate('WebView', {
-                        url: message.meta.linkUrl,
-                        successUrl: message.meta.successUrl,
-                      });
-                    }}
-                  >
-                    <StyledText
-                      style={{
-                        color: colors.primary.yaleBlue,
-                      }}
-                    >
-                      {message.meta.linkText}
-                    </StyledText>
-                  </Pressable>
-                </View>
-              </View>
-            ) : null}
-          </Bubble>
-        )}
+        <CommunityBubble
+          isVerified
+          isSentBySelf={isSentBySelf}
+          showDetails={isCommunityChat ?? false}
+          type={message.type}
+          userPhoto={message.senderMeta?.profilePhoto ?? ''}
+          username={message.senderMeta?.handle ?? ''}
+        >
+          {commonComponent()}
+        </CommunityBubble>
 
         {isAIBotChatroom ? (
           <Animated.View style={[styles.menu, menuStyle]}>

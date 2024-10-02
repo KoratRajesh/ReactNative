@@ -217,9 +217,7 @@ interface UserAppConfig {
     matchId: number;
     reaction: 'schmooze' | 'snooze' | 'cross' | 'superlike' | 'compliment';
   };
-  communityMessageSentMap: {
-    [key: string]: boolean;
-  };
+  communityMessageSent: boolean;
   firstSchmoozedYouMatchShown: boolean;
   firstTimeComplimentModalShown: boolean;
   firstTimeNewMatchModalShown: boolean;

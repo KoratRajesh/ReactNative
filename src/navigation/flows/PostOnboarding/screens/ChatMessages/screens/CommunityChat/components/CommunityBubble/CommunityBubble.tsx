@@ -18,20 +18,22 @@ const CommunityBubble = ({
   type,
   isVerified,
   username,
+  showDetails,
   userPhoto,
 }: Props) => {
   return (
     <View style={{ flexDirection: isSentBySelf ? 'row-reverse' : 'row' }}>
       <View style={styles.tooltipContainer}>
-        <View style={{ left: isSentBySelf ? -2 : 6 }}>
+        <View style={{ left: isSentBySelf ? -2 : showDetails ? 6 : 2 }}>
           <Show fallback={<SelfBubbleTooltip size={12} />} when={!isSentBySelf}>
             <OtherUserBubbleTooltip size={12} />
           </Show>
         </View>
-        <Show when={!isSentBySelf}>
+        <Show when={!isSentBySelf && showDetails}>
           <FastImage source={{ uri: userPhoto }} style={styles.userImage} />
         </Show>
       </View>
+
       <View
         style={[
           styles.wrapper,
@@ -41,11 +43,13 @@ const CommunityBubble = ({
           maxWidth ? { maxWidth } : null,
         ]}
       >
-        <UsernameContainer
-          isSentBySelf={isSentBySelf}
-          isVerified={isVerified}
-          username={username}
-        />
+        <Show when={showDetails}>
+          <UsernameContainer
+            isSentBySelf={isSentBySelf}
+            isVerified={isVerified}
+            username={username}
+          />
+        </Show>
         {children}
       </View>
     </View>
