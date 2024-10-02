@@ -20,7 +20,7 @@ const ReplyMenuOption = ({
   });
   const dispatchReply = useReplyDetailsDispatcher();
   const replyMessage = () => {
-    if (isCommunityChat && verificationState === 'VERIFIED') {
+    if (isCommunityChat && verificationState !== 'VERIFIED') {
       Toast.show({
         type: 'warningToast',
         text1: 'You cannot reply until you verify your profile',

@@ -382,7 +382,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   <View style={styles.divider} />
                   <Show when={!isSentBySelf}>
                     <ReportMenuOption
-                      label="Report & unmatch"
+                      label={isCommunityChat ? 'Report' : 'Report & unmatch'}
                       onPressReport={() => {
                         // AnalyticsManager.logEvent({
                         //   eventType: EventEnum.Chatroom,

@@ -164,11 +164,7 @@ const ChatInterface = ({
   };
   return (
     <ScreenFrame>
-      <View
-        style={{
-          flex: 1,
-        }}
-      >
+      <View style={{ flex: 1 }}>
         <KeyboardAdjustableFrame>
           {messages.length > 0 ? (
             <FlatList

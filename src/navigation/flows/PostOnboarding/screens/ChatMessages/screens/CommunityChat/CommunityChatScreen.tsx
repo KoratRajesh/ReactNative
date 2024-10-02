@@ -31,12 +31,14 @@ import {
 } from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
+import { CommunityHeaderRef } from './components/Header/types';
 
 const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
   const gestureSheetRef = useRef<GestureSheetRef>(null);
   const userHandleSheetRef = useRef<EditHandleRef>(null);
   const verificationSheetRef = useRef<BottomSheetRef>(null);
+  const headerRef = useRef<CommunityHeaderRef>(null);
 
   const sheetRef = useRef(new Animated.Value(0)).current;
   const firstTimeRef = useRef(true);
@@ -107,12 +109,16 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  // const presentEditSheet = () => {
-  //   userHandleSheetRef.current?.presentHandleInfoSheet();
-  // };
+  const presentHandleInfoSheet = () => {
+    userHandleSheetRef.current?.presentHandleInfoSheet();
+  };
 
   const openEditHandleSheet = () => {
     userHandleSheetRef.current?.presentEditHandleSheet();
+  };
+
+  const onDismissInfoSheet = () => {
+    headerRef.current?.openEditModal();
   };
 
   useEffect(() => {
@@ -145,11 +151,13 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     <ScreenFrame colors={gradients.extraDarkBlue}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <Header
+          ref={headerRef}
           communityData={communityData}
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
           onPressMoreOptions={() => {
-            verificationSheetRef.current?.present();
+            // verificationSheetRef.current?.present();
+            presentHandleInfoSheet();
           }}
         />
         <GestureSheet
@@ -170,7 +178,10 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
         collapseSheet={collapseSheet}
         openEditHandleSheet={openEditHandleSheet}
       />
-      <UserHandleSheets ref={userHandleSheetRef} />
+      <UserHandleSheets
+        ref={userHandleSheetRef}
+        onDismissInfoSheet={onDismissInfoSheet}
+      />
       <BottomSheet
         ref={reactionBottomSheetRef}
         onDismiss={() => {

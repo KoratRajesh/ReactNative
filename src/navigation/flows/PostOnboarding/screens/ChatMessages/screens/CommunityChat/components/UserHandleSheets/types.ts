@@ -1,5 +1,5 @@
 export type Props = {
-  collapseSheet: () => void;
+  onDismissInfoSheet: () => void;
 };
 export type EditHandleRef = {
   presentHandleInfoSheet: () => void;

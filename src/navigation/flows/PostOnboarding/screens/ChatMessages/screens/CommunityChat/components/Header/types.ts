@@ -6,3 +6,7 @@ export type Props = {
   height: Animated.Value;
   communityData?: Community;
 };
+
+export type CommunityHeaderRef = {
+  openEditModal: () => void;
+};
