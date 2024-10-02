@@ -15,8 +15,8 @@ const Header = ({ selectedTab, changeSelectedTab }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { data: unreadData } = useChatUnreadQuery();
-  const { data: communityData } = useAvailableCommunitiesQuery({});
-  const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
+  const { data: communityAvailaibilityData } = useAvailableCommunitiesQuery({});
+  const TABS = getChatTabs((communityAvailaibilityData?.data.length ?? 0) > 0);
 
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');

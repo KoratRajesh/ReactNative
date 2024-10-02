@@ -1,13 +1,13 @@
 import { BaseButton, StyledText, UptrendIcon } from '@components';
-import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';
 import FastImage, { ImageStyle } from 'react-native-fast-image';
 import { colors, dimensions } from '@foundation';
+import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../../../types';
+import { Props } from './types';
 import { View } from 'react-native';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-import { Props } from './types';
 
 const uri =
   'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';

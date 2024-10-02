@@ -9,7 +9,7 @@ const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
 export type QueryData = {
-  [key: string]: { chatroomId: string };
+  [key: string]: { chatroom_id: string; last_read_time?: number };
 };
 interface Options<TData>
   extends Omit<
