@@ -1,12 +1,16 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, View, ViewStyle } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
-
+import * as Haptics from 'expo-haptics';
 import { ScreenFrame, Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-import { useCommunityMessagesQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useCommunityMessagesQuery,
+  useReportCommunityChat,
+  useUserDetailsQuery,
+} from '@hooks';
 import { Message } from '@types';
 
 import InputBox from '../InputBox';
@@ -15,13 +19,22 @@ import { MessageView } from '../../../NonCSChatMessagesList/components';
 import { VerificationContainer } from './components';
 import { CommunityChatNavProp } from '../../types';
 import { Props } from './types';
+import { ReportProfileSheets } from '@navigation/flows/Common';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import Toast from 'react-native-toast-message';
 
 const ChatInterface = ({
   chatroomId,
   chatroomIdentifier,
   presentEditSheet,
 }: Props) => {
+  const [currMessageId, setCurrMessageId] = useState('second');
   const navigation = useNavigation<CommunityChatNavProp>();
+  const reportProfileRef = useRef<ReportSheetRef>(null);
+  const { mutate } = useReportCommunityChat();
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
       verificationState: data.verificationState,
@@ -51,6 +64,42 @@ const ChatInterface = ({
     useCommunityMessagesQuery({ chatroomId });
 
   const messages = data ? data.pages.flat(1) : [];
+
+  const onReportCallback = async (
+    data: ReportFnProps,
+    flow: 'profile' | 'message'
+  ) => {
+    const currentMessage = messages.find(
+      (item) => item.messageId === currMessageId
+    );
+    if (!currentMessage) return;
+    const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
+    await mutate({
+      payload: {
+        chatroom_id: chatroomId,
+        message_content: currentMessage.content ?? '',
+        message_id: currentMessage.messageId,
+        message_type: currentMessage.type as Message['type'],
+        report_reason: data.l1Reason,
+        report_reason_more_text: data.otherReason,
+        report_sub_reason: data.l2Reason ?? '',
+        reported_from: reportedFromFlow,
+        sender_id: currentMessage.senderId,
+      },
+    });
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    Toast.show({
+      type: 'successToast',
+      text1: `You reported the message`,
+    });
+  };
+
+  const openReportSheets = useCallback((messageId: string) => {
+    setCurrMessageId(messageId);
+    reportProfileRef.current?.setL1ReasonFromTitle(
+      'Why are you reporting this message?'
+    );
+  }, []);
 
   useEffect(() => {
     updateLastReadTime();
@@ -128,6 +177,7 @@ const ChatInterface = ({
           }}
           onClickAppAction={() => {}}
           onPressReply={() => {}}
+          onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
         <MessageView
@@ -140,6 +190,7 @@ const ChatInterface = ({
           selfUserId={userId}
           onClickAppAction={() => {}}
           onPressReply={() => {}}
+          onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
       </View>;
@@ -157,6 +208,7 @@ const ChatInterface = ({
           selfUserId={userId}
           onClickAppAction={() => {}}
           onPressReply={() => {}}
+          onReportProfile={openReportSheets}
           onRetry={() => {}}
         />
       </View>
@@ -207,6 +259,11 @@ const ChatInterface = ({
           </Show>
         </KeyboardAdjustableFrame>
       </View>
+      <ReportProfileSheets
+        ref={reportProfileRef}
+        flow="message"
+        reportProfile={(data) => onReportCallback(data, 'message')}
+      />
     </ScreenFrame>
   );
 };

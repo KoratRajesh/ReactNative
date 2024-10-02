@@ -57,6 +57,7 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
     const setL1ReasonFromTitle = useCallback(
       (title) => {
         const l1Reason = data?.find((reason) => reason.title === title);
+        console.log(JSON.stringify(l1Reason));
         if (!l1Reason) return;
         onPressL1Reason(l1Reason);
       },

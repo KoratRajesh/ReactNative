@@ -8,6 +8,7 @@ import {
 
 import { UserSentMessage } from '@types';
 import {
+  CommunityChatReportPayload,
   FetchIosNotificationPreferencesPayload,
   FetchIosNotificationPreferencesResponse,
   UpdateIosNotificationPreferencesPayload,
@@ -155,6 +156,21 @@ const updateReactionForCommunityMessage = async ({
   return response.data;
 };
 
+const reportCommunityChat = async ({
+  authToken,
+  payload,
+}: CommunityChatReportPayload) => {
+  const response = await fetcher<{ success: boolean }>(
+    `${BASE_URL}/chat/report`,
+    {
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return response;
+};
+
 const updateIOSNotificationPreferences = async ({
   authToken,
   payload,
@@ -187,12 +203,13 @@ const getIOSNotificationPreferences = async ({
 };
 
 export {
-  joinCommunity,
+  deleteReactionForCommunityMessage,
   getAvailableCommunities,
+  getIOSNotificationPreferences,
+  joinCommunity,
+  reportCommunityChat,
   sendMessageToCommunity,
   sendReactionForCommunityMessage,
-  updateReactionForCommunityMessage,
-  deleteReactionForCommunityMessage,
-  getIOSNotificationPreferences,
   updateIOSNotificationPreferences,
+  updateReactionForCommunityMessage,
 };
