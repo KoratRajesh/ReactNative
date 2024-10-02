@@ -197,7 +197,10 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
         handleHeight={0}
         name="community-verification"
       >
-        <VerificationSheet onPressVerify={onPressVerify} />
+        <VerificationSheet
+          uri={communityData?.mainImage ?? ''}
+          onPressVerify={onPressVerify}
+        />
       </BottomSheet>
     </ScreenFrame>
   );

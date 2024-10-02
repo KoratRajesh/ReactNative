@@ -6,11 +6,13 @@ import { colors } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
-
-const uri =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';
+import { useUserDetailsQuery } from '@hooks';
 
 const CommunityGuidelinesSheet = ({ onPressEdit }: Props) => {
+  const { data: userMedia } = useUserDetailsQuery({
+    select: (data) => data.userMedia,
+  });
+  const uri = userMedia ? userMedia[0].photoUrl : '';
   return (
     <View style={styles.wrapper}>
       <StyledText variant="h4">Little things you should know</StyledText>

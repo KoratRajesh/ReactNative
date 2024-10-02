@@ -22,10 +22,8 @@ const options = [
   `This is a safe space for the women of Schmooze. Be nice and be respectful to all, good vibes only!`,
   `Don't spam or send any promotional content.`,
 ];
-const uri =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';
 
-const VerificationSheet = ({ onPressVerify }: Props) => {
+const VerificationSheet = ({ uri, onPressVerify }: Props) => {
   const { data: verificationState = 'NA' } = useUserDetailsQuery({
     select: (data) => data.verificationState,
   });
