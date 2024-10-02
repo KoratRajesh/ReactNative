@@ -24,7 +24,11 @@ import type {
 } from './types';
 import { addOrUpdateMessageToRealm, getRealmMessageById } from '@db';
 import { useCallback, useRef } from 'react';
-import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
+import {
+  useSendAIBotMessageMutation,
+  useSendMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import GiftMessage from '../GiftMessage';
@@ -40,6 +44,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { useReplyDetailsDispatcher } from '../../../../providers';
+import Toast from 'react-native-toast-message';
 
 const Message = ({
   data,
@@ -230,6 +235,9 @@ const UserSentMessageWithGesture = ({
   const { mutateAsync: aiBotMutate } = useSendAIBotMessageMutation();
   const queryClient = useQueryClient();
   const realm = useRealm();
+  const { data: verificationState } = useUserDetailsQuery({
+    select: (data) => data.verificationState,
+  });
   const longPressHandler = useCallback(() => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.Chatroom,
@@ -362,9 +370,23 @@ const UserSentMessageWithGesture = ({
   const onLongPress = isDeletedChatroom
     ? () => console.log('deleted chatroom')
     : longPressHandler;
-  const onSwipe = isDeletedChatroom
-    ? () => console.log('deleted chatroom')
-    : setReply;
+
+  const onSwipe = () => {
+    if (isDeletedChatroom) {
+      console.log('deleted chatroom');
+      return;
+    }
+
+    if (isCommunityChat && verificationState !== 'VERIFIED') {
+      Toast.show({
+        type: 'warningToast',
+        text1: 'You cannot reply until you verify your profile',
+      });
+      return;
+    }
+
+    setReply();
+  };
 
   const wrapperStyle = {
     ...styles.wrapper,

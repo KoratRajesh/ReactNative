@@ -1,6 +1,6 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, View, ViewStyle } from 'react-native';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   BottomSheet,
   BottomSheetRef,
@@ -23,13 +23,14 @@ import { type MoreOptionsRef } from './components/MoreOptionsSheets';
 import { type EditHandleRef } from './components/UserHandleSheets';
 
 import { ReactionListBottomSheet } from '../../components';
-import { useReactionSheetQuery, useUserDetailsQuery } from '@hooks';
+import {
+  useAvailableCommunitiesQuery,
+  useGetCommunityInfo,
+  useReactionSheetQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-
-// const screenHeight = Dimensions.get('window').height;
-// const sheetMaxHeight = screenHeight * 0.93;
-// const sheetMinHeight = screenHeight * 0.75;
 
 const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
@@ -40,19 +41,27 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const sheetRef = useRef(new Animated.Value(0)).current;
   const firstTimeRef = useRef(true);
 
-  const { chatroomId, chatroomIdentifier } = route.params;
+  const { chatroomId, chatroomIdentifier, openVerificationSheet } =
+    route.params;
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
   const { data: reactionData } = useReactionSheetQuery();
+  const { data: availableCommunities } = useAvailableCommunitiesQuery({});
+  const { data: communities } = useGetCommunityInfo({
+    communityIdentifiers: availableCommunities
+      ? availableCommunities?.data.map((a) => {
+          return a.community_identifier;
+        })
+      : [],
+  });
+  const communityData = useMemo(() => {
+    const communityData = communities?.find(
+      (item) => item.chatroomId === chatroomId
+    );
+    return communityData;
+  }, [chatroomId, communities]);
 
-  useEffect(() => {
-    if (reactionData && reactionData?.reactions.length > 0) {
-      reactionBottomSheetRef.current?.present();
-    } else {
-      reactionBottomSheetRef.current?.dismiss();
-    }
-  }, [reactionData]);
   const { data } = useUserDetailsQuery({
     select: (data) => ({
       userId: data.userId,
@@ -118,10 +127,25 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     };
   }, []);
 
+  useEffect(() => {
+    if (reactionData && reactionData?.reactions.length > 0) {
+      reactionBottomSheetRef.current?.present();
+    } else {
+      reactionBottomSheetRef.current?.dismiss();
+    }
+  }, [reactionData]);
+
+  useEffect(() => {
+    if (openVerificationSheet) {
+      verificationSheetRef.current?.present();
+    }
+  }, [openVerificationSheet]);
+
   return (
     <ScreenFrame colors={gradients.extraDarkBlue}>
       <View style={[styles.wrapper, wrapperStyles]}>
         <Header
+          communityData={communityData}
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
           onPressMoreOptions={() => {
@@ -171,6 +195,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
         ref={verificationSheetRef}
         handleComponent={null}
         handleHeight={0}
+        name="community-verification"
       >
         <VerificationSheet onPressVerify={onPressVerify} />
       </BottomSheet>

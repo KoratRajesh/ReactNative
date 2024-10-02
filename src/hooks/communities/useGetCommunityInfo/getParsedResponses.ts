@@ -22,6 +22,9 @@ const getParsedResponses = ({
       title: rawResponse.title,
       userPhotos: rawResponse.user_photos,
       lastMessageDetails: parsedLastMessage,
+      mainImage: rawResponse.main_image ?? '',
+      headerDescription: rawResponse.header_description ?? '',
+      isNew: rawResponse.is_new ?? false,
     };
     responses.push(parsedResponse);
   });

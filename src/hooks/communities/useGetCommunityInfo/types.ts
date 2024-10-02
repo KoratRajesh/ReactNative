@@ -5,9 +5,12 @@ export type CommunityRaw = {
   chatroom_id: string;
   chatroom_identifier: string;
   description: string;
+  header_description: string;
+  is_new: boolean;
+  last_message_details?: MessageRaw;
+  main_image: string;
   title: string;
   user_photos: string[];
-  last_message_details?: MessageRaw;
 };
 
 export type Community = {
@@ -15,7 +18,10 @@ export type Community = {
   chatroomId: string;
   chatroomIdentifier: string;
   description: string;
+  headerDescription: string;
+  isNew: boolean;
+  lastMessageDetails?: Message | null;
+  mainImage: string;
   title: string;
   userPhotos: string[];
-  lastMessageDetails?: Message | null;
 };

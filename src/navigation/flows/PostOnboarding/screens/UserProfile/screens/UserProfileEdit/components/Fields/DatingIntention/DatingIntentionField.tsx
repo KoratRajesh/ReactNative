@@ -64,7 +64,7 @@ const DatingIntentionField = () => {
         value={datingIntentions}
         onPress={onPressTile}
       />
-      <BottomSheet ref={bottomSheetRef} name="drinkingSheet">
+      <BottomSheet ref={bottomSheetRef} name="datingIntentions">
         <MoreSectionSheet
           field="DatingIntention"
           initialData={datingIntentions}

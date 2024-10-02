@@ -28,13 +28,11 @@ const AnimatedImage = Animated.createAnimatedComponent(Image);
 const AnimatedText = Animated.createAnimatedComponent(StyledText);
 const width = Dimensions.get('screen').width;
 
-const uri =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';
-
 const Header = ({
   navigateToPrevScreen,
   onPressMoreOptions,
   height,
+  communityData,
 }: Props) => {
   const animatedHeight = useSharedValue(0);
   const modalViewRef = useRef<View>(null);
@@ -69,7 +67,7 @@ const Header = ({
       ),
       transform: [
         {
-          translateX: interpolate(animatedHeight.value, [40, 200], [0, -4]),
+          translateX: interpolate(animatedHeight.value, [40, 200], [0, -16]),
         },
         {
           translateY: interpolate(animatedHeight.value, [40, 200], [0, 110]),
@@ -123,9 +121,12 @@ const Header = ({
             onPress={navigateToPrevScreen}
           />
           <View style={styles.smallTitleContainer}>
-            <CommunityLogo style={imageStyles} />
+            <CommunityLogo
+              style={imageStyles}
+              uri={communityData?.mainImage ?? ''}
+            />
             <AnimatedText style={[styles.title, titleStyles]} variant="h4">
-              Beauty, Brains, and Beyond
+              {communityData?.title ?? ''}
             </AnimatedText>
           </View>
           <Pressable
@@ -143,21 +144,8 @@ const Header = ({
           style={[styles.description, descriptionStyles]}
           variant="b2"
         >
-          Be anonymous and share stories, seek advice, or just gossip about
-          dating life, self-care, and more!
+          {communityData?.headerDescription ?? ''}
         </AnimatedText>
-        {/* <View style={styles.largeHeader}>
-      <CommunityLogo style={imageStyles} />
-      <View style={styles.textHeader}>
-        <StyledText style={styles.title} variant="h3">
-          Beauty, Brains, and Beyond
-        </StyledText>
-        <StyledText style={styles.description} variant="b2">
-          Be anonymous and share stories, seek advice, or just gossip about
-          dating life, self-care, and more!
-        </StyledText>
-      </View>
-    </View> */}
       </Animated.View>
       <Modal statusBarTranslucent transparent visible={isEditModalVisible}>
         <EditInfoModal
@@ -171,6 +159,6 @@ const Header = ({
 
 export default Header;
 
-const CommunityLogo = ({ style }: { style: ImageStyle }) => {
+const CommunityLogo = ({ style, uri }: { style: ImageStyle; uri: string }) => {
   return <AnimatedImage source={{ uri }} style={[styles.logo, style]} />;
 };

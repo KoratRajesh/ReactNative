@@ -1,5 +1,5 @@
-import { BaseButton, StyledText, UptrendIcon } from '@components';
 import FastImage, { ImageStyle } from 'react-native-fast-image';
+import { BaseButton, Show, StyledText, UptrendIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';
 
@@ -8,9 +8,6 @@ import { Props } from './types';
 import { View } from 'react-native';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
-
-const uri =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/chat/women-group-1.webp';
 
 const getNthCircleStyle = (n: number): ImageStyle => {
   return {
@@ -25,20 +22,19 @@ const CommunityCard = ({ communityData }: Props) => {
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
 
   const onPressJoin = async () => {
-    if (
-      !(
-        joinedCommunities && joinedCommunities[communityData.chatroomIdentifier]
-      )
-    ) {
-      await mutateAsync({
-        communityIdentifier: communityData.chatroomIdentifier,
-      });
+    const { chatroomIdentifier, chatroomId } = communityData;
+    const hasJoined = !!joinedCommunities?.[chatroomIdentifier]; // Ensures hasJoined is always a boolean
+
+    if (!hasJoined) {
+      await mutateAsync({ communityIdentifier: chatroomIdentifier });
     }
+
     navigation.navigate('ChatMessages', {
       screen: 'CommunityChat',
       params: {
-        chatroomId: communityData.chatroomId,
-        chatroomIdentifier: communityData.chatroomIdentifier,
+        chatroomId,
+        chatroomIdentifier,
+        openVerificationSheet: !hasJoined, // Now it's always a boolean
       },
     });
   };
@@ -48,7 +44,7 @@ const CommunityCard = ({ communityData }: Props) => {
       <View>
         <FastImage
           resizeMode="contain"
-          source={{ uri }}
+          source={{ uri: communityData.mainImage }}
           style={{ width: '100%', aspectRatio: 335 / 193 }}
         />
       </View>
@@ -92,8 +88,23 @@ const CommunityCard = ({ communityData }: Props) => {
           onPress={onPressJoin}
         />
       </View>
+      <Show when={communityData.isNew}>
+        <View style={styles.newTabWrapper}>
+          <NewTab />
+        </View>
+      </Show>
     </View>
   );
 };
 
 export default CommunityCard;
+
+const NewTab = () => {
+  return (
+    <View style={styles.newTab}>
+      <StyledText style={styles.newText} variant="c1-m">
+        NEW
+      </StyledText>
+    </View>
+  );
+};

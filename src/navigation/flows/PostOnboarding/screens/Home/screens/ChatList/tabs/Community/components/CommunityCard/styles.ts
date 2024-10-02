@@ -31,6 +31,19 @@ const styles = StyleSheet.create({
     paddingVertical: dimensions[1],
   },
   memberText: { color: colors.semantics.aquaGreen },
+  newTab: {
+    backgroundColor: colors.common.black,
+    borderRadius: dimensions[1],
+    padding: dimensions[1],
+  },
+  newTabWrapper: {
+    left: dimensions[3],
+    position: 'absolute',
+    top: dimensions[3],
+  },
+  newText: {
+    color: colors.background.tidalGreen,
+  },
   onyxText: {
     color: colors.typography.onyx,
   },
