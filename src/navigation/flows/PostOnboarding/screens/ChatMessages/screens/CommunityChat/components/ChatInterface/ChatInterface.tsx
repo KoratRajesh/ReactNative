@@ -1,26 +1,26 @@
+import { useCallback, useEffect } from 'react';
 import { FlatList, View, ViewStyle } from 'react-native';
+import firestore from '@react-native-firebase/firestore';
+import { useNavigation } from '@react-navigation/native';
+
 import { ScreenFrame, Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-import { useCallback, useEffect } from 'react';
 import { useCommunityMessagesQuery, useUserDetailsQuery } from '@hooks';
+import { Message } from '@types';
 
 import InputBox from '../InputBox';
 import { KeyboardAdjustableFrame } from '../../../../components';
-import { Message } from '@types';
 import { MessageView } from '../../../NonCSChatMessagesList/components';
 import { VerificationContainer } from './components';
-import firestore from '@react-native-firebase/firestore';
-import { useNavigation } from '@react-navigation/native';
 import { CommunityChatNavProp } from '../../types';
+import { Props } from './types';
 
 const ChatInterface = ({
   chatroomId,
   chatroomIdentifier,
-}: {
-  chatroomId: string;
-  chatroomIdentifier: string;
-}) => {
+  presentEditSheet,
+}: Props) => {
   const navigation = useNavigation<CommunityChatNavProp>();
   const { data: userDetails } = useUserDetailsQuery({
     select: (data) => ({
@@ -204,7 +204,10 @@ const ChatInterface = ({
               />
             }
           >
-            <InputBox chatRoomId={chatroomId} navigation={navigation} />
+            <InputBox
+              chatRoomId={chatroomId}
+              presentEditSheet={presentEditSheet}
+            />
           </Show>
         </KeyboardAdjustableFrame>
       </View>

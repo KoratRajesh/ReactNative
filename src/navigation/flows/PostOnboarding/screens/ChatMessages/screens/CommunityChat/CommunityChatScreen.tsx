@@ -161,6 +161,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           <ChatInterface
             chatroomId={chatroomId}
             chatroomIdentifier={chatroomIdentifier}
+            presentEditSheet={openEditHandleSheet}
           />
         </GestureSheet>
       </View>

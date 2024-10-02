@@ -49,7 +49,6 @@ const useCommunityMessageReactionQuery = <T = QueryData>({
         .collection('chats')
         .doc(messageId)
         .collection('reactions')
-
         .get();
 
       const data = snapshot.docs.map((d) => {

@@ -11,24 +11,26 @@ const getParsedResponses = ({
   const responses = [] as Community[];
   rawCollection.docs.forEach((doc) => {
     const rawResponse = doc.data() as CommunityRaw;
-    const parsedLastMessage = rawResponse.last_message_details
-      ? transformRawMessage({ rawMessage: rawResponse.last_message_details })
-      : null;
-    const parsedResponse: Community = {
-      chatroomId: rawResponse.chatroom_id,
-      activeCount: rawResponse.active_count,
-      chatroomIdentifier: rawResponse.chatroom_identifier,
-      description: rawResponse.description,
-      title: rawResponse.title,
-      userPhotos: rawResponse.user_photos,
-      lastMessageDetails: parsedLastMessage,
-      mainImage: rawResponse.main_image ?? '',
-      headerDescription: rawResponse.header_description ?? '',
-      isNew: rawResponse.is_new ?? false,
-    };
-    responses.push(parsedResponse);
+    const parsedCommunity = transformCommunity(rawResponse);
+    responses.push(parsedCommunity);
   });
   return responses;
 };
-
-export { getParsedResponses };
+const transformCommunity = (communityRaw: CommunityRaw): Community => {
+  const parsedLastMessage = communityRaw.last_message_details
+    ? transformRawMessage({ rawMessage: communityRaw.last_message_details })
+    : null;
+  return {
+    chatroomId: communityRaw.chatroom_id,
+    activeCount: communityRaw.active_count,
+    chatroomIdentifier: communityRaw.chatroom_identifier,
+    description: communityRaw.description,
+    title: communityRaw.title,
+    userPhotos: communityRaw.user_photos,
+    lastMessageDetails: parsedLastMessage,
+    mainImage: communityRaw.main_image ?? '',
+    headerDescription: communityRaw.header_description ?? '',
+    isNew: communityRaw.is_new ?? false,
+  };
+};
+export { getParsedResponses, transformCommunity };

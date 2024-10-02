@@ -2,12 +2,12 @@ import FastImage, { ImageStyle } from 'react-native-fast-image';
 import { BaseButton, Show, StyledText, UptrendIcon } from '@components';
 import { colors, dimensions } from '@foundation';
 import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';
+import { useNavigation } from '@react-navigation/native';
 
 import { ChatListScreenNavigationProp } from '../../../../types';
 import { Props } from './types';
 import { View } from 'react-native';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
 
 const getNthCircleStyle = (n: number): ImageStyle => {
   return {

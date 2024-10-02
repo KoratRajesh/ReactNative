@@ -1,11 +1,10 @@
-import { Community, CommunityRaw } from './types';
+import { CommunityRaw } from './types';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import Constants from 'expo-constants';
 import createFirestoreQuery from './createFirestoreQuery';
 import firestore from '@react-native-firebase/firestore';
-import { getParsedResponses } from './getParsedResponses';
-import { transformRawMessage } from '@hooks/chatData/utils';
+import { getParsedResponses, transformCommunity } from './getParsedResponses';
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useQueryClient } from '@providers';
@@ -74,18 +73,7 @@ const useGetCommunityInfoQuery = ({
       const communities = doc.docs;
       const newData = communities.map((data) => {
         const community = data.data() as CommunityRaw;
-        const parsedLastMessage = community.last_message_details
-          ? transformRawMessage({ rawMessage: community.last_message_details })
-          : null;
-        const parsedCommunity = {
-          activeCount: community.active_count,
-          chatroomId: community.chatroom_id,
-          chatroomIdentifier: community.chatroom_identifier,
-          description: community.description,
-          title: community.title,
-          userPhotos: community.user_photos,
-          lastMessageDetails: parsedLastMessage,
-        } as Community;
+        const parsedCommunity = transformCommunity(community);
         return parsedCommunity;
       });
       client.setQueryData(QueryKeyGenerator.CommunityInfo(), () => {

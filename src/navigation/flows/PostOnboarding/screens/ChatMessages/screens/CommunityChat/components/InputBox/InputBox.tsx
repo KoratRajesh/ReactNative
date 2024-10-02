@@ -11,7 +11,12 @@ import type {
   UserSentMessage,
 } from '@types';
 import { dimensions, gridSystem } from '@foundation';
-import { useSendCommunityMessageMutation, useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useInitDataMutation,
+  useSendCommunityMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import type { Props } from './types';
@@ -21,11 +26,18 @@ import styles from './styles';
 import { useRef } from 'react';
 import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { CommunityChatNavProp } from '../../types';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const InputBox = ({ chatRoomId, navigation }: Props) => {
+const InputBox = ({ chatRoomId, presentEditSheet }: Props) => {
+  const navigation = useNavigation<CommunityChatNavProp>();
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
+  });
+  const { mutate: initMutate } = useInitDataMutation();
   const { bottom } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingBottom: Math.max(MIN_BOTTOM_PADDING, bottom),
@@ -44,7 +56,18 @@ const InputBox = ({ chatRoomId, navigation }: Props) => {
     notifyOnChangeProps: ['data'],
   });
 
-  const { mutate } = useSendCommunityMessageMutation({ onMutate: clearReply });
+  const { mutate } = useSendCommunityMessageMutation({
+    onMutate: () => {
+      const hasTextedBefore =
+        userAppConfig?.communityMessageSentMap[chatRoomId ?? ''] ?? false;
+      if (!hasTextedBefore) {
+        presentEditSheet();
+        initMutate({ communityMessageSentMap: { [chatRoomId ?? '']: true } });
+      }
+
+      clearReply();
+    },
+  });
   const sendMessage = (messageText: string) => {
     const message = hasReply
       ? createTextMessage({
