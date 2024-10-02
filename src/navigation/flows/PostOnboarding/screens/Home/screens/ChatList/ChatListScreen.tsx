@@ -13,7 +13,10 @@ import styles from './styles';
 import { dimensions } from '@foundation';
 
 import type { Props } from './types';
-import { useUpdateLastReadTimeMutation } from '@hooks';
+import {
+  useAvailableCommunitiesQuery,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
 import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -29,7 +32,8 @@ const ChatListScreen = ({ navigation, route }: Props) => {
     notifyOnChangeProps: ['data'],
   });
   const tab = route.params?.tab ?? 'Matches';
-  const TABS = getChatTabs(userData?.gender === 'Female');
+  const { data: communityData } = useAvailableCommunitiesQuery({});
+  const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
 
   useEffect(() => {
     if (tab) {

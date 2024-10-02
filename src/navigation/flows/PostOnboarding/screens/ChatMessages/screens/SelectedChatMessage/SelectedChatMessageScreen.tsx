@@ -362,6 +362,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 <>
                   <View style={styles.divider} />
                   <ReplyMenuOption
+                    isCommunityChat={isCommunityChat ?? false}
                     message={message}
                     messageSenderName={senderName}
                     onReply={() => {
