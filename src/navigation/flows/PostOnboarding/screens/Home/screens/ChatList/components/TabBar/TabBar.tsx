@@ -58,7 +58,7 @@ const TabBar = ({ options, initialValue, onChange }: Props) => {
       if (
         community.lastMessageDetails != null &&
         community.lastMessageDetails.createdAt >
-          (joinedCommunities
+          (joinedCommunities && joinedCommunities[community.chatroomIdentifier]
             ? joinedCommunities[community.chatroomIdentifier].last_read_time ??
               0
             : 0) &&

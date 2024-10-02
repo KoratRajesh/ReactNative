@@ -48,7 +48,7 @@ const useGetCommunityInfoQuery = ({
     //   chatListType,
     //   chatRoomTypeValue
     // ),
-    enabled: isSignedIn,
+    enabled: isSignedIn && communityIdentifiers.length > 0,
     retry: REQUEST_RETRY_COUNT,
     refetchOnWindowFocus: 'always',
     staleTime: 1000 * 60 * 5,
@@ -65,6 +65,7 @@ const useGetCommunityInfoQuery = ({
     // ...options,
   });
   useEffect(() => {
+    if (communityIdentifiers.length === 0) return;
     const snapshot = firestore()
       .collection('communities')
       .where('chatroom_identifier', 'in', communityIdentifiers);
