@@ -170,6 +170,7 @@ const QueryKeyGenerator = {
     'Availability',
     handle,
   ],
+  CommunityNotifications: () => ['Community', 'Notifications'],
   CommunityInfo: () => ['Community', 'Info'],
   JoinedCommunities: () => ['Joined', 'Communities'],
 } as const;

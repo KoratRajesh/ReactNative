@@ -7,6 +7,11 @@ import {
 } from '../chat/send/utils';
 
 import { UserSentMessage } from '@types';
+import {
+  FetchIosNotificationPreferencesPayload,
+  FetchIosNotificationPreferencesResponse,
+  UpdateIosNotificationPreferencesPayload,
+} from './types';
 
 const BASE_URL = '/v1/communities';
 
@@ -54,7 +59,6 @@ const sendMessageToCommunity = async ({
         : 'media'
       : getRawContentType(message.type);
   const metaType = getRawMetaType(message.type);
-  console.log('sender meta', message.senderMeta);
   const payload = {
     chatroom_id: chatRoomId,
     content: parseContent(message),
@@ -74,7 +78,6 @@ const sendMessageToCommunity = async ({
     payload['created_at'] = message.createdAt;
     payload['updated_at'] = Date.now();
   }
-  console.log('payload', JSON.stringify(payload));
   const response = await fetcher<{ data: { success: boolean } }>(
     `${BASE_URL}/chat/send`,
     {
@@ -152,6 +155,37 @@ const updateReactionForCommunityMessage = async ({
   return response.data;
 };
 
+const updateIOSNotificationPreferences = async ({
+  authToken,
+  payload,
+}: UpdateIosNotificationPreferencesPayload) => {
+  const response = await fetcher<{ success: boolean }>(
+    `${BASE_URL}/notification/preferences/ios`,
+    {
+      headers: getHeaders({ authToken }),
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  return response;
+};
+
+const getIOSNotificationPreferences = async ({
+  authToken,
+}: FetchIosNotificationPreferencesPayload) => {
+  const response = await fetcher<FetchIosNotificationPreferencesResponse>(
+    `${BASE_URL}/notification/preferences/ios`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return {
+    newMessages: response.data.preferences.new_messages,
+    repliesOnMessage: response.data.preferences.replies_on_message,
+    reactionsOnMessage: response.data.preferences.reactions_on_message,
+  };
+};
+
 export {
   joinCommunity,
   getAvailableCommunities,
@@ -159,4 +193,6 @@ export {
   sendReactionForCommunityMessage,
   updateReactionForCommunityMessage,
   deleteReactionForCommunityMessage,
+  getIOSNotificationPreferences,
+  updateIOSNotificationPreferences,
 };

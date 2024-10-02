@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { AppState, Linking } from 'react-native';
+import { AppState } from 'react-native';
 
 import Tile from './Tile';
 
 import { useAuth } from '@hooks';
 
 import { NotificationManager } from '@managers';
-import { Logger } from '@utils';
+import { Logger, openNotificationSettings } from '@utils';
 import { NotificationIcon } from '@components';
 import { dimensions } from '@foundation';
 
@@ -27,7 +27,7 @@ const NotificationsTile = () => {
           isNotificationEnabled: isEnabled,
         });
       } else {
-        await Linking.openSettings();
+        openNotificationSettings();
       }
     } catch (error) {
       // Revert back to previous state if the operation fails.

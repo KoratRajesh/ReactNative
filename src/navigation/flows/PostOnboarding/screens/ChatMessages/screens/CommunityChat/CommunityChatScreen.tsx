@@ -109,9 +109,9 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const presentHandleInfoSheet = () => {
-    userHandleSheetRef.current?.presentHandleInfoSheet();
-  };
+  // const presentHandleInfoSheet = () => {
+  //   userHandleSheetRef.current?.presentHandleInfoSheet();
+  // };
 
   const openEditHandleSheet = () => {
     userHandleSheetRef.current?.presentEditHandleSheet();
@@ -156,8 +156,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
           onPressMoreOptions={() => {
-            // verificationSheetRef.current?.present();
-            presentHandleInfoSheet();
+            moreOptionsRef.current?.presentMoreOptions();
           }}
         />
         <GestureSheet
