@@ -1,4 +1,11 @@
 import {
+  BottomModal,
+  BottomModalRef,
+  BottomSheet,
+  BottomSheetRef,
+} from '@components';
+import { MoreOptionsRef, Props } from './types';
+import {
   forwardRef,
   useCallback,
   useImperativeHandle,
@@ -6,18 +13,10 @@ import {
   useRef,
 } from 'react';
 
-import {
-  BottomModal,
-  BottomModalRef,
-  BottomSheet,
-  BottomSheetRef,
-} from '@components';
-
-import { MoreOptionsRef, Props } from './types';
-
-import MoreOptionsModal from '../MoreOptionsModal';
 import CommunityGuidelinesSheet from '../CommunityGuidelinesSheet';
 import CommunityNotificationSheet from '../CommunityNotificationSheet';
+import { Keyboard } from 'react-native';
+import MoreOptionsModal from '../MoreOptionsModal';
 
 const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
   ({ collapseSheet, openEditHandleSheet }, ref) => {
@@ -36,6 +35,7 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
     );
     const dismissModal = () => {
       bottomModalRef.current?.dismiss();
+      Keyboard.dismiss();
     };
     const onPressGroupDetails = useCallback(() => {
       dismissModal();

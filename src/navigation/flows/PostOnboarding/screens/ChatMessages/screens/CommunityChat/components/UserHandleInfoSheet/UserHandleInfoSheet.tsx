@@ -1,11 +1,10 @@
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-
 import { ArrowIcon, StyledText, TextButton } from '@components';
-import { colors } from '@foundation';
 
-import styles from './styles';
+import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 
 const CommunityGuidelinesSheet = ({ onPressEdit }: Props) => {
@@ -15,7 +14,10 @@ const CommunityGuidelinesSheet = ({ onPressEdit }: Props) => {
   const uri = userMedia ? userMedia[0].photoUrl : '';
   return (
     <View style={styles.wrapper}>
-      <StyledText variant="h4">Little things you should know</StyledText>
+      <StyledText variant="b2-m">
+        This is your auto-generated anonymous handle, which will be your
+        identity in this group.
+      </StyledText>
       <View style={styles.handleContainer}>
         <View style={styles.handleInfo}>
           <FastImage source={{ uri }} style={styles.avatar} />

@@ -5,4 +5,5 @@ export interface Props {
   messageId: UserSentMessage['messageId'];
   onDelete: () => void;
   isNotSent: boolean;
+  isCommunityChat?: boolean;
 }

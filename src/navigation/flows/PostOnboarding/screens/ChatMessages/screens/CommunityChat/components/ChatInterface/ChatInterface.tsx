@@ -1,30 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, View, ViewStyle } from 'react-native';
-import firestore from '@react-native-firebase/firestore';
-import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
+
+import { FlatList, View, ViewStyle } from 'react-native';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { ScreenFrame, Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useCommunityMessagesQuery,
   useReportCommunityChat,
   useUserDetailsQuery,
 } from '@hooks';
-import { Message } from '@types';
 
+import { CommunityChatNavProp } from '../../types';
 import InputBox from '../InputBox';
 import { KeyboardAdjustableFrame } from '../../../../components';
+import { Message } from '@types';
 import { MessageView } from '../../../NonCSChatMessagesList/components';
-import { VerificationContainer } from './components';
-import { CommunityChatNavProp } from '../../types';
 import { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import Toast from 'react-native-toast-message';
+import { VerificationContainer } from './components';
+import firestore from '@react-native-firebase/firestore';
+import { useNavigation } from '@react-navigation/native';
 
 const ChatInterface = ({
   chatroomId,
@@ -243,7 +244,13 @@ const ChatInterface = ({
                 }
               }}
             />
-          ) : null}
+          ) : (
+            <View
+              style={{
+                flex: 1,
+              }}
+            />
+          )}
           <Show
             when={userDetails?.verificationState === 'VERIFIED'}
             fallback={

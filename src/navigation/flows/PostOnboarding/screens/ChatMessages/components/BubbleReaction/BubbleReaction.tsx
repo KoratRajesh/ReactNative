@@ -48,17 +48,27 @@ const BubbleReaction = ({
     <View
       style={{
         backgroundColor: colors.background.white,
-        padding: 4,
+        paddingVertical: 2,
+        paddingHorizontal: 4,
         borderRadius: borderRadii.full,
         alignContent: 'center',
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
+        borderColor: colors.background.arcticBlue,
+        borderWidth: 1.2,
       }}
     >
-      {trimmedReactions.map((a) => {
+      {trimmedReactions.map((a, index) => {
         return (
-          <StyledText key={a.reactionId}>
+          <StyledText
+            key={a.reactionId}
+            variant="b2-m"
+            style={{
+              marginRight: index === trimmedReactions.length - 1 ? 0 : 2,
+              top: 2,
+            }}
+          >
             {String.fromCodePoint(
               parseInt(
                 a.reaction.includes('0x') ? a.reaction : '0x' + a.reaction
@@ -67,6 +77,16 @@ const BubbleReaction = ({
           </StyledText>
         );
       })}
+      {reactions.length > 3 ? (
+        <StyledText
+          variant="c1-m"
+          style={{
+            color: colors.typography.onyx,
+          }}
+        >
+          {reactions.length}
+        </StyledText>
+      ) : null}
     </View>
   );
 };

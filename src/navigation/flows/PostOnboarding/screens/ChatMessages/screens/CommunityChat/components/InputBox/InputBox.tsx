@@ -3,6 +3,7 @@ import {
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
 import { GifSendButton, ImageSendButton } from '../../../../components';
+import { Keyboard, View } from 'react-native';
 import { Logger, createTextMessage } from '@utils';
 import type {
   MatchUserActionMessage,
@@ -21,7 +22,6 @@ import {
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import { CommunityChatNavProp } from '../../types';
 import type { Props } from './types';
-import { View } from 'react-native';
 import { createMediaMessage } from '../../../../utils';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
@@ -59,7 +59,9 @@ const InputBox = ({ chatRoomId, presentEditSheet }: Props) => {
   const { mutate } = useSendCommunityMessageMutation({
     onMutate: () => {
       const hasTextedBefore = userAppConfig?.communityMessageSent ?? false;
+
       if (!hasTextedBefore) {
+        Keyboard.dismiss();
         presentEditSheet();
         initMutate({ communityMessageSent: true });
       }

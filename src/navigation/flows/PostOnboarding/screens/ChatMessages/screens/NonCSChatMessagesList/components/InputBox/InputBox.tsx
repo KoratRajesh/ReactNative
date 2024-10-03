@@ -27,6 +27,7 @@ import type { Props } from './types';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
 
@@ -48,6 +49,7 @@ const InputBox = ({
   onHideKeyboard,
 }: Props) => {
   // const { bottom } = useSafeAreaInsets();
+  const navigation = useNavigation();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(true);
@@ -120,8 +122,15 @@ const InputBox = ({
       scrollToBottom();
     }
   };
-
-  const sendImage = (localImagePath: string) => {
+  const onPressImageSend = (imagepath: string) => {
+    navigation.navigate('MediaCaption', {
+      localImage: imagepath,
+      onSubmitCaption: (caption) => {
+        sendImage(imagepath, caption);
+      },
+    });
+  };
+  const sendImage = (localImagePath: string, caption?: string) => {
     if (
       hasReply &&
       replyDetails.message.type === 'povReply' &&
@@ -142,14 +151,14 @@ const InputBox = ({
     }
     const message = replyDetails.message
       ? createMediaMessage({
-          content: [{ url: localImagePath, type: 'image', caption: '' }],
+          content: [{ url: localImagePath, type: 'image', caption: caption }],
           senderId: selfUserId,
           type: 'mediaReply',
           reply: replyDetails.message as TextMessage | MediaMessage,
           width: CHAT_BUBBLE_WIDTH,
         })
       : createMediaMessage({
-          content: [{ url: localImagePath, type: 'image', caption: '' }],
+          content: [{ url: localImagePath, type: 'image', caption: caption }],
           senderId: selfUserId,
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,
@@ -241,7 +250,7 @@ const InputBox = ({
         }
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
-            <ImageSendButton onSend={sendImage} />
+            <ImageSendButton onSend={onPressImageSend} />
             <Show when={!isBotChatroom}>
               <GifSendButton
                 chatRoomId={chatRoomId}

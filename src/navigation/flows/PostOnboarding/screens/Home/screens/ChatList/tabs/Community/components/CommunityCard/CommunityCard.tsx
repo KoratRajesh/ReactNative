@@ -1,13 +1,13 @@
-import FastImage, { ImageStyle } from 'react-native-fast-image';
 import { BaseButton, Show, StyledText, UptrendIcon } from '@components';
+import FastImage, { ImageStyle } from 'react-native-fast-image';
 import { colors, dimensions } from '@foundation';
 import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';
-import { useNavigation } from '@react-navigation/native';
 
 import { ChatListScreenNavigationProp } from '../../../../types';
 import { Props } from './types';
 import { View } from 'react-native';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const getNthCircleStyle = (n: number): ImageStyle => {
   return {
@@ -20,11 +20,9 @@ const CommunityCard = ({ communityData }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
   const { mutateAsync, isLoading } = useJoinCommunityMutation({});
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
-
+  const { chatroomIdentifier, chatroomId } = communityData;
+  const hasJoined = !!joinedCommunities?.[chatroomIdentifier]; // Ensures hasJoined is always a boolean
   const onPressJoin = async () => {
-    const { chatroomIdentifier, chatroomId } = communityData;
-    const hasJoined = !!joinedCommunities?.[chatroomIdentifier]; // Ensures hasJoined is always a boolean
-
     if (!hasJoined) {
       await mutateAsync({ communityIdentifier: chatroomIdentifier });
     }
@@ -88,7 +86,7 @@ const CommunityCard = ({ communityData }: Props) => {
           onPress={onPressJoin}
         />
       </View>
-      <Show when={communityData.isNew}>
+      <Show when={!hasJoined}>
         <View style={styles.newTabWrapper}>
           <NewTab />
         </View>

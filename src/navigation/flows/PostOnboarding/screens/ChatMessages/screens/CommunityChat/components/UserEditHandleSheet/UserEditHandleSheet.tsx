@@ -1,33 +1,38 @@
-import { useRef, useState } from 'react';
 import {
-  Pressable,
-  View,
-  TextInput as RNTextinput,
   ActivityIndicator,
+  Pressable,
+  TextInput as RNTextinput,
+  View,
 } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
-
-import { Chip, Show, StyledText, TextField } from '@components';
+import { Show, StyledText, TextField } from '@components';
 import {
-  useHandleNameSuggestionsQuery,
   useCheckHandleAvailability,
   useSubmitHandleNameMutation,
+  useUserDetailsQuery,
 } from 'hooks';
+import { useEffect, useRef, useState } from 'react';
 
-import styles from './styles';
+import FastImage from 'react-native-fast-image';
 import { Props } from './types';
-import { debounce } from '@utils';
 import { colors } from '@foundation';
+import { debounce } from '@utils';
+import styles from './styles';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
-const UserEditHandleSheet = ({ closeSheet, handle }: Props) => {
+const UserEditHandleSheet = ({ closeSheet }: Props) => {
   const [name, setName] = useState('');
   const [localState, setLocalState] = useState('');
-  const [selectedChip, setSelectedChip] = useState('');
 
+  const { data: handleName } = useUserDetailsQuery({
+    select: (data) => data.communityHandleName,
+  });
+
+  useEffect(() => {
+    setName(handleName ?? '');
+    setLocalState(handleName ?? '');
+  }, [handleName]);
   const debouncedSetter = debounce('community-handle', setName, 500);
 
-  const { data: suggestionData } = useHandleNameSuggestionsQuery({});
   const { data: availabilityData } = useCheckHandleAvailability({
     query: name,
   });
@@ -46,11 +51,7 @@ const UserEditHandleSheet = ({ closeSheet, handle }: Props) => {
   const blurHandler = () => {
     shouldHandleKeyboardEvents.value = false;
   };
-  const onPressChip = (item: string) => {
-    setSelectedChip(item);
-    setLocalState(item);
-    debouncedSetter(item);
-  };
+
   const onChangeText = (item: string) => {
     setLocalState(item);
     debouncedSetter(item);
@@ -60,15 +61,6 @@ const UserEditHandleSheet = ({ closeSheet, handle }: Props) => {
       mutate({ handleName: name });
     }
   };
-
-  const renderedChips = suggestionData?.suggestions.map((item) => (
-    <Chip
-      key={item}
-      isSelected={item === selectedChip}
-      label={item}
-      onPress={() => onPressChip(item)}
-    />
-  ));
 
   return (
     <View style={styles.wrapper}>
@@ -90,7 +82,7 @@ const UserEditHandleSheet = ({ closeSheet, handle }: Props) => {
           ref={inputRef}
           autoFocus
           autoCapitalize="none"
-          defaultValue={handle}
+          defaultValue={handleName}
           icon={<SaveButton isLoading={isLoading} onSuccess={onPressSave} />}
           iconPosition="right"
           invalidFeedbackText={availabilityData?.reason ?? ''}
@@ -103,10 +95,6 @@ const UserEditHandleSheet = ({ closeSheet, handle }: Props) => {
           onChangeText={onChangeText}
           onFocus={focusHandler}
         />
-        <View style={styles.suggestionContainer}>
-          <StyledText variant="b2-m">OR you can select it from here</StyledText>
-          <View style={styles.chipsWrapper}>{renderedChips}</View>
-        </View>
       </View>
     </View>
   );

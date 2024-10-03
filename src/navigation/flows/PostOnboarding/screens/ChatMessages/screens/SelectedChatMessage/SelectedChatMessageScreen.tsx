@@ -23,8 +23,11 @@ import { useCallback } from 'react';
 import { useUserDetailsQuery } from '@hooks';
 
 const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
-  const { data: userId = -1 } = useUserDetailsQuery({
-    select: (data) => data.userId,
+  const { data = { userId: -1, isVerified: false } } = useUserDetailsQuery({
+    select: (data) => ({
+      userId: data.userId,
+      isVerified: data.verificationState === 'VERIFIED',
+    }),
     notifyOnChangeProps: ['data'],
   });
   const {
@@ -38,7 +41,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     isCommunityChat,
   } = route.params;
 
-  const isSentBySelf = message.senderId === userId;
+  const isSentBySelf = message.senderId === data.userId;
   const senderName = isSentBySelf ? '' : otherUserName;
   const messageWrapperStyle = {
     top: coordinates.pageY,
@@ -65,7 +68,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
   console.log(reactionId);
   if (!isSentBySelf) {
     message.reactions.forEach((reaction) => {
-      isLikedMessage = reaction.sender === userId;
+      isLikedMessage = reaction.sender === data.userId;
       if (isLikedMessage) {
         reactionId = reaction.reactionId;
       }
@@ -120,7 +123,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
         <BubbleContent
           message={message}
           otherUserName={otherUserName}
-          selfId={userId}
+          selfId={data.userId}
           onGenerateLinkPreview={() => {}}
           onPressPOVReply={() => {}}
           onPressReply={() => {}}
@@ -131,7 +134,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             variant="c1-m"
             style={{
               color:
-                message.senderId !== userId
+                message.senderId !== data.userId
                   ? TIME_COLOR
                   : colors.typography.tDisabled,
               marginTop: 4,
@@ -149,7 +152,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 height: 1,
                 marginVertical: 4,
                 backgroundColor:
-                  userId === message.senderId
+                  data.userId === message.senderId
                     ? colors.typography.tDisabled
                     : colors.greenShades.matchRecCard,
               }}
@@ -246,6 +249,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
               <Show when={isSentBySelf}>
                 <DeleteMenuOption
                   chatRoomId={chatRoomId}
+                  isCommunityChat={isCommunityChat}
                   messageId={message.messageId}
                   isNotSent={
                     message.sendStatus === 'failed' ||
@@ -269,24 +273,47 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
               <Show when={message.senderId !== 18868}>
                 <>
                   <View style={styles.divider} />
-                  <ReplyMenuOption
-                    isCommunityChat={isCommunityChat ?? false}
-                    message={message}
-                    messageSenderName={senderName}
-                    onReply={() => {
-                      // AnalyticsManager.logEvent({
-                      //   eventType: EventEnum.Chatroom,
-                      //   eventName: 'Message Selected : Reply Option',
-                      //   properties: {
-                      //     chatroomId: chatRoomId,
-                      //     messageId: message.messageId,
-                      //     senderId: message.senderId,
-                      //     isSentBySelf,
-                      //   },
-                      // });
-                      dismissScreen();
-                    }}
-                  />
+                  {isCommunityChat ? (
+                    data.isVerified ? (
+                      <ReplyMenuOption
+                        isCommunityChat={isCommunityChat ?? false}
+                        message={message}
+                        messageSenderName={senderName}
+                        onReply={() => {
+                          // AnalyticsManager.logEvent({
+                          //   eventType: EventEnum.Chatroom,
+                          //   eventName: 'Message Selected : Reply Option',
+                          //   properties: {
+                          //     chatroomId: chatRoomId,
+                          //     messageId: message.messageId,
+                          //     senderId: message.senderId,
+                          //     isSentBySelf,
+                          //   },
+                          // });
+                          dismissScreen();
+                        }}
+                      />
+                    ) : null
+                  ) : (
+                    <ReplyMenuOption
+                      isCommunityChat={isCommunityChat ?? false}
+                      message={message}
+                      messageSenderName={senderName}
+                      onReply={() => {
+                        // AnalyticsManager.logEvent({
+                        //   eventType: EventEnum.Chatroom,
+                        //   eventName: 'Message Selected : Reply Option',
+                        //   properties: {
+                        //     chatroomId: chatRoomId,
+                        //     messageId: message.messageId,
+                        //     senderId: message.senderId,
+                        //     isSentBySelf,
+                        //   },
+                        // });
+                        dismissScreen();
+                      }}
+                    />
+                  )}
                   <View style={styles.divider} />
                   <Show when={!isSentBySelf}>
                     <ReportMenuOption

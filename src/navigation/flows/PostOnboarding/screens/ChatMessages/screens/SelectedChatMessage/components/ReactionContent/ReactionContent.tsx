@@ -10,8 +10,11 @@ import {
 import { Pressable, View } from 'react-native';
 import { borderRadii, colors } from '@foundation';
 import {
+  useCommunityMessageReactionQuery,
   useReactToMessageMutation,
   useSendCommunityReactionMutation,
+  useUpdateCommunityReactionMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import { Emoji } from 'rn-emoji-picker/dist/interfaces';
@@ -35,6 +38,23 @@ const ReactionContent = ({
     '0x1f975',
   ];
 
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+
+  const { data: reactions } = useCommunityMessageReactionQuery({
+    chatroomId,
+    messageId,
+    isCommunityChat: isCommunityMessage,
+  });
+
+  console.log('reactions', reactions);
+
+  const isReactedByUser =
+    reactions && reactions.filter((a) => a.sender === userId).length > 0;
+
+  console.log('isReacted', isReactedByUser);
+
   const onPressMore = () => {
     bottomSheetRef.current?.present();
   };
@@ -46,23 +66,37 @@ const ReactionContent = ({
 
   const { mutate: communityReact } = useSendCommunityReactionMutation({});
 
+  const { mutate: communityMessageEditReaction } =
+    useUpdateCommunityReactionMutation();
+
   const onSelectEmoji = (emoji: Emoji) => {
-    console.log(emoji);
     bottomSheetRef.current?.dismiss();
     onSendReaction();
     if (isCommunityMessage) {
-      communityReact({
-        chatroomId,
-        messageId,
-        reaction: emoji.unified.split('-')[0],
-        reactionId: Crypto.randomUUID(),
-      });
-    } else
+      if (isReactedByUser) {
+        console.log('updating');
+        communityMessageEditReaction({
+          chatroomId,
+          messageId,
+          reaction: emoji.unified.split('-')[0],
+          reactionId: reactions?.filter((a) => a.sender === userId)[0]
+            .reactionId,
+        });
+      } else {
+        communityReact({
+          chatroomId,
+          messageId,
+          reaction: emoji.unified.split('-')[0],
+          reactionId: Crypto.randomUUID(),
+        });
+      }
+    } else {
       mutateLike({
         chatRoomId: chatroomId,
         messageId: messageId,
         reaction: emoji.unified.split('-')[0],
       });
+    }
   };
   return (
     <>
@@ -84,12 +118,22 @@ const ReactionContent = ({
               key={a}
               onPress={() => {
                 if (isCommunityMessage) {
-                  communityReact({
-                    chatroomId,
-                    messageId,
-                    reaction: a,
-                    reactionId: Crypto.randomUUID(),
-                  });
+                  if (isReactedByUser) {
+                    communityMessageEditReaction({
+                      chatroomId,
+                      messageId,
+                      reaction: a,
+                      reactionId: reactions?.filter(
+                        (a) => a.sender === userId
+                      )[0].reactionId,
+                    });
+                  } else
+                    communityReact({
+                      chatroomId,
+                      messageId,
+                      reaction: a,
+                      reactionId: Crypto.randomUUID(),
+                    });
                 } else {
                   mutateLike({
                     chatRoomId: chatroomId,

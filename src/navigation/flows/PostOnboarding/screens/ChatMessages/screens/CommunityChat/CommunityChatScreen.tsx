@@ -109,9 +109,9 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  // const presentHandleInfoSheet = () => {
-  //   userHandleSheetRef.current?.presentHandleInfoSheet();
-  // };
+  const presentHandleInfoSheet = () => {
+    userHandleSheetRef.current?.presentHandleInfoSheet();
+  };
 
   const openEditHandleSheet = () => {
     userHandleSheetRef.current?.presentEditHandleSheet();
@@ -168,7 +168,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           <ChatInterface
             chatroomId={chatroomId}
             chatroomIdentifier={chatroomIdentifier}
-            presentEditSheet={openEditHandleSheet}
+            presentEditSheet={presentHandleInfoSheet}
           />
         </GestureSheet>
       </View>

@@ -1,3 +1,9 @@
+import {
+  CommunityChatReportPayload,
+  FetchIosNotificationPreferencesPayload,
+  FetchIosNotificationPreferencesResponse,
+  UpdateIosNotificationPreferencesPayload,
+} from './types';
 import { fetcher, getHeaders } from '@api/utils';
 import {
   getRawContentType,
@@ -7,12 +13,6 @@ import {
 } from '../chat/send/utils';
 
 import { UserSentMessage } from '@types';
-import {
-  CommunityChatReportPayload,
-  FetchIosNotificationPreferencesPayload,
-  FetchIosNotificationPreferencesResponse,
-  UpdateIosNotificationPreferencesPayload,
-} from './types';
 
 const BASE_URL = '/v1/communities';
 
@@ -140,6 +140,12 @@ const updateReactionForCommunityMessage = async ({
   reaction,
   reactionId,
   authToken,
+}: {
+  chatroomId: string;
+  messageId: string;
+  reaction: string;
+  reactionId: string;
+  authToken: string;
 }) => {
   const response = await fetcher<{ data: { success: boolean } }>(
     `${BASE_URL}/reaction/update`,
@@ -150,6 +156,7 @@ const updateReactionForCommunityMessage = async ({
         reaction,
         reaction_id: reactionId,
       }),
+      method: 'POST',
       headers: getHeaders({ authToken }),
     }
   );
@@ -202,6 +209,31 @@ const getIOSNotificationPreferences = async ({
   };
 };
 
+const deleteCommunityMessage = async ({
+  chatroomId,
+  messageId,
+
+  authToken,
+}: {
+  chatroomId: string;
+  messageId: string;
+
+  authToken: string;
+}) => {
+  const response = await fetcher<{ data: { success: boolean } }>(
+    `${BASE_URL}/chat/delete`,
+    {
+      body: JSON.stringify({
+        chatroom_id: chatroomId,
+        message_id: messageId,
+      }),
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+    }
+  );
+  return response;
+};
+
 export {
   deleteReactionForCommunityMessage,
   getAvailableCommunities,
@@ -212,4 +244,5 @@ export {
   sendReactionForCommunityMessage,
   updateIOSNotificationPreferences,
   updateReactionForCommunityMessage,
+  deleteCommunityMessage,
 };

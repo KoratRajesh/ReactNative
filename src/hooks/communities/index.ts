@@ -14,6 +14,6 @@ export { default as useCommunityMessageReactionQuery } from './useCommunityMessa
 export { default as useFetchCommunityNotifications } from './useFetchCommunityNotifications';
 export { default as useUpdateCommunityNotification } from './useUpdateCommunityNotification';
 export { default as useReportCommunityChat } from './useReportCommunityChat';
-
+export { default as useDeleteCommunityMessageMutation } from './useDeleteCommunityMessageMutation';
 export { Community } from './useGetCommunityInfo';
 export { JoinedCommunitiesQueryData } from './useJoinedCommunitiesQuery';

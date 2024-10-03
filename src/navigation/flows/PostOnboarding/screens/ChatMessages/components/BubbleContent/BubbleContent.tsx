@@ -748,6 +748,8 @@ const BubbleContent = ({
         ? 'Schmooze'
         : message.reply.senderId === selfId
         ? 'You'
+        : message.senderMeta
+        ? message.senderMeta.handle
         : otherUserName;
   }
   const onPressReplyPOV = () => {
