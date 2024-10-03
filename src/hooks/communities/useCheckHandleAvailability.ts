@@ -66,7 +66,7 @@ const useCheckHandleAvailability = ({
           authToken,
           handleName: query,
         });
-        if (data) {
+        if (data.isAvailable) {
           return {
             isValid: true,
             reason: '',

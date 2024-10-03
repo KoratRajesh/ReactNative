@@ -2,14 +2,14 @@ import { dimensions } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  divider: {
+  option: {
     paddingVertical: dimensions[4],
   },
   text: {
     textAlign: 'center',
   },
   wrapper: {
-    padding: 20,
+    paddingHorizontal: 20,
   },
 });
 

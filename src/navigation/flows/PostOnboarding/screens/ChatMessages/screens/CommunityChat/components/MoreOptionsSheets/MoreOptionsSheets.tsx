@@ -17,12 +17,16 @@ import CommunityGuidelinesSheet from '../CommunityGuidelinesSheet';
 import CommunityNotificationSheet from '../CommunityNotificationSheet';
 import { Keyboard } from 'react-native';
 import MoreOptionsModal from '../MoreOptionsModal';
+import { useFetchInitData } from '@hooks';
 
 const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
   ({ collapseSheet, openEditHandleSheet }, ref) => {
     const bottomModalRef = useRef<BottomModalRef>(null);
     const guidelinesRef = useRef<BottomSheetRef>(null);
     const notificationSheetRef = useRef<BottomSheetRef>(null);
+    const { data: userAppConfig } = useFetchInitData({
+      select: (data) => data.userAppConfig,
+    });
 
     useImperativeHandle(
       ref,
@@ -66,18 +70,24 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
     }, []);
 
     const moreOptionsModalOptions = useMemo(() => {
+      const hasTextedBefore = userAppConfig?.communityMessageSent ?? false;
       const options = [
         { title: 'Group Details', onPress: onPressGroupDetails },
-        { title: 'Edit Handle', onPress: onPressEditHandle },
         { title: 'Manage Notifications', onPress: onPressNotifications },
         { title: 'Community Guidelines', onPress: onPressGuidelines },
       ];
+
+      const handleOption = { title: 'Edit Handle', onPress: onPressEditHandle };
+      if (hasTextedBefore) {
+        options.splice(1, 0, handleOption);
+      }
       return options;
     }, [
       onPressEditHandle,
       onPressGroupDetails,
       onPressGuidelines,
       onPressNotifications,
+      userAppConfig?.communityMessageSent,
     ]);
 
     return (

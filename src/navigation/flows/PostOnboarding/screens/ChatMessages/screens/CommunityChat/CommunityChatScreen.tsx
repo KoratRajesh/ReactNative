@@ -1,5 +1,5 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Animated, View, ViewStyle } from 'react-native';
+import { Animated, Keyboard, View, ViewStyle } from 'react-native';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   BottomSheet,
@@ -156,6 +156,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
           onPressMoreOptions={() => {
+            Keyboard.dismiss();
             moreOptionsRef.current?.presentMoreOptions();
           }}
         />

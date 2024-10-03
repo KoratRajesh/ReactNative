@@ -1,5 +1,5 @@
 import { View, Pressable } from 'react-native';
-
+import { Fragment } from 'react';
 import { Divider, Show, StyledText } from '@components';
 import { colors } from '@foundation';
 
@@ -10,14 +10,14 @@ const MoreOptionsModal = ({ options }: Props) => {
   const renderedOptions = options.map((option, index) => {
     const isLast = index === options.length - 1;
     return (
-      <Pressable key={option.title} onPress={option.onPress}>
-        <StyledText style={styles.text}>{option.title}</StyledText>
+      <Fragment key={option.title}>
+        <Pressable style={styles.option} onPress={option.onPress}>
+          <StyledText style={styles.text}>{option.title}</StyledText>
+        </Pressable>
         <Show when={!isLast}>
-          <View style={styles.divider}>
-            <Divider color={colors.divider.dividerBlueDiv} />
-          </View>
+          <Divider color={colors.divider.dividerBlueDiv} />
         </Show>
-      </Pressable>
+      </Fragment>
     );
   });
   return <View style={styles.wrapper}>{renderedOptions}</View>;
