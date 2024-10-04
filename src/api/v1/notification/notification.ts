@@ -1,5 +1,8 @@
 import { fetcher, getHeaders } from '@api/utils';
-import { NotificationChannelRawResponse } from './types';
+import {
+  FetchIOSNotifChannelGroupsResponse,
+  NotificationChannelRawResponse,
+} from './types';
 import { AndroidImportance } from '@notifee/react-native';
 
 const PATH_PREFIX = '/v1/notification';
@@ -28,6 +31,32 @@ const sendNotificationReadReceipt = async ({
     }
   );
   return success;
+};
+
+const fetchIosChannelGroups = async ({ authToken }: { authToken: string }) => {
+  const { data } = await fetcher<FetchIOSNotifChannelGroupsResponse>(
+    `${PATH_PREFIX}/ios/channel-groups`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+
+  return {
+    channelGroups: data.channel_groups.map((group) => {
+      return {
+        id: group.id,
+        name: group.name,
+        channels: group.channels.map((channel) => {
+          return {
+            id: channel.id,
+            name: channel.name,
+            importance: channel.importance,
+            isNotificationOn: channel.is_notification_on,
+          };
+        }),
+      };
+    }),
+  };
 };
 
 const createChannelGroups = async ({ authToken }: { authToken: string }) => {
@@ -87,4 +116,5 @@ export {
   sendNotificationReadReceipt,
   sendChannelPermissionStatus,
   createChannelGroups,
+  fetchIosChannelGroups,
 };

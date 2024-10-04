@@ -14,19 +14,28 @@ import {
 } from 'react';
 
 import CommunityGuidelinesSheet from '../CommunityGuidelinesSheet';
-import CommunityNotificationSheet from '../CommunityNotificationSheet';
-import { Keyboard } from 'react-native';
+import { CommunityNotificationSheet } from '../CommunityNotificationSheet';
+import { Keyboard, Platform } from 'react-native';
 import MoreOptionsModal from '../MoreOptionsModal';
-import { useFetchInitData } from '@hooks';
+import {
+  useAuth,
+  useFetchInitData,
+  useIosNotificationChannelQuery,
+} from '@hooks';
+import { NotificationManager } from '@managers';
 
 const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
   ({ collapseSheet, openEditHandleSheet }, ref) => {
     const bottomModalRef = useRef<BottomModalRef>(null);
     const guidelinesRef = useRef<BottomSheetRef>(null);
+    const { data: iosChannels } = useIosNotificationChannelQuery({});
+
     const notificationSheetRef = useRef<BottomSheetRef>(null);
     const { data: userAppConfig } = useFetchInitData({
       select: (data) => data.userAppConfig,
     });
+
+    const authToken = useAuth((auth) => auth.token);
 
     useImperativeHandle(
       ref,
@@ -90,9 +99,36 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
       userAppConfig?.communityMessageSent,
     ]);
 
+    const onDismissNotifSheet = useCallback(async () => {
+      if (!authToken) return;
+
+      const status = await NotificationManager.getPermissionStatus();
+      const isPermissionGranted = status === 'GRANTED';
+
+      const preferencesPayload = {
+        isNotificationEnabled: isPermissionGranted,
+        authToken: authToken,
+      };
+
+      if (Platform.OS === 'android') {
+        await NotificationManager.updatePreferencesOnServer(preferencesPayload);
+      } else {
+        const allChannels =
+          iosChannels?.channelGroups.flatMap((group) => group.channels) ?? [];
+        const preferences = allChannels.map((channel) => ({
+          id: channel.id,
+          is_notification_on: channel.isNotificationOn,
+        }));
+        await NotificationManager.updatePreferencesOnServer({
+          ...preferencesPayload,
+          iosPreferences: preferences,
+        });
+      }
+    }, [authToken, iosChannels?.channelGroups]);
+
     return (
       <>
-        <BottomSheet ref={notificationSheetRef}>
+        <BottomSheet ref={notificationSheetRef} onDismiss={onDismissNotifSheet}>
           <CommunityNotificationSheet />
         </BottomSheet>
         <BottomSheet ref={guidelinesRef}>

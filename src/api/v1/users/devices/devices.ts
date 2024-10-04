@@ -7,6 +7,7 @@ import {
 } from './types';
 import { getDeviceKey } from '@utils';
 import notifee from '@notifee/react-native';
+import { Platform } from 'react-native';
 
 const PATH_PREFIX = '/v2/users/devices';
 
@@ -37,8 +38,12 @@ const saveNotificationPreferences = async ({
     brand,
     device_id: deviceId,
     device_key: deviceKey,
-    android_channel_permissions: channelMapping,
   };
+  if (Platform.OS === 'android') {
+    rawPayload.android_channel_permissions = channelMapping;
+  } else {
+    rawPayload.ios_channel_permissions = data.ios_channel_permissions;
+  }
 
   const { success } = await fetcher<{ success: boolean }>(
     `${PATH_PREFIX}/register`,

@@ -7,37 +7,31 @@ import {
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '@hooks';
 
-import { getIOSNotificationPreferences } from '@api';
-import { Platform } from 'react-native';
+import { fetchIosChannelGroups } from '@api';
 
-type ApiReturnType = ReturnType<typeof getIOSNotificationPreferences>;
-export type CommunityNotifications = Awaited<ApiReturnType>;
+type ApiReturnType = ReturnType<typeof fetchIosChannelGroups>;
+type QueryData = Awaited<ApiReturnType>;
 
 type BaseOptions = Omit<
-  UseQueryOptions<
-    CommunityNotifications,
-    unknown,
-    CommunityNotifications,
-    string[]
-  >,
+  UseQueryOptions<QueryData, unknown, QueryData, string[]>,
   'queryKey' | 'queryFn' | 'select'
 >;
 
-const useFetchCommunityNotifications = ({ ...options }: BaseOptions) => {
+const useIosNotificationChannelQuery = ({ ...options }: BaseOptions) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
   const communitiesQuery = useQuery({
-    queryKey: QueryKeyGenerator.CommunityNotifications(),
+    queryKey: QueryKeyGenerator.IOSNotificationChannels(),
     queryFn: async () => {
       if (!authToken) throw Error('not authorized');
-      const response = await getIOSNotificationPreferences({
+      const response = await fetchIosChannelGroups({
         authToken,
       });
       return response;
     },
-    enabled: isSignedIn && Platform.OS === 'ios',
-    staleTime: 5 * 1000 * 60,
-    cacheTime: 5 * 1000 * 60,
+    enabled: isSignedIn,
+    staleTime: Infinity,
+    cacheTime: Infinity,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     retry: (count: number, error: Error) => {
@@ -57,4 +51,5 @@ const useFetchCommunityNotifications = ({ ...options }: BaseOptions) => {
   return communitiesQuery;
 };
 
-export default useFetchCommunityNotifications;
+export default useIosNotificationChannelQuery;
+export { QueryData as IOSNotificationChannelQueryData };

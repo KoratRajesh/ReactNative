@@ -12,6 +12,7 @@ interface NotificationPermissionManager extends PermissionManager {
   updatePreferencesOnServer: (params: {
     isNotificationEnabled: boolean;
     authToken: string;
+    iosPreferences?: { id: string; is_notification_on: boolean }[];
   }) => Promise<{ isUpdated: boolean }>;
   updateNewTokenToServer: (params: {
     authToken: string;
@@ -57,7 +58,11 @@ const NotificationManager: NotificationPermissionManager = {
     }
   },
 
-  updatePreferencesOnServer: async ({ isNotificationEnabled, authToken }) => {
+  updatePreferencesOnServer: async ({
+    isNotificationEnabled,
+    authToken,
+    iosPreferences,
+  }) => {
     try {
       const token = await messaging().getToken();
 
@@ -69,6 +74,7 @@ const NotificationManager: NotificationPermissionManager = {
           platform: Platform.OS,
           version:
             Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+          ios_channel_permissions: iosPreferences,
         },
       });
       if (Platform.OS === 'android') {

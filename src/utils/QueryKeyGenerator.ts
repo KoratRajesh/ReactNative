@@ -130,6 +130,7 @@ const QueryKeyGenerator = {
   CrushList: () => ['crush', 'list'],
 
   NotificationChannels: () => ['notification', 'channels'],
+  IOSNotificationChannels: () => ['notification', 'ios', 'channels'],
 
   // UGC
   UgcTags: () => ['ugc', 'tags'],
