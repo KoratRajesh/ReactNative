@@ -152,21 +152,11 @@ const UserSentMessage = forwardRef<View, Props>(
                       : colors.greenShades.matchRecCard,
                 }}
               />
-              <View
-                style={{
-                  justifyContent: 'center',
-                  flexDirection: 'row',
-                  gap: dimensions[1],
-                  alignItems: 'center',
-                }}
-              >
+              <View style={styles.linkWrapper}>
                 <FastImage
                   resizeMode="contain"
                   source={require('@images/chat-screen/linkIcon.webp')}
-                  style={{
-                    height: dimensions[3],
-                    width: dimensions[3],
-                  }}
+                  style={styles.linkIcon}
                 />
                 <Pressable
                   onPress={() => {
@@ -189,11 +179,7 @@ const UserSentMessage = forwardRef<View, Props>(
                     }
                   }}
                 >
-                  <StyledText
-                    style={{
-                      color: colors.primary.yaleBlue,
-                    }}
-                  >
+                  <StyledText style={{ color: colors.primary.yaleBlue }}>
                     {message.meta.linkText}
                   </StyledText>
                 </Pressable>
@@ -311,10 +297,7 @@ const UserSentMessage = forwardRef<View, Props>(
           >
             <FastImage
               source={require('@images/chat-screen/retry-send.webp')}
-              style={{
-                height: 20,
-                width: 20,
-              }}
+              style={styles.retry}
             />
           </Pressable>
         </Show>

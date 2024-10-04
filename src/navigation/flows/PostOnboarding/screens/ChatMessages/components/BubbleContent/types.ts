@@ -9,8 +9,3 @@ export interface Props {
   onPressReply: () => void;
   onPressPOVReply: (povMessageId: string, index: number) => void;
 }
-
-export interface GifProps {
-  id: string;
-  messageId: string;
-}

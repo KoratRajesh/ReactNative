@@ -6,22 +6,22 @@ import type {
   ReplyMediaMessage,
   ReplyTextMessage,
 } from '@types';
-import type { GifProps, Props } from './types';
+import type { Props } from './types';
 import { Linking, Pressable, View } from 'react-native';
 import { PlayIcon, Show, StyledText } from '@components';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { colors, dimensions, gridSystem } from '@foundation';
 import { useAuth, useLinkPreviewData } from '@hooks';
 
 import BubbleReplyTag from '../BubbleReplyTag';
 import { CommonCompliment } from './components';
 import FastImage from 'react-native-fast-image';
-import { GiphyMediaView } from '@giphy/react-native-sdk';
 import Hyperlink from 'react-native-hyperlink';
 import { UpdateMode } from 'realm';
 import { getGifId } from '@utils';
 import styles from './styles';
 import { useRealm } from '@realm/react';
+import GifComponent from '../Gif';
 
 const getComplimentUrl = (
   version: number,
@@ -131,13 +131,56 @@ const BubbleContent = ({
     .objects('ChatMessageMedia')
     .filtered('messageId == $0', message.messageId);
 
+  const handleImageLoad = useCallback(
+    (event, setImageSize, setAspectRatio, saveImageSizeToDb) => {
+      const { width, height } = event.nativeEvent;
+      setImageSize({ width, height });
+      setAspectRatio(width / height);
+
+      if (messageObject.length <= 0) {
+        imageSizeRead.current = true;
+        saveImageSizeToDb({ width, height });
+      }
+    },
+    [messageObject.length]
+  );
+
+  const renderFastImage = useCallback(
+    (messageContent, imageSize, aspectRatio, onLoad) => {
+      return (
+        <FastImage
+          resizeMode="cover"
+          source={{
+            uri: messageContent.previewUrl,
+            headers: { Authorization: authToken ?? '' },
+          }}
+          style={
+            imageSize.height > 0 && aspectRatio !== 0
+              ? {
+                  aspectRatio,
+                  width: '100%',
+                  overflow: 'hidden',
+                  borderRadius: 12,
+                  backgroundColor: colors.red,
+                }
+              : styles.media
+          }
+          onLoad={onLoad}
+        />
+      );
+    },
+    [authToken]
+  );
+
   useEffect(() => {
     if (messageObject.length > 0 && !imageSizeRead.current) {
       imageSizeRead.current = true;
       const object = messageObject[0];
       const { height, width } = object;
-      setImageSize({ height: object.height, width: object.width });
-      if (height != 0 && width != 0) setAspectRatio(width / height);
+      const h = height as number;
+      const w = width as number;
+      setImageSize({ height: h, width: w });
+      if (height != 0 && width != 0) setAspectRatio(w / h);
     }
   }, [messageObject]);
 
@@ -238,11 +281,7 @@ const BubbleContent = ({
         ) : null}
       </View>
     );
-    return (
-      <View style={[styles.contentWrapper, styles.textContentWrapper]}>
-        {renderedMessage}
-      </View>
-    );
+    return <View style={styles.contentWrapper}>{renderedMessage}</View>;
   }
 
   if (message.content && message.content.length >= 0) {
@@ -284,7 +323,7 @@ const BubbleContent = ({
             case 'gif': {
               const gifId = getGifId(messageContent.url);
               renderedMessage = (
-                <Gif id={gifId} messageId={message.messageId} />
+                <GifComponent id={gifId} messageId={message.messageId} />
               );
               break;
             }
@@ -350,9 +389,7 @@ const BubbleContent = ({
             {message.type === 'text' ? (
               <Show when={!!linkPreviewData?.linkImg}>
                 <Pressable
-                  style={{
-                    gap: 8,
-                  }}
+                  style={{ gap: 8 }}
                   onPress={() => {
                     if (linkPreviewData) {
                       Linking.openURL(linkPreviewData?.url);
@@ -492,105 +529,47 @@ const BubbleContent = ({
       case 'media':
       case 'mediaReply': {
         const messageContent = message.content[0];
+
         switch (messageContent.type) {
           case 'gif': {
             const gifId = getGifId(messageContent.url);
-            renderedMessage = <Gif id={gifId} messageId={message.messageId} />;
-            break;
-          }
-          case 'image': {
             renderedMessage = (
-              <FastImage
-                resizeMode="cover"
-                source={{
-                  uri: messageContent.previewUrl,
-
-                  headers: {
-                    Authorization: authToken ?? '',
-                  },
-                }}
-                style={
-                  imageSize.height > 0 && aspectRatio != 0
-                    ? {
-                        width:
-                          imageSize.height > imageSize.width
-                            ? gridSystem.nestedGrid.getWidthByColumns(5)
-                            : gridSystem.nestedGrid.getWidthByColumns(5),
-                        height: Math.min(
-                          430,
-                          (imageSize.height > imageSize.width
-                            ? gridSystem.nestedGrid.getWidthByColumns(5)
-                            : gridSystem.nestedGrid.getWidthByColumns(5)) *
-                            (1 / aspectRatio)
-                        ),
-                        overflow: 'hidden',
-                        borderRadius: 12,
-                      }
-                    : styles.media
-                }
-                onLoad={(event) => {
-                  setImageSize({
-                    height: event.nativeEvent.height,
-                    width: event.nativeEvent.width,
-                  });
-                  setAspectRatio(
-                    event.nativeEvent.width / event.nativeEvent.height
-                  );
-                  if (messageObject.length <= 0) {
-                    imageSizeRead.current = true;
-
-                    saveImageSizeToDb({
-                      height: event.nativeEvent.height,
-                      width: event.nativeEvent.width,
-                    });
-                  }
-                }}
-              />
+              <GifComponent id={gifId} messageId={message.messageId} />
             );
             break;
           }
+
+          case 'image': {
+            renderedMessage = renderFastImage(
+              messageContent,
+              imageSize,
+              aspectRatio,
+              (event) =>
+                handleImageLoad(
+                  event,
+                  setImageSize,
+                  setAspectRatio,
+                  saveImageSizeToDb
+                )
+            );
+            break;
+          }
+
           case 'video': {
             renderedMessage = (
               <>
-                <FastImage
-                  resizeMode="contain"
-                  source={{
-                    uri: messageContent.thumbnailUrl,
-                  }}
-                  style={
-                    imageSize.height > 0 && aspectRatio != 0
-                      ? {
-                          width:
-                            imageSize.height > imageSize.width
-                              ? gridSystem.nestedGrid.getWidthByColumns(5)
-                              : gridSystem.nestedGrid.getWidthByColumns(5),
-                          height:
-                            (imageSize.height > imageSize.width
-                              ? gridSystem.nestedGrid.getWidthByColumns(5)
-                              : gridSystem.nestedGrid.getWidthByColumns(5)) *
-                            (1 / aspectRatio),
-                          borderRadius: 12,
-                        }
-                      : styles.media
-                  }
-                  onLoad={(event) => {
-                    setImageSize({
-                      height: event.nativeEvent.height,
-                      width: event.nativeEvent.width,
-                    });
-                    setAspectRatio(
-                      event.nativeEvent.width / event.nativeEvent.height
-                    );
-                    if (messageObject.length <= 0) {
-                      imageSizeRead.current = true;
-
-                      saveImageSizeToDb({
-                        height: event.nativeEvent.height,
-                        width: event.nativeEvent.width,
-                      });
-                    }
-                  }}
-                />
+                {renderFastImage(
+                  messageContent,
+                  imageSize,
+                  aspectRatio,
+                  (event) =>
+                    handleImageLoad(
+                      event,
+                      setImageSize,
+                      setAspectRatio,
+                      saveImageSizeToDb
+                    )
+                )}
                 <View style={[styles.media, styles.videoOverlay]}>
                   <PlayIcon color={colors.common.white} size={dimensions[13]} />
                 </View>
@@ -759,12 +738,7 @@ const BubbleContent = ({
     onPressPOVReply(povMessageId, message.meta.memeIndex);
   };
   return (
-    <View
-      style={[
-        styles.contentWrapper,
-        message.type === 'text' ? styles.textContentWrapper : null,
-      ]}
-    >
+    <View style={styles.contentWrapper}>
       <Show when={isReplyVisible}>
         <BubbleReplyTag
           isSentBySelf={isSentBySelf}
@@ -783,114 +757,11 @@ const BubbleContent = ({
       {typeof message.content !== 'string' &&
       message.content.length > 0 &&
       message.content[0].caption ? (
-        <StyledText
-          style={{
-            padding: 4,
-          }}
-        >
+        <StyledText style={{ paddingVertical: 4 }}>
           {message.content[0].caption}
         </StyledText>
       ) : null}
     </View>
-  );
-};
-
-const Gif = ({ id, messageId }: GifProps) => {
-  const giphyViewRef = useRef<GiphyMediaView>(null);
-  const playTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const playGif = () => {
-    if (playTimeoutRef.current) {
-      clearTimeout(playTimeoutRef.current);
-    }
-
-    giphyViewRef.current?.resume();
-
-    // Stop the GIF after 10 seconds of continuous playback.
-    playTimeoutRef.current = setTimeout(() => {
-      giphyViewRef.current?.pause();
-      playTimeoutRef.current = null;
-    }, 10000);
-  };
-  const gifURL = `https://media.giphy.com/media/${id}/giphy.gif`;
-  const [imageSize, setImageSize] = useState<{ height: number; width: number }>(
-    { height: 0, width: 0 }
-  );
-
-  const realm = useRealm();
-  const imageSizeRead = useRef(false);
-
-  const [aspectRatio, setAspectRatio] = useState(0);
-
-  const messageObject = realm
-    .objects('ChatMessageMedia')
-    .filtered('messageId == $0', messageId);
-
-  const saveImageSizeToDb = ({ height, width }) => {
-    realm.write(() => {
-      realm.create(
-        'ChatMessageMedia',
-        {
-          messageId: messageId,
-          height,
-          width,
-        },
-        UpdateMode.Never
-      );
-    });
-  };
-
-  useEffect(() => {
-    if (messageObject.length > 0 && !imageSizeRead.current) {
-      imageSizeRead.current = true;
-      const object = messageObject[0];
-      const { height, width } = object;
-      setImageSize({ height: object.height, width: object.width });
-      if (height != 0 && width != 0) setAspectRatio(width / height);
-    }
-  }, [messageObject]);
-
-  return (
-    <Pressable onPress={playGif}>
-      <FastImage
-        resizeMode="contain"
-        source={{
-          uri: gifURL,
-          cache: 'immutable',
-          priority: 'high',
-        }}
-        style={
-          aspectRatio === 0
-            ? styles.media
-            : {
-                width:
-                  imageSize.height > imageSize.width
-                    ? gridSystem.nestedGrid.getWidthByColumns(5)
-                    : gridSystem.nestedGrid.getWidthByColumns(5),
-                height:
-                  gridSystem.nestedGrid.getWidthByColumns(5) *
-                  (1 / aspectRatio),
-                borderRadius: 14,
-                overflow: 'hidden',
-              }
-        }
-        onLoad={(event) => {
-          setImageSize({
-            height: event.nativeEvent.height,
-            width: event.nativeEvent.width,
-          });
-          setAspectRatio(event.nativeEvent.width / event.nativeEvent.height);
-          if (messageObject.length <= 0) {
-            imageSizeRead.current = true;
-
-            saveImageSizeToDb({
-              height: event.nativeEvent.height,
-              width: event.nativeEvent.width,
-            });
-          }
-        }}
-      />
-      <View style={styles.gifCover} />
-    </Pressable>
   );
 };
 
