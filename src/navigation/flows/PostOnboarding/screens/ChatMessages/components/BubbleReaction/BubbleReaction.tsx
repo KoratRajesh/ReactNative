@@ -42,7 +42,15 @@ const BubbleReaction = ({
     );
   }
 
-  const trimmedReactions = reactions.slice(0, Math.min(3, reactions.length));
+  const uniqueReactions: Set<string> = new Set();
+
+  // Iterate through reactions and add them to the Set
+  for (const reaction of reactions.values()) {
+    uniqueReactions.add(reaction.reaction);
+  }
+
+  // Convert Set to array and limit to 3
+  const result = Array.from(uniqueReactions).slice(0, 3);
 
   return (
     <View
@@ -59,21 +67,17 @@ const BubbleReaction = ({
         borderWidth: 1.2,
       }}
     >
-      {trimmedReactions.map((a, index) => {
+      {result.map((a, index) => {
         return (
           <StyledText
-            key={a.reactionId}
+            key={a}
             variant="b2-m"
             style={{
-              marginRight: index === trimmedReactions.length - 1 ? 0 : 2,
+              marginRight: index === result.length - 1 ? 0 : 2,
               top: 2,
             }}
           >
-            {String.fromCodePoint(
-              parseInt(
-                a.reaction.includes('0x') ? a.reaction : '0x' + a.reaction
-              )
-            )}
+            {String.fromCodePoint(parseInt(a.includes('0x') ? a : '0x' + a))}
           </StyledText>
         );
       })}

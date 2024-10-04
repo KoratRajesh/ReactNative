@@ -272,7 +272,13 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
               </Show>
               <Show when={message.senderId !== 18868}>
                 <>
-                  <View style={styles.divider} />
+                  {isCommunityChat ? (
+                    data.isVerified ? (
+                      <View style={styles.divider} />
+                    ) : null
+                  ) : (
+                    <View style={styles.divider} />
+                  )}
                   {isCommunityChat ? (
                     data.isVerified ? (
                       <ReplyMenuOption
@@ -314,7 +320,13 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                       }}
                     />
                   )}
-                  <View style={styles.divider} />
+                  {isCommunityChat ? (
+                    data.isVerified ? (
+                      <View style={styles.divider} />
+                    ) : null
+                  ) : (
+                    <View style={styles.divider} />
+                  )}
                   <Show when={!isSentBySelf}>
                     <ReportMenuOption
                       label={isCommunityChat ? 'Report' : 'Report & unmatch'}

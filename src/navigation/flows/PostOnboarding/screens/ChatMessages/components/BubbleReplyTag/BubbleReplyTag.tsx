@@ -137,6 +137,7 @@ const BubbleReplyTag = ({
       isVideo = true;
       contentUrl = message.content[0].thumbnailUrl;
     }
+    const hasCaption = !!message.content[0].caption;
     const label = isGif ? 'GIF' : isVideo ? 'Video' : 'Photo';
     renderedMessage = (
       <View style={styles.mediaMessage}>
@@ -162,7 +163,7 @@ const BubbleReplyTag = ({
           />
         </Show>
         <StyledText style={styles.mediaMessageText} variant="c1-m">
-          {label}
+          {hasCaption ? message.content[0].caption : label}
         </StyledText>
       </View>
     );
