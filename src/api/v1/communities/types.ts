@@ -18,7 +18,7 @@ export type FetchIosNotificationPreferencesPayload = {
 export type CommunityChatReportPayload = {
   authToken: string;
   payload: {
-    chatroom_id: string;
+    community_identifier: string;
     message_content?: string;
     message_id?: string;
     message_type?: UserSentMessage['type'];

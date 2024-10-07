@@ -18,7 +18,7 @@ import {
 import { CommunityChatNavProp } from '../../types';
 import InputBox from '../InputBox';
 import { KeyboardAdjustableFrame } from '../../../../components';
-import { Message } from '@types';
+import { Message, UserSentMessage } from '@types';
 import { MessageView } from '../../../NonCSChatMessagesList/components';
 import { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
@@ -79,10 +79,10 @@ const ChatInterface = ({
     const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
     await mutate({
       payload: {
-        chatroom_id: chatroomId,
+        community_identifier: chatroomIdentifier,
         message_content: currentMessage.content ?? '',
         message_id: currentMessage.messageId,
-        message_type: currentMessage.type as Message['type'],
+        message_type: currentMessage.type as UserSentMessage['type'],
         report_reason: data.l1Reason,
         report_reason_more_text: data.otherReason,
         report_sub_reason: data.l2Reason ?? '',
