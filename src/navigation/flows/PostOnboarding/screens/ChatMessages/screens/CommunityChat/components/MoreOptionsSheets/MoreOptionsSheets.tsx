@@ -129,7 +129,7 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
     return (
       <>
         <BottomSheet ref={notificationSheetRef} onDismiss={onDismissNotifSheet}>
-          <CommunityNotificationSheet />
+          <CommunityNotificationSheet header="Manage notifications" />
         </BottomSheet>
         <BottomSheet ref={guidelinesRef}>
           <CommunityGuidelinesSheet />

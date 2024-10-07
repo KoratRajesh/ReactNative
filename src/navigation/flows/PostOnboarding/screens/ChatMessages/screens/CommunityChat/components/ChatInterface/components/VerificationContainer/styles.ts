@@ -2,9 +2,9 @@ import { StyleSheet } from 'react-native';
 import { colors } from '@foundation';
 const styles = StyleSheet.create({
   profileImage: {
+    aspectRatio: 1,
     borderRadius: 18,
-    height: 36,
-    width: 36,
+    width: 32,
   },
   verificationIcon: {
     bottom: -2,
@@ -18,8 +18,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     flexDirection: 'row',
     gap: 8,
+    paddingBottom: 28,
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingTop: 12,
     width: '100%',
   },
 });

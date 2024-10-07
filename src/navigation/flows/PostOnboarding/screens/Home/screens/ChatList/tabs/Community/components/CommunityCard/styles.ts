@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     borderColor: colors.common.white,
     borderRadius: borderRadii.full,
     borderWidth: 2,
-    height: dimensions[10],
+    height: dimensions[8],
   },
   avatarRow: {
     flexDirection: 'row',
@@ -20,6 +20,10 @@ const styles = StyleSheet.create({
     gap: dimensions[6],
     paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[5],
+  },
+  mainImage: {
+    aspectRatio: 335 / 193,
+    width: '100%',
   },
   memberStats: {
     alignItems: 'center',

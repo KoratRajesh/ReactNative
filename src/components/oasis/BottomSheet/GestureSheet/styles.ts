@@ -4,15 +4,15 @@ const styles = StyleSheet.create({
   dragBar: {
     borderRadius: 12,
     height: 6,
-    width: 80,
+    width: 60,
   },
   dragbarContainer: {
     alignItems: 'center',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     elevation: 2,
-    height: 40,
     justifyContent: 'center',
+    paddingVertical: 8,
     width: '100%',
   },
   sheetContainer: {

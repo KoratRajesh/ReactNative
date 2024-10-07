@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 16,
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
-    paddingTop: dimensions[3],
+    paddingTop: dimensions[1.5],
   },
 });
 

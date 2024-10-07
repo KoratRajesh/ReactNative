@@ -8,10 +8,14 @@ import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 
 const CommunityGuidelinesSheet = ({ onPressEdit }: Props) => {
-  const { data: userMedia } = useUserDetailsQuery({
-    select: (data) => data.userMedia,
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      communityHandleName: data.communityHandleName,
+      userMedia: data.userMedia,
+    }),
   });
-  const uri = userMedia ? userMedia[0].photoUrl : '';
+
+  const uri = userData ? userData.userMedia[0].photoUrl : '';
   return (
     <View style={styles.wrapper}>
       <StyledText variant="b2-m">
@@ -21,7 +25,7 @@ const CommunityGuidelinesSheet = ({ onPressEdit }: Props) => {
       <View style={styles.handleContainer}>
         <View style={styles.handleInfo}>
           <FastImage source={{ uri }} style={styles.avatar} />
-          <StyledText>superstar</StyledText>
+          <StyledText>{userData?.communityHandleName ?? ''}</StyledText>
           <FastImage
             source={require('@images/profile-verification-screen/verified-icon.webp')}
             style={styles.verifyIcon}

@@ -72,7 +72,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
         ),
         transform: [
           {
-            translateX: interpolate(animatedHeight.value, [40, 200], [0, -16]),
+            translateX: interpolate(animatedHeight.value, [40, 200], [0, -29]),
           },
           {
             translateY: interpolate(animatedHeight.value, [40, 200], [0, 110]),

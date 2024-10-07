@@ -8,8 +8,8 @@ const styles = StyleSheet.create({
     gap: dimensions[2],
   },
   wrapper: {
-    gap: 20,
-    padding: 20,
+    gap: 12,
+    paddingHorizontal: 20,
   },
 });
 

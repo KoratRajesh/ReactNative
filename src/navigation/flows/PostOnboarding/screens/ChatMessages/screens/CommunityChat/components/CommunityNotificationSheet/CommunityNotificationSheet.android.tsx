@@ -6,7 +6,7 @@ import CommunityNotificationSheetUI from './CommunityNotificationSheetUI';
 import { CommonProps } from './types';
 import { openNotificationSettings } from '@utils';
 
-const CommunityNotifSheetIOS = ({ showHeader }: CommonProps) => {
+const CommunityNotifSheetIOS = ({ header }: CommonProps) => {
   const { data: androidChannels } = useNotificationChannelQuery();
   const [communityChannels, setCommunityChannels] = useState<
     { id: string; name: string; isNotificationOn: boolean }[]
@@ -42,7 +42,7 @@ const CommunityNotifSheetIOS = ({ showHeader }: CommonProps) => {
   return (
     <CommunityNotificationSheetUI
       channels={communityChannels}
-      showHeader={showHeader}
+      header={header}
       onChange={onChange}
     />
   );

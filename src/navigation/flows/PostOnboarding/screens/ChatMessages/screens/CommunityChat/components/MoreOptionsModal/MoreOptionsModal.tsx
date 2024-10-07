@@ -15,7 +15,7 @@ const MoreOptionsModal = ({ options }: Props) => {
           <StyledText style={styles.text}>{option.title}</StyledText>
         </Pressable>
         <Show when={!isLast}>
-          <Divider color={colors.divider.dividerBlueDiv} />
+          <Divider color={colors.divider.dividerWhiteDiv} />
         </Show>
       </Fragment>
     );

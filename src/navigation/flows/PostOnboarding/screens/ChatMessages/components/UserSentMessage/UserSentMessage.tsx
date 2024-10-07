@@ -1,19 +1,21 @@
+import { forwardRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import type { NavigationProp, Props } from './types';
-import { QueryKeyGenerator, convertBase100ToHex } from '@utils';
+import { useNavigation } from '@react-navigation/native';
+import FastImage from 'react-native-fast-image';
+
 import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { forwardRef, useState } from 'react';
+import { QueryKeyGenerator } from '@utils';
+import { useCommunityMessageReactionQuery } from '@hooks';
+import { useQueryClient } from '@providers';
 
+import CommunityBubble from '../../screens/CommunityChat/components/CommunityBubble/CommunityBubble';
 import Bubble from '../Bubble';
 import BubbleContent from '../BubbleContent';
 import BubbleReaction from '../BubbleReaction';
-import CommunityBubble from '../../screens/CommunityChat/components/CommunityBubble/CommunityBubble';
-import FastImage from 'react-native-fast-image';
+
+import type { NavigationProp, Props } from './types';
 import styles from './styles';
-import { useCommunityMessageReactionQuery } from '@hooks';
-import { useNavigation } from '@react-navigation/native';
-import { useQueryClient } from '@providers';
 
 const UserSentMessage = forwardRef<View, Props>(
   (
@@ -103,28 +105,6 @@ const UserSentMessage = forwardRef<View, Props>(
             onPressPOVReply={onPressPOVReply!}
             onPressReply={onPressReply!}
           />
-          {(message.type === 'media' || message.type === 'mediaReply') &&
-          message.content[0].type === 'gif' ? (
-            <View
-              style={{
-                padding: 4,
-                position: 'absolute',
-                bottom: 12,
-                left: 12,
-                borderRadius: 20,
-                backgroundColor: colors.common.black + convertBase100ToHex(40),
-              }}
-            >
-              <StyledText
-                variant="c1-m"
-                style={{
-                  color: colors.common.white,
-                }}
-              >
-                GIF
-              </StyledText>
-            </View>
-          ) : null}
           <StyledText
             variant="c1-m"
             style={{

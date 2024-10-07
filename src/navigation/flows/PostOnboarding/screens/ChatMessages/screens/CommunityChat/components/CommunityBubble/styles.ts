@@ -10,7 +10,7 @@ import { StyleSheet } from 'react-native';
 
 const CARD_BORDER = borderWidths['normal'];
 const CARD_RADIUS = 16;
-const BORDER_COLOR = colors.greenShades.greenDull1;
+const BORDER_COLOR = colors.greenShades.greenDull2;
 const styles = StyleSheet.create({
   bubbleWrapper: {
     flexDirection: 'row',
@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: borderRadii.full,
     height: dimensions[4],
-    left: -2,
-    top: -4,
+    left: -4,
+    top: -2,
   },
   usernameContainer: {
     alignContent: 'center',
@@ -61,6 +61,7 @@ const styles = StyleSheet.create({
     borderWidth: CARD_BORDER,
     maxWidth: gridSystem.screenGrid.getWidthByColumns(5),
     minWidth: 64,
+    padding: 8,
   },
 });
 

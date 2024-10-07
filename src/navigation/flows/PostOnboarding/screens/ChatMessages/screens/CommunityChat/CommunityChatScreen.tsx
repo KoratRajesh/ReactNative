@@ -157,6 +157,8 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           navigateToPrevScreen={navigateToPrevScreen}
           onPressMoreOptions={() => {
             Keyboard.dismiss();
+            expandSheet();
+
             moreOptionsRef.current?.presentMoreOptions();
           }}
         />
@@ -169,6 +171,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           <ChatInterface
             chatroomId={chatroomId}
             chatroomIdentifier={chatroomIdentifier}
+            expandGestureSheet={expandSheet}
             presentEditSheet={presentHandleInfoSheet}
           />
         </GestureSheet>
@@ -210,7 +213,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
         name="community-verification"
       >
         <VerificationSheet
-          uri={communityData?.mainImage ?? ''}
+          uri={communityData?.guidelineImage ?? ''}
           onPressVerify={onPressVerify}
         />
       </BottomSheet>

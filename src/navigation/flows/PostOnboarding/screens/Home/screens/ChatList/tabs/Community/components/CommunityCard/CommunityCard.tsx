@@ -39,13 +39,11 @@ const CommunityCard = ({ communityData }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <View>
-        <FastImage
-          resizeMode="contain"
-          source={{ uri: communityData.mainImage }}
-          style={{ width: '100%', aspectRatio: 335 / 193 }}
-        />
-      </View>
+      <FastImage
+        resizeMode="cover"
+        source={{ uri: communityData.mainImage }}
+        style={styles.mainImage}
+      />
       <View style={styles.bottomWrapper}>
         <View style={styles.bottomTextWrapper}>
           <StyledText variant="h3">{communityData.title}</StyledText>
@@ -66,12 +64,14 @@ const CommunityCard = ({ communityData }: Props) => {
               );
             })}
           </View>
-          <View style={styles.memberStats}>
-            <UptrendIcon color={colors.semantics.aquaGreen} />
-            <StyledText style={styles.memberText} variant="c1-m">
-              {communityData.activeCount}
-            </StyledText>
-          </View>
+          <Show when={communityData.activeCount.length > 0}>
+            <View style={styles.memberStats}>
+              <UptrendIcon color={colors.semantics.aquaGreen} strokeWidth={2} />
+              <StyledText style={styles.memberText} variant="c1-m">
+                {communityData.activeCount}
+              </StyledText>
+            </View>
+          </Show>
         </View>
         <BaseButton
           isLoading={isLoading}

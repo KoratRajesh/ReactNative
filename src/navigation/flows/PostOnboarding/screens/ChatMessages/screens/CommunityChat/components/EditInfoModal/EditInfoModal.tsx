@@ -6,7 +6,7 @@ import { colors, dimensions } from '@foundation';
 import { MenuHorizontalIcon, Tooltip } from '@components';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const tipXOffset = Dimensions.get('screen').width - 76;
+const tipXOffset = Dimensions.get('screen').width - 70;
 
 const EditInfoModal = ({ onClose, onPressMenuInModal }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -24,13 +24,16 @@ const EditInfoModal = ({ onClose, onPressMenuInModal }: Props) => {
             />
           </View>
         </Pressable>
-        <Tooltip
-          colorScheme="tidalGreen"
-          label="You can also edit your handle from here later"
-          textVariant="b2-m"
-          tipPosition="up"
-          tipXOffset={tipXOffset}
-        />
+        <View style={{ right: -4 }}>
+          <Tooltip
+            colorScheme="tidalGreen"
+            label="You can also edit your handle from here later"
+            textVariant="b2-m"
+            tipPosition="up"
+            tipSize={6}
+            tipXOffset={tipXOffset}
+          />
+        </View>
       </View>
     </View>
   );

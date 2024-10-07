@@ -3,7 +3,7 @@ import {
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
 import { GifSendButton, ImageSendButton } from '../../../../components';
-import { IconButton, Show, ThunderBoltIcon } from '@components';
+import { Show } from '@components';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type {
   MediaMessage,
@@ -12,7 +12,7 @@ import type {
   UserSentMessage,
 } from '@types';
 import { QueryKeyGenerator, createTextMessage } from '@utils';
-import { colors, dimensions, gridSystem } from '@foundation';
+import { colors, gridSystem } from '@foundation';
 import {
   useChatAssistantDetailsQuery,
   usePopulateChatInputQuery,
@@ -30,6 +30,7 @@ import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
+import { NavigationProp } from '../../types';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -49,7 +50,7 @@ const InputBox = ({
   onHideKeyboard,
 }: Props) => {
   // const { bottom } = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(true);
@@ -241,13 +242,6 @@ const InputBox = ({
       </Show>
       <ChatInputBox
         ref={textInputRef}
-        leftSlot={
-          <IconButton
-            colorScheme="green"
-            icon={<ThunderBoltIcon size={dimensions[4]} />}
-            size="md"
-          />
-        }
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
             <ImageSendButton onSend={onPressImageSend} />

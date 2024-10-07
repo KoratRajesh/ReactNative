@@ -5,10 +5,11 @@ import { View, Pressable } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { UpdateMode } from 'realm';
 
-import { gridSystem } from '@foundation';
+import { colors, gridSystem } from '@foundation';
 
 import styles from './styles';
 import { GifProps } from './types';
+import { StyledText } from '@components';
 
 const GifComponent = ({ id, messageId }: GifProps) => {
   const giphyViewRef = useRef<GiphyMediaView>(null);
@@ -107,6 +108,11 @@ const GifComponent = ({ id, messageId }: GifProps) => {
         }}
       />
       <View style={styles.gifCover} />
+      <View style={styles.gifSignWrapper}>
+        <StyledText style={{ color: colors.common.white }} variant="c1-m">
+          GIF
+        </StyledText>
+      </View>
     </Pressable>
   );
 };

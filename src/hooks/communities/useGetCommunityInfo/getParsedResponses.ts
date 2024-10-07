@@ -30,6 +30,7 @@ const transformCommunity = (communityRaw: CommunityRaw): Community => {
     lastMessageDetails: parsedLastMessage,
     mainImage: communityRaw.main_image ?? '',
     headerDescription: communityRaw.header_description ?? '',
+    guidelineImage: communityRaw.guideline_image ?? '',
   };
 };
 export { getParsedResponses, transformCommunity };

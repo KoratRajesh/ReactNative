@@ -1,6 +1,6 @@
-import { IconButton, ScreenFrame, SendIcon } from '@components';
+import { IconButton, ScreenFrame } from '@components';
 import { View, ViewStyle } from 'react-native';
-import { colors, dimensions, gradients } from '@foundation';
+import { dimensions, gradients } from '@foundation';
 import { useRef, useState } from 'react';
 
 import { ChatInputBox } from '@navigation/flows/PostOnboarding/components';
@@ -54,10 +54,10 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
               <IconButton
                 size="xl"
                 icon={
-                  <SendIcon
-                    color={colors.common.white}
-                    fillColor={colors.common.white}
-                    size={dimensions[6]}
+                  <FastImage
+                    resizeMode="contain"
+                    source={require('@images/chat-screen/send-white.webp')}
+                    style={{ aspectRatio: 1, height: dimensions[6] }}
                   />
                 }
                 onPress={() => {

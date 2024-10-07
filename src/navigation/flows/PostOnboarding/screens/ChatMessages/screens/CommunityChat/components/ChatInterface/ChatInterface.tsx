@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 
-import { FlatList, View, ViewStyle } from 'react-native';
+import { FlatList, StyleSheet, View, ViewStyle } from 'react-native';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -26,11 +26,13 @@ import Toast from 'react-native-toast-message';
 import { VerificationContainer } from './components';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
+import FastImage from 'react-native-fast-image';
 
 const ChatInterface = ({
   chatroomId,
   chatroomIdentifier,
   presentEditSheet,
+  expandGestureSheet,
 }: Props) => {
   const [currMessageId, setCurrMessageId] = useState('second');
   const navigation = useNavigation<CommunityChatNavProp>();
@@ -219,6 +221,10 @@ const ChatInterface = ({
     <ScreenFrame>
       <View style={{ flex: 1 }}>
         <KeyboardAdjustableFrame>
+          <FastImage
+            source={require('@images/common/doodle-black.webp')}
+            style={[StyleSheet.absoluteFillObject, { opacity: 0.04 }]}
+          />
           {messages.length > 0 ? (
             <FlatList
               inverted
@@ -230,6 +236,8 @@ const ChatInterface = ({
                 paddingBottom: 0,
                 paddingTop: dimensions[3],
               }}
+              onMomentumScrollBegin={() => expandGestureSheet()}
+              onScrollBeginDrag={() => expandGestureSheet()}
               onScroll={(event) => {
                 if (
                   isclosetobottom({
@@ -252,7 +260,7 @@ const ChatInterface = ({
             />
           )}
           <Show
-            when={userDetails?.verificationState === 'VERIFIED'}
+            when={userDetails?.verificationState !== 'VERIFIED'}
             fallback={
               <VerificationContainer
                 onPressVerification={onPressVerification}

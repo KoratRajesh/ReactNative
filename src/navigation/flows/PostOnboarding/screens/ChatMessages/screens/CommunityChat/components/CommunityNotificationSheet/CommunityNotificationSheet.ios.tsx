@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
-const CommunityNotifSheetIOS = ({ showHeader }: CommonProps) => {
+const CommunityNotifSheetIOS = ({ header }: CommonProps) => {
   const { data: iosChannels } = useIosNotificationChannelQuery({});
   const client = useQueryClient();
   const communityChannels = useMemo(() => {
@@ -55,7 +55,7 @@ const CommunityNotifSheetIOS = ({ showHeader }: CommonProps) => {
   return (
     <CommunityNotificationSheetUI
       channels={communityChannels}
-      showHeader={showHeader}
+      header={header}
       onChange={onChange}
     />
   );

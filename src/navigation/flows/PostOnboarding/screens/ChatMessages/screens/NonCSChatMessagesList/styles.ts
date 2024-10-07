@@ -6,7 +6,7 @@ const styles = StyleSheet.create({
   doodle: {
     bottom: 10,
     left: 0,
-    opacity: 0.06,
+    opacity: 0.04,
     position: 'absolute',
     right: 0,
     top: 0,

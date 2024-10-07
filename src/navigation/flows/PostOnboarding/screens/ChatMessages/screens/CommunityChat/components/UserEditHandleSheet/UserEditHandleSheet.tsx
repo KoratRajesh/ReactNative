@@ -62,6 +62,8 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
     }
   };
 
+  const isInvalid = !(availabilityData?.isValid ?? true);
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
@@ -83,14 +85,20 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
           autoFocus
           autoCapitalize="none"
           defaultValue={handleName}
-          icon={<SaveButton isLoading={isLoading} onSuccess={onPressSave} />}
           iconPosition="right"
           invalidFeedbackText={availabilityData?.reason ?? ''}
-          isInvalid={!(availabilityData?.isValid ?? true)}
+          isInvalid={isInvalid}
           maxLength={20}
-          placeholder="Your handle"
+          placeholder="Your handle name"
           value={localState}
           variant="experimental"
+          icon={
+            <SaveButton
+              isDisabled={isInvalid || !localState}
+              isLoading={isLoading}
+              onSuccess={onPressSave}
+            />
+          }
           onBlur={blurHandler}
           onChangeText={onChangeText}
           onFocus={focusHandler}
@@ -105,12 +113,18 @@ export default UserEditHandleSheet;
 const SaveButton = ({
   onSuccess,
   isLoading,
+  isDisabled,
 }: {
   onSuccess: () => void;
   isLoading: boolean;
+  isDisabled: boolean;
 }) => {
   return (
-    <Pressable style={styles.saveButton} onPress={onSuccess}>
+    <Pressable
+      disabled={isDisabled}
+      style={styles.saveButton}
+      onPress={onSuccess}
+    >
       <View style={styles.verticalDivider} />
       <Show
         when={!isLoading}
@@ -118,7 +132,11 @@ const SaveButton = ({
           <ActivityIndicator color={colors.primary.yaleBlue} size={'small'} />
         }
       >
-        <StyledText style={styles.saveText}>Save</StyledText>
+        <StyledText
+          style={isDisabled ? styles.saveDisabledText : styles.saveText}
+        >
+          Save
+        </StyledText>
       </Show>
     </Pressable>
   );

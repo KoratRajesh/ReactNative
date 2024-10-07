@@ -1,5 +1,5 @@
 export type Props = {
-  showHeader?: boolean;
+  header: string;
   onChange: (isSelected: boolean, id: string) => void;
   channels: {
     id: string;
@@ -9,5 +9,5 @@ export type Props = {
 };
 
 export type CommonProps = {
-  showHeader?: boolean;
+  header: string;
 };

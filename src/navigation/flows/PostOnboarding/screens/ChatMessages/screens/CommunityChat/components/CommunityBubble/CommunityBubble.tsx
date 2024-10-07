@@ -9,6 +9,7 @@ import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
+import { UserSentMessage } from '@types';
 
 const CommunityBubble = ({
   children,
@@ -24,7 +25,12 @@ const CommunityBubble = ({
   return (
     <View style={{ flexDirection: isSentBySelf ? 'row-reverse' : 'row' }}>
       <View style={styles.tooltipContainer}>
-        <View style={{ left: isSentBySelf ? -2 : showDetails ? 6 : 2 }}>
+        <View
+          style={[
+            { left: isSentBySelf ? -2.5 : showDetails ? 6.2 : 2 },
+            { top: -0.7 },
+          ]}
+        >
           <Show fallback={<SelfBubbleTooltip size={12} />} when={!isSentBySelf}>
             <OtherUserBubbleTooltip size={12} />
           </Show>
@@ -39,7 +45,6 @@ const CommunityBubble = ({
           styles.wrapper,
           isSentBySelf ? styles.selfWrapper : styles.otherUserWrapper,
           style,
-          { padding: ['media', 'mediaReply'].includes(type) ? 4 : 8 },
           maxWidth ? { maxWidth } : null,
         ]}
       >
@@ -47,6 +52,7 @@ const CommunityBubble = ({
           <UsernameContainer
             isSentBySelf={isSentBySelf}
             isVerified={isVerified}
+            type={type}
             username={username}
           />
         </Show>
@@ -62,9 +68,16 @@ const UsernameContainer = ({
   isVerified,
   username,
   isSentBySelf,
+  type,
 }: UsernameContainerProps) => {
+  const marginTypes: UserSentMessage['type'][] = ['media', 'mediaReply'];
   return (
-    <View style={styles.usernameContainer}>
+    <View
+      style={[
+        styles.usernameContainer,
+        { marginBottom: marginTypes.includes(type) ? 8 : 4 },
+      ]}
+    >
       <StyledText
         variant="c1-m"
         style={{

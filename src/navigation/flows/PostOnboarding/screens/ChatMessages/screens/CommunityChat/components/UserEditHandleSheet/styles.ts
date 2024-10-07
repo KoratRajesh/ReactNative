@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   saveButton: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  saveDisabledText: { color: colors.typography.blueDisabled },
   saveText: { color: colors.primary.yaleBlue },
   suggestionContainer: { gap: dimensions[2] },
   verticalDivider: {
