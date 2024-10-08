@@ -240,6 +240,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                 chatroomId={chatRoomId}
                 isCommunityMessage={isCommunityChat}
                 messageId={message.messageId}
+                reactions={message.reactions}
                 onSendReaction={() => {
                   navigation.goBack();
                 }}

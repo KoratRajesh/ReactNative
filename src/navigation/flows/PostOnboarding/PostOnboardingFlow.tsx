@@ -25,6 +25,7 @@ import {
   MatchProfileScreen,
   MemePreferencesScreen,
   MyMemesPreviewScreen,
+  NotificationCenter,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
   ProfileVerificationScreen,
@@ -743,6 +744,45 @@ const PostOnboardingFlow = () => {
     },
     [navigation]
   );
+
+  const handleCommunityChatRouting = useCallback(
+    (data, checkForOpenChatroom) => {
+      const chatroomId = data['chatroomId'];
+      console.log('data', data);
+      const chatroomIdentifier = data['communityIdentifier'];
+      if (checkForOpenChatroom) {
+        const state = navigation.getState();
+        if (!state) {
+          return;
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { name, params } = state.routes[state.routes.length - 1] as any;
+
+        if (name === 'ChatMessages' && params.screen === 'CommunityChat') {
+          if (params.params.chatRoomId === chatroomId) return;
+        }
+        console.log('chatroom identifier', chatroomIdentifier);
+        navigation.navigate('ChatMessages', {
+          screen: 'CommunityChat',
+          params: {
+            chatroomId,
+            chatroomIdentifier,
+            openVerificationSheet: false,
+          },
+        });
+      } else {
+        navigation.navigate('ChatMessages', {
+          screen: 'CommunityChat',
+          params: {
+            chatroomId,
+            chatroomIdentifier,
+            openVerificationSheet: false,
+          },
+        });
+      }
+    },
+    [navigation]
+  );
   const handleOnMessage = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       if (!message.data) return;
@@ -907,6 +947,9 @@ const PostOnboardingFlow = () => {
             navigationCheckedforSchmoozedYou.current = true;
             handleChatRouting(message.data, false);
             break;
+          case 'community-chat':
+            handleCommunityChatRouting(message.data, false);
+            break;
           case 'ai-bot':
             navigation.navigate('AIBot', {
               screen: 'AIChatScreen',
@@ -935,6 +978,7 @@ const PostOnboardingFlow = () => {
     },
     [
       handleChatRouting,
+      handleCommunityChatRouting,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigation,
@@ -972,6 +1016,9 @@ const PostOnboardingFlow = () => {
             handleChatRouting(message.data, true);
             navigationCheckedforSchmoozedYou.current = true;
             break;
+          case 'community-chat':
+            handleCommunityChatRouting(message.data, true);
+            break;
           case 'supportChat':
             handleSupportChatRouting();
             navigationCheckedforSchmoozedYou.current = true;
@@ -994,6 +1041,7 @@ const PostOnboardingFlow = () => {
     [
       checkForSchmoozedYouMatches,
       handleChatRouting,
+      handleCommunityChatRouting,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigation,
@@ -2141,6 +2189,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={InviteYourCrush}
             name="InviteYourCrush"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={NotificationCenter}
+            name="NotificationCenter"
           />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>

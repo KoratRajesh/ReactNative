@@ -1,0 +1,35 @@
+export type NotificationCenterItemRaw = {
+  created_at: number;
+  updated_at: number;
+  category: string;
+  category_id: string;
+  group: string;
+  is_deleted: boolean;
+  notification_id: string;
+  body: { color: string; style: NotificationTextStyle; text: string }[];
+  icon_meta: {
+    layout: string;
+    icons: { type: 'url' | 'unicode'; content: string }[];
+  };
+};
+
+export type NotificationCenterItem = {
+  createdAt: number;
+  updatedAt: number;
+  category: string;
+  categoryId: string;
+  group: string;
+  isDeleted: boolean;
+  notificationId: string;
+  body: { color: string; style: NotificationTextStyle; text: string }[];
+  iconMeta: {
+    layout: string;
+    icons: { type: 'url' | 'unicode'; content: string }[];
+  };
+};
+
+export enum NotificationTextStyle {
+  GTMaruLight = 'GTMaru-Light',
+  GTMaruMedium = 'GTMaru-Medium',
+  GTMaruBold = 'GTMaru-Bold',
+}

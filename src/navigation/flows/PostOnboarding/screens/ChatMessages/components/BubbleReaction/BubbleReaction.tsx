@@ -81,7 +81,7 @@ const BubbleReaction = ({
           </StyledText>
         );
       })}
-      {reactions.length > 3 ? (
+      {reactions.length > 2 ? (
         <StyledText
           variant="c1-m"
           style={{

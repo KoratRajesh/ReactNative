@@ -14,6 +14,7 @@ export * from './third-party';
 export * from './notifications';
 export * from './ai-bot';
 export * from './communities';
+export * from './notificationCenter';
 // Individual hooks
 export { default as useFireAndForgetMutation } from './useFireAndForgetMutation';
 export { default as useInit } from './useInit';

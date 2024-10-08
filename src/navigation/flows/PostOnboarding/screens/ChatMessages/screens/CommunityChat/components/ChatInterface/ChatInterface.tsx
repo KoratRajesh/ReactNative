@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 
 import { FlatList, StyleSheet, View, ViewStyle } from 'react-native';
+import { Message, UserSentMessage } from '@types';
 import {
   ReportFnProps,
   ReportSheetRef,
@@ -16,9 +17,9 @@ import {
 } from '@hooks';
 
 import { CommunityChatNavProp } from '../../types';
+import FastImage from 'react-native-fast-image';
 import InputBox from '../InputBox';
 import { KeyboardAdjustableFrame } from '../../../../components';
-import { Message, UserSentMessage } from '@types';
 import { MessageView } from '../../../NonCSChatMessagesList/components';
 import { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
@@ -26,7 +27,6 @@ import Toast from 'react-native-toast-message';
 import { VerificationContainer } from './components';
 import firestore from '@react-native-firebase/firestore';
 import { useNavigation } from '@react-navigation/native';
-import FastImage from 'react-native-fast-image';
 
 const ChatInterface = ({
   chatroomId,
@@ -44,6 +44,8 @@ const ChatInterface = ({
       userId: data.userId,
     }),
   });
+
+  console.log('user details', userDetails);
 
   const updateLastReadTime = useCallback(async () => {
     const doc = firestore()
@@ -109,9 +111,18 @@ const ChatInterface = ({
   }, [updateLastReadTime, data]);
 
   const onPressVerification = () => {
-    navigation.navigate('ProfileVerification', {
-      screen: 'PoseVerificationInstructions',
-    });
+    if (userDetails?.verificationState === 'NA') {
+      navigation.navigate('ProfileVerification', {
+        screen: 'PoseVerificationInstructions',
+      });
+    } else {
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          scrollToSection: 'verify',
+        },
+      });
+    }
   };
 
   const userId = userDetails?.userId ?? 0;
@@ -212,7 +223,7 @@ const ChatInterface = ({
           onClickAppAction={() => {}}
           onPressReply={() => {}}
           onReportProfile={openReportSheets}
-          onRetry={() => {}}
+          onRetry={async () => {}}
         />
       </View>
     );
@@ -260,7 +271,7 @@ const ChatInterface = ({
             />
           )}
           <Show
-            when={userDetails?.verificationState !== 'VERIFIED'}
+            when={userDetails?.verificationState === 'VERIFIED'}
             fallback={
               <VerificationContainer
                 onPressVerification={onPressVerification}

@@ -1,26 +1,24 @@
-import { useRef } from 'react';
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  BellIcon,
   BottomSheet,
   BottomSheetRef,
   OutlinedText,
-  PlusIcon,
   Show,
   TopNavIconButton,
 } from '@components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData, useFetchUgcProfile } from '@hooks';
-import { colors, dimensions } from '@foundation';
 
-import { HeaderProfileButton } from '../../../../components';
-
-import styles from './styles';
-import { NavigationProp } from '../../types';
-import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import FastImage from 'react-native-fast-image';
+import { HeaderProfileButton } from '../../../../components';
+import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
+import { NavigationProp } from '../../types';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useFetchInitData } from '@hooks';
+import { useNavigation } from '@react-navigation/native';
+import { useRef } from 'react';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -34,10 +32,6 @@ const Header = () => {
       isUgcEnabled: data.isUgcEnabled,
       userAppConfig: data.userAppConfig,
     }),
-  });
-
-  const { data: ugcUser } = useFetchUgcProfile({
-    select: (data) => data.ugcUser,
   });
 
   const navigation = useNavigation<NavigationProp>();
@@ -70,27 +64,27 @@ const Header = () => {
     navigation.navigate('MemePreferences', {});
   };
 
-  const onPressPlusIcon = () => {
-    if (!ugcUser) {
-      return;
-    }
-    if (ugcUser.type === 'UGC_FEATURED_CREATOR') {
-      if (ugcUser.handleName) {
-        navigateToMemeProfile();
-      } else {
-        ugcSheetRef.current?.present();
-      }
-    } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
-      if (
-        (configData && !configData?.userAppConfig.ugcTncAccepted) ||
-        ugcUser.state === 'NO_UGC_MEME_UPLOADED'
-      ) {
-        ugcSheetRef.current?.present();
-      } else {
-        navigateToMemeProfile();
-      }
-    }
-  };
+  // const onPressPlusIcon = () => {
+  //   if (!ugcUser) {
+  //     return;
+  //   }
+  //   if (ugcUser.type === 'UGC_FEATURED_CREATOR') {
+  //     if (ugcUser.handleName) {
+  //       navigateToMemeProfile();
+  //     } else {
+  //       ugcSheetRef.current?.present();
+  //     }
+  //   } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
+  //     if (
+  //       (configData && !configData?.userAppConfig.ugcTncAccepted) ||
+  //       ugcUser.state === 'NO_UGC_MEME_UPLOADED'
+  //     ) {
+  //       ugcSheetRef.current?.present();
+  //     } else {
+  //       navigateToMemeProfile();
+  //     }
+  //   }
+  // };
   const navigateToAddMemes = (images) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCPopUp,
@@ -100,6 +94,10 @@ const Header = () => {
       screen: 'MemeTagging',
       params: { images },
     });
+  };
+
+  const navigateToNotificationCenter = () => {
+    navigation.navigate('NotificationCenter');
   };
 
   return (
@@ -113,9 +111,13 @@ const Header = () => {
       <Show when={configData?.isUgcEnabled ?? false}>
         <TopNavIconButton
           icon={
-            <PlusIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
+            <BellIcon
+              color={colors.primary.yaleBlue}
+              size={16}
+              strokeWidth={2}
+            />
           }
-          onPress={onPressPlusIcon}
+          onPress={navigateToNotificationCenter}
         />
       </Show>
 

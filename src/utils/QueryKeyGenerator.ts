@@ -174,6 +174,7 @@ const QueryKeyGenerator = {
   CommunityNotifications: () => ['Community', 'Notifications'],
   CommunityInfo: () => ['Community', 'Info'],
   JoinedCommunities: () => ['Joined', 'Communities'],
+  NotificationCenter: () => ['Notification', 'Center'],
 } as const;
 
 export default QueryKeyGenerator;

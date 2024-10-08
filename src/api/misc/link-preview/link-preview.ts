@@ -1,5 +1,7 @@
 import * as Types from './types';
+
 import { fetcher, getHeaders } from '../../utils';
+
 /**
  * Retrieves the report reasons from the server.
  *
@@ -17,7 +19,7 @@ const getLinkPreviewMeta = async ({
       headers: getHeaders({ authToken }),
     }
   );
-  if (!data) return;
+  if (!data) return null;
   return {
     url: data.url,
     linkTitle: data.title,

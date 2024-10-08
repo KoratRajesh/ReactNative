@@ -1,13 +1,13 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import { getLinkPreviewMeta } from '@api';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UserSentMessage } from '@types';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
+import { UserSentMessage } from '@types';
+import { getLinkPreviewMeta } from '@api';
 import { useAuth } from '../auth';
 
 type SaveUserProfileAPI = typeof getLinkPreviewMeta;
@@ -63,11 +63,13 @@ const useLinkPreviewData = <T = QueryData>({
         authToken,
         url,
       });
-      const newMessage = {
-        ...message,
-        linkPreviewInfo: data,
-      };
-      onGenerateLinkPreview(newMessage);
+      if (data) {
+        const newMessage = {
+          ...message,
+          linkPreviewInfo: data,
+        };
+        onGenerateLinkPreview(newMessage);
+      }
       return data;
     },
     cacheTime: Infinity,

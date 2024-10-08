@@ -88,7 +88,7 @@ const useReactToMessageMutation = ({
               {
                 reactionId: localReactionId,
                 reactedAt: Date.now(),
-                reaction: '+1',
+                reaction,
                 sender: userDetails?.userId ?? -1,
               },
             ];

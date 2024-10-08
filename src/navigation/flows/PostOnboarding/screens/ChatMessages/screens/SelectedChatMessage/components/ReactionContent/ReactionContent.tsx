@@ -14,11 +14,13 @@ import {
   useReactToMessageMutation,
   useSendCommunityReactionMutation,
   useUpdateCommunityReactionMutation,
+  useUpdateReactionMutation,
   useUserDetailsQuery,
 } from '@hooks';
 
 import { Emoji } from 'rn-emoji-picker/dist/interfaces';
 import EmojiPicker from 'rn-emoji-picker';
+import { Reaction } from '@types';
 import { emojis } from 'rn-emoji-picker/dist/data';
 import { useRef } from 'react';
 
@@ -27,6 +29,13 @@ const ReactionContent = ({
   messageId,
   onSendReaction,
   isCommunityMessage,
+  reactions,
+}: {
+  chatroomId: string;
+  messageId: string;
+  isCommunityMessage: boolean;
+  reactions: Reaction[];
+  onSendReaction: () => void;
 }) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const defaultEmojis = [
@@ -42,18 +51,16 @@ const ReactionContent = ({
     select: (data) => data.userId,
   });
 
-  const { data: reactions } = useCommunityMessageReactionQuery({
+  const { data: communityReactions } = useCommunityMessageReactionQuery({
     chatroomId,
     messageId,
     isCommunityChat: isCommunityMessage,
   });
 
-  console.log('reactions', reactions);
-
-  const isReactedByUser =
-    reactions && reactions.filter((a) => a.sender === userId).length > 0;
-
-  console.log('isReacted', isReactedByUser);
+  const isReactedByUser = isCommunityMessage
+    ? communityReactions &&
+      communityReactions.filter((a) => a.sender === userId).length > 0
+    : reactions.filter((a) => a.sender === userId).length > 0;
 
   const onPressMore = () => {
     bottomSheetRef.current?.present();
@@ -69,6 +76,8 @@ const ReactionContent = ({
   const { mutate: communityMessageEditReaction } =
     useUpdateCommunityReactionMutation();
 
+  const { mutate: updateReaction } = useUpdateReactionMutation({});
+
   const onSelectEmoji = (emoji: Emoji) => {
     bottomSheetRef.current?.dismiss();
     onSendReaction();
@@ -79,8 +88,10 @@ const ReactionContent = ({
           chatroomId,
           messageId,
           reaction: emoji.unified.split('-')[0],
-          reactionId: reactions?.filter((a) => a.sender === userId)[0]
-            .reactionId,
+          reactionId: isCommunityMessage
+            ? communityReactions?.filter((a) => a.sender === userId)[0]
+                .reactionId
+            : reactions.filter((a) => a.sender === userId)[0].reactionId,
         });
       } else {
         communityReact({
@@ -91,11 +102,23 @@ const ReactionContent = ({
         });
       }
     } else {
-      mutateLike({
-        chatRoomId: chatroomId,
-        messageId: messageId,
-        reaction: emoji.unified.split('-')[0],
-      });
+      if (!isReactedByUser) {
+        mutateLike({
+          chatRoomId: chatroomId,
+          messageId: messageId,
+          reaction: emoji.unified.split('-')[0],
+        });
+      } else {
+        updateReaction({
+          chatroomId,
+          messageId,
+          reaction: emoji.unified.split('-')[0],
+          reactionId: isCommunityMessage
+            ? communityReactions?.filter((a) => a.sender === userId)[0]
+                .reactionId
+            : reactions.filter((a) => a.sender === userId)[0].reactionId,
+        });
+      }
     }
   };
   return (
@@ -123,9 +146,12 @@ const ReactionContent = ({
                       chatroomId,
                       messageId,
                       reaction: a,
-                      reactionId: reactions?.filter(
-                        (a) => a.sender === userId
-                      )[0].reactionId,
+                      reactionId: isCommunityMessage
+                        ? communityReactions?.filter(
+                            (a) => a.sender === userId
+                          )[0].reactionId
+                        : reactions.filter((a) => a.sender === userId)[0]
+                            .reactionId,
                     });
                   } else
                     communityReact({
@@ -135,11 +161,25 @@ const ReactionContent = ({
                       reactionId: Crypto.randomUUID(),
                     });
                 } else {
-                  mutateLike({
-                    chatRoomId: chatroomId,
-                    messageId,
-                    reaction: a,
-                  });
+                  if (!isReactedByUser) {
+                    mutateLike({
+                      chatRoomId: chatroomId,
+                      messageId: messageId,
+                      reaction: a,
+                    });
+                  } else {
+                    updateReaction({
+                      chatroomId,
+                      messageId,
+                      reaction: a,
+                      reactionId: isCommunityMessage
+                        ? communityReactions?.filter(
+                            (a) => a.sender === userId
+                          )[0].reactionId
+                        : reactions.filter((a) => a.sender === userId)[0]
+                            .reactionId,
+                    });
+                  }
                 }
                 onSendReaction();
               }}
@@ -158,16 +198,11 @@ const ReactionContent = ({
       </View>
       <BottomSheet ref={bottomSheetRef} snapPoints={['90%']}>
         <EmojiPicker
-          autoFocus={false} // autofocus search input
-          darkMode={false} // to be or not to be, that is the question
-          // defaultCategory={'food'} // optional default category key
-          emojis={emojis} // emojis data source see data/emojis
-          loading={false} // spinner for if your emoji data or recent store is async // callback when user selects emoji - returns emoji obj
-          //   onChangeRecent={setRecent} // callback to update recent storage - arr of emoji objs
-          // backgroundColor={'#000'} // optional custom bg color
-
-          perLine={8} // # of emoji's per line
-          //   recent={recent} // store of recently used emojis
+          autoFocus={false}
+          darkMode={false}
+          emojis={emojis}
+          loading={false}
+          perLine={8}
           onSelect={(emoji) => onSelectEmoji(emoji)}
         />
       </BottomSheet>
