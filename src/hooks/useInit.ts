@@ -175,15 +175,34 @@ const useInit = () => {
      */
 
     const unsubscribeTokenChange = useAuth.subscribe(
-      ({ token }, { token: oldToken }) => {
-        if (token === oldToken) {
-          return;
+      (
+        { token, refreshToken, expiryTime },
+        {
+          token: oldToken,
+          refreshToken: oldRefreshToken,
+          expiryTime: oldExpiryTime,
         }
-
-        if (token) {
-          primitiveStorage.set(StorageKeys.AuthToken, token);
-        } else {
-          primitiveStorage.delete(StorageKeys.AuthToken);
+      ) => {
+        if (token !== oldToken) {
+          if (token) {
+            primitiveStorage.set(StorageKeys.AuthToken, token);
+          } else {
+            primitiveStorage.delete(StorageKeys.AuthToken);
+          }
+        }
+        if (refreshToken !== oldRefreshToken) {
+          if (refreshToken) {
+            primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+          } else {
+            primitiveStorage.delete(StorageKeys.RefreshToken);
+          }
+        }
+        if (expiryTime != oldExpiryTime) {
+          if (expiryTime)
+            primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
+          else {
+            primitiveStorage.delete(StorageKeys.AuthTokenExpiryTime);
+          }
         }
       }
     );

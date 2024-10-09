@@ -2,6 +2,7 @@ import { NetworkError, NetworkErrorHandler } from '@utils';
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
 
 import Constants from 'expo-constants';
+import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
 
@@ -22,9 +23,17 @@ const fetcher = async <TResponse>(
     baseUrl = API_ORIGIN;
   }
 
+  baseUrl = 'https://vhagar.schmooze.tech';
+
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
-  const reqHeaders = { ...getCommonHeaders(), ...(config?.headers || {}) };
+  const clientSignature = getClientSignature(apiPath);
+
+  const reqHeaders = {
+    ...getCommonHeaders(),
+    ...(config?.headers || {}),
+    ClientSignature: clientSignature,
+  };
 
   const response = await fetch(apiPath, { ...config, headers: reqHeaders });
   const responseHeaders = response.headers;
@@ -45,8 +54,10 @@ const fetcher = async <TResponse>(
   } else if (errorCodeMapping === NetworkError.Blacklisted) {
     await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
     primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
+  } else if (errorCodeMapping === NetworkError.RotateRefreshToken) {
+    primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
   }
-  console.log('error code mapping', errorCodeMapping);
+
   throw new Error(errorCodeMapping, extraInfo);
 };
 

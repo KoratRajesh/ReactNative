@@ -1,8 +1,8 @@
-import { getSchmoozedYouMatches } from '@api';
-import { SchmoozedYouQueryData } from '@hooks';
-import { useQueryClient } from '@providers';
+import { SchmoozedYouQueryData, useAuth } from '@hooks';
 
 import { QueryKeyGenerator } from '@utils';
+import { getSchmoozedYouMatches } from '@api';
+import { useQueryClient } from '@providers';
 
 type InfiniteQueryData = {
   pages: SchmoozedYouQueryData[];
@@ -21,14 +21,10 @@ const fetchNewMatches = async (authToken: string | null) => {
   return data.schmoozedYouMatches;
 };
 
-const useUpdateSchmoozedYouMatches = ({
-  authToken,
-}: {
-  authToken: string | null;
-}) => {
+const useUpdateSchmoozedYouMatches = () => {
   const queryClient = useQueryClient();
   const queryKey = QueryKeyGenerator.SchmoozedYouMatches();
-
+  const authToken = useAuth((auth) => auth.token);
   const updateMatchesData = async () => {
     const existingData = queryClient.getQueryData<InfiniteQueryData>(queryKey);
     if (existingData) {

@@ -4,7 +4,9 @@ import { StorageKeys, primitiveStorage } from '@storage';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import {
   deleteAccount,
+  getNewAuthToken,
   getUserProfile,
+  rotateRefreshToken,
   sendOtp,
   signOut,
   verifyOtp,
@@ -21,6 +23,9 @@ import { queryClient } from '@providers';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
+  refreshToken: null,
+  expiryTime: null,
+  refreshTimerId: null,
   meta: { isOnboardingComplete: null },
   updateMeta: (newMeta) => {
     set((currData) => {
@@ -33,17 +38,34 @@ const useAuth = create<Auth>((set, get) => ({
     });
   },
   clearAuthData: async () => {
+    get().clearRefreshTimer();
     await GoogleSignin.signOut();
     await auth().signOut();
     primitiveStorage.clearAll();
-    set({ token: null, meta: { isOnboardingComplete: null } });
+    set({
+      token: null,
+      refreshToken: null,
+      expiryTime: null,
+      meta: { isOnboardingComplete: null },
+    });
     queryClient.clear();
   },
   restoreData: async (fetched) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
+    const refreshToken =
+      primitiveStorage.getString(StorageKeys.RefreshToken) ?? null;
+    const tokenExpiryTime =
+      primitiveStorage.getNumber(StorageKeys.AuthTokenExpiryTime) ?? null;
+    const { setRefreshTimer } = get();
 
     if (!auth().currentUser) {
-      set({ token: null, meta: { isOnboardingComplete: null } });
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        refreshTimerId: null,
+        meta: { isOnboardingComplete: null },
+      });
       return;
     }
     if (!authToken) {
@@ -52,6 +74,13 @@ const useAuth = create<Auth>((set, get) => ({
     if (!auth().currentUser) {
       set({ token: null, meta: { isOnboardingComplete: null } });
       return;
+    }
+    if (refreshToken) {
+      set({ refreshToken });
+    }
+    if (tokenExpiryTime) {
+      set({ expiryTime: tokenExpiryTime });
+      setRefreshTimer();
     }
     let profile: UserProfile;
     let count = 0;
@@ -177,8 +206,14 @@ const useAuth = create<Auth>((set, get) => ({
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
     try {
-      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(userDetails);
+      const {
+        authToken,
+        isOnboardingComplete,
+        userId,
+        isWhitelistedUser,
+        authTokenExpiresIn,
+        refreshToken,
+      } = await signInToServer(userDetails);
       AnalyticsManager.registerUserProperties({ user_id: userId });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
@@ -186,10 +221,19 @@ const useAuth = create<Auth>((set, get) => ({
         isOnboardingComplete
       );
       primitiveStorage.set(StorageKeys.UserId, userId);
+      primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+      primitiveStorage.set(
+        StorageKeys.AuthTokenExpiryTime,
+        Date.now() + 1000 * 60 * authTokenExpiresIn
+      );
+      const { setRefreshTimer } = get();
       set({
         token: authToken,
+        refreshToken,
+        expiryTime: Date.now() + 1000 * 60 * authTokenExpiresIn,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
+      setRefreshTimer();
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
@@ -264,11 +308,17 @@ const useAuth = create<Auth>((set, get) => ({
     });
 
     try {
-      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(
-          userDetails.firebaseUser,
-          userDetails.appleIdToken
-        );
+      const {
+        authToken,
+        isOnboardingComplete,
+        userId,
+        isWhitelistedUser,
+        authTokenExpiresIn,
+        refreshToken,
+      } = await signInToServer(
+        userDetails.firebaseUser,
+        userDetails.appleIdToken
+      );
       AnalyticsManager.registerUserProperties({ user_id: userId });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
@@ -276,10 +326,14 @@ const useAuth = create<Auth>((set, get) => ({
         isOnboardingComplete
       );
       primitiveStorage.set(StorageKeys.UserId, userId);
+      const { setRefreshTimer } = get();
       set({
         token: authToken,
+        refreshToken,
+        expiryTime: Date.now() + 1000 * 60 * authTokenExpiresIn,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
+      setRefreshTimer();
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
@@ -303,9 +357,16 @@ const useAuth = create<Auth>((set, get) => ({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',
     });
+
     try {
-      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(userDetails);
+      const {
+        authToken,
+        isOnboardingComplete,
+        userId,
+        isWhitelistedUser,
+        authTokenExpiresIn,
+        refreshToken,
+      } = await signInToServer(userDetails);
       AnalyticsManager.registerUserProperties({ user_id: userId });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
@@ -313,10 +374,14 @@ const useAuth = create<Auth>((set, get) => ({
         isOnboardingComplete
       );
       primitiveStorage.set(StorageKeys.UserId, userId);
+      const { setRefreshTimer } = get();
       set({
         token: authToken,
+        refreshToken,
+        expiryTime: Date.now() + 1000 * 60 * authTokenExpiresIn,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
+      setRefreshTimer();
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
@@ -348,8 +413,14 @@ const useAuth = create<Auth>((set, get) => ({
     });
 
     const user = await signInWithCustomToken(data.fb_token);
-    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-      await signInToServer(user);
+    const {
+      authToken,
+      isOnboardingComplete,
+      userId,
+      isWhitelistedUser,
+      authTokenExpiresIn,
+      refreshToken,
+    } = await signInToServer(user);
     AnalyticsManager.registerUserProperties({ user_id: userId });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
@@ -357,10 +428,14 @@ const useAuth = create<Auth>((set, get) => ({
       isOnboardingComplete
     );
     primitiveStorage.set(StorageKeys.UserId, userId);
+    const { setRefreshTimer } = get();
     set({
       token: authToken,
+      refreshToken,
+      expiryTime: Date.now() + 1000 * 60 * authTokenExpiresIn,
       meta: { isOnboardingComplete, isWhitelistedUser },
     });
+    setRefreshTimer();
   },
   signInWithOtp: async (otp, confirmationResult) => {
     try {
@@ -415,10 +490,11 @@ const useAuth = create<Auth>((set, get) => ({
     }
   },
   signOut: async () => {
-    const { token } = get();
+    const { token, clearRefreshTimer } = get();
     if (!token) {
       throw new Error('User already signed out!');
     }
+
     if (auth().currentUser) {
       await GoogleSignin.signOut();
       await auth().signOut();
@@ -426,8 +502,14 @@ const useAuth = create<Auth>((set, get) => ({
     const { deviceKey } = await getDeviceKey();
     await signOut({ authToken: token, deviceKey });
     primitiveStorage.clearAll();
-    set({ token: null, meta: { isOnboardingComplete: null } });
+    set({
+      token: null,
+      refreshToken: null,
+      expiryTime: null,
+      meta: { isOnboardingComplete: null },
+    });
     queryClient.clear();
+    clearRefreshTimer();
   },
   deleteAccount: async (reason, realm, moreText) => {
     const { token } = get();
@@ -458,13 +540,86 @@ const useAuth = create<Auth>((set, get) => ({
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();
-      set({ token: null, meta: { isOnboardingComplete: null } });
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
       queryClient.clear();
       Toast.show({
         type: 'successToast',
         text1: `Your account has been deleted`,
       });
     }
+    get().clearRefreshTimer();
+  },
+  refreshAuthToken: async () => {
+    const { token, refreshToken, setRefreshTimer } = get();
+
+    const {
+      authToken,
+      refreshToken: newRefreshToken,
+      authTokenExpiresIn,
+    } = await rotateRefreshToken({
+      authToken: token,
+      refreshToken,
+    });
+    if (authToken) {
+      set({
+        token: authToken,
+        refreshToken: newRefreshToken,
+        expiryTime: Date.now() + 1000 * 60 * authTokenExpiresIn,
+      });
+      setRefreshTimer();
+    }
+  },
+  setRefreshTimer: () => {
+    const { expiryTime, refreshAuthToken } = get();
+    if (expiryTime) {
+      const timeUntilRefresh = expiryTime - Date.now(); // 1 minute before expiry
+
+      if (timeUntilRefresh > 0) {
+        const timerId = setTimeout(async () => {
+          await refreshAuthToken();
+        }, timeUntilRefresh);
+
+        // Store the timer ID so it can be cleared if needed
+        set({ refreshTimerId: timerId });
+      } else {
+        // If the token is already expired or about to expire, refresh immediately
+        refreshAuthToken();
+      }
+    }
+  },
+
+  clearRefreshTimer: () => {
+    const { refreshTimerId } = get();
+    if (refreshTimerId) {
+      clearTimeout(refreshTimerId);
+      set({ refreshTimerId: null });
+    }
+  },
+  swapOldAuthToken: async () => {
+    const { token } = get();
+    const {
+      authToken,
+      authTokenExpiresIn,
+      refreshToken,
+      refreshTokenExpiresIn,
+    } = await getNewAuthToken({ authToken: token });
+    primitiveStorage.set(StorageKeys.AuthToken, authToken);
+    primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, authTokenExpiresIn);
+    primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+    primitiveStorage.set(
+      StorageKeys.RefreshTokenExpiryTime,
+      refreshTokenExpiresIn
+    );
+    set({
+      token: authToken,
+      expiryTime: Date.now() + 60 * 1000 * authTokenExpiresIn,
+      refreshToken,
+    });
   },
 }));
 

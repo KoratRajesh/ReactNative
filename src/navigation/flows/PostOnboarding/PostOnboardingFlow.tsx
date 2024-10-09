@@ -164,7 +164,7 @@ const PostOnboardingFlow = () => {
 
   useAIPromptsQuery({});
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
-  const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
+  const { updateMatchesData } = updateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { data: hasOffers } = useFetchOfferProducts({
@@ -173,6 +173,8 @@ const PostOnboardingFlow = () => {
   const { data: notificationChannels } = useNotificationChannelQuery();
 
   useFetchProducts();
+
+  const { clearRefreshTimer, setRefreshTimer } = useAuth();
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
@@ -1328,6 +1330,8 @@ const PostOnboardingFlow = () => {
             authToken: authToken ?? '',
           });
         });
+        clearRefreshTimer();
+        setRefreshTimer();
       }
 
       appState.current = nextAppState;
@@ -1347,11 +1351,13 @@ const PostOnboardingFlow = () => {
     };
   }, [
     authToken,
+    clearRefreshTimer,
     client,
     config,
     initMutate,
     mutate,
     notificationChannels?.channelGroups,
+    setRefreshTimer,
   ]);
 
   useEffect(() => {

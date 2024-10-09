@@ -29,6 +29,10 @@ const Navigator = () => {
     primitiveStorage.getBoolean(StorageKeys.IsAssasinBlocked) ?? false
   );
 
+  const refreshAuthToken = useAuth((auth) => auth.refreshAuthToken);
+
+  const swapOldAuthToken = useAuth((auth) => auth.swapOldAuthToken);
+
   const clearAuthData = useAuth((state) => state.clearAuthData);
 
   const showBlockerToast = (flow: 'assasin' | '401-blocked') => {
@@ -62,12 +66,29 @@ const Navigator = () => {
           }
           break;
         }
+        case StorageKeys.RotateRefreshToken: {
+          const rotateRefreshToken =
+            primitiveStorage.getBoolean(StorageKeys.RotateRefreshToken) ??
+            false;
+          if (rotateRefreshToken) {
+            primitiveStorage.set(StorageKeys.RotateRefreshToken, false);
+            refreshAuthToken();
+          }
+          break;
+        }
         default:
           break;
       }
     },
-    [clearAuthData]
+    [clearAuthData, refreshAuthToken]
   );
+
+  useEffect(() => {
+    const refreshToken = primitiveStorage.getString(StorageKeys.RefreshToken);
+    if (!refreshToken && isSignedIn) {
+      swapOldAuthToken();
+    }
+  }, [isSignedIn, swapOldAuthToken]);
 
   useEffect(() => {
     const listener = primitiveStorage.addOnValueChangedListener(
