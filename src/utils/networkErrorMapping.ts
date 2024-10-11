@@ -49,7 +49,7 @@ const retryCondition = (count: number, error: Error): boolean => {
     case NetworkError.Logout:
       return false;
     case NetworkError.RotateRefreshToken:
-      return true;
+      return count <= 2;
   }
   return false;
 };

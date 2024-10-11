@@ -32,6 +32,8 @@ export interface Auth {
 
   expiryTime: number | null;
 
+  isFetchingNewToken: boolean;
+
   updateMeta: (data: Partial<AuthMeta>) => void;
 
   /**
@@ -167,7 +169,7 @@ export interface Auth {
     realm: Realm,
     moreText?: string
   ) => Promise<void>;
-  refreshAuthToken: () => Promise<void>;
+  refreshAuthToken: (args: { oldAuthToken?: AuthToken }) => Promise<void>;
   setRefreshTimer: () => void;
   clearRefreshTimer: () => void;
   swapOldAuthToken: () => Promise<void>;

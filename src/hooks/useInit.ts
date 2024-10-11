@@ -13,7 +13,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 
 import { useAuth } from './auth';
 
-import { MetaInfoStorageKeys, primitiveStorage, StorageKeys } from '@storage';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 import { AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
@@ -41,6 +41,8 @@ const useInit = () => {
     () => true,
     false
   );
+
+  const initCompleted = useRef(false);
   const client = useQueryClient();
   const restoreData = useAuth((auth) => auth.restoreData);
   const sentAppOpenEvent = useRef(false);
@@ -54,8 +56,6 @@ const useInit = () => {
 
   AnalyticsManager.initialize();
   useWelcomeApiQuery();
-  // useAppAssets();
-  // useFetchPublicInitData();
 
   const logAppEvents = async () => {
     if (sentAppOpenEvent.current) return;
@@ -71,6 +71,7 @@ const useInit = () => {
   // Performs all the critical operations before the user starts interacting with the app.
 
   useEffect(() => {
+    if (initCompleted.current) return;
     activateKeepAwakeAsync('app');
     logAppEvents();
 
@@ -101,6 +102,7 @@ const useInit = () => {
 
         await fontLoadingPromise;
         console.log('complete init');
+        initCompleted.current = true;
         completeCriticalInit();
       };
 
@@ -174,38 +176,38 @@ const useInit = () => {
      * deleted.
      */
 
-    const unsubscribeTokenChange = useAuth.subscribe(
-      (
-        { token, refreshToken, expiryTime },
-        {
-          token: oldToken,
-          refreshToken: oldRefreshToken,
-          expiryTime: oldExpiryTime,
-        }
-      ) => {
-        if (token !== oldToken) {
-          if (token) {
-            primitiveStorage.set(StorageKeys.AuthToken, token);
-          } else {
-            primitiveStorage.delete(StorageKeys.AuthToken);
-          }
-        }
-        if (refreshToken !== oldRefreshToken) {
-          if (refreshToken) {
-            primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
-          } else {
-            primitiveStorage.delete(StorageKeys.RefreshToken);
-          }
-        }
-        if (expiryTime != oldExpiryTime) {
-          if (expiryTime)
-            primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
-          else {
-            primitiveStorage.delete(StorageKeys.AuthTokenExpiryTime);
-          }
-        }
-      }
-    );
+    // const unsubscribeTokenChange = useAuth.subscribe(
+    //   (
+    //     { token, refreshToken, expiryTime },
+    //     {
+    //       token: oldToken,
+    //       refreshToken: oldRefreshToken,
+    //       expiryTime: oldExpiryTime,
+    //     }
+    //   ) => {
+    //     // if (token !== oldToken) {
+    //     //   if (token) {
+    //     //     primitiveStorage.set(StorageKeys.AuthToken, token);
+    //     //   } else {
+    //     //     primitiveStorage.delete(StorageKeys.AuthToken);
+    //     //   }
+    //     // }
+    //     // if (refreshToken !== oldRefreshToken) {
+    //     //   if (refreshToken) {
+    //     //     primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+    //     //   } else {
+    //     //     primitiveStorage.delete(StorageKeys.RefreshToken);
+    //     //   }
+    //     // }
+    //     // if (expiryTime != oldExpiryTime) {
+    //     //   if (expiryTime)
+    //     //     primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
+    //     //   else {
+    //     //     primitiveStorage.delete(StorageKeys.AuthTokenExpiryTime);
+    //     //   }
+    //     // }
+    //   }
+    // );
 
     /**
      * @desciption Listens to changes in Network state and updates React Query.
@@ -278,7 +280,6 @@ const useInit = () => {
     Audio.setAudioModeAsync({ playsInSilentModeIOS: true });
 
     const unsubscribeEverything = () => {
-      unsubscribeTokenChange();
       AnalyticsManager.stopRecording();
     };
 

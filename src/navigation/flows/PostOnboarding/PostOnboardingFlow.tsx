@@ -1324,12 +1324,7 @@ const PostOnboardingFlow = () => {
         } catch (e) {
           console.log('errorrrr', e);
         }
-        NotificationManager.getPermissionStatus().then((status) => {
-          NotificationManager.updatePreferencesOnServer({
-            isNotificationEnabled: status === 'GRANTED',
-            authToken: authToken ?? '',
-          });
-        });
+
         clearRefreshTimer();
         setRefreshTimer();
       }
@@ -1362,6 +1357,13 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     mutate({});
+    NotificationManager.getPermissionStatus().then((status) => {
+      NotificationManager.updatePreferencesOnServer({
+        isNotificationEnabled: status === 'GRANTED',
+        authToken: authToken ?? '',
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mutate]);
 
   // messaging().setBackgroundMessageHandler(

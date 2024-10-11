@@ -29,8 +29,6 @@ const Navigator = () => {
     primitiveStorage.getBoolean(StorageKeys.IsAssasinBlocked) ?? false
   );
 
-  const refreshAuthToken = useAuth((auth) => auth.refreshAuthToken);
-
   const swapOldAuthToken = useAuth((auth) => auth.swapOldAuthToken);
 
   const clearAuthData = useAuth((state) => state.clearAuthData);
@@ -46,7 +44,7 @@ const Navigator = () => {
   };
 
   const onValueChangeListener = useCallback(
-    (key: string) => {
+    async (key: string) => {
       switch (key) {
         case StorageKeys.Is401Blocked: {
           const is401Blocked =
@@ -67,20 +65,22 @@ const Navigator = () => {
           break;
         }
         case StorageKeys.RotateRefreshToken: {
-          const rotateRefreshToken =
-            primitiveStorage.getBoolean(StorageKeys.RotateRefreshToken) ??
-            false;
-          if (rotateRefreshToken) {
-            primitiveStorage.set(StorageKeys.RotateRefreshToken, false);
-            refreshAuthToken();
-          }
+          // const rotateRefreshToken =
+          //   primitiveStorage.getBoolean(StorageKeys.RotateRefreshToken) ??
+          //   false;
+          // if (rotateRefreshToken && !isRefreshingToken.current) {
+          //   isRefreshingToken.current = true;
+          //   primitiveStorage.set(StorageKeys.RotateRefreshToken, false);
+          //   await refreshAuthToken({});
+          //   isRefreshingToken.current = false;
+          // }
           break;
         }
         default:
           break;
       }
     },
-    [clearAuthData, refreshAuthToken]
+    [clearAuthData]
   );
 
   useEffect(() => {

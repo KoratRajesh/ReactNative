@@ -40,6 +40,7 @@ const usePendingMatches = <T = QueryData>({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+
       const { pendingMatchList, schmoozedYouList, ...data } =
         await getPendingMatches({
           authToken,

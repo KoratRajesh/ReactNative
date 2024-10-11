@@ -1,7 +1,7 @@
+import { StorageKeys, primitiveStorage } from '@storage';
 import messaging, {
   FirebaseMessagingTypes,
 } from '@react-native-firebase/messaging';
-import { primitiveStorage, StorageKeys } from '@storage';
 
 export async function requestUserPermission() {
   const authStatus = await messaging().requestPermission({
@@ -53,17 +53,12 @@ export const NotificationHandler = ({
     .getInitialNotification()
     .then((remoteMessage) => {
       if (remoteMessage) {
-        console.log(
-          'Notification caused app to open from quit state:',
-          remoteMessage.notification
-        );
         getInitialNotification(remoteMessage);
       }
     });
 
   const unsubscribeOnMessage = messaging().onMessage(async (remoteMessage) => {
     onMessage(remoteMessage);
-    console.log('foreground', remoteMessage);
   });
 
   return {

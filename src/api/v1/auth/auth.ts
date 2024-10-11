@@ -232,7 +232,7 @@ const getNewAuthToken = async ({ authToken }) => {
     };
   }>(`/iam-svc${PATH_PREFIX}/update-access-token`, {
     headers: getHeaders({ authToken }),
-    method: 'POST',
+    method: 'GET',
   });
   return {
     authToken: response.data.access_token,

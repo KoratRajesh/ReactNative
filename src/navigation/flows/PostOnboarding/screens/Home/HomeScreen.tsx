@@ -266,7 +266,8 @@ const HomeScreen = ({ navigation }: Props) => {
       isNotificationEnabled: status === 'GRANTED' ? true : false,
       authToken,
     });
-  }, [authToken]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     updateFCMToken();
