@@ -75,7 +75,7 @@ const RekogVerification = ({ navigation }: Props) => {
       setIsLoading(true);
       mutate({ errorText: error, sessionId });
       setIsLoading(false);
-      navigation.navigate('UserProfile', {
+      navigation.replace('UserProfile', {
         screen: 'UserProfileEdit',
         params: { incognitoStatus: false, openCompletetionModal: false },
       });
