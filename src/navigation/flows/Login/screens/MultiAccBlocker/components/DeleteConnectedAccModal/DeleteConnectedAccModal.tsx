@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import styles from './styles';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
-import { BaseButton, DeleteIcon, StyledText } from '@components';
+import { BaseButton, DeleteIcon, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 const DeleteConnectedAccModal = ({
@@ -13,35 +13,43 @@ const DeleteConnectedAccModal = ({
 }: Props) => {
   return (
     <View style={styles.wrapper}>
-      <View style={styles.accountDetailsWrapper}>
-        <FastImage source={source} style={styles.image} />
-        <View style={styles.topTextWrapper}>
-          <StyledText variant="b2-m">
-            {selectedPtofile === -1
-              ? 'Creating a new account'
-              : 'You’ve selected this account'}
-          </StyledText>
-          <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
-            Login with{' '}
+      <FastImage source={source} style={styles.image} />
+      <View style={{ gap: dimensions[3], marginBottom: dimensions[3] }}>
+        <Show
+          when={selectedPtofile !== -1}
+          fallback={
             <StyledText
-              style={{ color: colors.primary.yaleBlue }}
-              variant="c1-m"
+              style={[styles.centerText, { color: colors.typography.onyx }]}
+              variant="h3"
+            >
+              You are creating a new account with{' '}
+              <StyledText
+                style={{ color: colors.primary.blueShadesBlue_4 }}
+                variant="h3"
+              >
+                {userLoginMethod}
+              </StyledText>
+            </StyledText>
+          }
+        >
+          <StyledText
+            style={[styles.centerText, { color: colors.typography.onyx }]}
+            variant="h3"
+          >
+            You&apos;ve selected to login with{' '}
+            <StyledText
+              style={{ color: colors.primary.blueShadesBlue_4 }}
+              variant="h3"
             >
               {userLoginMethod}
             </StyledText>
           </StyledText>
-        </View>
-      </View>
-      <View style={{ gap: dimensions[3] }}>
-        <StyledText style={styles.centerText} variant="h3">
-          All other accounts will be deleted
-        </StyledText>
+        </Show>
         <StyledText
           style={[styles.centerText, { color: colors.typography.onyx }]}
-          variant="c1-m"
+          variant="b2-m"
         >
-          Active purchases in these accounts will also be deleted & cannot be
-          transferred to other accounts.
+          All other accounts and purchases will be deleted.
         </StyledText>
       </View>
       <BaseButton
