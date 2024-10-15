@@ -29,6 +29,7 @@ const useLocationDataMutation = ({ onError, ...options }: Options) => {
         payload,
       });
     },
+
     onError(error: Error, variables, context) {
       if (onError) {
         onError(error, variables, context);

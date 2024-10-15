@@ -8,6 +8,7 @@ import {
   SignOutPayload,
   SignOutResponse,
 } from './types';
+import { StorageKeys, primitiveStorage } from '@storage';
 import { fetcher, getHeaders } from '../../utils';
 
 import { getDeviceKey } from '@utils';
@@ -211,8 +212,18 @@ const rotateRefreshToken = async ({ authToken, refreshToken }) => {
       refresh_token: string;
     };
   }>(`/iam-svc${PATH_PREFIX}/rotate-refresh-tokens`, {
-    body: JSON.stringify({ refresh_token: refreshToken }),
-    headers: getHeaders({ authToken }),
+    body: JSON.stringify({
+      refresh_token:
+        refreshToken.length !== 0
+          ? refreshToken
+          : primitiveStorage.getString(StorageKeys.RefreshToken),
+    }),
+    headers: getHeaders({
+      authToken:
+        authToken.length !== 0
+          ? authToken
+          : primitiveStorage.getString(StorageKeys.AuthToken),
+    }),
     method: 'POST',
   });
   return {

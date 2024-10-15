@@ -174,8 +174,6 @@ const PostOnboardingFlow = () => {
 
   useFetchProducts();
 
-  const { clearRefreshTimer, setRefreshTimer } = useAuth();
-
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
 
@@ -1324,9 +1322,6 @@ const PostOnboardingFlow = () => {
         } catch (e) {
           console.log('errorrrr', e);
         }
-
-        clearRefreshTimer();
-        setRefreshTimer();
       }
 
       appState.current = nextAppState;
@@ -1346,13 +1341,11 @@ const PostOnboardingFlow = () => {
     };
   }, [
     authToken,
-    clearRefreshTimer,
     client,
     config,
     initMutate,
     mutate,
     notificationChannels?.channelGroups,
-    setRefreshTimer,
   ]);
 
   useEffect(() => {

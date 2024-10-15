@@ -1,18 +1,15 @@
 import { BaseButton, OutlinedText, StyledText } from '@components';
+import { Dimensions, Linking, Platform, StyleSheet, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import { useAppAssets } from '@hooks';
+
 import AnimatedLottieView from 'lottie-react-native';
-import { Dimensions, Linking, Platform, View, StyleSheet } from 'react-native';
 
 const ForceUpdateBottomSheetContent = ({ header, moreText }) => {
-  const { data: metaLinks } = useAppAssets({
-    select: (data) => data.meta,
-  });
   const openStore = () => {
     Linking.openURL(
       Platform.OS === 'ios'
-        ? metaLinks?.appStores.apple ?? ''
-        : metaLinks?.appStores.google ?? ''
+        ? 'https://apps.apple.com/in/app/schmooze-meme-match-date/id1551217274'
+        : 'https://play.google.com/store/apps/details?id=com.schmoozeapps.schmooze&hl=en_IN'
     );
   };
 

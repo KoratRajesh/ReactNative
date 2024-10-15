@@ -39,17 +39,27 @@ const useAuth = create<Auth>((set, get) => ({
     });
   },
   clearAuthData: async () => {
-    get().clearRefreshTimer();
-    await GoogleSignin.signOut();
-    await auth().signOut();
-    primitiveStorage.clearAll();
-    set({
-      token: null,
-      refreshToken: null,
-      expiryTime: null,
-      meta: { isOnboardingComplete: null },
-    });
-    queryClient.clear();
+    try {
+      await GoogleSignin.signOut();
+      await auth().signOut();
+      primitiveStorage.clearAll();
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
+      queryClient.clear();
+    } catch (e) {
+      primitiveStorage.clearAll();
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
+      queryClient.clear();
+    }
   },
   restoreData: async (fetched) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
@@ -57,7 +67,6 @@ const useAuth = create<Auth>((set, get) => ({
       primitiveStorage.getString(StorageKeys.RefreshToken) ?? null;
     const tokenExpiryTime =
       primitiveStorage.getNumber(StorageKeys.AuthTokenExpiryTime) ?? null;
-    const { clearRefreshTimer } = get();
 
     if (!auth().currentUser) {
       set({
@@ -80,13 +89,13 @@ const useAuth = create<Auth>((set, get) => ({
       const timeUntilRefresh = tokenExpiryTime - Date.now() - 60 * 1000; // 1 minute before expiry
 
       if (timeUntilRefresh > 0) {
-        clearRefreshTimer();
-        const timerId = setTimeout(async () => {
-          await get().refreshAuthToken({ oldAuthToken: authToken });
-        }, timeUntilRefresh);
-        set({ token: authToken });
-        // Store the timer ID so it can be cleared if needed
-        set({ refreshTimerId: timerId });
+        // clearRefreshTimer();
+        // const timerId = setTimeout(async () => {
+        //   await get().refreshAuthToken({ oldAuthToken: authToken });
+        // }, timeUntilRefresh);
+        // set({ token: authToken });
+        // // Store the timer ID so it can be cleared if needed
+        // set({ refreshTimerId: timerId });
       } else {
         // If the token is already expired or about to expire, refresh immediately
         await get().refreshAuthToken({ oldAuthToken: authToken });
@@ -239,15 +248,13 @@ const useAuth = create<Auth>((set, get) => ({
       primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
       const expiryTime = Date.now() + 1000 * authTokenExpiresIn;
       primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
-      const { setRefreshTimer, clearRefreshTimer } = get();
+
       set({
         token: authToken,
         refreshToken,
         expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
-      clearRefreshTimer();
-      setRefreshTimer();
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
@@ -343,15 +350,13 @@ const useAuth = create<Auth>((set, get) => ({
       primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
       primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
       primitiveStorage.set(StorageKeys.UserId, userId);
-      const { setRefreshTimer, clearRefreshTimer } = get();
+
       set({
         token: authToken,
         refreshToken,
         expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
-      clearRefreshTimer();
-      setRefreshTimer();
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
@@ -395,15 +400,13 @@ const useAuth = create<Auth>((set, get) => ({
       primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
       primitiveStorage.set(StorageKeys.UserId, userId);
       primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
-      const { setRefreshTimer, clearRefreshTimer } = get();
+
       set({
         token: authToken,
         refreshToken,
         expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
-      clearRefreshTimer();
-      setRefreshTimer();
     } catch (e) {
       crashlytics().recordError(e);
       if (e.message === 'Blacklisted') {
@@ -453,15 +456,13 @@ const useAuth = create<Auth>((set, get) => ({
     primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
     primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
     primitiveStorage.set(StorageKeys.UserId, userId);
-    const { setRefreshTimer, clearRefreshTimer } = get();
+
     set({
       token: authToken,
       refreshToken,
       expiryTime,
       meta: { isOnboardingComplete, isWhitelistedUser },
     });
-    clearRefreshTimer();
-    setRefreshTimer();
   },
   signInWithOtp: async (otp, confirmationResult) => {
     try {
@@ -504,7 +505,7 @@ const useAuth = create<Auth>((set, get) => ({
     }
   },
   signOut: async () => {
-    const { token, clearRefreshTimer } = get();
+    const { token } = get();
     if (!token) {
       throw new Error('User already signed out!');
     }
@@ -524,7 +525,6 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete: null },
       });
       queryClient.clear();
-      clearRefreshTimer();
     } catch (e) {
       primitiveStorage.clearAll();
       set({
@@ -534,7 +534,6 @@ const useAuth = create<Auth>((set, get) => ({
         meta: { isOnboardingComplete: null },
       });
       queryClient.clear();
-      clearRefreshTimer();
     }
   },
   deleteAccount: async (reason, realm, moreText) => {
@@ -578,14 +577,12 @@ const useAuth = create<Auth>((set, get) => ({
         text1: `Your account has been deleted`,
       });
     }
-    get().clearRefreshTimer();
   },
   refreshAuthToken: async ({ oldAuthToken }) => {
     const {
       token,
       refreshToken,
-      setRefreshTimer,
-      clearRefreshTimer,
+
       isFetchingNewToken,
     } = get();
     if (isFetchingNewToken) return;
@@ -616,8 +613,7 @@ const useAuth = create<Auth>((set, get) => ({
             refreshToken: newRefreshToken,
             expiryTime,
           });
-          clearRefreshTimer();
-          setRefreshTimer();
+
           success = true;
         }
       } catch (e) {

@@ -1,6 +1,7 @@
 import * as Application from 'expo-application';
 
 import { AnalyticsManager, EventEnum } from '@managers';
+import { StorageKeys, primitiveStorage } from '@storage';
 import { authorizeUser, signIn } from '@api';
 
 import Constants from 'expo-constants';
@@ -38,6 +39,12 @@ const signInToServer = async (
         (Application.nativeApplicationVersion ?? '') +
         Constants.expoConfig?.extra?.otaVersion,
     });
+  primitiveStorage.set(StorageKeys.AuthToken, authToken);
+  primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+  primitiveStorage.set(
+    StorageKeys.AuthTokenExpiryTime,
+    Date.now() + 1000 * authTokenExpiresIn
+  );
   const { isOnboardingComplete, isWhitelistedUser } = await signIn({
     authToken,
   });

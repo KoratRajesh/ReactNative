@@ -4,23 +4,30 @@ import {
   OnboardingFlow,
   PostOnboardingFlow,
 } from './flows';
+import {
+  BottomSheet,
+  BottomSheetProvider,
+  BottomSheetRef,
+  Show,
+} from '@components';
 import { StorageKeys, primitiveStorage } from '@storage';
 import {
   useAuth,
+  useNoAuthForceUpdateVersion,
   useOnboardingStatus,
   useSignInStatus,
   useUpdateUserOnboardedStatus,
 } from '@hooks';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { ForceUpdateIntervention } from './flows/PostOnboarding/interventions';
 import GlobalBlocker from './flows/Common/GlobalBlocker';
-import { Show } from '@components';
 import Toast from 'react-native-toast-message';
 
 const Navigator = () => {
   const { isSignedIn } = useSignInStatus();
   const { isOnboardingComplete } = useOnboardingStatus();
-
+  const forceUpdateRef = useRef<BottomSheetRef>(null);
   // The onboarding status provided by the server.
   const updateOnboardingStatus = useUpdateUserOnboardedStatus();
   const finishOnboarding = () => updateOnboardingStatus(true);
@@ -100,21 +107,46 @@ const Navigator = () => {
     };
   }, [onValueChangeListener]);
 
+  const { data: forceUpdateData } = useNoAuthForceUpdateVersion();
+
+  useEffect(() => {
+    if (forceUpdateData?.show) {
+      forceUpdateRef.current?.present();
+    }
+  }, [forceUpdateData]);
+
   return (
-    <Show fallback={<GlobalBlocker />} when={!isAssasinBlocked}>
-      <Show fallback={<LoginFlow />} when={isSignedIn}>
-        <Show
-          when={!isOnboardingComplete}
-          fallback={
-            <BlockersFlow>
-              <PostOnboardingFlow />
-            </BlockersFlow>
-          }
-        >
-          <OnboardingFlow onComplete={finishOnboarding} />
-        </Show>
+    <BottomSheetProvider>
+      <Show fallback={<GlobalBlocker />} when={!isAssasinBlocked}>
+        <>
+          <Show fallback={<LoginFlow />} when={isSignedIn}>
+            <Show
+              when={!isOnboardingComplete}
+              fallback={
+                <BlockersFlow>
+                  <PostOnboardingFlow />
+                </BlockersFlow>
+              }
+            >
+              <OnboardingFlow onComplete={finishOnboarding} />
+            </Show>
+          </Show>
+          <BottomSheet
+            ref={forceUpdateRef}
+            autoClose={false}
+            enableDismissOnClose={false}
+            enableHandlePanningGesture={false}
+            enablePanDownToClose={false}
+            pressBehaviour={'none'}
+          >
+            <ForceUpdateIntervention
+              header={forceUpdateData?.header ?? ''}
+              moreText={forceUpdateData?.moreText ?? ''}
+            />
+          </BottomSheet>
+        </>
       </Show>
-    </Show>
+    </BottomSheetProvider>
   );
 };
 

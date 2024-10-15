@@ -98,6 +98,7 @@ const QueryKeyGenerator = {
   CountryCode: () => ['meta', 'countryCode'],
   MatchEquation: () => ['meta', 'matchEquation'],
   ForceUpdate: () => ['meta', 'forceUpdate'],
+  NoAuthForceUpdate: () => ['meta', 'forceUpdate', 'noAuth'],
   // Misc
   ContactList: () => ['misc', 'contactList'],
   LocalComplimentData: () => ['misc', 'compliment', 'local'],

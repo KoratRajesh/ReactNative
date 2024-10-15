@@ -1,12 +1,14 @@
+import * as Crypto from 'expo-crypto';
+
+import { Logger, QueryKeyGenerator } from '@utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
+
+import { UserProfile } from '@types';
 import { sendSnapchatConversionEvent } from '@api';
 import { useAuth } from '@hooks/auth';
+import { useFetchInitData } from './misc';
 import { useQueryClient } from '@providers';
 
-import { useMutation, UseMutationOptions } from '@tanstack/react-query';
-import { UserProfile } from '@types';
-import { Logger, QueryKeyGenerator } from '@utils';
-import * as Crypto from 'expo-crypto';
-import { useFetchInitData } from './misc';
 type SnapchatConversionEvent = typeof sendSnapchatConversionEvent;
 type ApiParams = Parameters<SnapchatConversionEvent>[0];
 type ApiReturnType = ReturnType<SnapchatConversionEvent>;
