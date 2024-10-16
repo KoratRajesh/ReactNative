@@ -59,7 +59,6 @@ const refreshExpiredTokenClosure = () => {
             const currentAuthToken = '';
             const currentRefreshToken = '';
 
-            console.log('running promise');
             return await rotateRefreshToken({
               authToken: currentAuthToken,
               refreshToken: currentRefreshToken,
@@ -75,7 +74,6 @@ const refreshExpiredTokenClosure = () => {
         console.error('Failed to refresh token after all retries:', error);
         throw error;
       } finally {
-        console.log('resetting refresh token');
         // Reset isCalled to false after the promise is settled (either resolved or rejected)
         isCalled = false;
         runningPromise = undefined;
@@ -96,7 +94,10 @@ const createRequestSignature = (
   // Sort query parameters
   const sortedSearchParams = Array.from(url.searchParams.entries())
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, value]) => `${key}=${value}`)
+    .map(
+      ([key, value]) =>
+        `${decodeURIComponent(key)}=${decodeURIComponent(value)}`
+    )
     .join('&');
 
   // Sort and stringify body data

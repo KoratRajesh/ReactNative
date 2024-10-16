@@ -874,6 +874,9 @@ const PostOnboardingFlow = () => {
             });
             weMetQuestionSheetRef.current?.present();
             break;
+          case 'refetch-profile':
+            refetch();
+            break;
         }
       }
     },

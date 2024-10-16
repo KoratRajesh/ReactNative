@@ -98,7 +98,7 @@ const useAuth = create<Auth>((set, get) => ({
         // set({ refreshTimerId: timerId });
       } else {
         // If the token is already expired or about to expire, refresh immediately
-        await get().refreshAuthToken({ oldAuthToken: authToken });
+        // await get().refreshAuthToken({ oldAuthToken: authToken });
       }
     } else {
       set({ token: authToken });
@@ -562,6 +562,21 @@ const useAuth = create<Auth>((set, get) => ({
           realm.deleteAll();
         });
       }
+      await GoogleSignin.signOut();
+      await auth().signOut();
+      primitiveStorage.clearAll();
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
+      queryClient.clear();
+      Toast.show({
+        type: 'successToast',
+        text1: `Your account has been deleted`,
+      });
+    } else {
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();
