@@ -1354,6 +1354,7 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     mutate({});
     NotificationManager.getPermissionStatus().then((status) => {
+      if (!authToken) return;
       NotificationManager.updatePreferencesOnServer({
         isNotificationEnabled: status === 'GRANTED',
         authToken: authToken ?? '',
