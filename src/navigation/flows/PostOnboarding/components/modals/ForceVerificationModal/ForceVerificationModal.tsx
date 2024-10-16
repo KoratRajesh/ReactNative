@@ -9,6 +9,7 @@ import FastImage from 'react-native-fast-image';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { getAge } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useMemo } from 'react';
 
 const ForceVerificationModal = ({
   navigateToVerification,
@@ -18,6 +19,22 @@ const ForceVerificationModal = ({
   const { data: catfishGif } = useAppAssets({
     select: (data) => data.gifs['catfish'],
   });
+  const retryVerificationAfterTs = data?.retryVerificationAfterTs ?? 0;
+
+  const state = data?.verificationState ?? 'NA';
+
+  const isVerificationOnHault =
+    retryVerificationAfterTs > Date.now() &&
+    ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state);
+
+  const retryVerificationText = useMemo(() => {
+    const diffMs = retryVerificationAfterTs - Date.now();
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    const diffText = diffHours > 0 ? `${diffHours} hrs` : `${diffMinutes} mins`;
+    const text = `You've exceeded the allowed number of attempts to verify yourself, come back after ${diffText}`;
+    return text;
+  }, [retryVerificationAfterTs]);
 
   const signOutFromServer = useAuth((auth) => auth.signOut);
 
@@ -131,29 +148,47 @@ const ForceVerificationModal = ({
               }}
             />
           </View>
-          <View
-            style={{
-              width: '100%',
-            }}
+          <Show
+            when={!isVerificationOnHault}
+            fallback={
+              <View
+                style={{
+                  backgroundColor: colors.background.tidalGreen,
+                  borderRadius: 12,
+                  borderWidth: 1.2,
+                  borderColor: colors.greenShades.matchRecCard,
+                  padding: 12,
+                }}
+              >
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="b2-m"
+                >
+                  {retryVerificationText}
+                </StyledText>
+              </View>
+            }
           >
-            <BaseButton
-              isDisabled={[
-                'UNDER_REVIEW__POSE_NOT_MATCH',
-                'UNDER_REVIEW__FACE_NOT_MATCH',
-                'UNDER_REVIEW',
-              ].includes(data?.verificationState ?? '')}
-              label={
-                [
+            <View style={{ width: '100%' }}>
+              <BaseButton
+                isDisabled={[
                   'UNDER_REVIEW__POSE_NOT_MATCH',
                   'UNDER_REVIEW__FACE_NOT_MATCH',
                   'UNDER_REVIEW',
-                ].includes(data?.verificationState ?? '')
-                  ? 'Verification under review'
-                  : 'Verify me'
-              }
-              onPress={onButtonPress}
-            />
-          </View>
+                ].includes(data?.verificationState ?? '')}
+                label={
+                  [
+                    'UNDER_REVIEW__POSE_NOT_MATCH',
+                    'UNDER_REVIEW__FACE_NOT_MATCH',
+                    'UNDER_REVIEW',
+                  ].includes(data?.verificationState ?? '')
+                    ? 'Verification under review'
+                    : 'Verify me'
+                }
+                onPress={onButtonPress}
+              />
+            </View>
+          </Show>
           <Show
             when={[
               'UNDER_REVIEW__POSE_NOT_MATCH',
