@@ -1,160 +1,91 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { primitiveStorage } from '@storage';
 import { Linking, Platform } from 'react-native';
+
 import SharedGroupPreferences from 'react-native-shared-group-preferences';
-const checkInstalledApps = async () => {
-  const MS_IN_HOUR = 3600000;
-  const MS_IN_ONE_WEEK = 30 * 24 * MS_IN_HOUR;
-  const storageKey = 'installedAppsTimestampv2';
-  const lastStorageTime = primitiveStorage.getNumber(storageKey) ?? 0;
+import { primitiveStorage } from '@storage';
 
-  if (!lastStorageTime || Date.now() - lastStorageTime > MS_IN_ONE_WEEK) {
-    primitiveStorage.set(storageKey, Date.now());
+const MS_IN_HOUR = 3600000;
+const MS_IN_ONE_MONTH = 30 * 24 * MS_IN_HOUR;
+const STORAGE_KEY = 'installedAppsTimestampv3';
 
-    const apps = [
-      'bumble',
-      'hinge',
-      'tinder',
-      'boo',
-      'trulymadly',
-      'jalebi',
-      'okcupid',
-      'aisle',
-      'happn',
-      'arike',
-      'neetho',
-      'anbe',
-      'neene',
-    ];
-    const packageIdMapping = {
-      bumble: 'com.bumble.app',
-      hinge: 'co.hinge.app',
-      tinder: 'com.tinder',
-      boo: 'enterprises.dating.boo',
-      trulymadly: 'com.trulymadly.android.app',
-      jalebi: 'com.leh.app',
-      okcupid: 'com.okcupid.okcupid',
-      aisle: 'com.aisle.app',
-      happn: 'com.ftw_and_co.happn',
-      arike: 'com.arike.app',
-      neetho: 'com.neetho.app',
-      anbe: 'com.anbe.app',
-      neene: 'com.neene.app',
-    };
-    const installedApps = [] as string[];
+const APP_CONFIG = {
+  bumble: { ios: 'bumble://', android: 'com.bumble.app' },
+  hinge: { ios: 'hinge://', android: 'co.hinge.app' },
+  tinder: { ios: 'tinder://', android: 'com.tinder' },
+  boo: { ios: 'enterprises.dating.boo://', android: 'enterprises.dating.boo' },
+  trulymadly: { ios: 'trulymadly://', android: 'com.trulymadly.android.app' },
+  jalebi: { ios: 'jalebi://', android: 'com.leh.app' },
+  okcupid: { ios: 'okcupid://', android: 'com.okcupid.okcupid' },
+  aisle: { ios: 'aisle://', android: 'com.aisle.app' },
+  happn: { ios: 'hppn://', android: 'com.ftw_and_co.happn' },
+  arike: { ios: 'arike://', android: 'com.arike.app' },
+  neetho: { ios: 'neetho://', android: 'com.neetho.app' },
+  anbe: { ios: 'anbe://', android: 'com.anbe.app' },
+  neene: { ios: 'neene://', android: 'com.neene.app' },
+  netflix: { ios: 'nflx://', android: 'com.netflix.mediaclient' },
+  cred: { ios: 'cred://', android: 'com.dreamplug.androidapp' },
+  jeevansathi: {
+    ios: 'fb812987352055015://',
+    android: 'com.jeevansathi.android',
+  },
+  groww: { ios: 'com.nextbillion.groww://', android: 'com.nextbillion.groww' },
+  kite: { ios: 'kite://', android: 'com.zerodha.kite3' },
+  newme: { ios: 'com.newme.mobile://', android: 'com.newme.mobile' },
+  snitch: { ios: 'snitch://', android: 'co.shopney.snitch' },
+  urbanclap: { ios: 'urbanclap://', android: 'com.urbanclap.urbanclap' },
+  dream11: {
+    ios: 'dream11://',
+    android: 'com.dream11.fantasy.cricket.football.kabaddi',
+  },
+  spotify: { ios: 'spotify://', android: 'com.spotify.music' },
+};
+
+const checkAppInstalled = async (app: string): Promise<boolean> => {
+  const config = APP_CONFIG[app];
+  if (!config) return false;
+
+  if (Platform.OS === 'ios') {
+    return await Linking.canOpenURL(config.ios);
+  } else {
     try {
-      for (const app of apps) {
-        if (Platform.OS === 'ios') {
-          if (app === 'happn') {
-            const canOpen = await Linking.canOpenURL('hppn' + '://');
-            if (canOpen) {
-              installedApps.push(app);
-            }
-          } else if (app === 'boo') {
-            const canOpen = await Linking.canOpenURL(
-              'enterprises.dating.boo' + '://'
-            );
-            if (canOpen) {
-              installedApps.push(app);
-            }
-          } else {
-            const canOpen = await Linking.canOpenURL(app + '://');
-            if (canOpen) {
-              installedApps.push(app);
-            }
-          }
-        } else {
-          try {
-            await SharedGroupPreferences.isAppInstalledAndroid(
-              packageIdMapping[app]
-            );
-            installedApps.push(app);
-          } catch (e) {
-            console.log(e);
-          }
-        }
-      }
-    } catch (e) {
-      console.log(e);
+      await SharedGroupPreferences.isAppInstalledAndroid(config.android);
+      return true;
+    } catch {
+      return false;
     }
+  }
+};
 
+const checkInstalledApps = async (): Promise<string[]> => {
+  const lastStorageTime = primitiveStorage.getNumber(STORAGE_KEY) ?? 0;
+  const shouldRefresh =
+    !lastStorageTime || Date.now() - lastStorageTime > MS_IN_ONE_MONTH;
+
+  if (shouldRefresh) {
+    primitiveStorage.set(STORAGE_KEY, Date.now());
+  }
+
+  const installedApps = [] as string[];
+
+  try {
+    for (const app of Object.keys(APP_CONFIG)) {
+      if (await checkAppInstalled(app)) {
+        installedApps.push(app);
+      }
+    }
+  } catch (e) {
+    console.error('Error checking installed apps:', e);
+  }
+
+  if (shouldRefresh) {
     AnalyticsManager.logEvent({
       eventType: EventEnum.AppInfo,
       eventName: 'Installed Apps',
-      properties: {
-        apps: installedApps,
-      },
+      properties: { apps: installedApps },
     });
-    return installedApps;
-  } else {
-    const apps = [
-      'bumble',
-      'hinge',
-      'tinder',
-      'boo',
-      'trulymadly',
-      'jalebi',
-      'okcupid',
-      'aisle',
-      'happn',
-      'arike',
-      'neetho',
-      'anbe',
-      'neene',
-    ];
-    const packageIdMapping = {
-      bumble: 'com.bumble.app',
-      hinge: 'co.hinge.app',
-      tinder: 'com.tinder',
-      boo: 'enterprises.dating.boo',
-      trulymadly: 'com.trulymadly.android.app',
-      jalebi: 'com.leh.app',
-      okcupid: 'com.okcupid.okcupid',
-      aisle: 'com.aisle.app',
-      happn: 'com.ftw_and_co.happn',
-      arike: 'com.arike.app',
-      neetho: 'com.neetho.app',
-      anbe: 'com.anbe.app',
-      neene: 'com.neene.app',
-    };
-    const installedApps = [] as string[];
-    try {
-      for (const app of apps) {
-        if (Platform.OS === 'ios') {
-          if (app === 'happn') {
-            const canOpen = await Linking.canOpenURL('hppn' + '://');
-            if (canOpen) {
-              installedApps.push(app);
-            }
-          } else if (app === 'boo') {
-            const canOpen = await Linking.canOpenURL(
-              'enterprises.dating.boo' + '://'
-            );
-            if (canOpen) {
-              installedApps.push(app);
-            }
-          } else {
-            const canOpen = await Linking.canOpenURL(app + '://');
-            if (canOpen) {
-              installedApps.push(app);
-            }
-          }
-        } else {
-          try {
-            await SharedGroupPreferences.isAppInstalledAndroid(
-              packageIdMapping[app]
-            );
-            installedApps.push(app);
-          } catch (e) {
-            console.log(e);
-          }
-        }
-      }
-    } catch (e) {
-      console.log(e);
-    }
-    return installedApps;
   }
+
+  return installedApps;
 };
 
 export default checkInstalledApps;

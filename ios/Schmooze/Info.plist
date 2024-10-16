@@ -27,7 +27,7 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>4.5.1</string>
+	<string>4.5.0</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleURLTypes</key>
@@ -83,6 +83,16 @@
 		<string>neetho</string>
 		<string>anbe</string>
 		<string>neene</string>
+		<string>nflx</string>
+		<string>cred</string>
+		<string>fb812987352055015</string>
+		<string>com.nextbillion.groww</string>
+		<string>kite</string>
+		<string>com.newme.mobile</string>
+		<string>snitch</string>
+		<string>urbanclap</string>
+		<string>dream11</string>
+		<string>spotify</string>
 	</array>
 	<key>NSAdvertisingAttributionReportEndpoint</key>
 	<string>https://appsflyer-skadnetwork.com/</string>
