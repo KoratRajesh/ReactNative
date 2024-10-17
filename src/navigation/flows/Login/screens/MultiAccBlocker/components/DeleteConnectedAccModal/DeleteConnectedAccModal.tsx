@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import styles from './styles';
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
-import { BaseButton, DeleteIcon, Show, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 const DeleteConnectedAccModal = ({
@@ -18,10 +18,7 @@ const DeleteConnectedAccModal = ({
         <Show
           when={selectedPtofile !== -1}
           fallback={
-            <StyledText
-              style={[styles.centerText, { color: colors.typography.onyx }]}
-              variant="h3"
-            >
+            <StyledText style={styles.centerText} variant="h3">
               You are creating a new account with{' '}
               <StyledText
                 style={{ color: colors.primary.blueShadesBlue_4 }}
@@ -32,10 +29,7 @@ const DeleteConnectedAccModal = ({
             </StyledText>
           }
         >
-          <StyledText
-            style={[styles.centerText, { color: colors.typography.onyx }]}
-            variant="h3"
-          >
+          <StyledText style={styles.centerText} variant="h3">
             You&apos;ve selected to login with{' '}
             <StyledText
               style={{ color: colors.primary.blueShadesBlue_4 }}
@@ -52,16 +46,7 @@ const DeleteConnectedAccModal = ({
           All other accounts and purchases will be deleted.
         </StyledText>
       </View>
-      <BaseButton
-        label="Delete & Continue"
-        icon={
-          <DeleteIcon
-            color={colors.common.white}
-            fillColor={colors.common.transparent}
-          />
-        }
-        onPress={onPressContinue}
-      />
+      <BaseButton label="Continue" onPress={onPressContinue} />
     </View>
   );
 };
