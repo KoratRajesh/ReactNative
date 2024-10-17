@@ -1,9 +1,13 @@
-import { Platform } from 'react-native';
-import { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import * as Application from 'expo-application';
 
-import { signIn } from '@api';
-import { getDeviceKey } from '@utils';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { StorageKeys, primitiveStorage } from '@storage';
+import { authorizeUser, signIn } from '@api';
+
+import Constants from 'expo-constants';
+import { FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { Platform } from 'react-native';
+import { getDeviceKey } from '@utils';
 
 const signInToServer = async (
   userDetails: FirebaseAuthTypes.User,
@@ -23,17 +27,35 @@ const signInToServer = async (
     eventName: 'BE Login Initiated',
   });
 
-  const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-    await signIn({
+  const { authToken, authTokenExpiresIn, refreshToken, userId } =
+    await authorizeUser({
       deviceKey,
       idToken,
       platform: Platform.OS,
       firebaseId: userDetails.uid,
       phoneNumber: userDetails.phoneNumber,
       appleIdToken: appleIdToken,
+      appVersion:
+        (Application.nativeApplicationVersion ?? '') +
+        Constants.expoConfig?.extra?.otaVersion,
     });
-
-  return { authToken, isOnboardingComplete, userId, isWhitelistedUser };
+  primitiveStorage.set(StorageKeys.AuthToken, authToken);
+  primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+  primitiveStorage.set(
+    StorageKeys.AuthTokenExpiryTime,
+    Date.now() + 1000 * authTokenExpiresIn
+  );
+  const { isOnboardingComplete, isWhitelistedUser } = await signIn({
+    authToken,
+  });
+  return {
+    authToken,
+    isOnboardingComplete,
+    userId,
+    isWhitelistedUser,
+    authTokenExpiresIn,
+    refreshToken,
+  };
 };
 
 export default signInToServer;
