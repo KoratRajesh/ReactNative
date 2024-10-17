@@ -29,6 +29,7 @@ const transformRawNotification = ({
     isDeleted: item.is_deleted,
     notificationId: item.notification_id,
     updatedAt: item.updated_at,
+    cta: item.cta,
   };
 };
 

@@ -11,6 +11,14 @@ export type NotificationCenterItemRaw = {
     layout: string;
     icons: { type: 'url' | 'unicode'; content: string }[];
   };
+  cta?: {
+    action: string;
+    body: {
+      color: string;
+      style: NotificationTextStyle;
+      text: string;
+    }[];
+  };
 };
 
 export type NotificationCenterItem = {
@@ -25,6 +33,14 @@ export type NotificationCenterItem = {
   iconMeta: {
     layout: string;
     icons: { type: 'url' | 'unicode'; content: string }[];
+  };
+  cta?: {
+    action: string;
+    body: {
+      color: string;
+      style: NotificationTextStyle;
+      text: string;
+    }[];
   };
 };
 
