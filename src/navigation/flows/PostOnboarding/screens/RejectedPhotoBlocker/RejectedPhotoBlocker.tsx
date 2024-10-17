@@ -132,7 +132,7 @@ const RejectedPhotoBlocker = ({
 
   return (
     <ScreenFrame>
-      <View style={{ paddingTop: 60, marginBottom: 40, flex: 1 }}>
+      <View style={{ paddingTop: 60, marginBottom: 40 }}>
         <View style={styles.cardWrapper}>
           <FastImage
             source={{
@@ -280,7 +280,7 @@ const RejectedPhotoBlocker = ({
           </View>
         </Show>
       </View>
-      <View style={{ paddingBottom: 32 }}>
+      <View style={{ position: 'absolute', bottom: 32, left: 0, right: 0 }}>
         <ExtraQuestion
           isUnread
           flow="post-onboarding"

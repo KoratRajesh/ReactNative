@@ -191,7 +191,7 @@ const RejectedPhotoUploadScreen = ({
   return (
     <BottomSheetProvider>
       <ScreenFrame>
-        <View style={{ paddingTop: 60, marginBottom: 40, flex: 1 }}>
+        <View style={{ paddingTop: 60, marginBottom: 40 }}>
           <View style={styles.cardWrapper}>
             <FastImage
               source={{
@@ -251,11 +251,7 @@ const RejectedPhotoUploadScreen = ({
                 profile
               </StyledText>
             </View>
-            <View
-              style={{
-                width: '100%',
-              }}
-            >
+            <View style={{ width: '100%' }}>
               <BaseButton
                 icon={<UploadIcon />}
                 label="Upload your photo"
@@ -341,7 +337,7 @@ const RejectedPhotoUploadScreen = ({
             </View>
           </Show>
         </View>
-        <View style={{ paddingBottom: 32 }}>
+        <View style={{ position: 'absolute', bottom: 32, left: 0, right: 0 }}>
           <ExtraQuestion
             flow="onboarding"
             isUnread={isUnread}
