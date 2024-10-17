@@ -18,6 +18,11 @@ export type NotificationCenterItemRaw = {
       style: NotificationTextStyle;
       text: string;
     }[];
+    details: {
+      chatroom_id?: string;
+      message_id?: string;
+      community_identifier?: string;
+    };
   };
 };
 
@@ -41,6 +46,11 @@ export type NotificationCenterItem = {
       style: NotificationTextStyle;
       text: string;
     }[];
+    details: {
+      chatroomId?: string;
+      messageId?: string;
+      communityIdentifier?: string;
+    };
   };
 };
 

@@ -10,7 +10,7 @@ const transformRawNotification = ({
       return {
         color: a.color,
         style: a.style,
-        text: a.color,
+        text: a.text,
       };
     }),
     category: item.category,
@@ -29,7 +29,17 @@ const transformRawNotification = ({
     isDeleted: item.is_deleted,
     notificationId: item.notification_id,
     updatedAt: item.updated_at,
-    cta: item.cta,
+    cta: item.cta
+      ? {
+          action: item.cta?.action,
+          body: item.cta?.body,
+          details: {
+            chatroomId: item.cta?.details?.chatroom_id,
+            messageId: item.cta?.details?.message_id,
+            communityIdentifier: item.cta?.details?.community_identifier,
+          },
+        }
+      : undefined,
   };
 };
 

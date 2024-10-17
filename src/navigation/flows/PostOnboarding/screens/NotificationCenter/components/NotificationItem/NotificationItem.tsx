@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import ImageLayout from '../ImageLayout';
 import { NotificationCenterItem } from '@hooks';
 import { NotificationTextStyle } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
+import { colors } from '@foundation';
 
 const NotificationItem = ({
   data,
@@ -36,28 +37,59 @@ const NotificationItem = ({
     <Pressable
       style={{
         flexDirection: 'column',
+        width: '100%',
+        paddingHorizontal: 20,
+        justifyContent: 'flex-start',
       }}
       onPress={onPress}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
         <ImageLayout meta={data.iconMeta} />
-        {data.body.map((a) => {
-          return (
-            <StyledText
-              key={a.text}
-              style={{ color: a.color }}
-              variant={
-                a.style === NotificationTextStyle.GTMaruLight ? 'b2-m' : 'b2-b'
-              }
-            >
-              {a.text}
-            </StyledText>
-          );
-        })}
-        <StyledText>{getRelativeTime(data.createdAt)}</StyledText>
+        <StyledText
+          style={{
+            flex: 1,
+          }}
+        >
+          {data.body.map((a, index) => {
+            return (
+              <StyledText
+                key={a.text}
+                style={{ color: a.color, flex: 1 }}
+                variant={
+                  a.style === NotificationTextStyle.GTMaruLight
+                    ? 'b2-m'
+                    : 'b2-b'
+                }
+              >
+                {index !== 0 ? ' ' + a.text : a.text}
+              </StyledText>
+            );
+          })}
+        </StyledText>
+        <StyledText
+          variant="c1"
+          style={{
+            color: colors.typography.onyx,
+          }}
+        >
+          {getRelativeTime(data.createdAt)}
+        </StyledText>
       </View>
       {data.cta ? (
-        <BaseButton label={data.cta.body[0].text} variant="outline" />
+        <View
+          style={{
+            flex: 1,
+            left: 40,
+            top: 8,
+          }}
+        >
+          <BaseButton
+            label={data.cta.body[0].text}
+            size="xs"
+            variant="outline"
+            onPress={onPress}
+          />
+        </View>
       ) : null}
     </Pressable>
   );

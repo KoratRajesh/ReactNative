@@ -4,20 +4,28 @@ import {
   NotificationItem,
 } from './components';
 import { FlatList, View } from 'react-native';
+import { ScreenFrame, StyledText } from '@components';
+import {
+  useJoinCommunityMutation,
+  useJoinedCommunitiesQuery,
+  useNotificationCenterQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { Props } from './types';
-import { ScreenFrame } from '@components';
 import { getIsOnSameDay } from '@utils';
-import { useNotificationCenterQuery } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NotificationCenterScreen = ({ navigation }: Props) => {
   const { data: notificationItems } = useNotificationCenterQuery();
+  const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
+  const { mutateAsync } = useJoinCommunityMutation({});
   const items = notificationItems
     ? notificationItems.pages.flat(1)
     : ([] as NotificationCenterItem[]);
   console.log(navigation);
-
+  const { data } = useUserDetailsQuery();
   const renderItem = ({
     item,
     index,
@@ -25,13 +33,71 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
     item: NotificationCenterItem;
     index: number;
   }) => {
-    const onPressNotification = () => {
+    const onPressNotification = async () => {
       switch (item.cta?.action) {
-        case 'open_app':
+        case 'EDIT_PROFILE':
+          navigation.navigate('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: {
+              incognitoStatus: false,
+              openCompletetionModal: false,
+            },
+          });
           break;
-        case 'open_url':
+        case 'VERIFY_PROFILE':
+          if (data?.verificationState === 'NA') {
+            navigation.navigate('ProfileVerification', {
+              screen: 'VerificationTodos',
+            });
+          } else {
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+              params: {
+                incognitoStatus: false,
+                scrollToSection: 'verify',
+              },
+            });
+          }
           break;
-        case 'none':
+        case 'OPEN_COMMUNITY_CHATROOM':
+          {
+            const hasJoined =
+              !!joinedCommunities?.[
+                item.cta?.details?.communityIdentifier ?? ''
+              ];
+            navigation.navigate('ChatMessages', {
+              screen: 'CommunityChat',
+              params: {
+                chatroomId: item.cta?.details?.chatroomId ?? '',
+                chatroomIdentifier:
+                  item.cta?.details?.communityIdentifier ?? '',
+                openVerificationSheet: !hasJoined, // Now it's always a boolean
+              },
+            });
+          }
+          break;
+        case 'JOIN_COMMUNITY':
+          {
+            const hasJoined =
+              !!joinedCommunities?.[
+                item.cta?.details?.communityIdentifier ?? ''
+              ];
+            if (!hasJoined) {
+              await mutateAsync({
+                communityIdentifier:
+                  item.cta?.details?.communityIdentifier ?? '',
+              });
+            }
+            navigation.navigate('ChatMessages', {
+              screen: 'CommunityChat',
+              params: {
+                chatroomId: item.cta?.details?.chatroomId ?? '',
+                chatroomIdentifier:
+                  item.cta?.details?.communityIdentifier ?? '',
+                openVerificationSheet: !hasJoined, // Now it's always a boolean
+              },
+            });
+          }
           break;
       }
     };
@@ -49,8 +115,13 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
       return <NotificationItem data={item} onPress={onPressNotification} />;
     }
   };
+
+  const { top, bottom } = useSafeAreaInsets();
   return (
     <ScreenFrame>
+      <View style={{ paddingTop: top, paddingBottom: bottom }}>
+        <StyledText>Notifications</StyledText>
+      </View>
       {items.length > 0 ? (
         <FlatList data={items} renderItem={renderItem} />
       ) : (
