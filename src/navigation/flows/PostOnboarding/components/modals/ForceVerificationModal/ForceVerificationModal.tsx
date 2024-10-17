@@ -11,10 +11,7 @@ import { getAge } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMemo } from 'react';
 
-const ForceVerificationModal = ({
-  navigateToVerification,
-  navigateToProfileEdit,
-}) => {
+const ForceVerificationModal = ({ navigateToProfileEdit }) => {
   const { data } = useUserDetailsQuery();
   const { data: catfishGif } = useAppAssets({
     select: (data) => data.gifs['catfish'],
@@ -47,11 +44,7 @@ const ForceVerificationModal = ({
   };
 
   const onButtonPress = () => {
-    if (data?.verificationState === 'REJECTED__FACE_NOT_MATCH') {
-      navigateToProfileEdit();
-    } else {
-      navigateToVerification();
-    }
+    navigateToProfileEdit();
   };
 
   const onPressEdit = () => {

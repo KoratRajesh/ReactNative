@@ -622,11 +622,6 @@ const HomeScreen = ({ navigation }: Props) => {
               params: {},
             });
           }}
-          navigateToVerification={() => {
-            navigation.navigate('ProfileVerification', {
-              screen: 'PoseVerificationInstructions',
-            });
-          }}
         />
       </Modal>
     </>
