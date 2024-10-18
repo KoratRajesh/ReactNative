@@ -99,6 +99,7 @@ const sendReactionForCommunityMessage = async ({
   reaction,
   reactionId,
   chatroomIdentifier,
+  senderMeta,
   authToken,
 }) => {
   const response = await fetcher<{ data: { success: boolean } }>(
@@ -110,6 +111,10 @@ const sendReactionForCommunityMessage = async ({
         community_identifier: chatroomIdentifier,
         reaction,
         reaction_id: reactionId,
+        sender_meta: {
+          handle: senderMeta.handleName,
+          profile_photo: senderMeta.profilePhotoUrl,
+        },
       }),
       method: 'POST',
       headers: getHeaders({ authToken }),
@@ -146,6 +151,7 @@ const updateReactionForCommunityMessage = async ({
   reactionId,
   chatroomIdentifier,
   authToken,
+  senderMeta,
 }: {
   chatroomId: string;
   messageId: string;
@@ -153,6 +159,10 @@ const updateReactionForCommunityMessage = async ({
   reactionId: string;
   chatroomIdentifier: string;
   authToken: string;
+  senderMeta: {
+    handleName: string;
+    profilePhotoUrl: string;
+  };
 }) => {
   const response = await fetcher<{ data: { success: boolean } }>(
     `${BASE_URL}/reaction/update`,
@@ -163,6 +173,10 @@ const updateReactionForCommunityMessage = async ({
         reaction,
         reaction_id: reactionId,
         community_identifier: chatroomIdentifier,
+        sender_meta: {
+          handle: senderMeta.handleName,
+          profile_photo: senderMeta.profilePhotoUrl,
+        },
       }),
       method: 'POST',
       headers: getHeaders({ authToken }),

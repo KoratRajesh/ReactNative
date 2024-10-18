@@ -3,6 +3,7 @@ import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { updateReactionForCommunityMessage } from '@api';
 import { useAuth } from '../auth';
+import { useUserDetailsQuery } from '@hooks/userDetails';
 
 type UpdateReaction = typeof updateReactionForCommunityMessage;
 type ApiParams = Parameters<UpdateReaction>[0];
@@ -21,7 +22,12 @@ const useUpdateCommunityReactionMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-
+  const { data: senderMeta } = useUserDetailsQuery({
+    select: (data) => ({
+      profilePhotoUrl: data.userMedia[0].photoUrl,
+      handleName: data.communityHandleName ?? '',
+    }),
+  });
   const chatMessageMutation = useMutation({
     mutationFn: async ({
       chatroomId,
@@ -30,7 +36,7 @@ const useUpdateCommunityReactionMutation = ({
       reactionId,
       chatroomIdentifier,
     }) => {
-      if (!authToken) {
+      if (!authToken || !senderMeta) {
         throw new Error('User not authenticated!');
       }
 
@@ -41,6 +47,7 @@ const useUpdateCommunityReactionMutation = ({
         messageId,
         reaction,
         reactionId,
+        senderMeta,
       });
     },
     retry: (count: number, error: Error) => {

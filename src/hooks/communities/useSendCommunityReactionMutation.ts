@@ -18,6 +18,7 @@ import {
 import { sendReactionForCommunityMessage } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
+import { useUserDetailsQuery } from '@hooks/userDetails';
 
 type SendReaction = typeof sendReactionForCommunityMessage;
 type ApiParams = Parameters<SendReaction>[0];
@@ -37,6 +38,12 @@ const useSendCommunityReactionMutation = ({
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
+  const { data: senderMeta } = useUserDetailsQuery({
+    select: (data) => ({
+      profilePhotoUrl: data.userMedia[0].photoUrl,
+      handleName: data.communityHandleName,
+    }),
+  });
   const chatMessageMutation = useMutation({
     mutationFn: async ({
       chatroomId,
@@ -56,6 +63,7 @@ const useSendCommunityReactionMutation = ({
         reaction,
         reactionId,
         chatroomIdentifier,
+        senderMeta,
       });
     },
     retry: (count: number, error: Error) => {
