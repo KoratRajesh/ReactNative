@@ -63,14 +63,24 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
     if (disablePressStates.has(state)) return;
     onPress();
   };
+
   const calculateTimeDiff = useCallback((timestamp: number) => {
-    const diffMs = timestamp - Date.now();
-    const diffHours = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)));
-    const diffMinutes = Math.max(
-      0,
-      Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
-    );
-    const diffText = diffHours > 0 ? `${diffHours} hrs` : `${diffMinutes} mins`;
+    const diffMs = Math.max(0, timestamp - Date.now());
+    const hours = Math.floor(diffMs / 3600000);
+    const minutes = Math.floor((diffMs % 3600000) / 60000);
+    const seconds = Math.floor((diffMs % 60000) / 1000);
+
+    let diffText = '';
+    if (hours > 0) {
+      diffText = `${hours} hr${hours > 1 ? 's' : ''}`;
+    } else if (minutes > 0) {
+      diffText = `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
+        seconds !== 1 ? 's' : ''
+      }`;
+    } else {
+      diffText = `${seconds} sec${seconds !== 1 ? 's' : ''}`;
+    }
+
     return `Your attempt to verify your photo has failed, please try again after ${diffText}`;
   }, []);
 
@@ -81,17 +91,12 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
       setRetryVerificationText(calculateTimeDiff(retryVerificationAfterTs));
 
       // Calculate the remaining time and adjust the next interval dynamically
-      const diffMs = retryVerificationAfterTs - Date.now();
-      const nextUpdate =
-        diffMs > 60 * 60 * 1000 // More than 1 hour remaining?
-          ? 60 * 60 * 1000 // Update in 1 hour
-          : 60 * 1000; // Update in 1 minute
+      setIsVerificationOnHault(
+        retryVerificationAfterTs > Date.now() &&
+          ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
+      );
 
-      setIsVerificationOnHault;
-      retryVerificationAfterTs > Date.now() &&
-        ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state);
-
-      return setTimeout(updateTextAndScheduleNext, nextUpdate);
+      return setTimeout(updateTextAndScheduleNext, 1000);
     };
 
     const timeoutId = updateTextAndScheduleNext(); // Initial update and scheduling

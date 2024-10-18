@@ -617,6 +617,7 @@ const HomeScreen = ({ navigation }: Props) => {
       <Modal transparent animationType="fade" visible={showForceVerifyModal}>
         <ForceVerificationModal
           navigateToProfileEdit={() => {
+            setShowForceVerifyModal(false);
             navigation.navigate('UserProfile', {
               screen: 'UserProfileEdit',
               params: {},
