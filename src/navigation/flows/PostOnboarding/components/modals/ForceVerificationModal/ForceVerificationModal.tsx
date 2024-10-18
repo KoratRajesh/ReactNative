@@ -27,43 +27,48 @@ const ForceVerificationModal = ({ navigateToProfileEdit }) => {
       ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
   );
 
+  // Function to calculate the time difference
   const calculateTimeDiff = useCallback((timestamp: number) => {
     const diffMs = Math.max(0, timestamp - Date.now());
     const hours = Math.floor(diffMs / 3600000);
     const minutes = Math.floor((diffMs % 3600000) / 60000);
     const seconds = Math.floor((diffMs % 60000) / 1000);
 
-    let diffText = '';
-    if (hours > 0) {
-      diffText = `${hours} hr${hours > 1 ? 's' : ''}`;
-    } else if (minutes > 0) {
-      diffText = `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
+    if (diffMs <= 0) return ''; // No need to show text once the timer is done
+
+    if (hours > 0) return `${hours} hr${hours > 1 ? 's' : ''}`;
+    if (minutes > 0)
+      return `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
         seconds !== 1 ? 's' : ''
       }`;
-    } else {
-      diffText = `${seconds} sec${seconds !== 1 ? 's' : ''}`;
-    }
-
-    return `Your attempt to verify your photo has failed, please try again after ${diffText}`;
+    return `${seconds} sec${seconds !== 1 ? 's' : ''}`;
   }, []);
 
+  // Manage the countdown logic with `useEffect`
   useEffect(() => {
-    const updateTextAndScheduleNext = () => {
-      setRetryVerificationText(calculateTimeDiff(retryVerificationAfterTs));
+    if (retryVerificationAfterTs <= Date.now()) {
+      setIsVerificationOnHault(false);
+      return;
+    }
 
-      // Calculate the remaining time and adjust the next interval dynamically
-      setIsVerificationOnHault(
-        retryVerificationAfterTs > Date.now() &&
-          ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
-      );
-
-      return setTimeout(updateTextAndScheduleNext, 1000);
+    const updateCountdown = () => {
+      const timeDiffText = calculateTimeDiff(retryVerificationAfterTs);
+      if (timeDiffText) {
+        setRetryVerificationText(
+          `Your attempt to verify your photo has failed, please try again after ${timeDiffText}`
+        );
+        setIsVerificationOnHault(true);
+      } else {
+        setIsVerificationOnHault(false); // Countdown completed
+      }
     };
 
-    const timeoutId = updateTextAndScheduleNext(); // Initial update and scheduling
+    updateCountdown(); // Initial call to set the text immediately
 
-    return () => clearTimeout(timeoutId); // Cleanup on unmount
-  }, [calculateTimeDiff, retryVerificationAfterTs, state]);
+    const intervalId = setInterval(updateCountdown, 1000); // Update every second
+
+    return () => clearInterval(intervalId); // Cleanup on unmount
+  }, [retryVerificationAfterTs, calculateTimeDiff]);
 
   const signOutFromServer = useAuth((auth) => auth.signOut);
 
