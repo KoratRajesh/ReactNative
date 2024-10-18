@@ -60,21 +60,28 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   const [retryVerificationText, setRetryVerificationText] = useState('');
 
   // Function to calculate the time difference
-  const calculateTimeDiff = useCallback((timestamp: number) => {
-    const diffMs = Math.max(0, timestamp - Date.now());
-    const hours = Math.floor(diffMs / 3600000);
-    const minutes = Math.floor((diffMs % 3600000) / 60000);
-    const seconds = Math.floor((diffMs % 60000) / 1000);
+  const calculateTimeDiff = useCallback(
+    (timestamp: number) => {
+      const diffMs = Math.max(0, timestamp - Date.now());
+      const hours = Math.floor(diffMs / 3600000);
+      const minutes = Math.floor((diffMs % 3600000) / 60000);
+      const seconds = Math.floor((diffMs % 60000) / 1000);
 
-    if (diffMs <= 0) return ''; // No need to show text once the timer is done
+      if (!['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)) {
+        return '';
+      }
 
-    if (hours > 0) return `${hours} hr${hours > 1 ? 's' : ''}`;
-    if (minutes > 0)
-      return `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
-        seconds !== 1 ? 's' : ''
-      }`;
-    return `${seconds} sec${seconds !== 1 ? 's' : ''}`;
-  }, []);
+      if (diffMs <= 0) return ''; // No need to show text once the timer is done
+
+      if (hours > 0) return `${hours} hr${hours > 1 ? 's' : ''}`;
+      if (minutes > 0)
+        return `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
+          seconds !== 1 ? 's' : ''
+        }`;
+      return `${seconds} sec${seconds !== 1 ? 's' : ''}`;
+    },
+    [state]
+  );
 
   // Manage the countdown logic with `useEffect`
   useEffect(() => {
@@ -89,6 +96,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
         setRetryVerificationText(
           `Your attempt to verify your photo has failed, please try again after ${timeDiffText}`
         );
+        console.log('here2', timeDiffText);
         setIsVerificationOnHault(true);
       } else {
         setIsVerificationOnHault(false); // Countdown completed
