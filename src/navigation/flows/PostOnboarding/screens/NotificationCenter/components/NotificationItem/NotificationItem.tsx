@@ -40,6 +40,9 @@ const NotificationItem = ({
         width: '100%',
         paddingHorizontal: 20,
         justifyContent: 'flex-start',
+
+        gap: 8,
+        marginBottom: 8,
       }}
       onPress={onPress}
     >
@@ -75,16 +78,15 @@ const NotificationItem = ({
           {getRelativeTime(data.createdAt)}
         </StyledText>
       </View>
-      {data.cta ? (
+      {data.cta && data.cta.body ? (
         <View
           style={{
             flex: 1,
             left: 40,
-            top: 8,
           }}
         >
           <BaseButton
-            label={data.cta.body[0].text}
+            label={data.cta.body.map((a) => a.text).join(' ')}
             size="xs"
             variant="outline"
             onPress={onPress}

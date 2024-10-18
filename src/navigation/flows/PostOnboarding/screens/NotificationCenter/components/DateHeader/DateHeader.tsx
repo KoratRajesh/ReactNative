@@ -49,8 +49,12 @@ const DateHeader = ({ time }: { time: number }) => {
     displayText = formatDate(date);
   }
   return (
-    <View>
-      <StyledText> {displayText}</StyledText>
+    <View
+      style={{
+        paddingHorizontal: 16,
+      }}
+    >
+      <StyledText variant="h4"> {displayText}</StyledText>
     </View>
   );
 };

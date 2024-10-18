@@ -1,10 +1,15 @@
 import {
+  BackWithShaftIcon,
+  OutlinedText,
+  ScreenFrame,
+  TopNavIconButton,
+} from '@components';
+import {
   DateHeader,
   EmptyNotificationContainer,
   NotificationItem,
 } from './components';
 import { FlatList, View } from 'react-native';
-import { ScreenFrame, StyledText } from '@components';
 import {
   useJoinCommunityMutation,
   useJoinedCommunitiesQuery,
@@ -99,14 +104,28 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
             });
           }
           break;
+        case 'SCROLL_TO_MESSAGE':
+          navigation.navigate('ChatMessages', {
+            screen: 'CommunityChat',
+            params: {
+              chatroomId: item.cta?.details?.chatroomId ?? '',
+              chatroomIdentifier: item.cta?.details?.communityIdentifier ?? '',
+              openVerificationSheet: false, // Now it's always a boolean
+            },
+          });
+          break;
       }
     };
     const isNewDay =
-      index < items.length &&
-      !getIsOnSameDay(item.createdAt, items[index + 1]?.createdAt ?? 0);
+      index < items.length - 1 &&
+      !getIsOnSameDay(item.createdAt, items[index - 1]?.createdAt ?? 0);
     if (isNewDay) {
       return (
-        <View>
+        <View
+          style={{
+            gap: 16,
+          }}
+        >
           <DateHeader time={item.createdAt} />
           <NotificationItem data={item} onPress={onPressNotification} />
         </View>
@@ -120,7 +139,22 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
   return (
     <ScreenFrame>
       <View style={{ paddingTop: top, paddingBottom: bottom }}>
-        <StyledText>Notifications</StyledText>
+        <View
+          style={{
+            gap: 8,
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: 16,
+          }}
+        >
+          <TopNavIconButton
+            icon={<BackWithShaftIcon />}
+            onPress={() => {
+              navigation.goBack();
+            }}
+          />
+          <OutlinedText>Notifications</OutlinedText>
+        </View>
       </View>
       {items.length > 0 ? (
         <FlatList data={items} renderItem={renderItem} />

@@ -40,6 +40,7 @@ const transformRawNotification = ({
           },
         }
       : undefined,
+    expireAt: item.expire_at,
   };
 };
 

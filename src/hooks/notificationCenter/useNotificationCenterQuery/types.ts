@@ -24,6 +24,7 @@ export type NotificationCenterItemRaw = {
       community_identifier?: string;
     };
   };
+  expire_at?: number;
 };
 
 export type NotificationCenterItem = {
@@ -52,6 +53,7 @@ export type NotificationCenterItem = {
       communityIdentifier?: string;
     };
   };
+  expireAt?: number;
 };
 
 export enum NotificationTextStyle {

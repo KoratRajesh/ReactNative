@@ -51,7 +51,10 @@ const useNotificationCenterQuery = () => {
         const parsedItem = transformRawNotification({
           item: itemRaw,
         });
-        if (parsedItem) {
+        const expireAt = parsedItem?.expireAt ?? -1;
+        if (expireAt === -1) {
+          parsedItems.push(parsedItem);
+        } else if (expireAt > Date.now()) {
           parsedItems.push(parsedItem);
         }
       }
