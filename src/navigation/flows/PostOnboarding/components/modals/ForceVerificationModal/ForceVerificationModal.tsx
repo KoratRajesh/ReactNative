@@ -9,7 +9,7 @@ import FastImage from 'react-native-fast-image';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { getAge } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useMemo } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const ForceVerificationModal = ({ navigateToProfileEdit }) => {
   const { data } = useUserDetailsQuery();
@@ -20,18 +20,50 @@ const ForceVerificationModal = ({ navigateToProfileEdit }) => {
 
   const state = data?.verificationState ?? 'NA';
 
-  const isVerificationOnHault =
-    retryVerificationAfterTs > Date.now() &&
-    ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state);
+  const [retryVerificationText, setRetryVerificationText] = useState('');
 
-  const retryVerificationText = useMemo(() => {
-    const diffMs = retryVerificationAfterTs - Date.now();
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    const diffText = diffHours > 0 ? `${diffHours} hrs` : `${diffMinutes} mins`;
-    const text = `You've exceeded the allowed number of attempts to verify yourself, come back after ${diffText}`;
-    return text;
-  }, [retryVerificationAfterTs]);
+  const [isVerificationOnHault, setIsVerificationOnHault] = useState(
+    retryVerificationAfterTs > Date.now() &&
+      ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
+  );
+
+  const calculateTimeDiff = useCallback((timestamp: number) => {
+    const diffMs = Math.max(0, timestamp - Date.now());
+    const hours = Math.floor(diffMs / 3600000);
+    const minutes = Math.floor((diffMs % 3600000) / 60000);
+    const seconds = Math.floor((diffMs % 60000) / 1000);
+
+    let diffText = '';
+    if (hours > 0) {
+      diffText = `${hours} hr${hours > 1 ? 's' : ''}`;
+    } else if (minutes > 0) {
+      diffText = `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
+        seconds !== 1 ? 's' : ''
+      }`;
+    } else {
+      diffText = `${seconds} sec${seconds !== 1 ? 's' : ''}`;
+    }
+
+    return `Your attempt to verify your photo has failed, please try again after ${diffText}`;
+  }, []);
+
+  useEffect(() => {
+    const updateTextAndScheduleNext = () => {
+      setRetryVerificationText(calculateTimeDiff(retryVerificationAfterTs));
+
+      // Calculate the remaining time and adjust the next interval dynamically
+      setIsVerificationOnHault(
+        retryVerificationAfterTs > Date.now() &&
+          ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
+      );
+
+      return setTimeout(updateTextAndScheduleNext, 1000);
+    };
+
+    const timeoutId = updateTextAndScheduleNext(); // Initial update and scheduling
+
+    return () => clearTimeout(timeoutId); // Cleanup on unmount
+  }, [calculateTimeDiff, retryVerificationAfterTs, state]);
 
   const signOutFromServer = useAuth((auth) => auth.signOut);
 

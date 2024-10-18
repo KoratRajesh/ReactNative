@@ -153,6 +153,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
             <TextInput
               ref={textInputRef}
               multiline
+              allowFontScaling={false}
               placeholder="Type a message..."
               placeholderTextColor={colors.typography.tDisabled}
               style={isFocused ? styles.input : styles.inputPlaceholder}
