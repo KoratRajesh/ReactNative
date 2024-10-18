@@ -2,7 +2,7 @@ import { colors } from '@foundation';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ArrowIcon, Show, StyledText, TextButton } from '@components';
-import { HelperBtnProps, Props, RetryVerificationTileProps } from './types';
+import { HelperBtnProps, Props } from './types';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import styles from './styles';
 import { useCallback, useEffect, useState } from 'react';
@@ -54,14 +54,50 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
 
   const retryVerificationIcon = iconMap['NA'];
 
-  const isVerificationOnHault =
+  const [isVerificationOnHault, setIsVerificationOnHault] = useState(
     retryVerificationAfterTs > Date.now() &&
-    ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state);
+      ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
+  );
 
   const onPressContainer = () => {
     if (disablePressStates.has(state)) return;
     onPress();
   };
+  const calculateTimeDiff = useCallback((timestamp: number) => {
+    const diffMs = timestamp - Date.now();
+    const diffHours = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)));
+    const diffMinutes = Math.max(
+      0,
+      Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
+    );
+    const diffText = diffHours > 0 ? `${diffHours} hrs` : `${diffMinutes} mins`;
+    return `Your attempt to verify your photo has failed, please try again after ${diffText}`;
+  }, []);
+
+  const [retryVerificationText, setRetryVerificationText] = useState('');
+
+  useEffect(() => {
+    const updateTextAndScheduleNext = () => {
+      setRetryVerificationText(calculateTimeDiff(retryVerificationAfterTs));
+
+      // Calculate the remaining time and adjust the next interval dynamically
+      const diffMs = retryVerificationAfterTs - Date.now();
+      const nextUpdate =
+        diffMs > 60 * 60 * 1000 // More than 1 hour remaining?
+          ? 60 * 60 * 1000 // Update in 1 hour
+          : 60 * 1000; // Update in 1 minute
+
+      setIsVerificationOnHault;
+      retryVerificationAfterTs > Date.now() &&
+        ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state);
+
+      return setTimeout(updateTextAndScheduleNext, nextUpdate);
+    };
+
+    const timeoutId = updateTextAndScheduleNext(); // Initial update and scheduling
+
+    return () => clearTimeout(timeoutId); // Cleanup on unmount
+  }, [calculateTimeDiff, retryVerificationAfterTs, state]);
 
   return (
     <Pressable style={styles.wrapper} onPress={onPressContainer}>
@@ -75,9 +111,9 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
         <Show
           when={!isVerificationOnHault}
           fallback={
-            <RetryVerificationTile
-              retryVerificationAfterTs={retryVerificationAfterTs}
-            />
+            <StyledText style={[styles.helperText, { flex: 1 }]} variant="b1-m">
+              {retryVerificationText}
+            </StyledText>
           }
         >
           <StyledText variant="h4">{ctaText[state]}</StyledText>
@@ -124,47 +160,6 @@ const HelperButton = ({ onPress, label }: HelperBtnProps) => {
         onPress={onPress}
       />
     </View>
-  );
-};
-const RetryVerificationTile = ({
-  retryVerificationAfterTs,
-}: RetryVerificationTileProps) => {
-  const calculateTimeDiff = useCallback((timestamp: number) => {
-    const diffMs = timestamp - Date.now();
-    const diffHours = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60)));
-    const diffMinutes = Math.max(
-      0,
-      Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
-    );
-    const diffText = diffHours > 0 ? `${diffHours} hrs` : `${diffMinutes} mins`;
-    return `Your attempt to verify your photo has failed, please try again after ${diffText}`;
-  }, []);
-
-  const [retryVerificationText, setRetryVerificationText] = useState('');
-
-  useEffect(() => {
-    const updateTextAndScheduleNext = () => {
-      setRetryVerificationText(calculateTimeDiff(retryVerificationAfterTs));
-
-      // Calculate the remaining time and adjust the next interval dynamically
-      const diffMs = retryVerificationAfterTs - Date.now();
-      const nextUpdate =
-        diffMs > 60 * 60 * 1000 // More than 1 hour remaining?
-          ? 60 * 60 * 1000 // Update in 1 hour
-          : 60 * 1000; // Update in 1 minute
-
-      return setTimeout(updateTextAndScheduleNext, nextUpdate);
-    };
-
-    const timeoutId = updateTextAndScheduleNext(); // Initial update and scheduling
-
-    return () => clearTimeout(timeoutId); // Cleanup on unmount
-  }, [calculateTimeDiff, retryVerificationAfterTs]);
-
-  return (
-    <StyledText style={[styles.helperText, { flex: 1 }]} variant="b1-m">
-      {retryVerificationText}
-    </StyledText>
   );
 };
 
