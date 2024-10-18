@@ -34,6 +34,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     chatRoomId,
     message,
     otherUserName,
+    chatroomIdentifier,
     coordinates,
     isAIBotChatroom,
     onPressFeedback,
@@ -238,7 +239,8 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
             {!isSentBySelf ? (
               <ReactionContent
                 chatroomId={chatRoomId}
-                isCommunityMessage={isCommunityChat}
+                chatroomIdentifier={chatroomIdentifier}
+                isCommunityMessage={!!isCommunityChat}
                 messageId={message.messageId}
                 reactions={message.reactions}
                 onSendReaction={() => {

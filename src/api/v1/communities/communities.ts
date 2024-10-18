@@ -45,12 +45,14 @@ type SendMessageAPIPayload = {
   isRetry?: boolean;
   conversationId?: string;
   botType?: string;
+  chatroomIdentifier: string;
 };
 
 const sendMessageToCommunity = async ({
   authToken,
   chatRoomId,
   message,
+  chatroomIdentifier,
   isRetry,
 }: SendMessageAPIPayload) => {
   const contentType =
@@ -62,6 +64,7 @@ const sendMessageToCommunity = async ({
   const metaType = getRawMetaType(message.type);
   const payload = {
     chatroom_id: chatRoomId,
+    community_identifier: chatroomIdentifier,
     content: parseContent(message),
     content_type: contentType,
     message_id: message.messageId,
@@ -95,6 +98,7 @@ const sendReactionForCommunityMessage = async ({
   messageId,
   reaction,
   reactionId,
+  chatroomIdentifier,
   authToken,
 }) => {
   const response = await fetcher<{ data: { success: boolean } }>(
@@ -103,6 +107,7 @@ const sendReactionForCommunityMessage = async ({
       body: JSON.stringify({
         chatroom_id: chatroomId,
         message_id: messageId,
+        community_identifier: chatroomIdentifier,
         reaction,
         reaction_id: reactionId,
       }),
@@ -139,12 +144,14 @@ const updateReactionForCommunityMessage = async ({
   messageId,
   reaction,
   reactionId,
+  chatroomIdentifier,
   authToken,
 }: {
   chatroomId: string;
   messageId: string;
   reaction: string;
   reactionId: string;
+  chatroomIdentifier: string;
   authToken: string;
 }) => {
   const response = await fetcher<{ data: { success: boolean } }>(
@@ -155,6 +162,7 @@ const updateReactionForCommunityMessage = async ({
         message_id: messageId,
         reaction,
         reaction_id: reactionId,
+        community_identifier: chatroomIdentifier,
       }),
       method: 'POST',
       headers: getHeaders({ authToken }),

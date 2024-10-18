@@ -37,6 +37,7 @@ type ApiMessageParam = ApiParams['message'];
 type MutationArgs = {
   chatRoomId: ApiParams['chatRoomId'];
   message: ApiMessageParam;
+  chatroomIdentifier: ApiParams['chatroomIdentifier'];
   isRetry?: boolean;
   isAutoResending?: boolean;
 };
@@ -59,7 +60,12 @@ const useSendCommunityMessageMutation = ({
   const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatRoomId, message, isRetry }) => {
+    mutationFn: async ({
+      chatRoomId,
+      message,
+      isRetry,
+      chatroomIdentifier,
+    }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -88,6 +94,7 @@ const useSendCommunityMessageMutation = ({
               chatRoomId,
               message: parentMessageJSON,
               isRetry: true,
+              chatroomIdentifier,
             });
           }
           if (
@@ -116,6 +123,7 @@ const useSendCommunityMessageMutation = ({
             return await sendMessageToCommunity({
               authToken,
               chatRoomId,
+              chatroomIdentifier,
               message: {
                 ...message,
                 content: [
@@ -140,6 +148,7 @@ const useSendCommunityMessageMutation = ({
             authToken,
             chatRoomId,
             message,
+            chatroomIdentifier,
             isRetry: isRetry,
           });
         }
@@ -151,6 +160,7 @@ const useSendCommunityMessageMutation = ({
           return await sendMessageToCommunity({
             authToken,
             chatRoomId,
+            chatroomIdentifier,
             message,
             isRetry: isRetry,
           });
@@ -169,6 +179,7 @@ const useSendCommunityMessageMutation = ({
         return await sendMessageToCommunity({
           authToken,
           chatRoomId,
+          chatroomIdentifier,
           message: {
             ...message,
             content: [
@@ -215,6 +226,7 @@ const useSendCommunityMessageMutation = ({
          */
         return await sendMessageToCommunity({
           authToken,
+          chatroomIdentifier,
           chatRoomId,
           message: {
             ...message,
@@ -241,6 +253,7 @@ const useSendCommunityMessageMutation = ({
 
       return await sendMessageToCommunity({
         authToken,
+        chatroomIdentifier,
         chatRoomId,
         message,
         isRetry: isRetry,
@@ -252,7 +265,13 @@ const useSendCommunityMessageMutation = ({
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
-    onMutate: async ({ chatRoomId, message, isAutoResending, isRetry }) => {
+    onMutate: async ({
+      chatRoomId,
+      message,
+      chatroomIdentifier,
+      isAutoResending,
+      isRetry,
+    }) => {
       const query = QueryKeyGenerator.CommunityChatMessages(chatRoomId);
       if (isAutoResending) {
         message.sendStatus = 'autoResending';
@@ -316,7 +335,7 @@ const useSendCommunityMessageMutation = ({
         }
       }, 15000);
       if (onMutate) {
-        onMutate({ chatRoomId, message });
+        onMutate({ chatRoomId, message, chatroomIdentifier });
       }
     },
     onSuccess: async (data) => {
@@ -384,7 +403,11 @@ const useSendCommunityMessageMutation = ({
       //   messagesRef: undefined,
       // });
     },
-    onError: async (error, { chatRoomId, message }, context) => {
+    onError: async (
+      error,
+      { chatRoomId, message, chatroomIdentifier },
+      context
+    ) => {
       const query = QueryKeyGenerator.CommunityChatMessages(chatRoomId);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       message.sendStatus = 'failed';
@@ -418,7 +441,7 @@ const useSendCommunityMessageMutation = ({
 
       Logger.error({ error: error as Error });
       if (onError) {
-        onError(error, { chatRoomId, message }, context);
+        onError(error, { chatRoomId, message, chatroomIdentifier }, context);
       }
     },
     ...options,

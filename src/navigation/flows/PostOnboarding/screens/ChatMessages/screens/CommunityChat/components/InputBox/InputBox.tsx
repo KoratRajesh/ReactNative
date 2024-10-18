@@ -32,7 +32,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];
 
-const InputBox = ({ chatRoomId, presentEditSheet }: Props) => {
+const InputBox = ({
+  chatRoomId,
+  presentEditSheet,
+  chatroomIdentifier,
+}: Props) => {
   const navigation = useNavigation<CommunityChatNavProp>();
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -94,7 +98,7 @@ const InputBox = ({ chatRoomId, presentEditSheet }: Props) => {
           },
         });
 
-    mutate({ chatRoomId: chatRoomId ?? '', message });
+    mutate({ chatRoomId: chatRoomId ?? '', message, chatroomIdentifier });
   };
 
   const sendImage = (localImagePath: string, caption?: string) => {
@@ -140,7 +144,7 @@ const InputBox = ({ chatRoomId, presentEditSheet }: Props) => {
           },
         });
 
-    mutate({ chatRoomId, message });
+    mutate({ chatRoomId, message, chatroomIdentifier });
   };
 
   const onPressImageSend = (imagepath: string) => {
@@ -188,6 +192,7 @@ const InputBox = ({ chatRoomId, presentEditSheet }: Props) => {
                     },
                   },
                   chatRoomId: messageData.chatRoomId,
+                  chatroomIdentifier,
                 });
               }}
             />

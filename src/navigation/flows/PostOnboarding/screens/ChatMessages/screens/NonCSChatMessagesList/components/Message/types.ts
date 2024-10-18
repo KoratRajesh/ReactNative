@@ -20,10 +20,12 @@ interface Props {
   onPressFeedback?: () => void;
   onReportProfile?: (messageId: string) => void;
   isCommunityChat?: boolean;
+  chatroomIdentifier?: string;
 }
 
 interface UserSentMessageWithGestureProps extends UserSentMessageProps {
   chatRoomId: ChatRoom['chatRoomId'];
+  chatroomIdentifier?: string;
   isDeletedChatroom?: boolean;
 }
 

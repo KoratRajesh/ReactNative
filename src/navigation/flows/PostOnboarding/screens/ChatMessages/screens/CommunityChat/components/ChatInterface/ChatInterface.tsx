@@ -45,8 +45,6 @@ const ChatInterface = ({
     }),
   });
 
-  console.log('user details', userDetails);
-
   const updateLastReadTime = useCallback(async () => {
     const doc = firestore()
       .collection('user-profiles')
@@ -182,6 +180,7 @@ const ChatInterface = ({
         <MessageView
           avatarUrl={''}
           chatRoomId={chatroomId}
+          chatroomIdentifier={chatroomIdentifier}
           isDeletedChatroom={false}
           otherUserName={''}
           selfUserId={userId}
@@ -198,6 +197,7 @@ const ChatInterface = ({
           isCommunityChat
           avatarUrl=""
           chatRoomId={chatroomId}
+          chatroomIdentifier={chatroomIdentifier}
           data={item}
           isDeletedChatroom={false}
           otherUserName=""
@@ -216,6 +216,7 @@ const ChatInterface = ({
           isCommunityChat
           avatarUrl=""
           chatRoomId={chatroomId}
+          chatroomIdentifier={chatroomIdentifier}
           data={item}
           isDeletedChatroom={false}
           otherUserName=""
@@ -280,6 +281,7 @@ const ChatInterface = ({
           >
             <InputBox
               chatRoomId={chatroomId}
+              chatroomIdentifier={chatroomIdentifier}
               presentEditSheet={presentEditSheet}
             />
           </Show>

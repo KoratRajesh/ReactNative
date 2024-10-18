@@ -1,4 +1,5 @@
 import { Animated, Dimensions, PanResponder, View } from 'react-native';
+import type { GestureSheetRef, Props } from './types';
 import {
   forwardRef,
   useCallback,
@@ -6,9 +7,8 @@ import {
   useImperativeHandle,
   useRef,
 } from 'react';
-import { colors } from '@foundation';
 
-import type { GestureSheetRef, Props } from './types';
+import { colors } from '@foundation';
 import styles from './styles';
 
 const screenHeight = Dimensions.get('screen').height;
@@ -102,12 +102,10 @@ const GestureSheet = forwardRef<GestureSheetRef, Props>(
     }, [onHeightChange, sheetRef]);
 
     const expandSheet = useCallback(() => {
-      console.log('expandSheet');
       autoSpring(MAX_Y);
     }, [autoSpring]);
 
     const collapseSheet = useCallback(() => {
-      console.log('no expandSheet');
       autoSpring(MIN_Y);
     }, [autoSpring]);
 

@@ -23,7 +23,13 @@ const useUpdateCommunityReactionMutation = ({
   const authToken = useAuth((auth) => auth.token);
 
   const chatMessageMutation = useMutation({
-    mutationFn: async ({ chatroomId, messageId, reaction, reactionId }) => {
+    mutationFn: async ({
+      chatroomId,
+      messageId,
+      reaction,
+      reactionId,
+      chatroomIdentifier,
+    }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -31,6 +37,7 @@ const useUpdateCommunityReactionMutation = ({
       return await updateReactionForCommunityMessage({
         authToken,
         chatroomId,
+        chatroomIdentifier,
         messageId,
         reaction,
         reactionId,

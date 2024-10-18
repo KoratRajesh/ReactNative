@@ -57,14 +57,14 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
               {text}
             </StyledText>
           </Show>
-          <Show when={hasMediaCaption}>
+          {hasMediaCaption ? (
             <StyledText style={styles.textMessage} variant="b2-m">
               {`${reply.content[0].caption.substring(
                 0,
                 Math.max(reply.content[0].caption.length, REPLY_CHAR_LIMIT)
               )}...`}
             </StyledText>
-          </Show>
+          ) : null}
         </View>
 
         <Show when={!!mediaData}>

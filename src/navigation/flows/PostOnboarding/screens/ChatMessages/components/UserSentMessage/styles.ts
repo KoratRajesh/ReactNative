@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { dimensions } from '@foundation';
 
-const REACTION_HEIGHT = dimensions[4.5];
+const REACTION_HEIGHT = dimensions[2.5];
 
 const styles = StyleSheet.create({
   linkIcon: {

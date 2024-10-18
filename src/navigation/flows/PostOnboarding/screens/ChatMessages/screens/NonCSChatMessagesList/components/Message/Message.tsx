@@ -37,6 +37,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import POVCard from '../POVCard';
 import { QueryKeyGenerator } from '@utils';
 import { StyledText } from '@components';
+import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';
 import styles from './styles';
 import { updateMessageInPages } from '@hooks/chatData/utils';
@@ -44,7 +45,6 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useRealm } from '@realm/react';
 import { useReplyDetailsDispatcher } from '../../../../providers';
-import Toast from 'react-native-toast-message';
 
 const Message = ({
   data,
@@ -56,6 +56,7 @@ const Message = ({
   isAIBotChatroom,
   onPressFeedback,
   chatRoomId,
+  chatroomIdentifier,
   onReportProfile,
   isCommunityChat,
   ...props
@@ -82,6 +83,7 @@ const Message = ({
           message={data}
           selfUserId={selfUserId}
           {...props}
+          chatroomIdentifier={chatroomIdentifier}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
           onPressFeedback={onPressFeedback}
@@ -140,6 +142,7 @@ const Message = ({
         return (
           <UserSentMessageWithGesture
             chatRoomId={chatRoomId}
+            chatroomIdentifier={chatroomIdentifier}
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
@@ -217,6 +220,7 @@ const Message = ({
 
 const UserSentMessageWithGesture = ({
   chatRoomId,
+  chatroomIdentifier,
   isBotChatroom,
   isDeletedChatroom,
   matchProfilePhoto,
@@ -257,6 +261,7 @@ const UserSentMessageWithGesture = ({
             chatRoomId,
             message,
             otherUserName,
+            chatroomIdentifier,
             isAIBotChatroom: isBotChatroom,
             coordinates: {
               pageX,
@@ -271,6 +276,7 @@ const UserSentMessageWithGesture = ({
     }, 300);
   }, [
     chatRoomId,
+    chatroomIdentifier,
     isBotChatroom,
     isCommunityChat,
     message,

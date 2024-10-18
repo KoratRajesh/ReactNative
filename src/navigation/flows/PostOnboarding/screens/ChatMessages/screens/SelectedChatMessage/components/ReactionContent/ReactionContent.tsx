@@ -28,6 +28,7 @@ const ReactionContent = ({
   chatroomId,
   messageId,
   onSendReaction,
+  chatroomIdentifier,
   isCommunityMessage,
   reactions,
 }: {
@@ -35,6 +36,7 @@ const ReactionContent = ({
   messageId: string;
   isCommunityMessage: boolean;
   reactions: Reaction[];
+  chatroomIdentifier?: string;
   onSendReaction: () => void;
 }) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -87,6 +89,7 @@ const ReactionContent = ({
         communityMessageEditReaction({
           chatroomId,
           messageId,
+          chatroomIdentifier: chatroomIdentifier ?? '',
           reaction: emoji.unified.split('-')[0],
           reactionId: isCommunityMessage
             ? communityReactions?.filter((a) => a.sender === userId)[0]
@@ -99,6 +102,7 @@ const ReactionContent = ({
           messageId,
           reaction: emoji.unified.split('-')[0],
           reactionId: Crypto.randomUUID(),
+          chatroomIdentifier,
         });
       }
     } else {
@@ -146,6 +150,7 @@ const ReactionContent = ({
                       chatroomId,
                       messageId,
                       reaction: a,
+                      chatroomIdentifier: chatroomIdentifier ?? '',
                       reactionId: isCommunityMessage
                         ? communityReactions?.filter(
                             (a) => a.sender === userId
@@ -159,6 +164,7 @@ const ReactionContent = ({
                       messageId,
                       reaction: a,
                       reactionId: Crypto.randomUUID(),
+                      chatroomIdentifier,
                     });
                 } else {
                   if (!isReactedByUser) {

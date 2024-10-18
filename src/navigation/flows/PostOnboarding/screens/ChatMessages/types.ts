@@ -35,6 +35,7 @@ type InternalChatMessagesScreenStackParamList = {
     message: UserSentMessage;
     otherUserName: string;
     isAIBotChatroom?: boolean;
+    chatroomIdentifier?: string;
     onPressFeedback?: () => void;
     onReportProfile?: (mesasgeId: string) => void;
     isCommunityChat?: boolean;
