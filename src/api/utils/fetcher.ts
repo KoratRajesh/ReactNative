@@ -1,11 +1,278 @@
+/* eslint-disable no-control-regex */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NetworkError, NetworkErrorHandler } from '@utils';
 import { StorageKeys, keychainStorage, primitiveStorage } from '@storage';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 
 import Constants from 'expo-constants';
+import CryptoJS from 'crypto-js';
+import getClientSignature from './getClientSignature';
 import getCommonHeaders from './getCommonHeaders';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { rotateRefreshToken } from '@api';
 
 const API_ORIGIN: string = Constants.expoConfig?.extra?.apiOrigin;
+
+const refreshExpiredTokenClosure = () => {
+  let isCalled = false;
+  let runningPromise:
+    | Promise<{
+        authToken: string;
+        authTokenExpiresIn: number;
+        refreshToken: string;
+      }>
+    | undefined = undefined;
+
+  const retry = async (
+    fn: () => Promise<{
+      authToken: string;
+      authTokenExpiresIn: number;
+      refreshToken: string;
+    }>,
+    retriesLeft: number,
+    interval: number
+  ): Promise<{
+    authToken: string;
+    authTokenExpiresIn: number;
+    refreshToken: string;
+  }> => {
+    try {
+      return await fn();
+    } catch (error) {
+      if (retriesLeft === 0) {
+        throw error;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, interval));
+      return retry(fn, retriesLeft - 1, interval * 2);
+    }
+  };
+
+  return async () => {
+    if (isCalled) {
+      return runningPromise;
+    } else {
+      isCalled = true;
+      try {
+        runningPromise = retry(
+          async () => {
+            const currentAuthToken = '';
+            const currentRefreshToken = '';
+
+            return await rotateRefreshToken({
+              authToken: currentAuthToken,
+              refreshToken: currentRefreshToken,
+            });
+          },
+          5,
+          1000
+        ); // 5 retries, starting with a 1-second interval
+
+        const result = await runningPromise;
+        return result;
+      } catch (error) {
+        console.error('Failed to refresh token after all retries:', error);
+        throw error;
+      } finally {
+        // Reset isCalled to false after the promise is settled (either resolved or rejected)
+        isCalled = false;
+        runningPromise = undefined;
+      }
+    }
+  };
+};
+
+const refreshExpiredToken = refreshExpiredTokenClosure();
+
+const createRequestSignature = (
+  config: AxiosRequestConfig,
+  date: number
+): string => {
+  const url = new URL(config.url!, config.baseURL);
+  const method = config.method?.toUpperCase() || 'GET';
+
+  // Sort query parameters
+  const sortedSearchParams = Array.from(url.searchParams.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(
+      ([key, value]) =>
+        `${decodeURIComponent(key)}=${decodeURIComponent(value)}`
+    )
+    .join('&');
+
+  // Sort and stringify body data
+  let bodyString = '';
+  if (config.data && typeof config.data === 'string') {
+    const sortObject = (obj: any): any => {
+      if (Array.isArray(obj)) {
+        return obj.map(sortObject);
+      } else if (obj && typeof obj === 'object') {
+        return Object.keys(obj)
+          .sort()
+          .reduce((result: any, key) => {
+            result[key] = sortObject(obj[key]);
+            return result;
+          }, {});
+      }
+      return obj;
+    };
+    bodyString = JSON.stringify(sortObject(JSON.parse(config.data)));
+  }
+  const convertToUnicode = (str: string): string => {
+    return str.replace(/[^\u0000-\u007F]/g, (char) => {
+      return '\\u' + char.codePointAt(0)?.toString(16).padStart(4, '0');
+    });
+  };
+  // Combine all elements into a single string
+  const stringToSign = `${method}&${
+    config.url?.split('?')[0] || ''
+  }&${sortedSearchParams}&${bodyString === '{}' ? '' : bodyString}&${Math.floor(
+    date / 1000
+  )}&4fc6a4f3b1110317`;
+
+  const hmac = CryptoJS.HmacSHA256(
+    convertToUnicode(stringToSign),
+    'b00b89993af92d1b1963177261649fff22f09f06e286bc4d3b0a89baf4fbe7ea'
+  );
+
+  const finalSignature = hmac.toString(CryptoJS.enc.Hex);
+  return finalSignature;
+};
+
+const createAxiosClient = (): AxiosInstance => {
+  const axiosInstance = axios.create({
+    timeout: 30000, // 10 seconds
+  });
+
+  axiosInstance.interceptors.request.use(async (config) => {
+    const date = Date.now();
+    const requestSignature = createRequestSignature(config, date);
+    const clientSignature = getClientSignature(date, requestSignature);
+    const commonHeaders = getCommonHeaders();
+    const authToken = primitiveStorage.getString(StorageKeys.AuthToken);
+    const authTokenExpiryTime = primitiveStorage.getNumber(
+      StorageKeys.AuthTokenExpiryTime
+    );
+
+    const headers = {
+      // 'Content-Type': 'application/json',
+      ...config.headers,
+      Accept: 'application/json',
+      ...commonHeaders,
+      ClientSignature: clientSignature,
+    };
+
+    if (!authTokenExpiryTime) {
+      config.headers = headers;
+      return config;
+    }
+
+    if (authToken && authTokenExpiryTime && Date.now() > authTokenExpiryTime) {
+      if (config.url?.includes('rotate')) {
+        config.headers = headers;
+        return config;
+      }
+      const authTokenResponse = await refreshExpiredToken();
+      if (!authTokenResponse) {
+        return config;
+      }
+      primitiveStorage.set(StorageKeys.AuthToken, authTokenResponse.authToken);
+      primitiveStorage.set(
+        StorageKeys.AuthTokenExpiryTime,
+        Date.now() + authTokenResponse.authTokenExpiresIn * 1000
+      );
+      primitiveStorage.set(
+        StorageKeys.RefreshToken,
+        authTokenResponse.refreshToken
+      );
+      headers.Authorization = `${authTokenResponse.authToken}`;
+    }
+    config.headers = headers;
+
+    return config;
+  });
+
+  axiosInstance.interceptors.response.use(
+    (response) => {
+      return response;
+    },
+
+    async (error) => {
+      const originalRequest = error.config;
+
+      if (error.response.status === 498) {
+        const authTokenResponse = await refreshExpiredToken();
+        if (!authTokenResponse) {
+          const errorCodeMapping =
+            NetworkErrorHandler.ErrorCodeMapping[error.response.status] ??
+            NetworkError.NoAction;
+          const extraInfo = {};
+
+          const responseHeaders = error.response.headers ?? {};
+          if ('retry-after' in responseHeaders) {
+            extraInfo[
+              'cause'
+            ] = `retry-after-${responseHeaders['retry-after']}`;
+          }
+          if (errorCodeMapping === NetworkError.Logout) {
+            primitiveStorage.set(StorageKeys.Is401Blocked, true);
+          } else if (errorCodeMapping === NetworkError.Blacklisted) {
+            await keychainStorage.setItemAsync(
+              StorageKeys.IsBlacklisted,
+              'true'
+            );
+            primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
+          } else if (errorCodeMapping === NetworkError.RotateRefreshToken) {
+            primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
+          }
+          const readableLlogs = JSON.stringify(error.response.data, null, 2);
+
+          throw new Error(readableLlogs, extraInfo);
+        }
+        primitiveStorage.set(
+          StorageKeys.AuthToken,
+          authTokenResponse.authToken
+        );
+        primitiveStorage.set(
+          StorageKeys.AuthTokenExpiryTime,
+          Date.now() + authTokenResponse.authTokenExpiresIn * 1000
+        );
+        primitiveStorage.set(
+          StorageKeys.RefreshToken,
+          authTokenResponse.refreshToken
+        );
+        originalRequest.headers[
+          'Authorization'
+        ] = `${authTokenResponse?.authToken}`;
+        return axiosInstance(originalRequest);
+      }
+
+      const errorCodeMapping =
+        NetworkErrorHandler.ErrorCodeMapping[error.response.status] ??
+        NetworkError.NoAction;
+      const extraInfo = {};
+
+      const responseHeaders = error.response.headers ?? {};
+      if ('retry-after' in responseHeaders) {
+        extraInfo['cause'] = `retry-after-${responseHeaders['retry-after']}`;
+      }
+      if (errorCodeMapping === NetworkError.Logout) {
+        primitiveStorage.set(StorageKeys.Is401Blocked, true);
+      } else if (errorCodeMapping === NetworkError.Blacklisted) {
+        await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
+        primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
+      } else if (errorCodeMapping === NetworkError.RotateRefreshToken) {
+        primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
+      }
+      const readableLlogs = JSON.stringify(error.response.data, null, 2);
+
+      throw new Error(readableLlogs, extraInfo);
+    }
+  );
+
+  return axiosInstance;
+};
+const axiosClient = createAxiosClient();
 
 const fetcher = async <TResponse>(
   path: RequestInfo,
@@ -24,19 +291,26 @@ const fetcher = async <TResponse>(
 
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
-  const reqHeaders = { ...getCommonHeaders(), ...(config?.headers || {}) };
+  const response = await axiosClient.request<TResponse>({
+    url: apiPath,
+    data: config?.body,
+    method: config?.method,
+    headers: {
+      Authorization: `${primitiveStorage.getString(StorageKeys.AuthToken)}`,
+    },
+  });
 
-  const response = await fetch(apiPath, { ...config, headers: reqHeaders });
-  const responseHeaders = response.headers;
-  const parsedResponse = await response.json();
+  // const response = await fetch(apiPath, { ...config, headers: reqHeaders });
+  const responseHeaders = response.headers ?? {};
+  const parsedResponse = response.data;
 
   const statusCode = response.status;
   const extraInfo = {};
-  if (responseHeaders.has('retry-after')) {
-    extraInfo['cause'] = `retry-after-${responseHeaders.get('retry-after')}}`;
-  }
-  if (response.ok) return parsedResponse as TResponse;
 
+  if (response.status === 200) return parsedResponse as TResponse;
+  if ('retry-after' in responseHeaders) {
+    extraInfo['cause'] = `retry-after-${responseHeaders['retry-after']}`;
+  }
   const errorCodeMapping =
     NetworkErrorHandler.ErrorCodeMapping[statusCode] ?? NetworkError.NoAction;
 
@@ -45,9 +319,12 @@ const fetcher = async <TResponse>(
   } else if (errorCodeMapping === NetworkError.Blacklisted) {
     await keychainStorage.setItemAsync(StorageKeys.IsBlacklisted, 'true');
     primitiveStorage.set(StorageKeys.IsAssasinBlocked, true);
+  } else if (errorCodeMapping === NetworkError.RotateRefreshToken) {
+    primitiveStorage.set(StorageKeys.RotateRefreshToken, true);
   }
-  console.log('error code mapping', errorCodeMapping);
-  throw new Error(errorCodeMapping, extraInfo);
+  const readableLlogs = JSON.stringify(parsedResponse, null, 2);
+
+  throw new Error(readableLlogs, extraInfo);
 };
 
 export default fetcher;

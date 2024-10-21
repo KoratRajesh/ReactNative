@@ -17,7 +17,6 @@ const useTestErrorQuery = ({ ...options }: BaseOptions) => {
   const testErrorQuery = useQuery({
     queryKey: QueryKeyGenerator.TestErrorCode(),
     queryFn: async () => {
-      console.log('testing error code');
       if (!authToken) {
         throw Error('hello');
       }

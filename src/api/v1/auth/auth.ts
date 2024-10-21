@@ -1,17 +1,14 @@
-import * as Application from 'expo-application';
-
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   DeleteConnectedAccountsPayload,
   DeleteConnectedAccountsResponse,
   DeleteUserPayload,
   DeleteUserResponse,
-  SignInPayload,
-  SignInRawPayload,
   SignInResponse,
   SignOutPayload,
   SignOutResponse,
 } from './types';
+import { StorageKeys, primitiveStorage } from '@storage';
 import { fetcher, getHeaders } from '../../utils';
 
 import { getDeviceKey } from '@utils';
@@ -24,26 +21,14 @@ const PATH_PREFIX = '/v1/auth';
  *
  * @endpoint `/v1/auth/login/v2`
  */
-const signIn = async ({ abortSignal, ...payload }: SignInPayload) => {
+const signIn = async ({ authToken }) => {
   // Transform the source data into back-end compliant format.
-  const rawPayload: SignInRawPayload = {
-    device_key: payload.deviceKey,
-    firebase_id: payload.firebaseId,
-    id_token: payload.idToken,
-    platform: payload.platform,
-    apple_id_token: payload.appleIdToken,
-    app_version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
-  };
 
-  if (payload.phoneNumber) {
-    rawPayload['phone_no'] = payload.phoneNumber;
-  }
-
-  const { data } = await fetcher<SignInResponse>(`${PATH_PREFIX}/login/v2`, {
-    body: JSON.stringify(rawPayload),
+  const { data } = await fetcher<SignInResponse>(`/v3/auth/login`, {
+    body: JSON.stringify({}),
     method: 'POST',
-    signal: abortSignal,
-    headers: getHeaders(),
+
+    headers: getHeaders({ authToken }),
   });
 
   if (!data) {
@@ -126,7 +111,7 @@ const sendOtp = async ({ phoneNumber, attempt }) => {
     data: {
       send_otp_via_firebase: boolean;
     };
-  }>(`${PATH_PREFIX}/login/otp/send`, {
+  }>(`/iam-svc${PATH_PREFIX}/otp/send`, {
     method: 'POST',
     headers: getHeaders(),
     body: JSON.stringify({
@@ -140,7 +125,7 @@ const sendOtp = async ({ phoneNumber, attempt }) => {
 
 const verifyOtp = async ({ otp, phoneNumber }) => {
   const response = await fetcher<{ data: { fb_token: string } }>(
-    `${PATH_PREFIX}/login/otp/verify?otp=${otp}&contact_no=%2B91${phoneNumber}`,
+    `/iam-svc${PATH_PREFIX}/otp/verify?otp=${otp}&contact_no=%2B91${phoneNumber}`,
     {
       method: 'GET',
       headers: getHeaders(),
@@ -180,6 +165,94 @@ const deleteConnectedAccounts = async ({
   return success;
 };
 
+const authorizeUser = async ({
+  idToken,
+  deviceKey,
+  firebaseId,
+  appVersion,
+  platform,
+  appleIdToken,
+  phoneNumber,
+}) => {
+  const body = JSON.stringify({
+    id_token: idToken,
+    device_key: deviceKey,
+    firebase_id: firebaseId,
+    app_version: appVersion,
+    platform,
+    apple_id_token: appleIdToken,
+  });
+  if (phoneNumber) {
+    body['phone_no'] = phoneNumber;
+  }
+  const response = await fetcher<{
+    data: {
+      access_token: string;
+      access_token_expires_in: number;
+      refresh_token: string;
+      user_id: number;
+    };
+  }>(`/iam-svc${PATH_PREFIX}/authorize`, {
+    body,
+    method: 'POST',
+  });
+  return {
+    authToken: response.data.access_token,
+    authTokenExpiresIn: response.data.access_token_expires_in,
+    refreshToken: response.data.refresh_token,
+    userId: response.data.user_id,
+  };
+};
+
+const rotateRefreshToken = async ({ authToken, refreshToken }) => {
+  const response = await fetcher<{
+    data: {
+      access_token: string;
+      access_token_expires_in: number;
+      refresh_token: string;
+    };
+  }>(`/iam-svc${PATH_PREFIX}/rotate-refresh-tokens`, {
+    body: JSON.stringify({
+      refresh_token:
+        refreshToken.length !== 0
+          ? refreshToken
+          : primitiveStorage.getString(StorageKeys.RefreshToken),
+    }),
+    headers: getHeaders({
+      authToken:
+        authToken.length !== 0
+          ? authToken
+          : primitiveStorage.getString(StorageKeys.AuthToken),
+    }),
+    method: 'POST',
+  });
+  return {
+    authToken: response.data.access_token,
+    authTokenExpiresIn: response.data.access_token_expires_in,
+    refreshToken: response.data.refresh_token,
+  };
+};
+
+const getNewAuthToken = async ({ authToken }) => {
+  const response = await fetcher<{
+    data: {
+      access_token: string;
+      access_token_expires_in: number;
+      refresh_token_expires_in: number;
+      refresh_token: string;
+    };
+  }>(`/iam-svc${PATH_PREFIX}/update-access-token`, {
+    headers: getHeaders({ authToken }),
+    method: 'GET',
+  });
+  return {
+    authToken: response.data.access_token,
+    authTokenExpiresIn: response.data.access_token_expires_in,
+    refreshToken: response.data.refresh_token,
+    refreshTokenExpiresIn: response.data.refresh_token_expires_in,
+  };
+};
+
 export {
   deleteConnectedAccounts,
   deleteUser,
@@ -187,4 +260,7 @@ export {
   signIn,
   signOut,
   verifyOtp,
+  rotateRefreshToken,
+  authorizeUser,
+  getNewAuthToken,
 };

@@ -1,9 +1,10 @@
 import { View } from 'react-native';
-import styles from './styles';
 import FastImage from 'react-native-fast-image';
-import { Props } from './types';
 import { BaseButton, Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
+
+import styles from './styles';
+import { Props } from './types';
 
 const DeleteConnectedAccModal = ({
   source,

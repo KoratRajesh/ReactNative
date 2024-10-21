@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import * as Application from 'expo-application';
+
 import {
   ActivityIndicator,
   Linking,
@@ -6,10 +7,7 @@ import {
   ScrollView,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
-import * as Application from 'expo-application';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   BottomSheetProvider,
@@ -20,12 +18,7 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { EmailField } from './components';
-
 import { colors, dimensions } from '@foundation';
-
-import { AnalyticsManager, EventEnum } from '@managers';
-
 import {
   useAppAssets,
   useAuth,
@@ -33,12 +26,15 @@ import {
   useSessionDetailMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { EmailField } from './components';
+import FastImage from 'react-native-fast-image';
 import { Logger } from '@utils';
-
 import type { Props } from './types';
-import styles from './styles';
 import { logTimeOnMixpanel } from '@navigation/helpers';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const VERSION: string = Application.nativeApplicationVersion ?? '';
 

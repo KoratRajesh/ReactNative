@@ -1,19 +1,22 @@
-import { ReactNode, useCallback, useEffect, useRef } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
 import * as Linking from 'expo-linking';
-// import Constants from 'expo-constants';
-// import { Linking as RNLinking } from 'react-native';
-// import { PostOnboardingFlowRoute } from './flows';
 
-import { AnalyticsManager } from '@managers';
+import { AppState, AppStateStatus } from 'react-native';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import {
   TimeTrackerQueryData,
   useFetchInitData,
   useSessionDetailMutation,
 } from '@hooks';
-import { AppState, AppStateStatus } from 'react-native';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
+import { AnalyticsManager } from '@managers';
+import { NavigationContainer } from '@react-navigation/native';
 import { logTimeOnMixpanel } from './helpers';
+
+// import Constants from 'expo-constants';
+// import { Linking as RNLinking } from 'react-native';
+// import { PostOnboardingFlowRoute } from './flows';
+
 interface Props {
   children: ReactNode;
 }

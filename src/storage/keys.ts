@@ -9,6 +9,10 @@ export enum StorageKeys {
   UserId = 'UserId',
   Contacts = 'Contacts',
   UserProfile = 'UserProfile',
+  RefreshToken = 'RefreshToken',
+  AuthTokenExpiryTime = 'AuthTokenExpiryTime',
+  RotateRefreshToken = 'RotateRefreshToken',
+  RefreshTokenExpiryTime = 'RefreshTokenExpiryTime',
 }
 
 export enum UserInfoStorageKeys {

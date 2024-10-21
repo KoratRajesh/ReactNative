@@ -1,30 +1,29 @@
-import { StrictMode } from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { registerRootComponent } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
-import { PortalProvider } from '@gorhom/portal';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
-import { withIAPContext } from 'react-native-iap';
+
+import { ChatMessageMedia, Chatroom, Message } from '@db/realm';
+import { DevCycleProvider, QueryProvider, ToastProvider } from '@providers';
 import { Toast as LocalToast, toastConfig } from '@components';
 
 import App from './src/App';
-import messaging from '@react-native-firebase/messaging'; // FirebaseMessagingTypes,
-
-import { DevCycleProvider, QueryProvider, ToastProvider } from '@providers';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { PortalProvider } from '@gorhom/portal';
 import { RealmProvider } from '@realm/react';
-
-import { ChatMessageMedia, Chatroom, Message } from '@db/realm';
-
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StrictMode } from 'react';
+import Toast from 'react-native-toast-message';
 import { enableScreens } from 'react-native-screens';
+import messaging from '@react-native-firebase/messaging'; // FirebaseMessagingTypes,
+import { registerRootComponent } from 'expo';
+import { withIAPContext } from 'react-native-iap';
+
 enableScreens();
 
 // Keep the splash screen visible till we hide it...
 SplashScreen.preventAutoHideAsync();
 
 const onMessageReceived = async () => {
-  console.log('hello for background');
+  //
 };
 
 messaging().setBackgroundMessageHandler(onMessageReceived);

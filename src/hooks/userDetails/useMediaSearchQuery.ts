@@ -1,12 +1,10 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import Constants from 'expo-constants';
-
+import { Logger, QueryKeyGenerator } from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
-import { searchMedia } from '@api';
-import { Logger, QueryKeyGenerator } from '@utils';
-
+import Constants from 'expo-constants';
 import { UnregisteredWatchlistItem } from '@types';
+import { searchMedia } from '@api';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -33,7 +31,7 @@ const useMediaSearchQuery = ({ searchTerm, onError, ...options }: Options) => {
     queryKey: QueryKeyGenerator.MediaSearch(searchTerm),
     queryFn: async () => {
       const { mediaList } = await searchMedia({
-        searchTerm,
+        searchTerm: searchTerm.trim(),
         authToken: authToken ?? '',
       });
 

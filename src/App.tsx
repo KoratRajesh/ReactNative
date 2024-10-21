@@ -45,8 +45,9 @@ const App = () => {
   // Hide the splash screen after the initialization completes.
   useEffect(() => {
     if (isInitComplete) {
-      SplashScreen.hideAsync();
-      onFetchUpdateAsync();
+      onFetchUpdateAsync().then(() => {
+        SplashScreen.hideAsync();
+      });
     }
   }, [isInitComplete]);
 

@@ -164,7 +164,7 @@ const PostOnboardingFlow = () => {
 
   useAIPromptsQuery({});
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
-  const { updateMatchesData } = updateSchmoozedYouMatches({ authToken });
+  const { updateMatchesData } = updateSchmoozedYouMatches();
   const { mutateAsync: snapchatMutate } = useSendSnapchatEventMutation({});
   const { mutateAsync: facebookMutate } = useSendFacebookEventMutation({});
   const { data: hasOffers } = useFetchOfferProducts({
@@ -874,6 +874,9 @@ const PostOnboardingFlow = () => {
             });
             weMetQuestionSheetRef.current?.present();
             break;
+          case 'refetch-profile':
+            refetch();
+            break;
         }
       }
     },
@@ -1322,12 +1325,6 @@ const PostOnboardingFlow = () => {
         } catch (e) {
           console.log('errorrrr', e);
         }
-        NotificationManager.getPermissionStatus().then((status) => {
-          NotificationManager.updatePreferencesOnServer({
-            isNotificationEnabled: status === 'GRANTED',
-            authToken: authToken ?? '',
-          });
-        });
       }
 
       appState.current = nextAppState;
@@ -1356,6 +1353,14 @@ const PostOnboardingFlow = () => {
 
   useEffect(() => {
     mutate({});
+    NotificationManager.getPermissionStatus().then((status) => {
+      if (!authToken) return;
+      NotificationManager.updatePreferencesOnServer({
+        isNotificationEnabled: status === 'GRANTED',
+        authToken: authToken ?? '',
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mutate]);
 
   // messaging().setBackgroundMessageHandler(

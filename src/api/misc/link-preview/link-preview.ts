@@ -1,4 +1,5 @@
 import * as Types from './types';
+
 import { fetcher, getHeaders } from '../../utils';
 /**
  * Retrieves the report reasons from the server.
@@ -11,7 +12,6 @@ const getLinkPreviewMeta = async ({
   authToken,
   url,
 }: Types.FetchPreviewDataPayload) => {
-  console.log('getLinkPreviewMeta', url);
   const { data } = await fetcher<Types.FetchPreviewDataResponse>(
     `/link-preview-metadata?text=${url}`,
     {

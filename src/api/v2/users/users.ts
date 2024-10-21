@@ -1,0 +1,28 @@
+import { Platform } from 'react-native';
+import { fetcher } from '@api/utils';
+
+const PATH_PREFIX = '/v2/users';
+
+const getNoAuthForceUpdateVersion = async () => {
+  const response = await fetcher<{
+    data: {
+      ios_version: string;
+      header: string;
+      more_text: string;
+      android_version: string;
+    };
+  }>(`${PATH_PREFIX}/no-auth-force-update`, {
+    method: 'GET',
+  });
+
+  return {
+    version:
+      Platform.OS === 'android'
+        ? response.data.android_version
+        : response.data.ios_version,
+    header: response.data.header,
+    more_text: response.data.more_text,
+  };
+};
+
+export { getNoAuthForceUpdateVersion };

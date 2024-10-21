@@ -266,7 +266,8 @@ const HomeScreen = ({ navigation }: Props) => {
       isNotificationEnabled: status === 'GRANTED' ? true : false,
       authToken,
     });
-  }, [authToken]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     updateFCMToken();
@@ -613,20 +614,13 @@ const HomeScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
-      <Modal
-        animationType="fade"
-        transparent={false}
-        visible={showForceVerifyModal}
-      >
+      <Modal transparent animationType="fade" visible={showForceVerifyModal}>
         <ForceVerificationModal
           navigateToProfileEdit={() => {
-            const timer = setTimeout(() => {
-              navigation.navigate('UserProfile', {
-                screen: 'UserProfileEdit',
-                params: {},
-              });
-            }, 0);
-            return () => clearTimeout(timer);
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+              params: {},
+            });
           }}
         />
       </Modal>
