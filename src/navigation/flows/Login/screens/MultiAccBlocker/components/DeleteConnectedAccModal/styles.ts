@@ -12,9 +12,10 @@ const styles = StyleSheet.create({
   },
   centerText: { textAlign: 'center' },
   image: {
+    alignSelf: 'center',
     aspectRatio: 1,
     borderRadius: borderRadii['full'],
-    height: dimensions[8],
+    height: dimensions[15],
   },
   topTextWrapper: { gap: dimensions[1] },
   wrapper: {
