@@ -289,7 +289,6 @@ const Card = forwardRef<EditCardRef, Props>(
         galleryFieldRef.current?.onAddPhotos('verification');
       }, 250);
     };
-    console.log(user?.verificationState);
 
     useImperativeHandle(
       editCardRef,

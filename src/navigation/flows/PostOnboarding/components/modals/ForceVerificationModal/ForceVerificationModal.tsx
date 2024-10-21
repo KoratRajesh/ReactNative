@@ -9,12 +9,66 @@ import FastImage from 'react-native-fast-image';
 import { ProfileProgressRing } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components/Avatar';
 import { getAge } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useState } from 'react';
 
 const ForceVerificationModal = ({ navigateToProfileEdit }) => {
   const { data } = useUserDetailsQuery();
   const { data: catfishGif } = useAppAssets({
     select: (data) => data.gifs['catfish'],
   });
+  const retryVerificationAfterTs = data?.retryVerificationAfterTs ?? 0;
+
+  const state = data?.verificationState ?? 'NA';
+
+  const [retryVerificationText, setRetryVerificationText] = useState('');
+
+  const [isVerificationOnHault, setIsVerificationOnHault] = useState(
+    retryVerificationAfterTs > Date.now() &&
+      ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
+  );
+
+  // Function to calculate the time difference
+  const calculateTimeDiff = useCallback((timestamp: number) => {
+    const diffMs = Math.max(0, timestamp - Date.now());
+    const hours = Math.floor(diffMs / 3600000);
+    const minutes = Math.floor((diffMs % 3600000) / 60000);
+    const seconds = Math.floor((diffMs % 60000) / 1000);
+
+    if (diffMs <= 0) return ''; // No need to show text once the timer is done
+
+    if (hours > 0) return `${hours} hr${hours > 1 ? 's' : ''}`;
+    if (minutes > 0)
+      return `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
+        seconds !== 1 ? 's' : ''
+      }`;
+    return `${seconds} sec${seconds !== 1 ? 's' : ''}`;
+  }, []);
+
+  // Manage the countdown logic with `useEffect`
+  useEffect(() => {
+    if (retryVerificationAfterTs <= Date.now()) {
+      setIsVerificationOnHault(false);
+      return;
+    }
+
+    const updateCountdown = () => {
+      const timeDiffText = calculateTimeDiff(retryVerificationAfterTs);
+      if (timeDiffText) {
+        setRetryVerificationText(
+          `Your attempt to verify your photo has failed, please try again after ${timeDiffText}`
+        );
+        setIsVerificationOnHault(true);
+      } else {
+        setIsVerificationOnHault(false); // Countdown completed
+      }
+    };
+
+    updateCountdown(); // Initial call to set the text immediately
+
+    const intervalId = setInterval(updateCountdown, 1000); // Update every second
+
+    return () => clearInterval(intervalId); // Cleanup on unmount
+  }, [retryVerificationAfterTs, calculateTimeDiff]);
 
   const signOutFromServer = useAuth((auth) => auth.signOut);
 
@@ -124,29 +178,47 @@ const ForceVerificationModal = ({ navigateToProfileEdit }) => {
               }}
             />
           </View>
-          <View
-            style={{
-              width: '100%',
-            }}
+          <Show
+            when={!isVerificationOnHault}
+            fallback={
+              <View
+                style={{
+                  backgroundColor: colors.background.tidalGreen,
+                  borderRadius: 12,
+                  borderWidth: 1.2,
+                  borderColor: colors.greenShades.matchRecCard,
+                  padding: 12,
+                }}
+              >
+                <StyledText
+                  style={{ color: colors.typography.onyx }}
+                  variant="b2-m"
+                >
+                  {retryVerificationText}
+                </StyledText>
+              </View>
+            }
           >
-            <BaseButton
-              isDisabled={[
-                'UNDER_REVIEW__POSE_NOT_MATCH',
-                'UNDER_REVIEW__FACE_NOT_MATCH',
-                'UNDER_REVIEW',
-              ].includes(data?.verificationState ?? '')}
-              label={
-                [
+            <View style={{ width: '100%' }}>
+              <BaseButton
+                isDisabled={[
                   'UNDER_REVIEW__POSE_NOT_MATCH',
                   'UNDER_REVIEW__FACE_NOT_MATCH',
                   'UNDER_REVIEW',
-                ].includes(data?.verificationState ?? '')
-                  ? 'Verification under review'
-                  : 'Verify me'
-              }
-              onPress={onButtonPress}
-            />
-          </View>
+                ].includes(data?.verificationState ?? '')}
+                label={
+                  [
+                    'UNDER_REVIEW__POSE_NOT_MATCH',
+                    'UNDER_REVIEW__FACE_NOT_MATCH',
+                    'UNDER_REVIEW',
+                  ].includes(data?.verificationState ?? '')
+                    ? 'Verification under review'
+                    : 'Verify me'
+                }
+                onPress={onButtonPress}
+              />
+            </View>
+          </Show>
           <Show
             when={[
               'UNDER_REVIEW__POSE_NOT_MATCH',
