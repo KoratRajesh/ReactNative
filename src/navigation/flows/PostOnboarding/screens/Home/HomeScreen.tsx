@@ -613,7 +613,11 @@ const HomeScreen = ({ navigation }: Props) => {
           }}
         />
       </Modal>
-      <Modal transparent animationType="fade" visible={showForceVerifyModal}>
+      <Modal
+        animationType="fade"
+        transparent={false}
+        visible={showForceVerifyModal}
+      >
         <ForceVerificationModal
           navigateToProfileEdit={() => {
             const timer = setTimeout(() => {
