@@ -96,7 +96,6 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
         setRetryVerificationText(
           `Your attempt to verify your photo has failed, please try again after ${timeDiffText}`
         );
-        console.log('here2', timeDiffText);
         setIsVerificationOnHault(true);
       } else {
         setIsVerificationOnHault(false); // Countdown completed
