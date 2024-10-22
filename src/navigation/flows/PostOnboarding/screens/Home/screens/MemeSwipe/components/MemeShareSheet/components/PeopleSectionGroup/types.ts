@@ -1,4 +1,8 @@
-import type { ContactListQueryPageItem, RecentlySharedUser } from '@hooks';
+import type {
+  Community,
+  ContactListQueryPageItem,
+  RecentlySharedUser,
+} from '@hooks';
 
 import type { ChatRoom } from '@types';
 
@@ -19,6 +23,7 @@ export type ReducerState = {
   recents: Map<number, RecentlySharedUser>;
   contacts: Map<ContactListQueryPageItem['id'], ContactListQueryPageItem>;
   chatRooms: Map<ChatRoom['chatRoomId'], ChatRoom>;
+  communities: Map<Community['chatroomId'], Community>;
 };
 
 export type ReducerPayload =
@@ -33,4 +38,8 @@ export type ReducerPayload =
   | {
       type: 'chatRooms';
       item: ChatRoom;
+    }
+  | {
+      type: 'communities';
+      item: Community;
     };

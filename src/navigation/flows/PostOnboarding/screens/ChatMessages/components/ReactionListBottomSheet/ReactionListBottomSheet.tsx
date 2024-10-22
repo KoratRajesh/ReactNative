@@ -40,7 +40,6 @@ const ReactionListBottomSheet = ({
   const { mutateAsync } = useDeleteCommunityReactionMutation({});
 
   const renderItem = ({ item }) => {
-    console.log('count', reactionMap[item]);
     return (
       <View
         key={item}

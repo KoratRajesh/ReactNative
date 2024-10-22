@@ -761,7 +761,7 @@ const PostOnboardingFlow = () => {
         if (name === 'ChatMessages' && params.screen === 'CommunityChat') {
           if (params.params.chatRoomId === chatroomId) return;
         }
-        console.log('chatroom identifier', chatroomIdentifier);
+
         navigation.navigate('ChatMessages', {
           screen: 'CommunityChat',
           params: {
@@ -1446,6 +1446,15 @@ const PostOnboardingFlow = () => {
               ...dataValue,
             };
           });
+        } else if (keyVal === 'notification_centre_topics') {
+          client.setQueryData(
+            QueryKeyGenerator.NotificationCenterTopics(),
+            () => {
+              return {
+                ...dataValue,
+              };
+            }
+          );
         }
         if (
           keyName in user &&

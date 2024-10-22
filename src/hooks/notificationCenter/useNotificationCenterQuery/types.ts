@@ -25,6 +25,8 @@ export type NotificationCenterItemRaw = {
     };
   };
   expire_at?: number;
+  topic?: string;
+  hidden_for_user_ids?: number[];
 };
 
 export type NotificationCenterItem = {
@@ -40,6 +42,7 @@ export type NotificationCenterItem = {
     layout: string;
     icons: { type: 'url' | 'unicode'; content: string }[];
   };
+  topic?: string;
   cta?: {
     action: string;
     body: {
@@ -54,6 +57,7 @@ export type NotificationCenterItem = {
     };
   };
   expireAt?: number;
+  hiddenForUserIds?: number[];
 };
 
 export enum NotificationTextStyle {

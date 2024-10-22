@@ -1,6 +1,13 @@
 import * as Haptics from 'expo-haptics';
 
-import { FlatList, StyleSheet, View, ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { Message, UserSentMessage } from '@types';
 import {
   ReportFnProps,
@@ -9,7 +16,7 @@ import {
 import { ScreenFrame, Show } from '@components';
 import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useCommunityMessagesQuery,
   useReportCommunityChat,
@@ -33,6 +40,7 @@ const ChatInterface = ({
   chatroomIdentifier,
   presentEditSheet,
   expandGestureSheet,
+  initialMessageId,
 }: Props) => {
   const [currMessageId, setCurrMessageId] = useState('second');
   const navigation = useNavigation<CommunityChatNavProp>();
@@ -44,6 +52,7 @@ const ChatInterface = ({
       userId: data.userId,
     }),
   });
+  const messagesRef = useRef<Message[]>([]);
 
   const updateLastReadTime = useCallback(async () => {
     const doc = firestore()
@@ -63,11 +72,16 @@ const ChatInterface = ({
     );
   }, [chatroomIdentifier, userDetails?.userId]);
 
-  const { data, isFetching, hasNextPage, fetchNextPage } =
+  const { data, isFetchingNextPage, hasNextPage, fetchNextPage } =
     useCommunityMessagesQuery({ chatroomId });
 
-  const messages = data ? data.pages.flat(1) : [];
-
+  const messages = useMemo(() => {
+    if (!data) return [];
+    return data.pages.flat(1);
+  }, [data]);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
   const onReportCallback = async (
     data: ReportFnProps,
     flow: 'profile' | 'message'
@@ -96,6 +110,20 @@ const ChatInterface = ({
       text1: `You reported the message`,
     });
   };
+
+  const scrollToIndexOrOffset = ({
+    index,
+    offset,
+  }: {
+    index?: number;
+    offset?: number;
+  }) => {
+    if (index) listRef.current?.scrollToIndex({ index, animated: true });
+    else if (offset)
+      listRef.current?.scrollToOffset({ offset, animated: true });
+  };
+
+  const listRef = useRef<FlatList>(null);
 
   const openReportSheets = useCallback((messageId: string) => {
     setCurrMessageId(messageId);
@@ -136,9 +164,110 @@ const ChatInterface = ({
       contentsize.height - paddingtobottom
     );
   };
-  // const [highlightIndex, setHighlightIndex] = useState(-1);
-  const highlightIndex = -1;
+
+  const findMessage = useCallback((messageId: string) => {
+    return messagesRef.current.find((msg) => msg.messageId === messageId);
+  }, []);
+
+  const findParentMessage = useCallback(
+    async (parentMessageId: string): Promise<Message | null> => {
+      // Check if the parent message is in the current messages
+      const parentMessage = findMessage(parentMessageId);
+
+      if (parentMessage) return parentMessage;
+
+      // If not found, try fetching more messages
+      if (hasNextPage) {
+        await fetchNextPage();
+        return findParentMessage(parentMessageId);
+      }
+
+      // If we've fetched all messages and still haven't found it, return null
+      return null;
+    },
+    [findMessage, hasNextPage, fetchNextPage]
+  );
+  const [isSearchingParentMessage, setIsSearchingParentMessage] =
+    useState(false);
+  const scrollToMessage = useCallback((messageId: string) => {
+    const messageIndex = messagesRef.current.findIndex(
+      (msg) => msg.messageId === messageId
+    );
+
+    if (messageIndex !== -1) {
+      setHighlightIndex(messageIndex);
+      listRef.current?.scrollToIndex({ index: messageIndex, animated: true });
+    }
+  }, []);
+
+  const onPressReply = useCallback(
+    async (parentMessageId: string) => {
+      if (isSearchingParentMessage) return;
+
+      setIsSearchingParentMessage(true);
+      try {
+        // First, check if the parent message is already visible
+        if (
+          messagesRef.current
+            .map((item) => item.messageId)
+            .includes(parentMessageId)
+        ) {
+          scrollToMessage(parentMessageId);
+        } else {
+          // If not visible, try to find the parent message
+          const parentMessage = await findParentMessage(parentMessageId);
+
+          if (parentMessage) {
+            scrollToMessage(parentMessageId);
+          } else {
+            // If parent message is not found, show an alert and offer to refresh
+            Alert.alert(
+              'Message Not Found',
+              "The original message couldn't be found. Would you like to refresh the chat?",
+              [
+                {
+                  text: 'Cancel',
+                  style: 'cancel',
+                },
+                {
+                  text: 'Refresh',
+                  onPress: () => {
+                    // refetch();
+                  },
+                },
+              ]
+            );
+          }
+        }
+      } catch (error) {
+        console.error('Error finding parent message:', error);
+        Alert.alert(
+          'Error',
+          'An error occurred while trying to find the message.'
+        );
+      } finally {
+        setIsSearchingParentMessage(false);
+      }
+    },
+    [isSearchingParentMessage, scrollToMessage, findParentMessage]
+  );
+  useEffect(() => {
+    if (initialMessageId) {
+      onPressReply(initialMessageId);
+    }
+  }, [initialMessageId, onPressReply, scrollToMessage]);
+  const [highlightIndex, setHighlightIndex] = useState(-1);
+  // const highlightIndex = -1;
   const renderItem = ({ item, index }: { item: Message; index: number }) => {
+    const pressReply = () => {
+      onPressReply(parentMessageId);
+    };
+
+    const parentMessageId =
+      item.type === 'mediaReply' || item.type === 'textReply'
+        ? item.reply.messageId
+        : '';
+
     const isDateStamp = item.type === 'dateStamp';
     const isNewDay =
       (index < messages.length &&
@@ -189,7 +318,7 @@ const ChatInterface = ({
             time: item?.createdAt ?? 0,
           }}
           onClickAppAction={() => {}}
-          onPressReply={() => {}}
+          onPressReply={pressReply}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
@@ -203,7 +332,7 @@ const ChatInterface = ({
           otherUserName=""
           selfUserId={userId}
           onClickAppAction={() => {}}
-          onPressReply={() => {}}
+          onPressReply={pressReply}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
@@ -222,7 +351,7 @@ const ChatInterface = ({
           otherUserName=""
           selfUserId={userId}
           onClickAppAction={() => {}}
-          onPressReply={() => {}}
+          onPressReply={pressReply}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
@@ -239,6 +368,7 @@ const ChatInterface = ({
           />
           {messages.length > 0 ? (
             <FlatList
+              ref={listRef}
               inverted
               data={messages}
               renderItem={renderItem}
@@ -258,9 +388,30 @@ const ChatInterface = ({
                     layoutmeasurement: event.nativeEvent.layoutMeasurement,
                   })
                 ) {
-                  if (!isFetching && hasNextPage) {
+                  if (!isFetchingNextPage && hasNextPage) {
                     fetchNextPage();
                   }
+                }
+              }}
+              onScrollToIndexFailed={(info) => {
+                scrollToIndexOrOffset({
+                  offset: info.averageItemLength * info.index,
+                });
+                setTimeout(() => {
+                  if (messages.length !== 0 && listRef !== null) {
+                    scrollToIndexOrOffset({
+                      index: info.index,
+                    });
+                  }
+                }, 100);
+              }}
+              onViewableItemsChanged={({ viewableItems }) => {
+                if (
+                  viewableItems.map((i) => i.index).includes(highlightIndex)
+                ) {
+                  setTimeout(() => {
+                    setHighlightIndex(-1);
+                  }, 500);
                 }
               }}
             />
@@ -271,6 +422,20 @@ const ChatInterface = ({
               }}
             />
           )}
+          <Show when={isFetchingNextPage}>
+            <View
+              style={{
+                position: 'absolute',
+                top: 20,
+                left: '50%',
+              }}
+            >
+              <ActivityIndicator
+                color={colors.typography.vampireBlack}
+                style={{ marginVertical: 4 }}
+              />
+            </View>
+          </Show>
           <Show
             when={userDetails?.verificationState === 'VERIFIED'}
             fallback={

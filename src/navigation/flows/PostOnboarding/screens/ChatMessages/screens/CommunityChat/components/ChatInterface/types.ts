@@ -3,4 +3,5 @@ export type Props = {
   chatroomId: string;
   chatroomIdentifier: string;
   expandGestureSheet: () => void;
+  initialMessageId?: string;
 };

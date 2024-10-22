@@ -13,5 +13,6 @@ export { default as useDeleteCommunityReactionMutation } from './useDeleteCommun
 export { default as useCommunityMessageReactionQuery } from './useCommunityMessageReactionQuery';
 export { default as useReportCommunityChat } from './useReportCommunityChat';
 export { default as useDeleteCommunityMessageMutation } from './useDeleteCommunityMessageMutation';
+export { default as useShareMemeToCommunityMutation } from './useShareMemeToCommunityMutation';
 export { Community } from './useGetCommunityInfo';
 export { JoinedCommunitiesQueryData } from './useJoinedCommunitiesQuery';

@@ -59,7 +59,7 @@ const NotificationItem = ({
                 key={a.text}
                 style={{ color: a.color, flex: 1 }}
                 variant={
-                  a.style === NotificationTextStyle.GTMaruLight
+                  a.style === NotificationTextStyle.GTMaruMedium
                     ? 'b2-m'
                     : 'b2-b'
                 }

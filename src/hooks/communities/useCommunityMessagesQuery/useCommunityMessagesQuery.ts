@@ -57,23 +57,10 @@ const useCommunityMessagesQuery = ({ chatroomId }: { chatroomId: string }) => {
     retry: REQUEST_RETRY_COUNT,
 
     getNextPageParam: (lastBatch: Message[]) => {
-      if (!lastBatch) return;
+      if (!lastBatch || lastBatch.length === 0) return undefined;
+      if (lastBatch.length < MESSAGES_BATCH_SIZE) return undefined;
       if (lastBatch.length > 0) {
         const firstMessage = lastBatch[lastBatch.length - 1];
-
-        switch (firstMessage.type) {
-          /**
-           * `dateStamp` because it isn't provided by the server as a separate message. It
-           * is created artificially (if required) when messages are transformed and
-           * added.
-           *
-           * `humorMatch` because it is the first message in a chatroom and there's no
-           * message before that.
-           */
-          case 'dateStamp':
-          case 'humorMatch':
-            return;
-        }
 
         return firstMessage;
       }

@@ -69,6 +69,7 @@ const useSendCommunityMessageMutation = ({
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+
       if (message.type === 'mediaReply' || message.type === 'textReply') {
         const parentMessageId = message.reply.messageId;
 

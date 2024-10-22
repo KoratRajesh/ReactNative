@@ -11,14 +11,17 @@ import {
 } from './components';
 import { FlatList, View } from 'react-native';
 import {
+  useAvailableNotificationCentreTopics,
   useJoinCommunityMutation,
   useJoinedCommunitiesQuery,
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import { useCallback, useEffect } from 'react';
 
 import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { Props } from './types';
+import firestore from '@react-native-firebase/firestore';
 import { getIsOnSameDay } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,10 +30,39 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
   const { mutateAsync } = useJoinCommunityMutation({});
   const items = notificationItems
-    ? notificationItems.pages.flat(1)
+    ? notificationItems.pages.flatMap((page) =>
+        page ? Object.values(page.topicNotifications).flat() : []
+      )
     : ([] as NotificationCenterItem[]);
-  console.log(navigation);
+
+  const sortedItems = items.sort((a, b) => b.createdAt - a.createdAt);
+
+  const { data: availableNotificationCentreTopics } =
+    useAvailableNotificationCentreTopics();
+
+  console.log(availableNotificationCentreTopics);
   const { data } = useUserDetailsQuery();
+
+  const updateLastReadTime = useCallback(async () => {
+    const doc = firestore()
+      .collection('notification_centre_v2')
+      .doc(`${data?.userId ?? 0}`);
+    const query = await doc.get();
+    const docData = query.data();
+    if (!docData) return;
+
+    doc.set(
+      {
+        last_read_time: Date.now(),
+      },
+      { merge: true }
+    );
+  }, [data?.userId]);
+
+  useEffect(() => {
+    updateLastReadTime();
+  }, [updateLastReadTime, notificationItems]);
+
   const renderItem = ({
     item,
     index,
@@ -77,6 +109,7 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
                 chatroomIdentifier:
                   item.cta?.details?.communityIdentifier ?? '',
                 openVerificationSheet: !hasJoined, // Now it's always a boolean
+                initialMessageId: item.cta?.details?.messageId,
               },
             });
           }
@@ -111,6 +144,7 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
               chatroomId: item.cta?.details?.chatroomId ?? '',
               chatroomIdentifier: item.cta?.details?.communityIdentifier ?? '',
               openVerificationSheet: false, // Now it's always a boolean
+              initialMessageId: item.cta?.details?.messageId,
             },
           });
           break;
@@ -157,7 +191,7 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
         </View>
       </View>
       {items.length > 0 ? (
-        <FlatList data={items} renderItem={renderItem} />
+        <FlatList data={sortedItems} renderItem={renderItem} />
       ) : (
         <EmptyNotificationContainer />
       )}

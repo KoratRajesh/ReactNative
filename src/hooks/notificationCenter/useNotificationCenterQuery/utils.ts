@@ -41,6 +41,8 @@ const transformRawNotification = ({
         }
       : undefined,
     expireAt: item.expire_at,
+    topic: item.topic,
+    hiddenForUserIds: item.hidden_for_user_ids,
   };
 };
 

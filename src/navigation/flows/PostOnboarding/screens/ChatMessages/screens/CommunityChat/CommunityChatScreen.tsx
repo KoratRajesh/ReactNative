@@ -43,8 +43,12 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const sheetRef = useRef(new Animated.Value(0)).current;
   const firstTimeRef = useRef(true);
 
-  const { chatroomId, chatroomIdentifier, openVerificationSheet } =
-    route.params;
+  const {
+    chatroomId,
+    chatroomIdentifier,
+    openVerificationSheet,
+    initialMessageId,
+  } = route.params;
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
@@ -172,6 +176,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
             chatroomId={chatroomId}
             chatroomIdentifier={chatroomIdentifier}
             expandGestureSheet={expandSheet}
+            initialMessageId={initialMessageId}
             presentEditSheet={presentHandleInfoSheet}
           />
         </GestureSheet>

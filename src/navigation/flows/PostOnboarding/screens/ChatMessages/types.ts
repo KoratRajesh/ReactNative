@@ -17,6 +17,7 @@ type InternalChatMessagesScreenStackParamList = {
     chatroomId: string;
     chatroomIdentifier: string;
     openVerificationSheet: boolean;
+    initialMessageId?: string;
   };
   MediaCaption: { localImage: string; onSubmitCaption: (text: string) => void };
   CSChatMessagesList: undefined;

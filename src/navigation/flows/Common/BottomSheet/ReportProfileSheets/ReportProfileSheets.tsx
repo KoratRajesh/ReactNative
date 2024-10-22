@@ -1,4 +1,6 @@
 import { BottomSheet, BottomSheetRef } from '@components';
+import { L1ReasonSheet, L2ReasonSheet, OtherReasonSheet } from './components';
+import { Props, ReportSheetRef } from './types';
 import {
   forwardRef,
   useCallback,
@@ -7,8 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { L1ReasonSheet, L2ReasonSheet, OtherReasonSheet } from './components';
-import { ReportSheetRef, Props } from './types';
+
 import { ReportReason } from '@types';
 import { useFetchReportReasons } from '@hooks';
 
@@ -57,7 +58,7 @@ const ReportProfileSheets = forwardRef<ReportSheetRef, Props>(
     const setL1ReasonFromTitle = useCallback(
       (title) => {
         const l1Reason = data?.find((reason) => reason.title === title);
-        console.log(JSON.stringify(l1Reason));
+
         if (!l1Reason) return;
         onPressL1Reason(l1Reason);
       },

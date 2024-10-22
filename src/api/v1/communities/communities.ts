@@ -256,6 +256,42 @@ const deleteCommunityMessage = async ({
   return response;
 };
 
+type ShareMemeToCommunityPayload = {
+  postId: number;
+  communities: {
+    community_identifier: string;
+    chatroom_id: string;
+  }[];
+  senderMeta: {
+    handleName: string;
+    profilePhotoUrl: string;
+  };
+  authToken: string;
+};
+
+const shareMemeToCommunity = async ({
+  communities,
+  postId,
+  authToken,
+  senderMeta,
+}: ShareMemeToCommunityPayload) => {
+  const response = await fetcher<{ data: { success: boolean } }>(
+    `${BASE_URL}/chat/share/post/${postId}`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
+      body: JSON.stringify({
+        communities,
+        sender_meta: {
+          handle: senderMeta.handleName,
+          profile_photo: senderMeta.profilePhotoUrl,
+        },
+      }),
+    }
+  );
+  return response;
+};
+
 export {
   deleteReactionForCommunityMessage,
   getAvailableCommunities,
@@ -267,4 +303,5 @@ export {
   updateIOSNotificationPreferences,
   updateReactionForCommunityMessage,
   deleteCommunityMessage,
+  shareMemeToCommunity,
 };

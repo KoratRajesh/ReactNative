@@ -3,13 +3,24 @@ import type {
   NotificationCenterItem,
   NotificationCenterItemRaw,
 } from './types';
+import {
+  collection,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  startAfter,
+  where,
+} from '@react-native-firebase/firestore';
 
 import Constants from 'expo-constants';
-import createSingleReadQuery from './firestoreQuery';
+import firestore from '@react-native-firebase/firestore';
 import { transformRawNotification } from './utils';
+import useAvailableNotificationCentreTopics from '../useAvailableNotificationCentreTopics';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import useNotificationCenterSubscription from '../useNotificationCenterSubscription';
 import { useSignInStatus } from '../../auth';
+import { useState } from 'react';
 import { useUserDetailsQuery } from '@hooks/userDetails';
 
 //const REQUEST_RETRY_COUNT: number =
@@ -22,60 +33,93 @@ const useNotificationCenterQuery = () => {
     select: (data) => data.userId,
   });
   const { isSignedIn } = useSignInStatus();
+  const [exhaustedTopics, setExhaustedTopics] = useState<Set<string>>(
+    new Set()
+  );
+  const { data: availableNotificationCentreTopics } =
+    useAvailableNotificationCentreTopics();
 
-  // TODO: Update stale time and cache time to minimum when storage layer is added.
   const notificationCenterQuery = useInfiniteQuery({
     queryKey: QueryKeyGenerator.NotificationCenter(),
     queryFn: async ({ pageParam }) => {
-      const beforeMessage = pageParam as NotificationCenterItem | undefined;
-      const firestoreQuery = createSingleReadQuery({
-        beforeMessage,
-        userId,
-        requestedListSize: MESSAGES_BATCH_SIZE,
-      });
+      if (!availableNotificationCentreTopics) return;
+      const lastTimestamps = (pageParam as Record<string, number>) || {};
+      const topicNotifications: Record<string, NotificationCenterItem[]> = {};
 
-      const snapshot = await firestoreQuery.get();
-      const parsedItems: NotificationCenterItem[] = [];
-      if (snapshot.metadata.fromCache) {
-        throw Error('getting from cache');
-      }
-      /**
-       * Messages are iterated in descending order since latest messages come first and
-       * old messages come last.
-       */
-      // let nextMessageTime = beforeMessage ? beforeMessage.createdAt : null;
-      for (let index = 0; index < snapshot.docs.length; index++) {
-        const doc = snapshot.docs[index];
-        const itemRaw = doc.data() as NotificationCenterItemRaw;
+      for (const topic of Object.keys(availableNotificationCentreTopics)) {
+        if (
+          !availableNotificationCentreTopics[topic].is_enabled ||
+          exhaustedTopics.has(topic)
+        )
+          continue;
+        let topicQuery = query(
+          collection(
+            firestore(),
+            'notification_centre_v2',
+            `${topic}`,
+            'notifications'
+          ),
+          where(
+            'created_at',
+            '>',
+            availableNotificationCentreTopics[topic].enabled_at ?? 0
+          ),
+          orderBy('created_at', 'desc'),
+          limit(MESSAGES_BATCH_SIZE)
+        );
 
-        const parsedItem = transformRawNotification({
-          item: itemRaw,
-        });
-        const expireAt = parsedItem?.expireAt ?? -1;
-        if (expireAt === -1) {
-          parsedItems.push(parsedItem);
-        } else if (expireAt > Date.now()) {
-          parsedItems.push(parsedItem);
+        if (lastTimestamps[topic]) {
+          topicQuery = query(topicQuery, startAfter(lastTimestamps[topic]));
+        }
+
+        const snapshot = await getDocs(topicQuery);
+
+        topicNotifications[topic] = [];
+        for (const doc of snapshot.docs) {
+          const itemRaw = doc.data() as NotificationCenterItemRaw;
+          const parsedItem = transformRawNotification({ item: itemRaw });
+
+          const expireAt = parsedItem?.expireAt ?? -1;
+          if (
+            expireAt === -1 ||
+            expireAt > Date.now() ||
+            !parsedItem?.hiddenForUserIds?.includes(userId)
+          ) {
+            topicNotifications[topic].push({ ...parsedItem, topic });
+          }
+        }
+        if (topicNotifications[topic].length < MESSAGES_BATCH_SIZE) {
+          setExhaustedTopics((prev) => new Set(prev).add(topic));
         }
       }
 
-      return parsedItems;
+      return { topicNotifications };
+    },
+    getNextPageParam: (lastPage) => {
+      if (!lastPage) return undefined;
+      const activeTopics = Object.keys(lastPage.topicNotifications).filter(
+        (topic) => !exhaustedTopics.has(topic)
+      );
+      if (activeTopics.length === 0) return undefined; // All topics exhausted
+
+      const lastTimestamps: Record<string, number> = {};
+      Object.entries(lastPage.topicNotifications).forEach(
+        ([topic, notifications]) => {
+          if (notifications.length > 0 && !exhaustedTopics.has(topic)) {
+            lastTimestamps[topic] =
+              notifications[notifications.length - 1].createdAt;
+          }
+        }
+      );
+
+      return Object.keys(lastTimestamps).length > 0
+        ? lastTimestamps
+        : undefined;
     },
     staleTime: 0,
-
     enabled: isSignedIn,
     refetchOnWindowFocus: false,
     retry: 3,
-
-    getNextPageParam: (lastBatch: NotificationCenterItem[]) => {
-      if (!lastBatch) return;
-      if (lastBatch.length > 0) {
-        const firstItem = lastBatch[lastBatch.length - 1];
-
-        return firstItem;
-      }
-    },
-
     onError: (error) => {
       console.log(error);
       Logger.error({

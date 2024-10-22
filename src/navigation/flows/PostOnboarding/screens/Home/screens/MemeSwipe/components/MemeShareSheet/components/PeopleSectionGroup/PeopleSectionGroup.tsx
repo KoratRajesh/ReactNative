@@ -1,35 +1,41 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
-import { Modal, View } from 'react-native';
-
-import DMSection from '../DMSection';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, Show } from '@components';
-
 import {
+  Community,
   ContactListQueryPageItem,
   RecentlySharedUser,
   SHAREABLE_PLATFORM_LIST,
   sortChatRoomList,
+  useGetCommunityInfo,
+  useJoinedCommunitiesQuery,
   useShareMemeMutation,
+  useShareMemeToCommunityMutation,
 } from '@hooks';
+import { Modal, View } from 'react-native';
+import { useEffect, useReducer, useRef, useState } from 'react';
 
-import reducer from './reducer';
-
-import styles from './styles';
-
-import type { Props } from './types';
-import type { ChatRoom } from '@types';
-import { AnalyticsManager, EventEnum } from '@managers';
 import AnimatedLottieView from 'lottie-react-native';
-
+import type { ChatRoom } from '@types';
+import CommunitySection from '../CommunitySection';
+import DMSection from '../DMSection';
 import { LoaderModal } from '@navigation/flows/PostOnboarding/screens/Home/components';
-
+import type { Props } from './types';
 import Toast from 'react-native-toast-message';
-
+import reducer from './reducer';
+import styles from './styles';
 import { useRealm } from '@realm/react';
 
 const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
+
+  const { data: availableCommunities } = useJoinedCommunitiesQuery({});
+  const { data: communities } = useGetCommunityInfo({
+    communityIdentifiers: availableCommunities
+      ? Object.keys(availableCommunities)
+      : [],
+  });
+
+  const { mutate: shareMemeToCommunity } = useShareMemeToCommunityMutation();
 
   const realm = useRealm();
   useEffect(() => {
@@ -71,6 +77,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
       ContactListQueryPageItem
     >(),
     chatRooms: new Map<ChatRoom['chatRoomId'], ChatRoom>(),
+    communities: new Map<Community['chatroomId'], Community>(),
   });
 
   const chatRoomsSelectHandler = (item: ChatRoom) => {
@@ -80,7 +87,8 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   const selectedUsersCount =
     selectedData.chatRooms.size +
     selectedData.contacts.size +
-    selectedData.recents.size;
+    selectedData.recents.size +
+    selectedData.communities.size;
   const hasSelectedContacts = selectedUsersCount > 0;
   const submitButtonLabel = `Send (${selectedUsersCount})`;
 
@@ -166,13 +174,24 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         chatroomList: selectedChatRoomList,
       },
     });
-    mutate({
-      contentType: data.type,
-      contentUrl: data.shareUrl,
-      memeId: data.id,
-      type: 'internal',
-      chatroomList: selectedChatRoomList,
-      flow: data.flow,
+    if (selectedChatRoomList.length > 0) {
+      mutate({
+        contentType: data.type,
+        contentUrl: data.shareUrl,
+        memeId: data.id,
+        type: 'internal',
+        chatroomList: selectedChatRoomList,
+        flow: data.flow,
+      });
+    }
+    shareMemeToCommunity({
+      communities: Array.from(selectedData.communities.values()).map(
+        (community) => ({
+          community_identifier: community.chatroomIdentifier,
+          chatroom_id: community.chatroomId,
+        })
+      ),
+      postId: data.id,
     });
     Toast.show({
       type: 'successToast',
@@ -182,8 +201,19 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     onSubmit();
   };
 
+  const communitiesSelectHandler = (item: Community) => {
+    setSelectedData({ item, type: 'communities' });
+  };
+
   return (
     <>
+      {/* <View style={styles.contentWrapper}> */}
+      <CommunitySection
+        communities={communities ?? []}
+        selectedRooms={selectedData.communities}
+        onSelect={communitiesSelectHandler}
+      />
+      {/* </View> */}
       <View style={styles.contentWrapper}>
         <DMSection
           chatList={chatList.slice(0, Math.min(10, chatList.length))}
