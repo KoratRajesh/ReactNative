@@ -36,7 +36,16 @@ const RekogVerification = ({ navigation }: Props) => {
   const { refetch: fetchSessionId } = useFetchRekogSession({
     enabled: false,
   });
-  const { mutate } = useRekogResultsMutation({});
+  const { mutate } = useRekogResultsMutation({
+    onSuccess: () => {
+      setIsLoading(false);
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: { incognitoStatus: false, openCompletetionModal: false },
+      });
+      resetSession();
+    },
+  });
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -74,14 +83,8 @@ const RekogVerification = ({ navigation }: Props) => {
       setSessionId('');
       setIsLoading(true);
       mutate({ errorText: error, sessionId });
-      setIsLoading(false);
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: { incognitoStatus: false, openCompletetionModal: false },
-      });
-      resetSession();
     },
-    [mutate, navigation, resetSession, sessionId]
+    [mutate, sessionId]
   );
 
   const onPress = async () => {

@@ -6,7 +6,7 @@ import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import FastImage from 'react-native-fast-image';
 import { colors } from '@foundation';
 import styles from './styles';
-import { useMemo } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const rejectedStates = new Set([
   'REJECTED',
@@ -15,9 +15,9 @@ const rejectedStates = new Set([
 ]);
 
 const disablePressStates = new Set([
-  // 'UNDER_REVIEW',
-  // 'UNDER_REVIEW__FACE_NOT_MATCH',
-  // 'UNDER_REVIEW__POSE_NOT_MATCH',
+  'UNDER_REVIEW',
+  'UNDER_REVIEW__FACE_NOT_MATCH',
+  'UNDER_REVIEW__POSE_NOT_MATCH',
   'VERIFIED',
 ]);
 
@@ -50,23 +50,65 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   });
 
   const state = data?.verificationState ?? 'NA';
-
   const retryVerificationAfterTs = data?.retryVerificationAfterTs ?? 0;
 
   const retryVerificationIcon = iconMap['NA'];
 
-  const isVerificationOnHault =
+  const [isVerificationOnHault, setIsVerificationOnHault] = useState(
     retryVerificationAfterTs > Date.now() &&
-    ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state);
+      ['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)
+  );
+  const [retryVerificationText, setRetryVerificationText] = useState('');
 
-  const retryVerificationIconText = useMemo(() => {
-    const diffMs = retryVerificationAfterTs - Date.now();
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    const diffText = diffHours > 0 ? `${diffHours} hrs` : `${diffMinutes} mins`;
-    const text = `Your attempt to verify your photo has failed, please try again after ${diffText}`;
-    return text;
-  }, [retryVerificationAfterTs]);
+  // Function to calculate the time difference
+  const calculateTimeDiff = useCallback(
+    (timestamp: number) => {
+      const diffMs = Math.max(0, timestamp - Date.now());
+      const hours = Math.floor(diffMs / 3600000);
+      const minutes = Math.floor((diffMs % 3600000) / 60000);
+      const seconds = Math.floor((diffMs % 60000) / 1000);
+
+      if (!['NA', 'REJECTED__POSE_NOT_MATCH'].includes(state)) {
+        return '';
+      }
+
+      if (diffMs <= 0) return ''; // No need to show text once the timer is done
+
+      if (hours > 0) return `${hours} hr${hours > 1 ? 's' : ''}`;
+      if (minutes > 0)
+        return `${minutes} min${minutes > 1 ? 's' : ''} ${seconds} sec${
+          seconds !== 1 ? 's' : ''
+        }`;
+      return `${seconds} sec${seconds !== 1 ? 's' : ''}`;
+    },
+    [state]
+  );
+
+  // Manage the countdown logic with `useEffect`
+  useEffect(() => {
+    if (retryVerificationAfterTs <= Date.now()) {
+      setIsVerificationOnHault(false);
+      return;
+    }
+
+    const updateCountdown = () => {
+      const timeDiffText = calculateTimeDiff(retryVerificationAfterTs);
+      if (timeDiffText) {
+        setRetryVerificationText(
+          `Your attempt to verify your photo has failed, please try again after ${timeDiffText}`
+        );
+        setIsVerificationOnHault(true);
+      } else {
+        setIsVerificationOnHault(false); // Countdown completed
+      }
+    };
+
+    updateCountdown(); // Initial call to set the text immediately
+
+    const intervalId = setInterval(updateCountdown, 1000); // Update every second
+
+    return () => clearInterval(intervalId); // Cleanup on unmount
+  }, [retryVerificationAfterTs, calculateTimeDiff]);
 
   const onPressContainer = () => {
     if (disablePressStates.has(state)) return;
@@ -86,7 +128,7 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
           when={!isVerificationOnHault}
           fallback={
             <StyledText style={[styles.helperText, { flex: 1 }]} variant="b1-m">
-              {retryVerificationIconText}
+              {retryVerificationText}
             </StyledText>
           }
         >
@@ -96,12 +138,12 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
           <Show
             when={rejectedStates.has(state)}
             fallback={
-              <Show when={state == 'NA'}>
-                <HelperButton label={'Verify'} onPress={onPress} />
+              <Show when={state === 'NA'}>
+                <HelperButton label="Verify" onPress={onPress} />
               </Show>
             }
           >
-            <HelperButton label={'Retry'} onPress={onPress} />
+            <HelperButton label="Retry" onPress={onPress} />
           </Show>
         </Show>
       </View>
@@ -124,17 +166,15 @@ const ProfileVerificationTile = ({ onPress }: Props) => {
   );
 };
 
-const HelperButton = ({ onPress, label }: HelperBtnProps) => {
-  return (
-    <View style={styles.retryWrapper}>
-      <TextButton
-        icon={<ArrowIcon color={colors.primary.yaleBlue} size={16} />}
-        label={label}
-        size="lg"
-        onPress={onPress}
-      />
-    </View>
-  );
-};
+const HelperButton = ({ onPress, label }: HelperBtnProps) => (
+  <View style={styles.retryWrapper}>
+    <TextButton
+      icon={<ArrowIcon color={colors.primary.yaleBlue} size={16} />}
+      label={label}
+      size="lg"
+      onPress={onPress}
+    />
+  </View>
+);
 
 export default ProfileVerificationTile;

@@ -243,22 +243,24 @@ const PostOnboardingFlow = () => {
             }
           );
         }
+
         if (
           keyName in user &&
           dataValue != user[camalize(keyVal)] &&
           typeof dataValue === typeof user[camalize(keyVal)]
         ) {
+          console.log('keyName', keyName);
           client.setQueryData(
             QueryKeyGenerator.SelfUser(),
             (prev: UserProfile) => {
               if (!prev) return prev;
               const firebaseVerificationState = data.verification_state;
-              const keysToExclude = ['retryVerificationAfterTs', 'gender'];
+              const keysForToast = [
+                'verification_state',
+                'humanFaceReviewState',
+              ];
 
-              if (
-                firebaseVerificationState &&
-                !keysToExclude.includes(keyName)
-              ) {
+              if (firebaseVerificationState && keysForToast.includes(keyName)) {
                 const positiveStates: VerificationState[] = ['VERIFIED'];
                 const negativeStates: VerificationState[] = [
                   'REJECTED',
