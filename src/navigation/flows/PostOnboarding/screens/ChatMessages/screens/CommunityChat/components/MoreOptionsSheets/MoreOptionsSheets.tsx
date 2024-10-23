@@ -4,6 +4,7 @@ import {
   BottomSheet,
   BottomSheetRef,
 } from '@components';
+import { Keyboard, Platform } from 'react-native';
 import { MoreOptionsRef, Props } from './types';
 import {
   forwardRef,
@@ -12,16 +13,15 @@ import {
   useMemo,
   useRef,
 } from 'react';
-
-import CommunityGuidelinesSheet from '../CommunityGuidelinesSheet';
-import { CommunityNotificationSheet } from '../CommunityNotificationSheet';
-import { Keyboard, Platform } from 'react-native';
-import MoreOptionsModal from '../MoreOptionsModal';
 import {
   useAuth,
   useFetchInitData,
   useIosNotificationChannelQuery,
 } from '@hooks';
+
+import CommunityGuidelinesSheet from '../CommunityGuidelinesSheet';
+import { CommunityNotificationSheet } from '../CommunityNotificationSheet';
+import MoreOptionsModal from '../MoreOptionsModal';
 import { NotificationManager } from '@managers';
 
 const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
@@ -81,12 +81,12 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
     const moreOptionsModalOptions = useMemo(() => {
       const hasTextedBefore = userAppConfig?.communityMessageSent ?? false;
       const options = [
-        { title: 'Group Details', onPress: onPressGroupDetails },
-        { title: 'Manage Notifications', onPress: onPressNotifications },
-        { title: 'Community Guidelines', onPress: onPressGuidelines },
+        { title: 'Group details', onPress: onPressGroupDetails },
+        { title: 'Manage notifications', onPress: onPressNotifications },
+        { title: 'Community guidelines', onPress: onPressGuidelines },
       ];
 
-      const handleOption = { title: 'Edit Handle', onPress: onPressEditHandle };
+      const handleOption = { title: 'Edit handle', onPress: onPressEditHandle };
       if (hasTextedBefore) {
         options.splice(1, 0, handleOption);
       }

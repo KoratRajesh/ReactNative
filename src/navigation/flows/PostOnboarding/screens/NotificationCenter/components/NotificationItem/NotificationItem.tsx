@@ -46,7 +46,7 @@ const NotificationItem = ({
       }}
       onPress={onPress}
     >
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
         <ImageLayout meta={data.iconMeta} />
         <StyledText
           style={{
@@ -75,7 +75,7 @@ const NotificationItem = ({
             color: colors.typography.onyx,
           }}
         >
-          {getRelativeTime(data.createdAt)}
+          {getRelativeTime(data.updatedAt)}
         </StyledText>
       </View>
       {data.cta && data.cta.body ? (

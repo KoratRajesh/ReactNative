@@ -1,7 +1,9 @@
 import { AnalyticsManager, EventEnum } from '@managers';
-import { primitiveStorage } from '@storage';
 import { Linking, Platform } from 'react-native';
+
 import SharedGroupPreferences from 'react-native-shared-group-preferences';
+import { primitiveStorage } from '@storage';
+
 const checkInstalledApps = async () => {
   const MS_IN_HOUR = 3600000;
   const MS_IN_ONE_WEEK = 30 * 24 * MS_IN_HOUR;
@@ -70,12 +72,12 @@ const checkInstalledApps = async () => {
             );
             installedApps.push(app);
           } catch (e) {
-            console.log(e);
+            //
           }
         }
       }
     } catch (e) {
-      console.log(e);
+      //
     }
 
     AnalyticsManager.logEvent({
@@ -146,12 +148,12 @@ const checkInstalledApps = async () => {
             );
             installedApps.push(app);
           } catch (e) {
-            console.log(e);
+            //
           }
         }
       }
     } catch (e) {
-      console.log(e);
+      //
     }
     return installedApps;
   }

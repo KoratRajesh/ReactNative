@@ -17,12 +17,13 @@ const ImageLayout = ({
           }}
         >
           <FastImage
+            resizeMode="cover"
             source={{
               uri: meta.icons[0].content,
             }}
             style={{
-              height: 32,
-              width: 32,
+              height: 36,
+              width: 36,
               borderRadius: 4,
             }}
           />
@@ -31,12 +32,12 @@ const ImageLayout = ({
               uri: meta.icons[1].content,
             }}
             style={{
-              width: 16,
-              height: 16,
-              borderRadius: 8,
+              width: 18,
+              height: 18,
+              borderRadius: 9,
               position: 'absolute',
-              top: 20,
-              right: 0,
+              top: 24,
+              right: -4,
             }}
           />
         </View>
@@ -49,15 +50,14 @@ const ImageLayout = ({
           }}
         >
           <FastImage
-            resizeMode="stretch"
+            resizeMode="cover"
             source={{
               uri: meta.icons[0].content,
             }}
             style={{
-              backgroundColor: colors.red,
-              height: 32,
-              width: 32,
-              borderRadius: 16,
+              height: 36,
+              width: 36,
+              borderRadius: 18,
             }}
           />
           <FastImage
@@ -65,12 +65,12 @@ const ImageLayout = ({
               uri: meta.icons[1].content,
             }}
             style={{
-              width: 16,
-              height: 16,
-              borderRadius: 8,
+              width: 18,
+              height: 18,
+              borderRadius: 9,
               position: 'absolute',
-              top: 20,
-              right: 0,
+              top: 22,
+              right: -4,
             }}
           />
         </View>
@@ -116,7 +116,7 @@ const ImageLayout = ({
           style={{
             overflow: 'visible',
           }}
-         />
+        />
       );
   }
   return <View />;

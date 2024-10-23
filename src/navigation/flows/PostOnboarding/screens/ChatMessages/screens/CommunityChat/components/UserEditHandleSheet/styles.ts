@@ -1,4 +1,5 @@
 import { colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -25,6 +26,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     gap: dimensions[5],
     height: 50,
+    marginBottom: 12,
     width: '100%',
   },
   saveButton: { alignItems: 'center', flexDirection: 'row', gap: 8 },

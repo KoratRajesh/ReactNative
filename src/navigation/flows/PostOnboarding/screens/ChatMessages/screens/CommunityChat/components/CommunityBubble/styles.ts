@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: dimensions[4],
     left: -4,
-    top: -2,
+    top: -4,
   },
   usernameContainer: {
     alignContent: 'center',

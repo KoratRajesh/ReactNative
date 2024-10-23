@@ -32,6 +32,7 @@ const useNotificationCenterQuery = () => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
+
   const { isSignedIn } = useSignInStatus();
   const [exhaustedTopics, setExhaustedTopics] = useState<Set<string>>(
     new Set()
@@ -40,9 +41,16 @@ const useNotificationCenterQuery = () => {
     useAvailableNotificationCentreTopics();
 
   const notificationCenterQuery = useInfiniteQuery({
-    queryKey: QueryKeyGenerator.NotificationCenter(),
+    queryKey: QueryKeyGenerator.NotificationCenter(
+      JSON.stringify(availableNotificationCentreTopics)
+    ),
     queryFn: async ({ pageParam }) => {
-      if (!availableNotificationCentreTopics) return;
+      if (!availableNotificationCentreTopics) {
+        if (!availableNotificationCentreTopics) {
+          return;
+        }
+      }
+
       const lastTimestamps = (pageParam as Record<string, number>) || {};
       const topicNotifications: Record<string, NotificationCenterItem[]> = {};
 
@@ -81,8 +89,7 @@ const useNotificationCenterQuery = () => {
 
           const expireAt = parsedItem?.expireAt ?? -1;
           if (
-            expireAt === -1 ||
-            expireAt > Date.now() ||
+            (expireAt === -1 || expireAt > Date.now()) &&
             !parsedItem?.hiddenForUserIds?.includes(userId)
           ) {
             topicNotifications[topic].push({ ...parsedItem, topic });
@@ -117,7 +124,8 @@ const useNotificationCenterQuery = () => {
         : undefined;
     },
     staleTime: 0,
-    enabled: isSignedIn,
+
+    enabled: isSignedIn && !!availableNotificationCentreTopics,
     refetchOnWindowFocus: false,
     retry: 3,
     onError: (error) => {

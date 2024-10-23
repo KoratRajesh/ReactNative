@@ -81,7 +81,7 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           name="MemeShareSheet"
           snapPoints={[
             (chatList?.length ?? 0) === 0 &&
-            (joinedCommunities?.length ?? 0) === 0
+            (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
               ? '25'
               : (chatList?.length ?? 0) < 4
               ? '70%'

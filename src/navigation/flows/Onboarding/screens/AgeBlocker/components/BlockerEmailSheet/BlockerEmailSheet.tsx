@@ -22,7 +22,7 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
 
   const onPress = () => {
     const emailMatch = isEmailMatch(email);
-    if (!emailMatch) {
+    if (!emailMatch && email.length !== 0) {
       Toast.show({
         type: 'warningToast',
         text1: 'Please enter a valid email address',
@@ -50,12 +50,7 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
         />
       </View>
       <View style={{ marginLeft: 'auto' }}>
-        <BaseButton
-          isDisabled={email.length == 0}
-          label="save"
-          size="sm"
-          onPress={onPress}
-        />
+        <BaseButton label="save" size="sm" onPress={onPress} />
       </View>
     </View>
   );

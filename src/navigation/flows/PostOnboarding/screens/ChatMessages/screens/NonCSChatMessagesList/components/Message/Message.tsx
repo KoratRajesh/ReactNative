@@ -256,22 +256,25 @@ const UserSentMessageWithGesture = ({
     Keyboard.dismiss();
     setTimeout(() => {
       if (messageBubbleRef.current) {
-        messageBubbleRef.current.measure((_, __, ___, ____, pageX, pageY) => {
-          navigation.navigate('SelectedChatMessage', {
-            chatRoomId,
-            message,
-            otherUserName,
-            chatroomIdentifier,
-            isAIBotChatroom: isBotChatroom,
-            coordinates: {
-              pageX,
-              pageY,
-            },
-            onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
-            onReportProfile: onReportProfile,
-            isCommunityChat,
-          });
-        });
+        messageBubbleRef.current.measure(
+          (_, __, width, height, pageX, pageY) => {
+            navigation.navigate('SelectedChatMessage', {
+              chatRoomId,
+              message,
+              otherUserName,
+              chatroomIdentifier,
+              isAIBotChatroom: isBotChatroom,
+              coordinates: {
+                pageX,
+                pageY,
+              },
+              height,
+              onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
+              onReportProfile: onReportProfile,
+              isCommunityChat,
+            });
+          }
+        );
       }
     }, 300);
   }, [

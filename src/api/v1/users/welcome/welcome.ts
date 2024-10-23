@@ -7,6 +7,7 @@ import type {
 } from './types';
 import { fetcher, getHeaders } from '../../../utils';
 
+import Constants from 'expo-constants';
 import DeviceInfo from 'react-native-device-info';
 
 const PATH_PREFIX = `/v2/users/welcome`;
@@ -27,7 +28,9 @@ const getCountryCode = async ({
     tracking_data: trackingData,
     phone_number: phoneNumber,
     platform: platformName,
-    app_version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+    app_version:
+      (Application.nativeApplicationVersion ?? '') +
+      Constants.expoConfig?.extra?.otaVersion,
     appsflyer_id: appsflyerId,
     os_version: osVersion,
     ram,
@@ -68,7 +71,9 @@ const onAppOpenAttribution = async ({
     tracking_data: trackingData,
     phone_number: phoneNumber,
     platform: platformName,
-    app_version: Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+    app_version:
+      (Application.nativeApplicationVersion ?? '') +
+      Constants.expoConfig?.extra?.otaVersion,
     user_id: userId,
     appsflyer_id: appsflyerId,
   };

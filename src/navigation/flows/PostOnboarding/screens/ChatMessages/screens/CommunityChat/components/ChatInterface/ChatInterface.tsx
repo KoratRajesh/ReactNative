@@ -91,10 +91,18 @@ const ChatInterface = ({
     );
     if (!currentMessage) return;
     const reportedFromFlow = flow === 'message' ? 'chat_message' : 'chat';
+
+    const messageContent =
+      currentMessage.type === 'text' || currentMessage.type === 'textReply'
+        ? currentMessage.content
+        : currentMessage.type === 'media' ||
+          currentMessage.type === 'mediaReply'
+        ? currentMessage.content[0].thumbnailUrl
+        : '';
     await mutate({
       payload: {
         community_identifier: chatroomIdentifier,
-        message_content: currentMessage.content ?? '',
+        message_content: messageContent,
         message_id: currentMessage.messageId,
         message_type: currentMessage.type as UserSentMessage['type'],
         report_reason: data.l1Reason,
@@ -137,18 +145,12 @@ const ChatInterface = ({
   }, [updateLastReadTime, data]);
 
   const onPressVerification = () => {
-    if (userDetails?.verificationState === 'NA') {
-      navigation.navigate('ProfileVerification', {
-        screen: 'PoseVerificationInstructions',
-      });
-    } else {
-      navigation.navigate('UserProfile', {
-        screen: 'UserProfileEdit',
-        params: {
-          scrollToSection: 'verify',
-        },
-      });
-    }
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: {
+        scrollToSection: 'verify',
+      },
+    });
   };
 
   const userId = userDetails?.userId ?? 0;
@@ -207,6 +209,9 @@ const ChatInterface = ({
       setIsSearchingParentMessage(true);
       try {
         // First, check if the parent message is already visible
+        if (messagesRef.current.length === 0) {
+          await Promise.resolve(() => setTimeout(() => {}, 2000));
+        }
         if (
           messagesRef.current
             .map((item) => item.messageId)
@@ -219,24 +224,6 @@ const ChatInterface = ({
 
           if (parentMessage) {
             scrollToMessage(parentMessageId);
-          } else {
-            // If parent message is not found, show an alert and offer to refresh
-            Alert.alert(
-              'Message Not Found',
-              "The original message couldn't be found. Would you like to refresh the chat?",
-              [
-                {
-                  text: 'Cancel',
-                  style: 'cancel',
-                },
-                {
-                  text: 'Refresh',
-                  onPress: () => {
-                    // refetch();
-                  },
-                },
-              ]
-            );
           }
         }
       } catch (error) {
@@ -278,7 +265,7 @@ const ChatInterface = ({
       width: '100%',
       backgroundColor:
         index === highlightIndex
-          ? colors.common.black + convertBase100ToHex(16)
+          ? colors.primary.blueShadesBlue_4 + convertBase100ToHex(12)
           : colors.common.transparent,
       paddingLeft: ![
         'askAQuestion',
@@ -301,7 +288,7 @@ const ChatInterface = ({
           : 0
         : 0,
       gap: 12,
-      marginTop: 12,
+      marginTop: 6,
     };
 
     if (isNewDay) {
@@ -411,7 +398,7 @@ const ChatInterface = ({
                 ) {
                   setTimeout(() => {
                     setHighlightIndex(-1);
-                  }, 500);
+                  }, 1000);
                 }
               }}
             />
@@ -448,6 +435,9 @@ const ChatInterface = ({
               chatRoomId={chatroomId}
               chatroomIdentifier={chatroomIdentifier}
               presentEditSheet={presentEditSheet}
+              onSendMessage={() => {
+                listRef.current?.scrollToOffset({ offset: 0, animated: true });
+              }}
             />
           </Show>
         </KeyboardAdjustableFrame>

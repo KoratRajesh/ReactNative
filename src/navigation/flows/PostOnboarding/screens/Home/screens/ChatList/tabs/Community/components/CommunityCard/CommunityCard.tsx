@@ -1,11 +1,11 @@
 import { BaseButton, Show, StyledText, UptrendIcon } from '@components';
 import FastImage, { ImageStyle } from 'react-native-fast-image';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';
 
 import { ChatListScreenNavigationProp } from '../../../../types';
 import { Props } from './types';
-import { View } from 'react-native';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 
@@ -26,7 +26,6 @@ const CommunityCard = ({ communityData }: Props) => {
     if (!hasJoined) {
       await mutateAsync({ communityIdentifier: chatroomIdentifier });
     }
-
     navigation.navigate('ChatMessages', {
       screen: 'CommunityChat',
       params: {
@@ -38,7 +37,14 @@ const CommunityCard = ({ communityData }: Props) => {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <Pressable
+      style={styles.wrapper}
+      onPress={() => {
+        if (hasJoined) {
+          onPressJoin();
+        }
+      }}
+    >
       <FastImage
         resizeMode="cover"
         source={{ uri: communityData.mainImage }}
@@ -91,7 +97,7 @@ const CommunityCard = ({ communityData }: Props) => {
           <NewTab />
         </View>
       </Show>
-    </View>
+    </Pressable>
   );
 };
 

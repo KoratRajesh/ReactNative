@@ -123,7 +123,7 @@ const AgeBlocker = ({ navigation, route }: Props) => {
               <StyledText style={{ textAlign: 'center' }} variant="h3">
                 Looks like you are under 18
               </StyledText>
-              <View style={{ gap: 16 }}>
+              <View style={{ gap: 12 }}>
                 <StyledText style={styles.helperText}>
                   {`Regulations don't allow dating for users who are under 18.`}
                 </StyledText>
@@ -193,7 +193,7 @@ const AgeBlocker = ({ navigation, route }: Props) => {
           <LinkText
             style={{ color: colors.primary.yaleBlue }}
             url={'https://terms-of-use.schmooze.tech/'}
-            variant="b2-m"
+            variant="b1-m"
           >
             Terms of Use
           </LinkText>

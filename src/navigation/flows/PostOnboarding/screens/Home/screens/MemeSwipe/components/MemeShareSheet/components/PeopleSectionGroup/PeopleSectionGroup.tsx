@@ -208,11 +208,13 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   return (
     <>
       {/* <View style={styles.contentWrapper}> */}
-      <CommunitySection
-        communities={communities ?? []}
-        selectedRooms={selectedData.communities}
-        onSelect={communitiesSelectHandler}
-      />
+      {data.flow !== 'ugc' && (
+        <CommunitySection
+          communities={communities ?? []}
+          selectedRooms={selectedData.communities}
+          onSelect={communitiesSelectHandler}
+        />
+      )}
       {/* </View> */}
       <View style={styles.contentWrapper}>
         <DMSection

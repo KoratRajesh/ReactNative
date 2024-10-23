@@ -137,8 +137,9 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
         <TopNavIconButton
           icon={
             <CrossIcon
-              color={colors.typography.vampireBlack}
-              size={dimensions[4]}
+              color={colors.primary.yaleBlue}
+              size={dimensions[5]}
+              strokeWidth={2}
             />
           }
           onPress={dismissScreen}
@@ -154,7 +155,7 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
             )}
           </Pressable>
           <Pressable onPress={() => setIsMuted(!isMuted)}>
-            {!isMuted ? (
+            {isMuted ? (
               <UnMuteIcon
                 color={colors.common.white}
                 fillColor={colors.common.white}

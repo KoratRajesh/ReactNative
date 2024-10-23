@@ -190,7 +190,12 @@ const ReactionContent = ({
                 onSendReaction();
               }}
             >
-              <StyledText variant="h1">
+              <StyledText
+                variant="h1"
+                style={{
+                  marginRight: 4,
+                }}
+              >
                 {String.fromCodePoint(parseInt(a, 16))}
               </StyledText>
             </Pressable>

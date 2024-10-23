@@ -55,6 +55,7 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
   const onChangeText = (item: string) => {
     setLocalState(item);
     debouncedSetter(item);
+    console.log(item);
   };
   const onPressSave = () => {
     if (availabilityData?.isValid) {
@@ -63,6 +64,8 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
   };
 
   const isInvalid = !(availabilityData?.isValid ?? true);
+
+  console.log(availabilityData);
 
   return (
     <View style={styles.wrapper}>

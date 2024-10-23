@@ -1,6 +1,6 @@
 import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { UserProfile } from '@types';
 import { Realm } from '@realm/react';
+import { UserProfile } from '@types';
 
 export type AuthToken = string;
 export type AuthMeta = {
@@ -9,6 +9,7 @@ export type AuthMeta = {
 };
 
 export interface Auth {
+  refreshTimerId: NodeJS.Timeout | null;
   /**
    * The Auth Token that will be used in network requests. It can be either `null` or a
    * value of type `string`. `null` represents that the user is not logged/signed in and
@@ -26,6 +27,12 @@ export interface Auth {
   readonly token: AuthToken | null;
 
   readonly meta: AuthMeta;
+
+  readonly refreshToken: AuthToken | null;
+
+  expiryTime: number | null;
+
+  isFetchingNewToken: boolean;
 
   updateMeta: (data: Partial<AuthMeta>) => void;
 
@@ -162,4 +169,8 @@ export interface Auth {
     realm: Realm,
     moreText?: string
   ) => Promise<void>;
+  refreshAuthToken: (args: { oldAuthToken?: AuthToken }) => Promise<void>;
+  setRefreshTimer: () => void;
+  clearRefreshTimer: () => void;
+  swapOldAuthToken: () => Promise<void>;
 }

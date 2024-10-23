@@ -7,6 +7,13 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
+import {
+  NotificationCenterItem,
+  useNotificationCenterQuery,
+  useUserDetailsQuery,
+} from '@hooks';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useEffect, useRef, useState } from 'react';
 
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import FastImage from 'react-native-fast-image';
@@ -14,11 +21,9 @@ import { HeaderProfileButton } from '../../../../components';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { NavigationProp } from '../../types';
 import { View } from 'react-native';
-import { colors } from '@foundation';
+import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
-import { useFetchInitData } from '@hooks';
 import { useNavigation } from '@react-navigation/native';
-import { useRef } from 'react';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -26,13 +31,6 @@ const Header = () => {
   const navigateToCreateHandle = () => {
     createHandleRef.current?.present();
   };
-
-  const { data: configData } = useFetchInitData({
-    select: (data) => ({
-      isUgcEnabled: data.isUgcEnabled,
-      userAppConfig: data.userAppConfig,
-    }),
-  });
 
   const navigation = useNavigation<NavigationProp>();
 
@@ -96,6 +94,42 @@ const Header = () => {
     });
   };
 
+  const { data: notificationItems } = useNotificationCenterQuery();
+
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+
+  const { data: userId } = useUserDetailsQuery();
+
+  const items = notificationItems
+    ? notificationItems.pages.flatMap((page) =>
+        page ? Object.values(page.topicNotifications).flat() : []
+      )
+    : ([] as NotificationCenterItem[]);
+
+  console.log(items.length, 'items');
+
+  const sortedItems = items.sort((a, b) => b.updatedAt - a.updatedAt);
+
+  useEffect(() => {
+    const unsubscribe = firestore()
+      .collection('notification_centre_v2')
+      .doc(`${userId ?? 0}`)
+      .onSnapshot((doc) => {
+        const data = doc.data();
+        if (!data) return;
+        if (sortedItems.length > 0) {
+          if (sortedItems[0].updatedAt > data.last_read_time) {
+            setHasUnreadNotifications(true);
+          } else {
+            setHasUnreadNotifications(false);
+          }
+        }
+      });
+    return () => unsubscribe();
+  }, [sortedItems, userId]);
+
+  // console.log(items, 'items');
+
   const navigateToNotificationCenter = () => {
     navigation.navigate('NotificationCenter');
   };
@@ -108,14 +142,31 @@ const Header = () => {
           SCHMOOZE
         </OutlinedText>
       </View>
-      <Show when={configData?.isUgcEnabled ?? false}>
+      <Show when={items.length > 0}>
         <TopNavIconButton
           icon={
-            <BellIcon
-              color={colors.primary.yaleBlue}
-              size={16}
-              strokeWidth={2}
-            />
+            <View>
+              <BellIcon
+                color={colors.primary.yaleBlue}
+                size={16}
+                strokeWidth={2}
+              />
+              <Show when={hasUnreadNotifications}>
+                <View
+                  style={{
+                    position: 'absolute',
+                    backgroundColor: colors.semantics.cinnamonRed,
+                    borderColor: colors.background.white,
+                    borderWidth: 1.2,
+                    height: dimensions[3],
+                    width: dimensions[3],
+                    borderRadius: borderRadii['full'],
+                    top: -3,
+                    right: -3,
+                  }}
+                />
+              </Show>
+            </View>
           }
           onPress={navigateToNotificationCenter}
         />

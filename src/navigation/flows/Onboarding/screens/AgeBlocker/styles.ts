@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   cardWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: dimensions[5],
-    gap: dimensions[7],
+    gap: dimensions[6],
     padding: dimensions[4],
   },
   gif: { alignSelf: 'center', height: dimensions[29], width: dimensions[23] },
@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[2],
     borderWidth: 1.2,
+    marginTop: 20,
     paddingHorizontal: 16,
     paddingVertical: 12,
     width: '100%',

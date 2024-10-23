@@ -1,12 +1,12 @@
-import { PermissionsAndroid, Platform } from 'react-native';
-import messaging from '@react-native-firebase/messaging';
 import * as Application from 'expo-application';
 
-import { saveNotificationPreferences } from '@api';
-
 import { EventEnum, PermissionManager } from './types';
+import { PermissionsAndroid, Platform } from 'react-native';
 
 import AnalyticsManager from './AnalyticsManager';
+import Constants from 'expo-constants';
+import messaging from '@react-native-firebase/messaging';
+import { saveNotificationPreferences } from '@api';
 
 interface NotificationPermissionManager extends PermissionManager {
   updatePreferencesOnServer: (params: {
@@ -73,7 +73,8 @@ const NotificationManager: NotificationPermissionManager = {
           fcmToken: token,
           platform: Platform.OS,
           version:
-            Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+            (Application.nativeApplicationVersion ?? '') +
+            Constants.expoConfig?.extra?.otaVersion,
           ios_channel_permissions: iosPreferences,
         },
       });
@@ -102,7 +103,8 @@ const NotificationManager: NotificationPermissionManager = {
           fcmToken: newToken,
           platform: Platform.OS,
           version:
-            Application.nativeApplicationVersion ?? 'VERSION_UNAVAILABLE',
+            (Application.nativeApplicationVersion ?? '') +
+            Constants.expoConfig?.extra?.otaVersion,
         },
       });
       return { isUpdated: isSaved };

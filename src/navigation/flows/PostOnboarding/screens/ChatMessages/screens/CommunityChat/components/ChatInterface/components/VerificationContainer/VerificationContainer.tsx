@@ -1,7 +1,7 @@
 import { BaseButton, Show, StyledText } from '@components';
+import { Pressable, View } from 'react-native';
 
 import FastImage from 'react-native-fast-image';
-import { View } from 'react-native';
 import styles from './styles';
 import { useUserDetailsQuery } from '@hooks';
 
@@ -12,7 +12,7 @@ const VerificationContainer = ({
 }) => {
   const { data } = useUserDetailsQuery({
     select: (data) => ({
-      verificationState: 'NA',
+      verificationState: data.verificationState,
       profilePhotoUrl: data.userMedia[0].photoUrl,
     }),
   });
@@ -44,7 +44,7 @@ const VerificationContainer = ({
       break;
   }
   return (
-    <View style={styles.wrapper}>
+    <Pressable style={styles.wrapper} onPress={onPressVerification}>
       <View>
         <FastImage
           source={{ uri: data?.profilePhotoUrl }}
@@ -77,7 +77,7 @@ const VerificationContainer = ({
           onPress={onPressVerification}
         />
       </Show>
-    </View>
+    </Pressable>
   );
 };
 

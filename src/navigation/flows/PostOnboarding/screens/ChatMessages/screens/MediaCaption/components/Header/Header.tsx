@@ -1,9 +1,8 @@
-import { View } from 'react-native';
-
 import { BackWithShaftIcon, StyledText, TopNavIconButton } from '@components';
 import { colors, dimensions } from '@foundation';
 
 import { Props } from './types';
+import { View } from 'react-native';
 import styles from './styles';
 
 const Header = ({ navigateToPrevScreen }: Props) => {
@@ -19,7 +18,7 @@ const Header = ({ navigateToPrevScreen }: Props) => {
         onPress={navigateToPrevScreen}
       />
       <StyledText style={styles.title} variant="h3">
-        Add a caption
+        Add caption
       </StyledText>
     </View>
   );

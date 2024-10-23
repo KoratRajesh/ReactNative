@@ -111,6 +111,7 @@ const QueryKeyGenerator = {
   CountryCode: () => ['meta', 'countryCode'],
   MatchEquation: () => ['meta', 'matchEquation'],
   ForceUpdate: () => ['meta', 'forceUpdate'],
+  NoAuthForceUpdate: () => ['meta', 'forceUpdate', 'noAuth'],
   // Misc
   ContactList: () => ['misc', 'contactList'],
   LocalComplimentData: () => ['misc', 'compliment', 'local'],
@@ -175,7 +176,7 @@ const QueryKeyGenerator = {
   CommunityNotifications: () => ['Community', 'Notifications'],
   CommunityInfo: () => ['Community', 'Info'],
   JoinedCommunities: () => ['Joined', 'Communities'],
-  NotificationCenter: () => ['Notification', 'Center'],
+  NotificationCenter: (topics: string) => ['Notification', 'Center', topics],
 } as const;
 
 export default QueryKeyGenerator;

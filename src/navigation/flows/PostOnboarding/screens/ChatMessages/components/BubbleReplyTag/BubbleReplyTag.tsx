@@ -162,7 +162,10 @@ const BubbleReplyTag = ({
             style={styles.mediaReplyIcon}
           />
         </Show>
-        <StyledText style={styles.mediaMessageText} variant="c1-m">
+        <StyledText
+          style={[styles.mediaMessageText, { marginLeft: 4 }]}
+          variant="c1-m"
+        >
           {hasCaption ? message.content[0].caption : label}
         </StyledText>
       </View>

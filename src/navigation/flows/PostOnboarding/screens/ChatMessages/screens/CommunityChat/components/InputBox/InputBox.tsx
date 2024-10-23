@@ -36,6 +36,7 @@ const InputBox = ({
   chatRoomId,
   presentEditSheet,
   chatroomIdentifier,
+  onSendMessage,
 }: Props) => {
   const navigation = useNavigation<CommunityChatNavProp>();
   const { data: userAppConfig } = useFetchInitData({
@@ -97,7 +98,7 @@ const InputBox = ({
             profilePhoto: data?.profilePhoto ?? '',
           },
         });
-
+    onSendMessage();
     mutate({ chatRoomId: chatRoomId ?? '', message, chatroomIdentifier });
   };
 
@@ -145,6 +146,7 @@ const InputBox = ({
         });
 
     mutate({ chatRoomId, message, chatroomIdentifier });
+    onSendMessage();
   };
 
   const onPressImageSend = (imagepath: string) => {
@@ -194,6 +196,7 @@ const InputBox = ({
                   chatRoomId: messageData.chatRoomId,
                   chatroomIdentifier,
                 });
+                onSendMessage();
               }}
             />
           </View>

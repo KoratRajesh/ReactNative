@@ -1,7 +1,3 @@
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { LinearGradient } from 'expo-linear-gradient';
-
 import {
   BaseButton,
   Divider,
@@ -9,11 +5,14 @@ import {
   Show,
   StyledText,
 } from '@components';
-import { colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
 
-import styles from './styles';
+import FastImage from 'react-native-fast-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Props } from './types';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useUserDetailsQuery } from '@hooks';
 
 const options = [
   {
@@ -70,7 +69,7 @@ const VerificationSheet = ({ uri, onPressVerify }: Props) => {
           colors={['#EDF6FF', '#FCFFF2']}
           style={styles.guidelinesWrapper}
         >
-          <StyledText style={styles.centeredText} variant="b2-b">
+          <StyledText style={styles.centeredText} variant="h4">
             Little things you should know
           </StyledText>
           <Divider color={colors.divider.dividerWhiteDiv} />

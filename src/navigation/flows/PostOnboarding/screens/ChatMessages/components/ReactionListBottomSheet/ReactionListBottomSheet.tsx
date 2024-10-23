@@ -77,7 +77,7 @@ const ReactionListBottomSheet = ({
           <Pressable
             style={{
               flexDirection: 'row',
-              gap: 8,
+              gap: 12,
               alignItems: 'center',
             }}
             onPress={() => {
@@ -99,7 +99,11 @@ const ReactionListBottomSheet = ({
                 borderRadius: borderRadii.full,
               }}
             />
-            <View>
+            <View
+              style={{
+                gap: 4,
+              }}
+            >
               <StyledText variant="h4">You</StyledText>
               <StyledText
                 variant="c1-m"
@@ -124,6 +128,15 @@ const ReactionListBottomSheet = ({
             </StyledText>
           </Pressable>
         </Show>
+      ) : null}
+      {reactedByUser.length > 0 ? (
+        <View
+          style={{
+            height: 1,
+            backgroundColor: colors.divider.dividerWhiteDiv,
+            marginVertical: 20,
+          }}
+        />
       ) : null}
       <Show when={reactions.length > 0}>
         <StyledText variant="h4">Reactions</StyledText>

@@ -10,46 +10,45 @@ import {
   NotificationItem,
 } from './components';
 import { FlatList, View } from 'react-native';
+import { useCallback, useEffect } from 'react';
 import {
-  useAvailableNotificationCentreTopics,
   useJoinCommunityMutation,
   useJoinedCommunitiesQuery,
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { useCallback, useEffect } from 'react';
 
 import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { Props } from './types';
+import { dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import { getIsOnSameDay } from '@utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NotificationCenterScreen = ({ navigation }: Props) => {
-  const { data: notificationItems } = useNotificationCenterQuery();
+  const {
+    data: notificationItems,
+    fetchNextPage,
+    isFetchingNextPage,
+    hasNextPage,
+  } = useNotificationCenterQuery();
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
   const { mutateAsync } = useJoinCommunityMutation({});
+
   const items = notificationItems
     ? notificationItems.pages.flatMap((page) =>
         page ? Object.values(page.topicNotifications).flat() : []
       )
     : ([] as NotificationCenterItem[]);
 
-  const sortedItems = items.sort((a, b) => b.createdAt - a.createdAt);
+  const sortedItems = items.sort((a, b) => b.updatedAt - a.updatedAt);
 
-  const { data: availableNotificationCentreTopics } =
-    useAvailableNotificationCentreTopics();
-
-  console.log(availableNotificationCentreTopics);
   const { data } = useUserDetailsQuery();
 
   const updateLastReadTime = useCallback(async () => {
     const doc = firestore()
       .collection('notification_centre_v2')
       .doc(`${data?.userId ?? 0}`);
-    const query = await doc.get();
-    const docData = query.data();
-    if (!docData) return;
 
     doc.set(
       {
@@ -158,21 +157,40 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
         <View
           style={{
             gap: 16,
+            marginBottom: 16,
           }}
         >
           <DateHeader time={item.createdAt} />
+
           <NotificationItem data={item} onPress={onPressNotification} />
         </View>
       );
     } else {
-      return <NotificationItem data={item} onPress={onPressNotification} />;
+      return (
+        <View style={{ marginBottom: 16 }}>
+          <NotificationItem data={item} onPress={onPressNotification} />
+        </View>
+      );
     }
   };
+  const isclosetobottom = ({
+    layoutmeasurement,
+    contentoffset,
+    contentsize,
+  }) => {
+    const paddingtobottom = 180; //distance from the bottom you want it to trigger.
 
+    return (
+      layoutmeasurement.height + contentoffset.y >=
+      contentsize.height - paddingtobottom
+    );
+  };
   const { top, bottom } = useSafeAreaInsets();
   return (
     <ScreenFrame>
-      <View style={{ paddingTop: top, paddingBottom: bottom }}>
+      <View
+        style={{ paddingTop: top, paddingBottom: bottom, flex: 1, gap: 16 }}
+      >
         <View
           style={{
             gap: 8,
@@ -189,12 +207,41 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           />
           <OutlinedText>Notifications</OutlinedText>
         </View>
+
+        {items.length > 0 ? (
+          <View
+            style={{
+              flex: 1,
+            }}
+          >
+            <FlatList
+              data={sortedItems}
+              renderItem={renderItem}
+              contentContainerStyle={{
+                flexGrow: 1,
+
+                paddingBottom: 0,
+                paddingTop: dimensions[3],
+              }}
+              onScroll={(event) => {
+                if (
+                  isclosetobottom({
+                    contentoffset: event.nativeEvent.contentOffset,
+                    contentsize: event.nativeEvent.contentSize,
+                    layoutmeasurement: event.nativeEvent.layoutMeasurement,
+                  })
+                ) {
+                  if (!isFetchingNextPage && hasNextPage) {
+                    fetchNextPage();
+                  }
+                }
+              }}
+            />
+          </View>
+        ) : (
+          <EmptyNotificationContainer />
+        )}
       </View>
-      {items.length > 0 ? (
-        <FlatList data={sortedItems} renderItem={renderItem} />
-      ) : (
-        <EmptyNotificationContainer />
-      )}
     </ScreenFrame>
   );
 };

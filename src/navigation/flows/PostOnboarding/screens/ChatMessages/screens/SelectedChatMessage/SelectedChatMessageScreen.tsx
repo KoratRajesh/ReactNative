@@ -39,6 +39,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     isAIBotChatroom,
     onPressFeedback,
     onReportProfile,
+    height,
     isCommunityChat,
   } = route.params;
 
@@ -107,11 +108,11 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       top: isInsideTopArea ? '100%' : undefined,
       transform: [{ translateY: dimensions[2] * (isInsideTopArea ? 1 : -1) }],
       position: 'absolute',
-      gap: 12,
+      gap: 8,
       flexDirection: 'column',
     };
   });
-
+  console.log('height', height, Dimensions.get('screen').height * 0.75);
   const onPressReport = useCallback(() => {
     if (!onReportProfile) return;
     dismissScreen();
@@ -208,16 +209,18 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           messageWrapperStyle,
         ]}
       >
-        <CommunityBubble
-          isVerified
-          isSentBySelf={isSentBySelf}
-          showDetails={isCommunityChat ?? false}
-          type={message.type}
-          userPhoto={message.senderMeta?.profilePhoto ?? ''}
-          username={message.senderMeta?.handle ?? ''}
-        >
-          {commonComponent()}
-        </CommunityBubble>
+        {height < Dimensions.get('screen').height * 0.75 ? (
+          <CommunityBubble
+            isVerified
+            isSentBySelf={isSentBySelf}
+            showDetails={isCommunityChat ?? false}
+            type={message.type}
+            userPhoto={message.senderMeta?.profilePhoto ?? ''}
+            username={message.senderMeta?.handle ?? ''}
+          >
+            {commonComponent()}
+          </CommunityBubble>
+        ) : null}
 
         {isAIBotChatroom ? (
           <Animated.View style={[styles.menu, menuStyle]}>
@@ -330,7 +333,15 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
                   ) : (
                     <View style={styles.divider} />
                   )}
-                  <Show when={!isSentBySelf}>
+                  <Show
+                    when={
+                      !isSentBySelf
+                        ? isCommunityChat
+                          ? data.isVerified
+                          : true
+                        : false
+                    }
+                  >
                     <ReportMenuOption
                       label={isCommunityChat ? 'Report' : 'Report & unmatch'}
                       onPressReport={() => {

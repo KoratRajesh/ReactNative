@@ -33,6 +33,7 @@ type InternalChatMessagesScreenStackParamList = {
       pageX: number;
       pageY: number;
     };
+    height: number;
     message: UserSentMessage;
     otherUserName: string;
     isAIBotChatroom?: boolean;

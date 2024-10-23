@@ -1,9 +1,10 @@
-import { colors } from '@foundation';
-import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import { ArrowIcon, Show, StyledText, TextButton } from '@components';
 import { HelperBtnProps, Props } from './types';
+import { Pressable, View } from 'react-native';
 import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+
+import FastImage from 'react-native-fast-image';
+import { colors } from '@foundation';
 import styles from './styles';
 import { useMemo } from 'react';
 

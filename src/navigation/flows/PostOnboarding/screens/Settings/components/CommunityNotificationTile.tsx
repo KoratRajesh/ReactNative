@@ -1,16 +1,16 @@
-import Tile from './Tile';
-
-import FastImage from 'react-native-fast-image';
-import styles from './styles';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { BottomSheet, BottomSheetRef } from '@components';
-import { CommunityNotificationSheet } from '../../ChatMessages/screens/CommunityChat/components/CommunityNotificationSheet';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useIosNotificationChannelQuery,
   useNotificationChannelQuery,
 } from '@hooks';
-import notifee from '@notifee/react-native';
+
+import { CommunityNotificationSheet } from '../../ChatMessages/screens/CommunityChat/components/CommunityNotificationSheet';
+import FastImage from 'react-native-fast-image';
 import { Platform } from 'react-native';
+import Tile from './Tile';
+import notifee from '@notifee/react-native';
+import styles from './styles';
 
 const CommunityNotificationTile = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);

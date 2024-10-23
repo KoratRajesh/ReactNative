@@ -56,7 +56,7 @@ const BubbleReaction = ({
     <View
       style={{
         backgroundColor: colors.background.white,
-        paddingVertical: 2,
+        paddingBottom: 3,
         paddingHorizontal: 4,
         borderRadius: borderRadii.full,
         alignContent: 'center',

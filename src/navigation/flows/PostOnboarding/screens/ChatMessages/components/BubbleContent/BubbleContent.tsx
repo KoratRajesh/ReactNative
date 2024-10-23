@@ -6,7 +6,6 @@ import type {
   ReplyMediaMessage,
   ReplyTextMessage,
 } from '@types';
-import type { Props } from './types';
 import { Linking, Pressable, View } from 'react-native';
 import { PlayIcon, Show, StyledText } from '@components';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
@@ -16,12 +15,13 @@ import { useAuth, useLinkPreviewData } from '@hooks';
 import BubbleReplyTag from '../BubbleReplyTag';
 import { CommonCompliment } from './components';
 import FastImage from 'react-native-fast-image';
+import GifComponent from '../Gif';
 import Hyperlink from 'react-native-hyperlink';
+import type { Props } from './types';
 import { UpdateMode } from 'realm';
 import { getGifId } from '@utils';
 import styles from './styles';
 import { useRealm } from '@realm/react';
-import GifComponent from '../Gif';
 
 const getComplimentUrl = (
   version: number,
@@ -151,7 +151,7 @@ const BubbleContent = ({
         <FastImage
           resizeMode="cover"
           source={{
-            uri: messageContent.previewUrl,
+            uri: messageContent.thumbnailUrl,
             headers: { Authorization: authToken ?? '' },
           }}
           style={
@@ -727,8 +727,8 @@ const BubbleContent = ({
         ? 'Schmooze'
         : message.reply.senderId === selfId
         ? 'You'
-        : message.senderMeta
-        ? message.senderMeta.handle
+        : message.reply.senderMeta
+        ? message.reply.senderMeta.handle
         : otherUserName;
   }
   const onPressReplyPOV = () => {

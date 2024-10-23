@@ -1,9 +1,9 @@
-import { mapImageTypeToPreset } from './utils';
-
-import { UploadImageAPIOptions } from './types';
-import { InstagramMediaItem } from '@hooks';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+
 import { CloudinaryConfig } from '@types';
+import { InstagramMediaItem } from '@hooks';
+import { UploadImageAPIOptions } from './types';
+import { mapImageTypeToPreset } from './utils';
 
 const uploadImageToCloudinary = async ({
   abortSignal,
@@ -48,7 +48,6 @@ const uploadImageToCloudinary = async ({
         filePath: filePath,
       };
     } catch (error) {
-      console.log(error);
       attempts++;
       if (attempts >= RETRY_COUNT) {
         throw new Error(

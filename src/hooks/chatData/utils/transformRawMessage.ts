@@ -354,7 +354,7 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
               imageUrl: data.url,
               width: mediaPreviewWidth,
             })
-          : data.url,
+          : data.thumbnail_url,
       } satisfies Media<'image'>;
     } else {
       return {

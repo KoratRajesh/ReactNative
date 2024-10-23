@@ -1,16 +1,15 @@
-import { View } from 'react-native';
-import { useMemo } from 'react';
-
 import { Divider, Show } from '@components';
-import { colors } from '@foundation';
-import { useUserDetailsQuery } from '@hooks';
+import { useJoinedCommunitiesQuery, useUserDetailsQuery } from '@hooks';
 
-import ContactsTile from '../ContactsTile';
-import NotificationsTile from '../NotificationsTile';
-import MediaStorageTile from '../MediaTile';
 import CommunityNotificationTile from '../CommunityNotificationTile';
-import styles from './styles';
+import ContactsTile from '../ContactsTile';
 import EmailNotificationTile from '../EmailNotificationTile';
+import MediaStorageTile from '../MediaTile';
+import NotificationsTile from '../NotificationsTile';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useMemo } from 'react';
 
 const PermissionsCard = () => {
   const { data } = useUserDetailsQuery({
@@ -26,7 +25,8 @@ const PermissionsCard = () => {
       !!data.emailNotificationMeta.altEmail
     );
   }, [data]);
-  const showCommuntiyTile = true;
+  const { data: joinedCommunities } = useJoinedCommunitiesQuery();
+  const showCommuntiyTile = Object.keys(joinedCommunities ?? {}).length > 0;
   return (
     <View style={styles.wrapper}>
       <NotificationsTile />

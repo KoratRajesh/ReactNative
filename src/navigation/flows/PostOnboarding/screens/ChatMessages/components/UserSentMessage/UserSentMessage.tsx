@@ -1,21 +1,19 @@
-import { forwardRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import FastImage from 'react-native-fast-image';
-
+import type { NavigationProp, Props } from './types';
 import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
-import { QueryKeyGenerator } from '@utils';
-import { useCommunityMessageReactionQuery } from '@hooks';
-import { useQueryClient } from '@providers';
+import { forwardRef, useState } from 'react';
 
-import CommunityBubble from '../../screens/CommunityChat/components/CommunityBubble/CommunityBubble';
 import Bubble from '../Bubble';
 import BubbleContent from '../BubbleContent';
 import BubbleReaction from '../BubbleReaction';
-
-import type { NavigationProp, Props } from './types';
+import CommunityBubble from '../../screens/CommunityChat/components/CommunityBubble/CommunityBubble';
+import FastImage from 'react-native-fast-image';
+import { QueryKeyGenerator } from '@utils';
 import styles from './styles';
+import { useCommunityMessageReactionQuery } from '@hooks';
+import { useNavigation } from '@react-navigation/native';
+import { useQueryClient } from '@providers';
 
 const UserSentMessage = forwardRef<View, Props>(
   (
@@ -184,7 +182,13 @@ const UserSentMessage = forwardRef<View, Props>(
     };
 
     return (
-      <Pressable ref={ref} onPress={navigateToMediaScreen}>
+      <Pressable
+        ref={ref}
+        style={{
+          marginBottom: hasReaction ? 12 : 0,
+        }}
+        onPress={navigateToMediaScreen}
+      >
         <Show
           when={showBubble}
           fallback={
@@ -242,17 +246,18 @@ const UserSentMessage = forwardRef<View, Props>(
                 : styles.otherUserReactionWrapper,
             ]}
             onPress={() => {
-              queryClient.setQueryData(
-                QueryKeyGenerator.ReactionSheet(),
-                () => {
-                  return {
-                    reactions: isCommunityChat
-                      ? communityReactions ?? []
-                      : message.reactions,
-                    messageId: message.messageId,
-                  };
-                }
-              );
+              if (isCommunityChat)
+                queryClient.setQueryData(
+                  QueryKeyGenerator.ReactionSheet(),
+                  () => {
+                    return {
+                      reactions: isCommunityChat
+                        ? communityReactions ?? []
+                        : message.reactions,
+                      messageId: message.messageId,
+                    };
+                  }
+                );
             }}
           >
             <BubbleReaction

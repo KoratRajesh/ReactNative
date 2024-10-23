@@ -4,7 +4,9 @@ import { StorageKeys, primitiveStorage } from '@storage';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import {
   deleteAccount,
+  getNewAuthToken,
   getUserProfile,
+  rotateRefreshToken,
   sendOtp,
   signOut,
   verifyOtp,
@@ -21,6 +23,10 @@ import { queryClient } from '@providers';
 
 const useAuth = create<Auth>((set, get) => ({
   token: null,
+  refreshToken: null,
+  expiryTime: null,
+  refreshTimerId: null,
+  isFetchingNewToken: false,
   meta: { isOnboardingComplete: null },
   updateMeta: (newMeta) => {
     set((currData) => {
@@ -33,36 +39,86 @@ const useAuth = create<Auth>((set, get) => ({
     });
   },
   clearAuthData: async () => {
-    await GoogleSignin.signOut();
-    await auth().signOut();
-    primitiveStorage.clearAll();
-    set({ token: null, meta: { isOnboardingComplete: null } });
-    queryClient.clear();
+    try {
+      await GoogleSignin.signOut();
+      await auth().signOut();
+      primitiveStorage.clearAll();
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
+      queryClient.clear();
+    } catch (e) {
+      primitiveStorage.clearAll();
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
+      queryClient.clear();
+    }
   },
   restoreData: async (fetched) => {
     const authToken = primitiveStorage.getString(StorageKeys.AuthToken) ?? null;
+    const refreshToken =
+      primitiveStorage.getString(StorageKeys.RefreshToken) ?? null;
+    const tokenExpiryTime =
+      primitiveStorage.getNumber(StorageKeys.AuthTokenExpiryTime) ?? null;
 
     if (!auth().currentUser) {
-      set({ token: null, meta: { isOnboardingComplete: null } });
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        refreshTimerId: null,
+        meta: { isOnboardingComplete: null },
+      });
       return;
     }
     if (!authToken) {
       return;
     }
-    if (!auth().currentUser) {
-      set({ token: null, meta: { isOnboardingComplete: null } });
-      return;
+
+    if (refreshToken) {
+      set({ refreshToken });
     }
+    if (tokenExpiryTime && tokenExpiryTime >= 0) {
+      const timeUntilRefresh = tokenExpiryTime - Date.now() - 60 * 1000; // 1 minute before expiry
+
+      if (timeUntilRefresh > 0) {
+        // clearRefreshTimer();
+        // const timerId = setTimeout(async () => {
+        //   await get().refreshAuthToken({ oldAuthToken: authToken });
+        // }, timeUntilRefresh);
+        // set({ token: authToken });
+        // // Store the timer ID so it can be cleared if needed
+        // set({ refreshTimerId: timerId });
+      } else {
+        // If the token is already expired or about to expire, refresh immediately
+        // await get().refreshAuthToken({ oldAuthToken: authToken });
+      }
+    } else {
+      set({ token: authToken });
+    }
+
+    if (get().token === null) {
+      set({ token: authToken });
+    }
+
     let profile: UserProfile;
     let count = 0;
     try {
       count += 1;
+
       profile = await getUserProfile({
-        authToken: authToken as string,
+        authToken: get().token as string,
       });
       AnalyticsManager.registerUserProperties({ user_id: profile.userId });
       set({
-        token: authToken,
+        token: get().token,
         meta: {
           isOnboardingComplete:
             profile.onboardingStatus == 'COMPLETED' ?? false,
@@ -83,14 +139,7 @@ const useAuth = create<Auth>((set, get) => ({
         await GoogleSignin.signOut();
         return;
       }
-      // const savedStateString = primitiveStorage.getString(
-      //   UserInfoStorageKeys.OnboardingNavState
-      // );
-      // const userId = primitiveStorage.getNumber(StorageKeys.UserId);
-      // const stateToUserIdMap = savedStateString
-      //   ? JSON.parse(savedStateString)
-      //   : undefined;
-      // const state = stateToUserIdMap?.[userId ?? ''];
+
       crashlytics().recordError(
         new Error(`Init fetch profile failed : ${e.toString()}`)
       );
@@ -102,7 +151,7 @@ const useAuth = create<Auth>((set, get) => ({
       );
       if (isOnboardingComplete) {
         if (auth().currentUser) {
-          set({ token: authToken, meta: { isOnboardingComplete: true } });
+          set({ token: get().token, meta: { isOnboardingComplete: true } });
           const profile = primitiveStorage.getString(StorageKeys.UserProfile);
           if (profile) {
             const profileJson = JSON.parse(profile);
@@ -120,7 +169,7 @@ const useAuth = create<Auth>((set, get) => ({
         count += 1;
         try {
           profile = await getUserProfile({
-            authToken: authToken as string,
+            authToken: get().token as string,
           });
           primitiveStorage.set(
             StorageKeys.UserProfile,
@@ -128,7 +177,7 @@ const useAuth = create<Auth>((set, get) => ({
           );
           AnalyticsManager.registerUserProperties({ user_id: profile.userId });
           set({
-            token: authToken,
+            token: get().token,
             meta: {
               isOnboardingComplete:
                 profile.onboardingStatus == 'COMPLETED' ?? false,
@@ -142,7 +191,7 @@ const useAuth = create<Auth>((set, get) => ({
           );
           if (isOnboardingComplete) {
             if (auth().currentUser) {
-              set({ token: authToken, meta: { isOnboardingComplete: true } });
+              set({ token: get().token, meta: { isOnboardingComplete: true } });
               const profile = primitiveStorage.getString(
                 StorageKeys.UserProfile
               );
@@ -159,7 +208,10 @@ const useAuth = create<Auth>((set, get) => ({
             return;
           } else {
             if (auth().currentUser) {
-              set({ token: authToken, meta: { isOnboardingComplete: false } });
+              set({
+                token: get().token,
+                meta: { isOnboardingComplete: false },
+              });
             } else {
               set({ token: null, meta: { isOnboardingComplete: null } });
             }
@@ -167,7 +219,7 @@ const useAuth = create<Auth>((set, get) => ({
         }
       } else {
         if (auth().currentUser) {
-          set({ token: authToken, meta: { isOnboardingComplete: false } });
+          set({ token: get().token, meta: { isOnboardingComplete: false } });
         } else {
           set({ token: null, meta: { isOnboardingComplete: null } });
         }
@@ -177,8 +229,14 @@ const useAuth = create<Auth>((set, get) => ({
   listenToFirebaseAuthState: (callback) => auth().onAuthStateChanged(callback),
   signInWithUserDetails: async (userDetails) => {
     try {
-      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(userDetails);
+      const {
+        authToken,
+        isOnboardingComplete,
+        userId,
+        isWhitelistedUser,
+        authTokenExpiresIn,
+        refreshToken,
+      } = await signInToServer(userDetails);
       AnalyticsManager.registerUserProperties({ user_id: userId });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
@@ -186,8 +244,15 @@ const useAuth = create<Auth>((set, get) => ({
         isOnboardingComplete
       );
       primitiveStorage.set(StorageKeys.UserId, userId);
+
+      primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+      const expiryTime = Date.now() + 1000 * authTokenExpiresIn;
+      primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
+
       set({
         token: authToken,
+        refreshToken,
+        expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
@@ -264,20 +329,32 @@ const useAuth = create<Auth>((set, get) => ({
     });
 
     try {
-      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(
-          userDetails.firebaseUser,
-          userDetails.appleIdToken
-        );
+      const {
+        authToken,
+        isOnboardingComplete,
+        userId,
+        isWhitelistedUser,
+        authTokenExpiresIn,
+        refreshToken,
+      } = await signInToServer(
+        userDetails.firebaseUser,
+        userDetails.appleIdToken
+      );
       AnalyticsManager.registerUserProperties({ user_id: userId });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
         StorageKeys.IsOnboardingComplete,
         isOnboardingComplete
       );
+      const expiryTime = Date.now() + 1000 * authTokenExpiresIn;
+      primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
+      primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
       primitiveStorage.set(StorageKeys.UserId, userId);
+
       set({
         token: authToken,
+        refreshToken,
+        expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
@@ -303,18 +380,31 @@ const useAuth = create<Auth>((set, get) => ({
       eventType: EventEnum.Login,
       eventName: 'Firebase Auth Successful',
     });
+
     try {
-      const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-        await signInToServer(userDetails);
+      const {
+        authToken,
+        isOnboardingComplete,
+        userId,
+        isWhitelistedUser,
+        authTokenExpiresIn,
+        refreshToken,
+      } = await signInToServer(userDetails);
       AnalyticsManager.registerUserProperties({ user_id: userId });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
         StorageKeys.IsOnboardingComplete,
         isOnboardingComplete
       );
+      const expiryTime = Date.now() + 1000 * authTokenExpiresIn;
+      primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
       primitiveStorage.set(StorageKeys.UserId, userId);
+      primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+
       set({
         token: authToken,
+        refreshToken,
+        expiryTime,
         meta: { isOnboardingComplete, isWhitelistedUser },
       });
     } catch (e) {
@@ -348,17 +438,29 @@ const useAuth = create<Auth>((set, get) => ({
     });
 
     const user = await signInWithCustomToken(data.fb_token);
-    const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-      await signInToServer(user);
+    const {
+      authToken,
+      isOnboardingComplete,
+      userId,
+      isWhitelistedUser,
+      authTokenExpiresIn,
+      refreshToken,
+    } = await signInToServer(user);
     AnalyticsManager.registerUserProperties({ user_id: userId });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
       StorageKeys.IsOnboardingComplete,
       isOnboardingComplete
     );
+    const expiryTime = Date.now() + 1000 * authTokenExpiresIn;
+    primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
+    primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
     primitiveStorage.set(StorageKeys.UserId, userId);
+
     set({
       token: authToken,
+      refreshToken,
+      expiryTime,
       meta: { isOnboardingComplete, isWhitelistedUser },
     });
   },
@@ -368,18 +470,6 @@ const useAuth = create<Auth>((set, get) => ({
       if (!credential) {
         throw new Error('Could not obtain credential for the user.');
       }
-      // const { authToken, isOnboardingComplete, userId, isWhitelistedUser } =
-      //   await signInToServer(credential.user);
-      // AnalyticsManager.registerUserProperties({ user_id: userId });
-      // primitiveStorage.set(StorageKeys.AuthToken, authToken);
-      // primitiveStorage.set(
-      //   StorageKeys.IsOnboardingComplete,
-      //   isOnboardingComplete
-      // );
-      // set({
-      //   token: authToken,
-      //   meta: { isOnboardingComplete, isWhitelistedUser },
-      // });
     } catch (error) {
       crashlytics().recordError(error);
       switch (error.code) {
@@ -419,15 +509,32 @@ const useAuth = create<Auth>((set, get) => ({
     if (!token) {
       throw new Error('User already signed out!');
     }
+
     if (auth().currentUser) {
       await GoogleSignin.signOut();
       await auth().signOut();
     }
     const { deviceKey } = await getDeviceKey();
-    await signOut({ authToken: token, deviceKey });
-    primitiveStorage.clearAll();
-    set({ token: null, meta: { isOnboardingComplete: null } });
-    queryClient.clear();
+    try {
+      await signOut({ authToken: token, deviceKey });
+      primitiveStorage.clearAll();
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
+      queryClient.clear();
+    } catch (e) {
+      primitiveStorage.clearAll();
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
+      queryClient.clear();
+    }
   },
   deleteAccount: async (reason, realm, moreText) => {
     const { token } = get();
@@ -458,13 +565,136 @@ const useAuth = create<Auth>((set, get) => ({
       await GoogleSignin.signOut();
       await auth().signOut();
       primitiveStorage.clearAll();
-      set({ token: null, meta: { isOnboardingComplete: null } });
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
+      queryClient.clear();
+      Toast.show({
+        type: 'successToast',
+        text1: `Your account has been deleted`,
+      });
+    } else {
+      await GoogleSignin.signOut();
+      await auth().signOut();
+      primitiveStorage.clearAll();
+      set({
+        token: null,
+        refreshToken: null,
+        expiryTime: null,
+        meta: { isOnboardingComplete: null },
+      });
       queryClient.clear();
       Toast.show({
         type: 'successToast',
         text1: `Your account has been deleted`,
       });
     }
+  },
+  refreshAuthToken: async ({ oldAuthToken }) => {
+    const {
+      token,
+      refreshToken,
+
+      isFetchingNewToken,
+    } = get();
+    if (isFetchingNewToken) return;
+    set({ isFetchingNewToken: true });
+
+    const maxRetries = 5;
+    let retries = 0;
+    let success = false;
+
+    while (retries <= maxRetries && !success) {
+      try {
+        const {
+          authToken,
+          refreshToken: newRefreshToken,
+          authTokenExpiresIn,
+        } = await rotateRefreshToken({
+          authToken: oldAuthToken ? oldAuthToken : token,
+          refreshToken,
+        });
+
+        if (authToken) {
+          const expiryTime = Date.now() + 1000 * authTokenExpiresIn;
+          primitiveStorage.set(StorageKeys.AuthToken, authToken);
+          primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
+          primitiveStorage.set(StorageKeys.RefreshToken, newRefreshToken);
+          set({
+            token: authToken,
+            refreshToken: newRefreshToken,
+            expiryTime,
+          });
+
+          success = true;
+        }
+      } catch (e) {
+        retries++;
+        if (retries <= maxRetries) {
+          // Wait for a short time before retrying (you can adjust this delay)
+          await new Promise((resolve) => setTimeout(resolve, 1000 * retries));
+        }
+      }
+    }
+
+    if (!success) {
+      console.error('Token refresh failed after all retry attempts');
+      // Here you might want to handle the case where all retries have failed
+      // For example, you could trigger a re-authentication flow
+    }
+
+    set({ isFetchingNewToken: false });
+  },
+  setRefreshTimer: async () => {
+    const { expiryTime, refreshAuthToken } = get();
+    if (expiryTime) {
+      const timeUntilRefresh = expiryTime - Date.now() - 60 * 1000; // 1 minute before expiry
+
+      if (timeUntilRefresh > 0) {
+        const timerId = setTimeout(async () => {
+          await refreshAuthToken({});
+        }, timeUntilRefresh);
+
+        // Store the timer ID so it can be cleared if needed
+        set({ refreshTimerId: timerId });
+      } else {
+        // If the token is already expired or about to expire, refresh immediately
+        await refreshAuthToken({});
+      }
+    }
+  },
+
+  clearRefreshTimer: () => {
+    const { refreshTimerId } = get();
+    if (refreshTimerId) {
+      clearTimeout(refreshTimerId);
+      set({ refreshTimerId: null });
+    }
+  },
+  swapOldAuthToken: async () => {
+    const { token } = get();
+    const {
+      authToken,
+      authTokenExpiresIn,
+      refreshToken,
+      refreshTokenExpiresIn,
+    } = await getNewAuthToken({ authToken: token });
+    const expiryTime = Date.now() + 1000 * authTokenExpiresIn;
+    primitiveStorage.set(StorageKeys.AuthToken, authToken);
+    primitiveStorage.set(StorageKeys.AuthTokenExpiryTime, expiryTime);
+    primitiveStorage.set(StorageKeys.RefreshToken, refreshToken);
+    primitiveStorage.set(
+      StorageKeys.RefreshTokenExpiryTime,
+      refreshTokenExpiresIn
+    );
+    set({
+      token: authToken,
+      expiryTime,
+      refreshToken,
+    });
   },
 }));
 
