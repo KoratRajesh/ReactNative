@@ -23,6 +23,7 @@ type BaseOptions = Omit<
 
 const useCheckHandleAvailability = ({
   query,
+  enabled,
   onError,
   ...options
 }: BaseOptions) => {
@@ -79,7 +80,7 @@ const useCheckHandleAvailability = ({
         }
       }
     },
-    enabled: isSignedIn && query.length > 0,
+    enabled: isSignedIn && query.length > 0 && enabled,
     staleTime: 5 * 1000 * 60,
     cacheTime: 5 * 1000 * 60,
     refetchOnReconnect: true,

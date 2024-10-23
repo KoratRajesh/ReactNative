@@ -33,26 +33,26 @@ const CommunityNotificationTile = () => {
   const { data: androidChannels } = useNotificationChannelQuery();
   const [androidChannelEnabled, setAndroidChannelEnabled] = useState(false);
 
-  useEffect(() => {
+  const fetchChannels = useCallback(async () => {
     if (Platform.OS === 'ios' || !androidChannels?.channelGroups) return;
 
-    const fetchChannels = async () => {
-      const group = androidChannels.channelGroups.find(
-        (item) => item.id === 'CG_SCHMOOZE__COMMUNITY_NOTIFS'
-      );
-      if (!group) return;
+    const group = androidChannels.channelGroups.find(
+      (item) => item.id === 'CG_SCHMOOZE__COMMUNITY_NOTIFS'
+    );
+    if (!group) return;
 
-      const ids = group.channels.map((channel) => channel.id);
-      const notifeeChannels = await notifee.getChannels();
-      const isEnabled = notifeeChannels.some(
-        (item) => ids.includes(item.id) && !item.blocked
-      );
+    const ids = group.channels.map((channel) => channel.id);
+    const notifeeChannels = await notifee.getChannels();
+    const isEnabled = notifeeChannels.some(
+      (item) => ids.includes(item.id) && !item.blocked
+    );
 
-      setAndroidChannelEnabled(isEnabled);
-    };
-
-    fetchChannels();
+    setAndroidChannelEnabled(isEnabled);
   }, [androidChannels]);
+
+  useEffect(() => {
+    fetchChannels();
+  }, [fetchChannels]);
 
   const onDismissNotifSheet = useCallback(async () => {
     if (!authToken) return;
@@ -67,6 +67,7 @@ const CommunityNotificationTile = () => {
 
     if (Platform.OS === 'android') {
       await NotificationManager.updatePreferencesOnServer(preferencesPayload);
+      fetchChannels();
     } else {
       const allChannels =
         iosChannels?.channelGroups.flatMap((group) => group.channels) ?? [];
@@ -79,7 +80,7 @@ const CommunityNotificationTile = () => {
         iosPreferences: preferences,
       });
     }
-  }, [authToken, iosChannels?.channelGroups]);
+  }, [authToken, iosChannels?.channelGroups, fetchChannels]);
 
   return (
     <>

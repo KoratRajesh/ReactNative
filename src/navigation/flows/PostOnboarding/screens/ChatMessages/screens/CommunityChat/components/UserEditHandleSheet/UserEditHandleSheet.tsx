@@ -23,6 +23,8 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
   const [name, setName] = useState('');
   const [localState, setLocalState] = useState('');
 
+  const firstEditRef = useRef(false);
+
   const { data: handleName } = useUserDetailsQuery({
     select: (data) => data.communityHandleName,
   });
@@ -35,6 +37,7 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
 
   const { data: availabilityData } = useCheckHandleAvailability({
     query: name,
+    enabled: firstEditRef.current,
   });
   const { mutate, isLoading } = useSubmitHandleNameMutation({
     onSuccess: () => closeSheet(),
@@ -53,9 +56,11 @@ const UserEditHandleSheet = ({ closeSheet }: Props) => {
   };
 
   const onChangeText = (item: string) => {
+    if (!firstEditRef.current) {
+      firstEditRef.current = true;
+    }
     setLocalState(item);
     debouncedSetter(item);
-    console.log(item);
   };
   const onPressSave = () => {
     if (availabilityData?.isValid) {
