@@ -81,19 +81,14 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           });
           break;
         case 'VERIFY_PROFILE':
-          if (data?.verificationState === 'NA') {
-            navigation.navigate('ProfileVerification', {
-              screen: 'VerificationTodos',
-            });
-          } else {
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileEdit',
-              params: {
-                incognitoStatus: false,
-                scrollToSection: 'verify',
-              },
-            });
-          }
+          navigation.navigate('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: {
+              incognitoStatus: false,
+              scrollToSection: 'verify',
+            },
+          });
+
           break;
         case 'OPEN_COMMUNITY_CHATROOM':
           {

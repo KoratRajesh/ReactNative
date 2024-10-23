@@ -10,6 +10,7 @@ import {
   useJoinedCommunitiesQuery,
   useShareMemeMutation,
   useShareMemeToCommunityMutation,
+  useUserDetailsQuery,
 } from '@hooks';
 import { Modal, View } from 'react-native';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -33,6 +34,10 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
     communityIdentifiers: availableCommunities
       ? Object.keys(availableCommunities)
       : [],
+  });
+
+  const { data: verificationState } = useUserDetailsQuery({
+    select: (data) => data.verificationState,
   });
 
   const { mutate: shareMemeToCommunity } = useShareMemeToCommunityMutation();
@@ -208,7 +213,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
   return (
     <>
       {/* <View style={styles.contentWrapper}> */}
-      {data.flow !== 'ugc' && (
+      {data.flow !== 'ugc' && verificationState === 'VERIFIED' && (
         <CommunitySection
           communities={communities ?? []}
           selectedRooms={selectedData.communities}

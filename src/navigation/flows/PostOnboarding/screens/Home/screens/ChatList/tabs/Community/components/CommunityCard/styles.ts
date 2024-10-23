@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   bottomWrapper: {
     gap: dimensions[6],
     paddingHorizontal: dimensions[4],
-    paddingVertical: dimensions[5],
+    paddingVertical: dimensions[4],
   },
   mainImage: {
     aspectRatio: 335 / 193,

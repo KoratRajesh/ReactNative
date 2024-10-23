@@ -1,4 +1,11 @@
-import { BaseButton, Show, StyledText, UptrendIcon } from '@components';
+import {
+  BaseButton,
+  ForwardIcon,
+  Show,
+  StyledText,
+  TextButton,
+  UptrendIcon,
+} from '@components';
 import FastImage, { ImageStyle } from 'react-native-fast-image';
 import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
@@ -79,18 +86,50 @@ const CommunityCard = ({ communityData }: Props) => {
             </View>
           </Show>
         </View>
-        <BaseButton
-          isLoading={isLoading}
-          label={
-            isLoading
-              ? 'Joining...'
-              : joinedCommunities &&
-                joinedCommunities[communityData.chatroomIdentifier]
-              ? 'View group'
-              : 'Join Now'
-          }
-          onPress={onPressJoin}
-        />
+        {hasJoined ? (
+          <View
+            style={{
+              gap: 12,
+            }}
+          >
+            <View
+              style={{
+                width: '100%',
+                backgroundColor: colors.divider.dividerWhiteDiv,
+                height: 1,
+              }}
+            />
+
+            <View
+              style={{
+                alignContent: 'center',
+                alignItems: 'center',
+                justifyContent: 'center',
+
+                alignSelf: 'center',
+              }}
+            >
+              <TextButton
+                icon={<ForwardIcon />}
+                label="View group"
+                onPress={onPressJoin}
+              />
+            </View>
+          </View>
+        ) : (
+          <BaseButton
+            isLoading={isLoading}
+            label={
+              isLoading
+                ? 'Joining...'
+                : joinedCommunities &&
+                  joinedCommunities[communityData.chatroomIdentifier]
+                ? 'View group'
+                : 'Join Now'
+            }
+            onPress={onPressJoin}
+          />
+        )}
       </View>
       <Show when={!hasJoined}>
         <View style={styles.newTabWrapper}>

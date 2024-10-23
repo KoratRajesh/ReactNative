@@ -97,8 +97,11 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   const onPressVerify = () => {
     verificationSheetRef.current?.dismiss();
     setTimeout(() => {
-      navigation.navigate('ProfileVerification', {
-        screen: 'VerificationTodos',
+      navigation.navigate('UserProfile', {
+        screen: 'UserProfileEdit',
+        params: {
+          scrollToSection: 'verify',
+        },
       });
     }, 10);
   };
