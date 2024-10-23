@@ -1,6 +1,7 @@
 import { BottomSheet, BottomSheetRef } from '@components';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  useAuth,
   useIosNotificationChannelQuery,
   useNotificationChannelQuery,
 } from '@hooks';
@@ -11,9 +12,11 @@ import { Platform } from 'react-native';
 import Tile from './Tile';
 import notifee from '@notifee/react-native';
 import styles from './styles';
+import { NotificationManager } from '@managers';
 
 const CommunityNotificationTile = () => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const authToken = useAuth((state) => state.token);
   const { data: iosChannels } = useIosNotificationChannelQuery({});
   const getIosNotificationStatus = (): boolean => {
     if (!iosChannels || !iosChannels.channelGroups) return false;
@@ -51,6 +54,33 @@ const CommunityNotificationTile = () => {
     fetchChannels();
   }, [androidChannels]);
 
+  const onDismissNotifSheet = useCallback(async () => {
+    if (!authToken) return;
+
+    const status = await NotificationManager.getPermissionStatus();
+    const isPermissionGranted = status === 'GRANTED';
+
+    const preferencesPayload = {
+      isNotificationEnabled: isPermissionGranted,
+      authToken: authToken,
+    };
+
+    if (Platform.OS === 'android') {
+      await NotificationManager.updatePreferencesOnServer(preferencesPayload);
+    } else {
+      const allChannels =
+        iosChannels?.channelGroups.flatMap((group) => group.channels) ?? [];
+      const preferences = allChannels.map((channel) => ({
+        id: channel.id,
+        is_notification_on: channel.isNotificationOn,
+      }));
+      await NotificationManager.updatePreferencesOnServer({
+        ...preferencesPayload,
+        iosPreferences: preferences,
+      });
+    }
+  }, [authToken, iosChannels?.channelGroups]);
+
   return (
     <>
       <Tile
@@ -69,7 +99,7 @@ const CommunityNotificationTile = () => {
         })}
         onChange={changeNotificationPreference}
       />
-      <BottomSheet ref={bottomSheetRef}>
+      <BottomSheet ref={bottomSheetRef} onDismiss={onDismissNotifSheet}>
         <CommunityNotificationSheet header="Manage community notifications" />
       </BottomSheet>
     </>

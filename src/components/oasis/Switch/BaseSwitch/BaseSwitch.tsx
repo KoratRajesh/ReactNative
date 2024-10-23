@@ -31,6 +31,7 @@ const BaseSwitch = ({
   translateX,
   onChange,
   variant = 'experimental',
+  initialTransitionEnabled = true,
 }: Props) => {
   const isExperimentalVariant = variant === 'experimental';
   useEffect(() => {
@@ -102,7 +103,11 @@ const BaseSwitch = ({
       const updatedValue = isSelected ? 0 : MAX_THUMB_TRANSLATION;
       runOnJS(onChange)(!isSelected);
 
-      translateX.value = withSpring(updatedValue, { overshootClamping: true });
+      if (initialTransitionEnabled) {
+        translateX.value = withSpring(updatedValue, {
+          overshootClamping: true,
+        });
+      }
     }
   });
 

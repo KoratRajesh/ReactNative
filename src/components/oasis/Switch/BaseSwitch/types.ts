@@ -8,4 +8,5 @@ export interface Props {
   thumb: ReactElement;
   translateX: SharedValue<number>;
   variant?: 'v1' | 'experimental' | 'experimental_blue_bg';
+  initialTransitionEnabled?: boolean;
 }
