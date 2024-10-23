@@ -1,18 +1,10 @@
-import {
-  BackWithShaftIcon,
-  MenuHorizontalIcon,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
-import { colors, dimensions } from '@foundation';
-
-import {
-  useState,
-  useEffect,
-  useRef,
-  forwardRef,
-  useImperativeHandle,
-} from 'react';
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { BackWithShaftIcon, MenuHorizontalIcon, StyledText } from '@components';
+import { CommunityHeaderRef, Props } from './types';
 import {
   Dimensions,
   Image,
@@ -21,14 +13,17 @@ import {
   Pressable,
   View,
 } from 'react-native';
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { colors, dimensions } from '@foundation';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+
 import EditInfoModal from '../EditInfoModal';
 import styles from './styles';
-import { CommunityHeaderRef, Props } from './types';
 
 const AnimatedImage = Animated.createAnimatedComponent(Image);
 const AnimatedText = Animated.createAnimatedComponent(StyledText);
@@ -126,7 +121,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
       <>
         <Animated.View style={styles.header}>
           <View style={styles.smallHeader}>
-            <TopNavIconButton
+            {/* <TopNavIconButton
               icon={
                 <BackWithShaftIcon
                   color={colors.primary.yaleBlue}
@@ -134,7 +129,13 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
                 />
               }
               onPress={navigateToPrevScreen}
-            />
+            /> */}
+            <Pressable style={styles.backButton} onPress={navigateToPrevScreen}>
+              <BackWithShaftIcon
+                color={colors.common.white}
+                size={dimensions[4]}
+              />
+            </Pressable>
             <View style={styles.smallTitleContainer}>
               <CommunityLogo
                 style={imageStyles}

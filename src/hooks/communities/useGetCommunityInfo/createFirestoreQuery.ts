@@ -7,7 +7,7 @@ interface Args {
 const createFirestoreQuery = ({ communityIdentifiers }: Args) => {
   const query = firestore()
     .collection('communities')
-    .where('chatroom_identifier', 'in', communityIdentifiers);
+    .where('community_identifier', 'in', communityIdentifiers);
 
   return query;
 };

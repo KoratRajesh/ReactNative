@@ -3,7 +3,7 @@ import { Message, MessageRaw } from '@types';
 export type CommunityRaw = {
   active_count: string;
   chatroom_id: string;
-  chatroom_identifier: string;
+  community_identifier: string;
   description: string;
   guideline_image: string;
   header_description: string;

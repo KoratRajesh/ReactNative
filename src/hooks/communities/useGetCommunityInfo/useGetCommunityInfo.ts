@@ -1,10 +1,10 @@
-import { CommunityRaw } from './types';
 import { Logger, QueryKeyGenerator } from '@utils';
+import { getParsedResponses, transformCommunity } from './getParsedResponses';
 
+import { CommunityRaw } from './types';
 import Constants from 'expo-constants';
 import createFirestoreQuery from './createFirestoreQuery';
 import firestore from '@react-native-firebase/firestore';
-import { getParsedResponses, transformCommunity } from './getParsedResponses';
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useQueryClient } from '@providers';
@@ -68,7 +68,7 @@ const useGetCommunityInfoQuery = ({
     if (communityIdentifiers.length === 0) return;
     const snapshot = firestore()
       .collection('communities')
-      .where('chatroom_identifier', 'in', communityIdentifiers);
+      .where('community_identifier', 'in', communityIdentifiers);
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const communities = doc.docs;

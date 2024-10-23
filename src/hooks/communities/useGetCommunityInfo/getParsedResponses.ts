@@ -23,7 +23,7 @@ const transformCommunity = (communityRaw: CommunityRaw): Community => {
   return {
     chatroomId: communityRaw.chatroom_id,
     activeCount: communityRaw.active_count,
-    chatroomIdentifier: communityRaw.chatroom_identifier,
+    chatroomIdentifier: communityRaw.community_identifier,
     description: communityRaw.description,
     title: communityRaw.title,
     userPhotos: communityRaw.user_photos,
