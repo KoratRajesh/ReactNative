@@ -4,6 +4,10 @@ import {
   NotificationCenterItem,
   NotificationCenterItemRaw,
 } from '../useNotificationCenterQuery/types';
+import {
+  addOrUpdateNotificationToRealm,
+  deleteNotificationFromRealm,
+} from '@db';
 import firestore, {
   collection,
   onSnapshot,
@@ -16,6 +20,7 @@ import { transformRawNotification } from '../useNotificationCenterQuery/utils';
 import useAvailableNotificationCentreTopics from '../useAvailableNotificationCentreTopics';
 import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
+import { useRealm } from '@realm/react';
 import { useSignInStatus } from '../../auth';
 
 /**
@@ -29,7 +34,7 @@ const useNotificationCenterSubscription = (userId: number) => {
   const queryClient = useQueryClient();
   const { data: availableNotificationCentreTopics } =
     useAvailableNotificationCentreTopics();
-
+  const realm = useRealm();
   useEffect(() => {
     if (isSignedIn) {
       if (!availableNotificationCentreTopics) return;
@@ -64,11 +69,7 @@ const useNotificationCenterSubscription = (userId: number) => {
           if (!currentQueryData.pages && !currentQueryData.pageParams) return;
 
           let updatedPages = [...currentQueryData.pages];
-          console.log(
-            updatedPages,
-            'updatedPages 1',
-            JSON.stringify(currentQueryData)
-          );
+
           for (const changedSnapshot of snapshot.docChanges()) {
             const messageUpdateRaw =
               changedSnapshot.doc.data() as NotificationCenterItemRaw;
@@ -83,7 +84,10 @@ const useNotificationCenterSubscription = (userId: number) => {
                 messageUpdate.isDeleted ||
                 changedSnapshot.type === 'removed'
               ) {
-                console.log('removed', messageUpdate);
+                deleteNotificationFromRealm({
+                  realm: realm,
+                  notificationId: messageUpdate.notificationId,
+                });
                 // Remove the notification from all pages
                 updatedPages = updatedPages.map((page) => ({
                   topicNotifications: {
@@ -110,13 +114,37 @@ const useNotificationCenterSubscription = (userId: number) => {
                 });
 
                 if (existingPage !== -1 && existingIndex !== -1) {
+                  if (!messageUpdate.hiddenForUserIds?.includes(userId)) {
+                    addOrUpdateNotificationToRealm({
+                      realm: realm,
+                      notification: {
+                        createdAt: messageUpdate.createdAt,
+                        notificationId: messageUpdate.notificationId,
+                        notification: JSON.stringify(messageUpdate),
+                        updatedAt: messageUpdate.updatedAt,
+                        expireAt: messageUpdate.expireAt ?? -1,
+                        isDeleted: messageUpdate.isDeleted,
+                      },
+                    });
+                  }
                   // Update existing notification
                   updatedPages = updatedPages.map((page, pageIndex) => {
                     if (pageIndex === existingPage) {
-                      const topicNotifications = [
-                        ...page.topicNotifications[topic],
-                      ];
-                      topicNotifications[existingIndex] = messageUpdate;
+                      const topicNotifications =
+                        page.topicNotifications &&
+                        page.topicNotifications[topic]
+                          ? [...page.topicNotifications[topic]]
+                          : [];
+
+                      if (
+                        existingIndex >= 0 &&
+                        existingIndex < topicNotifications.length
+                      ) {
+                        topicNotifications[existingIndex] = messageUpdate;
+                      } else {
+                        topicNotifications.push(messageUpdate);
+                      }
+
                       return {
                         topicNotifications: {
                           ...page.topicNotifications,
@@ -127,57 +155,71 @@ const useNotificationCenterSubscription = (userId: number) => {
                     return page;
                   });
                 } else if (changedSnapshot.type === 'added') {
-                  // If the notification doesn't exist and it's a new one, add it to the appropriate page
-                  let inserted = false;
-                  updatedPages = updatedPages.map((page) => {
-                    if (inserted) return page;
+                  if (!messageUpdate.hiddenForUserIds?.includes(userId)) {
+                    addOrUpdateNotificationToRealm({
+                      realm: realm,
+                      notification: {
+                        createdAt: messageUpdate.createdAt,
+                        notificationId: messageUpdate.notificationId,
+                        notification: JSON.stringify(messageUpdate),
+                        updatedAt: messageUpdate.updatedAt,
+                        expireAt: messageUpdate.expireAt ?? -1,
+                        isDeleted: messageUpdate.isDeleted,
+                      },
+                    });
+                    // If the notification doesn't exist and it's a new one, add it to the appropriate page
+                    let inserted = false;
+                    updatedPages = updatedPages.map((page) => {
+                      if (inserted) return page;
 
-                    const topicNotifications = [
-                      ...(page.topicNotifications[topic] || []),
-                    ];
-                    const insertIndex = topicNotifications.findIndex(
-                      (item) => item.createdAt <= messageUpdate.createdAt
-                    );
-
-                    if (
-                      insertIndex !== -1 ||
-                      page === updatedPages[updatedPages.length - 1]
-                    ) {
-                      topicNotifications.splice(
-                        insertIndex === -1
-                          ? topicNotifications.length
-                          : insertIndex,
-                        0,
-                        messageUpdate
+                      const topicNotifications = [
+                        ...(page.topicNotifications[topic] || []),
+                      ];
+                      const insertIndex = topicNotifications.findIndex(
+                        (item) => item.createdAt <= messageUpdate.createdAt
                       );
-                      inserted = true;
+
+                      if (
+                        insertIndex !== -1 ||
+                        page === updatedPages[updatedPages.length - 1]
+                      ) {
+                        topicNotifications.splice(
+                          insertIndex === -1
+                            ? topicNotifications.length
+                            : insertIndex,
+                          0,
+                          messageUpdate
+                        );
+                        inserted = true;
+                      }
+
+                      return {
+                        topicNotifications: {
+                          ...page.topicNotifications,
+                          [topic]: topicNotifications,
+                        },
+                      };
+                    });
+
+                    // If it wasn't inserted (i.e., it's the most recent), add it to the first page
+                    if (!inserted) {
+                      updatedPages[0] = {
+                        topicNotifications: {
+                          ...updatedPages[0].topicNotifications,
+                          [topic]: [
+                            messageUpdate,
+                            ...(updatedPages[0].topicNotifications[topic] ||
+                              []),
+                          ],
+                        },
+                      };
                     }
-
-                    return {
-                      topicNotifications: {
-                        ...page.topicNotifications,
-                        [topic]: topicNotifications,
-                      },
-                    };
-                  });
-
-                  // If it wasn't inserted (i.e., it's the most recent), add it to the first page
-                  if (!inserted) {
-                    updatedPages[0] = {
-                      topicNotifications: {
-                        ...updatedPages[0].topicNotifications,
-                        [topic]: [
-                          messageUpdate,
-                          ...(updatedPages[0].topicNotifications[topic] || []),
-                        ],
-                      },
-                    };
                   }
                 }
               }
             }
           }
-          console.log(JSON.stringify(updatedPages), 'updatedPages');
+
           if (!currentQueryData) return;
           queryClient.setQueryData(queryKey, {
             ...currentQueryData,
@@ -190,6 +232,12 @@ const useNotificationCenterSubscription = (userId: number) => {
         unsubscribes.forEach((unsubscribe) => unsubscribe && unsubscribe());
       };
     }
-  }, [isSignedIn, queryClient, userId, availableNotificationCentreTopics]);
+  }, [
+    isSignedIn,
+    queryClient,
+    userId,
+    availableNotificationCentreTopics,
+    realm,
+  ]);
 };
 export default useNotificationCenterSubscription;

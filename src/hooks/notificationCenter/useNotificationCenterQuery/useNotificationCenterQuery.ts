@@ -9,16 +9,17 @@ import {
   limit,
   orderBy,
   query,
-  startAfter,
   where,
 } from '@react-native-firebase/firestore';
 
 import Constants from 'expo-constants';
+import { addNotificationsToRealm } from '@db';
 import firestore from '@react-native-firebase/firestore';
 import { transformRawNotification } from './utils';
 import useAvailableNotificationCentreTopics from '../useAvailableNotificationCentreTopics';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import useNotificationCenterSubscription from '../useNotificationCenterSubscription';
+import { useRealm } from '@realm/react';
 import { useSignInStatus } from '../../auth';
 import { useState } from 'react';
 import { useUserDetailsQuery } from '@hooks/userDetails';
@@ -32,6 +33,8 @@ const useNotificationCenterQuery = () => {
   const { data: userId = -1 } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
+
+  const realm = useRealm();
 
   const { isSignedIn } = useSignInStatus();
   const [exhaustedTopics, setExhaustedTopics] = useState<Set<string>>(
@@ -77,7 +80,10 @@ const useNotificationCenterQuery = () => {
         );
 
         if (lastTimestamps[topic]) {
-          topicQuery = query(topicQuery, startAfter(lastTimestamps[topic]));
+          topicQuery = query(
+            topicQuery,
+            where('created_at', '<=', lastTimestamps[topic])
+          );
         }
 
         const snapshot = await getDocs(topicQuery);
@@ -99,6 +105,22 @@ const useNotificationCenterQuery = () => {
           setExhaustedTopics((prev) => new Set(prev).add(topic));
         }
       }
+
+      addNotificationsToRealm({
+        realm: realm,
+        notifications: Object.values(topicNotifications)
+          .flat()
+          .map((a) => {
+            return {
+              createdAt: a.createdAt,
+              notificationId: a.notificationId,
+              notification: JSON.stringify(a),
+              updatedAt: a.updatedAt,
+              expireAt: a.expireAt ?? -1,
+              isDeleted: a.isDeleted,
+            };
+          }),
+      });
 
       return { topicNotifications };
     },
@@ -123,7 +145,8 @@ const useNotificationCenterQuery = () => {
         ? lastTimestamps
         : undefined;
     },
-    staleTime: 0,
+    staleTime: Infinity,
+    cacheTime: Infinity,
 
     enabled: isSignedIn && !!availableNotificationCentreTopics,
     refetchOnWindowFocus: false,

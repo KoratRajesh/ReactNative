@@ -1,12 +1,23 @@
-import { BottomSheet, BottomSheetRef, InfoIcon, StyledText } from '@components';
+import {
+  BaseButton,
+  BottomSheet,
+  BottomSheetRef,
+  InfoIcon,
+  StyledText,
+} from '@components';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
+import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import { useRef } from 'react';
 import { useUserDetailsQuery } from '@hooks';
 
-const GenderField = () => {
+const GenderField = ({
+  navigateToCSChatRoom,
+}: {
+  navigateToCSChatRoom: () => void;
+}) => {
   const { data: gender = '' } = useUserDetailsQuery({
     select: (userData) => userData.gender,
     notifyOnChangeProps: ['data'],
@@ -84,6 +95,24 @@ const GenderField = () => {
               Support in Chats tab.
             </StyledText>
           </View>
+          <BaseButton
+            label="Talk to us"
+            size="sm"
+            variant="outline"
+            icon={
+              <FastImage
+                source={require('@images/chat-list-screen/help-blue.webp')}
+                style={{
+                  height: 16,
+                  width: 16,
+                }}
+              />
+            }
+            onPress={() => {
+              bottomSheetRef.current?.dismiss();
+              navigateToCSChatRoom();
+            }}
+          />
         </View>
       </BottomSheet>
     </>

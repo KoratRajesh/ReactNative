@@ -325,6 +325,8 @@ const transformInitData = (rawData: Init_Raw) => {
       rawData.send_session_time_tracking_event_to_backend,
     sendSessionTimeTrackingEventToMixpanel:
       rawData.send_session_time_tracking_event_to_mixpanel,
+    isNotificationCentreEnabled:
+      rawData.is_notification_centre_enabled ?? false,
   };
   return transformedData;
 };

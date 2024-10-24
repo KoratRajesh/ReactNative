@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Pressable, View } from 'react-native';
 import { Show, StyledText } from '@components';
 import {
@@ -32,6 +33,12 @@ const TabBar = ({ options, initialValue, onChange }: Props) => {
 
   const changeSelectedOption = (newSelectedOption: IChatTab) => {
     setSelectedOption(newSelectedOption);
+    if (newSelectedOption === 'Community') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CommunityChat,
+        eventName: 'Community Tab clicked',
+      });
+    }
     if (onChange) {
       onChange(newSelectedOption);
     }

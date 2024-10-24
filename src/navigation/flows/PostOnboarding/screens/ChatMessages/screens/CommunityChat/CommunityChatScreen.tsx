@@ -162,6 +162,7 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           communityData={communityData}
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
+          onPressHeading={() => {}}
           onPressMoreOptions={() => {
             Keyboard.dismiss();
             expandSheet();

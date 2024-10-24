@@ -1,24 +1,21 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import { BaseButton, Show, StyledText } from '@components';
+import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import firestore from '@react-native-firebase/firestore';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { CommunityTab, FriendsTab, getChatTabs, MatchesTab } from './tabs';
-
-import { Header } from './components';
-import { Show, BaseButton, StyledText } from '@components';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { Props } from './types';
 import {
   useAvailableCommunitiesQuery,
   useUpdateLastReadTimeMutation,
 } from '@hooks';
 import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
+
+import FastImage from 'react-native-fast-image';
+import { Header } from './components';
+import type { Props } from './types';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MAX_CHATROOMS_VISIBLE = 10;
 
@@ -34,7 +31,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const tab = route.params?.tab ?? 'Matches';
   const { data: communityData } = useAvailableCommunitiesQuery({});
   const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
-
+  console.log(TABS);
   useEffect(() => {
     if (tab) {
       setSelectedTab(tab);
@@ -111,12 +108,16 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       case 'Friends':
         return <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />;
       case 'Community':
-        return <CommunityTab />;
-
+        if (communityData?.data.length && communityData?.data.length > 0) {
+          return <CommunityTab />;
+        }
+        setSelectedTab('Matches');
+        // return null;
+        break;
       default:
         break;
     }
-  }, [selectedTab]);
+  }, [selectedTab, communityData?.data.length]);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>

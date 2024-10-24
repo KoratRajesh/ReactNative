@@ -160,7 +160,7 @@ const BubbleContent = ({
                   aspectRatio,
                   width: '100%',
                   overflow: 'hidden',
-                  borderRadius: 12,
+                  borderRadius: 8,
                   backgroundColor: colors.red,
                 }
               : styles.media

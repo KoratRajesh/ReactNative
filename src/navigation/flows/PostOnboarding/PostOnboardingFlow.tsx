@@ -1025,6 +1025,7 @@ const PostOnboardingFlow = () => {
             refetch();
             break;
           case 'refetch-available-communities':
+            console.log('refetching available communities');
             refetchAvailableCommunities();
             break;
         }
@@ -1085,6 +1086,7 @@ const PostOnboardingFlow = () => {
             navigationCheckedforSchmoozedYou.current = false;
             break;
           case 'refetch-available-communities':
+            console.log('refetching available communities');
             refetchAvailableCommunities();
             break;
           default:
@@ -1146,6 +1148,7 @@ const PostOnboardingFlow = () => {
             checkForSchmoozedYouMatches();
             break;
           case 'refetch-available-communities':
+            console.log('refetching available communities');
             refetchAvailableCommunities();
             break;
           case 'ai-bot':

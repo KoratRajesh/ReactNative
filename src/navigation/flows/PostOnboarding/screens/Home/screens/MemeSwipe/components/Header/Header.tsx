@@ -7,15 +7,16 @@ import {
   Show,
   TopNavIconButton,
 } from '@components';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useEffect, useRef, useState } from 'react';
 import {
-  NotificationCenterItem,
+  useFetchInitData,
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
-import { borderRadii, colors, dimensions } from '@foundation';
-import { useEffect, useRef, useState } from 'react';
 
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { DBNotificationItem } from '@types';
 import FastImage from 'react-native-fast-image';
 import { HeaderProfileButton } from '../../../../components';
 import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
@@ -24,6 +25,7 @@ import { View } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -32,6 +34,9 @@ const Header = () => {
     createHandleRef.current?.present();
   };
 
+  const { data: initData } = useFetchInitData();
+
+  useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
 
   const navigateToProfileScreen = () => {
@@ -62,27 +67,6 @@ const Header = () => {
     navigation.navigate('MemePreferences', {});
   };
 
-  // const onPressPlusIcon = () => {
-  //   if (!ugcUser) {
-  //     return;
-  //   }
-  //   if (ugcUser.type === 'UGC_FEATURED_CREATOR') {
-  //     if (ugcUser.handleName) {
-  //       navigateToMemeProfile();
-  //     } else {
-  //       ugcSheetRef.current?.present();
-  //     }
-  //   } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
-  //     if (
-  //       (configData && !configData?.userAppConfig.ugcTncAccepted) ||
-  //       ugcUser.state === 'NO_UGC_MEME_UPLOADED'
-  //     ) {
-  //       ugcSheetRef.current?.present();
-  //     } else {
-  //       navigateToMemeProfile();
-  //     }
-  //   }
-  // };
   const navigateToAddMemes = (images) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCPopUp,
@@ -94,31 +78,47 @@ const Header = () => {
     });
   };
 
-  const { data: notificationItems } = useNotificationCenterQuery();
-
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
 
-  const { data: userId } = useUserDetailsQuery();
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
 
-  const items = notificationItems
-    ? notificationItems.pages.flatMap((page) =>
-        page ? Object.values(page.topicNotifications).flat() : []
+  const realm = useRealm();
+
+  const [hasNotifications, setHasNotifications] = useState(false);
+
+  const [latestNotification, setLatestNotification] =
+    useState<DBNotificationItem | null>(null);
+
+  useEffect(() => {
+    const notificationObject = realm.objects('NotificationItem');
+    const filteredObjects = notificationObject
+      .filtered(
+        'isDeleted == false AND (expireAt == -1 OR expireAt > $0)',
+        Date.now()
       )
-    : ([] as NotificationCenterItem[]);
+      .sorted('updatedAt', true);
 
-  console.log(items.length, 'items');
-
-  const sortedItems = items.sort((a, b) => b.updatedAt - a.updatedAt);
-
+    setHasNotifications(filteredObjects.length > 0);
+    setLatestNotification(filteredObjects[0] as unknown as DBNotificationItem);
+    filteredObjects.addListener((collection) => {
+      setHasNotifications(collection.length > 0);
+      setLatestNotification(collection[0] as unknown as DBNotificationItem);
+    });
+    return () => filteredObjects.removeAllListeners();
+  }, [realm]);
   useEffect(() => {
     const unsubscribe = firestore()
       .collection('notification_centre_v2')
       .doc(`${userId ?? 0}`)
       .onSnapshot((doc) => {
         const data = doc.data();
+
         if (!data) return;
-        if (sortedItems.length > 0) {
-          if (sortedItems[0].updatedAt > data.last_read_time) {
+        if (latestNotification) {
+          console.log(latestNotification?.updatedAt, data.last_read_time);
+          if (latestNotification?.updatedAt > (data.last_read_time ?? 0)) {
             setHasUnreadNotifications(true);
           } else {
             setHasUnreadNotifications(false);
@@ -126,7 +126,7 @@ const Header = () => {
         }
       });
     return () => unsubscribe();
-  }, [sortedItems, userId]);
+  }, [latestNotification, userId]);
 
   // console.log(items, 'items');
 
@@ -142,7 +142,9 @@ const Header = () => {
           SCHMOOZE
         </OutlinedText>
       </View>
-      <Show when={items.length > 0}>
+      <Show
+        when={initData?.isNotificationCentreEnabled ? hasNotifications : false}
+      >
         <TopNavIconButton
           icon={
             <View>

@@ -1,44 +1,40 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { AppState, AppStateStatus, Modal, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
 import {
+  BottomSheet,
   BottomSheetProvider,
+  BottomSheetRef,
   CrossIcon,
-  TopNavIconButton,
+  FloatingButton,
+  OutlinedText,
   ScreenFrame,
   StyledText,
   Toast,
-  FloatingButton,
-  BottomSheet,
-  BottomSheetRef,
-  OutlinedText,
+  TopNavIconButton,
 } from '@components';
-
 import {
   Card,
   ProfileProgressBar,
   VerificationResultModal,
   ViewProfileSheet,
 } from './components';
-
 import { ToastProvider, queryClient, useQueryClient } from '@providers';
-
-import styles from './styles';
-import { dimensions, colors, newColors } from '@foundation';
-
-import type { Props } from './types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { colors, dimensions, newColors } from '@foundation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { QueryKeyGenerator } from '@utils';
-import { UserProfile } from '@types';
-import Animated from 'react-native-reanimated';
+import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 
-import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
+import Animated from 'react-native-reanimated';
+import type { EditCardRef } from './components/Card/types';
+import FastImage from 'react-native-fast-image';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { PauseInfoModal } from '@navigation/flows/Common';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
+import { UserProfile } from '@types';
+import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
-import type { EditCardRef } from './components/Card/types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -293,6 +289,11 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 openProfileCompleteModal={showProfileCompleteModal}
                 routeToProfileVerification={routeToProfileVerification}
                 scrollTo={route.params.scrollToSection}
+                navigateToCSChatRoom={() => {
+                  navigation.navigate('ChatMessages', {
+                    screen: 'CSChatMessagesList',
+                  });
+                }}
                 navigateToEditArtistPreferences={() => {
                   navigation.navigate('EditArtistPreferences');
                 }}

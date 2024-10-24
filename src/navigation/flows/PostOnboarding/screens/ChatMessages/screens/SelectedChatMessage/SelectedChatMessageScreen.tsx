@@ -43,12 +43,21 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     isCommunityChat,
   } = route.params;
 
+  const screenHeight = Dimensions.get('screen').height;
+  const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
   const isSentBySelf = message.senderId === data.userId;
   const senderName = isSentBySelf ? '' : otherUserName;
   const messageWrapperStyle = {
-    top: coordinates.pageY,
+    top:
+      height > screenHeight * 0.75
+        ? isInsideTopArea
+          ? screenHeight * 0.3
+          : screenHeight * 0.8
+        : coordinates.pageY,
     left: coordinates.pageX,
   };
+
+  console.log('pageY', coordinates.pageY);
 
   const dismissScreen = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -98,7 +107,6 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const screenHeight = Dimensions.get('screen').height;
   const menuStyle = useAnimatedStyle(() => {
     const isInsideTopArea = coordinates.pageY < screenHeight * 0.3;
 
@@ -112,7 +120,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
       flexDirection: 'column',
     };
   });
-  console.log('height', height, Dimensions.get('screen').height * 0.75);
+
   const onPressReport = useCallback(() => {
     if (!onReportProfile) return;
     dismissScreen();
@@ -209,7 +217,7 @@ const SelectedChatMessageScreen = ({ navigation, route }: Props) => {
           messageWrapperStyle,
         ]}
       >
-        {height < Dimensions.get('screen').height * 0.75 ? (
+        {height < screenHeight * 0.75 ? (
           <CommunityBubble
             isVerified
             isSentBySelf={isSentBySelf}

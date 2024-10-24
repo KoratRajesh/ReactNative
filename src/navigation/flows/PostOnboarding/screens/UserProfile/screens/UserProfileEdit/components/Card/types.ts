@@ -1,6 +1,6 @@
-import { RefObject } from 'react';
-import { FieldRef } from '../Fields';
 import { EditProfileSectionEnum } from '../../../../types';
+import { FieldRef } from '../Fields';
+import { RefObject } from 'react';
 
 export type RefMap = {
   Memes: RefObject<FieldRef>;
@@ -16,6 +16,7 @@ export type Props = {
   routeToProfileVerification: () => void;
   navigateToEditArtistPreferences: () => void;
   navigateToWatchlistPreferences: () => void;
+  navigateToCSChatRoom: () => void;
   routeToRejectedPose: () => void;
   openProfileCompleteModal?: boolean;
   scrollTo: EditProfileSectionEnum | undefined;

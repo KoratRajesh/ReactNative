@@ -66,6 +66,7 @@ const Card = forwardRef<EditCardRef, Props>(
       routeToProfileVerification,
       navigateToEditArtistPreferences,
       navigateToWatchlistPreferences,
+      navigateToCSChatRoom,
       routeToRejectedPose,
       openProfileCompleteModal,
       scrollTo,
@@ -343,7 +344,7 @@ const Card = forwardRef<EditCardRef, Props>(
                 <View style={styles.primaryDetailsWrapper}>
                   <NameField />
                   <View style={styles.divider} />
-                  <GenderField />
+                  <GenderField navigateToCSChatRoom={navigateToCSChatRoom} />
                   <View style={styles.divider} />
                   <PronounsField />
                   <Show when={!isUnderAge}>

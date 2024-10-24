@@ -30,3 +30,4 @@ export * from './matchAlgo';
 export * from './media';
 export * from './areObjectsEqual';
 export * from './networkErrorMapping';
+export * from './dateUtils';

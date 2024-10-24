@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   ForwardIcon,
@@ -25,23 +26,45 @@ const getNthCircleStyle = (n: number): ImageStyle => {
 
 const CommunityCard = ({ communityData }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
-  const { mutateAsync, isLoading } = useJoinCommunityMutation({});
+  const { mutateAsync, isLoading } = useJoinCommunityMutation({
+    onSuccess: () => {
+      navigation.navigate('ChatMessages', {
+        screen: 'CommunityChat',
+        params: {
+          chatroomId,
+          chatroomIdentifier,
+          openVerificationSheet: !hasJoined, // Now it's always a boolean
+        },
+      });
+    },
+  });
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
   const { chatroomIdentifier, chatroomId } = communityData;
   const hasJoined = !!joinedCommunities?.[chatroomIdentifier]; // Ensures hasJoined is always a boolean
   const onPressJoin = async () => {
     if (!hasJoined) {
       await mutateAsync({ communityIdentifier: chatroomIdentifier });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CommunityChat,
+        eventName: 'Join Community',
+        properties: {
+          communityIdentifier: chatroomIdentifier,
+          flow: 'Community Tab',
+        },
+      });
+    } else {
+      navigation.navigate('ChatMessages', {
+        screen: 'CommunityChat',
+        params: {
+          chatroomId,
+          chatroomIdentifier,
+          openVerificationSheet: !hasJoined, // Now it's always a boolean
+        },
+      });
     }
-    navigation.navigate('ChatMessages', {
-      screen: 'CommunityChat',
-      params: {
-        chatroomId,
-        chatroomIdentifier,
-        openVerificationSheet: !hasJoined, // Now it's always a boolean
-      },
-    });
   };
+
+  console.log(communityData, 'd');
 
   return (
     <Pressable

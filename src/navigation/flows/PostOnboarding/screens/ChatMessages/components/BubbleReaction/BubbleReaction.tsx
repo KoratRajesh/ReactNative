@@ -65,6 +65,7 @@ const BubbleReaction = ({
         flexDirection: 'row',
         borderColor: colors.background.arcticBlue,
         borderWidth: 1.2,
+        top: 4,
       }}
     >
       {result.map((a, index) => {
@@ -85,7 +86,9 @@ const BubbleReaction = ({
         <StyledText
           variant="c1-m"
           style={{
+            marginLeft: 4,
             color: colors.typography.onyx,
+            top: 2,
           }}
         >
           {reactions.length}

@@ -63,6 +63,7 @@ const useLinkPreviewData = <T = QueryData>({
         authToken,
         url,
       });
+      if (!data) return null;
       if (data) {
         const newMessage = {
           ...message,

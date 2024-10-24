@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   OutlinedText,
@@ -10,7 +11,13 @@ import {
   NotificationItem,
 } from './components';
 import { FlatList, View } from 'react-native';
-import { useCallback, useEffect } from 'react';
+import {
+  isWithinLast24Hours,
+  isWithinLast30Days,
+  isWithinLastWeek,
+  isWithinSameTimeFrame,
+} from '@utils';
+import { useCallback, useEffect, useState } from 'react';
 import {
   useJoinCommunityMutation,
   useJoinedCommunitiesQuery,
@@ -18,30 +25,57 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 
+import { DBNotificationItem } from '@types';
 import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { Props } from './types';
 import { dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
-import { getIsOnSameDay } from '@utils';
+import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NotificationCenterScreen = ({ navigation }: Props) => {
-  const {
-    data: notificationItems,
-    fetchNextPage,
-    isFetchingNextPage,
-    hasNextPage,
-  } = useNotificationCenterQuery();
+  const { fetchNextPage, isFetchingNextPage, hasNextPage } =
+    useNotificationCenterQuery();
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
-  const { mutateAsync } = useJoinCommunityMutation({});
+  const [notification, setNotification] =
+    useState<NotificationCenterItem | null>(null);
+  const { mutateAsync } = useJoinCommunityMutation({
+    onSuccess: () => {
+      if (notification) {
+        navigation.navigate('ChatMessages', {
+          screen: 'CommunityChat',
+          params: {
+            chatroomId: notification.cta?.details?.chatroomId ?? '',
+            chatroomIdentifier:
+              notification.cta?.details?.communityIdentifier ?? '',
+            openVerificationSheet: true, // Now it's always a boolean
+          },
+        });
+      }
+    },
+  });
 
-  const items = notificationItems
-    ? notificationItems.pages.flatMap((page) =>
-        page ? Object.values(page.topicNotifications).flat() : []
+  const [notifications, setNotifications] = useState(
+    [] as DBNotificationItem[]
+  );
+
+  const realm = useRealm();
+
+  useEffect(() => {
+    const notificationObject = realm.objects('NotificationItem');
+    const filteredObjects = notificationObject
+      .filtered(
+        'isDeleted == false AND (expireAt == -1 OR expireAt > $0)',
+        Date.now()
       )
-    : ([] as NotificationCenterItem[]);
+      .sorted('updatedAt', true);
 
-  const sortedItems = items.sort((a, b) => b.updatedAt - a.updatedAt);
+    setNotifications(filteredObjects as unknown as DBNotificationItem[]);
+    filteredObjects.addListener((collection) => {
+      setNotifications(collection as unknown as DBNotificationItem[]);
+    });
+    return () => filteredObjects.removeAllListeners();
+  }, [realm]);
 
   const { data } = useUserDetailsQuery();
 
@@ -60,17 +94,30 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     updateLastReadTime();
-  }, [updateLastReadTime, notificationItems]);
+  }, [updateLastReadTime, notifications]);
 
   const renderItem = ({
     item,
     index,
   }: {
-    item: NotificationCenterItem;
+    item: DBNotificationItem;
     index: number;
   }) => {
+    const renderDateHeader = () => {
+      if (isWithinLast24Hours(item.createdAt)) {
+        return <DateHeader title="Now" />;
+      } else if (isWithinLastWeek(item.createdAt)) {
+        return <DateHeader title="Last week" />;
+      } else if (isWithinLast30Days(item.createdAt)) {
+        return <DateHeader title="Last 30 days" />;
+      }
+      return null;
+    };
+    const notification = JSON.parse(
+      item.notification
+    ) as NotificationCenterItem;
     const onPressNotification = async () => {
-      switch (item.cta?.action) {
+      switch (notification.cta?.action) {
         case 'EDIT_PROFILE':
           navigation.navigate('UserProfile', {
             screen: 'UserProfileEdit',
@@ -94,16 +141,24 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           {
             const hasJoined =
               !!joinedCommunities?.[
-                item.cta?.details?.communityIdentifier ?? ''
+                notification.cta?.details?.communityIdentifier ?? ''
               ];
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.CommunityChat,
+              eventName: 'Open community',
+              properties: {
+                communityIdentifier:
+                  notification.cta?.details?.communityIdentifier ?? '',
+              },
+            });
             navigation.navigate('ChatMessages', {
               screen: 'CommunityChat',
               params: {
-                chatroomId: item.cta?.details?.chatroomId ?? '',
+                chatroomId: notification.cta?.details?.chatroomId ?? '',
                 chatroomIdentifier:
-                  item.cta?.details?.communityIdentifier ?? '',
+                  notification.cta?.details?.communityIdentifier ?? '',
                 openVerificationSheet: !hasJoined, // Now it's always a boolean
-                initialMessageId: item.cta?.details?.messageId,
+                initialMessageId: notification.cta?.details?.messageId,
               },
             });
           }
@@ -112,61 +167,73 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           {
             const hasJoined =
               !!joinedCommunities?.[
-                item.cta?.details?.communityIdentifier ?? ''
+                notification.cta?.details?.communityIdentifier ?? ''
               ];
+            setNotification(notification);
             if (!hasJoined) {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.CommunityChat,
+                eventName: 'Join Community',
+                properties: {
+                  communityIdentifier:
+                    notification.cta?.details?.communityIdentifier ?? '',
+                  flow: 'Notification Centre',
+                },
+              });
               await mutateAsync({
                 communityIdentifier:
-                  item.cta?.details?.communityIdentifier ?? '',
+                  notification.cta?.details?.communityIdentifier ?? '',
+              });
+            } else {
+              navigation.navigate('ChatMessages', {
+                screen: 'CommunityChat',
+                params: {
+                  chatroomId: notification.cta?.details?.chatroomId ?? '',
+                  chatroomIdentifier:
+                    notification.cta?.details?.communityIdentifier ?? '',
+                  openVerificationSheet: !hasJoined, // Now it's always a boolean
+                },
               });
             }
-            navigation.navigate('ChatMessages', {
-              screen: 'CommunityChat',
-              params: {
-                chatroomId: item.cta?.details?.chatroomId ?? '',
-                chatroomIdentifier:
-                  item.cta?.details?.communityIdentifier ?? '',
-                openVerificationSheet: !hasJoined, // Now it's always a boolean
-              },
-            });
           }
           break;
         case 'SCROLL_TO_MESSAGE':
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.CommunityChat,
+            eventName: 'Open message',
+            properties: {
+              communityIdentifier:
+                notification.cta?.details?.communityIdentifier ?? '',
+            },
+          });
           navigation.navigate('ChatMessages', {
             screen: 'CommunityChat',
             params: {
-              chatroomId: item.cta?.details?.chatroomId ?? '',
-              chatroomIdentifier: item.cta?.details?.communityIdentifier ?? '',
+              chatroomId: notification.cta?.details?.chatroomId ?? '',
+              chatroomIdentifier:
+                notification.cta?.details?.communityIdentifier ?? '',
               openVerificationSheet: false, // Now it's always a boolean
-              initialMessageId: item.cta?.details?.messageId,
+              initialMessageId: notification.cta?.details?.messageId,
             },
           });
           break;
       }
     };
-    const isNewDay =
-      index < items.length - 1 &&
-      !getIsOnSameDay(item.createdAt, items[index - 1]?.createdAt ?? 0);
-    if (isNewDay) {
-      return (
-        <View
-          style={{
-            gap: 16,
-            marginBottom: 16,
-          }}
-        >
-          <DateHeader time={item.createdAt} />
 
-          <NotificationItem data={item} onPress={onPressNotification} />
-        </View>
-      );
-    } else {
-      return (
-        <View style={{ marginBottom: 16 }}>
-          <NotificationItem data={item} onPress={onPressNotification} />
-        </View>
-      );
-    }
+    const showDateHeader =
+      index === 0 ||
+      (index > 0 &&
+        !isWithinSameTimeFrame(
+          item.createdAt,
+          notifications[index - 1].createdAt
+        ));
+
+    return (
+      <View style={{ marginBottom: 16, gap: 16 }}>
+        {showDateHeader ? renderDateHeader() : null}
+        <NotificationItem data={notification} onPress={onPressNotification} />
+      </View>
+    );
   };
   const isclosetobottom = ({
     layoutmeasurement,
@@ -174,7 +241,6 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
     contentsize,
   }) => {
     const paddingtobottom = 180; //distance from the bottom you want it to trigger.
-
     return (
       layoutmeasurement.height + contentoffset.y >=
       contentsize.height - paddingtobottom
@@ -203,14 +269,14 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           <OutlinedText>Notifications</OutlinedText>
         </View>
 
-        {items.length > 0 ? (
+        {notifications.length > 0 ? (
           <View
             style={{
               flex: 1,
             }}
           >
             <FlatList
-              data={sortedItems}
+              data={notifications}
               renderItem={renderItem}
               contentContainerStyle={{
                 flexGrow: 1,

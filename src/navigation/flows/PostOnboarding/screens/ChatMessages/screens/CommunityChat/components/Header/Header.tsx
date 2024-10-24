@@ -31,7 +31,13 @@ const width = Dimensions.get('screen').width;
 
 const Header = forwardRef<CommunityHeaderRef, Props>(
   (
-    { navigateToPrevScreen, onPressMoreOptions, height, communityData },
+    {
+      navigateToPrevScreen,
+      onPressMoreOptions,
+      height,
+      communityData,
+      onPressHeading,
+    },
     ref
   ) => {
     const animatedHeight = useSharedValue(0);
@@ -136,7 +142,10 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
                 size={dimensions[4]}
               />
             </Pressable>
-            <View style={styles.smallTitleContainer}>
+            <Pressable
+              style={styles.smallTitleContainer}
+              onPress={onPressHeading}
+            >
               <CommunityLogo
                 style={imageStyles}
                 uri={communityData?.mainImage ?? ''}
@@ -144,7 +153,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
               <AnimatedText style={[styles.title, titleStyles]} variant="h4">
                 {communityData?.title ?? ''}
               </AnimatedText>
-            </View>
+            </Pressable>
             <Pressable
               ref={modalViewRef}
               style={styles.menu}

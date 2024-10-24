@@ -113,6 +113,7 @@ interface Init_Raw {
       non_binary: string;
     };
   };
+  is_notification_centre_enabled: boolean;
   aws_upload_sources: Record<string, boolean>;
   delete_profile_with_urls: { text: string; url: string }[];
   schmooze_insta_follower_count: string;
