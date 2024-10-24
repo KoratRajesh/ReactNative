@@ -16,6 +16,7 @@ import { ChatListScreenNavigationProp } from '../../../../types';
 import { Props } from './types';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
+import { useMemo } from 'react';
 
 const getNthCircleStyle = (n: number): ImageStyle => {
   return {
@@ -64,7 +65,18 @@ const CommunityCard = ({ communityData }: Props) => {
     }
   };
 
-  console.log(communityData, 'd');
+  const userPhotos = useMemo(() => {
+    return communityData.userPhotos.map((photo, index) => {
+      const avatarStyles = getNthCircleStyle(index);
+      return (
+        <FastImage
+          key={photo}
+          source={{ uri: photo }}
+          style={[styles.avatar, avatarStyles]}
+        />
+      );
+    });
+  }, [communityData.userPhotos]);
 
   return (
     <Pressable
@@ -88,18 +100,7 @@ const CommunityCard = ({ communityData }: Props) => {
           </StyledText>
         </View>
         <View style={styles.statsWrapper}>
-          <View style={styles.avatarRow}>
-            {communityData.userPhotos.map((photo, index) => {
-              const avatarStyles = getNthCircleStyle(index);
-              return (
-                <FastImage
-                  key={photo}
-                  source={{ uri: photo }}
-                  style={[styles.avatar, avatarStyles]}
-                />
-              );
-            })}
-          </View>
+          <View style={styles.avatarRow}>{userPhotos}</View>
           <Show when={communityData.activeCount.length > 0}>
             <View style={styles.memberStats}>
               <UptrendIcon color={colors.semantics.aquaGreen} strokeWidth={2} />

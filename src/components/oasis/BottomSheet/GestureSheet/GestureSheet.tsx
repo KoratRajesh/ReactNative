@@ -3,8 +3,8 @@ import {
   Dimensions,
   PanResponder,
   View,
-  StatusBar,
-  Platform,
+  // StatusBar,
+  // Platform,
 } from 'react-native';
 import type { GestureSheetRef, Props } from './types';
 import {
@@ -19,9 +19,11 @@ import { colors } from '@foundation';
 import styles from './styles';
 const screenHeight = Dimensions.get('screen').height;
 
-const statusBarHeight = StatusBar.currentHeight ?? 0;
-const isWeirdDevice = Platform.OS === 'android' && statusBarHeight < 28;
-const diff = isWeirdDevice ? 44 + 48 + 20 : 96;
+// const statusBarHeight = StatusBar.currentHeight ?? 0;
+// const isWeirdDevice = Platform.OS === 'android' && statusBarHeight < 28;
+// console.log('isWeirdDevice', isWeirdDevice);
+const diff = 44 + 48 + 20;
+// const diff = isWeirdDevice ? 44 + 48 + 20 : 96;
 const sheetMaxHeight = screenHeight - diff;
 const sheetMinHeight = screenHeight - diff - 162;
 
