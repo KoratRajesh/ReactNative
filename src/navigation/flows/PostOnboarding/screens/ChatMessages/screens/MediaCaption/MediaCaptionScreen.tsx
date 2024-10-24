@@ -44,7 +44,6 @@ const MediaCaptionScreen = ({ navigation, route }: Props) => {
               <ChatInputBox
                 ref={textInputRef}
                 hideSendButton
-                numberOfLines={3}
                 otherRenderedMessageOptions={<View />}
                 placeholder="Add caption..."
                 onSend={() => {}}

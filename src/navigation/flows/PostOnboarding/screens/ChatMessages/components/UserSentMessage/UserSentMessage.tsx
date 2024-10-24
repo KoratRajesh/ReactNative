@@ -53,9 +53,10 @@ const UserSentMessage = forwardRef<View, Props>(
     });
 
     const queryClient = useQueryClient();
-    const hasReaction =
-      (communityReactions && communityReactions?.length > 0) ||
-      message.reactions.length > 0;
+    const hasReaction = isCommunityChat
+      ? communityReactions && communityReactions?.length > 0
+      : message.reactions.length > 0;
+
     const navigation = useNavigation<NavigationProp>();
 
     const navigateToMediaScreen = () => {

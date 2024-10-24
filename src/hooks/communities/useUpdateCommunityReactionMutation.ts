@@ -1,8 +1,15 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
+import { Reaction } from '@types';
 import { updateReactionForCommunityMessage } from '@api';
 import { useAuth } from '../auth';
+import { useQueryClient } from '@providers';
 import { useUserDetailsQuery } from '@hooks/userDetails';
 
 type UpdateReaction = typeof updateReactionForCommunityMessage;
@@ -22,6 +29,7 @@ const useUpdateCommunityReactionMutation = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
   const { data: senderMeta } = useUserDetailsQuery({
     select: (data) => ({
       profilePhotoUrl: data.userMedia[0].photoUrl,
@@ -57,6 +65,20 @@ const useUpdateCommunityReactionMutation = ({
       return retryDelayCondition(failureCount, error);
     },
     onMutate: async (variables) => {
+      const query = QueryKeyGenerator.CommunityMessageReactions(
+        variables.chatroomId,
+        variables.messageId
+      );
+      queryClient.setQueryData(query, (oldData: Reaction[] | undefined) => {
+        if (!oldData) return [];
+
+        return oldData.map((reaction) =>
+          reaction.reactionId === variables.reactionId
+            ? { ...reaction, reaction: variables.reaction }
+            : reaction
+        );
+      });
+
       if (onMutate) {
         onMutate(variables);
       }

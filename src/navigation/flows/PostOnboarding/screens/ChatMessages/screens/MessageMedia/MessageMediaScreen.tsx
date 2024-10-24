@@ -9,13 +9,12 @@ import {
   TopNavIconButton,
   UnMuteIcon,
 } from '@components';
-import { Dimensions, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import { useRef, useState } from 'react';
 
 import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
-import { convertBase100ToHex } from '@utils';
 import styles from './styles';
 import { useAuth } from '@hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -107,32 +106,19 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           />
         </Show>
       </View>
-      <View
-        style={{
-          width: '100%',
-          alignContent: 'center',
-          alignItems: 'center',
-          justifyContent: 'flex-start',
-          backgroundColor: colors.common.black + convertBase100ToHex(60),
-          height: Dimensions.get('screen').height * 0.25,
-          paddingTop: 40,
-          position: 'absolute',
-          bottom: 0,
-          paddingHorizontal: 20,
-          left: 0,
-          right: 0,
-        }}
-      >
-        {media.caption ? (
-          <StyledText
-            style={{
-              color: colors.common.white,
-            }}
-          >
-            {media.caption}
-          </StyledText>
-        ) : null}
-      </View>
+      {media.caption ? (
+        <View style={styles.captionWrapper}>
+          {media.caption ? (
+            <StyledText
+              style={{
+                color: colors.common.white,
+              }}
+            >
+              {media.caption}
+            </StyledText>
+          ) : null}
+        </View>
+      ) : null}
       <View style={[styles.headerWrapper, headerStyle]}>
         <TopNavIconButton
           icon={
@@ -154,12 +140,15 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
               <PlayIcon color={colors.common.white} />
             )}
           </Pressable>
-          <Pressable onPress={() => setIsMuted(!isMuted)}>
+          <Pressable
+            style={{ padding: 8 }}
+            onPress={() => setIsMuted(!isMuted)}
+          >
             {isMuted ? (
               <UnMuteIcon
                 color={colors.common.white}
                 fillColor={colors.common.white}
-                size={dimensions[4.5]}
+                size={dimensions[5]}
               />
             ) : (
               <MuteIcon

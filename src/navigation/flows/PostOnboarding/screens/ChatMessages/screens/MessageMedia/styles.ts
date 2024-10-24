@@ -1,9 +1,23 @@
-import { StyleSheet } from 'react-native';
-
+import { Dimensions, StyleSheet } from 'react-native';
 import { colors, dimensions, gridSystem } from '@foundation';
+
 import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
+  captionWrapper: {
+    alignContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.common.black + convertBase100ToHex(60),
+    bottom: 0,
+    height: Dimensions.get('screen').height * 0.25,
+    justifyContent: 'flex-start',
+    left: 0,
+    paddingHorizontal: 20,
+    paddingTop: 40,
+    position: 'absolute',
+    right: 0,
+    width: '100%',
+  },
   headerWrapper: {
     alignItems: 'center',
     flexDirection: 'row',

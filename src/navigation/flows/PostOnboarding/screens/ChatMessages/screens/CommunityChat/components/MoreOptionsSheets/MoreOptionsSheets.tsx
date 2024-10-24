@@ -1,3 +1,5 @@
+import * as Haptics from 'expo-haptics';
+
 import {
   BottomModal,
   BottomModalRef,
@@ -55,6 +57,7 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
       setTimeout(() => {
         collapseSheet();
       }, 0);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }, [collapseSheet]);
 
     const onPressNotifications = useCallback(() => {

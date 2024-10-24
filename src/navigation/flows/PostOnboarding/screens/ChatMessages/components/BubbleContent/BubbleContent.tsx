@@ -150,10 +150,14 @@ const BubbleContent = ({
       return (
         <FastImage
           resizeMode="cover"
-          source={{
-            uri: messageContent.thumbnailUrl,
-            headers: { Authorization: authToken ?? '' },
-          }}
+          source={
+            messageContent.thumbnailUrl
+              ? {
+                  uri: messageContent.thumbnailUrl,
+                  headers: { Authorization: authToken ?? '' },
+                }
+              : { uri: messageContent.url }
+          }
           style={
             imageSize.height > 0 && aspectRatio !== 0
               ? {
@@ -161,7 +165,6 @@ const BubbleContent = ({
                   width: '100%',
                   overflow: 'hidden',
                   borderRadius: 8,
-                  backgroundColor: colors.red,
                 }
               : styles.media
           }

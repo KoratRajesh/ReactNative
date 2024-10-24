@@ -1,20 +1,12 @@
 import {
-  InfiniteData,
-  UseMutationOptions,
-  useMutation,
-} from '@tanstack/react-query';
-import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { Message, UserProfile } from '@types';
-import {
-  findMessageInPages,
-  updateMessageInPages,
-} from '@hooks/chatData/utils';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
+import { Reaction } from '@types';
 import { sendReactionForCommunityMessage } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
@@ -24,7 +16,7 @@ type SendReaction = typeof sendReactionForCommunityMessage;
 type ApiParams = Parameters<SendReaction>[0];
 type ApiReturnType = ReturnType<SendReaction>;
 
-type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken'>;
+type MutationArgs = Omit<ApiParams, 'abortSignal' | 'authToken' | 'senderMeta'>;
 
 type Options = Omit<
   UseMutationOptions<Awaited<ApiReturnType>, unknown, MutationArgs, boolean>,
@@ -42,6 +34,7 @@ const useSendCommunityReactionMutation = ({
     select: (data) => ({
       profilePhotoUrl: data.userMedia[0].photoUrl,
       handleName: data.communityHandleName,
+      userId: data.userId,
     }),
   });
   const chatMessageMutation = useMutation({
@@ -72,56 +65,47 @@ const useSendCommunityReactionMutation = ({
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
-    onMutate: async ({ chatroomId, messageId, reaction, reactionId }) => {
-      const query = QueryKeyGenerator.CommunityChatMessages(chatroomId);
+    onMutate: async ({
+      chatroomId,
+      messageId,
+      reaction,
+      reactionId,
+      chatroomIdentifier,
+    }) => {
+      const query = QueryKeyGenerator.CommunityMessageReactions(
+        chatroomId,
+        messageId
+      );
 
-      queryClient.setQueryData<InfiniteData<Message[]>>(query, (data) => {
-        if (!data) {
-          return;
-        }
-
-        // Find message and return the same data in case message isn't found.
-        const { messageIndex, pageIndex } = findMessageInPages(
-          messageId,
-          data.pages
-        );
-        if (messageIndex === -1 && pageIndex === -1) {
-          return;
-        }
-
-        const messageToUpdate = { ...data.pages[pageIndex][messageIndex] };
-        switch (messageToUpdate.type) {
-          case 'media':
-          case 'mediaReply':
-          case 'text':
-          case 'textReply': {
-            const userDetails = queryClient.getQueryData<UserProfile>(
-              QueryKeyGenerator.SelfUser()
-            );
-            messageToUpdate.reactions = [
-              ...messageToUpdate.reactions,
-              {
-                reactionId,
-                reactedAt: Date.now(),
-                reaction,
-                sender: userDetails?.userId ?? -1,
-              },
-            ];
-            // messageToUpdate.updatedAt = messageToUpdate.updatedAt - 1;
-            const updatedPages = updateMessageInPages(
-              messageToUpdate,
-              data.pages
-            );
-
-            return { ...data, pages: updatedPages };
-          }
-        }
-
-        return;
+      queryClient.setQueryData(query, (data: Reaction[]) => {
+        if (!data)
+          return [
+            {
+              reactedAt: Date.now(),
+              reaction: reaction,
+              reactionId,
+              sender: senderMeta?.userId,
+            },
+          ];
+        return [
+          ...data,
+          {
+            reactedAt: Date.now(),
+            reaction: reaction,
+            reactionId,
+            sender: senderMeta?.userId,
+          },
+        ];
       });
 
       if (onMutate) {
-        onMutate({ chatroomId, messageId, reaction, reactionId });
+        onMutate({
+          chatroomId,
+          messageId,
+          reaction,
+          reactionId,
+          chatroomIdentifier,
+        });
       }
 
       return { success: true };
