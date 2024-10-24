@@ -31,6 +31,7 @@ import {
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 import { CommunityHeaderRef } from './components/Header/types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CommunityChatScreen = ({ navigation, route }: Props) => {
   const moreOptionsRef = useRef<MoreOptionsRef>(null);
@@ -90,6 +91,13 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   };
   const onPressVerify = () => {
     verificationSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CommunityChat,
+      eventName: 'Verification Button Pressed',
+      properties: {
+        flow: 'Bottom sheet',
+      },
+    });
     setTimeout(() => {
       navigation.navigate('UserProfile', {
         screen: 'UserProfileEdit',

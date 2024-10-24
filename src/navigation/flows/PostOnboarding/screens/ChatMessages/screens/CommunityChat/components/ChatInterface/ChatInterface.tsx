@@ -8,6 +8,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { Message, UserSentMessage } from '@types';
 import {
   ReportFnProps,
@@ -145,6 +146,10 @@ const ChatInterface = ({
   }, [updateLastReadTime, data]);
 
   const onPressVerification = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CommunityChat,
+      eventName: 'Verification Button Pressed',
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: {

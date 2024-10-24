@@ -214,6 +214,17 @@ const ReactionContent = ({
           emojis={emojis}
           loading={false}
           perLine={8}
+          enabledCategories={[
+            'emojis',
+            'activities',
+            'emotion',
+            'flags',
+            'nature',
+            'objects',
+            'people',
+            'places',
+            'food',
+          ]}
           onSelect={(emoji) => onSelectEmoji(emoji)}
         />
       </BottomSheet>
