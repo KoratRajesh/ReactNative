@@ -1,4 +1,5 @@
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import * as Haptics from 'expo-haptics';
+
 import Animated, {
   Extrapolation,
   interpolate,
@@ -7,18 +8,16 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
-
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { MagicWandIcon, ReplyIcon, Show } from '@components';
-
-import styles from './styles';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from './types';
 import { View } from 'react-native';
+import styles from './styles';
 
 const MAX_TRANSLATION = dimensions[20];
-const CUTOFF_DISTANCE = dimensions[10];
+const CUTOFF_DISTANCE = dimensions[15];
 
 const ChatGestureDetector = ({
   children,

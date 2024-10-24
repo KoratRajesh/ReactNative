@@ -151,7 +151,7 @@ const Header = () => {
               <BellIcon
                 color={colors.primary.yaleBlue}
                 size={16}
-                strokeWidth={2}
+                strokeWidth={1.6}
               />
               <Show when={hasUnreadNotifications}>
                 <View
