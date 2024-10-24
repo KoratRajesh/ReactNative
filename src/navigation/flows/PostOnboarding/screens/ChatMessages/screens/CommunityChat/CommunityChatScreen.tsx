@@ -1,5 +1,4 @@
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Animated, Keyboard, View, ViewStyle } from 'react-native';
+import { Animated, Keyboard, View } from 'react-native';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   BottomSheet,
@@ -8,7 +7,7 @@ import {
   GestureSheetRef,
   ScreenFrame,
 } from '@components';
-import { colors, dimensions, gradients } from '@foundation';
+import { colors, gradients } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
@@ -49,7 +48,6 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
     openVerificationSheet,
     initialMessageId,
   } = route.params;
-  const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
   const { data: reactionData } = useReactionSheetQuery();
@@ -76,10 +74,6 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
   });
 
   const reactionBottomSheetRef = useRef<BottomSheetRef>(null);
-
-  const wrapperStyles: ViewStyle = {
-    paddingTop: Math.max(dimensions[12], top),
-  };
 
   const collapseSheet = () => {
     gestureSheetRef.current?.collapse();
@@ -156,13 +150,12 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
 
   return (
     <ScreenFrame colors={gradients.extraDarkBlue}>
-      <View style={[styles.wrapper, wrapperStyles]}>
+      <View style={styles.wrapper}>
         <Header
           ref={headerRef}
           communityData={communityData}
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
-          onPressHeading={() => {}}
           onPressMoreOptions={() => {
             Keyboard.dismiss();
             expandSheet();

@@ -12,6 +12,7 @@ import {
   Modal,
   Pressable,
   View,
+  ViewStyle,
 } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import {
@@ -24,6 +25,7 @@ import {
 
 import EditInfoModal from '../EditInfoModal';
 import styles from './styles';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AnimatedImage = Animated.createAnimatedComponent(Image);
 const AnimatedText = Animated.createAnimatedComponent(StyledText);
@@ -31,15 +33,15 @@ const width = Dimensions.get('screen').width;
 
 const Header = forwardRef<CommunityHeaderRef, Props>(
   (
-    {
-      navigateToPrevScreen,
-      onPressMoreOptions,
-      height,
-      communityData,
-      onPressHeading,
-    },
+    { navigateToPrevScreen, onPressMoreOptions, height, communityData },
     ref
   ) => {
+    const { top } = useSafeAreaInsets();
+
+    const wrapperStyles: ViewStyle = {
+      paddingTop: Math.max(dimensions[12], top),
+    };
+
     const animatedHeight = useSharedValue(0);
     const modalViewRef = useRef<View>(null);
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
@@ -73,7 +75,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
         ),
         transform: [
           {
-            translateX: interpolate(animatedHeight.value, [40, 200], [0, -29]),
+            translateX: interpolate(animatedHeight.value, [40, 200], [0, -24]),
           },
           {
             translateY: interpolate(animatedHeight.value, [40, 200], [0, 110]),
@@ -126,7 +128,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
     return (
       <>
         <Animated.View style={styles.header}>
-          <View style={styles.smallHeader}>
+          <View style={[styles.smallHeader, wrapperStyles]}>
             {/* <TopNavIconButton
               icon={
                 <BackWithShaftIcon
@@ -142,10 +144,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
                 size={dimensions[4]}
               />
             </Pressable>
-            <Pressable
-              style={styles.smallTitleContainer}
-              onPress={onPressHeading}
-            >
+            <View style={styles.smallTitleContainer}>
               <CommunityLogo
                 style={imageStyles}
                 uri={communityData?.mainImage ?? ''}
@@ -153,7 +152,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
               <AnimatedText style={[styles.title, titleStyles]} variant="h4">
                 {communityData?.title ?? ''}
               </AnimatedText>
-            </Pressable>
+            </View>
             <Pressable
               ref={modalViewRef}
               style={styles.menu}
