@@ -1,6 +1,7 @@
 export type FetchPreviewDataPayload = {
   url: string;
   authToken: string;
+  source: string;
 };
 export type FetchPreviewDataResponse = {
   success: boolean;

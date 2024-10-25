@@ -12,9 +12,10 @@ import { fetcher, getHeaders } from '../../utils';
 const getLinkPreviewMeta = async ({
   authToken,
   url,
+  source,
 }: Types.FetchPreviewDataPayload) => {
   const { data } = await fetcher<Types.FetchPreviewDataResponse>(
-    `/link-preview-metadata?text=${url}`,
+    `/link-preview-metadata?text=${url}&source=${source}`,
     {
       headers: getHeaders({ authToken }),
     }

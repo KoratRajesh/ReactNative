@@ -61,6 +61,7 @@ const BubbleContent = ({
   matchProfilePhoto,
   onPressReply,
   onPressPOVReply,
+  isCommunityChat,
 }: Props) => {
   // TODO: Handle messages based on `sendStatus` key.
   let renderedMessage: ReactNode | null = null;
@@ -77,6 +78,7 @@ const BubbleContent = ({
   const { data: linkData } = useLinkPreviewData({
     message,
     onGenerateLinkPreview,
+    isCommunityChat,
   });
 
   // Function to split and highlight text

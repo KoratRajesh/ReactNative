@@ -22,6 +22,7 @@ interface Options<TData>
   select?: (data: QueryData) => TData;
   message: UserSentMessage;
   onGenerateLinkPreview: (message: UserSentMessage) => void;
+  isCommunityChat: boolean;
 }
 
 const getFirstUrl = (text: string): string => {
@@ -34,6 +35,7 @@ const useLinkPreviewData = <T = QueryData>({
   onError,
   message,
   onGenerateLinkPreview,
+  isCommunityChat,
   ...options
 }: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
@@ -62,6 +64,7 @@ const useLinkPreviewData = <T = QueryData>({
       const data = await getLinkPreviewMeta({
         authToken,
         url,
+        source: isCommunityChat ? 'community_chat' : 'chat',
       });
       if (!data) return null;
       if (data) {

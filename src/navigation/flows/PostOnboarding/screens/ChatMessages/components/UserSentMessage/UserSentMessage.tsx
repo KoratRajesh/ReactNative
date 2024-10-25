@@ -96,6 +96,7 @@ const UserSentMessage = forwardRef<View, Props>(
       return (
         <>
           <BubbleContent
+            isCommunityChat={isCommunityChat ?? false}
             matchProfilePhoto={matchProfilePhoto}
             message={message}
             otherUserName={otherUserName}
