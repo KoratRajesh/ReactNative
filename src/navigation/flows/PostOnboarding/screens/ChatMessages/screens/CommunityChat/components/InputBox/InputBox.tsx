@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ChatInputBox,
   ChatInputBoxReplyTag,
@@ -11,6 +12,7 @@ import type {
   TextMessage,
   UserSentMessage,
 } from '@types';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { dimensions, gridSystem } from '@foundation';
 import {
   useFetchInitData,
@@ -69,6 +71,42 @@ const InputBox = ({
         Keyboard.dismiss();
         presentEditSheet();
         initMutate({ communityMessageSent: true });
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.CommunityChat,
+          eventName: 'First message sent',
+        });
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LastSentMessageTime,
+          Date.now()
+        );
+      } else {
+        const lastSentMessageTime = primitiveStorage.getNumber(
+          MetaInfoStorageKeys.LastSentMessageTime
+        );
+        if (lastSentMessageTime) {
+          const lastMessageDate = new Date(lastSentMessageTime);
+          const currentDate = new Date();
+
+          const isSameDay =
+            lastMessageDate.getFullYear() === currentDate.getFullYear() &&
+            lastMessageDate.getMonth() === currentDate.getMonth() &&
+            lastMessageDate.getDate() === currentDate.getDate();
+          if (!isSameDay) {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.CommunityChat,
+              eventName: 'Message sent - New day',
+            });
+          }
+        } else {
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.CommunityChat,
+            eventName: 'Message sent - New day',
+          });
+        }
+        primitiveStorage.set(
+          MetaInfoStorageKeys.LastSentMessageTime,
+          Date.now()
+        );
       }
 
       clearReply();

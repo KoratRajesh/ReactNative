@@ -55,4 +55,5 @@ export enum MetaInfoStorageKeys {
   UnderageDetails = 'meta.underageDetails',
   PublicKeys = 'meta.publicKeys',
   CloudinaryKeys = 'meta.cloudinaryKeys',
+  LastSentMessageTime = 'meta.lastSentMessageTime',
 }
