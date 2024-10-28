@@ -34,7 +34,6 @@ const useWelcomeApiQuery = ({ onError, ...options }: BaseOptions = {}) => {
       };
     },
     retry: (count: number, error: Error) => {
-      console.log('count', count);
       return retryCondition(count, error);
     },
     retryDelay: (failureCount: number, error: Error) => {

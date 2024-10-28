@@ -473,7 +473,6 @@ const POVFullScreen = ({ navigation, route }: Props) => {
           <TopNavIconButton
             icon={<CrossIcon />}
             onPress={() => {
-              console.log('onPressed');
               navigation.goBack();
             }}
           />

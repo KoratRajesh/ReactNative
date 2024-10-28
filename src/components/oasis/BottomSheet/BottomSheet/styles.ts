@@ -4,10 +4,10 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   handle: {
-    backgroundColor: colors.primary.blueShadesBlue_9,
+    backgroundColor: colors.divider.dividerWhiteDiv,
     height: dimensions[1.5],
-    marginTop: dimensions[2],
-    width: dimensions[15],
+    marginBottom: dimensions[1],
+    width: dimensions[11],
   },
 });
 

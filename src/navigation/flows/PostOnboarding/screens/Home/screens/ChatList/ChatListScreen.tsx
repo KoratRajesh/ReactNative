@@ -1,25 +1,23 @@
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { BaseButton, Show, StyledText } from '@components';
+import { CommunityTab, FriendsTab, MatchesTab, getChatTabs } from './tabs';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
+import {
+  useAvailableCommunitiesQuery,
+  useUpdateLastReadTimeMutation,
+} from '@hooks';
+import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
+
 import FastImage from 'react-native-fast-image';
+import { Header } from './components';
+import type { Props } from './types';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FriendsTab, MatchesTab } from './tabs';
-
-import { Header } from './components';
-import { Show, BaseButton, StyledText } from '@components';
-
-import styles from './styles';
-import { colors, dimensions } from '@foundation';
-
-import type { Props } from './types';
-import { useUpdateLastReadTimeMutation } from '@hooks';
-import { useCSChatRoomIdQuery, useUserDetailsQuery } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-
 const MAX_CHATROOMS_VISIBLE = 10;
-
-const TABS = ['Matches', 'Friends'] as const;
 
 const ChatListScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -27,11 +25,13 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const { mutate } = useUpdateLastReadTimeMutation();
   const { data: chatroomid } = useCSChatRoomIdQuery();
   const { data: userData } = useUserDetailsQuery({
-    select: (data) => ({ userId: data.userId }),
+    select: (data) => ({ userId: data.userId, gender: data.gender }),
     notifyOnChangeProps: ['data'],
   });
   const tab = route.params?.tab ?? 'Matches';
-
+  const { data: communityData } = useAvailableCommunitiesQuery({});
+  const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
+  console.log(TABS);
   useEffect(() => {
     if (tab) {
       setSelectedTab(tab);
@@ -41,8 +41,8 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const [isUnread, setIsUnread] = useState(false);
 
   const [selectedTab, setSelectedTab] = useState<typeof TABS[number]>(TABS[0]);
-  const changeSelectedTab = (tab: string) => {
-    if (tab === 'Matches' || tab === 'Friends') {
+  const changeSelectedTab = (tab: typeof TABS[number]) => {
+    if (tab === 'Matches' || tab === 'Friends' || tab === 'Community') {
       if (tab == 'Friends') {
         AnalyticsManager.logEvent({
           eventType: EventEnum.ChatsScreenFriends,
@@ -101,19 +101,29 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   useEffect(() => {
     AnalyticsManager.registerScreen('Chatlist screen');
   }, []);
+  const renderedTab: ReactNode = useMemo(() => {
+    switch (selectedTab) {
+      case 'Matches':
+        return <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />;
+      case 'Friends':
+        return <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />;
+      case 'Community':
+        if (communityData?.data.length && communityData?.data.length > 0) {
+          return <CommunityTab />;
+        }
+        setSelectedTab('Matches');
+        // return null;
+        break;
+      default:
+        break;
+    }
+  }, [selectedTab, communityData?.data.length]);
 
   return (
     <View style={[styles.wrapper, wrapperStyle]}>
       <Header changeSelectedTab={changeSelectedTab} selectedTab={selectedTab} />
       <View style={styles.cardContentWrapper}>
-        <Show
-          when={selectedTab === 'Matches'}
-          fallback={
-            <FriendsTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-          }
-        >
-          <MatchesTab maxVisibleConversations={MAX_CHATROOMS_VISIBLE} />
-        </Show>
+        {renderedTab}
         <Show when={selectedTab === 'Matches'}>
           <View style={styles.csButton}>
             <BaseButton
@@ -122,23 +132,14 @@ const ChatListScreen = ({ navigation, route }: Props) => {
               icon={
                 <FastImage
                   source={require('@images/chat-list-screen/help-icon.webp')}
-                  style={{
-                    height: 16,
-                    width: 16,
-                  }}
+                  style={styles.helpIcon}
                 />
               }
               onPress={navigateToCSChatRoom}
             />
             <Show when={isUnread}>
               <View style={styles.unreadIndicator}>
-                <StyledText
-                  variant="c2-m"
-                  style={{
-                    alignSelf: 'center',
-                    color: colors.common.white,
-                  }}
-                >
+                <StyledText style={styles.unreadText} variant="c2-m">
                   1
                 </StyledText>
               </View>

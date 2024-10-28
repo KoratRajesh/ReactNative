@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.monoVariants.chillGrey_1,
     borderRadius: borderRadii['md'],
     paddingHorizontal: dimensions[3],
-    position: 'absolute',
+    // position: 'absolute',
     width: dimensions[48],
   },
   messageWrapper: {

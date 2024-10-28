@@ -32,9 +32,6 @@ const styles = StyleSheet.create({
     borderWidth: CARD_BORDER,
     maxWidth: gridSystem.screenGrid.getWidthByColumns(5),
     minWidth: 64,
-    // paddingBottom: 4,
-    // paddingHorizontal: CARD_PADDING,
-    // paddingTop: CARD_PADDING,
   },
 });
 

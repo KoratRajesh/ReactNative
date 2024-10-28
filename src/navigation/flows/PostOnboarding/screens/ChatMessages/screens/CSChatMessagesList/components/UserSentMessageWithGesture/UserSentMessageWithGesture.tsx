@@ -1,8 +1,7 @@
 import { ChatGestureDetector, UserSentMessage } from '../../../../components';
 
-import styles from './styles';
-
 import type { Props } from './types';
+import styles from './styles';
 
 const Message = ({
   data,
@@ -30,6 +29,7 @@ const Message = ({
       }}
     >
       <UserSentMessage
+        chatRoomId={''}
         message={data}
         otherUserName={otherUserName}
         selfUserId={selfUserId}

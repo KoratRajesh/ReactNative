@@ -1,11 +1,12 @@
-import type { Gender } from './Gender';
 import type { Artist, WatchlistItem } from './interests';
-import type MemeSeed from './MemeSeed';
-import type ReviewState from './ReviewState';
-import type { MatchReason } from '../Match';
-import UserMedia from './UserMedia';
+
 import Badge from './Badge';
+import type { Gender } from './Gender';
+import type { MatchReason } from '../Match';
+import type MemeSeed from './MemeSeed';
 import { Prompt } from './Prompt';
+import type ReviewState from './ReviewState';
+import UserMedia from './UserMedia';
 import { VerificationState } from '@api/v2/users/profiles/types';
 
 interface BaseProfile {
@@ -101,6 +102,7 @@ interface UserProfile extends BaseProfile {
   verificationState: VerificationState;
   watchlist?: WatchlistItem[];
   hasEnabledReadReceipts: boolean;
+  communityHandleName?: string;
 }
 
 export type { MatchProfile, UserProfile };

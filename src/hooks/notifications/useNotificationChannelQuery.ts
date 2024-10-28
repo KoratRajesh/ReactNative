@@ -3,6 +3,7 @@ import { useAuth, useSignInStatus } from '../auth';
 
 import { createChannelGroups } from '@api';
 import { useQuery } from '@tanstack/react-query';
+import { Platform } from 'react-native';
 
 const useNotificationChannelQuery = () => {
   const authToken = useAuth((auth) => auth.token);
@@ -20,7 +21,7 @@ const useNotificationChannelQuery = () => {
       return data;
     },
     keepPreviousData: true,
-    enabled: isSignedIn,
+    enabled: isSignedIn && Platform.OS === 'android',
     staleTime: Infinity,
     cacheTime: Infinity,
     refetchOnReconnect: false,

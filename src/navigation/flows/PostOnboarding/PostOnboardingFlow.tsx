@@ -25,6 +25,7 @@ import {
   MatchProfileScreen,
   MemePreferencesScreen,
   MyMemesPreviewScreen,
+  NotificationCenter,
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
   ProfileVerificationScreen,
@@ -81,6 +82,7 @@ import {
   InterventionQueryData,
   useAIPromptsQuery,
   useAuth,
+  useAvailableCommunitiesQuery,
   useFetchAvailableItems,
   useFetchInitData,
   useFetchOfferProducts,
@@ -161,7 +163,7 @@ const PostOnboardingFlow = () => {
   const twoXMemeModalRef = useRef<BottomModalRef>(null);
 
   const authToken = useAuth((auth) => auth.token);
-
+  useAvailableCommunitiesQuery({});
   useAIPromptsQuery({});
   const { mutateAsync } = useVerifyPendingPurchasesMutation({});
   const { updateMatchesData } = updateSchmoozedYouMatches();
@@ -191,6 +193,7 @@ const PostOnboardingFlow = () => {
     select: (data) => data.userAppConfig,
     notifyOnChangeProps: ['data'],
   });
+  const { refetch, data: user } = useUserDetailsQuery();
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
@@ -207,6 +210,107 @@ const PostOnboardingFlow = () => {
     select: (data) => data.pendingMatchList,
   });
 
+  const camalize = function camalize(str) {
+    return str
+      .toLowerCase()
+      .replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
+  };
+  useEffect(() => {
+    const snapshot = firestore()
+      .collection('user-profiles')
+      .doc(`${user?.userId ?? 0}`);
+
+    const unsubscribe = snapshot.onSnapshot((doc) => {
+      const data = doc.data();
+      if (!data || !user) return;
+
+      for (const keyVal in data) {
+        const dataValue = data[keyVal];
+        const keyName = camalize(keyVal);
+        if (keyVal === 'communities_joined') {
+          client.setQueryData(QueryKeyGenerator.JoinedCommunities(), () => {
+            return {
+              ...dataValue,
+            };
+          });
+        } else if (keyVal === 'notification_centre_topics') {
+          client.setQueryData(
+            QueryKeyGenerator.NotificationCenterTopics(),
+            () => {
+              return {
+                ...dataValue,
+              };
+            }
+          );
+        }
+
+        if (
+          keyName in user &&
+          dataValue != user[camalize(keyVal)] &&
+          typeof dataValue === typeof user[camalize(keyVal)]
+        ) {
+          console.log('keyName', keyName);
+          client.setQueryData(
+            QueryKeyGenerator.SelfUser(),
+            (prev: UserProfile) => {
+              if (!prev) return prev;
+              const firebaseVerificationState = data.verification_state;
+              const keysForToast = [
+                'verification_state',
+                'humanFaceReviewState',
+              ];
+
+              if (firebaseVerificationState && keysForToast.includes(keyName)) {
+                const positiveStates: VerificationState[] = ['VERIFIED'];
+                const negativeStates: VerificationState[] = [
+                  'REJECTED',
+                  'REJECTED__FACE_NOT_MATCH',
+                  'REJECTED__POSE_NOT_MATCH',
+                ];
+                if (positiveStates.includes(firebaseVerificationState)) {
+                  Toast.show({
+                    type: 'customToast',
+                    text1:
+                      'Verification successful. A badge will be added to your profile!',
+
+                    props: {
+                      imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
+                    },
+                  });
+                } else if (negativeStates.includes(firebaseVerificationState)) {
+                  Toast.show({
+                    type: 'retryToast',
+                    text1:
+                      'Your photo verification has failed. Please try again',
+                    props: {
+                      imageSource: require('@images/profile-verification-screen/warning.webp'),
+                      showRetry:
+                        firebaseVerificationState !==
+                        'REJECTED__FACE_NOT_MATCH',
+                      onPress: () =>
+                        navigation.navigate('ProfileVerification', {
+                          screen: 'PhotoConfirmation',
+                          params: { isRejectedPose: true, photoPath: '' },
+                        }),
+                    },
+                  });
+                }
+              }
+
+              return {
+                ...prev,
+                [keyName]: dataValue,
+              };
+            }
+          );
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [client, navigation, user]);
+
   const { mutate: weMetMutate } = useWeMetMutation();
   const { data: schmoozedYouList } = useSchmoozedYouMatches();
   const schmoozedYouMatchList = useMemo(() => {
@@ -216,7 +320,7 @@ const PostOnboardingFlow = () => {
 
   const navigationCheckedforSchmoozedYou = useRef<boolean>(false);
   const showPaymentModalFromBackground = useRef<boolean>(false);
-  const { refetch, data: user } = useUserDetailsQuery();
+
   const [openReferralAfterTimeout, setOpenReferralAfterTimeout] =
     useState(false);
   const weMetQuestionSheetRef = useRef<BottomSheetRef>(null);
@@ -487,6 +591,10 @@ const PostOnboardingFlow = () => {
 
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
 
+  const { refetch: refetchAvailableCommunities } = useAvailableCommunitiesQuery(
+    {}
+  );
+
   const devcycleClient = useDevCycleClient();
 
   useEffect(() => {
@@ -742,6 +850,45 @@ const PostOnboardingFlow = () => {
     },
     [navigation]
   );
+
+  const handleCommunityChatRouting = useCallback(
+    (data, checkForOpenChatroom) => {
+      const chatroomId = data['chatroomId'];
+      console.log('data', data);
+      const chatroomIdentifier = data['communityIdentifier'];
+      if (checkForOpenChatroom) {
+        const state = navigation.getState();
+        if (!state) {
+          return;
+        }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { name, params } = state.routes[state.routes.length - 1] as any;
+
+        if (name === 'ChatMessages' && params.screen === 'CommunityChat') {
+          if (params.params.chatRoomId === chatroomId) return;
+        }
+
+        navigation.navigate('ChatMessages', {
+          screen: 'CommunityChat',
+          params: {
+            chatroomId,
+            chatroomIdentifier,
+            openVerificationSheet: false,
+          },
+        });
+      } else {
+        navigation.navigate('ChatMessages', {
+          screen: 'CommunityChat',
+          params: {
+            chatroomId,
+            chatroomIdentifier,
+            openVerificationSheet: false,
+          },
+        });
+      }
+    },
+    [navigation]
+  );
   const handleOnMessage = useCallback(
     async (message: FirebaseMessagingTypes.RemoteMessage) => {
       if (!message.data) return;
@@ -877,6 +1024,10 @@ const PostOnboardingFlow = () => {
           case 'refetch-profile':
             refetch();
             break;
+          case 'refetch-available-communities':
+            console.log('refetching available communities');
+            refetchAvailableCommunities();
+            break;
         }
       }
     },
@@ -886,6 +1037,7 @@ const PostOnboardingFlow = () => {
       navigation,
       notificationMutate,
       refetch,
+      refetchAvailableCommunities,
       updateMatchesData,
     ]
   );
@@ -909,6 +1061,9 @@ const PostOnboardingFlow = () => {
             navigationCheckedforSchmoozedYou.current = true;
             handleChatRouting(message.data, false);
             break;
+          case 'community-chat':
+            handleCommunityChatRouting(message.data, false);
+            break;
           case 'ai-bot':
             navigation.navigate('AIBot', {
               screen: 'AIChatScreen',
@@ -930,6 +1085,10 @@ const PostOnboardingFlow = () => {
           case 'match':
             navigationCheckedforSchmoozedYou.current = false;
             break;
+          case 'refetch-available-communities':
+            console.log('refetching available communities');
+            refetchAvailableCommunities();
+            break;
           default:
             navigationCheckedforSchmoozedYou.current = true;
         }
@@ -937,10 +1096,12 @@ const PostOnboardingFlow = () => {
     },
     [
       handleChatRouting,
+      handleCommunityChatRouting,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigation,
       notificationMutate,
+      refetchAvailableCommunities,
     ]
   );
 
@@ -974,6 +1135,9 @@ const PostOnboardingFlow = () => {
             handleChatRouting(message.data, true);
             navigationCheckedforSchmoozedYou.current = true;
             break;
+          case 'community-chat':
+            handleCommunityChatRouting(message.data, true);
+            break;
           case 'supportChat':
             handleSupportChatRouting();
             navigationCheckedforSchmoozedYou.current = true;
@@ -982,6 +1146,10 @@ const PostOnboardingFlow = () => {
             navigationCheckedforSchmoozedYou.current = false;
             await updateMatchesData();
             checkForSchmoozedYouMatches();
+            break;
+          case 'refetch-available-communities':
+            console.log('refetching available communities');
+            refetchAvailableCommunities();
             break;
           case 'ai-bot':
             navigation.navigate('AIBot', {
@@ -996,12 +1164,14 @@ const PostOnboardingFlow = () => {
     [
       checkForSchmoozedYouMatches,
       handleChatRouting,
+      handleCommunityChatRouting,
       handlePurchaseItemsRefetch,
       handleSupportChatRouting,
       navigation,
       notificationMutate,
       refetch,
       updateMatchesData,
+      refetchAvailableCommunities,
     ]
   );
   const realm = useRealm();
@@ -1378,91 +1548,6 @@ const PostOnboardingFlow = () => {
       return;
     },
   });
-
-  const camalize = function camalize(str) {
-    return str
-      .toLowerCase()
-      .replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
-  };
-  useEffect(() => {
-    const snapshot = firestore()
-      .collection('user-profiles')
-      .doc(`${user?.userId ?? 0}`);
-
-    const unsubscribe = snapshot.onSnapshot((doc) => {
-      const data = doc.data();
-      if (!data || !user) return;
-
-      for (const keyVal in data) {
-        const dataValue = data[keyVal];
-        const keyName = camalize(keyVal);
-
-        if (
-          keyName in user &&
-          dataValue != user[camalize(keyVal)] &&
-          typeof dataValue === typeof user[camalize(keyVal)]
-        ) {
-          console.log('keyName', keyName);
-          client.setQueryData(
-            QueryKeyGenerator.SelfUser(),
-            (prev: UserProfile) => {
-              if (!prev) return prev;
-              const firebaseVerificationState = data.verification_state;
-              const keysForToast = [
-                'verification_state',
-                'humanFaceReviewState',
-              ];
-
-              if (firebaseVerificationState && keysForToast.includes(keyName)) {
-                const positiveStates: VerificationState[] = ['VERIFIED'];
-                const negativeStates: VerificationState[] = [
-                  'REJECTED',
-                  'REJECTED__FACE_NOT_MATCH',
-                  'REJECTED__POSE_NOT_MATCH',
-                ];
-                if (positiveStates.includes(firebaseVerificationState)) {
-                  Toast.show({
-                    type: 'customToast',
-                    text1:
-                      'Verification successful. A badge will be added to your profile!',
-
-                    props: {
-                      imageSource: require('@images/profile-verification-screen/verified-icon.webp'),
-                    },
-                  });
-                } else if (negativeStates.includes(firebaseVerificationState)) {
-                  Toast.show({
-                    type: 'retryToast',
-                    text1:
-                      'Your photo verification has failed. Please try again',
-                    props: {
-                      imageSource: require('@images/profile-verification-screen/warning.webp'),
-                      showRetry:
-                        firebaseVerificationState !==
-                        'REJECTED__FACE_NOT_MATCH',
-                      onPress: () =>
-                        navigation.navigate('ProfileVerification', {
-                          screen: 'PhotoConfirmation',
-                          params: { isRejectedPose: true, photoPath: '' },
-                        }),
-                    },
-                  });
-                }
-              }
-
-              return {
-                ...prev,
-                [keyName]: dataValue,
-              };
-            }
-          );
-        }
-      }
-    });
-    return () => {
-      unsubscribe();
-    };
-  }, [client, navigation, user]);
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
@@ -2140,6 +2225,10 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={InviteYourCrush}
             name="InviteYourCrush"
+          />
+          <PostOnboardingFlowStack.Screen
+            component={NotificationCenter}
+            name="NotificationCenter"
           />
         </PostOnboardingFlowStack.Navigator>
       </ToastProvider>

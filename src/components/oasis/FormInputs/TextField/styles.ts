@@ -4,7 +4,7 @@ import { colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   errorStack: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     flexDirection: 'row',
     gap: dimensions[1],
     paddingRight: 20,

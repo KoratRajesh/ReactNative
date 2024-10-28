@@ -24,7 +24,7 @@ const useGetErrorCodeData = ({ ...options }: BaseOptions) => {
       for (const key of Object.keys(response)) {
         NetworkErrorHandler.ErrorCodeMapping[key] = response[key];
       }
-      console.log('error map', NetworkErrorHandler.ErrorCodeMapping);
+
       return response;
     },
     enabled: true,

@@ -4,6 +4,14 @@ const QueryKeyGenerator = {
   // Chat data
   CSChatRoomId: () => ['chatMeta', 'customerSupport'],
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
+  NotificationCenterTopics: () => ['notification', 'center', 'topics'],
+  CommunityMessageReactions: (chatroomId, messageId) => [
+    'community',
+    'reactions',
+    chatroomId,
+    messageId,
+  ],
+  ReactionSheet: () => ['reaction', 'sheet'],
   AllChatRoomList: () => ['chatRoom', 'list'],
   ChatRoomList: (
     listType: 'archived' | 'matchesAndOutreach' | 'friends' | 'deleted',
@@ -18,6 +26,11 @@ const QueryKeyGenerator = {
   ChatMessages: (chatRoomId: ChatRoom['chatRoomId']) => [
     'chatMessages',
     chatRoomId,
+  ],
+  CommunityChatMessages: (chatroomId: string) => [
+    'Community',
+    'ChatMessages',
+    chatroomId,
   ],
   PopulateChatInput: () => ['populate', 'chat', 'input'],
   ChatAssistant: () => ['chat', 'assistant'],
@@ -119,6 +132,7 @@ const QueryKeyGenerator = {
   CrushList: () => ['crush', 'list'],
 
   NotificationChannels: () => ['notification', 'channels'],
+  IOSNotificationChannels: () => ['notification', 'ios', 'channels'],
 
   // UGC
   UgcTags: () => ['ugc', 'tags'],
@@ -151,6 +165,18 @@ const QueryKeyGenerator = {
 
   TestErrorCode: () => ['Test', 'Error', 'Code'],
   ErrorCodeActions: () => ['Error', 'Code', 'Actions'],
+  AvailableCommunities: () => ['Available', 'Communities'],
+  HandleNameSuggestions: () => ['Handle', 'Name', 'Suggestions'],
+  HandleNameAvailability: (handle) => [
+    'Handle',
+    'Name',
+    'Availability',
+    handle,
+  ],
+  CommunityNotifications: () => ['Community', 'Notifications'],
+  CommunityInfo: () => ['Community', 'Info'],
+  JoinedCommunities: () => ['Joined', 'Communities'],
+  NotificationCenter: (topics: string) => ['Notification', 'Center', topics],
 } as const;
 
 export default QueryKeyGenerator;

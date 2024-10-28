@@ -159,6 +159,7 @@ const MatchSuccessModal = ({
               colorScheme="black"
               label="Supervibe left"
               tipPosition="up"
+              tipSize={6}
               tipXOffset={100}
             />
           </View>

@@ -47,6 +47,7 @@ const OtherReasonsSheet = ({ onPressBack, onPressSubmit }: Props) => {
       </View>
       <TextArea
         autoFocus
+        maxLength={180}
         placeholder="Write your reason..."
         placeholderTextColor={colors.typography.tDisabled}
         onBlur={blurHandler}

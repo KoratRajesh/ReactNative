@@ -51,7 +51,6 @@ export { default as ShuffleIcon } from './Shuffle';
 export { default as SoundIcon } from './Sound';
 export { default as StarIcon } from './StarIcon';
 
-export { default as ThunderBoltIcon } from './ThunderBolt';
 export { default as TickIcon } from './Tick';
 
 export { default as UnMuteIcon } from './UnMuteIcon';

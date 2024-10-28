@@ -14,9 +14,11 @@ export interface Props {
   size?: 'sm' | 'lg';
   textCentered?: boolean;
   textVariant?: keyof typeof textVariants;
+  tipSize?: number;
 }
 
 export interface TipProps {
   color: ColorValue;
   size?: number;
+  tipPosition?: 'down' | 'up';
 }

@@ -30,6 +30,12 @@ const reducer = (state: ReducerState, payload: ReducerPayload) => {
         );
       }
       break;
+    case 'communities':
+      if (state[payload.type].has(payload.item.chatroomId)) {
+        state[payload.type].delete(payload.item.chatroomId);
+      } else {
+        state[payload.type].set(payload.item.chatroomId, payload.item);
+      }
   }
 
   return { ...state };

@@ -8,9 +8,5 @@ export interface Props {
   matchProfilePhoto?: string;
   onPressReply: () => void;
   onPressPOVReply: (povMessageId: string, index: number) => void;
-}
-
-export interface GifProps {
-  id: string;
-  messageId: string;
+  isCommunityChat: boolean;
 }

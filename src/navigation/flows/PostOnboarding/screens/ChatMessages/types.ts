@@ -13,6 +13,13 @@ const ChatMessagesScreenRoutes = [
 type ChatMessagesScreenRoute = typeof ChatMessagesScreenRoutes[number];
 
 type InternalChatMessagesScreenStackParamList = {
+  CommunityChat: {
+    chatroomId: string;
+    chatroomIdentifier: string;
+    openVerificationSheet: boolean;
+    initialMessageId?: string;
+  };
+  MediaCaption: { localImage: string; onSubmitCaption: (text: string) => void };
   CSChatMessagesList: undefined;
   MessageMedia: { media: Media<'image'> | Media<'video'> };
   NonCSChatMessagesList: {
@@ -26,11 +33,14 @@ type InternalChatMessagesScreenStackParamList = {
       pageX: number;
       pageY: number;
     };
+    height: number;
     message: UserSentMessage;
     otherUserName: string;
     isAIBotChatroom?: boolean;
+    chatroomIdentifier?: string;
     onPressFeedback?: () => void;
     onReportProfile?: (mesasgeId: string) => void;
+    isCommunityChat?: boolean;
   };
   WebView: {
     url: string;
@@ -54,7 +64,11 @@ type InternalChatMessagesScreenStackParamList = {
  */
 type ChatMessagesScreenStackParamList = Pick<
   InternalChatMessagesScreenStackParamList,
-  'CSChatMessagesList' | 'NonCSChatMessagesList' | 'POVFullScreen'
+  | 'CSChatMessagesList'
+  | 'NonCSChatMessagesList'
+  | 'POVFullScreen'
+  | 'CommunityChat'
+  | 'MediaCaption'
 >;
 
 export type {

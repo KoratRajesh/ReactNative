@@ -26,13 +26,12 @@ const AIResponseContainer = ({
   type,
   onRestartAIConversation,
 }) => {
-  console.log(responses.length, 'responses');
   const queryClient = useQueryClient();
 
   const { data } = useChatAssistantDetailsQuery();
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  console.log(data, (data?.retryCount ?? 0) + 1 < responses.length);
+
   useEffect(() => {
     if (responses.length < currentIndex + 1) {
       setCurrentIndex(0);

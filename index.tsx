@@ -1,6 +1,11 @@
 import * as SplashScreen from 'expo-splash-screen';
 
-import { ChatMessageMedia, Chatroom, Message } from '@db/realm';
+import {
+  ChatMessageMedia,
+  Chatroom,
+  Message,
+  NotificationItem,
+} from '@db/realm';
 import { DevCycleProvider, QueryProvider, ToastProvider } from '@providers';
 import { Toast as LocalToast, toastConfig } from '@components';
 
@@ -35,8 +40,8 @@ const AppWithProviders = () => {
         <RealmProvider
           closeOnUnmount={false}
           deleteRealmIfMigrationNeeded={__DEV__}
-          schema={[Message, Chatroom, ChatMessageMedia]}
-          schemaVersion={2}
+          schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
+          schemaVersion={3}
         >
           <SafeAreaProvider>
             <KeyboardProvider statusBarTranslucent>

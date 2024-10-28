@@ -1,14 +1,12 @@
-import { getDobString, mapValueToReviewState } from '@utils';
-
 import {
   Artist,
+  Badge,
   Gender,
   MatchProfile,
   MemeSeed,
   UserMedia,
   UserProfile,
   WatchlistItem,
-  Badge,
 } from '@types';
 import {
   ArtistRawData,
@@ -19,6 +17,7 @@ import {
   UserProfileRawData,
   WatchlistItemRawData,
 } from '../types';
+import { getDobString, mapValueToReviewState } from '@utils';
 
 function transformRawDataToInterest(interestsList: ArtistRawData[]): Artist[];
 function transformRawDataToInterest(
@@ -159,6 +158,7 @@ const convertResToProfileData = (data: UserProfileRawData): UserProfile => {
     isResetOperationPending: data.is_reset_operation_pending,
     showRatingCard: data.show_rating_card,
     hasEnabledReadReceipts: data.has_enabled_read_receipts,
+    communityHandleName: data.community_handle_name,
   };
 };
 

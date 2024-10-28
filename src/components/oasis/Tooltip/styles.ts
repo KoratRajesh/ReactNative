@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   tipWrapper: { position: 'absolute' },
   topTipWrapper: {
     bottom: '100%',
-    transform: [{ translateY: BORDER_WIDTH }, { rotateX: '180deg' }],
+    transform: [{ translateY: BORDER_WIDTH }],
   },
   wrapper: {
     alignSelf: 'flex-start',

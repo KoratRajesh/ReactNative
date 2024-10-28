@@ -1,27 +1,24 @@
-import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import { AVPlaybackStatus, ResizeMode, Video } from 'expo-av';
-import { useSharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import {
   CrossIcon,
   MuteIcon,
   PauseIcon,
   PlayIcon,
   Show,
+  StyledText,
   TopNavIconButton,
   UnMuteIcon,
 } from '@components';
-
-import styles from './styles';
+import { Pressable, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
-
-import type { Props } from './types';
 import { useRef, useState } from 'react';
-import { convertBase100ToHex } from '@utils';
 
+import FastImage from 'react-native-fast-image';
+import type { Props } from './types';
+import styles from './styles';
 import { useAuth } from '@hooks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSharedValue } from 'react-native-reanimated';
 
 const MessageMediaScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -109,56 +106,49 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
           />
         </Show>
       </View>
-
+      {media.caption ? (
+        <View style={styles.captionWrapper}>
+          {media.caption ? (
+            <StyledText
+              style={{
+                color: colors.common.white,
+              }}
+            >
+              {media.caption}
+            </StyledText>
+          ) : null}
+        </View>
+      ) : null}
       <View style={[styles.headerWrapper, headerStyle]}>
         <TopNavIconButton
           icon={
             <CrossIcon
-              color={colors.typography.vampireBlack}
-              size={dimensions[4]}
+              color={colors.primary.yaleBlue}
+              size={dimensions[5]}
+              strokeWidth={2}
             />
           }
           onPress={dismissScreen}
         />
       </View>
       {isVideo ? (
-        <View
-          style={{
-            position: 'absolute',
-            justifyContent: 'center',
-            alignItems: 'center',
-            bottom: 0,
-            paddingHorizontal: 12,
-            height: 80,
-            flexDirection: 'row',
-            backgroundColor:
-              colors.typography.vampireBlack + convertBase100ToHex(40),
-            width: '100%',
-          }}
-        >
-          <Pressable
-            style={{
-              padding: 8,
-            }}
-            onPress={onPressIcon}
-          >
+        <View style={styles.videoControlWrapper}>
+          <Pressable style={{ padding: 8 }} onPress={onPressIcon}>
             {isPlaying ? (
               <PauseIcon color={colors.common.white} />
             ) : (
               <PlayIcon color={colors.common.white} />
             )}
           </Pressable>
-          <View
-            style={{
-              flex: 1,
-            }}
-          />
-          <Pressable onPress={() => setIsMuted(!isMuted)}>
-            {!isMuted ? (
+          <Pressable
+            style={{ padding: 8 }}
+            onPress={() => setIsMuted(!isMuted)}
+          >
+            {isMuted ? (
               <UnMuteIcon
                 color={colors.common.white}
                 fillColor={colors.common.white}
-                size={dimensions[4.5]}
+                size={dimensions[5]}
               />
             ) : (
               <MuteIcon

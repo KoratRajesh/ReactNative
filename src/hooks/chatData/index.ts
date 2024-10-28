@@ -22,6 +22,7 @@ export { default as useChatroomAIFlirtDataQuery } from './useChatroomAIFlirtData
 export { default as useGenerateAIFlirtMutation } from './useGenerateAIFlirtMutation';
 export { default as useAIChatAssistantMessagesQuery } from './useAIChatAssistantMessagesQuery';
 export { default as useAskAssistantMutation } from './useAskAssistantMutation';
+export { default as useUpdateReactionMutation } from './useUpdateReactionMutation';
 
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';

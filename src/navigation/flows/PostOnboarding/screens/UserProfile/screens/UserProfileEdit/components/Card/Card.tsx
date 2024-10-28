@@ -1,16 +1,5 @@
-import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
-import { Modal, View, Pressable } from 'react-native';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-
-import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
 import {
   BingeListField,
   DatingIntentionField,
@@ -30,30 +19,37 @@ import {
   SmokingField,
   WorkField,
 } from '../Fields';
-
-import UnfilledSections from '../UnfilledSections';
-
-import styles from './styles';
+import { BottomModal, BottomModalRef, Show, StyledText } from '@components';
 import type { EditCardRef, Props } from './types';
-import type { ExtraProfileSection } from '../../types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PhotoGallery } from '../Fields/PhotoGallery';
-import { ProfileVerificationTile } from '../ProfileVerificationTile';
-
+import { Modal, Pressable, View } from 'react-native';
 import { QueryKeyGenerator, getAge } from '@utils';
-
-import { useUserDetailsQuery } from '@hooks';
-import PhotoReinstateModal from '../PhotoReinstateModal';
-import { useQueryClient } from '@providers';
-import { UserProfile } from '@types';
-import FreePremiumCard from '../FreePremiumCard';
-import { CompleteProfileModal } from '../CompleteProfileModal';
 import { colors, dimensions } from '@foundation';
-import Tip from '@components/oasis/Tooltip/Tip';
-import { EditProfileSectionEnum } from '../../../../types';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+
 import { AddPhotoRef } from '../Fields/PhotoGallery/types';
-import { RefreshControl } from 'react-native-gesture-handler';
+import { CompleteProfileModal } from '../CompleteProfileModal';
+import { EditProfileSectionEnum } from '../../../../types';
+import type { ExtraProfileSection } from '../../types';
 import FaceUnmatchModal from '../FaceUnmatchModal';
+import FreePremiumCard from '../FreePremiumCard';
+import { PhotoGallery } from '../Fields/PhotoGallery';
+import PhotoReinstateModal from '../PhotoReinstateModal';
+import { ProfileVerificationTile } from '../ProfileVerificationTile';
+import { RefreshControl } from 'react-native-gesture-handler';
+import Tip from '@components/oasis/Tooltip/Tip';
+import UnfilledSections from '../UnfilledSections';
+import { UserProfile } from '@types';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useUserDetailsQuery } from '@hooks';
+
 const toolTipTextMap = {
   verify: 'Verify your photo',
   profession: 'Fill your basic details here',
@@ -70,6 +66,7 @@ const Card = forwardRef<EditCardRef, Props>(
       routeToProfileVerification,
       navigateToEditArtistPreferences,
       navigateToWatchlistPreferences,
+      navigateToCSChatRoom,
       routeToRejectedPose,
       openProfileCompleteModal,
       scrollTo,
@@ -347,7 +344,7 @@ const Card = forwardRef<EditCardRef, Props>(
                 <View style={styles.primaryDetailsWrapper}>
                   <NameField />
                   <View style={styles.divider} />
-                  <GenderField />
+                  <GenderField navigateToCSChatRoom={navigateToCSChatRoom} />
                   <View style={styles.divider} />
                   <PronounsField />
                   <Show when={!isUnderAge}>
@@ -500,7 +497,11 @@ const MoreOptionsTip = ({
         </View>
 
         <View style={styles.tipWrapper}>
-          <Tip color={colors.common.black} size={dimensions[4.5]} />
+          <Tip
+            color={colors.common.black}
+            size={dimensions[3]}
+            tipPosition="down"
+          />
         </View>
       </Animated.View>
     </Show>

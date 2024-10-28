@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { AppState, Linking } from 'react-native';
+import { AppState } from 'react-native';
 
 import Tile from './Tile';
 
 import { useAuth } from '@hooks';
 
 import { NotificationManager } from '@managers';
-import { Logger } from '@utils';
+import { Logger, openNotificationSettings } from '@utils';
 import { dimensions } from '@foundation';
 import { NotificationIcon } from '@components';
 
@@ -22,14 +22,14 @@ const NotificationsTile = () => {
       if (isEnabled && authToken) {
         const status = await NotificationManager.requestPermission();
         if (status === 'DENIED') {
-          await Linking.openSettings();
+          openNotificationSettings();
         }
         await NotificationManager.updatePreferencesOnServer({
           authToken,
           isNotificationEnabled: isEnabled,
         });
       } else {
-        await Linking.openSettings();
+        openNotificationSettings();
       }
     } catch (error) {
       // Revert back to previous state if the operation fails.

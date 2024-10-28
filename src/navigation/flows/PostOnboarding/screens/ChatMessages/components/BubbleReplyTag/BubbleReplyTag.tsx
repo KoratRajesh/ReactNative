@@ -137,6 +137,7 @@ const BubbleReplyTag = ({
       isVideo = true;
       contentUrl = message.content[0].thumbnailUrl;
     }
+    const hasCaption = !!message.content[0].caption;
     const label = isGif ? 'GIF' : isVideo ? 'Video' : 'Photo';
     renderedMessage = (
       <View style={styles.mediaMessage}>
@@ -161,8 +162,18 @@ const BubbleReplyTag = ({
             style={styles.mediaReplyIcon}
           />
         </Show>
-        <StyledText style={styles.mediaMessageText} variant="c1-m">
-          {label}
+        <StyledText
+          style={[styles.mediaMessageText, { marginLeft: 4, marginRight: 16 }]}
+          variant="c1-m"
+        >
+          {hasCaption
+            ? (message.content[0].caption?.length ?? 0) > REPLY_CHAR_LIMIT
+              ? `${message.content[0].caption?.substring(
+                  0,
+                  REPLY_CHAR_LIMIT
+                )}...`
+              : message.content[0].caption
+            : label}
         </StyledText>
       </View>
     );

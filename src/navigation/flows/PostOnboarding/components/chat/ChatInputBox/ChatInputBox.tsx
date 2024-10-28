@@ -27,13 +27,12 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
   (
     {
       children,
-      leftSlot,
       otherRenderedMessageOptions,
       onSend,
       onBlur,
       onChangeText,
       onFocus,
-
+      hideSendButton,
       ...props
     },
     ref
@@ -84,8 +83,7 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
     };
 
     const hasHeader = isValidElement(children);
-    const isLeftSlotVisible =
-      isValidElement(leftSlot) && isTextEmpty && !hasHeader;
+
     const isBoxLessRounded = hasHeader || !isTextEmpty;
     const boxShadow = isBoxLessRounded
       ? innerShadows['zero']
@@ -127,7 +125,6 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
         shadowOffset={boxShadow}
         style={{
           ...styles.box,
-          ...(!isLeftSlotVisible ? styles.emptyLeftSlotBox : null),
           ...(isBoxLessRounded ? styles.lessRoundedBox : null),
           ...(hasHeader ? styles.replyBox : null),
           ...{ borderColor: BORDER_COLOR },
@@ -172,17 +169,21 @@ const ChatInputBox = forwardRef<ChatInputboxRef, Props>(
           </View>
 
           {/* Right side icons */}
-          <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
-            <Pressable style={styles.sendButton} onPress={sendTextMessage}>
-              <FastImage
-                source={require('@images/chat-screen/sendbutton.webp')}
-                style={{
-                  width: 24,
-                  height: 24,
-                }}
-              />
-            </Pressable>
-          </Show>
+          {hideSendButton ? (
+            <View />
+          ) : (
+            <Show fallback={otherRenderedMessageOptions} when={!isTextEmpty}>
+              <Pressable style={styles.sendButton} onPress={sendTextMessage}>
+                <FastImage
+                  source={require('@images/chat-screen/sendbutton.webp')}
+                  style={{
+                    width: 24,
+                    height: 24,
+                  }}
+                />
+              </Pressable>
+            </Show>
+          )}
         </View>
       </InnerShadowView>
     );

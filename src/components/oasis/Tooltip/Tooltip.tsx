@@ -25,6 +25,7 @@ const Tooltip = ({
   tipXOffset = dimensions[4],
   textCentered = false,
   textVariant = 'h4',
+  tipSize = TIP_SIZE,
 }: Props) => {
   const { backgroundColors, contentColor, tipColor } =
     colorSchemes[colorScheme];
@@ -87,8 +88,10 @@ const Tooltip = ({
         ]}
       >
         <Show
-          fallback={<Tip color={tipColor} size={TIP_SIZE} />}
           when={colorScheme === 'green'}
+          fallback={
+            <Tip color={tipColor} size={tipSize} tipPosition={tipPosition} />
+          }
         >
           <FastImage
             source={require('@images/profile-verification-screen/tip-green.webp')}

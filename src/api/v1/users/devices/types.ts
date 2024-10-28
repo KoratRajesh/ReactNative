@@ -8,6 +8,10 @@ export interface NotificationPreferencePayload {
     isNotificationEnabled: boolean;
     platform: PlatformOSType;
     version: string;
+    ios_channel_permissions?: {
+      id: string;
+      is_notification_on: boolean;
+    }[];
   };
 }
 
@@ -21,7 +25,11 @@ export interface NotificationPreferenceRawPayload {
   brand: string;
   device_id: string;
   device_key: string;
-  android_channel_permissions: {
+  android_channel_permissions?: {
+    id: string;
+    is_notification_on: boolean;
+  }[];
+  ios_channel_permissions?: {
     id: string;
     is_notification_on: boolean;
   }[];

@@ -230,6 +230,7 @@ const transformInitData = (rawData: Init_Raw) => {
     isEarlyUserFlowEnabled: rawData.is_early_user_flow_enabled,
     userAppConfig: {
       hasRearrangedPhotos: rawData.user_app_config.hasRearrangedPhotos ?? false,
+      communityMessageSent: rawData.user_app_config.communityMessageSent,
       chatAssistantFTUEShown:
         rawData.user_app_config.chatAssistantFTUEShown ?? false,
       verifyNudgeModalShown:
@@ -324,6 +325,8 @@ const transformInitData = (rawData: Init_Raw) => {
       rawData.send_session_time_tracking_event_to_backend,
     sendSessionTimeTrackingEventToMixpanel:
       rawData.send_session_time_tracking_event_to_mixpanel,
+    isNotificationCentreEnabled:
+      rawData.is_notification_centre_enabled ?? false,
   };
   return transformedData;
 };

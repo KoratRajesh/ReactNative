@@ -17,6 +17,10 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
   ///TODO Recycling key
   const isText = typeof reply.content === 'string';
   let text = isText ? (reply.content as string) : '';
+  const hasMediaCaption =
+    reply.type === 'media' || reply.type === 'mediaReply'
+      ? !!reply.content[0].caption
+      : false;
   if (text.length > REPLY_CHAR_LIMIT) {
     text = `${text.substring(0, REPLY_CHAR_LIMIT)}...`;
   }
@@ -53,6 +57,14 @@ const ChatInputBoxReplyTag = ({ reply, senderName, onClear }: Props) => {
               {text}
             </StyledText>
           </Show>
+          {hasMediaCaption ? (
+            <StyledText style={styles.textMessage} variant="b2-m">
+              {`${reply.content[0].caption.substring(
+                0,
+                Math.max(reply.content[0].caption.length, REPLY_CHAR_LIMIT)
+              )}...`}
+            </StyledText>
+          ) : null}
         </View>
 
         <Show when={!!mediaData}>

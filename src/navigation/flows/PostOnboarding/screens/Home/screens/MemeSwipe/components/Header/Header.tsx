@@ -1,26 +1,31 @@
-import { useRef } from 'react';
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  BellIcon,
   BottomSheet,
   BottomSheetRef,
   OutlinedText,
-  PlusIcon,
   Show,
   TopNavIconButton,
 } from '@components';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useFetchInitData, useFetchUgcProfile } from '@hooks';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
+import { useEffect, useRef, useState } from 'react';
+import {
+  useFetchInitData,
+  useNotificationCenterQuery,
+  useUserDetailsQuery,
+} from '@hooks';
 
-import { HeaderProfileButton } from '../../../../components';
-
-import styles from './styles';
-import { NavigationProp } from '../../types';
-import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
+import { DBNotificationItem } from '@types';
+import FastImage from 'react-native-fast-image';
+import { HeaderProfileButton } from '../../../../components';
+import { MemeOfficerCard } from '@navigation/flows/PostOnboarding/components';
+import { NavigationProp } from '../../types';
+import { View } from 'react-native';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
 
 const Header = () => {
   const ugcSheetRef = useRef<BottomSheetRef>(null);
@@ -29,17 +34,9 @@ const Header = () => {
     createHandleRef.current?.present();
   };
 
-  const { data: configData } = useFetchInitData({
-    select: (data) => ({
-      isUgcEnabled: data.isUgcEnabled,
-      userAppConfig: data.userAppConfig,
-    }),
-  });
+  const { data: initData } = useFetchInitData();
 
-  const { data: ugcUser } = useFetchUgcProfile({
-    select: (data) => data.ugcUser,
-  });
-
+  useNotificationCenterQuery();
   const navigation = useNavigation<NavigationProp>();
 
   const navigateToProfileScreen = () => {
@@ -70,27 +67,6 @@ const Header = () => {
     navigation.navigate('MemePreferences', {});
   };
 
-  const onPressPlusIcon = () => {
-    if (!ugcUser) {
-      return;
-    }
-    if (ugcUser.type === 'UGC_FEATURED_CREATOR') {
-      if (ugcUser.handleName) {
-        navigateToMemeProfile();
-      } else {
-        ugcSheetRef.current?.present();
-      }
-    } else if (ugcUser.type === 'UGC_NORMAL_CREATOR') {
-      if (
-        (configData && !configData?.userAppConfig.ugcTncAccepted) ||
-        ugcUser.state === 'NO_UGC_MEME_UPLOADED'
-      ) {
-        ugcSheetRef.current?.present();
-      } else {
-        navigateToMemeProfile();
-      }
-    }
-  };
   const navigateToAddMemes = (images) => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.UGCPopUp,
@@ -102,6 +78,62 @@ const Header = () => {
     });
   };
 
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+
+  const realm = useRealm();
+
+  const [hasNotifications, setHasNotifications] = useState(false);
+
+  const [latestNotification, setLatestNotification] =
+    useState<DBNotificationItem | null>(null);
+
+  useEffect(() => {
+    const notificationObject = realm.objects('NotificationItem');
+    const filteredObjects = notificationObject
+      .filtered(
+        'isDeleted == false AND (expireAt == -1 OR expireAt > $0)',
+        Date.now()
+      )
+      .sorted('updatedAt', true);
+
+    setHasNotifications(filteredObjects.length > 0);
+    setLatestNotification(filteredObjects[0] as unknown as DBNotificationItem);
+    filteredObjects.addListener((collection) => {
+      setHasNotifications(collection.length > 0);
+      setLatestNotification(collection[0] as unknown as DBNotificationItem);
+    });
+    return () => filteredObjects.removeAllListeners();
+  }, [realm]);
+  useEffect(() => {
+    const unsubscribe = firestore()
+      .collection('notification_centre_v2')
+      .doc(`${userId ?? 0}`)
+      .onSnapshot((doc) => {
+        const data = doc.data();
+
+        if (!data) return;
+        if (latestNotification) {
+          console.log(latestNotification?.updatedAt, data.last_read_time);
+          if (latestNotification?.updatedAt > (data.last_read_time ?? 0)) {
+            setHasUnreadNotifications(true);
+          } else {
+            setHasUnreadNotifications(false);
+          }
+        }
+      });
+    return () => unsubscribe();
+  }, [latestNotification, userId]);
+
+  // console.log(items, 'items');
+
+  const navigateToNotificationCenter = () => {
+    navigation.navigate('NotificationCenter');
+  };
+
   return (
     <View style={styles.header}>
       <HeaderProfileButton onPress={navigateToProfileScreen} />
@@ -110,12 +142,35 @@ const Header = () => {
           SCHMOOZE
         </OutlinedText>
       </View>
-      <Show when={configData?.isUgcEnabled ?? false}>
+      <Show
+        when={initData?.isNotificationCentreEnabled ? hasNotifications : false}
+      >
         <TopNavIconButton
           icon={
-            <PlusIcon color={colors.primary.yaleBlue} size={dimensions[5]} />
+            <View>
+              <BellIcon
+                color={colors.primary.yaleBlue}
+                size={16}
+                strokeWidth={1.6}
+              />
+              <Show when={hasUnreadNotifications}>
+                <View
+                  style={{
+                    position: 'absolute',
+                    backgroundColor: colors.semantics.cinnamonRed,
+                    borderColor: colors.background.white,
+                    borderWidth: 1.2,
+                    height: dimensions[3],
+                    width: dimensions[3],
+                    borderRadius: borderRadii['full'],
+                    top: -3,
+                    right: -3,
+                  }}
+                />
+              </Show>
+            </View>
           }
-          onPress={onPressPlusIcon}
+          onPress={navigateToNotificationCenter}
         />
       </Show>
 

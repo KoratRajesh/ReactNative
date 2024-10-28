@@ -7,7 +7,8 @@ export { default as KeyboardAdjustableFrame } from './KeyboardAdjustableFrame';
 export { default as MessagesPageHeader } from './MessagesPageHeader';
 export { default as TimeTag } from './TimeTag';
 export { default as UserSentMessage } from './UserSentMessage';
-
+export { default as GifSendButton } from './GifSendButton';
+export { default as ReactionListBottomSheet } from './ReactionListBottomSheet';
 export * from './Bubble';
 export * from './BubbleContent';
 export * from './BubbleReaction';

@@ -36,7 +36,7 @@ export { default as CameraCaptureScreen } from './CameraCapture';
 
 export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
-
+export { default as NotificationCenter } from './NotificationCenter';
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';

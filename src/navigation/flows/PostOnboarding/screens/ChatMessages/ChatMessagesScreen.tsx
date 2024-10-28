@@ -1,5 +1,7 @@
 import {
   CSChatMessagesListScreen,
+  CommunityChatScreen,
+  MediaCaptionScreen,
   MessageMediaScreen,
   NonCSChatMessagesListScreen,
   POVFullScreen,
@@ -23,6 +25,10 @@ const ChatMessagesScreen = () => {
         screenOptions={navigatorOptions}
       >
         <ChatMessagesScreenStack.Screen
+          component={MediaCaptionScreen}
+          name="MediaCaption"
+        />
+        <ChatMessagesScreenStack.Screen
           component={CSChatMessagesListScreen}
           name="CSChatMessagesList"
         />
@@ -40,7 +46,10 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={SelectedChatMessageScreen}
           name="SelectedChatMessage"
-          options={{ presentation: 'transparentModal', animation: 'fade' }}
+          options={{
+            animation: 'fade',
+            presentation: 'containedTransparentModal',
+          }}
         />
         <ChatMessagesScreenStack.Screen
           component={WebViewScreen}
@@ -49,6 +58,10 @@ const ChatMessagesScreen = () => {
         <ChatMessagesScreenStack.Screen
           component={POVFullScreen}
           name="POVFullScreen"
+        />
+        <ChatMessagesScreenStack.Screen
+          component={CommunityChatScreen}
+          name="CommunityChat"
         />
       </ChatMessagesScreenStack.Navigator>
     </ReplyProvider>

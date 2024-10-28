@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native';
-
 import { borderRadii, colors, dimensions } from '@foundation';
+
+import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   contentWrapper: {
@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   media: {
+    alignSelf: 'center',
     aspectRatio: 1 / 1,
     borderRadius: borderRadii['xs'],
     height: dimensions[8],

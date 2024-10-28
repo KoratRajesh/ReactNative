@@ -1,30 +1,34 @@
+import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
+import { useAvailableCommunitiesQuery, useChatUnreadQuery } from '@hooks';
+
+import { ChatListScreenNavigationProp } from '../../types';
+import { HeaderProfileButton } from '../../../../components';
+import { Props } from './types';
+import TabBar from '../TabBar';
 import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import { getChatTabs } from '../../tabs';
+import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 
-import { ArchiveIcon, OutlinedText, Show, TopNavIconButton } from '@components';
-import { dimensions } from '@foundation';
-import { useChatUnreadQuery } from '@hooks';
-
-import { HeaderProfileButton } from '../../../../components';
-import TabBar from '../TabBar';
-import { ChatListScreenNavigationProp } from '../../types';
-import styles from './styles';
-
-const Header = ({ selectedTab, changeSelectedTab }) => {
+const Header = ({ selectedTab, changeSelectedTab }: Props) => {
   const navigation = useNavigation<ChatListScreenNavigationProp>();
 
   const { data: unreadData } = useChatUnreadQuery();
+  const { data: communityAvailaibilityData } = useAvailableCommunitiesQuery({});
+  const TABS = getChatTabs((communityAvailaibilityData?.data.length ?? 0) > 0);
 
-  const TABS = ['Matches', 'Friends'] as const;
   const navigateToArchiveScreen = () => {
     navigation.navigate('ArchivedChats');
   };
+
   const navigateToProfileScreen = () => {
     navigation.navigate('UserProfile', {
       screen: 'UserProfileOverview',
       params: { initialCard: 'SUBSCRIPTION' },
     });
   };
+
   return (
     <>
       <View style={styles.header}>

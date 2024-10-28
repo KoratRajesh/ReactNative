@@ -1,6 +1,6 @@
-import { getIsOnSameDay } from '@utils';
-
 import type { DateStampMessage, Message } from '@types';
+
+import { getIsOnSameDay } from '@utils';
 
 type ExchangableMessage = Exclude<Message, DateStampMessage>;
 

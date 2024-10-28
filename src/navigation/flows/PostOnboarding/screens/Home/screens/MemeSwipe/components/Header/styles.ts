@@ -1,4 +1,5 @@
-import { dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -13,6 +14,12 @@ const styles = StyleSheet.create({
     height: dimensions[4.5],
   },
   headerText: { flex: 1 },
+  unreadDot: {
+    backgroundColor: colors.red,
+    borderRadius: 100,
+    height: 5,
+    width: 5,
+  },
 });
 
 export default styles;

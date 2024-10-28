@@ -1,13 +1,13 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import { getLinkPreviewMeta } from '@api';
 import {
   Logger,
   QueryKeyGenerator,
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import { UserSentMessage } from '@types';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 
+import { UserSentMessage } from '@types';
+import { getLinkPreviewMeta } from '@api';
 import { useAuth } from '../auth';
 
 type SaveUserProfileAPI = typeof getLinkPreviewMeta;
@@ -22,6 +22,7 @@ interface Options<TData>
   select?: (data: QueryData) => TData;
   message: UserSentMessage;
   onGenerateLinkPreview: (message: UserSentMessage) => void;
+  isCommunityChat: boolean;
 }
 
 const getFirstUrl = (text: string): string => {
@@ -34,6 +35,7 @@ const useLinkPreviewData = <T = QueryData>({
   onError,
   message,
   onGenerateLinkPreview,
+  isCommunityChat,
   ...options
 }: Options<T>) => {
   const authToken = useAuth((auth) => auth.token);
@@ -44,7 +46,7 @@ const useLinkPreviewData = <T = QueryData>({
   const query = useQuery({
     queryKey: QueryKeyGenerator.LinkPreviewMeta(message.messageId),
     queryFn: async () => {
-      if (message.type !== 'text') return;
+      if (message.type !== 'text') return null;
       if (message.linkPreviewInfo) {
         const linkPreviewData = {
           ...message.linkPreviewInfo,
@@ -58,16 +60,20 @@ const useLinkPreviewData = <T = QueryData>({
         return linkPreviewData;
       }
       const url = getFirstUrl(message.content);
-      if (!url) return;
+      if (!url) return null;
       const data = await getLinkPreviewMeta({
         authToken,
         url,
+        source: isCommunityChat ? 'community_chat' : 'chat',
       });
-      const newMessage = {
-        ...message,
-        linkPreviewInfo: data,
-      };
-      onGenerateLinkPreview(newMessage);
+      if (!data) return null;
+      if (data) {
+        const newMessage = {
+          ...message,
+          linkPreviewInfo: data,
+        };
+        onGenerateLinkPreview(newMessage);
+      }
       return data;
     },
     cacheTime: Infinity,

@@ -1,0 +1,310 @@
+import { AnalyticsManager, EventEnum } from '@managers';
+import {
+  BackWithShaftIcon,
+  OutlinedText,
+  ScreenFrame,
+  TopNavIconButton,
+} from '@components';
+import {
+  DateHeader,
+  EmptyNotificationContainer,
+  NotificationItem,
+} from './components';
+import { FlatList, View } from 'react-native';
+import {
+  isWithinLast24Hours,
+  isWithinLast30Days,
+  isWithinLastWeek,
+  isWithinSameTimeFrame,
+} from '@utils';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  useJoinCommunityMutation,
+  useJoinedCommunitiesQuery,
+  useNotificationCenterQuery,
+  useUserDetailsQuery,
+} from '@hooks';
+
+import { DBNotificationItem } from '@types';
+import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
+import { Props } from './types';
+import { dimensions } from '@foundation';
+import firestore from '@react-native-firebase/firestore';
+import { useRealm } from '@realm/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const NotificationCenterScreen = ({ navigation }: Props) => {
+  const { fetchNextPage, isFetchingNextPage, hasNextPage } =
+    useNotificationCenterQuery();
+  const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
+  const [notification, setNotification] =
+    useState<NotificationCenterItem | null>(null);
+  const { mutateAsync } = useJoinCommunityMutation({
+    onSuccess: () => {
+      if (notification) {
+        navigation.navigate('ChatMessages', {
+          screen: 'CommunityChat',
+          params: {
+            chatroomId: notification.cta?.details?.chatroomId ?? '',
+            chatroomIdentifier:
+              notification.cta?.details?.communityIdentifier ?? '',
+            openVerificationSheet: true, // Now it's always a boolean
+          },
+        });
+      }
+    },
+  });
+
+  const [notifications, setNotifications] = useState(
+    [] as DBNotificationItem[]
+  );
+
+  const realm = useRealm();
+
+  useEffect(() => {
+    const notificationObject = realm.objects('NotificationItem');
+    const filteredObjects = notificationObject
+      .filtered(
+        'isDeleted == false AND (expireAt == -1 OR expireAt > $0)',
+        Date.now()
+      )
+      .sorted('updatedAt', true);
+
+    setNotifications(filteredObjects as unknown as DBNotificationItem[]);
+    filteredObjects.addListener((collection) => {
+      setNotifications(collection as unknown as DBNotificationItem[]);
+    });
+    return () => filteredObjects.removeAllListeners();
+  }, [realm]);
+
+  const { data } = useUserDetailsQuery();
+
+  const updateLastReadTime = useCallback(async () => {
+    const doc = firestore()
+      .collection('notification_centre_v2')
+      .doc(`${data?.userId ?? 0}`);
+
+    doc.set(
+      {
+        last_read_time: Date.now(),
+      },
+      { merge: true }
+    );
+  }, [data?.userId]);
+
+  useEffect(() => {
+    updateLastReadTime();
+  }, [updateLastReadTime, notifications]);
+
+  const renderItem = ({
+    item,
+    index,
+  }: {
+    item: DBNotificationItem;
+    index: number;
+  }) => {
+    const renderDateHeader = () => {
+      if (isWithinLast24Hours(item.createdAt)) {
+        return <DateHeader title="Now" />;
+      } else if (isWithinLastWeek(item.createdAt)) {
+        return <DateHeader title="Last week" />;
+      } else if (isWithinLast30Days(item.createdAt)) {
+        return <DateHeader title="Last 30 days" />;
+      }
+      return null;
+    };
+    const notification = JSON.parse(
+      item.notification
+    ) as NotificationCenterItem;
+    const onPressNotification = async () => {
+      switch (notification.cta?.action) {
+        case 'EDIT_PROFILE':
+          navigation.navigate('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: {
+              incognitoStatus: false,
+              openCompletetionModal: false,
+            },
+          });
+          break;
+        case 'VERIFY_PROFILE':
+          navigation.navigate('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: {
+              incognitoStatus: false,
+              scrollToSection: 'verify',
+            },
+          });
+
+          break;
+        case 'OPEN_COMMUNITY_CHATROOM':
+          {
+            const hasJoined =
+              !!joinedCommunities?.[
+                notification.cta?.details?.communityIdentifier ?? ''
+              ];
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.CommunityChat,
+              eventName: 'Open community',
+              properties: {
+                communityIdentifier:
+                  notification.cta?.details?.communityIdentifier ?? '',
+              },
+            });
+            navigation.navigate('ChatMessages', {
+              screen: 'CommunityChat',
+              params: {
+                chatroomId: notification.cta?.details?.chatroomId ?? '',
+                chatroomIdentifier:
+                  notification.cta?.details?.communityIdentifier ?? '',
+                openVerificationSheet: !hasJoined, // Now it's always a boolean
+                initialMessageId: notification.cta?.details?.messageId,
+              },
+            });
+          }
+          break;
+        case 'JOIN_COMMUNITY':
+          {
+            const hasJoined =
+              !!joinedCommunities?.[
+                notification.cta?.details?.communityIdentifier ?? ''
+              ];
+            setNotification(notification);
+            if (!hasJoined) {
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.CommunityChat,
+                eventName: 'Join Community',
+                properties: {
+                  communityIdentifier:
+                    notification.cta?.details?.communityIdentifier ?? '',
+                  flow: 'Notification Centre',
+                },
+              });
+              await mutateAsync({
+                communityIdentifier:
+                  notification.cta?.details?.communityIdentifier ?? '',
+              });
+            } else {
+              navigation.navigate('ChatMessages', {
+                screen: 'CommunityChat',
+                params: {
+                  chatroomId: notification.cta?.details?.chatroomId ?? '',
+                  chatroomIdentifier:
+                    notification.cta?.details?.communityIdentifier ?? '',
+                  openVerificationSheet: !hasJoined, // Now it's always a boolean
+                },
+              });
+            }
+          }
+          break;
+        case 'SCROLL_TO_MESSAGE':
+          AnalyticsManager.logEvent({
+            eventType: EventEnum.CommunityChat,
+            eventName: 'Open message',
+            properties: {
+              communityIdentifier:
+                notification.cta?.details?.communityIdentifier ?? '',
+            },
+          });
+          navigation.navigate('ChatMessages', {
+            screen: 'CommunityChat',
+            params: {
+              chatroomId: notification.cta?.details?.chatroomId ?? '',
+              chatroomIdentifier:
+                notification.cta?.details?.communityIdentifier ?? '',
+              openVerificationSheet: false, // Now it's always a boolean
+              initialMessageId: notification.cta?.details?.messageId,
+            },
+          });
+          break;
+      }
+    };
+
+    const showDateHeader =
+      index === 0 ||
+      (index > 0 &&
+        !isWithinSameTimeFrame(
+          item.createdAt,
+          notifications[index - 1].createdAt
+        ));
+
+    return (
+      <View style={{ marginBottom: 16, gap: 16 }}>
+        {showDateHeader ? renderDateHeader() : null}
+        <NotificationItem data={notification} onPress={onPressNotification} />
+      </View>
+    );
+  };
+  const isclosetobottom = ({
+    layoutmeasurement,
+    contentoffset,
+    contentsize,
+  }) => {
+    const paddingtobottom = 180; //distance from the bottom you want it to trigger.
+    return (
+      layoutmeasurement.height + contentoffset.y >=
+      contentsize.height - paddingtobottom
+    );
+  };
+  const { top, bottom } = useSafeAreaInsets();
+  return (
+    <ScreenFrame>
+      <View
+        style={{ paddingTop: top, paddingBottom: bottom, flex: 1, gap: 16 }}
+      >
+        <View
+          style={{
+            gap: 8,
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: 16,
+          }}
+        >
+          <TopNavIconButton
+            icon={<BackWithShaftIcon />}
+            onPress={() => {
+              navigation.goBack();
+            }}
+          />
+          <OutlinedText>Notifications</OutlinedText>
+        </View>
+
+        {notifications.length > 0 ? (
+          <View
+            style={{
+              flex: 1,
+            }}
+          >
+            <FlatList
+              data={notifications}
+              renderItem={renderItem}
+              contentContainerStyle={{
+                flexGrow: 1,
+
+                paddingBottom: 0,
+                paddingTop: dimensions[3],
+              }}
+              onScroll={(event) => {
+                if (
+                  isclosetobottom({
+                    contentoffset: event.nativeEvent.contentOffset,
+                    contentsize: event.nativeEvent.contentSize,
+                    layoutmeasurement: event.nativeEvent.layoutMeasurement,
+                  })
+                ) {
+                  if (!isFetchingNextPage && hasNextPage) {
+                    fetchNextPage();
+                  }
+                }
+              }}
+            />
+          </View>
+        ) : (
+          <EmptyNotificationContainer />
+        )}
+      </View>
+    </ScreenFrame>
+  );
+};
+
+export default NotificationCenterScreen;

@@ -14,7 +14,12 @@ const shadowOffset = {
   y: shadow.y,
 };
 
-const Switch = ({ variant = 'experimental', isSelected, onChange }: Props) => {
+const Switch = ({
+  variant = 'experimental',
+  isSelected,
+  onChange,
+  initialTransitionEnabled = true,
+}: Props) => {
   const translateX = useSharedValue(0);
   const experimentalStyles =
     variant === 'experimental'
@@ -37,6 +42,7 @@ const Switch = ({ variant = 'experimental', isSelected, onChange }: Props) => {
 
   return (
     <BaseSwitch
+      initialTransitionEnabled={initialTransitionEnabled}
       isSelected={isSelected}
       translateX={translateX}
       variant={variant}

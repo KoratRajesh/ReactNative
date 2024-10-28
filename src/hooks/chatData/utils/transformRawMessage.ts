@@ -48,6 +48,12 @@ const transformRawMessage = ({
     sendStatus: 'sent',
     conversationId: rawMessage.conversation_id,
     updatedAt: rawMessage.updated_at,
+    senderMeta: rawMessage.sender_meta
+      ? {
+          handle: rawMessage.sender_meta.handle,
+          profilePhoto: rawMessage.sender_meta.profile_photo,
+        }
+      : undefined,
   } satisfies Omit<MessageBase, 'type'>;
 
   switch (rawMessage.type) {
@@ -342,12 +348,13 @@ const transformMedia = (rawMedia: MediaRaw[], mediaPreviewWidth?: number) => {
         cloudinaryPublicId: data.cloudinary_public_id,
         awsPublicId: data.aws_public_id,
         thumbnailUrl: data.url,
+        caption: data.caption,
         previewUrl: mediaPreviewWidth
           ? getScaledImage({
               imageUrl: data.url,
               width: mediaPreviewWidth,
             })
-          : data.url,
+          : data.thumbnail_url,
       } satisfies Media<'image'>;
     } else {
       return {

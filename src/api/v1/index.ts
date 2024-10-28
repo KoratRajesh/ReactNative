@@ -11,3 +11,4 @@ export * from './referral';
 export * from './third-party';
 export * from './ai-bot';
 export * from './chat-assistant';
+export * from './communities';

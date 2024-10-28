@@ -1,16 +1,15 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
-
+import { BottomSheet, BottomSheetRef, Show } from '@components';
 import {
   SearchMatchesBottomSheet,
   ShareMemeSheetContent,
   ShareWithContactsSheetContent,
 } from './components';
-import { BottomSheet, BottomSheetRef, Show } from '@components';
+import { forwardRef, useEffect, useRef, useState } from 'react';
+import { sortChatRoomList, useJoinedCommunitiesQuery } from '@hooks';
 
-import type { Props } from './types';
-import { sortChatRoomList } from '@hooks';
-import { useRealm } from '@realm/react';
 import { ChatRoom } from '@types';
+import type { Props } from './types';
+import { useRealm } from '@realm/react';
 
 const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
   ({ data, onDismiss, onSubmit }, ref) => {
@@ -36,6 +35,8 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
     };
 
     const [chatList, setChatList] = useState<ChatRoom[]>();
+
+    const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
 
     const realm = useRealm();
 
@@ -79,7 +80,8 @@ const MemeShareSheet = forwardRef<BottomSheetRef, Props>(
           elevation={data?.screen == 'relate' ? 3 : undefined}
           name="MemeShareSheet"
           snapPoints={[
-            (chatList?.length ?? 0) === 0
+            (chatList?.length ?? 0) === 0 &&
+            (Object.keys(joinedCommunities ?? {}).length ?? 0) === 0
               ? '25'
               : (chatList?.length ?? 0) < 4
               ? '70%'

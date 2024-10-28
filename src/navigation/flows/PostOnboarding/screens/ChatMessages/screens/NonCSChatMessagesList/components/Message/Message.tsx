@@ -24,7 +24,11 @@ import type {
 } from './types';
 import { addOrUpdateMessageToRealm, getRealmMessageById } from '@db';
 import { useCallback, useRef } from 'react';
-import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
+import {
+  useSendAIBotMessageMutation,
+  useSendMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import FastImage from 'react-native-fast-image';
 import GiftMessage from '../GiftMessage';
@@ -33,6 +37,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import POVCard from '../POVCard';
 import { QueryKeyGenerator } from '@utils';
 import { StyledText } from '@components';
+import Toast from 'react-native-toast-message';
 import { colors } from '@foundation';
 import styles from './styles';
 import { updateMessageInPages } from '@hooks/chatData/utils';
@@ -51,7 +56,9 @@ const Message = ({
   isAIBotChatroom,
   onPressFeedback,
   chatRoomId,
+  chatroomIdentifier,
   onReportProfile,
+  isCommunityChat,
   ...props
 }: Props) => {
   const navigation = useNavigation<NavigationProp>();
@@ -72,9 +79,11 @@ const Message = ({
         <UserSentMessageWithGesture
           chatRoomId={chatRoomId}
           isBotChatroom={isAIBotChatroom}
+          isCommunityChat={isCommunityChat}
           message={data}
           selfUserId={selfUserId}
           {...props}
+          chatroomIdentifier={chatroomIdentifier}
           isDeletedChatroom={isDeletedChatroom}
           otherUserName={otherUserName}
           onPressFeedback={onPressFeedback}
@@ -133,6 +142,7 @@ const Message = ({
         return (
           <UserSentMessageWithGesture
             chatRoomId={chatRoomId}
+            chatroomIdentifier={chatroomIdentifier}
             isDeletedChatroom={isDeletedChatroom}
             matchProfilePhoto={avatarUrl}
             message={data}
@@ -210,6 +220,7 @@ const Message = ({
 
 const UserSentMessageWithGesture = ({
   chatRoomId,
+  chatroomIdentifier,
   isBotChatroom,
   isDeletedChatroom,
   matchProfilePhoto,
@@ -220,6 +231,7 @@ const UserSentMessageWithGesture = ({
   onReportProfile,
   otherUserName,
   selfUserId,
+  isCommunityChat,
 }: UserSentMessageWithGestureProps) => {
   const navigation = useNavigation<NavigationProp>();
   const messageBubbleRef = useRef<View>(null);
@@ -227,6 +239,9 @@ const UserSentMessageWithGesture = ({
   const { mutateAsync: aiBotMutate } = useSendAIBotMessageMutation();
   const queryClient = useQueryClient();
   const realm = useRealm();
+  const { data: verificationState } = useUserDetailsQuery({
+    select: (data) => data.verificationState,
+  });
   const longPressHandler = useCallback(() => {
     // AnalyticsManager.logEvent({
     //   eventType: EventEnum.Chatroom,
@@ -241,25 +256,32 @@ const UserSentMessageWithGesture = ({
     Keyboard.dismiss();
     setTimeout(() => {
       if (messageBubbleRef.current) {
-        messageBubbleRef.current.measure((_, __, ___, ____, pageX, pageY) => {
-          navigation.navigate('SelectedChatMessage', {
-            chatRoomId,
-            message,
-            otherUserName,
-            isAIBotChatroom: isBotChatroom,
-            coordinates: {
-              pageX,
-              pageY,
-            },
-            onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
-            onReportProfile: onReportProfile,
-          });
-        });
+        messageBubbleRef.current.measure(
+          (_, __, width, height, pageX, pageY) => {
+            navigation.navigate('SelectedChatMessage', {
+              chatRoomId,
+              message,
+              otherUserName,
+              chatroomIdentifier,
+              isAIBotChatroom: isBotChatroom,
+              coordinates: {
+                pageX,
+                pageY,
+              },
+              height,
+              onPressFeedback: isBotChatroom ? onPressFeedback : undefined,
+              onReportProfile: onReportProfile,
+              isCommunityChat,
+            });
+          }
+        );
       }
     }, 300);
   }, [
     chatRoomId,
+    chatroomIdentifier,
     isBotChatroom,
+    isCommunityChat,
     message,
     navigation,
     onPressFeedback,
@@ -357,9 +379,23 @@ const UserSentMessageWithGesture = ({
   const onLongPress = isDeletedChatroom
     ? () => console.log('deleted chatroom')
     : longPressHandler;
-  const onSwipe = isDeletedChatroom
-    ? () => console.log('deleted chatroom')
-    : setReply;
+
+  const onSwipe = () => {
+    if (isDeletedChatroom) {
+      console.log('deleted chatroom');
+      return;
+    }
+
+    if (isCommunityChat && verificationState !== 'VERIFIED') {
+      Toast.show({
+        type: 'warningToast',
+        text1: 'You cannot reply until you verify your profile',
+      });
+      return;
+    }
+
+    setReply();
+  };
 
   const wrapperStyle = {
     ...styles.wrapper,
@@ -375,6 +411,8 @@ const UserSentMessageWithGesture = ({
     >
       <UserSentMessage
         ref={messageBubbleRef}
+        chatRoomId={chatRoomId}
+        isCommunityChat={isCommunityChat}
         matchProfilePhoto={matchProfilePhoto}
         message={message}
         otherUserName={otherUserName}

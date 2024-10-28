@@ -1,3 +1,5 @@
+import { UserSentMessage } from '@types';
+
 export type BlockReportPayload = {
   userId: number;
   reportReason?: string;
@@ -12,4 +14,5 @@ export type BlockReportPayload = {
 export type BlockUserMeta = {
   messageId: string;
   message_text: string;
+  message_type?: UserSentMessage['type'];
 };

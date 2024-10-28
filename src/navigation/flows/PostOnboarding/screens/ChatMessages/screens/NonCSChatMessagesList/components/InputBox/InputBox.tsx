@@ -2,13 +2,8 @@ import {
   ChatInputBox,
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
-import type { GifSendButtonProps, Props } from './types';
-import {
-  GiphyDialog,
-  GiphyDialogEvent,
-  GiphyDialogMediaSelectEventHandler,
-} from '@giphy/react-native-sdk';
-import { IconButton, Show, ThunderBoltIcon } from '@components';
+import { GifSendButton, ImageSendButton } from '../../../../components';
+import { Show } from '@components';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type {
   MediaMessage,
@@ -17,7 +12,7 @@ import type {
   UserSentMessage,
 } from '@types';
 import { QueryKeyGenerator, createTextMessage } from '@utils';
-import { colors, dimensions, gridSystem } from '@foundation';
+import { colors, gridSystem } from '@foundation';
 import {
   useChatAssistantDetailsQuery,
   usePopulateChatInputQuery,
@@ -28,12 +23,14 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import FastImage from 'react-native-fast-image';
-import { ImageSendButton } from '../../../../components';
+import type { Props } from './types';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
+import { NavigationProp } from '../../types';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -53,6 +50,7 @@ const InputBox = ({
   onHideKeyboard,
 }: Props) => {
   // const { bottom } = useSafeAreaInsets();
+  const navigation = useNavigation<NavigationProp>();
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const [isAIAssistantVisible, setIsAIAssistantVisible] = useState(true);
@@ -116,7 +114,7 @@ const InputBox = ({
           senderId: selfUserId,
           type: 'text',
         });
-    console.log(message, 'message');
+
     if (isBotChatroom) {
       if (onSendMessage) onSendMessage();
       aiBotMutate({ chatRoomId, message, conversationId, botType });
@@ -125,8 +123,15 @@ const InputBox = ({
       scrollToBottom();
     }
   };
-
-  const sendImage = (localImagePath: string) => {
+  const onPressImageSend = (imagepath: string) => {
+    navigation.navigate('MediaCaption', {
+      localImage: imagepath,
+      onSubmitCaption: (caption) => {
+        sendImage(imagepath, caption);
+      },
+    });
+  };
+  const sendImage = (localImagePath: string, caption?: string) => {
     if (
       hasReply &&
       replyDetails.message.type === 'povReply' &&
@@ -147,14 +152,14 @@ const InputBox = ({
     }
     const message = replyDetails.message
       ? createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
+          content: [{ url: localImagePath, type: 'image', caption: caption }],
           senderId: selfUserId,
           type: 'mediaReply',
           reply: replyDetails.message as TextMessage | MediaMessage,
           width: CHAT_BUBBLE_WIDTH,
         })
       : createMediaMessage({
-          content: [{ url: localImagePath, type: 'image' }],
+          content: [{ url: localImagePath, type: 'image', caption: caption }],
           senderId: selfUserId,
           type: 'media',
           width: CHAT_BUBBLE_WIDTH,
@@ -237,16 +242,9 @@ const InputBox = ({
       </Show>
       <ChatInputBox
         ref={textInputRef}
-        leftSlot={
-          <IconButton
-            colorScheme="green"
-            icon={<ThunderBoltIcon size={dimensions[4]} />}
-            size="md"
-          />
-        }
         otherRenderedMessageOptions={
           <View style={styles.imageIconWrapper}>
-            <ImageSendButton onSend={sendImage} />
+            <ImageSendButton onSend={onPressImageSend} />
             <Show when={!isBotChatroom}>
               <GifSendButton
                 chatRoomId={chatRoomId}
@@ -262,80 +260,6 @@ const InputBox = ({
         {renderedReplyTag}
       </ChatInputBox>
     </View>
-  );
-};
-
-const GifSendButton = ({
-  chatRoomId,
-  reply,
-  selfUserId,
-  onSend,
-}: GifSendButtonProps) => {
-  // Handling GIFs selection in GiphyDialog
-  useEffect(() => {
-    const gifSelectHandler: GiphyDialogMediaSelectEventHandler = ({
-      media,
-    }) => {
-      GiphyDialog.hide();
-
-      const components = media.data.url.split('-');
-      const mediaId = components[components.length - 1];
-
-      if (
-        reply &&
-        reply.type === 'povReply' &&
-        reply.sendStatus === 'sending'
-      ) {
-        const message = createPovReplyMessage({
-          meta: { ...reply.meta },
-          content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
-          senderId: selfUserId,
-        });
-
-        onSend({ message, chatRoomId });
-        return;
-      }
-
-      const message = reply
-        ? createMediaMessage({
-            content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
-            senderId: selfUserId,
-            type: 'mediaReply',
-            reply: reply as TextMessage | MediaMessage,
-            width: CHAT_BUBBLE_WIDTH,
-          })
-        : createMediaMessage({
-            content: [{ url: media.data.url, type: 'gif', mediaId: mediaId }],
-            senderId: selfUserId,
-            type: 'media',
-            width: CHAT_BUBBLE_WIDTH,
-          });
-
-      onSend({ message, chatRoomId });
-    };
-
-    const listener = GiphyDialog.addListener(
-      GiphyDialogEvent.MediaSelected,
-      gifSelectHandler
-    );
-
-    return listener.remove;
-  }, [chatRoomId, reply, selfUserId, onSend]);
-
-  return (
-    <Pressable
-      onPress={() => {
-        Keyboard.dismiss();
-        setTimeout(() => {
-          GiphyDialog.show();
-        }, 300);
-      }}
-    >
-      <FastImage
-        source={require('@images/chat-screen/gif-icon.webp')}
-        style={styles.imageIcon}
-      />
-    </Pressable>
   );
 };
 

@@ -1,24 +1,22 @@
-import type { NavigatorScreenParams } from '@react-navigation/native';
-
 import type {
   ChatMessagesScreenStackParamList,
   DeleteFlowStackParamList,
   HomeScreenTabParamList,
+  InviteYourCrushStackParamList,
   ProfileVerificationScreenStackParamList,
   SharedScreenStackParamList,
   UGCScreenStackParamList,
-  UserProfileScreenStackParamList,
   UnderageScreenStackParamList,
-  InviteYourCrushStackParamList,
+  UserProfileScreenStackParamList,
 } from './screens';
-
 import type { ChatRoom, OfferVisibleOn, PurchasableGroupTypes } from '@types';
+import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
-import { SectionType } from './screens/Compliment/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
-import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import { SectionType } from './screens/Compliment/types';
 
 export type PostOnboardingFlowNavigationProp = Props['navigation'];
 export type PaymentSuccessModalData = {
@@ -68,6 +66,7 @@ const PostOnboardingFlowRoutes = [
   'AlbumPicker',
   'Delete',
   'InviteYourCrush',
+  'NotificationCenter',
 ] as const;
 
 type ShareableItem = {
@@ -181,6 +180,8 @@ type PostOnboardingFlowStackParamList = {
   Underage: NavigatorScreenParams<UnderageScreenStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;
+
+  NotificationCenter: undefined;
 };
 
 type ChatroomInterventionData = {

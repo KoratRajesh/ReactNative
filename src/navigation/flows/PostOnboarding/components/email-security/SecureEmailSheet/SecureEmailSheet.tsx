@@ -1,21 +1,22 @@
-import { Modal, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
+import { BaseButton, LoadingModal, StyledText } from '@components';
 import {
   GoogleSignin,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
-import { BaseButton, LoadingModal, StyledText } from '@components';
+import { Modal, View } from 'react-native';
+import { useCallback, useEffect } from 'react';
+import { useSaveAltEmailMutation, useUserDetailsQuery } from '@hooks';
 
-import * as Haptics from 'expo-haptics';
+import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import Toast from 'react-native-toast-message';
+import { UserProfile } from '@types';
 import styles from './styles';
 import { useQueryClient } from '@providers';
-import { useSaveAltEmailMutation, useUserDetailsQuery } from '@hooks';
-import { UserProfile } from '@types';
-import { QueryKeyGenerator } from '@utils';
-import { Props } from './types';
-import Toast from 'react-native-toast-message';
-import { useCallback, useEffect } from 'react';
-import { AnalyticsManager, EventEnum } from '@managers';
 
 const SecureEmailSheet = ({ onSuccess }: Props) => {
   const { data: emailNotificationMeta } = useUserDetailsQuery({
@@ -83,7 +84,6 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
       });
     } catch (error) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-        console.log('User cancelled the email flow');
         return;
       }
       throwError();

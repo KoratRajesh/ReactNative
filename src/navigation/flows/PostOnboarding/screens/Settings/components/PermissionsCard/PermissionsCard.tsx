@@ -1,14 +1,14 @@
-import { View } from 'react-native';
-
 import { Divider, Show } from '@components';
+import { useJoinedCommunitiesQuery, useUserDetailsQuery } from '@hooks';
 
+import CommunityNotificationTile from '../CommunityNotificationTile';
 import ContactsTile from '../ContactsTile';
-import NotificationsTile from '../NotificationsTile';
-import MediaStorageTile from '../MediaTile';
-import styles from './styles';
-import { colors } from '@foundation';
 import EmailNotificationTile from '../EmailNotificationTile';
-import { useUserDetailsQuery } from '@hooks';
+import MediaStorageTile from '../MediaTile';
+import NotificationsTile from '../NotificationsTile';
+import { View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
 import { useMemo } from 'react';
 
 const PermissionsCard = () => {
@@ -25,6 +25,8 @@ const PermissionsCard = () => {
       !!data.emailNotificationMeta.altEmail
     );
   }, [data]);
+  const { data: joinedCommunities } = useJoinedCommunitiesQuery();
+  const showCommuntiyTile = Object.keys(joinedCommunities ?? {}).length > 0;
   return (
     <View style={styles.wrapper}>
       <NotificationsTile />
@@ -32,6 +34,12 @@ const PermissionsCard = () => {
       <Show when={showEmailTile}>
         <>
           <EmailNotificationTile />
+          <Divider color={colors.divider.dividerWhiteDiv} />
+        </>
+      </Show>
+      <Show when={showCommuntiyTile}>
+        <>
+          <CommunityNotificationTile />
           <Divider color={colors.divider.dividerWhiteDiv} />
         </>
       </Show>
