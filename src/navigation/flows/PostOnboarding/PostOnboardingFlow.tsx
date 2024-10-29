@@ -16,6 +16,7 @@ import {
   ChatMatchGuideScreen,
   ChatMessagesScreen,
   ComplimentScreen,
+  CustomerSupportScreen,
   DeleteScreen,
   DiscountModalScreen,
   FAQScreen,
@@ -2127,6 +2128,11 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MatchFUEScreen}
             name="MatchFUE"
+          />
+
+          <PostOnboardingFlowStack.Screen
+            component={CustomerSupportScreen}
+            name="CustomerSupport"
           />
 
           <PostOnboardingFlowStack.Screen
