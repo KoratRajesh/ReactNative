@@ -966,6 +966,60 @@ PODS:
   - DoubleConversion (1.1.6)
   - EASClient (0.11.2):
     - ExpoModulesCore
+  - EmbraceIO (6.4.2):
+    - EmbraceIO/EmbraceIO (= 6.4.2)
+  - EmbraceIO/EmbraceCaptureService (6.4.2):
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/OpenTelemetrySdk
+  - EmbraceIO/EmbraceCommonInternal (6.4.2)
+  - EmbraceIO/EmbraceConfigInternal (6.4.2):
+    - EmbraceIO/EmbraceCommonInternal
+  - EmbraceIO/EmbraceCore (6.4.2):
+    - EmbraceIO/EmbraceCaptureService
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceConfigInternal
+    - EmbraceIO/EmbraceObjCUtilsInternal
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/EmbraceStorageInternal
+    - EmbraceIO/EmbraceUploadInternal
+  - EmbraceIO/EmbraceCrash (6.4.2):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/KSCrash
+  - EmbraceIO/EmbraceIO (6.4.2):
+    - EmbraceIO/EmbraceCaptureService
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceCore
+    - EmbraceIO/EmbraceCrash
+    - EmbraceIO/EmbraceSemantics
+  - EmbraceIO/EmbraceObjCUtilsInternal (6.4.2)
+  - EmbraceIO/EmbraceOTelInternal (6.4.2):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/OpenTelemetrySdk
+  - EmbraceIO/EmbraceSemantics (6.4.2):
+    - EmbraceIO/EmbraceCommonInternal
+  - EmbraceIO/EmbraceStorageInternal (6.4.2):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceSemantics
+    - EmbraceIO/GRDB
+  - EmbraceIO/EmbraceUploadInternal (6.4.2):
+    - EmbraceIO/EmbraceCommonInternal
+    - EmbraceIO/EmbraceOTelInternal
+    - EmbraceIO/GRDB
+  - EmbraceIO/GRDB (6.4.2)
+  - EmbraceIO/KSCrash (6.4.2):
+    - EmbraceIO/KSCrashCore
+    - EmbraceIO/KSCrashRecording
+    - EmbraceIO/KSCrashRecordingCore
+  - EmbraceIO/KSCrashCore (6.4.2)
+  - EmbraceIO/KSCrashRecording (6.4.2):
+    - EmbraceIO/KSCrashRecordingCore
+  - EmbraceIO/KSCrashRecordingCore (6.4.2):
+    - EmbraceIO/KSCrashCore
+  - EmbraceIO/OpenTelemetryApi (6.4.2)
+  - EmbraceIO/OpenTelemetrySdk (6.4.2):
+    - EmbraceIO/OpenTelemetryApi
   - EXApplication (5.8.4):
     - ExpoModulesCore
   - EXAV (13.10.6):
@@ -1065,7 +1119,7 @@ PODS:
     - ExpoModulesCore
     - GoogleSignIn (~> 7.0)
     - React-Core
-  - ExpoAppleAuthentication (6.3.0):
+  - ExpoAppleAuthentication (6.4.2):
     - ExpoModulesCore
   - ExpoBlur (12.9.2):
     - ExpoModulesCore
@@ -2541,6 +2595,9 @@ PODS:
     - React-Core
   - RNDeviceInfo (10.14.0):
     - React-Core
+  - RNEmbrace (5.0.1):
+    - EmbraceIO (= 6.4.2)
+    - React-Core
   - RNFastImage (8.6.3):
     - React-Core
     - SDWebImage (~> 5.18)
@@ -2758,6 +2815,7 @@ DEPENDENCIES:
   - "RNCAsyncStorage (from `../node_modules/@react-native-async-storage/async-storage`)"
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
+  - "RNEmbrace (from `../node_modules/@embrace-io/react-native`)"
   - RNFastImage (from `../node_modules/react-native-fast-image`)
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
@@ -2790,6 +2848,7 @@ SPEC REPOS:
     - AppsFlyerFramework
     - BoringSSL-GRPC
     - CocoaAsyncSocket
+    - EmbraceIO
     - Firebase
     - FirebaseABTesting
     - FirebaseAnalytics
@@ -3061,6 +3120,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-clipboard/clipboard"
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
+  RNEmbrace:
+    :path: "../node_modules/@embrace-io/react-native"
   RNFastImage:
     :path: "../node_modules/react-native-fast-image"
   RNFBAnalytics:
@@ -3117,6 +3178,7 @@ SPEC CHECKSUMS:
   CocoaAsyncSocket: 065fd1e645c7abab64f7a6a2007a48038fdc6a99
   DoubleConversion: fea03f2699887d960129cc54bba7e52542b6f953
   EASClient: a42ee8bf36c93b3128352faf2ae49405ab4f80bd
+  EmbraceIO: ebbe930c0d46039a533979bf98f8cef1c1a347f1
   EXApplication: 16bcea16789221bd566e64b5ea2608cf7756b005
   EXAV: e4f6137431ddc4cb025895046bfefa9612025c35
   EXConstants: a5f6276e565d98f9eb4280f81241fc342d641590
@@ -3134,7 +3196,7 @@ SPEC CHECKSUMS:
   expo-dev-menu: 68ea53d923996e27b20ce02b51cc820fc2327a83
   expo-dev-menu-interface: 7ba029c9d1a82ac22b9b584c00514860b060553e
   ExpoAdapterGoogleSignIn: 8b749750f4b43e884a89d5c5c8a64ae21854e84d
-  ExpoAppleAuthentication: 4fc9972356977f009911f2f3a5f56319c2a5b11b
+  ExpoAppleAuthentication: 265219fa0ba1110872079f55f56686b9737b0065
   ExpoBlur: e832d874bd94afc0645daddbd3162ec1ce172080
   ExpoCrypto: b6428f48599c007676dc81a9b5f72c07e62fdccc
   ExpoFileSystem: 74cc0fae916f9f044248433971dcfc8c3befd057
@@ -3265,6 +3327,7 @@ SPEC CHECKSUMS:
   RNCAsyncStorage: 618d03a5f52fbccb3d7010076bc54712844c18ef
   RNCClipboard: 5e503962f0719ace8f7fdfe9c60282b526305c85
   RNDeviceInfo: 59344c19152c4b2b32283005f9737c5c64b42fba
+  RNEmbrace: 62fa472d78c9e0e1fcbdbb3281c85b20220cc837
   RNFastImage: 6963f66b335bbc42ae147d0840e1c0d96a95498f
   RNFBAnalytics: bf7899a65d3a030221208b26ac96f935362c08ca
   RNFBApp: dd35ba8340b89c36e42c4c137915c01d3c792143
@@ -3296,6 +3359,6 @@ SPEC CHECKSUMS:
   WebEngage: 43cae164c4b3ddd51e63c362e4436fe338d3888a
   Yoga: 805bf71192903b20fc14babe48080582fee65a80
 
-PODFILE CHECKSUM: 3aab8b1f99b29c3acdaacb8771dc4681137466e1
+PODFILE CHECKSUM: 6e8c320802eac6b2bf4844a44b5dc9898d16cc6c
 
 COCOAPODS: 1.15.2

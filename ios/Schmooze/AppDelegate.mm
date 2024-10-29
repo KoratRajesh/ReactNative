@@ -1,6 +1,7 @@
+#import <ExpoModulesCore-Swift.h>
 #import <RNAppsFlyer.h>
 #import "AppDelegate.h"
-
+#import "Schmooze-Swift.h"
 #import <Firebase/Firebase.h>
 #import <WebEngage/WebEngage.h>
 
@@ -10,7 +11,7 @@
 #import <React/RCTBridge.h>
 #import <React/RCTBundleURLProvider.h>
 #import <React/RCTRootView.h>
-#import <ExpoModulesCore-Swift.h>
+//#import <ExpoModulesCore-Swift.h>
 #import <RCTAppSetupUtils.h>
 #if DEBUG
 #import <EXDevLauncher/EXDevLauncherController.h>
@@ -45,6 +46,7 @@ static NSString *const kRNConcurrentRoot = @"concurrentRoot";
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
 
+  [EmbraceInitializer start];
     self.webridge = [WEGWebEngageBridge new];
 // @generated begin @react-native-firebase/app-didFinishLaunchingWithOptions - expo prebuild (DO NOT MODIFY) sync-ecd111c37e49fdd1ed6354203cd6b1e2a38cccda
 [FIRApp configure];
