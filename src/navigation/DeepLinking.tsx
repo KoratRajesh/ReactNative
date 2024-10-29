@@ -3,6 +3,8 @@ import * as Linking from 'expo-linking';
 import { AppState, AppStateStatus } from 'react-native';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { ReactNode, useCallback, useEffect, useRef } from 'react';
+import { useEmbraceNavigationTracker } from '@embrace-io/react-navigation';
+
 import {
   TimeTrackerQueryData,
   useFetchInitData,
@@ -44,6 +46,7 @@ const DeepLinking = ({ children }: Props) => {
   const { data } = useFetchInitData();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigationRef = useRef() as any;
+  useEmbraceNavigationTracker(navigationRef);
   const appState = useRef(AppState.currentState);
   const { mutate } = useSessionDetailMutation({});
   const onReady = useCallback(() => {

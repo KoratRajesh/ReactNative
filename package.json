@@ -38,6 +38,7 @@
     "@aws-sdk/s3-request-presigner": "^3.556.0",
     "@devcycle/react-native-client-sdk": "^2.3.0",
     "@embrace-io/react-native": "^5.0.1",
+    "@embrace-io/react-navigation": "^5.0.1",
     "@expo/config-plugins": "~7.8.0",
     "@giphy/react-native-sdk": "^3.2.4",
     "@gorhom/bottom-sheet": "^4.6.1",

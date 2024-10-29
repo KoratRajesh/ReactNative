@@ -146,6 +146,7 @@ import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
+import { setUserIdentifier } from '@embrace-io/react-native';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -604,6 +605,7 @@ const PostOnboardingFlow = () => {
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
+      setUserIdentifier((user?.userId ?? 0).toString());
     }
   }, [devcycleClient, user?.firstName, user?.userId]);
 
@@ -2060,6 +2062,7 @@ const PostOnboardingFlow = () => {
       };
     });
   };
+
   // post onboarding init
 
   return (

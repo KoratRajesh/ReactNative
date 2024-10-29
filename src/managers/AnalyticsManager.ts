@@ -4,6 +4,7 @@ import * as Crypto from 'expo-crypto';
 import { Mixpanel } from 'mixpanel-react-native';
 import * as RNUxcam from 'react-native-ux-cam';
 import crashlytics from '@react-native-firebase/crashlytics';
+import { setUserIdentifier } from '@embrace-io/react-native';
 
 import {
   AnalyticsUserProperties,
@@ -65,6 +66,7 @@ class AnalyticsManager {
         sessionURL: (await RNUxcam.default.urlForCurrentSession()) ?? '',
       });
     }
+    setUserIdentifier(user_id.toString());
     this.webEngage.user.login(user_id.toString());
   };
 
