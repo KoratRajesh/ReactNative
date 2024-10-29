@@ -15,3 +15,6 @@ export * from './TrapezoidButton';
 
 export { default as TopNavIconButton } from './TopNavIconButton';
 export * from './TopNavIconButton';
+
+export { default as TopNavOutlinedButton } from './TopNavOutlinedButton';
+export * from './TopNavOutlinedButton';

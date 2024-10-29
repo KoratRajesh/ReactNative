@@ -20,3 +20,4 @@ export * from './v3/users';
 export * from './external';
 export * from './misc';
 export * from './v1/communities';
+export * from './v1/customer-support';
