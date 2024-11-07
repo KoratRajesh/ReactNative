@@ -8,6 +8,9 @@ const styles = StyleSheet.create({
   innerWrapper: {
     gap: dimensions[4],
   },
+  scrollView: {
+    gap: dimensions[4],
+  },
   textWrapper: {
     paddingVertical: dimensions[1.5],
   },

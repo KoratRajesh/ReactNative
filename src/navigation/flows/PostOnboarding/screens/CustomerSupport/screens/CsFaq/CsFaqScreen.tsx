@@ -1,18 +1,21 @@
+import { FlatList, Pressable, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
+import { useMemo, useRef, useState } from 'react';
+
 import {
   BottomSheet,
   BottomSheetRef,
   ScreenFrame,
   StyledText,
 } from '@components';
-import { FlatList, Pressable, View } from 'react-native';
-import styles from './styles';
-import { FaqSheet, Header } from './components';
-import FastImage from 'react-native-fast-image';
 import { useFetchCsFaqs } from '@hooks';
-import { useMemo, useRef, useState } from 'react';
 import { CustomerSupportFaq } from '@api';
 
-const CsFaqScreen = () => {
+import styles from './styles';
+import { FaqSheet, Header } from './components';
+import { Props } from './types';
+
+const CsFaqScreen = ({ navigation }: Props) => {
   const { data: csFaqsData } = useFetchCsFaqs();
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const [selectedFaq, setSelectedFaq] = useState<string>();
@@ -35,6 +38,13 @@ const CsFaqScreen = () => {
         <StyledText variant="b2-m">{title}</StyledText>
       </Pressable>
     );
+  };
+
+  const onPressFaqInSheet = (faq: CustomerSupportFaq) => {
+    bottomSheetRef.current?.dismiss();
+    setTimeout(() => {
+      navigation.navigate('CsFaqAnswer', { faq });
+    }, 100);
   };
 
   return (
@@ -60,7 +70,10 @@ const CsFaqScreen = () => {
         </View>
       </View>
       <BottomSheet ref={bottomSheetRef}>
-        <FaqSheet selectedFaq={selectedFaq ?? ''} />
+        <FaqSheet
+          selectedFaq={selectedFaq ?? ''}
+          onPressFaq={onPressFaqInSheet}
+        />
       </BottomSheet>
     </ScreenFrame>
   );

@@ -3,21 +3,16 @@ import { Pressable, View } from 'react-native';
 
 import { useFetchCsFaqs } from '@hooks';
 import { StyledText } from '@components';
-import { CustomerSupportFaq } from '@api';
 
 import type { Props } from './types';
 import styles from './styles';
 
-const FaqSheet = ({ selectedFaq }: Props) => {
+const FaqSheet = ({ selectedFaq, onPressFaq }: Props) => {
   const { data } = useFetchCsFaqs({});
   const faqList = useMemo(() => {
     if (!data) return [];
     return data[selectedFaq];
   }, [data, selectedFaq]);
-
-  const onPressFaq = (faq: CustomerSupportFaq) => {
-    console.log(faq);
-  };
 
   const renderedList = faqList.map((faq) => {
     return (
