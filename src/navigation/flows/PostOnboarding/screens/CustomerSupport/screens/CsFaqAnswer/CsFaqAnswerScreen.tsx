@@ -1,11 +1,13 @@
 import { Pressable, View } from 'react-native';
 import {
+  BaseButton,
   BottomSheet,
   BottomSheetRef,
   CrossIcon,
   EditIcon,
   OutlinedText,
   ScreenFrame,
+  Show,
   StyledText,
   TopNavIconButton,
 } from '@components';
@@ -16,6 +18,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FaqSheet } from '../CsFaq/components';
 import { useRef, useState } from 'react';
 import { CustomerSupportFaq } from '@api';
+import { SearchSection } from './components';
+import { ScrollView } from 'react-native-gesture-handler';
+import FastImage from 'react-native-fast-image';
 
 const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -57,7 +62,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
           />
           <OutlinedText variant="h2-pro">Schmooze Support</OutlinedText>
         </View>
-        <View style={styles.innerWrapper}>
+        <ScrollView contentContainerStyle={styles.innerWrapper}>
           <View style={styles.queryContainer}>
             <StyledText variant="h4">Your query</StyledText>
             <View style={styles.questionWrapper}>
@@ -70,7 +75,24 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
               </Pressable>
             </View>
           </View>
-        </View>
+          <SearchSection faq={selectedFaq} />
+          <Show when={selectedFaq.show_chat_with_us}>
+            <View style={styles.chatWithUsContainer}>
+              <StyledText variant="b2-m">Still need support?</StyledText>
+              <BaseButton
+                label="Chat with us"
+                size="xs"
+                variant="outline"
+                icon={
+                  <FastImage
+                    source={require('@images/chat-list-screen/help-blue.webp')}
+                    style={styles.helpline}
+                  />
+                }
+              />
+            </View>
+          </Show>
+        </ScrollView>
       </View>
       <BottomSheet ref={bottomSheetRef}>
         <FaqSheet selectedFaq={selectedFaq.category} onPressFaq={onPressFaq} />
