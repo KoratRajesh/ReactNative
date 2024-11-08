@@ -142,11 +142,11 @@ import messaging from '@react-native-firebase/messaging';
 import navigatorOptions from '../navigatorOptions';
 import notifee from '@notifee/react-native';
 import remoteConfig from '@react-native-firebase/remote-config';
+import { setUserIdentifier } from '@embrace-io/react-native';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
-import { setUserIdentifier } from '@embrace-io/react-native';
 
 // import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
@@ -601,7 +601,7 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
-      console.log('user?.userId', user?.userId);
+
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
