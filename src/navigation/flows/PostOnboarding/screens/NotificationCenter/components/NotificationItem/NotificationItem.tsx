@@ -46,7 +46,7 @@ const NotificationItem = ({
       }}
       onPress={onPress}
     >
-      <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <ImageLayout meta={data.iconMeta} />
         <StyledText
           style={{
