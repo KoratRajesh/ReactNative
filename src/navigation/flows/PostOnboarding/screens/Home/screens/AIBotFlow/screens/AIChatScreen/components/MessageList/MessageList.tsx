@@ -44,6 +44,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       // lastReadTime,
       scrollToIndexOrOffset,
       onPressGift,
+      onScrollStart,
     },
     listRef
   ) => {
@@ -524,6 +525,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
               paddingTop: 12,
             }}
             onEndReachedThreshold={0.2}
+            onScrollBeginDrag={onScrollStart}
             onScroll={(event) => {
               if (
                 isclosetobottom({

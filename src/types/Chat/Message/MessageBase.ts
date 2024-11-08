@@ -28,7 +28,8 @@ interface MessageBase extends BaseAttributes {
     | 'aiGift'
     | 'aiGiftNudge'
     | 'bffMatch'
-    | 'povReply';
+    | 'povReply'
+    | 'paywall';
   senderMeta?: {
     handle: string;
     profilePhoto: string;

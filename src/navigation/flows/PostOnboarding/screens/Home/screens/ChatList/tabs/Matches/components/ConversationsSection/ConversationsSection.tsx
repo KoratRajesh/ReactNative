@@ -263,6 +263,7 @@ const ConversationsSection = ({
                 <FlashList
                   bounces={false}
                   data={chatrooms.slice(0, maxChatrooms)}
+                  estimatedItemSize={dimensions[21]}
                   keyExtractor={(item) => item.chatRoomId}
                   renderItem={renderItem}
                   style={{

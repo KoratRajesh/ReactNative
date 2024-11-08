@@ -212,6 +212,23 @@ const getPrompts = async ({ authToken }) => {
   return data;
 };
 
+export const rechargeMessageLimit = async ({
+  botType,
+  chatroomId,
+}: {
+  botType: string;
+  chatroomId: string;
+}) => {
+  const response = await fetcher(`${BASE_PATH}/chat/recharge/message-limit`, {
+    method: 'POST',
+    body: JSON.stringify({
+      bot_type: botType,
+      chatroom_id: chatroomId,
+    }),
+  });
+  return response;
+};
+
 export {
   sendFeedback,
   sendMessageToBot,

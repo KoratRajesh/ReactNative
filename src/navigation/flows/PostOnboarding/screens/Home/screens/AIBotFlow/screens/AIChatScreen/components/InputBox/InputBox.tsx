@@ -8,9 +8,15 @@ import {
   GiphyDialogEvent,
   GiphyDialogMediaSelectEventHandler,
 } from '@giphy/react-native-sdk';
-import { Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
@@ -73,6 +79,30 @@ const InputBox = forwardRef<AiInputRef, Props>(
       }
     };
 
+    const [isGiftVisible, setIsGiftVisible] = useState(true);
+    useEffect(() => {
+      const showKeyboard = () => {
+        setIsGiftVisible(false);
+      };
+      const hideKeyboard = () => {
+        setIsGiftVisible(true);
+      };
+
+      let showListener, hideListener;
+
+      if (Platform.OS === 'ios') {
+        showListener = Keyboard.addListener('keyboardWillShow', showKeyboard);
+        hideListener = Keyboard.addListener('keyboardWillHide', hideKeyboard);
+      } else if (Platform.OS === 'android') {
+        showListener = Keyboard.addListener('keyboardDidShow', showKeyboard);
+        hideListener = Keyboard.addListener('keyboardDidHide', hideKeyboard);
+      }
+
+      return () => {
+        if (showListener) showListener.remove();
+        if (hideListener) hideListener.remove();
+      };
+    }, []);
     const sendImage = (localImagePath: string) => {
       const message = replyDetails.message
         ? createMediaMessage({
@@ -117,7 +147,7 @@ const InputBox = forwardRef<AiInputRef, Props>(
 
     return (
       <View style={[styles.wrapper, styles.row]}>
-        <Show when={isGiftEnabled ?? false}>
+        <Show when={(isGiftEnabled ?? false) ? isGiftVisible : null}>
           <Pressable style={styles.giftWrapper} onPress={onPressGift}>
             <FastImage
               source={require('@images/ai-bot-screen/gift-icon.webp')}
