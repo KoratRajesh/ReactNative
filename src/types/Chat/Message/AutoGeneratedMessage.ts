@@ -26,6 +26,10 @@ interface MemeDropMessage extends MessageBase {
   type: 'memeDrop';
 }
 
+interface PaywallMessage extends MessageBase {
+  type: 'paywall';
+}
+
 interface MatchCompatibilityMessage extends MessageBase {
   type: 'matchCompatibility';
   meta: {
@@ -86,4 +90,5 @@ export type {
   MatchCompatibilityMessage,
   MatchUserActionMessage,
   BFFMessage,
+  PaywallMessage,
 };

@@ -35,6 +35,9 @@ import {
   TopNavIconButton,
 } from '@components';
 import { ChatRoomUser, PurchasableGroupTypes } from '@types';
+import MessagePaywall, {
+  MessagePaywallRef,
+} from './components/MessagePaywall/MessagePaywall';
 import {
   PaymentErrorModal,
   PaymentSuccessModal,
@@ -45,9 +48,10 @@ import {
   useAIChatRoomDetailsQuery,
   useFetchAvailableItems,
   useFetchInitData,
+  useRechargeAIMessageMutation,
   useSendAIBotMessageMutation,
 } from '@hooks';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { AiInputRef } from './components/InputBox/types';
 import { Alert } from 'react-native';
@@ -82,6 +86,9 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const { data: aiBotStaticData } = useFetchInitData({
     select: (data) => data.aiBotData,
   });
+
+  const { mutateAsync: rechargeAIMessageLimit } =
+    useRechargeAIMessageMutation();
 
   const { data: availableItems } = useFetchAvailableItems({});
 
@@ -322,7 +329,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   ) => {
     setShowLoading(false);
     if (errorCode === 'E_USER_CANCELLED') {
-      purchasesSheetRef.current?.present();
+      // purchasesSheetRef.current?.present();
       return;
     }
     setErrorCode(errorCode);
@@ -364,21 +371,45 @@ const AIChatScreen = ({ navigation, route }: Props) => {
       selfUserId,
     ]
   );
-
+  useEffect(() => {
+    if ((availableItems?.itemsAvailable.aiMessage ?? 0) > 0) {
+      if (data?.paywallDetails?.status === 'ENABLED') {
+        rechargeAIMessageLimit({
+          botType: data?.botType ?? '',
+          chatroomId: chatRoomId,
+        });
+      }
+    }
+  }, [availableItems, chatRoomId, data, rechargeAIMessageLimit]);
   const onPurchaseSuccess = async (groupType: PurchasableGroupTypes | '') => {
     if (!groupType) return;
     setShowLoading(false);
     openSuccessModal();
-    await sendGiftMessage(groupType);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.AIGiftOption,
-      eventName: 'Payment Success appeared',
-      properties: {
-        chatroom_id: chatRoomId,
-        type_of_chat: data?.botType,
-        errorCode,
-      },
-    });
+    if (groupType === 'AI_MESSAGE') {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.PaymentSuccessPopup,
+        eventName: 'Appeared',
+        properties: {
+          type_of_chat: data?.botType,
+          groupType,
+        },
+      });
+      await rechargeAIMessageLimit({
+        botType: data?.botType ?? '',
+        chatroomId: chatRoomId,
+      });
+    } else {
+      await sendGiftMessage(groupType);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.AIGiftOption,
+        eventName: 'Payment Success appeared',
+        properties: {
+          chatroom_id: chatRoomId,
+          type_of_chat: data?.botType,
+          errorCode,
+        },
+      });
+    }
   };
 
   const onPurchaseStart = () => {
@@ -435,10 +466,15 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     }
     handledAvailableItemsRef.current = true;
   }, [availableItems?.itemsAvailable, data?.botType, sendGiftMessage]);
-
+  const messagePaywallRef = useRef<MessagePaywallRef>(null);
   useEffect(() => {
     checkForUnusedGifts();
   }, [checkForUnusedGifts]);
+  const showPaywall = useMemo(() => {
+    return data?.paywallDetails
+      ? data?.paywallDetails?.status === 'ENABLED'
+      : false;
+  }, [data?.paywallDetails]);
 
   return (
     <ScreenFrame shouldCloseKeyboard={false}>
@@ -459,9 +495,21 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               lastMessage={data?.lastMessageDetails}
               lastReadTime={otherUserData?.lastReadTime ?? 0}
               otherUserName={otherUserData?.firstName ?? ''}
+              paywallSkuIds={data?.paywallDetails?.skuIds ?? []}
               scrollToIndexOrOffset={scrollToIndexOrOffset}
               selfId={selfUserId}
+              showPaywall={showPaywall}
               onPressGift={() => onPressGift('floating')}
+              onPurchaseFailure={onPurchaseFailure}
+              onPurchaseStart={onPurchaseStart}
+              onPurchaseSuccess={onPurchaseSuccess}
+              onReachTop={() => {
+                if (!messagePaywallRef.current?.isExpanded)
+                  messagePaywallRef.current?.expand();
+              }}
+              onScrollStart={() => {
+                messagePaywallRef.current?.collapse();
+              }}
             />
           </Show>
           <Show
@@ -493,26 +541,45 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               />
             </View>
           </Show>
-          <Show when={optionsVisible ? !!data?.lastMessageDetails : false}>
-            <QuickQuestionList
-              botType={data?.botType}
-              chatroomId={chatRoomId}
-              conversationId={data?.currentConversationId}
-              manuallyFocusInput={manuallyFocusInput}
-              selfUserId={selfUserId}
-            />
+          <Show
+            when={
+              optionsVisible && !showPaywall
+                ? !!data?.lastMessageDetails
+                : false
+            }
+          >
+            {
+              <QuickQuestionList
+                botType={data?.botType}
+                chatroomId={chatRoomId}
+                conversationId={data?.currentConversationId}
+                manuallyFocusInput={manuallyFocusInput}
+                selfUserId={selfUserId}
+              />
+            }
           </Show>
-          <InputBox
-            ref={textInputRef}
-            isBotChatroom
-            botType={data?.botType ?? ''}
-            chatRoomId={chatRoomId}
-            conversationId={data?.currentConversationId ?? ''}
-            isGiftEnabled={data?.isGiftEnabled ?? false}
-            selfUserId={selfData?.userId ?? 0}
-            onPressGift={() => onPressGift('bottom')}
-            onSendMessage={onSendMessage}
-          />
+          {showPaywall ? (
+            <MessagePaywall
+              ref={messagePaywallRef}
+              currentPersona={data?.botType ?? ''}
+              paywallSkuIds={data?.paywallDetails?.skuIds[Platform.OS] ?? []}
+              onPurchaseFailure={onPurchaseFailure}
+              onPurchaseStart={onPurchaseStart}
+              onPurchaseSuccess={onPurchaseSuccess}
+            />
+          ) : (
+            <InputBox
+              ref={textInputRef}
+              isBotChatroom
+              botType={data?.botType ?? ''}
+              chatRoomId={chatRoomId}
+              conversationId={data?.currentConversationId ?? ''}
+              isGiftEnabled={data?.isGiftEnabled ?? false}
+              selfUserId={selfData?.userId ?? 0}
+              onPressGift={() => onPressGift('bottom')}
+              onSendMessage={onSendMessage}
+            />
+          )}
         </KeyboardAdjustableFrame>
         <BottomModal ref={bottomModalRef}>
           <MoreOptionsBottomSheet

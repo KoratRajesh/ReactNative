@@ -22,6 +22,10 @@ export type AIChatroom = Omit<
   botType: string;
   isGiftEnabled: boolean;
   lastMessageSender?: number;
+  paywallDetails?: {
+    status: string;
+    skuIds: string[];
+  };
 };
 
 interface Options<TData>
