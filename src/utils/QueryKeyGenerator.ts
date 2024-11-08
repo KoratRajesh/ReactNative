@@ -179,6 +179,7 @@ const QueryKeyGenerator = {
   NotificationCenter: (topics: string) => ['Notification', 'Center', topics],
 
   CsFaqs: () => ['customer-support', 'faqs'],
+  CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
 } as const;
 
 export default QueryKeyGenerator;

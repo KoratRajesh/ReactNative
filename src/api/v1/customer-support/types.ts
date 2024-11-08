@@ -19,5 +19,15 @@ export type CustomerSupportFaqPayload = {
 
 export type CustomerSupportFaqResponse = {
   success: true;
-  data: Record<string, CustomerSupportFaq[]>;
+  data: CustomerSupportFaq[];
+};
+
+export type SearchCustomerSupportFaqPayload = {
+  query: string;
+  authToken: string;
+};
+
+export type SearchCustomerSupportFaqResponse = {
+  success: boolean;
+  data: CustomerSupportFaq[];
 };

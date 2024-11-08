@@ -15,3 +15,13 @@ export const getCustomerSupportFaq = async (
 
   return response;
 };
+
+export const searchCustomerSupportFaq = async (
+  payload: Types.SearchCustomerSupportFaqPayload
+) => {
+  const { data } = await fetcher<Types.SearchCustomerSupportFaqResponse>(
+    `${BASE_URL}/faqs/search?query=${payload.query}`
+  );
+
+  return data;
+};
