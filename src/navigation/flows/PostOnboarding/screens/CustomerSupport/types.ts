@@ -6,6 +6,7 @@ export type CsScreenRoute = typeof CSScreenRoutes[number];
 export type CsScreenStackParamList = {
   CsFaq: undefined;
   CsFaqAnswer: {
-    faq: CustomerSupportFaq;
+    faqs: CustomerSupportFaq[];
+    searchQuery?: string;
   };
 };

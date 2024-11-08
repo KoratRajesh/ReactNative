@@ -1,7 +1,26 @@
 import { colors, dimensions } from '@foundation';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, ViewStyle } from 'react-native';
+
+const commonBoxWrapper: ViewStyle = {
+  alignItems: 'center',
+  borderColor: colors.divider.dividerBlueDiv,
+  borderRadius: dimensions[3],
+  borderWidth: 1.2,
+  flexDirection: 'row',
+  gap: dimensions[2],
+  justifyContent: 'space-between',
+  padding: dimensions[3],
+};
 
 const styles = StyleSheet.create({
+  answersWrapper: {
+    backgroundColor: colors.common.white,
+    borderRadius: dimensions[4],
+    gap: dimensions[3],
+    paddingBottom: dimensions[5],
+    paddingHorizontal: dimensions[4],
+    paddingTop: dimensions[4],
+  },
   chatWithUsContainer: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -11,6 +30,11 @@ const styles = StyleSheet.create({
     gap: 20,
     paddingHorizontal: 12,
     paddingVertical: 20,
+  },
+  editIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 4,
   },
   headerWrapper: {
     alignItems: 'center',
@@ -28,15 +52,8 @@ const styles = StyleSheet.create({
     gap: dimensions[4],
   },
   questionWrapper: {
-    alignItems: 'center',
+    ...commonBoxWrapper,
     backgroundColor: colors.primary.blueShadesBlue_10,
-    borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: dimensions[3],
-    borderWidth: 1.2,
-    flexDirection: 'row',
-    gap: dimensions[2],
-    justifyContent: 'space-between',
-    padding: dimensions[3],
   },
   wrapper: {
     flex: 1,

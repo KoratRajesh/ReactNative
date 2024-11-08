@@ -1,20 +1,49 @@
 import { colors, dimensions, gradients } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
-import { View, ViewStyle } from 'react-native';
+import { Pressable, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import styles from './styles';
 import {
   BackWithShaftIcon,
+  BottomSheet,
+  BottomSheetRef,
   SearchIcon,
   StyledText,
   TopNavOutlinedButton,
 } from '@components';
 import FastImage from 'react-native-fast-image';
+import { useRef } from 'react';
+import SearchFaqSheet from '../SearchFaqSheet';
+import { CsFaqNavigationProp } from '../../types';
+import { useNavigation } from '@react-navigation/native';
+import { CustomerSupportFaq } from '@api';
 
 const Header = () => {
+  const navigation = useNavigation<CsFaqNavigationProp>();
+
   const { top } = useSafeAreaInsets();
   const wrapperStyles: ViewStyle = {
     paddingTop: Math.max(top, 48),
+  };
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+
+  const onPressSearch = () => {
+    bottomSheetRef.current?.present();
+  };
+
+  const closeSheet = () => {
+    bottomSheetRef.current?.dismiss();
+  };
+
+  const onSubmitSearch = async (search: string, data: CustomerSupportFaq[]) => {
+    closeSheet();
+
+    setTimeout(() => {
+      navigation.navigate('CsFaqAnswer', {
+        faqs: data,
+        searchQuery: search,
+      });
+    }, 100);
   };
 
   return (
@@ -39,7 +68,7 @@ const Header = () => {
         <StyledText style={styles.title} variant="h3">
           How can we help you?
         </StyledText>
-        <View style={styles.searchContainer}>
+        <Pressable style={styles.searchContainer} onPress={onPressSearch}>
           <View style={styles.searchbar}>
             <StyledText style={styles.searchText} variant="b1">
               Describe your issue clearly
@@ -49,8 +78,11 @@ const Header = () => {
               size={dimensions[4]}
             />
           </View>
-        </View>
+        </Pressable>
       </View>
+      <BottomSheet ref={bottomSheetRef}>
+        <SearchFaqSheet onSubmitSearch={onSubmitSearch} />
+      </BottomSheet>
     </LinearGradient>
   );
 };

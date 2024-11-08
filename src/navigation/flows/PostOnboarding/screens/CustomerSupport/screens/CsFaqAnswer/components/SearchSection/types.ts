@@ -1,5 +1,6 @@
 import { CustomerSupportFaq } from '@api';
 
 export type Props = {
-  faq: CustomerSupportFaq;
+  faq?: CustomerSupportFaq;
+  initialExpanded?: boolean;
 };

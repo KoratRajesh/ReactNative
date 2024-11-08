@@ -22,7 +22,23 @@ const CsFaqScreen = ({ navigation }: Props) => {
 
   const faqData = useMemo(() => {
     if (!csFaqsData) return [];
-    return Object.entries(csFaqsData);
+    const categoriesToInclude = [
+      'Premium features & subscriptions',
+      'Match related',
+      'Managing my profile',
+      'Dating preferences',
+      'Meme related',
+      'Report a bug',
+    ];
+    const mappedFaqs = new Map<string, CustomerSupportFaq[]>();
+    csFaqsData.forEach((item) => {
+      if (!categoriesToInclude.includes(item.category)) return;
+      mappedFaqs.set(item.category, [
+        ...(mappedFaqs.get(item.category) ?? []),
+        item,
+      ]);
+    });
+    return Array.from(mappedFaqs);
   }, [csFaqsData]);
 
   const onPressFaq = (faq: string) => {
@@ -43,7 +59,7 @@ const CsFaqScreen = ({ navigation }: Props) => {
   const onPressFaqInSheet = (faq: CustomerSupportFaq) => {
     bottomSheetRef.current?.dismiss();
     setTimeout(() => {
-      navigation.navigate('CsFaqAnswer', { faq });
+      navigation.navigate('CsFaqAnswer', { faqs: [faq] });
     }, 100);
   };
 
