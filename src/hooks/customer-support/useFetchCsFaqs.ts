@@ -10,7 +10,7 @@ import { useAuth, useSignInStatus } from '../auth';
 import { getCustomerSupportFaq } from '@api';
 
 type APIResponse = Awaited<ReturnType<typeof getCustomerSupportFaq>>;
-type QueryData = APIResponse['data'];
+type QueryData = { data: APIResponse['data'] };
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
