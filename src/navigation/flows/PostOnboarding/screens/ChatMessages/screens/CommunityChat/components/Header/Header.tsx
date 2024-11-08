@@ -67,6 +67,17 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
     }, []);
 
     const titleStyles = useAnimatedStyle(() => {
+      const minLength = 14; // Corresponds to translateX of 46
+      const maxLength = 26; // Corresponds to translateX of -24
+      const minTranslateX = 48;
+      const maxTranslateX = -8;
+      const length = (communityData?.title ?? '').length;
+
+      // Linear interpolation to find translateX
+      const translateX =
+        minTranslateX +
+        ((length - minLength) / (maxLength - minLength)) *
+          (maxTranslateX - minTranslateX);
       return {
         opacity: interpolate(
           animatedHeight.value,
@@ -75,7 +86,11 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
         ),
         transform: [
           {
-            translateX: interpolate(animatedHeight.value, [40, 200], [0, -24]),
+            translateX: interpolate(
+              animatedHeight.value,
+              [40, 200],
+              [0, translateX]
+            ),
           },
           {
             translateY: interpolate(animatedHeight.value, [40, 200], [0, 110]),
@@ -93,7 +108,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
             translateX: interpolate(
               animatedHeight.value,
               [40, 200],
-              [0, width / 4 + 10]
+              [0, width / 4 + 17]
             ),
           },
           {

@@ -7,7 +7,7 @@ import {
   MixpanelProperties,
 } from './types';
 import { AppState, Platform } from 'react-native';
-import { Logger, getDeviceKey } from '@utils';
+import { Logger, checkInstalledApps, getDeviceKey } from '@utils';
 import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 
 import Constants from 'expo-constants';
@@ -54,6 +54,10 @@ class AnalyticsManager {
     this.mixpanel.identify(user_id.toString());
     RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
+    const installedApps = await checkInstalledApps();
+    this.mixpanel.getPeople().set({
+      installedApps: installedApps,
+    });
     if (name) {
       this.mixpanel.registerSuperProperties({
         firstName: name,
