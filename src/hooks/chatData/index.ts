@@ -23,6 +23,7 @@ export { default as useGenerateAIFlirtMutation } from './useGenerateAIFlirtMutat
 export { default as useAIChatAssistantMessagesQuery } from './useAIChatAssistantMessagesQuery';
 export { default as useAskAssistantMutation } from './useAskAssistantMutation';
 export { default as useUpdateReactionMutation } from './useUpdateReactionMutation';
+export { default as useRechargeAIMessageMutation } from './useRechargeAIMessageMutation';
 
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';

@@ -1,4 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
     top: 0,
     width: '100%',
   },
-  keyboardFrame: { gap: dimensions[2] },
+  keyboardFrame: {},
   menu: {
     padding: 4,
     transform: [{ rotate: '90deg' }],

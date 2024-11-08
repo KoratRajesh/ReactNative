@@ -23,6 +23,12 @@ const transformAIRawChatroom = (rawChatRoom) => {
     lastMessageSender: rawChatRoom.last_message_details
       ? rawChatRoom.last_message_details.sender
       : -1,
+    paywallDetails: rawChatRoom.paywall_details
+      ? {
+          status: rawChatRoom.paywall_details.status,
+          skuIds: rawChatRoom.paywall_details.sku_ids,
+        }
+      : null,
   };
 
   return parsedData;

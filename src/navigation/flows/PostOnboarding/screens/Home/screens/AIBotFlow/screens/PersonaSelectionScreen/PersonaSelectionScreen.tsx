@@ -77,12 +77,12 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
       properties: { persona: option },
     });
     if (data?.chatroomDetails.chatroomMeta[option]) {
-      navigation.replace('AIChatScreen', {
+      navigation.navigate('AIChatScreen', {
         chatroomId: data.chatroomDetails.chatroomMeta[option].chatroomId,
       });
     } else {
       await mutateAsync({});
-      navigation.replace('AIChatScreen', {
+      navigation.navigate('AIChatScreen', {
         chatroomId: data?.chatroomDetails.chatroomMeta[option].chatroomId,
       });
     }

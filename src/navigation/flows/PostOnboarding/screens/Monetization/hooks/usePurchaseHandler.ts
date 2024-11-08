@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { EmitterSubscription, Platform } from 'react-native';
 import {
   ErrorCode,
@@ -12,8 +11,7 @@ import {
   purchaseUpdatedListener,
   useIAP,
 } from 'react-native-iap';
-
-import { getDeviceKey } from '@utils';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   useFetchOfferProducts,
   useFetchProducts,
@@ -22,8 +20,10 @@ import {
   useVerifyPurchaseAppStoreMutation,
   useVerifyPurchasePlayStoreMutation,
 } from '@hooks';
-import { errorMessages } from './constants';
+
 import { OfferSignature } from '@api/v1/iap/types';
+import { errorMessages } from './constants';
+import { getDeviceKey } from '@utils';
 
 type SelectedPlan = {
   baseplanId: string;
@@ -134,7 +134,11 @@ const usePurchaseHandler = (
 
   const verifyPurchase = useCallback(
     async (purchase: SubscriptionPurchase | ProductPurchase) => {
-      console.log('reached verify purchase', purchase.productId);
+      console.log(
+        'reached verify purchase',
+        purchase.productId,
+        JSON.stringify(selectedPlan)
+      );
       const productDetails = {
         base_plan_identifier: selectedPlan.baseplanId,
         product_sku_id: selectedPlan.skuId,

@@ -1,5 +1,7 @@
 import { OfferProductsRaw, ProductsRaw, PurchasableGroupTypes } from '@types';
+
 import { CamelCasedPropertiesDeep } from 'type-fest';
+
 export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION';
 export type BaseFetchPayload = {
   authToken: string;
@@ -26,6 +28,7 @@ export type AvailableItemRaw = {
     tea: number;
     thuglife_specs: number;
     tissue_box: number;
+    ai_message: number;
   };
   items_available: {
     superlike: number;
@@ -39,6 +42,7 @@ export type AvailableItemRaw = {
     tea: number;
     thuglife_specs: number;
     tissue_box: number;
+    ai_message: number;
   };
   premium_details: {
     validity_type: string;
@@ -66,6 +70,7 @@ export type AvailableItems = {
     tea: number;
     thuglifeSpecs: number;
     tissueBox: number;
+    aiMessage: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -79,6 +84,7 @@ export type AvailableItems = {
     tea: number;
     thuglifeSpecs: number;
     tissueBox: number;
+    aiMessage: number;
   };
   premiumDetails: {
     validityType: string;

@@ -1,23 +1,22 @@
-import { AppState, Platform } from 'react-native';
-
 import * as Crypto from 'expo-crypto';
-import { Mixpanel } from 'mixpanel-react-native';
 import * as RNUxcam from 'react-native-ux-cam';
-import crashlytics from '@react-native-firebase/crashlytics';
-import { setUserIdentifier } from '@embrace-io/react-native';
 
 import {
   AnalyticsUserProperties,
   AppsFlyerCampaignEnum,
   MixpanelProperties,
 } from './types';
-import { getDeviceKey, Logger } from '@utils';
-import appsFlyer from 'react-native-appsflyer';
-import Constants from 'expo-constants';
-import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import { AppState, Platform } from 'react-native';
+import { Logger, getDeviceKey } from '@utils';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 
-import analytics from '@react-native-firebase/analytics';
+import Constants from 'expo-constants';
+import { Mixpanel } from 'mixpanel-react-native';
 import WebEngage from 'react-native-webengage';
+import analytics from '@react-native-firebase/analytics';
+import appsFlyer from 'react-native-appsflyer';
+import crashlytics from '@react-native-firebase/crashlytics';
+import { setUserIdentifier } from '@embrace-io/react-native';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
