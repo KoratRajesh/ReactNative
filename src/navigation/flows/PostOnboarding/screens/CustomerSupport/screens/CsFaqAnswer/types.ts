@@ -7,3 +7,5 @@ export type Props = CompositeScreenProps<
   NativeStackScreenProps<CsScreenStackParamList, 'CsFaqAnswer'>,
   NativeStackScreenProps<PostOnboardingFlowStackParamList>
 >;
+
+export type CsFaqAnswerNavigationProp = Props['navigation'];

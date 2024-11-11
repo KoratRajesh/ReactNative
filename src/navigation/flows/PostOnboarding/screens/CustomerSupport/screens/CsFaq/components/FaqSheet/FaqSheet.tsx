@@ -8,12 +8,10 @@ import type { Props } from './types';
 import styles from './styles';
 
 const FaqSheet = ({ selectedFaq, onPressFaq }: Props) => {
-  const { data } = useFetchCsFaqs({});
+  const { data } = useFetchCsFaqs({ select: (data) => data.data });
   const faqList = useMemo(() => {
     if (!data) return [];
-    return data.filter(
-      (faq) => faq.category === selectedFaq && !faq.only_for_search
-    );
+    return data.filter((faq) => faq.category === selectedFaq);
   }, [data, selectedFaq]);
 
   const renderedList = faqList.map((faq) => {

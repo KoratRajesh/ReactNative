@@ -6,6 +6,8 @@ import { useNavigation } from '@react-navigation/native';
 import { CsFaqAnswerNavigationProp } from '../../types';
 import MonetizationCta from '../MonetizationCta';
 import InviteFriendsSection from '../InviteFriendsSection';
+import TncSection from '../TncSection';
+import VerifyProfileSection from '../VerifyProfileSection';
 
 const FaqCta = ({ faq }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
@@ -33,6 +35,10 @@ const FaqCta = ({ faq }: Props) => {
         return <MonetizationCta type={'SUBSCRIPTION'} />;
       case 'present_invite_friends_sheet':
         return <InviteFriendsSection />;
+      case 'navigate_to_tnc':
+        return <TncSection />;
+      case 'navigate_to_profile_verify':
+        return <VerifyProfileSection />;
       default:
         return null;
     }

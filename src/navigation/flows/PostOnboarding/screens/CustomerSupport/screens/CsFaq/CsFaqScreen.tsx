@@ -31,7 +31,7 @@ const CsFaqScreen = ({ navigation }: Props) => {
       'Report a bug',
     ];
     const mappedFaqs = new Map<string, CustomerSupportFaq[]>();
-    csFaqsData.forEach((item) => {
+    csFaqsData.data.forEach((item) => {
       if (!categoriesToInclude.includes(item.category)) return;
       mappedFaqs.set(item.category, [
         ...(mappedFaqs.get(item.category) ?? []),

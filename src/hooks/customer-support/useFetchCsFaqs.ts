@@ -10,7 +10,7 @@ import { useAuth, useSignInStatus } from '../auth';
 import { getCustomerSupportFaq } from '@api';
 
 type APIResponse = Awaited<ReturnType<typeof getCustomerSupportFaq>>;
-type QueryData = { data: APIResponse['data'] };
+type QueryData = { data: APIResponse['data']; actionSet: Set<string> };
 interface Options<TData>
   extends Omit<
     UseQueryOptions<QueryData, unknown, TData, string[]>,
@@ -33,8 +33,13 @@ const useFetchCsFaqs = <T = QueryData>({
         throw new Error('User not authenticated!');
       }
 
+      const actionSet = new Set<string>();
+
       const { data } = await getCustomerSupportFaq({ authToken });
-      return data;
+      data.forEach((faq) => {
+        actionSet.add(faq.cta_details.action);
+      });
+      return { data, actionSet };
     },
     enabled: isSignedIn,
     refetchOnReconnect: false,

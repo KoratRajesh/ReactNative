@@ -7,11 +7,25 @@ export type CustomerSupportFaq = {
   only_for_search: boolean;
   cta_details: {
     text: string;
-    action: string;
+    action: CsFaqAction;
     show: boolean;
   };
   emoji: string;
 };
+
+export type CsFaqAction =
+  | 'navigate_to_meme_vibe'
+  | 'add_screenshot_for_order_receipt'
+  | 'navigate_to_monetisation_SUBSCRIPTION'
+  | 'navigate_to_monetisation_READ_RECEIPT'
+  | 'navigate_to_tnc'
+  | 'present_invite_friends_sheet'
+  | 'navigate_to_profile_edit'
+  | 'present_video_modal'
+  | 'navigate_to_settings_NOTIFICATIONS'
+  | 'navigate_to_profile_verify'
+  | 'navigate_to_profile_view'
+  | 'navigate_to_preferences';
 
 export type CustomerSupportFaqPayload = {
   authToken: string;

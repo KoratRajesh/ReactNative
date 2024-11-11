@@ -9,7 +9,7 @@ import { colors } from '@foundation';
 
 import { CsFaqAnswerNavigationProp } from '../../types';
 
-import styles from './styles';
+import styles from '../FaqCta/styles';
 import { Props } from './types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 
@@ -50,11 +50,11 @@ const MonetizationCta = ({ type: ctaType }: Props) => {
     switch (ctaType) {
       case 'READ_RECEIPT':
         return (
-          <View style={styles.readReceiptWrapper}>
+          <View style={styles.ctaWrapper}>
             <FastImage
               resizeMode="contain"
               source={require('@images/common/read-receipt-icon.webp')}
-              style={styles.readReceiptIcon}
+              style={styles.ctaIcon}
             />
             <StyledText style={{ flex: 1 }} variant="b2-m">
               Want to know if they read your message?{' '}
@@ -71,11 +71,11 @@ const MonetizationCta = ({ type: ctaType }: Props) => {
 
       case 'SUBSCRIPTION':
         return (
-          <View style={styles.readReceiptWrapper}>
+          <View style={styles.ctaWrapper}>
             <FastImage
               resizeMode="contain"
               source={require('@images/user-profile-edit-screen/premium-logo.webp')}
-              style={styles.readReceiptIcon}
+              style={styles.ctaIcon}
             />
             <StyledText style={{ flex: 1 }} variant="b2-m">
               Premium users are?{' '}

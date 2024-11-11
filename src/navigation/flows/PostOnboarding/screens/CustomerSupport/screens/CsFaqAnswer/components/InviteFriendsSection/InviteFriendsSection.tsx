@@ -4,11 +4,11 @@ import FastImage from 'react-native-fast-image';
 import { ArrowIcon, StyledText, BottomSheetRef } from '@components';
 import { colors } from '@foundation';
 
-import styles from './styles';
+import styles from '../FaqCta/styles';
 import { useRef } from 'react';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 
-const MonetizationCta = () => {
+const InviteFriendsSection = () => {
   const referralSheetRef = useRef<BottomSheetRef>(null);
   const onPressInvite = () => {
     referralSheetRef.current?.present();
@@ -16,11 +16,11 @@ const MonetizationCta = () => {
 
   return (
     <Pressable onPress={onPressInvite}>
-      <View style={styles.readReceiptWrapper}>
+      <View style={styles.ctaWrapper}>
         <FastImage
           resizeMode="contain"
           source={require('@images/user-profile/ThunderCircle.webp')}
-          style={styles.readReceiptIcon}
+          style={styles.ctaIcon}
         />
         <StyledText
           style={{ flex: 1, color: colors.primary.yaleBlue }}
@@ -38,4 +38,4 @@ const MonetizationCta = () => {
   );
 };
 
-export default MonetizationCta;
+export default InviteFriendsSection;
