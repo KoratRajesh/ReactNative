@@ -9,7 +9,7 @@ import styles from './styles';
 import { colors } from '@foundation';
 
 const FaqCategorySheet = ({ onPressCategory }: Props) => {
-  const { data } = useFetchCsFaqs({});
+  const { data } = useFetchCsFaqs({ select: (data) => data.data });
   const categoryMap = useMemo(() => {
     if (!data) return [];
     const categoryEmojiMap = new Map<string, string>();

@@ -1,10 +1,11 @@
 import { Pressable, View } from 'react-native';
-import { ArrowIcon, BaseButton, Show, StyledText } from '@components';
+import { ArrowIcon, Show, StyledText } from '@components';
 import { useCallback, useState } from 'react';
 import styles from './styles';
 import { Props } from './types';
 import { colors, dimensions } from '@foundation';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import FaqCta from '../FaqCta';
 
 const arrowSize = dimensions[4];
 
@@ -48,7 +49,7 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
         >
           <StyledText variant="b2-m">{faq?.answer}</StyledText>
           <Show when={faq?.cta_details.show ?? false}>
-            <BaseButton label={faq?.cta_details.text ?? ''} />
+            <FaqCta faq={faq} />
           </Show>
         </Animated.View>
       </Show>
