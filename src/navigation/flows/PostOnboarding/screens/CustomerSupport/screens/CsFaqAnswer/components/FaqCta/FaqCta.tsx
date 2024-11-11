@@ -8,12 +8,17 @@ import MonetizationCta from '../MonetizationCta';
 import InviteFriendsSection from '../InviteFriendsSection';
 import TncSection from '../TncSection';
 import VerifyProfileSection from '../VerifyProfileSection';
+import NotificationSection from '../NotificationSection';
 
 const FaqCta = ({ faq }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
 
   const navigateToMemeVibe = useCallback(() => {
     navigation.navigate('MemePreferences', {});
+  }, [navigation]);
+
+  const navigateToPreferences = useCallback(() => {
+    navigation.navigate('Settings', { scrollToPauseAccount: false });
   }, [navigation]);
 
   const renderedCta = useMemo(() => {
@@ -39,10 +44,28 @@ const FaqCta = ({ faq }: Props) => {
         return <TncSection />;
       case 'navigate_to_profile_verify':
         return <VerifyProfileSection />;
+      case 'navigate_to_preferences':
+        return (
+          <View style={{ alignSelf: 'center' }}>
+            <BaseButton
+              label={faq?.cta_details.text ?? ''}
+              size="sm"
+              onPress={navigateToPreferences}
+            />
+          </View>
+        );
+      case 'navigate_to_settings_NOTIFICATIONS':
+        return <NotificationSection />;
+      // return <MemePreferences />;
       default:
         return null;
     }
-  }, [faq, navigateToMemeVibe]);
+  }, [
+    faq?.cta_details.action,
+    faq?.cta_details.text,
+    navigateToMemeVibe,
+    navigateToPreferences,
+  ]);
   return <View>{renderedCta}</View>;
 };
 
