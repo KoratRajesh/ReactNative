@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: dimensions[2],
   },
-  title: { color: colors.primary.blueShadesBlue_6 },
+  title: {},
 });
 
 export default styles;
