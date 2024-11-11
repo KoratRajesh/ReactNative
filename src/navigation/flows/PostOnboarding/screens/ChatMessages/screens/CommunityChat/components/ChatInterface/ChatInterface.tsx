@@ -381,10 +381,12 @@ const ChatInterface = ({
               inverted
               contentContainerStyle={styles.container}
               data={messages}
+              initialNumToRender={messages.length}
               keyExtractor={keyExtractor}
               keyboardShouldPersistTaps="handled"
               maxToRenderPerBatch={30}
               renderItem={renderItem}
+              // style={{ flex: 0 }}
               maintainVisibleContentPosition={{
                 minIndexForVisible: 0,
                 autoscrollToTopThreshold: 10,
