@@ -1,6 +1,6 @@
 export type Props = {
-  collapseSheet: () => void;
   openEditHandleSheet: () => void;
+  presentDetailsSheet: () => void;
 };
 export type MoreOptionsRef = {
   presentMoreOptions: () => void;

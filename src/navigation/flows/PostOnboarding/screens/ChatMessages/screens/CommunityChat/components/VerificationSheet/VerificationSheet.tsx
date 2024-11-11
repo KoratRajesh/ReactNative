@@ -32,7 +32,12 @@ const options = [
   },
 ];
 
-const VerificationSheet = ({ uri, onPressVerify }: Props) => {
+const VerificationSheet = ({
+  uri,
+  title,
+  description,
+  onPressVerify,
+}: Props) => {
   const { data: verificationState = 'NA' } = useUserDetailsQuery({
     select: (data) => data.verificationState,
   });
@@ -60,11 +65,14 @@ const VerificationSheet = ({ uri, onPressVerify }: Props) => {
       <View>
         <FastImage resizeMode="cover" source={{ uri }} style={styles.avatar} />
         <StyledText style={[styles.title, styles.centeredText]} variant="h3">
-          Welcome to Beauty, Brains, and Beyond! 🔥
+          Welcome to {title ?? ''}
         </StyledText>
         <View style={styles.handle} />
       </View>
       <View style={styles.bottomWrapper}>
+        <StyledText style={styles.centeredText} variant="b2-b">
+          {description}
+        </StyledText>
         <LinearGradient
           colors={['#EDF6FF', '#FCFFF2']}
           style={styles.guidelinesWrapper}

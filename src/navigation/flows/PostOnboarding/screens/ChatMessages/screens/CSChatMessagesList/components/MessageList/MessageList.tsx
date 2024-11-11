@@ -75,10 +75,21 @@ const MessageList = ({
         getItemType={getCSMessageType}
         initialScrollIndex={0}
         showsVerticalScrollIndicator={false}
+        keyExtractor={(item) => {
+          if (item.type === 'dateStamp') {
+            return item.time.toString();
+          } else {
+            return item.messageId;
+          }
+        }}
         renderItem={({ item }) => {
           switch (item.type) {
             case 'dateStamp':
-              return <TimeTag timestamp={item.time} />;
+              return (
+                <View style={{ paddingVertical: 10 }}>
+                  <TimeTag timestamp={item.time} />
+                </View>
+              );
             case 'media':
             case 'mediaReply':
             case 'text':
