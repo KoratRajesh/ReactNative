@@ -17,15 +17,15 @@ import {
 
 import { colors } from '@foundation';
 import styles from './styles';
-const screenHeight = Dimensions.get('screen').height;
+const screenHeight = Dimensions.get('window').height;
 
 // const statusBarHeight = StatusBar.currentHeight ?? 0;
 // const isWeirdDevice = Platform.OS === 'android' && statusBarHeight < 28;
 // console.log('isWeirdDevice', isWeirdDevice);
-const diff = 44 + 48 + 20;
+// const diff = 44 + 48 + 20;
 // const diff = isWeirdDevice ? 44 + 48 + 20 : 96;
-const sheetMaxHeight = screenHeight - diff;
-const sheetMinHeight = screenHeight - diff - 162;
+const sheetMaxHeight = screenHeight - 52;
+const sheetMinHeight = screenHeight - 52 - 162;
 
 const MAX_Y = sheetMinHeight - sheetMaxHeight;
 const MIN_Y = 0;
