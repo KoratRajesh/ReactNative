@@ -1,8 +1,4 @@
-import {
-  BackWithShaftIcon,
-  MenuHorizontalIcon,
-  OutlinedText,
-} from '@components';
+import { BackWithShaftIcon, MenuHorizontalIcon, StyledText } from '@components';
 import { CommunityHeaderRef, Props } from './types';
 import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import { colors, dimensions } from '@foundation';
@@ -66,9 +62,9 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
                 source={{ uri: communityData?.mainImage ?? '' }}
                 style={styles.logo}
               />
-              <OutlinedText style={styles.title} variant="h4">
+              <StyledText style={styles.title} variant="h4">
                 {communityData?.title ?? ''}
-              </OutlinedText>
+              </StyledText>
             </View>
             <Pressable style={styles.menu} onPress={onPressMoreOptions}>
               <MenuHorizontalIcon

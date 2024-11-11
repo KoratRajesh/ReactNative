@@ -70,7 +70,7 @@ const VerificationSheet = ({
         <View style={styles.handle} />
       </View>
       <View style={styles.bottomWrapper}>
-        <StyledText style={styles.centeredText} variant="b2-b">
+        <StyledText style={styles.centeredText} variant="b2-m">
           {description}
         </StyledText>
         <LinearGradient
