@@ -469,6 +469,7 @@ const PostOnboardingFlow = () => {
   const onDismissMetFeedback = () => {
     metFeedbackSheetRef.current?.dismiss();
   };
+  const realm = useRealm();
 
   const onDismissPause = () => {
     AnalyticsManager.logEvent({
@@ -591,9 +592,8 @@ const PostOnboardingFlow = () => {
 
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
 
-  const { refetch: refetchAvailableCommunities } = useAvailableCommunitiesQuery(
-    {}
-  );
+  const { refetch: refetchAvailableCommunities, data: availableCommunities } =
+    useAvailableCommunitiesQuery({});
 
   const devcycleClient = useDevCycleClient();
 
@@ -1006,6 +1006,7 @@ const PostOnboardingFlow = () => {
             await updateMatchesData();
             break;
           case 'database-reset-messages':
+            realm.deleteAll();
             break;
           case 'we-met-nudge':
             setWeMetChatroomData({
@@ -1025,18 +1026,36 @@ const PostOnboardingFlow = () => {
           case 'refetch-profile':
             refetch();
             break;
-          case 'refetch-available-communities':
-            console.log('refetching available communities');
-            refetchAvailableCommunities();
+          case 'refetch-available-communities': {
+            await refetchAvailableCommunities();
+
+            const routes = navigation.getState().routes;
+            if (!routes) return;
+            const lastRoute = routes[routes.length - 1];
+            if (
+              lastRoute.name === 'ChatMessages' &&
+              lastRoute.params &&
+              lastRoute.params['screen'] === 'CommunityChat'
+            ) {
+              if (
+                availableCommunities?.data.length === 0 &&
+                navigation.canGoBack()
+              )
+                navigation.goBack();
+            }
+
             break;
+          }
         }
       }
     },
     [
+      availableCommunities?.data.length,
       client,
       handlePurchaseItemsRefetch,
       navigation,
       notificationMutate,
+      realm,
       refetch,
       refetchAvailableCommunities,
       updateMatchesData,
@@ -1149,8 +1168,26 @@ const PostOnboardingFlow = () => {
             checkForSchmoozedYouMatches();
             break;
           case 'refetch-available-communities':
-            console.log('refetching available communities');
-            refetchAvailableCommunities();
+            {
+              await refetchAvailableCommunities();
+
+              const routes = navigation.getState().routes;
+              if (!routes) return;
+              const lastRoute = routes[routes.length - 1];
+              if (
+                lastRoute.name === 'ChatMessages' &&
+                lastRoute.params &&
+                lastRoute.params['screen'] === 'CommunityChat'
+              ) {
+                if (
+                  availableCommunities?.data.length === 0 &&
+                  navigation.canGoBack()
+                )
+                  navigation.goBack();
+              }
+
+              break;
+            }
             break;
           case 'ai-bot':
             navigation.navigate('AIBot', {
@@ -1163,19 +1200,19 @@ const PostOnboardingFlow = () => {
       }
     },
     [
-      checkForSchmoozedYouMatches,
-      handleChatRouting,
-      handleCommunityChatRouting,
-      handlePurchaseItemsRefetch,
-      handleSupportChatRouting,
-      navigation,
       notificationMutate,
       refetch,
       updateMatchesData,
+      checkForSchmoozedYouMatches,
+      handlePurchaseItemsRefetch,
+      handleChatRouting,
+      handleCommunityChatRouting,
+      handleSupportChatRouting,
+      navigation,
       refetchAvailableCommunities,
+      availableCommunities?.data.length,
     ]
   );
-  const realm = useRealm();
 
   const realmCallback = useCallback(
     (collection) => {

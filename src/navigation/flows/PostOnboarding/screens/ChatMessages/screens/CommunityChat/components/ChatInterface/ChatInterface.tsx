@@ -15,7 +15,6 @@ import {
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { ScreenFrame, Show } from '@components';
-import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -33,7 +32,9 @@ import { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import Toast from 'react-native-toast-message';
 import { VerificationContainer } from './components';
+import { colors } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
+import { styles } from './styles';
 import { useNavigation } from '@react-navigation/native';
 
 const ChatInterface = ({
@@ -80,6 +81,7 @@ const ChatInterface = ({
     if (!data) return [];
     return data.pages.flat(1);
   }, [data]);
+
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
@@ -248,6 +250,7 @@ const ChatInterface = ({
       onPressReply(initialMessageId);
     }
   }, [initialMessageId, onPressReply, scrollToMessage]);
+
   const [highlightIndex, setHighlightIndex] = useState(-1);
   // const highlightIndex = -1;
   const renderItem = ({ item, index }: { item: Message; index: number }) => {
@@ -268,6 +271,7 @@ const ChatInterface = ({
       item.type === 'matchCompatibility';
     const messageWrapperStyle: ViewStyle = {
       width: '100%',
+      // transform: [{ scaleY: -1 }],
       backgroundColor:
         index === highlightIndex
           ? colors.primary.blueShadesBlue_4 + convertBase100ToHex(12)
@@ -350,6 +354,19 @@ const ChatInterface = ({
       </View>
     );
   };
+  const keyExtractor = (item) => {
+    if (!item) return '';
+    if (item.type === 'dateStamp') {
+      return item.messageId;
+    } else {
+      if (item.messageId) {
+        return item.messageId;
+      } else {
+        return item.createdAt.toString();
+      }
+    }
+  };
+
   return (
     <ScreenFrame>
       <View style={{ flex: 1 }}>
@@ -362,13 +379,15 @@ const ChatInterface = ({
             <FlatList
               ref={listRef}
               inverted
+              contentContainerStyle={styles.container}
               data={messages}
+              keyExtractor={keyExtractor}
+              keyboardShouldPersistTaps="handled"
+              maxToRenderPerBatch={30}
               renderItem={renderItem}
-              contentContainerStyle={{
-                flexGrow: 1,
-                justifyContent: 'flex-end',
-                paddingBottom: 0,
-                paddingTop: dimensions[3],
+              maintainVisibleContentPosition={{
+                minIndexForVisible: 0,
+                autoscrollToTopThreshold: 10,
               }}
               onMomentumScrollBegin={() => expandGestureSheet()}
               onScrollBeginDrag={() => expandGestureSheet()}
