@@ -9,6 +9,7 @@ import InviteFriendsSection from '../InviteFriendsSection';
 import TncSection from '../TncSection';
 import VerifyProfileSection from '../VerifyProfileSection';
 import NotificationSection from '../NotificationSection';
+import UpdateProfileSection from '../UpdateProfileSection';
 
 const FaqCta = ({ faq }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
@@ -56,7 +57,8 @@ const FaqCta = ({ faq }: Props) => {
         );
       case 'navigate_to_settings_NOTIFICATIONS':
         return <NotificationSection />;
-      // return <MemePreferences />;
+      case 'navigate_to_profile_edit':
+        return <UpdateProfileSection />;
       default:
         return null;
     }
