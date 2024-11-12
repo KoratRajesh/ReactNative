@@ -1,3 +1,5 @@
+import { SendCSMessageAPIMessage } from '../chat/customer-support/types';
+
 export type CustomerSupportFaq = {
   category: string;
   question: string;
@@ -44,4 +46,18 @@ export type SearchCustomerSupportFaqPayload = {
 export type SearchCustomerSupportFaqResponse = {
   success: boolean;
   data: CustomerSupportFaq[];
+};
+
+export type CreateCSTicketPayload = {
+  authToken: string;
+  payload: {
+    chatRoomId: string;
+    sentFrom: string;
+    message: SendCSMessageAPIMessage;
+    l1Tag: string;
+  };
+};
+
+export type CreateCSTicketResponse = {
+  success: boolean;
 };

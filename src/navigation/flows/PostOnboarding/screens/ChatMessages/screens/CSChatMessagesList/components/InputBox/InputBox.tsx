@@ -1,5 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
-import { ArrowIcon, BaseButton, Show } from '@components';
 import {
   ChatInputBox,
   ChatInputBoxReplyTag,
@@ -16,12 +14,10 @@ import { useSendCSMessageMutation, useUserDetailsQuery } from '@hooks';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import { ImageSendButton } from '../../../../components';
-import { NavigationProp } from '../../types';
 import type { Props } from './types';
 import { View } from 'react-native';
 import { createMediaMessage } from '../../../../utils';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
 import { useRef } from 'react';
 import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,15 +34,10 @@ const InputBox = ({ chatRoomId }: Props) => {
   const [replyDetails, dispatchReply] = useReply();
   const hasReply = Object.keys(replyDetails).length > 0;
   const clearReply = () => dispatchReply({ type: 'clear' });
-  const navigation = useNavigation<NavigationProp>();
 
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
     notifyOnChangeProps: ['data'],
-  });
-
-  const { data: isOnboardingComplete } = useUserDetailsQuery({
-    select: (data) => data.isOnboardingComplete,
   });
 
   const { mutate } = useSendCSMessageMutation({ onMutate: clearReply });
@@ -136,27 +127,8 @@ const InputBox = ({ chatRoomId }: Props) => {
     </View>
   ) : null;
 
-  const navigateToFAQ = () => {
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.Chatroom,
-      eventName: 'Schmooze boo - query button',
-    });
-    navigation.navigate('FAQ');
-  };
-
   return (
     <View style={[styles.wrapper, styles.shadowWrapper, wrapperStyle]}>
-      <Show when={!!isOnboardingComplete}>
-        <View style={styles.buttonWrapper}>
-          <BaseButton
-            icon={<ArrowIcon size={dimensions[3]} />}
-            iconPosition="right"
-            label="🙋🏻 FAQs"
-            size="xs"
-            onPress={navigateToFAQ}
-          />
-        </View>
-      </Show>
       <View
         style={{
           height: 48,

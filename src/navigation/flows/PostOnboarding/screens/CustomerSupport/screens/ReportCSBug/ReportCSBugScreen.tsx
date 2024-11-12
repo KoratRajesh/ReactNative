@@ -21,8 +21,8 @@ import TextArea from '../../../UserProfile/screens/UserProfileEdit/components/Te
 import { createTextMessage, getImageFromGallery } from '@utils';
 import FastImage from 'react-native-fast-image';
 import {
+  useCreateCSTicket,
   useCSChatRoomIdQuery,
-  useSendCSMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { createMediaMessage } from '../../../ChatMessages/utils';
@@ -33,9 +33,10 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { data: chatRoomId } = useCSChatRoomIdQuery();
-  const { mutate, isLoading } = useSendCSMessageMutation({
+  const { mutate, isLoading } = useCreateCSTicket({
     onMutate: () => {
       navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+      return true;
     },
   });
 
@@ -92,8 +93,14 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
           senderId: userId ?? 0,
           type: 'text',
         });
-    console.log(message);
-    mutate({ chatRoomId: chatRoomId ?? '', message, sentFrom: 'CUSTOMER' });
+    mutate({
+      payload: {
+        chatRoomId: chatRoomId ?? '',
+        l1Tag: 'Report a bug',
+        message,
+        sentFrom: 'CUSTOMER',
+      },
+    });
   };
 
   const onPressRemoveImage = () => {
