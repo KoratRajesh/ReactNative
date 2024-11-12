@@ -1,11 +1,10 @@
-import TileList from '../TileList';
-
 import { sortChatRoomList, useChatListQuery } from '@hooks';
-
-import type { Props } from './types';
 import { useEffect, useState } from 'react';
-import { useRealm } from '@realm/react';
+
 import { ChatRoom } from '@types';
+import type { Props } from './types';
+import TileList from '../TileList';
+import { useRealm } from '@realm/react';
 
 const MatchesList = ({ onTilePress }: Props) => {
   useChatListQuery({
@@ -20,7 +19,7 @@ const MatchesList = ({ onTilePress }: Props) => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
       'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['MATCH', 'OUTREACH', 'EXTERNAL']
+      ['MATCH', 'OUTREACH', 'EXTERNAL', 'REWARDS']
     );
 
     setChatrooms(

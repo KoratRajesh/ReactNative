@@ -1,16 +1,15 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
-import firestore from '@react-native-firebase/firestore';
-import Constants from 'expo-constants';
-
-import { useSignInStatus } from '../auth';
-// import { useQueryClient } from '@providers';
-
-import { transformRawChatRoom } from './utils';
-import { Logger, QueryKeyGenerator } from '@utils';
-
 import type { ChatRoom, ChatRoomRaw, CustomerSupportChatRoom } from '@types';
+import { Logger, QueryKeyGenerator } from '@utils';
+import { UseQueryOptions, useQuery } from '@tanstack/react-query';
+
+import Constants from 'expo-constants';
+import firestore from '@react-native-firebase/firestore';
+import { transformRawChatRoom } from './utils';
 import { useEffect } from 'react';
 import { useQueryClient } from '@providers';
+import { useSignInStatus } from '../auth';
+
+// import { useQueryClient } from '@providers';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -59,7 +58,9 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
         case 'OUTREACH':
           return transformRawChatRoom(chatRoomRaw, 'OUTREACH');
         case 'EXTERNAL':
-          return transformRawChatRoom(chatRoomRaw, 'OUTREACH');
+          return transformRawChatRoom(chatRoomRaw, 'EXTERNAL');
+        case 'REWARDS':
+          return transformRawChatRoom(chatRoomRaw, 'REWARDS');
       }
     },
     enabled: isSignedIn,
@@ -109,6 +110,9 @@ const useChatRoomDetailsQuery = <T = NonCustSupChatRoom>({
           break;
         case 'OUTREACH':
           newData = transformRawChatRoom(chatRoomRaw, 'OUTREACH');
+          break;
+        case 'REWARDS':
+          newData = transformRawChatRoom(chatRoomRaw, 'REWARDS');
       }
 
       if (newData) {

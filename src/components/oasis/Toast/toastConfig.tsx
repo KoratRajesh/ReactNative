@@ -1,12 +1,13 @@
-import { ToastConfig } from 'react-native-toast-message';
-import StyledText from '../StyledText';
-import FastImage from 'react-native-fast-image';
 import { Dimensions, Image, Pressable, View } from 'react-native';
-import { colors, dimensions } from '@foundation';
-import { TextButton } from '../Button';
 import { ForwardIcon, RestoreIcon } from '../Icon';
-import styles from './toastStyles';
+import { colors, dimensions } from '@foundation';
+
+import FastImage from 'react-native-fast-image';
 import { Show } from '@components';
+import StyledText from '../StyledText';
+import { TextButton } from '../Button';
+import { ToastConfig } from 'react-native-toast-message';
+import styles from './toastStyles';
 
 const toastConfig: ToastConfig = {
   tomatoToast: ({ text1, props }) => (
@@ -178,7 +179,14 @@ const toastConfig: ToastConfig = {
           },
         ]}
       >
-        <StyledText style={styles.infoText}>{props.text1}</StyledText>
+        <StyledText
+          style={[
+            styles.infoText,
+            { color: props.text1Color ?? colors.common.white },
+          ]}
+        >
+          {props.text1}
+        </StyledText>
       </View>
     );
   },

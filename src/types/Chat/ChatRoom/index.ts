@@ -9,3 +9,4 @@ export * from './OutreachChatRoom';
 export * from './ExternalChatroom';
 export * from './DBChatroom';
 export * from './AIChatRoomRaw';
+export * from './RewardsChatroom';

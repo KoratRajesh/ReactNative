@@ -18,7 +18,8 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
     | 'MATCH'
     | 'FRIEND'
     | 'OUTREACH'
-    | 'EXTERNAL';
+    | 'EXTERNAL'
+    | 'REWARDS';
 
   /**
    * TODO: Remove this field since data will be accessed separately from `user-profiles`
@@ -32,6 +33,7 @@ interface ChatRoomBase extends CommonChatRoomAttributes {
   activatedReadReceipts?: Map<string, boolean>;
   shownReadReceiptPrompt?: number[];
   seenPickupLineNudge?: number[];
+  isInputDisabled?: boolean;
 }
 
 export type { ChatRoomBase };

@@ -8,12 +8,13 @@ import {
   TopNavIconButton,
 } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
-import { useEffect, useRef, useState } from 'react';
 import {
+  useAvailableNotificationCentreTopics,
   useFetchInitData,
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { CreateHandleBottomSheet } from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileOverview/components';
 import { DBNotificationItem } from '@types';
@@ -90,7 +91,12 @@ const Header = () => {
 
   const [latestNotification, setLatestNotification] =
     useState<DBNotificationItem | null>(null);
-
+  const { data: topics } = useAvailableNotificationCentreTopics();
+  const enabledTopics = useMemo(() => {
+    return Object.entries(topics ?? {})
+      .filter(([, topic]) => topic.is_enabled)
+      .map(([topic]) => topic);
+  }, [topics]);
   useEffect(() => {
     const notificationObject = realm.objects('NotificationItem');
     const filteredObjects = notificationObject
@@ -100,14 +106,29 @@ const Header = () => {
       )
       .sorted('updatedAt', true);
 
-    setHasNotifications(filteredObjects.length > 0);
-    setLatestNotification(filteredObjects[0] as unknown as DBNotificationItem);
+    const filteredEnabledTopics = filteredObjects.filter((notification) =>
+      enabledTopics.includes(JSON.parse(notification.notification).topic)
+    );
+
+    setHasNotifications(filteredEnabledTopics.length > 0);
+    if (filteredEnabledTopics.length > 0) {
+      setLatestNotification(
+        filteredEnabledTopics[0] as unknown as DBNotificationItem
+      );
+    }
     filteredObjects.addListener((collection) => {
-      setHasNotifications(collection.length > 0);
-      setLatestNotification(collection[0] as unknown as DBNotificationItem);
+      const filteredEnabledTopics = collection.filter((notification) =>
+        enabledTopics.includes(JSON.parse(notification.notification).topic)
+      );
+      setHasNotifications(filteredEnabledTopics.length > 0);
+      if (filteredEnabledTopics.length > 0) {
+        setLatestNotification(
+          filteredEnabledTopics[0] as unknown as DBNotificationItem
+        );
+      }
     });
     return () => filteredObjects.removeAllListeners();
-  }, [realm]);
+  }, [enabledTopics, realm]);
   useEffect(() => {
     const unsubscribe = firestore()
       .collection('notification_centre_v2')
@@ -117,7 +138,6 @@ const Header = () => {
 
         if (!data) return;
         if (latestNotification) {
-          console.log(latestNotification?.updatedAt, data.last_read_time);
           if (latestNotification?.updatedAt > (data.last_read_time ?? 0)) {
             setHasUnreadNotifications(true);
           } else {
