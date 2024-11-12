@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 const styles = StyleSheet.create({
   avatar: {
     aspectRatio: 375 / 292,
+    backgroundColor: colors.common.black,
     flex: 1,
     width: '100%',
   },
@@ -46,8 +47,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   wrapper: {
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
     gap: 24,
     overflow: 'hidden',
   },
