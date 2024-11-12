@@ -5,6 +5,7 @@ export type Props = {
   onPressMoreOptions: () => void;
   height: Animated.Value;
   communityData?: Community;
+  onPressHeader: () => void;
 };
 
 export type CommunityHeaderRef = {

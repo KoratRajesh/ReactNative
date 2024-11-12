@@ -163,6 +163,10 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           communityData={communityData}
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
+          onPressHeader={() => {
+            Keyboard.dismiss();
+            verificationSheetRef.current?.present();
+          }}
           onPressMoreOptions={() => {
             Keyboard.dismiss();
             expandSheet();

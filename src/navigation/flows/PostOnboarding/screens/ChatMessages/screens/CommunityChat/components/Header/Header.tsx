@@ -10,7 +10,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from 'react-native-fast-image';
 
 const Header = forwardRef<CommunityHeaderRef, Props>(
-  ({ navigateToPrevScreen, onPressMoreOptions, communityData }, ref) => {
+  (
+    { navigateToPrevScreen, onPressMoreOptions, communityData, onPressHeader },
+    ref
+  ) => {
     const { top } = useSafeAreaInsets();
 
     const wrapperStyles: ViewStyle = {
@@ -57,7 +60,10 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
                 size={dimensions[4]}
               />
             </Pressable>
-            <View style={styles.smallTitleContainer}>
+            <Pressable
+              style={styles.smallTitleContainer}
+              onPress={onPressHeader}
+            >
               <FastImage
                 source={{ uri: communityData?.mainImage ?? '' }}
                 style={styles.logo}
@@ -65,7 +71,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
               <StyledText style={styles.title} variant="h4">
                 {communityData?.title ?? ''}
               </StyledText>
-            </View>
+            </Pressable>
             <Pressable style={styles.menu} onPress={onPressMoreOptions}>
               <MenuHorizontalIcon
                 color={colors.common.white}
