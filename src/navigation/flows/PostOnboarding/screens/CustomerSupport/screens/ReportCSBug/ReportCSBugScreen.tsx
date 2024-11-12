@@ -13,18 +13,35 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, gridSystem } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
 import TextArea from '../../../UserProfile/screens/UserProfileEdit/components/TextArea';
-import { getImageFromGallery } from '@utils';
-import { uploadImageToS3 } from '@api';
+import { createTextMessage, getImageFromGallery } from '@utils';
 import FastImage from 'react-native-fast-image';
+import {
+  useCSChatRoomIdQuery,
+  useSendCSMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+import { createMediaMessage } from '../../../ChatMessages/utils';
 
-const CsFaqAnswerScreen = ({ navigation }: Props) => {
+const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
+
+const ReportCSBugScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const { data: chatRoomId } = useCSChatRoomIdQuery();
+  const { mutate, isLoading } = useSendCSMessageMutation({
+    onMutate: () => {
+      navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    },
+  });
+
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
 
   const [queryFormData, setQueryFormData] = useState({
     imageUri: '',
@@ -44,14 +61,14 @@ const CsFaqAnswerScreen = ({ navigation }: Props) => {
       });
       if (!image) return;
       const localPath = image.path;
-      const type = 'CHAT_IMAGE';
-      const data = await uploadImageToS3({
-        type,
-        filePath: localPath,
-      });
+      // const type = 'CHAT_IMAGE';
+      // const data = await uploadImageToS3({
+      //   type,
+      //   filePath: localPath,
+      // });
       setQueryFormData({
         ...queryFormData,
-        imageUri: data?.url ?? '',
+        imageUri: localPath,
       });
     } catch (error) {
       console.log('error', error);
@@ -60,8 +77,23 @@ const CsFaqAnswerScreen = ({ navigation }: Props) => {
 
   const onPressSend = () => {
     const query = queryFormData.reportText.trim();
-    console.log('query', query);
-    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    const hasImage = queryFormData.imageUri.length > 0;
+    const message = hasImage
+      ? createMediaMessage({
+          content: [
+            { url: queryFormData.imageUri, type: 'image', caption: query },
+          ],
+          senderId: userId ?? 0,
+          type: 'media',
+          width: CHAT_BUBBLE_WIDTH,
+        })
+      : createTextMessage({
+          content: query,
+          senderId: userId ?? 0,
+          type: 'text',
+        });
+    console.log(message);
+    mutate({ chatRoomId: chatRoomId ?? '', message, sentFrom: 'CUSTOMER' });
   };
 
   const onPressRemoveImage = () => {
@@ -140,7 +172,8 @@ const CsFaqAnswerScreen = ({ navigation }: Props) => {
       </View>
       <View style={styles.buttonWrapper}>
         <BaseButton
-          isDisabled={queryFormData.reportText.length === 0}
+          isDisabled={queryFormData.reportText.length === 0 || isLoading}
+          isLoading={isLoading}
           label="Send"
           onPress={onPressSend}
         />
@@ -149,4 +182,4 @@ const CsFaqAnswerScreen = ({ navigation }: Props) => {
   );
 };
 
-export default CsFaqAnswerScreen;
+export default ReportCSBugScreen;
