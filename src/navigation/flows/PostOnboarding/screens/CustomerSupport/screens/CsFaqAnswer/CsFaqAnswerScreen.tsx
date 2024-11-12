@@ -7,6 +7,7 @@ import FastImage from 'react-native-fast-image';
 import {
   BaseButton,
   BottomSheet,
+  BottomSheetProvider,
   BottomSheetRef,
   CrossIcon,
   Divider,
@@ -21,7 +22,11 @@ import { colors, dimensions } from '@foundation';
 import { CustomerSupportFaq } from '@api';
 
 import { FaqSheet, SearchFaqSheet } from '../CsFaq/components';
-import { QueryDetailsForm, SearchSection } from './components';
+import {
+  FaqCategorySheet,
+  QueryDetailsForm,
+  SearchSection,
+} from './components';
 import styles from './styles';
 import { Props } from './types';
 
@@ -31,12 +36,17 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
 
   const [searchQuery, setSearchQuery] = useState(route.params.searchQuery);
   const [faqs, setFaqs] = useState(route.params.faqs);
+  const [queryFormData, setQueryFormData] = useState({
+    category: 'Select issue type',
+    extraText: '',
+  });
   const [selectedFaq, setSelectedFaq] = useState<
     CustomerSupportFaq | undefined
   >(faqs.length > 0 ? faqs[0] : undefined);
 
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const searchSheetRef = useRef<BottomSheetRef>(null);
+  const chatWithUsRef = useRef<BottomSheetRef>(null);
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -64,89 +74,129 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     setFaqs(data);
   };
 
+  const onPressChatWithUs = () => {
+    chatWithUsRef.current?.present();
+  };
+
+  const onPressCategory = (category: string) => {
+    console.log(category);
+    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+  };
+
+  const onPressSend = () => {
+    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+  };
+
   const showChatWithUs = selectedFaq?.show_chat_with_us || faqs.length > 1;
 
   return (
-    <ScreenFrame>
-      <View style={[styles.wrapper, wrapperStyle]}>
-        <View style={styles.headerWrapper}>
-          <TopNavIconButton
-            size="md"
-            icon={
-              <CrossIcon
-                color={colors.primary.yaleBlue}
-                size={dimensions[4.5]}
-              />
-            }
-            onPress={navigateToPreviousScreen}
-          />
-          <OutlinedText variant="h2-pro">Schmooze Support</OutlinedText>
-        </View>
-        <ScrollView contentContainerStyle={styles.innerWrapper}>
-          <View style={styles.queryContainer}>
-            <StyledText variant="h4">Your query</StyledText>
-            <View style={styles.questionWrapper}>
-              <StyledText variant="b1">
-                {searchQuery ?? selectedFaq?.question}
-              </StyledText>
-              <Pressable style={styles.editIcon} onPress={onPressEdit}>
-                <EditIcon
+    <BottomSheetProvider>
+      <ScreenFrame>
+        <View style={[styles.wrapper, wrapperStyle]}>
+          <View style={styles.headerWrapper}>
+            <TopNavIconButton
+              size="md"
+              icon={
+                <CrossIcon
                   color={colors.primary.yaleBlue}
-                  size={dimensions[4]}
+                  size={dimensions[4.5]}
                 />
-              </Pressable>
-            </View>
+              }
+              onPress={navigateToPreviousScreen}
+            />
+            <OutlinedText variant="h2-pro">Schmooze Support</OutlinedText>
           </View>
-          <Show fallback={<QueryDetailsForm />} when={!!selectedFaq}>
-            <View style={{ gap: dimensions[3] }}>
-              <StyledText variant="h4">Search Results</StyledText>
-              <View style={styles.answersWrapper}>
-                {faqs.map((faq, index) => {
-                  const isLastItem = index === faqs.length - 1;
-                  return (
-                    <Fragment key={faq.question}>
-                      <SearchSection
-                        faq={faq}
-                        initialExpanded={faqs.length === 1}
-                      />
-                      <Show when={!isLastItem}>
-                        <Divider color={colors.divider.dividerWhiteDiv} />
-                      </Show>
-                    </Fragment>
-                  );
-                })}
+          <ScrollView
+            contentContainerStyle={styles.innerWrapper}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.queryContainer}>
+              <StyledText variant="h4">Your query</StyledText>
+              <View style={styles.questionWrapper}>
+                <StyledText variant="b1">
+                  {searchQuery ?? selectedFaq?.question}
+                </StyledText>
+                <Pressable style={styles.editIcon} onPress={onPressEdit}>
+                  <EditIcon
+                    color={colors.primary.yaleBlue}
+                    size={dimensions[4]}
+                  />
+                </Pressable>
               </View>
             </View>
-          </Show>
-          <Show when={showChatWithUs}>
-            <View style={styles.chatWithUsContainer}>
-              <StyledText variant="b2-m">Still need support?</StyledText>
-              <BaseButton
-                label="Chat with us"
-                size="xs"
-                variant="outline"
-                icon={
-                  <FastImage
-                    source={require('@images/chat-list-screen/help-blue.webp')}
-                    style={styles.helpline}
-                  />
-                }
-              />
-            </View>
-          </Show>
-        </ScrollView>
-      </View>
-      <BottomSheet ref={bottomSheetRef}>
-        <FaqSheet
-          selectedFaq={selectedFaq?.category ?? ''}
-          onPressFaq={onPressFaq}
-        />
-      </BottomSheet>
+            <Show
+              when={!!selectedFaq}
+              fallback={
+                <QueryDetailsForm
+                  formData={queryFormData}
+                  setFormData={setQueryFormData}
+                />
+              }
+            >
+              <View style={{ gap: dimensions[3] }}>
+                <StyledText variant="h4">Search Results</StyledText>
+                <View style={styles.answersWrapper}>
+                  {faqs.map((faq, index) => {
+                    const isLastItem = index === faqs.length - 1;
+                    return (
+                      <Fragment key={faq.question}>
+                        <SearchSection
+                          faq={faq}
+                          initialExpanded={faqs.length === 1}
+                        />
+                        <Show when={!isLastItem}>
+                          <Divider color={colors.divider.dividerWhiteDiv} />
+                        </Show>
+                      </Fragment>
+                    );
+                  })}
+                </View>
+              </View>
+            </Show>
+            <Show when={showChatWithUs}>
+              <View style={styles.chatWithUsContainer}>
+                <StyledText variant="b2-m">Still need support?</StyledText>
+                <BaseButton
+                  label="Chat with us"
+                  size="xs"
+                  variant="outline"
+                  icon={
+                    <FastImage
+                      source={require('@images/chat-list-screen/help-blue.webp')}
+                      style={styles.helpline}
+                    />
+                  }
+                  onPress={onPressChatWithUs}
+                />
+              </View>
+            </Show>
+          </ScrollView>
+        </View>
+        <Show when={!selectedFaq}>
+          <View style={styles.buttonWrapper}>
+            <BaseButton
+              isDisabled={queryFormData.category === 'Select issue type'}
+              label="Send"
+              onPress={onPressSend}
+            />
+          </View>
+        </Show>
+        <BottomSheet ref={bottomSheetRef}>
+          <FaqSheet
+            selectedFaq={selectedFaq?.category ?? ''}
+            onPressFaq={onPressFaq}
+          />
+        </BottomSheet>
 
-      <BottomSheet ref={searchSheetRef}>
-        <SearchFaqSheet onSubmitSearch={onSubmitSearch} />
-      </BottomSheet>
-    </ScreenFrame>
+        <BottomSheet ref={searchSheetRef}>
+          <SearchFaqSheet onSubmitSearch={onSubmitSearch} />
+        </BottomSheet>
+
+        <BottomSheet ref={chatWithUsRef}>
+          <FaqCategorySheet onPressCategory={onPressCategory} />
+        </BottomSheet>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 

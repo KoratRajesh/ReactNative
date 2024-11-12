@@ -10,17 +10,15 @@ import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import TextArea from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/TextArea';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import FaqCategorySheet from '../FaqCategorySheet';
+import { Props } from './types';
 
-const QueryDetailsForm = () => {
+const QueryDetailsForm = ({ formData, setFormData }: Props) => {
   const categorySheetRef = useRef<BottomSheetRef>(null);
 
-  const [selectedCategory, setSelectedCategory] =
-    useState<string>('Select issue type');
-
   const onPressCategory = (category: string) => {
-    setSelectedCategory(category);
+    setFormData({ ...formData, category });
     categorySheetRef.current?.dismiss();
   };
 
@@ -37,7 +35,7 @@ const QueryDetailsForm = () => {
           onPress={onPressRelationTab}
         >
           <StyledText style={styles.issueText} variant="b1">
-            {selectedCategory}
+            {formData.category}
           </StyledText>
           <Pressable style={styles.arrowIcon} onPress={onPressRelationTab}>
             <ArrowIcon color={colors.primary.yaleBlue} size={dimensions[4]} />
@@ -51,6 +49,7 @@ const QueryDetailsForm = () => {
           blurOnSubmit={false}
           numberOfLines={3}
           placeholder={`Share more details...`}
+          onChangeText={(text) => setFormData({ ...formData, extraText: text })}
         />
       </View>
       <BottomSheet ref={categorySheetRef}>

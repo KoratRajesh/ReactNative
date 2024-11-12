@@ -22,6 +22,7 @@ const CsFaqScreen = ({ navigation }: Props) => {
 
   const faqData = useMemo(() => {
     if (!csFaqsData) return [];
+
     const categoriesToInclude = [
       'Premium features & subscriptions',
       'Match related',
@@ -30,28 +31,32 @@ const CsFaqScreen = ({ navigation }: Props) => {
       'Meme related',
       'Report a bug',
     ];
-    const mappedFaqs = new Map<string, CustomerSupportFaq[]>();
-    csFaqsData.data.forEach((item) => {
-      if (!categoriesToInclude.includes(item.category)) return;
-      mappedFaqs.set(item.category, [
-        ...(mappedFaqs.get(item.category) ?? []),
-        item,
-      ]);
-    });
-    return Array.from(mappedFaqs);
+
+    const filteredFaqs = csFaqsData.data.filter((item) =>
+      categoriesToInclude.includes(item.category)
+    );
+
+    return categoriesToInclude.map((category) => ({
+      category,
+      items: filteredFaqs.filter((item) => item.category === category),
+    }));
   }, [csFaqsData]);
 
   const onPressFaq = (faq: string) => {
+    if (faq === 'Report a bug') {
+      navigation.navigate('ReportCSBug');
+      return;
+    }
     setSelectedFaq(faq);
     bottomSheetRef.current?.present();
   };
 
-  const renderItem = ({ item }: { item: [string, CustomerSupportFaq[]] }) => {
-    const [title, faqs] = item;
+  const renderItem = ({ item }: { item: typeof faqData[number] }) => {
+    const { category, items } = item;
     return (
-      <Pressable style={styles.faqItem} onPress={() => onPressFaq(title)}>
-        <StyledText variant="h3">{faqs[0]['emoji']}</StyledText>
-        <StyledText variant="b2-m">{title}</StyledText>
+      <Pressable style={styles.faqItem} onPress={() => onPressFaq(category)}>
+        <StyledText variant="h3">{items[0]['emoji']}</StyledText>
+        <StyledText variant="b2-m">{category}</StyledText>
       </Pressable>
     );
   };

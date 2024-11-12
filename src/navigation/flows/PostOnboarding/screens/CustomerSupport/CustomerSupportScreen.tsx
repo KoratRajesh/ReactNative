@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { CsFaqScreen, CsFaqAnswerScreen } from './screens';
+import { CsFaqScreen, CsFaqAnswerScreen, ReportCSBugScreen } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
 
@@ -11,8 +11,15 @@ const CustomerSupportScreenStack =
 
 const CustomerSupportScreen = () => {
   return (
-    <CustomerSupportScreenStack.Navigator screenOptions={navigatorOptions}>
+    <CustomerSupportScreenStack.Navigator
+      initialRouteName="CsFaq"
+      screenOptions={navigatorOptions}
+    >
       <CustomerSupportScreenStack.Screen component={CsFaqScreen} name="CsFaq" />
+      <CustomerSupportScreenStack.Screen
+        component={ReportCSBugScreen}
+        name="ReportCSBug"
+      />
       <CustomerSupportScreenStack.Screen
         component={CsFaqAnswerScreen}
         name="CsFaqAnswer"

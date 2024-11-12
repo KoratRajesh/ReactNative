@@ -21,6 +21,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[4],
   },
+  buttonWrapper: {
+    backgroundColor: colors.common.white,
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[3],
+  },
   chatWithUsContainer: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,
@@ -47,6 +53,7 @@ const styles = StyleSheet.create({
   },
   innerWrapper: {
     gap: dimensions[7],
+    paddingBottom: dimensions[10],
   },
   queryContainer: {
     gap: dimensions[4],
