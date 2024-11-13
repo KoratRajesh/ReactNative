@@ -15,14 +15,18 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { useFetchOfferProducts, useSaveOfferInteractionMutation } from '@hooks';
+import {
+  useFetchOfferProducts,
+  useFetchProducts,
+  useSaveOfferInteractionMutation,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
   getPurchaseButtonLabel,
   getUniqueSkus,
   sortPlansByPopularity,
 } from '../Pricing/utils';
-import { Baseplan, CardMetaItem } from '@types';
+import { Baseplan, CardMetaItem, OfferVisibleOn } from '@types';
 import { OfferCard } from './components';
 import {
   LoaderModal,
@@ -31,6 +35,8 @@ import {
   PaymentSuccessModal,
 } from '../Pricing/components';
 import { usePurchaseHandler } from '../../hooks';
+import transformOfferbaseplan from '../../../PremiumDiscount/utils/transformOfferbaseplan';
+import { SaveOfferInteractionPayload } from '@api/v1/products/types';
 
 const purchasableGroupTypesMap = {
   SUPERLIKE: 'superlike',
@@ -42,7 +48,8 @@ const purchasableGroupTypesMap = {
 
 const OfferScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
-  const { data } = useFetchOfferProducts({});
+  const { data: offerProducts } = useFetchOfferProducts({});
+  const { data } = useFetchProducts();
 
   const purchasedRef = useRef(false);
 
@@ -82,14 +89,16 @@ const OfferScreen = ({ navigation, route }: Props) => {
   }, [logPurchaseScreenEvents, navigation, route.params.groupType]);
 
   const assetMeta: CardMetaItem = useMemo(() => {
-    if (!data)
+    if (!offerProducts)
       return {
         footerText: '',
         titleDesc: '',
         itemDescUrl: '',
       };
-    return data.cardMeta[purchasableGroupTypesMap[route.params.groupType]];
-  }, [data, route.params.groupType]);
+    return offerProducts.cardMeta[
+      purchasableGroupTypesMap[route.params.groupType]
+    ];
+  }, [offerProducts, route.params.groupType]);
 
   // Reference to the success animation
   const successLottieRef = useRef<AnimatedLottieView>(null);
@@ -127,6 +136,38 @@ const OfferScreen = ({ navigation, route }: Props) => {
     {}
   );
 
+  const onSaveInteraction = useCallback(
+    (
+      purchase_status: SaveOfferInteractionPayload['payload']['purchase_status'],
+      action: SaveOfferInteractionPayload['payload']['action']
+    ) => {
+      if (route.params.flow === 'PREMIUM_NUDGE') return;
+      saveOfferInteraction({
+        payload: {
+          action,
+          flow: route.params.flow,
+          offer_group_type: route.params.groupType,
+          purchase_status,
+          product_details: {
+            base_plan_identifier: selectedBasePlan?.id ?? '',
+            product_sku_id: selectedBasePlan?.skuId ?? '',
+            product_type:
+              route.params.groupType === 'SUBSCRIPTION'
+                ? 'SUBSCRIPTION'
+                : 'CONSUMABLE',
+          },
+        },
+      });
+    },
+    [
+      route.params.flow,
+      route.params.groupType,
+      saveOfferInteraction,
+      selectedBasePlan?.id,
+      selectedBasePlan?.skuId,
+    ]
+  );
+
   const onError = useCallback(
     (error: string, pending: boolean, errorCode: string) => {
       stopLoading();
@@ -139,22 +180,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
           errorCode,
         });
         purchasedRef.current = true;
-        saveOfferInteraction({
-          payload: {
-            action: 'PURCHASE_INITIATED',
-            flow: route.params.flow,
-            offer_group_type: route.params.groupType,
-            purchase_status: 'PENDING',
-            product_details: {
-              base_plan_identifier: selectedBasePlan?.id ?? '',
-              product_sku_id: selectedBasePlan?.skuId ?? '',
-              product_type:
-                route.params.groupType === 'SUBSCRIPTION'
-                  ? 'SUBSCRIPTION'
-                  : 'CONSUMABLE',
-            },
-          },
-        });
+        onSaveInteraction('PENDING', 'PURCHASE_INITIATED');
         return;
       }
 
@@ -169,68 +195,22 @@ const OfferScreen = ({ navigation, route }: Props) => {
       if (errorCode !== 'E_USER_CANCELLED') {
         setErrorModalVisivle(true);
         purchasedRef.current = true;
-        saveOfferInteraction({
-          payload: {
-            action: 'PURCHASE_INITIATED',
-            flow: route.params.flow,
-            offer_group_type: route.params.groupType,
-            purchase_status: 'ERROR',
-            product_details: {
-              base_plan_identifier: selectedBasePlan?.id ?? '',
-              product_sku_id: selectedBasePlan?.skuId ?? '',
-              product_type:
-                route.params.groupType === 'SUBSCRIPTION'
-                  ? 'SUBSCRIPTION'
-                  : 'CONSUMABLE',
-            },
-          },
-        });
+        onSaveInteraction('ERROR', 'PURCHASE_INITIATED');
       } else {
         setErrorModalVisivle(false);
         setErrorMessage(undefined);
         setErrorCode(undefined);
       }
     },
-    [
-      logErrorEvents,
-      route.params.flow,
-      route.params.groupType,
-      saveOfferInteraction,
-      selectedBasePlan?.id,
-      selectedBasePlan?.skuId,
-      stopLoading,
-    ]
+    [logErrorEvents, onSaveInteraction, route.params.groupType, stopLoading]
   );
 
   const onSuccess = useCallback(async () => {
     purchasedRef.current = true;
-    await saveOfferInteraction({
-      payload: {
-        action: 'PURCHASE_INITIATED',
-        flow: route.params.flow,
-        offer_group_type: route.params.groupType,
-        purchase_status: 'SUCCESS',
-        product_details: {
-          base_plan_identifier: selectedBasePlan?.id ?? '',
-          product_sku_id: selectedBasePlan?.skuId ?? '',
-          product_type:
-            route.params.groupType === 'SUBSCRIPTION'
-              ? 'SUBSCRIPTION'
-              : 'CONSUMABLE',
-        },
-      },
-    });
+    onSaveInteraction('SUCCESS', 'PURCHASE_INITIATED');
     stopLoading();
     openSuccessModal();
-  }, [
-    openSuccessModal,
-    route.params.flow,
-    route.params.groupType,
-    saveOfferInteraction,
-    selectedBasePlan?.id,
-    selectedBasePlan?.skuId,
-    stopLoading,
-  ]);
+  }, [onSaveInteraction, openSuccessModal, stopLoading]);
 
   const onSuccessAnimationFinish = () => {
     closeSuccessModal();
@@ -246,8 +226,8 @@ const OfferScreen = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
-    if (data) {
-      const uniqueSkus = getUniqueSkus(data.data);
+    if (offerProducts) {
+      const uniqueSkus = getUniqueSkus(offerProducts.data);
       getProducts({ skus: uniqueSkus.consumable });
       AnalyticsManager.logEvent({
         eventType: EventEnum.PurchaseOfferScreen,
@@ -255,23 +235,16 @@ const OfferScreen = ({ navigation, route }: Props) => {
         properties: { group_type: route.params.groupType },
       });
     }
-  }, [data, route.params.groupType]);
+  }, [offerProducts, route.params.groupType]);
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
       if (!purchasedRef.current) {
-        saveOfferInteraction({
-          payload: {
-            action: 'DISMISSED',
-            flow: route.params.flow,
-            offer_group_type: route.params.groupType,
-            purchase_status: 'NA',
-          },
-        });
+        onSaveInteraction('NA', 'DISMISSED');
       }
     });
     return listener;
-  }, [navigation, route.params, saveOfferInteraction]);
+  }, [navigation, onSaveInteraction, route.params, saveOfferInteraction]);
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
     {
@@ -288,8 +261,11 @@ const OfferScreen = ({ navigation, route }: Props) => {
   );
 
   const baseplans: Baseplan[] = useMemo(() => {
-    if (!data) return [];
-    const skus = sortPlansByPopularity(data.data[route.params.groupType]);
+    if (!offerProducts) return [];
+    if (!(route.params.groupType in offerProducts.data)) return [];
+    const skus = sortPlansByPopularity(
+      offerProducts.data[route.params.groupType]
+    );
     const baseplans: Baseplan[] = [];
     skus.forEach((sku) => {
       sku.baseplans.forEach((baseplan) => {
@@ -308,7 +284,58 @@ const OfferScreen = ({ navigation, route }: Props) => {
       });
     });
     return baseplans;
-  }, [data, route.params.groupType]);
+  }, [offerProducts, route.params.groupType]);
+
+  const baseplansSubscription: Baseplan[] = useMemo(() => {
+    const parentScreen = OfferVisibleOn.MATCH_REC;
+    if (!data || !offerProducts) return [];
+    if (!(route.params.groupType in data.data)) return [];
+    const skus = sortPlansByPopularity(data.data[route.params.groupType]);
+    const offerSkus = sortPlansByPopularity(
+      offerProducts.data[route.params.groupType]
+    );
+    const baseplans: Baseplan[] = [];
+
+    const setPopularPlan = (plan: Baseplan) => {
+      setSelectedBasePlan(plan);
+      const { label } = getPurchaseButtonLabel(
+        plan,
+        false,
+        route.params.groupType
+      );
+      setButtonLabel(label);
+    };
+
+    skus.forEach((sku) => {
+      sku.baseplans.forEach((baseplan) => {
+        const hasOffers = baseplan.offers.length > 0;
+
+        if (hasOffers) {
+          const planCopies = transformOfferbaseplan(baseplan, parentScreen);
+          baseplans.push(...planCopies);
+          // The below logic should ideally be in a useEffect but since we know this is only called once, it's fine here
+          if (baseplan.isPopular) {
+            setPopularPlan(baseplan);
+          }
+        }
+      });
+    });
+
+    for (const sku of offerSkus) {
+      for (const plan of sku.baseplans) {
+        if (plan.validityType === 'LIFETIME') {
+          baseplans.push(plan);
+          if (plan.isPopular) {
+            setPopularPlan(plan);
+          }
+          break;
+        }
+      }
+    }
+
+    return baseplans;
+  }, [data, offerProducts, route.params.groupType]);
+
   const getMetricsFromLabel = useCallback((label: string) => {
     const metrics = label.split(' ');
     if (metrics[1] == 'Lifetime') {
@@ -385,18 +412,21 @@ const OfferScreen = ({ navigation, route }: Props) => {
             </StyledText>
           </View>
           <OfferCard
-            baseplans={baseplans}
             buttonLabel={buttonLabel}
+            footerText={assetMeta.footerText}
             gifUri={assetMeta.itemDescUrl}
             groupType={route.params.groupType}
+            selectedDiscount={selectedDiscount}
             selectedPlan={selectedBasePlan}
             title={assetMeta.titleDesc}
+            baseplans={
+              route.params.flow === 'PREMIUM_NUDGE'
+                ? baseplansSubscription
+                : baseplans
+            }
             onClickPlan={onClickPlan}
             onClickPurchase={onPressPurchase}
           />
-        </View>
-        <View style={styles.metaText}>
-          <StyledText variant="b2-m">*{assetMeta.footerText}</StyledText>
         </View>
       </View>
 

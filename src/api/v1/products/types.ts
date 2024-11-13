@@ -2,7 +2,7 @@ import { OfferProductsRaw, ProductsRaw, PurchasableGroupTypes } from '@types';
 
 import { CamelCasedPropertiesDeep } from 'type-fest';
 
-export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION';
+export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION' | 'PREMIUM_NUDGE';
 export type BaseFetchPayload = {
   authToken: string;
 };

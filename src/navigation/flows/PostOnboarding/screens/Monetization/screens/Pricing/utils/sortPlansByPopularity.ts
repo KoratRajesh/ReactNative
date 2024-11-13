@@ -6,6 +6,7 @@ import { SKU } from '@types';
  * @returns {SKU[]} - sorted list of plans
  */
 const sortPlansByPopularity = (items: SKU[]): SKU[] => {
+  if (!items || items.length === 0) return [];
   // Find the popular plan
   const popularPlan = items.find((plan) => plan.baseplans[0].isPopular);
   // If there is no popular plan then no need to sort
