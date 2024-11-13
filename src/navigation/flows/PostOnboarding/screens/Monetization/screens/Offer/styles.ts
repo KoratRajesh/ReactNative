@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   innerWrapper: {
     paddingTop: dimensions[3],
   },
-  metaText: { alignItems: 'center' },
+  metaText: { alignItems: 'center', marginTop: 8 },
   offerChip: {
     alignSelf: 'center',
     backgroundColor: colors.common.black,
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[3],
+    // gap: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
 });

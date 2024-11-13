@@ -1966,19 +1966,23 @@ const PostOnboardingFlow = () => {
             ) {
               const { api_type, fetch_api } = interventionData.api_fetch_meta;
               fetchApiFromIntervention({ api_type, fetch_api });
+              const groupType =
+                interventionData.subtype as PurchasableGroupTypes;
               AnalyticsManager.logEvent({
                 eventType: EventEnum.PurchaseOfferScreen,
                 eventName: 'Nudge',
                 properties: {
-                  group_type: interventionData.subtype,
+                  group_type: groupType,
                 },
               });
-
               navigation.navigate('Monetization', {
                 screen: 'Offer',
                 params: {
-                  groupType: interventionData.subtype as PurchasableGroupTypes,
-                  flow: 'INTERVENTION',
+                  groupType: groupType,
+                  flow:
+                    groupType === 'SUBSCRIPTION'
+                      ? 'PREMIUM_NUDGE'
+                      : 'INTERVENTION',
                 },
               });
             } else if (interventionData.type === 'UNDERAGE') {

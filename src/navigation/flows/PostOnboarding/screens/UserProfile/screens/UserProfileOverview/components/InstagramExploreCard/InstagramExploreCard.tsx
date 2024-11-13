@@ -69,7 +69,7 @@ const InstagramExploreCard = () => {
             <FastImage
               style={styles.stories}
               source={{
-                uri: 'https://vormir.schmooze.tech/app-assets/other/Schmooze_stories.png',
+                uri: 'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/ig_assets/insta-mic.png',
               }}
             />
             <StyledText variant="b2-b">Our{'\n'}Stories</StyledText>

@@ -8,18 +8,30 @@ import { PopularChip, PriceCard } from '../../../Pricing/components';
 
 import styles from './styles';
 import { Props } from './types';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useMemo } from 'react';
+import { colors } from '@foundation';
 
 const OfferCard = ({
   baseplans,
   buttonLabel,
+  footerText,
   groupType,
   onClickPlan,
   onClickPurchase,
   selectedPlan,
   gifUri,
   title,
+  selectedDiscount,
 }: Props) => {
   const type = groupType === 'SUBSCRIPTION' ? 'SUBSCRIPTION' : 'CONSUMABLE';
+  const isTodayBefore17Nov = useMemo(() => {
+    const today = new Date();
+    const targetDate = new Date('2024-11-17');
+    return today <= targetDate;
+  }, []);
+
+  const daysLeftBeforeExpiry = 1;
 
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected = selectedPlan?.id === item.id;
@@ -44,26 +56,67 @@ const OfferCard = ({
   });
 
   return (
-    <View style={styles.wrapper}>
-      <StyledText style={styles.text} variant="b-ultra">
-        ONLY FOR YOU ❤️
-      </StyledText>
-      <FastImage source={{ uri: gifUri }} style={styles.gif} />
-      <StyledText style={styles.text}>{title}</StyledText>
-      <ScrollView
-        bounces
-        horizontal
-        contentContainerStyle={styles.pricingWrapper}
-        showsHorizontalScrollIndicator={false}
-      >
-        <View style={styles.plansWrapper}>{renderedPlans}</View>
-      </ScrollView>
-      <BaseButton
-        label={buttonLabel.split(' ').slice(0, -2).join(' ')}
-        onPress={onClickPurchase}
-      />
-    </View>
+    <ScrollView>
+      <View style={styles.wrapper}>
+        <StyledText style={styles.text} variant="b-ultra">
+          {isTodayBefore17Nov ? 'SINGLES DAY SPECIAL 🩵' : 'ONLY FOR YOU ❤️'}
+        </StyledText>
+        <Show when={isTodayBefore17Nov}>
+          <LinearGradient
+            end={{ x: 1, y: 0 }}
+            start={{ x: 0, y: 0 }}
+            style={{ marginTop: 12, marginBottom: 20 }}
+            colors={[
+              'rgba(235, 243, 249, 0.05)',
+              'rgba(71, 161, 220, 0.15)',
+              'rgba(71, 161, 220, 0.15)',
+              'rgba(235, 243, 249, 0.14)',
+            ]}
+          >
+            <StyledText style={styles.popularText} variant="b2-m">
+              ⏳ Offer ends in {daysLeftBeforeExpiry} days
+            </StyledText>
+          </LinearGradient>
+        </Show>
+        <View style={{ gap: 24 }}>
+          <PaddedWrapper>
+            <FastImage source={{ uri: gifUri }} style={styles.gif} />
+          </PaddedWrapper>
+          <View>
+            <PaddedWrapper>
+              <StyledText style={styles.text}>{title}</StyledText>
+            </PaddedWrapper>
+            <ScrollView
+              bounces
+              horizontal
+              contentContainerStyle={styles.pricingWrapper}
+              showsHorizontalScrollIndicator={false}
+            >
+              <View style={styles.plansWrapper}>{renderedPlans}</View>
+            </ScrollView>
+          </View>
+          <PaddedWrapper>
+            <BaseButton
+              label={buttonLabel.split(' ').slice(0, -2).join(' ')}
+              onPress={onClickPurchase}
+            />
+          </PaddedWrapper>
+        </View>
+        <View style={styles.offerChip}>
+          <StyledText style={{ color: colors.common.white }}>
+            {selectedDiscount}% OFF
+          </StyledText>
+        </View>
+      </View>
+      <View style={styles.metaText}>
+        <StyledText variant="b2-m">*{footerText}</StyledText>
+      </View>
+    </ScrollView>
   );
 };
 
 export default OfferCard;
+
+const PaddedWrapper = ({ children }: { children: React.ReactNode }) => {
+  return <View style={{ paddingHorizontal: 16 }}>{children}</View>;
+};
