@@ -24,7 +24,8 @@ type MutationArgs = {
     | 'GOLDEN_MATCH'
     | 'MATCH'
     | 'OUTREACH'
-    | 'EXTERNAL';
+    | 'EXTERNAL'
+    | 'REWARDS';
   chatroomOriginalStatus?: 'empty' | 'nonEmpty';
 };
 type Options = Omit<

@@ -598,7 +598,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
       //   eventName: 'Profile Opened',
       //   properties: { otherUserId: otherUserData.userId, openedVia: from },
       // });
-      if (otherUserData.userId !== 18868)
+      if (otherUserData.userId !== 18868 && !(data?.isInputDisabled ?? false))
         navigation.navigate('MatchProfile', {
           chatRoomId,
           userId: otherUserData.userId,
@@ -920,7 +920,8 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               avatarUrl={isDeleted ? icon ?? '' : avatarUrl}
               name={otherUserData?.userId === 18868 ? 'Schmooze Stories' : name}
               rightButton={
-                otherUserData?.userId === 18868 ? null : (
+                otherUserData?.userId === 18868 ||
+                (data?.isInputDisabled ?? false) ? null : (
                   <TopNavIconButton
                     size="md"
                     icon={
@@ -987,7 +988,6 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
               <InstagramFollowContainer />
             </Show>
             <Show
-              when={!isDeleted && otherUserData?.userId !== 18868}
               fallback={
                 <StyledText
                   style={{
@@ -1002,6 +1002,11 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                     ? ''
                     : `${otherUserData?.firstName} left the chat`}
                 </StyledText>
+              }
+              when={
+                !isDeleted &&
+                otherUserData?.userId !== 18868 &&
+                !(data?.isInputDisabled ?? false)
               }
             >
               <Show

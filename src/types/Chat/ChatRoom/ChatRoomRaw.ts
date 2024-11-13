@@ -16,7 +16,13 @@ interface ChatRoomRaw {
    *
    * @remarks This property is not available in "customer support" chatrooms.
    */
-  doc_type: 'MATCH' | 'BFF_MATCH' | 'GOLDEN_MATCH' | 'OUTREACH' | 'EXTERNAL';
+  doc_type:
+    | 'MATCH'
+    | 'BFF_MATCH'
+    | 'GOLDEN_MATCH'
+    | 'OUTREACH'
+    | 'EXTERNAL'
+    | 'REWARDS';
 
   /**
    * @description Percent value denoting the "Humor Compatibility" between two users.
@@ -92,6 +98,7 @@ interface ChatRoomRaw {
 
   is_closed: boolean;
   seen_pickup_line_nudge?: number[];
+  is_input_disabled?: boolean;
 }
 
 export type { ChatRoomRaw };

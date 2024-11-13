@@ -1,27 +1,25 @@
-import { Divider, Show, StyledText } from '@components';
-import FastImage from 'react-native-fast-image';
-import { useChatListQuery, useUserDetailsQuery } from '@hooks';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Modal, RefreshControl, ScrollView, View } from 'react-native';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ConversationsSection,
   MatchGuideTip,
   NewMatchesSection,
 } from './components';
+import { Divider, Show, StyledText } from '@components';
+import { Modal, RefreshControl, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 
-import styles from './styles';
-
-import type { Props } from './types';
-import { useNavigation } from '@react-navigation/native';
 import { ChatListScreenNavigationProp } from '../../types';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
 import ComplimentPrompt from './components/ComplimentPrompt';
+import FastImage from 'react-native-fast-image';
+import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import type { Props } from './types';
 import { PurchasableGroupTypes } from '@types';
-import { useRealm } from '@realm/react';
 import { colors } from '@foundation';
 import { getAge } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+import { useRealm } from '@realm/react';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
   const [isInvoiceModalVisible, setIsInvoiceModalVisible] = useState(false);
@@ -102,7 +100,13 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     if (list.length === 0) return;
 
     const hasOutreach = list.some((chatroom) => chatroom.type === 'OUTREACH');
-    const hasMatches = list.some((chatroom) => chatroom.type === 'MATCH');
+    const hasMatches = list.some(
+      (chatroom) =>
+        chatroom.type === 'MATCH' ||
+        chatroom.type === 'REWARDS' ||
+        chatroom.type === 'EXTERNAL'
+    );
+
     setChatRoomBooleans({
       hasMatches,
       hasOutreach,
@@ -113,7 +117,7 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
       'type IN $0 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH']
+      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS']
     );
     calculateHasMatches(filteredObjects);
 

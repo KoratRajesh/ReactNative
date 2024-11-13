@@ -234,4 +234,5 @@ export enum EventEnum {
   AIGiftOptionBottomSheet = 'AI Gift Option Bottom Sheet',
   DatingCoachPopUp = 'Dating Coach Pop Up',
   CommunityChat = 'Community Chat',
+  SwiggyCoupon = 'Swiggy Coupon',
 }

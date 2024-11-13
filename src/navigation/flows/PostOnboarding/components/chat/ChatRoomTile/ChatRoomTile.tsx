@@ -27,6 +27,7 @@ const ChatRoomTile = ({
    * 3. Meme drop
    */
   let lastMessageLabel = 'Start your chat :)';
+
   if (lastMessageDetails) {
     switch (lastMessageDetails.type) {
       case 'media':
@@ -40,6 +41,12 @@ const ChatRoomTile = ({
         break;
       case 'text':
       case 'textReply':
+        lastMessageLabel = lastMessageDetails.content.replace(
+          /(\r\n|\n|\r)/gm,
+          ''
+        );
+        break;
+      case 'clickableLink':
         lastMessageLabel = lastMessageDetails.content.replace(
           /(\r\n|\n|\r)/gm,
           ''

@@ -14,6 +14,7 @@ import type {
   MatchReason,
   MatchReasonRaw,
   OutreachChatRoom,
+  RewardsChatroom,
 } from '@types';
 
 function transformRawChatRoom(
@@ -42,6 +43,10 @@ function transformRawChatRoom(
 ): ExternalChatroom;
 function transformRawChatRoom(
   rawChatRoom: ChatRoomRaw,
+  type: 'REWARDS'
+): RewardsChatroom;
+function transformRawChatRoom(
+  rawChatRoom: ChatRoomRaw,
   type: ChatRoomBase['type']
 ): ChatRoom {
   const parsedCommonData = {
@@ -57,6 +62,7 @@ function transformRawChatRoom(
     activatedReadReceipts: rawChatRoom.activated_read_receipts,
     shownReadReceiptPrompt: rawChatRoom.shown_read_receipt_prompt,
     seenPickupLineNudge: rawChatRoom.seen_pickup_line_nudge ?? [],
+    isInputDisabled: rawChatRoom.is_input_disabled ?? false,
   } satisfies Omit<ChatRoomBase, 'type'>;
 
   const parsedLastMessage = rawChatRoom.last_message_details
@@ -117,6 +123,13 @@ function transformRawChatRoom(
         lastMessageDetails:
           (parsedLastMessage as OutreachChatRoom['lastMessageDetails']) ?? null,
       } satisfies OutreachChatRoom;
+    case 'REWARDS':
+      return {
+        ...parsedCommonData,
+        type,
+        lastMessageDetails:
+          (parsedLastMessage as RewardsChatroom['lastMessageDetails']) ?? null,
+      } satisfies RewardsChatroom;
   }
 }
 

@@ -63,10 +63,13 @@ import {
 } from '@types';
 import {
   ChatroomCreatedModal,
+  CouponDetails,
   ExternalModal,
   ForceUpdateIntervention,
   InviteCrushModal,
   ResetCompleteIntervention,
+  SurpriseGiftIntervention,
+  SwiggyCouponModal,
 } from './interventions';
 import type {
   ChatroomInterventionData,
@@ -96,6 +99,7 @@ import {
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
   useSessionStartMutation,
+  useSwiggyRewardRegisterActionMutation,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
@@ -162,7 +166,18 @@ const notShowAnyModal = ['MatchSuggestion'];
 
 const PostOnboardingFlow = () => {
   const twoXMemeModalRef = useRef<BottomModalRef>(null);
-
+  const surpriseGiftRef = useRef<BottomSheetRef>(null);
+  const couponDetailsRef = useRef<BottomSheetRef>(null);
+  const [showCouponModal, setShowCouponModal] = useState(false);
+  const hasTakenSwiggyCouponAction = useRef(false);
+  const hasTakenSurpriseGiftAction = useRef(false);
+  const [interventionData, setInterventionData] = useState<{
+    interventionType: string;
+    interventionSubType: string;
+  } | null>(null);
+  const { mutate: swiggyRewardRegisterActionMutate } =
+    useSwiggyRewardRegisterActionMutation({});
+  // surpriseGiftRef.current?.present();
   const authToken = useAuth((auth) => auth.token);
   useAvailableCommunitiesQuery({});
   useAIPromptsQuery({});
@@ -1605,7 +1620,22 @@ const PostOnboardingFlow = () => {
         for (const docChange of querySnapshot.docChanges()) {
           if (docChange.type === 'added' || docChange.type === 'modified') {
             const interventionData = docChange.doc.data() as Intervention;
-
+            setInterventionData({
+              interventionType: interventionData.type,
+              interventionSubType: interventionData.subtype,
+            });
+            if (interventionData.type === 'SWIGGY_REWARDS') {
+              if (interventionData.subtype === 'FOLLOW_TO_WIN_COUPON') {
+                surpriseGiftRef.current?.present();
+              } else if (interventionData.subtype === 'REVEAL_COUPON_CODE') {
+                setShowCouponModal(true);
+              }
+              docChange.doc.ref.update({
+                is_consumed: true,
+                consumed_at: Date.now(),
+              });
+              break;
+            }
             if (
               interventionData.type === 'INVITE' &&
               interventionData.subtype === 'SUGGESTION_CREATED'
@@ -2101,6 +2131,25 @@ const PostOnboardingFlow = () => {
     });
   };
 
+  const onDismissSwiggyCouponModal = () => {
+    setShowCouponModal(false);
+    Toast.show({
+      type: 'customToast',
+      autoHide: false,
+      props: {
+        imageSource: require('@images/interventions/coupon-icon.webp'),
+      },
+      text1: 'Your Swiggy coupon is saved in the chats section.',
+    });
+    if (!hasTakenSwiggyCouponAction.current) {
+      swiggyRewardRegisterActionMutate({
+        action: 'DISMISSED',
+        interventionType: interventionData?.interventionType ?? '',
+        interventionSubtype: interventionData?.interventionSubType ?? '',
+      });
+    }
+  };
+
   // post onboarding init
 
   return (
@@ -2320,6 +2369,68 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
+      <BottomSheet
+        ref={surpriseGiftRef}
+        onDismiss={() => {
+          if (!hasTakenSurpriseGiftAction.current) {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SwiggyCoupon,
+              eventName: 'Dismissed',
+            });
+            swiggyRewardRegisterActionMutate({
+              action: 'DISMISSED',
+              interventionType: interventionData?.interventionType ?? '',
+              interventionSubtype: interventionData?.interventionSubType ?? '',
+            });
+          }
+        }}
+      >
+        <SurpriseGiftIntervention
+          onPressButton={() => {
+            hasTakenSurpriseGiftAction.current = true;
+            surpriseGiftRef.current?.close();
+            swiggyRewardRegisterActionMutate({
+              action: 'CLICKED_CTA',
+              interventionType: interventionData?.interventionType ?? '',
+              interventionSubtype: interventionData?.interventionSubType ?? '',
+            });
+          }}
+        />
+      </BottomSheet>
+
+      <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
+        <CouponDetails />
+      </BottomSheet>
+
+      {showCouponModal ? (
+        <SwiggyCouponModal
+          onDismiss={onDismissSwiggyCouponModal}
+          onHowToRedeemPress={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SwiggyCoupon,
+              eventName: 'How to redeem',
+            });
+            couponDetailsRef.current?.present();
+          }}
+          onPressCopyCouponCode={() => {
+            hasTakenSwiggyCouponAction.current = true;
+            swiggyRewardRegisterActionMutate({
+              action: 'COUPON_CODE_COPIED',
+              interventionType: interventionData?.interventionType ?? '',
+              interventionSubtype: interventionData?.interventionSubType ?? '',
+            });
+          }}
+          onPressRedeemCoupon={() => {
+            hasTakenSwiggyCouponAction.current = true;
+            swiggyRewardRegisterActionMutate({
+              action: 'CLICKED_CTA',
+              interventionType: interventionData?.interventionType ?? '',
+              interventionSubtype: interventionData?.interventionSubType ?? '',
+            });
+          }}
+        />
+      ) : null}
+
       <Modal
         transparent
         animationType="fade"

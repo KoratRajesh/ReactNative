@@ -47,7 +47,7 @@ const ConversationsSection = ({
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
       'type IN $0 AND isEmpty != $1 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH'],
+      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS'],
       true
     );
 
@@ -183,6 +183,7 @@ const ConversationsSection = ({
         case 'text':
         case 'textReply':
         case 'povReply':
+        case 'clickableLink':
           lastMessage = chatRoomDetails.lastMessageDetails;
       }
     }

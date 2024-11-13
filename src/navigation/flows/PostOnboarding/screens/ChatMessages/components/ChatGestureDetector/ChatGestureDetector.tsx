@@ -50,8 +50,8 @@ const ChatGestureDetector = ({
   });
 
   const swipeGesture = Gesture.Pan()
-    .activeOffsetX(0)
-    .activeOffsetY(2000)
+    .activeOffsetX([-20, 20])
+    .failOffsetY([-20, 20])
     .onUpdate((e) => {
       if (!onSwipe) return;
       translateX.value = interpolate(
@@ -65,10 +65,10 @@ const ChatGestureDetector = ({
         ],
         [
           0,
-          MAX_TRANSLATION * 0.75,
-          MAX_TRANSLATION * 1.1,
-          MAX_TRANSLATION * 1.35,
-          MAX_TRANSLATION * 1.5,
+          MAX_TRANSLATION * 0.5, // Reduced from 0.75
+          MAX_TRANSLATION * 0.8, // Reduced from 1.1
+          MAX_TRANSLATION * 1, // Reduced from 1.35
+          MAX_TRANSLATION * 1.2, // Reduced from 1.5
         ],
         Extrapolation.CLAMP
       );

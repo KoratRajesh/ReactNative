@@ -253,11 +253,51 @@ const ChatInterface = ({
 
   const [highlightIndex, setHighlightIndex] = useState(-1);
   // const highlightIndex = -1;
-  const renderItem = ({ item, index }: { item: Message; index: number }) => {
-    const pressReply = () => {
+  const pressReply = useCallback(
+    (parentMessageId: string) => {
       onPressReply(parentMessageId);
-    };
+    },
+    [onPressReply]
+  );
 
+  const calculateMessageStyles = useCallback(
+    (senderId, type, index: number): ViewStyle => {
+      const messageWrapperStyle: ViewStyle = {
+        width: '100%',
+        // transform: [{ scaleY: -1 }],
+        backgroundColor:
+          index === highlightIndex
+            ? colors.primary.blueShadesBlue_4 + convertBase100ToHex(12)
+            : colors.common.transparent,
+        paddingLeft: ![
+          'askAQuestion',
+          'matchCompatibility',
+          'dateStamp',
+          'bffMatch',
+        ].includes(type)
+          ? senderId != userId
+            ? 12
+            : 0
+          : 0,
+        paddingRight: ![
+          'askAQuestion',
+          'matchCompatibility',
+          'dateStamp',
+          'bffMatch',
+        ].includes(type)
+          ? senderId === userId
+            ? 12
+            : 0
+          : 0,
+        gap: 12,
+        marginTop: 6,
+      };
+      return messageWrapperStyle;
+    },
+    [highlightIndex, userId]
+  );
+
+  const renderItem = ({ item, index }: { item: Message; index: number }) => {
     const parentMessageId =
       item.type === 'mediaReply' || item.type === 'textReply'
         ? item.reply.messageId
@@ -269,39 +309,15 @@ const ChatInterface = ({
         !isDateStamp &&
         !getIsOnSameDay(item.createdAt, messages[index + 1]?.createdAt ?? 0)) ||
       item.type === 'matchCompatibility';
-    const messageWrapperStyle: ViewStyle = {
-      width: '100%',
-      // transform: [{ scaleY: -1 }],
-      backgroundColor:
-        index === highlightIndex
-          ? colors.primary.blueShadesBlue_4 + convertBase100ToHex(12)
-          : colors.common.transparent,
-      paddingLeft: ![
-        'askAQuestion',
-        'matchCompatibility',
-        'dateStamp',
-        'bffMatch',
-      ].includes(item.type)
-        ? item.senderId != userId
-          ? 12
-          : 0
-        : 0,
-      paddingRight: ![
-        'askAQuestion',
-        'matchCompatibility',
-        'dateStamp',
-        'bffMatch',
-      ].includes(item.type)
-        ? item.senderId === userId
-          ? 12
-          : 0
-        : 0,
-      gap: 12,
-      marginTop: 6,
-    };
+
+    const wrapperStyles = calculateMessageStyles(
+      item.senderId,
+      item.type,
+      index
+    );
 
     if (isNewDay) {
-      <View style={messageWrapperStyle}>
+      <View style={wrapperStyles}>
         <MessageView
           avatarUrl={''}
           chatRoomId={chatroomId}
@@ -314,7 +330,7 @@ const ChatInterface = ({
             time: item?.createdAt ?? 0,
           }}
           onClickAppAction={() => {}}
-          onPressReply={pressReply}
+          onPressReply={() => pressReply(parentMessageId)}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
@@ -328,7 +344,7 @@ const ChatInterface = ({
           otherUserName=""
           selfUserId={userId}
           onClickAppAction={() => {}}
-          onPressReply={pressReply}
+          onPressReply={() => pressReply(parentMessageId)}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
@@ -336,7 +352,7 @@ const ChatInterface = ({
     }
 
     return (
-      <View style={messageWrapperStyle}>
+      <View style={wrapperStyles}>
         <MessageView
           isCommunityChat
           avatarUrl=""
@@ -347,7 +363,7 @@ const ChatInterface = ({
           otherUserName=""
           selfUserId={userId}
           onClickAppAction={() => {}}
-          onPressReply={pressReply}
+          onPressReply={() => pressReply(parentMessageId)}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />

@@ -15,8 +15,8 @@ import { useJoinCommunityMutation, useJoinedCommunitiesQuery } from '@hooks';
 import { ChatListScreenNavigationProp } from '../../../../types';
 import { Props } from './types';
 import styles from './styles';
-import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
+import { useNavigation } from '@react-navigation/native';
 
 const getNthCircleStyle = (n: number): ImageStyle => {
   return {

@@ -72,6 +72,7 @@ export { default as ReadReceiptIcon } from './ReadReceiptIcon';
 export { default as CopyIcon } from './CopyIcon';
 export { default as MagicWandIcon } from './MagicWand';
 export { default as ChatIcon } from './Chat';
+export { default as LinkIcon } from './Link';
 export type { Props as IconProps } from './types';
 
 export * from './Send';

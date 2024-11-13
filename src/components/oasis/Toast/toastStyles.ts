@@ -1,6 +1,7 @@
-import { borderRadii, colors, dimensions } from '@foundation';
-import { convertBase100ToHex } from '@utils';
 import { Dimensions, StyleSheet } from 'react-native';
+import { borderRadii, colors, dimensions } from '@foundation';
+
+import { convertBase100ToHex } from '@utils';
 
 const styles = StyleSheet.create({
   imageWrapper: {
