@@ -18,7 +18,6 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    paddingBottom: dimensions[3],
   },
   innerWrapper: {
     paddingTop: dimensions[3],
