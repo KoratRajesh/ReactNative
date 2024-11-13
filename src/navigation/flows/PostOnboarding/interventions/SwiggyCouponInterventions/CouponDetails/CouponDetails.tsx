@@ -8,7 +8,7 @@ const CouponDetails = () => {
   const data = {
     'Coupon details': [
       {
-        text: 'Get Flat 10% OFF upto 300 Off on Swiggy Dineout when you pay via any UPI app',
+        text: 'Get Flat 10% OFF upto 300 Off on Swiggy Dineout',
         highlight: 'Flat 10% OFF upto 300 Off on Swiggy Dineout',
       },
       {
@@ -55,14 +55,7 @@ const CouponDetails = () => {
         text: 'Valid only once per user',
         highlight: '',
       },
-      {
-        text: 'Once this coupon is applied, the payment will have to be made via UPI to get the discount',
-        highlight: '',
-      },
-      {
-        text: 'Valid on all UPI Apps',
-        highlight: '',
-      },
+
       {
         text: 'Discount can be availed on transaction amount of ₹1000 or more (after deduction of restaurant discounts)',
         highlight: '',
@@ -71,6 +64,7 @@ const CouponDetails = () => {
         text: 'This offer cannot be clubbed with any other offers running on Swiggy Dineout',
         highlight: '',
       },
+      { text: 'Other TnCs may apply', highlight: '' },
     ],
   };
   return (

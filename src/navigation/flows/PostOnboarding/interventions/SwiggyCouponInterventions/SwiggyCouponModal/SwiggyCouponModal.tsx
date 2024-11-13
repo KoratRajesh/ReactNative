@@ -109,7 +109,16 @@ const SwiggyCouponModal = ({
           }{' '}
           coupon
         </StyledText>
-
+        <StyledText
+          variant="b2-m"
+          style={{
+            color: colors.typography.onyx,
+            textAlign: 'center',
+            marginTop: 8,
+          }}
+        >
+          ✦ Additional ₹300 OFF on dining bills
+        </StyledText>
         <View
           style={{
             flexDirection: 'row',
