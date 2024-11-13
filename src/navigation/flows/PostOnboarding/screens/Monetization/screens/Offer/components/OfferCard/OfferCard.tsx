@@ -31,8 +31,6 @@ const OfferCard = ({
     return today <= targetDate;
   }, []);
 
-  const daysLeftBeforeExpiry = 1;
-
   const renderedPlans = baseplans.map((item) => {
     const isItemSelected = selectedPlan?.id === item.id;
 
@@ -74,7 +72,7 @@ const OfferCard = ({
             ]}
           >
             <StyledText style={styles.popularText} variant="b2-m">
-              ⏳ Offer ends in {daysLeftBeforeExpiry} days
+              ⏳ Offer ends 17/11/24
             </StyledText>
           </LinearGradient>
         </Show>
