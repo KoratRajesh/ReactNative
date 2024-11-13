@@ -22,22 +22,22 @@ const APP_CONFIG = {
   neetho: { ios: 'neetho://', android: 'com.neetho.app' },
   anbe: { ios: 'anbe://', android: 'com.anbe.app' },
   neene: { ios: 'neene://', android: 'com.neene.app' },
-  // netflix: { ios: 'nflx://', android: 'com.netflix.mediaclient' },
-  // cred: { ios: 'cred://', android: 'com.dreamplug.androidapp' },
-  // jeevansathi: {
-  //   ios: 'fb812987352055015://',
-  //   android: 'com.jeevansathi.android',
-  // },
-  // groww: { ios: 'com.nextbillion.groww://', android: 'com.nextbillion.groww' },
-  // kite: { ios: 'kite://', android: 'com.zerodha.kite3' },
-  // newme: { ios: 'com.newme.mobile://', android: 'com.newme.mobile' },
-  // snitch: { ios: 'snitch://', android: 'co.shopney.snitch' },
-  // urbanclap: { ios: 'urbanclap://', android: 'com.urbanclap.urbanclap' },
-  // dream11: {
-  //   ios: 'dream11://',
-  //   android: 'com.dream11.fantasy.cricket.football.kabaddi',
-  // },
-  // spotify: { ios: 'spotify://', android: 'com.spotify.music' },
+  netflix: { ios: 'nflx://', android: 'com.netflix.mediaclient' },
+  cred: { ios: 'cred://', android: 'com.dreamplug.androidapp' },
+  jeevansathi: {
+    ios: 'fb812987352055015://',
+    android: 'com.jeevansathi.android',
+  },
+  groww: { ios: 'com.nextbillion.groww://', android: 'com.nextbillion.groww' },
+  kite: { ios: 'kite://', android: 'com.zerodha.kite3' },
+  newme: { ios: 'com.newme.mobile://', android: 'com.newme.mobile' },
+  snitch: { ios: 'snitch://', android: 'co.shopney.snitch' },
+  urbanclap: { ios: 'urbanclap://', android: 'com.urbanclap.urbanclap' },
+  dream11: {
+    ios: 'dream11://',
+    android: 'com.dream11.fantasy.cricket.football.kabaddi',
+  },
+  spotify: { ios: 'spotify://', android: 'com.spotify.music' },
 };
 
 const checkAppInstalled = async (app: string): Promise<boolean> => {
