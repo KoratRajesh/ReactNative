@@ -30,6 +30,7 @@ function createMediaMessage(data: Args): MediaMessage | ReplyMediaMessage {
           imageUrl: mediaItem.url,
           width: remainingData.width,
         }),
+        thumbnailUrl: mediaItem.url,
       } satisfies Media<'image'>;
     } else {
       return {

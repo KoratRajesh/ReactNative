@@ -9,6 +9,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { GuidelinesContainer, VerificationContainer } from './components';
 import { Message, UserSentMessage } from '@types';
 import {
   ReportFnProps,
@@ -19,6 +20,7 @@ import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useCommunityMessagesQuery,
+  useFetchInitData,
   useReportCommunityChat,
   useUserDetailsQuery,
 } from '@hooks';
@@ -31,7 +33,6 @@ import { MessageView } from '../../../NonCSChatMessagesList/components';
 import { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import Toast from 'react-native-toast-message';
-import { VerificationContainer } from './components';
 import { colors } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import { styles } from './styles';
@@ -53,6 +54,10 @@ const ChatInterface = ({
       verificationState: data.verificationState,
       userId: data.userId,
     }),
+  });
+
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
   });
   const messagesRef = useRef<Message[]>([]);
 
@@ -473,14 +478,22 @@ const ChatInterface = ({
               />
             }
           >
-            <InputBox
-              chatRoomId={chatroomId}
-              chatroomIdentifier={chatroomIdentifier}
-              presentEditSheet={presentEditSheet}
-              onSendMessage={() => {
-                listRef.current?.scrollToOffset({ offset: 0, animated: true });
-              }}
-            />
+            <Show
+              fallback={<GuidelinesContainer />}
+              when={userAppConfig?.communityGuidelinesAccepted ?? false}
+            >
+              <InputBox
+                chatRoomId={chatroomId}
+                chatroomIdentifier={chatroomIdentifier}
+                presentEditSheet={presentEditSheet}
+                onSendMessage={() => {
+                  listRef.current?.scrollToOffset({
+                    offset: 0,
+                    animated: true,
+                  });
+                }}
+              />
+            </Show>
           </Show>
         </KeyboardAdjustableFrame>
       </View>

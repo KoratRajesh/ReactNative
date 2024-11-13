@@ -243,6 +243,7 @@ interface UserAppConfig {
   ugcTncAccepted: boolean;
   verificationDisclaimerShown: boolean;
   chatAssistantFTUEShown: boolean;
+  communityGuidelinesAccepted: boolean;
 }
 
 interface Chat {
