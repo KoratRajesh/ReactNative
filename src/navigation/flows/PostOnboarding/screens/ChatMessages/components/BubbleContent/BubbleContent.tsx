@@ -777,7 +777,7 @@ const BubbleContent = ({
       {typeof message.content !== 'string' &&
       message.content.length > 0 &&
       message.content[0].caption ? (
-        <StyledText style={{ paddingVertical: 4 }}>
+        <StyledText style={{ paddingVertical: 4 }} variant="b2-m">
           {message.content[0].caption}
         </StyledText>
       ) : null}
