@@ -56,7 +56,7 @@ const OfferCard = ({
   });
 
   return (
-    <ScrollView>
+    <ScrollView contentContainerStyle={{ paddingTop: 12 }}>
       <View style={styles.wrapper}>
         <StyledText style={styles.text} variant="b-ultra">
           {isTodayBefore17Nov ? 'SINGLES DAY SPECIAL 🩵' : 'ONLY FOR YOU ❤️'}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, View, ViewStyle } from 'react-native';
+import { Modal, View, ViewStyle, AppState } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AnimatedLottieView from 'lottie-react-native';
 import { getProducts } from 'react-native-iap';
@@ -9,15 +9,11 @@ import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components
 
 import { OnClickPlan, Props } from './types';
 import styles from './styles';
-import {
-  CrossIcon,
-  ScreenFrame,
-  StyledText,
-  TopNavIconButton,
-} from '@components';
+import { CrossIcon, ScreenFrame, TopNavIconButton } from '@components';
 import {
   useFetchOfferProducts,
   useFetchProducts,
+  useOfferLimitMutation,
   useSaveOfferInteractionMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -135,13 +131,20 @@ const OfferScreen = ({ navigation, route }: Props) => {
   const { mutateAsync: saveOfferInteraction } = useSaveOfferInteractionMutation(
     {}
   );
+  const { mutateAsync: markOfferAsReadMutation } = useOfferLimitMutation({});
 
   const onSaveInteraction = useCallback(
     (
       purchase_status: SaveOfferInteractionPayload['payload']['purchase_status'],
       action: SaveOfferInteractionPayload['payload']['action']
     ) => {
-      if (route.params.flow === 'PREMIUM_NUDGE') return;
+      if (route.params.flow === 'PREMIUM_NUDGE') {
+        markOfferAsReadMutation({
+          offer_group_name: 'PREMIUM_OFFERS',
+          matchId: 0,
+        });
+        return;
+      }
       saveOfferInteraction({
         payload: {
           action,
@@ -160,6 +163,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       });
     },
     [
+      markOfferAsReadMutation,
       route.params.flow,
       route.params.groupType,
       saveOfferInteraction,
@@ -243,7 +247,16 @@ const OfferScreen = ({ navigation, route }: Props) => {
         onSaveInteraction('NA', 'DISMISSED');
       }
     });
-    return listener;
+    const appListener = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'background') {
+        // fetchResults('User sent app to background');
+        onSaveInteraction('NA', 'DISMISSED');
+      }
+    });
+    return () => {
+      listener();
+      appListener.remove();
+    };
   }, [navigation, onSaveInteraction, route.params, saveOfferInteraction]);
 
   const { initiatePurchase, initiateSubscription } = usePurchaseHandler(
@@ -406,11 +419,6 @@ const OfferScreen = ({ navigation, route }: Props) => {
           />
         </View>
         <View style={styles.innerWrapper}>
-          <View style={styles.offerChip}>
-            <StyledText style={{ color: colors.common.white }}>
-              {selectedDiscount}% OFF
-            </StyledText>
-          </View>
           <OfferCard
             buttonLabel={buttonLabel}
             footerText={assetMeta.footerText}

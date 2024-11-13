@@ -7,14 +7,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     width: '100%',
   },
-  metaText: { alignItems: 'center', marginTop: 8 },
+  metaText: { alignItems: 'center', marginTop: 12 },
   offerChip: {
     alignSelf: 'center',
     backgroundColor: colors.common.black,
     borderRadius: 8,
     paddingHorizontal: 16,
+    paddingVertical: 8,
     position: 'absolute',
-    top: -4,
+    top: -12,
     zIndex: 2,
   },
   plansWrapper: {
