@@ -65,7 +65,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         isCustomerSupport: true,
       });
     }
-    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
+    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
   };
 
   useEffect(() => {

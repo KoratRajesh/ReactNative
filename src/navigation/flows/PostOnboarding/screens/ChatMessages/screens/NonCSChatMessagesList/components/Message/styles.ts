@@ -3,6 +3,11 @@ import { Dimensions, StyleSheet } from 'react-native';
 import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
+  csQueryInitiationWrapper: {
+    alignItems: 'center',
+    backgroundColor: colors.primary.blueShadesBlue_10,
+    paddingVertical: 12,
+  },
   matchUserActionWrapper: {
     alignItems: 'center',
     backgroundColor: colors.primary.blueShadesBlue_10,

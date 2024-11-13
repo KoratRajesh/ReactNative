@@ -1,7 +1,7 @@
 import { useCSChatMessagesQuery, useUserDetailsQuery } from '@hooks';
 import { useEffect, useRef } from 'react';
 
-import { BottomSheetRef } from '@components';
+import { BottomSheetRef, StyledText } from '@components';
 /* eslint-disable @typescript-eslint/no-empty-function */
 import { FlashList } from '@shopify/flash-list';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
@@ -77,6 +77,12 @@ const MessageList = ({
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => {
           switch (item.type) {
+            case 'csQueryInitiation':
+              return (
+                <View style={styles.csQueryInitiationWrapper}>
+                  <StyledText variant="b2-m">{item.content.text}</StyledText>
+                </View>
+              );
             case 'dateStamp':
               return <TimeTag timestamp={item.time} />;
             case 'media':

@@ -1,8 +1,11 @@
 import { InputBox, MessageList } from './components';
 import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 import { ScreenFrame, Show } from '@components';
-import { useAppAssets, useCSChatRoomIdQuery } from '@hooks';
-
+import {
+  useAppAssets,
+  useCsChatRoomDetailsQuery,
+  useCSChatRoomIdQuery,
+} from '@hooks';
 import FastImage from 'react-native-fast-image';
 import type { Props } from './types';
 import { View } from 'react-native';
@@ -44,9 +47,13 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   };
 
   const { data: chatRoomId } = useCSChatRoomIdQuery();
+  const { data: chatRoomDetails } = useCsChatRoomDetailsQuery({
+    roomId: chatRoomId ?? '',
+  });
   const { data: booUri } = useAppAssets({
     select: (data) => data.other['schmooze-boo'],
   });
+  console.log(chatRoomDetails?.lastMessageDetails?.senderId);
 
   return (
     <ScreenFrame>
@@ -81,7 +88,9 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
               navigateToVerifyProfile={navigateToVerifyProfile}
             />
           </Show>
-          <InputBox chatRoomId={chatRoomId} />
+          <Show when={chatRoomDetails?.lastMessageDetails?.senderId === 0}>
+            <InputBox chatRoomId={chatRoomId} />
+          </Show>
         </KeyboardAdjustableFrame>
       </View>
     </ScreenFrame>

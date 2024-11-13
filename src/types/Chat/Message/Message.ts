@@ -10,6 +10,7 @@ import type { DateStampMessage } from './InterfaceFeedbackMessage';
 import type {
   AIGiftMessage,
   AIGiftNudge,
+  CsQueryInitiationMessage,
   UserSentMessage,
 } from './UserSentMessage';
 
@@ -23,4 +24,5 @@ export type Message =
   | AIGiftMessage
   | AIGiftNudge
   | MatchCompatibilityMessage
-  | BFFMessage;
+  | BFFMessage
+  | CsQueryInitiationMessage;

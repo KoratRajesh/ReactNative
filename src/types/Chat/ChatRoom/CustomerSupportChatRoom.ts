@@ -4,6 +4,7 @@ import type {
   ReplyTextMessage,
   TextMessage,
 } from '../Message';
+import { CsQueryInitiationMessage } from '../Message/UserSentMessage';
 import type { ChatRoomBase } from './ChatRoomBase';
 
 interface CustomerSupportChatRoom extends ChatRoomBase {
@@ -23,6 +24,7 @@ interface CustomerSupportChatRoom extends ChatRoomBase {
     | ReplyMediaMessage
     | TextMessage
     | ReplyTextMessage
+    | CsQueryInitiationMessage
     | null;
 }
 
