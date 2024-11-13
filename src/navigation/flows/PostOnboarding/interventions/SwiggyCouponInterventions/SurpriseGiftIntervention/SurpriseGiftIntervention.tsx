@@ -75,7 +75,7 @@ const SurpriseGiftIntervention = ({
           source={require('@images/interventions/follow-schmooze-ig.webp')}
           style={{
             width: '100%',
-            aspectRatio: 160 / 104,
+            aspectRatio: 776 / 420,
             marginTop: 20,
           }}
         />

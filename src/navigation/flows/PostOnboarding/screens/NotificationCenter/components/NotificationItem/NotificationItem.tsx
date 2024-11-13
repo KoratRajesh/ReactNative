@@ -53,7 +53,7 @@ const NotificationItem = ({
             flex: 1,
           }}
         >
-          {data.body.map((a, index) => {
+          {data.body.map((a) => {
             return (
               <StyledText
                 key={a.text}
@@ -64,7 +64,7 @@ const NotificationItem = ({
                     : 'b2-b'
                 }
               >
-                {index !== 0 ? ' ' + a.text : a.text}
+                {a.text}
               </StyledText>
             );
           })}
