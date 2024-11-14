@@ -189,6 +189,7 @@ const MessagePaywall = forwardRef<MessagePaywallRef, Props>(
               <StyledText
                 style={{
                   textAlign: 'center',
+                  marginTop: 12,
                 }}
               >
                 {paywallSkuIds.length > 1
@@ -351,13 +352,14 @@ interface PlanOptionProps {
 const PlanOption = ({ messageCount, price, onPress }: PlanOptionProps) => {
   return (
     <Pressable style={styles.container} onPress={onPress}>
-      <StyledText style={styles.messageCount} variant="b-ultra">
+      <BaseButton label={price} size="sm" onPress={onPress} />
+
+      <StyledText style={styles.messageCount} variant="b2-m">
         {messageCount}
       </StyledText>
       <StyledText style={styles.label} variant="b2-m">
         Messages
       </StyledText>
-      <BaseButton label={price} size="xs" onPress={onPress} />
     </Pressable>
   );
 };
@@ -377,9 +379,9 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.typography.onyx,
-    marginBottom: 16,
   },
   messageCount: {
+    marginTop: 16,
     textAlign: 'center',
   },
   wrapper: {

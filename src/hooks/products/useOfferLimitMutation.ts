@@ -47,6 +47,7 @@ const useOfferLimitMutation = ({ onError, onSuccess, ...options }: Options) => {
       queryClient.setQueryData(
         QueryKeyGenerator.OfferLimits(),
         (prev: OfferLimitsData) => {
+          if (!prev) return prev;
           const newSet = new Set(prev.idsRef);
           newSet.add(payload.matchId);
 
