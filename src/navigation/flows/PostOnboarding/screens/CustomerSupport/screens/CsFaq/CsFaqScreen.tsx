@@ -1,5 +1,4 @@
 import { FlatList, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import { useMemo, useRef, useState } from 'react';
 
 import {
@@ -12,7 +11,7 @@ import { useFetchCsFaqs } from '@hooks';
 import { CustomerSupportFaq } from '@api';
 
 import styles from './styles';
-import { FaqSheet, Header } from './components';
+import { FaqSheet, Header, TicketStatus } from './components';
 import { Props } from './types';
 
 const CsFaqScreen = ({ navigation }: Props) => {
@@ -73,15 +72,7 @@ const CsFaqScreen = ({ navigation }: Props) => {
       <View style={styles.wrapper}>
         <Header />
         <View style={styles.innerWrapper}>
-          <View style={styles.ticketStatusWrapper}>
-            <View style={styles.ticketStatusText}>
-              <FastImage
-                source={require('@images/customer-support/ticket-empty.webp')}
-                style={styles.ticketImage}
-              />
-              <StyledText variant="b2-m">No open tickets!</StyledText>
-            </View>
-          </View>
+          <TicketStatus />
           <FlatList
             contentContainerStyle={{ gap: 16, marginHorizontal: 4 }}
             data={faqData}
