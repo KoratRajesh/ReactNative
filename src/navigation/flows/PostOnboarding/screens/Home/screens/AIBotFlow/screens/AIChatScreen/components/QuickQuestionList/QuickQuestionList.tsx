@@ -1,9 +1,9 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Chip, ShuffleIcon, TopNavIconButton } from '@components';
 import { FlatList, View } from 'react-native';
 import { useAIPromptsQuery, useSendAIBotMessageMutation } from '@hooks';
 import { useMemo, useState } from 'react';
 
-import { Chip, ShuffleIcon, TopNavIconButton } from '@components';
 import { createTextMessage } from '@utils';
 import styles from './styles';
 
@@ -81,7 +81,12 @@ const QuickQuestionList = ({
 
   return (
     <View
-      style={{ flexDirection: 'row', marginLeft: 20, alignItems: 'center' }}
+      style={{
+        flexDirection: 'row',
+        marginLeft: 20,
+        alignItems: 'center',
+        marginVertical: 12,
+      }}
     >
       <View style={{ paddingRight: 8 }}>
         <TopNavIconButton
