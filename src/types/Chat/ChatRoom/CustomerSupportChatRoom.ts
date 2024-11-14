@@ -15,6 +15,8 @@ export type LastMessageDetails =
   | CsQueryInitiationMessage
   | null;
 
+export type TicketStatus = 'OPEN' | 'ASSIGNED' | 'RESOLVED';
+
 interface CustomerSupportChatRoom extends ChatRoomBase {
   type: 'CUSTOMER_SUPPORT';
 
@@ -28,6 +30,7 @@ interface CustomerSupportChatRoom extends ChatRoomBase {
    * app.
    */
   lastMessageDetails?: LastMessageDetails;
+  queryStatus?: TicketStatus;
 }
 
 export type { CustomerSupportChatRoom };

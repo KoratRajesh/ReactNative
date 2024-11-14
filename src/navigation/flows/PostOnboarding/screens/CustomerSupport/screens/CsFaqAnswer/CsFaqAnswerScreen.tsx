@@ -20,6 +20,11 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 import { CustomerSupportFaq } from '@api';
+import {
+  useCreateCSTicket,
+  useCsChatRoomDetailsQuery,
+  useCSChatRoomIdQuery,
+} from '@hooks';
 
 import { FaqSheet, SearchFaqSheet } from '../CsFaq/components';
 import {
@@ -33,6 +38,12 @@ import { Props } from './types';
 const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
+  const { mutate: createCSTicket } = useCreateCSTicket();
+
+  const { data: csChatRoomId } = useCSChatRoomIdQuery();
+  const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
+    roomId: csChatRoomId ?? '',
+  });
 
   const [searchQuery, setSearchQuery] = useState(route.params.searchQuery);
   const [faqs, setFaqs] = useState(route.params.faqs);
@@ -74,17 +85,25 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     setFaqs(data);
   };
 
+  const navigateToChatMessages = () => {
+    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+  };
+
   const onPressChatWithUs = () => {
-    chatWithUsRef.current?.present();
+    if (csChatRoomDetails?.queryStatus === 'OPEN') {
+      navigateToChatMessages();
+    } else {
+      chatWithUsRef.current?.present();
+    }
   };
 
   const onPressCategory = (category: string) => {
-    console.log(category);
-    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    createCSTicket({ l1Tag: category });
+    navigateToChatMessages();
   };
 
   const onPressSend = () => {
-    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    navigateToChatMessages();
   };
 
   const showChatWithUs = selectedFaq?.show_chat_with_us || faqs.length > 1;

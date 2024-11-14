@@ -36,23 +36,27 @@ export const searchCustomerSupportFaq = async (
 
 export const createCSTicket = async ({
   authToken,
-  payload,
+  l1Tag,
+  messageDetails,
 }: Types.CreateCSTicketPayload) => {
-  const contentType = getRawContentType(payload.message.type);
   const rawPayload: {
-    message_details: SendCSMessageAPIRawPayload;
+    message_details?: SendCSMessageAPIRawPayload;
     l1_tag: string;
   } = {
-    message_details: {
-      chatroom_id: payload.chatRoomId,
-      content: parseContent(payload.message),
-      content_type: contentType,
-      message_id: payload.message.messageId,
-      type: contentType,
-      source_meta: { sent_from: payload.sentFrom },
-    },
-    l1_tag: payload.l1Tag,
+    l1_tag: l1Tag,
   };
+  if (messageDetails) {
+    const contentType = getRawContentType(messageDetails.message.type);
+    const message_details = {
+      chatroom_id: messageDetails.chatRoomId,
+      content: parseContent(messageDetails.message),
+      content_type: contentType,
+      message_id: messageDetails.message.messageId,
+      type: contentType,
+      source_meta: { sent_from: messageDetails.sentFrom },
+    };
+    rawPayload.message_details = message_details;
+  }
 
   await fetcher<Types.CreateCSTicketResponse>(
     `${BASE_URL}/ticket/create`,

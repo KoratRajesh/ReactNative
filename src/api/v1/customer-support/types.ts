@@ -50,12 +50,12 @@ export type SearchCustomerSupportFaqResponse = {
 
 export type CreateCSTicketPayload = {
   authToken: string;
-  payload: {
+  messageDetails?: {
     chatRoomId: string;
     sentFrom: string;
     message: SendCSMessageAPIMessage;
-    l1Tag: string;
   };
+  l1Tag: string;
 };
 
 export type CreateCSTicketResponse = {

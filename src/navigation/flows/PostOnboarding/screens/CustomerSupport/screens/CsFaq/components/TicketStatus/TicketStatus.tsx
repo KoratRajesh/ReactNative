@@ -1,55 +1,66 @@
-import { StyledText } from '@components';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
+import { useMemo } from 'react';
 
 import {
   useCsChatRoomDetailsQuery,
   useCSChatRoomIdQuery,
   useAppAssets,
+  useUserDetailsQuery,
 } from '@hooks';
+import { Show, StyledText } from '@components';
+import { colors } from '@foundation';
+import { TicketStatus as TicketStatusType } from '@types';
 
 import styles from './styles';
-import { useMemo } from 'react';
-import { dimensions } from '@foundation';
-import { LastMessageDetails } from '@types';
+import { useNavigation } from '@react-navigation/native';
+import { CsFaqNavigationProp } from '../../types';
+import { OpenTicketStatusProps } from './types';
+
 const TicketStatus = () => {
   const { data: csChatRoomId } = useCSChatRoomIdQuery();
+  const navigation = useNavigation<CsFaqNavigationProp>();
   const { data: appAssets } = useAppAssets({ select: (data) => data.other });
-  console.log('appAssets', appAssets?.Schmooze_stories, dimensions[0]);
-  const booUri =
-    'https://drogon.schmooze.tech/v1/third-party/s3/schmooze-media/chat_circular-boo.png';
-  // const booUri = appAssets ? appAssets['schmooze-boo'] : '';
+
+  const booUri = appAssets ? appAssets['support-logo'] : '';
 
   const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
     roomId: csChatRoomId ?? '',
   });
 
-  const hasOpenTickets = useMemo(() => {
+  const hasEverOpenedTickets = useMemo(() => {
     if (!csChatRoomDetails) return false;
-    if (!csChatRoomDetails.lastMessageDetails) return false;
-    return csChatRoomDetails.lastMessageDetails.senderId !== 0;
+    if (!csChatRoomDetails.queryStatus) return false;
+    return true;
   }, [csChatRoomDetails]);
 
+  const navigateToChat = () => {
+    navigation.navigate('ChatMessages', {
+      screen: 'CSChatMessagesList',
+    });
+  };
+
   return (
-    <View
+    <Pressable
+      disabled={!hasEverOpenedTickets}
       style={[
         styles.ticketStatusWrapper,
-        hasOpenTickets ? styles.openWrapper : null,
+        hasEverOpenedTickets ? styles.openWrapper : null,
       ]}
+      onPress={navigateToChat}
     >
-      {hasOpenTickets ? (
+      {hasEverOpenedTickets ? (
         <OpenTicketStatus
           booUri={booUri}
           lastMessage={csChatRoomDetails?.lastMessageDetails}
+          queryStatus={csChatRoomDetails?.queryStatus}
         />
       ) : (
         <ClosedTicketStatus />
       )}
-    </View>
+    </Pressable>
   );
 };
-
-export default TicketStatus;
 
 const ClosedTicketStatus = () => {
   return (
@@ -66,10 +77,12 @@ const ClosedTicketStatus = () => {
 const OpenTicketStatus = ({
   booUri,
   lastMessage,
-}: {
-  booUri: string;
-  lastMessage?: LastMessageDetails;
-}) => {
+  queryStatus,
+}: OpenTicketStatusProps) => {
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+  const isSentBySelf = userId === lastMessage?.senderId;
   const lastMessageLabel = useMemo(() => {
     if (!lastMessage) return '';
     switch (lastMessage.type) {
@@ -88,17 +101,65 @@ const OpenTicketStatus = ({
         return '';
     }
   }, [lastMessage]);
-  // const mediaTypes = ['media', 'mediaReply'];
-  // const isMediaMessage = lastMessage && mediaTypes.includes(lastMessage.type);
+  const mediaTypes = ['media', 'mediaReply'];
+  const isMediaMessage = lastMessage
+    ? mediaTypes.includes(lastMessage.type)
+    : false;
   return (
     <View style={styles.openInnerWrapper}>
       <FastImage source={{ uri: booUri }} style={styles.booLogo} />
       <View>
         <StyledText variant="h4">Schmooze support</StyledText>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <StyledText variant="b2-m">{lastMessageLabel}</StyledText>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            width: '100%',
+          }}
+        >
+          <Show when={isSentBySelf}>
+            <FastImage
+              source={require('@images/chat-list-screen/reply-icon.webp')}
+              style={styles.replyIcon}
+            />
+          </Show>
+          <Show when={isMediaMessage}>
+            <FastImage
+              source={require('@images/common/image-icon.webp')}
+              style={styles.replyIcon}
+            />
+          </Show>
+          <StyledText numberOfLines={1} style={{ flex: 1 }} variant="b2-m">
+            {lastMessageLabel}
+          </StyledText>
         </View>
+      </View>
+      <View style={styles.chipWrapper}>
+        <StatusChip type={queryStatus} />
       </View>
     </View>
   );
 };
+
+const StatusChip = ({ type }: { type?: TicketStatusType }) => {
+  return (
+    <View
+      style={[
+        styles.chip,
+        {
+          backgroundColor:
+            type === 'RESOLVED'
+              ? colors.semantics.cinnamonRedRed_2
+              : colors.semantics.aquaGreenGreen_2,
+        },
+      ]}
+    >
+      <StyledText variant="c1-m">
+        {type === 'OPEN' ? 'Open' : 'Closed'}
+      </StyledText>
+    </View>
+  );
+};
+
+export default TicketStatus;

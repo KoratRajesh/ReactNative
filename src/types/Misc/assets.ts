@@ -66,6 +66,7 @@ export interface OtherAssets {
   'two-x-wave': string;
   'two-x-exhausted': string;
   'app-blocker-logo': string;
+  'support-logo': string;
 }
 export interface MetaLinks {
   mediaServerUrl: string;

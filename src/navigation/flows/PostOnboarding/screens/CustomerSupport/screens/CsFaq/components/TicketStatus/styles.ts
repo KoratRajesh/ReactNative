@@ -7,6 +7,17 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii.full,
     height: dimensions[11],
   },
+  chip: {
+    backgroundColor: colors.semantics.aquaGreenGreen_2,
+    borderRadius: 9999,
+    height: 20,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+  },
+  chipWrapper: {
+    alignSelf: 'flex-start',
+    marginLeft: 'auto',
+  },
   closeTicketImage: {
     aspectRatio: 1,
     height: dimensions[6],
@@ -26,7 +37,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     paddingVertical: dimensions[3],
   },
-
+  replyIcon: {
+    aspectRatio: 1,
+    height: dimensions[3],
+  },
   ticketStatusWrapper: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[3],

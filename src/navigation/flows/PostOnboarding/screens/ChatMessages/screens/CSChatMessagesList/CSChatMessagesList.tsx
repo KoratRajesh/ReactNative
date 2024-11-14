@@ -13,6 +13,7 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import { useMemo } from 'react';
 
 const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -53,7 +54,11 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const { data: booUri } = useAppAssets({
     select: (data) => data.other['schmooze-boo'],
   });
-  console.log(chatRoomDetails?.lastMessageDetails?.senderId);
+  const hasOpenTickets = useMemo(() => {
+    if (!chatRoomDetails) return false;
+    if (!chatRoomDetails.queryStatus) return false;
+    return chatRoomDetails.queryStatus === 'OPEN';
+  }, [chatRoomDetails]);
 
   return (
     <ScreenFrame>
@@ -88,7 +93,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
               navigateToVerifyProfile={navigateToVerifyProfile}
             />
           </Show>
-          <Show when={chatRoomDetails?.lastMessageDetails?.senderId !== 0}>
+          <Show when={hasOpenTickets}>
             <InputBox chatRoomId={chatRoomId} />
           </Show>
         </KeyboardAdjustableFrame>

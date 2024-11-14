@@ -22,7 +22,9 @@ import { createTextMessage, getImageFromGallery } from '@utils';
 import FastImage from 'react-native-fast-image';
 import {
   useCreateCSTicket,
+  useCsChatRoomDetailsQuery,
   useCSChatRoomIdQuery,
+  useSendCSMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
 import { createMediaMessage } from '../../../ChatMessages/utils';
@@ -38,6 +40,16 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
       navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
       return true;
     },
+  });
+
+  const { mutate: sendCSMessage } = useSendCSMessageMutation({
+    onMutate: () => {
+      navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    },
+  });
+
+  const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
+    roomId: chatRoomId ?? '',
   });
 
   const { data: userId } = useUserDetailsQuery({
@@ -93,14 +105,22 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
           senderId: userId ?? 0,
           type: 'text',
         });
-    mutate({
-      payload: {
+    if (csChatRoomDetails?.queryStatus === 'OPEN') {
+      sendCSMessage({
         chatRoomId: chatRoomId ?? '',
-        l1Tag: 'Report a bug',
         message,
-        sentFrom: 'CUSTOMER',
-      },
-    });
+        sentFrom: 'CUSTOMERc',
+      });
+    } else {
+      mutate({
+        l1Tag: 'Report a bug',
+        messageDetails: {
+          chatRoomId: chatRoomId ?? '',
+          message,
+          sentFrom: 'CUSTOMER',
+        },
+      });
+    }
   };
 
   const onPressRemoveImage = () => {
