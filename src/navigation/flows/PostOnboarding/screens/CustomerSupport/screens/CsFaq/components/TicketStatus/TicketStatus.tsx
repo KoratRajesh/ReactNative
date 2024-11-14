@@ -27,7 +27,7 @@ const TicketStatus = () => {
   const hasOpenTickets = useMemo(() => {
     if (!csChatRoomDetails) return false;
     if (!csChatRoomDetails.lastMessageDetails) return false;
-    return csChatRoomDetails.lastMessageDetails.senderId === 0;
+    return csChatRoomDetails.lastMessageDetails.senderId !== 0;
   }, [csChatRoomDetails]);
 
   return (
@@ -88,12 +88,16 @@ const OpenTicketStatus = ({
         return '';
     }
   }, [lastMessage]);
+  // const mediaTypes = ['media', 'mediaReply'];
+  // const isMediaMessage = lastMessage && mediaTypes.includes(lastMessage.type);
   return (
     <View style={styles.openInnerWrapper}>
       <FastImage source={{ uri: booUri }} style={styles.booLogo} />
       <View>
         <StyledText variant="h4">Schmooze support</StyledText>
-        <StyledText variant="b2-m">{lastMessageLabel}</StyledText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <StyledText variant="b2-m">{lastMessageLabel}</StyledText>
+        </View>
       </View>
     </View>
   );
