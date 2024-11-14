@@ -1983,6 +1983,10 @@ const PostOnboardingFlow = () => {
                       : 'INTERVENTION',
                 },
               });
+              docChange.doc.ref.update({
+                is_consumed: true,
+                consumed_at: Date.now(),
+              });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
                 AnalyticsManager.logEvent({
