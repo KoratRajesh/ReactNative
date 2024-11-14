@@ -88,7 +88,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
               navigateToVerifyProfile={navigateToVerifyProfile}
             />
           </Show>
-          <Show when={chatRoomDetails?.lastMessageDetails?.senderId === 0}>
+          <Show when={chatRoomDetails?.lastMessageDetails?.senderId !== 0}>
             <InputBox chatRoomId={chatRoomId} />
           </Show>
         </KeyboardAdjustableFrame>

@@ -85,12 +85,10 @@ const useCsChatRoomDetailsQuery = <T = CustSupChatRoom>({
 
     const unsubscribe = snapshot.onSnapshot((doc) => {
       const chatRoomRaw = doc.data() as ChatRoomRaw;
-      console.log({ chatRoomRaw });
       if (!chatRoomRaw) return;
       const newData = transformRawChatRoom(chatRoomRaw, 'CUSTOMER_SUPPORT');
-      console.log({ newData });
       if (newData) {
-        queryClient.setQueryData(QueryKeyGenerator.ChatRoom(roomId), newData);
+        queryClient.setQueryData(QueryKeyGenerator.CsChatRoom(roomId), newData);
       }
     });
 
