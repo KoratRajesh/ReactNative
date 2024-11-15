@@ -38,8 +38,8 @@ const CouponDetails = () => {
         highlight: '',
       },
       {
-        text: `Type ‘SCHMOOZE300’ and then click 'Apply'. You will see the final Bill Amount at the bottom`,
-        highlight: 'SCHMOOZE300',
+        text: `Type ‘DO300’ and then click 'Apply'. You will see the final Bill Amount at the bottom`,
+        highlight: 'DO300',
       },
       {
         text: `Click 'Proceed to Pay' and pay via your preferred payment partner`,
