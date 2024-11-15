@@ -122,41 +122,40 @@ const SwiggyCouponModal = ({
             marginTop: 8,
           }}
         >
-          ✦ Additional upto ₹300 OFF on dining bills
+          ✦ Up to ₹300 OFF on dining bills
         </StyledText>
-
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingVertical: 12,
-            borderRadius: 12,
-            paddingHorizontal: 12,
-            backgroundColor: colors.monoVariants.chillGrey_1,
-            marginTop: 32,
-          }}
-        >
-          <StyledText
-            variant="b1-m"
-            style={{
-              color: colors.typography.onyx,
-            }}
-          >
-            Coupon code:
-          </StyledText>
-          <StyledText
-            variant="h4"
-            style={{
-              color: colors.typography.vampireBlack,
-            }}
-          >
-            {' DO300    '}
-          </StyledText>
+        <Show when={isEvenUserId ?? false}>
           <View
             style={{
-              flex: 1,
+              flexDirection: 'row',
+              paddingVertical: 12,
+              borderRadius: 12,
+              paddingHorizontal: 12,
+              backgroundColor: colors.monoVariants.chillGrey_1,
+              marginTop: 32,
             }}
-          />
-          <Show when={isEvenUserId ?? false}>
+          >
+            <StyledText
+              variant="b1-m"
+              style={{
+                color: colors.typography.onyx,
+              }}
+            >
+              Coupon code:
+            </StyledText>
+            <StyledText
+              variant="h4"
+              style={{
+                color: colors.typography.vampireBlack,
+              }}
+            >
+              {' DO300    '}
+            </StyledText>
+            <View
+              style={{
+                flex: 1,
+              }}
+            />
             <Pressable
               onPress={() => {
                 onPressCopyCouponCode();
@@ -179,25 +178,13 @@ const SwiggyCouponModal = ({
             >
               <CopyIcon color={colors.primary.yaleBlue} strokeWidth={2} />
             </Pressable>
-          </Show>
-        </View>
-
+          </View>
+        </Show>
         <View
           style={{
-            marginTop: 8,
-            marginBottom: 32,
-            flex: 1,
-            alignContent: 'center',
-            alignItems: 'center',
-            flexDirection: 'row',
-            justifyContent: 'center',
+            height: 32,
           }}
-        >
-          <TextButton
-            label="How to redeem this coupon?"
-            onPress={onHowToRedeemPress}
-          />
-        </View>
+        />
         <BaseButton
           icon={<LinkIcon color={colors.common.white} strokeWidth={1.6} />}
           iconPosition="right"
@@ -211,6 +198,22 @@ const SwiggyCouponModal = ({
             Linking.openURL('https://swiggy.onelink.me/888564224/w9ez75sa');
           }}
         />
+        <View
+          style={{
+            marginTop: 8,
+
+            flex: 1,
+            alignContent: 'center',
+            alignItems: 'center',
+            flexDirection: 'row',
+            justifyContent: 'center',
+          }}
+        >
+          <TextButton
+            label="How to redeem this coupon?"
+            onPress={onHowToRedeemPress}
+          />
+        </View>
       </View>
     </View>
   );
