@@ -4,6 +4,7 @@ import {
   BaseButton,
   CopyIcon,
   LinkIcon,
+  Show,
   StyledText,
   TextButton,
 } from '@components';
@@ -19,6 +20,7 @@ import { colors } from '@foundation';
 import { convertBase100ToHex } from '@utils';
 import { useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useUserDetailsQuery } from '@hooks';
 
 const SWIGGY_COUPON_COLOR = '#FF5200';
 const SwiggyCouponModal = ({
@@ -33,6 +35,9 @@ const SwiggyCouponModal = ({
   onPressRedeemCoupon: () => void;
 }) => {
   const { top } = useSafeAreaInsets();
+  const { data: isEvenUserId } = useUserDetailsQuery({
+    select: (data) => data.userId % 2 === 0,
+  });
   useEffect(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   }, []);
@@ -104,7 +109,7 @@ const SwiggyCouponModal = ({
                 color: SWIGGY_COUPON_COLOR,
               }}
             >
-              Swiggy dineout
+              Swiggy Dineout
             </StyledText>
           }{' '}
           coupon
@@ -117,8 +122,9 @@ const SwiggyCouponModal = ({
             marginTop: 8,
           }}
         >
-          ✦ Additional ₹300 OFF on dining bills
+          ✦ Additional upto ₹300 OFF on dining bills
         </StyledText>
+
         <View
           style={{
             flexDirection: 'row',
@@ -143,36 +149,39 @@ const SwiggyCouponModal = ({
               color: colors.typography.vampireBlack,
             }}
           >
-            {' SCHMOOZE300    '}
+            {' DO300    '}
           </StyledText>
           <View
             style={{
               flex: 1,
             }}
           />
-          <Pressable
-            onPress={() => {
-              onPressCopyCouponCode();
-              AnalyticsManager.logEvent({
-                eventType: EventEnum.SwiggyCoupon,
-                eventName: 'Copy coupon code',
-              });
-              Clipboard.setString('SCHMOOZE300');
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              Toast.show({
-                topOffset: top * 2,
-                type: 'infoToast',
-                props: {
-                  text1: 'Code copied!',
-                  bgColor: colors.greenShades.matchRecCard,
-                  text1Color: colors.common.black,
-                },
-              });
-            }}
-          >
-            <CopyIcon color={colors.primary.yaleBlue} strokeWidth={2} />
-          </Pressable>
+          <Show when={isEvenUserId ?? false}>
+            <Pressable
+              onPress={() => {
+                onPressCopyCouponCode();
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.SwiggyCoupon,
+                  eventName: 'Copy coupon code',
+                });
+                Clipboard.setString('DO300');
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                Toast.show({
+                  topOffset: top * 2,
+                  type: 'infoToast',
+                  props: {
+                    text1: 'Code copied!',
+                    bgColor: colors.greenShades.matchRecCard,
+                    text1Color: colors.common.black,
+                  },
+                });
+              }}
+            >
+              <CopyIcon color={colors.primary.yaleBlue} strokeWidth={2} />
+            </Pressable>
+          </Show>
         </View>
+
         <View
           style={{
             marginTop: 8,
@@ -199,7 +208,7 @@ const SwiggyCouponModal = ({
               eventType: EventEnum.SwiggyCoupon,
               eventName: 'Redeem coupon',
             });
-            Linking.openURL('https://swiggy.onelink.me/888564224/o9r9v6du');
+            Linking.openURL('https://swiggy.onelink.me/888564224/w9ez75sa');
           }}
         />
       </View>
