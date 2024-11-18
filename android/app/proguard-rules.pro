@@ -36,3 +36,4 @@
 
 -dontwarn kotlinx.parcelize.Parcelize
 -keep class io.realm.react.**
+-keep class io.realm.**  { * ;  }
