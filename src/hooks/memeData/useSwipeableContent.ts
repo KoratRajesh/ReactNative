@@ -62,6 +62,17 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
             newList.push(item);
             set.add(item.id);
           } else {
+            if (
+              item.id === 16 ||
+              [
+                'exhaustion_prompt_for_purchase',
+                'exhaustion_with_enough_profiles',
+                'exhaustion_without_profiles',
+                'user_per_day_exhaustion',
+              ].includes(item.bucket)
+            ) {
+              newList.push(item);
+            }
             console.log('duplicate', item.id);
           }
         }
@@ -78,6 +89,17 @@ const useSwipeableContent = <T = QueryData>(options?: Options<T>) => {
             set.add(item.id);
             finalList.push(item);
           } else {
+            if (
+              item.id === 16 ||
+              [
+                'exhaustion_prompt_for_purchase',
+                'exhaustion_with_enough_profiles',
+                'exhaustion_without_profiles',
+                'user_per_day_exhaustion',
+              ].includes(item.bucket)
+            ) {
+              finalList.push(item);
+            }
             console.log('duplicate first time', item.id);
           }
         }
