@@ -49,6 +49,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const [faqs, setFaqs] = useState(route.params.faqs);
   const [queryFormData, setQueryFormData] = useState({
     category: 'Select issue type',
+    tagId: 0,
     extraText: '',
   });
   const [selectedFaq, setSelectedFaq] = useState<
@@ -97,8 +98,8 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     }
   };
 
-  const onPressCategory = (category: string) => {
-    createCSTicket({ l1Tag: category });
+  const onPressCategory = (tagId: number) => {
+    createCSTicket({ tagId });
     navigateToChatMessages();
   };
 
@@ -106,7 +107,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     navigateToChatMessages();
   };
 
-  const showChatWithUs = selectedFaq?.show_chat_with_us || faqs.length > 1;
+  const showChatWithUs = selectedFaq?.showChatWithUs || faqs.length > 1;
 
   return (
     <BottomSheetProvider>

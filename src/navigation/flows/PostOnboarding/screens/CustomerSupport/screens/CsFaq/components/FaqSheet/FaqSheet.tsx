@@ -12,7 +12,7 @@ const FaqSheet = ({ selectedFaq, onPressFaq }: Props) => {
   const faqList = useMemo(() => {
     if (!data) return [];
     return data.filter(
-      (faq) => faq.category === selectedFaq && !faq.only_for_search
+      (faq) => faq.category === selectedFaq && !faq.onlyForSearch
     );
   }, [data, selectedFaq]);
 

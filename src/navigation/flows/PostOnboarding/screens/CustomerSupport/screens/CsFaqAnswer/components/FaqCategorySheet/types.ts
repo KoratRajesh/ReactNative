@@ -1,3 +1,3 @@
 export type Props = {
-  onPressCategory: (category: string) => void;
+  onPressCategory: (tagId: number, category: string) => void;
 };

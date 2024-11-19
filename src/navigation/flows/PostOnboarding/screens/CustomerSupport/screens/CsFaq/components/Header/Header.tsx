@@ -1,8 +1,11 @@
-import { colors, dimensions, gradients } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRef } from 'react';
 import { Pressable, View, ViewStyle } from 'react-native';
+import FastImage from 'react-native-fast-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
+
+import { CustomerSupportFaq } from '@api';
 import {
   BackWithShaftIcon,
   BottomSheet,
@@ -11,12 +14,11 @@ import {
   StyledText,
   TopNavOutlinedButton,
 } from '@components';
-import FastImage from 'react-native-fast-image';
-import { useRef } from 'react';
-import SearchFaqSheet from '../SearchFaqSheet';
+import { colors, dimensions, gradients } from '@foundation';
+
 import { CsFaqNavigationProp } from '../../types';
-import { useNavigation } from '@react-navigation/native';
-import { CustomerSupportFaq } from '@api';
+import SearchFaqSheet from '../SearchFaqSheet';
+import styles from './styles';
 
 const Header = () => {
   const navigation = useNavigation<CsFaqNavigationProp>();
@@ -29,6 +31,12 @@ const Header = () => {
 
   const onPressSearch = () => {
     bottomSheetRef.current?.present();
+  };
+
+  const navigateToPreviousScreen = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
   };
 
   const closeSheet = () => {
@@ -58,6 +66,7 @@ const Header = () => {
             size={dimensions[3.5]}
           />
         }
+        onPress={navigateToPreviousScreen}
       />
       <View style={styles.innerHeader}>
         <FastImage

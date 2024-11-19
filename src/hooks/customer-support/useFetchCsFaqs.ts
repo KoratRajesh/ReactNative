@@ -11,7 +11,7 @@ import { getCustomerSupportFaq } from '@api';
 
 type APIResponse = Awaited<ReturnType<typeof getCustomerSupportFaq>>;
 type QueryData = {
-  data: APIResponse['data'];
+  data: APIResponse;
   actionSet: Set<string>;
 };
 interface Options<TData>
@@ -38,9 +38,9 @@ const useFetchCsFaqs = <T = QueryData>({
 
       const actionSet = new Set<string>();
 
-      const { data } = await getCustomerSupportFaq({ authToken });
+      const data = await getCustomerSupportFaq({ authToken });
       data.forEach((faq) => {
-        actionSet.add(faq.cta_details.action);
+        actionSet.add(faq.ctaDetails.action);
       });
       return { data, actionSet };
     },

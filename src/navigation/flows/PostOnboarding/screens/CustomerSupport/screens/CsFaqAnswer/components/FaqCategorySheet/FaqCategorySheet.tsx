@@ -10,38 +10,44 @@ import { colors } from '@foundation';
 
 const FaqCategorySheet = ({ onPressCategory }: Props) => {
   const { data } = useFetchCsFaqs({ select: (data) => data.data });
+
   const categoryMap = useMemo(() => {
     if (!data) return [];
-    const categoryEmojiMap = new Map<string, string>();
+    const categoryEmojiMap = new Map<
+      number,
+      { emoji: string; category: string }
+    >();
     data.forEach((item) => {
       // Only add the category if it hasn't been added before
-      if (!categoryEmojiMap.has(item.category)) {
-        categoryEmojiMap.set(item.category, item.emoji);
+      if (!categoryEmojiMap.has(item.tagId)) {
+        categoryEmojiMap.set(item.tagId, {
+          emoji: item.emoji,
+          category: item.category,
+        });
       }
     });
 
-    return Array.from(categoryEmojiMap, ([category, emoji]) => ({
-      category,
-      emoji,
-    }));
+    return Array.from(categoryEmojiMap);
   }, [data]);
 
   const renderedList = categoryMap.map((item, index) => {
+    const tagId = item[0];
+    const { emoji, category } = item[1];
     const isLastItem = index === categoryMap.length - 1;
     const isFirstItem = index === 0;
 
     return (
-      <Fragment key={item.category}>
+      <Fragment key={category}>
         <Pressable
           style={[
             styles.textWrapper,
             styles.categoryBottom,
             !isFirstItem && styles.categoryTop,
           ]}
-          onPress={() => onPressCategory(item.category)}
+          onPress={() => onPressCategory(tagId, category)}
         >
-          <StyledText style={styles.faqText}>{item.emoji}</StyledText>
-          <StyledText style={styles.faqText}>{item.category}</StyledText>
+          <StyledText style={styles.faqText}>{emoji}</StyledText>
+          <StyledText style={styles.faqText}>{category}</StyledText>
         </Pressable>
         <Show when={!isLastItem}>
           <Divider color={colors.divider.dividerWhiteDiv} />

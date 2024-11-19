@@ -24,6 +24,7 @@ import {
   useCreateCSTicket,
   useCsChatRoomDetailsQuery,
   useCSChatRoomIdQuery,
+  useFetchCsFaqs,
   useSendCSMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
@@ -35,6 +36,7 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
   const { data: chatRoomId } = useCSChatRoomIdQuery();
+  const { data: csFaqs } = useFetchCsFaqs();
   const { mutate, isLoading } = useCreateCSTicket({
     onMutate: () => {
       navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
@@ -112,8 +114,12 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
         sentFrom: 'CUSTOMERc',
       });
     } else {
+      const tagId = csFaqs?.data.find(
+        (faq) => faq.category === 'Report a bug'
+      )?.tagId;
+      if (!tagId) return;
       mutate({
-        l1Tag: 'Report a bug',
+        tagId: tagId,
         messageDetails: {
           chatRoomId: chatRoomId ?? '',
           message,

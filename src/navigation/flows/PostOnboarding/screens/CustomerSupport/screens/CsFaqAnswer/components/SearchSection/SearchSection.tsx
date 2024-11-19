@@ -48,7 +48,7 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
           style={{ gap: dimensions[6] }}
         >
           <StyledText variant="b2-m">{faq?.answer}</StyledText>
-          <Show when={faq?.cta_details.show ?? false}>
+          <Show when={faq?.ctaDetails.show ?? false}>
             <FaqCta faq={faq} />
           </Show>
         </Animated.View>

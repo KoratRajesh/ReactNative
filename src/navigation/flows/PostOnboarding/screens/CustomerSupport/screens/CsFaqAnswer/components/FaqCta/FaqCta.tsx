@@ -23,12 +23,12 @@ const FaqCta = ({ faq }: Props) => {
   }, [navigation]);
 
   const renderedCta = useMemo(() => {
-    switch (faq?.cta_details.action) {
+    switch (faq?.ctaDetails.action) {
       case 'navigate_to_meme_vibe':
         return (
           <View style={{ alignSelf: 'center' }}>
             <BaseButton
-              label={faq?.cta_details.text ?? ''}
+              label={faq?.ctaDetails.text ?? ''}
               size="sm"
               onPress={navigateToMemeVibe}
             />
@@ -49,7 +49,7 @@ const FaqCta = ({ faq }: Props) => {
         return (
           <View style={{ alignSelf: 'center' }}>
             <BaseButton
-              label={faq?.cta_details.text ?? ''}
+              label={faq?.ctaDetails.text ?? ''}
               size="sm"
               onPress={navigateToPreferences}
             />
@@ -63,8 +63,8 @@ const FaqCta = ({ faq }: Props) => {
         return null;
     }
   }, [
-    faq?.cta_details.action,
-    faq?.cta_details.text,
+    faq?.ctaDetails.action,
+    faq?.ctaDetails.text,
     navigateToMemeVibe,
     navigateToPreferences,
   ]);

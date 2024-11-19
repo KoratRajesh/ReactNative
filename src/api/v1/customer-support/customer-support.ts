@@ -5,20 +5,20 @@ import {
   parseContent,
 } from '../chat/customer-support/utils';
 import * as Types from './types';
-
+import { transformSupportFaqs } from './utils';
 const BASE_URL = '/v1/customer-support';
 
 export const getCustomerSupportFaq = async (
   payload: Types.CustomerSupportFaqPayload
 ) => {
-  const response = await fetcher<Types.CustomerSupportFaqResponse>(
+  const { data } = await fetcher<Types.CustomerSupportFaqResponse>(
     `${BASE_URL}/faqs`,
     {
       headers: getHeaders({ authToken: payload.authToken }),
     }
   );
 
-  return response;
+  return transformSupportFaqs(data);
 };
 
 export const searchCustomerSupportFaq = async (
@@ -31,19 +31,19 @@ export const searchCustomerSupportFaq = async (
     }
   );
 
-  return data;
+  return transformSupportFaqs(data);
 };
 
 export const createCSTicket = async ({
   authToken,
-  l1Tag,
+  tagId,
   messageDetails,
 }: Types.CreateCSTicketPayload) => {
   const rawPayload: {
     message_details?: SendCSMessageAPIRawPayload;
-    l1_tag: string;
+    tag_id: number;
   } = {
-    l1_tag: l1Tag,
+    tag_id: tagId,
   };
   if (messageDetails) {
     const contentType = getRawContentType(messageDetails.message.type);

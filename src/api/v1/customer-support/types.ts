@@ -1,6 +1,8 @@
+import { CamelCasedPropertiesDeep } from 'type-fest';
 import { SendCSMessageAPIMessage } from '../chat/customer-support/types';
 
-export type CustomerSupportFaq = {
+export type CustomerSupportFaqRaw = {
+  tag_id: number;
   category: string;
   question: string;
   answer: string;
@@ -34,8 +36,8 @@ export type CustomerSupportFaqPayload = {
 };
 
 export type CustomerSupportFaqResponse = {
-  success: true;
-  data: CustomerSupportFaq[];
+  success: boolean;
+  data: CustomerSupportFaqRaw[];
 };
 
 export type SearchCustomerSupportFaqPayload = {
@@ -45,7 +47,7 @@ export type SearchCustomerSupportFaqPayload = {
 
 export type SearchCustomerSupportFaqResponse = {
   success: boolean;
-  data: CustomerSupportFaq[];
+  data: CustomerSupportFaqRaw[];
 };
 
 export type CreateCSTicketPayload = {
@@ -55,9 +57,12 @@ export type CreateCSTicketPayload = {
     sentFrom: string;
     message: SendCSMessageAPIMessage;
   };
-  l1Tag: string;
+  tagId: number;
 };
 
 export type CreateCSTicketResponse = {
   success: boolean;
 };
+
+export type CustomerSupportFaq =
+  CamelCasedPropertiesDeep<CustomerSupportFaqRaw>;

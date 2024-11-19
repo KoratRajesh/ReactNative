@@ -6,4 +6,5 @@ export type Props = {
 export type QueryFormData = {
   category: string;
   extraText: string;
+  tagId: number;
 };

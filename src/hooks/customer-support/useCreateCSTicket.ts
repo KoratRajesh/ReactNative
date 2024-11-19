@@ -42,7 +42,7 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
       }
 
       if (!payload.messageDetails) {
-        return await createCSTicket({ authToken, l1Tag: payload.l1Tag });
+        return await createCSTicket({ authToken, tagId: payload.tagId });
       }
 
       const { chatRoomId, sentFrom, message } = payload.messageDetails;
@@ -64,7 +64,7 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
 
         await createCSTicket({
           authToken,
-          l1Tag: payload.l1Tag,
+          tagId: payload.tagId,
           messageDetails: {
             chatRoomId,
             sentFrom,
@@ -92,7 +92,7 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
 
       await createCSTicket({
         authToken,
-        l1Tag: payload.l1Tag,
+        tagId: payload.tagId,
         messageDetails: {
           chatRoomId,
           sentFrom,
@@ -106,7 +106,7 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
-    onMutate: async ({ messageDetails, l1Tag }) => {
+    onMutate: async ({ messageDetails, tagId }) => {
       if (!messageDetails) return;
       const query = QueryKeyGenerator.CSChatMessages(messageDetails.chatRoomId);
       queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(
@@ -123,7 +123,7 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
         }
       );
       if (onMutate) {
-        onMutate({ l1Tag, messageDetails });
+        onMutate({ tagId, messageDetails });
       }
 
       return true;
