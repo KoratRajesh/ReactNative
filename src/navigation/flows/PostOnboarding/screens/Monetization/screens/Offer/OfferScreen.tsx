@@ -447,6 +447,7 @@ const OfferScreen = ({ navigation, route }: Props) => {
       {/* loader modal */}
 
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={loading}

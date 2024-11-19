@@ -476,6 +476,7 @@ const PremiumDiscountScreen = ({ navigation, route }: Props) => {
       {/* loader modal */}
 
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={loading}

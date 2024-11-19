@@ -7,6 +7,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     flexDirection: 'row',
     gap: 32,
+    paddingHorizontal: 32,
   },
   icon: { aspectRatio: 1, height: dimensions[20] },
   superbiveIcon: { aspectRatio: 1, height: dimensions[23] },

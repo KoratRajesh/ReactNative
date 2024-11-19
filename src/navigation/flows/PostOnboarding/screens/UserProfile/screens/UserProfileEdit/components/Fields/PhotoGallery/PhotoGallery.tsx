@@ -749,6 +749,7 @@ const PhotoGallery = forwardRef<AddPhotoRef, Props>((props: Props, ref) => {
         <PhotoMenuSheet removeCTA={removePhotoCTA} updateCTA={updatePhotoCTA} />
       </BottomModal>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isLoading || isRearranging}

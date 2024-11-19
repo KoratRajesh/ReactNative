@@ -165,7 +165,12 @@ const RekogVerification = ({ navigation }: Props) => {
           )}
         </View>
       </ScreenFrame>
-      <Modal transparent animationType="fade" visible={isLoading}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
         <LoadingModal />
       </Modal>
     </BottomSheetProvider>

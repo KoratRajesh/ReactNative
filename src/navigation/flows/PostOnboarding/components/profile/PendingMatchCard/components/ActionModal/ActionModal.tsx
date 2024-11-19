@@ -10,12 +10,13 @@ import Reanimated, {
 
 import { styles } from './styles';
 import type { Props } from './types';
+import { TrapezoidButton } from '@components';
 
 const gradientColors = [
   'rgba(0, 0, 0, 0)',
-  'rgba(0, 0, 0, 0.5)',
-  'rgba(0, 0, 0, 0.7)',
-  'rgba(0, 0, 0, 0.9)',
+  'rgba(0, 0, 0, 0.6)',
+  'rgba(0, 0, 0, 0.8)',
+  'rgba(0, 0, 0, 1)',
   'rgba(0, 0, 0, 1)',
 ];
 
@@ -26,6 +27,7 @@ const ActionModal = ({
   onSchmoozePress,
   onSnoozePress,
   onSupervibePress,
+  isPendingMatchRec,
   opacity,
 }: Props) => {
   const actionModalStyle = useAnimatedStyle(() => {
@@ -35,7 +37,7 @@ const ActionModal = ({
     };
   }, []);
   const actionData = useMemo(() => {
-    return [
+    const pendingMatchRecButtons = [
       {
         key: 'Snooze',
         icon: require('@images/match-recommendation-screen/snooze.webp'),
@@ -52,7 +54,20 @@ const ActionModal = ({
         functionCall: onSchmoozePress,
       },
     ];
-  }, [onSnoozePress, onSchmoozePress, onSupervibePress]);
+    const schmoozedYouButtons = [
+      {
+        key: 'Snooze',
+        icon: require('@images/common/snooze.webp'),
+        functionCall: onSnoozePress,
+      },
+      {
+        key: 'Schmooze',
+        icon: require('@images/common/schmooze.webp'),
+        functionCall: onSchmoozePress,
+      },
+    ];
+    return isPendingMatchRec ? pendingMatchRecButtons : schmoozedYouButtons;
+  }, [onSnoozePress, onSupervibePress, onSchmoozePress, isPendingMatchRec]);
 
   const onPressButton = useCallback(
     (fn: () => void) => {
@@ -64,6 +79,27 @@ const ActionModal = ({
     [onClose]
   );
 
+  const renderedTrapeziodButtons = useMemo(() => {
+    return actionData.map(({ key, icon, functionCall }) => (
+      <TrapezoidButton
+        key={key}
+        colorScheme={key === 'Snooze' ? 'red' : 'green'}
+        icon={<FastImage source={icon} style={{ width: 28, aspectRatio: 1 }} />}
+        label={key.toUpperCase()}
+        style={{ flex: 1 }}
+        onPress={() => onPressButton(functionCall)}
+      />
+    ));
+  }, [actionData, onPressButton]);
+
+  const renderedPendingMatchRecButtons = useMemo(() => {
+    return actionData.map(({ key, icon, functionCall }) => (
+      <Pressable key={key} onPress={() => onPressButton(functionCall)}>
+        <FastImage source={icon} style={styles.icon} />
+      </Pressable>
+    ));
+  }, [actionData, onPressButton]);
+
   return (
     <AnimatedGradient
       colors={gradientColors}
@@ -73,14 +109,9 @@ const ActionModal = ({
         entering={ZoomIn.duration(200).easing(Easing.inOut(Easing.ease))}
         style={styles.btnWrapper}
       >
-        {actionData.map(({ key, icon, functionCall }) => (
-          <Pressable key={key} onPress={() => onPressButton(functionCall)}>
-            <FastImage
-              source={icon}
-              style={key === 'Supervibe' ? styles.superbiveIcon : styles.icon}
-            />
-          </Pressable>
-        ))}
+        {isPendingMatchRec
+          ? renderedPendingMatchRecButtons
+          : renderedTrapeziodButtons}
       </Reanimated.View>
     </AnimatedGradient>
   );

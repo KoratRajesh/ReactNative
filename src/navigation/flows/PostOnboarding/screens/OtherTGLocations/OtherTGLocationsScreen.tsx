@@ -126,6 +126,7 @@ const OtherTGLocationsScreen = ({ navigation, route }: Props) => {
         </View>
       </View>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isLoading ? isFocused : false}

@@ -586,7 +586,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Animated.View>
-      <Modal transparent visible={showLoading}>
+      <Modal statusBarTranslucent transparent visible={showLoading}>
         <LoadingModal />
       </Modal>
 

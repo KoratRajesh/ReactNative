@@ -151,7 +151,12 @@ const MemeOptions = ({ onClose, item, onPressPrivacySettings }: Props) => {
         textKey={determineTextKey(item.publishSections)}
         onClose={onClose}
       />
-      <Modal transparent animationType="fade" visible={isLoading}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
         <LoadingModal />
       </Modal>
     </View>

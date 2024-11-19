@@ -34,4 +34,5 @@ export interface Props {
 export type PendingMatchRef = {
   supervibeMatch: () => void;
   navigateToPricing: (groupType: PurchasableGroupTypes) => void;
+  handleModalToggle: () => void;
 };

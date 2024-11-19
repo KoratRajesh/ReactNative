@@ -217,6 +217,7 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
         />
       </Modal>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isDeleting ? isFocused : false}

@@ -240,6 +240,7 @@ const PeopleSectionGroup = ({ data, onSubmit, onSearchOpen }: Props) => {
         </View>
       </Show>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isLoading}
