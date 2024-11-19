@@ -156,7 +156,7 @@ const StatusChip = ({ type }: { type?: TicketStatusType }) => {
       ]}
     >
       <StyledText variant="c1-m">
-        {type === 'OPEN' ? 'Open' : 'Closed'}
+        {type === 'RESOLVED' ? 'Closed' : 'Open'}
       </StyledText>
     </View>
   );

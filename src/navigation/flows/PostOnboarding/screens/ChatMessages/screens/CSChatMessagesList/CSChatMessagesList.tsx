@@ -57,7 +57,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const hasOpenTickets = useMemo(() => {
     if (!chatRoomDetails) return false;
     if (!chatRoomDetails.queryStatus) return false;
-    return chatRoomDetails.queryStatus === 'OPEN';
+    return chatRoomDetails.queryStatus !== 'RESOLVED';
   }, [chatRoomDetails]);
 
   return (
