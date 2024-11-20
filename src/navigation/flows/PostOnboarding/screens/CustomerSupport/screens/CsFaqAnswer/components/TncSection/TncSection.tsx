@@ -28,7 +28,7 @@ const TncSection = () => {
         style={{ flex: 1, color: colors.primary.yaleBlue }}
         variant="b2-m"
       >
-        Invite friends to Schmooze
+        Terms of use
       </StyledText>
       <ArrowIcon color={colors.primary.yaleBlue} />
     </Pressable>
