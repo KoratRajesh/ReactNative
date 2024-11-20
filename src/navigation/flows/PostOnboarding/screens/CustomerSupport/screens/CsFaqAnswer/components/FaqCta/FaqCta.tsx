@@ -10,6 +10,7 @@ import TncSection from '../TncSection';
 import VerifyProfileSection from '../VerifyProfileSection';
 import NotificationSection from '../NotificationSection';
 import UpdateProfileSection from '../UpdateProfileSection';
+import PaymentReceiptSection from '../PaymentReceiptSection';
 
 const FaqCta = ({ faq }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
@@ -59,6 +60,8 @@ const FaqCta = ({ faq }: Props) => {
         return <NotificationSection />;
       case 'navigate_to_profile_edit':
         return <UpdateProfileSection />;
+      case 'add_screenshot_for_order_receipt':
+        return <PaymentReceiptSection ctaText={faq.ctaDetails.text} />;
       default:
         return null;
     }

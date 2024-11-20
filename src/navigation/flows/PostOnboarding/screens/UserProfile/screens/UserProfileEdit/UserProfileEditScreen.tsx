@@ -290,8 +290,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 routeToProfileVerification={routeToProfileVerification}
                 scrollTo={route.params.scrollToSection}
                 navigateToCSChatRoom={() => {
-                  navigation.navigate('ChatMessages', {
-                    screen: 'CSChatMessagesList',
+                  navigation.navigate('CustomerSupport', {
+                    screen: 'CsFaq',
                   });
                 }}
                 navigateToEditArtistPreferences={() => {
@@ -347,8 +347,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               setIsBlockerModalVisible(false);
             }}
             onClickCustomerSupport={() => {
-              navigation.navigate('ChatMessages', {
-                screen: 'CSChatMessagesList',
+              navigation.navigate('CustomerSupport', {
+                screen: 'CsFaq',
               });
             }}
             onClickIncognitoCallback={() => {

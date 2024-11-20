@@ -809,8 +809,8 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
   const handleSupportChatRouting = useCallback(() => {
-    navigation.navigate('ChatMessages', {
-      screen: 'CSChatMessagesList',
+    navigation.navigate('CustomerSupport', {
+      screen: 'CsFaq',
     });
   }, [navigation]);
 
