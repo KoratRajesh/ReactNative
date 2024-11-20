@@ -39,14 +39,14 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
   const { data: csFaqs } = useFetchCsFaqs();
   const { mutate, isLoading } = useCreateCSTicket({
     onMutate: () => {
-      navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
       return true;
     },
   });
 
   const { mutate: sendCSMessage } = useSendCSMessageMutation({
     onMutate: () => {
-      navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
     },
   });
 
@@ -89,6 +89,7 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
       console.log('error', error);
     }
   };
+  console.log('queryFormDasta', csChatRoomDetails?.queryStatus);
 
   const onPressSend = () => {
     const query = queryFormData.reportText.trim();

@@ -17,8 +17,8 @@ import { Props } from './types';
 const QueryDetailsForm = ({ formData, setFormData }: Props) => {
   const categorySheetRef = useRef<BottomSheetRef>(null);
 
-  const onPressCategory = (tagId: number) => {
-    setFormData({ ...formData, tagId });
+  const onPressCategory = (tagId: number, category: string) => {
+    setFormData({ ...formData, tagId, category });
     categorySheetRef.current?.dismiss();
   };
 

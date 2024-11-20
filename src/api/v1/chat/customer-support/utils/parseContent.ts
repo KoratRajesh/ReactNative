@@ -16,6 +16,7 @@ const parseContent = (
                 media_id: mediaItem.mediaId,
                 type: mediaItem.type,
                 url: mediaItem.url,
+                caption: mediaItem.caption,
               };
             case 'image':
               return {
@@ -24,6 +25,7 @@ const parseContent = (
                 url: mediaItem.url,
                 cloudinary_public_id: mediaItem.cloudinaryPublicId,
                 thumbnail_url: mediaItem.thumbnailUrl,
+                caption: mediaItem.caption,
               };
             case 'video':
               return {

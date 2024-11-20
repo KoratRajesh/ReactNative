@@ -40,7 +40,7 @@ export const createCSTicket = async ({
   messageDetails,
 }: Types.CreateCSTicketPayload) => {
   const rawPayload: {
-    message_details?: SendCSMessageAPIRawPayload;
+    message_details?: Omit<SendCSMessageAPIRawPayload, 'chatroom_id'>;
     tag_id: number;
   } = {
     tag_id: tagId,
@@ -48,7 +48,6 @@ export const createCSTicket = async ({
   if (messageDetails) {
     const contentType = getRawContentType(messageDetails.message.type);
     const message_details = {
-      chatroom_id: messageDetails.chatRoomId,
       content: parseContent(messageDetails.message),
       content_type: contentType,
       message_id: messageDetails.message.messageId,

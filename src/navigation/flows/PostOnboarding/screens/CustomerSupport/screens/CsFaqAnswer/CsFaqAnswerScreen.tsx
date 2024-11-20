@@ -2,7 +2,6 @@ import { Fragment, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
-import FastImage from 'react-native-fast-image';
 
 import {
   BaseButton,
@@ -28,6 +27,7 @@ import {
 
 import { FaqSheet, SearchFaqSheet } from '../CsFaq/components';
 import {
+  ChatWithUsSection,
   FaqCategorySheet,
   QueryDetailsForm,
   SearchSection,
@@ -52,11 +52,8 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     tagId: 0,
     extraText: '',
   });
-  const [selectedFaq, setSelectedFaq] = useState<
-    CustomerSupportFaq | undefined
-  >(faqs.length > 0 ? faqs[0] : undefined);
 
-  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const faqSheetRef = useRef<BottomSheetRef>(null);
   const searchSheetRef = useRef<BottomSheetRef>(null);
   const chatWithUsRef = useRef<BottomSheetRef>(null);
 
@@ -70,24 +67,23 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     if (route.params.searchQuery) {
       searchSheetRef.current?.present();
     } else {
-      bottomSheetRef.current?.present();
+      faqSheetRef.current?.present();
     }
   };
 
   const onPressFaq = (faq: CustomerSupportFaq) => {
-    setSelectedFaq(faq);
-    bottomSheetRef.current?.dismiss();
+    setFaqs([faq]);
+    faqSheetRef.current?.dismiss();
   };
 
   const onSubmitSearch = (search: string, data: CustomerSupportFaq[]) => {
-    setSelectedFaq(data.length > 0 ? data[0] : undefined);
     searchSheetRef.current?.dismiss();
     setSearchQuery(search);
     setFaqs(data);
   };
 
   const navigateToChatMessages = () => {
-    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
   };
 
   const onPressChatWithUs = () => {
@@ -107,7 +103,8 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     navigateToChatMessages();
   };
 
-  const showChatWithUs = selectedFaq?.showChatWithUs || faqs.length > 1;
+  const showChatWithUs = faqs.length > 1;
+  console.log('showChatWithUs', { searchQuery, faqs: faqs.length });
 
   return (
     <BottomSheetProvider>
@@ -134,7 +131,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
               <StyledText variant="h4">Your query</StyledText>
               <View style={styles.questionWrapper}>
                 <StyledText variant="b1">
-                  {searchQuery ?? selectedFaq?.question}
+                  {searchQuery ?? faqs[0]?.question}
                 </StyledText>
                 <Pressable style={styles.editIcon} onPress={onPressEdit}>
                   <EditIcon
@@ -145,7 +142,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
               </View>
             </View>
             <Show
-              when={!!selectedFaq}
+              when={!!faqs.length}
               fallback={
                 <QueryDetailsForm
                   formData={queryFormData}
@@ -174,25 +171,11 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
               </View>
             </Show>
             <Show when={showChatWithUs}>
-              <View style={styles.chatWithUsContainer}>
-                <StyledText variant="b2-m">Still need support?</StyledText>
-                <BaseButton
-                  label="Chat with us"
-                  size="xs"
-                  variant="outline"
-                  icon={
-                    <FastImage
-                      source={require('@images/chat-list-screen/help-blue.webp')}
-                      style={styles.helpline}
-                    />
-                  }
-                  onPress={onPressChatWithUs}
-                />
-              </View>
+              <ChatWithUsSection onPressChatWithUs={onPressChatWithUs} />
             </Show>
           </ScrollView>
         </View>
-        <Show when={!selectedFaq}>
+        <Show when={!faqs.length}>
           <View style={styles.buttonWrapper}>
             <BaseButton
               isDisabled={queryFormData.category === 'Select issue type'}
@@ -201,9 +184,9 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
             />
           </View>
         </Show>
-        <BottomSheet ref={bottomSheetRef}>
+        <BottomSheet ref={faqSheetRef}>
           <FaqSheet
-            selectedFaq={selectedFaq?.category ?? ''}
+            selectedFaq={faqs[0]?.category ?? ''}
             onPressFaq={onPressFaq}
           />
         </BottomSheet>
