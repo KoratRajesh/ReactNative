@@ -103,8 +103,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     navigateToChatMessages();
   };
 
-  const showChatWithUs = faqs.length > 1;
-  console.log('showChatWithUs', { searchQuery, faqs: faqs.length });
+  const showChatWithUs = faqs[0]?.showChatWithUs || faqs.length > 1;
 
   return (
     <BottomSheetProvider>

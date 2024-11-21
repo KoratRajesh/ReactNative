@@ -10,7 +10,7 @@ import {
   BottomModalRef,
   CrossIcon,
 } from '@components';
-import { colors } from '@foundation';
+import { colors, gridSystem } from '@foundation';
 
 import { CsFaqAnswerNavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
@@ -18,16 +18,86 @@ import styles from './styles';
 import { Props } from './types';
 import { useRef } from 'react';
 import FastImage from 'react-native-fast-image';
+import { getImageFromGallery } from '@utils';
+import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
+import {
+  useCreateCSTicket,
+  useCsChatRoomDetailsQuery,
+  useCSChatRoomIdQuery,
+  useFetchCsFaqs,
+  useSendCSMessageMutation,
+  useUserDetailsQuery,
+} from '@hooks';
+
+const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
 const PaymentReceiptSection = ({ ctaText }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
   const bottomModalRef = useRef<BottomModalRef>(null);
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+  const { data: csFaqs } = useFetchCsFaqs();
 
-  const onPress = () => {
-    navigation.navigate('UserProfile', {
-      screen: 'UserProfileEdit',
-      params: { incognitoStatus: false },
+  const { mutate: sendCSMessage } = useSendCSMessageMutation({
+    onMutate: () => {
+      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+    },
+  });
+
+  const { mutate: createCSTicket } = useCreateCSTicket({
+    onMutate: () => {
+      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+      return true;
+    },
+  });
+
+  const { data: chatRoomId } = useCSChatRoomIdQuery();
+  const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
+    roomId: chatRoomId ?? '',
+  });
+
+  const handleSubmitImage = async (localPath: string) => {
+    const message = createMediaMessage({
+      content: [{ url: localPath, type: 'image' }],
+      senderId: userId ?? 0,
+      type: 'media',
+      width: CHAT_BUBBLE_WIDTH,
     });
+
+    if (csChatRoomDetails?.queryStatus === 'OPEN') {
+      sendCSMessage({
+        chatRoomId: chatRoomId ?? '',
+        message,
+        sentFrom: 'CUSTOMER',
+      });
+    } else {
+      const tagId = csFaqs?.data.find(
+        (faq) => faq.category === 'Premium features & Subscription'
+      )?.tagId;
+      if (!tagId) return;
+      createCSTicket({
+        tagId: tagId,
+        messageDetails: {
+          chatRoomId: chatRoomId ?? '',
+          message,
+          sentFrom: 'CUSTOMER',
+        },
+      });
+    }
+  };
+
+  const onPress = async () => {
+    try {
+      const image = await getImageFromGallery({
+        cropperOptions: {},
+      });
+      if (!image) return;
+      const localPath = image.path;
+      await handleSubmitImage(localPath);
+    } catch (error) {
+      console.log('error', error);
+    }
   };
 
   const onPressInfo = () => {

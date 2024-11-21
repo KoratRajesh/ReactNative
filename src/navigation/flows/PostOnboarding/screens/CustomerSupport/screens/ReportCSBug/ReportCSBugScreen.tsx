@@ -89,7 +89,6 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
       console.log('error', error);
     }
   };
-  console.log('queryFormDasta', csChatRoomDetails?.queryStatus);
 
   const onPressSend = () => {
     const query = queryFormData.reportText.trim();
