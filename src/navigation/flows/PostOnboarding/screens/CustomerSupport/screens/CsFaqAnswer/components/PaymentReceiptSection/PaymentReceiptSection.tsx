@@ -72,8 +72,8 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
         sentFrom: 'CUSTOMER',
       });
     } else {
-      const tagId = csFaqs?.data.find(
-        (faq) => faq.category === 'Premium features & Subscription'
+      const tagId = csFaqs?.data.find((faq) =>
+        faq.category.includes('Premium features')
       )?.tagId;
       if (!tagId) return;
       createCSTicket({
