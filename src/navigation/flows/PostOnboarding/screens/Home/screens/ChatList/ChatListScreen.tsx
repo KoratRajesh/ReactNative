@@ -65,7 +65,20 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         isCustomerSupport: true,
       });
     }
-    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
+    navigation.navigate('CustomerSupport', {
+      screen: 'CsAdminMessages',
+      params: {
+        messageList: [
+          { type: 'text', content: 'Hello world my name is John Doe' },
+          {
+            type: 'media',
+            mediaUri:
+              'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/syd_video/syd_video_klxavq.mp4',
+            contentType: 'video',
+          },
+        ],
+      },
+    });
   };
 
   useEffect(() => {

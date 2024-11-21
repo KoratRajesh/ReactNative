@@ -1,0 +1,36 @@
+import { colors, dimensions } from '@foundation';
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  bgDoodle: {
+    bottom: 0,
+    left: 0,
+    opacity: 0.06,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    width: '100%',
+  },
+  flatlist: { gap: 12, marginTop: 20 },
+  keyboardFrame: { flex: 1, gap: dimensions[2] },
+  mailIcon: {
+    aspectRatio: 1,
+    width: 16,
+  },
+  mailText: { textAlign: 'center' },
+  mailWrapper: {
+    backgroundColor: colors.common.white,
+    borderRadius: 16,
+    gap: 20,
+    marginBottom: 32,
+    paddingHorizontal: 12,
+    paddingVertical: 20,
+  },
+  messageMedia: { aspectRatio: 3 / 4, borderRadius: 12, width: '100%' },
+  wrapper: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+});
+
+export default styles;
