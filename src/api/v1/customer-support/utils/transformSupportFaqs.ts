@@ -13,6 +13,7 @@ const transformSupportFaqs = (
     showChatWithUs: item.show_chat_with_us,
     tagId: item.tag_id,
     ctaText: item.cta_text,
+    htmlContent: item.html_content,
   }));
 };
 

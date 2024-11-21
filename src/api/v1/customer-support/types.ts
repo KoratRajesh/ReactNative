@@ -15,6 +15,7 @@ export type CustomerSupportFaqRaw = {
     show: boolean;
   };
   emoji: string;
+  html_content: string;
 };
 
 export type CsFaqAction =

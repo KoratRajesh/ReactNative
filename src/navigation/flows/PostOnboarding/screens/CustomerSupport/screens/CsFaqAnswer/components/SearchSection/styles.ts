@@ -1,7 +1,15 @@
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, GTMaruFont } from '@foundation';
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
+  faqText: {
+    color: colors.typography.onyx,
+    fontFamily: GTMaruFont.Medium,
+    fontSize: 12,
+    lineHeight: 20,
+    marginVertical: 6,
+    textAlign: 'left',
+  },
   questionText: {
     color: colors.typography.vampireBlack,
     flex: 1,

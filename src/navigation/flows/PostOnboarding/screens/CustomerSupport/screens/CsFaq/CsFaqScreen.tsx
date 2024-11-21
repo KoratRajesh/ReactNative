@@ -55,7 +55,9 @@ const CsFaqScreen = ({ navigation }: Props) => {
     return (
       <Pressable style={styles.faqItem} onPress={() => onPressFaq(category)}>
         <StyledText variant="h3">{items[0]['emoji']}</StyledText>
-        <StyledText variant="b2-m">{category}</StyledText>
+        <StyledText style={{ flex: 1 }} variant="b2-m">
+          {category}
+        </StyledText>
       </Pressable>
     );
   };

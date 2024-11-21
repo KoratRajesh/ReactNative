@@ -1,13 +1,17 @@
-import { Pressable, View } from 'react-native';
+import { Dimensions, Platform, Pressable, View } from 'react-native';
 import { ArrowIcon, Show, StyledText } from '@components';
 import { useCallback, useState } from 'react';
 import styles from './styles';
 import { Props } from './types';
-import { colors, dimensions } from '@foundation';
+import { colors, dimensions, GTMaruFont } from '@foundation';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import FaqCta from '../FaqCta';
+import RenderHTML from 'react-native-render-html';
 
 const arrowSize = dimensions[4];
+
+const systemFont =
+  Platform.OS === 'ios' ? [GTMaruFont.Medium] : [GTMaruFont.Medium];
 
 const SearchSection = ({ faq, initialExpanded = true }: Props) => {
   const [expanded, setExpanded] = useState(initialExpanded);
@@ -47,7 +51,20 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
           entering={FadeIn.duration(250)}
           style={{ gap: dimensions[6] }}
         >
-          <StyledText variant="b2-m">{faq?.answer}</StyledText>
+          <RenderHTML
+            baseStyle={{ color: colors.typography.onyx }}
+            contentWidth={Dimensions.get('screen').width}
+            systemFonts={systemFont}
+            source={{
+              html: faq?.htmlContent ?? '',
+            }}
+            tagsStyles={{
+              p: styles.faqText,
+              li: {
+                fontFamily: GTMaruFont.Medium,
+              },
+            }}
+          />
           <Show when={faq?.ctaDetails.show ?? false}>
             <FaqCta faq={faq} />
           </Show>

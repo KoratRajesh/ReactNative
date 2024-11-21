@@ -3,7 +3,7 @@ import { RejectedPhotoWrapper } from '@navigation/flows/Common';
 
 const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
   const navigateToCSChatRoom = () => {
-    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
   const { profilePics, canChallenge } = route.params;
   const navigateBack = () => {

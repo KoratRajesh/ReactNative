@@ -381,8 +381,8 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
             setIsBlockerModalVisible(false);
           }}
           onClickCustomerSupport={() => {
-            navigation.navigate('ChatMessages', {
-              screen: 'CSChatMessagesList',
+            navigation.navigate('CustomerSupport', {
+              screen: 'CsFaq',
             });
           }}
           onClickIncognitoCallback={() => {

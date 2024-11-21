@@ -1,10 +1,4 @@
-import {
-  useCSChatRoomIdQuery,
-  useFetchInitData,
-  useSendCSMessageMutation,
-  useUserDetailsQuery,
-} from '@hooks';
-import { createTextMessage } from '@utils';
+import { useFetchInitData } from '@hooks';
 import type { Props } from './types';
 
 import { FaqWrapper } from '../../components';
@@ -13,9 +7,9 @@ const FAQScreen = ({ navigation }: Props) => {
   const { data: faqList } = useFetchInitData({
     select: (data) => data.faqList,
   });
-  const { data: chatRoomId } = useCSChatRoomIdQuery();
+
   const navigateToCSChat = () => {
-    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -23,35 +17,12 @@ const FAQScreen = ({ navigation }: Props) => {
     }
   };
 
-  const { data: customerSupportDefaultMessages } = useFetchInitData({
-    select: (data) => data.customerSupportDefaultMessages,
-  });
-  const { mutate } = useSendCSMessageMutation({
-    onMutate: () => navigateToCSChat(),
-  });
-
-  const { data: userId } = useUserDetailsQuery({
-    select: (data) => data.userId,
-  });
-  const sendCSMEssage = () => {
-    mutate({
-      chatRoomId: chatRoomId ?? '',
-      sentFrom: 'FAQ',
-      message: createTextMessage({
-        content: customerSupportDefaultMessages?.queryMessage ?? '',
-        senderId: userId ?? 0,
-        type: 'text',
-      }),
-    });
-    // logEvents('Chat with us button');
-  };
-
   return (
     <FaqWrapper
       faqList={faqList ?? []}
       navigateToPrevScreen={navigateToPrevScreen}
       screen="settings"
-      sendCSMEssage={sendCSMEssage}
+      sendCSMEssage={navigateToCSChat}
     />
   );
 };

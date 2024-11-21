@@ -15,7 +15,7 @@ const FAQScreen = ({ navigation }: Props) => {
   });
   const { data: chatRoomId } = useCSChatRoomIdQuery();
   const navigateToCSChat = () => {
-    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {

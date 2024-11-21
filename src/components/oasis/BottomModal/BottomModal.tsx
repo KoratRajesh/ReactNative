@@ -1,5 +1,6 @@
 import { forwardRef, useCallback, useImperativeHandle, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
+
 import styles from './styles';
 import { BottomModalRef, Props } from './types';
 

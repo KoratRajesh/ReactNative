@@ -1,9 +1,10 @@
 import { BaseButton } from '@components';
 import { View } from 'react-native';
-import { Props } from './types';
 import { useCallback, useMemo } from 'react';
 import { useNavigation } from '@react-navigation/native';
+
 import { CsFaqAnswerNavigationProp } from '../../types';
+
 import MonetizationCta from '../MonetizationCta';
 import InviteFriendsSection from '../InviteFriendsSection';
 import TncSection from '../TncSection';
@@ -11,6 +12,9 @@ import VerifyProfileSection from '../VerifyProfileSection';
 import NotificationSection from '../NotificationSection';
 import UpdateProfileSection from '../UpdateProfileSection';
 import PaymentReceiptSection from '../PaymentReceiptSection';
+import VideoModalSection from '../VideoModalSection';
+
+import { Props } from './types';
 
 const FaqCta = ({ faq }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
@@ -62,6 +66,8 @@ const FaqCta = ({ faq }: Props) => {
         return <UpdateProfileSection />;
       case 'add_screenshot_for_order_receipt':
         return <PaymentReceiptSection ctaText={faq.ctaDetails.text} />;
+      case 'present_video_modal':
+        return <VideoModalSection />;
       default:
         return null;
     }
