@@ -31,7 +31,6 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const tab = route.params?.tab ?? 'Matches';
   const { data: communityData } = useAvailableCommunitiesQuery({});
   const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
-  console.log(TABS);
   useEffect(() => {
     if (tab) {
       setSelectedTab(tab);
@@ -66,18 +65,7 @@ const ChatListScreen = ({ navigation, route }: Props) => {
       });
     }
     navigation.navigate('CustomerSupport', {
-      screen: 'CsAdminMessages',
-      params: {
-        messageList: [
-          { type: 'text', content: 'Hello world my name is John Doe' },
-          {
-            type: 'media',
-            mediaUri:
-              'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/syd_video/syd_video_klxavq.mp4',
-            contentType: 'video',
-          },
-        ],
-      },
+      screen: 'CsFaq',
     });
   };
 

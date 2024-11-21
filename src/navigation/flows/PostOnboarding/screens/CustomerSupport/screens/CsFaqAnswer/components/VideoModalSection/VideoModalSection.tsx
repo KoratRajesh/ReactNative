@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ResizeMode, Video } from 'expo-av';
 import { Pressable, View } from 'react-native';
+import FastImage from 'react-native-fast-image';
 import {
   BottomModal,
   BottomModalRef,
@@ -28,6 +29,13 @@ const VideoModalSection = () => {
   return (
     <>
       <Pressable onPress={onPressVideo}>
+        <View style={styles.playIconWrapper}>
+          <FastImage
+            resizeMode="contain"
+            source={require('@images/invite-flow/play-large.webp')}
+            style={styles.playIcon}
+          />
+        </View>
         <Video
           isMuted
           shouldPlay={false}
@@ -44,7 +52,7 @@ const VideoModalSection = () => {
             source={{ uri }}
             style={styles.modalVideo}
           />
-          <Pressable style={styles.playIcon} onPress={togglePlay}>
+          <Pressable style={styles.modalPlayIcon} onPress={togglePlay}>
             <Show
               fallback={<PauseIcon color={colors.common.white} />}
               when={!isPlaying}

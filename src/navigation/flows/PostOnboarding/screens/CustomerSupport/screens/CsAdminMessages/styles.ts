@@ -27,6 +27,12 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   messageMedia: { aspectRatio: 3 / 4, borderRadius: 12, width: '100%' },
+  playIcon: { aspectRatio: 1, width: 40 },
+  playIconWrapper: {
+    left: '45%',
+    position: 'absolute',
+    top: '45%',
+  },
   wrapper: {
     flex: 1,
     paddingHorizontal: 20,

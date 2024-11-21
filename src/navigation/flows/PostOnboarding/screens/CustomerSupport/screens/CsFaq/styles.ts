@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
     borderRadius: dimensions[3],
     borderWidth: 1.2,
     gap: dimensions[3],
-    height: 102,
+    height: 112,
     marginHorizontal: 16,
     padding: dimensions[4],
     width: SCREEN_WIDTH / 2 - 40,

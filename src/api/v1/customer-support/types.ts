@@ -16,6 +16,7 @@ export type CustomerSupportFaqRaw = {
   };
   emoji: string;
   html_content: string;
+  order_id: number;
 };
 
 export type CsFaqAction =

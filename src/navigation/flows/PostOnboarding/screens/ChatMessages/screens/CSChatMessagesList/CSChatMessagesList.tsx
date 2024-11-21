@@ -29,6 +29,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
         chatRoomId: chatRoomId,
         isCustomerSupport: true,
       });
+
     if (navigation.canGoBack()) {
       navigation.goBack();
     }

@@ -128,17 +128,21 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
           >
             <View style={styles.queryContainer}>
               <StyledText variant="h4">Your query</StyledText>
-              <View style={styles.questionWrapper}>
-                <StyledText variant="b1">
+              <Pressable style={styles.questionWrapper} onPress={onPressEdit}>
+                <StyledText
+                  numberOfLines={3}
+                  style={{ flex: 1 }}
+                  variant="b2-b"
+                >
                   {searchQuery ?? faqs[0]?.question}
                 </StyledText>
-                <Pressable style={styles.editIcon} onPress={onPressEdit}>
+                <View style={styles.editIcon}>
                   <EditIcon
                     color={colors.primary.yaleBlue}
                     size={dimensions[4]}
                   />
-                </Pressable>
-              </View>
+                </View>
+              </Pressable>
             </View>
             <Show
               when={!!faqs.length}

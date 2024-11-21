@@ -114,7 +114,7 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
         <View style={styles.infoIcon}>
           <InfoIcon color={colors.primary.yaleBlue} />
         </View>
-        <View>
+        <View style={{ flex: 1 }}>
           <StyledText style={styles.infoText} variant="b2-m">
             In case of any issues, please send us the order number and
             screenshot of order email sent by Google Play Store on Support chat

@@ -53,11 +53,22 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
             />
           }
         >
-          <Video
-            resizeMode={ResizeMode.COVER}
-            source={{ uri: item.mediaUri }}
-            style={styles.messageMedia}
-          />
+          <View style={{ backgroundColor: colors.red }}>
+            <Video
+              isMuted
+              resizeMode={ResizeMode.COVER}
+              shouldPlay={false}
+              source={{ uri: item.mediaUri }}
+              style={styles.messageMedia}
+            />
+            <View style={styles.playIconWrapper}>
+              <FastImage
+                resizeMode="contain"
+                source={require('@images/invite-flow/play-large.webp')}
+                style={styles.playIcon}
+              />
+            </View>
+          </View>
         </Show>
       </Show>
       <Show when={!!item.content}>

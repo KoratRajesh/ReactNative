@@ -14,6 +14,7 @@ const transformSupportFaqs = (
     tagId: item.tag_id,
     ctaText: item.cta_text,
     htmlContent: item.html_content,
+    orderId: item.order_id,
   }));
 };
 

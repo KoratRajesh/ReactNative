@@ -186,8 +186,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     } else {
       setShowProfileCompleteModal(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (route.params.openSelfProfile) {
+      viewProfileRef.current?.present();
+    }
+  }, [route.params.openCompletetionModal, route.params.openSelfProfile]);
   useEffect(() => {
     if (
       data?.showVerificationModal &&

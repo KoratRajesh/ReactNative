@@ -55,9 +55,7 @@ const CsFaqScreen = ({ navigation }: Props) => {
     return (
       <Pressable style={styles.faqItem} onPress={() => onPressFaq(category)}>
         <StyledText variant="h3">{items[0]['emoji']}</StyledText>
-        <StyledText style={{ flex: 1 }} variant="b2-m">
-          {category}
-        </StyledText>
+        <StyledText variant="b2-m">{category}</StyledText>
       </Pressable>
     );
   };
@@ -80,6 +78,11 @@ const CsFaqScreen = ({ navigation }: Props) => {
             data={faqData}
             numColumns={2}
             renderItem={renderItem}
+            ListHeaderComponent={
+              <StyledText style={{ paddingHorizontal: 16 }} variant="h4">
+                Quick FAQs
+              </StyledText>
+            }
           />
         </View>
       </View>

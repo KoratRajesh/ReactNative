@@ -41,24 +41,31 @@ const TicketStatus = () => {
   };
 
   return (
-    <Pressable
-      disabled={!hasEverOpenedTickets}
-      style={[
-        styles.ticketStatusWrapper,
-        hasEverOpenedTickets ? styles.openWrapper : null,
-      ]}
-      onPress={navigateToChat}
-    >
-      {hasEverOpenedTickets ? (
-        <OpenTicketStatus
-          booUri={booUri}
-          lastMessage={csChatRoomDetails?.lastMessageDetails}
-          queryStatus={csChatRoomDetails?.queryStatus}
-        />
-      ) : (
-        <ClosedTicketStatus />
-      )}
-    </Pressable>
+    <View style={{ gap: 8 }}>
+      <Show when={hasEverOpenedTickets}>
+        <StyledText style={{ paddingHorizontal: 16 }} variant="h4">
+          Recent Messages
+        </StyledText>
+      </Show>
+      <Pressable
+        disabled={!hasEverOpenedTickets}
+        style={[
+          styles.ticketStatusWrapper,
+          hasEverOpenedTickets ? styles.openWrapper : null,
+        ]}
+        onPress={navigateToChat}
+      >
+        {hasEverOpenedTickets ? (
+          <OpenTicketStatus
+            booUri={booUri}
+            lastMessage={csChatRoomDetails?.lastMessageDetails}
+            queryStatus={csChatRoomDetails?.queryStatus}
+          />
+        ) : (
+          <ClosedTicketStatus />
+        )}
+      </Pressable>
+    </View>
   );
 };
 

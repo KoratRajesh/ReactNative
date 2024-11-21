@@ -17,7 +17,11 @@ const FaqCategorySheet = ({ onPressCategory }: Props) => {
       number,
       { emoji: string; category: string }
     >();
-    data.forEach((item) => {
+
+    // Sort data by orderId first
+    const sortedData = data.sort((a, b) => a.orderId - b.orderId);
+
+    sortedData.forEach((item) => {
       // Only add the category if it hasn't been added before
       if (!categoryEmojiMap.has(item.tagId)) {
         categoryEmojiMap.set(item.tagId, {

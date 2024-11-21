@@ -27,8 +27,8 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
   }, [expanded]);
 
   return (
-    <Pressable style={styles.wrapper} onPress={toggleExpand}>
-      <View style={styles.questionWrapper}>
+    <View style={styles.wrapper}>
+      <Pressable style={styles.questionWrapper} onPress={toggleExpand}>
         <StyledText style={styles.questionText} variant="b1">
           {faq?.question}
         </StyledText>
@@ -45,7 +45,7 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
             strokeWidth={2}
           />
         </View>
-      </View>
+      </Pressable>
       <Show when={expanded}>
         <Animated.View
           entering={FadeIn.duration(250)}
@@ -70,7 +70,7 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
           </Show>
         </Animated.View>
       </Show>
-    </Pressable>
+    </View>
   );
 };
 

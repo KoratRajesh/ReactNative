@@ -27,6 +27,13 @@ const FaqCta = ({ faq }: Props) => {
     navigation.navigate('Settings', { scrollToPauseAccount: false });
   }, [navigation]);
 
+  const navigateToProfileView = useCallback(() => {
+    navigation.navigate('UserProfile', {
+      screen: 'UserProfileEdit',
+      params: { openSelfProfile: true },
+    });
+  }, [navigation]);
+
   const renderedCta = useMemo(() => {
     switch (faq?.ctaDetails.action) {
       case 'navigate_to_meme_vibe':
@@ -68,15 +75,20 @@ const FaqCta = ({ faq }: Props) => {
         return <PaymentReceiptSection ctaText={faq.ctaDetails.text} />;
       case 'present_video_modal':
         return <VideoModalSection />;
+      case 'navigate_to_profile_view':
+        return (
+          <View style={{ alignSelf: 'center' }}>
+            <BaseButton
+              label={faq?.ctaDetails.text ?? ''}
+              size="sm"
+              onPress={navigateToProfileView}
+            />
+          </View>
+        );
       default:
         return null;
     }
-  }, [
-    faq?.ctaDetails.action,
-    faq?.ctaDetails.text,
-    navigateToMemeVibe,
-    navigateToPreferences,
-  ]);
+  }, [faq, navigateToMemeVibe, navigateToPreferences, navigateToProfileView]);
   return <View>{renderedCta}</View>;
 };
 
