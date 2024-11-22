@@ -16,6 +16,7 @@ import { queryClient } from '@providers';
 import { CSChatRoomMessage } from '../chatData';
 import { addNewMessageToPages } from '../chatData/utils';
 import { useFetchInitData } from '../misc';
+import { CustomerSupportChatRoom } from '@types';
 
 type ApiType = typeof createCSTicket;
 type ApiParams = Parameters<ApiType>[0];
@@ -30,6 +31,13 @@ type Options = Omit<
 
 const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
+  const updateLocalChatroomStatus = (roomId: string) => {
+    const query = QueryKeyGenerator.CsChatRoom(roomId);
+    queryClient.setQueryData<CustomerSupportChatRoom>(query, (data) => {
+      if (!data) return;
+      return { ...data, queryStatus: 'OPEN' };
+    });
+  };
   const { data: uploadSources } = useFetchInitData({
     select: (data) => data.awsUploadSources,
   });
@@ -108,6 +116,7 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
     },
     onMutate: async ({ messageDetails, tagId }) => {
       if (!messageDetails) return;
+      updateLocalChatroomStatus(messageDetails.chatRoomId);
       const query = QueryKeyGenerator.CSChatMessages(messageDetails.chatRoomId);
       queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(
         query,

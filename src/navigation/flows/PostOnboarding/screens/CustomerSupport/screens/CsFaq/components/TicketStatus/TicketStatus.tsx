@@ -22,7 +22,7 @@ const TicketStatus = () => {
   const navigation = useNavigation<CsFaqNavigationProp>();
   const { data: appAssets } = useAppAssets({ select: (data) => data.other });
 
-  const booUri = appAssets ? appAssets['support-logo'] : '';
+  const booUri = appAssets ? appAssets['schmooze-boo-dp'] : '';
 
   const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
     roomId: csChatRoomId ?? '',

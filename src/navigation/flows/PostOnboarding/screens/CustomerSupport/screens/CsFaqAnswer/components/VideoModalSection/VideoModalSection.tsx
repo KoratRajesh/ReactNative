@@ -12,12 +12,14 @@ import {
 
 import { colors } from '@foundation';
 import styles from './styles';
+import { useAppAssets } from '@hooks';
 
-const uri =
-  'https://drogon.schmooze.tech/v1/third-party/s3/assets/schmooze-media/static-assets/app-assets/syd_video/syd_video_klxavq.mp4';
 const VideoModalSection = () => {
   const bottomModalRef = useRef<BottomModalRef>(null);
   const [isPlaying, setIsPlaying] = useState(true);
+  const { data: syd_vid = '' } = useAppAssets({
+    select: (data) => data.other.sydney_video,
+  });
 
   const togglePlay = () => {
     setIsPlaying((prev) => !prev);
@@ -39,7 +41,7 @@ const VideoModalSection = () => {
         <Video
           isMuted
           shouldPlay={false}
-          source={{ uri }}
+          source={{ uri: syd_vid }}
           style={styles.video}
         />
       </Pressable>
@@ -49,7 +51,7 @@ const VideoModalSection = () => {
             isMuted={false}
             resizeMode={ResizeMode.COVER}
             shouldPlay={isPlaying}
-            source={{ uri }}
+            source={{ uri: syd_vid }}
             style={styles.modalVideo}
           />
           <Pressable style={styles.modalPlayIcon} onPress={togglePlay}>
