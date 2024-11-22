@@ -84,7 +84,11 @@ const MessageList = ({
                 </View>
               );
             case 'dateStamp':
-              return <TimeTag timestamp={item.time} />;
+              return (
+                <View style={styles.dateWrapper}>
+                  <TimeTag timestamp={item.time} />
+                </View>
+              );
             case 'media':
             case 'mediaReply':
             case 'text':

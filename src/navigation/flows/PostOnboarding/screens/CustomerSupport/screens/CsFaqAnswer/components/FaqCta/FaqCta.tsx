@@ -1,19 +1,20 @@
-import { BaseButton } from '@components';
-import { View } from 'react-native';
-import { useCallback, useMemo } from 'react';
+import { BaseButton, PreferenceIcon, EyeIcon } from '@components';
 import { useNavigation } from '@react-navigation/native';
+import { useCallback, useMemo } from 'react';
+import { View } from 'react-native';
 
 import { CsFaqAnswerNavigationProp } from '../../types';
 
-import MonetizationCta from '../MonetizationCta';
 import InviteFriendsSection from '../InviteFriendsSection';
-import TncSection from '../TncSection';
-import VerifyProfileSection from '../VerifyProfileSection';
+import MonetizationCta from '../MonetizationCta';
 import NotificationSection from '../NotificationSection';
-import UpdateProfileSection from '../UpdateProfileSection';
 import PaymentReceiptSection from '../PaymentReceiptSection';
+import TncSection from '../TncSection';
+import UpdateProfileSection from '../UpdateProfileSection';
+import VerifyProfileSection from '../VerifyProfileSection';
 import VideoModalSection from '../VideoModalSection';
 
+import { colors, dimensions } from '@foundation';
 import { Props } from './types';
 
 const FaqCta = ({ faq }: Props) => {
@@ -42,6 +43,12 @@ const FaqCta = ({ faq }: Props) => {
             <BaseButton
               label={faq?.ctaDetails.text ?? ''}
               size="sm"
+              icon={
+                <PreferenceIcon
+                  color={colors.common.white}
+                  size={dimensions[4]}
+                />
+              }
               onPress={navigateToMemeVibe}
             />
           </View>
@@ -63,6 +70,12 @@ const FaqCta = ({ faq }: Props) => {
             <BaseButton
               label={faq?.ctaDetails.text ?? ''}
               size="sm"
+              icon={
+                <PreferenceIcon
+                  color={colors.common.white}
+                  size={dimensions[4]}
+                />
+              }
               onPress={navigateToPreferences}
             />
           </View>
@@ -81,6 +94,9 @@ const FaqCta = ({ faq }: Props) => {
             <BaseButton
               label={faq?.ctaDetails.text ?? ''}
               size="sm"
+              icon={
+                <EyeIcon color={colors.common.white} size={dimensions[4]} />
+              }
               onPress={navigateToProfileView}
             />
           </View>

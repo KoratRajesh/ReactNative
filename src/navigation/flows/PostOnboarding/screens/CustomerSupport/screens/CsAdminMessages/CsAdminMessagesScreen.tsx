@@ -18,7 +18,7 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
 
   const { data: booUri } = useAppAssets({
-    select: (data) => data.other['support-logo'],
+    select: (data) => data.other['schmooze-boo-dp'],
   });
 
   const wrapperStyles: ViewStyle = { paddingTop: Math.max(48, top) };
@@ -80,7 +80,7 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
   return (
     <ScreenFrame>
       <View style={[styles.wrapper, wrapperStyles]}>
-        <View style={{ backgroundColor: colors.background.arcticBlue }}>
+        <View style={styles.header}>
           <MessagesPageHeader
             avatarUrl={booUri ?? ''}
             name="Schmooze"

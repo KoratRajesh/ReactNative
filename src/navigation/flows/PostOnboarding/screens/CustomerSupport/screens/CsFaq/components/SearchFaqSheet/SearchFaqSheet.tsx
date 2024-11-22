@@ -32,7 +32,7 @@ const SearchFaqSheet = ({ onSubmitSearch }: Props) => {
     onSubmitSearch(search, data);
   };
 
-  const isDisabled = search.length === 0;
+  const isDisabled = search.length < 4;
 
   return (
     <View style={styles.wrapper}>
@@ -45,6 +45,7 @@ const SearchFaqSheet = ({ onSubmitSearch }: Props) => {
         blurOnSubmit={false}
         numberOfLines={3}
         placeholder={`Describe your issue clearly...`}
+        placeholderTextColor={colors.typography.tDisabled}
         onBlur={blurHandler}
         onChangeText={setSearch}
         onFocus={focusHandler}

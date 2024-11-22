@@ -4,7 +4,7 @@ const QueryKeyGenerator = {
   // Chat data
   CSChatRoomId: () => ['chatMeta', 'customerSupport'],
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
-  CsChatRoom: (roomId: ChatRoom['chatRoomId']) => ['cs', 'chatRoom', roomId],
+  CsChatRoom: () => ['cs', 'chatRoom', 'support'],
   NotificationCenterTopics: () => ['notification', 'center', 'topics'],
   CommunityMessageReactions: (chatroomId, messageId) => [
     'community',

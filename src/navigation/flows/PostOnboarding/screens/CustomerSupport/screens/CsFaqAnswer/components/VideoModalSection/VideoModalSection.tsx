@@ -59,7 +59,9 @@ const VideoModalSection = () => {
               fallback={<PauseIcon color={colors.common.white} />}
               when={!isPlaying}
             >
-              <PlayIcon color={colors.common.white} />
+              <View style={{ left: 1 }}>
+                <PlayIcon color={colors.common.white} />
+              </View>
             </Show>
           </Pressable>
         </View>

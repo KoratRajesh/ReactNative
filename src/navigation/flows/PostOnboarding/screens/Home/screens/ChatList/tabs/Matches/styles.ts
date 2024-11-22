@@ -5,7 +5,7 @@ const screenHeight = Dimensions.get('screen').height;
 
 const styles = StyleSheet.create({
   emptyWrapper: {
-    gap: 32,
+    gap: 52,
     height: screenHeight / 2,
     justifyContent: 'center',
   },

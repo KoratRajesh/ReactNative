@@ -13,7 +13,7 @@ import {
 import { createCSTicket, uploadImageToCloudinary, uploadImageToS3 } from '@api';
 import { useAuth } from '../auth';
 import { queryClient } from '@providers';
-import { CSChatRoomMessage } from '../chatData';
+import { CSChatRoomMessage, useCSChatRoomIdQuery } from '../chatData';
 import { addNewMessageToPages } from '../chatData/utils';
 import { useFetchInitData } from '../misc';
 import { CustomerSupportChatRoom } from '@types';
@@ -29,15 +29,45 @@ type Options = Omit<
   'mutationFn'
 >;
 
-const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
+const useCreateCSTicket = ({
+  onError,
+  onMutate,
+  onSuccess,
+  ...options
+}: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-  const updateLocalChatroomStatus = (roomId: string) => {
-    const query = QueryKeyGenerator.CsChatRoom(roomId);
-    queryClient.setQueryData<CustomerSupportChatRoom>(query, (data) => {
-      if (!data) return;
-      return { ...data, queryStatus: 'OPEN' };
-    });
+  const { data: csChatRoomId = '' } = useCSChatRoomIdQuery();
+
+  const updateLocalChatroomStatus = () => {
+    queryClient.setQueryData<CustomerSupportChatRoom>(
+      QueryKeyGenerator.CsChatRoom(),
+      (data) => {
+        if (!data) return;
+        return { ...data, queryStatus: 'OPEN' };
+      }
+    );
   };
+
+  const updateLocalChatroomMessages = (
+    messageDetails?: ApiParams['messageDetails']
+  ) => {
+    if (!messageDetails) return;
+    const query = QueryKeyGenerator.CSChatMessages(csChatRoomId);
+    queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(
+      query,
+      (data) => {
+        if (!data) {
+          return;
+        }
+        const updatedPages = addNewMessageToPages(
+          messageDetails.message,
+          data.pages
+        ) as Array<CSChatRoomMessage[]>;
+        return { ...data, pages: updatedPages };
+      }
+    );
+  };
+
   const { data: uploadSources } = useFetchInitData({
     select: (data) => data.awsUploadSources,
   });
@@ -45,6 +75,7 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
 
   const chatMessageMutation = useMutation({
     mutationFn: async (payload) => {
+      console.log('payload', payload);
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -53,7 +84,7 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
         return await createCSTicket({ authToken, tagId: payload.tagId });
       }
 
-      const { chatRoomId, sentFrom, message } = payload.messageDetails;
+      const { sentFrom, message } = payload.messageDetails;
 
       if (message.type === 'media' && message.content[0].type === 'image') {
         const localPath = message.content[0].url;
@@ -74,7 +105,6 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
           authToken,
           tagId: payload.tagId,
           messageDetails: {
-            chatRoomId,
             sentFrom,
             message: {
               ...message,
@@ -102,7 +132,6 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
         authToken,
         tagId: payload.tagId,
         messageDetails: {
-          chatRoomId,
           sentFrom,
           message,
         },
@@ -114,28 +143,20 @@ const useCreateCSTicket = ({ onError, onMutate, ...options }: Options = {}) => {
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
+
     onMutate: async ({ messageDetails, tagId }) => {
-      if (!messageDetails) return;
-      updateLocalChatroomStatus(messageDetails.chatRoomId);
-      const query = QueryKeyGenerator.CSChatMessages(messageDetails.chatRoomId);
-      queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(
-        query,
-        (data) => {
-          if (!data) {
-            return;
-          }
-          const updatedPages = addNewMessageToPages(
-            messageDetails.message,
-            data.pages
-          ) as Array<CSChatRoomMessage[]>;
-          return { ...data, pages: updatedPages };
-        }
-      );
+      updateLocalChatroomStatus();
+      updateLocalChatroomMessages(messageDetails);
       if (onMutate) {
         onMutate({ tagId, messageDetails });
       }
 
       return true;
+    },
+    onSuccess: (data, variables, context) => {
+      if (onSuccess) {
+        onSuccess(data, variables, context);
+      }
     },
     onError: (error, data, deletedMessages) => {
       Logger.error({ error: error as Error });

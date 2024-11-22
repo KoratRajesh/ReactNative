@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import firestore from '@react-native-firebase/firestore';
 
 import {
   useCsChatRoomDetailsQuery,
@@ -41,7 +42,7 @@ const TicketStatus = () => {
   };
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 16 }}>
       <Show when={hasEverOpenedTickets}>
         <StyledText style={{ paddingHorizontal: 16 }} variant="h4">
           Recent Messages
@@ -89,6 +90,10 @@ const OpenTicketStatus = ({
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
+  const [isUnread, setIsUnread] = useState(false);
+  const { data: chatroomid } = useCSChatRoomIdQuery();
+  const { data: userData } = useUserDetailsQuery({});
+
   const isSentBySelf = userId === lastMessage?.senderId;
   const lastMessageLabel = useMemo(() => {
     if (!lastMessage) return '';
@@ -112,19 +117,48 @@ const OpenTicketStatus = ({
   const isMediaMessage = lastMessage
     ? mediaTypes.includes(lastMessage.type)
     : false;
+
+  useEffect(() => {
+    const query = firestore()
+      .collection('support-chatrooms_v2')
+      .doc(chatroomid);
+
+    const unsubscribe = query.onSnapshot((doc) => {
+      const chatroom = doc.data();
+
+      if (chatroom) {
+        const lastMessageDetails = chatroom.last_message_details;
+        const users = chatroom.users;
+        const user = users?.find((user) => user.user_id === userData?.userId);
+        const lastReadTime = user?.last_read_time ?? 0;
+
+        if (
+          !!lastMessageDetails &&
+          lastMessageDetails.created_at > lastReadTime &&
+          lastMessageDetails.sender_id !== userData?.userId
+        ) {
+          setIsUnread(true);
+        } else {
+          setIsUnread(false);
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, [chatroomid, userData?.userId]);
+
   return (
     <View style={styles.openInnerWrapper}>
-      <FastImage source={{ uri: booUri }} style={styles.booLogo} />
+      <View>
+        <FastImage source={{ uri: booUri }} style={styles.booLogo} />
+        <Show when={isUnread}>
+          <View style={styles.unreadIndicator} />
+        </Show>
+      </View>
       <View>
         <StyledText variant="h4">Schmooze support</StyledText>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 4,
-            width: '100%',
-          }}
-        >
+        <View style={styles.row}>
           <Show when={isSentBySelf}>
             <FastImage
               source={require('@images/chat-list-screen/reply-icon.webp')}

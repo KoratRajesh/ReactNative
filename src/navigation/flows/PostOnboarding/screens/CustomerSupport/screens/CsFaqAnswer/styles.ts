@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   answersWrapper: {
     backgroundColor: colors.common.white,
     borderRadius: dimensions[4],
-    gap: dimensions[3],
+    gap: dimensions[5],
     paddingBottom: dimensions[5],
     paddingHorizontal: dimensions[4],
     paddingTop: dimensions[4],

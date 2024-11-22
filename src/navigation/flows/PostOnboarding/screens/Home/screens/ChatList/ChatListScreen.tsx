@@ -64,9 +64,18 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         isCustomerSupport: true,
       });
     }
-    navigation.navigate('CustomerSupport', {
-      screen: 'CsFaq',
-    });
+    // navigation.navigate('CustomerSupport', {
+    //   screen: 'CsAdminMessages',
+    //   params: {
+    //     messageList: [
+    //       {
+    //         type: 'text',
+    //         content: 'Hello Asif, nice to meet you! Welcome to Schmooze',
+    //       },
+    //     ],
+    //   },
+    // });
+    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
 
   useEffect(() => {

@@ -11,7 +11,11 @@ const styles = StyleSheet.create({
     top: 0,
     width: '100%',
   },
-  flatlist: { gap: 12, marginTop: 20 },
+  flatlist: { gap: 12, marginTop: 20, paddingHorizontal: 12 },
+  header: {
+    backgroundColor: colors.background.arcticBlue,
+    paddingHorizontal: 20,
+  },
   keyboardFrame: { flex: 1, gap: dimensions[2] },
   mailIcon: {
     aspectRatio: 1,
@@ -22,7 +26,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.common.white,
     borderRadius: 16,
     gap: 20,
+    justifyContent: 'center',
     marginBottom: 32,
+    marginHorizontal: 20,
     paddingHorizontal: 12,
     paddingVertical: 20,
   },
@@ -35,7 +41,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    paddingHorizontal: 20,
   },
 });
 

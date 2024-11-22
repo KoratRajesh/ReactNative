@@ -53,8 +53,9 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
     roomId: chatRoomId ?? '',
   });
   const { data: booUri } = useAppAssets({
-    select: (data) => data.other['schmooze-boo'],
+    select: (data) => data.other['schmooze-boo-dp'],
   });
+  console.log({ cccc: chatRoomDetails?.queryStatus });
   const hasOpenTickets = useMemo(() => {
     if (!chatRoomDetails) return false;
     if (!chatRoomDetails.queryStatus) return false;

@@ -7,10 +7,10 @@ import { Props } from './types';
 const ChatWithUsSection = ({ onPressChatWithUs }: Props) => {
   return (
     <View style={styles.chatWithUsContainer}>
-      <StyledText variant="b2-m">Still need support?</StyledText>
+      <StyledText variant="b1-m">Still need support?</StyledText>
       <BaseButton
         label="Chat with us"
-        size="xs"
+        size="sm"
         variant="outline"
         icon={
           <FastImage

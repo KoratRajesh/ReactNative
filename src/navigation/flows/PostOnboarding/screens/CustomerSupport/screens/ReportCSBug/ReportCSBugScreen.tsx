@@ -121,7 +121,6 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
       mutate({
         tagId: tagId,
         messageDetails: {
-          chatRoomId: chatRoomId ?? '',
           message,
           sentFrom: 'CUSTOMER',
         },
@@ -162,6 +161,7 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
               blurOnSubmit={false}
               numberOfLines={3}
               placeholder={`Share more details...`}
+              placeholderTextColor={colors.typography.tDisabled}
               onChangeText={(text) =>
                 setQueryFormData({ ...queryFormData, reportText: text })
               }

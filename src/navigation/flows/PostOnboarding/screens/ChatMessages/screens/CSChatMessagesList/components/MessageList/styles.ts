@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
     paddingVertical: 12,
   },
+  dateWrapper: { marginTop: 12 },
   list: {
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: dimensions[3],

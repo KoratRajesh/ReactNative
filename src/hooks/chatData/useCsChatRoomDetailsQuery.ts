@@ -35,7 +35,7 @@ const useCsChatRoomDetailsQuery = <T = CustSupChatRoom>({
   const queryClient = useQueryClient();
 
   const chatRoomDetailsQuery = useQuery({
-    queryKey: QueryKeyGenerator.CsChatRoom(roomId),
+    queryKey: QueryKeyGenerator.CsChatRoom(),
     queryFn: async () => {
       const snapshot = await firestore()
         .collection('support-chatrooms_v2')
@@ -88,7 +88,7 @@ const useCsChatRoomDetailsQuery = <T = CustSupChatRoom>({
       if (!chatRoomRaw) return;
       const newData = transformRawChatRoom(chatRoomRaw, 'CUSTOMER_SUPPORT');
       if (newData) {
-        queryClient.setQueryData(QueryKeyGenerator.CsChatRoom(roomId), newData);
+        queryClient.setQueryData(QueryKeyGenerator.CsChatRoom(), newData);
       }
     });
 

@@ -11,6 +11,7 @@ import {
   CrossIcon,
   Divider,
   EditIcon,
+  LoadingModal,
   OutlinedText,
   ScreenFrame,
   Show,
@@ -23,6 +24,7 @@ import {
   useCreateCSTicket,
   useCsChatRoomDetailsQuery,
   useCSChatRoomIdQuery,
+  useUserDetailsQuery,
 } from '@hooks';
 
 import { FaqSheet, SearchFaqSheet } from '../CsFaq/components';
@@ -34,11 +36,26 @@ import {
 } from './components';
 import styles from './styles';
 import { Props } from './types';
+import { createTextMessage } from '@utils';
+import { Modal } from 'react-native';
 
 const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const { mutate: createCSTicket } = useCreateCSTicket();
+
+  const navigateToChatMessages = () => {
+    navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+  };
+
+  const { data: userId } = useUserDetailsQuery({
+    select: (data) => data.userId,
+  });
+
+  const { mutate: createCSTicket, isLoading } = useCreateCSTicket({
+    onSuccess: () => {
+      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+    },
+  });
 
   const { data: csChatRoomId } = useCSChatRoomIdQuery();
   const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
@@ -82,10 +99,6 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
     setFaqs(data);
   };
 
-  const navigateToChatMessages = () => {
-    navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
-  };
-
   const onPressChatWithUs = () => {
     if (csChatRoomDetails?.queryStatus === 'OPEN') {
       navigateToChatMessages();
@@ -96,11 +109,25 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
 
   const onPressCategory = (tagId: number) => {
     createCSTicket({ tagId });
-    navigateToChatMessages();
   };
 
   const onPressSend = () => {
-    navigateToChatMessages();
+    let messageText = searchQuery ?? faqs[0]?.question;
+    if (queryFormData.extraText) {
+      messageText = `${messageText}\n\n${queryFormData.extraText}`;
+    }
+    const message = createTextMessage({
+      content: messageText,
+      senderId: userId ?? 0,
+      type: 'text',
+    });
+    createCSTicket({
+      tagId: queryFormData.tagId,
+      messageDetails: {
+        message,
+        sentFrom: 'CUSTOMER',
+      },
+    });
   };
 
   const showChatWithUs = faqs[0]?.showChatWithUs || faqs.length > 1;
@@ -123,17 +150,14 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
             <OutlinedText variant="h2-pro">Schmooze Support</OutlinedText>
           </View>
           <ScrollView
+            bounces={false}
             contentContainerStyle={styles.innerWrapper}
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.queryContainer}>
               <StyledText variant="h4">Your query</StyledText>
               <Pressable style={styles.questionWrapper} onPress={onPressEdit}>
-                <StyledText
-                  numberOfLines={3}
-                  style={{ flex: 1 }}
-                  variant="b2-b"
-                >
+                <StyledText numberOfLines={3} style={{ flex: 1 }} variant="b1">
                   {searchQuery ?? faqs[0]?.question}
                 </StyledText>
                 <View style={styles.editIcon}>
@@ -181,8 +205,11 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
         <Show when={!faqs.length}>
           <View style={styles.buttonWrapper}>
             <BaseButton
-              isDisabled={queryFormData.category === 'Select issue type'}
+              isLoading={isLoading}
               label="Send"
+              isDisabled={
+                queryFormData.category === 'Select issue type' || isLoading
+              }
               onPress={onPressSend}
             />
           </View>
@@ -202,6 +229,14 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
           <FaqCategorySheet onPressCategory={onPressCategory} />
         </BottomSheet>
       </ScreenFrame>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
+        <LoadingModal />
+      </Modal>
     </BottomSheetProvider>
   );
 };

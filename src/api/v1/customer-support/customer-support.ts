@@ -57,6 +57,8 @@ export const createCSTicket = async ({
     rawPayload.message_details = message_details;
   }
 
+  console.log('rawPayload', rawPayload);
+
   await fetcher<Types.CreateCSTicketResponse>(
     `${BASE_URL}/ticket/create`,
     {

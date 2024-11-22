@@ -1,4 +1,4 @@
-import { Divider, Show, StyledText } from '@components';
+import { Show, StyledText } from '@components';
 import FastImage from 'react-native-fast-image';
 import { useChatListQuery, useUserDetailsQuery } from '@hooks';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -20,7 +20,6 @@ import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components
 import ComplimentPrompt from './components/ComplimentPrompt';
 import { PurchasableGroupTypes } from '@types';
 import { useRealm } from '@realm/react';
-import { colors } from '@foundation';
 import { getAge } from '@utils';
 
 const MatchesTab = ({ maxVisibleConversations }: Props) => {
@@ -170,7 +169,6 @@ const MatchesTab = ({ maxVisibleConversations }: Props) => {
                   No {isUnderage ? 'BFF' : 'matches'} right now 😞
                 </StyledText>
               </View>
-              <Divider color={colors.divider.dividerBlueDiv} />
               <ComplimentPrompt navigateToCompliments={navigateToCompliments} />
             </View>
           </PaddedWrapper>

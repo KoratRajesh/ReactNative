@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import {
   ArrowIcon,
@@ -79,7 +79,6 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
       createCSTicket({
         tagId: tagId,
         messageDetails: {
-          chatRoomId: chatRoomId ?? '',
           message,
           sentFrom: 'CUSTOMER',
         },
@@ -108,6 +107,11 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
     bottomModalRef.current?.dismiss();
   };
 
+  const storeImage =
+    Platform.OS !== 'ios'
+      ? require('@images/customer-support/payment-receipt-info-ios.webp')
+      : require('@images/customer-support/payment-receipt-info-android.webp');
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.infoWrapper}>
@@ -117,8 +121,9 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
         <View style={{ flex: 1 }}>
           <StyledText style={styles.infoText} variant="b2-m">
             In case of any issues, please send us the order number and
-            screenshot of order email sent by Google Play Store on Support chat
-            in the Chats tab
+            screenshot of order email sent by{' '}
+            {Platform.OS === 'ios' ? 'Apple App Store' : 'Google Play Store'} on
+            Support chat in the Chats tab
           </StyledText>
           <Pressable onPress={onPressInfo}>
             <StyledText style={styles.linkText} variant="b2-m">
@@ -148,7 +153,7 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
           </StyledText>
           <FastImage
             resizeMode="contain"
-            source={require('@images/customer-support/payment-receipt-info.webp')}
+            source={storeImage}
             style={styles.modalImage}
           />
           <StyledText style={styles.modalHelperText}>

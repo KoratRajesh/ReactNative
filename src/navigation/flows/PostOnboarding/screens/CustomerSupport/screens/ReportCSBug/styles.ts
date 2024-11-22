@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderColor: colors.divider.dividerBlueDiv,
     borderStyle: 'dashed',
-    borderWidth: 1.2,
+    borderWidth: 1.6,
     justifyContent: 'center',
   },
   screenshotWrapper: {

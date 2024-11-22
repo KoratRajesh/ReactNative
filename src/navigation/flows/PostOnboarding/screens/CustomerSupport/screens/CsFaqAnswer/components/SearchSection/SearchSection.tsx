@@ -29,7 +29,7 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
   return (
     <View style={styles.wrapper}>
       <Pressable style={styles.questionWrapper} onPress={toggleExpand}>
-        <StyledText style={styles.questionText} variant="b1">
+        <StyledText style={styles.questionText} variant="b1-m">
           {faq?.question}
         </StyledText>
         <View
@@ -49,7 +49,7 @@ const SearchSection = ({ faq, initialExpanded = true }: Props) => {
       <Show when={expanded}>
         <Animated.View
           entering={FadeIn.duration(250)}
-          style={{ gap: dimensions[6] }}
+          style={{ gap: dimensions[4] }}
         >
           <RenderHTML
             baseStyle={{ color: colors.typography.onyx }}

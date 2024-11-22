@@ -50,11 +50,20 @@ const CsFaqScreen = ({ navigation }: Props) => {
     bottomSheetRef.current?.present();
   };
 
-  const renderItem = ({ item }: { item: typeof faqData[number] }) => {
+  const renderItem = ({
+    item,
+    index,
+  }: {
+    item: typeof faqData[number];
+    index: number;
+  }) => {
     const { category, items } = item;
     return (
-      <Pressable style={styles.faqItem} onPress={() => onPressFaq(category)}>
-        <StyledText variant="h3">{items[0]['emoji']}</StyledText>
+      <Pressable
+        style={[styles.faqItem, index % 2 !== 0 ? styles.oddItem : null]}
+        onPress={() => onPressFaq(category)}
+      >
+        <StyledText variant="h2">{items[0]['emoji']}</StyledText>
         <StyledText variant="b2-m">{category}</StyledText>
       </Pressable>
     );
@@ -74,14 +83,13 @@ const CsFaqScreen = ({ navigation }: Props) => {
         <View style={styles.innerWrapper}>
           <TicketStatus />
           <FlatList
-            contentContainerStyle={{ gap: 16, marginHorizontal: 4 }}
+            bounces={false}
+            contentContainerStyle={{ gap: 16, paddingHorizontal: 20 }}
             data={faqData}
             numColumns={2}
             renderItem={renderItem}
             ListHeaderComponent={
-              <StyledText style={{ paddingHorizontal: 16 }} variant="h4">
-                Quick FAQs
-              </StyledText>
+              <StyledText variant="h4">Quick FAQs</StyledText>
             }
           />
         </View>

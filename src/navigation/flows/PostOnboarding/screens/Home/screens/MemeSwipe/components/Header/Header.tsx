@@ -117,7 +117,6 @@ const Header = () => {
 
         if (!data) return;
         if (latestNotification) {
-          console.log(latestNotification?.updatedAt, data.last_read_time);
           if (latestNotification?.updatedAt > (data.last_read_time ?? 0)) {
             setHasUnreadNotifications(true);
           } else {
@@ -127,8 +126,6 @@ const Header = () => {
       });
     return () => unsubscribe();
   }, [latestNotification, userId]);
-
-  // console.log(items, 'items');
 
   const navigateToNotificationCenter = () => {
     navigation.navigate('NotificationCenter');
