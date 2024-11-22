@@ -10,6 +10,7 @@ const styles = StyleSheet.create({
   },
   avatar: {
     aspectRatio: 1 / 1,
+    backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
     height: dimensions[9],
     width: 36,
@@ -33,6 +34,7 @@ const styles = StyleSheet.create({
   },
   keyboardFrame: {},
   menu: {
+    marginRight: 8,
     padding: 4,
     transform: [{ rotate: '90deg' }],
   },

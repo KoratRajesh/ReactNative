@@ -184,6 +184,18 @@ const mapResponseToData = ({
                     image: data.chatroom_details.chatroom_meta.rant.image,
                   }
                 : {},
+              sexualWellness: data.chatroom_details.chatroom_meta
+                .sexual_wellness
+                ? {
+                    chatroomId: data.chatroom_details.chatroom_meta
+                      .sexual_wellness
+                      ? data.chatroom_details.chatroom_meta.sexual_wellness
+                          .chatroom_id
+                      : '',
+                    image:
+                      data.chatroom_details.chatroom_meta.sexual_wellness.image,
+                  }
+                : {},
             }
           : {},
       },
@@ -198,18 +210,33 @@ const getPrompts = async ({ authToken }) => {
         roast: { topic: string; question: string }[];
         rant: { topic: string; question: string }[];
         cupid: { topic: string; question: string }[];
+        sexual_wellness: { topic: string; question: string }[];
       };
       questions: {
         roast: string[];
         rant: string[];
         cupid: string[];
+        sexual_wellness: string[];
       };
     };
   }>(`${BASE_PATH}/init/prompts/`, {
     method: 'GET',
     headers: getHeaders({ authToken }),
   });
-  return data;
+  return {
+    topicPrompts: {
+      roast: data.topic_prompts.roast,
+      rant: data.topic_prompts.rant,
+      cupid: data.topic_prompts.cupid,
+      sexualWellness: data.topic_prompts.sexual_wellness,
+    },
+    questions: {
+      roast: data.questions.roast,
+      rant: data.questions.rant,
+      cupid: data.questions.cupid,
+      sexualWellness: data.questions.sexual_wellness,
+    },
+  };
 };
 
 export const rechargeMessageLimit = async ({

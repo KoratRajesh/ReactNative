@@ -42,7 +42,7 @@ import {
   PaymentErrorModal,
   PaymentSuccessModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAIBotFeatureQuery,
   useAIChatRoomDetailsQuery,
@@ -61,6 +61,7 @@ import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screen
 import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 import { Props } from './types';
+import camelize from 'camelize';
 import { createAiGiftMessage } from './utils';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
@@ -160,7 +161,18 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
-  const avatarUrl = otherUserData?.profilePicUrl ?? '';
+
+  const [avatarUrl, setAvatarUrl] = useState('');
+
+  useEffect(() => {
+    if (currentPersona && aiBotData) {
+      console.log('currentPersona', currentPersona);
+      console.log('aiBotData', aiBotData);
+      setAvatarUrl(
+        aiBotData?.chatroomDetails.chatroomMeta[camelize(currentPersona)].image
+      );
+    }
+  }, [currentPersona, aiBotData]);
 
   const [optionsVisible, setOptionsVisible] = useState(true);
 
@@ -429,7 +441,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     });
     bottomModalRef.current?.dismiss();
     navigation.navigate('AIConsumedProducts', {
-      botType: data?.botType as 'cupid' | 'roast' | 'rant',
+      botType: data?.botType as 'cupid' | 'roast' | 'rant' | 'sexualWellness',
     });
   }, [chatRoomId, data, navigation]);
 
@@ -480,8 +492,13 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     <ScreenFrame shouldCloseKeyboard={false}>
       <FastImage
         resizeMode="cover"
-        source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
-        style={StyleSheet.absoluteFillObject}
+        source={require('@images/common/doodle-black.webp')}
+        style={[
+          StyleSheet.absoluteFillObject,
+          {
+            opacity: 0.06,
+          },
+        ]}
       />
       <View style={{ flex: 1 }}>
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
@@ -593,7 +610,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         </BottomModal>
         <BottomSheet ref={personaSelectionSheetRef}>
           <PersonaSelectionSheet
-            currentPersona={currentPersona}
+            currentPersona={camelize(currentPersona)}
             onChangePersona={onChangePersona}
           />
         </BottomSheet>
@@ -622,7 +639,19 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             onPressChangePersona('top bar');
           }}
         >
-          <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
+          <View
+            style={{
+              width: 44,
+              height: 44,
+              backgroundColor: colors.common.white,
+              borderRadius: borderRadii.full,
+              justifyContent: 'center',
+              alignContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
+          </View>
           <OutlinedText>{name}</OutlinedText>
           <Show when={data?.botType != 'cupid'}>
             <View

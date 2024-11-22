@@ -7,8 +7,8 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { Pressable, View } from 'react-native';
+import { colors, dimensions } from '@foundation';
 import { useAIBotFeatureQuery, useAICreateChatroomMutation } from '@hooks';
 import { useEffect, useState } from 'react';
 
@@ -22,8 +22,10 @@ import { useQueryClient } from '@providers';
 
 const PersonaSelectionScreen = ({ navigation }: Props) => {
   const { data } = useAIBotFeatureQuery({});
+  console.log('data', data?.chatroomDetails.chatroomMeta.sexualWellness);
   const [isRoastUnread, setIsRoastUnread] = useState(false);
   const [isRantUnread, setIsRantUnread] = useState(false);
+  const [isSexualWellnessUnread, setIsSexualWellnessUnread] = useState(false);
   const { mutateAsync } = useAICreateChatroomMutation({});
   const client = useQueryClient();
   const userId = client.getQueryData<UserProfile>(
@@ -41,6 +43,7 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
     const unsubscribe = query.onSnapshot((snapshot) => {
       let roastUnread = false;
       let rantUnread = false;
+      let sexualWellnessUnread = false;
       snapshot.docChanges().forEach(async (changedSnapshot) => {
         const chatroom = changedSnapshot.doc.data();
         if (chatroom) {
@@ -58,12 +61,15 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
               roastUnread = true;
             } else if (chatroom.bot_type === 'rant') {
               rantUnread = false;
+            } else if (chatroom.bot_type === 'sexual_wellness') {
+              sexualWellnessUnread = false;
             }
           }
         }
       });
       setIsRantUnread(rantUnread);
       setIsRoastUnread(roastUnread);
+      setIsSexualWellnessUnread(sexualWellnessUnread);
     });
     return () => {
       unsubscribe();
@@ -89,11 +95,6 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
   };
   return (
     <ScreenFrame>
-      <FastImage
-        resizeMode="cover"
-        source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
-        style={StyleSheet.absoluteFillObject}
-      />
       <View style={styles.botIconWrapper}>
         <FastImage
           source={require('@images/ai-bot-screen/ai-bot-icon.webp')}
@@ -104,104 +105,34 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
           </View>
         </FastImage>
         <StyledText style={styles.personaSetter} variant="h3">
-          Set the personality of Schmooze AI
+          Choose the AI that fits your need and get the answers you’re looking
+          for!
         </StyledText>
 
-        <Pressable
-          style={styles.aiOptionWrapper}
-          onPress={() => onPressOption('roast')}
-        >
-          <View style={styles.logoWrapper}>
-            <FastImage
-              style={styles.optionLogo}
-              source={{
-                uri: data?.chatroomDetails.chatroomMeta['roast']?.image,
-              }}
-            />
-          </View>
-          <View style={styles.textWrapper}>
-            <StyledText
-              style={{ color: colors.typography.vampireBlack }}
-              variant="h4"
-            >
-              Roast AI
-            </StyledText>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="c1-m"
-            >
-              The AI behaves like a standup comedian designed to roast you
-            </StyledText>
-          </View>
-          <View>
-            <ChatIcon />
-            {
-              <Show when={isRoastUnread}>
-                <View
-                  style={{
-                    position: 'absolute',
-                    backgroundColor: colors.semantics.cinnamonRed,
-                    borderColor: colors.background.tidalGreen,
-                    borderWidth: 1.6,
-                    height: dimensions[3],
-                    width: dimensions[3],
-                    borderRadius: borderRadii['full'],
-                    top: -3,
-                    right: -3,
-                  }}
-                />
-              </Show>
-            }
-          </View>
-        </Pressable>
-        <Pressable
-          style={styles.aiOptionWrapper}
-          onPress={() => onPressOption('rant')}
-        >
-          <View style={styles.logoWrapper}>
-            <FastImage
-              style={styles.optionLogo}
-              source={{
-                uri: data?.chatroomDetails.chatroomMeta['rant']?.image,
-              }}
-            />
-          </View>
-          <View style={styles.textWrapper}>
-            <StyledText
-              style={{ color: colors.typography.vampireBlack }}
-              variant="h4"
-            >
-              Rant AI
-            </StyledText>
-            <StyledText
-              style={{ color: colors.typography.onyx }}
-              variant="c1-m"
-            >
-              This is your personal diary so share your deepest secrets and see
-              what it shares back
-            </StyledText>
-          </View>
-          <View>
-            <ChatIcon />
-            {
-              <Show when={isRantUnread}>
-                <View
-                  style={{
-                    position: 'absolute',
-                    backgroundColor: colors.semantics.cinnamonRed,
-                    borderColor: colors.background.tidalGreen,
-                    borderWidth: 1.6,
-                    height: dimensions[3],
-                    width: dimensions[3],
-                    borderRadius: borderRadii['full'],
-                    top: -3,
-                    right: -3,
-                  }}
-                />
-              </Show>
-            }
-          </View>
-        </Pressable>
+        <PersonaTile
+          botType="roast"
+          data={data}
+          description="The AI behaves like a standup comedian designed to roast you"
+          heading="Roast AI"
+          isUnread={isRoastUnread}
+          onPressOption={onPressOption}
+        />
+        <PersonaTile
+          botType="rant"
+          data={data}
+          description="This is your personal diary so share your deepest secrets and see what it shares back"
+          heading="Rant AI"
+          isUnread={isRantUnread}
+          onPressOption={onPressOption}
+        />
+        <PersonaTile
+          botType="sexualWellness"
+          data={data}
+          description="Honest answers to everything you’ve been curious (or shy) to ask"
+          heading="Sex-Ed AI"
+          isUnread={isSexualWellnessUnread}
+          onPressOption={onPressOption}
+        />
       </View>
       <View style={styles.backBtn}>
         <TopNavIconButton
@@ -211,6 +142,58 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
         />
       </View>
     </ScreenFrame>
+  );
+};
+
+const PersonaTile = ({
+  data,
+  isUnread,
+  heading,
+  description,
+  onPressOption,
+  botType,
+}: {
+  isUnread: boolean;
+  onPressOption: (option: string) => void;
+  heading: string;
+  description: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: any;
+  botType: string;
+}) => {
+  return (
+    <Pressable
+      style={styles.aiOptionWrapper}
+      onPress={() => onPressOption(botType)}
+    >
+      <View style={styles.logoWrapper}>
+        <FastImage
+          style={styles.optionLogo}
+          source={{
+            uri: data?.chatroomDetails.chatroomMeta[botType]?.image,
+          }}
+        />
+      </View>
+      <View style={styles.textWrapper}>
+        <StyledText
+          style={{ color: colors.typography.vampireBlack }}
+          variant="h4"
+        >
+          {heading}
+        </StyledText>
+        <StyledText style={{ color: colors.typography.onyx }} variant="c1-m">
+          {description}
+        </StyledText>
+      </View>
+      <View>
+        <ChatIcon />
+        {
+          <Show when={isUnread}>
+            <View style={styles.unreadDot} />
+          </Show>
+        }
+      </View>
+    </Pressable>
   );
 };
 

@@ -4,6 +4,7 @@ import { Radio, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 
 import FastImage from 'react-native-fast-image';
+import camelize from 'camelize';
 import { useAIBotFeatureQuery } from '@hooks';
 
 const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
@@ -17,6 +18,8 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
       properties: { new_persona: persona, old_persona: currentPersona },
     });
   };
+
+  console.log('currentPersona', camelize(currentPersona));
 
   const { data } = useAIBotFeatureQuery({});
 
@@ -60,115 +63,97 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
       >
         Set the personality of Schmooze AI
       </StyledText>
-      <Pressable
-        style={{
-          borderRadius: 12,
-          backgroundColor: colors.common.white,
-          paddingHorizontal: 12,
-          paddingVertical: 12,
-          overflow: 'hidden',
-          gap: 12,
-          alignItems: 'center',
-          flexDirection: 'row',
-          borderColor:
-            currentPersona === 'roast'
-              ? colors.primary.yaleBlue
-              : colors.divider.dividerWhiteDiv,
-          borderWidth: 1.2,
-        }}
-        onPress={() => onPressTile('roast')}
-      >
-        <FastImage
-          source={{
-            uri: data?.chatroomDetails.chatroomMeta['roast']?.image,
-          }}
-          style={{
-            height: 52,
-            aspectRatio: 1,
-          }}
-        />
-        <View
-          style={{
-            flex: 1,
-            gap: 4,
-            justifyContent: 'center',
-          }}
-        >
-          <StyledText
-            variant="h4"
-            style={{
-              color: colors.typography.vampireBlack,
-            }}
-          >
-            Roast AI
-          </StyledText>
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: colors.typography.onyx,
-            }}
-          >
-            The AI behaves like a standup comedian designed to roast you
-          </StyledText>
-        </View>
-        <Radio isSelected={currentPersona === 'roast'} />
-      </Pressable>
-      <Pressable
-        style={{
-          borderRadius: 12,
-          backgroundColor: colors.common.white,
-
-          paddingVertical: 12,
-          paddingHorizontal: 12,
-          overflow: 'hidden',
-          gap: 12,
-          alignItems: 'center',
-          flexDirection: 'row',
-          borderWidth: 1.2,
-          borderColor:
-            currentPersona === 'rant'
-              ? colors.primary.yaleBlue
-              : colors.divider.dividerWhiteDiv,
-        }}
-        onPress={() => onPressTile('rant')}
-      >
-        <FastImage
-          source={{
-            uri: data?.chatroomDetails.chatroomMeta['rant']?.image,
-          }}
-          style={{
-            height: 52,
-            aspectRatio: 1,
-          }}
-        />
-        <View
-          style={{
-            flex: 1,
-            gap: 4,
-            justifyContent: 'center',
-          }}
-        >
-          <StyledText
-            variant="h4"
-            style={{
-              color: colors.typography.vampireBlack,
-            }}
-          >
-            Rant AI
-          </StyledText>
-          <StyledText
-            variant="c1-m"
-            style={{
-              color: colors.typography.onyx,
-            }}
-          >
-            This is your personal diary so share your deepest secrets and see
-            what it shares back
-          </StyledText>
-        </View>
-        <Radio isSelected={currentPersona === 'rant'} />
-      </Pressable>
+      <PersonaTile
+        botType="roast"
+        currentPersona={currentPersona}
+        data={data}
+        description="The AI behaves like a standup comedian designed to roast you"
+        heading="Roast AI"
+        onPressTile={onPressTile}
+      />
+      <PersonaTile
+        botType="rant"
+        currentPersona={currentPersona}
+        data={data}
+        description="This is your personal diary so share your deepest secrets and see what it shares back"
+        heading="Rant AI"
+        onPressTile={onPressTile}
+      />
+      <PersonaTile
+        botType="sexualWellness"
+        currentPersona={currentPersona}
+        data={data}
+        description="Honest answers to everything you’ve been curious (or shy) to ask"
+        heading="Sex-Ed AI"
+        onPressTile={onPressTile}
+      />
     </View>
+  );
+};
+
+const PersonaTile = ({
+  currentPersona,
+  onPressTile,
+  data,
+  heading,
+  description,
+  botType,
+}) => {
+  return (
+    <Pressable
+      style={{
+        borderRadius: 12,
+        backgroundColor: colors.common.white,
+
+        paddingVertical: 12,
+        paddingHorizontal: 12,
+        overflow: 'hidden',
+        gap: 12,
+        alignItems: 'center',
+        flexDirection: 'row',
+        borderWidth: 1.2,
+        borderColor:
+          currentPersona === botType
+            ? colors.primary.yaleBlue
+            : colors.divider.dividerWhiteDiv,
+      }}
+      onPress={() => onPressTile(botType)}
+    >
+      <FastImage
+        source={{
+          uri: data?.chatroomDetails.chatroomMeta[botType]?.image,
+        }}
+        style={{
+          height: 52,
+          aspectRatio: 1,
+        }}
+      />
+      <View
+        style={{
+          flex: 1,
+          gap: 4,
+          justifyContent: 'center',
+        }}
+      >
+        <StyledText
+          variant="h4"
+          style={{
+            color: colors.typography.vampireBlack,
+          }}
+        >
+          {heading}
+        </StyledText>
+        <StyledText
+          variant="c1-m"
+          style={{
+            color: colors.typography.onyx,
+          }}
+        >
+          {description}
+        </StyledText>
+      </View>
+      <Radio isSelected={currentPersona === botType} />
+    </Pressable>
   );
 };
 

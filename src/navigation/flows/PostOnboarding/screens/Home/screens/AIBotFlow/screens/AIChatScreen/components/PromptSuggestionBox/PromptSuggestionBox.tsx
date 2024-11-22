@@ -29,7 +29,7 @@ const PromptSuggestionBox = ({
     rant: 'Have something to vent about? I’m here to listen and help you through with care and advice',
   };
 
-  const renderedOptions = data?.topic_prompts?.[type]?.map((a) => {
+  const renderedOptions = data?.topicPrompts?.[type]?.map((a) => {
     return (
       <Chip
         key={a.topic}

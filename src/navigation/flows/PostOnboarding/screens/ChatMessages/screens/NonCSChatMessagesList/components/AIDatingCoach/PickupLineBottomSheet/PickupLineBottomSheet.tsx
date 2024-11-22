@@ -14,7 +14,7 @@ import {
   useChatAssistantDetailsQuery,
   useGenerateAIFlirtMutation,
 } from '@hooks';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { FlatList } from 'react-native-gesture-handler';
 import { colors } from '@foundation';
@@ -52,9 +52,12 @@ const PickupLineBottomSheet = ({
         otherUserId,
         pickupLineTone: selectedTone,
         sessionId: sessionId,
+        retryCount: 0,
       });
     }
   }, [chatroomId, data, mutateAsync, otherUserId, selectedTone, sessionId]);
+
+  const retryCountMap = useRef(new Map<string, number>());
 
   const onPressRefresh = () => {
     AnalyticsManager.logEvent({
@@ -64,12 +67,17 @@ const PickupLineBottomSheet = ({
         dating_coach_flow: 'pickup_line',
       },
     });
+    retryCountMap.current.set(
+      selectedTone,
+      (retryCountMap.current.get(selectedTone) || 0) + 1
+    );
     mutateAsync({
       chatroomId,
       isRetry: true,
       otherUserId,
       pickupLineTone: selectedTone,
       sessionId,
+      retryCount: retryCountMap.current.get(selectedTone) || 0,
     });
   };
 

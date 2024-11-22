@@ -123,6 +123,7 @@ export type AIProductsConsumption = {
   rant: AIConsumptionDataRaw[];
   roast: AIConsumptionDataRaw[];
   cupid: AIConsumptionDataRaw[];
+  sexual_wellness: AIConsumptionDataRaw[];
 };
 
 export interface AIConsumptionDataRaw {
