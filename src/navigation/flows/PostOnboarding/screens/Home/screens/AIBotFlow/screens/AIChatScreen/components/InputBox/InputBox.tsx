@@ -10,6 +10,7 @@ import {
 } from '@giphy/react-native-sdk';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
+import { convertCamelToSnake, createTextMessage } from '@utils';
 import {
   forwardRef,
   useEffect,
@@ -24,7 +25,6 @@ import FastImage from 'react-native-fast-image';
 import { ImageSendButton } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { Show } from '@components';
 import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
-import { createTextMessage } from '@utils';
 import { gridSystem } from '@foundation';
 import styles from './styles';
 import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
@@ -72,7 +72,12 @@ const InputBox = forwardRef<AiInputRef, Props>(
           });
       if (isBotChatroom) {
         if (onSendMessage) onSendMessage();
-        aiBotMutate({ chatRoomId, message, conversationId, botType });
+        aiBotMutate({
+          chatRoomId,
+          message,
+          conversationId,
+          botType: convertCamelToSnake(botType ?? ''),
+        });
       } else mutate({ chatRoomId, message });
       if (scrollToBottom) {
         scrollToBottom();
@@ -120,7 +125,12 @@ const InputBox = forwardRef<AiInputRef, Props>(
           });
       if (isBotChatroom) {
         if (onSendMessage) onSendMessage();
-        aiBotMutate({ chatRoomId, message, conversationId, botType });
+        aiBotMutate({
+          chatRoomId,
+          message,
+          conversationId,
+          botType: convertCamelToSnake(botType ?? ''),
+        });
       } else mutate({ chatRoomId, message });
     };
 
@@ -147,7 +157,7 @@ const InputBox = forwardRef<AiInputRef, Props>(
 
     return (
       <View style={[styles.wrapper, styles.row]}>
-        <Show when={(isGiftEnabled ?? false) ? isGiftVisible : null}>
+        <Show when={isGiftEnabled ?? false ? isGiftVisible : null}>
           <Pressable style={styles.giftWrapper} onPress={onPressGift}>
             <FastImage
               source={require('@images/ai-bot-screen/gift-icon.webp')}

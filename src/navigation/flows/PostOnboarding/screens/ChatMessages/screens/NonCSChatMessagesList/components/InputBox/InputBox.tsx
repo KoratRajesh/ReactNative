@@ -3,7 +3,6 @@ import {
   ChatInputBoxReplyTag,
 } from '../../../../../../components';
 import { GifSendButton, ImageSendButton } from '../../../../components';
-import { Show } from '@components';
 import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type {
   MediaMessage,
@@ -11,7 +10,11 @@ import type {
   TextMessage,
   UserSentMessage,
 } from '@types';
-import { QueryKeyGenerator, createTextMessage } from '@utils';
+import {
+  QueryKeyGenerator,
+  convertCamelToSnake,
+  createTextMessage,
+} from '@utils';
 import { colors, gridSystem } from '@foundation';
 import {
   useChatAssistantDetailsQuery,
@@ -23,14 +26,15 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
 import FastImage from 'react-native-fast-image';
+import { NavigationProp } from '../../types';
 import type { Props } from './types';
+import { Show } from '@components';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
 import styles from './styles';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
-import { NavigationProp } from '../../types';
 
 // import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -117,7 +121,12 @@ const InputBox = ({
 
     if (isBotChatroom) {
       if (onSendMessage) onSendMessage();
-      aiBotMutate({ chatRoomId, message, conversationId, botType });
+      aiBotMutate({
+        chatRoomId,
+        message,
+        conversationId,
+        botType: convertCamelToSnake(botType ?? ''),
+      });
     } else mutate({ chatRoomId, message });
     if (scrollToBottom) {
       scrollToBottom();
@@ -166,7 +175,12 @@ const InputBox = ({
         });
     if (isBotChatroom) {
       if (onSendMessage) onSendMessage();
-      aiBotMutate({ chatRoomId, message, conversationId });
+      aiBotMutate({
+        chatRoomId,
+        message,
+        conversationId,
+        botType: convertCamelToSnake(botType ?? ''),
+      });
     } else mutate({ chatRoomId, message });
   };
 

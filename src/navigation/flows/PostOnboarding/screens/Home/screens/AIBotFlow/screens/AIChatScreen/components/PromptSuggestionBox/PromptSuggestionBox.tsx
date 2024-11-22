@@ -1,6 +1,7 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Chip, StyledText } from '@components';
 import { borderRadii, colors, dimensions } from '@foundation';
+import { convertCamelToSnake, createTextMessage } from '@utils';
 import {
   useAIPromptsQuery,
   useSendAIBotMessageMutation,
@@ -9,7 +10,6 @@ import {
 
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
-import { createTextMessage } from '@utils';
 
 const PromptSuggestionBox = ({
   type,
@@ -56,7 +56,7 @@ const PromptSuggestionBox = ({
           mutate({
             chatRoomId: chatroomId,
             message,
-            botType: type,
+            botType: convertCamelToSnake(type ?? ''),
             conversationId,
           });
         }}

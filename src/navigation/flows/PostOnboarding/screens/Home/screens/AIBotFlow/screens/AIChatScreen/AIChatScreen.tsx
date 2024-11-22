@@ -358,6 +358,10 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const convertCamelToSnake = (str: string) => {
+    return str.replace(/([a-zA-Z])(?=[A-Z])/g, '$1_').toLowerCase();
+  };
+
   const sendGiftMessage = useCallback(
     async (groupType: PurchasableGroupTypes) => {
       if (!data?.botType) return;
@@ -370,7 +374,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         chatRoomId,
         message,
         conversationId: data?.currentConversationId ?? '',
-        botType: data?.botType ?? '',
+        botType: convertCamelToSnake(data?.botType ?? ''),
       });
     },
     [
