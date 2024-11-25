@@ -2,6 +2,7 @@ import {
   BackWithShaftIcon,
   DeleteIcon,
   ForwardIcon,
+  LinkText,
   LoadingModal,
   ScreenFrame,
   StyledText,
@@ -28,6 +29,8 @@ import { Props } from './types';
 import { logTimeOnMixpanel } from '@navigation/helpers';
 import { useRealm } from '@realm/react';
 import { Footer } from '../../Components';
+
+const tncUri = 'https://terms-of-use.schmooze.tech/';
 
 const FoundSomeoneScreen = ({ navigation }: Props) => {
   const timeRef = useRef<number>(new Date().getTime());
@@ -186,6 +189,16 @@ const FoundSomeoneScreen = ({ navigation }: Props) => {
             </View>
           </View>
         </View>
+        <StyledText
+          style={{ textAlign: 'center', marginTop: 4 }}
+          variant="b2-m"
+        >
+          Your lifetime subscription will be lost, refer to{' '}
+          <LinkText style={{ color: colors.primary.yaleBlue }} url={tncUri}>
+            Terms of use
+          </LinkText>{' '}
+          for details
+        </StyledText>
         <View
           style={{
             flex: 1,
