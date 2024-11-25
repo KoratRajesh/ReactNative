@@ -13,14 +13,14 @@ import { dimensions, gridSystem } from '@foundation';
 import { useSendCSMessageMutation, useUserDetailsQuery } from '@hooks';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
-import { ImageSendButton } from '../../../../components';
 import type { Props } from './types';
 import { View } from 'react-native';
-import { createMediaMessage } from '../../../../utils';
 import styles from './styles';
 import { useRef } from 'react';
-import { useReply } from '../../../../providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
+import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
+import { ImageSendButton } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 const MIN_BOTTOM_PADDING = dimensions[5];

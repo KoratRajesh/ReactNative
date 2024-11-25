@@ -6,13 +6,13 @@ import { BottomSheetRef, StyledText } from '@components';
 import { FlashList } from '@shopify/flash-list';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
 import type { Props } from './types';
-import { TimeTag } from '../../../../components';
 import UserSentMessageWithGesture from '../UserSentMessageWithGesture';
 import { View } from 'react-native';
-import { getCSMessageType } from '../../../../utils';
 import { gridSystem } from '@foundation';
 import styles from './styles';
 import { useUpdateLastReadTimeMutation } from '@hooks';
+import { getCSMessageType } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
+import { TimeTag } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 const MESSAGE_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 

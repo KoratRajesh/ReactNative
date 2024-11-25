@@ -37,6 +37,7 @@ const transformRawNotification = ({
             chatroomId: item.cta?.details?.chatroom_id,
             messageId: item.cta?.details?.message_id,
             communityIdentifier: item.cta?.details?.community_identifier,
+            messagesList: item.cta?.details?.messages_list,
           },
         }
       : undefined,

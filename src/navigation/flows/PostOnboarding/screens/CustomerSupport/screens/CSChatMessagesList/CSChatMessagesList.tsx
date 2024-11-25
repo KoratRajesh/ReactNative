@@ -1,5 +1,4 @@
 import { InputBox, MessageList } from './components';
-import { KeyboardAdjustableFrame, MessagesPageHeader } from '../../components';
 import { ScreenFrame, Show } from '@components';
 import {
   useAppAssets,
@@ -14,6 +13,10 @@ import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUpdateLastReadTimeMutation } from '@hooks';
 import { useMemo } from 'react';
+import {
+  KeyboardAdjustableFrame,
+  MessagesPageHeader,
+} from '../../../ChatMessages/components';
 
 const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();

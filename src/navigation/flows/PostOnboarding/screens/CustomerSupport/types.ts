@@ -1,4 +1,5 @@
 import { CustomerSupportFaq } from '@api';
+import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { UserSentMessage } from '@types';
 
 export const CSScreenRoutes = ['CsFaq'] as const;
@@ -12,11 +13,7 @@ export type CsScreenStackParamList = {
     searchQuery?: string;
   };
   CsAdminMessages: {
-    messageList: {
-      type: 'text' | 'media';
-      content?: string;
-      contentType?: 'image' | 'video' | 'gif';
-      mediaUri?: string;
-    }[];
+    messageList: CustomerSupportMessageList;
   };
+  CSChatMessages: undefined;
 };

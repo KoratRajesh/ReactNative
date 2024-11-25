@@ -41,13 +41,13 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
 
   const { mutate: sendCSMessage } = useSendCSMessageMutation({
     onMutate: () => {
-      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+      navigation.replace('CSChatMessages');
     },
   });
 
   const { mutate: createCSTicket } = useCreateCSTicket({
     onMutate: () => {
-      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+      navigation.replace('CSChatMessages');
       return true;
     },
   });

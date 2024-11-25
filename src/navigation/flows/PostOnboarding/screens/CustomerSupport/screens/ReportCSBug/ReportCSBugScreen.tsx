@@ -39,14 +39,14 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
   const { data: csFaqs } = useFetchCsFaqs();
   const { mutate, isLoading } = useCreateCSTicket({
     onMutate: () => {
-      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+      navigation.replace('CSChatMessages');
       return true;
     },
   });
 
   const { mutate: sendCSMessage } = useSendCSMessageMutation({
     onMutate: () => {
-      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+      navigation.replace('CSChatMessages');
     },
   });
 

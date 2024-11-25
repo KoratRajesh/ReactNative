@@ -43,17 +43,13 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
-  const navigateToChatMessages = () => {
-    navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
-  };
-
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
 
   const { mutate: createCSTicket, isLoading } = useCreateCSTicket({
     onSuccess: () => {
-      navigation.replace('ChatMessages', { screen: 'CSChatMessagesList' });
+      navigation.replace('CSChatMessages');
     },
   });
 
@@ -100,8 +96,8 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressChatWithUs = () => {
-    if (csChatRoomDetails?.queryStatus === 'OPEN') {
-      navigateToChatMessages();
+    if (csChatRoomDetails?.queryStatus !== 'OPEN') {
+      navigation.replace('CSChatMessages');
     } else {
       chatWithUsRef.current?.present();
     }

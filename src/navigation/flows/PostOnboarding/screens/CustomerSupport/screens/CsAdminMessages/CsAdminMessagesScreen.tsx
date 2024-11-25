@@ -9,8 +9,10 @@ import { useAppAssets } from '@hooks';
 import FastImage from 'react-native-fast-image';
 import CommunityBubble from '../../../ChatMessages/screens/CommunityChat/components/CommunityBubble/CommunityBubble';
 import { FlatList } from 'react-native-gesture-handler';
-import { colors } from '@foundation';
 import { ResizeMode, Video } from 'expo-av';
+import { useCallback } from 'react';
+import { Media } from '@types';
+import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 
 const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
   const messageList = route.params.messageList;
@@ -23,14 +25,28 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
 
   const wrapperStyles: ViewStyle = { paddingTop: Math.max(48, top) };
 
-  const navigateToPrevScreen = () => {
+  const navigateToPrevScreen = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     }
-  };
+  }, [navigation]);
 
   const navigateToEmail = () => {
     Linking.openURL('mailto:support@schmoozedating.com');
+  };
+
+  const onPressMedia = (item: CustomerSupportMessageList[number]) => {
+    const media: Media<'image'> | Media<'video'> = {
+      isDeleted: false,
+      mediaId: '',
+      url: item.url ?? '',
+      type: item.content_type ?? 'image',
+      thumbnailUrl: item.url ?? '',
+    };
+    navigation.navigate('ChatMessages', {
+      screen: 'MessageMedia',
+      params: { media: media },
+    });
   };
 
   const renderItem = ({ item }) => (
@@ -43,33 +59,35 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
       username={''}
     >
       <Show when={item.type === 'media'}>
-        <Show
-          when={item.contentType === 'video'}
-          fallback={
-            <FastImage
-              resizeMode="cover"
-              source={{ uri: item.mediaUri }}
-              style={styles.messageMedia}
-            />
-          }
-        >
-          <View style={{ backgroundColor: colors.red }}>
-            <Video
-              isMuted
-              resizeMode={ResizeMode.COVER}
-              shouldPlay={false}
-              source={{ uri: item.mediaUri }}
-              style={styles.messageMedia}
-            />
-            <View style={styles.playIconWrapper}>
+        <Pressable onPress={() => onPressMedia(item)}>
+          <Show
+            when={item.content_type === 'video'}
+            fallback={
               <FastImage
-                resizeMode="contain"
-                source={require('@images/invite-flow/play-large.webp')}
-                style={styles.playIcon}
+                resizeMode="cover"
+                source={{ uri: item.url }}
+                style={styles.messageMedia}
               />
+            }
+          >
+            <View style={{}}>
+              <Video
+                isMuted
+                resizeMode={ResizeMode.COVER}
+                shouldPlay={false}
+                source={{ uri: item.url }}
+                style={styles.messageMedia}
+              />
+              <View style={styles.playIconWrapper}>
+                <FastImage
+                  resizeMode="contain"
+                  source={require('@images/invite-flow/play-large.webp')}
+                  style={styles.playIcon}
+                />
+              </View>
             </View>
-          </View>
-        </Show>
+          </Show>
+        </Pressable>
       </Show>
       <Show when={!!item.content}>
         <StyledText>{item.content}</StyledText>
@@ -98,23 +116,25 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
             renderItem={renderItem}
           />
         </View>
-        <Pressable style={styles.mailWrapper} onPress={navigateToEmail}>
-          <StyledText style={styles.mailText}>
-            If you need more help, please email us
-          </StyledText>
-          <BaseButton
-            label="support@schmoozedating.com"
-            size="sm"
-            variant="outline"
-            icon={
-              <FastImage
-                source={require('@images/invite-crush/mail-invite.webp')}
-                style={styles.mailIcon}
-              />
-            }
-            onPress={navigateToEmail}
-          />
-        </Pressable>
+        <Show>
+          <Pressable style={styles.mailWrapper} onPress={navigateToEmail}>
+            <StyledText style={styles.mailText}>
+              If you need more help, please email us
+            </StyledText>
+            <BaseButton
+              label="support@schmoozedating.com"
+              size="sm"
+              variant="outline"
+              icon={
+                <FastImage
+                  source={require('@images/invite-crush/mail-invite.webp')}
+                  style={styles.mailIcon}
+                />
+              }
+              onPress={navigateToEmail}
+            />
+          </Pressable>
+        </Show>
       </View>
     </ScreenFrame>
   );

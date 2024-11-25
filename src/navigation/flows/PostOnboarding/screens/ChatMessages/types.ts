@@ -3,7 +3,6 @@ import type { DateStampMessage, Media, Message, UserSentMessage } from '@types';
 import { IPov } from '@api/v3/matches/types';
 
 const ChatMessagesScreenRoutes = [
-  'CSChatMessagesList',
   'MessageMedia',
   'NonCSChatMessagesList',
   'SelectedChatMessage',
@@ -20,7 +19,6 @@ type InternalChatMessagesScreenStackParamList = {
     initialMessageId?: string;
   };
   MediaCaption: { localImage: string; onSubmitCaption: (text: string) => void };
-  CSChatMessagesList: undefined;
   MessageMedia: { media: Media<'image'> | Media<'video'> };
   NonCSChatMessagesList: {
     chatRoomId: string;
@@ -64,11 +62,11 @@ type InternalChatMessagesScreenStackParamList = {
  */
 type ChatMessagesScreenStackParamList = Pick<
   InternalChatMessagesScreenStackParamList,
-  | 'CSChatMessagesList'
   | 'NonCSChatMessagesList'
   | 'POVFullScreen'
   | 'CommunityChat'
   | 'MediaCaption'
+  | 'MessageMedia'
 >;
 
 export type {

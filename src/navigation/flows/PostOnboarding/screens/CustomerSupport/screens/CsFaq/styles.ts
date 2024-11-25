@@ -18,10 +18,16 @@ const styles = StyleSheet.create({
   innerWrapper: {
     gap: dimensions[8],
   },
+  listHeader: { gap: 32, marginTop: 24 },
+  listStyles: {
+    gap: 16,
+    paddingBottom: 60,
+    paddingHorizontal: 20,
+  },
   oddItem: {
     marginLeft: 16,
   },
-  wrapper: { flex: 1, gap: dimensions[6] },
+  wrapper: { flex: 1 },
 });
 
 export default styles;

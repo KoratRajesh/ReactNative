@@ -1,7 +1,9 @@
-import { ChatGestureDetector, UserSentMessage } from '../../../../components';
-
 import type { Props } from './types';
 import styles from './styles';
+import {
+  ChatGestureDetector,
+  UserSentMessage,
+} from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 
 const Message = ({
   data,

@@ -36,17 +36,13 @@ const TicketStatus = () => {
   }, [csChatRoomDetails]);
 
   const navigateToChat = () => {
-    navigation.navigate('ChatMessages', {
-      screen: 'CSChatMessagesList',
-    });
+    navigation.navigate('CSChatMessages');
   };
 
   return (
     <View style={{ gap: 16 }}>
       <Show when={hasEverOpenedTickets}>
-        <StyledText style={{ paddingHorizontal: 16 }} variant="h4">
-          Recent Messages
-        </StyledText>
+        <StyledText variant="h4">Recent Messages</StyledText>
       </Show>
       <Pressable
         disabled={!hasEverOpenedTickets}

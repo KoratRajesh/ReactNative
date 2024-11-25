@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 
 import {
   BottomSheet,
+  BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
   StyledText,
@@ -71,36 +72,38 @@ const CsFaqScreen = ({ navigation }: Props) => {
 
   const onPressFaqInSheet = (faq: CustomerSupportFaq) => {
     bottomSheetRef.current?.dismiss();
-    setTimeout(() => {
-      navigation.navigate('CsFaqAnswer', { faqs: [faq] });
-    }, 100);
+    navigation.navigate('CsFaqAnswer', { faqs: [faq] });
   };
 
   return (
-    <ScreenFrame>
-      <View style={styles.wrapper}>
-        <Header />
-        <View style={styles.innerWrapper}>
-          <TicketStatus />
-          <FlatList
-            bounces={false}
-            contentContainerStyle={{ gap: 16, paddingHorizontal: 20 }}
-            data={faqData}
-            numColumns={2}
-            renderItem={renderItem}
-            ListHeaderComponent={
-              <StyledText variant="h4">Quick FAQs</StyledText>
-            }
-          />
+    <BottomSheetProvider>
+      <ScreenFrame>
+        <View style={styles.wrapper}>
+          <Header />
+          <View style={styles.innerWrapper}>
+            <FlatList
+              bounces={false}
+              contentContainerStyle={styles.listStyles}
+              data={faqData}
+              numColumns={2}
+              renderItem={renderItem}
+              ListHeaderComponent={
+                <View style={styles.listHeader}>
+                  <TicketStatus />
+                  <StyledText variant="h4">Quick FAQs</StyledText>
+                </View>
+              }
+            />
+          </View>
         </View>
-      </View>
-      <BottomSheet ref={bottomSheetRef}>
-        <FaqSheet
-          selectedFaq={selectedFaq ?? ''}
-          onPressFaq={onPressFaqInSheet}
-        />
-      </BottomSheet>
-    </ScreenFrame>
+        <BottomSheet ref={bottomSheetRef}>
+          <FaqSheet
+            selectedFaq={selectedFaq ?? ''}
+            onPressFaq={onPressFaqInSheet}
+          />
+        </BottomSheet>
+      </ScreenFrame>
+    </BottomSheetProvider>
   );
 };
 
