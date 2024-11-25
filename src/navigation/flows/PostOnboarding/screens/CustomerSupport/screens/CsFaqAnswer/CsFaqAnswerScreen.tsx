@@ -48,7 +48,13 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-  const { mutate: createCSTicket, isLoading } = useCreateCSTicket();
+  const { mutate: createCSTicket, isLoading } = useCreateCSTicket({
+    onSuccess: () => {
+      setTimeout(() => {
+        navigation.replace('CSChatMessages');
+      }, 100);
+    },
+  });
 
   const { data: csChatRoomId } = useCSChatRoomIdQuery();
   const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({

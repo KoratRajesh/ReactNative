@@ -4,8 +4,8 @@ import {
   CsFaqScreen,
   CsFaqAnswerScreen,
   ReportCSBugScreen,
-  CsAdminMessagesScreen,
   CSChatMessagesListScreen,
+  CsMessageMediaScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -28,16 +28,16 @@ const CustomerSupportScreen = () => {
           name="CsFaq"
         />
         <CustomerSupportScreenStack.Screen
+          component={CsMessageMediaScreen}
+          name="MessageMedia"
+        />
+        <CustomerSupportScreenStack.Screen
           component={ReportCSBugScreen}
           name="ReportCSBug"
         />
         <CustomerSupportScreenStack.Screen
           component={CsFaqAnswerScreen}
           name="CsFaqAnswer"
-        />
-        <CustomerSupportScreenStack.Screen
-          component={CsAdminMessagesScreen}
-          name="CsAdminMessages"
         />
         <CustomerSupportScreenStack.Screen
           component={CSChatMessagesListScreen}

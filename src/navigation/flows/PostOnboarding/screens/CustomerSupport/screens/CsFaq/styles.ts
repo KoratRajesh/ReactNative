@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
   listHeader: { gap: 32, marginTop: 24 },
   listStyles: {
     gap: 16,
-    paddingBottom: 60,
+    paddingBottom: 340, // height of header + padding
     paddingHorizontal: 20,
   },
   oddItem: {

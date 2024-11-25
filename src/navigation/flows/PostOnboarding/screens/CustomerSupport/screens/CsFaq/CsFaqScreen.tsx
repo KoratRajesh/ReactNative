@@ -79,7 +79,16 @@ const CsFaqScreen = ({ navigation }: Props) => {
     <BottomSheetProvider>
       <ScreenFrame>
         <View style={styles.wrapper}>
-          <Header />
+          <View
+            onLayout={(e) =>
+              console.log(
+                'e.nativeEvent.layout.height',
+                e.nativeEvent.layout.height
+              )
+            }
+          >
+            <Header />
+          </View>
           <View style={styles.innerWrapper}>
             <FlatList
               bounces={false}
