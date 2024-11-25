@@ -1,4 +1,4 @@
-import { Pressable, View, ViewStyle, Linking } from 'react-native';
+import { Pressable, View, ViewStyle, Linking, Dimensions } from 'react-native';
 import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
 
 import styles from './styles';
@@ -14,6 +14,7 @@ import { useCallback } from 'react';
 import { Media } from '@types';
 import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 
+const MAX_WIDTH = Dimensions.get('window').width - 40;
 const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
   const messageList = route.params.messageList;
 
@@ -53,6 +54,7 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
     <CommunityBubble
       isVerified
       isSentBySelf={false}
+      maxWidth={MAX_WIDTH}
       showDetails={false}
       type={item.type}
       userPhoto={''}

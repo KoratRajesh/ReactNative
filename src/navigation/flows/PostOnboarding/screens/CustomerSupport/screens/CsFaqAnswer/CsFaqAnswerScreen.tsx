@@ -21,6 +21,7 @@ import {
 import { colors, dimensions } from '@foundation';
 import { CustomerSupportFaq } from '@api';
 import {
+  CreateTicketLocalCacheData,
   useCreateCSTicket,
   useCsChatRoomDetailsQuery,
   useCSChatRoomIdQuery,
@@ -36,8 +37,9 @@ import {
 } from './components';
 import styles from './styles';
 import { Props } from './types';
-import { createTextMessage } from '@utils';
+import { createTextMessage, QueryKeyGenerator } from '@utils';
 import { Modal } from 'react-native';
+import { useQueryClient } from '@providers';
 
 const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -46,12 +48,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const { data: userId } = useUserDetailsQuery({
     select: (data) => data.userId,
   });
-
-  const { mutate: createCSTicket, isLoading } = useCreateCSTicket({
-    onSuccess: () => {
-      navigation.replace('CSChatMessages');
-    },
-  });
+  const { mutate: createCSTicket, isLoading } = useCreateCSTicket();
 
   const { data: csChatRoomId } = useCSChatRoomIdQuery();
   const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
@@ -69,6 +66,8 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const faqSheetRef = useRef<BottomSheetRef>(null);
   const searchSheetRef = useRef<BottomSheetRef>(null);
   const chatWithUsRef = useRef<BottomSheetRef>(null);
+
+  const queryClient = useQueryClient();
 
   const navigateToPreviousScreen = () => {
     if (navigation.canGoBack()) {
@@ -96,7 +95,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressChatWithUs = () => {
-    if (csChatRoomDetails?.queryStatus !== 'OPEN') {
+    if (csChatRoomDetails?.queryStatus === 'OPEN') {
       navigation.replace('CSChatMessages');
     } else {
       chatWithUsRef.current?.present();
@@ -104,7 +103,14 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressCategory = (tagId: number) => {
-    createCSTicket({ tagId });
+    /**
+     * We store data in local cache so that when the user goes to the chat messages screen and sends the message, the ticket is created with the tagId
+     */
+    queryClient.setQueryData<CreateTicketLocalCacheData>(
+      QueryKeyGenerator.CreateTicketLocalCache(),
+      { payload: { tagId } }
+    );
+    navigation.replace('CSChatMessages');
   };
 
   const onPressSend = () => {
@@ -117,6 +123,7 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
       senderId: userId ?? 0,
       type: 'text',
     });
+
     createCSTicket({
       tagId: queryFormData.tagId,
       messageDetails: {

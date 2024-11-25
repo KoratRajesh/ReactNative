@@ -2,6 +2,7 @@ import { InputBox, MessageList } from './components';
 import { ScreenFrame, Show } from '@components';
 import {
   useAppAssets,
+  useCreateTicketLocalCache,
   useCsChatRoomDetailsQuery,
   useCSChatRoomIdQuery,
 } from '@hooks';
@@ -12,17 +13,21 @@ import { dimensions } from '@foundation';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUpdateLastReadTimeMutation } from '@hooks';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   KeyboardAdjustableFrame,
   MessagesPageHeader,
 } from '../../../ChatMessages/components';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const wrapperStyle = {
     paddingTop: Math.max(dimensions[14], top),
   };
+  const { data: createTicketLocalCache } = useCreateTicketLocalCache();
+  const queryClient = useQueryClient();
 
   const { mutate } = useUpdateLastReadTimeMutation();
 
@@ -58,12 +63,22 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
   const { data: booUri } = useAppAssets({
     select: (data) => data.other['schmooze-boo-dp'],
   });
-  console.log({ cccc: chatRoomDetails?.queryStatus });
   const hasOpenTickets = useMemo(() => {
     if (!chatRoomDetails) return false;
     if (!chatRoomDetails.queryStatus) return false;
     return chatRoomDetails.queryStatus !== 'RESOLVED';
   }, [chatRoomDetails]);
+
+  useEffect(() => {
+    const navListener = navigation.addListener('beforeRemove', () => {
+      console.log('beforeRemove');
+      queryClient.removeQueries({
+        exact: true,
+        queryKey: QueryKeyGenerator.CreateTicketLocalCache(),
+      });
+    });
+    return navListener;
+  }, [navigation, queryClient]);
 
   return (
     <ScreenFrame>
@@ -78,15 +93,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
           <FastImage
             source={require('@images/common/doodle-black.webp')}
-            style={{
-              position: 'absolute',
-              bottom: 66,
-              left: 0,
-              right: 0,
-              width: '100%',
-              top: 0,
-              opacity: 0.06,
-            }}
+            style={styles.doodle}
           />
           <Show
             fallback={<View style={styles.listFallback} />}
@@ -98,7 +105,7 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
               navigateToVerifyProfile={navigateToVerifyProfile}
             />
           </Show>
-          <Show when={hasOpenTickets}>
+          <Show when={hasOpenTickets || !!createTicketLocalCache?.payload}>
             <InputBox chatRoomId={chatRoomId} />
           </Show>
         </KeyboardAdjustableFrame>

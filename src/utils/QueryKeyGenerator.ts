@@ -180,6 +180,11 @@ const QueryKeyGenerator = {
   NotificationCenter: (topics: string) => ['Notification', 'Center', topics],
 
   CsFaqs: () => ['customer-support', 'faqs'],
+  CreateTicketLocalCache: () => [
+    'customer-support',
+    'createTicket',
+    'localCache',
+  ],
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
 } as const;
 
