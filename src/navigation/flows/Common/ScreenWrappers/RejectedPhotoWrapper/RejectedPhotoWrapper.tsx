@@ -94,12 +94,15 @@ const RejectedPhotoUploadScreen = ({
       eventName: eventName,
       eventType: EventEnum.RejectedFaceBlocker,
       properties: {
-        ...customProperties,
+        ...(customProperties ?? {}),
         flow: 'onboarding',
       },
     });
   };
 
+  useEffect(() => {
+    logEvent('Appeared');
+  }, []);
   useCSChatRoomIdQuery();
 
   const onPressIncognito = () => {
