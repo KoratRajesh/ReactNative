@@ -13,6 +13,10 @@ export type AIChatroomRawResponse = {
           chatroom_id: string;
           image: string;
         };
+        sexual_wellness: {
+          chatroom_id: string;
+          image: string;
+        };
       };
     };
   };

@@ -1,20 +1,21 @@
 import * as Haptics from 'expo-haptics';
-import { ReactNode, useRef } from 'react';
-import { Dimensions, View } from 'react-native';
-import MemeCard from '../MemeCard';
-import PromoCard from '../PromoCard';
-import Swipeable from '../Swipeable';
-
-import styles from './styles';
 
 import { AnalyticsManager, EventEnum } from '@managers';
-import type { MemeSwipeableItem } from '@types';
-import type { MemeSwipeAction } from '../../types';
+import { Dimensions, View } from 'react-native';
+import { ReactNode, useRef } from 'react';
+
 import { CompleteProfileCard } from '../CompleteProfileCard';
 import LastMemeCard from '../LastMemeCard';
+import MemeCard from '../MemeCard';
+import type { MemeSwipeAction } from '../../types';
+import type { MemeSwipeableItem } from '@types';
+import PromoCard from '../PromoCard';
 import PromoteReferralCard from '../PromoteReferralCard';
 import type { Props } from './types';
+import SexualWellnessCard from '../SexualWellnessCard';
+import Swipeable from '../Swipeable';
 import TwoXExhaustedCard from '../TwoXExhaustedCard';
+import styles from './styles';
 
 const memeExhaustBucketList: string[] = [
   'exhaustion_prompt_for_purchase',
@@ -98,6 +99,9 @@ const CardStack = ({
         renderedCard = (
           <PromoteReferralCard onPressButton={openReferralSheet} />
         );
+        break;
+      case 'sexual_wellness_discovery_card':
+        renderedCard = <SexualWellnessCard />;
         break;
       default:
         renderedCard = (

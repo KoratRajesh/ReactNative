@@ -1,4 +1,5 @@
 import { borderRadii, colors, dimensions } from '@foundation';
+
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
@@ -45,14 +46,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   logoWrapper: {
-    backgroundColor: colors.primary.blueShadesBlue_10,
-    borderRadius: borderRadii['full'],
+    // backgroundColor: colors.primary.blueShadesBlue_10,
+    // borderRadius: borderRadii['full'],
     overflow: 'hidden',
-    padding: dimensions[2],
+    // padding: dimensions[2],
   },
   optionLogo: {
     aspectRatio: 1,
-    height: dimensions[9],
+    height: dimensions[11],
   },
   personaSetter: {
     color: colors.typography.vampireBlack,
@@ -64,6 +65,17 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 4,
     justifyContent: 'center',
+  },
+  unreadDot: {
+    backgroundColor: colors.semantics.cinnamonRed,
+    borderColor: colors.background.tidalGreen,
+    borderRadius: borderRadii['full'],
+    borderWidth: 1.6,
+    height: dimensions[3],
+    position: 'absolute',
+    right: -3,
+    top: -3,
+    width: dimensions[3],
   },
 });
 

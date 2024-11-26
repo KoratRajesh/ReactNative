@@ -12,6 +12,7 @@ export type PurchasableGroupTypes =
   | 'THUGLIFE_SPECS'
   | 'TISSUE_BOX'
   | 'TWO_X_MEMES'
+  | 'ROSE'
   | 'AI_MESSAGE';
 export interface CardMetaItemRaw {
   item_desc_url: string;

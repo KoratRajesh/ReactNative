@@ -42,7 +42,7 @@ import {
   PaymentErrorModal,
   PaymentSuccessModal,
 } from '@navigation/flows/PostOnboarding/screens/Monetization/screens/Pricing/components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useAIBotFeatureQuery,
   useAIChatRoomDetailsQuery,
@@ -58,9 +58,9 @@ import { Alert } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 import { Props } from './types';
+import camelize from 'camelize';
 import { createAiGiftMessage } from './utils';
 import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
@@ -75,11 +75,13 @@ const groupTypeMap = {
   THUGLIFE_SPECS: 'thuglifeSpecs',
   TISSUE_BOX: 'tissueBox',
   CHOCOLATE: 'chocolate',
+  ROSE: 'rose',
 };
 
 const itemsMap = {
   rant: ['notebook', 'tissueBox', 'candle'],
   roast: ['tea', 'crown', 'thuglifeSpecs'],
+  sexualWellness: ['rose', 'chocolate', 'candle'],
 };
 
 const AIChatScreen = ({ navigation, route }: Props) => {
@@ -101,11 +103,16 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const onPressBack = () => {
     if (navigation.canGoBack()) {
-      navigation.goBack();
+      navigation.pop();
     }
   };
 
   const [chatRoomId, setChatRoomId] = useState(route.params.chatroomId);
+
+  useEffect(() => {
+    setChatRoomId(route.params.chatroomId);
+  }, [route.params.chatroomId]);
+
   const { mutate: aiBotMutate } = useSendAIBotMessageMutation();
 
   const { data } = useAIChatRoomDetailsQuery({ roomId: chatRoomId });
@@ -160,7 +167,18 @@ const AIChatScreen = ({ navigation, route }: Props) => {
 
   const selfUserId = selfData?.userId ?? -1;
   const name = otherUserData?.firstName ?? '';
-  const avatarUrl = otherUserData?.profilePicUrl ?? '';
+
+  const [avatarUrl, setAvatarUrl] = useState('');
+
+  useEffect(() => {
+    if (currentPersona && aiBotData) {
+      console.log('currentPersona', currentPersona);
+      console.log('aiBotData', aiBotData);
+      setAvatarUrl(
+        aiBotData?.chatroomDetails.chatroomMeta[camelize(currentPersona)].image
+      );
+    }
+  }, [currentPersona, aiBotData]);
 
   const [optionsVisible, setOptionsVisible] = useState(true);
 
@@ -346,6 +364,10 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     });
   };
 
+  const convertCamelToSnake = (str: string) => {
+    return str.replace(/([a-zA-Z])(?=[A-Z])/g, '$1_').toLowerCase();
+  };
+
   const sendGiftMessage = useCallback(
     async (groupType: PurchasableGroupTypes) => {
       if (!data?.botType) return;
@@ -358,7 +380,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         chatRoomId,
         message,
         conversationId: data?.currentConversationId ?? '',
-        botType: data?.botType ?? '',
+        botType: convertCamelToSnake(data?.botType ?? ''),
       });
     },
     [
@@ -375,7 +397,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     if ((availableItems?.itemsAvailable.aiMessage ?? 0) > 0) {
       if (data?.paywallDetails?.status === 'ENABLED') {
         rechargeAIMessageLimit({
-          botType: data?.botType ?? '',
+          botType: convertCamelToSnake(data?.botType ?? ''),
           chatroomId: chatRoomId,
         });
       }
@@ -395,7 +417,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         },
       });
       await rechargeAIMessageLimit({
-        botType: data?.botType ?? '',
+        botType: convertCamelToSnake(data?.botType ?? ''),
         chatroomId: chatRoomId,
       });
     } else {
@@ -429,7 +451,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     });
     bottomModalRef.current?.dismiss();
     navigation.navigate('AIConsumedProducts', {
-      botType: data?.botType as 'cupid' | 'roast' | 'rant',
+      botType: data?.botType as 'cupid' | 'roast' | 'rant' | 'sexualWellness',
     });
   }, [chatRoomId, data, navigation]);
 
@@ -480,8 +502,13 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     <ScreenFrame shouldCloseKeyboard={false}>
       <FastImage
         resizeMode="cover"
-        source={require('@images/ai-bot-screen/ai-chat-bg.webp')}
-        style={StyleSheet.absoluteFillObject}
+        source={require('@images/common/doodle-black.webp')}
+        style={[
+          StyleSheet.absoluteFillObject,
+          {
+            opacity: 0.06,
+          },
+        ]}
       />
       <View style={{ flex: 1 }}>
         <KeyboardAdjustableFrame style={styles.keyboardFrame}>
@@ -531,7 +558,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               <PromptSuggestionBox
                 chatroomId={chatRoomId}
                 conversationId={data?.currentConversationId}
-                image={otherUserData?.profilePicUrl}
+                image={avatarUrl}
                 selfUserId={selfUserId}
                 type={data?.botType}
                 onSendQuestion={() => {
@@ -593,7 +620,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         </BottomModal>
         <BottomSheet ref={personaSelectionSheetRef}>
           <PersonaSelectionSheet
-            currentPersona={currentPersona}
+            currentPersona={camelize(currentPersona)}
             onChangePersona={onChangePersona}
           />
         </BottomSheet>
@@ -606,12 +633,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </View>
-      <LinearGradient
-        colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
-        end={{ x: 1, y: 0.5 }}
-        start={{ x: 0, y: 0.5 }}
-        style={[styles.gradient, { paddingTop: Math.max(48, top) }]}
-      >
+      <View style={[styles.gradient, { paddingTop: Math.max(48, top) }]}>
         <TopNavIconButton
           icon={<CrossIcon color={colors.primary.yaleBlue} />}
           onPress={onPressBack}
@@ -622,7 +644,19 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             onPressChangePersona('top bar');
           }}
         >
-          <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              backgroundColor: colors.common.white,
+              borderRadius: borderRadii.full,
+              justifyContent: 'center',
+              alignContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <FastImage source={{ uri: avatarUrl }} style={styles.avatar} />
+          </View>
           <OutlinedText>{name}</OutlinedText>
           <Show when={data?.botType != 'cupid'}>
             <View
@@ -641,7 +675,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             size={dimensions[5]}
           />
         </Pressable>
-      </LinearGradient>
+      </View>
       <Animated.View // Special animatable View
         style={[styles.tooltip, { opacity: fadeAnim.current }]}
       >
