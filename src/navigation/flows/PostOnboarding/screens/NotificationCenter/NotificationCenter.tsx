@@ -58,7 +58,6 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
   const [notifications, setNotifications] = useState(
     [] as DBNotificationItem[]
   );
-
   const realm = useRealm();
 
   useEffect(() => {
@@ -117,21 +116,9 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
       item.notification
     ) as NotificationCenterItem;
     const onPressNotification = async () => {
-      console.log('notificationsssss', notification.cta?.action);
-      // navigation.navigate('CustomerSupport', {
-      //   screen: 'CsAdminMessages',
-      //   params: {
-      //     messageList: [
-      //       {
-      //         type: 'text',
-      //         content: 'Hello Asif, nice to meet you! Welcome to Schmooze',
-      //       },
-      //     ],
-      //   },
-      // });
       switch (notification.cta?.action) {
         case 'EXPAND_CS_MESSAGE':
-          navigation.navigate('CustomerSupport', {
+          navigation.navigate('ChatMessages', {
             screen: 'CsAdminMessages',
             params: {
               messageList: notification.cta?.details?.messagesList ?? [],

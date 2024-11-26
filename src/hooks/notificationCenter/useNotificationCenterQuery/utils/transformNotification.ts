@@ -1,4 +1,6 @@
-import { NotificationCenterItem, NotificationCenterItemRaw } from './types';
+import { NotificationCenterItem, NotificationCenterItemRaw } from '../types';
+import { CsNotifMessage, CsNotifMessageRaw } from '@types';
+import transformNotificationMessage from './transformNotificationMessage';
 
 const transformRawNotification = ({
   item,
@@ -37,7 +39,9 @@ const transformRawNotification = ({
             chatroomId: item.cta?.details?.chatroom_id,
             messageId: item.cta?.details?.message_id,
             communityIdentifier: item.cta?.details?.community_identifier,
-            messagesList: item.cta?.details?.messages_list,
+            messagesList: transformBulkNotificationMessages(
+              item.cta?.details?.messages_list
+            ),
           },
         }
       : undefined,
@@ -45,6 +49,16 @@ const transformRawNotification = ({
     topic: item.topic,
     hiddenForUserIds: item.hidden_for_user_ids,
   };
+};
+
+const transformBulkNotificationMessages = (
+  messages?: CsNotifMessageRaw[]
+): CsNotifMessage[] | undefined => {
+  if (!messages) return undefined;
+  const transformedData = messages.map((item) =>
+    transformNotificationMessage(item)
+  );
+  return transformedData.filter((item) => item !== undefined);
 };
 
 export { transformRawNotification };

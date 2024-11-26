@@ -39,6 +39,7 @@ type Options = Omit<
 const useSendCSMessageMutation = ({
   onError,
   onMutate,
+  onSuccess,
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
@@ -118,6 +119,7 @@ const useSendCSMessageMutation = ({
     retryDelay: (failureCount: number, error: Error) => {
       return retryDelayCondition(failureCount, error);
     },
+
     onMutate: async ({ chatRoomId, message, sentFrom }) => {
       const hasTicketCache = !!createTicketLocalCache?.payload;
       if (!hasTicketCache) {
@@ -139,6 +141,20 @@ const useSendCSMessageMutation = ({
 
       if (onMutate) {
         onMutate({ chatRoomId, message, sentFrom });
+      }
+    },
+    onSuccess: (data, { chatRoomId, message, sentFrom }, context) => {
+      const ticketCache = queryClient.getQueryData(
+        QueryKeyGenerator.CreateTicketLocalCache()
+      );
+      if (ticketCache) {
+        queryClient.removeQueries({
+          exact: true,
+          queryKey: QueryKeyGenerator.CreateTicketLocalCache(),
+        });
+      }
+      if (onSuccess) {
+        onSuccess(data, { chatRoomId, message, sentFrom }, context);
       }
     },
     onError: (error, { chatRoomId, message, sentFrom }, context) => {

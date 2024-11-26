@@ -1,4 +1,10 @@
-import type { DateStampMessage, Media, Message, UserSentMessage } from '@types';
+import type {
+  CsNotifMessage,
+  DateStampMessage,
+  Media,
+  Message,
+  UserSentMessage,
+} from '@types';
 
 import { IPov } from '@api/v3/matches/types';
 
@@ -17,6 +23,9 @@ type InternalChatMessagesScreenStackParamList = {
     chatroomIdentifier: string;
     openVerificationSheet: boolean;
     initialMessageId?: string;
+  };
+  CsAdminMessages: {
+    messageList: CsNotifMessage[];
   };
   MediaCaption: { localImage: string; onSubmitCaption: (text: string) => void };
   MessageMedia: { media: Media<'image'> | Media<'video'> };
@@ -67,6 +76,7 @@ type ChatMessagesScreenStackParamList = Pick<
   | 'CommunityChat'
   | 'MediaCaption'
   | 'MessageMedia'
+  | 'CsAdminMessages'
 >;
 
 export type {

@@ -5,6 +5,7 @@ import {
   NonCSChatMessagesListScreen,
   POVFullScreen,
   SelectedChatMessageScreen,
+  CsAdminMessagesScreen,
 } from './screens';
 
 import type { InternalChatMessagesScreenStackParamList } from './types';
@@ -37,6 +38,10 @@ const ChatMessagesScreen = () => {
           options={{
             animation: 'slide_from_bottom',
           }}
+        />
+        <ChatMessagesScreenStack.Screen
+          component={CsAdminMessagesScreen}
+          name="CsAdminMessages"
         />
         <ChatMessagesScreenStack.Screen
           component={SelectedChatMessageScreen}

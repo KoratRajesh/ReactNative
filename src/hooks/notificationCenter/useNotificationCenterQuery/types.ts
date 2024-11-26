@@ -1,3 +1,5 @@
+import { CsNotifMessage, CsNotifMessageRaw } from '@types';
+
 export type NotificationCenterItemRaw = {
   created_at: number;
   updated_at: number;
@@ -22,7 +24,7 @@ export type NotificationCenterItemRaw = {
       chatroom_id?: string;
       message_id?: string;
       community_identifier?: string;
-      messages_list?: CustomerSupportMessageList;
+      messages_list?: CsNotifMessageRaw[];
     };
   };
   expire_at?: number;
@@ -55,7 +57,7 @@ export type NotificationCenterItem = {
       chatroomId?: string;
       messageId?: string;
       communityIdentifier?: string;
-      messagesList?: CustomerSupportMessageList;
+      messagesList?: CsNotifMessage[];
     };
   };
   expireAt?: number;
