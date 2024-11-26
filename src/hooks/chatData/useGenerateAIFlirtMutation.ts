@@ -34,6 +34,7 @@ const useGenerateAIFlirtMutation = ({
       otherUserId,
       pickupLineTone,
       sessionId,
+      retryCount,
     }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
@@ -45,6 +46,7 @@ const useGenerateAIFlirtMutation = ({
         isRetry,
         otherUserId,
         pickupLineTone,
+        retryCount,
         sessionId,
       });
     },
@@ -59,13 +61,27 @@ const useGenerateAIFlirtMutation = ({
     },
     onError: async (
       error,
-      { chatroomId, isRetry, otherUserId, pickupLineTone, sessionId }
+      {
+        chatroomId,
+        isRetry,
+        otherUserId,
+        pickupLineTone,
+        sessionId,
+        retryCount,
+      }
     ) => {
       Logger.error({ error: error as Error });
       if (onError) {
         onError(
           error,
-          { chatroomId, isRetry, otherUserId, pickupLineTone, sessionId },
+          {
+            chatroomId,
+            isRetry,
+            otherUserId,
+            pickupLineTone,
+            sessionId,
+            retryCount,
+          },
           undefined
         );
       }

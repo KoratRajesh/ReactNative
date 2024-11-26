@@ -17,6 +17,7 @@ const transformAvailableItemsData = (
       thuglifeSpecs: rawData.items_allocated.thuglife_specs ?? -1,
       tissueBox: rawData.items_allocated.tissue_box ?? -1,
       aiMessage: rawData.items_allocated.ai_message ?? -1,
+      rose: rawData.items_allocated.rose ?? -1,
     },
     itemsAvailable: {
       superlike: rawData.items_available.superlike ?? -1,
@@ -31,6 +32,7 @@ const transformAvailableItemsData = (
       thuglifeSpecs: rawData.items_available.thuglife_specs ?? -1,
       tissueBox: rawData.items_available.tissue_box ?? -1,
       aiMessage: rawData.items_available.ai_message ?? -1,
+      rose: rawData.items_available.rose ?? -1,
     },
     premiumDetails: rawData.premium_details
       ? {

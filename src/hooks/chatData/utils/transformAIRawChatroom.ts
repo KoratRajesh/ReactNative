@@ -1,5 +1,6 @@
 import { ChatRoomUser, ChatRoomUserRaw } from '@types';
 
+import camelise from 'camelize';
 import transformRawMessage from './transformRawMessage';
 
 const transformAIRawChatroom = (rawChatRoom) => {
@@ -18,7 +19,7 @@ const transformAIRawChatroom = (rawChatRoom) => {
     invisibleToUserIds: rawChatRoom.invisible_to_user_ids ?? [],
     isDeleted: rawChatRoom.is_deleted ?? false,
     isClosed: rawChatRoom.is_closed,
-    botType: rawChatRoom.bot_type,
+    botType: camelise(rawChatRoom.bot_type),
     lastMessageDetails: parsedLastMessage,
     lastMessageSender: rawChatRoom.last_message_details
       ? rawChatRoom.last_message_details.sender

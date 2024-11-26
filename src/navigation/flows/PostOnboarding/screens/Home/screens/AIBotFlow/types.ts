@@ -14,7 +14,7 @@ type AIBotFlowStackParamList = {
   };
   SelectedChatMessage: undefined;
   AIConsumedProducts: {
-    botType: 'cupid' | 'roast' | 'rant';
+    botType: 'cupid' | 'roast' | 'rant' | 'sexualWellness';
   };
 };
 

@@ -1,21 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-
-import { StyledText } from '@components';
-import { useFetchInitData, useFetchProducts } from '@hooks';
-import { Baseplan, SKU, VisibleOn } from '@types';
-
-import styles from './styles';
-import { Props } from './types';
-import { getProducts } from 'react-native-iap';
-import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Baseplan, SKU, VisibleOn } from '@types';
+import { Pressable, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFetchInitData, useFetchProducts } from '@hooks';
+
+import FastImage from 'react-native-fast-image';
+import { Props } from './types';
+import { StyledText } from '@components';
+import { getProducts } from 'react-native-iap';
+import styles from './styles';
+import { usePurchaseHandler } from '@navigation/flows/PostOnboarding/screens/Monetization/hooks';
 
 const personaVisibleOnMap = {
   rant: 'RANT_AI',
   roast: 'ROAST_AI',
   cupid: 'CUPID_AI',
+  sexualWellness: 'SEXUAL_WELLNESS_AI',
 };
 
 const AIPurchaseSheet = ({

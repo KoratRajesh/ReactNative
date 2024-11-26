@@ -1,8 +1,6 @@
-import { Show } from '@components';
-
-import { usePendingMatches } from '@hooks';
-
 import type { Props } from './types';
+import { Show } from '@components';
+import { usePendingMatches } from '@hooks';
 
 const MatchWidgetVisibilityDetector = ({ children }: Props) => {
   const { data: isWidgetVisible = false } = usePendingMatches({

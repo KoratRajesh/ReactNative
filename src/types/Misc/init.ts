@@ -158,6 +158,7 @@ interface Init_Raw {
       cupid: string;
       rant: string;
       roast: string;
+      sexual_wellness: string;
     };
     gift_url_map: {
       CANDLE: string;
@@ -167,6 +168,7 @@ interface Init_Raw {
       TEA: string;
       THUGLIFE_SPECS: string;
       TISSUE_BOX: string;
+      ROSE: string;
     };
   };
 }
