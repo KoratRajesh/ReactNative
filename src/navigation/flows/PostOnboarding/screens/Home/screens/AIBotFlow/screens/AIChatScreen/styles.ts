@@ -12,8 +12,8 @@ const styles = StyleSheet.create({
     aspectRatio: 1 / 1,
     backgroundColor: colors.common.white,
     borderRadius: borderRadii.full,
-    height: dimensions[9],
-    width: 36,
+    height: dimensions[8],
+    width: 32,
   },
   avatarHeader: {
     alignItems: 'center',
@@ -23,7 +23,8 @@ const styles = StyleSheet.create({
   },
   gradient: {
     alignItems: 'center',
-    backgroundColor: colors.common.white,
+    backgroundColor: colors.background.arcticBlue,
+    elevation: 10,
     flexDirection: 'row',
     gap: 12,
     paddingBottom: 16,

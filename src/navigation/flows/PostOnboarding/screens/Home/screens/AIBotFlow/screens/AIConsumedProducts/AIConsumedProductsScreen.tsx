@@ -19,6 +19,7 @@ const textMap = {
   cupid: 'CupidAI',
   rant: 'RantAI',
   roast: 'RoastAI',
+  sexualWellness: 'Sex Ed AI',
 };
 
 const AIConsumedProductsScreen = ({ navigation, route }: Props) => {

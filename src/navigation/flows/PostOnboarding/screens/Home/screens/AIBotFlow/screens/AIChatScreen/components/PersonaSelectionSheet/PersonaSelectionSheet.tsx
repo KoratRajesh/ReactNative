@@ -83,8 +83,8 @@ const PersonaSelectionSheet = ({ currentPersona, onChangePersona }) => {
         botType="sexualWellness"
         currentPersona={currentPersona}
         data={data}
-        description="Honest answers to everything you’ve been curious (or shy) to ask"
-        heading="Sex-Ed AI"
+        description="Honest answers to everything you’ve been curious or shy to ask"
+        heading="Sex Ed AI"
         onPressTile={onPressTile}
       />
     </View>

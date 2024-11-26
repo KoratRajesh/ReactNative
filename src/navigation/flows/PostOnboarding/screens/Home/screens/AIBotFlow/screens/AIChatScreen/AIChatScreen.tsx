@@ -58,7 +58,6 @@ import { Alert } from 'react-native';
 import AnimatedLottieView from 'lottie-react-native';
 import FastImage from 'react-native-fast-image';
 import { KeyboardAdjustableFrame } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
-import { LinearGradient } from 'expo-linear-gradient';
 import LottieView from 'lottie-react-native';
 import { Props } from './types';
 import camelize from 'camelize';
@@ -76,11 +75,13 @@ const groupTypeMap = {
   THUGLIFE_SPECS: 'thuglifeSpecs',
   TISSUE_BOX: 'tissueBox',
   CHOCOLATE: 'chocolate',
+  ROSE: 'rose',
 };
 
 const itemsMap = {
   rant: ['notebook', 'tissueBox', 'candle'],
   roast: ['tea', 'crown', 'thuglifeSpecs'],
+  sexualWellness: ['rose', 'chocolate', 'candle'],
 };
 
 const AIChatScreen = ({ navigation, route }: Props) => {
@@ -102,11 +103,16 @@ const AIChatScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
   const onPressBack = () => {
     if (navigation.canGoBack()) {
-      navigation.goBack();
+      navigation.pop();
     }
   };
 
   const [chatRoomId, setChatRoomId] = useState(route.params.chatroomId);
+
+  useEffect(() => {
+    setChatRoomId(route.params.chatroomId);
+  }, [route.params.chatroomId]);
+
   const { mutate: aiBotMutate } = useSendAIBotMessageMutation();
 
   const { data } = useAIChatRoomDetailsQuery({ roomId: chatRoomId });
@@ -391,7 +397,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
     if ((availableItems?.itemsAvailable.aiMessage ?? 0) > 0) {
       if (data?.paywallDetails?.status === 'ENABLED') {
         rechargeAIMessageLimit({
-          botType: data?.botType ?? '',
+          botType: convertCamelToSnake(data?.botType ?? ''),
           chatroomId: chatRoomId,
         });
       }
@@ -411,7 +417,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         },
       });
       await rechargeAIMessageLimit({
-        botType: data?.botType ?? '',
+        botType: convertCamelToSnake(data?.botType ?? ''),
         chatroomId: chatRoomId,
       });
     } else {
@@ -552,7 +558,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               <PromptSuggestionBox
                 chatroomId={chatRoomId}
                 conversationId={data?.currentConversationId}
-                image={otherUserData?.profilePicUrl}
+                image={avatarUrl}
                 selfUserId={selfUserId}
                 type={data?.botType}
                 onSendQuestion={() => {
@@ -627,12 +633,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
           />
         </BottomSheet>
       </View>
-      <LinearGradient
-        colors={['#C1DFF2', '#D6EFE9', '#F8FFF2']}
-        end={{ x: 1, y: 0.5 }}
-        start={{ x: 0, y: 0.5 }}
-        style={[styles.gradient, { paddingTop: Math.max(48, top) }]}
-      >
+      <View style={[styles.gradient, { paddingTop: Math.max(48, top) }]}>
         <TopNavIconButton
           icon={<CrossIcon color={colors.primary.yaleBlue} />}
           onPress={onPressBack}
@@ -645,8 +646,8 @@ const AIChatScreen = ({ navigation, route }: Props) => {
         >
           <View
             style={{
-              width: 44,
-              height: 44,
+              width: 36,
+              height: 36,
               backgroundColor: colors.common.white,
               borderRadius: borderRadii.full,
               justifyContent: 'center',
@@ -674,7 +675,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
             size={dimensions[5]}
           />
         </Pressable>
-      </LinearGradient>
+      </View>
       <Animated.View // Special animatable View
         style={[styles.tooltip, { opacity: fadeAnim.current }]}
       >

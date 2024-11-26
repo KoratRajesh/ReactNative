@@ -22,7 +22,7 @@ import { useQueryClient } from '@providers';
 
 const PersonaSelectionScreen = ({ navigation }: Props) => {
   const { data } = useAIBotFeatureQuery({});
-  console.log('data', data?.chatroomDetails.chatroomMeta.sexualWellness);
+
   const [isRoastUnread, setIsRoastUnread] = useState(false);
   const [isRantUnread, setIsRantUnread] = useState(false);
   const [isSexualWellnessUnread, setIsSexualWellnessUnread] = useState(false);
@@ -82,6 +82,7 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
       eventType: EventEnum.AIChatScreen,
       properties: { persona: option },
     });
+
     if (data?.chatroomDetails.chatroomMeta[option]) {
       navigation.navigate('AIChatScreen', {
         chatroomId: data.chatroomDetails.chatroomMeta[option].chatroomId,
@@ -128,8 +129,8 @@ const PersonaSelectionScreen = ({ navigation }: Props) => {
         <PersonaTile
           botType="sexualWellness"
           data={data}
-          description="Honest answers to everything you’ve been curious (or shy) to ask"
-          heading="Sex-Ed AI"
+          description="Honest answers to everything you’ve been curious or shy to ask"
+          heading="Sex Ed AI"
           isUnread={isSexualWellnessUnread}
           onPressOption={onPressOption}
         />

@@ -1,6 +1,6 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import { Chip, StyledText } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import { convertCamelToSnake, createTextMessage } from '@utils';
 import {
   useAIPromptsQuery,
@@ -27,6 +27,7 @@ const PromptSuggestionBox = ({
     roast:
       'Ready to get roasted? Here are some suggestions, but you can ask anything..',
     rant: 'Have something to vent about? I’m here to listen and help you through with care and advice',
+    sexualWellness: 'Curious? Let’s make sense of it all, simply and openly',
   };
 
   const renderedOptions = data?.topicPrompts?.[type]?.map((a) => {
@@ -77,16 +78,28 @@ const PromptSuggestionBox = ({
         borderColor: colors.divider.dividerWhiteDiv,
       }}
     >
-      <FastImage
-        source={{ uri: image }}
+      <View
         style={{
-          height: 80,
-          width: 80,
-          backgroundColor: colors.common.transparent,
-          borderRadius: borderRadii.full,
+          height: 60,
+          width: 60,
+          backgroundColor:
+            type === 'rant'
+              ? colors.common.transparent
+              : colors.primary.blueShadesBlue_10,
+          borderRadius: 8,
           marginBottom: 12,
         }}
-      />
+      >
+        <FastImage
+          source={{ uri: image }}
+          style={{
+            height: 60,
+            width: 60,
+
+            // borderRadius: borderRadii.full,
+          }}
+        />
+      </View>
       <StyledText
         variant="h1"
         style={{

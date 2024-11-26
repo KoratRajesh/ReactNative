@@ -24,6 +24,7 @@ export type AvailableItemRaw = {
     candle: number;
     chocolate: number;
     crown: number;
+    rose: number;
     notebook: number;
     tea: number;
     thuglife_specs: number;
@@ -43,6 +44,7 @@ export type AvailableItemRaw = {
     thuglife_specs: number;
     tissue_box: number;
     ai_message: number;
+    rose: number;
   };
   premium_details: {
     validity_type: string;
@@ -70,6 +72,7 @@ export type AvailableItems = {
     tea: number;
     thuglifeSpecs: number;
     tissueBox: number;
+    rose: number;
     aiMessage: number;
   };
   itemsAvailable: {
@@ -84,6 +87,7 @@ export type AvailableItems = {
     tea: number;
     thuglifeSpecs: number;
     tissueBox: number;
+    rose: number;
     aiMessage: number;
   };
   premiumDetails: {
