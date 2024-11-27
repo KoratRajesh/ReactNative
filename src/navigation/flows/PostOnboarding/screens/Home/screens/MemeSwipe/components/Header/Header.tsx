@@ -151,6 +151,10 @@ const Header = () => {
   // console.log(items, 'items');
 
   const navigateToNotificationCenter = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.FeedScreen,
+      eventName: 'Notification Center clicked',
+    });
     navigation.navigate('NotificationCenter');
   };
 

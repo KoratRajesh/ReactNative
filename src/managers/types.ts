@@ -101,6 +101,7 @@ export enum EventEnum {
   OnboardingIncognito = 'Onboarding Incognito',
   OnboardingLocationBlocker = 'Onboarding Location Blocker',
   OnboardingNotification = 'Onboarding Notifications',
+  NotificationCenter = 'Notification Center',
 
   // Incognito prompt
   IncognitoPrompt = 'Incognito Prompt',

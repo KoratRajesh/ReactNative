@@ -34,6 +34,7 @@ import { dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NotificationCenterScreen = ({ navigation }: Props) => {
   const { fetchNextPage, isFetchingNextPage, hasNextPage } =
@@ -140,6 +141,15 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
       item.notification
     ) as NotificationCenterItem;
     const onPressNotification = async () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.NotificationCenter,
+        eventName: 'Notification clicked',
+        properties: {
+          action: notification.cta?.action,
+          topic: notification.topic,
+          notificationId: item.notificationId,
+        },
+      });
       switch (notification.cta?.action) {
         case 'EDIT_PROFILE':
           navigation.navigate('UserProfile', {
