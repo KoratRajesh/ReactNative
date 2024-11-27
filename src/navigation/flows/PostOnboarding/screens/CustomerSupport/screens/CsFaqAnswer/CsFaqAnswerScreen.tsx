@@ -101,7 +101,10 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressChatWithUs = () => {
-    if (csChatRoomDetails?.queryStatus === 'OPEN') {
+    if (
+      csChatRoomDetails?.queryStatus &&
+      csChatRoomDetails?.queryStatus !== 'RESOLVED'
+    ) {
       navigation.replace('CSChatMessages');
     } else {
       chatWithUsRef.current?.present();
@@ -129,6 +132,11 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
       senderId: userId ?? 0,
       type: 'text',
     });
+
+    if (csChatRoomDetails?.queryStatus !== 'RESOLVED') {
+      navigation.replace('CSChatMessages');
+      return;
+    }
 
     createCSTicket({
       tagId: queryFormData.tagId,

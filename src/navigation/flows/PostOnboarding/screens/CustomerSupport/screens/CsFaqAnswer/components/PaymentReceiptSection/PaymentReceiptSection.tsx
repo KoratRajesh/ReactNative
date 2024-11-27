@@ -65,7 +65,10 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
       width: CHAT_BUBBLE_WIDTH,
     });
 
-    if (csChatRoomDetails?.queryStatus === 'OPEN') {
+    if (
+      csChatRoomDetails?.queryStatus &&
+      csChatRoomDetails?.queryStatus !== 'RESOLVED'
+    ) {
       sendCSMessage({
         chatRoomId: chatRoomId ?? '',
         message,
@@ -108,7 +111,7 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
   };
 
   const storeImage =
-    Platform.OS !== 'ios'
+    Platform.OS === 'ios'
       ? require('@images/customer-support/payment-receipt-info-ios.webp')
       : require('@images/customer-support/payment-receipt-info-android.webp');
 

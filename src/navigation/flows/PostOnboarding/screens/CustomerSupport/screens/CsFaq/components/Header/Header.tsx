@@ -51,7 +51,7 @@ const Header = () => {
         faqs: data,
         searchQuery: search,
       });
-    }, 100);
+    }, 250);
   };
 
   return (

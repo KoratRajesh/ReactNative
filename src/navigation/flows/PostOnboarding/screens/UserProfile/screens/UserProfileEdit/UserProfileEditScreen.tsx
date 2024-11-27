@@ -35,6 +35,7 @@ import { UserProfile } from '@types';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -349,8 +350,12 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
               setIsBlockerModalVisible(false);
             }}
             onClickCustomerSupport={() => {
-              navigation.navigate('CustomerSupport', {
-                screen: 'CsFaq',
+              navigation.navigate('ChatMessages', {
+                screen: 'CsAdminMessages',
+                params: {
+                  messageList: [{ type: 'text', content: rejectedMessageText }],
+                  showMailBlocker: true,
+                },
               });
             }}
             onClickIncognitoCallback={() => {

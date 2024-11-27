@@ -26,6 +26,7 @@ type InternalChatMessagesScreenStackParamList = {
   };
   CsAdminMessages: {
     messageList: CsNotifMessage[];
+    showMailBlocker?: boolean;
   };
   MediaCaption: { localImage: string; onSubmitCaption: (text: string) => void };
   MessageMedia: { media: Media<'image'> | Media<'video'> };

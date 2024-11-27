@@ -40,7 +40,7 @@ import {
   PhotoPicker,
 } from '../PhotoUploadWrapper/components';
 
-const rejectedMessageText = `Hey Schmoozer!
+export const rejectedMessageText = `Hey Schmoozer!
 
 As Schmooze is a dating app, it is mandatory to upload a photo showing your face clearly to continue.
 

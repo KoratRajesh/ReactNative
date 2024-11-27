@@ -1139,6 +1139,7 @@ const PostOnboardingFlow = () => {
           case 'community-chat':
             handleCommunityChatRouting(message.data, true);
             break;
+
           case 'supportChat':
             handleSupportChatRouting();
             navigationCheckedforSchmoozedYou.current = true;

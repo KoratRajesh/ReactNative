@@ -10,7 +10,6 @@ import styles from './styles';
 import { Media, CsNotifMedia, CsNotifMediaMessage } from '@types';
 import { useNavigation } from '@react-navigation/native';
 import { CsAdminNavProp } from '../../types';
-import { colors } from '@foundation';
 
 const MAX_WIDTH = Dimensions.get('window').width - 40;
 
@@ -82,10 +81,7 @@ const CSAdminMessage = ({ message, onClickAppAction }: Props) => {
             <Pressable
               onPress={() => onPressLink(message.linkUrl, message?.successUrl)}
             >
-              <StyledText
-                style={{ textAlign: 'center', color: colors.primary.yaleBlue }}
-                variant="h4"
-              >
+              <StyledText style={styles.link} variant="h4">
                 {message.linkText}
               </StyledText>
             </Pressable>

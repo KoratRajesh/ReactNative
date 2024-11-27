@@ -57,7 +57,7 @@ const useSendCSMessageMutation = ({
       }
       const hasTicketCache = !!createTicketLocalCache?.payload;
       if (hasTicketCache) {
-        await createCSTicket(createTicketLocalCache.payload);
+        await createCSTicket({ tagId: createTicketLocalCache.payload.tagId });
       }
 
       if (message.type === 'media' && message.content[0].type === 'image') {
@@ -121,8 +121,7 @@ const useSendCSMessageMutation = ({
     },
 
     onMutate: async ({ chatRoomId, message, sentFrom }) => {
-      const hasTicketCache = !!createTicketLocalCache?.payload;
-      if (!hasTicketCache) {
+      if (!createTicketLocalCache?.payload) {
         const query = QueryKeyGenerator.CSChatMessages(chatRoomId);
         queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(
           query,

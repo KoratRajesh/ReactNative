@@ -1,5 +1,11 @@
-import { View, ViewStyle } from 'react-native';
-import { BottomSheetRef, ScreenFrame } from '@components';
+import { Linking, Pressable, View, ViewStyle } from 'react-native';
+import {
+  BaseButton,
+  BottomSheetRef,
+  ScreenFrame,
+  Show,
+  StyledText,
+} from '@components';
 
 import styles from './styles';
 import { Props } from './types';
@@ -15,6 +21,7 @@ import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/c
 
 const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
   const messageList = route.params.messageList;
+  const showMailBlocker = route.params.showMailBlocker;
 
   const { top } = useSafeAreaInsets();
 
@@ -70,6 +77,9 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
       <CsAdminMessage message={item} onClickAppAction={onClickAppAction} />
     );
   };
+  const navigateToEmail = () => {
+    Linking.openURL('mailto:support@schmoozedating.com');
+  };
 
   return (
     <ScreenFrame>
@@ -92,6 +102,27 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
             renderItem={renderItem}
           />
         </View>
+        <Show when={!!showMailBlocker}>
+          <Pressable style={styles.mailWrapper} onPress={navigateToEmail}>
+            <StyledText style={styles.mailText}>
+              If you need more help, please email us
+            </StyledText>
+            <View style={{ alignItems: 'center' }}>
+              <BaseButton
+                label="support@schmoozedating.com"
+                size="sm"
+                variant="outline"
+                icon={
+                  <FastImage
+                    source={require('@images/invite-crush/mail-invite.webp')}
+                    style={styles.mailIcon}
+                  />
+                }
+                onPress={navigateToEmail}
+              />
+            </View>
+          </Pressable>
+        </Show>
       </View>
       <InviteConnectionsBottomSheet ref={bottomSheetRef} showRewardCard />
     </ScreenFrame>

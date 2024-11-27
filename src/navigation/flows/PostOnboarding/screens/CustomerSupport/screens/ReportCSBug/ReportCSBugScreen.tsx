@@ -107,11 +107,15 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
           senderId: userId ?? 0,
           type: 'text',
         });
-    if (csChatRoomDetails?.queryStatus === 'OPEN') {
+    console.log(csChatRoomDetails?.queryStatus);
+    if (
+      csChatRoomDetails?.queryStatus &&
+      csChatRoomDetails?.queryStatus !== 'RESOLVED'
+    ) {
       sendCSMessage({
         chatRoomId: chatRoomId ?? '',
         message,
-        sentFrom: 'CUSTOMERc',
+        sentFrom: 'CUSTOMER',
       });
     } else {
       const tagId = csFaqs?.data.find(
