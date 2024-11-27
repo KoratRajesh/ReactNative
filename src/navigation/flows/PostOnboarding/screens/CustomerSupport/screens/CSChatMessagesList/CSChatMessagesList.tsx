@@ -71,7 +71,6 @@ const CSChatMessagesListScreen = ({ navigation }: Props) => {
 
   useEffect(() => {
     const navListener = navigation.addListener('beforeRemove', () => {
-      console.log('beforeRemove');
       queryClient.removeQueries({
         exact: true,
         queryKey: QueryKeyGenerator.CreateTicketLocalCache(),

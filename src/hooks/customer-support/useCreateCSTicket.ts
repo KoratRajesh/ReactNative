@@ -4,17 +4,11 @@ import {
   retryCondition,
   retryDelayCondition,
 } from '@utils';
-import {
-  InfiniteData,
-  UseMutationOptions,
-  useMutation,
-} from '@tanstack/react-query';
+import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { createCSTicket, uploadImageToCloudinary, uploadImageToS3 } from '@api';
 import { useAuth } from '../auth';
 import { queryClient } from '@providers';
-import { CSChatRoomMessage, useCSChatRoomIdQuery } from '../chatData';
-import { addNewMessageToPages } from '../chatData/utils';
 import { useFetchInitData } from '../misc';
 import { CustomerSupportChatRoom } from '@types';
 
@@ -36,7 +30,6 @@ const useCreateCSTicket = ({
   ...options
 }: Options = {}) => {
   const authToken = useAuth((auth) => auth.token);
-  const { data: csChatRoomId = '' } = useCSChatRoomIdQuery();
 
   const updateLocalChatroomStatus = () => {
     queryClient.setQueryData<CustomerSupportChatRoom>(
@@ -48,26 +41,6 @@ const useCreateCSTicket = ({
     );
   };
 
-  const updateLocalChatroomMessages = (
-    messageDetails?: ApiParams['messageDetails']
-  ) => {
-    if (!messageDetails) return;
-    const query = QueryKeyGenerator.CSChatMessages(csChatRoomId);
-    queryClient.setQueryData<InfiniteData<CSChatRoomMessage[]>>(
-      query,
-      (data) => {
-        if (!data) {
-          return;
-        }
-        const updatedPages = addNewMessageToPages(
-          messageDetails.message,
-          data.pages
-        ) as Array<CSChatRoomMessage[]>;
-        return { ...data, pages: updatedPages };
-      }
-    );
-  };
-
   const { data: uploadSources } = useFetchInitData({
     select: (data) => data.awsUploadSources,
   });
@@ -75,7 +48,6 @@ const useCreateCSTicket = ({
 
   const chatMessageMutation = useMutation({
     mutationFn: async (payload) => {
-      console.log('payload', payload);
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
@@ -146,7 +118,7 @@ const useCreateCSTicket = ({
 
     onMutate: async ({ messageDetails, tagId }) => {
       updateLocalChatroomStatus();
-      updateLocalChatroomMessages(messageDetails);
+      // updateLocalChatroomMessages(messageDetails);
       if (onMutate) {
         onMutate({ tagId, messageDetails });
       }

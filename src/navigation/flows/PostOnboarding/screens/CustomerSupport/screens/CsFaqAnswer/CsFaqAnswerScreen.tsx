@@ -25,6 +25,7 @@ import {
   useCreateCSTicket,
   useCsChatRoomDetailsQuery,
   useCSChatRoomIdQuery,
+  useSendCSMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
 
@@ -55,6 +56,8 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
       }, 100);
     },
   });
+
+  const { mutate: sendCSMessage } = useSendCSMessageMutation();
 
   const { data: csChatRoomId } = useCSChatRoomIdQuery();
   const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
@@ -133,7 +136,15 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
       type: 'text',
     });
 
-    if (csChatRoomDetails?.queryStatus !== 'RESOLVED') {
+    if (
+      csChatRoomDetails?.queryStatus &&
+      csChatRoomDetails?.queryStatus !== 'RESOLVED'
+    ) {
+      sendCSMessage({
+        chatRoomId: csChatRoomId ?? '',
+        message,
+        sentFrom: 'CUSTOMER',
+      });
       navigation.replace('CSChatMessages');
       return;
     }

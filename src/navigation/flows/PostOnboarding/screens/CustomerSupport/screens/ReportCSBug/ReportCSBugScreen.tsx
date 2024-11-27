@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BaseButton,
   CrossIcon,
   IconButton,
+  LoadingModal,
   OutlinedText,
   PlusIcon,
   ScreenFrame,
@@ -38,15 +39,18 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
   const { data: chatRoomId } = useCSChatRoomIdQuery();
   const { data: csFaqs } = useFetchCsFaqs();
   const { mutate, isLoading } = useCreateCSTicket({
-    onMutate: () => {
-      navigation.replace('CSChatMessages');
-      return true;
+    onSuccess: () => {
+      setTimeout(() => {
+        navigation.replace('CSChatMessages');
+      }, 100);
     },
   });
 
   const { mutate: sendCSMessage } = useSendCSMessageMutation({
-    onMutate: () => {
-      navigation.replace('CSChatMessages');
+    onSuccess: () => {
+      setTimeout(() => {
+        navigation.replace('CSChatMessages');
+      }, 100);
     },
   });
 
@@ -107,7 +111,6 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
           senderId: userId ?? 0,
           type: 'text',
         });
-    console.log(csChatRoomDetails?.queryStatus);
     if (
       csChatRoomDetails?.queryStatus &&
       csChatRoomDetails?.queryStatus !== 'RESOLVED'
@@ -215,6 +218,14 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
           onPress={onPressSend}
         />
       </View>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
+        <LoadingModal />
+      </Modal>
     </ScreenFrame>
   );
 };
