@@ -64,10 +64,13 @@ import {
 } from '@types';
 import {
   ChatroomCreatedModal,
+  CouponDetails,
   ExternalModal,
   ForceUpdateIntervention,
   InviteCrushModal,
   ResetCompleteIntervention,
+  SurpriseGiftIntervention,
+  SwiggyCouponModal,
 } from './interventions';
 import type {
   ChatroomInterventionData,
@@ -97,6 +100,7 @@ import {
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
   useSessionStartMutation,
+  useSwiggyRewardRegisterActionMutation,
   useUserDetailsQuery,
   useVerifyPendingAndroidPurchasesMutation,
   useVerifyPendingPurchasesMutation,
@@ -162,7 +166,18 @@ const notShowAnyModal = ['MatchSuggestion'];
 
 const PostOnboardingFlow = () => {
   const twoXMemeModalRef = useRef<BottomModalRef>(null);
-
+  const surpriseGiftRef = useRef<BottomSheetRef>(null);
+  const couponDetailsRef = useRef<BottomSheetRef>(null);
+  const [showCouponModal, setShowCouponModal] = useState(false);
+  const hasTakenSwiggyCouponAction = useRef(false);
+  const hasTakenSurpriseGiftAction = useRef(false);
+  const [interventionData, setInterventionData] = useState<{
+    interventionType: string;
+    interventionSubType: string;
+  } | null>(null);
+  const { mutate: swiggyRewardRegisterActionMutate } =
+    useSwiggyRewardRegisterActionMutation({});
+  // surpriseGiftRef.current?.present();
   const authToken = useAuth((auth) => auth.token);
   useAvailableCommunitiesQuery({});
   useAIPromptsQuery({});
@@ -470,6 +485,7 @@ const PostOnboardingFlow = () => {
   const onDismissMetFeedback = () => {
     metFeedbackSheetRef.current?.dismiss();
   };
+  const realm = useRealm();
 
   const onDismissPause = () => {
     AnalyticsManager.logEvent({
@@ -592,16 +608,16 @@ const PostOnboardingFlow = () => {
 
   const { refetch: refetchAvailableItems } = useFetchAvailableItems();
 
-  const { refetch: refetchAvailableCommunities } = useAvailableCommunitiesQuery(
-    {}
-  );
+  const { refetch: refetchAvailableCommunities, data: availableCommunities } =
+    useAvailableCommunitiesQuery({});
 
   const devcycleClient = useDevCycleClient();
 
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
-
+      console.log('user?.userId', user?.userId);
+      AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
@@ -1006,6 +1022,7 @@ const PostOnboardingFlow = () => {
             await updateMatchesData();
             break;
           case 'database-reset-messages':
+            realm.deleteAll();
             break;
           case 'we-met-nudge':
             setWeMetChatroomData({
@@ -1025,18 +1042,36 @@ const PostOnboardingFlow = () => {
           case 'refetch-profile':
             refetch();
             break;
-          case 'refetch-available-communities':
-            console.log('refetching available communities');
-            refetchAvailableCommunities();
+          case 'refetch-available-communities': {
+            await refetchAvailableCommunities();
+
+            const routes = navigation.getState().routes;
+            if (!routes) return;
+            const lastRoute = routes[routes.length - 1];
+            if (
+              lastRoute.name === 'ChatMessages' &&
+              lastRoute.params &&
+              lastRoute.params['screen'] === 'CommunityChat'
+            ) {
+              if (
+                availableCommunities?.data.length === 0 &&
+                navigation.canGoBack()
+              )
+                navigation.goBack();
+            }
+
             break;
+          }
         }
       }
     },
     [
+      availableCommunities?.data.length,
       client,
       handlePurchaseItemsRefetch,
       navigation,
       notificationMutate,
+      realm,
       refetch,
       refetchAvailableCommunities,
       updateMatchesData,
@@ -1150,8 +1185,26 @@ const PostOnboardingFlow = () => {
             checkForSchmoozedYouMatches();
             break;
           case 'refetch-available-communities':
-            console.log('refetching available communities');
-            refetchAvailableCommunities();
+            {
+              await refetchAvailableCommunities();
+
+              const routes = navigation.getState().routes;
+              if (!routes) return;
+              const lastRoute = routes[routes.length - 1];
+              if (
+                lastRoute.name === 'ChatMessages' &&
+                lastRoute.params &&
+                lastRoute.params['screen'] === 'CommunityChat'
+              ) {
+                if (
+                  availableCommunities?.data.length === 0 &&
+                  navigation.canGoBack()
+                )
+                  navigation.goBack();
+              }
+
+              break;
+            }
             break;
           case 'ai-bot':
             navigation.navigate('AIBot', {
@@ -1164,19 +1217,19 @@ const PostOnboardingFlow = () => {
       }
     },
     [
-      checkForSchmoozedYouMatches,
-      handleChatRouting,
-      handleCommunityChatRouting,
-      handlePurchaseItemsRefetch,
-      handleSupportChatRouting,
-      navigation,
       notificationMutate,
       refetch,
       updateMatchesData,
+      checkForSchmoozedYouMatches,
+      handlePurchaseItemsRefetch,
+      handleChatRouting,
+      handleCommunityChatRouting,
+      handleSupportChatRouting,
+      navigation,
       refetchAvailableCommunities,
+      availableCommunities?.data.length,
     ]
   );
-  const realm = useRealm();
 
   const realmCallback = useCallback(
     (collection) => {
@@ -1567,7 +1620,22 @@ const PostOnboardingFlow = () => {
         for (const docChange of querySnapshot.docChanges()) {
           if (docChange.type === 'added' || docChange.type === 'modified') {
             const interventionData = docChange.doc.data() as Intervention;
-
+            setInterventionData({
+              interventionType: interventionData.type,
+              interventionSubType: interventionData.subtype,
+            });
+            if (interventionData.type === 'SWIGGY_REWARDS') {
+              if (interventionData.subtype === 'FOLLOW_TO_WIN_COUPON') {
+                surpriseGiftRef.current?.present();
+              } else if (interventionData.subtype === 'REVEAL_COUPON_CODE') {
+                setShowCouponModal(true);
+              }
+              docChange.doc.ref.update({
+                is_consumed: true,
+                consumed_at: Date.now(),
+              });
+              break;
+            }
             if (
               interventionData.type === 'INVITE' &&
               interventionData.subtype === 'SUGGESTION_CREATED'
@@ -1898,20 +1966,28 @@ const PostOnboardingFlow = () => {
             ) {
               const { api_type, fetch_api } = interventionData.api_fetch_meta;
               fetchApiFromIntervention({ api_type, fetch_api });
+              const groupType =
+                interventionData.subtype as PurchasableGroupTypes;
               AnalyticsManager.logEvent({
                 eventType: EventEnum.PurchaseOfferScreen,
                 eventName: 'Nudge',
                 properties: {
-                  group_type: interventionData.subtype,
+                  group_type: groupType,
                 },
               });
-
               navigation.navigate('Monetization', {
                 screen: 'Offer',
                 params: {
-                  groupType: interventionData.subtype as PurchasableGroupTypes,
-                  flow: 'INTERVENTION',
+                  groupType: groupType,
+                  flow:
+                    groupType === 'SUBSCRIPTION'
+                      ? 'PREMIUM_NUDGE'
+                      : 'INTERVENTION',
                 },
+              });
+              docChange.doc.ref.update({
+                is_consumed: true,
+                consumed_at: Date.now(),
               });
             } else if (interventionData.type === 'UNDERAGE') {
               if (interventionData.subtype === 'TURNED_18') {
@@ -2062,6 +2138,26 @@ const PostOnboardingFlow = () => {
       };
     });
   };
+
+  const onDismissSwiggyCouponModal = () => {
+    setShowCouponModal(false);
+    Toast.show({
+      type: 'customToast',
+      autoHide: false,
+      props: {
+        imageSource: require('@images/interventions/coupon-icon.webp'),
+      },
+      text1: 'Your Swiggy coupon is saved in the chats section.',
+    });
+    if (!hasTakenSwiggyCouponAction.current) {
+      swiggyRewardRegisterActionMutate({
+        action: 'DISMISSED',
+        interventionType: interventionData?.interventionType ?? '',
+        interventionSubtype: interventionData?.interventionSubType ?? '',
+      });
+    }
+  };
+
   // post onboarding init
 
   return (
@@ -2286,6 +2382,68 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
+      <BottomSheet
+        ref={surpriseGiftRef}
+        onDismiss={() => {
+          if (!hasTakenSurpriseGiftAction.current) {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SwiggyCoupon,
+              eventName: 'Dismissed',
+            });
+            swiggyRewardRegisterActionMutate({
+              action: 'DISMISSED',
+              interventionType: interventionData?.interventionType ?? '',
+              interventionSubtype: interventionData?.interventionSubType ?? '',
+            });
+          }
+        }}
+      >
+        <SurpriseGiftIntervention
+          onPressButton={() => {
+            hasTakenSurpriseGiftAction.current = true;
+            surpriseGiftRef.current?.close();
+            swiggyRewardRegisterActionMutate({
+              action: 'CLICKED_CTA',
+              interventionType: interventionData?.interventionType ?? '',
+              interventionSubtype: interventionData?.interventionSubType ?? '',
+            });
+          }}
+        />
+      </BottomSheet>
+
+      <BottomSheet ref={couponDetailsRef} snapPoints={['90%']}>
+        <CouponDetails />
+      </BottomSheet>
+
+      {showCouponModal ? (
+        <SwiggyCouponModal
+          onDismiss={onDismissSwiggyCouponModal}
+          onHowToRedeemPress={() => {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.SwiggyCoupon,
+              eventName: 'How to redeem',
+            });
+            couponDetailsRef.current?.present();
+          }}
+          onPressCopyCouponCode={() => {
+            hasTakenSwiggyCouponAction.current = true;
+            swiggyRewardRegisterActionMutate({
+              action: 'COUPON_CODE_COPIED',
+              interventionType: interventionData?.interventionType ?? '',
+              interventionSubtype: interventionData?.interventionSubType ?? '',
+            });
+          }}
+          onPressRedeemCoupon={() => {
+            hasTakenSwiggyCouponAction.current = true;
+            swiggyRewardRegisterActionMutate({
+              action: 'CLICKED_CTA',
+              interventionType: interventionData?.interventionType ?? '',
+              interventionSubtype: interventionData?.interventionSubType ?? '',
+            });
+          }}
+        />
+      ) : null}
+
       <Modal
         transparent
         animationType="fade"

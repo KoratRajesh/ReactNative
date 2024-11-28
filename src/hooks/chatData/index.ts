@@ -24,6 +24,7 @@ export { default as useAIChatAssistantMessagesQuery } from './useAIChatAssistant
 export { default as useAskAssistantMutation } from './useAskAssistantMutation';
 export { default as useUpdateReactionMutation } from './useUpdateReactionMutation';
 export { default as useCsChatRoomDetailsQuery } from './useCsChatRoomDetailsQuery';
+export { default as useRechargeAIMessageMutation } from './useRechargeAIMessageMutation';
 
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';

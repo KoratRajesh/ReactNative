@@ -117,6 +117,7 @@ const fetchConsumedAIProducts = async ({ authToken }: BaseFetchPayload) => {
       rant: transformConsumedAIProducts(data.rant),
       roast: transformConsumedAIProducts(data.roast),
       cupid: transformConsumedAIProducts(data.cupid),
+      sexualWellness: transformConsumedAIProducts(data.sexual_wellness ?? []),
     },
   };
 };

@@ -1,4 +1,3 @@
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   OutlinedText,
@@ -17,21 +16,24 @@ import {
   isWithinLastWeek,
   isWithinSameTimeFrame,
 } from '@utils';
-import { useCallback, useEffect, useState } from 'react';
 import {
+  useAvailableNotificationCentreTopics,
   useJoinCommunityMutation,
   useJoinedCommunitiesQuery,
   useNotificationCenterQuery,
   useUserDetailsQuery,
 } from '@hooks';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { DBNotificationItem } from '@types';
 import { NotificationCenterItem } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { Props } from './types';
+import { deleteNotificationFromRealm } from '@db';
 import { dimensions } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
 import { useRealm } from '@realm/react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const NotificationCenterScreen = ({ navigation }: Props) => {
   const { fetchNextPage, isFetchingNextPage, hasNextPage } =
@@ -39,6 +41,14 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
   const { data: joinedCommunities } = useJoinedCommunitiesQuery({});
   const [notification, setNotification] =
     useState<NotificationCenterItem | null>(null);
+
+  const { data: topics } = useAvailableNotificationCentreTopics();
+  const enabledTopics = useMemo(() => {
+    return Object.entries(topics ?? {})
+      .filter(([, topic]) => topic.is_enabled)
+      .map(([topic]) => topic);
+  }, [topics]);
+
   const { mutateAsync } = useJoinCommunityMutation({
     onSuccess: () => {
       if (notification) {
@@ -69,12 +79,25 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
       )
       .sorted('updatedAt', true);
 
-    setNotifications(filteredObjects as unknown as DBNotificationItem[]);
+    const enabledNotifications = filteredObjects.filter((notification) => {
+      const parsedNotification = JSON.parse(
+        notification.notification
+      ) as NotificationCenterItem;
+      return enabledTopics.includes(parsedNotification.topic ?? '');
+    });
+
+    setNotifications(enabledNotifications as unknown as DBNotificationItem[]);
     filteredObjects.addListener((collection) => {
-      setNotifications(collection as unknown as DBNotificationItem[]);
+      const enabledNotifications = collection.filter((notification) => {
+        const parsedNotification = JSON.parse(
+          notification.notification
+        ) as NotificationCenterItem;
+        return enabledTopics.includes(parsedNotification.topic ?? '');
+      });
+      setNotifications(enabledNotifications as unknown as DBNotificationItem[]);
     });
     return () => filteredObjects.removeAllListeners();
-  }, [realm]);
+  }, [realm, enabledTopics]);
 
   const { data } = useUserDetailsQuery();
 
@@ -116,6 +139,15 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
       item.notification
     ) as NotificationCenterItem;
     const onPressNotification = async () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.NotificationCenter,
+        eventName: 'Notification clicked',
+        properties: {
+          action: notification.cta?.action,
+          topic: notification.topic,
+          notificationId: item.notificationId,
+        },
+      });
       switch (notification.cta?.action) {
         case 'EXPAND_CS_MESSAGE':
           navigation.navigate('ChatMessages', {
@@ -143,32 +175,6 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
             },
           });
 
-          break;
-        case 'OPEN_COMMUNITY_CHATROOM':
-          {
-            const hasJoined =
-              !!joinedCommunities?.[
-                notification.cta?.details?.communityIdentifier ?? ''
-              ];
-            AnalyticsManager.logEvent({
-              eventType: EventEnum.CommunityChat,
-              eventName: 'Open community',
-              properties: {
-                communityIdentifier:
-                  notification.cta?.details?.communityIdentifier ?? '',
-              },
-            });
-            navigation.navigate('ChatMessages', {
-              screen: 'CommunityChat',
-              params: {
-                chatroomId: notification.cta?.details?.chatroomId ?? '',
-                chatroomIdentifier:
-                  notification.cta?.details?.communityIdentifier ?? '',
-                openVerificationSheet: !hasJoined, // Now it's always a boolean
-                initialMessageId: notification.cta?.details?.messageId,
-              },
-            });
-          }
           break;
         case 'JOIN_COMMUNITY':
           {
@@ -204,7 +210,7 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
             }
           }
           break;
-        case 'SCROLL_TO_MESSAGE':
+        case 'SCROLL_TO_MESSAGE': {
           AnalyticsManager.logEvent({
             eventType: EventEnum.CommunityChat,
             eventName: 'Open message',
@@ -213,17 +219,29 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
                 notification.cta?.details?.communityIdentifier ?? '',
             },
           });
-          navigation.navigate('ChatMessages', {
-            screen: 'CommunityChat',
-            params: {
-              chatroomId: notification.cta?.details?.chatroomId ?? '',
-              chatroomIdentifier:
-                notification.cta?.details?.communityIdentifier ?? '',
-              openVerificationSheet: false, // Now it's always a boolean
-              initialMessageId: notification.cta?.details?.messageId,
-            },
-          });
+          const hasJoined =
+            !!joinedCommunities?.[
+              notification.cta?.details?.communityIdentifier ?? ''
+            ];
+          if (hasJoined) {
+            navigation.navigate('ChatMessages', {
+              screen: 'CommunityChat',
+              params: {
+                chatroomId: notification.cta?.details?.chatroomId ?? '',
+                chatroomIdentifier:
+                  notification.cta?.details?.communityIdentifier ?? '',
+                openVerificationSheet: false, // Now it's always a boolean
+                initialMessageId: notification.cta?.details?.messageId,
+              },
+            });
+          } else {
+            deleteNotificationFromRealm({
+              realm,
+              notificationId: item.notificationId,
+            });
+          }
           break;
+        }
       }
     };
 

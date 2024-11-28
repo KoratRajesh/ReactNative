@@ -46,13 +46,7 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
     },
   });
 
-  const { mutate: sendCSMessage } = useSendCSMessageMutation({
-    onSuccess: () => {
-      setTimeout(() => {
-        navigation.replace('CSChatMessages');
-      }, 100);
-    },
-  });
+  const { mutate: sendCSMessage } = useSendCSMessageMutation();
 
   const { data: csChatRoomDetails } = useCsChatRoomDetailsQuery({
     roomId: chatRoomId ?? '',
@@ -120,6 +114,7 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
         message,
         sentFrom: 'CUSTOMER',
       });
+      navigation.replace('CSChatMessages');
     } else {
       const tagId = csFaqs?.data.find(
         (faq) => faq.category === 'Report a bug'

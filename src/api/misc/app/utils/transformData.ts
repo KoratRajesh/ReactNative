@@ -40,8 +40,15 @@ const transformInitData = (rawData: Init_Raw) => {
         tea: rawData.ai_bot_data.gift_url_map.TEA,
         thuglifeSpecs: rawData.ai_bot_data.gift_url_map.THUGLIFE_SPECS,
         tissueBox: rawData.ai_bot_data.gift_url_map.TISSUE_BOX,
+        rose: rawData.ai_bot_data.gift_url_map.ROSE,
       },
-      purchaseSheetTextMap: rawData.ai_bot_data.purchase_sheet_text_map,
+      purchaseSheetTextMap: {
+        cupid: rawData.ai_bot_data.purchase_sheet_text_map.cupid,
+        rant: rawData.ai_bot_data.purchase_sheet_text_map.rant,
+        roast: rawData.ai_bot_data.purchase_sheet_text_map.roast,
+        sexualWellness:
+          rawData.ai_bot_data.purchase_sheet_text_map.sexual_wellness,
+      },
     },
     isConnectedAccountBlockerEnabled:
       rawData.is_connected_account_blocker_enabled ?? false,
@@ -293,6 +300,8 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.showWeMetChatroomOptionSheet ?? true,
       showReadReceiptGuide:
         rawData.user_app_config.showReadReceiptGuide ?? true,
+      communityGuidelinesAccepted:
+        rawData.user_app_config.communityGuidelinesAccepted ?? false,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

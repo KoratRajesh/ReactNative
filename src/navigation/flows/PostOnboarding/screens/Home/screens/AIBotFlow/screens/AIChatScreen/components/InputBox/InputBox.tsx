@@ -8,9 +8,16 @@ import {
   GiphyDialogEvent,
   GiphyDialogMediaSelectEventHandler,
 } from '@giphy/react-native-sdk';
-import { Keyboard, Pressable, View } from 'react-native';
+import { Keyboard, Platform, Pressable, View } from 'react-native';
 import type { MediaMessage, TextMessage, UserSentMessage } from '@types';
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { convertCamelToSnake, createTextMessage } from '@utils';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { useSendAIBotMessageMutation, useSendMessageMutation } from '@hooks';
 
 import { ChatInputboxRef } from '@navigation/flows/PostOnboarding/components/chat/ChatInputBox/types';
@@ -18,7 +25,6 @@ import FastImage from 'react-native-fast-image';
 import { ImageSendButton } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
 import { Show } from '@components';
 import { createMediaMessage } from '@navigation/flows/PostOnboarding/screens/ChatMessages/utils';
-import { createTextMessage } from '@utils';
 import { gridSystem } from '@foundation';
 import styles from './styles';
 import { useReply } from '@navigation/flows/PostOnboarding/screens/ChatMessages/providers';
@@ -66,13 +72,42 @@ const InputBox = forwardRef<AiInputRef, Props>(
           });
       if (isBotChatroom) {
         if (onSendMessage) onSendMessage();
-        aiBotMutate({ chatRoomId, message, conversationId, botType });
+        aiBotMutate({
+          chatRoomId,
+          message,
+          conversationId,
+          botType: convertCamelToSnake(botType ?? ''),
+        });
       } else mutate({ chatRoomId, message });
       if (scrollToBottom) {
         scrollToBottom();
       }
     };
 
+    const [isGiftVisible, setIsGiftVisible] = useState(true);
+    useEffect(() => {
+      const showKeyboard = () => {
+        setIsGiftVisible(false);
+      };
+      const hideKeyboard = () => {
+        setIsGiftVisible(true);
+      };
+
+      let showListener, hideListener;
+
+      if (Platform.OS === 'ios') {
+        showListener = Keyboard.addListener('keyboardWillShow', showKeyboard);
+        hideListener = Keyboard.addListener('keyboardWillHide', hideKeyboard);
+      } else if (Platform.OS === 'android') {
+        showListener = Keyboard.addListener('keyboardDidShow', showKeyboard);
+        hideListener = Keyboard.addListener('keyboardDidHide', hideKeyboard);
+      }
+
+      return () => {
+        if (showListener) showListener.remove();
+        if (hideListener) hideListener.remove();
+      };
+    }, []);
     const sendImage = (localImagePath: string) => {
       const message = replyDetails.message
         ? createMediaMessage({
@@ -90,7 +125,12 @@ const InputBox = forwardRef<AiInputRef, Props>(
           });
       if (isBotChatroom) {
         if (onSendMessage) onSendMessage();
-        aiBotMutate({ chatRoomId, message, conversationId, botType });
+        aiBotMutate({
+          chatRoomId,
+          message,
+          conversationId,
+          botType: convertCamelToSnake(botType ?? ''),
+        });
       } else mutate({ chatRoomId, message });
     };
 
@@ -117,7 +157,7 @@ const InputBox = forwardRef<AiInputRef, Props>(
 
     return (
       <View style={[styles.wrapper, styles.row]}>
-        <Show when={isGiftEnabled ?? false}>
+        <Show when={isGiftEnabled ?? false ? isGiftVisible : null}>
           <Pressable style={styles.giftWrapper} onPress={onPressGift}>
             <FastImage
               source={require('@images/ai-bot-screen/gift-icon.webp')}

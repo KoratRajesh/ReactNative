@@ -1,14 +1,14 @@
-import { transformRawChatRoom } from '../../utils';
-
-import type { MnOChatRoom } from '../types';
 import type { ChatRoomRaw } from '@types';
+import type { MnOChatRoom } from '../types';
+import { transformRawChatRoom } from '../../utils';
 
 const parseMnOChatRoom = (chatRoomRaw: ChatRoomRaw) => {
   if (
     chatRoomRaw.doc_type !== 'GOLDEN_MATCH' &&
     chatRoomRaw.doc_type !== 'MATCH' &&
     chatRoomRaw.doc_type !== 'OUTREACH' &&
-    chatRoomRaw.doc_type !== 'EXTERNAL'
+    chatRoomRaw.doc_type !== 'EXTERNAL' &&
+    chatRoomRaw.doc_type !== 'REWARDS'
   ) {
     throw new Error('Only matches and outreach chatrooms (raw) can be parsed.');
   }
@@ -26,6 +26,10 @@ const parseMnOChatRoom = (chatRoomRaw: ChatRoomRaw) => {
       break;
     case 'EXTERNAL':
       parsedChatRoom = transformRawChatRoom(chatRoomRaw, 'EXTERNAL');
+      break;
+    case 'REWARDS':
+      parsedChatRoom = transformRawChatRoom(chatRoomRaw, 'REWARDS');
+      break;
   }
 
   return parsedChatRoom;

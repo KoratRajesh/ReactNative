@@ -23,7 +23,8 @@ interface ChatRoomRaw {
     | 'GOLDEN_MATCH'
     | 'OUTREACH'
     | 'EXTERNAL'
-    | 'CUSTOMER_SUPPORT';
+    | 'CUSTOMER_SUPPORT'
+    | 'REWARDS';
 
   /**
    * @description Percent value denoting the "Humor Compatibility" between two users.
@@ -100,6 +101,7 @@ interface ChatRoomRaw {
   is_closed: boolean;
   query_status?: TicketStatus;
   seen_pickup_line_nudge?: number[];
+  is_input_disabled?: boolean;
 }
 
 export type { ChatRoomRaw };

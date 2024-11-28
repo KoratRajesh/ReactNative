@@ -1,6 +1,8 @@
 import { OfferProductsRaw, ProductsRaw, PurchasableGroupTypes } from '@types';
+
 import { CamelCasedPropertiesDeep } from 'type-fest';
-export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION';
+
+export type IOfferFlow = 'EXHAUSTION' | 'INTERVENTION' | 'PREMIUM_NUDGE';
 export type BaseFetchPayload = {
   authToken: string;
 };
@@ -22,10 +24,12 @@ export type AvailableItemRaw = {
     candle: number;
     chocolate: number;
     crown: number;
+    rose: number;
     notebook: number;
     tea: number;
     thuglife_specs: number;
     tissue_box: number;
+    ai_message: number;
   };
   items_available: {
     superlike: number;
@@ -39,6 +43,8 @@ export type AvailableItemRaw = {
     tea: number;
     thuglife_specs: number;
     tissue_box: number;
+    ai_message: number;
+    rose: number;
   };
   premium_details: {
     validity_type: string;
@@ -66,6 +72,8 @@ export type AvailableItems = {
     tea: number;
     thuglifeSpecs: number;
     tissueBox: number;
+    rose: number;
+    aiMessage: number;
   };
   itemsAvailable: {
     superlike: number;
@@ -79,6 +87,8 @@ export type AvailableItems = {
     tea: number;
     thuglifeSpecs: number;
     tissueBox: number;
+    rose: number;
+    aiMessage: number;
   };
   premiumDetails: {
     validityType: string;
@@ -117,6 +127,7 @@ export type AIProductsConsumption = {
   rant: AIConsumptionDataRaw[];
   roast: AIConsumptionDataRaw[];
   cupid: AIConsumptionDataRaw[];
+  sexual_wellness: AIConsumptionDataRaw[];
 };
 
 export interface AIConsumptionDataRaw {

@@ -1,9 +1,10 @@
 import { DeleteIcon, Divider, Show, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
-import { colors } from '@foundation';
 
 import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+import camelise from 'camelize';
+import { colors } from '@foundation';
 import { useFetchAIConsumedProducts } from '@hooks';
 import { useMemo } from 'react';
 
@@ -16,7 +17,8 @@ const MoreOptionsBottomSheet = ({
   const { data } = useFetchAIConsumedProducts();
   const consumedItems = useMemo(() => {
     if (!data || !botType) return [];
-    const items = data[botType as 'cupid' | 'rant' | 'roast'];
+    const items =
+      data[camelise(botType) as 'cupid' | 'rant' | 'roast' | 'sexualWellness'];
     return items;
   }, [botType, data]);
   return (

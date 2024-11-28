@@ -18,12 +18,11 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    paddingBottom: dimensions[3],
   },
   innerWrapper: {
     paddingTop: dimensions[3],
   },
-  metaText: { alignItems: 'center' },
+  metaText: { alignItems: 'center', marginTop: 8 },
   offerChip: {
     alignSelf: 'center',
     backgroundColor: colors.common.black,
@@ -49,7 +48,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[3],
+    // gap: dimensions[3],
     paddingHorizontal: dimensions[5],
   },
 });

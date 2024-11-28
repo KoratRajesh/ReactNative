@@ -75,6 +75,13 @@ const MessageList = ({
         getItemType={getCSMessageType}
         initialScrollIndex={0}
         showsVerticalScrollIndicator={false}
+        keyExtractor={(item) => {
+          if (item.type === 'dateStamp') {
+            return item.time.toString();
+          } else {
+            return item.messageId;
+          }
+        }}
         renderItem={({ item }) => {
           switch (item.type) {
             case 'csQueryInitiation':

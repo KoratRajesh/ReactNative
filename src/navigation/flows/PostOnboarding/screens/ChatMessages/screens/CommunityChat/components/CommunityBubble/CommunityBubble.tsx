@@ -27,7 +27,7 @@ const CommunityBubble = ({
       <View style={styles.tooltipContainer}>
         <View
           style={[
-            { left: isSentBySelf ? -2.5 : showDetails ? 6.2 : 2 },
+            { left: isSentBySelf ? -2.5 : showDetails ? 6.2 : 2.2 },
             { top: -0.7 },
           ]}
         >

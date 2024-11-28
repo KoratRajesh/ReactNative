@@ -1,12 +1,12 @@
-import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-
 import type {
   ExternalChatroom,
   FriendChatRoom,
   GoldenMatchChatRoom,
   MatchChatRoom,
   OutreachChatRoom,
+  RewardsChatroom,
 } from '@types';
+import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
 
 type BaseArgs<T> = Omit<
   UseQueryOptions<T[], unknown, T[], string[]>,
@@ -26,7 +26,8 @@ type MnOChatRoom =
   | GoldenMatchChatRoom
   | MatchChatRoom
   | OutreachChatRoom
-  | ExternalChatroom;
+  | ExternalChatroom
+  | RewardsChatroom;
 type MnOQueryArgs = BaseArgs<FriendChatRoom> & {
   chatListType: 'matchesAndOutreach';
 };

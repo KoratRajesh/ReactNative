@@ -1,10 +1,10 @@
 import { AnalyticsManager, EventEnum } from '@managers';
+import { Chip, ShuffleIcon, TopNavIconButton } from '@components';
 import { FlatList, View } from 'react-native';
+import { convertCamelToSnake, createTextMessage } from '@utils';
 import { useAIPromptsQuery, useSendAIBotMessageMutation } from '@hooks';
 import { useMemo, useState } from 'react';
 
-import { Chip, ShuffleIcon, TopNavIconButton } from '@components';
-import { createTextMessage } from '@utils';
 import styles from './styles';
 
 const extraChip = 'Use your brain!!🤌🏻';
@@ -56,7 +56,7 @@ const QuickQuestionList = ({
     mutate({
       chatRoomId: chatroomId,
       message,
-      botType,
+      botType: convertCamelToSnake(botType ?? ''),
       conversationId,
     });
   };
@@ -81,7 +81,12 @@ const QuickQuestionList = ({
 
   return (
     <View
-      style={{ flexDirection: 'row', marginLeft: 20, alignItems: 'center' }}
+      style={{
+        flexDirection: 'row',
+        marginLeft: 20,
+        alignItems: 'center',
+        marginVertical: 12,
+      }}
     >
       <View style={{ paddingRight: 8 }}>
         <TopNavIconButton

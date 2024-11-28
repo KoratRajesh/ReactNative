@@ -1,3 +1,5 @@
+import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BaseButton,
   BottomModal,
@@ -12,33 +14,30 @@ import {
   TextButton,
   UploadIcon,
 } from '@components';
-import { borderRadii, colors, dimensions } from '@foundation';
-import {
-  useChallengePhotoMutation,
-  useCSChatRoomIdQuery,
-  useFetchInitData,
-  useUserDetailsQuery,
-} from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { PhotoApprovalModal } from '@navigation/flows/Onboarding/components';
-import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
-import { useQueryClient } from '@providers';
-import { UserProfile } from '@types';
-import { QueryKeyGenerator } from '@utils';
-
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Dimensions, Modal, Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import firestore from '@react-native-firebase/firestore';
-import { useIsFocused } from '@react-navigation/native';
-
-import { ExtraQuestion } from './components';
-import styles from './styles';
-import { Props } from './types';
 import {
   PhotoAssistantModal,
   PhotoPicker,
 } from '../PhotoUploadWrapper/components';
+import { borderRadii, colors, dimensions } from '@foundation';
+import {
+  useCSChatRoomIdQuery,
+  useChallengePhotoMutation,
+  useFetchInitData,
+  useUserDetailsQuery,
+} from '@hooks';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { ExtraQuestion } from './components';
+import FastImage from 'react-native-fast-image';
+import { PhotoApprovalModal } from '@navigation/flows/Onboarding/components';
+import { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
+import { UserProfile } from '@types';
+import firestore from '@react-native-firebase/firestore';
+import styles from './styles';
+import { useIsFocused } from '@react-navigation/native';
+import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
+import { useQueryClient } from '@providers';
 
 export const rejectedMessageText = `Hey Schmoozer!
 
@@ -110,12 +109,15 @@ const RejectedPhotoUploadScreen = ({
       eventName: eventName,
       eventType: EventEnum.RejectedFaceBlocker,
       properties: {
-        ...customProperties,
+        ...(customProperties ?? {}),
         flow: 'onboarding',
       },
     });
   };
 
+  useEffect(() => {
+    logEvent('Appeared');
+  }, []);
   useCSChatRoomIdQuery();
 
   const onPressIncognito = () => {
@@ -246,26 +248,31 @@ const RejectedPhotoUploadScreen = ({
                   : 'Please upload a different photo with your face clearly visible to continue.'}
               </StyledText>
             </View>
-            <View
-              style={{
-                backgroundColor: colors.monoVariants.chillGrey_1,
-                borderRadius: dimensions[2],
-                padding: dimensions[2],
-                gap: dimensions[1],
-                width: '100%',
-              }}
-            >
-              <StyledText
-                style={{ color: colors.primary.yaleBlue, textAlign: 'center' }}
-                variant="b2-b"
+            <Show when={(userData?.userId ?? 0) % 2 === 0}>
+              <View
+                style={{
+                  backgroundColor: colors.monoVariants.chillGrey_1,
+                  borderRadius: dimensions[2],
+                  padding: dimensions[2],
+                  gap: dimensions[1],
+                  width: '100%',
+                }}
               >
-                Upload your photos bindass!
-              </StyledText>
-              <StyledText style={{ textAlign: 'center' }} variant="b2-m">
-                No one can take screenshots of photos or details you add to your
-                profile
-              </StyledText>
-            </View>
+                <StyledText
+                  variant="b2-b"
+                  style={{
+                    color: colors.primary.yaleBlue,
+                    textAlign: 'center',
+                  }}
+                >
+                  Upload your photos bindass!
+                </StyledText>
+                <StyledText style={{ textAlign: 'center' }} variant="b2-m">
+                  No one can take screenshots of photos or details you add to
+                  your profile
+                </StyledText>
+              </View>
+            </Show>
             <View style={{ width: '100%' }}>
               <BaseButton
                 icon={<UploadIcon />}

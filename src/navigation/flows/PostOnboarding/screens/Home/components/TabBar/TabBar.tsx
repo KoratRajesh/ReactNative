@@ -72,7 +72,9 @@ const TabBar = ({ navigation, state }: Props) => {
           } else {
             navigation.navigate('AIBot');
           }
-        } else if (data?.chatroomDetails.chatroomMeta['roast']?.chatroomId) {
+        } else if (
+          data?.chatroomDetails.chatroomMeta['sexualWellness']?.chatroomId
+        ) {
           navigation.navigate('AIBot', {
             screen: 'PersonaSelectionScreen',
           });

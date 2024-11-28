@@ -1,8 +1,4 @@
-import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FlashList } from '@shopify/flash-list';
-
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BackWithShaftIcon,
   BaseButton,
@@ -11,28 +7,28 @@ import {
   StyledText,
   TopNavIconButton,
 } from '@components';
-import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
-
-import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
-
-import styles from './styles';
-import { dimensions, gridSystem } from '@foundation';
-
-import type {
-  EmptyChatsCardProps,
-  NonEmptyChatsCardProps,
-  Props,
-} from './types';
 import type {
   ChatRoom,
   DateStampMessage,
   Message,
   UserSentMessage,
 } from '@types';
+import { ChatRoomTile, ChatRoomTileDivider } from '../../components';
+import type {
+  EmptyChatsCardProps,
+  NonEmptyChatsCardProps,
+  Props,
+} from './types';
+import { Pressable, View } from 'react-native';
+import { dimensions, gridSystem } from '@foundation';
+import { sortChatRoomList, useAppAssets, useUserDetailsQuery } from '@hooks';
 import { useEffect, useState } from 'react';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+import FastImage from 'react-native-fast-image';
+import { FlashList } from '@shopify/flash-list';
+import styles from './styles';
 import { useRealm } from '@realm/react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ArchivedChatsScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -45,7 +41,7 @@ const ArchivedChatsScreen = ({ navigation }: Props) => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
       'type IN $0 AND isArchived == true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND']
+      ['OUTREACH', 'EXTERNAL', 'MATCH', 'FRIEND', 'REWARDS']
     );
 
     setChatrooms(

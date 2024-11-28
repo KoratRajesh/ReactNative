@@ -1,6 +1,6 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import { LinkIcon, Show, StyledText } from '@components';
 import type { NavigationProp, Props } from './types';
-import { Show, StyledText } from '@components';
 import { colors, dimensions } from '@foundation';
 import { forwardRef, useState } from 'react';
 
@@ -133,11 +133,7 @@ const UserSentMessage = forwardRef<View, Props>(
                 }}
               />
               <View style={styles.linkWrapper}>
-                <FastImage
-                  resizeMode="contain"
-                  source={require('@images/chat-screen/linkIcon.webp')}
-                  style={styles.linkIcon}
-                />
+                <LinkIcon color={colors.primary.yaleBlue} strokeWidth={1.6} />
                 <Pressable
                   onPress={() => {
                     const { linkUrl } = message.meta;
@@ -152,10 +148,11 @@ const UserSentMessage = forwardRef<View, Props>(
                         onClickAppAction('verifyProfile');
                         break;
                       default:
-                        navigation.navigate('WebView', {
-                          url: message.meta.linkUrl,
-                          successUrl: message.meta.successUrl,
-                        });
+                        Linking.openURL(message.meta.linkUrl);
+                      // navigation.navigate('WebView', {
+                      //   url: message.meta.linkUrl,
+                      //   successUrl: message.meta.successUrl,
+                      // });
                     }
                   }}
                 >

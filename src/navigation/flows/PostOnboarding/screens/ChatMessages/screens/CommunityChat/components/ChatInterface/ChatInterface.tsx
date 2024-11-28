@@ -9,17 +9,18 @@ import {
   ViewStyle,
 } from 'react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { GuidelinesContainer, VerificationContainer } from './components';
 import { Message, UserSentMessage } from '@types';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import { ScreenFrame, Show } from '@components';
-import { colors, dimensions } from '@foundation';
 import { convertBase100ToHex, getIsOnSameDay } from '@utils';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useCommunityMessagesQuery,
+  useFetchInitData,
   useReportCommunityChat,
   useUserDetailsQuery,
 } from '@hooks';
@@ -32,8 +33,9 @@ import { MessageView } from '../../../NonCSChatMessagesList/components';
 import { Props } from './types';
 import { ReportProfileSheets } from '@navigation/flows/Common';
 import Toast from 'react-native-toast-message';
-import { VerificationContainer } from './components';
+import { colors } from '@foundation';
 import firestore from '@react-native-firebase/firestore';
+import { styles } from './styles';
 import { useNavigation } from '@react-navigation/native';
 
 const ChatInterface = ({
@@ -52,6 +54,10 @@ const ChatInterface = ({
       verificationState: data.verificationState,
       userId: data.userId,
     }),
+  });
+
+  const { data: userAppConfig } = useFetchInitData({
+    select: (data) => data.userAppConfig,
   });
   const messagesRef = useRef<Message[]>([]);
 
@@ -80,6 +86,7 @@ const ChatInterface = ({
     if (!data) return [];
     return data.pages.flat(1);
   }, [data]);
+
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
@@ -248,13 +255,54 @@ const ChatInterface = ({
       onPressReply(initialMessageId);
     }
   }, [initialMessageId, onPressReply, scrollToMessage]);
+
   const [highlightIndex, setHighlightIndex] = useState(-1);
   // const highlightIndex = -1;
-  const renderItem = ({ item, index }: { item: Message; index: number }) => {
-    const pressReply = () => {
+  const pressReply = useCallback(
+    (parentMessageId: string) => {
       onPressReply(parentMessageId);
-    };
+    },
+    [onPressReply]
+  );
 
+  const calculateMessageStyles = useCallback(
+    (senderId, type, index: number): ViewStyle => {
+      const messageWrapperStyle: ViewStyle = {
+        width: '100%',
+        // transform: [{ scaleY: -1 }],
+        backgroundColor:
+          index === highlightIndex
+            ? colors.primary.blueShadesBlue_4 + convertBase100ToHex(12)
+            : colors.common.transparent,
+        paddingLeft: ![
+          'askAQuestion',
+          'matchCompatibility',
+          'dateStamp',
+          'bffMatch',
+        ].includes(type)
+          ? senderId != userId
+            ? 12
+            : 0
+          : 0,
+        paddingRight: ![
+          'askAQuestion',
+          'matchCompatibility',
+          'dateStamp',
+          'bffMatch',
+        ].includes(type)
+          ? senderId === userId
+            ? 12
+            : 0
+          : 0,
+        gap: 12,
+        marginTop: 6,
+      };
+      return messageWrapperStyle;
+    },
+    [highlightIndex, userId]
+  );
+
+  const renderItem = ({ item, index }: { item: Message; index: number }) => {
     const parentMessageId =
       item.type === 'mediaReply' || item.type === 'textReply'
         ? item.reply.messageId
@@ -266,38 +314,15 @@ const ChatInterface = ({
         !isDateStamp &&
         !getIsOnSameDay(item.createdAt, messages[index + 1]?.createdAt ?? 0)) ||
       item.type === 'matchCompatibility';
-    const messageWrapperStyle: ViewStyle = {
-      width: '100%',
-      backgroundColor:
-        index === highlightIndex
-          ? colors.primary.blueShadesBlue_4 + convertBase100ToHex(12)
-          : colors.common.transparent,
-      paddingLeft: ![
-        'askAQuestion',
-        'matchCompatibility',
-        'dateStamp',
-        'bffMatch',
-      ].includes(item.type)
-        ? item.senderId != userId
-          ? 12
-          : 0
-        : 0,
-      paddingRight: ![
-        'askAQuestion',
-        'matchCompatibility',
-        'dateStamp',
-        'bffMatch',
-      ].includes(item.type)
-        ? item.senderId === userId
-          ? 12
-          : 0
-        : 0,
-      gap: 12,
-      marginTop: 6,
-    };
+
+    const wrapperStyles = calculateMessageStyles(
+      item.senderId,
+      item.type,
+      index
+    );
 
     if (isNewDay) {
-      <View style={messageWrapperStyle}>
+      <View style={wrapperStyles}>
         <MessageView
           avatarUrl={''}
           chatRoomId={chatroomId}
@@ -310,7 +335,7 @@ const ChatInterface = ({
             time: item?.createdAt ?? 0,
           }}
           onClickAppAction={() => {}}
-          onPressReply={pressReply}
+          onPressReply={() => pressReply(parentMessageId)}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
@@ -324,7 +349,7 @@ const ChatInterface = ({
           otherUserName=""
           selfUserId={userId}
           onClickAppAction={() => {}}
-          onPressReply={pressReply}
+          onPressReply={() => pressReply(parentMessageId)}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
@@ -332,7 +357,7 @@ const ChatInterface = ({
     }
 
     return (
-      <View style={messageWrapperStyle}>
+      <View style={wrapperStyles}>
         <MessageView
           isCommunityChat
           avatarUrl=""
@@ -343,13 +368,26 @@ const ChatInterface = ({
           otherUserName=""
           selfUserId={userId}
           onClickAppAction={() => {}}
-          onPressReply={pressReply}
+          onPressReply={() => pressReply(parentMessageId)}
           onReportProfile={openReportSheets}
           onRetry={async () => {}}
         />
       </View>
     );
   };
+  const keyExtractor = (item) => {
+    if (!item) return '';
+    if (item.type === 'dateStamp') {
+      return item.messageId;
+    } else {
+      if (item.messageId) {
+        return item.messageId;
+      } else {
+        return item.createdAt.toString();
+      }
+    }
+  };
+
   return (
     <ScreenFrame>
       <View style={{ flex: 1 }}>
@@ -362,13 +400,17 @@ const ChatInterface = ({
             <FlatList
               ref={listRef}
               inverted
+              contentContainerStyle={styles.container}
               data={messages}
+              initialNumToRender={messages.length}
+              keyExtractor={keyExtractor}
+              keyboardShouldPersistTaps="handled"
+              maxToRenderPerBatch={30}
               renderItem={renderItem}
-              contentContainerStyle={{
-                flexGrow: 1,
-                justifyContent: 'flex-end',
-                paddingBottom: 0,
-                paddingTop: dimensions[3],
+              // style={{ flex: 0 }}
+              maintainVisibleContentPosition={{
+                minIndexForVisible: 0,
+                autoscrollToTopThreshold: 10,
               }}
               onMomentumScrollBegin={() => expandGestureSheet()}
               onScrollBeginDrag={() => expandGestureSheet()}
@@ -436,14 +478,22 @@ const ChatInterface = ({
               />
             }
           >
-            <InputBox
-              chatRoomId={chatroomId}
-              chatroomIdentifier={chatroomIdentifier}
-              presentEditSheet={presentEditSheet}
-              onSendMessage={() => {
-                listRef.current?.scrollToOffset({ offset: 0, animated: true });
-              }}
-            />
+            <Show
+              fallback={<GuidelinesContainer />}
+              when={userAppConfig?.communityGuidelinesAccepted ?? false}
+            >
+              <InputBox
+                chatRoomId={chatroomId}
+                chatroomIdentifier={chatroomIdentifier}
+                presentEditSheet={presentEditSheet}
+                onSendMessage={() => {
+                  listRef.current?.scrollToOffset({
+                    offset: 0,
+                    animated: true,
+                  });
+                }}
+              />
+            </Show>
           </Show>
         </KeyboardAdjustableFrame>
       </View>

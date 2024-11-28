@@ -1,22 +1,21 @@
-import { AppState, Platform } from 'react-native';
-
 import * as Crypto from 'expo-crypto';
-import { Mixpanel } from 'mixpanel-react-native';
 import * as RNUxcam from 'react-native-ux-cam';
-import crashlytics from '@react-native-firebase/crashlytics';
 
 import {
   AnalyticsUserProperties,
   AppsFlyerCampaignEnum,
   MixpanelProperties,
 } from './types';
-import { getDeviceKey, Logger } from '@utils';
-import appsFlyer from 'react-native-appsflyer';
-import Constants from 'expo-constants';
-import { primitiveStorage, UserInfoStorageKeys } from '@storage';
+import { AppState, Platform } from 'react-native';
+import { Logger, checkInstalledApps, getDeviceKey } from '@utils';
+import { UserInfoStorageKeys, primitiveStorage } from '@storage';
 
-import analytics from '@react-native-firebase/analytics';
+import Constants from 'expo-constants';
+import { Mixpanel } from 'mixpanel-react-native';
 import WebEngage from 'react-native-webengage';
+import analytics from '@react-native-firebase/analytics';
+import appsFlyer from 'react-native-appsflyer';
+import crashlytics from '@react-native-firebase/crashlytics';
 
 const MIXPANEL_TOKEN = '74cec2453219d83f7571786c090dbb8d';
 
@@ -54,6 +53,10 @@ class AnalyticsManager {
     this.mixpanel.identify(user_id.toString());
     RNUxcam.default.setUserIdentity(user_id.toString());
     crashlytics().setUserId(user_id.toString());
+    const installedApps = await checkInstalledApps();
+    this.mixpanel.getPeople().set({
+      installedApps: installedApps,
+    });
     if (name) {
       this.mixpanel.registerSuperProperties({
         firstName: name,

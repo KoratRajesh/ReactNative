@@ -109,6 +109,7 @@ const BubbleContent = ({
         <Pressable
           onPress={() => {
             if (match.match(phoneRegex)) {
+              if (isCommunityChat) return;
               Linking.openURL(`tel:${match}`);
             }
           }}
@@ -212,6 +213,7 @@ const BubbleContent = ({
         text,
       },
     });
+    if (isCommunityChat) return;
     await Linking.openURL(url);
   };
 
@@ -265,7 +267,11 @@ const BubbleContent = ({
         {message.content ? (
           <Hyperlink
             // linkDefault
-            linkStyle={{ color: colors.primary.yaleBlue }}
+            linkStyle={{
+              color: isCommunityChat
+                ? colors.typography.vampireBlack
+                : colors.primary.yaleBlue,
+            }}
             onPress={onLinkClick}
           >
             <StyledText
@@ -298,7 +304,11 @@ const BubbleContent = ({
               {typeof message.content === 'string' ? (
                 <Hyperlink
                   // linkDefault
-                  linkStyle={{ color: colors.primary.yaleBlue }}
+                  linkStyle={{
+                    color: isCommunityChat
+                      ? colors.typography.vampireBlack
+                      : colors.primary.yaleBlue,
+                  }}
                   onPress={onLinkClick}
                 >
                   <StyledText
@@ -397,7 +407,6 @@ const BubbleContent = ({
                   style={{ gap: 8 }}
                   onPress={() => {
                     if (linkPreviewData) {
-                      Linking.openURL(linkPreviewData?.url);
                       AnalyticsManager.logEvent({
                         eventName: 'Message link clicked',
                         eventType: EventEnum.Chatroom,
@@ -405,6 +414,8 @@ const BubbleContent = ({
                           link: linkPreviewData.url ?? '',
                         },
                       });
+                      if (isCommunityChat) return;
+                      Linking.openURL(linkPreviewData?.url);
                     }
                   }}
                 >
@@ -509,7 +520,11 @@ const BubbleContent = ({
             ) : null}
             <Hyperlink
               // linkDefault
-              linkStyle={{ color: colors.primary.yaleBlue }}
+              linkStyle={{
+                color: isCommunityChat
+                  ? colors.typography.vampireBlack
+                  : colors.primary.yaleBlue,
+              }}
               onPress={onLinkClick}
             >
               <StyledText
@@ -762,7 +777,7 @@ const BubbleContent = ({
       {typeof message.content !== 'string' &&
       message.content.length > 0 &&
       message.content[0].caption ? (
-        <StyledText style={{ paddingVertical: 4 }}>
+        <StyledText style={{ paddingVertical: 4 }} variant="b2-m">
           {message.content[0].caption}
         </StyledText>
       ) : null}

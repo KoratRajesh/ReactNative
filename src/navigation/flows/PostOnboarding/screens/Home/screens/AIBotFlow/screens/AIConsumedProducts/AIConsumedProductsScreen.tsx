@@ -1,9 +1,3 @@
-import { useMemo } from 'react';
-import { View } from 'react-native';
-import FastImage from 'react-native-fast-image';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { useFetchAIConsumedProducts } from '@hooks';
 import {
   BackWithShaftIcon,
   OutlinedText,
@@ -13,13 +7,19 @@ import {
 } from '@components';
 import { colors, dimensions } from '@foundation';
 
-import styles from './styles';
+import FastImage from 'react-native-fast-image';
 import { Props } from './types';
+import { View } from 'react-native';
+import styles from './styles';
+import { useFetchAIConsumedProducts } from '@hooks';
+import { useMemo } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const textMap = {
   cupid: 'CupidAI',
   rant: 'RantAI',
   roast: 'RoastAI',
+  sexualWellness: 'Sex Ed AI',
 };
 
 const AIConsumedProductsScreen = ({ navigation, route }: Props) => {
@@ -29,7 +29,8 @@ const AIConsumedProductsScreen = ({ navigation, route }: Props) => {
   const consumedItems = useMemo(() => {
     const botType = route.params.botType;
     if (!data || !botType) return [];
-    const items = data[botType as 'cupid' | 'rant' | 'roast'];
+    const items =
+      data[botType as 'cupid' | 'rant' | 'roast' | 'sexualWellness'];
     return items;
   }, [data, route.params.botType]);
 

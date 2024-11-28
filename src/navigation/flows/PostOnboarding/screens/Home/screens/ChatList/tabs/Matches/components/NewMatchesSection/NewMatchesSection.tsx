@@ -1,28 +1,25 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Modal, Platform, View } from 'react-native';
-import {
-  useFocusEffect,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
-
 import { Show, StyledText } from '@components';
-import EmptyNewMatchTile from '../EmptyNewMatchTile';
-import NewMatchTile from '../NewMatchTile';
-
 import {
   sortChatRoomList,
   useFetchInitData,
   useInitDataMutation,
   useUserDetailsQuery,
 } from '@hooks';
-
-import styles from './styles';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+} from '@react-navigation/native';
 
 import type { ChatListScreenNavigationProp } from '../../../../types';
+import { ChatRoom } from '@types';
+import EmptyNewMatchTile from '../EmptyNewMatchTile';
 import { FlatList } from 'react-native-gesture-handler';
 import MatchTimerModal from '../MatchTimerModal';
-import { ChatRoom } from '@types';
+import NewMatchTile from '../NewMatchTile';
+import styles from './styles';
 import { useRealm } from '@realm/react';
 
 const NewMatchesSection = () => {
@@ -38,7 +35,7 @@ const NewMatchesSection = () => {
     const messageObject = realm.objects('Chatroom');
     const filteredObjects = messageObject.filtered(
       'type IN $0 AND isEmpty == $1 AND isArchived != true AND isDeleted != true',
-      ['OUTREACH', 'EXTERNAL', 'MATCH'],
+      ['OUTREACH', 'EXTERNAL', 'MATCH', 'REWARDS'],
       true
     );
 

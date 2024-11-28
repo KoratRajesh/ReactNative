@@ -3,11 +3,10 @@ import { useEffect, useMemo, useRef } from 'react';
 import {
   BottomSheet,
   BottomSheetRef,
-  GestureSheet,
   GestureSheetRef,
   ScreenFrame,
 } from '@components';
-import { colors, gradients } from '@foundation';
+import { gradients } from '@foundation';
 
 import styles from './styles';
 import { Props } from './types';
@@ -76,9 +75,9 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
 
   const reactionBottomSheetRef = useRef<BottomSheetRef>(null);
 
-  const collapseSheet = () => {
-    gestureSheetRef.current?.collapse();
-  };
+  // const collapseSheet = () => {
+  //   gestureSheetRef.current?.collapse();
+  // };
 
   const expandSheet = () => {
     gestureSheetRef.current?.expand();
@@ -107,16 +106,16 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
       });
     }, 10);
   };
-  const onHeightChange = (height: number) => {
-    const range = [-162, 0];
-    if (height < range[0]) {
-      sheetRef.setValue(range[0]);
-    } else if (height > range[1]) {
-      sheetRef.setValue(range[1]);
-    } else {
-      sheetRef.setValue(height);
-    }
-  };
+  // const onHeightChange = (height: number) => {
+  //   const range = [-162, 0];
+  //   if (height < range[0]) {
+  //     sheetRef.setValue(range[0]);
+  //   } else if (height > range[1]) {
+  //     sheetRef.setValue(range[1]);
+  //   } else {
+  //     sheetRef.setValue(height);
+  //   }
+  // };
 
   const presentHandleInfoSheet = () => {
     userHandleSheetRef.current?.presentHandleInfoSheet();
@@ -164,6 +163,10 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
           communityData={communityData}
           height={sheetRef}
           navigateToPrevScreen={navigateToPrevScreen}
+          onPressHeader={() => {
+            Keyboard.dismiss();
+            verificationSheetRef.current?.present();
+          }}
           onPressMoreOptions={() => {
             Keyboard.dismiss();
             expandSheet();
@@ -171,25 +174,18 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
             moreOptionsRef.current?.presentMoreOptions();
           }}
         />
-        <GestureSheet
-          ref={gestureSheetRef}
-          handlerBackgroundColor={colors.divider.dividerBlueDiv}
-          handlerContainerBackgroundColor={colors.background.arcticBlue}
-          onHeightChange={onHeightChange}
-        >
-          <ChatInterface
-            chatroomId={chatroomId}
-            chatroomIdentifier={chatroomIdentifier}
-            expandGestureSheet={expandSheet}
-            initialMessageId={initialMessageId}
-            presentEditSheet={presentHandleInfoSheet}
-          />
-        </GestureSheet>
+        <ChatInterface
+          chatroomId={chatroomId}
+          chatroomIdentifier={chatroomIdentifier}
+          expandGestureSheet={expandSheet}
+          initialMessageId={initialMessageId}
+          presentEditSheet={presentHandleInfoSheet}
+        />
       </View>
       <MoreOptionsSheets
         ref={moreOptionsRef}
-        collapseSheet={collapseSheet}
         openEditHandleSheet={openEditHandleSheet}
+        presentDetailsSheet={() => verificationSheetRef.current?.present()}
       />
       <UserHandleSheets
         ref={userHandleSheetRef}
@@ -223,6 +219,8 @@ const CommunityChatScreen = ({ navigation, route }: Props) => {
         name="community-verification"
       >
         <VerificationSheet
+          description={communityData?.description ?? ''}
+          title={communityData?.title ?? ''}
           uri={communityData?.guidelineImage ?? ''}
           onPressVerify={onPressVerify}
         />

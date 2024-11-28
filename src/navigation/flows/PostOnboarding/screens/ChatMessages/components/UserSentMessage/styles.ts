@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: dimensions[1],
     justifyContent: 'center',
+    paddingBottom: 6,
   },
   otherUserReactionWrapper: { left: dimensions[5] },
   reactionWrapper: {

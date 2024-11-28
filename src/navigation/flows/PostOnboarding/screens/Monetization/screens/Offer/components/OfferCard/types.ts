@@ -9,5 +9,7 @@ export type Props = {
   selectedPlan: Baseplan | undefined;
   buttonLabel: string;
   gifUri: string;
+  selectedDiscount: number;
   title: string;
+  footerText: string;
 };

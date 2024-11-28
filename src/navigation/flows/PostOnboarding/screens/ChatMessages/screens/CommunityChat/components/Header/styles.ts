@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
   },
   menu: {
     marginLeft: 'auto',
-    // padding: 4,
+    padding: 4,
     transform: [{ rotate: '90deg' }],
   },
   smallHeader: {

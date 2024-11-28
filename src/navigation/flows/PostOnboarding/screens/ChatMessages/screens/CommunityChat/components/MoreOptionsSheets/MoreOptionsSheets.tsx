@@ -27,7 +27,7 @@ import MoreOptionsModal from '../MoreOptionsModal';
 import { NotificationManager } from '@managers';
 
 const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
-  ({ collapseSheet, openEditHandleSheet }, ref) => {
+  ({ presentDetailsSheet, openEditHandleSheet }, ref) => {
     const bottomModalRef = useRef<BottomModalRef>(null);
     const guidelinesRef = useRef<BottomSheetRef>(null);
     const { data: iosChannels } = useIosNotificationChannelQuery({});
@@ -55,10 +55,10 @@ const MoreOptionsSheets = forwardRef<MoreOptionsRef, Props>(
     const onPressGroupDetails = useCallback(() => {
       dismissModal();
       setTimeout(() => {
-        collapseSheet();
+        presentDetailsSheet();
       }, 0);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }, [collapseSheet]);
+    }, [presentDetailsSheet]);
 
     const onPressNotifications = useCallback(() => {
       dismissModal();

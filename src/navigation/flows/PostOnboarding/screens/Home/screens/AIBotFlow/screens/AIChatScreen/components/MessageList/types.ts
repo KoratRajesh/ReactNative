@@ -1,6 +1,7 @@
+import type { ChatRoom, DateStampMessage, Message } from '@types';
+
 import { BlockUserMeta } from '@api/v1/users/block/types';
 import { ReportFnProps } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
-import type { ChatRoom, DateStampMessage, Message } from '@types';
 
 export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
@@ -20,4 +21,15 @@ export interface Props {
     index?: number;
     offset?: number;
   }) => void;
+  showPaywall: boolean;
+  paywallSkuIds: string[];
+  onPurchaseStart: () => void;
+  onPurchaseSuccess: (groupType: string) => void;
+  onPurchaseFailure: (
+    error: string,
+    pending: boolean,
+    errorCode: string
+  ) => void;
+  onScrollStart: () => void;
+  onReachTop: () => void;
 }

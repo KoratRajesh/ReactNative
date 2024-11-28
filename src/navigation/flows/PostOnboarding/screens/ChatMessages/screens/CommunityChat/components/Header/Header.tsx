@@ -1,39 +1,17 @@
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
 import { BackWithShaftIcon, MenuHorizontalIcon, StyledText } from '@components';
 import { CommunityHeaderRef, Props } from './types';
-import {
-  Dimensions,
-  Image,
-  ImageStyle,
-  Modal,
-  Pressable,
-  View,
-  ViewStyle,
-} from 'react-native';
+import { Modal, Pressable, View, ViewStyle } from 'react-native';
 import { colors, dimensions } from '@foundation';
-import {
-  forwardRef,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from 'react';
+import { forwardRef, useImperativeHandle, useState } from 'react';
 
 import EditInfoModal from '../EditInfoModal';
 import styles from './styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-const AnimatedImage = Animated.createAnimatedComponent(Image);
-const AnimatedText = Animated.createAnimatedComponent(StyledText);
-const width = Dimensions.get('screen').width;
+import FastImage from 'react-native-fast-image';
 
 const Header = forwardRef<CommunityHeaderRef, Props>(
   (
-    { navigateToPrevScreen, onPressMoreOptions, height, communityData },
+    { navigateToPrevScreen, onPressMoreOptions, communityData, onPressHeader },
     ref
   ) => {
     const { top } = useSafeAreaInsets();
@@ -42,70 +20,8 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
       paddingTop: Math.max(dimensions[12], top),
     };
 
-    const animatedHeight = useSharedValue(0);
-    const modalViewRef = useRef<View>(null);
+    // const modalViewRef = useRef<View>(null);
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-
-    useEffect(() => {
-      const listener = height.addListener(({ value }) => {
-        animatedHeight.value = interpolate(value, [-162, 0], [40, 200]);
-      });
-      return () => {
-        height.removeListener(listener);
-      };
-    }, [animatedHeight, height]);
-
-    const descriptionStyles = useAnimatedStyle(() => {
-      return {
-        opacity: interpolate(animatedHeight.value, [40, 200], [0, 1]),
-        transform: [
-          {
-            translateY: interpolate(animatedHeight.value, [40, 200], [0, 100]),
-          },
-        ],
-      };
-    }, []);
-
-    const titleStyles = useAnimatedStyle(() => {
-      return {
-        opacity: interpolate(
-          animatedHeight.value,
-          [40, 80, 120, 200],
-          [1, 0, 0, 1]
-        ),
-        transform: [
-          {
-            translateX: interpolate(animatedHeight.value, [40, 200], [0, -24]),
-          },
-          {
-            translateY: interpolate(animatedHeight.value, [40, 200], [0, 110]),
-          },
-          {
-            scale: interpolate(animatedHeight.value, [40, 200], [1, 17 / 14]),
-          },
-        ],
-      };
-    }, []);
-    const imageStyles = useAnimatedStyle(() => {
-      return {
-        transform: [
-          {
-            translateX: interpolate(
-              animatedHeight.value,
-              [40, 200],
-              [0, width / 4 + 10]
-            ),
-          },
-          {
-            scale: interpolate(animatedHeight.value, [40, 200], [1, 2]),
-          },
-          {
-            translateY: interpolate(animatedHeight.value, [40, 200], [0, 30]),
-          },
-        ],
-      };
-    }, []);
-
     const openModal = () => setIsEditModalVisible(true);
     const closeModal = () => setIsEditModalVisible(false);
     const onPressMenuInModal = () => {
@@ -127,7 +43,7 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
 
     return (
       <>
-        <Animated.View style={styles.header}>
+        <View style={styles.header}>
           <View style={[styles.smallHeader, wrapperStyles]}>
             {/* <TopNavIconButton
               icon={
@@ -144,33 +60,26 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
                 size={dimensions[4]}
               />
             </Pressable>
-            <View style={styles.smallTitleContainer}>
-              <CommunityLogo
-                style={imageStyles}
-                uri={communityData?.mainImage ?? ''}
-              />
-              <AnimatedText style={[styles.title, titleStyles]} variant="h4">
-                {communityData?.title ?? ''}
-              </AnimatedText>
-            </View>
             <Pressable
-              ref={modalViewRef}
-              style={styles.menu}
-              onPress={onPressMoreOptions}
+              style={styles.smallTitleContainer}
+              onPress={onPressHeader}
             >
+              <FastImage
+                source={{ uri: communityData?.mainImage ?? '' }}
+                style={styles.logo}
+              />
+              <StyledText style={styles.title} variant="h4">
+                {communityData?.title ?? ''}
+              </StyledText>
+            </Pressable>
+            <Pressable style={styles.menu} onPress={onPressMoreOptions}>
               <MenuHorizontalIcon
                 color={colors.common.white}
                 size={dimensions[5]}
               />
             </Pressable>
           </View>
-          <AnimatedText
-            style={[styles.description, descriptionStyles]}
-            variant="b2"
-          >
-            {communityData?.headerDescription ?? ''}
-          </AnimatedText>
-        </Animated.View>
+        </View>
         <Modal
           statusBarTranslucent
           transparent
@@ -188,7 +97,3 @@ const Header = forwardRef<CommunityHeaderRef, Props>(
 );
 
 export default Header;
-
-const CommunityLogo = ({ style, uri }: { style: ImageStyle; uri: string }) => {
-  return <AnimatedImage source={{ uri }} style={[styles.logo, style]} />;
-};

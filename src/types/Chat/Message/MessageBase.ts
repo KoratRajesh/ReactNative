@@ -29,7 +29,8 @@ interface MessageBase extends BaseAttributes {
     | 'aiGiftNudge'
     | 'bffMatch'
     | 'povReply'
-    | 'csQueryInitiation';
+    | 'csQueryInitiation'
+    | 'paywall';
   senderMeta?: {
     handle: string;
     profilePhoto: string;

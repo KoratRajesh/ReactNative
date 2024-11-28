@@ -101,6 +101,7 @@ export enum EventEnum {
   OnboardingIncognito = 'Onboarding Incognito',
   OnboardingLocationBlocker = 'Onboarding Location Blocker',
   OnboardingNotification = 'Onboarding Notifications',
+  NotificationCenter = 'Notification Center',
 
   // Incognito prompt
   IncognitoPrompt = 'Incognito Prompt',
@@ -234,4 +235,5 @@ export enum EventEnum {
   AIGiftOptionBottomSheet = 'AI Gift Option Bottom Sheet',
   DatingCoachPopUp = 'Dating Coach Pop Up',
   CommunityChat = 'Community Chat',
+  SwiggyCoupon = 'Swiggy Coupon',
 }

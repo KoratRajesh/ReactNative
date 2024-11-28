@@ -46,14 +46,14 @@ const NotificationItem = ({
       }}
       onPress={onPress}
     >
-      <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
         <ImageLayout meta={data.iconMeta} />
         <StyledText
           style={{
             flex: 1,
           }}
         >
-          {data.body.map((a, index) => {
+          {data.body.map((a) => {
             return (
               <StyledText
                 key={a.text}
@@ -64,7 +64,7 @@ const NotificationItem = ({
                     : 'b2-b'
                 }
               >
-                {index !== 0 ? ' ' + a.text : a.text}
+                {a.text}
               </StyledText>
             );
           })}
