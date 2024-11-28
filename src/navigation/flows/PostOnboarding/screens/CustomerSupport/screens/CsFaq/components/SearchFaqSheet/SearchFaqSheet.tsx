@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { BaseButton, SendIcon, StyledText } from '@components';
 import { colors } from '@foundation';
@@ -20,15 +20,19 @@ const SearchFaqSheet = ({ onSubmitSearch }: Props) => {
   };
 
   const [search, setSearch] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const { refetch: searchFaq } = useSearchCsFaq({
-    query: search.toLowerCase(),
+    query: search.toLowerCase().trim(),
     enabled: false,
   });
 
   const onSearchFaq = async () => {
+    setIsLoading(true);
     const { data } = await searchFaq();
     if (!data) return;
+    Keyboard.dismiss();
+    setIsLoading(false);
     onSubmitSearch(search, data);
   };
 
@@ -53,7 +57,8 @@ const SearchFaqSheet = ({ onSubmitSearch }: Props) => {
       <View style={{ marginLeft: 'auto' }}>
         <BaseButton
           iconPosition="right"
-          isDisabled={isDisabled}
+          isDisabled={isDisabled || isLoading}
+          isLoading={isLoading}
           label="Send"
           size="sm"
           icon={
