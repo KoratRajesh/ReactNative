@@ -8,12 +8,17 @@ import styles from '../FaqCta/styles';
 import { CsFaqAnswerNavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
 import { useUserDetailsQuery } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const UpdateProfileSection = () => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
   const { data: userDetails } = useUserDetailsQuery();
 
   const onPress = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Update profile',
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { incognitoStatus: false },

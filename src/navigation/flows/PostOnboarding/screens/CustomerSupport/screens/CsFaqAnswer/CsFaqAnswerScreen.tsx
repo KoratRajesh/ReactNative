@@ -41,6 +41,7 @@ import { Props } from './types';
 import { createTextMessage, QueryKeyGenerator } from '@utils';
 import { Modal } from 'react-native';
 import { useQueryClient } from '@providers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -85,6 +86,13 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressEdit = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Edit FAQ in FAQ answer',
+      properties: {
+        searchQuery: searchQuery ?? faqs[0]?.question,
+      },
+    });
     if (route.params.searchQuery) {
       searchSheetRef.current?.present();
     } else {
@@ -93,6 +101,13 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressFaq = (faq: CustomerSupportFaq) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'FAQ clicked in FAQ answer',
+      properties: {
+        faq: faq.question,
+      },
+    });
     setFaqs([faq]);
     faqSheetRef.current?.dismiss();
   };
@@ -104,6 +119,10 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressChatWithUs = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Chat with us in FAQ answer',
+    });
     if (
       csChatRoomDetails?.queryStatus &&
       csChatRoomDetails?.queryStatus !== 'RESOLVED'
@@ -115,6 +134,13 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressCategory = (tagId: number) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Category clicked in FAQ category sheet',
+      properties: {
+        tagId,
+      },
+    });
     /**
      * We store data in local cache so that when the user goes to the chat messages screen and sends the message, the ticket is created with the tagId
      */
@@ -126,6 +152,10 @@ const CsFaqAnswerScreen = ({ navigation, route }: Props) => {
   };
 
   const onPressSend = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Send pressed in FAQ answer',
+    });
     let messageText = searchQuery ?? faqs[0]?.question;
     if (queryFormData.extraText) {
       messageText = `${messageText}\n\n${queryFormData.extraText}`;

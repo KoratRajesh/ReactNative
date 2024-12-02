@@ -19,6 +19,7 @@ import { colors, dimensions, gradients } from '@foundation';
 import { CsFaqNavigationProp } from '../../types';
 import SearchFaqSheet from '../SearchFaqSheet';
 import styles from './styles';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const Header = () => {
   const navigation = useNavigation<CsFaqNavigationProp>();
@@ -44,6 +45,13 @@ const Header = () => {
   };
 
   const onSubmitSearch = async (search: string, data: CustomerSupportFaq[]) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Search FAQ',
+      properties: {
+        searchQuery: search,
+      },
+    });
     closeSheet();
 
     setTimeout(() => {

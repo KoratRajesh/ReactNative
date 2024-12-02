@@ -13,11 +13,19 @@ import TextArea from '@navigation/flows/PostOnboarding/screens/UserProfile/scree
 import { useRef } from 'react';
 import FaqCategorySheet from '../FaqCategorySheet';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const QueryDetailsForm = ({ formData, setFormData }: Props) => {
   const categorySheetRef = useRef<BottomSheetRef>(null);
 
   const onPressCategory = (tagId: number, category: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Category clicked in FAQ category sheet',
+      properties: {
+        tagId,
+      },
+    });
     setFormData({ ...formData, tagId, category });
     categorySheetRef.current?.dismiss();
   };

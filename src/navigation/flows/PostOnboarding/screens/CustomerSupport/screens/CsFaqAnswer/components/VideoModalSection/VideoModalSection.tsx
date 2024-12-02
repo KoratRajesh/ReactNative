@@ -13,6 +13,7 @@ import {
 import { colors } from '@foundation';
 import styles from './styles';
 import { useAppAssets } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const VideoModalSection = () => {
   const bottomModalRef = useRef<BottomModalRef>(null);
@@ -26,6 +27,10 @@ const VideoModalSection = () => {
   };
 
   const onPressVideo = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Video modal',
+    });
     bottomModalRef.current?.present();
   };
   return (

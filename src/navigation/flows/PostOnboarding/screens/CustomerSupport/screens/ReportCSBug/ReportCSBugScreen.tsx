@@ -30,6 +30,7 @@ import {
   useUserDetailsQuery,
 } from '@hooks';
 import { createMediaMessage } from '../../../ChatMessages/utils';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -89,6 +90,10 @@ const ReportCSBugScreen = ({ navigation }: Props) => {
   };
 
   const onPressSend = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Send pressed in Report CS bug',
+    });
     const query = queryFormData.reportText.trim();
     const hasImage = queryFormData.imageUri.length > 0;
     const message = hasImage

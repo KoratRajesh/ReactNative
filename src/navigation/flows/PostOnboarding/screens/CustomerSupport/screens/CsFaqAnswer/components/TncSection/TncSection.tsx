@@ -6,6 +6,7 @@ import { colors } from '@foundation';
 
 import styles from '../FaqCta/styles';
 import { useAppAssets } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const TncSection = () => {
   const { data: assets } = useAppAssets({
@@ -14,6 +15,10 @@ const TncSection = () => {
     }),
   });
   const onPressTnc = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Terms of use',
+    });
     Linking.openURL(assets?.tnc ?? '');
   };
 

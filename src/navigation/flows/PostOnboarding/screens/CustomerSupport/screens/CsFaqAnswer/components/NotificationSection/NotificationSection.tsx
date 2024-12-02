@@ -5,7 +5,7 @@ import { StyledText, Switch } from '@components';
 import styles from '../FaqCta/styles';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@hooks';
-import { NotificationManager } from '@managers';
+import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import { Logger, openNotificationSettings } from '@utils';
 
 const NotificationSection = () => {
@@ -13,6 +13,10 @@ const NotificationSection = () => {
   const authToken = useAuth((auth) => auth.token);
 
   const changeNotificationPreference = async (isEnabled: boolean) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Notifications',
+    });
     setIsEnabled(isEnabled);
 
     try {

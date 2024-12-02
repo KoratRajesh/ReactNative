@@ -14,6 +14,7 @@ import { CustomerSupportFaq } from '@api';
 import styles from './styles';
 import { FaqSheet, Header, TicketStatus } from './components';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CsFaqScreen = ({ navigation }: Props) => {
   const { data: csFaqsData } = useFetchCsFaqs();
@@ -43,6 +44,13 @@ const CsFaqScreen = ({ navigation }: Props) => {
   }, [csFaqsData]);
 
   const onPressFaq = (faq: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'FAQ clicked',
+      properties: {
+        faq,
+      },
+    });
     if (faq === 'Report a bug') {
       navigation.navigate('ReportCSBug');
       return;
@@ -71,6 +79,13 @@ const CsFaqScreen = ({ navigation }: Props) => {
   };
 
   const onPressFaqInSheet = (faq: CustomerSupportFaq) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'FAQ clicked in sheet',
+      properties: {
+        faq: faq.question,
+      },
+    });
     bottomSheetRef.current?.dismiss();
     navigation.navigate('CsFaqAnswer', { faqs: [faq] });
   };

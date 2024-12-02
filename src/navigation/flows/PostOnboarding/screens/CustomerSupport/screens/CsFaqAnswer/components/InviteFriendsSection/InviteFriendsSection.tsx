@@ -7,10 +7,15 @@ import { colors } from '@foundation';
 import styles from '../FaqCta/styles';
 import { useRef } from 'react';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const InviteFriendsSection = () => {
   const referralSheetRef = useRef<BottomSheetRef>(null);
   const onPressInvite = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Invite friends',
+    });
     referralSheetRef.current?.present();
   };
 
