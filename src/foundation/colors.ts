@@ -9,16 +9,14 @@ const colors = {
   },
   others: {
     paleBlue: '#D9EEFB',
-
     trexPurple: '#7657C6',
-
     red: '#F0CEC7',
-
     coolMint3: '#dcf5fe',
     blueL5: '#EDF6FD',
     blueL3: '#C8E6F9',
     fluorescentYellow: '#fffc00',
     handleColor: '#CBE4F5',
+    queenBlue: '#456B84',
   },
   background: {
     arcticBlue: '#DEEDF7',

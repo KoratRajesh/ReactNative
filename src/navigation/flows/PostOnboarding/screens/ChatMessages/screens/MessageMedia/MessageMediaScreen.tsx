@@ -33,6 +33,8 @@ const MessageMediaScreen = ({ navigation, route }: Props) => {
     }
   };
 
+  console.log('media', media);
+
   const videoRef = useRef<Video>(null);
 
   const progressPercent = useSharedValue(0);

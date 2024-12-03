@@ -12,4 +12,5 @@ export * from './third-party';
 export * from './ai-bot';
 export * from './chat-assistant';
 export * from './communities';
+export * from './customer-support';
 export * from './rewards';

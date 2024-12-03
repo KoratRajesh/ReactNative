@@ -39,6 +39,21 @@ import { useIsFocused } from '@react-navigation/native';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
 
+export const rejectedMessageText = `Hey Schmoozer!
+
+As Schmooze is a dating app, it is mandatory to upload a photo showing your face clearly to continue.
+
+Why is this important?
+
+👆🏼To ensure an authentic & safe dating experience for everyone
+
+🤕 Users don't feel safe matching with people hiding their face
+
+🚫 Users consider profiles without a clear photo as fake or scam and report them to be banned
+
+Love,
+Schmooze Boo`;
+
 const RejectedPhotoUploadScreen = ({
   canChallenge,
   profilePics,
@@ -73,7 +88,7 @@ const RejectedPhotoUploadScreen = ({
   });
   const navigateToCSChatRoom = () => {
     setIsUnread(false);
-    navigateToCSChat(profilePics[0]);
+    navigateToCSChat(rejectedMessageText);
     // logEvent('Schmooze boo Button');
   };
 

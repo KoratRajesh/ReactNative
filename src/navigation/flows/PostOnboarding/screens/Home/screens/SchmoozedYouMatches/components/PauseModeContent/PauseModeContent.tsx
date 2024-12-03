@@ -77,7 +77,12 @@ const PauseModeContent = () => {
               </View>
             </View>
           </LinearGradient>
-          <Modal transparent animationType="fade" visible={isLoading}>
+          <Modal
+            statusBarTranslucent
+            transparent
+            animationType="fade"
+            visible={isLoading}
+          >
             <LoadingModal />
           </Modal>
         </Pressable>

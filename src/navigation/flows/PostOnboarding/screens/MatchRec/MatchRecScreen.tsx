@@ -583,6 +583,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
+      pengingMatchRef.current?.handleModalToggle();
       // Prevent default behavior of leaving the screen
       if (
         e.data.action.type === 'GO_BACK' &&

@@ -4,7 +4,18 @@ import type {
   ReplyTextMessage,
   TextMessage,
 } from '../Message';
+import { CsQueryInitiationMessage } from '../Message/UserSentMessage';
 import type { ChatRoomBase } from './ChatRoomBase';
+
+export type LastMessageDetails =
+  | MediaMessage
+  | ReplyMediaMessage
+  | TextMessage
+  | ReplyTextMessage
+  | CsQueryInitiationMessage
+  | null;
+
+export type TicketStatus = 'OPEN' | 'ASSIGNED' | 'RESOLVED';
 
 interface CustomerSupportChatRoom extends ChatRoomBase {
   type: 'CUSTOMER_SUPPORT';
@@ -18,12 +29,8 @@ interface CustomerSupportChatRoom extends ChatRoomBase {
    * Used to sort the chatrooms and show the last message in the chat list screen on the
    * app.
    */
-  lastMessageDetails?:
-    | MediaMessage
-    | ReplyMediaMessage
-    | TextMessage
-    | ReplyTextMessage
-    | null;
+  lastMessageDetails?: LastMessageDetails;
+  queryStatus?: TicketStatus;
 }
 
 export type { CustomerSupportChatRoom };

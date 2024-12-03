@@ -1,20 +1,18 @@
-import { useEffect } from 'react';
-import firestore from '@react-native-firebase/firestore';
-import { InfiniteData } from '@tanstack/react-query';
-
-import { useSignInStatus } from '../../auth';
-import { useQueryClient } from '@providers';
-
+import type { Message, MessageRaw } from '@types';
 import {
   addNewMessageToPages,
   deleteMessageFromPages,
   transformRawMessage,
   updateMessageInPages,
 } from '../utils';
-import { QueryKeyGenerator } from '@utils';
 
-import type { Message, MessageRaw } from '@types';
+import { InfiniteData } from '@tanstack/react-query';
+import { QueryKeyGenerator } from '@utils';
+import firestore from '@react-native-firebase/firestore';
+import { useEffect } from 'react';
+import { useQueryClient } from '@providers';
 import type { useRoomMessageSubscriptionArgs } from './types';
+import { useSignInStatus } from '../../auth';
 
 /**
  * @description
@@ -49,6 +47,7 @@ const useRoomMessageSubscription = ({
         if (snapshot)
           snapshot.docChanges().forEach((changedSnapshot) => {
             const messageUpdateRaw = changedSnapshot.doc.data() as MessageRaw;
+
             const messageUpdate = transformRawMessage({
               rawMessage: messageUpdateRaw,
             });
@@ -67,6 +66,7 @@ const useRoomMessageSubscription = ({
               }
               // Add to page if message is new.
               else if (
+                latestMessage &&
                 latestMessage.type !== 'dateStamp' &&
                 messageUpdate.createdAt > latestMessage.createdAt &&
                 messageUpdate.messageId !== latestMessage.messageId

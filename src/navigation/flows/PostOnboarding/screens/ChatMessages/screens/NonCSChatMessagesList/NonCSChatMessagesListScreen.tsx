@@ -1203,7 +1203,12 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
           }}
         />
       </Modal>
-      <Modal transparent animationType="fade" visible={showLoadingModal}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showLoadingModal}
+      >
         <LoadingModal />
       </Modal>
 

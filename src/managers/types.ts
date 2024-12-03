@@ -60,6 +60,7 @@ export enum EventEnum {
   EditProfilePlaylist = 'Edit Profile - Playlist',
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',
+  CustomerSupport = 'Customer Support-v2',
 
   PopularProfile = 'Popular Profile V3',
 
@@ -101,6 +102,7 @@ export enum EventEnum {
   OnboardingIncognito = 'Onboarding Incognito',
   OnboardingLocationBlocker = 'Onboarding Location Blocker',
   OnboardingNotification = 'Onboarding Notifications',
+  NotificationCenter = 'Notification Center',
 
   // Incognito prompt
   IncognitoPrompt = 'Incognito Prompt',

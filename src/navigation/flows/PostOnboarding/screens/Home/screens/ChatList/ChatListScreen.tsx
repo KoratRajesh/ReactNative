@@ -31,7 +31,6 @@ const ChatListScreen = ({ navigation, route }: Props) => {
   const tab = route.params?.tab ?? 'Matches';
   const { data: communityData } = useAvailableCommunitiesQuery({});
   const TABS = getChatTabs((communityData?.data.length ?? 0) > 0);
-  console.log(TABS);
   useEffect(() => {
     if (tab) {
       setSelectedTab(tab);
@@ -65,7 +64,18 @@ const ChatListScreen = ({ navigation, route }: Props) => {
         isCustomerSupport: true,
       });
     }
-    navigation.navigate('ChatMessages', { screen: 'CSChatMessagesList' });
+    // navigation.navigate('CustomerSupport', {
+    //   screen: 'CsAdminMessages',
+    //   params: {
+    //     messageList: [
+    //       {
+    //         type: 'text',
+    //         content: 'Hello Asif, nice to meet you! Welcome to Schmooze',
+    //       },
+    //     ],
+    //   },
+    // });
+    navigation.navigate('CustomerSupport', { screen: 'CsFaq' });
   };
 
   useEffect(() => {

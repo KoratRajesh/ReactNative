@@ -181,6 +181,7 @@ const InstagramSection = ({
         </>
       </Show>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isLoading}

@@ -462,7 +462,12 @@ const PhotoConfirmationScreen = ({ navigation, route }: Props) => {
           </Show>
         </View>
       </View>
-      <Modal transparent animationType="fade" visible={loading}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={loading}
+      >
         <LoadingModal text="Submitting for verification" />
       </Modal>
       <Modal transparent animationType="fade" visible={nudgeModalVisible}>

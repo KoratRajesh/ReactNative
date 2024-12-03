@@ -66,6 +66,9 @@ export interface OtherAssets {
   'two-x-wave': string;
   'two-x-exhausted': string;
   'app-blocker-logo': string;
+  'support-logo': string;
+  'schmooze-boo-dp': string;
+  sydney_video: string;
 }
 export interface MetaLinks {
   mediaServerUrl: string;

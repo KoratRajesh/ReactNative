@@ -25,6 +25,7 @@ export type UserProfileScreenStackParamList = {
     incognitoStatus?: boolean;
     openCompletetionModal?: boolean;
     scrollToSection?: EditProfileSectionEnum;
+    openSelfProfile?: boolean;
   };
   UserProfileOverview: {
     initialCard?: PurchasableGroupTypes;

@@ -7,7 +7,7 @@ import { Show, StyledText } from '@components';
 
 import FastImage from 'react-native-fast-image';
 import { View } from 'react-native';
-import { colors } from '@foundation';
+import { colors, gridSystem } from '@foundation';
 import styles from './styles';
 import { UserSentMessage } from '@types';
 
@@ -15,7 +15,7 @@ const CommunityBubble = ({
   children,
   isSentBySelf,
   style,
-  maxWidth,
+  maxWidth = gridSystem.screenGrid.getWidthByColumns(5),
   type,
   isVerified,
   username,

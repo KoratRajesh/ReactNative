@@ -74,6 +74,7 @@ function transformRawChatRoom(
       return {
         ...parsedCommonData,
         type,
+        queryStatus: rawChatRoom.query_status,
         lastMessageDetails:
           (parsedLastMessage as CustomerSupportChatRoom['lastMessageDetails']) ??
           null,

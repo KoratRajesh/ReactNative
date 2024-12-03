@@ -96,6 +96,12 @@ interface POVReplyMessage extends MessageBase {
   content: string | Media[];
 }
 
+interface CsQueryInitiationMessage extends MessageBase {
+  type: 'csQueryInitiation';
+  senderId: number;
+  content: string;
+}
+
 type UserSentMessage =
   | MediaMessage
   | ReplyMediaMessage
@@ -104,7 +110,8 @@ type UserSentMessage =
   | ReplyTextMessage
   | MatchUserActionMessage
   | LinkActionMessage
-  | POVReplyMessage;
+  | POVReplyMessage
+  | CsQueryInitiationMessage;
 
 export type {
   MediaMessage,
@@ -117,4 +124,5 @@ export type {
   LinkActionMessage,
   AIGiftNudge,
   POVReplyMessage,
+  CsQueryInitiationMessage,
 };

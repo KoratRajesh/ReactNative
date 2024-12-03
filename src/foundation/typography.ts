@@ -80,7 +80,7 @@ const textVariants = {
     fontSize: 12,
     fontFamily: GTMaruFont.Medium,
     letterSpacing: 0,
-    lineHeight: 17,
+    lineHeight: 18,
   },
   'b2-b': {
     fontSize: 12,

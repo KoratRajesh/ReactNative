@@ -1,6 +1,7 @@
 import type {
   AIGiftMessage,
   AIGiftNudge,
+  CsQueryInitiationMessage,
   UserSentMessage,
 } from './UserSentMessage';
 import type {
@@ -26,4 +27,5 @@ export type Message =
   | AIGiftNudge
   | MatchCompatibilityMessage
   | BFFMessage
+  | CsQueryInitiationMessage
   | PaywallMessage;

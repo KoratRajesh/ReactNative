@@ -315,6 +315,7 @@ const MemeCard = ({
                   color={colors.common.white}
                   fillColor={colors.common.white}
                   size={dimensions[6]}
+                  strokeWidth={0.3}
                 />
               </Show>
             </Show>

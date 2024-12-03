@@ -107,8 +107,8 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         routes: [{ name: 'Home' }],
       });
       setTimeout(() => {
-        navigation.navigate('ChatMessages', {
-          screen: 'CSChatMessagesList',
+        navigation.navigate('CustomerSupport', {
+          screen: 'CsFaq',
         });
       }, 1000);
     }
@@ -360,6 +360,7 @@ const FeedbackScreen = ({ navigation, route }: Props) => {
         />
       </Modal>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isDeleting ? isFocused : false}

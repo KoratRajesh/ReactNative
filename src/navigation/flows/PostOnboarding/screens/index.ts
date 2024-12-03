@@ -10,6 +10,7 @@ export { default as DeleteScreen } from './DeleteFlow';
 export { default as FAQScreen } from './FAQ';
 
 export { default as HomeScreen } from './Home';
+export { default as CustomerSupportScreen } from './CustomerSupport';
 
 export { default as MatchProfileScreen } from './MatchProfile';
 export { default as MatchFUEScreen } from './MatchScreenFUE';
@@ -37,6 +38,7 @@ export { default as CameraCaptureScreen } from './CameraCapture';
 export { default as DiscountModalScreen } from './PremiumDiscount';
 export { default as InviteYourCrush } from './InviteYourCrush';
 export { default as NotificationCenter } from './NotificationCenter';
+
 export * from './AllChats';
 export * from './ArchivedChats';
 export * from './ChatMessages';
@@ -53,3 +55,4 @@ export * from './UGC';
 export * from './UserProfile';
 export * from './UnderageScreen';
 export * from './InviteYourCrush';
+export * from './CustomerSupport';

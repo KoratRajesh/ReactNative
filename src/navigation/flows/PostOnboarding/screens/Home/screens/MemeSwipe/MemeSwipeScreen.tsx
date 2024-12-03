@@ -43,6 +43,7 @@ import { useIsFocused } from '@react-navigation/native';
 
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
+import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
@@ -382,7 +383,11 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
           }}
           onClickCustomerSupport={() => {
             navigation.navigate('ChatMessages', {
-              screen: 'CSChatMessagesList',
+              screen: 'CsAdminMessages',
+              params: {
+                messageList: [{ type: 'text', content: rejectedMessageText }],
+                showMailBlocker: true,
+              },
             });
           }}
           onClickIncognitoCallback={() => {

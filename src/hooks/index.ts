@@ -58,3 +58,5 @@ export { default as usePopulateChatInputQuery } from './usePopulateChatInputQuer
 export { default as useChatAssistantDetailsQuery } from './useChatAssistantDetailsQuery';
 
 export { default as useReactionSheetQuery } from './useReactionSheet';
+
+export * from './customer-support';
