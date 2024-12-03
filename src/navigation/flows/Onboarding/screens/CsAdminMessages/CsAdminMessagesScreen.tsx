@@ -13,6 +13,7 @@ import { Media } from '@types';
 import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import CommunityBubble from '@navigation/flows/PostOnboarding/screens/ChatMessages/screens/CommunityChat/components/CommunityBubble/CommunityBubble';
 import { MessagesPageHeader } from '@navigation/flows/PostOnboarding/screens/ChatMessages/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_WIDTH = Dimensions.get('window').width - 40;
 
@@ -34,6 +35,13 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
   }, [navigation]);
 
   const navigateToEmail = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Email pressed in admin messages',
+      properties: {
+        flow: 'Onboarding',
+      },
+    });
     Linking.openURL('mailto:support@schmoozedating.com');
   };
 

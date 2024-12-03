@@ -16,19 +16,32 @@ import VideoModalSection from '../VideoModalSection';
 
 import { colors, dimensions } from '@foundation';
 import { Props } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const FaqCta = ({ faq }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
 
   const navigateToMemeVibe = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Meme preferences',
+    });
     navigation.navigate('MemePreferences', {});
   }, [navigation]);
 
   const navigateToPreferences = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Preferences',
+    });
     navigation.navigate('Settings', { scrollToPauseAccount: false });
   }, [navigation]);
 
   const navigateToProfileView = useCallback(() => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Profile view',
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { openSelfProfile: true },

@@ -28,6 +28,7 @@ import {
   useSendCSMessageMutation,
   useUserDetailsQuery,
 } from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CHAT_BUBBLE_WIDTH = gridSystem.screenGrid.getWidthByColumns(4);
 
@@ -90,6 +91,10 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
   };
 
   const onPress = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Payment receipt',
+    });
     try {
       const image = await getImageFromGallery({
         cropperOptions: {},
@@ -103,6 +108,10 @@ const PaymentReceiptSection = ({ ctaText }: Props) => {
   };
 
   const onPressInfo = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Payment receipt info',
+    });
     bottomModalRef.current?.present();
   };
 

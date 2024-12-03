@@ -60,6 +60,7 @@ export enum EventEnum {
   EditProfilePlaylist = 'Edit Profile - Playlist',
   EditProfileName = 'Edit Profile - Name',
   EditProfileIncognito = 'Edit Profile Incognito',
+  CustomerSupport = 'Customer Support-v2',
 
   PopularProfile = 'Popular Profile V3',
 

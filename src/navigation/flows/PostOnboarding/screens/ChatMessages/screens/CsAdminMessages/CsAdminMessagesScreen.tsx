@@ -18,6 +18,7 @@ import { FlatList } from 'react-native-gesture-handler';
 import { useCallback, useRef } from 'react';
 import { CsAdminMessage } from './components';
 import { InviteConnectionsBottomSheet } from '@navigation/flows/PostOnboarding/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
   const messageList = route.params.messageList;
@@ -78,6 +79,13 @@ const CsAdminMessagesScreen = ({ navigation, route }: Props) => {
     );
   };
   const navigateToEmail = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'Email pressed in admin messages',
+      properties: {
+        flow: 'Post Onboarding',
+      },
+    });
     Linking.openURL('mailto:support@schmoozedating.com');
   };
 

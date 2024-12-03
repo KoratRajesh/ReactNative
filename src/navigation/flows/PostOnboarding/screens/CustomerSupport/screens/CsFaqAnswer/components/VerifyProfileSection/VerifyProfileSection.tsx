@@ -7,11 +7,16 @@ import { colors } from '@foundation';
 import styles from '../FaqCta/styles';
 import { CsFaqAnswerNavigationProp } from '../../types';
 import { useNavigation } from '@react-navigation/native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const VerifyProfileSection = () => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
 
   const onPressVerify = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.CustomerSupport,
+      eventName: 'CTA: Verify profile',
+    });
     navigation.navigate('UserProfile', {
       screen: 'UserProfileEdit',
       params: { incognitoStatus: false, scrollToSection: 'verify' },

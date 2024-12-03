@@ -12,6 +12,7 @@ import { CsFaqAnswerNavigationProp } from '../../types';
 import styles from '../FaqCta/styles';
 import { Props } from './types';
 import { PaymentInvoiceModal } from '@navigation/flows/PostOnboarding/components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MonetizationCta = ({ type: ctaType }: Props) => {
   const navigation = useNavigation<CsFaqAnswerNavigationProp>();
@@ -34,6 +35,13 @@ const MonetizationCta = ({ type: ctaType }: Props) => {
 
   const navigateToMonetization = useCallback(
     (type: PurchasableGroupTypes) => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CustomerSupport,
+        eventName: 'CTA: Monetization',
+        properties: {
+          type,
+        },
+      });
       navigation.navigate('Monetization', {
         screen: 'Pricing',
         params: {
