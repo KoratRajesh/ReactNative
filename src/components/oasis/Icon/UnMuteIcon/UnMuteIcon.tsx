@@ -1,14 +1,23 @@
-import { ColorValue, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 
 import type { Props } from '../types';
 
-const UnMuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
+const UnMuteIcon = ({
+  color,
+  size = dimensions[4],
+  fillColor,
+  strokeWidth = 1.6,
+}: Props) => {
   return (
     <View style={{ aspectRatio: 1 / 1, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 24 24" width="100%">
-        <IconPath color={color} fillColor={fillColor} />
+        <IconPath
+          color={color}
+          fillColor={fillColor}
+          strokeWidth={strokeWidth}
+        />
       </Svg>
     </View>
   );
@@ -17,10 +26,8 @@ const UnMuteIcon = ({ color, size = dimensions[4], fillColor }: Props) => {
 const IconPath = ({
   color = colors.typography.vampireBlack,
   fillColor,
-}: {
-  color?: ColorValue;
-  fillColor?: ColorValue;
-}) => {
+  strokeWidth = 1.6,
+}: Props) => {
   return (
     <Path
       clipRule="evenodd"
@@ -28,6 +35,7 @@ const IconPath = ({
       fill={fillColor}
       fillRule="evenodd"
       stroke={color}
+      strokeWidth={strokeWidth}
     />
   );
 };
