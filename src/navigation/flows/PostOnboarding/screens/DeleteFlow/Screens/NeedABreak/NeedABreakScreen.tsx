@@ -309,6 +309,7 @@ const NeedABreakScreen = ({ navigation }: Props) => {
         />
       </Modal>
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={isLoading || isDeleting ? isFocused : false}

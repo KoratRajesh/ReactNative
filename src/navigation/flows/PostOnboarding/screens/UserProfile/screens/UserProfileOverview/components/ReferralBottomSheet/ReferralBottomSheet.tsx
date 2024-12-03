@@ -238,7 +238,12 @@ const ReferralBottomSheet = () => {
           }}
         />
       </View>
-      <Modal transparent animationType="fade" visible={showLoader}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={showLoader}
+      >
         <LoadingModal />
       </Modal>
     </>

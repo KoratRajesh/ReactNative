@@ -1,5 +1,6 @@
 import type {
   ChatMessagesScreenStackParamList,
+  CsScreenStackParamList,
   DeleteFlowStackParamList,
   HomeScreenTabParamList,
   InviteYourCrushStackParamList,
@@ -177,6 +178,7 @@ type PostOnboardingFlowStackParamList = {
   };
 
   UGC: NavigatorScreenParams<UGCScreenStackParamList>;
+  CustomerSupport: NavigatorScreenParams<CsScreenStackParamList>;
   Underage: NavigatorScreenParams<UnderageScreenStackParamList>;
   UserProfile: NavigatorScreenParams<UserProfileScreenStackParamList>;
   InviteYourCrush: NavigatorScreenParams<InviteYourCrushStackParamList>;

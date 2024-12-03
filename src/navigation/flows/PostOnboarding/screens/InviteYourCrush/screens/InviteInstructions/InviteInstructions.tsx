@@ -318,7 +318,12 @@ const InviteInstructions = ({ navigation }: Props) => {
         <BottomSheet ref={contactBottomSheet} snapPoints={['90%']}>
           <InviteContactsSheetContent onSelect={onSelectContact} />
         </BottomSheet>
-        <Modal transparent animationType="fade" visible={isLoading}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isLoading}
+        >
           <LoadingModal />
         </Modal>
       </ScreenFrame>

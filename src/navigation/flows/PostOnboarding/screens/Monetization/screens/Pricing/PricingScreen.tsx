@@ -346,12 +346,10 @@ const PricingScreen = ({ navigation, route }: Props) => {
     listToReturn.push(sortPlansByPopularity(data.data['COMPLIMENT']));
     listToReturn.push(sortPlansByPopularity(data.data['TWO_X_MEMES']));
 
-    if (userAppConfig && userAppConfig.firstChatroomId !== 'NA') {
-      listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
-    }
+    listToReturn.push(sortPlansByPopularity(data.data['READ_RECEIPT']));
 
     return listToReturn;
-  }, [data, userAppConfig]);
+  }, [data]);
 
   const initialIndex = useMemo(() => {
     return orderedList.length > 0
@@ -671,6 +669,7 @@ const PricingScreen = ({ navigation, route }: Props) => {
       {/* loader modal */}
 
       <Modal
+        statusBarTranslucent
         transparent
         animationType="fade"
         visible={loading}

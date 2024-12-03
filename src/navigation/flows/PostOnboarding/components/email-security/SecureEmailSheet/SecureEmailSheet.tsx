@@ -122,7 +122,12 @@ const SecureEmailSheet = ({ onSuccess }: Props) => {
         }
         onPress={onGooglePress}
       />
-      <Modal transparent animationType="fade" visible={isLoading}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
         <LoadingModal />
       </Modal>
     </View>

@@ -373,9 +373,19 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
         return {
           supervibeMatch: () => superVibeMatch(true),
           navigateToPricing,
+          handleModalToggle: () => {
+            if (actionModalOpacity.value === 1) {
+              hideActionModal();
+            }
+          },
         };
       },
-      [navigateToPricing, superVibeMatch]
+      [
+        actionModalOpacity.value,
+        hideActionModal,
+        navigateToPricing,
+        superVibeMatch,
+      ]
     );
 
     const onScrollBeginDrag = useCallback(() => {
@@ -416,11 +426,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
     );
 
     const onPressFab = () => {
-      if (variant === 'green' && matchType === 'pending') {
-        showActionModal();
-        return;
-      }
-      schmoozeMatch(true);
+      showActionModal();
     };
 
     return (
@@ -462,6 +468,7 @@ const PendingMatchCard = forwardRef<PendingMatchRef, Props>(
           />
           <Reanimated.View style={actionModalStyle}>
             <ActionModal
+              isPendingMatchRec={variant === 'green' && matchType === 'pending'}
               opacity={actionModalOpacity}
               onClose={onCloseActionModal}
               onSchmoozePress={() => schmoozeMatch(true)}

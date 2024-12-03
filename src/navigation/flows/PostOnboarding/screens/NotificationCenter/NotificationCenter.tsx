@@ -68,7 +68,6 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
   const [notifications, setNotifications] = useState(
     [] as DBNotificationItem[]
   );
-
   const realm = useRealm();
 
   useEffect(() => {
@@ -150,6 +149,14 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
         },
       });
       switch (notification.cta?.action) {
+        case 'EXPAND_CS_MESSAGE':
+          navigation.navigate('ChatMessages', {
+            screen: 'CsAdminMessages',
+            params: {
+              messageList: notification.cta?.details?.messagesList ?? [],
+            },
+          });
+          break;
         case 'EDIT_PROFILE':
           navigation.navigate('UserProfile', {
             screen: 'UserProfileEdit',

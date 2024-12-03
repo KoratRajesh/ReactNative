@@ -132,7 +132,7 @@ const AgeRange = ({
               style={{ color: colors.typography.onyx }}
               variant="b2-m"
             >
-              See people 2 years either side if i ran out
+              See people 2 years either side if I run out
             </StyledText>
           </View>
           <Switch

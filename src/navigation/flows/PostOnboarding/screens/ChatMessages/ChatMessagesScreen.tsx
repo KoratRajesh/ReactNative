@@ -1,11 +1,11 @@
 import {
-  CSChatMessagesListScreen,
   CommunityChatScreen,
   MediaCaptionScreen,
   MessageMediaScreen,
   NonCSChatMessagesListScreen,
   POVFullScreen,
   SelectedChatMessageScreen,
+  CsAdminMessagesScreen,
 } from './screens';
 
 import type { InternalChatMessagesScreenStackParamList } from './types';
@@ -29,10 +29,6 @@ const ChatMessagesScreen = () => {
           name="MediaCaption"
         />
         <ChatMessagesScreenStack.Screen
-          component={CSChatMessagesListScreen}
-          name="CSChatMessagesList"
-        />
-        <ChatMessagesScreenStack.Screen
           component={NonCSChatMessagesListScreen}
           name="NonCSChatMessagesList"
         />
@@ -42,6 +38,10 @@ const ChatMessagesScreen = () => {
           options={{
             animation: 'slide_from_bottom',
           }}
+        />
+        <ChatMessagesScreenStack.Screen
+          component={CsAdminMessagesScreen}
+          name="CsAdminMessages"
         />
         <ChatMessagesScreenStack.Screen
           component={SelectedChatMessageScreen}

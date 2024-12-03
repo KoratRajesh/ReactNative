@@ -1,3 +1,4 @@
+import { CustomerSupportMessageList } from '@hooks/notificationCenter/useNotificationCenterQuery/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Dispatch, SetStateAction } from 'react';
 
@@ -21,7 +22,6 @@ export const OnboardingFlowRoutes = [
   'MediaPicker',
   'AlbumPicker',
   'RejectedPhotoUpload',
-  'CustomerSupportChat',
   'Incognito',
   'ArtistPreferences',
   'WatchlistPreferences',
@@ -43,9 +43,6 @@ export type OnboardingFlowStackParamList = {
   AgeForm: undefined;
   AgeBlocker: { dobTs: string; isUnderageFlowActive: boolean };
   ArtistPreferences: undefined;
-  CustomerSupportChat: {
-    profilePic: string;
-  };
   GenderForm: undefined;
   Incognito: undefined;
   MatchPreferences: undefined;
@@ -71,6 +68,9 @@ export type OnboardingFlowStackParamList = {
     city: string;
     showModal: boolean;
     highlightWordsHeader: string[];
+  };
+  CsAdminMessages: {
+    messageList: CustomerSupportMessageList;
   };
   OnboardingInit: undefined;
   OnboardingLocation: undefined;

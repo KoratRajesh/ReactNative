@@ -63,7 +63,12 @@ const PauseInfoModal = ({ type, onDismiss, onPressCTAText }) => {
         }}
         onPress={onDismiss}
       >
-        <Modal transparent animationType="fade" visible={isLoading}>
+        <Modal
+          statusBarTranslucent
+          transparent
+          animationType="fade"
+          visible={isLoading}
+        >
           <LoadingModal />
         </Modal>
       </Pressable>

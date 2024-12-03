@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.common.black + convertBase100ToHex(60),
+    backgroundColor: colors.common.black + convertBase100ToHex(80),
     flexDirection: 'column',
     height: '100%',
     justifyContent: 'center',

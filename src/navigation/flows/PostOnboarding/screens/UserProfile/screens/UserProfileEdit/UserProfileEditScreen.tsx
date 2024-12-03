@@ -35,6 +35,7 @@ import { UserProfile } from '@types';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 
 const UserProfileEditScreen = ({ navigation, route }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -186,8 +187,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     } else {
       setShowProfileCompleteModal(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (route.params.openSelfProfile) {
+      viewProfileRef.current?.present();
+    }
+  }, [route.params.openCompletetionModal, route.params.openSelfProfile]);
   useEffect(() => {
     if (
       data?.showVerificationModal &&
@@ -290,8 +293,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
                 routeToProfileVerification={routeToProfileVerification}
                 scrollTo={route.params.scrollToSection}
                 navigateToCSChatRoom={() => {
-                  navigation.navigate('ChatMessages', {
-                    screen: 'CSChatMessagesList',
+                  navigation.navigate('CustomerSupport', {
+                    screen: 'CsFaq',
                   });
                 }}
                 navigateToEditArtistPreferences={() => {
@@ -348,7 +351,11 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
             }}
             onClickCustomerSupport={() => {
               navigation.navigate('ChatMessages', {
-                screen: 'CSChatMessagesList',
+                screen: 'CsAdminMessages',
+                params: {
+                  messageList: [{ type: 'text', content: rejectedMessageText }],
+                  showMailBlocker: true,
+                },
               });
             }}
             onClickIncognitoCallback={() => {

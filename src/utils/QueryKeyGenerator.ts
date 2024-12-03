@@ -4,6 +4,7 @@ const QueryKeyGenerator = {
   // Chat data
   CSChatRoomId: () => ['chatMeta', 'customerSupport'],
   ChatRoom: (roomId: ChatRoom['chatRoomId']) => ['chatRoom', roomId],
+  CsChatRoom: () => ['cs', 'chatRoom', 'support'],
   NotificationCenterTopics: () => ['notification', 'center', 'topics'],
   CommunityMessageReactions: (chatroomId, messageId) => [
     'community',
@@ -177,6 +178,14 @@ const QueryKeyGenerator = {
   CommunityInfo: () => ['Community', 'Info'],
   JoinedCommunities: () => ['Joined', 'Communities'],
   NotificationCenter: (topics: string) => ['Notification', 'Center', topics],
+
+  CsFaqs: () => ['customer-support', 'faqs'],
+  CreateTicketLocalCache: () => [
+    'customer-support',
+    'createTicket',
+    'localCache',
+  ],
+  CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
 } as const;
 
 export default QueryKeyGenerator;

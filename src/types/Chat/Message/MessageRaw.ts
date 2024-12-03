@@ -247,6 +247,12 @@ interface POVReplyMessageRaw extends MessageBaseRaw {
   };
 }
 
+interface CsQueryInitiationMessageRaw extends MessageBaseRaw {
+  type: 'cs_query_initiation';
+  content: string;
+  sender: number;
+}
+
 type MessageRaw =
   | HumorMatchMessageRaw
   | PromptMessageRaw
@@ -259,6 +265,7 @@ type MessageRaw =
   | AIGiftMessageRaw
   | AIGiftNudgeRaw
   | LinkActionMessageRaw
-  | POVReplyMessageRaw;
+  | POVReplyMessageRaw
+  | CsQueryInitiationMessageRaw;
 
 export type { MessageRaw };

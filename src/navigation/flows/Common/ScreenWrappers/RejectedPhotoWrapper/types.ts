@@ -3,7 +3,7 @@ import { Dispatch, SetStateAction } from 'react';
 export type Props = {
   canChallenge: boolean;
   profilePics: string[];
-  navigateToCSChat: (pic: string) => void;
+  navigateToCSChat: (rejectedMessageText: string) => void;
   navigateToIncognito: () => void;
   navigateToNextScreen: (pic: string) => void;
   navigatePhotoUplaod: () => void;

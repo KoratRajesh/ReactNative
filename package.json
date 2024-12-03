@@ -33,7 +33,7 @@
     "postinstall": "patch-package"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.540.0",
+    "@aws-sdk/client-s3": "^3.654.0'",
     "@aws-sdk/lib-storage": "^3.540.0",
     "@aws-sdk/s3-request-presigner": "^3.556.0",
     "@devcycle/react-native-client-sdk": "^2.3.0",
@@ -64,7 +64,7 @@
     "axios": "^1.7.7",
     "crypto-js": "^4.2.0",
     "expo": "~50.0.20",
-    "expo-apple-authentication": "^6.4.2",
+    "expo-apple-authentication": "^7.1.1",
     "expo-application": "~5.8.3",
     "expo-auth-session": "~5.4.0",
     "expo-av": "~13.10.5",

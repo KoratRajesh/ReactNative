@@ -29,6 +29,7 @@ interface MessageBase extends BaseAttributes {
     | 'aiGiftNudge'
     | 'bffMatch'
     | 'povReply'
+    | 'csQueryInitiation'
     | 'paywall';
   senderMeta?: {
     handle: string;

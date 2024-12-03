@@ -150,7 +150,12 @@ const MailNotificationPromptSheet = ({ mailPromptData, onSuccess }: Props) => {
           onPress={!hasSignedUpViaEmail ? onGooglePress : onAllowNotification}
         />
       </View>
-      <Modal transparent animationType="fade" visible={isLoading}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
         <LoadingModal />
       </Modal>
     </>

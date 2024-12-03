@@ -3,7 +3,7 @@ import {
   AgeFormScreen,
   ArtistPreferencesScreen,
   CameraCaptureScreen,
-  CustomerSupportChat,
+  CsAdminMessagesScreen,
   GenderFormScreen,
   IncognitoScreen,
   LocationBlockerScreen,
@@ -335,10 +335,6 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                 name="RejectedPhotoUpload"
               />
               <OnboardingFlowStack.Screen
-                component={CustomerSupportChat}
-                name="CustomerSupportChat"
-              />
-              <OnboardingFlowStack.Screen
                 component={GenderFormScreen}
                 name="GenderForm"
               />
@@ -354,6 +350,11 @@ const OnboardingFlow = ({ onComplete }: Props) => {
                 component={MemeSwipeFUEScreen}
                 name="MemeSwipeFUE"
                 options={{ gestureEnabled: false }}
+              />
+
+              <OnboardingFlowStack.Screen
+                component={CsAdminMessagesScreen}
+                name="CsAdminMessages"
               />
 
               <OnboardingFlowStack.Screen

@@ -131,7 +131,12 @@ const UgcMemePreview = ({ navigation, route }: Props) => {
         textKey={deleteTextKey}
         onClose={closeDeleteModal}
       />
-      <Modal transparent animationType="fade" visible={isLoading}>
+      <Modal
+        statusBarTranslucent
+        transparent
+        animationType="fade"
+        visible={isLoading}
+      >
         <LoadingModal />
       </Modal>
     </MemeShareSheetProvider>

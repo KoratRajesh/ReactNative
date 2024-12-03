@@ -57,6 +57,13 @@ const transformRawMessage = ({
   } satisfies Omit<MessageBase, 'type'>;
 
   switch (rawMessage.type) {
+    case 'cs_query_initiation':
+      return {
+        ...parsedCommonData,
+        type: 'csQueryInitiation',
+        content: rawMessage.content,
+        senderId: rawMessage.sender,
+      };
     case 'ai_gift': {
       const aiGiftDataRaw = rawMessage.meta.ai_gift;
       const { item_group_type, item_url } = aiGiftDataRaw;

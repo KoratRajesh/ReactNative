@@ -9,9 +9,10 @@ const RejectedPhotoUploadScreen = ({ navigation, route }: Props) => {
       isMovieTvMusicEnabledInOnboarding: data.isMovieTvMusicEnabledInOnboarding,
     }),
   });
-  const navigateToCSChatRoom = (pic: string) => {
-    navigation.navigate('CustomerSupportChat', {
-      profilePic: pic,
+
+  const navigateToCSChatRoom = (rejectedMessageText: string) => {
+    navigation.navigate('CsAdminMessages', {
+      messageList: [{ type: 'text', content: rejectedMessageText }],
     });
   };
   const { profilePics, canChallenge } = route.params;

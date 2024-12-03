@@ -16,6 +16,7 @@ import {
   ChatMatchGuideScreen,
   ChatMessagesScreen,
   ComplimentScreen,
+  CustomerSupportScreen,
   DeleteScreen,
   DiscountModalScreen,
   FAQScreen,
@@ -824,8 +825,8 @@ const PostOnboardingFlow = () => {
     [refetchAvailableItems]
   );
   const handleSupportChatRouting = useCallback(() => {
-    navigation.navigate('ChatMessages', {
-      screen: 'CSChatMessagesList',
+    navigation.navigate('CustomerSupport', {
+      screen: 'CsFaq',
     });
   }, [navigation]);
 
@@ -1173,6 +1174,7 @@ const PostOnboardingFlow = () => {
           case 'community-chat':
             handleCommunityChatRouting(message.data, true);
             break;
+
           case 'supportChat':
             handleSupportChatRouting();
             navigationCheckedforSchmoozedYou.current = true;
@@ -2223,6 +2225,11 @@ const PostOnboardingFlow = () => {
           <PostOnboardingFlowStack.Screen
             component={MatchFUEScreen}
             name="MatchFUE"
+          />
+
+          <PostOnboardingFlowStack.Screen
+            component={CustomerSupportScreen}
+            name="CustomerSupport"
           />
 
           <PostOnboardingFlowStack.Screen
