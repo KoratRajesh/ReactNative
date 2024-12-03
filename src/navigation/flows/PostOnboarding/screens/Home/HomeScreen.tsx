@@ -28,7 +28,6 @@ import {
 } from '../../interventions';
 import {
   EmailSuccessSheet,
-  ForceVerificationModal,
   MailNotificationPromptSheet,
   ReferredModal,
   SecureEmailSheet,
@@ -51,7 +50,6 @@ import { InitData } from '@types';
 import { Modal } from 'react-native';
 import { PauseModeModal } from '@navigation/flows/Common';
 import { QueryKeyGenerator } from '@utils';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
@@ -89,46 +87,9 @@ const HomeScreen = ({ navigation }: Props) => {
     }),
   });
 
-  const { data: user } = useUserDetailsQuery();
   const { data: aiBotData } = useAIBotFeatureQuery({});
   const { mutateAsync } = useInitDataMutation({});
-  const queryClient = useQueryClient();
-  const [showForceVerifyModal, setShowForceVerifyModal] = useState(false);
 
-  useEffect(() => {
-    if (user?.shouldForceVerify) {
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.CatfishForceVerifyPrompt,
-        eventName: 'Appeared',
-      });
-    }
-    if (
-      user?.shouldForceVerify && user.verificationState !== 'VERIFIED'
-        ? isFocused
-        : false
-    ) {
-      setShowForceVerifyModal(true);
-      queryClient.setQueryData(
-        QueryKeyGenerator.MemeVideoPlay(),
-        (prev: VideoPlayQueryData) => {
-          return { ...prev, isMuted: true };
-        }
-      );
-    } else {
-      setShowForceVerifyModal(false);
-      // queryClient.setQueryData(
-      //   QueryKeyGenerator.MemeVideoPlay(),
-      //   (prev: VideoPlayQueryData) => {
-      //     return { ...prev, isMuted: false };
-      //   }
-      // );
-    }
-  }, [
-    isFocused,
-    queryClient,
-    user?.shouldForceVerify,
-    user?.verificationState,
-  ]);
   const ratingReviewRef = useRef<BottomSheetRef>(null);
 
   const textReviewRef = useRef<BottomSheetRef>(null);
@@ -611,16 +572,6 @@ const HomeScreen = ({ navigation }: Props) => {
         <PauseModeModal
           onDismiss={() => {
             setShowPauseModal(false);
-          }}
-        />
-      </Modal>
-      <Modal transparent animationType="fade" visible={showForceVerifyModal}>
-        <ForceVerificationModal
-          navigateToProfileEdit={() => {
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileEdit',
-              params: {},
-            });
           }}
         />
       </Modal>
