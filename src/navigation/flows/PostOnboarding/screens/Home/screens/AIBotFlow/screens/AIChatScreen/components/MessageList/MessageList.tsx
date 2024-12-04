@@ -2,11 +2,11 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetRef,
-  DeliveredIcon,
-  InfoIcon,
-  ReadIcon,
+  // DeliveredIcon,
+  // InfoIcon,
+  // ReadIcon,
   Show,
-  StyledText,
+  // StyledText,
 } from '@components';
 import { Message as ChatMessage, DBMessage } from '@types';
 import {
@@ -141,7 +141,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       return () => filteredObjects.removeAllListeners();
     }, [chatRoomId, conversationId, realm]);
 
-    const categorizeTimeDifference = useCallback((timestamp) => {
+    /*const categorizeTimeDifference = useCallback((timestamp) => {
       const now = Date.now(); // Current time in milliseconds
       const differenceInSeconds = Math.floor((now - timestamp) / 1000); // Convert timestamp to milliseconds and calculate difference in seconds
       const diffMinutes = Math.floor(differenceInSeconds / 60);
@@ -166,7 +166,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
       } else {
         return `Seen ${diffYears} ${diffYears > 1 ? 'years' : 'year'} ago`;
       }
-    }, []);
+    }, []);*/
 
     const getMessageWrapperStyle = useCallback(
       ({
@@ -221,6 +221,94 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
     );
 
     const renderItem = useCallback(
+      ({ item, index }: { item: DBMessage; index: number }) => {
+        const jsonMessage = JSON.parse(item.chatMessage) as ChatMessage;
+        const messageWrapperStyle = getMessageWrapperStyle({
+          index,
+          highlightIndex,
+          selfId,
+          jsonMessage,
+        });
+        const parentMessageId =
+          jsonMessage.type === 'mediaReply' || jsonMessage.type === 'textReply'
+            ? jsonMessage.reply.messageId
+            : '';
+        const isNewDay =
+          (index < messages.length &&
+            item.type !== 'dateStamp' &&
+            !getIsOnSameDay(
+              item.createdAt,
+              messages[index + 1]?.createdAt ?? 0
+            )) ||
+          item.type === 'matchCompatibility';
+
+        return (
+          <Pressable
+            disabled={jsonMessage.type !== 'aiGiftNudge'}
+            style={messageWrapperStyle}
+            onPress={() => onPressMessage(jsonMessage.type)}
+          >
+            <Show when={isNewDay}>
+              <Message
+                isAIBotChatroom
+                avatarUrl={avatarUrl}
+                chatRoomId={chatRoomId}
+                isDeletedChatroom={isDeleted}
+                otherUserName={otherUserName ?? ''}
+                selfUserId={selfId}
+                data={{
+                  type: 'dateStamp',
+                  time: item?.createdAt ?? 0,
+                }}
+                onClickAppAction={onClickAppAction}
+                onPressReply={() => onPressReply(parentMessageId)}
+                onRetry={onRetry}
+              />
+            </Show>
+            <Message
+              isAIBotChatroom
+              avatarUrl={avatarUrl}
+              chatRoomId={chatRoomId}
+              data={jsonMessage}
+              isDeletedChatroom={isDeleted}
+              otherUserName={otherUserName ?? ''}
+              selfUserId={selfId}
+              onClickAppAction={onClickAppAction}
+              onPressReply={() => onPressReply(parentMessageId)}
+              onRetry={onRetry}
+              onPressFeedback={() => {
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.AIChatScreen,
+                  eventName: 'Message Selected : Report Option',
+                  properties: {
+                    chatroom_id: chatRoomId,
+                    type_of_chat: botType,
+                  },
+                });
+                feedbackMessageId.current = jsonMessage.messageId;
+                feedbackBottomSheetRef.current?.present();
+              }}
+            />
+          </Pressable>
+        );
+      },
+      [
+        getMessageWrapperStyle,
+        highlightIndex,
+        selfId,
+        messages,
+        avatarUrl,
+        chatRoomId,
+        isDeleted,
+        otherUserName,
+        onRetry,
+        onPressReply,
+        botType,
+        onPressMessage,
+      ]
+    );
+    /*
+    const renderItem1 = useCallback(
       ({ item, index }: { item: DBMessage; index: number }) => {
         const pressReply = () => {
           onPressReply(parentMessageId);
@@ -483,6 +571,8 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
         onPressMessage,
       ]
     );
+    */
+
     const keyExtractor = (item) => {
       if (item.type === 'dateStamp') {
         return item.messageId;
@@ -534,6 +624,47 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                   layoutmeasurement: event.nativeEvent.layoutMeasurement,
                 })
               ) {
+                if (!isFetching && hasNextPage) fetchNextPage();
+              }
+            }}
+            onScrollToIndexFailed={({ averageItemLength, index }) => {
+              scrollToIndexOrOffset({ offset: averageItemLength * index });
+              setTimeout(() => {
+                if (messages.length && listRef) {
+                  scrollToIndexOrOffset({ index });
+                }
+              }, 100);
+            }}
+            onViewableItemsChanged={({ viewableItems }) => {
+              if (viewableItems.some((item) => item.index === highlightIndex)) {
+                setTimeout(() => setHighlightIndex(-1), 500);
+              }
+            }}
+          />
+          {/* <FlatList
+            ref={listRef}
+            inverted
+            data={messages}
+            keyExtractor={keyExtractor}
+            keyboardShouldPersistTaps="handled"
+            maxToRenderPerBatch={30}
+            renderItem={renderItem}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingBottom: 100,
+              paddingTop: 12,
+            }}
+            onEndReachedThreshold={0.2}
+            onScrollBeginDrag={onScrollStart}
+            onScroll={(event) => {
+              if (
+                isclosetobottom({
+                  contentoffset: event.nativeEvent.contentOffset,
+                  contentsize: event.nativeEvent.contentSize,
+                  layoutmeasurement: event.nativeEvent.layoutMeasurement,
+                })
+              ) {
                 if (!isFetching && hasNextPage) {
                   fetchNextPage();
                 }
@@ -558,7 +689,7 @@ const MessageList = forwardRef<FlatList<ChatMessage> | null, Props>(
                 }, 500);
               }
             }}
-          />
+          /> */}
           <BottomSheet ref={feedbackBottomSheetRef}>
             <AIMessageFeedbackBottomSheet
               onClose={(feedback) => {

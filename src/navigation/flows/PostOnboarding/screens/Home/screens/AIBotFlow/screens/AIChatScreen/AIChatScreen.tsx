@@ -550,7 +550,7 @@ const AIChatScreen = ({ navigation, route }: Props) => {
               autoPlay
               resizeMode="contain"
               source={require('@lottie/ai-chat/ai-typing.json')}
-              style={styles.aiTyping}
+              style={[styles.aiTyping, { marginBottom: 12 }]}
             />
           </Show>
           <Show when={suggestionVisible}>
@@ -582,6 +582,14 @@ const AIChatScreen = ({ navigation, route }: Props) => {
                 conversationId={data?.currentConversationId}
                 manuallyFocusInput={manuallyFocusInput}
                 selfUserId={selfUserId}
+                onMessageSent={() => {
+                  setOptionsVisible(true);
+                }}
+                onSendQuestion={() => {
+                  // setTimeout(() => {
+                  setOptionsVisible(false);
+                  // }, 200);
+                }}
               />
             }
           </Show>

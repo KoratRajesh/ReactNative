@@ -15,9 +15,13 @@ const QuickQuestionList = ({
   conversationId,
   selfUserId,
   manuallyFocusInput,
+  onSendQuestion,
+  onMessageSent,
 }) => {
   const { data: promptsData } = useAIPromptsQuery({});
-  const { mutate } = useSendAIBotMessageMutation({});
+  const { mutate } = useSendAIBotMessageMutation({
+    onSettled: onMessageSent,
+  });
 
   const [index, setIndex] = useState(0);
   const questions = useMemo(() => {
@@ -40,6 +44,7 @@ const QuickQuestionList = ({
   }, [index, questions]);
 
   const onPressQuestion = (question: string) => {
+    onSendQuestion();
     AnalyticsManager.logEvent({
       eventName: 'Send Quick Question',
       eventType: EventEnum.AIChatScreen,
