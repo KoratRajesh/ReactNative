@@ -24,6 +24,7 @@ const useLocationDataMutation = ({ onError, ...options }: Options) => {
 
   const mutation = useMutation({
     mutationFn: async ({ payload }) => {
+      if (!authToken) return;
       return await postLocationData({
         authToken,
         payload,
