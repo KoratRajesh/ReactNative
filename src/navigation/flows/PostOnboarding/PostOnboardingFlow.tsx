@@ -241,7 +241,13 @@ const PostOnboardingFlow = () => {
   };
 
   useEffect(() => {
-    if (user?.verificationState === 'VERIFIED') {
+    if (user?.shouldForceVerify) {
+      setShowForceVerifyModal(true);
+    }
+  }, [user?.shouldForceVerify]);
+
+  useEffect(() => {
+    if (user?.verificationState === 'VERIFIED' || !user?.shouldForceVerify) {
       setShowForceVerifyModal(false);
     }
     if (
@@ -251,19 +257,42 @@ const PostOnboardingFlow = () => {
     ) {
       setIsBlockerModalVisible(false);
     }
-  }, [user?.verificationState, user?.humanFaceReviewState]);
+  }, [
+    user?.verificationState,
+    user?.humanFaceReviewState,
+    user?.shouldForceVerify,
+  ]);
 
-  navigation.addListener('state', (event) => {
-    if (!event.data.state) {
-      if (user?.shouldForceVerify && user.verificationState !== 'VERIFIED') {
-        if (!showForceVerifyModal) {
-          setShowForceVerifyModal(true);
-          client.setQueryData(
-            QueryKeyGenerator.MemeVideoPlay(),
-            (prev: VideoPlayQueryData) => {
-              return { ...prev, isMuted: true };
-            }
-          );
+  useEffect(() => {
+    if (showForceVerifyModal || isBlockerModalVisible) {
+      client.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return { ...prev, isMuted: true };
+        }
+      );
+    } else {
+      client.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return { ...prev, isMuted: false };
+        }
+      );
+    }
+  }, [showForceVerifyModal, isBlockerModalVisible, client]);
+  useEffect(() => {
+    navigation.addListener('state', (event) => {
+      if (!event.data.state) {
+        if (user?.shouldForceVerify && user.verificationState !== 'VERIFIED') {
+          if (!showForceVerifyModal) {
+            setShowForceVerifyModal(true);
+            client.setQueryData(
+              QueryKeyGenerator.MemeVideoPlay(),
+              (prev: VideoPlayQueryData) => {
+                return { ...prev, isMuted: true };
+              }
+            );
+          }
         }
         if (
           ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
@@ -281,59 +310,67 @@ const PostOnboardingFlow = () => {
             // navigation.navigate('RejectedPhotoBlocker');
           }
         }
+        return;
       }
-      return;
-    }
-    const routes = event.data.state.routes;
+      const routes = event.data.state.routes;
 
-    if (
-      routes[routes.length - 1].name === 'ChatMessages' &&
-      routes[routes.length - 1].params &&
-      routes[routes.length - 1].params.screen === 'CsAdminMessages'
-    ) {
-      setIsBlockerModalVisible(false);
-    } else if (
-      [
-        'UserProfile',
-        'ProfileVerification',
-        'MediaPicker',
-        'CameraCapture',
-      ].includes(routes[routes.length - 1].name)
-    ) {
-      setShowForceVerifyModal(false);
-      setIsBlockerModalVisible(false);
-    } else if (
-      user?.shouldForceVerify &&
-      user.verificationState !== 'VERIFIED'
-    ) {
-      if (!showForceVerifyModal) {
-        setShowForceVerifyModal(true);
-        client.setQueryData(
-          QueryKeyGenerator.MemeVideoPlay(),
-          (prev: VideoPlayQueryData) => {
-            return { ...prev, isMuted: true };
-          }
-        );
+      if (
+        routes[routes.length - 1].name === 'ChatMessages' &&
+        routes[routes.length - 1].params &&
+        routes[routes.length - 1].params.screen === 'CsAdminMessages'
+      ) {
+        setIsBlockerModalVisible(false);
+      } else if (
+        [
+          'UserProfile',
+          'ProfileVerification',
+          'MediaPicker',
+          'CameraCapture',
+        ].includes(routes[routes.length - 1].name)
+      ) {
+        setShowForceVerifyModal(false);
+        setIsBlockerModalVisible(false);
+      } else if (
+        user?.shouldForceVerify &&
+        user.verificationState !== 'VERIFIED'
+      ) {
+        if (!showForceVerifyModal) {
+          setShowForceVerifyModal(true);
+          client.setQueryData(
+            QueryKeyGenerator.MemeVideoPlay(),
+            (prev: VideoPlayQueryData) => {
+              return { ...prev, isMuted: true };
+            }
+          );
+        }
+      } else if (
+        ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
+          user?.humanFaceReviewState ?? ''
+        )
+      ) {
+        if (!isBlockerModalVisible) {
+          setIsBlockerModalVisible(true);
+          client.setQueryData(
+            QueryKeyGenerator.MemeVideoPlay(),
+            (prev: VideoPlayQueryData) => {
+              return { ...prev, isMuted: true };
+            }
+          );
+          // navigation.navigate('RejectedPhotoBlocker');
+        }
+      } else {
+        setIsBlockerModalVisible(false);
       }
-    } else if (
-      ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
-        user?.humanFaceReviewState ?? ''
-      )
-    ) {
-      if (!isBlockerModalVisible) {
-        setIsBlockerModalVisible(true);
-        client.setQueryData(
-          QueryKeyGenerator.MemeVideoPlay(),
-          (prev: VideoPlayQueryData) => {
-            return { ...prev, isMuted: true };
-          }
-        );
-        // navigation.navigate('RejectedPhotoBlocker');
-      }
-    } else {
-      setIsBlockerModalVisible(false);
-    }
-  });
+    });
+  }, [
+    client,
+    isBlockerModalVisible,
+    navigation,
+    showForceVerifyModal,
+    user?.humanFaceReviewState,
+    user?.shouldForceVerify,
+    user?.verificationState,
+  ]);
 
   useEffect(() => {
     if (!user || !config) return;
@@ -394,7 +431,6 @@ const PostOnboardingFlow = () => {
           dataValue != user[camalize(keyVal)] &&
           typeof dataValue === typeof user[camalize(keyVal)]
         ) {
-          console.log('keyName', keyName);
           client.setQueryData(
             QueryKeyGenerator.SelfUser(),
             (prev: UserProfile) => {
@@ -745,7 +781,7 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
-      console.log('user?.userId', user?.userId);
+
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
@@ -1000,7 +1036,7 @@ const PostOnboardingFlow = () => {
   const handleCommunityChatRouting = useCallback(
     (data, checkForOpenChatroom) => {
       const chatroomId = data['chatroomId'];
-      console.log('data', data);
+
       const chatroomIdentifier = data['communityIdentifier'];
       if (checkForOpenChatroom) {
         const state = navigation.getState();
@@ -1251,7 +1287,6 @@ const PostOnboardingFlow = () => {
             navigationCheckedforSchmoozedYou.current = false;
             break;
           case 'refetch-available-communities':
-            console.log('refetching available communities');
             refetchAvailableCommunities();
             break;
           default:
@@ -2585,9 +2620,7 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
-      {/* <Modal transparent visible={!isInternetReachable}>
-        <NoInternetBlocker />
-      </Modal> */}
+
       <Modal
         transparent
         animationType="fade"
