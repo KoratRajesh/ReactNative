@@ -1,18 +1,20 @@
-import { useCallback, useMemo } from 'react';
-import { Pressable, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 import * as Haptics from 'expo-haptics';
 
 import { DashedLine, Show, StyledText } from '@components';
-import { colors } from '@foundation';
-import { useUserDetailsQuery, useFetchAvailableItems } from '@hooks';
-
-import styles from './styles';
 import type { IconMap, Props } from './types';
+import { Pressable, View } from 'react-native';
+import { useCallback, useMemo } from 'react';
+import { useFetchAvailableItems, useUserDetailsQuery } from '@hooks';
+
+import { AnalyticsManager } from '@managers';
+import { EventEnum } from '@managers';
+import FastImage from 'react-native-fast-image';
 import type { SchmoozedYouMatchesScreenNavigationProp } from '../../../../types';
-import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import { colors } from '@foundation';
 import { getAge } from '@utils';
+import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 const Header = ({ onPaymentSuccess }: Props) => {
   const navigation = useNavigation<SchmoozedYouMatchesScreenNavigationProp>();
@@ -59,6 +61,10 @@ const Header = ({ onPaymentSuccess }: Props) => {
         navigation.navigate('UserProfile', {
           screen: 'UserProfileEdit',
           params: { openCompletetionModal: true },
+        });
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.SchmoozedYouScreen,
+          eventName: 'Complete Profile',
         });
       }
     },

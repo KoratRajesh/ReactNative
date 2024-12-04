@@ -1,11 +1,14 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import { BaseButton, ScreenFrame, Show, StyledText } from '@components';
+import { ProfessionCard, ProfessionInput } from './components';
+import { Props, RenderProfessions } from './types';
+import { colors, dimensions } from '@foundation';
+
+import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
 import { View } from 'react-native';
 import { styles } from './styles';
-import { ProfileProgressBar } from '@navigation/flows/Onboarding/components';
-import { ProfessionCard, ProfessionInput } from './components';
-import { colors, dimensions } from '@foundation';
-import { Props, RenderProfessions } from './types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 const renderProfessions: RenderProfessions = [
   { id: 1, name: 'Studying' },
   { id: 2, name: 'Working' },
@@ -29,6 +32,14 @@ const ProfessionWrapper = ({
     const isSelected = selectedProfession === profession.name;
     const selectProfession = () => {
       setSelectedProfession(profession.name);
+
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.OnboardingProfession,
+        eventName: 'Selected Profession',
+        properties: {
+          profession: profession.name,
+        },
+      });
     };
     return (
       <ProfessionCard

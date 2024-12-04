@@ -209,6 +209,10 @@ const Card = forwardRef<EditCardRef, Props>(
       currentRef.current?.onAddField();
     };
     const onPressFreeCompliments = () => {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CompleteProfilePrompt,
+        eventName: 'Appeared',
+      });
       setShowProfileCompleteModal(true);
     };
 
@@ -238,6 +242,13 @@ const Card = forwardRef<EditCardRef, Props>(
 
     const onPressProfileCompleteField = (field: string) => {
       setShowProfileCompleteModal(false);
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CompleteProfilePrompt,
+        eventName: 'Selected Option',
+        properties: {
+          option: field,
+        },
+      });
       switch (field) {
         case 'Gallery':
           galleryFieldRef.current?.onAddPhotos('normal');

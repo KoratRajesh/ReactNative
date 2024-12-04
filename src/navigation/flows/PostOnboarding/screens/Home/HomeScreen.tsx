@@ -509,10 +509,10 @@ const HomeScreen = ({ navigation }: Props) => {
           <EditProfileIntervention
             onClickEdit={() => {
               setEditProfileModal(false);
-              // AnalyticsManager.logEvent({
-              //   eventType: EventEnum.EditProfileInterventionPrompt,
-              //   eventName: 'Edit Profile',
-              // });
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.EditProfileInterventionPrompt,
+                eventName: 'Edit Profile',
+              });
               navigation.navigate('UserProfile', {
                 screen: 'UserProfileEdit',
                 params: { incognitoStatus: false },
@@ -520,10 +520,10 @@ const HomeScreen = ({ navigation }: Props) => {
             }}
             onClose={() => {
               updateProfileInterventionTimeStamp();
-              // AnalyticsManager.logEvent({
-              //   eventType: EventEnum.EditProfileInterventionPrompt,
-              //   eventName: 'Dismissed',
-              // });
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.EditProfileInterventionPrompt,
+                eventName: 'Dismissed',
+              });
               setEditProfileModal(false);
             }}
           />

@@ -729,8 +729,12 @@ const PhotoUploadScreen = ({
               onPressPlusBotton={onPressPlusButton}
             />
             <Show
-              fallback={<UploadMetaContainer />}
               when={selectedPhotos.size > 0}
+              fallback={
+                <Show when={(userData?.userId ?? 0) % 2 === 0}>
+                  <UploadMetaContainer />
+                </Show>
+              }
             >
               <Accordian
                 initiallyExpanded
