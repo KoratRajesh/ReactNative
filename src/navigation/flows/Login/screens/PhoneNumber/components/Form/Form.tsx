@@ -16,12 +16,13 @@ import {
 } from '@hooks';
 
 import CountryCodeText from '../CountryCodeText';
-import { LoginFormRef } from '../../types';
+import { LoginFormRef, PhoneNumberNavProp } from '../../types';
 import type { Props } from './types';
 import { colors } from '@foundation';
 import remoteConfig from '@react-native-firebase/remote-config';
 import styles from './styles';
 import { useOTPConfirmationSetter } from '../../../../providers';
+import { useNavigation } from '@react-navigation/native';
 
 const NUMBER_LENGTH = 10;
 
@@ -29,6 +30,7 @@ const Form = forwardRef<LoginFormRef, Props>(
   ({ onSubmit, navigateToConnectedAccounts }, ref) => {
     const [number, setNumber] = useState('');
     const { data } = useWelcomeApiQuery({});
+    const navigation = useNavigation<PhoneNumberNavProp>();
 
     const [signingInData, setSigningInData] = useState<{
       isSavingNumber: boolean;
@@ -46,6 +48,18 @@ const Form = forwardRef<LoginFormRef, Props>(
     const { mutate: fetchConnectedAccounts } = useFetchConnectedAccounts({
       onMutate: () => setIsLoading(true),
       onSuccess: (connectedData) => {
+        const hasUnderageDetails = !!connectedData.oldUnderageAccountDetails;
+        if (
+          hasUnderageDetails &&
+          connectedData.oldUnderageAccountDetails.isOldUnderageAccount
+        ) {
+          navigation.navigate('UnderAgeBlocker', {
+            dobTs: connectedData.oldUnderageAccountDetails.previousDataTs,
+            userId: connectedData.oldUnderageAccountDetails.oldUserId,
+          });
+          return;
+        }
+
         if (connectedData.profiles.length > 0) {
           setIsLoading(false);
           navigateToConnectedAccounts(connectedData.profiles, number);

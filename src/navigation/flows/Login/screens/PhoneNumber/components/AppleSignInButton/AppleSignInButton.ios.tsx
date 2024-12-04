@@ -16,12 +16,26 @@ import styles from './styles';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { AppleUserDetails, Props } from './types';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { PhoneNumberNavProp } from '../../types';
+import { useNavigation } from '@react-navigation/native';
 
 const AppleSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const [userInfo, setUserInfo] = useState<AppleUserDetails | null>(null);
+  const navigation = useNavigation<PhoneNumberNavProp>();
   const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
     onMutate: () => setIsLoading(true),
     onSuccess: (data) => {
+      const hasUnderageDetails = !!data.oldUnderageAccountDetails;
+      if (
+        hasUnderageDetails &&
+        data.oldUnderageAccountDetails.isOldUnderageAccount
+      ) {
+        navigation.navigate('UnderAgeBlocker', {
+          dobTs: data.oldUnderageAccountDetails.previousDataTs,
+          userId: data.oldUnderageAccountDetails.oldUserId,
+        });
+        return;
+      }
       if (data.profiles.length > 0) {
         setIsLoading(false);
         GoogleSignin.signOut();

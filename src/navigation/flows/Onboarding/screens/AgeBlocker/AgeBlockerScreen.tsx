@@ -3,7 +3,12 @@ import FastImage from 'react-native-fast-image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRealm } from '@realm/react';
 
-import { useAppAssets, useAuth, useUserDetailsQuery } from '@hooks';
+import {
+  useAppAssets,
+  useAuth,
+  useUnderageSaveEmailPostLogin,
+  useUserDetailsQuery,
+} from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { colors } from '@foundation';
 import {
@@ -11,6 +16,7 @@ import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
+  InfoIcon,
   LinkText,
   ScreenFrame,
   Show,
@@ -21,10 +27,19 @@ import {
 import styles from './styles';
 import { Props } from './types';
 import { BlockerEmailSheet } from './components';
+import Toast from 'react-native-toast-message';
 
 const AgeBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const { mutate: saveEmailInServer } = useUnderageSaveEmailPostLogin({
+    onSuccess: () => {
+      Toast.show({
+        type: 'successToast',
+        text1: 'Email saved successfully',
+      });
+    },
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const { data: userLoginMethod = '' } = useUserDetailsQuery({
@@ -45,21 +60,38 @@ const AgeBlocker = ({ navigation, route }: Props) => {
 
   const onPressLogoutDelete = useCallback(async () => {
     setIsLoading(true);
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.UnderageFlow,
-      eventName: 'pressed delete',
-    });
 
-    await deleteAccountFromServer(
-      `UNDERAGE__email_${hasLoggedInViaEmail ? userLoginMethod : email}`,
-      realm
-    );
-    setIsLoading(false);
+    try {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.UnderageFlow,
+        eventName: 'pressed delete',
+      });
+
+      const emailToSave = hasLoggedInViaEmail
+        ? userLoginMethod
+        : email.length > 0
+        ? email
+        : '';
+
+      if (emailToSave.length > 0) {
+        const promiseOne = saveEmailInServer({
+          email: emailToSave,
+        });
+        const promiseTwo = deleteAccountFromServer(`UNDERAGE_DELETE`, realm);
+
+        await Promise.all([promiseOne, promiseTwo]);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
   }, [
     deleteAccountFromServer,
     email,
     hasLoggedInViaEmail,
     realm,
+    saveEmailInServer,
     userLoginMethod,
   ]);
 
@@ -158,19 +190,32 @@ const AgeBlocker = ({ navigation, route }: Props) => {
                 </Pressable>
               </Show>
             </View>
-            <BaseButton
-              isDisabled={isLoading}
-              isLoading={isLoading}
-              label={
-                isUnderageFlowActive
-                  ? 'Find friends under 18'
-                  : 'Sign out & delete'
+            <Show when={route.params.parent === 'age'}>
+              <BaseButton
+                isDisabled={isLoading}
+                isLoading={isLoading}
+                label={
+                  isUnderageFlowActive
+                    ? 'Find friends under 18'
+                    : 'Sign out & delete'
+                }
+                onPress={
+                  isUnderageFlowActive ? onPressContinue : onPressLogoutDelete
+                }
+              />
+            </Show>
+            <Show
+              when={isUnderageFlowActive}
+              fallback={
+                <LinkText
+                  style={styles.tncText}
+                  url={'https://terms-of-use.schmooze.tech/'}
+                  variant="b1-m"
+                >
+                  Terms of Use
+                </LinkText>
               }
-              onPress={
-                isUnderageFlowActive ? onPressContinue : onPressLogoutDelete
-              }
-            />
-            <Show when={isUnderageFlowActive}>
+            >
               <View style={{ alignSelf: 'center' }}>
                 <TextButton
                   iconPosition="left"
@@ -189,14 +234,23 @@ const AgeBlocker = ({ navigation, route }: Props) => {
             </Show>
           </View>
         </View>
-        <View style={styles.tnc}>
-          <LinkText
-            style={{ color: colors.primary.yaleBlue }}
-            url={'https://terms-of-use.schmooze.tech/'}
-            variant="b1-m"
-          >
-            Terms of Use
-          </LinkText>
+        <View style={styles.extraInfo}>
+          <View>
+            <InfoIcon color={colors.typography.onyx} size={12} />
+          </View>
+          <View>
+            <StyledText variant="c1-m">
+              If you are over 18 and your date of birth needs to be corrected,
+              please email{' '}
+              <LinkText
+                style={styles.email}
+                url="mailto:support@schmoozedating.com"
+                variant="c1-m"
+              >
+                support@schmoozedating.com
+              </LinkText>
+            </StyledText>
+          </View>
         </View>
         <BottomSheet ref={bottomSheetRef}>
           <BlockerEmailSheet email={email} onSave={onSaveEmail} />
