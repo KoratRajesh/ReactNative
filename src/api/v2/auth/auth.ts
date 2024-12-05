@@ -49,7 +49,8 @@ const getConnectedAccounts = async ({
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify(payload),
-    }
+    },
+    'https://vhagar.schmooze.tech'
   );
   console.log('data', data);
 

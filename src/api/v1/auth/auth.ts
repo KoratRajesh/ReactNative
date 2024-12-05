@@ -262,7 +262,8 @@ const saveUnderageEmail = async (payload: SaveUnderageEmailPayload) => {
       method: 'POST',
       headers: getHeaders(),
       body: JSON.stringify(payload),
-    }
+    },
+    'https://vhagar.schmooze.tech'
   );
 
   return response;
