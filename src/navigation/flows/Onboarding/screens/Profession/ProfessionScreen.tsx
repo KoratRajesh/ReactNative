@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
-import { capitalizeFirstLetter } from '@utils';
-
-import type { Props } from './types';
-import { useProfileProgress } from '../../hooks';
-import Toast from 'react-native-toast-message';
+import { AnalyticsManager } from '@managers';
+import { EventEnum } from '@managers';
 import { ProfessionWrapper } from '@navigation/flows/Common';
+import type { Props } from './types';
+import Toast from 'react-native-toast-message';
+import { capitalizeFirstLetter } from '@utils';
+import { useProfileProgress } from '../../hooks';
 
 const ProfessionScreen = ({ navigation }: Props) => {
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
@@ -48,6 +49,17 @@ const ProfessionScreen = ({ navigation }: Props) => {
         basicDetails['work'] = name.work;
       }
     }
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.OnboardingProfession,
+      eventName: 'Entered Input',
+      properties: {
+        input: !isNameEmpty
+          ? name.school.length > 0
+            ? name.school
+            : name.work
+          : '',
+      },
+    });
     increaseProgress();
     await mutateAsync({
       occupationalStatus: selectedProfession.toLowerCase(),

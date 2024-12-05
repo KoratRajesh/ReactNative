@@ -54,6 +54,14 @@ const CommunityCard = ({ communityData }: Props) => {
         },
       });
     } else {
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.CommunityChat,
+        eventName: 'View Community',
+        properties: {
+          communityIdentifier: chatroomIdentifier,
+          flow: 'Community Tab',
+        },
+      });
       navigation.navigate('ChatMessages', {
         screen: 'CommunityChat',
         params: {
