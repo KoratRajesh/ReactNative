@@ -57,13 +57,9 @@ export const createCSTicket = async ({
     rawPayload.message_details = message_details;
   }
 
-  await fetcher<Types.CreateCSTicketResponse>(
-    `${BASE_URL}/ticket/create`,
-    {
-      body: JSON.stringify(rawPayload),
-      method: 'POST',
-      headers: getHeaders({ authToken: authToken }),
-    },
-    'https://vhagar.schmooze.tech'
-  );
+  await fetcher<Types.CreateCSTicketResponse>(`${BASE_URL}/ticket/create`, {
+    body: JSON.stringify(rawPayload),
+    method: 'POST',
+    headers: getHeaders({ authToken: authToken }),
+  });
 };
