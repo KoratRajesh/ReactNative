@@ -1,24 +1,12 @@
 import { BaseButton, StyledText, TextInput } from '@components';
-import { View } from 'react-native';
+import { View, TextInput as RNTextInput } from 'react-native';
 import { Props } from './types';
-import { useCallback, useState } from 'react';
-import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
+import { useCallback, useRef, useState } from 'react';
 import Toast from 'react-native-toast-message';
 
 const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
   const [email, setEmail] = useState(defaultValue);
-
-  /**
-   * Based on Bottom sheet keyboard handling guide for custom text inputs.
-   * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
-   */
-  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
-  const focusHandler = () => {
-    shouldHandleKeyboardEvents.value = true;
-  };
-  const blurHandler = () => {
-    shouldHandleKeyboardEvents.value = false;
-  };
+  const inputRef = useRef<RNTextInput>(null);
 
   const onPress = () => {
     const emailMatch = isEmailMatch(email);
@@ -42,15 +30,18 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
       <StyledText variant="h4">Add your gmail</StyledText>
       <View style={{ width: '100%' }}>
         <TextInput
-          autoFocus
+          ref={inputRef}
           defaultValue={defaultValue}
-          onBlur={blurHandler}
           onChangeText={setEmail}
-          onFocus={focusHandler}
         />
       </View>
       <View style={{ marginLeft: 'auto' }}>
-        <BaseButton label="save" size="sm" onPress={onPress} />
+        <BaseButton
+          isDisabled={email.length <= 0}
+          label="save"
+          size="sm"
+          onPress={onPress}
+        />
       </View>
     </View>
   );

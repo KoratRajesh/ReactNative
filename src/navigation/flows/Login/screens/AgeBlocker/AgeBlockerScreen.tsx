@@ -24,8 +24,14 @@ import Toast from 'react-native-toast-message';
 const UnderageBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const [email, setEmail] = useState('');
+  const [emailText, setEmailText] = useState('Share your email ID with us');
   const { mutate: saveEmailInServer } = usePreAuthSaveEmailMutation({
+    onMutate: () => {
+      setEmailText('Thanks for sharing your email');
+      return true;
+    },
     onSuccess: () => {
+      setEmailText('Email saved successfully');
       Toast.show({
         type: 'successToast',
         text1: 'Email saved successfully',
@@ -95,8 +101,8 @@ const UnderageBlocker = ({ navigation, route }: Props) => {
                   {`Regulations don't allow dating for users who are under 18.`}
                 </StyledText>
                 <StyledText style={styles.helperText}>
-                  Share your email ID with us and we will send you a birthday
-                  wish and welcome you back on{' '}
+                  {emailText}, we will send you a birthday wish and welcome you
+                  back on{' '}
                   <StyledText style={{ color: colors.primary.yaleBlue }}>
                     {eighteenthBirthday}! 🫶
                   </StyledText>
