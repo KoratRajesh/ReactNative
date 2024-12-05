@@ -31,6 +31,7 @@ import {
   PersonalSettingsScreen,
   ProfileVerificationScreen,
   ReactToMatchScreen,
+  RejectedPhotoBlocker,
   RelateScreen,
   SchmoozeGuideScreen,
   SettingsScreen,
@@ -46,7 +47,7 @@ import {
   EventEnum,
   NotificationManager,
 } from '@managers';
-import { AppState, AppStateStatus, Modal, Platform } from 'react-native';
+import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 import {
   BottomModal,
   BottomModalRef,
@@ -84,6 +85,12 @@ import {
   EditWatchlistPreferencesScreen,
 } from './screens/UserProfile/screens';
 import {
+  ForceVerificationModal,
+  PaymentInvoiceModal,
+  ReferredModal,
+  SchmoozedYouIntroduction,
+} from './components';
+import {
   InterventionQueryData,
   useAIPromptsQuery,
   useAuth,
@@ -113,11 +120,6 @@ import {
   QueryKeyGenerator,
   checkInstalledApps,
 } from '@utils';
-import {
-  PaymentInvoiceModal,
-  ReferredModal,
-  SchmoozedYouIntroduction,
-} from './components';
 import { ToastProvider, useQueryClient } from '@providers';
 import {
   endConnection,
@@ -138,15 +140,18 @@ import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import Monetization from './screens/Monetization';
 import NetInfo from '@react-native-community/netinfo';
 import { PaymentErrorModal } from './screens/Monetization/screens/Pricing/components';
+import RNAnimated from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { TwoXMemeIntervention } from './components';
 import { VerificationState } from '@api/v2/users/profiles/types';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import messaging from '@react-native-firebase/messaging';
 // import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 import notifee from '@notifee/react-native';
+import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 import remoteConfig from '@react-native-firebase/remote-config';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
@@ -169,9 +174,12 @@ const PostOnboardingFlow = () => {
   const twoXMemeModalRef = useRef<BottomModalRef>(null);
   const surpriseGiftRef = useRef<BottomSheetRef>(null);
   const couponDetailsRef = useRef<BottomSheetRef>(null);
+  const AnimatedView = RNAnimated.createAnimatedComponent(View);
   const [showCouponModal, setShowCouponModal] = useState(false);
   const hasTakenSwiggyCouponAction = useRef(false);
   const hasTakenSurpriseGiftAction = useRef(false);
+
+  const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [interventionData, setInterventionData] = useState<{
     interventionType: string;
     interventionSubType: string;
@@ -195,7 +203,7 @@ const PostOnboardingFlow = () => {
 
   const { mutate: initMutate } = useInitDataMutation();
   const [showResetModal, setShowResetModal] = useState(false);
-
+  const [showForceVerifyModal, setShowForceVerifyModal] = useState(false);
   const { mutate: androidPendingMutate } =
     useVerifyPendingAndroidPurchasesMutation({});
   const navigation = useNavigation<PostOnboardingNavigationProp>();
@@ -232,6 +240,193 @@ const PostOnboardingFlow = () => {
       .toLowerCase()
       .replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
   };
+
+  useEffect(() => {
+    if (user?.shouldForceVerify) {
+      setShowForceVerifyModal(true);
+    }
+    console.log('user?.verificationState', user?.verificationState);
+    if (user?.verificationState === 'VERIFIED') {
+      setShowForceVerifyModal(false);
+    }
+  }, [user?.shouldForceVerify, user?.verificationState]);
+  console.log('user', user?.shouldForceVerify);
+  useEffect(() => {
+    if (user?.verificationState === 'VERIFIED' || !user?.shouldForceVerify) {
+      setShowForceVerifyModal(false);
+    }
+    if (
+      ['APPROVED', 'UNDER_REVIEW', 'CHALLENGED'].includes(
+        user?.humanFaceReviewState ?? 'NA'
+      )
+    ) {
+      setIsBlockerModalVisible(false);
+    }
+  }, [
+    user?.verificationState,
+    user?.humanFaceReviewState,
+    user?.shouldForceVerify,
+  ]);
+
+  useEffect(() => {
+    if (showForceVerifyModal || isBlockerModalVisible) {
+      client.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return { ...prev, isMuted: true };
+        }
+      );
+    } else {
+      client.setQueryData(
+        QueryKeyGenerator.MemeVideoPlay(),
+        (prev: VideoPlayQueryData) => {
+          return { ...prev, isMuted: false };
+        }
+      );
+    }
+  }, [showForceVerifyModal, isBlockerModalVisible, client]);
+
+  const muteVideoPlay = useCallback(() => {
+    client.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => ({
+        ...prev,
+        isMuted: true,
+      })
+    );
+  }, [client]);
+
+  const handleNoStateCase = useCallback(
+    (profile?: UserProfile) => {
+      if (
+        profile?.shouldForceVerify &&
+        profile.verificationState !== 'VERIFIED' &&
+        !showForceVerifyModal
+      ) {
+        setShowForceVerifyModal(true);
+        muteVideoPlay();
+      }
+
+      if (
+        ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
+          profile?.humanFaceReviewState ?? ''
+        ) &&
+        !isBlockerModalVisible
+      ) {
+        setIsBlockerModalVisible(true);
+        muteVideoPlay();
+      }
+    },
+    [isBlockerModalVisible, muteVideoPlay, showForceVerifyModal]
+  );
+
+  const handleStateCase = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (routes: any, profile?: UserProfile) => {
+      const currentRoute = routes[routes.length - 1];
+
+      if (
+        currentRoute.name === 'ChatMessages' &&
+        currentRoute.params?.screen === 'CsAdminMessages'
+      ) {
+        setIsBlockerModalVisible(false);
+        return;
+      }
+
+      if (
+        [
+          'UserProfile',
+          'ProfileVerification',
+          'MediaPicker',
+          'CameraCapture',
+        ].includes(currentRoute.name)
+      ) {
+        setShowForceVerifyModal(false);
+        setIsBlockerModalVisible(false);
+        return;
+      }
+
+      if (
+        profile?.shouldForceVerify &&
+        profile.verificationState !== 'VERIFIED'
+      ) {
+        if (!showForceVerifyModal) {
+          setShowForceVerifyModal(true);
+          muteVideoPlay();
+        }
+        return;
+      }
+
+      if (
+        ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
+          profile?.humanFaceReviewState ?? ''
+        )
+      ) {
+        if (!isBlockerModalVisible) {
+          setIsBlockerModalVisible(true);
+          muteVideoPlay();
+        }
+        return;
+      }
+
+      setIsBlockerModalVisible(false);
+    },
+    [isBlockerModalVisible, muteVideoPlay, showForceVerifyModal]
+  );
+
+  useEffect(() => {
+    // Create the event handler inside useEffect to access latest props/state
+    const handleNavigationState = (event) => {
+      const profile = user; // This will now reference the latest user value
+      if (!event.data.state) {
+        handleNoStateCase(profile);
+        return;
+      }
+      handleStateCase(event.data.state.routes, profile);
+    };
+
+    // Add the listener
+    const unsubscribe = navigation.addListener('state', handleNavigationState);
+
+    // Clean up the listener
+    return () => unsubscribe();
+  }, [
+    client,
+    handleNoStateCase,
+    handleStateCase,
+    isBlockerModalVisible,
+    navigation,
+    showForceVerifyModal,
+    user,
+  ]);
+
+  // Helper functions to improve readability
+
+  useEffect(() => {
+    if (!user || !config) return;
+
+    if (
+      !!user &&
+      user.verificationState === 'REJECTED' &&
+      !!config &&
+      !config.rejectedModalShown &&
+      !user.hasAnySuccessfulProfileVerification
+    ) {
+      initMutate({ rejectedModalShown: true });
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.VerificationFailedPrompt,
+        eventName: 'Appeared',
+      });
+      navigation.navigate('ProfileVerification', {
+        screen: 'PhotoConfirmation',
+        params: {
+          isRejectedPose: true,
+          photoPath: user.poseChallengeLog.url ?? '',
+        },
+      });
+    }
+  }, [config, user, initMutate, navigation]);
+
   useEffect(() => {
     const snapshot = firestore()
       .collection('user-profiles')
@@ -872,7 +1067,7 @@ const PostOnboardingFlow = () => {
   const handleCommunityChatRouting = useCallback(
     (data, checkForOpenChatroom) => {
       const chatroomId = data['chatroomId'];
-      console.log('data', data);
+
       const chatroomIdentifier = data['communityIdentifier'];
       if (checkForOpenChatroom) {
         const state = navigation.getState();
@@ -2390,9 +2585,7 @@ const PostOnboardingFlow = () => {
           }}
         />
       </Modal>
-      {/* <Modal transparent visible={!isInternetReachable}>
-        <NoInternetBlocker />
-      </Modal> */}
+
       <Modal
         transparent
         animationType="fade"
@@ -2475,6 +2668,66 @@ const PostOnboardingFlow = () => {
       <BottomSheet ref={weMetGuideSheetRef}>
         <WeMetGuideSheet onDismiss={onDismissWeMetGuideSheet} />
       </BottomSheet>
+      {showForceVerifyModal ? (
+        <AnimatedView
+          style={{
+            flex: 1,
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
+        >
+          <ForceVerificationModal
+            navigateToProfileEdit={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: {},
+              });
+            }}
+          />
+        </AnimatedView>
+      ) : null}
+
+      {isBlockerModalVisible ? (
+        <AnimatedView
+          style={{
+            flex: 1,
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
+        >
+          <RejectedPhotoBlocker
+            onClickChallengeDismiss={() => {
+              setIsBlockerModalVisible(false);
+            }}
+            onClickCustomerSupport={() => {
+              navigation.navigate('ChatMessages', {
+                screen: 'CsAdminMessages',
+                params: {
+                  messageList: [{ type: 'text', content: rejectedMessageText }],
+                  showMailBlocker: true,
+                },
+              });
+            }}
+            onClickIncognitoCallback={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileIncognito',
+              });
+            }}
+            onClickUploadCallback={() => {
+              navigation.navigate('UserProfile', {
+                screen: 'UserProfileEdit',
+                params: { incognitoStatus: false },
+              });
+            }}
+          />
+        </AnimatedView>
+      ) : null}
     </BottomSheetProvider>
   );
 };
