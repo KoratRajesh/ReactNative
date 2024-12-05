@@ -244,8 +244,12 @@ const PostOnboardingFlow = () => {
     if (user?.shouldForceVerify) {
       setShowForceVerifyModal(true);
     }
-  }, [user?.shouldForceVerify]);
-
+    console.log('user?.verificationState', user?.verificationState);
+    if (user?.verificationState === 'VERIFIED') {
+      setShowForceVerifyModal(false);
+    }
+  }, [user?.shouldForceVerify, user?.verificationState]);
+  console.log('user', user?.shouldForceVerify);
   useEffect(() => {
     if (user?.verificationState === 'VERIFIED' || !user?.shouldForceVerify) {
       setShowForceVerifyModal(false);
@@ -280,97 +284,122 @@ const PostOnboardingFlow = () => {
       );
     }
   }, [showForceVerifyModal, isBlockerModalVisible, client]);
-  useEffect(() => {
-    navigation.addListener('state', (event) => {
-      if (!event.data.state) {
-        if (user?.shouldForceVerify && user.verificationState !== 'VERIFIED') {
-          if (!showForceVerifyModal) {
-            setShowForceVerifyModal(true);
-            client.setQueryData(
-              QueryKeyGenerator.MemeVideoPlay(),
-              (prev: VideoPlayQueryData) => {
-                return { ...prev, isMuted: true };
-              }
-            );
-          }
-        }
-        if (
-          ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
-            user?.humanFaceReviewState ?? ''
-          )
-        ) {
-          if (!isBlockerModalVisible) {
-            setIsBlockerModalVisible(true);
-            client.setQueryData(
-              QueryKeyGenerator.MemeVideoPlay(),
-              (prev: VideoPlayQueryData) => {
-                return { ...prev, isMuted: true };
-              }
-            );
-            // navigation.navigate('RejectedPhotoBlocker');
-          }
-        }
-        return;
+
+  const muteVideoPlay = useCallback(() => {
+    client.setQueryData(
+      QueryKeyGenerator.MemeVideoPlay(),
+      (prev: VideoPlayQueryData) => ({
+        ...prev,
+        isMuted: true,
+      })
+    );
+  }, [client]);
+
+  const handleNoStateCase = useCallback(
+    (profile?: UserProfile) => {
+      if (
+        profile?.shouldForceVerify &&
+        profile.verificationState !== 'VERIFIED' &&
+        !showForceVerifyModal
+      ) {
+        setShowForceVerifyModal(true);
+        muteVideoPlay();
       }
-      const routes = event.data.state.routes;
 
       if (
-        routes[routes.length - 1].name === 'ChatMessages' &&
-        routes[routes.length - 1].params &&
-        routes[routes.length - 1].params.screen === 'CsAdminMessages'
+        ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
+          profile?.humanFaceReviewState ?? ''
+        ) &&
+        !isBlockerModalVisible
+      ) {
+        setIsBlockerModalVisible(true);
+        muteVideoPlay();
+      }
+    },
+    [isBlockerModalVisible, muteVideoPlay, showForceVerifyModal]
+  );
+
+  const handleStateCase = useCallback(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (routes: any, profile?: UserProfile) => {
+      const currentRoute = routes[routes.length - 1];
+
+      if (
+        currentRoute.name === 'ChatMessages' &&
+        currentRoute.params?.screen === 'CsAdminMessages'
       ) {
         setIsBlockerModalVisible(false);
-      } else if (
+        return;
+      }
+
+      if (
         [
           'UserProfile',
           'ProfileVerification',
           'MediaPicker',
           'CameraCapture',
-        ].includes(routes[routes.length - 1].name)
+        ].includes(currentRoute.name)
       ) {
         setShowForceVerifyModal(false);
         setIsBlockerModalVisible(false);
-      } else if (
-        user?.shouldForceVerify &&
-        user.verificationState !== 'VERIFIED'
+        return;
+      }
+
+      if (
+        profile?.shouldForceVerify &&
+        profile.verificationState !== 'VERIFIED'
       ) {
         if (!showForceVerifyModal) {
           setShowForceVerifyModal(true);
-          client.setQueryData(
-            QueryKeyGenerator.MemeVideoPlay(),
-            (prev: VideoPlayQueryData) => {
-              return { ...prev, isMuted: true };
-            }
-          );
+          muteVideoPlay();
         }
-      } else if (
+        return;
+      }
+
+      if (
         ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
-          user?.humanFaceReviewState ?? ''
+          profile?.humanFaceReviewState ?? ''
         )
       ) {
         if (!isBlockerModalVisible) {
           setIsBlockerModalVisible(true);
-          client.setQueryData(
-            QueryKeyGenerator.MemeVideoPlay(),
-            (prev: VideoPlayQueryData) => {
-              return { ...prev, isMuted: true };
-            }
-          );
-          // navigation.navigate('RejectedPhotoBlocker');
+          muteVideoPlay();
         }
-      } else {
-        setIsBlockerModalVisible(false);
+        return;
       }
-    });
+
+      setIsBlockerModalVisible(false);
+    },
+    [isBlockerModalVisible, muteVideoPlay, showForceVerifyModal]
+  );
+
+  useEffect(() => {
+    // Create the event handler inside useEffect to access latest props/state
+    const handleNavigationState = (event) => {
+      const profile = user; // This will now reference the latest user value
+      if (!event.data.state) {
+        handleNoStateCase(profile);
+        return;
+      }
+      handleStateCase(event.data.state.routes, profile);
+    };
+
+    // Add the listener
+    const unsubscribe = navigation.addListener('state', handleNavigationState);
+
+    // Clean up the listener
+    return () => unsubscribe();
   }, [
     client,
+    handleNoStateCase,
+    handleStateCase,
     isBlockerModalVisible,
     navigation,
     showForceVerifyModal,
-    user?.humanFaceReviewState,
-    user?.shouldForceVerify,
-    user?.verificationState,
+    user,
   ]);
+
+  // Helper functions to improve readability
 
   useEffect(() => {
     if (!user || !config) return;
