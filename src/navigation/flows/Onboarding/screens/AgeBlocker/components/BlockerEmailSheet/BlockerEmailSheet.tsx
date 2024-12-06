@@ -1,7 +1,7 @@
 import { BaseButton, StyledText, TextInput } from '@components';
 import { View, TextInput as RNTextInput } from 'react-native';
 import { Props } from './types';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Toast from 'react-native-toast-message';
 
 const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
@@ -23,6 +23,13 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
   const isEmailMatch = useCallback((email: string) => {
     const emailRegex = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z|a-z]{2,}\b/gi;
     return emailRegex.test(email);
+  }, []);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 300);
+    return () => clearTimeout(timeout);
   }, []);
 
   return (

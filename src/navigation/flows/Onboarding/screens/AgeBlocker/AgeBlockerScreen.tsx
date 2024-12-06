@@ -32,7 +32,7 @@ import Toast from 'react-native-toast-message';
 const AgeBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
-  const { mutate: saveEmailInServer } = useUnderageSaveEmailPostLogin({
+  const { mutateAsync: saveEmailInServer } = useUnderageSaveEmailPostLogin({
     onSuccess: () => {
       Toast.show({
         type: 'successToast',
@@ -73,14 +73,18 @@ const AgeBlocker = ({ navigation, route }: Props) => {
         ? email
         : '';
 
+      const promises: Promise<void>[] = [];
+
       if (emailToSave.length > 0) {
         const promiseOne = saveEmailInServer({
           email: emailToSave,
         });
-        const promiseTwo = deleteAccountFromServer(`UNDERAGE_DELETE`, realm);
-
-        await Promise.all([promiseOne, promiseTwo]);
+        promises.push(promiseOne);
       }
+      const promiseTwo = deleteAccountFromServer(`UNDERAGE_DELETE`, realm);
+      promises.push(promiseTwo);
+
+      await Promise.all(promises);
     } catch (error) {
       console.error(error);
     } finally {
