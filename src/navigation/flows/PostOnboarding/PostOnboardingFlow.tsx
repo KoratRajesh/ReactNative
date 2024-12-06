@@ -244,12 +244,12 @@ const PostOnboardingFlow = () => {
     if (user?.shouldForceVerify) {
       setShowForceVerifyModal(true);
     }
-    console.log('user?.verificationState', user?.verificationState);
+
     if (user?.verificationState === 'VERIFIED') {
       setShowForceVerifyModal(false);
     }
   }, [user?.shouldForceVerify, user?.verificationState]);
-  console.log('user', user?.shouldForceVerify);
+
   useEffect(() => {
     if (user?.verificationState === 'VERIFIED' || !user?.shouldForceVerify) {
       setShowForceVerifyModal(false);
