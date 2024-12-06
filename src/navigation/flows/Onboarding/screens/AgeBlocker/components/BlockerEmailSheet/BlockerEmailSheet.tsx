@@ -1,12 +1,24 @@
 import { BaseButton, StyledText, TextInput } from '@components';
-import { View, TextInput as RNTextInput } from 'react-native';
+import { View } from 'react-native';
 import { Props } from './types';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import Toast from 'react-native-toast-message';
 
 const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
   const [email, setEmail] = useState(defaultValue);
-  const inputRef = useRef<RNTextInput>(null);
+
+  /**
+   * Based on Bottom sheet keyboard handling guide for custom text inputs.
+   * @see {@link https://gorhom.github.io/react-native-bottom-sheet/keyboard-handling}
+   */
+  const { shouldHandleKeyboardEvents } = useBottomSheetInternal();
+  const focusHandler = () => {
+    shouldHandleKeyboardEvents.value = true;
+  };
+  const blurHandler = () => {
+    shouldHandleKeyboardEvents.value = false;
+  };
 
   const onPress = () => {
     const emailMatch = isEmailMatch(email);
@@ -25,30 +37,20 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
     return emailRegex.test(email);
   }, []);
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      inputRef.current?.focus();
-    }, 300);
-    return () => clearTimeout(timeout);
-  }, []);
-
   return (
     <View style={{ gap: 16, paddingHorizontal: 20 }}>
       <StyledText variant="h4">Add your gmail</StyledText>
       <View style={{ width: '100%' }}>
         <TextInput
-          ref={inputRef}
+          autoFocus
           defaultValue={defaultValue}
+          onBlur={blurHandler}
           onChangeText={setEmail}
+          onFocus={focusHandler}
         />
       </View>
       <View style={{ marginLeft: 'auto' }}>
-        <BaseButton
-          isDisabled={email.length <= 0}
-          label="save"
-          size="sm"
-          onPress={onPress}
-        />
+        <BaseButton label="save" size="sm" onPress={onPress} />
       </View>
     </View>
   );
