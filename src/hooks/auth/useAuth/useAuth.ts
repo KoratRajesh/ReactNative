@@ -1,4 +1,4 @@
-import { AnalyticsManager, EventEnum } from '@managers';
+import { ABTestingManager, AnalyticsManager, EventEnum } from '@managers';
 import { Logger, getDeviceKey } from '@utils';
 import { StorageKeys, primitiveStorage } from '@storage';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
@@ -117,6 +117,10 @@ const useAuth = create<Auth>((set, get) => ({
         authToken: get().token as string,
       });
       AnalyticsManager.registerUserProperties({ user_id: profile.userId });
+      ABTestingManager.growthbook.setAttributes({
+        userId: profile.userId,
+        id: profile.userId,
+      });
       set({
         token: get().token,
         meta: {
@@ -176,6 +180,10 @@ const useAuth = create<Auth>((set, get) => ({
             JSON.stringify(profile)
           );
           AnalyticsManager.registerUserProperties({ user_id: profile.userId });
+          ABTestingManager.growthbook.setAttributes({
+            userId: profile.userId,
+            id: profile.userId,
+          });
           set({
             token: get().token,
             meta: {
@@ -238,6 +246,10 @@ const useAuth = create<Auth>((set, get) => ({
         refreshToken,
       } = await signInToServer(userDetails);
       AnalyticsManager.registerUserProperties({ user_id: userId });
+      ABTestingManager.growthbook.setAttributes({
+        userId,
+        id: userId,
+      });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
         StorageKeys.IsOnboardingComplete,
@@ -341,6 +353,10 @@ const useAuth = create<Auth>((set, get) => ({
         userDetails.appleIdToken
       );
       AnalyticsManager.registerUserProperties({ user_id: userId });
+      ABTestingManager.growthbook.setAttributes({
+        userId,
+        id: userId,
+      });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
         StorageKeys.IsOnboardingComplete,
@@ -391,6 +407,10 @@ const useAuth = create<Auth>((set, get) => ({
         refreshToken,
       } = await signInToServer(userDetails);
       AnalyticsManager.registerUserProperties({ user_id: userId });
+      ABTestingManager.growthbook.setAttributes({
+        userId,
+        id: userId,
+      });
       primitiveStorage.set(StorageKeys.AuthToken, authToken);
       primitiveStorage.set(
         StorageKeys.IsOnboardingComplete,
@@ -447,6 +467,10 @@ const useAuth = create<Auth>((set, get) => ({
       refreshToken,
     } = await signInToServer(user);
     AnalyticsManager.registerUserProperties({ user_id: userId });
+    ABTestingManager.growthbook.setAttributes({
+      userId,
+      id: userId,
+    });
     primitiveStorage.set(StorageKeys.AuthToken, authToken);
     primitiveStorage.set(
       StorageKeys.IsOnboardingComplete,

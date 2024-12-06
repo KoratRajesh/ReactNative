@@ -15,7 +15,7 @@ import { useAuth } from './auth';
 
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-import { AnalyticsManager, EventEnum } from '@managers';
+import { ABTestingManager, AnalyticsManager, EventEnum } from '@managers';
 import { getDeviceKey, QueryKeyGenerator } from '@utils';
 
 import { useQueryClient } from '@providers';
@@ -55,6 +55,7 @@ const useInit = () => {
   const { mutate: appOpenMutate } = useAppOpenAttributionMutation({});
 
   AnalyticsManager.initialize();
+  ABTestingManager.init();
   useWelcomeApiQuery();
 
   const logAppEvents = async () => {

@@ -9,8 +9,10 @@ import {
 import { DevCycleProvider, QueryProvider, ToastProvider } from '@providers';
 import { Toast as LocalToast, toastConfig } from '@components';
 
+import { ABTestingManager } from '@managers';
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { GrowthBookProvider } from '@growthbook/growthbook-react';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { PortalProvider } from '@gorhom/portal';
 import { RealmProvider } from '@realm/react';
@@ -33,32 +35,35 @@ const onMessageReceived = async () => {
 
 messaging().setBackgroundMessageHandler(onMessageReceived);
 
+ABTestingManager.init();
 const AppWithProviders = () => {
   return (
     <DevCycleProvider>
-      <QueryProvider>
-        <RealmProvider
-          closeOnUnmount={false}
-          deleteRealmIfMigrationNeeded={__DEV__}
-          schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
-          schemaVersion={3}
-        >
-          <SafeAreaProvider>
-            <KeyboardProvider statusBarTranslucent>
-              <PortalProvider>
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                  <StrictMode>
-                    <ToastProvider toastComponent={LocalToast}>
-                      <App />
-                      <Toast config={toastConfig} />
-                    </ToastProvider>
-                  </StrictMode>
-                </GestureHandlerRootView>
-              </PortalProvider>
-            </KeyboardProvider>
-          </SafeAreaProvider>
-        </RealmProvider>
-      </QueryProvider>
+      <GrowthBookProvider growthbook={ABTestingManager.growthbook}>
+        <QueryProvider>
+          <RealmProvider
+            closeOnUnmount={false}
+            deleteRealmIfMigrationNeeded={__DEV__}
+            schema={[Message, Chatroom, ChatMessageMedia, NotificationItem]}
+            schemaVersion={3}
+          >
+            <SafeAreaProvider>
+              <KeyboardProvider statusBarTranslucent>
+                <PortalProvider>
+                  <GestureHandlerRootView style={{ flex: 1 }}>
+                    <StrictMode>
+                      <ToastProvider toastComponent={LocalToast}>
+                        <App />
+                        <Toast config={toastConfig} />
+                      </ToastProvider>
+                    </StrictMode>
+                  </GestureHandlerRootView>
+                </PortalProvider>
+              </KeyboardProvider>
+            </SafeAreaProvider>
+          </RealmProvider>
+        </QueryProvider>
+      </GrowthBookProvider>
     </DevCycleProvider>
   );
 };

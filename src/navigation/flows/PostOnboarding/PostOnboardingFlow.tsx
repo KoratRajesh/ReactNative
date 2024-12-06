@@ -1,6 +1,13 @@
 import * as RNUxcam from 'react-native-ux-cam';
 
 import {
+  ABTestingManager,
+  AnalyticsManager,
+  ContactsManager,
+  EventEnum,
+  NotificationManager,
+} from '@managers';
+import {
   AlbumPickerScreen,
   MediaPicker,
   MetFeedbackSheet,
@@ -41,12 +48,6 @@ import {
   UnderageScreen,
   UserProfileScreen,
 } from './screens';
-import {
-  AnalyticsManager,
-  ContactsManager,
-  EventEnum,
-  NotificationManager,
-} from '@managers';
 import { AppState, AppStateStatus, Modal, Platform, View } from 'react-native';
 import {
   BottomModal,
@@ -154,6 +155,7 @@ import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapp
 import remoteConfig from '@react-native-firebase/remote-config';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
+import { useFeatureValue } from '@growthbook/growthbook-react';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 
@@ -177,7 +179,8 @@ const PostOnboardingFlow = () => {
   const [showCouponModal, setShowCouponModal] = useState(false);
   const hasTakenSwiggyCouponAction = useRef(false);
   const hasTakenSurpriseGiftAction = useRef(false);
-
+  const enabled = useFeatureValue('genie-new-prompt', 'hello');
+  console.log('enablesddd', enabled);
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [interventionData, setInterventionData] = useState<{
     interventionType: string;
@@ -810,7 +813,10 @@ const PostOnboardingFlow = () => {
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
-
+      ABTestingManager.growthbook.setAttributes({
+        userId: user?.userId ?? 0,
+        id: user?.userId ?? 0,
+      });
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
