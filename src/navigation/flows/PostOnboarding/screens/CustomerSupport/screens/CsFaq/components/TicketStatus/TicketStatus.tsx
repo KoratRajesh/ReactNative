@@ -152,7 +152,7 @@ const OpenTicketStatus = ({
           <View style={styles.unreadIndicator} />
         </Show>
       </View>
-      <View>
+      <View style={{ flex: 1 }}>
         <StyledText variant="h4">Schmooze support</StyledText>
         <View style={styles.row}>
           <Show when={isSentBySelf}>
