@@ -8,6 +8,7 @@ import {
   UserPurchaseCancelScreen,
   UserPurchaseDetailsScreen,
   UserPurchaseManageScreen,
+  AddPromptsScreen,
 } from './screens';
 
 import navigatorOptions from '../../../navigatorOptions';
@@ -57,6 +58,10 @@ const UserProfileScreen = () => {
         component={UserPurchaseCancelScreen}
         name="UserPurchaseCancel"
         options={{ presentation: 'containedModal' }}
+      />
+      <UserProfileScreenStack.Screen
+        component={AddPromptsScreen}
+        name="AddPrompts"
       />
     </UserProfileScreenStack.Navigator>
   );
