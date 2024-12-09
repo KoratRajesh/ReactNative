@@ -27,17 +27,14 @@ import {
 import styles from './styles';
 import { Props } from './types';
 import { BlockerEmailSheet } from './components';
-import Toast from 'react-native-toast-message';
 
 const AgeBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
+  const [emailText, setEmailText] = useState('Share your email ID with us');
   const { mutateAsync: saveEmailInServer } = useUnderageSaveEmailPostLogin({
     onSuccess: () => {
-      Toast.show({
-        type: 'successToast',
-        text1: 'Email saved successfully',
-      });
+      setEmailText('Email saved successfully');
     },
   });
   const [isLoading, setIsLoading] = useState(false);
@@ -172,8 +169,8 @@ const AgeBlocker = ({ navigation, route }: Props) => {
                   }
                 >
                   <StyledText style={styles.helperText}>
-                    Share your email ID with us and we will send you a birthday
-                    wish and welcome you back on{' '}
+                    {emailText}, we will send you a birthday wish and welcome
+                    you back on{' '}
                     <StyledText style={{ color: colors.primary.yaleBlue }}>
                       {eighteenthBirthday}! 🫶
                     </StyledText>

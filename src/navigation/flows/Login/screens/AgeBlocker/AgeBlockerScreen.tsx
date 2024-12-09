@@ -19,7 +19,6 @@ import styles from './styles';
 import { Props } from './types';
 import { BlockerEmailSheet } from './components';
 import { usePreAuthSaveEmailMutation } from '@hooks';
-import Toast from 'react-native-toast-message';
 
 const UnderageBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
@@ -32,10 +31,6 @@ const UnderageBlocker = ({ navigation, route }: Props) => {
     },
     onSuccess: () => {
       setEmailText('Email saved successfully');
-      Toast.show({
-        type: 'successToast',
-        text1: 'Email saved successfully',
-      });
     },
   });
 
