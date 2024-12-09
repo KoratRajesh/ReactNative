@@ -1,0 +1,65 @@
+import { BaseButton, Show, StyledText } from '@components';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useState } from 'react';
+import Constants from 'expo-constants';
+import TextArea from '../TextArea';
+
+const AddPromtAnswer = () => {
+  const [answer, setAnswer] = useState('');
+  const isBelowTen = answer.length < 10;
+
+  const saveBio = () => {
+    console.log(answer);
+  };
+
+  const ANSWER_MAX_LENGTH: number =
+    Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
+
+  const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;
+  const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
+
+  return (
+    <View style={styles.wrapper}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardAvoidingView}
+      >
+        <View style={styles.header}>
+          <StyledText variant="h3">Bio</StyledText>
+        </View>
+        <View style={styles.textAreaWrap}>
+          <TextArea
+            autoFocus
+            multiline
+            blurOnSubmit={false}
+            // defaultValue={initialAnswer}
+            maxLength={ANSWER_MAX_LENGTH}
+            numberOfLines={6}
+            placeholder={`Tell others what makes you you — your personal life, passions, quirks, hidden talents, life at work or college, or just dreams!`}
+            placeholderTextColor={colors.typography.blueDisabled}
+            onChangeText={setAnswer}
+          />
+        </View>
+        <View style={styles.footer}>
+          <Show fallback={<View />} when={isRemainingCharNotMoreThan50}>
+            <StyledText style={styles.remainingCharacters} variant="b2">
+              {remainingCharacters == 0
+                ? 'Great! Looks good'
+                : `${remainingCharacters} characters left`}
+            </StyledText>
+          </Show>
+          <BaseButton
+            isDisabled={isBelowTen}
+            label="Save"
+            size="md"
+            onPress={saveBio}
+          />
+        </View>
+      </KeyboardAvoidingView>
+    </View>
+  );
+};
+
+export default AddPromtAnswer;
