@@ -5,3 +5,4 @@ export { default as useFetchConnectedAccounts } from './useFetchConnectedAccount
 export { default as useDeleteConnectedAccounts } from './useDeleteConnectedAccounts';
 export { default as useSendOtpMutation } from './useSendOTPMutation';
 export { default as useSignInWithCustomOTPMutation } from './useSignInWithCustomOTPMutation';
+export { default as usePreAuthSaveEmailMutation } from './useUnderageSaveEmailMutation';

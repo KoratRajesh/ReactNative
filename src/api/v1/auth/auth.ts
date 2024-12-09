@@ -1,9 +1,11 @@
 import { AnalyticsManager, EventEnum } from '@managers';
 import {
+  BaseResponse,
   DeleteConnectedAccountsPayload,
   DeleteConnectedAccountsResponse,
   DeleteUserPayload,
   DeleteUserResponse,
+  SaveUnderageEmailPayload,
   SignInResponse,
   SignOutPayload,
   SignOutResponse,
@@ -253,6 +255,20 @@ const getNewAuthToken = async ({ authToken }) => {
   };
 };
 
+const saveUnderageEmail = async (payload: SaveUnderageEmailPayload) => {
+  const response = await fetcher<BaseResponse>(
+    `${PATH_PREFIX}/underage/email`,
+    {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(payload),
+    },
+    'https://vhagar.schmooze.tech'
+  );
+
+  return response;
+};
+
 export {
   deleteConnectedAccounts,
   deleteUser,
@@ -263,4 +279,5 @@ export {
   rotateRefreshToken,
   authorizeUser,
   getNewAuthToken,
+  saveUnderageEmail,
 };
