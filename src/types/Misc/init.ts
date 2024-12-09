@@ -14,6 +14,10 @@ interface Init_Raw {
   has_signed_up_via_email: boolean;
   ask_a_question_prompts: string[];
   cancel_subscription: string[];
+  prompts_with_categories: {
+    category: string;
+    prompts: string[];
+  }[];
   is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
   profile_verification_placeholder: {
