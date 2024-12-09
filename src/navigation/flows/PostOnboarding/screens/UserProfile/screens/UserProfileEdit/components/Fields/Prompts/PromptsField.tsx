@@ -27,10 +27,7 @@ const PromptsField = (props, ref) => {
     select: (data) => data.bioPromptResponses,
   });
   const totalPrompts = prompts.length;
-  const header =
-    totalPrompts > 0
-      ? 'Add another prompt'
-      : 'Pick a prompt & write your answer';
+  const header = 'Pick a prompt to answer from the list';
   const onPressEdit = (item: Prompt, index: number) => {
     setIndex(index);
     setLocalPrompt(item);
@@ -53,7 +50,9 @@ const PromptsField = (props, ref) => {
         <View style={{ gap: dimensions[2] }}>
           <StyledText variant="h3">Written prompts</StyledText>
           <StyledText style={{ color: colors.typography.onyx }} variant="b2-m">
-            Stand out with a bio or some witty responses
+            {
+              "Drop truth bombs, get faster matches. Write something they'd swipe right for ;)"
+            }
           </StyledText>
         </View>
         {renderPrompts}
