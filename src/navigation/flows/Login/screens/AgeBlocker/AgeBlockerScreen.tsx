@@ -23,14 +23,18 @@ import { usePreAuthSaveEmailMutation } from '@hooks';
 const UnderageBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const [email, setEmail] = useState('');
-  const [emailText, setEmailText] = useState('Share your email ID with us');
+  const [emailText, setEmailText] = useState(
+    'Share your email ID with us and we will send you a birthday wish and welcome you back on'
+  );
   const { mutate: saveEmailInServer } = usePreAuthSaveEmailMutation({
     onMutate: () => {
       setEmailText('Thanks for sharing your email');
       return true;
     },
     onSuccess: () => {
-      setEmailText('Email saved successfully');
+      setEmailText(
+        'Thank you for sharing your email, we will send you a birthday wish and welcome you back on'
+      );
     },
   });
 
@@ -74,9 +78,14 @@ const UnderageBlocker = ({ navigation, route }: Props) => {
       eventName: 'Login Appeared blocker',
     });
     if (route.params.email) {
+      console.log('route.params.email', route.params.email);
       // send email to server
+      saveEmailInServer({
+        encrypted_email: route.params.email,
+        encrypted_user_id: route.params.userId.toString(),
+      });
     }
-  }, [route.params.email]);
+  }, [route.params.email, route.params.userId, saveEmailInServer]);
   return (
     <BottomSheetProvider>
       <ScreenFrame>
@@ -96,8 +105,7 @@ const UnderageBlocker = ({ navigation, route }: Props) => {
                   {`Regulations don't allow dating for users who are under 18.`}
                 </StyledText>
                 <StyledText style={styles.helperText}>
-                  {emailText}, we will send you a birthday wish and welcome you
-                  back on{' '}
+                  {emailText}{' '}
                   <StyledText style={{ color: colors.primary.yaleBlue }}>
                     {eighteenthBirthday}! 🫶
                   </StyledText>

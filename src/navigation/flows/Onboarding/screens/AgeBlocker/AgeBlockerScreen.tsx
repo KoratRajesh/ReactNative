@@ -30,13 +30,21 @@ import { BlockerEmailSheet } from './components';
 
 const AgeBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
+
   const deleteAccountFromServer = useAuth((auth) => auth.deleteAccount);
-  const [emailText, setEmailText] = useState('Share your email ID with us');
+
+  const [emailText, setEmailText] = useState(
+    'Share your email ID with us and we will send you a birthday wish and welcome you back on'
+  );
+
   const { mutateAsync: saveEmailInServer } = useUnderageSaveEmailPostLogin({
     onSuccess: () => {
-      setEmailText('Email saved successfully');
+      setEmailText(
+        'Thank you for sharing your email, we will send you a birthday wish and welcome you back on'
+      );
     },
   });
+
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const { data: userLoginMethod = '' } = useUserDetailsQuery({
@@ -130,6 +138,12 @@ const AgeBlocker = ({ navigation, route }: Props) => {
   };
 
   useEffect(() => {
+    if (hasLoggedInViaEmail) {
+      saveEmailInServer({ email: userLoginMethod });
+    }
+  }, [hasLoggedInViaEmail, saveEmailInServer, userLoginMethod]);
+
+  useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
       e.preventDefault();
     });
@@ -169,8 +183,7 @@ const AgeBlocker = ({ navigation, route }: Props) => {
                   }
                 >
                   <StyledText style={styles.helperText}>
-                    {emailText}, we will send you a birthday wish and welcome
-                    you back on{' '}
+                    {emailText}{' '}
                     <StyledText style={{ color: colors.primary.yaleBlue }}>
                       {eighteenthBirthday}! 🫶
                     </StyledText>
