@@ -98,25 +98,3 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
 };
 
 export default PickPromptRandomly;
-
-// const [randomData, setRandomData] = useState<{ category: string; prompt: string } | null>(null);
-
-// const handlePress = () => {
-//   const result = getRandomPrompt();
-//   setRandomData(result);
-// };
-
-// const getRandomPrompt = () => {
-//   const randomCategoryIndex = Math.floor(Math.random() * prompts_with_categories.length);
-//   const randomCategory = prompts_with_categories[randomCategoryIndex];
-//   const randomPromptIndex = Math.floor(Math.random() * randomCategory.prompts.length);
-//   return {
-//     category: randomCategory.category,
-//     prompt: randomCategory.prompts[randomPromptIndex],
-//   };
-// };
-
-{
-  /* <Text style={styles.category}>Category: {randomData.category}</Text>
-<Text style={styles.prompt}>Prompt: {randomData.prompt}</Text> */
-}

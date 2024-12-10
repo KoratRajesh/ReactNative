@@ -10,7 +10,6 @@ import { useState } from 'react';
 import { colors } from '@foundation';
 
 const TextArea = ({ onFocus, onBlur, ...props }: Props) => {
-  // const { isSingleLine } = props;
   const { isSingleLine, numberOfLines = 1 } = props;
   const [isFocused, setIsFocused] = useState(false);
   const bgColor = !isFocused
