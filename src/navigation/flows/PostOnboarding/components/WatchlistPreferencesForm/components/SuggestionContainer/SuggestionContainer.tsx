@@ -62,6 +62,9 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     // set inital state so that the list never looks empty
 
     const shuffleItems = useCallback(() => {
+      if (!firstClickRef.current) {
+        firstClickRef.current = true;
+      }
       setShuffleClickCount((prevCount) => prevCount + 1);
       Keyboard.dismiss();
       AnalyticsManager.logEvent({
