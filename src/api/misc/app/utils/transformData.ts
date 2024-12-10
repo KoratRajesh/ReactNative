@@ -190,14 +190,6 @@ const transformInitData = (rawData: Init_Raw) => {
         thumbnailUrl: artist.thumbnail_url,
         title: artist.title,
       })),
-      watchlist: rawData.suggested_interests.watchlist.map((item) => ({
-        externalId: item.external_id,
-        type: item.type,
-        externalSource: item.external_source,
-        name: item.name,
-        thumbnailUrl: item.thumbnail_url,
-        title: item.title,
-      })),
     },
     deleteProfile: {
       headerText: delete_profile.header_text,

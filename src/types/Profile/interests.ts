@@ -12,6 +12,8 @@ type RegisteredArtist = InterestBaseAttributes & {
 type RegisteredWatchlistItem = InterestBaseAttributes & {
   externalId: number;
   type: 'movies' | 'tv_shows';
+  subtype: string;
+  regions: number[];
 };
 
 type UnregisteredArtist = Omit<RegisteredArtist, 'id'>;
