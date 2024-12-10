@@ -1,5 +1,6 @@
 import * as SplashScreen from 'expo-splash-screen';
 
+import { Adjust, AdjustConfig } from 'react-native-adjust';
 import {
   ChatMessageMedia,
   Chatroom,
@@ -30,7 +31,17 @@ SplashScreen.preventAutoHideAsync();
 const onMessageReceived = async () => {
   //
 };
+const adjustConfig = new AdjustConfig(
+  '32n6bnuqwvb4',
+  AdjustConfig.EnvironmentSandbox
+);
+adjustConfig.enableSendingInBackground();
+adjustConfig.enableCostDataInAttribution();
+Adjust.initSdk(adjustConfig);
 
+Adjust.getAttribution((a) => {
+  console.log('attribution', a);
+});
 messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {

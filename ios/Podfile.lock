@@ -946,6 +946,11 @@ PODS:
     - abseil/meta/type_traits
     - abseil/xcprivacy
   - abseil/xcprivacy (1.20240116.2)
+  - Adjust (5.0.1):
+    - Adjust/Adjust (= 5.0.1)
+  - Adjust/Adjust (5.0.1):
+    - AdjustSignature (~> 3.18)
+  - AdjustSignature (3.35.1)
   - AppAuth (1.7.5):
     - AppAuth/Core (= 1.7.5)
     - AppAuth/ExternalUserAgent (= 1.7.5)
@@ -2306,6 +2311,9 @@ PODS:
   - React-Mapbuffer (0.73.6):
     - glog
     - React-debug
+  - react-native-adjust (5.0.3):
+    - Adjust (= 5.0.1)
+    - React-Core
   - react-native-appsflyer (6.15.1):
     - AppsFlyerFramework (= 6.15.1)
     - React
@@ -2711,6 +2719,7 @@ DEPENDENCIES:
   - React-jsinspector (from `../node_modules/react-native/ReactCommon/jsinspector-modern`)
   - React-logger (from `../node_modules/react-native/ReactCommon/logger`)
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
+  - react-native-adjust (from `../node_modules/react-native-adjust`)
   - react-native-appsflyer (from `../node_modules/react-native-appsflyer`)
   - react-native-blurhash (from `../node_modules/react-native-blurhash`)
   - react-native-detector (from `../node_modules/react-native-detector`)
@@ -2783,6 +2792,8 @@ DEPENDENCIES:
 SPEC REPOS:
   trunk:
     - abseil
+    - Adjust
+    - AdjustSignature
     - AppAuth
     - AppsFlyerFramework
     - BoringSSL-GRPC
@@ -2968,6 +2979,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/logger"
   React-Mapbuffer:
     :path: "../node_modules/react-native/ReactCommon"
+  react-native-adjust:
+    :path: "../node_modules/react-native-adjust"
   react-native-appsflyer:
     :path: "../node_modules/react-native-appsflyer"
   react-native-blurhash:
@@ -3105,6 +3118,8 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   abseil: d121da9ef7e2ff4cab7666e76c5a3e0915ae08c3
+  Adjust: f27daaa40d0df5550b89dd428cd8545d812e1f6d
+  AdjustSignature: 3d91f56861c28ae12b0377a8dcf3cc94ab239166
   AppAuth: 501c04eda8a8d11f179dbe8637b7a91bb7e5d2fa
   AppsFlyerFramework: 375c63ff47da664031d2723947867caf0205058c
   boost: d3f49c53809116a5d38da093a8aa78bf551aed09
@@ -3214,6 +3229,7 @@ SPEC CHECKSUMS:
   React-jsinspector: 85583ef014ce53d731a98c66a0e24496f7a83066
   React-logger: 3eb80a977f0d9669468ef641a5e1fabbc50a09ec
   React-Mapbuffer: d81d930c1b7f4db284e1d721fe7fdc99230ca108
+  react-native-adjust: 59b523d8ef1dc2c0516fb7120ed04cdfc5510a90
   react-native-appsflyer: 84e6e37fe91b8ec22875bd10a50fb8baf9434567
   react-native-blurhash: a59e6bf8117a0304488ed576abd440f4b0777a8c
   react-native-detector: 751696a5534f6bbc11be87515cca3d8d32593d73
