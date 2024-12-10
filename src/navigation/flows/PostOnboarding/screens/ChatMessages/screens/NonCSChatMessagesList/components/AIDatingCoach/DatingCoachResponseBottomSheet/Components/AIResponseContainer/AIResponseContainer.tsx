@@ -237,7 +237,9 @@ const AIResponseContainer = ({
                     return {
                       retryCount: responses.length - 1,
                       inputCategory: responses[currentIndex].inputCategory,
-                      pickupLine: responses[currentIndex].pickupLine,
+                      pickupLine: responses[currentIndex].content.text
+                        .trim()
+                        .replace(/"/g, ''),
                       sessionId,
                       tone: responses[currentIndex].pickupLineTone,
                       chatroomId,

@@ -139,6 +139,7 @@ const InputBox = ({
 
   const sendMessage = async (messageText: string) => {
     const isSimilar = isSimilarText(messageText, ref.current);
+
     if (
       hasReply &&
       replyDetails.message.type === 'povReply' &&
@@ -193,7 +194,6 @@ const InputBox = ({
         eventType: EventEnum.DatingCoachPopUp,
         eventName: 'Pickup line used',
         properties: {
-          original_pickup_line: ref.current,
           text: messageText,
           variant,
           user_message_count: userMessages,

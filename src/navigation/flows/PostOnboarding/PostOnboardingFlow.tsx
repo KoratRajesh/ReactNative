@@ -155,6 +155,7 @@ import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapp
 import remoteConfig from '@react-native-firebase/remote-config';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
+import { useFeatureValue } from '@growthbook/growthbook-react';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 
@@ -807,7 +808,7 @@ const PostOnboardingFlow = () => {
     useAvailableCommunitiesQuery({});
 
   const devcycleClient = useDevCycleClient();
-
+  const featureValue = useFeatureValue('genie-new-prompt', 'old-prompt');
   useEffect(() => {
     if (user?.userId ?? 0 > 0) {
       RNUxcam.default.setUserIdentity((user?.userId ?? 0).toString());
@@ -816,11 +817,14 @@ const PostOnboardingFlow = () => {
         id: user?.userId ?? 0,
       });
       AnalyticsManager.registerUserProperties({ user_id: user?.userId ?? 0 });
+      AnalyticsManager.mixpanel.getPeople().set({
+        genie_new_prompt: featureValue,
+      });
       AnalyticsManager.setInviteLink(user?.userId ?? 0);
 
       devcycleClient.identifyUser({ user_id: (user?.userId ?? 0).toString() });
     }
-  }, [devcycleClient, user?.firstName, user?.userId]);
+  }, [devcycleClient, featureValue, user?.firstName, user?.userId]);
 
   useEffect(() => {
     checkInstalledApps();
