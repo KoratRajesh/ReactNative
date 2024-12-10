@@ -91,6 +91,7 @@ export type GetConnectedAccountsResponse = {
     old_underage_account_details?: {
       is_old_underage_account?: boolean;
       previous_dob_ts?: string;
+      old_user_id?: number;
     };
   };
 };
@@ -118,4 +119,13 @@ export type ConnectedProfile = {
   dob: Date;
   activeItems: string[];
   daysDifference: number;
+};
+
+export type BaseResponse = {
+  success: boolean;
+};
+
+export type SaveUnderageEmailPayload = {
+  encrypted_email: string;
+  encrypted_user_id: string;
 };

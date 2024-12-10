@@ -117,6 +117,7 @@ const AgeFormScreen = ({ navigation }: Props) => {
                 navigation.navigate('AgeBlocker', {
                   dobTs: dob.toISOString(),
                   isUnderageFlowActive,
+                  parent: 'age',
                 });
               } else {
                 navigation.navigate('NotificationPermission');

@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Modal, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
-import { BottomSheetRef, BottomSheet } from '@components';
+
+import {
+  AnalyticsManager,
+  EventEnum,
+  MemeSwipeCountManager,
+  NotificationManager,
+} from '@managers';
+import { AppState, View } from 'react-native';
+import { BottomSheet, BottomSheetRef } from '@components';
 import {
   ContentContainer,
   Header,
@@ -12,51 +16,37 @@ import {
   MoreOptionsBottomSheet,
   ReportPostBottomSheet,
 } from './components';
-
-import { MemeShareSheetProvider } from './providers';
-import { useQueryClient } from '@providers';
 import {
   InterventionQueryData,
   useFetchInitData,
-  useInitDataMutation,
   useMatchEquationQuery,
-  useSwipeableContent,
   useSwipeContentMutation,
+  useSwipeableContent,
   useUserDetailsQuery,
 } from '@hooks';
-import {
-  AnalyticsManager,
-  EventEnum,
-  MemeSwipeCountManager,
-  NotificationManager,
-} from '@managers';
-import { getCanFetchMoreMatches, QueryKeyGenerator } from '@utils';
+import { QueryKeyGenerator, getCanFetchMoreMatches } from '@utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import Constants from 'expo-constants';
+import { MemeShareSheetProvider } from './providers';
+import type { MemeSwipeableItem } from '@types';
+import Toast from 'react-native-toast-message';
+import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { dimensions } from '@foundation';
 import styles from './styles';
-import Toast from 'react-native-toast-message';
-
-import type { Props } from './types';
-import type { MemeSwipeableItem } from '@types';
-
 import { useIsFocused } from '@react-navigation/native';
-
-import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
-import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
-import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MIN_MEMES_COUNT: number =
   Constants.expoConfig?.extra?.renderedSwipeableMemesCount;
 // TODO: remove this context provider later
 
-const MemeSwipeScreen = ({ navigation }: Props) => {
+const MemeSwipeScreen = () => {
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
 
   const wrapperStyle = { paddingTop: Math.max(top, dimensions[12]) };
-  const { mutateAsync } = useInitDataMutation();
-
-  const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
 
   const { data: config } = useFetchInitData({
     select: (data) => data.userAppConfig,
@@ -175,43 +165,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       subscription.remove();
     };
   }, [handleAppState]);
-
-  const { data: user } = useUserDetailsQuery();
-
-  useEffect(() => {
-    if (!user || !config) return;
-
-    if (
-      !!user &&
-      user.verificationState === 'REJECTED' &&
-      !!config &&
-      !config.rejectedModalShown &&
-      !user.hasAnySuccessfulProfileVerification
-    ) {
-      mutateAsync({ rejectedModalShown: true });
-      AnalyticsManager.logEvent({
-        eventType: EventEnum.VerificationFailedPrompt,
-        eventName: 'Appeared',
-      });
-      navigation.navigate('ProfileVerification', {
-        screen: 'PhotoConfirmation',
-        params: {
-          isRejectedPose: true,
-          photoPath: user.poseChallengeLog.url ?? '',
-        },
-      });
-    }
-    if (
-      ['PARTIAL_HUMAN_FACE', 'NO_HUMAN_FACE', 'REJECTED'].includes(
-        user.humanFaceReviewState
-      )
-    ) {
-      setIsBlockerModalVisible(true);
-      // navigation.navigate('RejectedPhotoBlocker');
-    } else {
-      setIsBlockerModalVisible(false);
-    }
-  }, [config, user, mutateAsync, navigation]);
 
   const [currentMeme, setCurrentMeme] = useState<MemeSwipeableItem | null>();
 
@@ -373,36 +326,6 @@ const MemeSwipeScreen = ({ navigation }: Props) => {
       <BottomSheet ref={memeReasonSheetRef}>
         <MemeReasonBottomSheet />
       </BottomSheet>
-      <Modal
-        animationType="fade"
-        visible={isBlockerModalVisible ? isFocused : false}
-      >
-        <RejectedPhotoBlocker
-          onClickChallengeDismiss={() => {
-            setIsBlockerModalVisible(false);
-          }}
-          onClickCustomerSupport={() => {
-            navigation.navigate('ChatMessages', {
-              screen: 'CsAdminMessages',
-              params: {
-                messageList: [{ type: 'text', content: rejectedMessageText }],
-                showMailBlocker: true,
-              },
-            });
-          }}
-          onClickIncognitoCallback={() => {
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileIncognito',
-            });
-          }}
-          onClickUploadCallback={() => {
-            navigation.navigate('UserProfile', {
-              screen: 'UserProfileEdit',
-              params: { incognitoStatus: false },
-            });
-          }}
-        />
-      </Modal>
     </MemeShareSheetProvider>
   );
 };

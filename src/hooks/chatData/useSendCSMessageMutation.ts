@@ -20,6 +20,8 @@ import {
   useCreateTicketLocalCache,
 } from '../customer-support';
 import { useFetchInitData } from '../misc';
+import { useState } from 'react';
+
 type SendCSMessageApi = typeof sendCSMessage;
 type ApiParams = Parameters<SendCSMessageApi>[0];
 type ApiReturnType = ReturnType<SendCSMessageApi>;
@@ -50,13 +52,17 @@ const useSendCSMessageMutation = ({
   const awsUploadEnabled = uploadSources ? uploadSources['chat'] : false;
   const { data: createTicketLocalCache } = useCreateTicketLocalCache();
   const { mutateAsync: createCSTicket } = useCreateCSTicket();
+  const [localRequestInProcess, setLocalRequestInProcess] = useState(false);
   const chatMessageMutation = useMutation({
     mutationFn: async ({ chatRoomId, message, sentFrom }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
+
       const hasTicketCache = !!createTicketLocalCache?.payload;
-      if (hasTicketCache) {
+
+      if (hasTicketCache && !localRequestInProcess) {
+        setLocalRequestInProcess(true);
         await createCSTicket({ tagId: createTicketLocalCache.payload.tagId });
       }
 
@@ -143,14 +149,12 @@ const useSendCSMessageMutation = ({
       }
     },
     onSuccess: (data, { chatRoomId, message, sentFrom }, context) => {
-      const ticketCache = queryClient.getQueryData(
-        QueryKeyGenerator.CreateTicketLocalCache()
-      );
-      if (ticketCache) {
+      if (createTicketLocalCache) {
         queryClient.removeQueries({
           exact: true,
           queryKey: QueryKeyGenerator.CreateTicketLocalCache(),
         });
+        setLocalRequestInProcess(false);
       }
       if (onSuccess) {
         onSuccess(data, { chatRoomId, message, sentFrom }, context);

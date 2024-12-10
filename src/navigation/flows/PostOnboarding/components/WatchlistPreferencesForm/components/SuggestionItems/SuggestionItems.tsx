@@ -8,7 +8,12 @@ import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppAssets } from '@hooks';
 
-const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
+const SuggestionItems = ({
+  items,
+  maxItemsCount,
+  onClick,
+  selectedItems,
+}: ItemRowProps) => {
   const [isImageLoadedArray, setIsImageLoadedArray] = useState(
     Array(items.length).fill(false)
   );
@@ -40,13 +45,13 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
             style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
             onLoad={onImageLoad}
           />
-          <Show when={item.isSelected}>
+          <Show when={selectedItems.has(item.externalId)}>
             <View style={[styles.selectedItem, styles.rowItemImage]} />
           </Show>
         </Pressable>
         <Show
           fallback={<PlusButton onClickItem={onClickItem} />}
-          when={item.isSelected}
+          when={selectedItems.has(item.externalId)}
         >
           <TickButton />
         </Show>

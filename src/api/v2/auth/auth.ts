@@ -51,6 +51,7 @@ const getConnectedAccounts = async ({
       body: JSON.stringify(payload),
     }
   );
+  console.log('data', data);
 
   return {
     profiles: data.connected_profiles.map((profile) =>
@@ -62,10 +63,12 @@ const getConnectedAccounts = async ({
             data.old_underage_account_details.is_old_underage_account ?? false,
           previousDataTs:
             data.old_underage_account_details.previous_dob_ts ?? '',
+          oldUserId: data.old_underage_account_details.old_user_id ?? 0,
         }
       : {
           isOldUnderageAccount: false,
           previousDataTs: '',
+          oldUserId: 0,
         },
   };
 };
