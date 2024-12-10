@@ -107,7 +107,7 @@ const UnderageBlocker = ({ navigation, route }: Props) => {
                   {`Regulations don't allow dating for users who are under 18.`}
                 </StyledText>
                 <StyledText style={styles.helperText}>
-                  {!route.params.email
+                  {route.params.email
                     ? 'We’ll send you a birthday wish and welcome you back on'
                     : emailText}{' '}
                   <StyledText style={{ color: colors.primary.yaleBlue }}>

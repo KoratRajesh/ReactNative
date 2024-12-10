@@ -223,8 +223,8 @@ const WatchlistPreferencesForm = forwardRef<WatchlistPreferenceRef, Props>(
             <View style={{ zIndex: -1 }}>
               <SuggestionContainer
                 ref={suggestionRef}
+                flow={flow}
                 items={musicItems}
-                screenName="watchList"
                 onAdd={addArtist}
               />
             </View>
