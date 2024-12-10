@@ -10,6 +10,7 @@ const generatePickupLine = async ({
   isRetry,
   authToken,
   retryCount,
+  variant,
 }: {
   chatroomId: string;
   sessionId: string;
@@ -18,6 +19,7 @@ const generatePickupLine = async ({
   isRetry: boolean;
   authToken: string;
   retryCount: number;
+  variant: string;
 }) => {
   const response = await fetcher(`${BASE_PATH}/pickup-line/generate`, {
     body: JSON.stringify({
@@ -27,6 +29,7 @@ const generatePickupLine = async ({
       tone: pickupLineTone,
       isRetry,
       retry_count: retryCount,
+      variant,
     }),
     method: 'POST',
     headers: getHeaders({ authToken }),

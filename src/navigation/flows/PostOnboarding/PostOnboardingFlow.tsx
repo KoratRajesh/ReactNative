@@ -155,7 +155,6 @@ import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapp
 import remoteConfig from '@react-native-firebase/remote-config';
 import { transformRawChatRoom } from '@hooks/chatData/utils';
 import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
-import { useFeatureValue } from '@growthbook/growthbook-react';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 
@@ -179,8 +178,7 @@ const PostOnboardingFlow = () => {
   const [showCouponModal, setShowCouponModal] = useState(false);
   const hasTakenSwiggyCouponAction = useRef(false);
   const hasTakenSurpriseGiftAction = useRef(false);
-  const enabled = useFeatureValue('genie-new-prompt', 'hello');
-  console.log('enablesddd', enabled);
+
   const [isBlockerModalVisible, setIsBlockerModalVisible] = useState(false);
   const [interventionData, setInterventionData] = useState<{
     interventionType: string;

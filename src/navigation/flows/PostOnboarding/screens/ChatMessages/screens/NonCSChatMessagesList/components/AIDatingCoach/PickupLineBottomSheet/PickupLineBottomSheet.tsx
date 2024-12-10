@@ -18,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { FlatList } from 'react-native-gesture-handler';
 import { colors } from '@foundation';
+import { useFeatureValue } from '@growthbook/growthbook-react';
 
 const PickupLineBottomSheet = ({
   onPressBack,
@@ -44,6 +45,8 @@ const PickupLineBottomSheet = ({
   };
 
   const { mutateAsync, isLoading } = useGenerateAIFlirtMutation();
+  const variant = useFeatureValue('genie-new-prompt', 'old-prompt');
+
   useEffect(() => {
     if (!data) {
       mutateAsync({
@@ -53,9 +56,18 @@ const PickupLineBottomSheet = ({
         pickupLineTone: selectedTone,
         sessionId: sessionId,
         retryCount: 0,
+        variant: variant,
       });
     }
-  }, [chatroomId, data, mutateAsync, otherUserId, selectedTone, sessionId]);
+  }, [
+    chatroomId,
+    data,
+    mutateAsync,
+    otherUserId,
+    selectedTone,
+    sessionId,
+    variant,
+  ]);
 
   const retryCountMap = useRef(new Map<string, number>());
 
@@ -78,6 +90,7 @@ const PickupLineBottomSheet = ({
       pickupLineTone: selectedTone,
       sessionId,
       retryCount: retryCountMap.current.get(selectedTone) || 0,
+      variant: variant,
     });
   };
 
@@ -195,6 +208,7 @@ const PickupLineBottomSheet = ({
           onChangeIndex={() => {}}
           onPressRefresh={onPressRefresh}
           onPressUse={onPressUse}
+          onRestartAIConversation={() => {}}
         />
       ) : (
         <AIResponseLoadingContainer />

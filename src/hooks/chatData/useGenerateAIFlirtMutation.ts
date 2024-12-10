@@ -35,6 +35,7 @@ const useGenerateAIFlirtMutation = ({
       pickupLineTone,
       sessionId,
       retryCount,
+      variant,
     }) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
@@ -48,6 +49,7 @@ const useGenerateAIFlirtMutation = ({
         pickupLineTone,
         retryCount,
         sessionId,
+        variant,
       });
     },
     retry: (count: number, error: Error) => {
@@ -68,6 +70,7 @@ const useGenerateAIFlirtMutation = ({
         pickupLineTone,
         sessionId,
         retryCount,
+        variant,
       }
     ) => {
       Logger.error({ error: error as Error });
@@ -81,6 +84,7 @@ const useGenerateAIFlirtMutation = ({
             pickupLineTone,
             sessionId,
             retryCount,
+            variant,
           },
           undefined
         );

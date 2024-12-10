@@ -124,6 +124,7 @@ const useChatroomAIFlirtDataQuery = ({
               sender: updatedResponseRaw.sender,
               sessionId: updatedResponseRaw.session_id,
               updatedAt: updatedResponseRaw.updated_at,
+              inputCategory: updatedResponseRaw.input_category,
             };
             if (changedSnapshot.type === 'added') {
               const currentData = queryClient.getQueryData(queryKey) as Record<

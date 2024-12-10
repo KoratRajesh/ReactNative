@@ -10,6 +10,7 @@ const getParsedResponses = ({
   const responseMap: Record<string, AIFlirtResponse[]> = {};
   rawCollection.docs.forEach((doc) => {
     const rawResponse = doc.data() as AIFlirtResponseRaw;
+
     const parsedResponse: AIFlirtResponse = {
       chatroomId: rawResponse.chatroom_id,
       content: {
@@ -22,6 +23,7 @@ const getParsedResponses = ({
       sender: rawResponse.sender,
       sessionId: rawResponse.session_id,
       updatedAt: rawResponse.updated_at,
+      inputCategory: rawResponse.input_category,
     };
     if (!responseMap[rawResponse.pickup_line_tone]) {
       responseMap[rawResponse.pickup_line_tone] = [];

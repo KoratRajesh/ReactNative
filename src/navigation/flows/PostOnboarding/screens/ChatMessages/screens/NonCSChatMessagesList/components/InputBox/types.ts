@@ -11,6 +11,7 @@ import { ReactNode } from 'react';
 export interface Props {
   chatRoomId: ChatRoom['chatRoomId'];
   selfUserId: number;
+  otherUserId: number;
   scrollToBottom?: () => void;
   isBotChatroom?: boolean;
   conversationId?: string;

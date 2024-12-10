@@ -25,7 +25,8 @@ export { default as useAskAssistantMutation } from './useAskAssistantMutation';
 export { default as useUpdateReactionMutation } from './useUpdateReactionMutation';
 export { default as useCsChatRoomDetailsQuery } from './useCsChatRoomDetailsQuery';
 export { default as useRechargeAIMessageMutation } from './useRechargeAIMessageMutation';
-
+export { default as useGetChatroomStatusQuery } from './useGetChatroomStatusQuery';
+export { default as useAIPickupLineLocalData } from './useAIPickupLineLocalData';
 export * from './useArchiveChatRoomMutation';
 export * from './useCSChatMessagesQuery';
 export * from './useCSChatRoomIdQuery';

@@ -214,6 +214,7 @@ const AIResponseContainer = ({
             size="sm"
             onPress={() => {
               onPressUse();
+
               if (type === 'pickup') {
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.DatingCoachPopUp,
@@ -225,9 +226,24 @@ const AIResponseContainer = ({
                     selectedResponse: responses[currentIndex].content.text
                       .trim()
                       .replace(/"/g, ''),
+                    inputCategory: responses[currentIndex].inputCategory,
+                    retryCount: responses.length - 1,
                     dating_coach_flow: 'pickup_line',
                   },
                 });
+                queryClient.setQueryData(
+                  QueryKeyGenerator.AIPickupLineLocalData(),
+                  () => {
+                    return {
+                      retryCount: responses.length - 1,
+                      inputCategory: responses[currentIndex].inputCategory,
+                      pickupLine: responses[currentIndex].pickupLine,
+                      sessionId,
+                      tone: responses[currentIndex].pickupLineTone,
+                      chatroomId,
+                    };
+                  }
+                );
               } else {
                 AnalyticsManager.logEvent({
                   eventType: EventEnum.DatingCoachPopUp,

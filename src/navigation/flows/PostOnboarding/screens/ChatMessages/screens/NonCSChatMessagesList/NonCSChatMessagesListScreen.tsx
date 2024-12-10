@@ -1039,6 +1039,7 @@ const NonCSChatMessagesListScreen = ({ navigation, route }: Props) => {
                   </Show>
                   <InputBox
                     chatRoomId={chatRoomId}
+                    otherUserId={otherUserData?.userId ?? 0}
                     scrollToBottom={scrollToBottom}
                     selfUserId={selfUserId}
                     onHideKeyboard={onHideKeyboard}

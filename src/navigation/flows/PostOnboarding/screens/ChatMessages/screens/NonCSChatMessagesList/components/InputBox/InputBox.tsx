@@ -1,3 +1,4 @@
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   ChatInputBox,
   ChatInputBoxReplyTag,
@@ -17,6 +18,7 @@ import {
 } from '@utils';
 import { colors, gridSystem } from '@foundation';
 import {
+  useAIPickupLineLocalData,
   useChatAssistantDetailsQuery,
   usePopulateChatInputQuery,
   useSendAIBotMessageMutation,
@@ -31,7 +33,9 @@ import type { Props } from './types';
 import { Show } from '@components';
 import { createMediaMessage } from '../../../../utils';
 import { createPovReplyMessage } from '@utils/createPovReplyMessage';
+import firestore from '@react-native-firebase/firestore';
 import styles from './styles';
+import { useFeatureValue } from '@growthbook/growthbook-react';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { useReply } from '../../../../providers';
@@ -52,6 +56,7 @@ const InputBox = ({
   onPressChatAssistant,
   onShowKeyboard,
   onHideKeyboard,
+  otherUserId,
 }: Props) => {
   // const { bottom } = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
@@ -66,11 +71,14 @@ const InputBox = ({
   const textInputRef = useRef<ChatInputboxRef>(null);
   const { data } = usePopulateChatInputQuery();
 
-  const { data: featureDetails } = useChatAssistantDetailsQuery();
+  const ref = useRef('');
 
+  const { data: featureDetails } = useChatAssistantDetailsQuery();
+  const { data: pickupLineData } = useAIPickupLineLocalData();
   useEffect(() => {
     if (data) {
       textInputRef.current?.setText(data?.text);
+      ref.current = data?.text;
       client.setQueryData(QueryKeyGenerator.PopulateChatInput(), () => {
         return null;
       });
@@ -79,12 +87,58 @@ const InputBox = ({
   }, [client, data]);
 
   const { mutate } = useSendMessageMutation({
-    onMutate: clearReply,
+    onMutate: () => {
+      clearReply();
+      ref.current = '';
+    },
   });
+
   const { mutate: aiBotMutate } = useSendAIBotMessageMutation({
     onMutate: clearReply,
   });
-  const sendMessage = (messageText: string) => {
+
+  const getChatroomUserMessageCount = async () => {
+    const userCount = await firestore()
+      .collection('chatrooms_v2')
+      .doc(chatRoomId)
+      .collection('chats')
+      .where('sender', '==', selfUserId)
+      .count()
+      .get();
+
+    const otherUserCount = await firestore()
+      .collection('chatrooms_v2')
+      .doc(chatRoomId)
+      .collection('chats')
+      .where('sender', '==', otherUserId)
+      .count()
+      .get();
+
+    return {
+      otherUserMessages: otherUserCount.data().count,
+      userMessages: userCount.data().count,
+    };
+  };
+
+  const isSimilarText = (userInput: string, botInput: string) => {
+    const words1 = userInput.toLowerCase().split(/\s+/);
+    const words2 = botInput.toLowerCase().split(/\s+/);
+
+    const set1 = new Set(words1);
+    const set2 = new Set(words2);
+
+    const commonWords = [...set1].filter((word) => set2.has(word));
+    const totalWords = Math.max(words1.length, words2.length);
+
+    const similarity = (commonWords.length / totalWords) * 100;
+
+    return similarity > 70;
+  };
+
+  const variant = useFeatureValue('genie-new-prompt', 'old-prompt');
+
+  const sendMessage = async (messageText: string) => {
+    const isSimilar = isSimilarText(messageText, ref.current);
     if (
       hasReply &&
       replyDetails.message.type === 'povReply' &&
@@ -130,6 +184,28 @@ const InputBox = ({
     } else mutate({ chatRoomId, message });
     if (scrollToBottom) {
       scrollToBottom();
+    }
+
+    if (isSimilar) {
+      const { otherUserMessages, userMessages } =
+        await getChatroomUserMessageCount();
+      AnalyticsManager.logEvent({
+        eventType: EventEnum.DatingCoachPopUp,
+        eventName: 'Pickup line used',
+        properties: {
+          original_pickup_line: ref.current,
+          text: messageText,
+          variant,
+          user_message_count: userMessages,
+          other_user_message_count: otherUserMessages,
+          chatroom_status:
+            userMessages > 0 && otherUserMessages > 0 ? 'both-way' : 'one-way',
+          ...pickupLineData,
+        },
+      });
+      client.setQueryData(QueryKeyGenerator.AIPickupLineLocalData(), () => {
+        return null;
+      });
     }
   };
   const onPressImageSend = (imagepath: string) => {
@@ -262,6 +338,7 @@ const InputBox = ({
             <Show when={!isBotChatroom}>
               <GifSendButton
                 chatRoomId={chatRoomId}
+                otherUserId={otherUserId}
                 reply={replyDetails.message}
                 selfUserId={selfUserId}
                 onSend={mutate}

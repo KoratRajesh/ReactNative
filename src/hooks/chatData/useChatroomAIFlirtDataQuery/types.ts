@@ -12,6 +12,7 @@ export type AIFlirtResponseRaw = {
     image: string;
   };
   message_id: string;
+  input_category?: string;
 };
 
 export type AIFlirtResponse = CamelCasedPropertiesDeep<AIFlirtResponseRaw>;

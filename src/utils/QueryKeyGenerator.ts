@@ -14,6 +14,7 @@ const QueryKeyGenerator = {
   ],
   ReactionSheet: () => ['reaction', 'sheet'],
   AllChatRoomList: () => ['chatRoom', 'list'],
+  AIPickupLineLocalData: () => ['ai', 'pickupLine', 'localData'],
   ChatRoomList: (
     listType: 'archived' | 'matchesAndOutreach' | 'friends' | 'deleted',
     roomType: 'empty' | 'nonEmpty' | 'both'
