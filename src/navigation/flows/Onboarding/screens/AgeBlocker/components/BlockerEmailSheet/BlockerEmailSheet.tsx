@@ -22,7 +22,7 @@ const BlockerEmailSheet = ({ onSave, email: defaultValue }: Props) => {
 
   const onPress = () => {
     const emailMatch = isEmailMatch(email);
-    if (!emailMatch && email.length !== 0) {
+    if (!emailMatch || email.length === 0) {
       Toast.show({
         type: 'warningToast',
         text1: 'Please enter a valid email address',
