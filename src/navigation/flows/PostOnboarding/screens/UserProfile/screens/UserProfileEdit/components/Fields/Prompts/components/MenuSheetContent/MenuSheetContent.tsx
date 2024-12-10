@@ -30,7 +30,7 @@ const MenuSheetContent = ({
 
         <Pressable style={styles.optionWrapper} onPress={onUpdateAnswerPress}>
           <StyledText style={styles.option} variant="b1-m">
-            Update answer
+            Edit answer
           </StyledText>
         </Pressable>
 

@@ -1,4 +1,4 @@
-import { colors, dimensions, GTMaruFont } from '@foundation';
+import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
@@ -35,6 +35,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   remainingCharacters: { color: colors.typography.tDisabled },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+  },
   suggestionText: {
     color: colors.typography.onyx,
     fontFamily: GTMaruFont.Italic,
@@ -45,6 +49,15 @@ const styles = StyleSheet.create({
   textAreaWrap: {
     paddingHorizontal: 20,
   },
+  tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
+  toolTipTextWrapper: {
+    backgroundColor: colors.common.black,
+    borderRadius: borderRadii['full'],
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  tooltipText: { color: colors.primary.blueShadesBlue_8 },
+  tooltipWrapper: { position: 'absolute', right: 8, top: 156 },
   wrapper: {
     flex: 1,
     paddingTop: dimensions[30],

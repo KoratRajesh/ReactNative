@@ -7,20 +7,6 @@ const styles = StyleSheet.create({
     color: colors.primary.yaleBlue,
     fontFamily: GTMaruFont.Italic,
   },
-  button: {
-    alignItems: 'center',
-    backgroundColor: colors.primary.yaleBlue,
-    borderRadius: 16,
-    height: 52,
-    justifyContent: 'center',
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  buttonText: {
-    color: colors.common.white,
-    fontSize: 16,
-    fontWeight: '600',
-  },
   container: {
     backgroundColor: colors.common.white,
     borderColor: colors.divider.dividerWhiteDiv,
@@ -33,14 +19,14 @@ const styles = StyleSheet.create({
   dashButtonWrap: {
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderColor: colors.divider.dividerBlueDiv,
-    borderRadius: 10,
+    borderRadius: borderRadii['xs'],
     borderStyle: 'dashed',
     borderWidth: borderWidths['normal'],
     flexDirection: 'row',
     gap: 8,
     marginTop: 38,
     paddingHorizontal: 8,
-    paddingVertical: 10,
+    paddingVertical: 14,
     width: '100%',
   },
   heading: {

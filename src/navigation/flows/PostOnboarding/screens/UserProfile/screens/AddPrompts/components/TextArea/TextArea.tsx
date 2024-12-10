@@ -38,12 +38,12 @@ const TextArea = ({ onFocus, onBlur, ...props }: Props) => {
   return (
     <View style={[styles.wrapper, { backgroundColor: bgColor, borderColor }]}>
       <TextInput
-        multiline={!isSingleLine}
         style={[styles.input, { minHeight: height, height }]}
         textAlignVertical="top"
         onBlur={blurInput}
         onFocus={focusInput}
         {...props}
+        multiline
       />
     </View>
   );

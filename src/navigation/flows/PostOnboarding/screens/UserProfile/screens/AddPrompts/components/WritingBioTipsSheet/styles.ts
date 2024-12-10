@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
   },
   index: {
     color: colors.primary.blueShadesBlue_4,
-    fontWeight: 'bold',
     marginRight: 8,
   },
   info1: {

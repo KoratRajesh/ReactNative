@@ -5,13 +5,18 @@ import styles from './styles';
 import { useState } from 'react';
 import Constants from 'expo-constants';
 import TextArea from '../TextArea';
+import { AnswerFormProps } from '../../types';
 
-const AddPromtAnswer = () => {
-  const [answer, setAnswer] = useState('');
+const AddPromtAnswer = ({
+  selectedPrompt,
+  onSubmit,
+  initialAnswer,
+}: AnswerFormProps) => {
+  const [answer, setAnswer] = useState(initialAnswer);
   const isBelowTen = answer.length < 10;
 
-  const saveBio = () => {
-    console.log(answer);
+  const saveAnswer = () => {
+    onSubmit && onSubmit(answer);
   };
 
   const ANSWER_MAX_LENGTH: number =
@@ -27,17 +32,17 @@ const AddPromtAnswer = () => {
         style={styles.keyboardAvoidingView}
       >
         <View style={styles.header}>
-          <StyledText variant="h3">Bio</StyledText>
+          <StyledText variant="h3">{selectedPrompt}</StyledText>
         </View>
         <View style={styles.textAreaWrap}>
           <TextArea
             autoFocus
             multiline
             blurOnSubmit={false}
-            // defaultValue={initialAnswer}
+            defaultValue={initialAnswer}
             maxLength={ANSWER_MAX_LENGTH}
             numberOfLines={6}
-            placeholder={`Tell others what makes you you — your personal life, passions, quirks, hidden talents, life at work or college, or just dreams!`}
+            placeholder={`Type your answer`}
             placeholderTextColor={colors.typography.blueDisabled}
             onChangeText={setAnswer}
           />
@@ -54,7 +59,7 @@ const AddPromtAnswer = () => {
             isDisabled={isBelowTen}
             label="Save"
             size="md"
-            onPress={saveBio}
+            onPress={saveAnswer}
           />
         </View>
       </KeyboardAvoidingView>

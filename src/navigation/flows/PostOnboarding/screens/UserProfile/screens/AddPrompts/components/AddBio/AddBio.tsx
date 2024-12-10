@@ -5,28 +5,37 @@ import {
   Show,
   StyledText,
   TipsIcon,
+  Triangle,
 } from '@components';
 import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  TextInput,
   View,
 } from 'react-native';
-import { colors } from '@foundation';
+import { colors, dimensions } from '@foundation';
 import styles from './styles';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Constants from 'expo-constants';
 import WritingBioTipsSheet from '../WritingBioTipsSheet';
 import TextArea from '../TextArea';
+import { AnswerFormProps } from '../../types';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
-const AddBio = () => {
+const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
-  const [bioText, setBioText] = useState('');
+  const [bioText, setBioText] = useState(initialAnswer);
   const isBelowTen = bioText.length < 10;
+  const textInputRef = useRef<TextInput>(null);
+  const [tipsShown, setTipsShown] = useState(true);
 
   const saveBio = () => {
-    console.log(bioText);
+    Keyboard.dismiss();
+    textInputRef.current?.blur();
+    onSubmit && onSubmit(bioText);
   };
 
   const onPressTips = () => {
@@ -41,6 +50,22 @@ const AddBio = () => {
 
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
+
+  useEffect(() => {
+    const bioTipsShown =
+      primitiveStorage.getBoolean(MetaInfoStorageKeys.BioTipsShown) ?? false;
+    if (initialAnswer) {
+      setTimeout(() => {
+        setTipsShown(bioTipsShown);
+      }, 1500);
+      if (!bioTipsShown) {
+        setTimeout(() => {
+          primitiveStorage.set(MetaInfoStorageKeys.BioTipsShown, true);
+          setTipsShown(true);
+        }, 4000);
+      }
+    }
+  }, [initialAnswer]);
 
   return (
     <>
@@ -60,7 +85,7 @@ const AddBio = () => {
               autoFocus
               multiline
               blurOnSubmit={false}
-              // defaultValue={initialAnswer}
+              defaultValue={initialAnswer}
               maxLength={ANSWER_MAX_LENGTH}
               numberOfLines={6}
               placeholder={`Tell others what makes you you — your personal life, passions, quirks, hidden talents, life at work or college, or just dreams!`}
@@ -86,12 +111,16 @@ const AddBio = () => {
             </Show>
             <BaseButton
               isDisabled={isBelowTen}
+              isLoading={isLoading}
               label="Save"
               size="md"
               onPress={saveBio}
             />
           </View>
         </KeyboardAvoidingView>
+        <Show when={!tipsShown}>
+          <TooltipBioTips />
+        </Show>
       </View>
       <BottomSheet ref={bioTipsSheetRef}>
         <WritingBioTipsSheet />
@@ -101,3 +130,26 @@ const AddBio = () => {
 };
 
 export default AddBio;
+
+const TooltipBioTips = () => {
+  return (
+    <Animated.View
+      entering={FadeIn.duration(500)}
+      exiting={FadeOut.duration(150)}
+      style={styles.tooltipWrapper}
+    >
+      <View style={styles.tipWrapper}>
+        <Triangle
+          color={colors.common.black}
+          position="up"
+          size={dimensions[3]}
+        />
+      </View>
+      <View style={styles.toolTipTextWrapper}>
+        <StyledText style={styles.tooltipText} variant="b2-m">
+          What should I write in Bio?
+        </StyledText>
+      </View>
+    </Animated.View>
+  );
+};

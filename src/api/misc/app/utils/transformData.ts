@@ -303,6 +303,7 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.showReadReceiptGuide ?? true,
       communityGuidelinesAccepted:
         rawData.user_app_config.communityGuidelinesAccepted ?? false,
+      showPromptsTooltip: rawData.user_app_config.showPromptsTooltip ?? 0,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

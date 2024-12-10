@@ -12,15 +12,14 @@ import { colors } from '@foundation';
 import { BioPromtType, Props } from './types';
 import styles from './styles';
 
-const AddPromptSheetContent = ({ onSelect, isForEdit }: Props) => {
-  console.log('===>>>' + isForEdit);
+const AddPromptSheetContent = ({ onSelect, isForEdit, showAddBio }: Props) => {
   return (
     <View style={styles.wrapperContainer}>
       <StyledText style={styles.header} variant="h3">
         Add a written prompt
       </StyledText>
       <Show
-        when={isForEdit}
+        when={isForEdit || showAddBio}
         fallback={
           <PromptTile
             description="✦ Profiles with a good bio boosts match chances by 60%"
@@ -32,7 +31,6 @@ const AddPromptSheetContent = ({ onSelect, isForEdit }: Props) => {
         }
       >
         <PromptTile
-          description="Honest answers to everything you’ve been curious or shy to ask"
           heading="Explore all prompts"
           icon={<ListIcon />}
           promptType={BioPromtType.ExplorePrompts}
@@ -51,7 +49,7 @@ const AddPromptSheetContent = ({ onSelect, isForEdit }: Props) => {
         promptType={BioPromtType.CreatePrompt}
         onPressOption={onSelect}
       />
-      <Show when={!isForEdit}>
+      <Show when={!isForEdit && !showAddBio}>
         <Pressable
           style={styles.footerButton}
           onPress={() => onSelect(BioPromtType.ExplorePrompts)}

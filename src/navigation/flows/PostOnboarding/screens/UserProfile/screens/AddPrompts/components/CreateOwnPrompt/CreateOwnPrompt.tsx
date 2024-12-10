@@ -4,18 +4,26 @@ import styles from './styles';
 import { useState } from 'react';
 import Constants from 'expo-constants';
 import TextArea from '../TextArea';
+import { AnswerFormProps } from '../../types';
 
-const CreateOwnPrompt = () => {
-  const [prompt, setPrompt] = useState('');
-  const [answer, setAnswer] = useState('');
-  const isBelowTen = answer.length < 10;
+const CreateOwnPrompt = ({
+  onSubmit,
+  selectedPrompt,
+  initialAnswer,
+}: AnswerFormProps) => {
+  const [prompt, setPrompt] = useState(selectedPrompt);
+  const [answer, setAnswer] = useState(initialAnswer);
+  const isBelowTen = prompt.length < 10 && answer.length < 10;
 
   const saveBio = () => {
-    console.log(prompt);
-    console.log(answer);
-    // onSubmit(answer);
+    onSubmit && onSubmit(answer, prompt, true);
   };
 
+  const onPromtTextChange = (text: string) => {
+    const filteredText = text.replace(/[^a-zA-Z0-9\s]/g, '');
+    setPrompt(filteredText);
+  };
+  const PROMT_MAX_LENGTH: number = 50;
   const ANSWER_MAX_LENGTH: number =
     Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 
@@ -36,22 +44,19 @@ const CreateOwnPrompt = () => {
             autoFocus
             isSingleLine
             blurOnSubmit={false}
-            // defaultValue={initialAnswer}
+            defaultValue={selectedPrompt}
+            maxLength={PROMT_MAX_LENGTH}
             numberOfLines={1}
             placeholder={`Type your prompt`}
-            // placeholderTextColor={colors.typography.blueDisabled}
-            onChangeText={setPrompt}
+            onChangeText={onPromtTextChange}
           />
-        </View>
-        <View style={styles.textAreaWrap}>
           <TextArea
             multiline
             blurOnSubmit={false}
-            // defaultValue={initialAnswer}
+            defaultValue={initialAnswer}
             maxLength={ANSWER_MAX_LENGTH}
             numberOfLines={6}
-            placeholder={`And your answer`}
-            // placeholderTextColor={colors.typography.blueDisabled}
+            placeholder={`Add your answer`}
             onChangeText={setAnswer}
           />
         </View>
