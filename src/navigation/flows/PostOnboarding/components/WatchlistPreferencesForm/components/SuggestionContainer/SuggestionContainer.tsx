@@ -21,11 +21,12 @@ import Toast from 'react-native-toast-message';
 import styles from './styles';
 import { useFetchBingelist } from '@hooks';
 import { InitWatchlist } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_ITEMS = 4;
 
 const SuggestionContainer = forwardRef<SuggestionRef, Props>(
-  ({ onAdd, items }, ref) => {
+  ({ onAdd, items, flow }, ref) => {
     const { data: watchList } = useFetchBingelist();
     const [selectedItems, setSelectedItems] = useState<Set<number | string>>(
       new Set()
@@ -60,10 +61,15 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     }, [items]);
     // set inital state so that the list never looks empty
 
-    const shuffleItems = () => {
+    const shuffleItems = useCallback(() => {
       setShuffleClickCount((prevCount) => prevCount + 1);
       Keyboard.dismiss();
-    };
+      AnalyticsManager.logEvent({
+        eventName: 'shuffle_watchlist',
+        eventType: EventEnum.Bingelist,
+        properties: { flow },
+      });
+    }, [flow]);
 
     const showWarningToast = useCallback(() => {
       Toast.show({
@@ -111,7 +117,6 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
       onRemoveItem: (item: WatchlistCopy) => {
         updateSelectedState(item, false);
       },
-      shuffleCount: shuffleClickCount,
     }));
 
     useEffect(() => {
