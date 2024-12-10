@@ -37,10 +37,16 @@ const WritingBioTipsSheet = () => {
 
   const renderItem = ({ item, index }: { item: DataItem; index: number }) => (
     <View style={styles.row}>
-      <StyledText style={styles.index}>{index + 1}.</StyledText>
+      <StyledText style={styles.index} variant="b2-m">
+        {index + 1}.
+      </StyledText>
       <StyledText style={styles.text}>
-        <StyledText style={styles.info1}>{item.info1} </StyledText>
-        <StyledText style={styles.info2}>{item.info2}</StyledText>
+        <StyledText style={styles.info1} variant="b2-m">
+          {item.info1}
+        </StyledText>
+        <StyledText style={styles.info2} variant="b2-m">
+          {item.info2}
+        </StyledText>
       </StyledText>
     </View>
   );

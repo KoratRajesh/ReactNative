@@ -249,6 +249,7 @@ interface UserAppConfig {
   verificationDisclaimerShown: boolean;
   chatAssistantFTUEShown: boolean;
   communityGuidelinesAccepted: boolean;
+  showPromptsTooltip: number;
 }
 
 interface Chat {

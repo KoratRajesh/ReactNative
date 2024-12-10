@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   wrapper: {
     borderRadius: borderRadii['xs'],
     borderWidth: borderWidths['thick'],
-    gap: dimensions[4],
+    gap: dimensions[1],
     padding: dimensions[3],
     width: '100%',
   },

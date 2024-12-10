@@ -40,5 +40,10 @@ export type UserProfileScreenStackParamList = {
   UserProfileIncognito: undefined;
   AddPrompts: {
     type: BioPromtType;
+    promt: string;
+    response: string;
+    index: number;
+    isExternal?: boolean;
+    onPromtSave: (boolean) => void;
   };
 };

@@ -19,6 +19,7 @@ export { default as DashedLine } from './DashedLine';
 export { default as BottomModal } from './BottomModal';
 export { default as AuthImage } from './AuthImage';
 export { default as HighlightedText } from './HighlightedText';
+export { default as TooltipBlack } from './TooltipBlack';
 
 // Named exports
 export * from './BlurView';
