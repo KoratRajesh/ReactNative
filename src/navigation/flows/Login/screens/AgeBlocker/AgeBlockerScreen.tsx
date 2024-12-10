@@ -23,6 +23,7 @@ import { usePreAuthSaveEmailMutation } from '@hooks';
 const UnderageBlocker = ({ navigation, route }: Props) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const [email, setEmail] = useState('');
+  const [isEmailSaved, setIsEmailSaved] = useState(false);
   const [emailText, setEmailText] = useState(
     'Share your email ID with us and we will send you a birthday wish and welcome you back on'
   );
@@ -35,6 +36,7 @@ const UnderageBlocker = ({ navigation, route }: Props) => {
       setEmailText(
         'Thank you for sharing your email, we will send you a birthday wish and welcome you back on'
       );
+      setIsEmailSaved(true);
     },
   });
 
@@ -105,13 +107,15 @@ const UnderageBlocker = ({ navigation, route }: Props) => {
                   {`Regulations don't allow dating for users who are under 18.`}
                 </StyledText>
                 <StyledText style={styles.helperText}>
-                  {emailText}{' '}
+                  {!route.params.email
+                    ? 'We’ll send you a birthday wish and welcome you back on'
+                    : emailText}{' '}
                   <StyledText style={{ color: colors.primary.yaleBlue }}>
                     {eighteenthBirthday}! 🫶
                   </StyledText>
                 </StyledText>
               </View>
-              <Show when={!route.params.email}>
+              <Show when={!route.params.email && !isEmailSaved}>
                 <Pressable style={styles.input} onPress={onFocus}>
                   <StyledText
                     style={

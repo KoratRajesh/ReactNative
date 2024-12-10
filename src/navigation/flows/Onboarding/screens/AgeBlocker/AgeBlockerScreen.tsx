@@ -36,12 +36,14 @@ const AgeBlocker = ({ navigation, route }: Props) => {
   const [emailText, setEmailText] = useState(
     'Share your email ID with us and we will send you a birthday wish and welcome you back on'
   );
+  const [isEmailSaved, setIsEmailSaved] = useState(false);
 
   const { mutateAsync: saveEmailInServer } = useUnderageSaveEmailPostLogin({
     onSuccess: () => {
       setEmailText(
         'Thank you for sharing your email, we will send you a birthday wish and welcome you back on'
       );
+      setIsEmailSaved(true);
     },
   });
 
@@ -183,14 +185,20 @@ const AgeBlocker = ({ navigation, route }: Props) => {
                   }
                 >
                   <StyledText style={styles.helperText}>
-                    {emailText}{' '}
+                    {hasLoggedInViaEmail
+                      ? 'We’ll send you a birthday wish and welcome you back on'
+                      : emailText}{' '}
                     <StyledText style={{ color: colors.primary.yaleBlue }}>
                       {eighteenthBirthday}! 🫶
                     </StyledText>
                   </StyledText>
                 </Show>
               </View>
-              <Show when={!hasLoggedInViaEmail && !isUnderageFlowActive}>
+              <Show
+                when={
+                  !hasLoggedInViaEmail && !isUnderageFlowActive && !isEmailSaved
+                }
+              >
                 <Pressable style={styles.input} onPress={onFocus}>
                   <StyledText
                     style={
