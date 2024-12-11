@@ -103,6 +103,7 @@ const GenderFormScreen = ({ navigation }: Props) => {
       navigation.navigate('AgeBlocker', {
         dobTs: parsedDetails.previousDataTs,
         isUnderageFlowActive,
+        parent: 'age',
       });
     } else {
       navigation.navigate('AgeForm');

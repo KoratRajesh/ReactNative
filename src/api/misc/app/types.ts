@@ -4,6 +4,7 @@ import {
   UserAppConfig,
   ReportReasonRaw,
   InitDataPublicRaw,
+  InitWatchlistRaw,
 } from '@types';
 
 export interface AppAssetsResponse {
@@ -26,6 +27,10 @@ export interface UpdateInitPayload {
   updated_data: Nullable<Partial<UserAppConfig>>;
 }
 
+export interface BingelistsResponse {
+  success: boolean;
+  data: InitWatchlistRaw[];
+}
 export interface PublicInitResponse {
   success: boolean;
   data: InitDataPublicRaw;

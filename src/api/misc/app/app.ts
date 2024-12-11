@@ -2,6 +2,7 @@ import * as Types from './types';
 
 import { fetcher, getHeaders } from '../../utils';
 import {
+  transformBingelist,
   transformInitData,
   transformPublicInitData,
   transformReportReasons,
@@ -72,6 +73,24 @@ const getPublicInitData = async () => {
 };
 
 /**
+ * Retrieves public initialization data from the server.
+ *
+ * @param {BasePayload} options - The options for retrieving the initialization data.
+ * @param {string} options.authToken - The authentication token for accessing the server.
+ * @return {Promise<Types.PublicInitResponse>} The initialization data retrieved from the server.
+ */
+const getBingelistsData = async ({ authToken }: Types.BasePayload) => {
+  const { data } = await fetcher<Types.BingelistsResponse>(
+    `${PATH_PREFIX}/bingelist`,
+    {
+      headers: getHeaders({ authToken }),
+    }
+  );
+
+  return data.map((item) => transformBingelist(item));
+};
+
+/**
  * Updates the initialization data on the server.
  *
  * @param {UpdateInitPayload} options - The options for updating the initialization data.
@@ -99,4 +118,5 @@ export {
   getAppAssets,
   getReportReasons,
   getPublicInitData,
+  getBingelistsData,
 };

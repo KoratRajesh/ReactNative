@@ -85,7 +85,6 @@ interface Init_Raw {
   is_read_receipt_feature_enabled: boolean;
   suggested_interests: {
     artists: ArtistRaw[];
-    watchlist: WatchlistItemRaw[];
   };
   match_user_count: string;
   customer_support_default_messages: {
@@ -272,15 +271,6 @@ interface UgcTermsAndCondition {
   text: string;
 }
 
-interface WatchlistItemRaw {
-  external_source: string;
-  name: string;
-  thumbnail_url: string;
-  title: string;
-  external_id: number;
-  type: 'movies' | 'tv_shows';
-}
-
 interface ArtistRaw {
   external_source: string;
   name: string;
@@ -356,6 +346,17 @@ type PhotoSensitivityWarningRaw = {
   danger_icon_url: string;
 };
 
+interface InitWatchlistRaw {
+  external_source: string;
+  name: string;
+  thumbnail_url: string;
+  title: string;
+  external_id: number;
+  type: 'movies' | 'tv_shows';
+  subtype: string;
+  regions: number[];
+}
+
 interface InitDataPublicRaw {
   credentials: RemoteCredentialsPublic;
 }
@@ -363,6 +364,7 @@ interface InitDataPublicRaw {
 type InitData = CamelCasedPropertiesDeep<Init_Raw>;
 type InitDataPublic = CamelCasedPropertiesDeep<InitDataPublicRaw>;
 type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
+type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;
 
 export {
   InitData,
@@ -371,4 +373,6 @@ export {
   InitDataPublic,
   InitDataPublicRaw,
   CloudinaryConfig,
+  InitWatchlistRaw,
+  InitWatchlist,
 };
