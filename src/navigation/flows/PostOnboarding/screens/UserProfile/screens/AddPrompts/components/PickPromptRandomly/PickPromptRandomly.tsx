@@ -75,8 +75,8 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
       setCurrentPrompt(newPrompt);
     }
     AnalyticsManager.logEvent({
-      eventName: 'Shuffle Prompt',
       eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Shuffle Prompt',
     });
     setTimeout(() => {
       setIsLoading(false);

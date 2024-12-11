@@ -99,8 +99,8 @@ const PromptsField = (props, ref) => {
 
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
     AnalyticsManager.logEvent({
-      eventName: 'Option selected',
       eventType: EventEnum.PromptBottomSheet,
+      eventName: 'Option selected',
       properties: {
         option: type,
       },
@@ -124,8 +124,8 @@ const PromptsField = (props, ref) => {
     newPrompts.splice(index, 1);
     mutateAsync({ bioPromptResponses: newPrompts });
     AnalyticsManager.logEvent({
-      eventName: 'Option Selected',
       eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Option Selected',
       properties: {
         option: 'Remove this section',
       },
@@ -144,8 +144,8 @@ const PromptsField = (props, ref) => {
       addPromptSheetRef.current?.present();
     }, 250);
     AnalyticsManager.logEvent({
-      eventName: 'Option Selected',
       eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Option Selected',
       properties: {
         option: 'Change prompt',
       },
@@ -162,10 +162,10 @@ const PromptsField = (props, ref) => {
     }
     menuSheetRef.current?.dismiss();
     AnalyticsManager.logEvent({
-      eventName: 'Edit answer',
       eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Option Selected',
       properties: {
-        option: 'Change prompt',
+        option: 'Edit answer',
       },
     });
     setTimeout(() => {
