@@ -42,7 +42,7 @@ const TextArea = ({ onFocus, onBlur, ...props }: Props) => {
         onBlur={blurInput}
         onFocus={focusInput}
         {...props}
-        multiline
+        // multiline
       />
     </View>
   );

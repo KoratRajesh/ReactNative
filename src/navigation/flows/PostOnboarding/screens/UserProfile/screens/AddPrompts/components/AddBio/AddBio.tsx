@@ -42,8 +42,8 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
   const onPressTips = () => {
     Keyboard.dismiss();
     AnalyticsManager.logEvent({
-      eventName: 'Bio Hint Clicked',
       eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Bio Hint Clicked',
     });
     setTimeout(() => {
       bioTipsSheetRef.current?.present();

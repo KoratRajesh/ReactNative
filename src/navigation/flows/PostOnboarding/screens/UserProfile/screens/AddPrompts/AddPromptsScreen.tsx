@@ -63,6 +63,13 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   };
 
   const selectPromptAndCloseSheet = (type: BioPromtType) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.PromptBottomSheet,
+      eventName: 'Option selected',
+      properties: {
+        option: type,
+      },
+    });
     addPromptSheetRef.current?.dismiss();
     setCurrentPromtType(type);
   };
@@ -94,8 +101,8 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
 
   const handleEvent = () => {
     AnalyticsManager.logEvent({
-      eventName: 'Save Button',
       eventType: EventEnum.EditProfilePrompt,
+      eventName: 'Save Button',
       properties: {
         flow:
           promtTypeRef.current === null
@@ -121,7 +128,6 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       console.log(newPrompts);
       mutateAsync({ bioPromptResponses: newPrompts });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [bioPromptResponses, route.params, localPrompt, mutateAsync]
   );
 
