@@ -5,9 +5,9 @@ export interface Props {
 }
 
 export enum BioPromtType {
-  AddBio,
-  PickPrompt,
-  CreatePrompt,
-  ExplorePrompts,
-  AddPromtAnswer,
+  AddBio = 'Add a bio',
+  PickPrompt = 'Pick a prompt randomly',
+  CreatePrompt = 'Create your own prompt',
+  ExplorePrompts = 'Explore all prompts',
+  AddPromtAnswer = '',
 }

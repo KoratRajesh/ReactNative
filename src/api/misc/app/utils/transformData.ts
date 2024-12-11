@@ -5,6 +5,7 @@ const transformInitData = (rawData: Init_Raw) => {
   const transformedData: InitData = {
     photoUploadInfo: rawData.photo_upload_info,
     promptsWithCategories: rawData.prompts_with_categories,
+    bioGuide: rawData.bio_guide,
     isRekogFaceLivenessEnabled: rawData.is_rekog_face_liveness_enabled ?? false,
     credentials: {
       cloudinary: {

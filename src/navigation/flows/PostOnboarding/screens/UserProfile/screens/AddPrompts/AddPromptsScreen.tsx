@@ -24,6 +24,7 @@ import { BioPromtType } from '../UserProfileEdit/components/Fields/Prompts/compo
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 import AddPromtAnswer from './components/AddPromtAnswer';
 import { Prompt } from '@types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AddPromptsScreen = ({ navigation, route }: Props) => {
   const { onPromtSave, promt, response, type } = route.params;
@@ -69,15 +70,21 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   const onBackPress = () => {};
 
   const onSelectFromAllPromt = (prompt: string) => {
-    promtTypeRef.current = BioPromtType.ExplorePrompts;
-    setLocalPrompt({ prompt: prompt, response: '' });
-    setCurrentPromtType(BioPromtType.AddPromtAnswer);
+    onSelectPromt(prompt, BioPromtType.ExplorePrompts);
   };
 
   const onSelectFromRandom = (prompt: string) => {
-    promtTypeRef.current = BioPromtType.PickPrompt;
+    onSelectPromt(prompt, BioPromtType.PickPrompt);
+  };
+
+  const onSelectPromt = (prompt: string, type: BioPromtType) => {
+    promtTypeRef.current = type;
     setLocalPrompt({ prompt: prompt, response: '' });
-    setCurrentPromtType(BioPromtType.AddPromtAnswer);
+    if (prompt === 'Bio') {
+      setCurrentPromtType(BioPromtType.AddBio);
+    } else {
+      setCurrentPromtType(BioPromtType.AddPromtAnswer);
+    }
   };
 
   const onPressHeader = () => {
@@ -85,8 +92,22 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     addPromptSheetRef.current?.present();
   };
 
+  const handleEvent = () => {
+    AnalyticsManager.logEvent({
+      eventName: 'Save Button',
+      eventType: EventEnum.EditProfilePrompt,
+      properties: {
+        flow:
+          promtTypeRef.current === null
+            ? BioPromtType.AddBio
+            : promtTypeRef.current,
+      },
+    });
+  };
+
   const saveAnswerAndCloseSheet = useCallback(
     (answer: string, prompt?: string, isExternal?: boolean) => {
+      handleEvent();
       const isExternalEdit = isExternal ?? route.params.isExternal;
       const formattedText = answer.replace(/\s/g, '');
       if (formattedText.length === 0) return;
@@ -100,6 +121,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       console.log(newPrompts);
       mutateAsync({ bioPromptResponses: newPrompts });
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [bioPromptResponses, route.params, localPrompt, mutateAsync]
   );
 
@@ -154,13 +176,8 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       default:
         return <View />;
     }
-  }, [
-    currentPromtType,
-    isLoading,
-    localPrompt.prompt,
-    localPrompt.response,
-    saveAnswerAndCloseSheet,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPromtType, isLoading]);
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {
