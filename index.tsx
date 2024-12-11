@@ -1,6 +1,6 @@
 import * as SplashScreen from 'expo-splash-screen';
 
-import { Adjust, AdjustConfig } from 'react-native-adjust';
+import { Adjust, AdjustConfig, AdjustDeeplink } from 'react-native-adjust';
 import {
   ChatMessageMedia,
   Chatroom,
@@ -13,6 +13,7 @@ import { Toast as LocalToast, toastConfig } from '@components';
 import App from './src/App';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { Linking } from 'react-native';
 import { PortalProvider } from '@gorhom/portal';
 import { RealmProvider } from '@realm/react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -33,15 +34,42 @@ const onMessageReceived = async () => {
 };
 const adjustConfig = new AdjustConfig(
   '32n6bnuqwvb4',
-  AdjustConfig.EnvironmentSandbox
+  AdjustConfig.EnvironmentProduction
 );
+adjustConfig.setDeferredDeeplinkCallback(function (deeplink) {
+  console.log('Deferred deep link URL content: ' + deeplink.deeplink);
+});
+
 adjustConfig.enableSendingInBackground();
 adjustConfig.enableCostDataInAttribution();
+
 Adjust.initSdk(adjustConfig);
+// Adjust.requestAppTrackingAuthorization((status) => {
+//   Adjust.getIdfa((idfa) => {
+//     console.log('idfa', idfa);
+//     Clipboard.setString(idfa);
+//   });
+// });
+const handleDeepLink = (deeplink: { url: string }) => {
+  console.log('url', deeplink.url);
+  Adjust.processDeeplink(new AdjustDeeplink(deeplink.url));
+};
+Linking.addEventListener('url', handleDeepLink);
+Linking.getInitialURL().then((url) => {
+  if (url) {
+    handleDeepLink({ url });
+  }
+});
 
 Adjust.getAttribution((a) => {
   console.log('attribution', a);
 });
+Adjust.processAndResolveDeeplink(
+  new AdjustDeeplink('url'),
+  function (resolvedLink) {
+    console.log(`Resolved link = ${resolvedLink}`);
+  }
+);
 messaging().setBackgroundMessageHandler(onMessageReceived);
 
 const AppWithProviders = () => {

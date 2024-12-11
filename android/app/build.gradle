@@ -167,6 +167,8 @@ dependencies {
     implementation 'com.webengage:android-sdk:4.+'
     implementation 'com.google.firebase:firebase-messaging:22.0.0'
     implementation('com.danikula:videocache:2.7.1')
+    implementation 'com.google.android.gms:play-services-ads-identifier:18.1.0'
+    implementation 'com.android.installreferrer:installreferrer:2.2'
     implementation("org.slf4j:slf4j-api:2.0.9")
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
     def isWebpEnabled = (findProperty('expo.webp.enabled') ?: "") == "true";
