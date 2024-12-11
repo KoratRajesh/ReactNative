@@ -1,19 +1,31 @@
-import {
-  BaseButton,
-  DiesIcon,
-  IconButton,
-  PlusIcon,
-  StyledText,
-} from '@components';
+import { BaseButton, IconButton, PlusIcon, StyledText } from '@components';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { colors, dimensions } from '@foundation';
-import { useMemo, useState } from 'react';
-import { useFetchInitData, useUserDetailsQuery } from '@hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import { AnswerFormProps } from '../../types';
 import * as Haptics from 'expo-haptics';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { LinearGradient } from 'expo-linear-gradient';
+import AnimatedLottieView from 'lottie-react-native';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
+  const [isLoading, setIsLoading] = useState(true);
+  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+  const blueShimmerRef = useRef<AnimatedLottieView>(null);
+  const randomDiceRef = useRef<AnimatedLottieView>(null);
+  const [blueShimmerCount, setBlueShimmerCount] = useState(0);
+  const [randomDiceCount, setRandomDiceCount] = useState(0);
+
+  const { data: lotties } = useAppAssets({
+    select: (data) => ({
+      blueShimmer: data.lotties['blue-shimmer'],
+      randomDice: data.lotties['random-dice'],
+    }),
+  });
+
   const { data: prompts } = useFetchInitData({
     select: (data) => data.promptsWithCategories,
   });
@@ -53,6 +65,7 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
   const [currentPrompt, setCurrentPrompt] = useState(initialPrompt);
 
   const handleShufflePromptPress = () => {
+    setIsLoading(true);
     if (filteredPrompts) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       const nextCategoryIndex =
@@ -61,22 +74,75 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
       const newPrompt = getRandomPromptForCategory(nextCategoryIndex);
       setCurrentPrompt(newPrompt);
     }
+    AnalyticsManager.logEvent({
+      eventName: 'Shuffle Prompt',
+      eventType: EventEnum.EditProfilePrompt,
+    });
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 800);
   };
+
+  const onBlueShimmerAnimationFinish = useCallback(() => {
+    if (blueShimmerCount == 1) return;
+    setBlueShimmerCount((count) => count + 1);
+    blueShimmerRef.current?.play();
+  }, [blueShimmerCount]);
+
+  const onRandomDiceAnimationFinish = useCallback(() => {
+    if (randomDiceCount == 1) return;
+    setRandomDiceCount((count) => count + 1);
+    randomDiceRef.current?.play();
+  }, [randomDiceCount]);
 
   const onTapAddAnswer = () => {
     onSelectPrompt && onSelectPrompt(currentPrompt);
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <View style={styles.wrapperContainer}>
       <Pressable style={styles.container} onPress={onTapAddAnswer}>
-        <StyledText style={styles.heading} variant="b1-m">
-          {prompts ? prompts[currentCategoryIndex].category : ''}
-        </StyledText>
-        <StyledText style={styles.quetionText} variant="h3">
-          {currentPrompt}
-        </StyledText>
+        <View style={{ paddingVertical: 20 }}>
+          <ShimmerPlaceholder
+            stopAutoRun
+            shimmerColors={['#F7F7F7', '#E9ECEE', '#F7F7F7']}
+            shimmerStyle={styles.headingShimmerStyle}
+            visible={!isLoading}
+          >
+            <StyledText style={styles.heading} variant="b1-m">
+              {prompts ? prompts[currentCategoryIndex].category : ''}
+            </StyledText>
+          </ShimmerPlaceholder>
+        </View>
+        <ShimmerPlaceholder
+          stopAutoRun
+          shimmerColors={['#F7F7F7', '#E9ECEE', '#F7F7F7']}
+          shimmerStyle={styles.promtTextShimmerStyle}
+          visible={!isLoading}
+        >
+          <StyledText style={styles.promtText} variant="h3">
+            {currentPrompt}
+          </StyledText>
+        </ShimmerPlaceholder>
         <View style={styles.dashButtonWrap}>
+          <AnimatedLottieView
+            ref={blueShimmerRef}
+            autoPlay
+            loop={false}
+            resizeMode="cover"
+            source={{ uri: lotties?.blueShimmer ?? '' }}
+            speed={0.75}
+            style={styles.lottie}
+            onAnimationFinish={onBlueShimmerAnimationFinish}
+          />
+          <View style={{ paddingLeft: 0 }} />
           <IconButton
             icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
             size="sm"
@@ -88,8 +154,19 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
       </Pressable>
       <View style={styles.shuffleButtonWrap}>
         <BaseButton
-          icon={<DiesIcon color={colors.common.white} />}
           label="Shuffle the prompt"
+          icon={
+            <AnimatedLottieView
+              ref={randomDiceRef}
+              autoPlay
+              loop={false}
+              resizeMode="cover"
+              source={{ uri: lotties?.randomDice ?? '' }}
+              speed={0.75}
+              style={styles.lottieDice}
+              onAnimationFinish={onRandomDiceAnimationFinish}
+            />
+          }
           onPress={handleShufflePromptPress}
         />
       </View>

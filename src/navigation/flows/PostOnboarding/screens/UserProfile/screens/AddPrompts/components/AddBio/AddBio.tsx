@@ -24,6 +24,7 @@ import TextArea from '../TextArea';
 import { AnswerFormProps } from '../../types';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
@@ -40,6 +41,10 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
 
   const onPressTips = () => {
     Keyboard.dismiss();
+    AnalyticsManager.logEvent({
+      eventName: 'Bio Hint Clicked',
+      eventType: EventEnum.EditProfilePrompt,
+    });
     setTimeout(() => {
       bioTipsSheetRef.current?.present();
     }, 100);

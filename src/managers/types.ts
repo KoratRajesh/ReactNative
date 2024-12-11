@@ -236,4 +236,7 @@ export enum EventEnum {
   DatingCoachPopUp = 'Dating Coach Pop Up',
   CommunityChat = 'Community Chat',
   SwiggyCoupon = 'Swiggy Coupon',
+
+  //Promt Sheet
+  PromptBottomSheet = 'Prompt Bottom Sheet',
 }

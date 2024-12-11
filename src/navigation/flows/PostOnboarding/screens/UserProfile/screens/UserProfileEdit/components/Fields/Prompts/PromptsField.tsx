@@ -33,6 +33,7 @@ import { useNavigation } from '@react-navigation/native';
 import { EditProfileNavigationProp } from '../../../types';
 import { BioPromtType } from './components/AddPromptSheetContent/types';
 import { useToast } from '@providers';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const MAX_PROMPTS = 2;
 
@@ -97,6 +98,13 @@ const PromptsField = (props, ref) => {
   });
 
   const selectPromtTypeCloseSheet = (type: BioPromtType) => {
+    AnalyticsManager.logEvent({
+      eventName: 'Option selected',
+      eventType: EventEnum.PromptBottomSheet,
+      properties: {
+        option: type,
+      },
+    });
     addPromptSheetRef.current?.dismiss();
     setTimeout(() => {
       navigation.navigate('AddPrompts', {
@@ -115,6 +123,13 @@ const PromptsField = (props, ref) => {
     const newPrompts = [...prompts];
     newPrompts.splice(index, 1);
     mutateAsync({ bioPromptResponses: newPrompts });
+    AnalyticsManager.logEvent({
+      eventName: 'Option Selected',
+      eventType: EventEnum.EditProfilePrompt,
+      properties: {
+        option: 'Remove this section',
+      },
+    });
   };
 
   const closeTooltip = () => {
@@ -128,6 +143,13 @@ const PromptsField = (props, ref) => {
       setIsForEdit(true);
       addPromptSheetRef.current?.present();
     }, 250);
+    AnalyticsManager.logEvent({
+      eventName: 'Option Selected',
+      eventType: EventEnum.EditProfilePrompt,
+      properties: {
+        option: 'Change prompt',
+      },
+    });
   };
 
   const closeMenuAndOpenAnswerScreen = () => {
@@ -139,6 +161,13 @@ const PromptsField = (props, ref) => {
       type = BioPromtType.CreatePrompt;
     }
     menuSheetRef.current?.dismiss();
+    AnalyticsManager.logEvent({
+      eventName: 'Edit answer',
+      eventType: EventEnum.EditProfilePrompt,
+      properties: {
+        option: 'Change prompt',
+      },
+    });
     setTimeout(() => {
       navigation.navigate('AddPrompts', {
         type: type,

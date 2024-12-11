@@ -1,39 +1,13 @@
 import { StyledText, TipsIcon } from '@components';
 import { FlatList, View } from 'react-native';
 import styles from './styles';
+import { useFetchInitData } from '@hooks';
+import { DataItem } from './type';
 
 const WritingBioTipsSheet = () => {
-  interface DataItem {
-    info1: string;
-    info2: string;
-  }
-
-  const data: DataItem[] = [
-    {
-      info1: 'Highlight your vibe: ',
-      info2: 'What’s your energy like? No filters, just the real you.',
-    },
-    {
-      info1: 'Own your quirks: ',
-      info2:
-        'Weird is wonderful here. Say something bold and start a debate maybe?',
-    },
-    {
-      info1: 'Show what you’re into: ',
-      info2:
-        'Mention your favourite hobby, fandom, or latest obsession—it’s a great way to connect with like-minded people',
-    },
-    {
-      info1: 'Start a fun conversation: ',
-      info2:
-        'Write something people can easily reply to, make them want to message you first ;)',
-    },
-    {
-      info1: 'Skip the usual: ',
-      info2:
-        'Like "I love traveling and food". Think beyond the ordinary and tell them more about YOU.',
-    },
-  ];
+  const { data: bioGuide } = useFetchInitData({
+    select: (data) => data.bioGuide,
+  });
 
   const renderItem = ({ item, index }: { item: DataItem; index: number }) => (
     <View style={styles.row}>
@@ -42,10 +16,10 @@ const WritingBioTipsSheet = () => {
       </StyledText>
       <StyledText style={styles.text}>
         <StyledText style={styles.info1} variant="b2-m">
-          {item.info1}
+          {`${item.title}: `}
         </StyledText>
         <StyledText style={styles.info2} variant="b2-m">
-          {item.info2}
+          {item.description}
         </StyledText>
       </StyledText>
     </View>
@@ -59,7 +33,7 @@ const WritingBioTipsSheet = () => {
       </View>
       <FlatList
         contentContainerStyle={styles.listWrapper}
-        data={data}
+        data={bioGuide}
         renderItem={renderItem}
       />
     </View>
