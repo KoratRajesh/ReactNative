@@ -26,11 +26,6 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     paddingHorizontal: 20,
   },
-  italicText: {
-    fontFamily: GTMaruFont.Italic,
-    fontSize: 10,
-    fontStyle: 'italic',
-  },
   keyboardAvoidingView: {
     flex: 1,
   },
@@ -41,7 +36,7 @@ const styles = StyleSheet.create({
   },
   suggestionText: {
     color: colors.typography.onyx,
-    fontFamily: GTMaruFont.Italic,
+    fontFamily: GTMaruFont.ItalicRegular,
   },
   suggestionTextWrap: {
     paddingTop: 8,

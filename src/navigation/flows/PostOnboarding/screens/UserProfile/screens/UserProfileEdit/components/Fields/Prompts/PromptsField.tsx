@@ -186,9 +186,7 @@ const PromptsField = (props, ref) => {
         closeTooltip();
       }
     } else {
-      if (localPrompt?.prompt) {
-        menuSheetRef.current?.present();
-      } else {
+      if (!localPrompt?.prompt) {
         addPromptSheetRef.current?.present();
       }
     }

@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   },
   gradient: {
     backgroundColor: colors.background.white,
-    elevation: 10,
+    elevation: 4,
     flexDirection: 'row',
     gap: 12,
     paddingBottom: 16,

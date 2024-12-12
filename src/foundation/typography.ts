@@ -3,6 +3,7 @@ const GTMaruFont = {
   Medium: 'GT-Maru-Medium',
   Bold: 'GT-Maru-Bold',
   Black: 'GT-Maru-Black',
+  ItalicRegular: 'GT-Maru-Regular-Oblique',
   Italic: 'GT-Maru-Medium-Oblique',
 } as const;
 
