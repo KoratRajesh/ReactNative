@@ -32,10 +32,10 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
     const placeholderURI = loader ?? '';
 
     const imgSource = isImageLoadedArray[index]
-      ? item.thumbnailUrl
+      ? item?.thumbnailUrl
       : placeholderURI;
     renderedItems.push(
-      <View key={item.externalId} style={styles.rowItem}>
+      <View key={item?.externalId ?? ''} style={styles.rowItem}>
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>
           <View>
             <FastImage
@@ -43,7 +43,7 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
               style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
               onLoad={onImageLoad}
             />
-            <Show when={item.isSelected}>
+            <Show when={item?.isSelected}>
               <View
                 style={{
                   aspectRatio: 0.7,
@@ -62,13 +62,13 @@ const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
               marginTop: 8,
             }}
           >
-            {item.name}
+            {item?.name}
           </StyledText>
         </Pressable>
 
         <Show
           fallback={<PlusButton onClickItem={onClickItem} />}
-          when={item.isSelected}
+          when={item?.isSelected}
         >
           <TickButton />
         </Show>
