@@ -307,6 +307,8 @@ const Card = forwardRef<EditCardRef, Props>(
       () => {
         return {
           onAddPhotos: (flow) => galleryFieldRef.current?.onAddPhotos(flow),
+          onOpenDatingIntention: () =>
+            datingIntentionFieldRef.current?.onAddField(),
         };
       },
       []

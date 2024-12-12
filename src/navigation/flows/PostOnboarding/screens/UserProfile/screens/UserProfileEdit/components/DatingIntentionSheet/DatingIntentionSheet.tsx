@@ -11,20 +11,21 @@ import {
 } from '@navigation/flows/Onboarding/screens/DatingIntention/components';
 
 const DatingIntentionSheet = ({ onPress, isLoading, initialData }: Props) => {
-  const [selectedIntention, setSelectedIntention] = useState<DatingGoals>();
-
-  const onSelectIntention = (item) => {
-    setSelectedIntention(item);
-  };
-  console.log(initialData);
-
   const { data } = useFetchInitData({
     select: (data) => data.datingIntentionChoicesWithDescription,
   });
+  const [selectedIntention, setSelectedIntention] =
+    useState<DatingGoals | null>(
+      data?.find((item) => item.title === initialData) ?? null
+    );
+  const onSelectIntention = (item) => {
+    setSelectedIntention(item);
+  };
+
   const renderItem = ({ item }) => {
     return (
       <DatingIntentionTile
-        // isRadioSelection
+        isRadioSelection
         goal={item}
         isSelected={item.title === selectedIntention?.title}
         onPress={() => onSelectIntention(item)}
@@ -38,12 +39,14 @@ const DatingIntentionSheet = ({ onPress, isLoading, initialData }: Props) => {
         {'What do you want from your dates?'}
       </StyledText>
       <FlatList
+        ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
+        contentContainerStyle={styles.flatListContent}
         data={data}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
       />
       <BaseButton
-        // isDisabled={!selectedItem || isLoading}
+        isDisabled={!selectedIntention || isLoading}
         isLoading={isLoading}
         label="Save"
         onPress={() => {

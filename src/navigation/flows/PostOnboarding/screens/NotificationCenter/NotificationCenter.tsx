@@ -148,7 +148,16 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           notificationId: item.notificationId,
         },
       });
+      console.log(notification.cta?.action);
       switch (notification.cta?.action) {
+        case 'EDIT_PROFILE_DATING':
+          navigation.navigate('UserProfile', {
+            screen: 'UserProfileEdit',
+            params: {
+              openDatingIntentions: true,
+            },
+          });
+          break;
         case 'EXPAND_CS_MESSAGE':
           navigation.navigate('ChatMessages', {
             screen: 'CsAdminMessages',

@@ -27,7 +27,7 @@ const DatingIntentionField = (props, ref) => {
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
       Toast.show({
-        text1: 'Failed to save drinking preferences. Please try again later.',
+        text1: 'Failed to save dating goal. Please try again later.',
         type: 'warningToast',
       });
     },

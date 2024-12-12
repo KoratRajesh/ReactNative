@@ -1,5 +1,4 @@
 import { Radio, Show, StyledText } from '@components';
-import { colors } from '@foundation';
 import { Pressable, View } from 'react-native';
 import styles from './styles';
 import { DatingGoals } from './types';
@@ -17,14 +16,25 @@ const DatingIntentionTile = ({
 }) => {
   return (
     <Pressable
-      style={[styles.tileWrapper, isSelected ? styles.selectedTile : null]}
+      style={[
+        styles.tileWrapper,
+        isRadioSelection
+          ? isSelected
+            ? styles.selectedRadioTile
+            : styles.defaultRadioTile
+          : isSelected
+          ? styles.selectedTile
+          : styles.defaultTile,
+      ]}
       onPress={onPress}
     >
       <View
         style={[
           styles.iconContainer,
           isSelected
-            ? { backgroundColor: colors.greenShades.matchRecCard }
+            ? isRadioSelection
+              ? null
+              : styles.selectedTileIcon
             : null,
         ]}
       >

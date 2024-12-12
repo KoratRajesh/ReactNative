@@ -190,7 +190,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     if (route.params.openSelfProfile) {
       viewProfileRef.current?.present();
     }
-  }, [route.params.openCompletetionModal, route.params.openSelfProfile]);
+    if (route.params.openDatingIntentions) {
+      editCardRef.current?.onOpenDatingIntention();
+    }
+  }, [
+    route.params.openCompletetionModal,
+    route.params.openDatingIntentions,
+    route.params.openSelfProfile,
+  ]);
   useEffect(() => {
     if (
       data?.showVerificationModal &&

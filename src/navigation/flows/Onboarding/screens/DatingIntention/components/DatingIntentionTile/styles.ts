@@ -2,6 +2,13 @@ import { StyleSheet } from 'react-native';
 import { colors } from '@foundation';
 
 const styles = StyleSheet.create({
+  defaultRadioTile: {
+    borderColor: colors.divider.dividerWhiteDiv,
+    gap: 8,
+  },
+  defaultTile: {
+    borderColor: colors.common.white,
+  },
   descriptionTextWrapper: {
     color: colors.typography.onyx,
   },
@@ -13,9 +20,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 36,
   },
+  selectedRadioTile: {
+    borderColor: colors.primary.yaleBlue,
+    gap: 8,
+  },
   selectedTile: {
     backgroundColor: colors.background.tidalGreen,
     borderColor: colors.divider.dividerBlueDiv,
+  },
+  selectedTileIcon: {
+    backgroundColor: colors.greenShades.matchRecCard,
   },
   textContainer: {
     flex: 1,
@@ -25,15 +39,12 @@ const styles = StyleSheet.create({
   tileWrapper: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
-    borderColor: colors.common.white,
     borderRadius: 12,
     borderWidth: 1.2,
     flexDirection: 'row',
     gap: 12,
-    marginBottom: 16,
     overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 16,
+    padding: 12,
   },
   titleTextWrapper: {
     color: colors.typography.vampireBlack,
