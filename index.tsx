@@ -39,7 +39,7 @@ const adjustConfig = new AdjustConfig(
 adjustConfig.setDeferredDeeplinkCallback(function (deeplink) {
   console.log('Deferred deep link URL content: ' + deeplink.deeplink);
 });
-
+adjustConfig.setLogLevel(AdjustConfig.LogLevelVerbose);
 adjustConfig.enableSendingInBackground();
 adjustConfig.enableCostDataInAttribution();
 
@@ -50,6 +50,10 @@ Adjust.initSdk(adjustConfig);
 //     Clipboard.setString(idfa);
 //   });
 // });
+
+Adjust.getIdfv((a) => {
+  console.log('idfv', a);
+});
 const handleDeepLink = (deeplink: { url: string }) => {
   console.log('url', deeplink.url);
   Adjust.processDeeplink(new AdjustDeeplink(deeplink.url));
