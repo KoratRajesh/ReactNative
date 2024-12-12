@@ -22,8 +22,6 @@ import { GenderField } from '../NameGenderForm';
 import FastImage from 'react-native-fast-image';
 import Toast from 'react-native-toast-message';
 import { checkInstalledApps } from '@utils';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
-import { OldUnderAgeDetails } from '@api/v1/auth/types';
 
 const GenderFormScreen = ({ navigation }: Props) => {
   const { top, bottom } = useSafeAreaInsets();
@@ -33,9 +31,6 @@ const GenderFormScreen = ({ navigation }: Props) => {
   const buttonWrapperStyle = { paddingBottom: Math.max(bottom, dimensions[8]) };
   const { data: userAppConfig } = useFetchInitData({
     select: (data) => data.userAppConfig,
-  });
-  const { data: isUnderageFlowActive = false } = useFetchInitData({
-    select: (data) => data.isUnderageFlowActive,
   });
   const { mutate: initMutate } = useInitDataMutation();
   const { isLoading, mutateAsync, isPaused } = useUserDetailsMutation();
@@ -88,26 +83,8 @@ const GenderFormScreen = ({ navigation }: Props) => {
       gender: gender as GenderFields,
       onboardingStatus: 'GENDER',
     });
-    const underageDetails = primitiveStorage.getString(
-      MetaInfoStorageKeys.UnderageDetails
-    );
-    const parsedDetails: OldUnderAgeDetails = JSON.parse(
-      underageDetails ?? '{}'
-    );
-    const hasUnderageDetails =
-      Object.keys(parsedDetails).length > 0
-        ? parsedDetails.isOldUnderageAccount
-        : false;
 
-    if (hasUnderageDetails) {
-      navigation.navigate('AgeBlocker', {
-        dobTs: parsedDetails.previousDataTs,
-        isUnderageFlowActive,
-        parent: 'age',
-      });
-    } else {
-      navigation.navigate('AgeForm');
-    }
+    navigation.navigate('AgeForm');
     if (userAppConfig && !userAppConfig.adEvents['gender_event_sent']) {
       initMutate({
         adEvents: {

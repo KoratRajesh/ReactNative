@@ -2,7 +2,11 @@ import * as Haptics from 'expo-haptics';
 
 import { OutlinedText, ScreenFrame, StyledText } from '@components';
 import { colors } from '@foundation';
-import { useAppAssets, useUserDetailsMutation } from '@hooks';
+import {
+  useAppAssets,
+  useUserDetailsMutation,
+  useUserDetailsQuery,
+} from '@hooks';
 import {
   AnalyticsManager,
   ContactsManager,
@@ -22,6 +26,9 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { mutateAsync: userMutation, isLoading } = useUserDetailsMutation({
     onSuccess: () => completeOnboarding(),
+  });
+  const { data: profileCompletionPercentage } = useUserDetailsQuery({
+    select: (data) => data.profileCompletionPercentage,
   });
   const finishOnboarding = useFinishOnboardingHandler();
   const { data: lotties } = useAppAssets({
@@ -109,6 +116,7 @@ const MemeSwipeFUE = ({ navigation }: Props) => {
         isNotificationEnabled,
         isContactsEnabled,
         isLocationEnabled,
+        profileCompletionPercentage: profileCompletionPercentage,
       },
     });
     finishOnboarding();
