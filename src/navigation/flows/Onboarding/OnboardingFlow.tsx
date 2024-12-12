@@ -4,6 +4,7 @@ import {
   ArtistPreferencesScreen,
   CameraCaptureScreen,
   CsAdminMessagesScreen,
+  DatingIntentionScreen,
   GenderFormScreen,
   IncognitoScreen,
   LocationBlockerScreen,
@@ -307,6 +308,10 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               <OnboardingFlowStack.Screen
                 component={MatchPreferencesScreen}
                 name="MatchPreferences"
+              />
+              <OnboardingFlowStack.Screen
+                component={DatingIntentionScreen}
+                name="DatingIntention"
               />
               <OnboardingFlowStack.Screen
                 component={MemeVibeInitScreen}

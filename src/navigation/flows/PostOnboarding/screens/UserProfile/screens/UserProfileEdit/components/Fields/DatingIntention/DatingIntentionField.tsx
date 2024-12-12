@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
 import {
@@ -10,17 +10,18 @@ import {
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import MoreSectionSheet from '../../MoreSectionSheet';
 import SectionUpdateSheet from '../../SectionUpdateSheet';
+import DatingIntentionSheet from '../../DatingIntentionSheet';
+import { FieldRef } from '../types';
 
-const field = 'Dating Intention';
-const DatingIntentionField = () => {
+const field = 'Dating goal';
+const DatingIntentionField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-
-  const { data: datingIntentions = '' } = useUserDetailsQuery({
+  const { data: datingIntentions } = useUserDetailsQuery({
     select: (data) => data.datingIntentions,
   });
+
   const hasData = datingIntentions ? datingIntentions.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
@@ -57,6 +58,7 @@ const DatingIntentionField = () => {
   const deleteCTA = () => {
     onSave('');
   };
+  useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
   return (
     <>
       <BasicDetailsTile
@@ -65,8 +67,7 @@ const DatingIntentionField = () => {
         onPress={onPressTile}
       />
       <BottomSheet ref={bottomSheetRef} name="datingIntentions">
-        <MoreSectionSheet
-          field="DatingIntention"
+        <DatingIntentionSheet
           initialData={datingIntentions}
           isLoading={isLoading}
           onPress={onSave}
@@ -83,4 +84,4 @@ const DatingIntentionField = () => {
   );
 };
 
-export default DatingIntentionField;
+export default forwardRef<FieldRef>(DatingIntentionField);

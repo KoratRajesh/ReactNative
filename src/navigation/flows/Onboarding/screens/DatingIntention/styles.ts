@@ -1,0 +1,35 @@
+import { StyleSheet } from 'react-native';
+
+import { colors, dimensions, gridSystem } from '@foundation';
+
+const styles = StyleSheet.create({
+  buttonWrapper: {
+    backgroundColor: colors.common.white,
+    bottom: 0,
+    left: 0,
+    paddingBottom: dimensions[8],
+    paddingHorizontal: dimensions[5],
+    paddingTop: dimensions[3],
+    position: 'absolute',
+    right: 0,
+  },
+  card: {
+    paddingBottom: dimensions[9],
+    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    paddingTop: dimensions[6],
+  },
+  innerWrapper: {
+    flex: 1,
+    gap: dimensions[4],
+    paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
+    width: '100%',
+  },
+  wrapper: {
+    alignItems: 'center',
+    flex: 1,
+    gap: dimensions[5],
+    position: 'relative',
+  },
+});
+
+export default styles;

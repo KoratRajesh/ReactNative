@@ -16,6 +16,11 @@ interface Init_Raw {
   cancel_subscription: string[];
   is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
+  dating_intention_choices_with_description: {
+    icon: string;
+    title: string;
+    description: string;
+  }[];
   profile_verification_placeholder: {
     images: {
       url: string;

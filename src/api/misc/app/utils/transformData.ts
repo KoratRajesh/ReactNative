@@ -3,6 +3,8 @@ import { InitData, InitDataPublic, InitDataPublicRaw, Init_Raw } from '@types';
 const transformInitData = (rawData: Init_Raw) => {
   const { delete_profile, ugc_terms_and_conditions } = rawData;
   const transformedData: InitData = {
+    datingIntentionChoicesWithDescription:
+      rawData.dating_intention_choices_with_description,
     photoUploadInfo: rawData.photo_upload_info,
     isRekogFaceLivenessEnabled: rawData.is_rekog_face_liveness_enabled ?? false,
     credentials: {

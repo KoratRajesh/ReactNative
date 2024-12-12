@@ -79,6 +79,7 @@ const Card = forwardRef<EditCardRef, Props>(
     const hometownFieldRef = useRef<FieldRef>(null);
     const promptsFieldRef = useRef<FieldRef>(null);
     const languageFieldRef = useRef<FieldRef>(null);
+    const datingIntentionFieldRef = useRef<FieldRef>(null);
 
     const moreSectionViewRef = useRef<View>(null);
     const promptViewRef = useRef<View>(null);
@@ -259,6 +260,9 @@ const Card = forwardRef<EditCardRef, Props>(
         case 'Hometown':
           hometownFieldRef.current?.onAddField();
           break;
+        case 'DatingGoal':
+          datingIntentionFieldRef.current?.onAddField();
+          break;
         case 'Bingelist':
           navigateToWatchlistPreferences();
           break;
@@ -371,6 +375,8 @@ const Card = forwardRef<EditCardRef, Props>(
                   <HometownField ref={hometownFieldRef} />
                   <View style={styles.divider} />
                   <LanguagesField ref={languageFieldRef} />
+                  <View style={styles.divider} />
+                  <DatingIntentionField ref={datingIntentionFieldRef} />
                 </View>
               </View>
               <Show when={!isUnderAge}>
@@ -399,8 +405,6 @@ const Card = forwardRef<EditCardRef, Props>(
                           : {},
                       ]}
                     >
-                      <DatingIntentionField />
-                      <View style={styles.divider} />
                       <ReligionField />
                       <View style={styles.divider} />
                       <HeightField />
