@@ -38,20 +38,20 @@ const SuggestionItems = ({
 
     const imgSource = isImageLoadedArray[index] ? item.thumbnailUrl : loader;
     renderedItems.push(
-      <View key={item.externalId} style={styles.rowItem}>
+      <View key={item?.externalId ?? ''} style={styles.rowItem}>
         <Pressable style={styles.rowItemImage} onPress={onClickItem}>
           <FastImage
             source={{ uri: imgSource, cache: 'web' }}
             style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
             onLoad={onImageLoad}
           />
-          <Show when={selectedItems.has(item.externalId)}>
+          <Show when={selectedItems.has(item?.externalId ?? '')}>
             <View style={[styles.selectedItem, styles.rowItemImage]} />
           </Show>
         </Pressable>
         <Show
           fallback={<PlusButton onClickItem={onClickItem} />}
-          when={selectedItems.has(item.externalId)}
+          when={selectedItems.has(item?.externalId ?? '')}
         >
           <TickButton />
         </Show>
