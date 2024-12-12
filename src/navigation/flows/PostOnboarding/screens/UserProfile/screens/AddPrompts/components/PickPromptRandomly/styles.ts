@@ -19,6 +19,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['sm'],
     borderWidth: borderWidths['normal'],
     flexDirection: 'column',
+    height: 220,
     overflow: 'hidden',
     padding: 12,
   },
@@ -28,11 +29,14 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['xs'],
     borderStyle: 'dashed',
     borderWidth: borderWidths['normal'],
+    bottom: 12,
     flexDirection: 'row',
     gap: 8,
-    marginTop: 38,
+    left: 12,
     overflow: 'hidden',
     paddingVertical: 14,
+    position: 'absolute',
+    right: 12,
     width: '100%',
   },
   heading: {
@@ -41,8 +45,8 @@ const styles = StyleSheet.create({
   },
   headingShimmerStyle: {
     borderRadius: 12,
-    height: 20,
-    width: '100%',
+    height: 12,
+    width: '70%',
   },
   lottie: {
     height: dimensions[15],
@@ -60,7 +64,12 @@ const styles = StyleSheet.create({
   },
   promtTextShimmerStyle: {
     borderRadius: 12,
-    height: 30,
+    height: 12,
+    width: '100%',
+  },
+  promtTextShimmerStyle1: {
+    borderRadius: 12,
+    height: 12,
     width: '100%',
   },
   shuffleButtonWrap: {

@@ -13,7 +13,7 @@ const AddPromtAnswer = ({
   initialAnswer,
 }: AnswerFormProps) => {
   const [answer, setAnswer] = useState(initialAnswer);
-  const isBelowTen = answer.length < 10;
+  const isBelowTen = answer.trim().length < 10;
 
   const saveAnswer = () => {
     onSubmit && onSubmit(answer);
@@ -48,10 +48,15 @@ const AddPromtAnswer = ({
           />
         </View>
         <View style={styles.footer}>
-          <Show fallback={<View />} when={isRemainingCharNotMoreThan50}>
+          <Show
+            fallback={<View />}
+            when={isRemainingCharNotMoreThan50 || isBelowTen}
+          >
             <StyledText style={styles.remainingCharacters} variant="b2">
               {remainingCharacters == 0
                 ? 'Great! Looks good'
+                : isBelowTen
+                ? `Minimum 10 characters`
                 : `${remainingCharacters} characters left`}
             </StyledText>
           </Show>

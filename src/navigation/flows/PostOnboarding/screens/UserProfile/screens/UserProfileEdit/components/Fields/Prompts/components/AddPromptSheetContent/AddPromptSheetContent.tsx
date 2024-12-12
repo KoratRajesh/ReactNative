@@ -24,7 +24,7 @@ const AddPromptSheetContent = ({ onSelect, isForEdit, showAddBio }: Props) => {
           <PromptTile
             description="✦ Profiles with a good bio boosts match chances by 60%"
             heading="Add a bio"
-            icon={<ContactsIcon />}
+            icon={<ContactsIcon color={colors.primary.blueShadesBlue_4} />}
             promptType={BioPromtType.AddBio}
             onPressOption={onSelect}
           />
@@ -32,20 +32,20 @@ const AddPromptSheetContent = ({ onSelect, isForEdit, showAddBio }: Props) => {
       >
         <PromptTile
           heading="Explore all prompts"
-          icon={<ListIcon />}
+          icon={<ListIcon color={colors.primary.blueShadesBlue_4} />}
           promptType={BioPromtType.ExplorePrompts}
           onPressOption={onSelect}
         />
       </Show>
       <PromptTile
         heading="Pick a prompt randomly"
-        icon={<DiesIcon />}
+        icon={<DiesIcon color={colors.primary.blueShadesBlue_4} />}
         promptType={BioPromtType.PickPrompt}
         onPressOption={onSelect}
       />
       <PromptTile
         heading="Create your own prompt"
-        icon={<EditPen />}
+        icon={<EditPen color={colors.primary.blueShadesBlue_4} />}
         promptType={BioPromtType.CreatePrompt}
         onPressOption={onSelect}
       />

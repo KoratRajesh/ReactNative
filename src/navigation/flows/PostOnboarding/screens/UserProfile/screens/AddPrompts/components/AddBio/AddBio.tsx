@@ -29,7 +29,7 @@ import { AnalyticsManager, EventEnum } from '@managers';
 const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
   const [bioText, setBioText] = useState(initialAnswer);
-  const isBelowTen = bioText.length < 10;
+  const isBelowTen = bioText.trim().length < 10;
   const textInputRef = useRef<TextInput>(null);
   const [tipsShown, setTipsShown] = useState(true);
 
@@ -107,10 +107,15 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
             </StyledText>
           </View>
           <View style={styles.footer}>
-            <Show fallback={<View />} when={isRemainingCharNotMoreThan50}>
+            <Show
+              fallback={<View />}
+              when={isRemainingCharNotMoreThan50 || isBelowTen}
+            >
               <StyledText style={styles.remainingCharacters} variant="b2">
                 {remainingCharacters == 0
                   ? 'Great! Looks good'
+                  : isBelowTen
+                  ? `Minimum 10 characters`
                   : `${remainingCharacters} characters left`}
               </StyledText>
             </Show>
