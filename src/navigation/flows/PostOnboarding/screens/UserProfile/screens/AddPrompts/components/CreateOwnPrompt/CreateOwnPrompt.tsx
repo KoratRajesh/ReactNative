@@ -13,7 +13,7 @@ const CreateOwnPrompt = ({
 }: AnswerFormProps) => {
   const [prompt, setPrompt] = useState(selectedPrompt);
   const [answer, setAnswer] = useState(initialAnswer);
-  const isBelowTen = prompt.length < 10 && answer.length < 10;
+  const isBelowTen = prompt.length < 3 || answer.length < 10;
 
   const saveBio = () => {
     onSubmit && onSubmit(answer, prompt, true);
