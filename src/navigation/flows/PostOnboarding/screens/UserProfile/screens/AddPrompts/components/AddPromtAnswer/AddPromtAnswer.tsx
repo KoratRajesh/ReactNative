@@ -10,6 +10,7 @@ import { AnswerFormProps } from '../../types';
 const AddPromtAnswer = ({
   selectedPrompt,
   onSubmit,
+  isLoading,
   initialAnswer,
 }: AnswerFormProps) => {
   const [answer, setAnswer] = useState(initialAnswer);
@@ -58,6 +59,7 @@ const AddPromtAnswer = ({
         </Show>
         <BaseButton
           isDisabled={isBelowTen}
+          isLoading={isLoading}
           label="Save"
           size="md"
           onPress={saveAnswer}

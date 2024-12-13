@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, View, ViewStyle } from 'react-native';
 import {
   ArrowIcon,
   BackWithShaftIcon,
@@ -12,11 +12,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AddPromptsHeader = ({ onPressBack, onPressHeader }: Props) => {
   const { top } = useSafeAreaInsets();
-  const wrapperStyles = { paddingTop: Math.max(dimensions[12], top) };
+  const wrapperStyle: ViewStyle = { paddingTop: Math.max(top, dimensions[12]) };
 
   return (
-    <View style={[styles.headerWrap, wrapperStyles]}>
-      <View style={styles.gradient}>
+    <View style={styles.headerWrap}>
+      <View style={[styles.gradient, wrapperStyle]}>
         <TopNavIconButton
           icon={<BackWithShaftIcon color={colors.primary.yaleBlue} />}
           onPress={onPressBack}

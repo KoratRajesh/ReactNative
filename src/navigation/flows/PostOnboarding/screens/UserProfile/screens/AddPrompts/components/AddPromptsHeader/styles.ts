@@ -30,6 +30,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
   },
+  wrapper: {
+    flex: 1,
+  },
 });
 
 export default styles;

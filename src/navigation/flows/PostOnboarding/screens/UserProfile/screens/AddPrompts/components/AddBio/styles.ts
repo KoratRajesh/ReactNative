@@ -27,7 +27,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   header: {
-    alignContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
