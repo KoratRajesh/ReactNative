@@ -70,13 +70,13 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     setCurrentPromtType(type);
   };
 
-  const onSelectFromAllPromt = (prompt: string) => {
+  const onSelectFromAllPromt = useCallback((prompt: string) => {
     onSelectPromt(prompt, BioPromtType.ExplorePrompts);
-  };
+  }, []);
 
-  const onSelectFromRandom = (prompt: string) => {
+  const onSelectFromRandom = useCallback((prompt: string) => {
     onSelectPromt(prompt, BioPromtType.PickPrompt);
-  };
+  }, []);
 
   const onSelectPromt = (prompt: string, type: BioPromtType) => {
     promtTypeRef.current = type;
@@ -140,6 +140,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         return (
           <CreateOwnPrompt
             initialAnswer={localPrompt.response}
+            isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}
             onSubmit={saveAnswerAndCloseSheet}
           />
@@ -164,6 +165,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         return (
           <AddPromtAnswer
             initialAnswer={localPrompt.response}
+            isLoading={isLoading}
             selectedPrompt={localPrompt.prompt}
             onSubmit={saveAnswerAndCloseSheet}
           />
@@ -171,8 +173,15 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
       default:
         return <View />;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPromtType, isLoading]);
+  }, [
+    currentPromtType,
+    isLoading,
+    localPrompt.prompt,
+    localPrompt.response,
+    onSelectFromAllPromt,
+    onSelectFromRandom,
+    saveAnswerAndCloseSheet,
+  ]);
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', (e) => {

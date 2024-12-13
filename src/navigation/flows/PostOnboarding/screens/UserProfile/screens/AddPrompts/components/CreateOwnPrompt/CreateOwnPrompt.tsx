@@ -5,10 +5,12 @@ import { useState } from 'react';
 import Constants from 'expo-constants';
 import TextArea from '../TextArea';
 import { AnswerFormProps } from '../../types';
+import * as Haptics from 'expo-haptics';
 
 const CreateOwnPrompt = ({
   onSubmit,
   selectedPrompt,
+  isLoading,
   initialAnswer,
 }: AnswerFormProps) => {
   const [prompt, setPrompt] = useState(selectedPrompt);
@@ -23,10 +25,17 @@ const CreateOwnPrompt = ({
     onSubmit && onSubmit(answer, prompt, true);
   };
 
-  const onPromtTextChange = (text: string) => {
-    const filteredText = text.replace(/[^a-zA-Z0-9\s]/g, '');
-    setPrompt(filteredText);
+  console.log(prompt);
+
+  const onPromtTextChange = (input: string) => {
+    const regex = /^[a-zA-Z0-9 ]*$/;
+    if (regex.test(input)) {
+      setPrompt(input);
+    } else {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
   };
+
   const PROMT_MAX_LENGTH: number = 50;
   const ANSWER_MAX_LENGTH: number =
     Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -44,10 +53,11 @@ const CreateOwnPrompt = ({
           autoFocus
           multiline
           blurOnSubmit={false}
-          defaultValue={selectedPrompt}
+          defaultValue={prompt}
           maxLength={PROMT_MAX_LENGTH}
           numberOfLines={1}
           placeholder={`Type your prompt`}
+          value={prompt}
           onBlur={() => setSelectedInput('')}
           onChangeText={onPromtTextChange}
           onFocus={() => setSelectedInput('prompt')}
@@ -55,7 +65,7 @@ const CreateOwnPrompt = ({
         <TextArea
           multiline
           blurOnSubmit={false}
-          defaultValue={initialAnswer}
+          defaultValue={answer}
           maxLength={ANSWER_MAX_LENGTH}
           numberOfLines={6}
           placeholder={`Add your answer`}
@@ -97,6 +107,7 @@ const CreateOwnPrompt = ({
         </Show>
         <BaseButton
           isDisabled={isAnswerBelowTen || isPromtBelowFive}
+          isLoading={isLoading}
           label="Save"
           size="md"
           onPress={saveBio}
