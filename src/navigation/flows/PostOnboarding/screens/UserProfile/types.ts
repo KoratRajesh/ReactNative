@@ -44,6 +44,6 @@ export type UserProfileScreenStackParamList = {
     response: string;
     index: number;
     isExternal?: boolean;
-    onPromtSave: (boolean) => void; //TODO: optimize
+    onPromtSave: (boolean) => void;
   };
 };

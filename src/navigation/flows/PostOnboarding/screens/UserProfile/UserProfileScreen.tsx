@@ -62,6 +62,10 @@ const UserProfileScreen = () => {
       <UserProfileScreenStack.Screen
         component={AddPromptsScreen}
         name="AddPrompts"
+        options={{
+          animation: 'slide_from_right',
+          presentation: 'containedModal',
+        }}
       />
     </UserProfileScreenStack.Navigator>
   );

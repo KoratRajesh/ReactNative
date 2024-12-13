@@ -1,11 +1,8 @@
-import { colors, dimensions, GTMaruFont } from '@foundation';
+import { colors, dimensions } from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  bullet: {
-    color: colors.typography.onyx,
-  },
   footer: {
     alignItems: 'center',
     backgroundColor: colors.background.white,
@@ -18,28 +15,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     position: 'absolute',
     right: 0,
+    shadowColor: colors.common.black,
+    shadowOffset: {
+      height: -4,
+      width: -4,
+    },
+    shadowOpacity: 0.1,
     width: '100%',
   },
   header: {
     paddingBottom: 24,
     paddingHorizontal: 20,
   },
-  italicText: {
-    fontFamily: GTMaruFont.Italic,
-    fontSize: 10,
-    fontStyle: 'italic',
-  },
-  keyboardAvoidingView: {
-    flex: 1,
-  },
   remainingCharacters: { color: colors.typography.tDisabled },
-  suggestionText: {
-    color: colors.typography.onyx,
-    fontFamily: GTMaruFont.Italic,
-  },
-  suggestionTextWrap: {
-    paddingTop: 8,
-  },
   textAreaWrap: {
     paddingHorizontal: 20,
   },

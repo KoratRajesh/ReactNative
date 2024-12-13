@@ -67,11 +67,6 @@ const styles = StyleSheet.create({
     height: 12,
     width: '100%',
   },
-  promtTextShimmerStyle1: {
-    borderRadius: 12,
-    height: 12,
-    width: '100%',
-  },
   shuffleButtonWrap: {
     color: colors.divider.dividerBlueDiv,
     paddingTop: 32,

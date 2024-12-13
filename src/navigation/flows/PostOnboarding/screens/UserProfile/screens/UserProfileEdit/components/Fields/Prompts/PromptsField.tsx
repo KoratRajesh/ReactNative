@@ -40,7 +40,6 @@ const MAX_PROMPTS = 2;
 const PromptsField = (props, ref) => {
   const addPromptSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const [isForEdit, setIsForEdit] = useState(false);
   const navigation = useNavigation<EditProfileNavigationProp>();
   const [localPrompt, setLocalPrompt] = useState<Prompt>();
   const [index, setIndex] = useState(0);
@@ -67,7 +66,6 @@ const PromptsField = (props, ref) => {
   const onPressPickPrompt = () => {
     setLocalPrompt({ prompt: '', response: '' });
     setIndex(totalPrompts);
-    setIsForEdit(false);
     addPromptSheetRef.current?.present();
   };
 
@@ -140,7 +138,6 @@ const PromptsField = (props, ref) => {
   const closeMenuAndOpenPromptTypeSheet = () => {
     menuSheetRef.current?.dismiss();
     setTimeout(() => {
-      setIsForEdit(true);
       addPromptSheetRef.current?.present();
     }, 250);
     AnalyticsManager.logEvent({
@@ -177,7 +174,7 @@ const PromptsField = (props, ref) => {
         isExternal: localPrompt?.is_external,
         onPromtSave: onPromtSave,
       });
-    }, 250);
+    }, 500);
   };
 
   const onPromtSave = (isDataSave: boolean) => {
@@ -241,7 +238,6 @@ const PromptsField = (props, ref) => {
       </View>
       <BottomSheet ref={addPromptSheetRef}>
         <AddPromptSheetContent
-          isForEdit={isForEdit}
           showAddBio={isBioAdded}
           onSelect={selectPromtTypeCloseSheet}
         />

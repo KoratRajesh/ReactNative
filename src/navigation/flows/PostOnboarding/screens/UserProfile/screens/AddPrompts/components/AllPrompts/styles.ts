@@ -3,16 +3,12 @@ import {
   borderWidths,
   colors,
   dimensions,
-  GTMaruFont,
   stroke,
 } from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
-  arrow: {
-    transform: [{ rotate: '90deg' }],
-  },
   chip: {
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: borderRadii['full'],
@@ -26,28 +22,6 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.divider.dividerWhiteDiv,
     height: stroke['md'],
-  },
-  footer: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  gradient: {
-    alignItems: 'center',
-    backgroundColor: colors.background.white,
-    elevation: 10,
-    flexDirection: 'row',
-    gap: 12,
-    paddingBottom: 16,
-    paddingLeft: 20,
-    top: 0,
-    width: '100%',
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 12,
-    paddingRight: 8,
   },
   listItem: {
     paddingVertical: 20,
@@ -63,7 +37,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 20,
   },
-  remainingCharacters: { color: colors.typography.tDisabled },
   selectedChip: {
     backgroundColor: colors.background.tidalGreen,
     borderColor: colors.greenShades.greenDull1,
@@ -74,13 +47,6 @@ const styles = StyleSheet.create({
   },
   selectedChipText: {
     color: colors.typography.vampireBlack,
-  },
-  suggestionText: {
-    color: colors.typography.onyx,
-    fontFamily: GTMaruFont.Italic,
-    fontSize: 10,
-    fontWeight: '400',
-    paddingTop: 8,
   },
   wrapper: {
     flex: 1,
