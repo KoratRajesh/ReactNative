@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { useCallback, useContext, useMemo } from 'react';
 import { Modal, Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -48,7 +48,8 @@ const hasMatchId = (
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
 
-  const { data, isFetchingNextPage } = useSchmoozedYouMatches();
+  const { data, isFetchingNextPage, refetch, isRefetching } =
+    useSchmoozedYouMatches();
 
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
 
@@ -94,12 +95,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   const goToSettingsScreen = useCallback(() => {
-    navigation.navigate('Settings', { scrollToPauseAccount: false });
-    AnalyticsManager.logEvent({
-      eventType: EventEnum.SchmoozedYouScreen,
-      eventName: 'Preferences screen',
-    });
-  }, [navigation]);
+    refetch();
+
+    // navigation.navigate('Settings', { scrollToPauseAccount: false });
+    // AnalyticsManager.logEvent({
+    //   eventType: EventEnum.SchmoozedYouScreen,
+    //   eventName: 'Preferences screen',
+    // });
+  }, [refetch]);
 
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {
@@ -146,14 +149,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           <Pressable
             onPress={() => navigateToMatchScreen(index, section.data[i])}
           >
-            <MatchItem item={section.data[i]} />
+            <MatchItem isFetching={isRefetching} item={section.data[i]} />
           </Pressable>
         );
       }
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [navigateToMatchScreen]
+    [isRefetching, navigateToMatchScreen]
   );
   const dataToRender = useMemo(() => {
     const MATCHES_PER_PAGE = 12;
@@ -235,11 +238,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     if (!firstMatch) return false;
     return !!firstMatch.matchSuggestion.inviteYourCrushDetails;
   }, [data]);
-
-  useEffect(() => {
-    AnalyticsManager.registerScreen('SchmoozedYou Matches Screen');
-  }, []);
-
   return (
     <>
       <View style={[styles.wrapper, wrapperStyle]}>

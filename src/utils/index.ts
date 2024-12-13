@@ -16,7 +16,6 @@ export { default as Queue } from './Queue';
 export { default as truncateDecimal } from './truncateDecimal';
 export { default as truncateText } from './truncateText';
 export { default as validateNonEmptyUserField } from './validateNonEmptyUserField';
-export { default as capitalizeFirstLetter } from './capitalizeFirstLetter';
 export { default as generateUniqueList } from './generateUniqueList';
 export { default as getMediaPermissionStatus } from './getMediaPermissionStatus';
 export { default as checkInstalledApps } from './checkInstalledApps';
