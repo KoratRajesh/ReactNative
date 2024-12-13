@@ -22,6 +22,7 @@ import styles from './styles';
 import { useFetchBingelist } from '@hooks';
 import { InitWatchlist } from '@types';
 import { AnalyticsManager, EventEnum } from '@managers';
+import { debounce } from '@utils';
 
 const MAX_ITEMS = 4;
 
@@ -34,6 +35,12 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
     const [showTip, setShowTip] = useState(false);
     const firstClickRef = useRef(false);
     const [shuffleClickCount, setShuffleClickCount] = useState(0);
+
+    const debouncedShuffleClickCount = debounce(
+      'setShuffleClickCount',
+      setShuffleClickCount,
+      500
+    );
 
     const itemsToRender = useMemo(() => {
       if (!watchList) return [];
@@ -65,14 +72,14 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
       if (!firstClickRef.current) {
         firstClickRef.current = true;
       }
-      setShuffleClickCount((prevCount) => prevCount + 1);
+      debouncedShuffleClickCount((prevCount) => prevCount + 1);
       Keyboard.dismiss();
       AnalyticsManager.logEvent({
         eventName: 'shuffle_watchlist',
         eventType: EventEnum.Bingelist,
         properties: { flow },
       });
-    }, [flow]);
+    }, [debouncedShuffleClickCount, flow]);
 
     const showWarningToast = useCallback(() => {
       Toast.show({
@@ -143,7 +150,6 @@ const SuggestionContainer = forwardRef<SuggestionRef, Props>(
           </StyledText>
           <SuggestionItems
             items={itemsToRender}
-            maxItemsCount={MAX_ITEMS}
             selectedItems={selectedItems}
             onClick={onClick}
           />
