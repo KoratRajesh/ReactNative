@@ -1,4 +1,4 @@
-import { borderRadii, colors, dimensions, GTMaruFont } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 import { StyleSheet } from 'react-native';
 
@@ -37,7 +37,6 @@ const styles = StyleSheet.create({
   remainingCharacters: { color: colors.typography.tDisabled },
   suggestionText: {
     color: colors.typography.onyx,
-    fontFamily: GTMaruFont.ItalicRegular,
   },
   suggestionTextWrap: {
     paddingTop: 8,
