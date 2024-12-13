@@ -18,22 +18,24 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     position: 'absolute',
     right: 0,
+    shadowColor: colors.common.black,
+    shadowOffset: {
+      height: -4,
+      width: -4,
+    },
+    shadowOpacity: 0.1,
     width: '100%',
   },
   header: {
+    alignContent: 'center',
+    alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingBottom: 24,
-    paddingHorizontal: 20,
-  },
-  keyboardAvoidingView: {
-    flex: 1,
+    paddingBottom: 20,
+    paddingLeft: 20,
+    paddingRight: 12,
   },
   remainingCharacters: { color: colors.typography.tDisabled },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'space-between',
-  },
   suggestionText: {
     color: colors.typography.onyx,
     fontFamily: GTMaruFont.ItalicRegular,
@@ -45,6 +47,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   tipWrapper: { bottom: 22, position: 'absolute', right: 10 },
+  tipsIcon: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
   toolTipTextWrapper: {
     backgroundColor: colors.common.black,
     borderRadius: borderRadii['full'],

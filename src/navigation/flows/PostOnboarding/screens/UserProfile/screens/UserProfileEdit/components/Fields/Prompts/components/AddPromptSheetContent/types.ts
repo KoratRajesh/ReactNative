@@ -1,6 +1,5 @@
 export interface Props {
   onSelect: (prompt: BioPromtType) => void;
-  isForEdit: boolean;
   showAddBio: boolean;
 }
 

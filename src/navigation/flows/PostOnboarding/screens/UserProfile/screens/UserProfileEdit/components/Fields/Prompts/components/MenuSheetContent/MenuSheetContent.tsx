@@ -8,7 +8,6 @@ import type { Props } from './types';
 
 const MenuSheetContent = ({
   onChangePromptPress,
-  onRemovePress,
   onUpdateAnswerPress,
 }: Props) => {
   return (
@@ -20,14 +19,6 @@ const MenuSheetContent = ({
       </View> */}
 
       <View>
-        <Pressable style={styles.optionWrapper} onPress={onChangePromptPress}>
-          <StyledText style={styles.option} variant="b1-m">
-            Change prompt
-          </StyledText>
-        </Pressable>
-
-        <View style={styles.divider} />
-
         <Pressable style={styles.optionWrapper} onPress={onUpdateAnswerPress}>
           <StyledText style={styles.option} variant="b1-m">
             Edit answer
@@ -36,11 +27,19 @@ const MenuSheetContent = ({
 
         <View style={styles.divider} />
 
+        <Pressable style={styles.optionWrapper} onPress={onChangePromptPress}>
+          <StyledText style={styles.option} variant="b1-m">
+            Change prompt
+          </StyledText>
+        </Pressable>
+
+        {/* <View style={styles.divider} />
+
         <Pressable style={styles.optionWrapper} onPress={onRemovePress}>
           <StyledText style={styles.deleteOption} variant="b1-m">
             Remove this section
           </StyledText>
-        </Pressable>
+        </Pressable> */}
       </View>
     </View>
   );

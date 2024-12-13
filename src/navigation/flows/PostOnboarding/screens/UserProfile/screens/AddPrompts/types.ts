@@ -11,7 +11,6 @@ export type Props = CompositeScreenProps<
 export interface AnswerFormProps {
   selectedPrompt: string;
   initialAnswer: string;
-  onBackPress: () => void;
   onSelectPrompt?: (promt: string) => void;
   onSubmit?: (answer: string, prompt?: string, isExternal?: boolean) => void;
   isLoading?: boolean;

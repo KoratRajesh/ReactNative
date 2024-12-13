@@ -15,6 +15,12 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     position: 'absolute',
     right: 0,
+    shadowColor: colors.common.black,
+    shadowOffset: {
+      height: -4,
+      width: -4,
+    },
+    shadowOpacity: 0.1,
     width: '100%',
   },
   header: {
@@ -31,7 +37,6 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: 20,
     paddingTop: dimensions[30],
   },
 });

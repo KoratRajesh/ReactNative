@@ -7,14 +7,7 @@ import {
   TipsIcon,
   Triangle,
 } from '@components';
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  TextInput,
-  View,
-} from 'react-native';
+import { Keyboard, Pressable, TextInput, View } from 'react-native';
 import { colors, dimensions } from '@foundation';
 import styles from './styles';
 import { useEffect, useRef, useState } from 'react';
@@ -75,59 +68,54 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
   return (
     <>
       <View style={styles.wrapper}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.keyboardAvoidingView}
-        >
-          <View style={styles.header}>
-            <StyledText variant="h3">Bio</StyledText>
-            <Pressable onPress={onPressTips}>
-              <TipsIcon />
-            </Pressable>
-          </View>
-          <View style={styles.textAreaWrap}>
-            <TextArea
-              autoFocus
-              multiline
-              blurOnSubmit={false}
-              defaultValue={initialAnswer}
-              maxLength={ANSWER_MAX_LENGTH}
-              numberOfLines={6}
-              placeholder={`Tell others what makes you you — your personal life, passions, quirks, hidden talents, life at work or college, or just dreams!`}
-              placeholderTextColor={colors.typography.blueDisabled}
-              onChangeText={setBioText}
-            />
-            <StyledText style={styles.suggestionTextWrap}>
-              <StyledText style={styles.bullet} variant="c1">
-                ✦
-              </StyledText>{' '}
-              <StyledText style={styles.suggestionText} variant="c1">
-                Profiles with a good Bio are 60% more likely to get matches.
-              </StyledText>{' '}
+        <View style={styles.header}>
+          <StyledText variant="h3">Bio</StyledText>
+          <Pressable style={styles.tipsIcon} onPress={onPressTips}>
+            <TipsIcon />
+          </Pressable>
+        </View>
+        <View style={styles.textAreaWrap}>
+          <TextArea
+            autoFocus
+            multiline
+            blurOnSubmit={false}
+            defaultValue={initialAnswer}
+            maxLength={ANSWER_MAX_LENGTH}
+            numberOfLines={6}
+            placeholder={`Tell others what makes you you — your personal life, passions, quirks, hidden talents, life at work or college, or just dreams!`}
+            placeholderTextColor={colors.typography.blueDisabled}
+            onChangeText={setBioText}
+          />
+          <StyledText style={styles.suggestionTextWrap}>
+            <StyledText style={styles.bullet} variant="c1">
+              ✦
+            </StyledText>{' '}
+            <StyledText style={styles.suggestionText} variant="c1">
+              Profiles with a good Bio are 60% more likely to get matches.
+            </StyledText>{' '}
+          </StyledText>
+        </View>
+        <View style={styles.footer}>
+          <Show
+            fallback={<View />}
+            when={isRemainingCharNotMoreThan50 || isBelowTen}
+          >
+            <StyledText style={styles.remainingCharacters} variant="b2">
+              {remainingCharacters == 0
+                ? 'Great! Looks good'
+                : isBelowTen
+                ? `Minimum 10 characters`
+                : `${remainingCharacters} characters left`}
             </StyledText>
-          </View>
-          <View style={styles.footer}>
-            <Show
-              fallback={<View />}
-              when={isRemainingCharNotMoreThan50 || isBelowTen}
-            >
-              <StyledText style={styles.remainingCharacters} variant="b2">
-                {remainingCharacters == 0
-                  ? 'Great! Looks good'
-                  : isBelowTen
-                  ? `Minimum 10 characters`
-                  : `${remainingCharacters} characters left`}
-              </StyledText>
-            </Show>
-            <BaseButton
-              isDisabled={isBelowTen}
-              isLoading={isLoading}
-              label="Save"
-              size="md"
-              onPress={saveBio}
-            />
-          </View>
-        </KeyboardAvoidingView>
+          </Show>
+          <BaseButton
+            isDisabled={isBelowTen}
+            isLoading={isLoading}
+            label="Save"
+            size="md"
+            onPress={saveBio}
+          />
+        </View>
         <Show when={!tipsShown}>
           <TooltipBioTips />
         </Show>
