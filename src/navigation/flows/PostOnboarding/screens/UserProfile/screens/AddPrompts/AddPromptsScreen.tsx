@@ -119,7 +119,6 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         response: answer,
         ...(!!isExternalEdit && { is_external: isExternalEdit }),
       };
-      console.log(newPrompts);
       mutateAsync({ bioPromptResponses: newPrompts });
     },
     [bioPromptResponses, route.params, localPrompt, mutateAsync]

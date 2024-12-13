@@ -25,8 +25,6 @@ const CreateOwnPrompt = ({
     onSubmit && onSubmit(answer, prompt, true);
   };
 
-  console.log(prompt);
-
   const onPromtTextChange = (input: string) => {
     const regex = /^[a-zA-Z0-9 ]*$/;
     if (regex.test(input)) {
