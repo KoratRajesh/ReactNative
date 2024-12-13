@@ -18,12 +18,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
     paddingTop: dimensions[6],
   },
+  flatListContent: { paddingBottom: 8 },
   innerWrapper: {
     flex: 1,
     gap: dimensions[4],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     width: '100%',
   },
+  itemSeparator: { height: 16 },
   wrapper: {
     alignItems: 'center',
     flex: 1,

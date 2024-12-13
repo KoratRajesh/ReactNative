@@ -1,5 +1,5 @@
 import { Radio, Show, StyledText } from '@components';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, ViewStyle } from 'react-native';
 import styles from './styles';
 import { DatingGoals } from './types';
 
@@ -14,17 +14,18 @@ const DatingIntentionTile = ({
   isSelected?: boolean;
   isRadioSelection?: boolean;
 }) => {
+  const radioSelectionTileStyle: ViewStyle = isSelected
+    ? styles.selectedRadioTile
+    : styles.defaultRadioTile;
+  const defaultTileStyle: ViewStyle = isSelected
+    ? styles.selectedTile
+    : styles.defaultTile;
+
   return (
     <Pressable
       style={[
         styles.tileWrapper,
-        isRadioSelection
-          ? isSelected
-            ? styles.selectedRadioTile
-            : styles.defaultRadioTile
-          : isSelected
-          ? styles.selectedTile
-          : styles.defaultTile,
+        isRadioSelection ? radioSelectionTileStyle : defaultTileStyle,
       ]}
       onPress={onPress}
     >

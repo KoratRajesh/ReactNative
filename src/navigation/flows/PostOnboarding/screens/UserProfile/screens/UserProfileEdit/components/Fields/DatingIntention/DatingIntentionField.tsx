@@ -1,16 +1,10 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 
-import {
-  BottomModalRef,
-  BottomModal,
-  BottomSheet,
-  BottomSheetRef,
-} from '@components';
+import { BottomModalRef, BottomSheet, BottomSheetRef } from '@components';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
-import SectionUpdateSheet from '../../SectionUpdateSheet';
 import DatingIntentionSheet from '../../DatingIntentionSheet';
 import { FieldRef } from '../types';
 
@@ -22,7 +16,7 @@ const DatingIntentionField = (props, ref) => {
     select: (data) => data.datingIntentions,
   });
 
-  const hasData = datingIntentions ? datingIntentions.length > 0 : false;
+  // const hasData = datingIntentions ? datingIntentions.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
@@ -33,32 +27,19 @@ const DatingIntentionField = (props, ref) => {
     },
   });
 
-  const openMenuSheet = () => {
-    menuSheetRef.current?.present();
-  };
-
-  const openBottomSheet = () => {
-    menuSheetRef.current?.dismiss();
+  const onPressTile = () => {
     bottomSheetRef.current?.present();
   };
 
-  const onPressTile = () => {
-    if (hasData) {
-      openMenuSheet();
-    } else {
-      openBottomSheet();
-    }
-  };
   const onSave = (label: string) => {
     mutateAsync({ datingIntentions: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
     }
   };
-  const deleteCTA = () => {
-    onSave('');
-  };
+
   useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
+
   return (
     <>
       <BasicDetailsTile
@@ -73,13 +54,6 @@ const DatingIntentionField = (props, ref) => {
           onPress={onSave}
         />
       </BottomSheet>
-      <BottomModal ref={menuSheetRef}>
-        <SectionUpdateSheet
-          field="DatingIntention"
-          removeCTA={deleteCTA}
-          updateCTA={openBottomSheet}
-        />
-      </BottomModal>
     </>
   );
 };

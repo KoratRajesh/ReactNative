@@ -150,7 +150,7 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
       });
       console.log(notification.cta?.action);
       switch (notification.cta?.action) {
-        case 'EDIT_PROFILE_DATING':
+        case 'UPDATE_DATING_INTENTION':
           navigation.navigate('UserProfile', {
             screen: 'UserProfileEdit',
             params: {

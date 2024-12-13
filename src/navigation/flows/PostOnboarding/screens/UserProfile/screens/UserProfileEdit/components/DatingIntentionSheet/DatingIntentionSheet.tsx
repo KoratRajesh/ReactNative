@@ -18,9 +18,6 @@ const DatingIntentionSheet = ({ onPress, isLoading, initialData }: Props) => {
     useState<DatingGoals | null>(
       data?.find((item) => item.title === initialData) ?? null
     );
-  const onSelectIntention = (item) => {
-    setSelectedIntention(item);
-  };
 
   const renderItem = ({ item }) => {
     return (
@@ -28,7 +25,7 @@ const DatingIntentionSheet = ({ onPress, isLoading, initialData }: Props) => {
         isRadioSelection
         goal={item}
         isSelected={item.title === selectedIntention?.title}
-        onPress={() => onSelectIntention(item)}
+        onPress={() => setSelectedIntention(item)}
       />
     );
   };
