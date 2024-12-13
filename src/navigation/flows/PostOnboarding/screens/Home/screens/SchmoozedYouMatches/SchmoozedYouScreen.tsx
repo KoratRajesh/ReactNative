@@ -7,6 +7,7 @@ import { dimensions } from '@foundation';
 import {
   useReactedMatchesCache,
   useSchmoozedYouMatches,
+  useSchmoozedYouTabVisit,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -50,6 +51,16 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const { data, isFetchingNextPage, refetch, isRefetching } =
     useSchmoozedYouMatches();
+
+  const refetchMatches = useCallback(() => {
+    refetch();
+  }, [refetch]);
+
+  useSchmoozedYouTabVisit({
+    fetchNewMatches: refetchMatches,
+  });
+  // console.log('timeSpent', timeSpent);
+  // console.log('visitCount', visitCount);
 
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
 

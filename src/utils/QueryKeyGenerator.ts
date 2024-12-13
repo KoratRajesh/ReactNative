@@ -64,6 +64,7 @@ const QueryKeyGenerator = {
   AllUsers: () => ['users'],
   MatchUsers: () => ['users', 'match'],
   SchmoozedYouMatches: () => ['match', 'schmoozedYou'],
+  SchmoozedYouLocalData: () => ['match', 'schmoozedYou', 'localData'],
   ScmYouMatches: () => ['match', 'scmYou'],
   PendingMatches: () => ['match', 'pending'],
   OtherUser: (userId: number) => ['users', userId],
