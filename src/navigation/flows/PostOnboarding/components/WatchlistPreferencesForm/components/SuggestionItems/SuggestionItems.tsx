@@ -6,12 +6,13 @@ import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
+import { InitWatchlist } from '@types';
 
 const MAX_ITEMS = 4;
 
 const SuggestionItems = ({ items, onClick, selectedItems }: ItemRowProps) => {
   const onClickItem = useCallback(
-    (movie) => {
+    (movie: InitWatchlist) => {
       onClick(movie);
     },
     [onClick]
@@ -25,7 +26,10 @@ const SuggestionItems = ({ items, onClick, selectedItems }: ItemRowProps) => {
       const imgSource = item.thumbnailUrl;
       renderedItems.push(
         <View key={item?.externalId ?? ''} style={styles.rowItem}>
-          <Pressable style={styles.rowItemImage} onPress={onClickItem}>
+          <Pressable
+            style={styles.rowItemImage}
+            onPress={() => onClickItem(item)}
+          >
             <FastImage
               source={{ uri: imgSource, cache: 'web' }}
               style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
