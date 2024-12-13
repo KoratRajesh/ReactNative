@@ -19,6 +19,9 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
 
+const ANSWER_MAX_LENGTH: number =
+  Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
+
 const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
   const bioTipsSheetRef = useRef<BottomSheetRef>(null);
   const [bioText, setBioText] = useState(initialAnswer);
@@ -43,26 +46,29 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
     }, 100);
   };
 
-  const ANSWER_MAX_LENGTH: number =
-    Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
-
   const remainingCharacters = ANSWER_MAX_LENGTH - bioText.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
 
   useEffect(() => {
+    let timeout1: NodeJS.Timeout;
+    let timeout2: NodeJS.Timeout;
     const bioTipsShown =
       primitiveStorage.getBoolean(MetaInfoStorageKeys.BioTipsShown) ?? false;
     if (initialAnswer) {
-      setTimeout(() => {
+      timeout1 = setTimeout(() => {
         setTipsShown(bioTipsShown);
       }, 1500);
       if (!bioTipsShown) {
-        setTimeout(() => {
+        timeout2 = setTimeout(() => {
           primitiveStorage.set(MetaInfoStorageKeys.BioTipsShown, true);
           setTipsShown(true);
         }, 4000);
       }
     }
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
+    };
   }, [initialAnswer]);
 
   return (
@@ -90,7 +96,7 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
             <StyledText style={styles.bullet} variant="c1">
               ✦
             </StyledText>{' '}
-            <StyledText style={styles.suggestionText} variant="c1">
+            <StyledText style={styles.suggestionText} variant="c1-i">
               Profiles with a good Bio are 60% more likely to get matches.
             </StyledText>{' '}
           </StyledText>

@@ -6,6 +6,8 @@ import { useState } from 'react';
 import Constants from 'expo-constants';
 import TextArea from '../TextArea';
 import { AnswerFormProps } from '../../types';
+const ANSWER_MAX_LENGTH: number =
+  Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 
 const AddPromtAnswer = ({
   selectedPrompt,
@@ -19,9 +21,6 @@ const AddPromtAnswer = ({
   const saveAnswer = () => {
     onSubmit && onSubmit(answer);
   };
-
-  const ANSWER_MAX_LENGTH: number =
-    Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 
   const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;

@@ -6,6 +6,10 @@ import Constants from 'expo-constants';
 import TextArea from '../TextArea';
 import { AnswerFormProps } from '../../types';
 import * as Haptics from 'expo-haptics';
+const ANSWER_MAX_LENGTH: number =
+  Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
+const PROMT_MAX_LENGTH: number =
+  Constants.expoConfig?.extra?.userPromptMaxLength;
 
 const CreateOwnPrompt = ({
   onSubmit,
@@ -33,10 +37,6 @@ const CreateOwnPrompt = ({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
   };
-
-  const PROMT_MAX_LENGTH: number = 50;
-  const ANSWER_MAX_LENGTH: number =
-    Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 
   const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
@@ -111,7 +111,6 @@ const CreateOwnPrompt = ({
           onPress={saveBio}
         />
       </View>
-      {/* </KeyboardAvoidingView> */}
     </View>
   );
 };

@@ -107,6 +107,12 @@ const textVariants = {
     letterSpacing: 0,
     lineHeight: 14,
   },
+  'c1-i': {
+    fontSize: 10,
+    fontFamily: GTMaruFont.ItalicRegular,
+    letterSpacing: 0,
+    lineHeight: 14,
+  },
   'c2-m': {
     fontSize: 8,
     fontFamily: GTMaruFont.Medium,
