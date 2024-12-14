@@ -9,7 +9,7 @@ import {
   StyledText,
 } from '@components';
 import { colors } from '@foundation';
-import { BioPromtType, Props } from './types';
+import { BioPromtType, PromptTileProps, Props } from './types';
 import styles from './styles';
 
 const AddPromptSheetContent = ({ onSelect, showAddBio }: Props) => {
@@ -70,13 +70,7 @@ const PromptTile = ({
   description,
   onPressOption,
   promptType,
-}: {
-  heading: string;
-  icon: React.ReactElement;
-  description?: string;
-  onPressOption: (option: BioPromtType) => void;
-  promptType: BioPromtType;
-}) => {
+}: PromptTileProps) => {
   return (
     <Pressable
       style={styles.container}

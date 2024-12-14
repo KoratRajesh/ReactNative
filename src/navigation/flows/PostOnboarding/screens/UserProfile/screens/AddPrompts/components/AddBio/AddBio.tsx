@@ -1,14 +1,12 @@
 import {
-  BaseButton,
   BottomSheet,
   BottomSheetRef,
   Show,
   StyledText,
   TipsIcon,
-  Triangle,
 } from '@components';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
-import { colors, dimensions } from '@foundation';
+import { colors } from '@foundation';
 import styles from './styles';
 import { useEffect, useRef, useState } from 'react';
 import Constants from 'expo-constants';
@@ -18,6 +16,8 @@ import { AnswerFormProps } from '../../types';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 import { AnalyticsManager, EventEnum } from '@managers';
+import Tip from '@components/oasis/Tooltip/Tip';
+import SavePromtFooter from '../SavePromtFooter';
 
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
@@ -32,7 +32,7 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
   const saveBio = () => {
     Keyboard.dismiss();
     textInputRef.current?.blur();
-    onSubmit && onSubmit(bioText);
+    onSubmit && onSubmit({ answer: bioText, isExternal: false });
   };
 
   const onPressTips = () => {
@@ -101,27 +101,20 @@ const AddBio = ({ onSubmit, isLoading, initialAnswer }: AnswerFormProps) => {
             </StyledText>{' '}
           </StyledText>
         </View>
-        <View style={styles.footer}>
-          <Show
-            fallback={<View />}
-            when={isRemainingCharNotMoreThan50 || isBelowTen}
-          >
-            <StyledText style={styles.remainingCharacters} variant="b2">
-              {remainingCharacters == 0
+        <SavePromtFooter
+          isDisabled={isBelowTen}
+          isLoading={isLoading}
+          infoText={
+            isRemainingCharNotMoreThan50 || isBelowTen
+              ? remainingCharacters == 0
                 ? 'Great! Looks good'
                 : isBelowTen
                 ? `Minimum 10 characters`
-                : `${remainingCharacters} characters left`}
-            </StyledText>
-          </Show>
-          <BaseButton
-            isDisabled={isBelowTen}
-            isLoading={isLoading}
-            label="Save"
-            size="md"
-            onPress={saveBio}
-          />
-        </View>
+                : `${remainingCharacters} characters left`
+              : ''
+          }
+          onSavePress={saveBio}
+        />
         <Show when={!tipsShown}>
           <TooltipBioTips />
         </Show>
@@ -143,11 +136,7 @@ const TooltipBioTips = () => {
       style={styles.tooltipWrapper}
     >
       <View style={styles.tipWrapper}>
-        <Triangle
-          color={colors.common.black}
-          position="up"
-          size={dimensions[3]}
-        />
+        <Tip color={colors.common.black} />
       </View>
       <View style={styles.toolTipTextWrapper}>
         <StyledText style={styles.tooltipText} variant="b2-m">

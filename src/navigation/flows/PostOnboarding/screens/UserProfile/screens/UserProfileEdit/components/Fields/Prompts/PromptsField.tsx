@@ -15,9 +15,9 @@ import {
   CrossIcon,
   Show,
   StyledText,
-  TooltipBlack,
+  Tooltip,
 } from '@components';
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import {
   useFetchInitData,
   useInitDataMutation,
@@ -202,11 +202,13 @@ const PromptsField = (props, ref) => {
       <View style={styles.wrapper}>
         <View>
           <Show when={showTooltip}>
-            <TooltipBlack
+            <Tooltip
+              headingWrapExtraStyle={styles.toolTipHeadingWrap}
+              innerWrapExtraStyle={styles.toolTipInnerWrap}
               label={'New selection of prompts just dropped!'}
               size="sm"
               textVariant="b2-m"
-              tipXOffset={8}
+              tipSize={8}
               trailingIcon={
                 <Pressable onPress={closeTooltip}>
                   <CrossIcon
@@ -256,6 +258,13 @@ const PromptsField = (props, ref) => {
 export default forwardRef<FieldRef>(PromptsField);
 
 const styles = StyleSheet.create({
+  toolTipHeadingWrap: {
+    justifyContent: 'space-between',
+  },
+  toolTipInnerWrap: {
+    alignItems: 'stretch',
+    borderRadius: borderRadii['full'],
+  },
   wrapper: {
     gap: dimensions[5],
   },

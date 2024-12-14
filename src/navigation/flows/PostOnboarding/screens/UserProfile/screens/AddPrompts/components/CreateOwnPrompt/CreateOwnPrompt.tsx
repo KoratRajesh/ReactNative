@@ -1,4 +1,4 @@
-import { BaseButton, Show, StyledText } from '@components';
+import { StyledText } from '@components';
 import { View } from 'react-native';
 import styles from './styles';
 import { useState } from 'react';
@@ -6,6 +6,7 @@ import Constants from 'expo-constants';
 import TextArea from '../TextArea';
 import { AnswerFormProps } from '../../types';
 import * as Haptics from 'expo-haptics';
+import SavePromtFooter from '../SavePromtFooter';
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 const PROMT_MAX_LENGTH: number =
@@ -26,7 +27,7 @@ const CreateOwnPrompt = ({
   const isPromtBelowFive = prompt.trim().length < 5;
 
   const saveBio = () => {
-    onSubmit && onSubmit(answer, prompt, true);
+    onSubmit && onSubmit({ answer: answer, prompt: prompt, isExternal: true });
   };
 
   const onPromtTextChange = (input: string) => {
@@ -41,6 +42,23 @@ const CreateOwnPrompt = ({
   const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;
   const isRemainingCharNotMoreThan50 = remainingCharacters <= 50;
 
+  const footerInfoText = (): string => {
+    if (selectedInput === 'answer') {
+      if (isRemainingCharNotMoreThan50 || isAnswerBelowTen) {
+        return remainingCharacters === 0
+          ? 'Great! Looks good'
+          : isAnswerBelowTen
+          ? 'Minimum 10 characters'
+          : `${remainingCharacters} characters left`;
+      }
+    } else if (selectedInput === 'prompt') {
+      if (isPromtBelowFive) {
+        return 'Minimum 5 characters';
+      }
+    }
+    return '';
+  };
+
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
@@ -49,7 +67,6 @@ const CreateOwnPrompt = ({
       <View style={styles.textAreaWrap}>
         <TextArea
           autoFocus
-          multiline
           blurOnSubmit={false}
           defaultValue={prompt}
           maxLength={PROMT_MAX_LENGTH}
@@ -72,45 +89,12 @@ const CreateOwnPrompt = ({
           onFocus={() => setSelectedInput('answer')}
         />
       </View>
-      <View style={styles.footer}>
-        <Show
-          when={selectedInput === 'answer'}
-          fallback={
-            selectedInput === 'prompt' ? (
-              <Show
-                fallback={<View style={{ flex: 1 }} />}
-                when={isPromtBelowFive}
-              >
-                <StyledText style={styles.remainingCharacters} variant="b2">
-                  Minimum 5 characters
-                </StyledText>
-              </Show>
-            ) : (
-              <View style={{ flex: 1 }} />
-            )
-          }
-        >
-          <Show
-            fallback={<View />}
-            when={isRemainingCharNotMoreThan50 || isAnswerBelowTen}
-          >
-            <StyledText style={styles.remainingCharacters} variant="b2">
-              {remainingCharacters == 0
-                ? 'Great! Looks good'
-                : isAnswerBelowTen
-                ? `Minimum 10 characters`
-                : `${remainingCharacters} characters left`}
-            </StyledText>
-          </Show>
-        </Show>
-        <BaseButton
-          isDisabled={isAnswerBelowTen || isPromtBelowFive}
-          isLoading={isLoading}
-          label="Save"
-          size="md"
-          onPress={saveBio}
-        />
-      </View>
+      <SavePromtFooter
+        infoText={footerInfoText()}
+        isDisabled={isAnswerBelowTen || isPromtBelowFive}
+        isLoading={isLoading}
+        onSavePress={saveBio}
+      />
     </View>
   );
 };

@@ -10,3 +10,11 @@ export enum BioPromtType {
   ExplorePrompts = 'Explore all prompts',
   AddPromtAnswer = '',
 }
+
+export interface PromptTileProps {
+  heading: string;
+  icon: React.ReactElement;
+  description?: string;
+  onPressOption: (option: BioPromtType) => void;
+  promptType: BioPromtType;
+}

@@ -56,7 +56,12 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
     });
   };
 
-  const renderTab = (tab: string, index: number) => (
+  const onTapPrompt = (prompt: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    onSelectPrompt && onSelectPrompt(prompt);
+  };
+
+  const renderHeaderList = ({ item, index }) => (
     <TouchableOpacity
       key={index}
       style={[styles.chip, selectedTab === index && styles.selectedChip]}
@@ -69,15 +74,10 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
           selectedTab === index && styles.selectedChipText,
         ]}
       >
-        {tab}
+        {item}
       </StyledText>
     </TouchableOpacity>
   );
-
-  const onTapPrompt = (prompt: string) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    onSelectPrompt && onSelectPrompt(prompt);
-  };
 
   const renderList = (tabIndex: number) => {
     const category = Array.from(promptsMap.keys())[tabIndex];
@@ -86,18 +86,20 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
       <Animated.FlatList
         ItemSeparatorComponent={() => <View style={styles.divider} />}
         data={prompts}
-        keyExtractor={(item, index) => `${item}-${index}`}
+        keyExtractor={(item) => `${item}`}
+        renderItem={renderPromtList}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <Pressable onPress={() => onTapPrompt(item)}>
-            <View style={styles.listItem}>
-              <StyledText variant="b1-m">{item}</StyledText>
-            </View>
-          </Pressable>
-        )}
       />
     );
   };
+
+  const renderPromtList = ({ item }) => (
+    <Pressable onPress={() => onTapPrompt(item)}>
+      <View style={styles.listItem}>
+        <StyledText variant="b1-m">{item}</StyledText>
+      </View>
+    </Pressable>
+  );
 
   return (
     <View style={styles.wrapper}>
@@ -109,7 +111,7 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
             contentContainerStyle={styles.pagerheader}
             data={Array.from(promptsMap.keys())}
             keyExtractor={(index) => `${index}`}
-            renderItem={({ item, index }) => renderTab(item, index)}
+            renderItem={renderHeaderList}
             showsHorizontalScrollIndicator={false}
           />
         </View>
@@ -119,8 +121,8 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
           style={styles.pagerView}
           onPageSelected={(e) => onPageChange(e.nativeEvent.position)}
         >
-          {Array.from(promptsMap.keys()).map((_, index) => (
-            <View key={index} style={styles.page}>
+          {Array.from(promptsMap.keys()).map((title, index) => (
+            <View key={title} style={styles.page}>
               {renderList(index)}
             </View>
           ))}
