@@ -59,6 +59,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     width: 30,
   },
+  plusIconWrap: { paddingLeft: 8 },
   promtText: {
     color: colors.typography.vampireBlack,
   },

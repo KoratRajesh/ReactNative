@@ -1,4 +1,4 @@
-import { BaseButton, Show, StyledText } from '@components';
+import { StyledText } from '@components';
 import { View } from 'react-native';
 import { colors } from '@foundation';
 import styles from './styles';
@@ -6,6 +6,7 @@ import { useState } from 'react';
 import Constants from 'expo-constants';
 import TextArea from '../TextArea';
 import { AnswerFormProps } from '../../types';
+import SavePromtFooter from '../SavePromtFooter';
 const ANSWER_MAX_LENGTH: number =
   Constants.expoConfig?.extra?.userPromptAnswerMaxLength;
 
@@ -19,7 +20,7 @@ const AddPromtAnswer = ({
   const isBelowTen = answer.trim().length < 10;
 
   const saveAnswer = () => {
-    onSubmit && onSubmit(answer);
+    onSubmit && onSubmit({ answer: answer, isExternal: false });
   };
 
   const remainingCharacters = ANSWER_MAX_LENGTH - answer.length;
@@ -43,27 +44,20 @@ const AddPromtAnswer = ({
           onChangeText={setAnswer}
         />
       </View>
-      <View style={styles.footer}>
-        <Show
-          fallback={<View />}
-          when={isRemainingCharNotMoreThan50 || isBelowTen}
-        >
-          <StyledText style={styles.remainingCharacters} variant="b2">
-            {remainingCharacters == 0
+      <SavePromtFooter
+        isDisabled={isBelowTen}
+        isLoading={isLoading}
+        infoText={
+          isRemainingCharNotMoreThan50 || isBelowTen
+            ? remainingCharacters == 0
               ? 'Great! Looks good'
               : isBelowTen
               ? `Minimum 10 characters`
-              : `${remainingCharacters} characters left`}
-          </StyledText>
-        </Show>
-        <BaseButton
-          isDisabled={isBelowTen}
-          isLoading={isLoading}
-          label="Save"
-          size="md"
-          onPress={saveAnswer}
-        />
-      </View>
+              : `${remainingCharacters} characters left`
+            : ''
+        }
+        onSavePress={saveAnswer}
+      />
     </View>
   );
 };

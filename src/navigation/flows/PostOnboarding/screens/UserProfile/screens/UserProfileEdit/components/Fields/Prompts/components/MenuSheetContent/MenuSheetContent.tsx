@@ -12,12 +12,6 @@ const MenuSheetContent = ({
 }: Props) => {
   return (
     <View style={styles.wrapper}>
-      {/* <View style={styles.questionWrapper}>
-        <StyledText style={styles.question} variant="b2-m">
-          What would you like to do with your profile prompt?
-        </StyledText>
-      </View> */}
-
       <View>
         <Pressable style={styles.optionWrapper} onPress={onUpdateAnswerPress}>
           <StyledText style={styles.option} variant="b1-m">
@@ -32,14 +26,6 @@ const MenuSheetContent = ({
             Change prompt
           </StyledText>
         </Pressable>
-
-        {/* <View style={styles.divider} />
-
-        <Pressable style={styles.optionWrapper} onPress={onRemovePress}>
-          <StyledText style={styles.deleteOption} variant="b1-m">
-            Remove this section
-          </StyledText>
-        </Pressable> */}
       </View>
     </View>
   );

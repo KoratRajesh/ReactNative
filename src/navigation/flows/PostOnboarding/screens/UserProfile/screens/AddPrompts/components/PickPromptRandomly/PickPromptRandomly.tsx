@@ -11,9 +11,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+
 const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
   const [isLoading, setIsLoading] = useState(true);
-  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
   const blueShimmerRef = useRef<AnimatedLottieView>(null);
   const randomDiceRef = useRef<AnimatedLottieView>(null);
 
@@ -94,12 +95,16 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
   };
 
   useEffect(() => {
-    setTimeout(() => {
+    const timeOut1 = setTimeout(() => {
       setIsLoading(false);
     }, 300);
-    setTimeout(() => {
+    const timeOut2 = setTimeout(() => {
       blueShimmerRef.current?.play();
     }, 2300);
+    return () => {
+      clearTimeout(timeOut1);
+      clearTimeout(timeOut2);
+    };
   }, []);
 
   return (
@@ -141,11 +146,14 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
             speed={0.75}
             style={styles.lottie}
           />
-          <View style={{ paddingLeft: 0 }} />
-          <IconButton
-            icon={<PlusIcon color={colors.common.white} size={dimensions[3]} />}
-            size="sm"
-          />
+          <View style={styles.plusIconWrap}>
+            <IconButton
+              size="sm"
+              icon={
+                <PlusIcon color={colors.common.white} size={dimensions[3]} />
+              }
+            />
+          </View>
           <StyledText style={styles.answerButtonWrap} variant="b2-m">
             Tap to add your answer
           </StyledText>

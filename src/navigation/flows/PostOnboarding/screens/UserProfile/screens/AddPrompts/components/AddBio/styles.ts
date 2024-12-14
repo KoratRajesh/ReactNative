@@ -6,26 +6,6 @@ const styles = StyleSheet.create({
   bullet: {
     color: colors.typography.onyx,
   },
-  footer: {
-    alignItems: 'center',
-    backgroundColor: colors.background.white,
-    bottom: 0,
-    elevation: 10,
-    flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'space-between',
-    paddingHorizontal: dimensions[5],
-    paddingVertical: 12,
-    position: 'absolute',
-    right: 0,
-    shadowColor: colors.common.black,
-    shadowOffset: {
-      height: -4,
-      width: -4,
-    },
-    shadowOpacity: 0.1,
-    width: '100%',
-  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -34,7 +14,6 @@ const styles = StyleSheet.create({
     paddingLeft: 20,
     paddingRight: 12,
   },
-  remainingCharacters: { color: colors.typography.tDisabled },
   suggestionText: {
     color: colors.typography.onyx,
   },

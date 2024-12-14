@@ -12,6 +12,12 @@ export interface AnswerFormProps {
   selectedPrompt: string;
   initialAnswer: string;
   onSelectPrompt?: (promt: string) => void;
-  onSubmit?: (answer: string, prompt?: string, isExternal?: boolean) => void;
+  onSubmit?: (params: SubmitParams) => void;
   isLoading?: boolean;
+}
+
+interface SubmitParams {
+  answer: string;
+  prompt?: string;
+  isExternal?: boolean;
 }

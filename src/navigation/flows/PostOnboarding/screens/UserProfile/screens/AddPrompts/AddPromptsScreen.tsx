@@ -107,7 +107,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
   };
 
   const saveAnswerAndCloseSheet = useCallback(
-    (answer: string, prompt?: string, isExternal?: boolean) => {
+    ({ answer, prompt, isExternal }) => {
       handleEvent();
       const isExternalEdit = isExternal ?? route.params.isExternal;
       const formattedText = answer.replace(/\s/g, '');
