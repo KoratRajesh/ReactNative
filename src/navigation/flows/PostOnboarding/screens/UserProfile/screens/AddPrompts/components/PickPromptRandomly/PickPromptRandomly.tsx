@@ -12,6 +12,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import { AnalyticsManager, EventEnum } from '@managers';
 
 const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+const shimmerColors = ['#F7F7F7', '#E9ECEE', '#F7F7F7'];
 
 const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
   const [isLoading, setIsLoading] = useState(true);
@@ -112,7 +113,7 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
       <Pressable style={styles.container} onPress={onTapAddAnswer}>
         <View style={{ paddingVertical: 20 }}>
           <ShimmerPlaceholder
-            shimmerColors={['#F7F7F7', '#E9ECEE', '#F7F7F7']}
+            shimmerColors={shimmerColors}
             shimmerStyle={styles.headingShimmerStyle}
             visible={!isLoading}
           >
@@ -123,7 +124,7 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
         </View>
         <View style={{ gap: 16 }}>
           <ShimmerPlaceholder
-            shimmerColors={['#F7F7F7', '#E9ECEE', '#F7F7F7']}
+            shimmerColors={shimmerColors}
             shimmerStyle={styles.promtTextShimmerStyle}
             visible={!isLoading}
           >
@@ -132,7 +133,7 @@ const PickPromptRandomly = ({ onSelectPrompt }: AnswerFormProps) => {
             </StyledText>
           </ShimmerPlaceholder>
           <ShimmerPlaceholder
-            shimmerColors={['#F7F7F7', '#E9ECEE', '#F7F7F7']}
+            shimmerColors={shimmerColors}
             shimmerStyle={styles.promtTextShimmerStyle}
             visible={!isLoading}
           />
