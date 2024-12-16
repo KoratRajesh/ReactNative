@@ -70,12 +70,8 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     setCurrentPromtType(type);
   };
 
-  const onSelectFromAllPromt = useCallback((prompt: string) => {
-    onSelectPromt(prompt, BioPromtType.ExplorePrompts);
-  }, []);
-
-  const onSelectFromRandom = useCallback((prompt: string) => {
-    onSelectPromt(prompt, BioPromtType.PickPrompt);
+  const onSelectPrompt = useCallback((prompt: string, type: BioPromtType) => {
+    onSelectPromt(prompt, type);
   }, []);
 
   const onSelectPromt = (prompt: string, type: BioPromtType) => {
@@ -149,7 +145,9 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           <AllPrompts
             initialAnswer={localPrompt.response}
             selectedPrompt={localPrompt.prompt}
-            onSelectPrompt={onSelectFromAllPromt}
+            onSelectPrompt={(prompt) =>
+              onSelectPrompt(prompt, BioPromtType.ExplorePrompts)
+            }
           />
         );
       case BioPromtType.PickPrompt:
@@ -157,7 +155,9 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
           <PickPromptRandomly
             initialAnswer={localPrompt.response}
             selectedPrompt={localPrompt.prompt}
-            onSelectPrompt={onSelectFromRandom}
+            onSelectPrompt={(prompt) =>
+              onSelectPrompt(prompt, BioPromtType.PickPrompt)
+            }
           />
         );
       case BioPromtType.AddPromtAnswer:
@@ -173,12 +173,10 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         return <View />;
     }
   }, [
+    onSelectPrompt,
     currentPromtType,
     isLoading,
-    localPrompt.prompt,
-    localPrompt.response,
-    onSelectFromAllPromt,
-    onSelectFromRandom,
+    localPrompt,
     saveAnswerAndCloseSheet,
   ]);
 
