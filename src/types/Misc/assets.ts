@@ -36,6 +36,8 @@ export interface LottieAssets {
   'fresh-start-loader': string;
   'green-shimmer': string;
   'yellow-shimmer': string;
+  'blue-shimmer': string;
+  'random-dice': string;
 }
 
 export interface OtherAssets {

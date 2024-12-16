@@ -6,6 +6,8 @@ const transformInitData = (rawData: Init_Raw) => {
     datingIntentionChoicesWithDescription:
       rawData.dating_intention_choices_with_description,
     photoUploadInfo: rawData.photo_upload_info,
+    promptsWithCategories: rawData.prompts_with_categories,
+    bioGuide: rawData.bio_guide,
     isRekogFaceLivenessEnabled: rawData.is_rekog_face_liveness_enabled ?? false,
     credentials: {
       cloudinary: {
@@ -296,6 +298,7 @@ const transformInitData = (rawData: Init_Raw) => {
         rawData.user_app_config.showReadReceiptGuide ?? true,
       communityGuidelinesAccepted:
         rawData.user_app_config.communityGuidelinesAccepted ?? false,
+      showPromptsTooltip: rawData.user_app_config.showPromptsTooltip ?? 0,
     },
     cancelSubscription: rawData.cancel_subscription,
     isInstagramConnectEnabled: rawData.is_instagram_connect_enabled ?? false,

@@ -5,9 +5,8 @@ import { View } from 'react-native';
 import { colors } from '@foundation';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 const AIResponseLoadingContainer = () => {
-  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
-
   return (
     <View
       style={{

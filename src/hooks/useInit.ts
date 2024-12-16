@@ -80,6 +80,7 @@ const useInit = () => {
         'GT-Maru-Regular': require('@assets/fonts/GTMaru-Regular.otf'),
         'GT-Maru-Medium': require('@assets/fonts/GTMaru-Medium.otf'),
         'GT-Maru-Medium-Oblique': require('@assets/fonts/GT-Maru-Medium-Oblique.otf'),
+        'GT-Maru-Regular-Oblique': require('@assets/fonts/GT-Maru-Regular-Oblique.otf'),
         'GT-Maru-Bold': require('@assets/fonts/GTMaru-Bold.otf'),
         'GT-Maru-Black': require('@assets/fonts/GTMaru-Black.otf'),
         'BonaNova-Regular': require('@assets/fonts/BonaNova-Regular.ttf'),
