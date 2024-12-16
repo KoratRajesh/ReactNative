@@ -1,4 +1,4 @@
-import { StyledText } from '@components';
+import { StyledText, TextInput } from '@components';
 import { View } from 'react-native';
 import styles from './styles';
 import { useState } from 'react';
@@ -65,7 +65,7 @@ const CreateOwnPrompt = ({
         <StyledText variant="h3">Create your own prompt</StyledText>
       </View>
       <View style={styles.textAreaWrap}>
-        <TextArea
+        <TextInput
           autoFocus
           blurOnSubmit={false}
           defaultValue={prompt}
