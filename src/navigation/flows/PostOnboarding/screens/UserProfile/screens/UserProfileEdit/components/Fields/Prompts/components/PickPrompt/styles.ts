@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
   emptyPromptWrapper: {
     alignItems: 'center',
     backgroundColor: colors.common.white,
-    borderRadius: dimensions[2],
+    borderRadius: dimensions[3],
     flexDirection: 'row',
     gap: dimensions[3],
     paddingHorizontal: dimensions[3],
@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: GTMaruFont.Italic,
     fontWeight: '500',
+    lineHeight: 18,
   },
   plusIcon: {
     aspectRatio: 1,

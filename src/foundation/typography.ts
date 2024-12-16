@@ -3,6 +3,7 @@ const GTMaruFont = {
   Medium: 'GT-Maru-Medium',
   Bold: 'GT-Maru-Bold',
   Black: 'GT-Maru-Black',
+  ItalicRegular: 'GT-Maru-Regular-Oblique',
   Italic: 'GT-Maru-Medium-Oblique',
 } as const;
 
@@ -103,6 +104,12 @@ const textVariants = {
   c1: {
     fontSize: 10,
     fontFamily: GTMaruFont.Regular,
+    letterSpacing: 0,
+    lineHeight: 14,
+  },
+  'c1-i': {
+    fontSize: 10,
+    fontFamily: GTMaruFont.ItalicRegular,
     letterSpacing: 0,
     lineHeight: 14,
   },

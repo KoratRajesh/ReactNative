@@ -306,6 +306,7 @@ const config: ExpoConfig = {
     userPhotoDumpMaxCount: 4,
     userPlaylistMaxCount: 4,
     userPromptAnswerMaxLength: 200,
+    userPromptMaxLength: 50,
     workMaxCharacter: 60,
     devCycleKey: 'dvc_client_e3528fde_49dc_4e61_874f_526f91f3ee3a_e393b15',
   },

@@ -1,4 +1,5 @@
 import { PurchasableGroupTypes } from '@types';
+import { BioPromtType } from './screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent/types';
 
 export const UserProfileScreenRoutes = [
   'UserProfileDetails',
@@ -37,4 +38,12 @@ export type UserProfileScreenStackParamList = {
   UserPurchaseCancel: undefined;
   EditArtistPreferences: undefined;
   UserProfileIncognito: undefined;
+  AddPrompts: {
+    type: BioPromtType;
+    promt: string;
+    response: string;
+    index: number;
+    isExternal?: boolean;
+    onPromtSave: (boolean) => void;
+  };
 };
