@@ -3,12 +3,19 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   flatListContent: { paddingBottom: 8 },
-  header: {
+  itemSeparator: { height: 16 },
+  subTitle: {
+    color: colors.typography.onyx,
+    textAlign: 'center',
+  },
+  tile: { flexDirection: 'row', gap: dimensions[3] },
+  title: {
     color: colors.typography.vampireBlack,
     textAlign: 'center',
   },
-  itemSeparator: { height: 16 },
-  tile: { flexDirection: 'row', gap: dimensions[3] },
+  titleWrapper: {
+    gap: dimensions[2],
+  },
   wrapper: {
     gap: dimensions[6],
     paddingHorizontal: dimensions[5],

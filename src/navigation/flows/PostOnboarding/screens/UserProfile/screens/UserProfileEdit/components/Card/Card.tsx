@@ -3,6 +3,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   BingeListField,
   DatingIntentionField,
+  DatingIntentionFieldRef,
   DrinkingField,
   FieldRef,
   GenderField,
@@ -45,10 +46,15 @@ import { ProfileVerificationTile } from '../ProfileVerificationTile';
 import { RefreshControl } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
 import UnfilledSections from '../UnfilledSections';
-import { UserProfile } from '@types';
+import { InitData, UserProfile } from '@types';
 import styles from './styles';
 import { useQueryClient } from '@providers';
-import { useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useToggleDatingIntentions,
+  useUserDetailsQuery,
+} from '@hooks';
+import { DatingIntentionFlowType } from '../Fields/DatingIntention/types';
 
 const toolTipTextMap = {
   verify: 'Verify your photo',
@@ -79,7 +85,7 @@ const Card = forwardRef<EditCardRef, Props>(
     const hometownFieldRef = useRef<FieldRef>(null);
     const promptsFieldRef = useRef<FieldRef>(null);
     const languageFieldRef = useRef<FieldRef>(null);
-    const datingIntentionFieldRef = useRef<FieldRef>(null);
+    const datingIntentionFieldRef = useRef<DatingIntentionFieldRef>(null);
 
     const moreSectionViewRef = useRef<View>(null);
     const promptViewRef = useRef<View>(null);
@@ -102,6 +108,11 @@ const Card = forwardRef<EditCardRef, Props>(
 
     const queryClient = useQueryClient();
     const isUnderAge = (getAge(user?.dob ?? new Date()) ?? 0) < 18;
+
+    const { data: showUpdateDatingIntentionsSheet } = useFetchInitData({
+      select: (data) => data.showUpdateDatingIntentionsBottomSheet,
+    });
+    const { mutateAsync } = useToggleDatingIntentions({});
 
     useEffect(() => {
       if (openProfileCompleteModal) {
@@ -144,6 +155,29 @@ const Card = forwardRef<EditCardRef, Props>(
         );
       }
     }, [queryClient, user]);
+
+    const setDatingIntentionsBottomSheetShown = useCallback(async () => {
+      await mutateAsync({});
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (data: InitData) => {
+          return {
+            ...data,
+            showUpdateDatingIntentionsBottomSheet: false,
+          };
+        }
+      );
+    }, [mutateAsync, queryClient]);
+
+    useEffect(() => {
+      if (showUpdateDatingIntentionsSheet) {
+        datingIntentionFieldRef.current?.openSelectionSheet(
+          DatingIntentionFlowType.update
+        );
+        setDatingIntentionsBottomSheetShown();
+      }
+    }, [setDatingIntentionsBottomSheetShown, showUpdateDatingIntentionsSheet]);
+
     const firstTimeRef = useRef(true);
     const scrollToSection = useCallback(() => {
       switch (scrollTo) {
@@ -261,7 +295,9 @@ const Card = forwardRef<EditCardRef, Props>(
           hometownFieldRef.current?.onAddField();
           break;
         case 'DatingGoal':
-          datingIntentionFieldRef.current?.onAddField();
+          datingIntentionFieldRef.current?.openSelectionSheet(
+            DatingIntentionFlowType.normal
+          );
           break;
         case 'Bingelist':
           navigateToWatchlistPreferences();
@@ -308,7 +344,9 @@ const Card = forwardRef<EditCardRef, Props>(
         return {
           onAddPhotos: (flow) => galleryFieldRef.current?.onAddPhotos(flow),
           onOpenDatingIntention: () =>
-            datingIntentionFieldRef.current?.onAddField(),
+            datingIntentionFieldRef.current?.openSelectionSheet(
+              DatingIntentionFlowType.notification
+            ),
         };
       },
       []

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
-import { BaseButton, StyledText } from '@components';
+import { BaseButton, Show, StyledText } from '@components';
 import styles from './styles';
 import { Props } from './types';
 import { useState } from 'react';
@@ -10,7 +10,12 @@ import {
   DatingIntentionTile,
 } from '@navigation/flows/Onboarding/screens/DatingIntention/components';
 
-const DatingIntentionSheet = ({ onPress, isLoading, initialData }: Props) => {
+const DatingIntentionSheet = ({
+  onPress,
+  isForUpfate,
+  isLoading,
+  initialData,
+}: Props) => {
   const { data } = useFetchInitData({
     select: (data) => data.datingIntentionChoicesWithDescription,
   });
@@ -32,9 +37,20 @@ const DatingIntentionSheet = ({ onPress, isLoading, initialData }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      <StyledText style={styles.header} variant="h3">
-        {'What do you want from your dates?'}
-      </StyledText>
+      <View style={styles.titleWrapper}>
+        <StyledText style={styles.title} variant="h3">
+          {isForUpfate
+            ? 'Update your dating goals'
+            : 'What do you want from your dates?'}
+        </StyledText>
+        <Show when={isForUpfate}>
+          <StyledText style={styles.subTitle} variant="b2-m">
+            {
+              "We've updated the list. Read the details and pick that fits you best."
+            }
+          </StyledText>
+        </Show>
+      </View>
       <FlatList
         ItemSeparatorComponent={() => <View style={styles.itemSeparator} />}
         contentContainerStyle={styles.flatListContent}

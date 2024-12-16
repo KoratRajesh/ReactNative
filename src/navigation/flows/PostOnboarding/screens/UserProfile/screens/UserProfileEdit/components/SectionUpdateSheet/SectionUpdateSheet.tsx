@@ -10,7 +10,6 @@ export const titleMap = {
   Height: 'Update your height',
   Hometown: 'Update hometown',
   Languages: 'Change languages',
-  DatingIntention: 'Update dating intention',
 };
 const SectionUpdateSheet = ({ updateCTA, removeCTA, field }: Props) => {
   return (

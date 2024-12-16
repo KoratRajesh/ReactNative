@@ -24,6 +24,7 @@ interface Init_Raw {
   }[];
   is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
+  show_update_dating_intentions_bottom_sheet: boolean;
   dating_intention_choices_with_description: {
     icon: string;
     title: string;

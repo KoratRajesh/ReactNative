@@ -148,7 +148,6 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
           notificationId: item.notificationId,
         },
       });
-      console.log(notification.cta?.action);
       switch (notification.cta?.action) {
         case 'UPDATE_DATING_INTENTION':
           navigation.navigate('UserProfile', {

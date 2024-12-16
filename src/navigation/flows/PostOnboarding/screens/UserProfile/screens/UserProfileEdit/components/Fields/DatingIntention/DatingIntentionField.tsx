@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import Toast from 'react-native-toast-message';
 
 import { BottomModalRef, BottomSheet, BottomSheetRef } from '@components';
@@ -6,17 +6,18 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import DatingIntentionSheet from '../../DatingIntentionSheet';
-import { FieldRef } from '../types';
+import { DatingIntentionFieldRef, DatingIntentionFlowType } from './types';
 
 const field = 'Dating goal';
 const DatingIntentionField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
+  const [isForUpfate, setIsForUpfate] = useState(false);
+
   const { data: datingIntentions } = useUserDetailsQuery({
     select: (data) => data.datingIntentions,
   });
 
-  // const hasData = datingIntentions ? datingIntentions.length > 0 : false;
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onSuccess: () => bottomSheetRef.current?.dismiss(),
     onError: () => {
@@ -27,7 +28,15 @@ const DatingIntentionField = (props, ref) => {
     },
   });
 
-  const onPressTile = () => {
+  const onPressTile = (type: DatingIntentionFlowType) => {
+    if (
+      type === DatingIntentionFlowType.update ||
+      (type === DatingIntentionFlowType.notification && datingIntentions)
+    ) {
+      setIsForUpfate(true);
+    } else {
+      setIsForUpfate(false);
+    }
     bottomSheetRef.current?.present();
   };
 
@@ -38,18 +47,19 @@ const DatingIntentionField = (props, ref) => {
     }
   };
 
-  useImperativeHandle(ref, () => ({ onAddField: onPressTile }));
+  useImperativeHandle(ref, () => ({ openSelectionSheet: onPressTile }));
 
   return (
     <>
       <BasicDetailsTile
         field={field}
         value={datingIntentions}
-        onPress={onPressTile}
+        onPress={() => onPressTile(DatingIntentionFlowType.normal)}
       />
       <BottomSheet ref={bottomSheetRef} name="datingIntentions">
         <DatingIntentionSheet
           initialData={datingIntentions}
+          isForUpfate={isForUpfate}
           isLoading={isLoading}
           onPress={onSave}
         />
@@ -58,4 +68,4 @@ const DatingIntentionField = (props, ref) => {
   );
 };
 
-export default forwardRef<FieldRef>(DatingIntentionField);
+export default forwardRef<DatingIntentionFieldRef>(DatingIntentionField);

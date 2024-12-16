@@ -32,7 +32,6 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
   const renderItem = ({ item }) => {
     return (
       <DatingIntentionTile
-        isRadioSelection
         goal={item}
         isSelected={item.title === selectedIntention?.title}
         onPress={() => onSelectIntention(item)}
