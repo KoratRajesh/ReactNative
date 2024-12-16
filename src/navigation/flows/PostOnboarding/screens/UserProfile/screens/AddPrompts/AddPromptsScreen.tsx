@@ -70,11 +70,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     setCurrentPromtType(type);
   };
 
-  const onSelectPrompt = useCallback((prompt: string, type: BioPromtType) => {
-    onSelectPromt(prompt, type);
-  }, []);
-
-  const onSelectPromt = (prompt: string, type: BioPromtType) => {
+  const onSelectPromt = useCallback((prompt: string, type: BioPromtType) => {
     promtTypeRef.current = type;
     setLocalPrompt({ prompt: prompt, response: '' });
     if (prompt === 'Bio') {
@@ -82,7 +78,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
     } else {
       setCurrentPromtType(BioPromtType.AddPromtAnswer);
     }
-  };
+  }, []);
 
   const onPressHeader = () => {
     Keyboard.dismiss();
@@ -146,7 +142,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             initialAnswer={localPrompt.response}
             selectedPrompt={localPrompt.prompt}
             onSelectPrompt={(prompt) =>
-              onSelectPrompt(prompt, BioPromtType.ExplorePrompts)
+              onSelectPromt(prompt, BioPromtType.ExplorePrompts)
             }
           />
         );
@@ -156,7 +152,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
             initialAnswer={localPrompt.response}
             selectedPrompt={localPrompt.prompt}
             onSelectPrompt={(prompt) =>
-              onSelectPrompt(prompt, BioPromtType.PickPrompt)
+              onSelectPromt(prompt, BioPromtType.PickPrompt)
             }
           />
         );
@@ -173,7 +169,7 @@ const AddPromptsScreen = ({ navigation, route }: Props) => {
         return <View />;
     }
   }, [
-    onSelectPrompt,
+    onSelectPromt,
     currentPromtType,
     isLoading,
     localPrompt,
