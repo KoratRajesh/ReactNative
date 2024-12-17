@@ -12,7 +12,7 @@ import {
 
 const DatingIntentionSheet = ({
   onPress,
-  isForUpdate: isForUpfate,
+  isForUpdate,
   isLoading,
   initialData,
 }: Props) => {
@@ -39,11 +39,11 @@ const DatingIntentionSheet = ({
     <View style={styles.wrapper}>
       <View style={styles.titleWrapper}>
         <StyledText style={styles.title} variant="h3">
-          {isForUpfate
+          {isForUpdate
             ? 'Update your dating goals'
             : 'What do you want from your dates?'}
         </StyledText>
-        <Show when={isForUpfate}>
+        <Show when={isForUpdate}>
           <StyledText style={styles.subTitle} variant="b2-m">
             {
               "We've updated the list. Read the details and pick that fits you best."
