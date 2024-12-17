@@ -78,7 +78,13 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
   };
 
   const isButtonDisabled = selectedGenders.size === 0;
-  const { mutate, isLoading } = useUserDetailsMutation();
+  const { mutate, isLoading } = useUserDetailsMutation({
+    onSuccess: () => {
+      if (onSubmit) {
+        onSubmit();
+      }
+    },
+  });
 
   const submitHandler = () => {
     confirmationModalRef.current?.present();
@@ -99,14 +105,8 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
       uploadObj['onboardingStatus'] = 'MATCHPREFERENCES';
       uploadObj['isOnboarding'] = true;
     }
-    mutate(uploadObj, {
-      onSuccess: () => {
-        if (onSubmit) {
-          onSubmit();
-        }
-      },
-    });
-  }, [ageRange, flow, mutate, onSubmit, selectedGenders]);
+    mutate(uploadObj);
+  }, [ageRange, flow, mutate, selectedGenders]);
 
   return (
     <>
