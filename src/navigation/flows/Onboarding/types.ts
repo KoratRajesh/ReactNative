@@ -28,6 +28,7 @@ export const OnboardingFlowRoutes = [
   'Schmoozer',
   'MatchPreferencesInit',
   'MatchPreferences',
+  'DatingIntention',
   'MemeVibe',
   'MemeLanguage',
   'MemePreferenceResults',
@@ -58,6 +59,7 @@ export type OnboardingFlowStackParamList = {
   };
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;
+  DatingIntention: undefined;
   MemeSwipeFUE: undefined;
   MemeVibe: undefined;
   MemeVibeInit: undefined;

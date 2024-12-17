@@ -30,4 +30,5 @@ export type FieldData = {
 
 export type EditCardRef = {
   onAddPhotos: (flow: 'normal' | 'verification') => void;
+  onOpenDatingIntention: () => void;
 };

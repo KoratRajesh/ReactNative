@@ -1,6 +1,6 @@
 import Animated, { useAnimatedProps } from 'react-native-reanimated';
 import type { AnimatedPathProps, PathProps, Props } from './types';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { colors, dimensions } from '@foundation';
 
 import Show from '../../Show';
@@ -10,80 +10,12 @@ import { useAnimatedIconColor } from '@providers';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/**
- * @description - A component that renders the *Back with Shaft* icon.
- *
- * @param props.color - Optional prop for setting the color of displayed icon.
- * @param props.size - Size of the square container for icon. Defaults to `16`.
- *
- * @remarks
- *
- * The icon color transitions can be made smooth by not passing the color value to `color`
- * prop. Instead, wrap the icon component sub-tree with `AnimatedIconColorProvider`
- * component (any level above the icon component), create a Reanimated Shared Value (by
- * using the `useSharedValue` or `useDerivedValue` hook at the time of writing) for the
- * color, and passing the shared value to the `colorValue` prop of
- * `AnimatedIconColorProvider`. For example,
- *
- * ```typescript
- * const SomeComponent = () => {
- *    const animatedColor = useDerivedValue(() => {
- *      const grey = '#969696';
- *      const black = '#000000';
- *
- *      return interpolateColor(
- *        disabledAnimation.value,
- *        [0, 1],
- *        [black, grey]
- *      );
- *    });
- *
- *    // The icon will transition from black to grey when disabled.
- *    return (
- *      <AnimatedIconColorProvider colorValue={animatedColor}>
- *        ...
- *          <HeartIcon />
- *        ...
- *      </AnimatedIconColorProvider>
- *    );
- * }
- * ```
- *
- * If the `AnimatedIconColorProvider` component is used at the same time with `color`
- * prop, the latter will take precedence over the former's color value. For example,
- *
- * ```typescript
- * const SomeComponent = () => {
- *    const animatedColor = useDerivedValue(() => {
- *      const grey = '#969696';
- *      const black = '#000000';
- *
- *      return interpolateColor(
- *        disabledAnimation.value,
- *        [0, 1],
- *        [black, grey]
- *      );
- *    });
- *
- *    // The icon will transition from black to grey when disabled.
- *    return (
- *      <AnimatedIconColorProvider colorValue={animatedColor}>
- *        ...
- *          <HeartIcon color="pink" />
- *        ...
- *      </AnimatedIconColorProvider>
- *    );
- * }
- * ```
- *
- * In the above example, the `HeartIcon` icon will be `pink` in color irrespective of
- * the value passed to `colorValue` prop of `AnimatedIconColorProvider` component.
- */
 const HeartIcon = ({
   color,
   isFilled,
   size = dimensions[4],
   fillColor,
+  gradientColors,
 }: Props) => {
   const fColor = fillColor
     ? fillColor
@@ -94,8 +26,24 @@ const HeartIcon = ({
   return (
     <View style={{ aspectRatio: 20 / 20, width: size }}>
       <Svg fill="none" height="100%" viewBox="0 0 20 20" width="100%">
+        <Defs>
+          {gradientColors ? (
+            <LinearGradient id="heartGradient" x1="0" x2="1" y1="0" y2="1">
+              {gradientColors.map((stopColor, index) => (
+                <Stop
+                  key={index}
+                  offset={index / (gradientColors.length - 1)}
+                  stopColor={stopColor}
+                />
+              ))}
+            </LinearGradient>
+          ) : null}
+        </Defs>
         <Show fallback={<AnimatedIconPath fillColor={fColor} />} when={!!color}>
-          <IconPath color={color} fillColor={fColor} />
+          <IconPath
+            color={color}
+            fillColor={gradientColors ? 'url(#heartGradient)' : fColor}
+          />
         </Show>
       </Svg>
     </View>
