@@ -71,7 +71,7 @@ const DatingIntentionField = (props, ref) => {
         <DatingIntentionSheet
           initialData={datingIntentions}
           isLoading={isLoading}
-          isForUpfate={
+          isForUpdate={
             screenFowType === DatingGoalsFlowType.update ||
             (screenFowType === DatingGoalsFlowType.notification &&
               datingIntentions)

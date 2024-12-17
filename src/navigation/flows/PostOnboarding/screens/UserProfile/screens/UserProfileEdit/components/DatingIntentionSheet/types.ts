@@ -1,6 +1,6 @@
 export type Props = {
   onPress: (label: string) => void;
-  isForUpfate: boolean;
+  isForUpdate: boolean;
   isLoading: boolean;
   initialData?: string;
 };

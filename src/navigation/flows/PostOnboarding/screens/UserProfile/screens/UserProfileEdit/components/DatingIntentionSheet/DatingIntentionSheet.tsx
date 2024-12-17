@@ -12,7 +12,7 @@ import {
 
 const DatingIntentionSheet = ({
   onPress,
-  isForUpfate,
+  isForUpdate: isForUpfate,
   isLoading,
   initialData,
 }: Props) => {
