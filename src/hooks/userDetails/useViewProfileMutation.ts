@@ -27,11 +27,10 @@ const useViewProfileMutation = ({
   }
 
   const mutation = useMutation({
-    mutationFn: async ({ payload, otherUserId }) => {
+    mutationFn: async ({ payload }) => {
       return await viewProfile({
         authToken,
         payload,
-        otherUserId,
       });
     },
     onMutate: (data) => {

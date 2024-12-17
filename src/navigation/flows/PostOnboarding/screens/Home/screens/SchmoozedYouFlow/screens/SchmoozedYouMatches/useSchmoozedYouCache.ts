@@ -13,7 +13,8 @@ export type QueryData = {
   visitCounter: number;
   lastVisitDuration: number;
   currentVisitStartTime: number | null;
-  lastReactionStatus: string | 'NA';
+  didVisitViewProfileInLastVisit: boolean;
+  didSchmoozeSomeoneInLastVisit: boolean;
 };
 interface Options<TData>
   extends Omit<
@@ -39,7 +40,8 @@ const useSchmoozedYouCache = <T = QueryData>(options?: Options<T>) => {
           visitCounter: 0,
           lastVisitDuration: 0,
           currentVisitStartTime: 0,
-          lastReactionStatus: '',
+          didVisitViewProfileInLastVisit: false,
+          didSchmoozeSomeoneInLastVisit: false,
         };
       }
     },

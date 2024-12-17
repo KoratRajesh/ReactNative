@@ -97,9 +97,9 @@ const saveAltEmail = async ({ authToken, payload }: SaveAltEmailApiPayload) => {
   return success;
 };
 
-const viewProfile = async ({ authToken, payload, otherUserId }) => {
+const viewProfile = async ({ authToken, payload }) => {
   const { success } = await fetcher<{ success: boolean }>(
-    `${PATH_PREFIX}/view/${otherUserId}`,
+    `${PATH_PREFIX}/view`,
     {
       method: 'POST',
       body: JSON.stringify(payload),

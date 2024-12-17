@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Props } from './types';
 import { useFocusEffect } from '@react-navigation/native';
 import { SchmoozedYouCacheData } from '../useSchmoozedYouCache';
@@ -8,13 +8,7 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   const queryClient = useQueryClient();
-  const key = QueryKeyGenerator.SchmoozedYouCache();
-
-  const fetchMatches = useCallback(() => {
-    console.log('fetching matches');
-    if (!fetchNewMatches) return;
-    fetchNewMatches();
-  }, [fetchNewMatches]);
+  const key = useMemo(() => QueryKeyGenerator.SchmoozedYouCache(), []);
 
   const updateVisitCounter = useCallback(
     (count: number, isDelta: boolean = false) => {
@@ -41,14 +35,17 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
       if (!prev) return prev;
       return {
         ...prev,
-        navigatedToReactionScreen: null,
-        hasReactedToMatch: null,
+        didSchmoozeSomeoneInLastVisit: false,
+        didVisitViewProfileInLastVisit: false,
       };
     });
   }, [queryClient, updateVisitCounter, key]);
 
   const handleScreenFocus = useCallback(() => {
-    console.log(primitiveStorage.getString(MetaInfoStorageKeys.LastRouteName));
+    console.log(
+      'focus',
+      primitiveStorage.getString(MetaInfoStorageKeys.LastRouteName)
+    );
     queryClient.setQueryData<SchmoozedYouCacheData>(key, (prev) => {
       if (!prev) return prev;
       const newData: SchmoozedYouCacheData = {
@@ -61,6 +58,8 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
 
   const handleScreenBlur = useCallback(() => {
     const queryData = queryClient.getQueryData<SchmoozedYouCacheData>(key);
+    console.log('blur', queryData);
+
     if (!queryData || !queryData.currentVisitStartTime) return;
     const visitEndTime = Date.now();
     const previousVisitDuration =
@@ -85,29 +84,26 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
       const conditionOne = queryData.visitCounter === 3;
       const conditionTwo =
         queryData.lastVisitDuration > 10 &&
-        primitiveStorage.getString(MetaInfoStorageKeys.LastRouteName) ===
-          'ReactToMatch' &&
-        queryData.lastReactionStatus === 'NA';
-
-      console.log({ conditionOne, conditionTwo });
+        queryData.didVisitViewProfileInLastVisit &&
+        !queryData.didSchmoozeSomeoneInLastVisit;
 
       const shouldFetchNewMatches = conditionOne || conditionTwo;
 
-      if (shouldFetchNewMatches) {
-        fetchMatches();
+      if (shouldFetchNewMatches && fetchNewMatches) {
+        fetchNewMatches();
         resetCounter();
       }
 
       const timeout = setTimeout(() => {
         registerVisit();
-      }, 3000);
+      }, 0);
 
       return () => {
         clearTimeout(timeout);
-        handleScreenBlur(); // Capture end time when screen is blurred
+        handleScreenBlur();
       };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
-      fetchMatches,
       handleScreenBlur,
       handleScreenFocus,
       queryClient,

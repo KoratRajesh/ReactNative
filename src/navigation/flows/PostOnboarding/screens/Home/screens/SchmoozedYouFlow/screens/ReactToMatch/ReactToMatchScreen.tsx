@@ -215,8 +215,8 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
           if (!prev) return prev;
           return {
             ...prev,
-            lastReactionStatus:
-              actionRef.current.length > 0 ? actionRef.current : 'NA',
+            didVisitViewProfileInLastVisit: true,
+            didSchmoozeSomeoneInLastVisit: actionRef.current === 'schmooze',
           };
         }
       );

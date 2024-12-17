@@ -32,7 +32,6 @@ import {
   IncognitoModalValueContext,
 } from './providers';
 import styles from './sstyles';
-import { useSchmoozedYouTabVisit } from './useSchmoozedYouTabVisit';
 
 const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
@@ -49,16 +48,8 @@ const hasMatchId = (
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
 
-  const { data, isFetchingNextPage, refetch, isRefetching } =
-    useSchmoozedYouMatches();
+  const { data, isFetchingNextPage, isRefetching } = useSchmoozedYouMatches();
 
-  const refetchMatches = useCallback(() => {
-    refetch();
-  }, [refetch]);
-
-  useSchmoozedYouTabVisit({
-    fetchNewMatches: refetchMatches,
-  });
   // console.log('timeSpent', timeSpent);
   // console.log('visitCount', visitCount);
 
@@ -106,14 +97,12 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [navigation]);
 
   const goToSettingsScreen = useCallback(() => {
-    refetch();
-
-    // navigation.navigate('Settings', { scrollToPauseAccount: false });
-    // AnalyticsManager.logEvent({
-    //   eventType: EventEnum.SchmoozedYouScreen,
-    //   eventName: 'Preferences screen',
-    // });
-  }, [refetch]);
+    navigation.navigate('Settings', { scrollToPauseAccount: false });
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Preferences screen',
+    });
+  }, [navigation]);
 
   const navigateToMatchScreen = useCallback(
     (index: number, item?: MatchProfile) => {

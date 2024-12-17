@@ -61,6 +61,7 @@ const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 const tabBarOptions: BottomTabNavigationOptions = {
   headerShown: false,
   freezeOnBlur: true,
+  tabBarStyle: { display: 'none' },
 };
 
 const HomeScreen = ({ navigation }: Props) => {
@@ -399,9 +400,11 @@ const HomeScreen = ({ navigation }: Props) => {
               <HomeScreenTabs.Screen
                 component={AIBotFlow}
                 name="AIBot"
-                options={{
-                  tabBarStyle: { display: 'none' },
-                }}
+                options={
+                  {
+                    // tabBarStyle: { display: 'none' },
+                  }
+                }
               />
 
               <HomeScreenTabs.Screen

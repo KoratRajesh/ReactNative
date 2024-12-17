@@ -3,7 +3,7 @@ import { Platform, Pressable, View, ViewStyle } from 'react-native';
 
 import BotIcon from '../BotIcon';
 import ChatIcon from '../ChatIcon';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import FaceIcon from '../FaceIcon';
 import HeartIcon from '../HeartIcon';
 import type { HomeScreenRoute } from '../../types';
@@ -119,7 +119,17 @@ const TabBar = ({ navigation, state }: Props) => {
       </Pressable>
     );
   });
-  if (state.index === 2 && data?.isFeatureEnabled) {
+
+  const isOnReactToMatch = useMemo(() => {
+    if (state.index !== 1) return false;
+    const syRoute = state.routes.find((item) => item.name === 'SchmoozedYou');
+    if (!syRoute || !syRoute.state) return false;
+    const lastRouteName =
+      syRoute.state.routes[syRoute.state.routes.length - 1].name;
+    return lastRouteName === 'ReactToMatch';
+  }, [state]);
+
+  if (isOnReactToMatch || (state.index === 2 && data?.isFeatureEnabled)) {
     return null;
   }
   return (

@@ -187,7 +187,7 @@ const transformInitData = (rawData: Init_Raw) => {
         externalId: artist.external_id,
         externalSource: artist.external_source,
         name: artist.name,
-        thumbnailUrl: artist.thumbnail_url,
+        thumbnailUrl: artist?.thumbnail_url ?? '',
         title: artist.title,
       })),
     },
