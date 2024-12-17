@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const pathIconMap: Record<HomeScreenRoute, FC<TabBarIconProps>> = {
   ChatList: ChatIcon,
   MemeSwipe: FaceIcon,
-  SchmoozedYouMatches: HeartIcon,
+  SchmoozedYou: HeartIcon,
   AIBot: BotIcon,
 } as const;
 

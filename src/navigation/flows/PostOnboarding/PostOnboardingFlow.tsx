@@ -30,7 +30,6 @@ import {
   OtherTGLocationsScreen,
   PersonalSettingsScreen,
   ProfileVerificationScreen,
-  ReactToMatchScreen,
   RejectedPhotoBlocker,
   RelateScreen,
   SchmoozeGuideScreen,
@@ -147,7 +146,6 @@ import { VideoPlayQueryData } from '@hooks/useVideoPlayQuery';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import firestore from '@react-native-firebase/firestore';
 import messaging from '@react-native-firebase/messaging';
-// import InstallerPackageName from 'react-native-installer-package-name';
 import navigatorOptions from '../navigatorOptions';
 import notifee from '@notifee/react-native';
 import { rejectedMessageText } from '../Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
@@ -157,11 +155,10 @@ import { useDevCycleClient } from '@devcycle/react-native-client-sdk';
 import { useNavigation } from '@react-navigation/native';
 import { useRealm } from '@realm/react';
 
-// import { MatchProfile } from '@api/v3/matches/types';
 const PostOnboardingFlowStack =
   createNativeStackNavigator<PostOnboardingFlowStackParamList>();
 const notShowSuccessToast = [
-  'SchmoozedYouMatches',
+  'SchmoozedYou',
   'ReactToMatch',
   'MatchSuccess',
   'RelateMeme',
@@ -239,6 +236,12 @@ const PostOnboardingFlow = () => {
       .toLowerCase()
       .replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
   };
+
+  const navigateToSchmoozedYouMatches = useCallback(() => {
+    navigation.navigate('Home', {
+      screen: 'SchmoozedYou',
+    });
+  }, [navigation]);
 
   useEffect(() => {
     if (user?.shouldForceVerify) {
@@ -826,10 +829,8 @@ const PostOnboardingFlow = () => {
 
   const onPressToastViewProfile = useCallback(() => {
     Toast.hide();
-    navigation.navigate('Home', {
-      screen: 'SchmoozedYouMatches',
-    });
-  }, [navigation]);
+    navigateToSchmoozedYouMatches();
+  }, [navigateToSchmoozedYouMatches]);
 
   const checkForSchmoozedYouMatches = useCallback(
     (firstTime?: boolean) => {
@@ -841,9 +842,7 @@ const PostOnboardingFlow = () => {
           if (firstTime) {
             if ((config?.activityDateSet.length ?? 0) <= 2) {
               Toast.hide();
-              navigation.navigate('Home', {
-                screen: 'SchmoozedYouMatches',
-              });
+              navigateToSchmoozedYouMatches();
               AnalyticsManager.logEvent({
                 eventType: EventEnum.SchmoozedYouAutoOpen,
                 eventName: 'appeared',
@@ -851,9 +850,7 @@ const PostOnboardingFlow = () => {
             }
           } else {
             Toast.hide();
-            navigation.navigate('Home', {
-              screen: 'SchmoozedYouMatches',
-            });
+            navigateToSchmoozedYouMatches();
             AnalyticsManager.logEvent({
               eventType: EventEnum.SchmoozedYouAutoOpen,
               eventName: 'appeared',
@@ -980,6 +977,7 @@ const PostOnboardingFlow = () => {
       client,
       config,
       initMutate,
+      navigateToSchmoozedYouMatches,
       navigation,
       onPressToastViewProfile,
       pendingMatchList,
@@ -2301,9 +2299,7 @@ const PostOnboardingFlow = () => {
   const onPressSchmoozeTab = () => {
     setShowSchmoozedYouIntroduction(false);
     Toast.hide();
-    navigation.navigate('Home', {
-      screen: 'SchmoozedYouMatches',
-    });
+    navigateToSchmoozedYouMatches();
   };
 
   const onCloseInviteCrushModal = () => {
@@ -2406,10 +2402,6 @@ const PostOnboardingFlow = () => {
               animationDuration: 300,
               // presentation: 'transparentModal',
             }}
-          />
-          <PostOnboardingFlowStack.Screen
-            component={ReactToMatchScreen}
-            name="ReactToMatch"
           />
           <PostOnboardingFlowStack.Screen
             component={ChatMatchGuideScreen}

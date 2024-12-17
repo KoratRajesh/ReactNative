@@ -6,16 +6,17 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   /**
    *
    */
-  const timeSpentOnPage = useRef(0);
+  const counter = useRef(0);
+  console.log('counter', counter.current);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      timeSpentOnPage.current += 1000;
-    }, 1000);
+    const timeout = setTimeout(() => {
+      console.log('counter', counter.current);
+      counter.current += 1;
+    }, 3000);
 
     return () => {
-      console.log('clearing interval', timeSpentOnPage.current);
-      clearInterval(interval);
+      clearTimeout(timeout);
     };
   }, []);
 };

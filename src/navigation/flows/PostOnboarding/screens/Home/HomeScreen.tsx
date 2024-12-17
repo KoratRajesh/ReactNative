@@ -6,7 +6,7 @@ import {
   AIBotFlow,
   ChatListScreen,
   MemeSwipeScreen,
-  SchmoozedYouMatchesScreen,
+  SchmoozedYouFlow,
 } from './screens';
 import { AnalyticsManager, EventEnum, NotificationManager } from '@managers';
 import {
@@ -54,6 +54,7 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
+import useSchmoozedYouCache from './screens/SchmoozedYouFlow/screens/SchmoozedYouMatches/useSchmoozedYouCache';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 
@@ -71,6 +72,8 @@ const HomeScreen = ({ navigation }: Props) => {
     chatListType: 'friends',
     chatRoomType: 'both',
   });
+  // For setting initial visit counter for SchmoozedYouMatches
+  useSchmoozedYouCache();
 
   const [showPauseModal, setShowPauseModal] = useState(false);
 
@@ -389,8 +392,8 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
-                component={SchmoozedYouMatchesScreen}
-                name="SchmoozedYouMatches"
+                component={SchmoozedYouFlow}
+                name="SchmoozedYou"
               />
 
               <HomeScreenTabs.Screen
@@ -421,8 +424,8 @@ const HomeScreen = ({ navigation }: Props) => {
                 name="MemeSwipe"
               />
               <HomeScreenTabs.Screen
-                component={SchmoozedYouMatchesScreen}
-                name="SchmoozedYouMatches"
+                component={SchmoozedYouFlow}
+                name="SchmoozedYou"
               />
 
               <HomeScreenTabs.Screen

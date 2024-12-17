@@ -129,6 +129,7 @@ const QueryKeyGenerator = {
   TimeTracker: () => ['timeTracker'],
   WidgetData: () => ['widget data'],
   ReactedMatchesCache: () => ['reacted matches data'],
+  SchmoozedYouCache: () => ['schmoozed you data'],
   PhotoGallery: () => ['photo', 'gallery'],
   MemeVideoPlay: () => ['meme', 'video', 'play'],
   CrushList: () => ['crush', 'list'],
