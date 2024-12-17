@@ -150,12 +150,25 @@ const NotificationCenterScreen = ({ navigation }: Props) => {
       });
       switch (notification.cta?.action) {
         case 'UPDATE_DATING_INTENTION':
-          navigation.navigate('UserProfile', {
-            screen: 'UserProfileEdit',
-            params: {
-              openDatingIntentions: true,
-            },
-          });
+          {
+            AnalyticsManager.logEvent({
+              eventType: EventEnum.DatingGoals,
+              eventName: 'DG notification clicked',
+              properties: {
+                action: notification.cta?.action,
+                ctaTitle:
+                  notification.cta?.body?.map((a) => a?.text).join(' ') ?? '',
+                topic: notification.topic,
+                notificationId: item.notificationId,
+              },
+            });
+            navigation.navigate('UserProfile', {
+              screen: 'UserProfileEdit',
+              params: {
+                openDatingIntentions: true,
+              },
+            });
+          }
           break;
         case 'EXPAND_CS_MESSAGE':
           navigation.navigate('ChatMessages', {

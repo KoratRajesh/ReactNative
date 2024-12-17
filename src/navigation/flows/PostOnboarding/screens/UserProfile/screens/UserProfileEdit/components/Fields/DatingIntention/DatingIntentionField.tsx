@@ -6,13 +6,16 @@ import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import { BasicDetailsTile } from '../../BasicDetailsTile';
 import DatingIntentionSheet from '../../DatingIntentionSheet';
-import { DatingIntentionFieldRef, DatingIntentionFlowType } from './types';
+import { DatingIntentionFieldRef, DatingGoalsFlowType } from './types';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const field = 'Dating goal';
 const DatingIntentionField = (props, ref) => {
   const bottomSheetRef = useRef<BottomSheetRef>(null);
   const menuSheetRef = useRef<BottomModalRef>(null);
-  const [isForUpfate, setIsForUpfate] = useState(false);
+  const [screenFowType, setScreenFowType] = useState(
+    DatingGoalsFlowType.normal
+  );
 
   const { data: datingIntentions } = useUserDetailsQuery({
     select: (data) => data.datingIntentions,
@@ -28,19 +31,27 @@ const DatingIntentionField = (props, ref) => {
     },
   });
 
-  const onPressTile = (type: DatingIntentionFlowType) => {
-    if (
-      type === DatingIntentionFlowType.update ||
-      (type === DatingIntentionFlowType.notification && datingIntentions)
-    ) {
-      setIsForUpfate(true);
-    } else {
-      setIsForUpfate(false);
-    }
+  const onPressTile = (type: DatingGoalsFlowType) => {
+    setScreenFowType(type);
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingGoals,
+      eventName: 'Dating Goals Bottom Sheet',
+      properties: {
+        flow: type,
+      },
+    });
     bottomSheetRef.current?.present();
   };
 
   const onSave = (label: string) => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingGoals,
+      eventName: 'Save Button',
+      properties: {
+        option: label,
+        flow: screenFowType,
+      },
+    });
     mutateAsync({ datingIntentions: label });
     if (label == '') {
       menuSheetRef.current?.dismiss();
@@ -54,13 +65,19 @@ const DatingIntentionField = (props, ref) => {
       <BasicDetailsTile
         field={field}
         value={datingIntentions}
-        onPress={() => onPressTile(DatingIntentionFlowType.normal)}
+        onPress={() => onPressTile(DatingGoalsFlowType.normal)}
       />
       <BottomSheet ref={bottomSheetRef} name="datingIntentions">
         <DatingIntentionSheet
           initialData={datingIntentions}
-          isForUpfate={isForUpfate}
           isLoading={isLoading}
+          isForUpfate={
+            screenFowType === DatingGoalsFlowType.update ||
+            (screenFowType === DatingGoalsFlowType.notification &&
+              datingIntentions)
+              ? true
+              : false
+          }
           onPress={onSave}
         />
       </BottomSheet>

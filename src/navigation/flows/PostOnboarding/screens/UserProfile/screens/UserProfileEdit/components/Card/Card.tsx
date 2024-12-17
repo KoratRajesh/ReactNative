@@ -54,7 +54,7 @@ import {
   useToggleDatingIntentions,
   useUserDetailsQuery,
 } from '@hooks';
-import { DatingIntentionFlowType } from '../Fields/DatingIntention/types';
+import { DatingGoalsFlowType } from '../Fields/DatingIntention/types';
 
 const toolTipTextMap = {
   verify: 'Verify your photo',
@@ -171,8 +171,12 @@ const Card = forwardRef<EditCardRef, Props>(
 
     useEffect(() => {
       if (showUpdateDatingIntentionsSheet) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.DatingGoals,
+          eventName: 'DG Update received',
+        });
         datingIntentionFieldRef.current?.openSelectionSheet(
-          DatingIntentionFlowType.update
+          DatingGoalsFlowType.update
         );
         setDatingIntentionsBottomSheetShown();
       }
@@ -296,7 +300,7 @@ const Card = forwardRef<EditCardRef, Props>(
           break;
         case 'DatingGoal':
           datingIntentionFieldRef.current?.openSelectionSheet(
-            DatingIntentionFlowType.normal
+            DatingGoalsFlowType.widget
           );
           break;
         case 'Bingelist':
@@ -345,7 +349,7 @@ const Card = forwardRef<EditCardRef, Props>(
           onAddPhotos: (flow) => galleryFieldRef.current?.onAddPhotos(flow),
           onOpenDatingIntention: () =>
             datingIntentionFieldRef.current?.openSelectionSheet(
-              DatingIntentionFlowType.notification
+              DatingGoalsFlowType.notification
             ),
         };
       },

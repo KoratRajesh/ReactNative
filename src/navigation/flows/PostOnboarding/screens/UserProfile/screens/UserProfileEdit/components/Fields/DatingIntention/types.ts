@@ -1,9 +1,10 @@
 export interface DatingIntentionFieldRef {
-  openSelectionSheet: (flow: DatingIntentionFlowType) => void;
+  openSelectionSheet: (flow: DatingGoalsFlowType) => void;
 }
 
-export enum DatingIntentionFlowType {
-  notification,
-  update,
-  normal,
+export enum DatingGoalsFlowType {
+  notification = 'Notification',
+  update = 'Update',
+  widget = 'Widget',
+  normal = 'Normal',
 }

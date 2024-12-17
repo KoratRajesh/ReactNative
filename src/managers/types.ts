@@ -239,4 +239,7 @@ export enum EventEnum {
 
   //Promt Sheet
   PromptBottomSheet = 'Prompt Bottom Sheet',
+
+  //Dating goals
+  DatingGoals = 'Dating goals',
 }

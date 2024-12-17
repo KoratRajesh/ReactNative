@@ -8,6 +8,7 @@ import { Props } from './types';
 import { useState } from 'react';
 import { useFetchInitData, useUserDetailsMutation } from '@hooks';
 import { DatingGoals, DatingIntentionTile } from './components';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const DatingIntentionScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
@@ -19,6 +20,13 @@ const DatingIntentionScreen = ({ navigation }: Props) => {
 
   const { isLoading, mutateAsync } = useUserDetailsMutation();
   const submitHandler = async () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.DatingGoals,
+      eventName: 'Continue Button',
+      properties: {
+        option: selectedIntention?.title,
+      },
+    });
     await mutateAsync({
       datingIntentions: selectedIntention?.title,
     });
