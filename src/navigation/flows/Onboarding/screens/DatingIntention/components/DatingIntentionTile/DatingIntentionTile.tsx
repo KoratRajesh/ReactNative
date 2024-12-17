@@ -1,19 +1,14 @@
 import { Radio, Show, StyledText } from '@components';
 import { Pressable, View, ViewStyle } from 'react-native';
 import styles from './styles';
-import { DatingGoals } from './types';
+import { Props } from './types';
 
 const DatingIntentionTile = ({
   goal,
   onPress,
   isSelected,
   isRadioSelection = false,
-}: {
-  goal: DatingGoals;
-  onPress: () => void;
-  isSelected?: boolean;
-  isRadioSelection?: boolean;
-}) => {
+}: Props) => {
   const radioSelectionTileStyle: ViewStyle = isSelected
     ? styles.selectedRadioTile
     : styles.defaultRadioTile;
