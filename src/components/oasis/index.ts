@@ -17,12 +17,14 @@ export { default as VideoContent } from './VideoContent';
 export { default as RNVideo } from './RNVideo';
 export { default as DashedLine } from './DashedLine';
 export { default as BottomModal } from './BottomModal';
+export { default as CenterModal } from './CenterModal';
 export { default as AuthImage } from './AuthImage';
 export { default as HighlightedText } from './HighlightedText';
 
 // Named exports
 export * from './BlurView';
 export * from './BottomModal';
+export * from './CenterModal';
 export * from './BottomSheet';
 export * from './Button';
 export * from './Carousel';
