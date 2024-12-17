@@ -27,6 +27,7 @@ export type UserProfileScreenStackParamList = {
     openCompletetionModal?: boolean;
     scrollToSection?: EditProfileSectionEnum;
     openSelfProfile?: boolean;
+    openDatingIntentions?: boolean;
   };
   UserProfileOverview: {
     initialCard?: PurchasableGroupTypes;

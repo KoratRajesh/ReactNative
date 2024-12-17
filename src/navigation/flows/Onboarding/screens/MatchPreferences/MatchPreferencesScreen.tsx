@@ -3,7 +3,7 @@ import { MatchPreferencesWrapper } from '@navigation/flows/Common';
 
 const MatchPreferencesScreen = ({ navigation }: Props) => {
   const submitHandler = () => {
-    navigation.navigate('MemeVibeInit');
+    navigation.navigate('DatingIntention');
   };
 
   return (

@@ -33,6 +33,7 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
         work,
         school,
         hometown,
+        datingIntentions,
         languages,
         bioPromptResponses,
         watchlist,
@@ -64,6 +65,10 @@ const CompleteProfileModal = ({ onDismiss, onPressField }) => {
 
       if (!hometown?.length) {
         addProfileField('Hometown', 'ADD', 'Hometown');
+      }
+
+      if (!datingIntentions?.length) {
+        addProfileField('Dating goal', 'ADD', 'DatingGoal');
       }
 
       if (!languages?.length) {
