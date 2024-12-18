@@ -1,14 +1,17 @@
 import { useCallback, useMemo } from 'react';
-import { Props } from './types';
+
 import { useFocusEffect } from '@react-navigation/native';
-import { SchmoozedYouCacheData } from '../useSchmoozedYouCache';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { useViewProfileMutation } from '@hooks';
+
+import { Props } from './types';
+import { SchmoozedYouCacheData } from '../useSchmoozedYouCache';
 
 const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   const queryClient = useQueryClient();
   const key = useMemo(() => QueryKeyGenerator.SchmoozedYouCache(), []);
+  const { mutate } = useViewProfileMutation({});
 
   const updateVisitCounter = useCallback(
     (count: number, isDelta: boolean = false) => {
@@ -26,8 +29,40 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   );
 
   const registerVisit = useCallback(() => {
+    // Increment visit counter
     updateVisitCounter(1, true);
-  }, [updateVisitCounter]);
+
+    // Fetch current query data
+    const queryData = queryClient.getQueryData<SchmoozedYouCacheData>(key);
+    if (!queryData) return;
+
+    const { gridItems, viewedProfileIds } = queryData;
+
+    const nonVisitedGridItems = Array.from(gridItems).filter(
+      (item) => !viewedProfileIds.has(item)
+    );
+
+    if (nonVisitedGridItems.length > 0) {
+      mutate({
+        payload: {
+          flow_name: 'SY_MINI_VIEW',
+          other_user_ids: nonVisitedGridItems,
+        },
+      });
+    }
+
+    queryClient.setQueryData<SchmoozedYouCacheData>(key, (prev) =>
+      prev
+        ? {
+            ...prev,
+            viewedProfileIds: new Set([
+              ...prev.viewedProfileIds,
+              ...prev.gridItems,
+            ]),
+          }
+        : prev
+    );
+  }, [queryClient, key, updateVisitCounter, mutate]);
 
   const resetCounter = useCallback(() => {
     updateVisitCounter(0);
@@ -37,15 +72,13 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
         ...prev,
         didSchmoozeSomeoneInLastVisit: false,
         didVisitViewProfileInLastVisit: false,
+        viewedProfileIds: new Set<number>(),
       };
     });
   }, [queryClient, updateVisitCounter, key]);
 
   const handleScreenFocus = useCallback(() => {
-    console.log(
-      'focus',
-      primitiveStorage.getString(MetaInfoStorageKeys.LastRouteName)
-    );
+    console.log('focus');
     queryClient.setQueryData<SchmoozedYouCacheData>(key, (prev) => {
       if (!prev) return prev;
       const newData: SchmoozedYouCacheData = {
@@ -58,7 +91,6 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
 
   const handleScreenBlur = useCallback(() => {
     const queryData = queryClient.getQueryData<SchmoozedYouCacheData>(key);
-    console.log('blur', queryData);
 
     if (!queryData || !queryData.currentVisitStartTime) return;
     const visitEndTime = Date.now();
@@ -73,6 +105,7 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
         lastVisitDuration: previousVisitDuration,
       };
     });
+    console.log('blur');
   }, [queryClient, key]);
 
   useFocusEffect(

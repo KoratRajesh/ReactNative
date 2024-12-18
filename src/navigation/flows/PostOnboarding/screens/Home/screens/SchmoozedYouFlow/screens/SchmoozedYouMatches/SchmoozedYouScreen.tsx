@@ -32,6 +32,9 @@ import {
   IncognitoModalValueContext,
 } from './providers';
 import styles from './sstyles';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
+import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 
 const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
@@ -47,6 +50,7 @@ const hasMatchId = (
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
+  const queryClient = useQueryClient();
 
   const { data, isFetchingNextPage, isRefetching } = useSchmoozedYouMatches();
 
@@ -196,9 +200,23 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       ];
     }
 
-    // Extract matchSuggestion property from each item
+    queryClient.setQueryData<SchmoozedYouCacheData>(
+      QueryKeyGenerator.SchmoozedYouCache(),
+      (prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          gridItems: new Set(
+            finalList.map(
+              (item) => item.matchSuggestion.otherUserProfile.userId
+            )
+          ),
+        };
+      }
+    );
+
     return finalList.map((item) => item.matchSuggestion);
-  }, [matchList]);
+  }, [matchList, queryClient]);
 
   const sections = useMemo(() => {
     // Recreate the compliments and others arrays based on dataToRender

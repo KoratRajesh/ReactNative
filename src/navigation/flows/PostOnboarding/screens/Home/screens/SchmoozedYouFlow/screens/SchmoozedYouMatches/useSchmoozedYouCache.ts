@@ -15,6 +15,8 @@ export type QueryData = {
   currentVisitStartTime: number | null;
   didVisitViewProfileInLastVisit: boolean;
   didSchmoozeSomeoneInLastVisit: boolean;
+  viewedProfileIds: Set<number>;
+  gridItems: Set<number>;
 };
 interface Options<TData>
   extends Omit<
@@ -42,6 +44,8 @@ const useSchmoozedYouCache = <T = QueryData>(options?: Options<T>) => {
           currentVisitStartTime: 0,
           didVisitViewProfileInLastVisit: false,
           didSchmoozeSomeoneInLastVisit: false,
+          viewedProfileIds: new Set<number>(),
+          gridItems: new Set<number>(),
         };
       }
     },
