@@ -21,16 +21,13 @@ const styles = StyleSheet.create({
   flatListContent: { paddingBottom: 8 },
   innerWrapper: {
     flex: 1,
-    gap: dimensions[4],
+    gap: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     width: '100%',
   },
   itemSeparator: { height: 16 },
   wrapper: {
-    alignItems: 'center',
     flex: 1,
-    gap: dimensions[5],
-    position: 'relative',
   },
 });
 

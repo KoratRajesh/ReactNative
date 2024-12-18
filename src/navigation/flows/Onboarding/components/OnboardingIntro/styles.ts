@@ -16,8 +16,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary.blueShadesBlue_10,
     borderRadius: dimensions[5],
     marginHorizontal: dimensions[5],
-    paddingHorizontal: dimensions[5],
-    paddingVertical: dimensions[2],
+    padding: dimensions[3],
   },
   image: {
     aspectRatio: 0.83,

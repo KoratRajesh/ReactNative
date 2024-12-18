@@ -107,7 +107,7 @@ const NameGenderFormScreen = ({ navigation }: Props) => {
               style={{ color: colors.typography.onyx }}
               variant="b2-m"
             >
-              You won’t be able to change this later.
+              You won’t be able to change this later
             </StyledText>
           </View>
           <View style={styles.form}>

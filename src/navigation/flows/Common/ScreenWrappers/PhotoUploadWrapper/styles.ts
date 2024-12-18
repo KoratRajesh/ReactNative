@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   contentWrapper: {
     flex: 1,
     flexDirection: 'column',
-    gap: dimensions[7],
+    gap: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   infoWrapper: { gap: dimensions[1], marginTop: dimensions[2] },

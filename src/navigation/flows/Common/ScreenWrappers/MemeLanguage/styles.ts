@@ -9,10 +9,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
     paddingTop: 12,
   },
-  header: { gap: dimensions[2], marginTop: dimensions[3] },
+  header: { gap: dimensions[2], marginTop: dimensions[2] },
   headerDescription: { color: colors.typography.onyx },
   headerWrapper: {
-    gap: dimensions[6],
+    gap: dimensions[5],
     paddingHorizontal: gridSystem.screenGrid.horizontalPadding,
   },
   list: {
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   },
   wrapper: {
     flex: 1,
-    gap: dimensions[8],
+    gap: dimensions[5],
     position: 'relative',
   },
 });

@@ -89,7 +89,6 @@ const GenderField = forwardRef<FormFieldRef<'GENDER'>, Props>(
     return (
       <View style={styles.wrapper}>
         <View style={styles.innerWrapper}>
-          <StyledText>I identify as</StyledText>
           <View style={styles.genderWrapper}>{renderedGenders}</View>
         </View>
         <Show when={isInvalid}>

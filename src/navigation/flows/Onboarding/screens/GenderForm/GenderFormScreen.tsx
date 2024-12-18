@@ -145,7 +145,6 @@ const GenderFormScreen = ({ navigation }: Props) => {
           style={{
             flexDirection: 'row',
             alignSelf: 'center',
-            alignItems: 'center',
             gap: 8,
             position: 'absolute',
             bottom: 120,

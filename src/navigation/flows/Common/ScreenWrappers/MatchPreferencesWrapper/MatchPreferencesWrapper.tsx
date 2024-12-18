@@ -20,7 +20,7 @@ const MatchPreferencesWrapper = ({ submitHandler, flow }: Props) => {
           <View style={{ marginBottom: 12 }}>
             <ProfileProgressBar progress={8} />
           </View>
-          <View style={{ gap: dimensions[2], marginTop: 12 }}>
+          <View style={{ gap: dimensions[2], marginTop: 4 }}>
             <StyledText variant="h3">💃🏼 Who would you like to date?</StyledText>
             <StyledText
               style={{ color: colors.typography.onyx }}
