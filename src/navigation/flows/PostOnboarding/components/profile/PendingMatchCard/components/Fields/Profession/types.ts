@@ -6,13 +6,14 @@ export type Props = {
     Work: string | undefined;
     College: string | undefined;
     'Languages I know': string | undefined;
+    occupationalStatus: string;
   };
   variant: 'blue' | 'green';
 };
 
 export type FieldProps = {
   source: FastImageProps['source'];
-  field: keyof typeof assetMap;
+  field?: keyof typeof assetMap;
   value: string;
 };
 export type DividerProps = {

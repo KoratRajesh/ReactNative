@@ -29,22 +29,41 @@ const ProfessionField = ({ profession, variant }: Props) => {
   };
   const keys = useMemo(() => {
     const items: string[] = [];
+    if (
+      (!profession.Work || profession.Work.length === 0) &&
+      (!profession.College || profession.College.length === 0)
+    ) {
+      if (profession.occupationalStatus === 'studying') {
+        items.push('Currently studying');
+      } else if (profession.occupationalStatus === 'working') {
+        items.push('Currently working');
+      }
+    }
     for (const key in profession) {
+      if (key === 'occupationalStatus') continue;
       if (profession[key] && profession[key].length > 0) {
         items.push(key);
       }
     }
     return items;
   }, [profession]);
-  const renderFields = keys.map((field, index) => {
+  const renderFields = keys.map((key, index) => {
+    const isOccupationalStatus = key.startsWith('Currently');
+    const field = isOccupationalStatus
+      ? key.includes('studying')
+        ? 'College'
+        : 'Work'
+      : (key as Fields);
+    const value = isOccupationalStatus ? key : (profession[field] as string);
+    const source = assetMap[field] ? assetMap[field][variant] : '';
     return (
-      <Fragment key={field}>
+      <Fragment key={key}>
         <Field
-          field={field as Fields}
-          source={assetMap[field] ? assetMap[field][variant] : ''}
-          value={profession[field] as string}
+          field={isOccupationalStatus ? undefined : field}
+          source={source}
+          value={value}
         />
-        <Show when={index != keys.length - 1}>
+        <Show when={index !== keys.length - 1}>
           <Divider variant={variant} />
         </Show>
       </Fragment>
@@ -72,10 +91,15 @@ const Field = ({ source, field, value }: FieldProps) => {
     <View style={styles.profession}>
       <FastImage source={source} style={styles.fieldIcon} />
       <View style={styles.professionTextWrapper}>
-        <StyledText style={styles.professionTitle} variant="b1-m">
-          {field}
-        </StyledText>
-        <StyledText style={styles.professionText} variant="h4">
+        <Show when={!!field}>
+          <StyledText style={styles.professionTitle} variant="b1-m">
+            {field}
+          </StyledText>
+        </Show>
+        <StyledText
+          style={styles.professionText}
+          variant={field ? 'h4' : 'b1-m'}
+        >
           {value}
         </StyledText>
       </View>

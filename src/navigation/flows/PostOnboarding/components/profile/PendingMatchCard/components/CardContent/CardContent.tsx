@@ -65,6 +65,7 @@ const CardContent = ({
     Work: otherUserProfile.work,
     College: otherUserProfile.school,
     'Languages I know': otherUserProfile.languages?.join(', '),
+    occupationalStatus: otherUserProfile.occupationalStatus,
   };
   const moreSections = {
     datingIntentions: otherUserProfile.datingIntentions,
