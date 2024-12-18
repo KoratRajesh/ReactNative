@@ -27,6 +27,10 @@ const MAX_AGE: number = Constants.expoConfig?.extra?.userMaxAge;
 const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
   const { data } = useUserDetailsQuery();
   const confirmationModalRef = useRef<CenterModalRef>(null);
+  const genderMap: { [key: string]: string } = {
+    Male: 'Men',
+    Female: 'Women',
+  };
 
   const calculateAge = useCallback((birthday: Date) => {
     const calculatedAge = getAge(birthday);
@@ -108,6 +112,9 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
     mutate(uploadObj);
   }, [ageRange, flow, mutate, selectedGenders]);
 
+  const gendersString = [...selectedGenders]
+    .map((gender) => genderMap[gender] || gender)
+    .join(', ');
   return (
     <>
       <View style={styles.wrapper}>
@@ -124,9 +131,9 @@ const Form = ({ initialSelectedGenders = [], onSubmit, flow }: Props) => {
       </View>
       <CenterModal ref={confirmationModalRef}>
         <ConfirmationModal
-          highlightWord={[...selectedGenders].join(', ')}
+          highlightWord={gendersString}
           subtitle="If not, edit your preferences now"
-          title={`You want to match with ${[...selectedGenders].join(', ')}?`}
+          title={`You want to match with ${gendersString}?`}
           icon={
             <HeartIcon
               isFilled

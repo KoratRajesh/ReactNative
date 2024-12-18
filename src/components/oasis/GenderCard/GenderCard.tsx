@@ -16,6 +16,8 @@ import * as Haptics from 'expo-haptics';
 const imageSources = {
   Female: require('@assets/images/common/female-avatar.webp'),
   Male: require('@assets/images/common/male-avatar.webp'),
+  Women: require('@assets/images/common/female-avatar.webp'),
+  Men: require('@assets/images/common/male-avatar.webp'),
   'Non-Binary': require('@assets/images/common/non-binary-avatar.webp'),
 };
 const GenderCard = ({

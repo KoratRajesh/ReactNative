@@ -21,6 +21,10 @@ const GenderList = ({ onChangeData }) => {
   const { selectedGenders, toggleGender } = useSelectedGenders(
     initialSelectedGenders
   );
+  const genderMap: { [key: string]: string } = {
+    Male: 'Men',
+    Female: 'Women',
+  };
 
   const renderedGenders: ReactNode[] = [];
   for (const genderLabel in genders) {
@@ -41,7 +45,7 @@ const GenderList = ({ onChangeData }) => {
     renderedGenders.push(
       <GenderCard
         key={genderLabel}
-        gender={genderValue}
+        gender={genderMap[genderValue] || genderValue}
         isOnboarding={false}
         isSelected={selectedGenders.has(genderValue)}
         variant="vertical"
