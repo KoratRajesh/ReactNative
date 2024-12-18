@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { borderRadii, colors, dimensions, gridSystem } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 
 const styles = StyleSheet.create({
   genderSection: { gap: dimensions[5] },
@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadii['lg'],
     borderWidth: 1.2,
     gap: dimensions[6],
-    paddingHorizontal: gridSystem.nestedGrid.horizontalPadding,
+    paddingHorizontal: dimensions[4],
     paddingVertical: dimensions[6],
   },
 });

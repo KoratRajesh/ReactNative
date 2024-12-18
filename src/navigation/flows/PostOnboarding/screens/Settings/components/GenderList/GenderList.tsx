@@ -44,6 +44,7 @@ const GenderList = ({ onChangeData }) => {
         gender={genderValue}
         isOnboarding={false}
         isSelected={selectedGenders.has(genderValue)}
+        variant="vertical"
         onChange={setToggleGender}
       />
     );

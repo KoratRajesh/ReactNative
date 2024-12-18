@@ -1,11 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, dimensions } from '@foundation';
-import { ArrowIcon, IconButton, ScreenFrame, StyledText } from '@components';
+import {
+  ArrowIcon,
+  BirthdayIcon,
+  CenterModal,
+  CenterModalRef,
+  IconButton,
+  ScreenFrame,
+  StyledText,
+} from '@components';
 import { AgeInput, Calendar } from './components';
-import { ProfileProgressBar } from '../../components';
+import { ConfirmationModal, ProfileProgressBar } from '../../components';
 
 import { styles } from './styles';
 
@@ -30,6 +38,8 @@ const AgeFormScreen = ({ navigation }: Props) => {
 
   const ageRef = useRef<AgeRefProps>(null);
   const [showOnCalendar, setShowOnCalendar] = useState(true);
+  const confirmationModalRef = useRef<CenterModalRef>(null);
+  const [usersAge, setUsersAge] = useState(0);
 
   const [ageData, setAgeData] = useState<AgeData>({
     day: '',
@@ -90,44 +100,39 @@ const AgeFormScreen = ({ navigation }: Props) => {
 
   const onSubmit = () => {
     if (ageRef.current) {
-      const dob = ageRef.current?.getDob();
-      const age = getAge(dob);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      Alert.alert(
-        `Your age is ${age}`,
-        'Make sure this is your correct age as you can’t change this later',
-        [
-          {
-            text: 'Cancel',
-            style: 'cancel',
-            onPress: () => {},
-          },
-          {
-            text: 'Confirm',
-            onPress: async () => {
-              increaseProgress();
-              await mutateAsync({
-                dob,
-                onboardingStatus: 'AGE',
-                isOnboarding: true,
-              });
-              if (age && age < 18) {
-                const isUnderageFlowActive =
-                  config?.isUnderageFlowActive ?? false;
-                navigation.navigate('AgeBlocker', {
-                  dobTs: dob.toISOString(),
-                  isUnderageFlowActive,
-                  parent: 'age',
-                });
-              } else {
-                navigation.navigate('NotificationPermission');
-              }
-            },
-          },
-        ]
-      );
+      setUsersAge(getAge(ageRef.current?.getDob()) ?? 0);
+      confirmationModalRef.current?.present();
     }
   };
+
+  const onPressCancel = () => {
+    confirmationModalRef.current?.dismiss();
+  };
+
+  const onPressConfirm = useCallback(async () => {
+    confirmationModalRef.current?.dismiss();
+    if (ageRef.current) {
+      const dob = ageRef.current?.getDob();
+      const age = getAge(dob);
+      increaseProgress();
+      await mutateAsync({
+        dob,
+        onboardingStatus: 'AGE',
+        isOnboarding: true,
+      });
+      if (age && age < 18) {
+        const isUnderageFlowActive = config?.isUnderageFlowActive ?? false;
+        navigation.navigate('AgeBlocker', {
+          dobTs: dob.toISOString(),
+          isUnderageFlowActive,
+          parent: 'age',
+        });
+      } else {
+        navigation.navigate('NotificationPermission');
+      }
+    }
+  }, [config?.isUnderageFlowActive, increaseProgress, mutateAsync, navigation]);
 
   const isDisabled = !hasMaxLengthReached || !showOnCalendar;
 
@@ -168,6 +173,16 @@ const AgeFormScreen = ({ navigation }: Props) => {
             />
           </View>
         </View>
+        <CenterModal ref={confirmationModalRef}>
+          <ConfirmationModal
+            highlightWord={`${usersAge}`}
+            icon={<BirthdayIcon />}
+            subtitle="Make sure this is your correct age as you can’t change this later"
+            title={`You are ${usersAge}`}
+            onCancel={onPressCancel}
+            onConfirm={onPressConfirm}
+          />
+        </CenterModal>
       </ScreenFrame>
     </KeyboardAvoidingView>
   );
