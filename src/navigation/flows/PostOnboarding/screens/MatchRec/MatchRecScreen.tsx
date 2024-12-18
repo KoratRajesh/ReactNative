@@ -567,14 +567,17 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
   }, [matchProfileData]);
 
   useEffect(() => {
-    if (matchProfileData)
+    if (matchProfileData) {
       viewProfileMutate({
-        otherUserId: matchProfileData?.otherUserProfile.userId,
         payload: {
           flow_name:
-            route.params.type === 'pending' ? 'match_rec' : 'u1_match_rec',
+            route.params.type === 'pending'
+              ? 'MATCH_REC_VIEW'
+              : 'U1_MATCH_REC_VIEW',
+          other_user_ids: [matchProfileData.otherUserProfile.userId],
         },
       });
+    }
   }, [matchProfileData, route.params.type, viewProfileMutate]);
 
   useFocusEffect(() => {

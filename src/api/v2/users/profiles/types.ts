@@ -139,7 +139,9 @@ export type RegisterProfileViewPayload = {
       | 'SY_MINI_VIEW'
       | 'SY_FULL_VIEW'
       | 'SY_POST_MATCH_VIEW'
-      | 'CHAT_PROFILE_VIEW';
+      | 'CHAT_PROFILE_VIEW'
+      | 'MATCH_REC_VIEW'
+      | 'U1_MATCH_REC_VIEW';
     other_user_ids: number[];
   };
 };

@@ -6,6 +6,7 @@ import {
   SaveUserProfileAPIResponse,
   ToggleEmailNotificationStatusApiPayload,
   UserProfileRawData,
+  RegisterProfileViewPayload,
 } from './types';
 import { convertProfileDataToPayload, convertResToProfileData } from './utils';
 import { fetcher, getHeaders } from '../../../utils';
@@ -97,7 +98,10 @@ const saveAltEmail = async ({ authToken, payload }: SaveAltEmailApiPayload) => {
   return success;
 };
 
-const viewProfile = async ({ authToken, payload }) => {
+const viewProfile = async ({
+  authToken,
+  payload,
+}: RegisterProfileViewPayload) => {
   const { success } = await fetcher<{ success: boolean }>(
     `${PATH_PREFIX}/view`,
     {

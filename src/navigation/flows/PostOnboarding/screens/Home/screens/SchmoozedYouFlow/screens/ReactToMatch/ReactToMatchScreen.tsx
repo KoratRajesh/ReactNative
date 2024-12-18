@@ -18,6 +18,7 @@ import {
   useReactToMatchMutation,
   useSchmoozedYouMatches,
   useScreenCapture,
+  useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 import { useQueryClient } from '@providers';
@@ -51,6 +52,8 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage, data } =
     useSchmoozedYouMatches();
+
+  const { mutate: viewProfileMutate } = useViewProfileMutation({});
 
   const matchList = useMemo(() => {
     if (!data) return [];
@@ -225,6 +228,15 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       listener();
     };
   }, [navigation, queryClient]);
+
+  useEffect(() => {
+    viewProfileMutate({
+      payload: {
+        flow_name: 'SY_FULL_VIEW',
+        other_user_ids: [route.params.item.otherUserProfile.userId],
+      },
+    });
+  }, [route.params, viewProfileMutate]);
 
   return (
     <BottomSheetProvider>
