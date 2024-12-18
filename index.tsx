@@ -56,7 +56,9 @@ Adjust.getIdfv((a) => {
 });
 const handleDeepLink = (deeplink: { url: string }) => {
   console.log('url', deeplink.url);
-  Adjust.processDeeplink(new AdjustDeeplink(deeplink.url));
+  if (deeplink.url.includes('adj')) {
+    Adjust.processDeeplink(new AdjustDeeplink(deeplink.url));
+  }
 };
 Linking.addEventListener('url', handleDeepLink);
 Linking.getInitialURL().then((url) => {
