@@ -56,4 +56,5 @@ export enum MetaInfoStorageKeys {
   PublicKeys = 'meta.publicKeys',
   CloudinaryKeys = 'meta.cloudinaryKeys',
   LastSentMessageTime = 'meta.lastSentMessageTime',
+  BioTipsShown = 'meta.bioTipsShown',
 }

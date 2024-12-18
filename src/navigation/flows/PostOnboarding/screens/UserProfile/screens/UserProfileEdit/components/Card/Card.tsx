@@ -3,6 +3,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import {
   BingeListField,
   DatingIntentionField,
+  DatingIntentionFieldRef,
   DrinkingField,
   FieldRef,
   GenderField,
@@ -45,10 +46,15 @@ import { ProfileVerificationTile } from '../ProfileVerificationTile';
 import { RefreshControl } from 'react-native-gesture-handler';
 import Tip from '@components/oasis/Tooltip/Tip';
 import UnfilledSections from '../UnfilledSections';
-import { UserProfile } from '@types';
+import { InitData, UserProfile } from '@types';
 import styles from './styles';
 import { useQueryClient } from '@providers';
-import { useUserDetailsQuery } from '@hooks';
+import {
+  useFetchInitData,
+  useToggleDatingIntentions,
+  useUserDetailsQuery,
+} from '@hooks';
+import { DatingGoalsFlowType } from '../Fields/DatingIntention/types';
 
 const toolTipTextMap = {
   verify: 'Verify your photo',
@@ -79,6 +85,7 @@ const Card = forwardRef<EditCardRef, Props>(
     const hometownFieldRef = useRef<FieldRef>(null);
     const promptsFieldRef = useRef<FieldRef>(null);
     const languageFieldRef = useRef<FieldRef>(null);
+    const datingIntentionFieldRef = useRef<DatingIntentionFieldRef>(null);
 
     const moreSectionViewRef = useRef<View>(null);
     const promptViewRef = useRef<View>(null);
@@ -101,6 +108,11 @@ const Card = forwardRef<EditCardRef, Props>(
 
     const queryClient = useQueryClient();
     const isUnderAge = (getAge(user?.dob ?? new Date()) ?? 0) < 18;
+
+    const { data: showUpdateDatingIntentionsSheet } = useFetchInitData({
+      select: (data) => data.showUpdateDatingIntentionsBottomSheet,
+    });
+    const { mutateAsync } = useToggleDatingIntentions({});
 
     useEffect(() => {
       if (openProfileCompleteModal) {
@@ -143,6 +155,33 @@ const Card = forwardRef<EditCardRef, Props>(
         );
       }
     }, [queryClient, user]);
+
+    const setDatingIntentionsBottomSheetShown = useCallback(async () => {
+      await mutateAsync({});
+      queryClient.setQueryData(
+        QueryKeyGenerator.InitData(),
+        (data: InitData) => {
+          return {
+            ...data,
+            showUpdateDatingIntentionsBottomSheet: false,
+          };
+        }
+      );
+    }, [mutateAsync, queryClient]);
+
+    useEffect(() => {
+      if (showUpdateDatingIntentionsSheet) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.DatingGoals,
+          eventName: 'DG Update received',
+        });
+        datingIntentionFieldRef.current?.openSelectionSheet(
+          DatingGoalsFlowType.update
+        );
+        setDatingIntentionsBottomSheetShown();
+      }
+    }, [setDatingIntentionsBottomSheetShown, showUpdateDatingIntentionsSheet]);
+
     const firstTimeRef = useRef(true);
     const scrollToSection = useCallback(() => {
       switch (scrollTo) {
@@ -259,6 +298,11 @@ const Card = forwardRef<EditCardRef, Props>(
         case 'Hometown':
           hometownFieldRef.current?.onAddField();
           break;
+        case 'DatingGoal':
+          datingIntentionFieldRef.current?.openSelectionSheet(
+            DatingGoalsFlowType.widget
+          );
+          break;
         case 'Bingelist':
           navigateToWatchlistPreferences();
           break;
@@ -303,6 +347,10 @@ const Card = forwardRef<EditCardRef, Props>(
       () => {
         return {
           onAddPhotos: (flow) => galleryFieldRef.current?.onAddPhotos(flow),
+          onOpenDatingIntention: () =>
+            datingIntentionFieldRef.current?.openSelectionSheet(
+              DatingGoalsFlowType.notification
+            ),
         };
       },
       []
@@ -371,6 +419,8 @@ const Card = forwardRef<EditCardRef, Props>(
                   <HometownField ref={hometownFieldRef} />
                   <View style={styles.divider} />
                   <LanguagesField ref={languageFieldRef} />
+                  <View style={styles.divider} />
+                  <DatingIntentionField ref={datingIntentionFieldRef} />
                 </View>
               </View>
               <Show when={!isUnderAge}>
@@ -399,8 +449,6 @@ const Card = forwardRef<EditCardRef, Props>(
                           : {},
                       ]}
                     >
-                      <DatingIntentionField />
-                      <View style={styles.divider} />
                       <ReligionField />
                       <View style={styles.divider} />
                       <HeightField />

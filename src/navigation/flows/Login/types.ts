@@ -7,6 +7,7 @@ export type LoginFlowStackParamList = {
   PhoneNumber: undefined;
   OTP: { phoneNumber: string };
   FUE: undefined;
+  UnderAgeBlocker: { dobTs: string; email?: string; userId: number };
   MultipleAccBlocker: {
     data: ConnectedProfile[];
     providerMeta: string;

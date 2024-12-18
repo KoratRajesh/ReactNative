@@ -28,6 +28,7 @@ export const OnboardingFlowRoutes = [
   'Schmoozer',
   'MatchPreferencesInit',
   'MatchPreferences',
+  'DatingIntention',
   'MemeVibe',
   'MemeLanguage',
   'MemePreferenceResults',
@@ -41,7 +42,11 @@ export type OnboardingFlowRoute = typeof OnboardingFlowRoutes[number];
 export type OnboardingFlowStackParamList = {
   AlbumPicker: { onSelectAlbum: (albumId: string, albumName: string) => void };
   AgeForm: undefined;
-  AgeBlocker: { dobTs: string; isUnderageFlowActive: boolean };
+  AgeBlocker: {
+    dobTs: string;
+    isUnderageFlowActive: boolean;
+    parent: 'age' | 'login';
+  };
   ArtistPreferences: undefined;
   GenderForm: undefined;
   Incognito: undefined;
@@ -54,6 +59,7 @@ export type OnboardingFlowStackParamList = {
   };
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;
+  DatingIntention: undefined;
   MemeSwipeFUE: undefined;
   MemeVibe: undefined;
   MemeVibeInit: undefined;

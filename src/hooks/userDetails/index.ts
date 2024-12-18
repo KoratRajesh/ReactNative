@@ -39,7 +39,9 @@ export { default as useMatchLocationMutation } from './useMatchLocationMutation'
 
 export { default as useSessionDetailMutation } from './useSessionDetailMutation';
 export { default as useToggleEmailNotification } from './useToggleEmailNotification';
+export { default as useToggleDatingIntentions } from './useToggleDatingIntentions';
 export { default as useFetchRekogSession } from './useFetchRekogSession';
 export * from './useFetchRekogSession';
 export { default as useRekogResultsMutation } from './useRekogResultsMutation';
 export { default as useViewProfileMutation } from './useViewProfileMutation';
+export { default as useUnderageSaveEmailPostLogin } from './useUnderageSaveEmailPostLogin';

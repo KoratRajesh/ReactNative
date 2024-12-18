@@ -5,6 +5,7 @@ import {
   MultiAccBlockerScreen,
   OTPScreen,
   PhoneNumberScreen,
+  UnderageBlockerScreen,
 } from './screens';
 
 import { OTPConfirmationProvider } from './providers';
@@ -24,6 +25,10 @@ const LoginFlow = () => {
       >
         <LoginFlowStack.Screen component={FUEScreen} name="FUE" />
         <LoginFlowStack.Screen component={OTPScreen} name="OTP" />
+        <LoginFlowStack.Screen
+          component={UnderageBlockerScreen}
+          name="UnderAgeBlocker"
+        />
         <LoginFlowStack.Screen
           component={MultiAccBlockerScreen}
           name="MultipleAccBlocker"

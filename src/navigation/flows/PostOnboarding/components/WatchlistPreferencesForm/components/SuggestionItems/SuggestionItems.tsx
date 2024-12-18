@@ -1,71 +1,61 @@
 import { PlusIcon, Show, TickIcon } from '@components';
 import { colors, dimensions } from '@foundation';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useCallback, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ItemRowProps } from './types';
 import styles from './styles';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useAppAssets } from '@hooks';
+import { InitWatchlist } from '@types';
 
-const SuggestionItems = ({ items, maxItemsCount, onClick }: ItemRowProps) => {
-  const [isImageLoadedArray, setIsImageLoadedArray] = useState(
-    Array(items.length).fill(false)
+const MAX_ITEMS = 4;
+
+const SuggestionItems = ({ items, onClick, selectedItems }: ItemRowProps) => {
+  const onClickItem = useCallback(
+    (movie: InitWatchlist) => {
+      onClick(movie);
+    },
+    [onClick]
   );
 
-  const { data: loader } = useAppAssets({
-    select: (data) => data.other['movies-loading'],
-  });
+  const renderedItems = useMemo(() => {
+    const renderedItems: ReactNode[] = [];
+    const moviesToRender = items.slice(0, MAX_ITEMS);
 
-  const renderedItems: ReactNode[] = [];
-
-  items.forEach((item, index) => {
-    const onClickItem = () => {
-      onClick(item);
-    };
-    const onImageLoad = () => {
-      setIsImageLoadedArray((prevArray) => {
-        const newArray = [...prevArray];
-        newArray[index] = true;
-        return newArray;
-      });
-    };
-
-    const imgSource = isImageLoadedArray[index] ? item.thumbnailUrl : loader;
-    renderedItems.push(
-      <View key={item.externalId} style={styles.rowItem}>
-        <Pressable style={styles.rowItemImage} onPress={onClickItem}>
-          <FastImage
-            source={{ uri: imgSource, cache: 'web' }}
-            style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
-            onLoad={onImageLoad}
-          />
-          <Show when={item.isSelected}>
-            <View style={[styles.selectedItem, styles.rowItemImage]} />
+    moviesToRender.forEach((item) => {
+      const imgSource = item.thumbnailUrl;
+      renderedItems.push(
+        <View key={item?.externalId ?? ''} style={styles.rowItem}>
+          <Pressable
+            style={styles.rowItemImage}
+            onPress={() => onClickItem(item)}
+          >
+            <FastImage
+              source={{ uri: imgSource, cache: 'web' }}
+              style={{ aspectRatio: 0.7, width: '100%', borderRadius: 6 }}
+            />
+            <Show when={selectedItems.has(item?.externalId ?? '')}>
+              <View style={[styles.selectedItem, styles.rowItemImage]} />
+            </Show>
+          </Pressable>
+          <Show
+            fallback={<PlusButton onClickItem={onClickItem} />}
+            when={selectedItems.has(item?.externalId ?? '')}
+          >
+            <TickButton />
           </Show>
-        </Pressable>
-        <Show
-          fallback={<PlusButton onClickItem={onClickItem} />}
-          when={item.isSelected}
-        >
-          <TickButton />
-        </Show>
-      </View>
-    );
-  });
+        </View>
+      );
+    });
 
-  for (let index = 0; index < maxItemsCount - items.length; index++) {
-    renderedItems.push(
-      <View key={`empty-${index + items.length}`} style={styles.emptyRowItem}>
-        <FastImage
-          source={require('@assets/images/user-profile-edit-screen/empty-music.webp')}
-          style={{ height: dimensions[4], width: dimensions[4] }}
-        />
-      </View>
-    );
-  }
+    return renderedItems;
+  }, [items, onClickItem, selectedItems]);
 
-  return <View style={styles.row}>{renderedItems}</View>;
+  const renderedView = useMemo(() => {
+    return <View style={styles.row}>{renderedItems}</View>;
+  }, [renderedItems]);
+
+  return renderedView;
 };
 
 export default SuggestionItems;

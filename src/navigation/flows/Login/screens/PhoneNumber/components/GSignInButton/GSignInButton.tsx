@@ -16,6 +16,8 @@ import { AnalyticsManager, EventEnum } from '@managers';
 import { Props } from './types';
 import { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { signInFirebaseWithGoogle } from '@hooks/auth/useAuth/utils';
+import { PhoneNumberNavProp } from '../../types';
+import { useNavigation } from '@react-navigation/native';
 
 const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -24,10 +26,25 @@ const GSignInButton = ({ navigateToConnectedAccounts }: Props) => {
   );
 
   const signInWithGoogle = useAuth((auth) => auth.signInWithGoogle);
+  const navigation = useNavigation<PhoneNumberNavProp>();
 
   const { mutateAsync: fetchConnectedAccounts } = useFetchConnectedAccounts({
     onMutate: () => setIsLoading(true),
     onSuccess: async (data) => {
+      const hasUnderageDetails = !!data.oldUnderageAccountDetails;
+      if (
+        hasUnderageDetails &&
+        data.oldUnderageAccountDetails.isOldUnderageAccount &&
+        userDetails?.email
+      ) {
+        console.log('hasUnderageDetails', userDetails.email);
+        navigation.navigate('UnderAgeBlocker', {
+          dobTs: data.oldUnderageAccountDetails.previousDataTs,
+          email: userDetails.email,
+          userId: data.oldUnderageAccountDetails.oldUserId,
+        });
+        return;
+      }
       if (data.profiles.length > 0) {
         setIsLoading(false);
         navigateToConnectedAccounts(data.profiles, userDetails?.email ?? '');

@@ -33,7 +33,7 @@ import { QueryKeyGenerator } from '@utils';
 import RejectedPhotoBlocker from '../../../RejectedPhotoBlocker';
 import { UserProfile } from '@types';
 import styles from './styles';
-import { useIsFocused } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { rejectedMessageText } from '@navigation/flows/Common/ScreenWrappers/RejectedPhotoWrapper/RejectedPhotoWrapper';
 
@@ -82,6 +82,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
         eventName: 'Navigated From Screen',
         properties: {
           ...differingFields,
+          previousCompletionPercentage:
+            profileRef.current?.profileCompletionPercentage,
         },
       });
     }
@@ -106,6 +108,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
           eventName: 'Navigated From Screen',
           properties: {
             ...differingFields,
+            previousCompletionPercentage:
+              profileRef.current?.profileCompletionPercentage,
           },
         });
       }
@@ -156,6 +160,8 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       properties: {
         changedProfile: {
           ...differingFields,
+          previousCompletionPercentage:
+            profileRef.current?.profileCompletionPercentage,
         },
       },
     });
@@ -190,7 +196,14 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
     if (route.params.openSelfProfile) {
       viewProfileRef.current?.present();
     }
-  }, [route.params.openCompletetionModal, route.params.openSelfProfile]);
+    if (route.params.openDatingIntentions) {
+      editCardRef.current?.onOpenDatingIntention();
+    }
+  }, [
+    route.params.openCompletetionModal,
+    route.params.openDatingIntentions,
+    route.params.openSelfProfile,
+  ]);
   useEffect(() => {
     if (
       data?.showVerificationModal &&
@@ -236,6 +249,10 @@ const UserProfileEditScreen = ({ navigation, route }: Props) => {
       setShowPauseModal(false);
     }
   }, [data?.pauseStatus]);
+
+  useFocusEffect(() => {
+    console.log('focused');
+  });
 
   // TODO: Move provider at the root entry point where all providers are defined.
   return (

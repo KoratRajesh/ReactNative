@@ -14,8 +14,22 @@ interface Init_Raw {
   has_signed_up_via_email: boolean;
   ask_a_question_prompts: string[];
   cancel_subscription: string[];
+  prompts_with_categories: {
+    category: string;
+    prompts: string[];
+  }[];
+  bio_guide: {
+    title: string;
+    description: string;
+  }[];
   is_invite_your_crush_flow_enabled: boolean;
   exclude_compliment_on_pov_card_types: string[];
+  show_update_dating_intentions_bottom_sheet: boolean;
+  dating_intention_choices_with_description: {
+    icon: string;
+    title: string;
+    description: string;
+  }[];
   profile_verification_placeholder: {
     images: {
       url: string;
@@ -81,7 +95,6 @@ interface Init_Raw {
   is_read_receipt_feature_enabled: boolean;
   suggested_interests: {
     artists: ArtistRaw[];
-    watchlist: WatchlistItemRaw[];
   };
   match_user_count: string;
   customer_support_default_messages: {
@@ -246,6 +259,7 @@ interface UserAppConfig {
   verificationDisclaimerShown: boolean;
   chatAssistantFTUEShown: boolean;
   communityGuidelinesAccepted: boolean;
+  showPromptsTooltip: number;
 }
 
 interface Chat {
@@ -265,15 +279,6 @@ interface UgcTermsAndCondition {
   icon_url?: string;
   icon?: string;
   text: string;
-}
-
-interface WatchlistItemRaw {
-  external_source: string;
-  name: string;
-  thumbnail_url: string;
-  title: string;
-  external_id: number;
-  type: 'movies' | 'tv_shows';
 }
 
 interface ArtistRaw {
@@ -351,6 +356,17 @@ type PhotoSensitivityWarningRaw = {
   danger_icon_url: string;
 };
 
+interface InitWatchlistRaw {
+  external_source: string;
+  name: string;
+  thumbnail_url: string;
+  title: string;
+  external_id: number;
+  type: 'movies' | 'tv_shows';
+  subtype: string;
+  regions: number[];
+}
+
 interface InitDataPublicRaw {
   credentials: RemoteCredentialsPublic;
 }
@@ -358,6 +374,7 @@ interface InitDataPublicRaw {
 type InitData = CamelCasedPropertiesDeep<Init_Raw>;
 type InitDataPublic = CamelCasedPropertiesDeep<InitDataPublicRaw>;
 type CloudinaryConfig = CamelCasedPropertiesDeep<CloudinaryConfigRaw>;
+type InitWatchlist = CamelCasedPropertiesDeep<InitWatchlistRaw>;
 
 export {
   InitData,
@@ -366,4 +383,6 @@ export {
   InitDataPublic,
   InitDataPublicRaw,
   CloudinaryConfig,
+  InitWatchlistRaw,
+  InitWatchlist,
 };

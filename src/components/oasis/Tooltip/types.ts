@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { ColorValue } from 'react-native';
+import type { ColorValue, ViewStyle } from 'react-native';
 
 import colorSchemes from './colorSchemes';
 import { textVariants } from '@foundation';
@@ -8,6 +8,7 @@ export interface Props {
   colorScheme?: keyof typeof colorSchemes;
   heading?: string;
   headingIcon?: ReactElement;
+  trailingIcon?: ReactElement;
   label?: string;
   tipPosition?: 'down' | 'up';
   tipXOffset?: number;
@@ -15,6 +16,8 @@ export interface Props {
   textCentered?: boolean;
   textVariant?: keyof typeof textVariants;
   tipSize?: number;
+  headingWrapExtraStyle?: ViewStyle;
+  innerWrapExtraStyle?: ViewStyle;
 }
 
 export interface TipProps {

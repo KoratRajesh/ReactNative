@@ -74,6 +74,11 @@ export { default as CopyIcon } from './CopyIcon';
 export { default as MagicWandIcon } from './MagicWand';
 export { default as ChatIcon } from './Chat';
 export { default as LinkIcon } from './Link';
+export { default as EditPen } from './EditPen';
+export { default as DiesIcon } from './Dies';
+export { default as ContactsIcon } from './Contacts';
+export { default as ListIcon } from './List';
+export { default as TipsIcon } from './Tips';
 export type { Props as IconProps } from './types';
 
 export * from './Send';
