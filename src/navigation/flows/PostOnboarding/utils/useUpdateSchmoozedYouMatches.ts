@@ -57,20 +57,33 @@ const useUpdateSchmoozedYouMatches = () => {
       const queryKey = QueryKeyGenerator.SchmoozedYouCache();
       queryClient.setQueryData<SchmoozedYouCacheData>(queryKey, (data) => {
         if (!data) return data;
+
         const existingMatches = [...data.recentMatches];
         const existingUserIds = existingMatches.map(
           (match) => match.otherUserProfile.userId
         );
+
+        // If the match is already in recents, do nothing
         if (existingUserIds.includes(matchData.otherUserProfile.userId)) {
           return data;
         }
-        if (existingMatches.length > 1) {
-          const poppedMatch = existingMatches.pop();
-          if (poppedMatch) {
-            addMatchToOthers(poppedMatch);
+
+        // If there are already 2 recent matches, move the last one to the last bucket
+        if (existingMatches.length === 2) {
+          const matchToMove = existingMatches.pop(); // Remove the last recent match
+
+          // Add the last recent match to the last bucket's last item
+          if (matchToMove) {
+            addMatchToOthers(matchToMove);
           }
+
+          // Add the new match as the first recent match
+          existingMatches.unshift(matchData);
+        } else {
+          // If there are fewer than 2 recent matches, simply add the new match to the front
+          existingMatches.unshift(matchData);
         }
-        existingMatches.unshift(matchData);
+
         return {
           ...data,
           recentMatches: existingMatches,

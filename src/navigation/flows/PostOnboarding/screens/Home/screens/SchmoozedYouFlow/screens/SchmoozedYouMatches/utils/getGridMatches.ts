@@ -2,20 +2,25 @@ import { MatchProfile } from '@api/v3/matches/types';
 import { SyBucket } from '@api/v5/matches/types';
 
 const bucketsToExcludeForDistribution = ['COMPLIMENTED', 'SUPERLIKED'];
+// Utility to fill remaining slots using compliments if likes are exhausted
 
 const getDistributedSlots = (
   buckets: SyBucket[],
   totalCount: number = 12
 ): { data: (MatchProfile | null)[]; totalMatchesCount: number } => {
-  const slots: MatchProfile[] = new Array(totalCount).fill(null);
+  const slots: (MatchProfile | null)[] = new Array(totalCount).fill(null);
   let bucketStartIndex = 0;
   const bucketsToFillOthers: SyBucket[] = [];
   let totalMatchesCount = 0;
+  let complimentsBucket: SyBucket | null = null;
 
   for (const bucket of buckets) {
     const availableMatches = bucket.matches.length;
     totalMatchesCount += availableMatches;
     const itemsToPick = Math.min(bucket.slotLimit, availableMatches);
+    if (bucket.name === 'COMPLIMENTED') {
+      complimentsBucket = bucket;
+    }
 
     // Fill slots directly from the bucket
     for (let i = 0; i < itemsToPick; i++) {
@@ -44,6 +49,26 @@ const getDistributedSlots = (
   // If no remaining slots, return the filled slots
   if (!remainingSlotIndices.length) return { data: slots, totalMatchesCount };
 
+  // Check if likes are exhausted
+  const likesBuckets = bucketsToFillOthers.filter(
+    (bucket) => bucket.name !== 'COMPLIMENTED'
+  );
+
+  if (likesBuckets.length === 0 && complimentsBucket) {
+    // Use compliments to fill remaining slots if likes are exhausted
+    const complimentsMatches: MatchProfile[] = [
+      ...complimentsBucket.matches.slice(complimentsBucket.slotLimit),
+    ];
+    for (const index of remainingSlotIndices) {
+      if (complimentsMatches.length > 0) {
+        slots[index] = complimentsMatches.shift() || null;
+      } else {
+        break;
+      }
+    }
+    return { data: slots, totalMatchesCount };
+  }
+
   // Fill remaining slots with round-robin method
   const data = roundRobinFill(slots, bucketsToFillOthers, remainingSlotIndices);
   return {
@@ -53,7 +78,7 @@ const getDistributedSlots = (
 };
 
 const roundRobinFill = (
-  slots: MatchProfile[],
+  slots: (MatchProfile | null)[],
   buckets: SyBucket[],
   remainingSlotIndices: number[]
 ): (MatchProfile | null)[] => {

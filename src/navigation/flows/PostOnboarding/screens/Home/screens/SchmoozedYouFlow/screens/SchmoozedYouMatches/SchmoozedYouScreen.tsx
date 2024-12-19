@@ -81,27 +81,32 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
   const matchList = useMemo(() => {
     if (!data) return [];
+
     const uniqueMatches = new Set();
     const result: MatchProfile[] = [];
+
     const { data: topMatches, totalMatchesCount } = getGridMatches(
       data.bucketedSyMatches,
       MATCHES_PER_PAGE
     );
     setTotalMatchesCount(totalMatchesCount);
+
     topMatches.forEach((match) => {
       const identifier = match.otherUserProfile.userId;
-      if (!uniqueMatches.has(identifier)) {
-        const scmSetContainsMatchId = reactedMatchesCache
-          ? hasMatchId(reactedMatchesCache?.schmoozedYouMatches, identifier)
-          : false;
-        const scmU1RecSetContainsMatchId = reactedMatchesCache
-          ? hasMatchId(reactedMatchesCache?.pendingMatchScmYouRec, identifier)
-          : false;
-        if (scmSetContainsMatchId || scmU1RecSetContainsMatchId) return;
+
+      // If match is already processed or has been reacted to, skip it
+      const isAlreadyProcessed = uniqueMatches.has(identifier);
+      const isReactedMatch = reactedMatchesCache
+        ? hasMatchId(reactedMatchesCache.schmoozedYouMatches, identifier) ||
+          hasMatchId(reactedMatchesCache.pendingMatchScmYouRec, identifier)
+        : false;
+
+      if (!isAlreadyProcessed && !isReactedMatch) {
         uniqueMatches.add(identifier);
         result.push(match);
       }
     });
+
     return result;
   }, [data, reactedMatchesCache]);
 
@@ -165,6 +170,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         if (i >= section.data.length) break;
         items.push(
           <Pressable
+            disabled={isRefetching}
             onPress={() => navigateToMatchScreen(index, section.data[i])}
           >
             <MatchItem
@@ -183,43 +189,43 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     [isRefetching, navigateToMatchScreen, recentMatches]
   );
   const dataToRender = useMemo(() => {
-    // Divide the entire matchList into compliments and others
     const compliments: MatchProfile[] = [];
+    const superliked: MatchProfile[] = [];
     const others: MatchProfile[] = [];
 
+    // Classify the matchList into categories
     matchList.forEach((item) => {
       if (item.matchUserActions.compliments.length > 0) {
         compliments.push(item);
+      } else if (item.matchUserActions.isSuperliked) {
+        superliked.push(item);
       } else {
         others.push(item);
       }
     });
 
-    // Sort the others based on score in ascending order
+    // Calculate how much space is left for the rest of the matches
+    const totalItems =
+      compliments.length + superliked.length + recentMatches.length;
+    const remainingSlots = MATCHES_PER_PAGE - totalItems;
 
-    // Combine compliments (up to COMPLIMENT_SLOTS) with sorted others to form the initial list
     let finalList = [
-      ...compliments.slice(0, COMPLIMENT_SLOTS), // Limit compliments to the first COMPLIMENT_SLOTS items
+      ...compliments.slice(0, COMPLIMENT_SLOTS), // Compliments with a cap
+      ...superliked,
       ...recentMatches,
-      ...others.slice(
-        0,
-        MATCHES_PER_PAGE -
-          Math.min(compliments.length + recentMatches.length, COMPLIMENT_SLOTS)
-      ), // Fill the rest with sorted others
+      ...others.slice(0, remainingSlots), // Fill remaining slots with others
     ];
 
-    // If the final list is less than 12 items, add more compliments if available
+    // If the final list is less than MATCHES_PER_PAGE, add more compliments
     if (finalList.length < MATCHES_PER_PAGE) {
-      const remainingSlots = MATCHES_PER_PAGE - finalList.length;
-      finalList = [
-        ...finalList,
-        ...compliments.slice(
-          COMPLIMENT_SLOTS,
-          COMPLIMENT_SLOTS + remainingSlots
-        ),
-      ];
+      const remainingCompliments = compliments.slice(
+        COMPLIMENT_SLOTS,
+        COMPLIMENT_SLOTS + (MATCHES_PER_PAGE - finalList.length)
+      );
+      finalList = [...finalList, ...remainingCompliments];
     }
 
+    // Update the query client cache with new gridItems
     queryClient.setQueryData<SchmoozedYouCacheData>(
       QueryKeyGenerator.SchmoozedYouCache(),
       (prev) => {
