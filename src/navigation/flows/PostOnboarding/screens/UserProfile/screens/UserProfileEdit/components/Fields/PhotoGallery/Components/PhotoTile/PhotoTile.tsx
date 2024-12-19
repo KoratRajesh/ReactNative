@@ -167,7 +167,7 @@ const PhotoTile = ({
     ]
   );
 
-  const list = getTitles(gender, 5);
+  const list = getTitles(gender ?? 'Male', 5);
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
     return (

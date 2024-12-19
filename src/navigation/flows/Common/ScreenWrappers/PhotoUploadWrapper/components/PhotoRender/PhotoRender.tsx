@@ -27,8 +27,9 @@ import type {
 } from './types';
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
+import { Gender } from '@types';
 
-const getTitles = (gender: 'male' | 'female', count: number): string[] => {
+const getTitles = (gender: Gender, count: number): string[] => {
   const menList = [
     'Your best smile',
     'Things you love doing',
@@ -43,7 +44,7 @@ const getTitles = (gender: 'male' | 'female', count: number): string[] => {
     'Favorite mirror selfie',
     'You being silly',
   ];
-  const sourceList = gender === 'male' ? menList : womenList;
+  const sourceList = gender === 'Male' ? menList : womenList;
   const result: string[] = [];
 
   for (let i = 0; i < count; i++) {
@@ -64,6 +65,12 @@ const PhotoRender = ({
   });
   const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
+  });
+
+  const { data: userData } = useUserDetailsQuery({
+    select: (data) => ({
+      gender: data.gender,
+    }),
   });
 
   const dataToRender = useCallback(() => {
@@ -118,7 +125,7 @@ const PhotoRender = ({
     [onShuffleImages]
   );
 
-  const list = getTitles('male', 5);
+  const list = getTitles(userData?.gender ?? 'Male', 5);
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
     return (
