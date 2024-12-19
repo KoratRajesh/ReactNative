@@ -3,18 +3,22 @@ import navigatorOptions from '@navigation/flows/navigatorOptions';
 
 import { SchmoozedYouFlowStackParamList } from './types';
 import { ReactToMatchScreen, SchmoozedYouMatchesScreen } from './screens';
-import { useSchmoozedYouMatches } from '@hooks';
 import { useSchmoozedYouTabVisit } from './screens/SchmoozedYouMatches/useSchmoozedYouTabVisit';
+import { useQueryClient } from '@providers';
+import { QueryKeyGenerator } from '@utils';
 
 const SchmoozedYouStack =
   createNativeStackNavigator<SchmoozedYouFlowStackParamList>();
 
 const SchmoozedYouFlow = () => {
-  const { refetch } = useSchmoozedYouMatches();
+  const queryClient = useQueryClient();
 
   useSchmoozedYouTabVisit({
     fetchNewMatches: () => {
-      refetch().then((data) => console.log(data.data?.pages[0]));
+      queryClient.invalidateQueries({
+        queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+        exact: true,
+      });
     },
   });
 
@@ -36,3 +40,4 @@ const SchmoozedYouFlow = () => {
 };
 
 export default SchmoozedYouFlow;
+// 749720

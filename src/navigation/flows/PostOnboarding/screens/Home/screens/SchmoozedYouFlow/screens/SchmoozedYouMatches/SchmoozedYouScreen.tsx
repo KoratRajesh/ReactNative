@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { Modal, Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,7 +6,7 @@ import { Show, StyledText } from '@components';
 import { dimensions } from '@foundation';
 import {
   useReactedMatchesCache,
-  useSchmoozedYouMatches,
+  useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -34,7 +34,10 @@ import {
 import styles from './sstyles';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
+import useSchmoozedYouCache, {
+  SchmoozedYouCacheData,
+} from './useSchmoozedYouCache';
+import { getGridMatches } from './utils';
 
 const MATCHES_PER_PAGE = 12;
 const NUM_COLS = 2;
@@ -51,11 +54,12 @@ const hasMatchId = (
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const [totalMatchesCount, setTotalMatchesCount] = useState(0);
 
-  const { data, isFetchingNextPage, isRefetching } = useSchmoozedYouMatches();
-
-  // console.log('timeSpent', timeSpent);
-  // console.log('visitCount', visitCount);
+  const { data, isRefetching } = useSchmoozedYouMatchesV2();
+  const { data: recentMatchesData } = useSchmoozedYouCache({
+    select: (data) => data.recentMatches,
+  });
 
   const { data: reactedMatchesCache } = useReactedMatchesCache({});
 
@@ -65,29 +69,38 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   const incognitoModalState = useContext(IncognitoModalValueContext);
   const setIncognitoModalState = useContext(IncognitoModalSetterContext);
 
-  const hasMatches = data
-    ? data.pages[0].schmoozedYouMatches.length > 0
-    : false;
+  const hasMatches = useMemo(() => {
+    if (!data) return false;
+    return data.bucketedSyMatches.some((bucket) => bucket.matches.length > 0);
+  }, [data]);
+
+  const recentMatches = useMemo(() => {
+    if (!recentMatchesData) return [];
+    return recentMatchesData;
+  }, [recentMatchesData]);
 
   const matchList = useMemo(() => {
     if (!data) return [];
     const uniqueMatches = new Set();
-    const result: { matchSuggestion: MatchProfile; score: number }[] = [];
-    data.pages.forEach((page) => {
-      page.schmoozedYouMatches.forEach((match) => {
-        const identifier = match.matchSuggestion.otherUserProfile.userId;
-        if (!uniqueMatches.has(identifier)) {
-          const scmSetContainsMatchId = reactedMatchesCache
-            ? hasMatchId(reactedMatchesCache?.schmoozedYouMatches, identifier)
-            : false;
-          const scmU1RecSetContainsMatchId = reactedMatchesCache
-            ? hasMatchId(reactedMatchesCache?.pendingMatchScmYouRec, identifier)
-            : false;
-          if (scmSetContainsMatchId || scmU1RecSetContainsMatchId) return;
-          uniqueMatches.add(identifier);
-          result.push(match);
-        }
-      });
+    const result: MatchProfile[] = [];
+    const { data: topMatches, totalMatchesCount } = getGridMatches(
+      data.bucketedSyMatches,
+      MATCHES_PER_PAGE
+    );
+    setTotalMatchesCount(totalMatchesCount);
+    topMatches.forEach((match) => {
+      const identifier = match.otherUserProfile.userId;
+      if (!uniqueMatches.has(identifier)) {
+        const scmSetContainsMatchId = reactedMatchesCache
+          ? hasMatchId(reactedMatchesCache?.schmoozedYouMatches, identifier)
+          : false;
+        const scmU1RecSetContainsMatchId = reactedMatchesCache
+          ? hasMatchId(reactedMatchesCache?.pendingMatchScmYouRec, identifier)
+          : false;
+        if (scmSetContainsMatchId || scmU1RecSetContainsMatchId) return;
+        uniqueMatches.add(identifier);
+        result.push(match);
+      }
     });
     return result;
   }, [data, reactedMatchesCache]);
@@ -137,7 +150,7 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   );
 
   const renderFooter = () => {
-    if (matchList.length > MATCHES_PER_PAGE) {
+    if (totalMatchesCount > MATCHES_PER_PAGE) {
       return <MoreMatchesCard />;
     } else return null;
   };
@@ -154,22 +167,28 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           <Pressable
             onPress={() => navigateToMatchScreen(index, section.data[i])}
           >
-            <MatchItem isFetching={isRefetching} item={section.data[i]} />
+            <MatchItem
+              isFetching={isRefetching}
+              item={section.data[i]}
+              isRecentMatch={recentMatches
+                .map((match) => match.otherUserProfile.userId)
+                .includes(section.data[i].otherUserProfile.userId)}
+            />
           </Pressable>
         );
       }
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [isRefetching, navigateToMatchScreen]
+    [isRefetching, navigateToMatchScreen, recentMatches]
   );
   const dataToRender = useMemo(() => {
     // Divide the entire matchList into compliments and others
-    const compliments: { matchSuggestion: MatchProfile; score: number }[] = [];
-    const others: { matchSuggestion: MatchProfile; score: number }[] = [];
+    const compliments: MatchProfile[] = [];
+    const others: MatchProfile[] = [];
 
     matchList.forEach((item) => {
-      if (item.matchSuggestion.matchUserActions.compliments.length > 0) {
+      if (item.matchUserActions.compliments.length > 0) {
         compliments.push(item);
       } else {
         others.push(item);
@@ -177,14 +196,15 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
     });
 
     // Sort the others based on score in ascending order
-    const sortedOthers = others.sort((a, b) => a.score - b.score);
 
     // Combine compliments (up to COMPLIMENT_SLOTS) with sorted others to form the initial list
     let finalList = [
       ...compliments.slice(0, COMPLIMENT_SLOTS), // Limit compliments to the first COMPLIMENT_SLOTS items
-      ...sortedOthers.slice(
+      ...recentMatches,
+      ...others.slice(
         0,
-        MATCHES_PER_PAGE - Math.min(compliments.length, COMPLIMENT_SLOTS)
+        MATCHES_PER_PAGE -
+          Math.min(compliments.length + recentMatches.length, COMPLIMENT_SLOTS)
       ), // Fill the rest with sorted others
     ];
 
@@ -207,16 +227,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         return {
           ...prev,
           gridItems: new Set(
-            finalList.map(
-              (item) => item.matchSuggestion.otherUserProfile.userId
-            )
+            finalList.map((item) => item.otherUserProfile.userId)
           ),
         };
       }
     );
 
-    return finalList.map((item) => item.matchSuggestion);
-  }, [matchList, queryClient]);
+    return finalList;
+  }, [matchList, queryClient, recentMatches]);
 
   const sections = useMemo(() => {
     // Recreate the compliments and others arrays based on dataToRender
@@ -250,11 +268,20 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
   }, [dataToRender]);
 
   const hasCrushMatches = useMemo(() => {
-    if (!data) return false;
-    const firstMatch = data.pages[0].schmoozedYouMatches[0];
+    if (!data || !data.bucketedSyMatches.length) return false;
+    const firstMatch = data.bucketedSyMatches[0].matches[0];
     if (!firstMatch) return false;
-    return !!firstMatch.matchSuggestion.inviteYourCrushDetails;
+    return !!firstMatch.inviteYourCrushDetails;
   }, [data]);
+
+  const renderSectionHeader = useCallback(
+    ({ section: { title } }) => (
+      <StyledText style={styles.sectionHeader} variant="h4">
+        {title}
+      </StyledText>
+    ),
+    []
+  );
   return (
     <>
       <View style={[styles.wrapper, wrapperStyle]}>
@@ -263,16 +290,14 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           goToSettingsScreen={goToSettingsScreen}
         />
         <Show when={!!data}>
-          <Show
-            fallback={<NoSchmoozedYouMatchesLayer />}
-            when={hasMatches || isFetchingNextPage}
-          >
+          <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
             <>
               <SectionList
                 ListFooterComponent={renderFooter}
                 contentContainerStyle={{ paddingHorizontal: 12 }}
                 keyExtractor={(item) => item.matchDetails.chatroomId}
                 renderItem={renderSection}
+                renderSectionHeader={renderSectionHeader}
                 sections={sections}
                 showsVerticalScrollIndicator={false}
                 stickySectionHeadersEnabled={false}
@@ -281,11 +306,6 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
                     <IncognitoInfoCard />
                   </Show>
                 }
-                renderSectionHeader={({ section: { title } }) => (
-                  <StyledText style={styles.sectionHeader} variant="h4">
-                    {title}
-                  </StyledText>
-                )}
               />
               <View style={styles.firstMatchTipWrapper}>
                 <FirstMatchTip />

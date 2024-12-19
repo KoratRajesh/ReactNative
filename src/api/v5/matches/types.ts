@@ -3,7 +3,7 @@ import { MatchRaw } from '../../v3/matches/types';
 
 export type GetSchmoozedYouAPIPayload = {
   authToken: string;
-  refresh_buckets?: string[];
+  refresh_buckets?: number[];
 };
 export type GetSchmoozedYouAPIResponse = {
   success: boolean;

@@ -8,6 +8,8 @@ export { default as useCrushListQuery } from './useCrushListQuery';
 export { default as useInviteCrushMutation } from './useInviteCrushMutation';
 export { default as useLocalComplimentData } from './useLocalComplimentData';
 export { default as useLocalPremiumIntervention } from './useLocalPremiumIntervention';
+export { default as useSchmoozedYouMatchesV2 } from './useSchmoozedYouMatchesV2';
+export { default as useFetchSyBucketData } from './useFetchSyBucketData';
 
 export * from './useMatchEquationQuery';
 export * from './useMatchSuggestionsQuery';

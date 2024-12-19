@@ -5,6 +5,7 @@ import { useQueryClient } from '@providers';
 import { Logger, QueryKeyGenerator } from '@utils';
 
 import { useSignInStatus } from '@hooks';
+import { MatchProfile } from '@api/v3/matches/types';
 
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
@@ -17,6 +18,7 @@ export type QueryData = {
   didSchmoozeSomeoneInLastVisit: boolean;
   viewedProfileIds: Set<number>;
   gridItems: Set<number>;
+  recentMatches: MatchProfile[];
 };
 interface Options<TData>
   extends Omit<
@@ -46,6 +48,7 @@ const useSchmoozedYouCache = <T = QueryData>(options?: Options<T>) => {
           didSchmoozeSomeoneInLastVisit: false,
           viewedProfileIds: new Set<number>(),
           gridItems: new Set<number>(),
+          recentMatches: [],
         };
       }
     },

@@ -73,12 +73,12 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
         didSchmoozeSomeoneInLastVisit: false,
         didVisitViewProfileInLastVisit: false,
         viewedProfileIds: new Set<number>(),
+        recentMatches: [],
       };
     });
   }, [queryClient, updateVisitCounter, key]);
 
   const handleScreenFocus = useCallback(() => {
-    console.log('focus');
     queryClient.setQueryData<SchmoozedYouCacheData>(key, (prev) => {
       if (!prev) return prev;
       const newData: SchmoozedYouCacheData = {
@@ -105,7 +105,6 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
         lastVisitDuration: previousVisitDuration,
       };
     });
-    console.log('blur');
   }, [queryClient, key]);
 
   useFocusEffect(
@@ -129,7 +128,7 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
 
       const timeout = setTimeout(() => {
         registerVisit();
-      }, 0);
+      }, 3000);
 
       return () => {
         clearTimeout(timeout);

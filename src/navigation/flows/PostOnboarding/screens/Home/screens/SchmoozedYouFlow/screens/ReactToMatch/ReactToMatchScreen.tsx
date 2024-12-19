@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { InfiniteData } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import {
   BottomSheet,
@@ -11,12 +10,11 @@ import {
   ScreenFrame,
 } from '@components';
 import {
-  SchmoozedYouQueryData,
   useBlockUserMutation,
   useFetchInitData,
+  useFetchSyBucketData,
   useInitDataMutation,
   useReactToMatchMutation,
-  useSchmoozedYouMatches,
   useScreenCapture,
   useViewProfileMutation,
 } from '@hooks';
@@ -40,6 +38,7 @@ import {
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
 import { SchmoozedYouCacheData } from '../SchmoozedYouMatches/useSchmoozedYouCache';
+import { SchmoozedYouMatchesV2QueryData } from '@hooks/matchData/useSchmoozedYouMatchesV2';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -47,24 +46,11 @@ const snapPercent = ((width + 44 + 65) * 100) / height;
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { item: localMatchData } = route.params;
+  const { checkForRefetch } = useFetchSyBucketData();
 
   const { data: config } = useFetchInitData();
 
-  const { hasNextPage, isFetchingNextPage, fetchNextPage, data } =
-    useSchmoozedYouMatches();
-
   const { mutate: viewProfileMutate } = useViewProfileMutation({});
-
-  const matchList = useMemo(() => {
-    if (!data) return [];
-    return data.pages.flatMap((page) => page.schmoozedYouMatches);
-  }, [data]);
-
-  const handleLoadMore = () => {
-    if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
-    }
-  };
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -94,9 +80,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       }
     },
     onSuccess: () => {
-      if (matchList.length > 12 && matchList.length <= 16) {
-        handleLoadMore();
-      }
+      checkForRefetch();
     },
   });
 
@@ -110,29 +94,24 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     onMutate: () => {
       const matchId = localMatchData.otherUserProfile.userId;
       reportProfileRef.current?.dismissAll();
-      queryClient.setQueryData<InfiniteData<SchmoozedYouQueryData>>(
-        QueryKeyGenerator.SchmoozedYouMatches(),
+      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+        QueryKeyGenerator.SchmoozedYouBucketedMatches(),
         (data) => {
-          if (data) {
-            return {
-              ...data,
-              pages: data.pages.map((page) => {
-                return {
-                  ...page,
-                  totalCount: page.schmoozedYouMatches.filter(
-                    (match) =>
-                      match.matchSuggestion.otherUserProfile.userId !== matchId
-                  ).length,
-                  schmoozedYouMatches: page.schmoozedYouMatches.filter(
-                    (match) =>
-                      match.matchSuggestion.otherUserProfile.userId !== matchId
-                  ),
-                };
-              }),
-            };
-          }
+          if (!data) return data;
+          return {
+            ...data,
+            bucketedSyMatches: data.bucketedSyMatches.map((bucket) => {
+              return {
+                ...bucket,
+                matches: bucket.matches.filter(
+                  (item) => item.otherUserProfile.userId !== matchId
+                ),
+              };
+            }),
+          };
         }
       );
+      checkForRefetch();
       navigateToPrevScreen();
       return true;
     },

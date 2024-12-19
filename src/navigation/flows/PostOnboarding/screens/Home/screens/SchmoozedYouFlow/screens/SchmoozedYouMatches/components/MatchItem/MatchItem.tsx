@@ -8,7 +8,7 @@ import { colors, gradients } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 
-const MatchItem = ({ item, isFetching }: Props) => {
+const MatchItem = ({ item, isFetching, isRecentMatch }: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
   const isComplimented = item.matchUserActions.compliments.length > 0;
   const compliment = isComplimented
@@ -56,7 +56,7 @@ const MatchItem = ({ item, isFetching }: Props) => {
           </View>
         </Show>
       </View>
-      <Show when={hasUserAction}>
+      <Show when={hasUserAction ? !isFetching : false}>
         <View style={styles.matchActionWrapper}>
           <MatchAction
             compliment={compliment}
@@ -65,6 +65,13 @@ const MatchItem = ({ item, isFetching }: Props) => {
             isCrushMatch={isCrushMatch}
             isSuperLiked={isSuperliked}
           />
+        </View>
+      </Show>
+      <Show when={isRecentMatch}>
+        <View style={styles.recentMatchIndicator}>
+          <StyledText style={styles.recentText} variant="c1-m">
+            New
+          </StyledText>
         </View>
       </Show>
     </View>
