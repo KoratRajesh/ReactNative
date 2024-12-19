@@ -28,6 +28,30 @@ import type {
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
 
+const getTitles = (gender: 'male' | 'female', count: number): string[] => {
+  const menList = [
+    'Your best smile',
+    'Things you love doing',
+    'Candid moments',
+    'Your favorite outfit',
+    'You being silly',
+  ];
+  const womenList = [
+    'Your best smile',
+    'Things you love doing',
+    'You in ethnic wear',
+    'Favorite mirror selfie',
+    'You being silly',
+  ];
+  const sourceList = gender === 'male' ? menList : womenList;
+  const result: string[] = [];
+
+  for (let i = 0; i < count; i++) {
+    result.push(sourceList[i % sourceList.length]);
+  }
+  return result;
+};
+
 const PhotoRender = ({
   selectedPhotos,
   onPressPlusBotton,
@@ -41,29 +65,6 @@ const PhotoRender = ({
   const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
   });
-  const getTitles = (gender: 'male' | 'female', count: number): string[] => {
-    const menList = [
-      'Your best smile',
-      'Things you love doing',
-      'Candid moments',
-      'Your favorite outfit',
-      'You being silly',
-    ];
-    const womenList = [
-      'Your best smile',
-      'Things you love doing',
-      'You in ethnic wear',
-      'Favorite mirror selfie',
-      'You being silly',
-    ];
-    const sourceList = gender === 'male' ? menList : womenList;
-    const result: string[] = [];
-
-    for (let i = 0; i < count; i++) {
-      result.push(sourceList[i % sourceList.length]);
-    }
-    return result;
-  };
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
@@ -117,8 +118,8 @@ const PhotoRender = ({
     [onShuffleImages]
   );
 
+  const list = getTitles('male', 5);
   const renderCards = dataToRender().map((photo, index) => {
-    const list = getTitles('male', 5);
     const photoData = photo[1];
     return (
       <RenderCard
@@ -212,6 +213,9 @@ const RenderCard = ({
         source={{ uri: photoData?.local ?? '' }}
         style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
       />
+      <Show when={photoData.status === 'loading'}>
+        <View style={[styles.image, styles.scrim]} />
+      </Show>
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
       </Show>

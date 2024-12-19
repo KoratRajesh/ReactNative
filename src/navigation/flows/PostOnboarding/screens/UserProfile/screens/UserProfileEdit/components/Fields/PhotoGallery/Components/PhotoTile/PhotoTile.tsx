@@ -5,8 +5,8 @@ import AnimatedLottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { dimensions } from '@foundation';
-import { UserMedia } from '@types';
+import { borderWidths, colors, dimensions, gradients } from '@foundation';
+import { Gender, UserMedia } from '@types';
 import { useAppAssets, useImageHeaders, useUserDetailsQuery } from '@hooks';
 
 import {
@@ -15,9 +15,10 @@ import {
   PlusIcon,
   Show,
   SortableList,
+  StyledText,
+  TipsIcon,
 } from '@components';
 import { AnalyticsManager, EventEnum } from '@managers';
-import { TransformedData } from '@navigation/flows/Common/ScreenWrappers/PhotoUploadWrapper/types';
 
 import { areObjectsEqual } from '@utils';
 
@@ -27,11 +28,36 @@ import { styles } from './styles';
 
 import type {
   EditButtonProps,
+  PlaceholderProps,
   PlusButtonProps,
   Props,
   RenderCardProps,
 } from './types';
 import { Positions } from '@components/shared/SortableList/config';
+
+const getTitles = (gender: Gender, count: number): string[] => {
+  const menList = [
+    'Your best smile',
+    'Things you love doing',
+    'Candid moments',
+    'Your favorite outfit',
+    'You being silly',
+  ];
+  const womenList = [
+    'Your best smile',
+    'Things you love doing',
+    'You in ethnic wear',
+    'Favorite mirror selfie',
+    'You being silly',
+  ];
+  const sourceList = gender === 'Male' ? menList : womenList;
+  const result: string[] = [];
+
+  for (let i = 0; i < count; i++) {
+    result.push(sourceList[i % sourceList.length]);
+  }
+  return result;
+};
 
 const PhotoTile = ({
   selectedPhotos,
@@ -50,20 +76,33 @@ const PhotoTile = ({
   const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
   });
+  const { data: gender } = useUserDetailsQuery({
+    select: (data) => data.gender,
+  });
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length < 5) {
-      const transformedDataItem: TransformedData = {
-        local: placeholder ?? '',
-        status: 'initial',
-        cloudinary: placeholder ?? '',
-        uuid: '',
-      };
-      const addImageItem = [placeholder ?? '', transformedDataItem] as [
-        string,
-        TransformedData
-      ];
-      selectedPhotosArray.push(addImageItem);
+    if (selectedPhotosArray.length === 4) {
+      selectedPhotosArray.push([
+        placeholder ?? '',
+        {
+          local: '',
+          status: 'initial',
+          cloudinary: placeholder ?? '',
+          uuid: 'extra-placeholder',
+        },
+      ]);
+    }
+    //Ensure at least 4 cards (initial slots)
+    while (selectedPhotosArray.length < 4) {
+      selectedPhotosArray.push([
+        placeholder ?? '',
+        {
+          local: '',
+          status: 'initial',
+          cloudinary: placeholder ?? '',
+          uuid: `placeholder-${selectedPhotosArray.length}`,
+        },
+      ]);
     }
     return selectedPhotosArray;
   }, [placeholder, selectedPhotos]);
@@ -128,6 +167,7 @@ const PhotoTile = ({
     ]
   );
 
+  const list = getTitles(gender, 5);
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
     return (
@@ -138,6 +178,7 @@ const PhotoTile = ({
         isLoading={isLoading}
         isMainTagVisible={index === 0}
         photoData={photoData}
+        placeholderText={list[index]}
         editPhoto={() => {
           updatePhoto(photoData);
         }}
@@ -178,13 +219,10 @@ const RenderCard = ({
   isLoading,
   index,
   isMainTagVisible,
+  placeholderText,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
   const status = photoData.status;
-  const { data: placeholder } = useAppAssets({
-    select: (data) => data.other['user-placeholder'],
-  });
-
   const onPressPlus = () => {
     AnalyticsManager.logEvent({
       eventType: EventEnum.EditProfilePictures,
@@ -195,25 +233,25 @@ const RenderCard = ({
   const onClick = photoData.status === 'success' ? editImage : onPressPlus;
   const headers = useImageHeaders();
   return (
-    <Pressable style={styles.card} onPress={onClick}>
+    <Pressable
+      style={[
+        styles.card,
+        styles.nonEmptyCard,
+        {
+          borderWidth:
+            status === 'initial' ? borderWidths.normal : borderWidths.zero,
+        },
+      ]}
+      onPress={onClick}
+    >
       <FastImage
         resizeMode="cover"
-        source={{ uri: placeholder, headers }}
         style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
-      />
-      <FastImage
-        resizeMode="cover"
         source={{
           uri: photoData.local ?? photoData.cloudinary,
           cache: 'web',
           headers,
         }}
-        style={[
-          styles.image,
-          {
-            borderWidth: status === 'initial' ? 1.2 : 0,
-          },
-        ]}
       />
       <Show when={photoData.status === 'loading'}>
         <View style={[styles.image, styles.scrim]} />
@@ -224,12 +262,36 @@ const RenderCard = ({
       <Show when={photoData?.status !== 'success'}>
         <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
       </Show>
+      <Show
+        when={
+          photoData?.status !== 'loading' && photoData?.status !== 'success'
+        }
+      >
+        <PlaceholderInfo placeholderText={placeholderText} />
+      </Show>
       <Show when={index === 0 && !isLoading && isMainTagVisible}>
         <View style={styles.mainTag}>
           <MainTag />
         </View>
       </Show>
     </Pressable>
+  );
+};
+
+const PlaceholderInfo = ({ placeholderText }: PlaceholderProps) => {
+  return (
+    <View style={styles.placeholderWrap}>
+      <View style={styles.placeholderInsideWrap}>
+        <TipsIcon
+          color={colors.typography.blueDisabled}
+          gradientColors={gradients.primaryWhite}
+          size={12}
+        />
+        <StyledText style={styles.placeholderText} variant="c1-m">
+          {placeholderText}
+        </StyledText>
+      </View>
+    </View>
   );
 };
 

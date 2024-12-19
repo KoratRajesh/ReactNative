@@ -26,10 +26,15 @@ export type PlusButtonProps = {
   picState: TransformedData;
 };
 
+export type PlaceholderProps = {
+  placeholderText: string;
+};
+
 export type RenderCardProps = {
   photoData: TransformedData;
   editPhoto: (transformData: TransformedData) => void;
   onPressPlusBotton: () => void;
+  placeholderText: string;
   isLoading: boolean;
   id?: string;
   index: number;

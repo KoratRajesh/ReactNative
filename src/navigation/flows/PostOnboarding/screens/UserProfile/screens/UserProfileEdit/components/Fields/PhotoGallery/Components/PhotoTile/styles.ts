@@ -4,8 +4,11 @@ import { StyleSheet } from 'react-native';
 
 const styles = StyleSheet.create({
   card: {
+    borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
+    borderStyle: 'dashed',
     flex: 1,
+    justifyContent: 'center',
     margin: MARGIN,
   },
   crossButton: {
@@ -20,12 +23,34 @@ const styles = StyleSheet.create({
   },
   loader: { aspectRatio: 1, height: dimensions[10] },
   mainTag: { bottom: 8, left: 8, position: 'absolute' },
+  nonEmptyCard: {
+    backgroundColor: colors.common.white,
+    borderWidth: 1.2,
+  },
   photoPickerCards: {
     columnGap: dimensions[3],
     flexDirection: 'row',
     flex: 1,
     flexWrap: 'wrap',
     rowGap: dimensions[4],
+  },
+  placeholderInsideWrap: {
+    flexDirection: 'row',
+    marginHorizontal: 16,
+  },
+  placeholderText: {
+    color: colors.typography.blueDisabled,
+    textAlign: 'center',
+  },
+  placeholderWrap: {
+    alignContent: 'center',
+    bottom: 0,
+    flexDirection: 'row',
+    height: dimensions[9],
+    justifyContent: 'center',
+    left: 0,
+    position: 'absolute',
+    right: 0,
   },
   plusButton: {
     alignSelf: 'center',

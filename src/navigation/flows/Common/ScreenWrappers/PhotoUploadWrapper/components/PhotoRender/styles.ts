@@ -6,7 +6,7 @@ const tag_bg_color = 'rgba(5,5,5,0.5)';
 
 const styles = StyleSheet.create({
   card: {
-    aspectRatio: 1,
+    aspectRatio: 1, //TODO:
     borderColor: colors.divider.dividerBlueDiv,
     borderRadius: dimensions[3],
     borderStyle: 'dashed',
