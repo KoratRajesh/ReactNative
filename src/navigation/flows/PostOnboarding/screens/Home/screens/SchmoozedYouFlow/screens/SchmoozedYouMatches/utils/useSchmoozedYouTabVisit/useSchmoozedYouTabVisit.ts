@@ -6,7 +6,8 @@ import { QueryKeyGenerator } from '@utils';
 import { useViewProfileMutation } from '@hooks';
 
 import { Props } from './types';
-import { SchmoozedYouCacheData } from '../useSchmoozedYouCache';
+import { SchmoozedYouCacheData } from '../../useSchmoozedYouCache';
+import { AnalyticsManager, EventEnum } from '@managers';
 
 const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   const queryClient = useQueryClient();
@@ -122,13 +123,22 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
       const shouldFetchNewMatches = conditionOne || conditionTwo;
 
       if (shouldFetchNewMatches && fetchNewMatches) {
+        AnalyticsManager.logEvent({
+          eventType: EventEnum.SchmoozedYouScreen,
+          eventName: 'Refresh Matches',
+          properties: {
+            refresh_condition: conditionOne
+              ? 'visit_counter'
+              : 'long_engagement',
+          },
+        });
         fetchNewMatches();
         resetCounter();
       }
 
       const timeout = setTimeout(() => {
         registerVisit();
-      }, 3000);
+      }, 2000);
 
       return () => {
         clearTimeout(timeout);

@@ -19,4 +19,3 @@ export * from './useSchmoozedYouMatches';
 export * from './useCrushListQuery';
 export * from './useLocalComplimentData';
 export * from './useLocalPremiumIntervention';
-export * from './useSchmoozedYouTabVisit';
