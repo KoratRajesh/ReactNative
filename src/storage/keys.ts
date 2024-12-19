@@ -57,4 +57,5 @@ export enum MetaInfoStorageKeys {
   CloudinaryKeys = 'meta.cloudinaryKeys',
   LastSentMessageTime = 'meta.lastSentMessageTime',
   LastRouteName = 'meta.lastRouteName',
+  SYRefetchCondition = 'meta.syRefetchCondition',
 }

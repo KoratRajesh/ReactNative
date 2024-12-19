@@ -8,6 +8,9 @@ import { UseQueryOptions, useQuery } from '@tanstack/react-query';
 import { useAuth, useSignInStatus } from '../auth';
 
 import { getSchmoozedYouBucketedMatches } from '@api';
+import { useRef } from 'react';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 
 type APIResponse = Awaited<ReturnType<typeof getSchmoozedYouBucketedMatches>>;
 type QueryData = APIResponse['data'];
@@ -25,6 +28,28 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
 }: Options<T> = {}) => {
   const { isSignedIn } = useSignInStatus();
   const authToken = useAuth((auth) => auth.token);
+  const hasSentRefreshEvent = useRef(false);
+
+  const logAnalyticsEvent = (data: QueryData, refreshCondition: string) => {
+    const totalRemainingCount = data.bucketedSyMatches.reduce(
+      (acc, bucket) => acc + bucket.remainingCount,
+      0
+    );
+    const totalMatches = data.bucketedSyMatches.reduce(
+      (acc, bucket) => acc + bucket.matches.length,
+      0
+    );
+
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.SchmoozedYouScreen,
+      eventName: 'Refresh Matches',
+      properties: {
+        refresh_condition: refreshCondition,
+        total_remaining_count: totalRemainingCount,
+        total_matches: totalMatches,
+      },
+    });
+  };
 
   const query = useQuery({
     queryKey: QueryKeyGenerator.SchmoozedYouBucketedMatches(),
@@ -37,6 +62,21 @@ const useSchmoozedYouMatchesV2 = <T = QueryData>({
         authToken: authToken,
         refresh_buckets: [0],
       });
+      if (!hasSentRefreshEvent.current) {
+        logAnalyticsEvent(data, 'others');
+        hasSentRefreshEvent.current = true;
+      } else {
+        const refetchCondition = primitiveStorage.getString(
+          MetaInfoStorageKeys.SYRefetchCondition
+        );
+
+        if (!refetchCondition) {
+          return;
+        }
+
+        logAnalyticsEvent(data, refetchCondition);
+        primitiveStorage.delete(MetaInfoStorageKeys.SYRefetchCondition);
+      }
       return data;
     },
     enabled: isSignedIn,
