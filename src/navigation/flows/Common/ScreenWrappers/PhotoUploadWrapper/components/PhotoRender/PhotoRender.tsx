@@ -1,56 +1,133 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useCallback, useEffect, useRef } from 'react';
+import { Pressable, View, StyleSheet } from 'react-native';
 import FastImage from 'react-native-fast-image';
-
-import { colors, dimensions } from '@foundation';
-
-import { EditIcon, IconButton, PlusIcon, Show, StyledText } from '@components';
-
+import AnimatedLottieView from 'lottie-react-native';
+import * as Haptics from 'expo-haptics';
+import { useSharedValue } from 'react-native-reanimated';
+import { borderWidths, colors, dimensions, gradients } from '@foundation';
+import { useAppAssets, useUserDetailsQuery } from '@hooks';
+import {
+  EditIcon,
+  IconButton,
+  PlusIcon,
+  Show,
+  SortableList,
+  StyledText,
+  TipsIcon,
+} from '@components';
+import { AnalyticsManager, EventEnum } from '@managers';
 import { styles } from './styles';
 
 import type {
   EditButtonProps,
+  PlaceholderProps,
   PlusButtonProps,
   Props,
   RenderCardProps,
 } from './types';
-import { TransformedData } from '../../types';
-import { useAppAssets, useUserDetailsQuery } from '@hooks';
+import { Positions } from '@components/shared/SortableList/config';
+import { areObjectsEqual } from '@utils';
 
 const PhotoRender = ({
   selectedPhotos,
   onPressPlusBotton,
   updatePhoto,
+  isLoading,
+  onShuffleImages,
 }: Props) => {
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
-  const { data: placeholderImage } = useAppAssets({
+  const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
   });
+  const getTitles = (gender: 'male' | 'female', count: number): string[] => {
+    const menList = [
+      'Your best smile',
+      'Things you love doing',
+      'Candid moments',
+      'Your favorite outfit',
+      'You being silly',
+    ];
+    const womenList = [
+      'Your best smile',
+      'Things you love doing',
+      'You in ethnic wear',
+      'Favorite mirror selfie',
+      'You being silly',
+    ];
+    const sourceList = gender === 'male' ? menList : womenList;
+    const result: string[] = [];
 
-  const formatData = () => {
+    for (let i = 0; i < count; i++) {
+      result.push(sourceList[i % sourceList.length]);
+    }
+    return result;
+  };
+
+  const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
-    if (selectedPhotosArray.length < 5) {
-      const transformedDataItem: TransformedData = {
-        local: placeholderImage ?? '',
-        status: 'initial',
-        cloudinary: placeholderImage ?? '',
-        uuid: '',
-      };
-      const addImageItem = [placeholderImage ?? '', transformedDataItem] as [
-        string,
-        TransformedData
-      ];
-      selectedPhotosArray.push(addImageItem);
+    if (selectedPhotosArray.length === 4) {
+      selectedPhotosArray.push([
+        placeholder ?? '',
+        {
+          local: '',
+          status: 'initial',
+          cloudinary: placeholder ?? '',
+          uuid: 'extra-placeholder',
+        },
+      ]);
+    }
+    //Ensure at least 4 cards (initial slots)
+    while (selectedPhotosArray.length < 4) {
+      selectedPhotosArray.push([
+        placeholder ?? '',
+        {
+          local: '',
+          status: 'initial',
+          cloudinary: placeholder ?? '',
+          uuid: `placeholder-${selectedPhotosArray.length}`,
+        },
+      ]);
     }
     return selectedPhotosArray;
-  };
-  const renderCards = formatData().map((photo) => {
+  }, [placeholder, selectedPhotos]);
+
+  const finalSetOfImages = dataToRender().map((photo) => photo[1]);
+  const positions = useSharedValue<Positions>(
+    Object.assign(
+      {},
+      ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+    )
+  );
+  const initialPositionRef = useRef<Positions>(positions.value);
+
+  const shuffleImages = useCallback(
+    (newPositions: Positions) => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      const positionsRemainedSame = areObjectsEqual(
+        newPositions,
+        initialPositionRef.current
+      );
+      if (!positionsRemainedSame) {
+        onShuffleImages(newPositions, initialPositionRef.current);
+        initialPositionRef.current = newPositions;
+      }
+    },
+    [onShuffleImages]
+  );
+
+  const renderCards = dataToRender().map((photo, index) => {
+    const list = getTitles('male', 5);
     const photoData = photo[1];
     return (
       <RenderCard
         key={photoData.uuid}
+        id={photoData.uuid}
+        index={index}
+        isMainTagVisible={index === 0}
         photoData={photoData}
+        placeholderText={list[index]}
         editPhoto={() => {
           updatePhoto(photoData);
         }}
@@ -58,13 +135,30 @@ const PhotoRender = ({
       />
     );
   });
-  if (formatData().length % 2) {
-    renderCards.push(<View key="empty-tile" style={styles.card} />);
-  }
+
+  useEffect(() => {
+    if (!isLoading) {
+      positions.value = Object.assign(
+        {},
+        ...finalSetOfImages.map((child, index) => ({ [child.uuid]: index }))
+      );
+    }
+  }, [finalSetOfImages, isLoading, positions]);
 
   return (
     <>
-      <View style={styles.photoPickerCards}>{renderCards}</View>
+      <View style={{ marginLeft: 7 }}>
+        <SortableList
+          isEditingEnabled={!isLoading}
+          positions={positions}
+          onDragEnd={shuffleImages}
+          onActivated={() =>
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+          }
+        >
+          {renderCards}
+        </SortableList>
+      </View>
       <Show when={!!incognitoStatus}>
         <View style={styles.incognitoView}>
           <FastImage
@@ -87,26 +181,56 @@ const RenderCard = ({
   photoData,
   onPressPlusBotton,
   editPhoto,
+  index,
+  isMainTagVisible,
+  placeholderText,
 }: RenderCardProps) => {
   const editImage = () => editPhoto(photoData);
-  const onClick =
-    photoData.status === 'success' ? editImage : onPressPlusBotton;
-
+  const status = photoData.status;
+  const onPressPlus = () => {
+    AnalyticsManager.logEvent({
+      eventType: EventEnum.EditProfilePictures,
+      eventName: 'Add Photo',
+    });
+    onPressPlusBotton();
+  };
+  const onClick = photoData.status === 'success' ? editImage : onPressPlus;
   return (
-    <Pressable style={[styles.card, styles.nonEmptyCard]} onPress={onClick}>
+    <Pressable
+      style={[
+        styles.card,
+        styles.nonEmptyCard,
+        {
+          borderWidth:
+            status === 'initial' ? borderWidths.normal : borderWidths.zero,
+        },
+      ]}
+      onPress={onClick}
+    >
       <FastImage
         resizeMode="cover"
         source={{ uri: photoData?.local ?? '' }}
-        style={styles.image}
+        style={[styles.image, { ...StyleSheet.absoluteFillObject }]}
       />
       <Show when={photoData?.status === 'success'}>
         <EditButton onPress={editImage} />
       </Show>
       <Show when={photoData?.status !== 'success'}>
-        <PlusButton
-          picState={photoData}
-          onPressPlusBotton={onPressPlusBotton}
-        />
+        <PlusButton picState={photoData} onPressPlusBotton={onPressPlus} />
+      </Show>
+      <Show
+        when={
+          photoData?.status !== 'loading' && photoData?.status !== 'success'
+        }
+      >
+        <PlaceholderInfo placeholderText={placeholderText} />
+      </Show>
+      <Show
+        when={index === 0 && photoData.status === 'success' && isMainTagVisible}
+      >
+        <View style={styles.mainTag}>
+          <MainPhotoTag />
+        </View>
       </Show>
     </Pressable>
   );
@@ -132,14 +256,47 @@ const PlusButton = ({ onPressPlusBotton, picState }: PlusButtonProps) => {
         fallback={
           <IconButton
             icon={<PlusIcon size={dimensions[4]} />}
-            size="md"
             onPress={onPressPlusBotton}
           />
         }
       >
-        <ActivityIndicator color={colors.common.white} size={'large'} />
+        <AnimatedLottieView
+          autoPlay
+          loop
+          cacheComposition={false}
+          source={require('@lottie/common/loader.json')}
+          style={styles.loader}
+        />
       </Show>
     </View>
   );
 };
+
+const PlaceholderInfo = ({ placeholderText }: PlaceholderProps) => {
+  return (
+    <View style={styles.placeholderWrap}>
+      <View style={styles.placeholderInsideWrap}>
+        <TipsIcon
+          color={colors.typography.blueDisabled}
+          gradientColors={gradients.primaryWhite}
+          size={12}
+        />
+        <StyledText style={styles.placeholderText} variant="c1-m">
+          {placeholderText}
+        </StyledText>
+      </View>
+    </View>
+  );
+};
+
+const MainPhotoTag = () => {
+  return (
+    <View style={styles.mainPhotoWrapper}>
+      <StyledText style={styles.mainPhotoText} variant="c2-m">
+        Main photo
+      </StyledText>
+    </View>
+  );
+};
+
 export default PhotoRender;

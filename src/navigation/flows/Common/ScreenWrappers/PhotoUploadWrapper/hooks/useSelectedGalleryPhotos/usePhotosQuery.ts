@@ -99,6 +99,12 @@ const usePhotoQuery = ({ initialData }: Options) => {
     });
   };
 
+  const replaceAllPhotos = (photos: Map<string, PhotosData>) => {
+    queryClient.setQueryData<QueryData>(queryKey, () => {
+      return { selectedPhotos: photos };
+    });
+  };
+
   const updatePhoto = (photoData: PhotosData) => {
     queryClient.setQueryData<QueryData>(queryKey, (oldData: QueryData) => {
       const newSelectedPhotos = new Map(oldData?.selectedPhotos);
@@ -160,6 +166,7 @@ const usePhotoQuery = ({ initialData }: Options) => {
     getSelectedPhotosArray,
     getStatusArray,
     removeAllPhotos,
+    replaceAllPhotos,
     removePhoto,
     setSelectedPhotos,
     updatePhoto,

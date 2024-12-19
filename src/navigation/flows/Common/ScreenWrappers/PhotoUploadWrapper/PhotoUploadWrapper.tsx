@@ -10,7 +10,6 @@ import {
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
-  Show,
   StyledText,
 } from '@components';
 import { InitData, UserMedia, UserProfile } from '@types';
@@ -21,13 +20,17 @@ import {
   useUserDetailsQuery,
   useUserMediaMutation,
 } from '@hooks';
-import { Logger, QueryKeyGenerator, getProfilePicFromGallery } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  debounce,
+  getProfilePicFromGallery,
+} from '@utils';
 import {
   MenuSheetContent,
   PhotoAssistantModal,
   PhotoPicker,
   PhotoRender,
-  UploadMetaContainer,
 } from './components';
 import {
   PhotoApprovalModal,
@@ -44,7 +47,6 @@ import {
 } from '@api';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import Accordian from '@navigation/flows/PostOnboarding/components/faq/Accordian';
 import { IncognitoOnModal } from '@navigation/flows/PostOnboarding/components';
 import { InstagramPhotosScreen } from '@navigation/flows/Onboarding/screens';
 import type { Props } from './types';
@@ -59,6 +61,7 @@ import usePhotoQuery from './hooks/useSelectedGalleryPhotos/usePhotosQuery';
 import { useProfileProgress } from '@navigation/flows/Onboarding/hooks';
 import { useQueryClient } from '@providers';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Positions } from '@components/shared/SortableList/config';
 
 const PhotoUploadScreen = ({
   incognitoStatus,
@@ -75,6 +78,7 @@ const PhotoUploadScreen = ({
   const { mutateAsync, isLoading, isPaused } = useUserMediaMutation({});
   const { mutateAsync: userMutation } = useUserDetailsMutation({});
   const contentWrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
+  const [isRearranging, setIsRearranging] = useState(false);
 
   const { data: configData } = useFetchInitData({});
 
@@ -126,6 +130,7 @@ const PhotoUploadScreen = ({
     getProfilePhoto,
     updatePhoto,
     getSelectedPhotosArray,
+    replaceAllPhotos,
   } = usePhotoQuery({ initialData: userData?.userMedia ?? [] });
   const isImageUploadLoading = getStatusArray().includes('loading');
 
@@ -700,11 +705,32 @@ const PhotoUploadScreen = ({
   const isDisabled =
     selectedPhotos.size < 1 || isLoading || isImageUploadLoading;
 
+  const shuffleImages = useCallback(
+    async (newPositions: Positions) => {
+      setIsRearranging(true);
+      const updatedPhotos = new Map(
+        Array.from(selectedPhotos.entries()).sort(([idA], [idB]) => {
+          const positionA = newPositions[idA];
+          const positionB = newPositions[idB];
+          if (positionA === undefined || positionB === undefined) return 0;
+          return positionA - positionB;
+        })
+      );
+      replaceAllPhotos(updatedPhotos);
+      setIsRearranging(false);
+    },
+    [replaceAllPhotos, selectedPhotos]
+  );
+
+  const debouncedShuffle = debounce('rearrange-media', shuffleImages, 500);
+
   return (
     <BottomSheetProvider>
       <ScreenFrame screenName="Onboarding">
         <View style={[styles.contentWrapper, contentWrapperStyle]}>
-          <ProfileProgressBar progress={5} />
+          <View style={styles.progressWrapper}>
+            <ProfileProgressBar progress={5} />
+          </View>
           <ScrollView
             bounces={false}
             contentContainerStyle={styles.innerWrapper}
@@ -712,54 +738,24 @@ const PhotoUploadScreen = ({
           >
             <View style={styles.metaText}>
               <StyledText variant="h3">
-                📷 Add a photo with your face
+                📷 Add photos to make your profile shine
               </StyledText>
               <StyledText
                 style={{ color: colors.typography.onyx }}
                 variant="b2-m"
               >
-                Choose photos that show you, your lifestyle, and what you love
-                doing! 🫰🏖️🍕🍷️
+                Hold and drag to reorder your photos
               </StyledText>
             </View>
             <PhotoRender
-              isOnboarding
+              isLoading={isLoading || isRearranging}
               selectedPhotos={selectedPhotos}
               updatePhoto={onPressEditButton}
               onPressPlusBotton={onPressPlusButton}
+              onShuffleImages={debouncedShuffle}
             />
-            <Show
-              when={selectedPhotos.size > 0}
-              fallback={
-                <Show when={(userData?.userId ?? 0) % 2 === 0}>
-                  <UploadMetaContainer />
-                </Show>
-              }
-            >
-              <Accordian
-                initiallyExpanded
-                containerStyle={styles.accordian}
-                screen="settings"
-                title={configData?.photoUploadInfo?.title ?? ''}
-              >
-                <View style={styles.infoWrapper}>
-                  {configData?.photoUploadInfo?.points.map((item) => (
-                    <View key={item} style={styles.bulletWrapper}>
-                      <StyledText>{`\u2022`}</StyledText>
-                      <StyledText style={styles.bulletText}>{item}</StyledText>
-                    </View>
-                  ))}
-                </View>
-              </Accordian>
-            </Show>
           </ScrollView>
           <View style={styles.buttonWrapper}>
-            <StyledText
-              style={{ color: colors.primary.yaleBlue, textAlign: 'center' }}
-              variant="c1-m"
-            >
-              Your photo will be rejected if face is not seen clearly
-            </StyledText>
             <BaseButton
               isDisabled={isDisabled}
               isLoading={isLoading ? !isPaused : false}
