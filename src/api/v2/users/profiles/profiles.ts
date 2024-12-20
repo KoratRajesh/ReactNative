@@ -14,6 +14,7 @@ import { fetcher, getHeaders } from '../../../utils';
 import { OtherProfileRaw } from '@types';
 import { mapValueToReviewState } from '@utils';
 import transformOtherProfile from './utils/otherProfileTransformer';
+import { BasePayload } from '@api/misc/app/types';
 
 const PATH_PREFIX = '/v3/users/profiles';
 
@@ -79,6 +80,18 @@ const toggleEmailNotificationStatus = async ({
       method: 'POST',
       headers: getHeaders({ authToken }),
       body: JSON.stringify(payload),
+    }
+  );
+
+  return success;
+};
+
+const toggleDatingIntentionsStatus = async ({ authToken }: BasePayload) => {
+  const { success } = await fetcher<{ success: boolean }>(
+    `${PATH_PREFIX}/dating-intentions-bs-shown`,
+    {
+      method: 'POST',
+      headers: getHeaders({ authToken }),
     }
   );
 
@@ -154,6 +167,7 @@ export {
   saveUserProfile,
   saveAltEmail,
   toggleEmailNotificationStatus,
+  toggleDatingIntentionsStatus,
   viewProfile,
   checkHandleAvailable,
   submitHandleName,

@@ -1,14 +1,13 @@
 import { BaseButton, Show, StyledText } from '@components';
-import { colors } from '@foundation';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-
-import { convertBase100ToHex } from '@utils';
 import { Dimensions, Pressable, View } from 'react-native';
+
 import FastImage from 'react-native-fast-image';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PostOnboardingFlowStackParamList } from '../../types';
+import { colors } from '@foundation';
+import { convertBase100ToHex } from '@utils';
 import styles from './styles';
+import { useNavigation } from '@react-navigation/native';
 
 type ChatroomInterventionData = {
   title: string;
@@ -57,7 +56,7 @@ const FriendChatroomModal = ({
       ? `${data.friendsCount + data.matchCount} new people.`
       : hasFriends
       ? `${data.friendsCount} new friends.`
-      : `${data.matchCount} new people`
+      : `${data.matchCount} new people.`
     : `${data.otherMeta?.otherUserName}.`;
 
   const navigation = useNavigation<NavigationProp>();

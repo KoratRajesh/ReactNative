@@ -20,7 +20,10 @@ const SinglePrompt = ({ prompt, onPressEdit }: Props) => {
       </View>
       <Divider color={colors.divider.dividerWhiteDiv} />
       <View style={styles.bottomWrapper}>
-        <StyledText style={[styles.prompt, { color: colors.typography.onyx }]}>
+        <StyledText
+          style={[styles.prompt, { color: colors.typography.onyx }]}
+          variant="b2-m"
+        >
           {prompt.response}
         </StyledText>
       </View>

@@ -31,7 +31,6 @@ import {
   useLocalComplimentData,
   usePendingMatches,
   useReactToMatchMutation,
-  useScreenCapture,
   useUserDetailsQuery,
   useViewProfileMutation,
 } from '@hooks';
@@ -611,7 +610,7 @@ const MatchSuggestionsScreen = ({ navigation, route }: Props) => {
     return listener;
   }, [navigation, matchList, queryClient, onDismissSchmoozedYouSheet]);
 
-  useScreenCapture();
+  // useScreenCapture();
 
   return (
     <BottomSheetProvider>

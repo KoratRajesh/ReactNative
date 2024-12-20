@@ -17,6 +17,8 @@ export { default as InstagramPhotosScreen } from './InstagramPhotosScreen';
 export { default as MatchPreferencesInitScreen } from './MatchPreferencesInit';
 export { default as MatchPreferencesScreen } from './MatchPreferences';
 
+export { default as DatingIntentionScreen } from './DatingIntention';
+
 export { default as MemeVibeInitScreen } from './MemeVibeInit';
 export { default as MemeVibeScreen } from './MemeVibe';
 export { default as MemeLanguageScreen } from './MemeLanguage';

@@ -58,4 +58,5 @@ export enum MetaInfoStorageKeys {
   LastSentMessageTime = 'meta.lastSentMessageTime',
   LastRouteName = 'meta.lastRouteName',
   SYRefetchCondition = 'meta.syRefetchCondition',
+  BioTipsShown = 'meta.bioTipsShown',
 }

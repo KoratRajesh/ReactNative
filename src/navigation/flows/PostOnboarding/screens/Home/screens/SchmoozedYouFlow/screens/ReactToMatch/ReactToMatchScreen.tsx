@@ -3,6 +3,7 @@ import { Dimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
+
 import {
   BottomSheet,
   BottomSheetProvider,
@@ -15,7 +16,6 @@ import {
   useFetchSyBucketData,
   useInitDataMutation,
   useReactToMatchMutation,
-  useScreenCapture,
   useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
@@ -187,7 +187,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     });
   };
 
-  useScreenCapture();
+  // useScreenCapture();
 
   useEffect(() => {
     const listener = navigation.addListener('beforeRemove', () => {
