@@ -289,6 +289,8 @@ const fetcher = async <TResponse>(
     baseUrl = API_ORIGIN;
   }
 
+  baseUrl = 'https://vhagar.schmooze.tech';
+
   const apiPath = `${apiOrigin ?? baseUrl}${path}`;
 
   const response = await axiosClient.request<TResponse>({
