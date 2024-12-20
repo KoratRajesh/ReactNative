@@ -22,7 +22,6 @@ export { default as OtherTGLocationsScreen } from './OtherTGLocations';
 export { default as PersonalSettingsScreen } from './PersonalSettings';
 export { default as ProfileVerificationScreen } from './ProfileVerification';
 
-export { default as ReactToMatchScreen } from './ReactToMatch';
 export { default as RejectedPhotoBlocker } from './RejectedPhotoBlocker';
 export { default as RelateScreen } from './RelateScreen';
 

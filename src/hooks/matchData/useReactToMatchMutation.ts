@@ -18,13 +18,10 @@ import { fetchAvailableItems, reactToMatch } from '@api';
 import { AnalyticsManager } from '@managers';
 import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
-import { SchmoozedYouQueryData } from './useSchmoozedYouMatches';
 import { useQueryClient } from '@providers';
+import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
+import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 
-type InfiniteQueryData = {
-  pages: SchmoozedYouQueryData[];
-  pageParams: unknown[];
-};
 type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];
 type ApiReturnType = ReturnType<ReactToMatchApi>;
@@ -91,25 +88,35 @@ const useReactToMatchMutation = ({
   };
 
   const updateSchmoozedYouData = (matchId: number) => {
-    const oldData = queryClient.getQueryData<InfiniteQueryData>(
-      QueryKeyGenerator.SchmoozedYouMatches()
-    ) as InfiniteQueryData;
-    const newData = { ...oldData };
-    queryClient.setQueryData(QueryKeyGenerator.SchmoozedYouMatches(), () => ({
-      ...newData,
-
-      pages: oldData.pages.map((page) => {
+    queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+      QueryKeyGenerator.SchmoozedYouBucketedMatches(),
+      (data) => {
+        if (!data) return data;
         return {
-          ...page,
-          totalCount: page.schmoozedYouMatches.filter(
-            (match) => match.matchSuggestion.otherUserProfile.userId !== matchId
-          ).length,
-          schmoozedYouMatches: page.schmoozedYouMatches.filter(
-            (match) => match.matchSuggestion.otherUserProfile.userId !== matchId
+          ...data,
+          bucketedSyMatches: data.bucketedSyMatches.map((bucket) => {
+            return {
+              ...bucket,
+              matches: bucket.matches.filter(
+                (item) => item.otherUserProfile.userId !== matchId
+              ),
+            };
+          }),
+        };
+      }
+    );
+    queryClient.setQueryData<SchmoozedYouCacheData>(
+      QueryKeyGenerator.SchmoozedYouCache(),
+      (data) => {
+        if (!data) return data;
+        return {
+          ...data,
+          recentMatches: data.recentMatches.filter(
+            (match) => match.otherUserProfile.userId !== matchId
           ),
         };
-      }),
-    }));
+      }
+    );
   };
 
   const authToken = useAuth((auth) => auth.token);

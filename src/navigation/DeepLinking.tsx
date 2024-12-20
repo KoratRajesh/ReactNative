@@ -104,6 +104,9 @@ const DeepLinking = ({ children }: Props) => {
     const previousRouteName = routeNameRef.current?.name;
     const currentRouteName = navigationRef.current.getCurrentRoute()?.name;
 
+    // currenly used for schmoozed you tab visit, since we need to read it on component mount, currentRouteName will give previous route name
+    primitiveStorage.set(MetaInfoStorageKeys.LastRouteName, currentRouteName);
+
     if (previousRouteName !== currentRouteName) {
       const timeOnLastScreen =
         new Date().getTime() - routeNameRef.current?.time;

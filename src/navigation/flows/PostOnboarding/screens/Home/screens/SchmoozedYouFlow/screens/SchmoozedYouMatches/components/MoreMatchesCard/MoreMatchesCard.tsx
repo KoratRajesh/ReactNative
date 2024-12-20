@@ -15,11 +15,11 @@ const MoreMatchesCard = () => {
       </View>
       <View style={styles.textView}>
         <StyledText style={styles.text} variant="h4">
-          You have more likes waiting!
+          {`Like someone you see 👆🏽? Schmooze 'em now before your likes refresh :)`}
         </StyledText>
         <StyledText style={[styles.text, styles.onyxText]} variant="b2-m">
-          You can see the others who liked you once you respond to the above 👆🏽
-          people!
+          You have more likes waiting, you can see them once you respond to the
+          above people!
         </StyledText>
       </View>
     </View>
