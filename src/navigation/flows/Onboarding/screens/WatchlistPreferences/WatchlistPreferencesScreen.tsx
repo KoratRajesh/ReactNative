@@ -20,7 +20,7 @@ const WatchlistPreferencesScreen = ({ navigation }: Props) => {
   const watchListRef = useRef<WatchlistPreferenceRef>(null);
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const [watchlistLength, setWatchlistLength] = useState(0);
   const increaseProgress = useProfileProgress(
     (progress) => progress.increaseProgress

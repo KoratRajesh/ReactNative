@@ -22,7 +22,7 @@ const ArtistPreferencesScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const [watchlistLength, setWatchlistLength] = useState(0);
-  const wrapperStyle = { paddingTop: Math.max(top, dimensions[14]) };
+  const wrapperStyle = { paddingTop: Math.max(top, dimensions[13]) };
   const { data: firstImage } = useUserDetailsQuery({
     select: (data) => data.userMedia[0],
   });
