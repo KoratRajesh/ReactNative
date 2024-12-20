@@ -9,9 +9,8 @@ import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 import { useAuth } from '../auth';
 import { viewProfile } from '@api';
 import { useQueryClient } from '@providers';
-import { SchmoozedYouCacheData } from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouFlow/screens/SchmoozedYouMatches/useSchmoozedYouCache';
 import { useCallback } from 'react';
-
+import { SchmoozedYouCacheData } from '../matchData/useSchmoozedYouCache';
 type Api = typeof viewProfile;
 type ApiParams = Parameters<Api>[0];
 type ApiReturnType = ReturnType<Api>;
@@ -70,7 +69,7 @@ const useViewProfileMutation = ({
       }
     },
     onSuccess: (data, variables, context) => {
-      if (onSuccess) {
+      if (onSuccess && data) {
         onSuccess(data, variables, context);
       }
     },

@@ -10,7 +10,7 @@ import { MatchProfile } from '@api/v3/matches/types';
 const REQUEST_RETRY_COUNT: number =
   Constants.expoConfig?.extra?.requestRetryCount;
 
-export type QueryData = {
+type QueryData = {
   visitCounter: number;
   lastVisitDuration: number;
   currentVisitStartTime: number | null;

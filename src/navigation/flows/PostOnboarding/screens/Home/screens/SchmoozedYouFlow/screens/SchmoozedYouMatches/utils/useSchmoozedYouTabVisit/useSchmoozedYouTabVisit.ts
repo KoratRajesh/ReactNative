@@ -5,8 +5,8 @@ import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
 
 import { Props } from './types';
-import { SchmoozedYouCacheData } from '../../useSchmoozedYouCache';
 import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
+import { SchmoozedYouCacheData } from '@hooks';
 
 const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   const queryClient = useQueryClient();

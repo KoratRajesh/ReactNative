@@ -1,10 +1,12 @@
-import { useAuth } from '@hooks';
+import {
+  SchmoozedYouCacheData,
+  SchmoozedYouMatchesV2QueryData,
+  useAuth,
+} from '@hooks';
 
 import { QueryKeyGenerator } from '@utils';
 import { useQueryClient } from '@providers';
 import { useCallback, useRef } from 'react';
-import { SchmoozedYouCacheData } from '../screens/Home/screens/SchmoozedYouFlow/screens/SchmoozedYouMatches/useSchmoozedYouCache';
-import { SchmoozedYouMatchesV2QueryData } from '@hooks/matchData/useSchmoozedYouMatchesV2';
 import Toast from 'react-native-toast-message';
 import { getSingleSchmoozedYouMatch } from '@api';
 import { MatchProfile } from '@api/v3/matches/types';
@@ -93,12 +95,26 @@ const useUpdateSchmoozedYouMatches = () => {
     [addMatchToOthers, queryClient]
   );
 
+  const isAlreadyInCache = useCallback(
+    (userId: number) => {
+      const queryKey = QueryKeyGenerator.SchmoozedYouBucketedMatches();
+      const data =
+        queryClient.getQueryData<SchmoozedYouMatchesV2QueryData>(queryKey);
+      return data?.bucketedSyMatches.some((bucket) =>
+        bucket.matches.some((match) => match.otherUserProfile.userId === userId)
+      );
+    },
+    [queryClient]
+  );
+
   const updateMatchesData = useCallback(
     async (
       userId: number,
       showToast: boolean = false,
       onPressToastViewProfile: () => void
     ) => {
+      const isCached = isAlreadyInCache(userId);
+      if (isCached) return;
       const matchData = await fetchMatchData(userId);
       if (!matchData) return;
       const allMatchesIds = queryClient
@@ -135,10 +151,16 @@ const useUpdateSchmoozedYouMatches = () => {
         addMatchToRecents(matchData);
       }
     },
-    [addMatchToOthers, addMatchToRecents, fetchMatchData, queryClient]
+    [
+      addMatchToOthers,
+      addMatchToRecents,
+      fetchMatchData,
+      isAlreadyInCache,
+      queryClient,
+    ]
   );
 
-  return { updateMatchesData };
+  return { updateMatchesData, isAlreadyInCache };
 };
 
 export default useUpdateSchmoozedYouMatches;

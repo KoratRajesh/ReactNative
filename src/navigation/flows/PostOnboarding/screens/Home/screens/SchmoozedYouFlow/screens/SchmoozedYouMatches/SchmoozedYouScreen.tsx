@@ -6,6 +6,7 @@ import { Show, StyledText } from '@components';
 import { dimensions } from '@foundation';
 import {
   useReactedMatchesCache,
+  useSchmoozedYouCache,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
   useViewProfileMutation,
@@ -35,7 +36,6 @@ import {
 } from './providers';
 import styles from './sstyles';
 
-import useSchmoozedYouCache from './useSchmoozedYouCache';
 import { getGridMatches } from './utils';
 
 const MATCHES_PER_PAGE = 12;
