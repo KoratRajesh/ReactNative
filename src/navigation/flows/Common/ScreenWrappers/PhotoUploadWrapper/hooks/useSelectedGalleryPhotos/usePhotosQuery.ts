@@ -113,12 +113,6 @@ const usePhotoQuery = ({ initialData }: Options) => {
     });
   };
 
-  const getProfilePhoto = () => {
-    // return the first item of the map
-    const profilePhoto = queryClient.getQueryData<QueryData>(queryKey);
-    if (!profilePhoto) return '';
-    return profilePhoto?.selectedPhotos.values()[0]?.local ?? '';
-  };
   const getSelectedPhotosArray = () => {
     // return the selected photos
     const data = queryClient.getQueryData<QueryData>(queryKey);
@@ -162,7 +156,6 @@ const usePhotoQuery = ({ initialData }: Options) => {
     ...photoQuery,
     addMultiplePhotos,
     addPhoto,
-    getProfilePhoto,
     getSelectedPhotosArray,
     getStatusArray,
     removeAllPhotos,

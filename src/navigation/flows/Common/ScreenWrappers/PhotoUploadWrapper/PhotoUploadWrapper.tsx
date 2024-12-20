@@ -127,7 +127,6 @@ const PhotoUploadScreen = ({
     removePhoto,
     removeAllPhotos,
     getStatusArray,
-    getProfilePhoto,
     updatePhoto,
     getSelectedPhotosArray,
     replaceAllPhotos,
@@ -136,8 +135,8 @@ const PhotoUploadScreen = ({
 
   const marchForward = useCallback(() => {
     setIsApprovalModalVisible(false);
-    navigateToNextScreen(getProfilePhoto());
-  }, [getProfilePhoto, navigateToNextScreen]);
+    navigateToNextScreen();
+  }, [navigateToNextScreen]);
 
   const selectedPhotos = useMemo(() => {
     if (!photosData) return new Map<string, TransformedData>();
@@ -639,8 +638,7 @@ const PhotoUploadScreen = ({
           imagesArray,
         },
       });
-      const profileImage = getProfilePhoto();
-      navigateToNextScreen(profileImage);
+      navigateToNextScreen();
       if (flow === 'onboarding') {
         userMutation({
           onboardingStatus: 'PROFILE_PHOTOS',

@@ -23,6 +23,8 @@ import {
   PermissionsScreen,
   PhotoUploadScreen,
   ProfessionScreen,
+  PromptsScreen,
+  AddPromptsScreen,
   RejectedPhotoUploadScreen,
   SchmoozerScreen,
   WatchlistPreferencesScreen,
@@ -298,6 +300,16 @@ const OnboardingFlow = ({ onComplete }: Props) => {
               <OnboardingFlowStack.Screen
                 component={ArtistPreferencesScreen}
                 name="ArtistPreferences"
+              />
+
+              <OnboardingFlowStack.Screen
+                component={PromptsScreen}
+                name="Prompts"
+              />
+
+              <OnboardingFlowStack.Screen
+                component={AddPromptsScreen}
+                name="AddPrompts"
               />
 
               <OnboardingFlowStack.Screen

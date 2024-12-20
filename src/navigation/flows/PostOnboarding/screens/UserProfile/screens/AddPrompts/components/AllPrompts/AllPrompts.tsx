@@ -13,7 +13,7 @@ import { useFetchInitData, useUserDetailsQuery } from '@hooks';
 import * as Haptics from 'expo-haptics';
 import { AnswerFormProps } from '../../types';
 
-const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
+const AllPrompts = ({ onSelectPrompt, theme = 'white' }: AnswerFormProps) => {
   const { data: allPrompts } = useFetchInitData({
     select: (data) => data.promptsWithCategories,
   });
@@ -84,11 +84,15 @@ const AllPrompts = ({ onSelectPrompt }: AnswerFormProps) => {
     const prompts = promptsMap.get(category) || [];
     return (
       <Animated.FlatList
-        ItemSeparatorComponent={() => <View style={styles.divider} />}
         data={prompts}
         keyExtractor={(item) => `${item}`}
         renderItem={renderPromtList}
         showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => (
+          <View
+            style={theme === 'white' ? styles.dividerWhite : styles.dividerBlue}
+          />
+        )}
       />
     );
   };

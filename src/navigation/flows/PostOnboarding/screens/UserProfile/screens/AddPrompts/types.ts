@@ -14,6 +14,7 @@ export interface AnswerFormProps {
   onSelectPrompt?: (promt: string) => void;
   onSubmit?: (params: SubmitParams) => void;
   isLoading?: boolean;
+  theme?: 'white' | 'blue';
 }
 
 interface SubmitParams {
