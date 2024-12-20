@@ -41,6 +41,7 @@ import {
   useFetchInitData,
   useInitDataMutation,
   useInterventionDataQuery,
+  useSchmoozedYouCache,
   useUserDetailsQuery,
 } from '@hooks';
 import { TabBar, TabBarProps } from './components';
@@ -54,7 +55,6 @@ import styles from './styles';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocation } from '@navigation/flows/Blockers/hooks';
 import { useQueryClient } from '@providers';
-import useSchmoozedYouCache from './screens/SchmoozedYouFlow/screens/SchmoozedYouMatches/useSchmoozedYouCache';
 
 const HomeScreenTabs = createBottomTabNavigator<HomeScreenTabParamList>();
 

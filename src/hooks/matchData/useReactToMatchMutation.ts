@@ -20,7 +20,7 @@ import { ReactToMatchData } from '@api/v1/matches/types';
 import { ReactedMatchesCacheQueryData } from './useReactedMatchesCache';
 import { useQueryClient } from '@providers';
 import { SchmoozedYouMatchesV2QueryData } from './useSchmoozedYouMatchesV2';
-import { SchmoozedYouCacheData } from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouFlow/screens/SchmoozedYouMatches/useSchmoozedYouCache';
+import { SchmoozedYouCacheData } from './useSchmoozedYouCache';
 
 type ReactToMatchApi = typeof reactToMatch;
 type ApiParams = Parameters<ReactToMatchApi>[0];

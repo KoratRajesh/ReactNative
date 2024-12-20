@@ -11,6 +11,8 @@ import {
   ScreenFrame,
 } from '@components';
 import {
+  SchmoozedYouCacheData,
+  SchmoozedYouMatchesV2QueryData,
   useBlockUserMutation,
   useFetchInitData,
   useFetchSyBucketData,
@@ -37,8 +39,6 @@ import {
   VerifiedBottomSheet,
 } from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
 import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
-import { SchmoozedYouCacheData } from '../SchmoozedYouMatches/useSchmoozedYouCache';
-import { SchmoozedYouMatchesV2QueryData } from '@hooks/matchData/useSchmoozedYouMatchesV2';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
