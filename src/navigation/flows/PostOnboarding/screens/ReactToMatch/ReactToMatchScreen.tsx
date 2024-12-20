@@ -1,15 +1,18 @@
-import { useMemo, useRef } from 'react';
-import { Dimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import { InfiniteData } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
+
+import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
+import { Dimensions, View } from 'react-native';
+import { Header, MatchSuccessModal } from './components';
+import {
+  ReportFnProps,
+  ReportSheetRef,
+} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
   SchmoozedYouQueryData,
   useBlockUserMutation,
@@ -17,25 +20,21 @@ import {
   useInitDataMutation,
   useReactToMatchMutation,
   useSchmoozedYouMatches,
-  useScreenCapture,
 } from '@hooks';
-import { AnalyticsManager, EventEnum } from '@managers';
-import { useQueryClient } from '@providers';
-import { MatchReaction } from '@types';
-import { QueryKeyGenerator } from '@utils';
-
-import { PendingMatchCard } from '../../components';
-
-import { Header, MatchSuccessModal } from './components';
-import styles from './styles';
-import type { Props } from './types';
 import { UgcProfileSheet, VerifiedBottomSheet } from '../MatchRec/components';
-import { colors } from '@foundation';
+import { useMemo, useRef } from 'react';
+
+import { InfiniteData } from '@tanstack/react-query';
+import { MatchReaction } from '@types';
+import { PendingMatchCard } from '../../components';
+import type { Props } from './types';
+import { QueryKeyGenerator } from '@utils';
 import { ReportProfileSheets } from '@navigation/flows/Common';
-import {
-  ReportFnProps,
-  ReportSheetRef,
-} from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
+import Toast from 'react-native-toast-message';
+import { colors } from '@foundation';
+import styles from './styles';
+import { useQueryClient } from '@providers';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -202,7 +201,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     });
   };
 
-  useScreenCapture();
+  // useScreenCapture();
 
   return (
     <BottomSheetProvider>

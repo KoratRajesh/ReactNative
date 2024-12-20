@@ -178,6 +178,15 @@ const MemeSwipeScreen = () => {
     return data.list;
   }, [data]);
 
+  console.log(
+    'dataList',
+    JSON.stringify(
+      dataList.map((item) => {
+        return item.bucket;
+      })
+    )
+  );
+
   const { data: matchEquationData } = useMatchEquationQuery();
 
   const { mutate } = useSwipeContentMutation({

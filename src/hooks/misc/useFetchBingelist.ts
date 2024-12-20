@@ -5,10 +5,10 @@ import {
   retryDelayCondition,
 } from '@utils';
 import { UseQueryOptions, useQuery } from '@tanstack/react-query';
-
-import { getBingelistsData } from '@api';
-import { InitWatchlist } from '@types';
 import { useAuth, useSignInStatus } from '@hooks';
+
+import { InitWatchlist } from '@types';
+import { getBingelistsData } from '@api';
 
 type QueryData = InitWatchlist[][];
 
@@ -30,7 +30,7 @@ const useFetchBingelist = <T = QueryData>({
     throw new Error('User not authenticated');
   }
   const initQuery = useQuery({
-    queryKey: QueryKeyGenerator.ReportReasonsData(),
+    queryKey: QueryKeyGenerator.BingelistData(),
     queryFn: async () => {
       const data = await getBingelistsData({ authToken });
       const box1: InitWatchlist[] = []; // Movies

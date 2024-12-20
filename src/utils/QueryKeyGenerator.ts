@@ -186,6 +186,7 @@ const QueryKeyGenerator = {
     'localCache',
   ],
   CsFaqsSearch: (query: string) => ['customer-support', 'faqs', query],
+  BingelistData: () => ['bingelist', 'data'],
 } as const;
 
 export default QueryKeyGenerator;

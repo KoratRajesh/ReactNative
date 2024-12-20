@@ -248,7 +248,7 @@ const RejectedPhotoUploadScreen = ({
                   : 'Please upload a different photo with your face clearly visible to continue.'}
               </StyledText>
             </View>
-            <Show when={(userData?.userId ?? 0) % 2 === 0}>
+            {/* <Show when={(userData?.userId ?? 0) % 2 === 0}>
               <View
                 style={{
                   backgroundColor: colors.monoVariants.chillGrey_1,
@@ -272,7 +272,7 @@ const RejectedPhotoUploadScreen = ({
                   your profile
                 </StyledText>
               </View>
-            </Show>
+            </Show> */}
             <View style={{ width: '100%' }}>
               <BaseButton
                 icon={<UploadIcon />}
