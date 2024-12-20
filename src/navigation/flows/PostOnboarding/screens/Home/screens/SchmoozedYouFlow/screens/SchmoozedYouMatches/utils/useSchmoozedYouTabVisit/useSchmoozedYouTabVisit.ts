@@ -3,7 +3,6 @@ import { useCallback, useMemo } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useQueryClient } from '@providers';
 import { QueryKeyGenerator } from '@utils';
-import { useViewProfileMutation } from '@hooks';
 
 import { Props } from './types';
 import { SchmoozedYouCacheData } from '../../useSchmoozedYouCache';
@@ -12,7 +11,6 @@ import { MetaInfoStorageKeys, primitiveStorage } from '@storage';
 const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   const queryClient = useQueryClient();
   const key = useMemo(() => QueryKeyGenerator.SchmoozedYouCache(), []);
-  const { mutate } = useViewProfileMutation({});
 
   const updateVisitCounter = useCallback(
     (count: number, isDelta: boolean = false) => {
@@ -32,38 +30,7 @@ const useSchmoozedYouTabVisit = ({ fetchNewMatches }: Props) => {
   const registerVisit = useCallback(() => {
     // Increment visit counter
     updateVisitCounter(1, true);
-
-    // Fetch current query data
-    const queryData = queryClient.getQueryData<SchmoozedYouCacheData>(key);
-    if (!queryData) return;
-
-    const { gridItems, viewedProfileIds } = queryData;
-
-    const nonVisitedGridItems = Array.from(gridItems).filter(
-      (item) => !viewedProfileIds.has(item)
-    );
-
-    if (nonVisitedGridItems.length > 0) {
-      mutate({
-        payload: {
-          flow_name: 'SY_MINI_VIEW',
-          other_user_ids: nonVisitedGridItems,
-        },
-      });
-    }
-
-    queryClient.setQueryData<SchmoozedYouCacheData>(key, (prev) =>
-      prev
-        ? {
-            ...prev,
-            viewedProfileIds: new Set([
-              ...prev.viewedProfileIds,
-              ...prev.gridItems,
-            ]),
-          }
-        : prev
-    );
-  }, [queryClient, key, updateVisitCounter, mutate]);
+  }, [updateVisitCounter]);
 
   const resetCounter = useCallback(() => {
     updateVisitCounter(0);

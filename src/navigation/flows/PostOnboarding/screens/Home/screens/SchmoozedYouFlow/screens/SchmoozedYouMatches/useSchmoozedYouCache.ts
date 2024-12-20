@@ -17,7 +17,6 @@ export type QueryData = {
   didVisitViewProfileInLastVisit: boolean;
   didSchmoozeSomeoneInLastVisit: boolean;
   viewedProfileIds: Set<number>;
-  gridItems: Set<number>;
   recentMatches: MatchProfile[];
 };
 interface Options<TData>
@@ -47,7 +46,6 @@ const useSchmoozedYouCache = <T = QueryData>(options?: Options<T>) => {
           didVisitViewProfileInLastVisit: false,
           didSchmoozeSomeoneInLastVisit: false,
           viewedProfileIds: new Set<number>(),
-          gridItems: new Set<number>(),
           recentMatches: [],
         };
       }

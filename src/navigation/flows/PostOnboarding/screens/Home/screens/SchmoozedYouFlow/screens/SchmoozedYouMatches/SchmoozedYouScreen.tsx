@@ -8,6 +8,7 @@ import {
   useReactedMatchesCache,
   useSchmoozedYouMatchesV2,
   useUserDetailsQuery,
+  useViewProfileMutation,
 } from '@hooks';
 import { AnalyticsManager, EventEnum } from '@managers';
 
@@ -17,6 +18,7 @@ import {
   Header,
   IncognitoInfoCard,
   MatchItem,
+  MatchLoadingFallback,
   MoreMatchesCard,
   NoSchmoozedYouMatchesLayer,
   PauseModeContent,
@@ -32,11 +34,8 @@ import {
   IncognitoModalValueContext,
 } from './providers';
 import styles from './sstyles';
-import { useQueryClient } from '@providers';
-import { QueryKeyGenerator } from '@utils';
-import useSchmoozedYouCache, {
-  SchmoozedYouCacheData,
-} from './useSchmoozedYouCache';
+
+import useSchmoozedYouCache from './useSchmoozedYouCache';
 import { getGridMatches } from './utils';
 
 const MATCHES_PER_PAGE = 12;
@@ -53,10 +52,12 @@ const hasMatchId = (
 
 const SchmoozedYouScreen = ({ navigation }: Props) => {
   const { top } = useSafeAreaInsets();
-  const queryClient = useQueryClient();
   const [totalMatchesCount, setTotalMatchesCount] = useState(0);
 
   const { data, isRefetching } = useSchmoozedYouMatchesV2();
+  const { mutate: viewProfile, calculateActualNewIds } = useViewProfileMutation(
+    {}
+  );
   const { data: recentMatchesData } = useSchmoozedYouCache({
     select: (data) => data.recentMatches,
   });
@@ -170,11 +171,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
         if (i >= section.data.length) break;
         items.push(
           <Pressable
-            disabled={isRefetching}
             onPress={() => navigateToMatchScreen(index, section.data[i])}
           >
             <MatchItem
-              isFetching={isRefetching}
               item={section.data[i]}
               isRecentMatch={recentMatches
                 .map((match) => match.otherUserProfile.userId)
@@ -186,8 +185,9 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
 
       return <View style={styles.sectionContainer}>{items}</View>;
     },
-    [isRefetching, navigateToMatchScreen, recentMatches]
+    [navigateToMatchScreen, recentMatches]
   );
+
   const dataToRender = useMemo(() => {
     const compliments: MatchProfile[] = [];
     const superliked: MatchProfile[] = [];
@@ -225,22 +225,18 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
       finalList = [...finalList, ...remainingCompliments];
     }
 
-    // Update the query client cache with new gridItems
-    queryClient.setQueryData<SchmoozedYouCacheData>(
-      QueryKeyGenerator.SchmoozedYouCache(),
-      (prev) => {
-        if (!prev) return prev;
-        return {
-          ...prev,
-          gridItems: new Set(
-            finalList.map((item) => item.otherUserProfile.userId)
-          ),
-        };
-      }
+    const actualNewIds = calculateActualNewIds(
+      finalList.map((item) => item.otherUserProfile.userId)
     );
+    viewProfile({
+      payload: {
+        other_user_ids: actualNewIds,
+        flow_name: 'SY_MINI_VIEW',
+      },
+    });
 
-    return finalList;
-  }, [matchList, queryClient, recentMatches]);
+    return finalList.slice(0, MATCHES_PER_PAGE);
+  }, [calculateActualNewIds, matchList, recentMatches, viewProfile]);
 
   const sections = useMemo(() => {
     // Recreate the compliments and others arrays based on dataToRender
@@ -295,8 +291,8 @@ const SchmoozedYouScreen = ({ navigation }: Props) => {
           goToProfileScreen={goToProfileScreen}
           goToSettingsScreen={goToSettingsScreen}
         />
-        <Show when={!!data}>
-          <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
+        <Show fallback={<NoSchmoozedYouMatchesLayer />} when={hasMatches}>
+          <Show fallback={<MatchLoadingFallback />} when={!isRefetching}>
             <>
               <SectionList
                 ListFooterComponent={renderFooter}

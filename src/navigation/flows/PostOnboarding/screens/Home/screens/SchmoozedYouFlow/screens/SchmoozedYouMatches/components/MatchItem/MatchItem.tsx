@@ -8,7 +8,7 @@ import { colors, gradients } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
 
-const MatchItem = ({ item, isFetching, isRecentMatch }: Props) => {
+const MatchItem = ({ item, isRecentMatch }: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
   const isComplimented = item.matchUserActions.compliments.length > 0;
   const compliment = isComplimented
@@ -29,10 +29,8 @@ const MatchItem = ({ item, isFetching, isRecentMatch }: Props) => {
     : [colors.common.white, colors.common.white];
 
   const imageSource: FastImageProps['source'] = useMemo(() => {
-    if (isFetching)
-      return require('@images/schmoozed-you-matches-screen/sy-placeholder.webp');
     return { uri: item.otherUserProfile.userMedia[0].photoUrl };
-  }, [isFetching, item.otherUserProfile.userMedia]);
+  }, [item.otherUserProfile.userMedia]);
 
   return (
     <View style={styles.wrapper}>
@@ -45,18 +43,17 @@ const MatchItem = ({ item, isFetching, isRecentMatch }: Props) => {
             hasUserAction ? null : styles.bottomRadius,
           ]}
         />
-        <Show when={!isFetching}>
-          <View style={styles.metaDataWrapper}>
-            <MetaData
-              dob={item.otherUserProfile.dob}
-              humorMatchPercentage={item.matchDetails.humorMatchPercentage}
-              isVerified={isVerified}
-              name={item.otherUserProfile.firstName}
-            />
-          </View>
-        </Show>
+
+        <View style={styles.metaDataWrapper}>
+          <MetaData
+            dob={item.otherUserProfile.dob}
+            humorMatchPercentage={item.matchDetails.humorMatchPercentage}
+            isVerified={isVerified}
+            name={item.otherUserProfile.firstName}
+          />
+        </View>
       </View>
-      <Show when={hasUserAction ? !isFetching : false}>
+      <Show when={hasUserAction}>
         <View style={styles.matchActionWrapper}>
           <MatchAction
             compliment={compliment}

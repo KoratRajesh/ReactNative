@@ -1,8 +1,16 @@
-import { Logger, retryCondition, retryDelayCondition } from '@utils';
+import {
+  Logger,
+  QueryKeyGenerator,
+  retryCondition,
+  retryDelayCondition,
+} from '@utils';
 import { UseMutationOptions, useMutation } from '@tanstack/react-query';
 
 import { useAuth } from '../auth';
 import { viewProfile } from '@api';
+import { useQueryClient } from '@providers';
+import { SchmoozedYouCacheData } from '@navigation/flows/PostOnboarding/screens/Home/screens/SchmoozedYouFlow/screens/SchmoozedYouMatches/useSchmoozedYouCache';
+import { useCallback } from 'react';
 
 type Api = typeof viewProfile;
 type ApiParams = Parameters<Api>[0];
@@ -21,6 +29,28 @@ const useViewProfileMutation = ({
   ...options
 }: Options) => {
   const authToken = useAuth((auth) => auth.token);
+  const queryClient = useQueryClient();
+
+  const calculateActualNewIds = useCallback(
+    (newIds: number[]) => {
+      const queryData = queryClient.getQueryData<SchmoozedYouCacheData>(
+        QueryKeyGenerator.SchmoozedYouCache()
+      );
+      const oldIds = new Set(queryData?.viewedProfileIds) || new Set<number>();
+      const actualNewIds = newIds.filter((id) => !oldIds.has(id));
+      actualNewIds.forEach((id) => {
+        oldIds.add(id);
+      });
+      queryClient.setQueryData(
+        QueryKeyGenerator.SchmoozedYouCache(),
+        (prev: SchmoozedYouCacheData) => {
+          return { ...prev, viewedProfileIds: oldIds };
+        }
+      );
+      return actualNewIds;
+    },
+    [queryClient]
+  );
 
   if (!authToken) {
     throw Error('not auth');
@@ -28,6 +58,7 @@ const useViewProfileMutation = ({
 
   const mutation = useMutation({
     mutationFn: async ({ payload }) => {
+      if (payload.other_user_ids.length === 0) return;
       return await viewProfile({
         authToken,
         payload,
@@ -57,7 +88,7 @@ const useViewProfileMutation = ({
     },
     ...options,
   });
-  return mutation;
+  return { ...mutation, calculateActualNewIds };
 };
 
 export default useViewProfileMutation;
