@@ -5,7 +5,7 @@ import AnimatedLottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 import { borderWidths, colors, dimensions, gradients } from '@foundation';
-import { useAppAssets, useUserDetailsQuery } from '@hooks';
+import { useAppAssets, useFetchInitData, useUserDetailsQuery } from '@hooks';
 import {
   EditIcon,
   IconButton,
@@ -27,31 +27,6 @@ import type {
 } from './types';
 import { Positions } from '@components/shared/SortableList/config';
 import { areObjectsEqual } from '@utils';
-import { Gender } from '@types';
-
-const getTitles = (gender: Gender, count: number): string[] => {
-  const menList = [
-    'Your best smile',
-    'Things you love doing',
-    'Candid moments',
-    'Your favorite outfit',
-    'You being silly',
-  ];
-  const womenList = [
-    'Your best smile',
-    'Things you love doing',
-    'You in ethnic wear',
-    'Favorite mirror selfie',
-    'You being silly',
-  ];
-  const sourceList = gender === 'Male' ? menList : womenList;
-  const result: string[] = [];
-
-  for (let i = 0; i < count; i++) {
-    result.push(sourceList[i % sourceList.length]);
-  }
-  return result;
-};
 
 const PhotoRender = ({
   selectedPhotos,
@@ -60,18 +35,26 @@ const PhotoRender = ({
   isLoading,
   onShuffleImages,
 }: Props) => {
+  const { data: photoPlaceholders } = useFetchInitData({
+    select: (data) => data.onboardingProfilePhotoGuide,
+  });
   const { data: incognitoStatus } = useUserDetailsQuery({
     select: (data) => data.incognitoStatus,
   });
   const { data: placeholder } = useAppAssets({
     select: (data) => data.other['user-placeholder'],
   });
-
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       gender: data.gender,
     }),
   });
+  const sourceList: string[] =
+    userData?.gender === 'Male'
+      ? photoPlaceholders?.male ?? []
+      : userData?.gender === 'Female'
+      ? photoPlaceholders?.female ?? []
+      : photoPlaceholders?.nonBinary ?? [];
 
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
@@ -125,7 +108,6 @@ const PhotoRender = ({
     [onShuffleImages]
   );
 
-  const list = getTitles(userData?.gender ?? 'Male', 5);
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
     return (
@@ -135,7 +117,7 @@ const PhotoRender = ({
         index={index}
         isMainTagVisible={index === 0}
         photoData={photoData}
-        placeholderText={list[index]}
+        placeholderText={sourceList[index % sourceList.length]}
         editPhoto={() => {
           updatePhoto(photoData);
         }}

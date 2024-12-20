@@ -6,8 +6,13 @@ import * as Haptics from 'expo-haptics';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { borderWidths, colors, dimensions, gradients } from '@foundation';
-import { Gender, UserMedia } from '@types';
-import { useAppAssets, useImageHeaders, useUserDetailsQuery } from '@hooks';
+import { UserMedia } from '@types';
+import {
+  useAppAssets,
+  useFetchInitData,
+  useImageHeaders,
+  useUserDetailsQuery,
+} from '@hooks';
 
 import {
   EditIcon,
@@ -35,30 +40,6 @@ import type {
 } from './types';
 import { Positions } from '@components/shared/SortableList/config';
 
-const getTitles = (gender: Gender, count: number): string[] => {
-  const menList = [
-    'Your best smile',
-    'Things you love doing',
-    'Candid moments',
-    'Your favorite outfit',
-    'You being silly',
-  ];
-  const womenList = [
-    'Your best smile',
-    'Things you love doing',
-    'You in ethnic wear',
-    'Favorite mirror selfie',
-    'You being silly',
-  ];
-  const sourceList = gender === 'Male' ? menList : womenList;
-  const result: string[] = [];
-
-  for (let i = 0; i < count; i++) {
-    result.push(sourceList[i % sourceList.length]);
-  }
-  return result;
-};
-
 const PhotoTile = ({
   selectedPhotos,
   onPressPlusBotton,
@@ -67,6 +48,9 @@ const PhotoTile = ({
   onShuffleImages,
   presentUnclearPhotoSheet,
 }: Props) => {
+  const { data: photoPlaceholders } = useFetchInitData({
+    select: (data) => data.onboardingProfilePhotoGuide,
+  });
   const { data: userData } = useUserDetailsQuery({
     select: (data) => ({
       userMedia: data.userMedia,
@@ -79,6 +63,13 @@ const PhotoTile = ({
   const { data: gender } = useUserDetailsQuery({
     select: (data) => data.gender,
   });
+  const sourceList: string[] =
+    gender === 'Male'
+      ? photoPlaceholders?.male ?? []
+      : gender === 'Female'
+      ? photoPlaceholders?.female ?? []
+      : photoPlaceholders?.nonBinary ?? [];
+
   const dataToRender = useCallback(() => {
     const selectedPhotosArray = Array.from(selectedPhotos);
     if (selectedPhotosArray.length === 4) {
@@ -167,7 +158,6 @@ const PhotoTile = ({
     ]
   );
 
-  const list = getTitles(gender ?? 'Male', 5);
   const renderCards = dataToRender().map((photo, index) => {
     const photoData = photo[1];
     return (
@@ -178,7 +168,7 @@ const PhotoTile = ({
         isLoading={isLoading}
         isMainTagVisible={index === 0}
         photoData={photoData}
-        placeholderText={list[index]}
+        placeholderText={sourceList[index % sourceList.length]}
         editPhoto={() => {
           updatePhoto(photoData);
         }}
