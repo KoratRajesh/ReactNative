@@ -18,8 +18,6 @@ const styles = StyleSheet.create({
   },
   buttonWrapper: {
     backgroundColor: colors.common.white,
-    borderTopColor: colors.monoVariants.chillGrey_1,
-    borderTopWidth: 1.2,
     bottom: 0,
     gap: dimensions[2],
     left: 0,

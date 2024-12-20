@@ -65,7 +65,7 @@ const PhotoRender = ({
           local: '',
           status: 'initial',
           cloudinary: placeholder ?? '',
-          uuid: 'extra-placeholder',
+          uuid: `placeholder-${selectedPhotosArray.length}`,
         },
       ]);
     }
