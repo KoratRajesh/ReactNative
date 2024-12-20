@@ -6,7 +6,6 @@ import { FlatList } from 'react-native-gesture-handler';
 import type { Props } from './types';
 import { PinIcon, Show, StyledText } from '@components';
 import styles from './styles';
-import { capitalizeFirstLetter } from '@utils';
 import AnimatedLottieView from 'lottie-react-native';
 import UgcSingleMeme from '../../screens/MemeProfile/components/UgcSingleMeme';
 import { useNavigation } from '@react-navigation/native';
@@ -118,7 +117,7 @@ const AllUgcMemesSheet = ({
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <StyledText variant="h4">{capitalizeFirstLetter(title)}</StyledText>
+        <StyledText variant="h4">{title.capitalizeFirstLetter()}</StyledText>
       </View>
       <FlatList
         ref={flatlistRef}

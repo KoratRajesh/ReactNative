@@ -1,4 +1,4 @@
-import { colors, dimensions } from '@foundation';
+import { borderRadii, colors, dimensions } from '@foundation';
 import { Dimensions, StyleSheet } from 'react-native';
 
 const imageWidth = (Dimensions.get('screen').width - 56) / 2;
@@ -47,6 +47,17 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: dimensions[2],
   },
+  recentMatchIndicator: {
+    backgroundColor: colors.common.white,
+    borderColor: colors.primary.blueShadesBlue_4,
+    borderRadius: borderRadii.full,
+    borderWidth: 0.8,
+    paddingHorizontal: 3,
+    position: 'absolute',
+    right: 4,
+    top: 4,
+  },
+  recentText: { color: colors.primary.blueShadesBlue_4 },
   superlikePadding: { paddingVertical: dimensions[3] },
   text: { color: colors.common.white },
   thunder: {

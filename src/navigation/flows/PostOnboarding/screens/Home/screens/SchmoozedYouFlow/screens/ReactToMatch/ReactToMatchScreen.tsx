@@ -1,40 +1,44 @@
+import { useEffect, useRef } from 'react';
+import { Dimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
 import * as Haptics from 'expo-haptics';
 
-import { AnalyticsManager, EventEnum } from '@managers';
 import {
   BottomSheet,
   BottomSheetProvider,
   BottomSheetRef,
   ScreenFrame,
 } from '@components';
-import { Dimensions, View } from 'react-native';
+import {
+  useBlockUserMutation,
+  useFetchInitData,
+  useFetchSyBucketData,
+  useInitDataMutation,
+  useReactToMatchMutation,
+  useViewProfileMutation,
+} from '@hooks';
+import { AnalyticsManager, EventEnum } from '@managers';
+import { useQueryClient } from '@providers';
+import { MatchReaction } from '@types';
+import { QueryKeyGenerator } from '@utils';
+
 import { Header, MatchSuccessModal } from './components';
+import styles from './styles';
+import type { Props } from './types';
+import { colors } from '@foundation';
+import { ReportProfileSheets } from '@navigation/flows/Common';
 import {
   ReportFnProps,
   ReportSheetRef,
 } from '@navigation/flows/Common/BottomSheet/ReportProfileSheets';
 import {
-  SchmoozedYouQueryData,
-  useBlockUserMutation,
-  useFetchInitData,
-  useInitDataMutation,
-  useReactToMatchMutation,
-  useSchmoozedYouMatches,
-} from '@hooks';
-import { UgcProfileSheet, VerifiedBottomSheet } from '../MatchRec/components';
-import { useMemo, useRef } from 'react';
-
-import { InfiniteData } from '@tanstack/react-query';
-import { MatchReaction } from '@types';
-import { PendingMatchCard } from '../../components';
-import type { Props } from './types';
-import { QueryKeyGenerator } from '@utils';
-import { ReportProfileSheets } from '@navigation/flows/Common';
-import Toast from 'react-native-toast-message';
-import { colors } from '@foundation';
-import styles from './styles';
-import { useQueryClient } from '@providers';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+  UgcProfileSheet,
+  VerifiedBottomSheet,
+} from '@navigation/flows/PostOnboarding/screens/MatchRec/components';
+import { PendingMatchCard } from '@navigation/flows/PostOnboarding/components';
+import { SchmoozedYouCacheData } from '../SchmoozedYouMatches/useSchmoozedYouCache';
+import { SchmoozedYouMatchesV2QueryData } from '@hooks/matchData/useSchmoozedYouMatchesV2';
 
 const { width, height } = Dimensions.get('screen');
 const snapPercent = ((width + 44 + 65) * 100) / height;
@@ -42,22 +46,11 @@ const snapPercent = ((width + 44 + 65) * 100) / height;
 const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const { top } = useSafeAreaInsets();
   const { item: localMatchData } = route.params;
+  const { checkForRefetch } = useFetchSyBucketData();
 
   const { data: config } = useFetchInitData();
 
-  const { hasNextPage, isFetchingNextPage, fetchNextPage, data } =
-    useSchmoozedYouMatches();
-
-  const matchList = useMemo(() => {
-    if (!data) return [];
-    return data.pages.flatMap((page) => page.schmoozedYouMatches);
-  }, [data]);
-
-  const handleLoadMore = () => {
-    if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
-    }
-  };
+  const { mutate: viewProfileMutate } = useViewProfileMutation({});
 
   const navigateToPrevScreen = () => {
     if (navigation.canGoBack()) {
@@ -87,9 +80,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
       }
     },
     onSuccess: () => {
-      if (matchList.length > 12 && matchList.length <= 16) {
-        handleLoadMore();
-      }
+      checkForRefetch();
     },
   });
 
@@ -103,29 +94,24 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
     onMutate: () => {
       const matchId = localMatchData.otherUserProfile.userId;
       reportProfileRef.current?.dismissAll();
-      queryClient.setQueryData<InfiniteData<SchmoozedYouQueryData>>(
-        QueryKeyGenerator.SchmoozedYouMatches(),
+      queryClient.setQueryData<SchmoozedYouMatchesV2QueryData>(
+        QueryKeyGenerator.SchmoozedYouBucketedMatches(),
         (data) => {
-          if (data) {
-            return {
-              ...data,
-              pages: data.pages.map((page) => {
-                return {
-                  ...page,
-                  totalCount: page.schmoozedYouMatches.filter(
-                    (match) =>
-                      match.matchSuggestion.otherUserProfile.userId !== matchId
-                  ).length,
-                  schmoozedYouMatches: page.schmoozedYouMatches.filter(
-                    (match) =>
-                      match.matchSuggestion.otherUserProfile.userId !== matchId
-                  ),
-                };
-              }),
-            };
-          }
+          if (!data) return data;
+          return {
+            ...data,
+            bucketedSyMatches: data.bucketedSyMatches.map((bucket) => {
+              return {
+                ...bucket,
+                matches: bucket.matches.filter(
+                  (item) => item.otherUserProfile.userId !== matchId
+                ),
+              };
+            }),
+          };
         }
       );
+      checkForRefetch();
       navigateToPrevScreen();
       return true;
     },
@@ -183,7 +169,7 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   const onReportPress = () => reportProfileRef.current?.openL1Sheet();
 
   const navigateToChatScreen = () => {
-    navigation.navigate('ChatMessages', {
+    navigation.replace('ChatMessages', {
       screen: 'NonCSChatMessagesList',
       params: {
         chatRoomId: localMatchData.matchDetails.chatroomId ?? '',
@@ -202,6 +188,34 @@ const ReactToMatchScreen = ({ route, navigation }: Props) => {
   };
 
   // useScreenCapture();
+
+  useEffect(() => {
+    const listener = navigation.addListener('beforeRemove', () => {
+      queryClient.setQueryData<SchmoozedYouCacheData>(
+        QueryKeyGenerator.SchmoozedYouCache(),
+        (prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            didVisitViewProfileInLastVisit: true,
+            didSchmoozeSomeoneInLastVisit: actionRef.current === 'schmooze',
+          };
+        }
+      );
+    });
+    return () => {
+      listener();
+    };
+  }, [navigation, queryClient]);
+
+  useEffect(() => {
+    viewProfileMutate({
+      payload: {
+        flow_name: 'SY_FULL_VIEW',
+        other_user_ids: [route.params.item.otherUserProfile.userId],
+      },
+    });
+  }, [route.params, viewProfileMutate]);
 
   return (
     <BottomSheetProvider>

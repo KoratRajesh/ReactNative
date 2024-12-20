@@ -1,13 +1,14 @@
 import { Show, StyledText } from '@components';
 import { View } from 'react-native';
 import type { MatchActionProps, MatchDataProps, Props } from './types';
-import FastImage from 'react-native-fast-image';
+import FastImage, { FastImageProps } from 'react-native-fast-image';
 import styles from './styles';
 import { getAge } from '@utils';
 import { colors, gradients } from '@foundation';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useMemo } from 'react';
 
-const MatchItem = ({ item }: Props) => {
+const MatchItem = ({ item, isRecentMatch }: Props) => {
   const isSuperliked = item.matchUserActions.isSuperliked;
   const isComplimented = item.matchUserActions.compliments.length > 0;
   const compliment = isComplimented
@@ -27,17 +28,22 @@ const MatchItem = ({ item }: Props) => {
     ? gradients.extraDarkBlue
     : [colors.common.white, colors.common.white];
 
+  const imageSource: FastImageProps['source'] = useMemo(() => {
+    return { uri: item.otherUserProfile.userMedia[0].photoUrl };
+  }, [item.otherUserProfile.userMedia]);
+
   return (
     <View style={styles.wrapper}>
       <View style={[{ flex: 1 }, hasUserAction ? null : styles.bottomRadius]}>
         <FastImage
-          source={{ uri: item.otherUserProfile.userMedia[0].photoUrl }}
+          source={imageSource}
           style={[
             styles.media,
             styles.topRadius,
             hasUserAction ? null : styles.bottomRadius,
           ]}
         />
+
         <View style={styles.metaDataWrapper}>
           <MetaData
             dob={item.otherUserProfile.dob}
@@ -56,6 +62,13 @@ const MatchItem = ({ item }: Props) => {
             isCrushMatch={isCrushMatch}
             isSuperLiked={isSuperliked}
           />
+        </View>
+      </Show>
+      <Show when={isRecentMatch}>
+        <View style={styles.recentMatchIndicator}>
+          <StyledText style={styles.recentText} variant="c1-m">
+            New
+          </StyledText>
         </View>
       </Show>
     </View>

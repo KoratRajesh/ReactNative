@@ -12,7 +12,7 @@ import type {
 } from './screens';
 import type { ChatRoom, OfferVisibleOn, PurchasableGroupTypes } from '@types';
 import { LocationPromptMeta, UserMoveRegion } from '@api/v3/users/types';
-import { MatchProfile, MatchUgcMemes } from '@api/v3/matches/types';
+import { MatchUgcMemes } from '@api/v3/matches/types';
 
 import { MonetizationFlowStackParamList } from './screens/Monetization';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -144,7 +144,6 @@ type PostOnboardingFlowStackParamList = {
   PersonalSettings: undefined;
   ProfileVerification: NavigatorScreenParams<ProfileVerificationScreenStackParamList>;
 
-  ReactToMatch: { item: MatchProfile; indexOfMatch: number };
   RelateMeme: {
     memeInfo: {
       uri: string;
