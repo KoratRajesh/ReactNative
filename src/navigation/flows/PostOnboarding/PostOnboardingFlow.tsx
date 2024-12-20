@@ -102,6 +102,7 @@ import {
   useInitDataMutation,
   useNotificationChannelQuery,
   useNotificationReadMutation,
+  usePendingMatches,
   useSchmoozedYouMatchesV2,
   useSendFacebookEventMutation,
   useSendSnapchatEventMutation,
@@ -215,6 +216,9 @@ const PostOnboardingFlow = () => {
     notifyOnChangeProps: ['data'],
   });
   const { refetch, data: user } = useUserDetailsQuery();
+  const { data: pendingMatchList } = usePendingMatches({
+    select: (data) => data.pendingMatchList,
+  });
 
   const { data: isOffersFlowEnabled } = useFetchInitData({
     select: (data) => data.isOffersFlowEnabled,
@@ -840,70 +844,155 @@ const PostOnboardingFlow = () => {
 
   const checkForSchmoozedYouMatches = useCallback(
     (firstTime?: boolean) => {
-      if (!schmoozedYouMatchList) return;
+      if (schmoozedYouMatchList) {
+        if (!navigationCheckedforSchmoozedYou.current) {
+          navigationCheckedforSchmoozedYou.current = true;
+          if (schmoozedYouMatchList.length > 0) {
+            if (firstTime) {
+              if ((config?.activityDateSet.length ?? 0) <= 2) {
+                Toast.hide();
+                navigation.navigate('Home', {
+                  screen: 'SchmoozedYou',
+                });
+                AnalyticsManager.logEvent({
+                  eventType: EventEnum.SchmoozedYouAutoOpen,
+                  eventName: 'appeared',
+                });
+              }
+            } else {
+              Toast.hide();
+              navigation.navigate('Home', {
+                screen: 'SchmoozedYou',
+              });
+              AnalyticsManager.logEvent({
+                eventType: EventEnum.SchmoozedYouAutoOpen,
+                eventName: 'appeared',
+              });
+            }
+          }
+        } else if (schmoozedYouMatchList.length > 0) {
+          if (
+            config &&
+            !config.schmoozedYouIntroductionShown &&
+            config.showSchmoozedYouIntervention
+          ) {
+            if (navigation.getState()) {
+              const routes = navigation.getState().routes;
+              if (
+                routes[routes.length - 1].name === 'Home' &&
+                routes[routes.length - 1].state?.index != 1
+              ) {
+                client.setQueryData(
+                  QueryKeyGenerator.InitData(),
+                  (data: InitData) => {
+                    if (!data) {
+                      return;
+                    }
+                    return {
+                      ...data,
+                      userAppConfig: {
+                        ...data.userAppConfig,
+                        showSchmoozedYouIntervention: false,
+                      },
+                    };
+                  }
+                );
+                // AnalyticsManager.logEvent({
+                //   eventType: EventEnum.SchmoozedYouTooltip,
+                //   eventName: 'appeared',
+                // });
+                const routes = navigation.getState()
+                  ? navigation.getState().routes
+                  : [];
+                const route = routes[routes.length - 1];
+                if (!notShowAnyModal.includes(route.name)) {
+                  setShowSchmoozedYouIntroduction(true);
+                  initMutate({
+                    schmoozedYouIntroductionShown: true,
+                  });
+                  return;
+                }
+              }
+            }
+            return;
+          } else if (
+            config &&
+            pendingMatchList &&
+            schmoozedYouToastCountRef.current < 2 &&
+            pendingMatchList.length == 0 &&
+            showMatchToastRef.current
+          ) {
+            showMatchToastRef.current = false;
 
-      const toggleSchmoozedYouIntervention = (value: boolean) => {
-        client.setQueryData(QueryKeyGenerator.InitData(), (data: InitData) => {
-          if (!data) return;
-          return {
-            ...data,
-            userAppConfig: {
-              ...data.userAppConfig,
-              showSchmoozedYouIntervention: value,
-            },
-          };
-        });
-      };
+            client.setQueryData(
+              QueryKeyGenerator.InitData(),
+              (data: InitData) => {
+                if (!data) {
+                  return;
+                }
+                return {
+                  ...data,
+                  userAppConfig: {
+                    ...data.userAppConfig,
+                    showSchmoozedYouIntervention: false,
+                  },
+                };
+              }
+            );
+            const routes = navigation.getState()
+              ? navigation.getState().routes
+              : [];
+            if (!routes || routes.length == 0) return;
+            schmoozedYouToastCountRef.current += 1;
+            const route = routes[routes.length - 1];
+            if (
+              !(route.name === 'Home' && route.state?.index == 1) &&
+              !hideSYSuccessToast.includes(route.name)
+            ) {
+              Toast.show({
+                props: {
+                  profilePicUrl:
+                    schmoozedYouMatchList[0].otherUserProfile.userMedia[0]
+                      .photoUrl,
+                  name: schmoozedYouMatchList[0].otherUserProfile.firstName,
+                  onPressView: () => {
+                    onPressToastViewProfile();
+                  },
+                },
+                type: 'schmoozedYouToast',
+                autoHide: false,
+                topOffset: 60,
+              });
+            }
 
-      const handleFirstTimeNavigation = () => {
-        navigationCheckedforSchmoozedYou.current = true;
-
-        if ((config?.activityDateSet.length ?? 0) <= 2 || !firstTime) {
-          Toast.hide();
-          navigateToSchmoozedYouMatches();
-          AnalyticsManager.logEvent({
-            eventType: EventEnum.SchmoozedYouAutoOpen,
-            eventName: 'appeared',
-          });
-        }
-      };
-
-      const showIntroductionIfEligible = () => {
-        const routes = navigation.getState()?.routes;
-        if (!routes) return;
-
-        const currentRoute = routes[routes.length - 1];
-        const isSYScreen =
-          currentRoute.name === 'Home' && currentRoute.state?.index != 1;
-
-        if (isSYScreen) {
-          toggleSchmoozedYouIntervention(false);
-          if (!notShowAnyModal.includes(currentRoute.name)) {
-            setShowSchmoozedYouIntroduction(true);
-            initMutate({ schmoozedYouIntroductionShown: true });
+            return;
+          } else {
+            client.setQueryData(
+              QueryKeyGenerator.InitData(),
+              (data: InitData) => {
+                if (!data) {
+                  return;
+                }
+                return {
+                  ...data,
+                  userAppConfig: {
+                    ...data.userAppConfig,
+                    showSchmoozedYouIntervention: false,
+                  },
+                };
+              }
+            );
           }
         }
-      };
-
-      if (!navigationCheckedforSchmoozedYou.current) {
-        handleFirstTimeNavigation();
-      } else if (
-        config?.showSchmoozedYouIntervention &&
-        !config.schmoozedYouIntroductionShown
-      ) {
-        showIntroductionIfEligible();
-      } else {
-        toggleSchmoozedYouIntervention(false);
       }
     },
     [
       client,
-      config?.activityDateSet.length,
-      config?.schmoozedYouIntroductionShown,
-      config?.showSchmoozedYouIntervention,
+      config,
       initMutate,
-      navigateToSchmoozedYouMatches,
       navigation,
+      onPressToastViewProfile,
+      pendingMatchList,
       schmoozedYouMatchList,
     ]
   );
