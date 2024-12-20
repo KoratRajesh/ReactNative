@@ -29,6 +29,8 @@ export const OnboardingFlowRoutes = [
   'MatchPreferencesInit',
   'MatchPreferences',
   'DatingIntention',
+  'Prompts',
+  'AddPrompts',
   'MemeVibe',
   'MemeLanguage',
   'MemePreferenceResults',
@@ -60,6 +62,12 @@ export type OnboardingFlowStackParamList = {
   MemeLanguage: undefined;
   MemePreferenceResults: undefined;
   DatingIntention: undefined;
+  Prompts: undefined;
+  AddPrompts: {
+    promt: string;
+    response: string;
+    index: number;
+  };
   MemeSwipeFUE: undefined;
   MemeVibe: undefined;
   MemeVibeInit: undefined;
