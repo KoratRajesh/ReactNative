@@ -27,7 +27,6 @@ import {
   PhotoAssistantModal,
   PhotoPicker,
   PhotoRender,
-  UploadMetaContainer,
 } from './components';
 import {
   PhotoApprovalModal,
@@ -728,14 +727,7 @@ const PhotoUploadScreen = ({
               updatePhoto={onPressEditButton}
               onPressPlusBotton={onPressPlusButton}
             />
-            <Show
-              when={selectedPhotos.size > 0}
-              fallback={
-                <Show when={(userData?.userId ?? 0) % 2 === 0}>
-                  <UploadMetaContainer />
-                </Show>
-              }
-            >
+            <Show when={selectedPhotos.size > 0}>
               <Accordian
                 initiallyExpanded
                 containerStyle={styles.accordian}

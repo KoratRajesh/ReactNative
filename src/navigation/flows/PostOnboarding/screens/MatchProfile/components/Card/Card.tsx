@@ -1,20 +1,7 @@
-import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { ScrollIndicator, Show } from '@components';
-
 import {
-  useOtherUserDetailsQuery,
-  useScreenCapture,
-  useScrollPercent,
-} from '@hooks';
-
-import { getAge } from '@utils';
-import { getHasData } from '../../utils';
-
-import styles from './styles';
-import { dimensions } from '@foundation';
-
-import type { CardWithDataProps, Props } from './types';
+  BasicUserDetails,
+  ProfilePicTile,
+} from '@navigation/flows/PostOnboarding/components';
 import {
   BingeListField,
   HumorMatchCard,
@@ -26,16 +13,22 @@ import {
   PromptAnswerField,
   UgcMemesField,
 } from '@navigation/flows/PostOnboarding/components/profile/PendingMatchCard/components/Fields';
-import {
-  BasicUserDetails,
-  ProfilePicTile,
-} from '@navigation/flows/PostOnboarding/components';
+import type { CardWithDataProps, Props } from './types';
+import { ScrollIndicator, Show } from '@components';
+import { useOtherUserDetailsQuery, useScrollPercent } from '@hooks';
+
+import Animated from 'react-native-reanimated';
 import AnimatedLottieView from 'lottie-react-native';
+import { View } from 'react-native';
+import { dimensions } from '@foundation';
+import { getAge } from '@utils';
+import { getHasData } from '../../utils';
+import styles from './styles';
 
 const Card = ({ userId }: CardWithDataProps) => {
   const { data } = useOtherUserDetailsQuery({ userId });
 
-  useScreenCapture();
+  // useScreenCapture();
 
   return (
     <Show
