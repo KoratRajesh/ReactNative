@@ -146,15 +146,16 @@ const BingeListField = forwardRef<FieldRef, Props>(
       });
     };
 
+    const removeItem = (item: UnregisteredWatchlistItem) => {
+      dispatch({
+        item,
+        action: 'REMOVE',
+        callback: updateOnServer,
+      });
+    };
+
     const renderedTiles: ReactNode[] = [];
     mediaItems.forEach((item) => {
-      const removeItem = () => {
-        dispatch({
-          item,
-          action: 'REMOVE',
-          callback: updateOnServer,
-        });
-      };
       const name =
         item.name.length <= ITEM_NAME_CHAR_LIMIT
           ? item.name
@@ -165,7 +166,7 @@ const BingeListField = forwardRef<FieldRef, Props>(
             <CarouselImageCard
               resizeMode="cover"
               url={item.thumbnailUrl}
-              onRemove={removeItem}
+              onRemove={() => removeItem(item)}
             />
           </View>
           <StyledText style={styles.carouselContentCardName} variant="b2-m">
