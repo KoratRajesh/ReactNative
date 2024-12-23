@@ -10,7 +10,7 @@ import { ChatRoom } from '@types';
 import { blockAndReportUser } from '@api';
 import { useAuth } from '../auth';
 import { useQueryClient } from '@providers';
-
+import { PendingMatchQueryData } from '../matchData/usePendingMatches';
 type BlockUserApi = typeof blockAndReportUser;
 type ApiParams = Parameters<BlockUserApi>[0];
 type ApiReturnType = ReturnType<BlockUserApi>;
@@ -40,29 +40,31 @@ const useBlockUserMutation = ({
   const authToken = useAuth((auth) => auth.token);
   const queryClient = useQueryClient();
 
+  const updatePendingMatches = (matchId: number) => {
+    const oldData = queryClient.getQueryData<PendingMatchQueryData>(
+      QueryKeyGenerator.PendingMatches()
+    ) as PendingMatchQueryData;
+    const newData = { ...oldData };
+    queryClient.setQueryData(QueryKeyGenerator.PendingMatches(), () => ({
+      ...newData,
+      pendingMatchList: oldData.pendingMatchList.filter(
+        (match) => match.otherUserProfile.userId !== matchId
+      ),
+      schmoozedYouList: oldData.schmoozedYouList.filter(
+        (match) => match.otherUserProfile.userId !== matchId
+      ),
+    }));
+  };
+
   const chatMessageMutation = useMutation({
-    mutationFn: async ({
-      isReport,
-      reportReason,
-      reportedFromFlow,
-      userId,
-      reportSubReason,
-      reportReasonMoreText,
-      meta,
-    }) => {
+    mutationFn: async (payload) => {
       if (!authToken) {
         throw new Error('User not authenticated!');
       }
 
       return await blockAndReportUser({
         authToken,
-        isReport,
-        reportReason,
-        reportedFromFlow,
-        reportSubReason,
-        userId,
-        reportReasonMoreText,
-        meta,
+        ...payload,
       });
     },
     retry: (count: number, error: Error) => {
@@ -72,6 +74,9 @@ const useBlockUserMutation = ({
       return retryDelayCondition(failureCount, error);
     },
     onMutate: async (variables) => {
+      if (variables.reportedFromFlow === 'match') {
+        updatePendingMatches(variables.userId);
+      }
       if (
         variables.chatroomId &&
         variables.chatroomType &&
