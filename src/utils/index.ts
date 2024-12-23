@@ -23,6 +23,7 @@ export { default as getCoordinateDistance } from './getCoordinateDistance';
 export { default as DesignSystem } from './DesignSystem';
 export { default as openNotificationSettings } from './openNotificationSettings';
 export { convertCamelToSnake } from './convertCamelToSnakeCase';
+export { default as capitalizeFirstLetter } from './capitalizeFirstLetter';
 export * from './notifications';
 export * from './cloudinary';
 export * from './matchAlgo';

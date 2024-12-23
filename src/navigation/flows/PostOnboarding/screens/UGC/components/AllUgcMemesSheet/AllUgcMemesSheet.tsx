@@ -12,6 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import { colors, dimensions } from '@foundation';
 import FastImage from 'react-native-fast-image';
 import { MatchSuggestionScreenNavigationProp } from '../../../MatchRec/types';
+import { capitalizeFirstLetter } from '@utils';
 const overAllMargin = 4;
 const AllUgcMemesSheet = ({
   title,
@@ -117,7 +118,7 @@ const AllUgcMemesSheet = ({
   return (
     <View style={styles.wrapper}>
       <View style={styles.header}>
-        <StyledText variant="h4">{title.capitalizeFirstLetter()}</StyledText>
+        <StyledText variant="h4">{capitalizeFirstLetter(title)}</StyledText>
       </View>
       <FlatList
         ref={flatlistRef}

@@ -1,12 +1,6 @@
-declare global {
-  interface String {
-    capitalizeFirstLetter(): string;
-  }
-}
-
-String.prototype.capitalizeFirstLetter = function () {
-  if (!this) return '';
-  return this.charAt(0).toUpperCase() + this.slice(1).toLowerCase();
+const capitalizeFirstLetter = (str: string) => {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 };
 
-export {};
+export default capitalizeFirstLetter;
