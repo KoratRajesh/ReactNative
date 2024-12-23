@@ -22,7 +22,7 @@ import CarouselAddCard from '../../CarouselAddCard';
 import CarouselImageCard from '../../CarouselImageCard';
 import SectionHeader from '../../SectionHeader';
 
-import { useQueryClient, useToast } from '@providers';
+import { useQueryClient } from '@providers';
 import { useUserDetailsMutation, useUserDetailsQuery } from '@hooks';
 
 import {
@@ -39,6 +39,7 @@ import type { FieldRef } from '../types';
 
 import { QueryKeyGenerator } from '@utils';
 import type { Props } from './types';
+import Toast from 'react-native-toast-message';
 const ITEMS_MAX_COUNT: number =
   Constants.expoConfig?.extra?.userBingeListMaxCount;
 const ITEM_NAME_CHAR_LIMIT = 25;
@@ -69,16 +70,15 @@ const BingeListField = forwardRef<FieldRef, Props>(
       }
     }, [watchList]);
 
-    const showToast = useToast();
     const { mutate } = useUserDetailsMutation({
       onError: (_, __, oldData) => {
         if (oldData?.watchlist) {
           dispatch({ action: 'RE_INITIALIZE', list: oldData.watchlist });
         }
 
-        showToast({
-          label: 'Failed to save binge list. Please try again later.',
-          type: 'warning',
+        Toast.show({
+          text1: 'Failed to save binge list. Please try again later.',
+          type: 'warningToast',
         });
       },
     });

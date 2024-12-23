@@ -10,7 +10,6 @@ import {
   StyledText,
 } from '@components';
 
-import { useToast } from '@providers';
 import {
   useFetchInitData,
   useUserDetailsMutation,
@@ -31,12 +30,11 @@ const PronounsField = () => {
     notifyOnChangeProps: ['data'],
   });
 
-  const showToast = useToast();
   const { mutateAsync, isLoading } = useUserDetailsMutation({
     onError: () => {
-      showToast({
-        label: 'Failed to save pronouns. Please try again later.',
-        type: 'warning',
+      Toast.show({
+        text1: 'Failed to save pronouns. Please try again later.',
+        type: 'warningToast',
       });
     },
   });
