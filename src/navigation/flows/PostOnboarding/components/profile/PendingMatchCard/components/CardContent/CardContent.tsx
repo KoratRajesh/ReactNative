@@ -198,6 +198,7 @@ const CardContent = ({
               answer={otherUserProfile.bioPromptResponses[0].response}
               index={0}
               matchType={matchType}
+              matchUserPic={otherUserProfile.userMedia[0].photoUrl ?? ''}
               prompt={otherUserProfile.bioPromptResponses[0].prompt}
               variant={variant}
             />

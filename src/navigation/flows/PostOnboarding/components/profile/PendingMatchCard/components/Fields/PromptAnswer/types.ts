@@ -4,4 +4,5 @@ export interface Props {
   variant: 'blue' | 'green';
   index: number;
   matchType?: 'pending' | 'schmooze';
+  matchUserPic?: string;
 }

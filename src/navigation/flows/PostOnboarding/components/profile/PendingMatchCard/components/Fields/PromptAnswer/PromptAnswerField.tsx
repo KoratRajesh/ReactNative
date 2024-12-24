@@ -9,6 +9,7 @@ import styles from './styles';
 import type { Props } from './types';
 import { colors } from '@foundation';
 import ComplimentSection from '../../ComplimentSection';
+import NudgeFillPrompt from '../../NudgeFillPrompt';
 // yo
 const PromptAnswerField = ({
   answer,
@@ -16,6 +17,7 @@ const PromptAnswerField = ({
   variant,
   index,
   matchType,
+  matchUserPic,
 }: Props) => {
   const backgroundStyles = {
     backgroundColor:
@@ -36,32 +38,41 @@ const PromptAnswerField = ({
   const showComplimentSection = variant == 'green' && matchType === 'pending';
 
   return (
-    <View style={{ gap: 1.5 }}>
-      <View
-        style={[
-          styles.innerWrapper,
-          backgroundStyles,
-          !showComplimentSection ? bottomBorderStyles : null,
-        ]}
-      >
-        <FastImage
-          resizeMode="contain"
-          source={source}
-          style={styles.quoteImage}
-        />
+    <View>
+      <View style={{ gap: 1.5, zIndex: 1 }}>
+        <View
+          style={[
+            styles.innerWrapper,
+            backgroundStyles,
+            !showComplimentSection ? bottomBorderStyles : null,
+          ]}
+        >
+          <FastImage
+            resizeMode="contain"
+            source={source}
+            style={styles.quoteImage}
+          />
 
-        <StyledText style={styles.prompt} variant="b2-m">
-          {prompt}
-        </StyledText>
-        <StyledText style={styles.answer} variant="h4">
-          {answer}
-        </StyledText>
+          <StyledText style={styles.prompt} variant="b2-m">
+            {prompt}
+          </StyledText>
+          <StyledText style={styles.answer} variant="h4">
+            {answer}
+          </StyledText>
+        </View>
+        <Show when={showComplimentSection}>
+          <ComplimentSection
+            borderRadius={16}
+            meta={{ index }}
+            section="PROMPTS"
+            variant={variant}
+          />
+        </Show>
       </View>
-      <Show when={showComplimentSection}>
-        <ComplimentSection
+      <Show when={index === 0}>
+        <NudgeFillPrompt
           borderRadius={16}
-          meta={{ index }}
-          section="PROMPTS"
+          matchUserPic={matchUserPic}
           variant={variant}
         />
       </Show>

@@ -44,7 +44,7 @@ export type UserProfileScreenStackParamList = {
     promt: string;
     response: string;
     index: number;
-    isExternal?: boolean;
-    onPromtSave: (boolean) => void;
+    matchUserPic?: string;
+    onPromtSave?: (boolean) => void;
   };
 };

@@ -1,0 +1,99 @@
+import { Pressable, View, ViewStyle } from 'react-native';
+import { colors, dimensions } from '@foundation';
+import {
+  BottomSheet,
+  BottomSheetRef,
+  PlusIcon,
+  StyledText,
+  TopNavIconButton,
+} from '@components';
+import type { Props } from './types';
+import styles from './styles';
+import AddPromptSheetContent from '@navigation/flows/PostOnboarding/screens/UserProfile/screens/UserProfileEdit/components/Fields/Prompts/components/AddPromptSheetContent';
+import { useMemo, useRef } from 'react';
+import { useUserDetailsQuery } from '@hooks';
+import { BioPromtType } from '@navigation/flows/Onboarding/screens/AddPrompts/types';
+import { MatchSuggestionScreenNavigationProp } from '@navigation/flows/PostOnboarding/screens/MatchRec/types';
+import { useNavigation } from '@react-navigation/native';
+
+const NudgeFillPrompt = ({ borderRadius, variant, matchUserPic }: Props) => {
+  const navigation = useNavigation<MatchSuggestionScreenNavigationProp>();
+
+  const addPromptSheetRef = useRef<BottomSheetRef>(null);
+
+  const { data: prompts = [] } = useUserDetailsQuery({
+    select: (data) => data.bioPromptResponses,
+  });
+
+  const isBioAdded = useMemo(() => {
+    const promptsMap = prompts?.map((prompt) => prompt.prompt) ?? [];
+    return promptsMap.includes('Bio');
+  }, [prompts]);
+
+  const onPressNudge = () => {
+    addPromptSheetRef.current?.present();
+  };
+
+  const complimentText =
+    '<User> likes profile with prompts. Add your prompt to impress them';
+
+  const wrapeprStyles: ViewStyle = {
+    backgroundColor: colors.typography.vampireBlack,
+    borderBottomLeftRadius: borderRadius,
+    borderBottomRightRadius: borderRadius,
+  };
+  const topNotchBGStyles: ViewStyle = {
+    backgroundColor:
+      variant === 'blue'
+        ? colors.background.arcticBlue
+        : colors.background.tidalGreen,
+    borderBottomLeftRadius: borderRadius,
+    borderBottomRightRadius: borderRadius,
+  };
+
+  const selectPromtTypeCloseSheet = (type: BioPromtType) => {
+    addPromptSheetRef.current?.dismiss();
+    setTimeout(() => {
+      navigation.navigate('UserProfile', {
+        screen: 'AddPrompts',
+        params: {
+          type: type,
+          promt: type === BioPromtType.AddBio ? 'Bio' : '',
+          index: 0,
+          response: '',
+          matchUserPic: matchUserPic,
+        },
+      });
+    }, 250);
+  };
+
+  return (
+    <>
+      <View style={styles.topNotchWrapper}>
+        <View style={[styles.topNotchView, topNotchBGStyles]} />
+      </View>
+      <View style={[styles.wrapper, wrapeprStyles]}>
+        <Pressable style={styles.complimentView} onPress={onPressNudge}>
+          <TopNavIconButton
+            size="sm"
+            icon={
+              <PlusIcon color={colors.primary.yaleBlue} size={dimensions[3]} />
+            }
+            onPress={onPressNudge}
+          />
+          <StyledText style={styles.complimentText} variant="b2-m">
+            {complimentText}
+          </StyledText>
+        </Pressable>
+      </View>
+      <BottomSheet ref={addPromptSheetRef}>
+        <AddPromptSheetContent
+          showAddBio={isBioAdded}
+          onSelect={selectPromtTypeCloseSheet}
+        />
+      </BottomSheet>
+    </>
+  );
+};
+
+export default NudgeFillPrompt;
